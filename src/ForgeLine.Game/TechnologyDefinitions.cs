@@ -410,6 +410,7 @@ public static class TechnologyIds
     public static readonly TechnologyId SensorFusion = new(4);
     public static readonly TechnologyId HeavyArmour = new(7);
     public static readonly TechnologyId UnmannedSystems = new(5);
+    public static readonly TechnologyId RotorFlight = new(6);
 }
 
 public static class TechnologyCapabilityIds
@@ -420,6 +421,7 @@ public static class TechnologyCapabilityIds
     public static readonly TechnologyCapabilityId SensorFusion = new(4);
     public static readonly TechnologyCapabilityId HeavyArmour = new(7);
     public static readonly TechnologyCapabilityId UnmannedSystems = new(5);
+    public static readonly TechnologyCapabilityId RotorFlight = new(6);
 }
 
 public static class DirectorateTechnologyDefinitions
@@ -619,6 +621,25 @@ public static class DirectorateTechnologyDefinitions
                     RequiredFacility = BuildingIds.Radar,
                     RequiredPowerFraction = 1.0,
                     Unlocks = [TechnologyCapabilityIds.UnmannedSystems]
+                },
+                new TechnologyDefinition
+                {
+                    Id = TechnologyIds.RotorFlight,
+                    EffectDescription = "Unlocks the Helipad, the Field Helipad and all helicopters.",
+                    Key = "directorate.technology.rotor_flight",
+                    DisplayName = "Rotor Flight",
+                    Domain = TechnologyDomain.Warfare,
+                    Phase = TechnologyPhase.MechanizedWarfare,
+                    ResearchTicks = 180,
+                    Costs =
+                    [
+                        new TechnologyResourceCost(ResourceIds.Steel, 100.0),
+                        new TechnologyResourceCost(ResourceIds.Electronics, 90.0)
+                    ],
+                    Prerequisites = [TechnologyIds.IndustrialStandardization],
+                    RequiredFacility = BuildingIds.Radar,
+                    RequiredPowerFraction = 1.0,
+                    Unlocks = [TechnologyCapabilityIds.RotorFlight]
                 }
             ]);
 }

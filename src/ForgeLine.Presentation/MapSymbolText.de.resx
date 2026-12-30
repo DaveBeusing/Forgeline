@@ -55,4 +55,6 @@
   <data name="SymbolTankTraps" xml:space="preserve"><value>PANZERSPERREN</value></data>
   <data name="SymbolMinefield" xml:space="preserve"><value>MINENFELD</value></data>
   <data name="SymbolBunker" xml:space="preserve"><value>BUNKER</value></data>
+  <data name="SymbolHelipad" xml:space="preserve"><value>HUBSCHRAUBERLANDEPLATZ</value></data>
+  <data name="SymbolFieldHelipad" xml:space="preserve"><value>FELDLANDEPLATZ</value></data>
 </root>

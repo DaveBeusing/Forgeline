@@ -46,10 +46,10 @@ public sealed class SkirmishChoiceTests
         {
             Assert.Equal(["1", "2"], picture.Marks.Where(mark => mark.Label.Length > 0).Select(mark => mark.Label));
             Assert.Contains(picture.Marks, mark => mark.Color == GeneratedMapPreview.Ore);
-            Assert.NotEmpty(picture.Lines);
+            Assert.True(picture.WidthMeters > 0 && picture.Deposits > 0);
         });
 
-        static bool Same(MapPreviewPicture a, MapPreviewPicture b) => a.Ground.SequenceEqual(b.Ground) && a.Lines.SequenceEqual(b.Lines) && a.Marks.SequenceEqual(b.Marks);
+        static bool Same(MapPreviewPicture a, MapPreviewPicture b) => a.Chart.Detail.Pixels.AsSpan().SequenceEqual(b.Chart.Detail.Pixels) && a.Marks.SequenceEqual(b.Marks) && a.BiomeProfileId == b.BiomeProfileId;
     }
 
     [Fact]

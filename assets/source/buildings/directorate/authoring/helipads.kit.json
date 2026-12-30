@@ -1,0 +1,11281 @@
+{
+ "schemaVersion": 1,
+ "axes": "+Y up, +Z forward",
+ "importScale": 1,
+ "units": "Families with a size are authored in metres from the ground centre.",
+ "material": "material.directorate.building.structural",
+ "provenance": "Original Directorate landing places; no third-party geometry or new textures.",
+ "families": {
+  "helipad": {
+   "size": [
+    26,
+    5,
+    26
+   ],
+   "modules": [
+    {
+     "name": "apron",
+     "group": "body",
+     "states": [
+      "intact",
+      "foundation",
+      "structural_frame",
+      "partial_shell"
+     ],
+     "parts": [
+      {
+       "name": "apron",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0,
+        -12.8
+       ],
+       "max": [
+        12.8,
+        0.1,
+        12.8
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_far",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0,
+        -12.8
+       ],
+       "max": [
+        12.8,
+        0.12,
+        12.8
+       ],
+       "cell": 6,
+       "lods": [
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_0_0",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.1,
+        -12.8
+       ],
+       "max": [
+        -7.68,
+        0.12,
+        -7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_0_1",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.1,
+        -7.68
+       ],
+       "max": [
+        -7.68,
+        0.12,
+        -2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_0_2",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.1,
+        -2.56
+       ],
+       "max": [
+        -7.68,
+        0.12,
+        2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_0_3",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.1,
+        2.56
+       ],
+       "max": [
+        -7.68,
+        0.12,
+        7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_0_4",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.1,
+        7.68
+       ],
+       "max": [
+        -7.68,
+        0.12,
+        12.8
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_1_0",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.1,
+        -12.8
+       ],
+       "max": [
+        -2.56,
+        0.12,
+        -7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_1_1",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.1,
+        -7.68
+       ],
+       "max": [
+        -2.56,
+        0.12,
+        -2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_1_2",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.1,
+        -2.56
+       ],
+       "max": [
+        -2.56,
+        0.12,
+        2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_1_3",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.1,
+        2.56
+       ],
+       "max": [
+        -2.56,
+        0.12,
+        7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_1_4",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.1,
+        7.68
+       ],
+       "max": [
+        -2.56,
+        0.12,
+        12.8
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_2_0",
+       "kind": "box",
+       "min": [
+        -2.56,
+        0.1,
+        -12.8
+       ],
+       "max": [
+        2.56,
+        0.12,
+        -7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_2_1",
+       "kind": "box",
+       "min": [
+        -2.56,
+        0.1,
+        -7.68
+       ],
+       "max": [
+        2.56,
+        0.12,
+        -2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_2_3",
+       "kind": "box",
+       "min": [
+        -2.56,
+        0.1,
+        2.56
+       ],
+       "max": [
+        2.56,
+        0.12,
+        7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_2_4",
+       "kind": "box",
+       "min": [
+        -2.56,
+        0.1,
+        7.68
+       ],
+       "max": [
+        2.56,
+        0.12,
+        12.8
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_3_0",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.1,
+        -12.8
+       ],
+       "max": [
+        7.68,
+        0.12,
+        -7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_3_1",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.1,
+        -7.68
+       ],
+       "max": [
+        7.68,
+        0.12,
+        -2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_3_2",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.1,
+        -2.56
+       ],
+       "max": [
+        7.68,
+        0.12,
+        2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_3_3",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.1,
+        2.56
+       ],
+       "max": [
+        7.68,
+        0.12,
+        7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_3_4",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.1,
+        7.68
+       ],
+       "max": [
+        7.68,
+        0.12,
+        12.8
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_4_0",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.1,
+        -12.8
+       ],
+       "max": [
+        12.8,
+        0.12,
+        -7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_4_1",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.1,
+        -7.68
+       ],
+       "max": [
+        12.8,
+        0.12,
+        -2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_4_2",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.1,
+        -2.56
+       ],
+       "max": [
+        12.8,
+        0.12,
+        2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_4_3",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.1,
+        2.56
+       ],
+       "max": [
+        12.8,
+        0.12,
+        7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_4_4",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.1,
+        7.68
+       ],
+       "max": [
+        12.8,
+        0.12,
+        12.8
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_joint_0_0",
+       "kind": "box",
+       "min": [
+        -7.72,
+        0.12,
+        -12.8
+       ],
+       "max": [
+        -7.64,
+        0.128,
+        12.8
+       ],
+       "cell": 2,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_joint_0_1",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.12,
+        -7.72
+       ],
+       "max": [
+        12.8,
+        0.128,
+        -7.64
+       ],
+       "cell": 2,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_joint_1_0",
+       "kind": "box",
+       "min": [
+        7.64,
+        0.12,
+        -12.8
+       ],
+       "max": [
+        7.72,
+        0.128,
+        12.8
+       ],
+       "cell": 2,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "apron_joint_1_1",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.12,
+        7.64
+       ],
+       "max": [
+        12.8,
+        0.128,
+        7.72
+       ],
+       "cell": 2,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "deck",
+     "group": "body",
+     "states": [
+      "intact",
+      "partial_shell"
+     ],
+     "parts": [
+      {
+       "name": "deck_0",
+       "kind": "cylinder",
+       "start": [
+        0,
+        0.12,
+        0
+       ],
+       "end": [
+        0,
+        0.6,
+        0
+       ],
+       "radius": 10.4,
+       "inner": 7.9,
+       "cell": 1,
+       "sides": [
+        40,
+        20,
+        14
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "deck_1",
+       "kind": "cylinder",
+       "start": [
+        0,
+        0.12,
+        0
+       ],
+       "end": [
+        0,
+        0.6,
+        0
+       ],
+       "radius": 7.9,
+       "inner": 5.4,
+       "cell": 1,
+       "sides": [
+        40,
+        20,
+        14
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "deck_2",
+       "kind": "cylinder",
+       "start": [
+        0,
+        0.12,
+        0
+       ],
+       "end": [
+        0,
+        0.6,
+        0
+       ],
+       "radius": 5.4,
+       "inner": 2.9,
+       "cell": 1,
+       "sides": [
+        40,
+        20,
+        14
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "deck_3",
+       "kind": "cylinder",
+       "start": [
+        0,
+        0.12,
+        0
+       ],
+       "end": [
+        0,
+        0.6,
+        0
+       ],
+       "radius": 2.9,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        40,
+        20,
+        14
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "deck_curb",
+       "kind": "cylinder",
+       "start": [
+        0,
+        0.12,
+        0
+       ],
+       "end": [
+        0,
+        0.66,
+        0
+       ],
+       "radius": 10.62,
+       "inner": 10.38,
+       "cell": 1,
+       "sides": [
+        40,
+        20,
+        14
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "name": "markings",
+     "group": "body",
+     "states": [
+      "intact"
+     ],
+     "parts": [
+      {
+       "name": "safety_ring",
+       "kind": "cylinder",
+       "start": [
+        0,
+        0.6,
+        0
+       ],
+       "end": [
+        0,
+        0.625,
+        0
+       ],
+       "radius": 9.7,
+       "inner": 9.25,
+       "cell": 5,
+       "sides": [
+        40,
+        20,
+        14
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "landing_ring",
+       "kind": "cylinder",
+       "start": [
+        0,
+        0.6,
+        0
+       ],
+       "end": [
+        0,
+        0.625,
+        0
+       ],
+       "radius": 6.4,
+       "inner": 5.8,
+       "cell": 6,
+       "sides": [
+        36,
+        18,
+        12
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "letter_left",
+       "kind": "box",
+       "min": [
+        -2.5,
+        0.602,
+        -3.1
+       ],
+       "max": [
+        -1.6,
+        0.622,
+        3.1
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "letter_right",
+       "kind": "box",
+       "min": [
+        1.6,
+        0.602,
+        -3.1
+       ],
+       "max": [
+        2.5,
+        0.622,
+        3.1
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "letter_bar",
+       "kind": "box",
+       "min": [
+        -1.6,
+        0.602,
+        -0.45
+       ],
+       "max": [
+        1.6,
+        0.622,
+        0.45
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "approach_mark_0",
+       "kind": "box",
+       "min": [
+        -0.22,
+        0.602,
+        -9.1
+       ],
+       "max": [
+        0.22,
+        0.622,
+        -8.45
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "approach_mark_1",
+       "kind": "box",
+       "min": [
+        -0.22,
+        0.602,
+        -8.15
+       ],
+       "max": [
+        0.22,
+        0.622,
+        -7.5
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "approach_mark_2",
+       "kind": "box",
+       "min": [
+        -0.22,
+        0.602,
+        -7.2
+       ],
+       "max": [
+        0.22,
+        0.622,
+        -6.55
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "deck_fittings",
+     "group": "body",
+     "states": [
+      "intact"
+     ],
+     "parts": [
+      {
+       "name": "edge_light_0",
+       "kind": "cylinder",
+       "start": [
+        1.9509,
+        0.62,
+        9.8079
+       ],
+       "end": [
+        1.9509,
+        0.76,
+        9.8079
+       ],
+       "radius": 0.11,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "edge_light_1",
+       "kind": "cylinder",
+       "start": [
+        5.5557,
+        0.62,
+        8.3147
+       ],
+       "end": [
+        5.5557,
+        0.76,
+        8.3147
+       ],
+       "radius": 0.11,
+       "inner": 0,
+       "cell": 4,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "edge_light_2",
+       "kind": "cylinder",
+       "start": [
+        8.3147,
+        0.62,
+        5.5557
+       ],
+       "end": [
+        8.3147,
+        0.76,
+        5.5557
+       ],
+       "radius": 0.11,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "edge_light_3",
+       "kind": "cylinder",
+       "start": [
+        9.8079,
+        0.62,
+        1.9509
+       ],
+       "end": [
+        9.8079,
+        0.76,
+        1.9509
+       ],
+       "radius": 0.11,
+       "inner": 0,
+       "cell": 4,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "edge_light_4",
+       "kind": "cylinder",
+       "start": [
+        9.8079,
+        0.62,
+        -1.9509
+       ],
+       "end": [
+        9.8079,
+        0.76,
+        -1.9509
+       ],
+       "radius": 0.11,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "edge_light_5",
+       "kind": "cylinder",
+       "start": [
+        8.3147,
+        0.62,
+        -5.5557
+       ],
+       "end": [
+        8.3147,
+        0.76,
+        -5.5557
+       ],
+       "radius": 0.11,
+       "inner": 0,
+       "cell": 4,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "edge_light_6",
+       "kind": "cylinder",
+       "start": [
+        5.5557,
+        0.62,
+        -8.3147
+       ],
+       "end": [
+        5.5557,
+        0.76,
+        -8.3147
+       ],
+       "radius": 0.11,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "edge_light_7",
+       "kind": "cylinder",
+       "start": [
+        1.9509,
+        0.62,
+        -9.8079
+       ],
+       "end": [
+        1.9509,
+        0.76,
+        -9.8079
+       ],
+       "radius": 0.11,
+       "inner": 0,
+       "cell": 4,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "edge_light_8",
+       "kind": "cylinder",
+       "start": [
+        -1.9509,
+        0.62,
+        -9.8079
+       ],
+       "end": [
+        -1.9509,
+        0.76,
+        -9.8079
+       ],
+       "radius": 0.11,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "edge_light_9",
+       "kind": "cylinder",
+       "start": [
+        -5.5557,
+        0.62,
+        -8.3147
+       ],
+       "end": [
+        -5.5557,
+        0.76,
+        -8.3147
+       ],
+       "radius": 0.11,
+       "inner": 0,
+       "cell": 4,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "edge_light_10",
+       "kind": "cylinder",
+       "start": [
+        -8.3147,
+        0.62,
+        -5.5557
+       ],
+       "end": [
+        -8.3147,
+        0.76,
+        -5.5557
+       ],
+       "radius": 0.11,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "edge_light_11",
+       "kind": "cylinder",
+       "start": [
+        -9.8079,
+        0.62,
+        -1.9509
+       ],
+       "end": [
+        -9.8079,
+        0.76,
+        -1.9509
+       ],
+       "radius": 0.11,
+       "inner": 0,
+       "cell": 4,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "edge_light_12",
+       "kind": "cylinder",
+       "start": [
+        -9.8079,
+        0.62,
+        1.9509
+       ],
+       "end": [
+        -9.8079,
+        0.76,
+        1.9509
+       ],
+       "radius": 0.11,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "edge_light_13",
+       "kind": "cylinder",
+       "start": [
+        -8.3147,
+        0.62,
+        5.5557
+       ],
+       "end": [
+        -8.3147,
+        0.76,
+        5.5557
+       ],
+       "radius": 0.11,
+       "inner": 0,
+       "cell": 4,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "edge_light_14",
+       "kind": "cylinder",
+       "start": [
+        -5.5557,
+        0.62,
+        8.3147
+       ],
+       "end": [
+        -5.5557,
+        0.76,
+        8.3147
+       ],
+       "radius": 0.11,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "edge_light_15",
+       "kind": "cylinder",
+       "start": [
+        -1.9509,
+        0.62,
+        9.8079
+       ],
+       "end": [
+        -1.9509,
+        0.76,
+        9.8079
+       ],
+       "radius": 0.11,
+       "inner": 0,
+       "cell": 4,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "tie_down_0",
+       "kind": "box",
+       "min": [
+        -0.13,
+        0.6,
+        7.47
+       ],
+       "max": [
+        0.13,
+        0.65,
+        7.73
+       ],
+       "cell": 1,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "tie_down_1",
+       "kind": "box",
+       "min": [
+        5.244,
+        0.6,
+        5.244
+       ],
+       "max": [
+        5.504,
+        0.65,
+        5.504
+       ],
+       "cell": 1,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "tie_down_2",
+       "kind": "box",
+       "min": [
+        7.47,
+        0.6,
+        -0.13
+       ],
+       "max": [
+        7.73,
+        0.65,
+        0.13
+       ],
+       "cell": 1,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "tie_down_3",
+       "kind": "box",
+       "min": [
+        5.244,
+        0.6,
+        -5.504
+       ],
+       "max": [
+        5.504,
+        0.65,
+        -5.244
+       ],
+       "cell": 1,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "tie_down_4",
+       "kind": "box",
+       "min": [
+        -0.13,
+        0.6,
+        -7.73
+       ],
+       "max": [
+        0.13,
+        0.65,
+        -7.47
+       ],
+       "cell": 1,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "tie_down_5",
+       "kind": "box",
+       "min": [
+        -5.504,
+        0.6,
+        -5.504
+       ],
+       "max": [
+        -5.244,
+        0.65,
+        -5.244
+       ],
+       "cell": 1,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "tie_down_6",
+       "kind": "box",
+       "min": [
+        -7.73,
+        0.6,
+        -0.13
+       ],
+       "max": [
+        -7.47,
+        0.65,
+        0.13
+       ],
+       "cell": 1,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "tie_down_7",
+       "kind": "box",
+       "min": [
+        -5.504,
+        0.6,
+        5.244
+       ],
+       "max": [
+        -5.244,
+        0.65,
+        5.504
+       ],
+       "cell": 1,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "step_0_0",
+       "kind": "box",
+       "min": [
+        -11.9,
+        0.12,
+        -1.1
+       ],
+       "max": [
+        -11.48,
+        0.24,
+        1.1
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "step_0_1",
+       "kind": "box",
+       "min": [
+        -11.48,
+        0.12,
+        -1.1
+       ],
+       "max": [
+        -11.06,
+        0.36,
+        1.1
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "step_0_2",
+       "kind": "box",
+       "min": [
+        -11.06,
+        0.12,
+        -1.1
+       ],
+       "max": [
+        -10.64,
+        0.48,
+        1.1
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "step_1_0",
+       "kind": "box",
+       "min": [
+        11.48,
+        0.12,
+        -1.1
+       ],
+       "max": [
+        11.9,
+        0.24,
+        1.1
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "step_1_1",
+       "kind": "box",
+       "min": [
+        11.06,
+        0.12,
+        -1.1
+       ],
+       "max": [
+        11.48,
+        0.36,
+        1.1
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "step_1_2",
+       "kind": "box",
+       "min": [
+        10.64,
+        0.12,
+        -1.1
+       ],
+       "max": [
+        11.06,
+        0.48,
+        1.1
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "fuel_point",
+     "group": "body",
+     "states": [
+      "intact"
+     ],
+     "parts": [
+      {
+       "name": "fuel_tray",
+       "kind": "box",
+       "min": [
+        -12.6,
+        0.12,
+        8.9
+       ],
+       "max": [
+        -8.9,
+        0.42,
+        12.6
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "fuel_tray_inside",
+       "kind": "box",
+       "min": [
+        -12.4,
+        0.42,
+        9.1
+       ],
+       "max": [
+        -9.1,
+        0.44,
+        12.4
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "tank_0",
+       "kind": "cylinder",
+       "start": [
+        -11.75,
+        1.35,
+        9.2
+       ],
+       "end": [
+        -11.75,
+        1.35,
+        12.2
+       ],
+       "radius": 0.85,
+       "inner": 0,
+       "cell": 15,
+       "sides": [
+        18,
+        10,
+        7
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "tank_cap_0_near",
+       "kind": "cylinder",
+       "start": [
+        -11.75,
+        1.35,
+        9.08
+       ],
+       "end": [
+        -11.75,
+        1.35,
+        9.2
+       ],
+       "radius": 0.62,
+       "inner": 0,
+       "cell": 15,
+       "sides": [
+        14,
+        8,
+        6
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "tank_cap_0_far",
+       "kind": "cylinder",
+       "start": [
+        -11.75,
+        1.35,
+        12.2
+       ],
+       "end": [
+        -11.75,
+        1.35,
+        12.32
+       ],
+       "radius": 0.62,
+       "inner": 0,
+       "cell": 15,
+       "sides": [
+        14,
+        8,
+        6
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "tank_band_0",
+       "kind": "cylinder",
+       "start": [
+        -11.75,
+        1.35,
+        10.6
+       ],
+       "end": [
+        -11.75,
+        1.35,
+        10.8
+       ],
+       "radius": 0.88,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        18,
+        10,
+        7
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "tank_cradle_0_0",
+       "kind": "box",
+       "min": [
+        -12.5,
+        0.42,
+        9.58
+       ],
+       "max": [
+        -11.0,
+        0.95,
+        9.82
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "tank_cradle_0_1",
+       "kind": "box",
+       "min": [
+        -12.5,
+        0.42,
+        11.58
+       ],
+       "max": [
+        -11.0,
+        0.95,
+        11.82
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "tank_hatch_0",
+       "kind": "cylinder",
+       "start": [
+        -11.75,
+        2.15,
+        10.2
+       ],
+       "end": [
+        -11.75,
+        2.4,
+        10.2
+       ],
+       "radius": 0.24,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        10,
+        6,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "tank_1",
+       "kind": "cylinder",
+       "start": [
+        -9.85,
+        1.35,
+        9.2
+       ],
+       "end": [
+        -9.85,
+        1.35,
+        12.2
+       ],
+       "radius": 0.85,
+       "inner": 0,
+       "cell": 15,
+       "sides": [
+        18,
+        10,
+        7
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "tank_cap_1_near",
+       "kind": "cylinder",
+       "start": [
+        -9.85,
+        1.35,
+        9.08
+       ],
+       "end": [
+        -9.85,
+        1.35,
+        9.2
+       ],
+       "radius": 0.62,
+       "inner": 0,
+       "cell": 15,
+       "sides": [
+        14,
+        8,
+        6
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "tank_cap_1_far",
+       "kind": "cylinder",
+       "start": [
+        -9.85,
+        1.35,
+        12.2
+       ],
+       "end": [
+        -9.85,
+        1.35,
+        12.32
+       ],
+       "radius": 0.62,
+       "inner": 0,
+       "cell": 15,
+       "sides": [
+        14,
+        8,
+        6
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "tank_band_1",
+       "kind": "cylinder",
+       "start": [
+        -9.85,
+        1.35,
+        10.6
+       ],
+       "end": [
+        -9.85,
+        1.35,
+        10.8
+       ],
+       "radius": 0.88,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        18,
+        10,
+        7
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "tank_cradle_1_0",
+       "kind": "box",
+       "min": [
+        -10.6,
+        0.42,
+        9.58
+       ],
+       "max": [
+        -9.1,
+        0.95,
+        9.82
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "tank_cradle_1_1",
+       "kind": "box",
+       "min": [
+        -10.6,
+        0.42,
+        11.58
+       ],
+       "max": [
+        -9.1,
+        0.95,
+        11.82
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "tank_hatch_1",
+       "kind": "cylinder",
+       "start": [
+        -9.85,
+        2.15,
+        10.2
+       ],
+       "end": [
+        -9.85,
+        2.4,
+        10.2
+       ],
+       "radius": 0.24,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        10,
+        6,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "tank_link",
+       "kind": "cylinder",
+       "start": [
+        -11.75,
+        0.62,
+        9.4
+       ],
+       "end": [
+        -8.6,
+        0.62,
+        9.4
+       ],
+       "radius": 0.07,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "pump",
+       "kind": "box",
+       "min": [
+        -8.75,
+        0.12,
+        8.75
+       ],
+       "max": [
+        -7.75,
+        1.35,
+        9.65
+       ],
+       "cell": 0,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "pump_grille",
+       "kind": "box",
+       "min": [
+        -8.5,
+        0.5,
+        8.72
+       ],
+       "max": [
+        -8.0,
+        1.05,
+        8.76
+       ],
+       "cell": 9,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "hose_reel",
+       "kind": "cylinder",
+       "start": [
+        -7.7,
+        0.85,
+        9.2
+       ],
+       "end": [
+        -7.4,
+        0.85,
+        9.2
+       ],
+       "radius": 0.42,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        14,
+        8,
+        5
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "hose_0",
+       "kind": "cylinder",
+       "start": [
+        -7.5,
+        0.5,
+        9.0
+       ],
+       "end": [
+        -6.7,
+        0.67,
+        7.0
+       ],
+       "radius": 0.06,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "hose_1",
+       "kind": "cylinder",
+       "start": [
+        -6.7,
+        0.67,
+        7.0
+       ],
+       "end": [
+        -4.4,
+        0.67,
+        6.3
+       ],
+       "radius": 0.06,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "hose_2",
+       "kind": "cylinder",
+       "start": [
+        -4.4,
+        0.67,
+        6.3
+       ],
+       "end": [
+        -3.2,
+        0.67,
+        4.4
+       ],
+       "radius": 0.06,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "extinguisher",
+       "kind": "cylinder",
+       "start": [
+        -7.5,
+        0.12,
+        9.95
+       ],
+       "end": [
+        -7.5,
+        0.95,
+        9.95
+       ],
+       "radius": 0.13,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "ammunition_point",
+     "group": "body",
+     "states": [
+      "intact"
+     ],
+     "parts": [
+      {
+       "name": "store",
+       "kind": "box",
+       "min": [
+        9.2,
+        0.12,
+        9.4
+       ],
+       "max": [
+        12.6,
+        2.1,
+        12.6
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0.06
+      },
+      {
+       "name": "store_roof",
+       "kind": "box",
+       "min": [
+        9.0,
+        2.1,
+        9.2
+       ],
+       "max": [
+        12.8,
+        2.34,
+        12.8
+       ],
+       "cell": 0,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0.04
+      },
+      {
+       "name": "store_door",
+       "kind": "box",
+       "min": [
+        10.1,
+        0.12,
+        9.34
+       ],
+       "max": [
+        11.7,
+        1.8,
+        9.42
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "store_door_seam",
+       "kind": "box",
+       "min": [
+        10.88,
+        0.14,
+        9.32
+       ],
+       "max": [
+        10.92,
+        1.78,
+        9.35
+       ],
+       "cell": 2,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "store_stripe",
+       "kind": "box",
+       "min": [
+        9.2,
+        1.84,
+        9.36
+       ],
+       "max": [
+        12.6,
+        1.98,
+        9.41
+       ],
+       "cell": 5,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "crate_0",
+       "kind": "box",
+       "min": [
+        7.65,
+        0.12,
+        9.78
+       ],
+       "max": [
+        8.55,
+        0.62,
+        10.62
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.03
+      },
+      {
+       "name": "crate_1",
+       "kind": "box",
+       "min": [
+        7.65,
+        0.12,
+        10.78
+       ],
+       "max": [
+        8.55,
+        0.62,
+        11.62
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.03
+      },
+      {
+       "name": "crate_2",
+       "kind": "box",
+       "min": [
+        7.65,
+        0.62,
+        10.28
+       ],
+       "max": [
+        8.55,
+        1.12,
+        11.12
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.03
+      },
+      {
+       "name": "trolley_bed",
+       "kind": "box",
+       "min": [
+        8.4,
+        0.55,
+        7.35
+       ],
+       "max": [
+        10.3,
+        0.68,
+        8.25
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "trolley_wheel_0",
+       "kind": "cylinder",
+       "start": [
+        8.7,
+        0.32,
+        7.28
+       ],
+       "end": [
+        8.7,
+        0.32,
+        7.42
+       ],
+       "radius": 0.2,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        10,
+        6,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "trolley_wheel_1",
+       "kind": "cylinder",
+       "start": [
+        10.0,
+        0.32,
+        7.28
+       ],
+       "end": [
+        10.0,
+        0.32,
+        7.42
+       ],
+       "radius": 0.2,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        10,
+        6,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "trolley_wheel_2",
+       "kind": "cylinder",
+       "start": [
+        8.7,
+        0.32,
+        8.18
+       ],
+       "end": [
+        8.7,
+        0.32,
+        8.32
+       ],
+       "radius": 0.2,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        10,
+        6,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "trolley_wheel_3",
+       "kind": "cylinder",
+       "start": [
+        10.0,
+        0.32,
+        8.18
+       ],
+       "end": [
+        10.0,
+        0.32,
+        8.32
+       ],
+       "radius": 0.2,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        10,
+        6,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "trolley_load_0",
+       "kind": "cylinder",
+       "start": [
+        8.5,
+        0.8,
+        7.55
+       ],
+       "end": [
+        10.2,
+        0.8,
+        7.55
+       ],
+       "radius": 0.1,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "trolley_load_1",
+       "kind": "cylinder",
+       "start": [
+        8.5,
+        0.8,
+        7.8
+       ],
+       "end": [
+        10.2,
+        0.8,
+        7.8
+       ],
+       "radius": 0.1,
+       "inner": 0,
+       "cell": 15,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "trolley_load_2",
+       "kind": "cylinder",
+       "start": [
+        8.5,
+        0.8,
+        8.05
+       ],
+       "end": [
+        10.2,
+        0.8,
+        8.05
+       ],
+       "radius": 0.1,
+       "inner": 0,
+       "cell": 15,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "control_cabin",
+     "group": "body",
+     "states": [
+      "intact"
+     ],
+     "parts": [
+      {
+       "name": "cabin",
+       "kind": "box",
+       "min": [
+        -12.5,
+        0.12,
+        -12.5
+       ],
+       "max": [
+        -9.4,
+        2.9,
+        -9.4
+       ],
+       "cell": 0,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0.06
+      },
+      {
+       "name": "cabin_roof",
+       "kind": "box",
+       "min": [
+        -12.7,
+        2.9,
+        -12.7
+       ],
+       "max": [
+        -9.2,
+        3.1,
+        -9.2
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0.03
+      },
+      {
+       "name": "cabin_window_deck",
+       "kind": "box",
+       "min": [
+        -9.42,
+        1.5,
+        -12.1
+       ],
+       "max": [
+        -9.36,
+        2.5,
+        -9.8
+       ],
+       "cell": 4,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "cabin_window_front",
+       "kind": "box",
+       "min": [
+        -12.1,
+        1.5,
+        -9.42
+       ],
+       "max": [
+        -10.9,
+        2.5,
+        -9.36
+       ],
+       "cell": 4,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "cabin_door",
+       "kind": "box",
+       "min": [
+        -10.6,
+        0.12,
+        -9.42
+       ],
+       "max": [
+        -9.75,
+        2.2,
+        -9.35
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "cabin_cooler",
+       "kind": "box",
+       "min": [
+        -12.1,
+        3.1,
+        -12.1
+       ],
+       "max": [
+        -11.0,
+        3.65,
+        -11.1
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "cabin_step",
+       "kind": "box",
+       "min": [
+        -10.75,
+        0.12,
+        -9.4
+       ],
+       "max": [
+        -9.6,
+        0.3,
+        -8.9
+       ],
+       "cell": 6,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "cabin_beacon",
+       "kind": "cylinder",
+       "start": [
+        -9.8,
+        3.1,
+        -12.2
+       ],
+       "end": [
+        -9.8,
+        3.45,
+        -12.2
+       ],
+       "radius": 0.14,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "wind_pole",
+       "kind": "cylinder",
+       "start": [
+        -9.7,
+        3.1,
+        -9.7
+       ],
+       "end": [
+        -9.7,
+        5.2,
+        -9.7
+       ],
+       "radius": 0.06,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "wind_sock_0",
+       "kind": "cylinder",
+       "start": [
+        -9.6,
+        4.88,
+        -9.7
+       ],
+       "end": [
+        -9.1,
+        4.83,
+        -9.7
+       ],
+       "radius": 0.3,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        10,
+        6,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "wind_sock_1",
+       "kind": "cylinder",
+       "start": [
+        -9.1,
+        4.83,
+        -9.7
+       ],
+       "end": [
+        -8.6,
+        4.78,
+        -9.7
+       ],
+       "radius": 0.255,
+       "inner": 0,
+       "cell": 6,
+       "sides": [
+        10,
+        6,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "wind_sock_2",
+       "kind": "cylinder",
+       "start": [
+        -8.6,
+        4.78,
+        -9.7
+       ],
+       "end": [
+        -8.1,
+        4.73,
+        -9.7
+       ],
+       "radius": 0.21,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        10,
+        6,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "wind_sock_3",
+       "kind": "cylinder",
+       "start": [
+        -8.1,
+        4.73,
+        -9.7
+       ],
+       "end": [
+        -7.6,
+        4.68,
+        -9.7
+       ],
+       "radius": 0.16499999999999998,
+       "inner": 0,
+       "cell": 6,
+       "sides": [
+        10,
+        6,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "name": "power_point",
+     "group": "body",
+     "states": [
+      "intact"
+     ],
+     "parts": [
+      {
+       "name": "generator",
+       "kind": "box",
+       "min": [
+        9.5,
+        0.12,
+        -12.4
+       ],
+       "max": [
+        12.5,
+        1.75,
+        -10.3
+       ],
+       "cell": 0,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "generator_grille",
+       "kind": "box",
+       "min": [
+        9.8,
+        0.5,
+        -10.32
+       ],
+       "max": [
+        11.3,
+        1.4,
+        -10.26
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "generator_exhaust",
+       "kind": "cylinder",
+       "start": [
+        12.0,
+        1.75,
+        -11.9
+       ],
+       "end": [
+        12.0,
+        2.6,
+        -11.9
+       ],
+       "radius": 0.1,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "cable_box",
+       "kind": "box",
+       "min": [
+        9.2,
+        0.12,
+        -9.7
+       ],
+       "max": [
+        9.9,
+        1.0,
+        -9.2
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "light_mast",
+       "kind": "cylinder",
+       "start": [
+        11.6,
+        0.12,
+        -9.4
+       ],
+       "end": [
+        11.6,
+        4.7,
+        -9.4
+       ],
+       "radius": 0.09,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "light_head",
+       "kind": "box",
+       "min": [
+        10.9,
+        4.5,
+        -9.5
+       ],
+       "max": [
+        12.3,
+        4.85,
+        -9.25
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "light_glass_0",
+       "kind": "box",
+       "min": [
+        11.0,
+        4.54,
+        -9.25
+       ],
+       "max": [
+        11.55,
+        4.8,
+        -9.21
+       ],
+       "cell": 4,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "light_glass_1",
+       "kind": "box",
+       "min": [
+        11.65,
+        4.54,
+        -9.25
+       ],
+       "max": [
+        12.2,
+        4.8,
+        -9.21
+       ],
+       "cell": 4,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "footing",
+     "group": "body",
+     "states": [
+      "foundation"
+     ],
+     "parts": [
+      {
+       "name": "deck_form",
+       "kind": "cylinder",
+       "start": [
+        0,
+        0.12,
+        0
+       ],
+       "end": [
+        0,
+        0.34,
+        0
+       ],
+       "radius": 10.4,
+       "inner": 0,
+       "cell": 11,
+       "sides": [
+        32,
+        16,
+        12
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "form_board",
+       "kind": "cylinder",
+       "start": [
+        0,
+        0.12,
+        0
+       ],
+       "end": [
+        0,
+        0.5,
+        0
+       ],
+       "radius": 10.6,
+       "inner": 10.42,
+       "cell": 10,
+       "sides": [
+        32,
+        16,
+        12
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "stake_0",
+       "kind": "cylinder",
+       "start": [
+        -11.8,
+        0.12,
+        -11.8
+       ],
+       "end": [
+        -11.8,
+        3.3,
+        -11.8
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "stake_1",
+       "kind": "cylinder",
+       "start": [
+        11.8,
+        0.12,
+        -11.8
+       ],
+       "end": [
+        11.8,
+        3.3,
+        -11.8
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "stake_2",
+       "kind": "cylinder",
+       "start": [
+        11.8,
+        0.12,
+        11.8
+       ],
+       "end": [
+        11.8,
+        3.3,
+        11.8
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "stake_3",
+       "kind": "cylinder",
+       "start": [
+        -11.8,
+        0.12,
+        11.8
+       ],
+       "end": [
+        -11.8,
+        3.3,
+        11.8
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "name": "reinforcement",
+     "group": "body",
+     "states": [
+      "structural_frame"
+     ],
+     "parts": [
+      {
+       "name": "deck_fill",
+       "kind": "cylinder",
+       "start": [
+        0,
+        0.12,
+        0
+       ],
+       "end": [
+        0,
+        0.36,
+        0
+       ],
+       "radius": 10.4,
+       "inner": 0,
+       "cell": 6,
+       "sides": [
+        32,
+        16,
+        12
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "curb_frame",
+       "kind": "cylinder",
+       "start": [
+        0,
+        0.12,
+        0
+       ],
+       "end": [
+        0,
+        0.66,
+        0
+       ],
+       "radius": 10.6,
+       "inner": 10.4,
+       "cell": 1,
+       "sides": [
+        32,
+        16,
+        12
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "bar_x_0",
+       "kind": "box",
+       "min": [
+        -4.3589,
+        0.44,
+        -9.05
+       ],
+       "max": [
+        4.3589,
+        0.52,
+        -8.95
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_x_1",
+       "kind": "box",
+       "min": [
+        -7.1414,
+        0.44,
+        -7.05
+       ],
+       "max": [
+        7.1414,
+        0.52,
+        -6.95
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_x_2",
+       "kind": "box",
+       "min": [
+        -8.6603,
+        0.44,
+        -5.05
+       ],
+       "max": [
+        8.6603,
+        0.52,
+        -4.95
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_x_3",
+       "kind": "box",
+       "min": [
+        -9.5394,
+        0.44,
+        -3.05
+       ],
+       "max": [
+        9.5394,
+        0.52,
+        -2.95
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_x_4",
+       "kind": "box",
+       "min": [
+        -9.9499,
+        0.44,
+        -1.05
+       ],
+       "max": [
+        9.9499,
+        0.52,
+        -0.95
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_x_5",
+       "kind": "box",
+       "min": [
+        -9.9499,
+        0.44,
+        0.95
+       ],
+       "max": [
+        9.9499,
+        0.52,
+        1.05
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_x_6",
+       "kind": "box",
+       "min": [
+        -9.5394,
+        0.44,
+        2.95
+       ],
+       "max": [
+        9.5394,
+        0.52,
+        3.05
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_x_7",
+       "kind": "box",
+       "min": [
+        -8.6603,
+        0.44,
+        4.95
+       ],
+       "max": [
+        8.6603,
+        0.52,
+        5.05
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_x_8",
+       "kind": "box",
+       "min": [
+        -7.1414,
+        0.44,
+        6.95
+       ],
+       "max": [
+        7.1414,
+        0.52,
+        7.05
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_x_9",
+       "kind": "box",
+       "min": [
+        -4.3589,
+        0.44,
+        8.95
+       ],
+       "max": [
+        4.3589,
+        0.52,
+        9.05
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_z_0",
+       "kind": "box",
+       "min": [
+        -9.05,
+        0.52,
+        -4.3589
+       ],
+       "max": [
+        -8.95,
+        0.6,
+        4.3589
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_z_1",
+       "kind": "box",
+       "min": [
+        -7.05,
+        0.52,
+        -7.1414
+       ],
+       "max": [
+        -6.95,
+        0.6,
+        7.1414
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_z_2",
+       "kind": "box",
+       "min": [
+        -5.05,
+        0.52,
+        -8.6603
+       ],
+       "max": [
+        -4.95,
+        0.6,
+        8.6603
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_z_3",
+       "kind": "box",
+       "min": [
+        -3.05,
+        0.52,
+        -9.5394
+       ],
+       "max": [
+        -2.95,
+        0.6,
+        9.5394
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_z_4",
+       "kind": "box",
+       "min": [
+        -1.05,
+        0.52,
+        -9.9499
+       ],
+       "max": [
+        -0.95,
+        0.6,
+        9.9499
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_z_5",
+       "kind": "box",
+       "min": [
+        0.95,
+        0.52,
+        -9.9499
+       ],
+       "max": [
+        1.05,
+        0.6,
+        9.9499
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_z_6",
+       "kind": "box",
+       "min": [
+        2.95,
+        0.52,
+        -9.5394
+       ],
+       "max": [
+        3.05,
+        0.6,
+        9.5394
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_z_7",
+       "kind": "box",
+       "min": [
+        4.95,
+        0.52,
+        -8.6603
+       ],
+       "max": [
+        5.05,
+        0.6,
+        8.6603
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_z_8",
+       "kind": "box",
+       "min": [
+        6.95,
+        0.52,
+        -7.1414
+       ],
+       "max": [
+        7.05,
+        0.6,
+        7.1414
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bar_z_9",
+       "kind": "box",
+       "min": [
+        8.95,
+        0.52,
+        -4.3589
+       ],
+       "max": [
+        9.05,
+        0.6,
+        4.3589
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "cabin_post_0",
+       "kind": "cylinder",
+       "start": [
+        -12.4,
+        0.12,
+        -12.4
+       ],
+       "end": [
+        -12.4,
+        3.3,
+        -12.4
+       ],
+       "radius": 0.07,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "cabin_post_1",
+       "kind": "cylinder",
+       "start": [
+        -9.5,
+        0.12,
+        -12.4
+       ],
+       "end": [
+        -9.5,
+        3.3,
+        -12.4
+       ],
+       "radius": 0.07,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "cabin_post_2",
+       "kind": "cylinder",
+       "start": [
+        -9.5,
+        0.12,
+        -9.5
+       ],
+       "end": [
+        -9.5,
+        3.3,
+        -9.5
+       ],
+       "radius": 0.07,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "cabin_post_3",
+       "kind": "cylinder",
+       "start": [
+        -12.4,
+        0.12,
+        -9.5
+       ],
+       "end": [
+        -12.4,
+        3.3,
+        -9.5
+       ],
+       "radius": 0.07,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "name": "open_cabin",
+     "group": "body",
+     "states": [
+      "partial_shell"
+     ],
+     "parts": [
+      {
+       "name": "cabin_walls",
+       "kind": "box",
+       "min": [
+        -12.5,
+        0.12,
+        -12.5
+       ],
+       "max": [
+        -9.4,
+        2.9,
+        -9.4
+       ],
+       "cell": 0,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "store_walls",
+       "kind": "box",
+       "min": [
+        9.2,
+        0.12,
+        9.4
+       ],
+       "max": [
+        12.6,
+        2.1,
+        12.6
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "fuel_base",
+       "kind": "box",
+       "min": [
+        -12.6,
+        0.12,
+        8.9
+       ],
+       "max": [
+        -8.9,
+        0.42,
+        12.6
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "mast",
+       "kind": "cylinder",
+       "start": [
+        11.6,
+        0.12,
+        -9.4
+       ],
+       "end": [
+        11.6,
+        4.7,
+        -9.4
+       ],
+       "radius": 0.09,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "plate_stack",
+       "kind": "box",
+       "min": [
+        3.5,
+        0.6,
+        3.5
+       ],
+       "max": [
+        5.6,
+        1.0,
+        5.4
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "closed_section",
+     "group": "body",
+     "states": [
+      "unpowered"
+     ],
+     "parts": [
+      {
+       "name": "dark_window_deck",
+       "kind": "box",
+       "min": [
+        -9.36,
+        1.46,
+        -12.14
+       ],
+       "max": [
+        -9.3,
+        2.54,
+        -9.76
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "dark_window_front",
+       "kind": "box",
+       "min": [
+        -12.14,
+        1.46,
+        -9.36
+       ],
+       "max": [
+        -10.86,
+        2.54,
+        -9.3
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "barrier",
+       "kind": "box",
+       "min": [
+        -1.6,
+        0.9,
+        9.0
+       ],
+       "max": [
+        1.6,
+        1.1,
+        9.1
+       ],
+       "cell": 5,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "barrier_leg_0",
+       "kind": "box",
+       "min": [
+        -1.46,
+        0.6,
+        8.85
+       ],
+       "max": [
+        -1.34,
+        1.1,
+        9.25
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "barrier_leg_1",
+       "kind": "box",
+       "min": [
+        1.34,
+        0.6,
+        8.85
+       ],
+       "max": [
+        1.46,
+        1.1,
+        9.25
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "scorched_deck",
+     "group": "body",
+     "states": [
+      "damaged"
+     ],
+     "parts": [
+      {
+       "name": "scar_0",
+       "kind": "cylinder",
+       "start": [
+        3.4,
+        0.6,
+        -3.2
+       ],
+       "end": [
+        3.4,
+        0.635,
+        -3.2
+       ],
+       "radius": 2.1,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        9,
+        9,
+        7
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "scar_1",
+       "kind": "cylinder",
+       "start": [
+        -5.2,
+        0.6,
+        2.7
+       ],
+       "end": [
+        -5.2,
+        0.635,
+        2.7
+       ],
+       "radius": 1.3,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        7,
+        7,
+        6
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "torn_plate",
+       "kind": "box",
+       "min": [
+        2.6,
+        0.62,
+        -3.9
+       ],
+       "max": [
+        4.3,
+        0.75,
+        -3.0
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": 9
+      },
+      {
+       "name": "dented_store",
+       "kind": "box",
+       "min": [
+        9.6,
+        2.34,
+        10.0
+       ],
+       "max": [
+        11.0,
+        2.4,
+        11.6
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "burnt_equipment",
+     "group": "body",
+     "states": [
+      "critical"
+     ],
+     "parts": [
+      {
+       "name": "crater_0",
+       "kind": "cylinder",
+       "start": [
+        3.4,
+        0.6,
+        -3.2
+       ],
+       "end": [
+        3.4,
+        0.64,
+        -3.2
+       ],
+       "radius": 2.9,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        9,
+        9,
+        7
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "crater_1",
+       "kind": "cylinder",
+       "start": [
+        -4.9,
+        0.6,
+        3.1
+       ],
+       "end": [
+        -4.9,
+        0.64,
+        3.1
+       ],
+       "radius": 2.2,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        8,
+        8,
+        6
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "crater_2",
+       "kind": "cylinder",
+       "start": [
+        -1.0,
+        0.6,
+        -7.0
+       ],
+       "end": [
+        -1.0,
+        0.64,
+        -7.0
+       ],
+       "radius": 1.5,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        7,
+        7,
+        6
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "fallen_mast",
+       "kind": "box",
+       "min": [
+        4.2,
+        0.66,
+        -8.0
+       ],
+       "max": [
+        9.6,
+        0.82,
+        -7.8
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": 6
+      },
+      {
+       "name": "slab_0",
+       "kind": "box",
+       "min": [
+        2.2,
+        0.62,
+        -2.6
+       ],
+       "max": [
+        3.9,
+        0.95,
+        -1.5
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": -14
+      },
+      {
+       "name": "slab_1",
+       "kind": "box",
+       "min": [
+        -5.6,
+        0.62,
+        3.6
+       ],
+       "max": [
+        -4.3,
+        0.9,
+        4.5
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": 11
+      },
+      {
+       "name": "burnt_roof",
+       "kind": "box",
+       "min": [
+        -12.5,
+        3.1,
+        -12.5
+       ],
+       "max": [
+        -10.0,
+        3.16,
+        -10.4
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "ruined_pad",
+     "group": "body",
+     "states": [
+      "destroyed"
+     ],
+     "parts": [
+      {
+       "name": "ruined_apron",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0,
+        -12.8
+       ],
+       "max": [
+        12.8,
+        0.08,
+        12.8
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_far",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0,
+        -12.8
+       ],
+       "max": [
+        12.8,
+        0.1,
+        12.8
+       ],
+       "cell": 6,
+       "lods": [
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_0_0",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.08,
+        -12.8
+       ],
+       "max": [
+        -7.68,
+        0.1,
+        -7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_0_1",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.08,
+        -7.68
+       ],
+       "max": [
+        -7.68,
+        0.1,
+        -2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_0_2",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.08,
+        -2.56
+       ],
+       "max": [
+        -7.68,
+        0.1,
+        2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_0_3",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.08,
+        2.56
+       ],
+       "max": [
+        -7.68,
+        0.1,
+        7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_0_4",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.08,
+        7.68
+       ],
+       "max": [
+        -7.68,
+        0.1,
+        12.8
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_1_0",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.08,
+        -12.8
+       ],
+       "max": [
+        -2.56,
+        0.1,
+        -7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_1_1",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.08,
+        -7.68
+       ],
+       "max": [
+        -2.56,
+        0.1,
+        -2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_1_2",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.08,
+        -2.56
+       ],
+       "max": [
+        -2.56,
+        0.1,
+        2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_1_3",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.08,
+        2.56
+       ],
+       "max": [
+        -2.56,
+        0.1,
+        7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_1_4",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.08,
+        7.68
+       ],
+       "max": [
+        -2.56,
+        0.1,
+        12.8
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_2_0",
+       "kind": "box",
+       "min": [
+        -2.56,
+        0.08,
+        -12.8
+       ],
+       "max": [
+        2.56,
+        0.1,
+        -7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_2_1",
+       "kind": "box",
+       "min": [
+        -2.56,
+        0.08,
+        -7.68
+       ],
+       "max": [
+        2.56,
+        0.1,
+        -2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_2_3",
+       "kind": "box",
+       "min": [
+        -2.56,
+        0.08,
+        2.56
+       ],
+       "max": [
+        2.56,
+        0.1,
+        7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_2_4",
+       "kind": "box",
+       "min": [
+        -2.56,
+        0.08,
+        7.68
+       ],
+       "max": [
+        2.56,
+        0.1,
+        12.8
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_3_0",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.08,
+        -12.8
+       ],
+       "max": [
+        7.68,
+        0.1,
+        -7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_3_1",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.08,
+        -7.68
+       ],
+       "max": [
+        7.68,
+        0.1,
+        -2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_3_2",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.08,
+        -2.56
+       ],
+       "max": [
+        7.68,
+        0.1,
+        2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_3_3",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.08,
+        2.56
+       ],
+       "max": [
+        7.68,
+        0.1,
+        7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_3_4",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.08,
+        7.68
+       ],
+       "max": [
+        7.68,
+        0.1,
+        12.8
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_4_0",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.08,
+        -12.8
+       ],
+       "max": [
+        12.8,
+        0.1,
+        -7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_4_1",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.08,
+        -7.68
+       ],
+       "max": [
+        12.8,
+        0.1,
+        -2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_4_2",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.08,
+        -2.56
+       ],
+       "max": [
+        12.8,
+        0.1,
+        2.56
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_4_3",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.08,
+        2.56
+       ],
+       "max": [
+        12.8,
+        0.1,
+        7.68
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_apron_4_4",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.08,
+        7.68
+       ],
+       "max": [
+        12.8,
+        0.1,
+        12.8
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_deck_0",
+       "kind": "cylinder",
+       "start": [
+        0,
+        0.1,
+        0
+       ],
+       "end": [
+        0,
+        0.42,
+        0
+       ],
+       "radius": 10.4,
+       "inner": 7.2,
+       "cell": 1,
+       "sides": [
+        24,
+        16,
+        12
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "ruined_deck_1",
+       "kind": "cylinder",
+       "start": [
+        0,
+        0.1,
+        0
+       ],
+       "end": [
+        0,
+        0.42,
+        0
+       ],
+       "radius": 7.2,
+       "inner": 4.6,
+       "cell": 1,
+       "sides": [
+        24,
+        16,
+        12
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "ruined_deck_2",
+       "kind": "cylinder",
+       "start": [
+        0,
+        0.1,
+        0
+       ],
+       "end": [
+        0,
+        0.42,
+        0
+       ],
+       "radius": 4.6,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        24,
+        16,
+        12
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "main_crater",
+       "kind": "cylinder",
+       "start": [
+        1.2,
+        0.42,
+        -1.0
+       ],
+       "end": [
+        1.2,
+        0.45,
+        -1.0
+       ],
+       "radius": 5.2,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        14,
+        11,
+        8
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "crater_soil",
+       "kind": "cylinder",
+       "start": [
+        1.2,
+        0.45,
+        -1.0
+       ],
+       "end": [
+        1.2,
+        0.47,
+        -1.0
+       ],
+       "radius": 3.4,
+       "inner": 0,
+       "cell": 11,
+       "sides": [
+        12,
+        9,
+        7
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "slab_0",
+       "kind": "box",
+       "min": [
+        3.7,
+        0.42,
+        3.6
+       ],
+       "max": [
+        6.3,
+        1.12,
+        5.2
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": 24
+      },
+      {
+       "name": "slab_1",
+       "kind": "box",
+       "min": [
+        -6.7,
+        0.42,
+        2.4
+       ],
+       "max": [
+        -4.1,
+        0.92,
+        4.0
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": -31
+      },
+      {
+       "name": "slab_2",
+       "kind": "box",
+       "min": [
+        -4.7,
+        0.42,
+        -7.0
+       ],
+       "max": [
+        -2.1,
+        1.04,
+        -5.4
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": 12
+      },
+      {
+       "name": "slab_3",
+       "kind": "box",
+       "min": [
+        5.0,
+        0.42,
+        -4.9
+       ],
+       "max": [
+        7.6,
+        0.87,
+        -3.3
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": -18
+      },
+      {
+       "name": "slab_4",
+       "kind": "box",
+       "min": [
+        -0.5,
+        0.42,
+        6.1
+       ],
+       "max": [
+        2.1,
+        0.97,
+        7.7
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": 41
+      },
+      {
+       "name": "cabin_ruin",
+       "kind": "box",
+       "min": [
+        -12.5,
+        0.1,
+        -12.5
+       ],
+       "max": [
+        -9.4,
+        1.2,
+        -10.8
+       ],
+       "cell": 0,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "cabin_wall",
+       "kind": "box",
+       "min": [
+        -12.5,
+        0.1,
+        -10.8
+       ],
+       "max": [
+        -12.2,
+        2.4,
+        -9.4
+       ],
+       "cell": 0,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "store_ruin",
+       "kind": "box",
+       "min": [
+        9.2,
+        0.1,
+        10.6
+       ],
+       "max": [
+        12.6,
+        1.3,
+        12.6
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "burst_tank",
+       "kind": "cylinder",
+       "start": [
+        -11.7,
+        0.9,
+        9.2
+       ],
+       "end": [
+        -9.3,
+        0.9,
+        12.0
+       ],
+       "radius": 0.8,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        12,
+        10,
+        7
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "generator_ruin",
+       "kind": "box",
+       "min": [
+        9.5,
+        0.1,
+        -12.4
+       ],
+       "max": [
+        12.0,
+        1.1,
+        -10.5
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "fallen_mast",
+       "kind": "box",
+       "min": [
+        6.4,
+        0.45,
+        -9.6
+       ],
+       "max": [
+        11.5,
+        0.6,
+        -9.4
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      }
+     ]
+    }
+   ],
+   "motion": {}
+  },
+  "field_helipad": {
+   "size": [
+    26,
+    3,
+    26
+   ],
+   "modules": [
+    {
+     "name": "ground",
+     "group": "body",
+     "states": [
+      "intact",
+      "foundation",
+      "structural_frame",
+      "partial_shell"
+     ],
+     "parts": [
+      {
+       "name": "levelled_ground",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0,
+        -12.8
+       ],
+       "max": [
+        12.8,
+        0.04,
+        12.8
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_far",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0,
+        -12.8
+       ],
+       "max": [
+        12.8,
+        0.06,
+        12.8
+       ],
+       "cell": 11,
+       "lods": [
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_0_0",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.04,
+        -12.8
+       ],
+       "max": [
+        -7.68,
+        0.06,
+        -7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_0_1",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.04,
+        -7.68
+       ],
+       "max": [
+        -7.68,
+        0.06,
+        -2.56
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_0_2",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.04,
+        -2.56
+       ],
+       "max": [
+        -7.68,
+        0.06,
+        2.56
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_0_3",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.04,
+        2.56
+       ],
+       "max": [
+        -7.68,
+        0.06,
+        7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_0_4",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.04,
+        7.68
+       ],
+       "max": [
+        -7.68,
+        0.06,
+        12.8
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_1_0",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.04,
+        -12.8
+       ],
+       "max": [
+        -2.56,
+        0.06,
+        -7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_1_4",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.04,
+        7.68
+       ],
+       "max": [
+        -2.56,
+        0.06,
+        12.8
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_2_0",
+       "kind": "box",
+       "min": [
+        -2.56,
+        0.04,
+        -12.8
+       ],
+       "max": [
+        2.56,
+        0.06,
+        -7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_2_4",
+       "kind": "box",
+       "min": [
+        -2.56,
+        0.04,
+        7.68
+       ],
+       "max": [
+        2.56,
+        0.06,
+        12.8
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_3_0",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.04,
+        -12.8
+       ],
+       "max": [
+        7.68,
+        0.06,
+        -7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_3_4",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.04,
+        7.68
+       ],
+       "max": [
+        7.68,
+        0.06,
+        12.8
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_4_0",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.04,
+        -12.8
+       ],
+       "max": [
+        12.8,
+        0.06,
+        -7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_4_1",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.04,
+        -7.68
+       ],
+       "max": [
+        12.8,
+        0.06,
+        -2.56
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_4_2",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.04,
+        -2.56
+       ],
+       "max": [
+        12.8,
+        0.06,
+        2.56
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_4_3",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.04,
+        2.56
+       ],
+       "max": [
+        12.8,
+        0.06,
+        7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "levelled_ground_4_4",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.04,
+        7.68
+       ],
+       "max": [
+        12.8,
+        0.06,
+        12.8
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "bank",
+     "group": "body",
+     "states": [
+      "intact",
+      "structural_frame",
+      "partial_shell"
+     ],
+     "parts": [
+      {
+       "name": "bank_low",
+       "kind": "box",
+       "min": [
+        -8.9,
+        0.06,
+        -8.9
+       ],
+       "max": [
+        8.9,
+        0.24,
+        8.9
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bank_middle",
+       "kind": "box",
+       "min": [
+        -8.4,
+        0.24,
+        -8.4
+       ],
+       "max": [
+        8.4,
+        0.4,
+        8.4
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bank_high",
+       "kind": "box",
+       "min": [
+        -8.0,
+        0.24,
+        -8.0
+       ],
+       "max": [
+        8.0,
+        0.5,
+        8.0
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "mats",
+     "group": "body",
+     "states": [
+      "intact"
+     ],
+     "parts": [
+      {
+       "name": "mat_0_0",
+       "kind": "box",
+       "min": [
+        -7.85,
+        0.5,
+        -7.85
+       ],
+       "max": [
+        -4.79,
+        0.6,
+        -4.79
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_0_1",
+       "kind": "box",
+       "min": [
+        -7.85,
+        0.5,
+        -4.69
+       ],
+       "max": [
+        -4.79,
+        0.6,
+        -1.63
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_0_2",
+       "kind": "box",
+       "min": [
+        -7.85,
+        0.5,
+        -1.53
+       ],
+       "max": [
+        -4.79,
+        0.6,
+        1.53
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_0_3",
+       "kind": "box",
+       "min": [
+        -7.85,
+        0.5,
+        1.63
+       ],
+       "max": [
+        -4.79,
+        0.6,
+        4.69
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_0_4",
+       "kind": "box",
+       "min": [
+        -7.85,
+        0.5,
+        4.79
+       ],
+       "max": [
+        -4.79,
+        0.6,
+        7.85
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_1_0",
+       "kind": "box",
+       "min": [
+        -4.69,
+        0.5,
+        -7.85
+       ],
+       "max": [
+        -1.63,
+        0.6,
+        -4.79
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_1_1",
+       "kind": "box",
+       "min": [
+        -4.69,
+        0.5,
+        -4.69
+       ],
+       "max": [
+        -1.63,
+        0.6,
+        -1.63
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_1_2",
+       "kind": "box",
+       "min": [
+        -4.69,
+        0.5,
+        -1.53
+       ],
+       "max": [
+        -1.63,
+        0.6,
+        1.53
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_1_3",
+       "kind": "box",
+       "min": [
+        -4.69,
+        0.5,
+        1.63
+       ],
+       "max": [
+        -1.63,
+        0.6,
+        4.69
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_1_4",
+       "kind": "box",
+       "min": [
+        -4.69,
+        0.5,
+        4.79
+       ],
+       "max": [
+        -1.63,
+        0.6,
+        7.85
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_2_0",
+       "kind": "box",
+       "min": [
+        -1.53,
+        0.5,
+        -7.85
+       ],
+       "max": [
+        1.53,
+        0.6,
+        -4.79
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_2_1",
+       "kind": "box",
+       "min": [
+        -1.53,
+        0.5,
+        -4.69
+       ],
+       "max": [
+        1.53,
+        0.6,
+        -1.63
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_2_2",
+       "kind": "box",
+       "min": [
+        -1.53,
+        0.5,
+        -1.53
+       ],
+       "max": [
+        1.53,
+        0.6,
+        1.53
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_2_3",
+       "kind": "box",
+       "min": [
+        -1.53,
+        0.5,
+        1.63
+       ],
+       "max": [
+        1.53,
+        0.6,
+        4.69
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_2_4",
+       "kind": "box",
+       "min": [
+        -1.53,
+        0.5,
+        4.79
+       ],
+       "max": [
+        1.53,
+        0.6,
+        7.85
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_3_0",
+       "kind": "box",
+       "min": [
+        1.63,
+        0.5,
+        -7.85
+       ],
+       "max": [
+        4.69,
+        0.6,
+        -4.79
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_3_1",
+       "kind": "box",
+       "min": [
+        1.63,
+        0.5,
+        -4.69
+       ],
+       "max": [
+        4.69,
+        0.6,
+        -1.63
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_3_2",
+       "kind": "box",
+       "min": [
+        1.63,
+        0.5,
+        -1.53
+       ],
+       "max": [
+        4.69,
+        0.6,
+        1.53
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_3_3",
+       "kind": "box",
+       "min": [
+        1.63,
+        0.5,
+        1.63
+       ],
+       "max": [
+        4.69,
+        0.6,
+        4.69
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_3_4",
+       "kind": "box",
+       "min": [
+        1.63,
+        0.5,
+        4.79
+       ],
+       "max": [
+        4.69,
+        0.6,
+        7.85
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_4_0",
+       "kind": "box",
+       "min": [
+        4.79,
+        0.5,
+        -7.85
+       ],
+       "max": [
+        7.85,
+        0.6,
+        -4.79
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_4_1",
+       "kind": "box",
+       "min": [
+        4.79,
+        0.5,
+        -4.69
+       ],
+       "max": [
+        7.85,
+        0.6,
+        -1.63
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_4_2",
+       "kind": "box",
+       "min": [
+        4.79,
+        0.5,
+        -1.53
+       ],
+       "max": [
+        7.85,
+        0.6,
+        1.53
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_4_3",
+       "kind": "box",
+       "min": [
+        4.79,
+        0.5,
+        1.63
+       ],
+       "max": [
+        7.85,
+        0.6,
+        4.69
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_4_4",
+       "kind": "box",
+       "min": [
+        4.79,
+        0.5,
+        4.79
+       ],
+       "max": [
+        7.85,
+        0.6,
+        7.85
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mats",
+       "kind": "box",
+       "min": [
+        -7.9,
+        0.5,
+        -7.9
+       ],
+       "max": [
+        7.9,
+        0.6,
+        7.9
+       ],
+       "cell": 1,
+       "lods": [
+        2
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "first_mats",
+     "group": "body",
+     "states": [
+      "partial_shell"
+     ],
+     "parts": [
+      {
+       "name": "mat_0_0",
+       "kind": "box",
+       "min": [
+        -7.85,
+        0.5,
+        -7.85
+       ],
+       "max": [
+        -4.79,
+        0.6,
+        -4.79
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_0_1",
+       "kind": "box",
+       "min": [
+        -7.85,
+        0.5,
+        -4.69
+       ],
+       "max": [
+        -4.79,
+        0.6,
+        -1.63
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_0_2",
+       "kind": "box",
+       "min": [
+        -7.85,
+        0.5,
+        -1.53
+       ],
+       "max": [
+        -4.79,
+        0.6,
+        1.53
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_0_3",
+       "kind": "box",
+       "min": [
+        -7.85,
+        0.5,
+        1.63
+       ],
+       "max": [
+        -4.79,
+        0.6,
+        4.69
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_0_4",
+       "kind": "box",
+       "min": [
+        -7.85,
+        0.5,
+        4.79
+       ],
+       "max": [
+        -4.79,
+        0.6,
+        7.85
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_1_0",
+       "kind": "box",
+       "min": [
+        -4.69,
+        0.5,
+        -7.85
+       ],
+       "max": [
+        -1.63,
+        0.6,
+        -4.79
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_1_1",
+       "kind": "box",
+       "min": [
+        -4.69,
+        0.5,
+        -4.69
+       ],
+       "max": [
+        -1.63,
+        0.6,
+        -1.63
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_1_2",
+       "kind": "box",
+       "min": [
+        -4.69,
+        0.5,
+        -1.53
+       ],
+       "max": [
+        -1.63,
+        0.6,
+        1.53
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_1_3",
+       "kind": "box",
+       "min": [
+        -4.69,
+        0.5,
+        1.63
+       ],
+       "max": [
+        -1.63,
+        0.6,
+        4.69
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_1_4",
+       "kind": "box",
+       "min": [
+        -4.69,
+        0.5,
+        4.79
+       ],
+       "max": [
+        -1.63,
+        0.6,
+        7.85
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_2_0",
+       "kind": "box",
+       "min": [
+        -1.53,
+        0.5,
+        -7.85
+       ],
+       "max": [
+        1.53,
+        0.6,
+        -4.79
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_2_1",
+       "kind": "box",
+       "min": [
+        -1.53,
+        0.5,
+        -4.69
+       ],
+       "max": [
+        1.53,
+        0.6,
+        -1.63
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_2_2",
+       "kind": "box",
+       "min": [
+        -1.53,
+        0.5,
+        -1.53
+       ],
+       "max": [
+        1.53,
+        0.6,
+        1.53
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_2_3",
+       "kind": "box",
+       "min": [
+        -1.53,
+        0.5,
+        1.63
+       ],
+       "max": [
+        1.53,
+        0.6,
+        4.69
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      },
+      {
+       "name": "mat_2_4",
+       "kind": "box",
+       "min": [
+        -1.53,
+        0.5,
+        4.79
+       ],
+       "max": [
+        1.53,
+        0.6,
+        7.85
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.02
+      }
+     ]
+    },
+    {
+     "name": "markings",
+     "group": "body",
+     "states": [
+      "intact"
+     ],
+     "parts": [
+      {
+       "name": "letter_left",
+       "kind": "box",
+       "min": [
+        -2.3,
+        0.602,
+        -2.852
+       ],
+       "max": [
+        -1.472,
+        0.622,
+        2.852
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "letter_right",
+       "kind": "box",
+       "min": [
+        1.472,
+        0.602,
+        -2.852
+       ],
+       "max": [
+        2.3,
+        0.622,
+        2.852
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "letter_bar",
+       "kind": "box",
+       "min": [
+        -1.472,
+        0.602,
+        -0.414
+       ],
+       "max": [
+        1.472,
+        0.622,
+        0.414
+       ],
+       "cell": 6,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "corner_mark_0_a",
+       "kind": "box",
+       "min": [
+        -7.5,
+        0.602,
+        -7.5
+       ],
+       "max": [
+        -5.4,
+        0.622,
+        -7.0
+       ],
+       "cell": 5,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "corner_mark_0_b",
+       "kind": "box",
+       "min": [
+        -7.5,
+        0.602,
+        -7.0
+       ],
+       "max": [
+        -7.0,
+        0.622,
+        -5.4
+       ],
+       "cell": 5,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "corner_light_0",
+       "kind": "cylinder",
+       "start": [
+        -8.6,
+        0.24,
+        -8.6
+       ],
+       "end": [
+        -8.6,
+        0.75,
+        -8.6
+       ],
+       "radius": 0.12,
+       "inner": 0,
+       "cell": 4,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "corner_mark_1_a",
+       "kind": "box",
+       "min": [
+        5.4,
+        0.602,
+        -7.5
+       ],
+       "max": [
+        7.5,
+        0.622,
+        -7.0
+       ],
+       "cell": 5,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "corner_mark_1_b",
+       "kind": "box",
+       "min": [
+        7.0,
+        0.602,
+        -7.0
+       ],
+       "max": [
+        7.5,
+        0.622,
+        -5.4
+       ],
+       "cell": 5,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "corner_light_1",
+       "kind": "cylinder",
+       "start": [
+        8.6,
+        0.24,
+        -8.6
+       ],
+       "end": [
+        8.6,
+        0.75,
+        -8.6
+       ],
+       "radius": 0.12,
+       "inner": 0,
+       "cell": 4,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "corner_mark_2_a",
+       "kind": "box",
+       "min": [
+        5.4,
+        0.602,
+        7.0
+       ],
+       "max": [
+        7.5,
+        0.622,
+        7.5
+       ],
+       "cell": 5,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "corner_mark_2_b",
+       "kind": "box",
+       "min": [
+        7.0,
+        0.602,
+        5.4
+       ],
+       "max": [
+        7.5,
+        0.622,
+        7.0
+       ],
+       "cell": 5,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "corner_light_2",
+       "kind": "cylinder",
+       "start": [
+        8.6,
+        0.24,
+        8.6
+       ],
+       "end": [
+        8.6,
+        0.75,
+        8.6
+       ],
+       "radius": 0.12,
+       "inner": 0,
+       "cell": 4,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "corner_mark_3_a",
+       "kind": "box",
+       "min": [
+        -7.5,
+        0.602,
+        7.0
+       ],
+       "max": [
+        -5.4,
+        0.622,
+        7.5
+       ],
+       "cell": 5,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "corner_mark_3_b",
+       "kind": "box",
+       "min": [
+        -7.5,
+        0.602,
+        5.4
+       ],
+       "max": [
+        -7.0,
+        0.622,
+        7.0
+       ],
+       "cell": 5,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "corner_light_3",
+       "kind": "cylinder",
+       "start": [
+        -8.6,
+        0.24,
+        8.6
+       ],
+       "end": [
+        -8.6,
+        0.75,
+        8.6
+       ],
+       "radius": 0.12,
+       "inner": 0,
+       "cell": 4,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "mat_pin_0",
+       "kind": "cylinder",
+       "start": [
+        -7.95,
+        0.24,
+        -6.5
+       ],
+       "end": [
+        -7.95,
+        0.68,
+        -6.5
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 8,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "mat_pin_1",
+       "kind": "cylinder",
+       "start": [
+        -7.95,
+        0.24,
+        -3.9
+       ],
+       "end": [
+        -7.95,
+        0.68,
+        -3.9
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 8,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "mat_pin_2",
+       "kind": "cylinder",
+       "start": [
+        -7.95,
+        0.24,
+        -1.3
+       ],
+       "end": [
+        -7.95,
+        0.68,
+        -1.3
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 8,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "mat_pin_3",
+       "kind": "cylinder",
+       "start": [
+        -7.95,
+        0.24,
+        1.3
+       ],
+       "end": [
+        -7.95,
+        0.68,
+        1.3
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 8,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "mat_pin_4",
+       "kind": "cylinder",
+       "start": [
+        -7.95,
+        0.24,
+        3.9
+       ],
+       "end": [
+        -7.95,
+        0.68,
+        3.9
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 8,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "mat_pin_5",
+       "kind": "cylinder",
+       "start": [
+        -7.95,
+        0.24,
+        6.5
+       ],
+       "end": [
+        -7.95,
+        0.68,
+        6.5
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 8,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "mat_pin_6",
+       "kind": "cylinder",
+       "start": [
+        7.95,
+        0.24,
+        -6.5
+       ],
+       "end": [
+        7.95,
+        0.68,
+        -6.5
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 8,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "mat_pin_7",
+       "kind": "cylinder",
+       "start": [
+        7.95,
+        0.24,
+        -3.9
+       ],
+       "end": [
+        7.95,
+        0.68,
+        -3.9
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 8,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "mat_pin_8",
+       "kind": "cylinder",
+       "start": [
+        7.95,
+        0.24,
+        -1.3
+       ],
+       "end": [
+        7.95,
+        0.68,
+        -1.3
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 8,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "mat_pin_9",
+       "kind": "cylinder",
+       "start": [
+        7.95,
+        0.24,
+        1.3
+       ],
+       "end": [
+        7.95,
+        0.68,
+        1.3
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 8,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "mat_pin_10",
+       "kind": "cylinder",
+       "start": [
+        7.95,
+        0.24,
+        3.9
+       ],
+       "end": [
+        7.95,
+        0.68,
+        3.9
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 8,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "mat_pin_11",
+       "kind": "cylinder",
+       "start": [
+        7.95,
+        0.24,
+        6.5
+       ],
+       "end": [
+        7.95,
+        0.68,
+        6.5
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 8,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "fuel_point",
+     "group": "body",
+     "states": [
+      "intact"
+     ],
+     "parts": [
+      {
+       "name": "fuel_sheet",
+       "kind": "box",
+       "min": [
+        -12.4,
+        0.06,
+        9.0
+       ],
+       "max": [
+        -7.6,
+        0.1,
+        12.6
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "fuel_bag_0",
+       "kind": "box",
+       "min": [
+        -12.2,
+        0.1,
+        9.6
+       ],
+       "max": [
+        -10.2,
+        0.62,
+        12.1
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0.2
+      },
+      {
+       "name": "fuel_bag_top_0",
+       "kind": "box",
+       "min": [
+        -11.9,
+        0.62,
+        9.95
+       ],
+       "max": [
+        -10.5,
+        0.74,
+        11.75
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.06
+      },
+      {
+       "name": "fuel_valve_0",
+       "kind": "cylinder",
+       "start": [
+        -11.2,
+        0.72,
+        10.0
+       ],
+       "end": [
+        -11.2,
+        0.9,
+        10.0
+       ],
+       "radius": 0.12,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "fuel_bag_1",
+       "kind": "box",
+       "min": [
+        -9.8,
+        0.1,
+        9.6
+       ],
+       "max": [
+        -7.8,
+        0.62,
+        12.1
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0.2
+      },
+      {
+       "name": "fuel_bag_top_1",
+       "kind": "box",
+       "min": [
+        -9.5,
+        0.62,
+        9.95
+       ],
+       "max": [
+        -8.1,
+        0.74,
+        11.75
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.06
+      },
+      {
+       "name": "fuel_valve_1",
+       "kind": "cylinder",
+       "start": [
+        -8.8,
+        0.72,
+        10.0
+       ],
+       "end": [
+        -8.8,
+        0.9,
+        10.0
+       ],
+       "radius": 0.12,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "pump",
+       "kind": "box",
+       "min": [
+        -6.9,
+        0.06,
+        9.6
+       ],
+       "max": [
+        -6.0,
+        0.95,
+        10.5
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0.04
+      },
+      {
+       "name": "pump_grille",
+       "kind": "box",
+       "min": [
+        -6.7,
+        0.3,
+        9.56
+       ],
+       "max": [
+        -6.2,
+        0.75,
+        9.61
+       ],
+       "cell": 9,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "pump_link",
+       "kind": "cylinder",
+       "start": [
+        -8.8,
+        0.3,
+        9.7
+       ],
+       "end": [
+        -6.9,
+        0.3,
+        9.9
+       ],
+       "radius": 0.06,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "hose_0",
+       "kind": "cylinder",
+       "start": [
+        -6.4,
+        0.4,
+        9.6
+       ],
+       "end": [
+        -5.6,
+        0.67,
+        7.4
+       ],
+       "radius": 0.06,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "hose_1",
+       "kind": "cylinder",
+       "start": [
+        -5.6,
+        0.67,
+        7.4
+       ],
+       "end": [
+        -3.4,
+        0.67,
+        5.6
+       ],
+       "radius": 0.06,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "drum_0",
+       "kind": "cylinder",
+       "start": [
+        -5.2,
+        0.06,
+        11.9
+       ],
+       "end": [
+        -5.2,
+        0.95,
+        11.9
+       ],
+       "radius": 0.3,
+       "inner": 0,
+       "cell": 8,
+       "sides": [
+        12,
+        7,
+        5
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "drum_1",
+       "kind": "cylinder",
+       "start": [
+        -4.5,
+        0.06,
+        11.9
+       ],
+       "end": [
+        -4.5,
+        0.95,
+        11.9
+       ],
+       "radius": 0.3,
+       "inner": 0,
+       "cell": 15,
+       "sides": [
+        12,
+        7,
+        5
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "drum_2",
+       "kind": "cylinder",
+       "start": [
+        -4.85,
+        0.06,
+        12.45
+       ],
+       "end": [
+        -4.85,
+        0.95,
+        12.45
+       ],
+       "radius": 0.3,
+       "inner": 0,
+       "cell": 8,
+       "sides": [
+        12,
+        7,
+        5
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "fuel_bags_west_0_0",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.06,
+        8.86
+       ],
+       "max": [
+        -12.4,
+        0.25,
+        9.54
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_west_0_1",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.06,
+        9.58
+       ],
+       "max": [
+        -12.4,
+        0.25,
+        10.26
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_west_0_2",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.06,
+        10.3
+       ],
+       "max": [
+        -12.4,
+        0.25,
+        10.98
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_west_0_3",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.06,
+        11.02
+       ],
+       "max": [
+        -12.4,
+        0.25,
+        11.7
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_west_0_4",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.06,
+        11.74
+       ],
+       "max": [
+        -12.4,
+        0.25,
+        12.42
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_west_1_0",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.26,
+        9.22
+       ],
+       "max": [
+        -12.4,
+        0.45,
+        9.9
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_west_1_1",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.26,
+        9.94
+       ],
+       "max": [
+        -12.4,
+        0.45,
+        10.62
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_west_1_2",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.26,
+        10.66
+       ],
+       "max": [
+        -12.4,
+        0.45,
+        11.34
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_west_1_3",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.26,
+        11.38
+       ],
+       "max": [
+        -12.4,
+        0.45,
+        12.06
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_west_run",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.06,
+        8.86
+       ],
+       "max": [
+        -12.4,
+        0.46,
+        12.42
+       ],
+       "cell": 3,
+       "lods": [
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "fuel_bags_deck_0_0",
+       "kind": "box",
+       "min": [
+        -12.54,
+        0.06,
+        8.55
+       ],
+       "max": [
+        -11.86,
+        0.25,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_deck_0_1",
+       "kind": "box",
+       "min": [
+        -11.82,
+        0.06,
+        8.55
+       ],
+       "max": [
+        -11.14,
+        0.25,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_deck_0_2",
+       "kind": "box",
+       "min": [
+        -11.1,
+        0.06,
+        8.55
+       ],
+       "max": [
+        -10.42,
+        0.25,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_deck_0_3",
+       "kind": "box",
+       "min": [
+        -10.38,
+        0.06,
+        8.55
+       ],
+       "max": [
+        -9.7,
+        0.25,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_deck_0_4",
+       "kind": "box",
+       "min": [
+        -9.66,
+        0.06,
+        8.55
+       ],
+       "max": [
+        -8.98,
+        0.25,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_deck_0_5",
+       "kind": "box",
+       "min": [
+        -8.94,
+        0.06,
+        8.55
+       ],
+       "max": [
+        -8.26,
+        0.25,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_deck_0_6",
+       "kind": "box",
+       "min": [
+        -8.22,
+        0.06,
+        8.55
+       ],
+       "max": [
+        -7.54,
+        0.25,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_deck_1_0",
+       "kind": "box",
+       "min": [
+        -12.18,
+        0.26,
+        8.55
+       ],
+       "max": [
+        -11.5,
+        0.45,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_deck_1_1",
+       "kind": "box",
+       "min": [
+        -11.46,
+        0.26,
+        8.55
+       ],
+       "max": [
+        -10.78,
+        0.45,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_deck_1_2",
+       "kind": "box",
+       "min": [
+        -10.74,
+        0.26,
+        8.55
+       ],
+       "max": [
+        -10.06,
+        0.45,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_deck_1_3",
+       "kind": "box",
+       "min": [
+        -10.02,
+        0.26,
+        8.55
+       ],
+       "max": [
+        -9.34,
+        0.45,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_deck_1_4",
+       "kind": "box",
+       "min": [
+        -9.3,
+        0.26,
+        8.55
+       ],
+       "max": [
+        -8.62,
+        0.45,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_deck_1_5",
+       "kind": "box",
+       "min": [
+        -8.58,
+        0.26,
+        8.55
+       ],
+       "max": [
+        -7.9,
+        0.45,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "fuel_bags_deck_run",
+       "kind": "box",
+       "min": [
+        -12.54,
+        0.06,
+        8.55
+       ],
+       "max": [
+        -7.54,
+        0.46,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        1,
+        2
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "ammunition_point",
+     "group": "body",
+     "states": [
+      "intact"
+     ],
+     "parts": [
+      {
+       "name": "ammunition_floor",
+       "kind": "box",
+       "min": [
+        8.4,
+        0.06,
+        9.3
+       ],
+       "max": [
+        12.3,
+        0.16,
+        12.3
+       ],
+       "cell": 10,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "crate_0",
+       "kind": "box",
+       "min": [
+        8.6,
+        0.16,
+        9.45
+       ],
+       "max": [
+        9.6,
+        0.68,
+        10.35
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.03
+      },
+      {
+       "name": "crate_1",
+       "kind": "box",
+       "min": [
+        8.6,
+        0.16,
+        10.5
+       ],
+       "max": [
+        9.6,
+        0.68,
+        11.4
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.03
+      },
+      {
+       "name": "crate_2",
+       "kind": "box",
+       "min": [
+        9.8,
+        0.16,
+        9.45
+       ],
+       "max": [
+        10.8,
+        0.68,
+        10.35
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.03
+      },
+      {
+       "name": "crate_3",
+       "kind": "box",
+       "min": [
+        9.8,
+        0.16,
+        10.5
+       ],
+       "max": [
+        10.8,
+        0.68,
+        11.4
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.03
+      },
+      {
+       "name": "crate_4",
+       "kind": "box",
+       "min": [
+        11.0,
+        0.16,
+        9.95
+       ],
+       "max": [
+        12.0,
+        0.68,
+        10.85
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.03
+      },
+      {
+       "name": "crate_5",
+       "kind": "box",
+       "min": [
+        9.2,
+        0.7,
+        9.95
+       ],
+       "max": [
+        10.2,
+        1.22,
+        10.85
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.03
+      },
+      {
+       "name": "crate_6",
+       "kind": "box",
+       "min": [
+        10.4,
+        0.7,
+        9.95
+       ],
+       "max": [
+        11.4,
+        1.22,
+        10.85
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.03
+      },
+      {
+       "name": "crate_stack",
+       "kind": "box",
+       "min": [
+        8.6,
+        0.16,
+        9.45
+       ],
+       "max": [
+        12.0,
+        1.2,
+        11.4
+       ],
+       "cell": 15,
+       "lods": [
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "cover",
+       "kind": "box",
+       "min": [
+        8.3,
+        1.95,
+        9.2
+       ],
+       "max": [
+        12.4,
+        2.0,
+        12.4
+       ],
+       "cell": 3,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "cover_pole_0",
+       "kind": "cylinder",
+       "start": [
+        8.4,
+        0.06,
+        9.3
+       ],
+       "end": [
+        8.4,
+        1.97,
+        9.3
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "cover_pole_1",
+       "kind": "cylinder",
+       "start": [
+        12.3,
+        0.06,
+        9.3
+       ],
+       "end": [
+        12.3,
+        1.97,
+        9.3
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "cover_pole_2",
+       "kind": "cylinder",
+       "start": [
+        12.3,
+        0.06,
+        12.3
+       ],
+       "end": [
+        12.3,
+        1.97,
+        12.3
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "cover_pole_3",
+       "kind": "cylinder",
+       "start": [
+        8.4,
+        0.06,
+        12.3
+       ],
+       "end": [
+        8.4,
+        1.97,
+        12.3
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "ammunition_bags_east_0_0",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.06,
+        8.86
+       ],
+       "max": [
+        12.85,
+        0.25,
+        9.54
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_0_1",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.06,
+        9.58
+       ],
+       "max": [
+        12.85,
+        0.25,
+        10.26
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_0_2",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.06,
+        10.3
+       ],
+       "max": [
+        12.85,
+        0.25,
+        10.98
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_0_3",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.06,
+        11.02
+       ],
+       "max": [
+        12.85,
+        0.25,
+        11.7
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_0_4",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.06,
+        11.74
+       ],
+       "max": [
+        12.85,
+        0.25,
+        12.42
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_1_0",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.26,
+        9.22
+       ],
+       "max": [
+        12.85,
+        0.45,
+        9.9
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_1_1",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.26,
+        9.94
+       ],
+       "max": [
+        12.85,
+        0.45,
+        10.62
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_1_2",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.26,
+        10.66
+       ],
+       "max": [
+        12.85,
+        0.45,
+        11.34
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_1_3",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.26,
+        11.38
+       ],
+       "max": [
+        12.85,
+        0.45,
+        12.06
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_2_0",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.46,
+        8.86
+       ],
+       "max": [
+        12.85,
+        0.65,
+        9.54
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_2_1",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.46,
+        9.58
+       ],
+       "max": [
+        12.85,
+        0.65,
+        10.26
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_2_2",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.46,
+        10.3
+       ],
+       "max": [
+        12.85,
+        0.65,
+        10.98
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_2_3",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.46,
+        11.02
+       ],
+       "max": [
+        12.85,
+        0.65,
+        11.7
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_2_4",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.46,
+        11.74
+       ],
+       "max": [
+        12.85,
+        0.65,
+        12.42
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_3_0",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.66,
+        9.22
+       ],
+       "max": [
+        12.85,
+        0.85,
+        9.9
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_3_1",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.66,
+        9.94
+       ],
+       "max": [
+        12.85,
+        0.85,
+        10.62
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_3_2",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.66,
+        10.66
+       ],
+       "max": [
+        12.85,
+        0.85,
+        11.34
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_3_3",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.66,
+        11.38
+       ],
+       "max": [
+        12.85,
+        0.85,
+        12.06
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_east_run",
+       "kind": "box",
+       "min": [
+        12.45,
+        0.06,
+        8.86
+       ],
+       "max": [
+        12.85,
+        0.86,
+        12.42
+       ],
+       "cell": 3,
+       "lods": [
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ammunition_bags_deck_0_0",
+       "kind": "box",
+       "min": [
+        8.26,
+        0.06,
+        8.55
+       ],
+       "max": [
+        8.94,
+        0.25,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_0_1",
+       "kind": "box",
+       "min": [
+        8.98,
+        0.06,
+        8.55
+       ],
+       "max": [
+        9.66,
+        0.25,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_0_2",
+       "kind": "box",
+       "min": [
+        9.7,
+        0.06,
+        8.55
+       ],
+       "max": [
+        10.38,
+        0.25,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_0_3",
+       "kind": "box",
+       "min": [
+        10.42,
+        0.06,
+        8.55
+       ],
+       "max": [
+        11.1,
+        0.25,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_0_4",
+       "kind": "box",
+       "min": [
+        11.14,
+        0.06,
+        8.55
+       ],
+       "max": [
+        11.82,
+        0.25,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_0_5",
+       "kind": "box",
+       "min": [
+        11.86,
+        0.06,
+        8.55
+       ],
+       "max": [
+        12.54,
+        0.25,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_1_0",
+       "kind": "box",
+       "min": [
+        8.62,
+        0.26,
+        8.55
+       ],
+       "max": [
+        9.3,
+        0.45,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_1_1",
+       "kind": "box",
+       "min": [
+        9.34,
+        0.26,
+        8.55
+       ],
+       "max": [
+        10.02,
+        0.45,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_1_2",
+       "kind": "box",
+       "min": [
+        10.06,
+        0.26,
+        8.55
+       ],
+       "max": [
+        10.74,
+        0.45,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_1_3",
+       "kind": "box",
+       "min": [
+        10.78,
+        0.26,
+        8.55
+       ],
+       "max": [
+        11.46,
+        0.45,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_1_4",
+       "kind": "box",
+       "min": [
+        11.5,
+        0.26,
+        8.55
+       ],
+       "max": [
+        12.18,
+        0.45,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_2_0",
+       "kind": "box",
+       "min": [
+        8.26,
+        0.46,
+        8.55
+       ],
+       "max": [
+        8.94,
+        0.65,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_2_1",
+       "kind": "box",
+       "min": [
+        8.98,
+        0.46,
+        8.55
+       ],
+       "max": [
+        9.66,
+        0.65,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_2_2",
+       "kind": "box",
+       "min": [
+        9.7,
+        0.46,
+        8.55
+       ],
+       "max": [
+        10.38,
+        0.65,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_2_3",
+       "kind": "box",
+       "min": [
+        10.42,
+        0.46,
+        8.55
+       ],
+       "max": [
+        11.1,
+        0.65,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_2_4",
+       "kind": "box",
+       "min": [
+        11.14,
+        0.46,
+        8.55
+       ],
+       "max": [
+        11.82,
+        0.65,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_2_5",
+       "kind": "box",
+       "min": [
+        11.86,
+        0.46,
+        8.55
+       ],
+       "max": [
+        12.54,
+        0.65,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_3_0",
+       "kind": "box",
+       "min": [
+        8.62,
+        0.66,
+        8.55
+       ],
+       "max": [
+        9.3,
+        0.85,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_3_1",
+       "kind": "box",
+       "min": [
+        9.34,
+        0.66,
+        8.55
+       ],
+       "max": [
+        10.02,
+        0.85,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_3_2",
+       "kind": "box",
+       "min": [
+        10.06,
+        0.66,
+        8.55
+       ],
+       "max": [
+        10.74,
+        0.85,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_3_3",
+       "kind": "box",
+       "min": [
+        10.78,
+        0.66,
+        8.55
+       ],
+       "max": [
+        11.46,
+        0.85,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_3_4",
+       "kind": "box",
+       "min": [
+        11.5,
+        0.66,
+        8.55
+       ],
+       "max": [
+        12.18,
+        0.85,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "ammunition_bags_deck_run",
+       "kind": "box",
+       "min": [
+        8.26,
+        0.06,
+        8.55
+       ],
+       "max": [
+        12.54,
+        0.86,
+        8.95
+       ],
+       "cell": 3,
+       "lods": [
+        1,
+        2
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "crew_point",
+     "group": "body",
+     "states": [
+      "intact"
+     ],
+     "parts": [
+      {
+       "name": "crew_tent",
+       "kind": "gable",
+       "width": [
+        -12.4,
+        -9.4
+       ],
+       "depth": [
+        -12.5,
+        -9.2
+       ],
+       "heights": [
+        0.06,
+        1.5,
+        2.45
+       ],
+       "cell": 3,
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "tent_door",
+       "kind": "box",
+       "min": [
+        -11.4,
+        0.06,
+        -9.2
+       ],
+       "max": [
+        -10.4,
+        1.55,
+        -9.16
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "radio",
+       "kind": "box",
+       "min": [
+        -9.0,
+        0.06,
+        -11.6
+       ],
+       "max": [
+        -8.2,
+        0.8,
+        -11.0
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0.03
+      },
+      {
+       "name": "radio_mast",
+       "kind": "cylinder",
+       "start": [
+        -8.6,
+        0.8,
+        -11.3
+       ],
+       "end": [
+        -8.6,
+        2.7,
+        -11.3
+       ],
+       "radius": 0.03,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        5,
+        4,
+        4
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "wind_pole",
+       "kind": "cylinder",
+       "start": [
+        -9.0,
+        0,
+        -9.0
+       ],
+       "end": [
+        -9.0,
+        2.95,
+        -9.0
+       ],
+       "radius": 0.06,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        8,
+        5,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "wind_sock_0",
+       "kind": "cylinder",
+       "start": [
+        -8.9,
+        2.63,
+        -9.0
+       ],
+       "end": [
+        -8.4,
+        2.58,
+        -9.0
+       ],
+       "radius": 0.3,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        10,
+        6,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "wind_sock_1",
+       "kind": "cylinder",
+       "start": [
+        -8.4,
+        2.58,
+        -9.0
+       ],
+       "end": [
+        -7.9,
+        2.53,
+        -9.0
+       ],
+       "radius": 0.255,
+       "inner": 0,
+       "cell": 6,
+       "sides": [
+        10,
+        6,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "wind_sock_2",
+       "kind": "cylinder",
+       "start": [
+        -7.9,
+        2.53,
+        -9.0
+       ],
+       "end": [
+        -7.4,
+        2.48,
+        -9.0
+       ],
+       "radius": 0.21,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        10,
+        6,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "wind_sock_3",
+       "kind": "cylinder",
+       "start": [
+        -7.4,
+        2.48,
+        -9.0
+       ],
+       "end": [
+        -6.9,
+        2.43,
+        -9.0
+       ],
+       "radius": 0.16499999999999998,
+       "inner": 0,
+       "cell": 6,
+       "sides": [
+        10,
+        6,
+        4
+       ],
+       "lods": [
+        0,
+        1
+       ]
+      },
+      {
+       "name": "tent_bags_0_0",
+       "kind": "box",
+       "min": [
+        -12.64,
+        0.06,
+        -9.0
+       ],
+       "max": [
+        -11.96,
+        0.25,
+        -8.6
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "tent_bags_0_1",
+       "kind": "box",
+       "min": [
+        -11.92,
+        0.06,
+        -9.0
+       ],
+       "max": [
+        -11.24,
+        0.25,
+        -8.6
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "tent_bags_0_2",
+       "kind": "box",
+       "min": [
+        -11.2,
+        0.06,
+        -9.0
+       ],
+       "max": [
+        -10.52,
+        0.25,
+        -8.6
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "tent_bags_0_3",
+       "kind": "box",
+       "min": [
+        -10.48,
+        0.06,
+        -9.0
+       ],
+       "max": [
+        -9.8,
+        0.25,
+        -8.6
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "tent_bags_1_0",
+       "kind": "box",
+       "min": [
+        -12.28,
+        0.26,
+        -9.0
+       ],
+       "max": [
+        -11.6,
+        0.45,
+        -8.6
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "tent_bags_1_1",
+       "kind": "box",
+       "min": [
+        -11.56,
+        0.26,
+        -9.0
+       ],
+       "max": [
+        -10.88,
+        0.45,
+        -8.6
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "tent_bags_1_2",
+       "kind": "box",
+       "min": [
+        -10.84,
+        0.26,
+        -9.0
+       ],
+       "max": [
+        -10.16,
+        0.45,
+        -8.6
+       ],
+       "cell": 3,
+       "lods": [
+        0
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "tent_bags_run",
+       "kind": "box",
+       "min": [
+        -12.64,
+        0.06,
+        -9.0
+       ],
+       "max": [
+        -9.8,
+        0.46,
+        -8.6
+       ],
+       "cell": 3,
+       "lods": [
+        1,
+        2
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "power_point",
+     "group": "body",
+     "states": [
+      "intact"
+     ],
+     "parts": [
+      {
+       "name": "generator",
+       "kind": "box",
+       "min": [
+        10.2,
+        0.06,
+        -12.2
+       ],
+       "max": [
+        12.3,
+        1.25,
+        -10.8
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0.05
+      },
+      {
+       "name": "generator_grille",
+       "kind": "box",
+       "min": [
+        10.4,
+        0.35,
+        -10.82
+       ],
+       "max": [
+        11.5,
+        0.95,
+        -10.77
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "generator_wheel_0",
+       "kind": "cylinder",
+       "start": [
+        10.7,
+        0.3,
+        -12.3
+       ],
+       "end": [
+        10.7,
+        0.3,
+        -12.2
+       ],
+       "radius": 0.28,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        12,
+        7,
+        5
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "generator_wheel_1",
+       "kind": "cylinder",
+       "start": [
+        11.8,
+        0.3,
+        -12.3
+       ],
+       "end": [
+        11.8,
+        0.3,
+        -12.2
+       ],
+       "radius": 0.28,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        12,
+        7,
+        5
+       ],
+       "lods": [
+        0
+       ]
+      },
+      {
+       "name": "light_mast",
+       "kind": "cylinder",
+       "start": [
+        10.0,
+        0.06,
+        -9.4
+       ],
+       "end": [
+        10.0,
+        2.85,
+        -9.4
+       ],
+       "radius": 0.06,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "light_head",
+       "kind": "box",
+       "min": [
+        9.5,
+        2.6,
+        -9.5
+       ],
+       "max": [
+        10.5,
+        2.88,
+        -9.3
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "light_glass",
+       "kind": "box",
+       "min": [
+        9.56,
+        2.64,
+        -9.3
+       ],
+       "max": [
+        10.44,
+        2.84,
+        -9.27
+       ],
+       "cell": 4,
+       "lods": [
+        0
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "stakes",
+     "group": "body",
+     "states": [
+      "foundation"
+     ],
+     "parts": [
+      {
+       "name": "stake_0",
+       "kind": "cylinder",
+       "start": [
+        -8.9,
+        0.06,
+        -8.9
+       ],
+       "end": [
+        -8.9,
+        2.0,
+        -8.9
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "stake_1",
+       "kind": "cylinder",
+       "start": [
+        8.9,
+        0.06,
+        -8.9
+       ],
+       "end": [
+        8.9,
+        2.0,
+        -8.9
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "stake_2",
+       "kind": "cylinder",
+       "start": [
+        8.9,
+        0.06,
+        8.9
+       ],
+       "end": [
+        8.9,
+        2.0,
+        8.9
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "stake_3",
+       "kind": "cylinder",
+       "start": [
+        -8.9,
+        0.06,
+        8.9
+       ],
+       "end": [
+        -8.9,
+        2.0,
+        8.9
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "rope_0",
+       "kind": "box",
+       "min": [
+        -8.9,
+        1.0,
+        -8.92
+       ],
+       "max": [
+        8.9,
+        1.03,
+        -8.88
+       ],
+       "cell": 10,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "rope_1",
+       "kind": "box",
+       "min": [
+        -8.9,
+        1.0,
+        8.88
+       ],
+       "max": [
+        8.9,
+        1.03,
+        8.92
+       ],
+       "cell": 10,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "soil_heap",
+       "kind": "box",
+       "min": [
+        4.0,
+        0.06,
+        4.0
+       ],
+       "max": [
+        7.5,
+        0.7,
+        7.0
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": 8
+      },
+      {
+       "name": "mat_stack",
+       "kind": "box",
+       "min": [
+        -7.0,
+        0.06,
+        -7.0
+       ],
+       "max": [
+        -4.0,
+        0.7,
+        -4.0
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "loose_mats",
+     "group": "body",
+     "states": [
+      "structural_frame"
+     ],
+     "parts": [
+      {
+       "name": "mat_stack",
+       "kind": "box",
+       "min": [
+        -6.8,
+        0.5,
+        -6.8
+       ],
+       "max": [
+        -3.8,
+        1.15,
+        -3.8
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "mat_stack_1",
+       "kind": "box",
+       "min": [
+        3.4,
+        0.5,
+        3.6
+       ],
+       "max": [
+        6.4,
+        0.95,
+        6.6
+       ],
+       "cell": 9,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "mat_0",
+       "kind": "box",
+       "min": [
+        -7.85,
+        0.5,
+        -1.5
+       ],
+       "max": [
+        -4.8,
+        0.6,
+        1.55
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "mat_1",
+       "kind": "box",
+       "min": [
+        -7.85,
+        0.5,
+        1.66
+       ],
+       "max": [
+        -4.8,
+        0.6,
+        4.71
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "stake",
+       "kind": "cylinder",
+       "start": [
+        8.9,
+        0.06,
+        8.9
+       ],
+       "end": [
+        8.9,
+        2.0,
+        8.9
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 5,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tent_frame",
+     "group": "body",
+     "states": [
+      "partial_shell"
+     ],
+     "parts": [
+      {
+       "name": "tent_pole_0",
+       "kind": "cylinder",
+       "start": [
+        -12.3,
+        0.06,
+        -12.4
+       ],
+       "end": [
+        -12.3,
+        2.3,
+        -12.4
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "tent_pole_1",
+       "kind": "cylinder",
+       "start": [
+        -9.5,
+        0.06,
+        -12.4
+       ],
+       "end": [
+        -9.5,
+        2.3,
+        -12.4
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "tent_pole_2",
+       "kind": "cylinder",
+       "start": [
+        -9.5,
+        0.06,
+        -9.3
+       ],
+       "end": [
+        -9.5,
+        2.3,
+        -9.3
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "tent_pole_3",
+       "kind": "cylinder",
+       "start": [
+        -12.3,
+        0.06,
+        -9.3
+       ],
+       "end": [
+        -12.3,
+        2.3,
+        -9.3
+       ],
+       "radius": 0.05,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        6,
+        4,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "crates",
+       "kind": "box",
+       "min": [
+        8.6,
+        0.06,
+        9.4
+       ],
+       "max": [
+        11.0,
+        1.1,
+        11.4
+       ],
+       "cell": 15,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "mat_stack",
+       "kind": "box",
+       "min": [
+        3.4,
+        0.5,
+        3.6
+       ],
+       "max": [
+        6.4,
+        0.95,
+        6.6
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "closed_section",
+     "group": "body",
+     "states": [
+      "unpowered"
+     ],
+     "parts": [
+      {
+       "name": "barrier",
+       "kind": "box",
+       "min": [
+        -1.5,
+        0.9,
+        7.0
+       ],
+       "max": [
+        1.5,
+        1.08,
+        7.08
+       ],
+       "cell": 5,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "barrier_leg_0",
+       "kind": "box",
+       "min": [
+        -1.36,
+        0.6,
+        6.85
+       ],
+       "max": [
+        -1.24,
+        1.08,
+        7.25
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "barrier_leg_1",
+       "kind": "box",
+       "min": [
+        1.24,
+        0.6,
+        6.85
+       ],
+       "max": [
+        1.36,
+        1.08,
+        7.25
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "lamp_cover",
+       "kind": "box",
+       "min": [
+        9.44,
+        2.56,
+        -9.55
+       ],
+       "max": [
+        10.56,
+        2.92,
+        -9.22
+       ],
+       "cell": 2,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "torn_mats",
+     "group": "body",
+     "states": [
+      "damaged"
+     ],
+     "parts": [
+      {
+       "name": "scar_0",
+       "kind": "cylinder",
+       "start": [
+        3.0,
+        0.6,
+        -2.8
+       ],
+       "end": [
+        3.0,
+        0.63,
+        -2.8
+       ],
+       "radius": 1.8,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        8,
+        8,
+        6
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "scar_1",
+       "kind": "cylinder",
+       "start": [
+        -4.6,
+        0.6,
+        3.6
+       ],
+       "end": [
+        -4.6,
+        0.63,
+        3.6
+       ],
+       "radius": 1.2,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        7,
+        7,
+        6
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "bent_mat",
+       "kind": "box",
+       "min": [
+        2.2,
+        0.62,
+        -3.6
+       ],
+       "max": [
+        4.4,
+        0.8,
+        -2.2
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": 13
+      }
+     ]
+    },
+    {
+     "name": "burnt_mats",
+     "group": "body",
+     "states": [
+      "critical"
+     ],
+     "parts": [
+      {
+       "name": "crater_0",
+       "kind": "cylinder",
+       "start": [
+        3.0,
+        0.6,
+        -2.8
+       ],
+       "end": [
+        3.0,
+        0.64,
+        -2.8
+       ],
+       "radius": 2.6,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        9,
+        9,
+        7
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "crater_1",
+       "kind": "cylinder",
+       "start": [
+        -4.4,
+        0.6,
+        3.4
+       ],
+       "end": [
+        -4.4,
+        0.64,
+        3.4
+       ],
+       "radius": 2.0,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        8,
+        8,
+        6
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "bent_mat_0",
+       "kind": "box",
+       "min": [
+        1.6,
+        0.62,
+        -2.4
+       ],
+       "max": [
+        4.0,
+        0.95,
+        -0.8
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": 17
+      },
+      {
+       "name": "bent_mat_1",
+       "kind": "box",
+       "min": [
+        -5.6,
+        0.62,
+        3.8
+       ],
+       "max": [
+        -3.4,
+        0.88,
+        5.4
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": -9
+      },
+      {
+       "name": "burnt_canvas",
+       "kind": "box",
+       "min": [
+        -12.2,
+        1.55,
+        -12.4
+       ],
+       "max": [
+        -11.0,
+        2.2,
+        -9.3
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "burnt_cover",
+       "kind": "box",
+       "min": [
+        8.8,
+        2.0,
+        9.6
+       ],
+       "max": [
+        11.0,
+        2.05,
+        11.6
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      }
+     ]
+    },
+    {
+     "name": "ruined_field",
+     "group": "body",
+     "states": [
+      "destroyed"
+     ],
+     "parts": [
+      {
+       "name": "ruined_ground",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0,
+        -12.8
+       ],
+       "max": [
+        12.8,
+        0.04,
+        12.8
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_far",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0,
+        -12.8
+       ],
+       "max": [
+        12.8,
+        0.06,
+        12.8
+       ],
+       "cell": 11,
+       "lods": [
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_0_0",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.04,
+        -12.8
+       ],
+       "max": [
+        -7.68,
+        0.06,
+        -7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_0_1",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.04,
+        -7.68
+       ],
+       "max": [
+        -7.68,
+        0.06,
+        -2.56
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_0_2",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.04,
+        -2.56
+       ],
+       "max": [
+        -7.68,
+        0.06,
+        2.56
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_0_3",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.04,
+        2.56
+       ],
+       "max": [
+        -7.68,
+        0.06,
+        7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_0_4",
+       "kind": "box",
+       "min": [
+        -12.8,
+        0.04,
+        7.68
+       ],
+       "max": [
+        -7.68,
+        0.06,
+        12.8
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_1_0",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.04,
+        -12.8
+       ],
+       "max": [
+        -2.56,
+        0.06,
+        -7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_1_1",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.04,
+        -7.68
+       ],
+       "max": [
+        -2.56,
+        0.06,
+        -2.56
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_1_2",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.04,
+        -2.56
+       ],
+       "max": [
+        -2.56,
+        0.06,
+        2.56
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_1_3",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.04,
+        2.56
+       ],
+       "max": [
+        -2.56,
+        0.06,
+        7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_1_4",
+       "kind": "box",
+       "min": [
+        -7.68,
+        0.04,
+        7.68
+       ],
+       "max": [
+        -2.56,
+        0.06,
+        12.8
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_2_0",
+       "kind": "box",
+       "min": [
+        -2.56,
+        0.04,
+        -12.8
+       ],
+       "max": [
+        2.56,
+        0.06,
+        -7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_2_1",
+       "kind": "box",
+       "min": [
+        -2.56,
+        0.04,
+        -7.68
+       ],
+       "max": [
+        2.56,
+        0.06,
+        -2.56
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_2_3",
+       "kind": "box",
+       "min": [
+        -2.56,
+        0.04,
+        2.56
+       ],
+       "max": [
+        2.56,
+        0.06,
+        7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_2_4",
+       "kind": "box",
+       "min": [
+        -2.56,
+        0.04,
+        7.68
+       ],
+       "max": [
+        2.56,
+        0.06,
+        12.8
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_3_0",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.04,
+        -12.8
+       ],
+       "max": [
+        7.68,
+        0.06,
+        -7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_3_1",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.04,
+        -7.68
+       ],
+       "max": [
+        7.68,
+        0.06,
+        -2.56
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_3_2",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.04,
+        -2.56
+       ],
+       "max": [
+        7.68,
+        0.06,
+        2.56
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_3_3",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.04,
+        2.56
+       ],
+       "max": [
+        7.68,
+        0.06,
+        7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_3_4",
+       "kind": "box",
+       "min": [
+        2.56,
+        0.04,
+        7.68
+       ],
+       "max": [
+        7.68,
+        0.06,
+        12.8
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_4_0",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.04,
+        -12.8
+       ],
+       "max": [
+        12.8,
+        0.06,
+        -7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_4_1",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.04,
+        -7.68
+       ],
+       "max": [
+        12.8,
+        0.06,
+        -2.56
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_4_2",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.04,
+        -2.56
+       ],
+       "max": [
+        12.8,
+        0.06,
+        2.56
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_4_3",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.04,
+        2.56
+       ],
+       "max": [
+        12.8,
+        0.06,
+        7.68
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_ground_4_4",
+       "kind": "box",
+       "min": [
+        7.68,
+        0.04,
+        7.68
+       ],
+       "max": [
+        12.8,
+        0.06,
+        12.8
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "ruined_bank",
+       "kind": "box",
+       "min": [
+        -8.5,
+        0.06,
+        -8.5
+       ],
+       "max": [
+        8.5,
+        0.4,
+        8.5
+       ],
+       "cell": 11,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "main_crater",
+       "kind": "cylinder",
+       "start": [
+        0.8,
+        0.4,
+        -0.6
+       ],
+       "end": [
+        0.8,
+        0.43,
+        -0.6
+       ],
+       "radius": 4.6,
+       "inner": 0,
+       "cell": 7,
+       "sides": [
+        13,
+        11,
+        8
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "crater_soil",
+       "kind": "cylinder",
+       "start": [
+        0.8,
+        0.43,
+        -0.6
+       ],
+       "end": [
+        0.8,
+        0.46,
+        -0.6
+       ],
+       "radius": 3.0,
+       "inner": 0,
+       "cell": 11,
+       "sides": [
+        11,
+        9,
+        7
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "loose_mat_0",
+       "kind": "box",
+       "min": [
+        3.8,
+        0.4,
+        3.4
+       ],
+       "max": [
+        6.6,
+        0.7,
+        6.2
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": 24
+      },
+      {
+       "name": "loose_mat_1",
+       "kind": "box",
+       "min": [
+        -7.0,
+        0.4,
+        3.0
+       ],
+       "max": [
+        -4.2,
+        0.62,
+        5.8
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": -31
+      },
+      {
+       "name": "loose_mat_2",
+       "kind": "box",
+       "min": [
+        -6.4,
+        0.4,
+        -6.8
+       ],
+       "max": [
+        -3.6,
+        0.75,
+        -4.0
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": 12
+      },
+      {
+       "name": "loose_mat_3",
+       "kind": "box",
+       "min": [
+        4.4,
+        0.4,
+        -6.4
+       ],
+       "max": [
+        7.2,
+        0.6,
+        -3.6
+       ],
+       "cell": 8,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": -18
+      },
+      {
+       "name": "loose_mat_4",
+       "kind": "box",
+       "min": [
+        -1.4,
+        0.4,
+        4.8
+       ],
+       "max": [
+        1.4,
+        0.66,
+        7.6
+       ],
+       "cell": 1,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0,
+       "yaw": 38
+      },
+      {
+       "name": "burst_bags",
+       "kind": "box",
+       "min": [
+        -12.2,
+        0.06,
+        9.6
+       ],
+       "max": [
+        -7.8,
+        0.3,
+        12.1
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "burnt_crates",
+       "kind": "box",
+       "min": [
+        8.6,
+        0.06,
+        9.5
+       ],
+       "max": [
+        11.4,
+        0.75,
+        11.3
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "fallen_canvas",
+       "kind": "box",
+       "min": [
+        -12.4,
+        0.06,
+        -12.4
+       ],
+       "max": [
+        -9.4,
+        0.45,
+        -9.4
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      },
+      {
+       "name": "bent_pole",
+       "kind": "cylinder",
+       "start": [
+        -9.0,
+        0.06,
+        -9.0
+       ],
+       "end": [
+        -8.2,
+        2.0,
+        -8.6
+       ],
+       "radius": 0.06,
+       "inner": 0,
+       "cell": 1,
+       "sides": [
+        6,
+        5,
+        4
+       ],
+       "lods": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "name": "generator_ruin",
+       "kind": "box",
+       "min": [
+        10.2,
+        0.06,
+        -12.2
+       ],
+       "max": [
+        12.3,
+        0.85,
+        -10.8
+       ],
+       "cell": 7,
+       "lods": [
+        0,
+        1,
+        2
+       ],
+       "bevel": 0
+      }
+     ]
+    }
+   ],
+   "motion": {}
+  }
+ }
+}

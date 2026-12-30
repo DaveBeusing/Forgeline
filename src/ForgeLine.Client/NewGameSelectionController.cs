@@ -121,6 +121,10 @@ internal sealed class NewGameSelectionController : IDisposable
             if (input.WasKeyPressed(PlatformKey.Up)) _model.MoveScenario(-1);
             if (input.WasKeyPressed(PlatformKey.Down)) _model.MoveScenario(1);
         }
+        if (generated && pointerPressed && input.HasPointerPosition)
+            for (int group = 0; group < NewGameModel.Groups.Count; group++)
+                if (layout.Geometry.SettingsTab(group).Contains(input.PointerPosition.X, input.PointerPosition.Y))
+                { _model.FocusGroup(group); SelectAll = true; return null; }
         int direction = input.WasKeyPressed(PlatformKey.Left) ? -1 : input.WasKeyPressed(PlatformKey.Right) ? 1 : 0;
         if (direction != 0) Adjust(direction);
         if (pointerPressed && input.HasPointerPosition &&
@@ -128,7 +132,7 @@ internal sealed class NewGameSelectionController : IDisposable
         {
             _model.FocusRow(row + _model.VisibleStart); SelectAll = true;
             int adjust = layout.Geometry.Decrease(row).Contains(input.PointerPosition.X, input.PointerPosition.Y) ? -1 : 1;
-            if (_model.FocusedRow == _model.MapKindRow || _model.FocusedRow == _model.DaylightRow || generated && _model.FocusedRow is >= NewGameModel.FirstChoiceRow and <= NewGameModel.LastChoiceRow or NewGameModel.FavoriteRow && generated) Adjust(adjust);
+            if (_model.FocusedRow == _model.MapKindRow || _model.FocusedRow == _model.DaylightRow || _model.FocusedRow == _model.CommanderRow || _model.FocusedRow == _model.MatchTypeRow || generated && _model.FocusedRow is >= NewGameModel.FirstChoiceRow and <= NewGameModel.LastChoiceRow or NewGameModel.FavoriteRow && generated) Adjust(adjust);
             else if (!generated && _model.FocusedRow == 0) _model.MoveScenario(adjust);
             else if (!generated && _model.FocusedRow == _model.SeedRow &&
                 (layout.Geometry.Decrease(row).Contains(input.PointerPosition.X, input.PointerPosition.Y) ||
@@ -167,6 +171,8 @@ internal sealed class NewGameSelectionController : IDisposable
             SelectAll = true;
         }
         else if (_model.FocusedRow == _model.DaylightRow) _model.AdjustDaylight(direction);
+        else if (_model.FocusedRow == _model.CommanderRow) _model.AdjustCommander(direction);
+        else if (_model.FocusedRow == _model.MatchTypeRow) _model.AdjustMatchType(direction);
         else if (_model.MapKind == SkirmishMapKind.Authored)
         {
             ulong seed = _model.Configuration.Seed;
@@ -235,15 +241,19 @@ internal sealed class NewGameSelectionController : IDisposable
             SelectAll = true;
         }
     }
+    private OpponentCommanderId Commander(ulong seed) => _model.Configuration.Commander ?? OpponentCommanders.Draw(seed);
+
     internal ClientSessionRequest? Primary()
     {
         if (Busy) return null;
         if (_model.MapKind == SkirmishMapKind.Authored)
-            return _model.CanStartSelectedScenario ? ClientSessionRequest.NewGame(_model.Configuration.Seed, _model.SelectedScenario.Key) with { Daylight = _model.Configuration.Daylight } : null;
+            return _model.CanStartSelectedScenario ? ClientSessionRequest.NewGame(_model.Configuration.Seed, _model.SelectedScenario.Key) with
+                { Daylight = _model.Configuration.Daylight, Commander = Commander(_model.Configuration.Seed), PointGoal = _model.Configuration.PointGoal, HoldTheLine = _model.Configuration.HoldTheLine } : null;
         if (!_model.Generated.TryCreateRecipe(out var recipe)) { _model.Generated.Notify(SeededSkirmishText.Get("SeedError")); return null; }
         if (_model.Generated.Ready && _prepared is not null && _recipe == recipe)
             return ClientSessionRequest.NewGame(recipe!.Terrain.Generation.Seed, _prepared.CompositionKey) with
-            { Identity = _prepared.CreateComposition().Identity, GeneratedManifestSha256 = _prepared.ManifestSha256, Daylight = _model.Configuration.Daylight };
+            { Identity = _prepared.CreateComposition().Identity, GeneratedManifestSha256 = _prepared.ManifestSha256,
+                Daylight = _model.Configuration.Daylight, Commander = Commander(recipe.Terrain.Generation.Seed), PointGoal = _model.Configuration.PointGoal, HoldTheLine = _model.Configuration.HoldTheLine };
         _recipe = recipe; _prepared = null;
         SaveSettings();
         _model.Generated.Begin();
@@ -252,7 +262,7 @@ internal sealed class NewGameSelectionController : IDisposable
             report(new(ClientSessionLoadPhase.ScenarioAssembly));
             var package = (_prepare ?? _maps.Prepare)(recipe!, () => report(new(ClientSessionLoadPhase.HashVerification)), token);
             token.ThrowIfCancellationRequested();
-            return new PreparedGeneratedMap(package, GeneratedMapPreview.Create(package, token));
+            return new PreparedGeneratedMap(package, GeneratedMapPreview.Create(package, token, _maps.Assets));
         });
         return null;
     }

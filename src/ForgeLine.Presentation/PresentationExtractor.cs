@@ -296,6 +296,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.Racks = MissileRackSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
         frame.Marks = TargetMarkSnapshot.Capture(extraction.Scenario.Intelligence, extraction.Player);
         frame.Strikes = StrikeSnapshot.Capture(context.Entities, extraction.Player, entity => IsVisibleToViewer(context.Entities, entity));
+        frame.Helipads = HelipadText.Capture(context.Entities, extraction.Player);
         frame.Jamming = JammingSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities, entity => IsVisibleToViewer(context.Entities, entity));
         frame.Care = CareSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Ranks = RankSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
@@ -423,6 +424,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Marks = frame.Marks,
             Strikes = frame.Strikes,
             Jamming = frame.Jamming,
+            Helipads = frame.Helipads,
             Ranks = frame.Ranks,
             Crew = frame.Crew,
             Aim = frame.Aim,
@@ -1167,7 +1169,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             scenario.Services.BuildingDefinitions,
             context.Tick,
             scenario.Simulation.Clock.TicksPerSecond);
-        return experience with { Selection = PlayerTacticalProtection.Attach(context.Entities,
+        return experience with { FrontLine = scenario.FrontLine?.Capture(), HoldTheLine = scenario.HoldTheLine?.Capture(), Selection = PlayerTacticalProtection.Attach(context.Entities,
             extraction.Player, experience.Selection, scenario.Services.Cover) };
     }
 

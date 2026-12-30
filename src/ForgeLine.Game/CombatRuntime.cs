@@ -74,6 +74,8 @@ public sealed class CombatRuntime
 
     private readonly List<UnitServiceRecord> _lost = [];
 
+    internal MatchHistoryRecorder? History { get; init; }
+
     /// <summary>The best units that each side has lost, for the report after the match.</summary>
     public IReadOnlyList<UnitServiceRecord> LostUnits => _lost;
 

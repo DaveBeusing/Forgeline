@@ -131,7 +131,7 @@ public sealed class FortificationRouteCheck
                 _planned.Add(z * grid.Width + x);
     }
 
-    private static bool CrossesRoad(LogisticsNetwork roads, in AxisAlignedBounds bounds)
+    internal static bool CrossesRoad(LogisticsNetwork roads, in AxisAlignedBounds bounds)
     {
         var margin = new Vector3(RoadHalfWidthMeters, 0, RoadHalfWidthMeters);
         var lane = new AxisAlignedBounds(bounds.Minimum - margin, bounds.Maximum + margin);

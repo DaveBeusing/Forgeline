@@ -479,7 +479,7 @@ def main():
     for member in enum_members('src/ForgeLine.UI/FrontendInteraction.cs','FrontendSettingsField'):
         role='utility.audio' if member.startswith(('UiSound', 'WorldSound', 'MasterSound', 'AlertSound', 'AmbienceSound')) else 'utility.bindings' if member.startswith('Binding') else 'utility.info' if member=='Onboarding' else 'utility.general' if member in ('CameraSpeed','ZoomToPointer','CameraSmoothing','NormalSpeedOnAlert','EdgeScroll','ReducedUiMotion','TooltipDelay') else 'utility.display'
         bindings.append({'domain':'FrontendSettingsField','member':member,'role':role,'availability':'runtime_required','dynamicLabelRequired':True})
-    for identity,role in [(1,'building_role.processing'),(2,'unit_role.logistics'),(3,'unit_role.armor'),(4,'unit_role.reconnaissance'),(5,'unit_role.drone'),(7,'unit_role.assault_tank')]:
+    for identity,role in [(1,'building_role.processing'),(2,'unit_role.logistics'),(3,'unit_role.armor'),(4,'unit_role.reconnaissance'),(5,'unit_role.drone'),(6,'building_role.factory'),(7,'unit_role.assault_tank')]:
         bindings.append({'domain':'TechnologyId','member':str(identity),'role':role,'availability':'runtime_required','dynamicLabelRequired':True})
     catalog={'schemaVersion':1,'purpose':'ui-artwork-authoring-contract','baseSkinCatalog':'../skin.catalog.json',
              'runtimeLoader':'none; ordinary texture compiler definitions only','reviewStatus':'pending_human_review',
@@ -501,6 +501,8 @@ def main():
                                       {'domain':'BuildingId','member':'19','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'BuildingId','member':'20','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'BuildingId','member':'21','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'BuildingId','member':'22','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'BuildingId','member':'23','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'8','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'9','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'11','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},

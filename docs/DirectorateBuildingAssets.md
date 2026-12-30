@@ -70,6 +70,8 @@ The first visual baseline intentionally uses compact modular geometry. Stable as
 | Minefield | `building.directorate.minefield` | discs in loosened earth |
 | Bunker | `building.directorate.bunker` | thick concrete, slits to the front and both sides ahead, soil on the roof, a door behind |
 | Aid Station | `building.directorate.aid_station` | two tents with a pale cross on olive cloth, awning with stretchers, supply module, sandbags |
+| Helipad | `building.directorate.helipad` | round raised deck with ring and H on concrete, control room, fuel tanks, repair shed |
+| Field Helipad | `building.directorate.field_helipad` | square of metal plates with an H on gravel, fuel bags, tent, awning |
 
 The existing gameplay `BuildingId` values and building-definition keys remain authoritative. The presentation catalog maps those IDs to stable Directorate runtime assets rather than creating a second gameplay roster.
 
@@ -336,6 +338,23 @@ python build/Author-OperationalBuildings.py --recipe assets/source/buildings/dir
 ```
 
 The gun of the weapon position uses the existing `turretYaw` and `cannon` motions. `BuildingFeaturePresentationMetadata.AimYawRadians` carries its direction from a completed tick, and the muzzle flash starts at the end of the barrel. Only LOD0 turns. From 220 m on the gun points to the front of the position. On the minimap trenches, walls, wire, traps and mines are small marks, so that a long line does not look like a row of buildings.
+
+## Landing pad geometry
+
+![Both pads under construction, ready, badly damaged and destroyed](evidence/helipad/states.jpg)
+
+`authoring/helipads.kit.json` contains the Helipad and the Field Helipad with three LODs and seven state meshes each. The parts are authored in metres, as for the field defences. The deck is 0.6 m above the ground, which has to match `Helipad.DeckMeters`, because helicopters stand on it.
+
+| Model | LOD0 | LOD1 | LOD2 |
+| --- | ---: | ---: | ---: |
+| Helipad | 4,924 triangles | 2,224 | 912 |
+| Field Helipad | 6,212 triangles | 1,316 | 352 |
+
+```powershell
+python build/Author-OperationalBuildings.py --recipe assets/source/buildings/directorate/authoring/helipads.kit.json --output assets/source/buildings/directorate/sources/helipads --update-metadata
+```
+
+The reference scenes `Helipads`, `HelipadStates` and `FieldHelipadStates` show them.
 
 ## Industrial production geometry
 

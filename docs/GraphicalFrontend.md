@@ -47,6 +47,31 @@ Slider/toggle visuals use the existing keyboard and +/- adjustments; they add no
 drag/click targets or input binding. Choice/binding shells retain the same editing
 workflow rather than inventing a second dropdown or rebinding controller.
 
+## Command post pages
+
+Every page carries a short code beside its title, like the panels of the HUD.
+
+| Page | Code | Beside the rows |
+| --- | --- | --- |
+| Main menu | CMD | the save that Continue opens: map, playing time, date, units, buildings, losses |
+| New Game (operation order) | OPO | the map as a military sheet with grid, bases and deposits, and the situation: size, climate, crossings, houses, deposits, forces, enemy, light and goal |
+| Load Game | REC | the map and the situation of the selected save |
+| Loading | LDG | the steps with their state, the map and one unit with its real numbers and a tip |
+| Settings, Controls, Credits, Pause | SET, KEY, INF, HLD | nothing |
+
+Before and after, both at 1920 x 1080:
+
+![New Game before](evidence/command-post/new-before.jpg)
+![New Game after](evidence/command-post/new-after.jpg)
+
+[All pages before](evidence/command-post/pages-before.jpg) · [all pages after](evidence/command-post/pages-after.jpg) · [German](evidence/command-post/pages-german.jpg) · [720p at 100 % and 200 %, and 4K](evidence/command-post/pages-scales.jpg)
+
+`FrontendPanelView` holds a side panel with its lines and its map. `ClientMapSheets` paints a map once on a background thread and keeps the last six. Until a sheet is ready, or if a map cannot be read, the rows work without it. The sheet is the [situation map](ActionableAlertsAndStrategicMap.md) without units, drawn by the same `MapChart`.
+
+A save carries `Summary` with units, buildings and losses for the list. It is optional and only for display: older saves show only what is known about them, and loading never uses it.
+
+**Languages:** the adapter keeps English labels. `HudText.Menu` finds the words for a label in the HUD text table under `Menu.<label>`, with `#` for a number. A label without an entry stays as it is, so names of maps and saves are never changed. `CommandPostPageTests` checks that no fixed text lacks German words.
+
 ## Geometry, input and live state
 
 Drawing and input continue consuming the same published `FrontendGeometry`.

@@ -21,6 +21,7 @@ public sealed partial class GameplayProgressJournal : ISimulationTickObserver, I
 {
     // Simulation-owned subscribers retain bounded facts; display only after OnTickCompleted.
     internal event Action<GameplayProgressEvent>? Recorded;
+    internal MatchHistoryRecorder? History { get; set; }
     private readonly EntityRegistry _entities;
     private readonly SimulationSessionId _session;
     private readonly Dictionary<EntityId, double> _productionTotals = [];
@@ -99,6 +100,7 @@ public sealed partial class GameplayProgressJournal : ISimulationTickObserver, I
 
     public void OnExtracted(in ResourceExtractionResult result)
     {
+        History?.RecordExtraction(result.Extractor, result.Quantity);
         if (_entities.TryGetComponent(result.Extractor, out ControllableEntity owner))
             Record(result.Tick, owner.Owner, GameplayProgressKind.Extraction, result.Extractor, result.Deposit,
                 result.Extractor, result.Tick.Value, result.ResourceId, result.Quantity);

@@ -28,6 +28,7 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
     private FrontendMenuBackground? _background;
     private UiSkinResources? _skinResources;
     private UiSkinBatch? _skin;
+    private MapChartLayer? _chart;
     public UiSkinDiagnostics SkinDiagnostics => _skin?.Diagnostics ?? default;
 
     public FrontendOverlayRenderer(IGraphicsDevice graphics)
@@ -254,6 +255,7 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
         foreach (IGraphicsBuffer buffer in _vertexBuffers.Values) buffer.Dispose();
         _vertexBuffers.Clear();
         _skin?.Dispose();
+        _chart?.Dispose();
         _skinResources?.Dispose();
         _background?.Dispose();
         _text.Dispose();

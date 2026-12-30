@@ -12,6 +12,10 @@
 <data name="Bonuses" xml:space="preserve"><value>RELOAD -{0:0}% / RECOVERY +{1:0}% / SIGHT +{2:0}%</value></data>
 <data name="Report" xml:space="preserve"><value>{0}: {1} / {2} / DESTROYED {3} / DAMAGE {4:0} / SURVIVED {5:0}</value></data>
 <data name="Own" xml:space="preserve"><value>OWN</value></data>
+<data name="CommanderHammer" xml:space="preserve"><value>ENEMY COMMANDER HAMMER</value></data>
+<data name="CommanderFox" xml:space="preserve"><value>ENEMY COMMANDER FOX</value></data>
+<data name="CommanderWall" xml:space="preserve"><value>ENEMY COMMANDER WALL</value></data>
+<data name="CommanderForeman" xml:space="preserve"><value>ENEMY COMMANDER FOREMAN</value></data>
 <data name="Enemy" xml:space="preserve"><value>ENEMY</value></data>
 <data name="Lost" xml:space="preserve"><value> / LOST</value></data>
 </root>

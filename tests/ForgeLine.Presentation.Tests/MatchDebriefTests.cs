@@ -124,6 +124,94 @@ public sealed class MatchDebriefTests
         Assert.True(renderer.LastPanelTextSize>=14);
     }
 
+    [Theory]
+    [InlineData(1280,720,96u,.75f)] [InlineData(1280,720,192u,2f)] [InlineData(1920,1080,96u,2f)] [InlineData(3840,2160,192u,1f)] [InlineData(3440,1440,96u,1f)]
+    public void TheReportFitsTheScreenWithReadableLettersAndSeparateKeys(int width,int height,uint dpi,float scale)
+    {
+        var layout=GameplayHudLayout.Create(width,height,dpi,scale);var panel=MatchDebriefLayout.Panel(layout,true);
+        Assert.InRange(panel.X,0,width);Assert.InRange(panel.Right,1,width);Assert.InRange(panel.Y,0,height);Assert.InRange(panel.Bottom,1,height);
+        Assert.True(14*MatchDebriefLayout.Scale(layout,true)>=14);
+        HudRect[] keys=[..MatchDebriefLayout.ReportOrder.Select(index=>MatchDebriefLayout.Control(layout,index,true))];
+        Assert.All(keys,key=>Assert.True(key.X>=panel.X && key.Right<=panel.Right && key.Bottom<=panel.Bottom && key.Height>=24));
+        for(int i=1;i<keys.Length;i++)Assert.True(keys[i].X>=keys[i-1].Right);
+    }
+
+    [Fact]
+    public void AReportOpensWithTheCourseAndTheListOfEventsIsOneKeyAway()
+    {
+        var controller=new MatchDebriefController();var input=new InputState();var layout=GameplayHudLayout.Create(1600,900,96);
+        var snapshot=Snapshot(WithCourse());controller.Update(input,snapshot,layout);
+        Assert.True(controller.View.ShowsReport(controller.View.Resolve(snapshot)));
+        Click(MatchDebriefLayout.Control(layout,8,true));Assert.True(controller.View.Log);
+        // The rows of the list only take input while the list is shown.
+        Click(MatchDebriefLayout.Control(layout,10));Assert.Equal(0,controller.View.Selected);
+        Click(MatchDebriefLayout.Control(layout,8));Assert.False(controller.View.Log);
+        // Tab reaches every key of the report, and Return is chosen first.
+        controller=new();controller.Update(input,snapshot,layout);Assert.Equal(0,controller.View.Focus);
+        var seen=new List<int>();
+        for(int i=0;i<MatchDebriefLayout.ReportOrder.Length;i++){seen.Add(controller.View.Focus);Key(PlatformKey.Tab);}
+        Assert.Equal(MatchDebriefLayout.ReportOrder,seen);Assert.Equal(0,controller.View.Focus);
+        // An older report has no course.
+        Assert.False(new MatchDebriefView(true,new(9)).ShowsReport(Report()));
+
+        void Click(HudRect rect)
+        {
+            Edge(input,PlatformInputEventKind.MouseButtonDown,rect);controller.Update(input,snapshot,layout);
+            Edge(input,PlatformInputEventKind.MouseButtonUp,rect);controller.Update(input,snapshot,layout);
+        }
+        void Key(PlatformKey key)
+        {
+            input.BeginFrame();input.Apply(PlatformInputEvent.KeyChanged(PlatformInputEventKind.KeyDown,key));controller.Update(input,snapshot,layout);
+            input.BeginFrame();input.Apply(PlatformInputEvent.KeyChanged(PlatformInputEventKind.KeyUp,key));controller.Update(input,snapshot,layout);
+        }
+    }
+
+    [Theory]
+    [InlineData("en")] [InlineData("de")]
+    public void TheReportNamesAtLeastThreeReasonsInWholeSentencesAndIsDrawnWithoutWarmAllocation(string language)
+    {
+        var before=System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture=System.Globalization.CultureInfo.GetCultureInfo(language);
+            var words=new MatchReportText(WithCourse());
+            Assert.InRange(words.Reasons.Length,3,4);
+            Assert.All(words.Reasons,reason=>{Assert.EndsWith(".",reason,StringComparison.Ordinal);Assert.DoesNotContain("{",reason,StringComparison.Ordinal);Assert.DoesNotContain("Debrief.",reason,StringComparison.Ordinal);});
+            Assert.All(words.Losses.Concat(words.Economy),pair=>Assert.DoesNotContain("Debrief.",pair.Name,StringComparison.Ordinal));
+            Assert.Equal("C2",words.Battles[0].Place);
+            var snapshot=Snapshot(WithCourse());var layout=GameplayHudLayout.Create(1600,900,96);
+            var ux=default(PreAlphaUxView) with {Debrief=new(true,new(9))};
+            var context=new GameplayHudRenderContext(new SelectionOverlayRenderingTests.RecordingContext{Width=1600,Height=900},new RtsCamera(),snapshot,default,RtsInformationLayerView.Empty,
+                default,default,default,CombatGroupOverviewView.Empty,ux,layout,96,1,null);
+            using var device=new RetainedDevice();using var renderer=new OperationsHudSurface(device);
+            for(int i=0;i<128;i++)renderer.Render(context);
+            Assert.Equal(0,OperationsTests.LowestAllocation(()=>{for(int i=0;i<256;i++)renderer.Render(context);}));
+            Assert.InRange(renderer.LastRenderedVertexCount,1,OperationsHudSurface.MaxVertices);
+        }
+        finally{System.Globalization.CultureInfo.CurrentUICulture=before;}
+    }
+
+    [Theory]
+    [InlineData(MatchDebriefReason.PointGoalReached,MatchDebriefOutcome.Victory,"You reached the point goal after 0:06: 500 to 320.")]
+    [InlineData(MatchDebriefReason.PointGoalReached,MatchDebriefOutcome.Defeat,"The enemy reached the point goal after 0:06: 500 to 320.")]
+    [InlineData(MatchDebriefReason.TownHeld,MatchDebriefOutcome.Victory,"The town held against every attack for 0:06. Rating: 4 of 5.")]
+    [InlineData(MatchDebriefReason.TownLost,MatchDebriefOutcome.Defeat,"The town fell after 0:06.")]
+    public void EveryMatchTypeHasItsOwnEnding(MatchDebriefReason reason,MatchDebriefOutcome outcome,string expected)
+    {
+        var words=new MatchReportText(WithCourse(reason,outcome,reason==MatchDebriefReason.TownHeld?4:0));
+        Assert.Equal(expected,words.Reasons[0]);
+        Assert.NotEmpty(words.Commander);
+    }
+
+    private static MatchDebriefSummary WithCourse(MatchDebriefReason reason=MatchDebriefReason.CommandCoreDestroyed,MatchDebriefOutcome outcome=MatchDebriefOutcome.Victory,int rating=0)
+    {
+        var plain=Report();
+        return new(MatchDebriefSummary.CurrentSchemaVersion,plain.SessionId,plain.Player,plain.Scenario,20,0,120,120,outcome,reason,false,plain.Events,
+            history:new(1000,800,[new(0,500,500),new(60,520,300),new(120,510,40)],[new(MatchForceKind.Infantry,1,4),new(MatchForceKind.Buildings,0,2)],
+                [new(40,80,250,150,1,6,100,900)],new(8,3,1200,.1,.2,0),new(4,2,700,.4,.5,.3)))
+            {TownRating=rating,EnemyCommander=OpponentCommanderId.Fox,Front=[new(100,2,1,outcome==MatchDebriefOutcome.Victory?500:320,outcome==MatchDebriefOutcome.Victory?320:500)]};
+    }
+
     internal static MatchDebriefSummary Report(ulong session=9,ulong player=1,MatchDebriefOutcome outcome=MatchDebriefOutcome.Victory)=>
         new(1,session,player,"fixture",20,0,120,120,outcome,MatchDebriefReason.CommandCoreDestroyed,false,
         [new(20,MatchDebriefEventKind.WorkBlocked,1,"Production facility",null,MatchDebriefEvidence.First),

@@ -156,7 +156,7 @@ public sealed class BuildingLogisticsRegistrationSystem
         bool hasProduction =
             entities.HasComponent<ProductionFacility>(entity);
         bool hasUnitProduction =
-            entities.HasComponent<UnitProductionFacility>(entity);
+            entities.HasComponent<UnitProductionFacility>(entity) || entities.HasComponent<Helipad>(entity);
         bool hasCommandStorage =
             entities.TryGetComponent(
                 entity,

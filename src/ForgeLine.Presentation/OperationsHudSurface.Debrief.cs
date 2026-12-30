@@ -16,8 +16,27 @@ internal sealed partial class OperationsHudSurface
         return _unitLines;
     }
 
+    // Words for lines that are put together anew in every frame.
+    private readonly Dictionary<string,string> _logWords=new(StringComparer.Ordinal);
+    private System.Globalization.CultureInfo? _logCulture;
+    private ReadOnlySpan<char> LogWords(ReadOnlySpan<char> text)
+    {
+        var culture=System.Globalization.CultureInfo.CurrentUICulture;
+        if(!ReferenceEquals(culture,_logCulture) || _logWords.Count>256){_logCulture=culture;_logWords.Clear();}
+        if(_logWords.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(text,out string? words))return words;
+        string label=text.ToString();return _logWords[label]=string.Join(" / ",label.Split(" / ").Select(LogPart));
+    }
+    private static string LogPart(string part)
+    {
+        string words=HudText.Menu(part);if(!ReferenceEquals(words,part) && words!=part)return words;
+        // Goods and units have their words in the interface. An amount can follow.
+        int space=part.LastIndexOf(' ');string amount=space>0 && char.IsAsciiDigit(part[^1])?part[space..]:"";
+        return HudText.Get(part[..^amount.Length]) is {Length:>0} name?name+amount:part;
+    }
+
     private void RenderDebrief(in GameplayHudRenderContext context,in MatchDebriefView view)
     {
+        if(view.Resolve(context.Snapshot) is { } shown && view.ShowsReport(shown)){RenderReport(context,view,shown);return;}
         _bounds=MatchDebriefLayout.Panel(context.Layout);_scale=MatchDebriefLayout.Scale(context.Layout);
         if(_bounds.IsEmpty || _scale<=0)return;
         var panel=_bounds;_panelOpacity=1;_panelText=true;LastPanelTextSize=MathF.Max(14,14*_scale);
@@ -27,6 +46,7 @@ internal sealed partial class OperationsHudSurface
         var units=UnitLines(report);
         Span<char> text=stackalloc char[256];var b=new OperationsTextBuilder(text);
         b.Append(PlayerSystemHudModel.ResolveMatchResultLabel(experience.MatchStatus));b.Append(" / AFTER ACTION");
+        if(report is {EnemyCommander:not OpponentCommanderId.None}){b.Append(" / ");b.Append(RankText.EnemyCommander(report.EnemyCommander));}
         DebriefLine(panel,8,b.Written,true);
         b=new(text);b.Append(view.SavedReport is null?"CURRENT FIRST/LATEST":"SAVED FIRST/LATEST");
         if(report is not null)
@@ -36,7 +56,9 @@ internal sealed partial class OperationsHudSurface
         }
         else b.Append(" / EVIDENCE UNAVAILABLE");
         DebriefLine(panel,34,b.Written);
-        DebriefLine(panel,62,string.IsNullOrEmpty(view.Feedback)?ReasonText(report?.Reason??MatchDebriefReason.Unknown):view.Feedback);
+        b=new(text);b.Append(string.IsNullOrEmpty(view.Feedback)?ReasonText(report?.Reason??MatchDebriefReason.Unknown):view.Feedback);
+        if(string.IsNullOrEmpty(view.Feedback) && report is {TownRating:>0}){b.Append(" / RATING ");b.Number(report.TownRating,"0");b.Append(" OF 5");}
+        DebriefLine(panel,62,b.Written);
         DebriefControl(context.Layout,view,2,CategoryText(view.Filter));
         b=new(text);b.Append("PAGE ");b.Number(Math.Max(0,view.Page)+1,"0");b.Append(" / NEXT");
         DebriefControl(context.Layout,view,3,b.Written,report is not null);
@@ -51,6 +73,13 @@ internal sealed partial class OperationsHudSurface
                 if(item.Quantity is { } quantity){b.Append(" ");b.Number(quantity,"0.##");}
             }
             else if(view.Filter==MatchDebriefCategory.Forces && row<units.Length)b.Append(units[row]);
+            // The result itself takes the first row. The course of the front follows, newest last.
+            else if(view.Filter==MatchDebriefCategory.Result && report?.Front is { } front && FrontRow(report,view,row) is >=0 and var moment && moment<front.Count)
+            {
+                var item=front[moment];b.Number((item.Tick-report.StartedAtTick)/(double)report.TickRate/60,"0");b.Append(" MIN / SECTORS ");
+                b.Number(item.OwnSectors,"0");b.Append(" : ");b.Number(item.EnemySectors,"0");b.Append(" / POINTS ");
+                b.Number(item.OwnPoints,"0");b.Append(" : ");b.Number(item.EnemyPoints,"0");
+            }
             else if(row==0)b.Append(report is null?"TIMELINE UNAVAILABLE":"NO RECORDED EVENTS FOR THIS FILTER");
             DebriefControl(context.Layout,view,10+row,b.Written,index>=0,index==view.Selected && index>=0);
         }
@@ -84,19 +113,26 @@ internal sealed partial class OperationsHudSurface
         DebriefControl(context.Layout,view,7,"CURRENT");
         DebriefControl(context.Layout,view,0,"RETURN TO MENU / ESC");
         DebriefControl(context.Layout,view,1,"RESTART / R");
+        if(report?.History is not null)DebriefControl(context.Layout,view,8,"BACK TO THE REPORT");
         _bounds=panel;
     }
-    private void DebriefControl(in GameplayHudLayout layout,in MatchDebriefView view,int index,ReadOnlySpan<char> label,bool enabled=true,bool selected=false)
+    private void DebriefControl(in GameplayHudLayout layout,in MatchDebriefView view,int index,ReadOnlySpan<char> label,bool enabled=true,bool selected=false,bool report=false)
     {
-        var previous=_bounds;_bounds=MatchDebriefLayout.Control(layout,index);_line=0;
+        var previous=_bounds;_bounds=MatchDebriefLayout.Control(layout,index,report);_line=0;
         if(!_skin.Panel(_bounds,"control.button_compact",.85f))Quad(_bounds,(selected?GameplayHudVisualStyle.PanelSelected:GameplayHudVisualStyle.PanelRaised) with {W=.85f});
         if(selected && _skin.Ready)Quad(new(_bounds.X+_scale,_bounds.Y+_scale,_bounds.Width-2*_scale,_bounds.Height-2*_scale),GameplayHudVisualStyle.Focus);
         else if(selected)Quad(Rail(_bounds),GameplayHudVisualStyle.Focus);
         else if(view.Focus==index)FocusFrame(_bounds);
-        _inverse=selected && _skin.Ready;Line(label,enabled);_inverse=false;_bounds=previous;
+        _inverse=selected && _skin.Ready;Line(LogWords(label),enabled,fit:true);_inverse=false;_bounds=previous;
     }
     private void DebriefLine(HudRect panel,float y,ReadOnlySpan<char> text,bool primary=false)
-    {var old=_bounds;_bounds=new(panel.X+4*_scale,panel.Y+y*_scale,panel.Width-8*_scale,26*_scale);_line=0;Line(text,primary);_bounds=old;}
+    {var old=_bounds;_bounds=new(panel.X+4*_scale,panel.Y+y*_scale,panel.Width-8*_scale,26*_scale);_line=0;Line(LogWords(text),primary);_bounds=old;}
+    // With a result only five rows are left, so the oldest moment is dropped.
+    private static int FrontRow(MatchDebriefSummary report,in MatchDebriefView view,int row)
+    {
+        int events=report.Events.Count(item=>item.Category==MatchDebriefCategory.Result);
+        return view.Page>0?-1:row-events+Math.Max(0,report.Front!.Count-(MatchDebriefLayout.Rows-events));
+    }
     private static string CategoryText(MatchDebriefCategory category)=>category switch
     {MatchDebriefCategory.Industry=>"INDUSTRY",MatchDebriefCategory.Supply=>"SUPPLY",MatchDebriefCategory.Reconnaissance=>"RECON",MatchDebriefCategory.Infrastructure=>"INFRASTRUCTURE",MatchDebriefCategory.Forces=>"FORCE PRESERVATION",MatchDebriefCategory.Result=>"RESULT",_=>"ALL EVENTS"};
     private static string EventText(MatchDebriefEventKind kind)=>kind switch
@@ -125,6 +161,9 @@ internal sealed partial class OperationsHudSurface
     {
         MatchDebriefReason.CommandCoreDestroyed=>"RECORDED TERMINATION: COMMAND CORE DESTROYED",
         MatchDebriefReason.Surrender=>"RECORDED TERMINATION: SURRENDER",
+        MatchDebriefReason.PointGoalReached=>"RECORDED TERMINATION: POINT GOAL REACHED",
+        MatchDebriefReason.TownLost=>"RECORDED TERMINATION: TOWN LOST",
+        MatchDebriefReason.TownHeld=>"RECORDED TERMINATION: TOWN HELD AGAINST ALL ATTACKS",
         MatchDebriefReason.MutualCommandCoreDestruction=>"RECORDED TERMINATION: BOTH COMMAND CORES DESTROYED",
         MatchDebriefReason.AllParticipantsEliminated=>"RECORDED TERMINATION: ALL PARTICIPANTS ELIMINATED",
         _=>"TERMINATION CAUSE UNAVAILABLE"

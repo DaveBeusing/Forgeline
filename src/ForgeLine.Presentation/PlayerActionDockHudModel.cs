@@ -410,6 +410,9 @@ internal static class PlayerActionDockHudModel
                         "UNAVAILABLE");
                 }
 
+                if (actions.Construction[index].MissingTechnology.Length > 0)
+                    return PlayerActionDockItemState.Disabled("TECH REQUIRED");
+
                 return actions.Construction[index]
                     .HasRequiredResources
                     ? PlayerActionDockItemState.Enabled
@@ -898,6 +901,8 @@ internal static class PlayerActionDockHudModel
                 "FIELD DEFENCE LIMIT REACHED",
             BuildingPlacementFailureReason.TroopsRequired =>
                 "OWN TROOPS REQUIRED NEARBY",
+            BuildingPlacementFailureReason.TechnologyRequired =>
+                "TECH REQUIRED",
             _ =>
                 "INVALID"
         };
