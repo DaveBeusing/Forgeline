@@ -94,7 +94,7 @@ public sealed class EngagementGroupTests
         Assert.Equal(41, PlayerActionDockInteractionLayout.GetItemCount(PlayerActionPanelMode.Tactical, Actions(1)));
         for (int index = 8; index < 11; index++)
         {
-            Assert.NotEmpty(PlayerActionDockHudModel.ResolveRingItemTitle(PlayerActionPanelMode.Tactical, index, Actions(1), false));
+            Assert.NotEmpty(HudText.Short(PlayerActionDockHudModel.ResolveItemTitle(PlayerActionPanelMode.Tactical, index, Actions(1))));
             Assert.Equal(PlayerActionDockItemState.Enabled,
                 PlayerActionDockHudModel.ResolveItemState(PlayerActionPanelMode.Tactical, index, Actions(1)));
             Assert.Equal(PlayerActionDockItemState.Disabled("NO ARMED UNITS"),

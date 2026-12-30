@@ -8,6 +8,8 @@ and Shift+F12. Reduced Motion and interrupted presentation settle the logical
 state. Guidance never submits simulation commands or blocks actions until a
 lesson has been read.
 
+The texts are in `HudText.resx` and `HudText.de.resx`: `Guide.<key>` for the cards, `Practice.<goal>` for the goals of the practice.
+
 ## Reading and gameplay are separate
 
 Twenty stable content keys cover the starting Core and two Cargo Trucks, power,

@@ -18,12 +18,14 @@ public sealed class DebugDrawRenderer : IDisposable
     private readonly ScreenLineVertex[]? _screenVertices;
     private readonly float _lineWidthPixels;
     private readonly int _maximumLines;
+    private readonly float _edgePixels;
 
     public DebugDrawRenderer(
         IGraphicsDevice graphics,
         bool depthEnabled = true,
         float lineWidthPixels = 0.0f,
-        int maximumLines = MaxLines)
+        int maximumLines = MaxLines,
+        float edgePixels = 0.0f)
     {
         ArgumentNullException.ThrowIfNull(graphics);
 
@@ -32,14 +34,19 @@ public sealed class DebugDrawRenderer : IDisposable
         {
             throw new ArgumentOutOfRangeException(nameof(lineWidthPixels));
         }
+        if (!float.IsFinite(edgePixels) || edgePixels < 0.0f || edgePixels > 4.0f || (edgePixels > 0.0f && lineWidthPixels == 0.0f))
+        {
+            throw new ArgumentOutOfRangeException(nameof(edgePixels));
+        }
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumLines, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(maximumLines, MaxLines);
         _maximumLines = maximumLines;
         _lineWidthPixels = lineWidthPixels;
+        _edgePixels = edgePixels;
         _vertices = lineWidthPixels > 0.0f ? [] : new DebugVertex[maximumLines * 2];
         if (lineWidthPixels > 0.0f)
         {
-            _screenVertices = new ScreenLineVertex[maximumLines * 6];
+            _screenVertices = new ScreenLineVertex[maximumLines * (edgePixels > 0.0f ? 12 : 6)];
         }
         _pipeline =
             _screenVertices is not null ? CreateScreenLinePipeline(graphics, depthEnabled) : CreatePipeline(
@@ -151,8 +158,10 @@ public sealed class DebugDrawRenderer : IDisposable
             return;
         }
         Matrix4x4 viewProjection = camera.GetMatrices(context.Width, context.Height).ViewProjection;
-        float halfWidth = _lineWidthPixels * (float.IsFinite(uiScale) ? Math.Clamp(uiScale, 0.5f, 4.0f) : 1.0f) * 0.5f;
-        int vertexCount = 0;
+        float pixels = float.IsFinite(uiScale) ? Math.Clamp(uiScale, 0.5f, 4.0f) : 1.0f;
+        float halfWidth = _lineWidthPixels * pixels * 0.5f, edgeWidth = halfWidth + _edgePixels * pixels;
+        // The dark edges of all lines come first, so that no edge covers a line.
+        int lineStart = _edgePixels > 0.0f ? count * 6 : 0, drawn = 0;
         for (int index = 0; index < count; index++)
         {
             DebugLine line = lines[index];
@@ -169,16 +178,16 @@ public sealed class DebugDrawRenderer : IDisposable
                 continue;
             }
             Vector2 perpendicular = Vector2.Normalize(new Vector2(-delta.Y, delta.X));
-            Vector4 offset = new(perpendicular.X * halfWidth * 2.0f / context.Width,
-                perpendicular.Y * halfWidth * 2.0f / context.Height, 0.0f, 0.0f);
-            Vector4 firstOffset = offset * first.W;
-            Vector4 secondOffset = offset * second.W;
-            _screenVertices![vertexCount++] = new(first - firstOffset, line.Color, new Vector2(-1.0f, 0.0f));
-            _screenVertices[vertexCount++] = new(first + firstOffset, line.Color, new Vector2(1.0f, 0.0f));
-            _screenVertices[vertexCount++] = new(second + secondOffset, line.Color, new Vector2(1.0f, 0.0f));
-            _screenVertices[vertexCount++] = new(first - firstOffset, line.Color, new Vector2(-1.0f, 0.0f));
-            _screenVertices[vertexCount++] = new(second + secondOffset, line.Color, new Vector2(1.0f, 0.0f));
-            _screenVertices[vertexCount++] = new(second - secondOffset, line.Color, new Vector2(-1.0f, 0.0f));
+            Vector4 offset = new(perpendicular.X * 2.0f / context.Width, perpendicular.Y * 2.0f / context.Height, 0.0f, 0.0f);
+            if (_edgePixels > 0.0f)
+                AddQuad(drawn * 6, first, second, offset * edgeWidth, RtsSelectionVisualStyle.Edge with { W = RtsSelectionVisualStyle.Edge.W * line.Color.W });
+            AddQuad(lineStart + drawn++ * 6, first, second, offset * halfWidth, line.Color);
+        }
+        int vertexCount = drawn * 6;
+        if (lineStart > 0)
+        {
+            _screenVertices.AsSpan(lineStart, vertexCount).CopyTo(_screenVertices.AsSpan(vertexCount));
+            vertexCount *= 2;
         }
         if (vertexCount > 0)
         {
@@ -188,7 +197,19 @@ public sealed class DebugDrawRenderer : IDisposable
             context.SetVertexBuffer(buffer, 40);
             context.Draw(vertexCount);
         }
-        LastDiagnostics = new(lines.Length, vertexCount / 6, lines.Length - vertexCount / 6, vertexCount > 0 ? 1 : 0);
+        LastDiagnostics = new(lines.Length, drawn, lines.Length - drawn, vertexCount > 0 ? 1 : 0);
+    }
+
+    private void AddQuad(int start, Vector4 first, Vector4 second, Vector4 offset, Vector4 color)
+    {
+        Vector4 firstOffset = offset * first.W, secondOffset = offset * second.W;
+        Span<ScreenLineVertex> quad = _screenVertices.AsSpan(start, 6);
+        quad[0] = new(first - firstOffset, color, new Vector2(-1.0f, 0.0f));
+        quad[1] = new(first + firstOffset, color, new Vector2(1.0f, 0.0f));
+        quad[2] = new(second + secondOffset, color, new Vector2(1.0f, 0.0f));
+        quad[3] = quad[0];
+        quad[4] = quad[2];
+        quad[5] = new(second - secondOffset, color, new Vector2(-1.0f, 0.0f));
     }
 
     internal static IGraphicsPipeline CreateScreenLinePipeline(IGraphicsPipelineFactory graphics, bool depthEnabled)

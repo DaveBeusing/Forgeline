@@ -26,9 +26,9 @@ public readonly record struct MovePreviewSlot(Vector3 Position, float HeadingRad
 public sealed class MoveOrderPreview
 {
     private static readonly UnitDefinitionCatalog Units = DirectorateContent.CreateUnitCatalog();
-    private static readonly Vector4 ReachableColor = new(.35f, 1, .5f, 1);
-    private static readonly Vector4 ReverseColor = new(1, .72f, .18f, 1);
-    private static readonly Vector4 BlockedColor = new(1, .2f, .15f, 1);
+    private static readonly Vector4 ReachableColor = RtsSelectionVisualStyle.Selected;
+    private static readonly Vector4 ReverseColor = RtsSelectionVisualStyle.Queued;
+    private static readonly Vector4 BlockedColor = RtsSelectionVisualStyle.Blocked;
     private readonly TerrainWorld _terrain;
     private readonly AxisAlignedBounds _bounds;
     private readonly IReadOnlyList<AxisAlignedBounds> _obstacles;

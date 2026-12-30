@@ -165,7 +165,7 @@ A new type needs a line there, otherwise `MapSymbolTests` fails. Signs for machi
 
 Each entry names the problem in one line and the place in a second one. At most three are visible, the most important one first. Nothing flashes when reduced motion is on. The titles are 15 pixels high and smaller than the standard asks for warnings, because the picture must stay free; mark, field and sound make up for it.
 
-The [command station](GraphicalBattlefieldHud.md#command-station), the [crew display](GraphicalBattlefieldHud.md#crew-display), the [marks and words for aiming](GraphicalBattlefieldHud.md#aiming), the [situation map](GraphicalBattlefieldHud.md#situation-map) and the [warning panel](ActionableAlertsAndStrategicMap.md#warning-panel) follow these rules in the game.
+The [command station](GraphicalBattlefieldHud.md#command-station), the [crew display](GraphicalBattlefieldHud.md#crew-display), the [marks and words for aiming](GraphicalBattlefieldHud.md#aiming), the [action ring and the hover card](GraphicalBattlefieldHud.md#action-ring-and-hover-card), the [situation map](GraphicalBattlefieldHud.md#situation-map) and the [warning panel](ActionableAlertsAndStrategicMap.md#warning-panel) follow these rules in the game.
 
 ## Motion and sound
 
