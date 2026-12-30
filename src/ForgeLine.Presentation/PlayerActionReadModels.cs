@@ -553,6 +553,12 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected units whose weapon reaches the air.</summary>
     public int AirDefenceCount { get; init; }
 
+    /// <summary>Selected units whose weapon knows several groups of valuable targets.</summary>
+    public int TargetChoiceCount { get; init; }
+
+    /// <summary>Whom all of them take first, or null when they differ.</summary>
+    public TargetChoice? CommonTargetChoice { get; init; }
+
     public int SmokeLauncherCount { get; }
 
     /// <summary>Selected squads for which a vehicle has a free place.</summary>
@@ -583,6 +589,7 @@ public sealed class PlayerTacticalActionReadModel
         23 or 24 => CarrierCount,
         25 => ReinforceableCount,
         27 or 28 => AirDefenceCount,
+        29 or 30 or 31 => TargetChoiceCount,
         _ => CombatEligibleCount
     };
 
@@ -1138,6 +1145,8 @@ internal static partial class PlayerActionSnapshotFactory
         int carriers = 0;
         int hurtInfantry = 0;
         int airDefence = 0;
+        int choosing = 0;
+        TargetChoice? targetChoice = null;
         bool observedRetreatRecovery = false;
         bool mixedRetreatRecovery = false;
         RetreatRecoveryReason retreatReason =
@@ -1192,6 +1201,11 @@ internal static partial class PlayerActionSnapshotFactory
                 {
                     if (SuppressiveFire.CanSuppressArea(suppressive!)) suppressiveUnits++;
                     if ((suppressive!.Effectiveness.ValidTargets & TargetClassMask.Air) != 0) airDefence++;
+                    if (suppressive.PreferredTargets is { Count: > 0 })
+                    {
+                        TargetChoice own = TargetPreference.ChoiceOf(entities, entity);
+                        targetChoice = choosing++ == 0 || targetChoice == own ? own : null;
+                    }
                 }
 
                 if (entities.TryGetComponent(
@@ -1458,6 +1472,8 @@ internal static partial class PlayerActionSnapshotFactory
             smokeReady)
         {
             AirDefenceCount = airDefence,
+            TargetChoiceCount = choosing,
+            CommonTargetChoice = targetChoice,
             BoardingCount = infantryUnits == 0 || entities.GetComponentCount<TroopCarrier>() == 0 ? 0
                 : TransportRules.Assign(entities, player, CollectionsMarshal.AsSpan(owned), null).Count,
             CarrierCount = carriers,

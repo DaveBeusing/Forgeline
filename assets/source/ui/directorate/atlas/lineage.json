@@ -2758,6 +2758,31 @@
       "sha256": "172421df5778af4fd5d70466a89d84cd33f2c116997dcbe9dde3dd0369054216"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.marksman.p16",
+      "source": "artwork/unit_role/marksman_16.png",
+      "sha256": "371298f0489642a412b070cee4e20d1991a7b7d0591d3a320f984ec08b718c22"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.marksman.p24",
+      "source": "artwork/unit_role/marksman_24.png",
+      "sha256": "4649a4248b8be61386f97e66f13e8d731ee0c664d702f12e96738c9b2b106a4a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.marksman.p32",
+      "source": "artwork/unit_role/marksman_32.png",
+      "sha256": "4ee3d3cb251a9b0aea4b6ff192d38e26521ded8d27f7ec80fd52e5f45fb0f7b2"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.marksman.p48",
+      "source": "artwork/unit_role/marksman_48.png",
+      "sha256": "76c65e77c8af106ce980353e5ebdc7c573f7039891d02f7c925c1a505d6418a9"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.marksman.p64",
+      "source": "artwork/unit_role/marksman_64.png",
+      "sha256": "a86572d98cc74f667f8054a51561984342f1edcc782d019dfbe576caa3714489"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.medic.p16",
       "source": "artwork/unit_role/medic_16.png",
       "sha256": "7476d5cb5dc3d49e330cc601523a80563c288daa94a30f886ba969926acdcc9a"

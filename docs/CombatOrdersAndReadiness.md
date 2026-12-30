@@ -28,6 +28,7 @@
   - [Anti-Tank Team](#anti-tank-team)
   - [Mortar Team](#mortar-team)
   - [Recon Team](#recon-team)
+  - [Marksman Team](#marksman-team)
   - [Infantry Fighting Vehicle](#infantry-fighting-vehicle)
   - [Smoke](#smoke)
   - [Treatment and New Soldiers](#treatment-and-new-soldiers)
@@ -156,7 +157,7 @@ If the target is legitimate:
 - inside weapon range and permitted by `FirePolicyState`: stop and engage;
 - outside weapon range but inside the pursuit leash: issue a normal `MovementOrder` toward the current legitimate position;
 - hidden by a [house](CoverAndVisualOcclusion.md#houses-rocks-and-buildings): drive to the place where the own side identified the target last, within the same leash;
-- outside the pursuit leash: hold;
+- outside the pursuit leash: hold, unless the weapon reaches the target from where the unit stands;
 - no longer identified: clear the exact target and wait for legitimate intelligence.
 
 The pursuit anchor is the unit position when the order is accepted.
@@ -244,10 +245,11 @@ For AttackMove and Hold Position groups, candidates are currently `Identified` e
 
 Assignments prefer:
 
-1. fewest already assigned group members;
-2. higher `TargetPriority`;
-3. shorter range;
-4. stable entity identity.
+1. the target group that the weapon prefers, if it has any;
+2. fewest already assigned group members;
+3. higher `TargetPriority`;
+4. shorter range;
+5. stable entity identity.
 
 This avoids every compatible unit blindly selecting the same target while remaining deterministic.
 
@@ -543,6 +545,30 @@ Two soldiers with 50 health find the enemy without being seen and point out targ
 - Woods that block the view still hide everybody beyond 32 m. Nets and standing still do not add up.
 
 The computer opponents do not build it yet.
+
+### Marksman Team
+
+Two soldiers with 45 health stop weapon crews and slow down the soldiers that a side needs most. The Barracks train them after Field Engineering for 50 Steel, 37 Electronics, 5 Fuel and 18 Ammunition, which is 1.8 times the raw materials of a rifle squad.
+
+![A marksman team aims over open ground at a machine gun team](evidence/marksman-team/aiming.jpg)
+
+| | Value |
+| --- | --- |
+| Weapon | One shot every 4 seconds, 320 m. 30 damage against infantry, none against vehicles, armor and buildings |
+| Hit | Takes at least one soldier out in the open and suppresses the squad for some seconds |
+| Setup | 2 seconds, then it covers a sector of 90° |
+| Sight | 165 m all around, 330 m within the sector |
+| Hidden | Enemies detect the team only from 60% of their range, 3 seconds after it last moved or fired |
+| Ammunition | 24 shots |
+
+- **Whom it takes first:** weapon crews such as machine gun, missile and mortar teams come first, then engineers, medics and scouts, then everybody else. The combat menu changes it to `SPECIALISTS FIRST` or `NEAREST TARGET FIRST`. If somebody more valuable comes into sight, the team changes its target at once. An attack order always counts more.
+- **The shot gives it away:** for 3 seconds every enemy who has the place in sight sees the team. Enemies on the ground within 220 m who do not see it hear the shot. They get a contact without a type, whose place is rounded to 32 m, and a circle shows it for some seconds. Farther away nobody notices anything.
+- The usual rules for a clear shot apply. Hills and houses stop it. Woods and smoke hide the target.
+- **Weakness:** a rifle squad that comes within 80 m wins, even against a team in cover. Keep somebody close to it, and move it after some shots.
+
+In 50 battles with fixed seeds, one team in cover stopped a machine gun team that came over 300 m of open ground, and lost against a rifle squad that began 80 m away. `MarksmanTeamTests` plays them.
+
+The order of the targets is data of the weapon (`WeaponDefinition.PreferredTargets`), and so is the distance at which a shot is heard (`HeardMeters`). Other units can use both. The computer opponents do not build the team yet.
 
 ### Infantry Fighting Vehicle
 

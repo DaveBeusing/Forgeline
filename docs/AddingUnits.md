@@ -30,6 +30,7 @@ Rules ask for a role and never for a fixed ID. A new unit takes part in every ru
 | Mortar Team | Infantry, support weapon | Its crew stays at one weapon |
 | Field Medic | Infantry, medic | Follows and treats squads |
 | Recon Team | Infantry, scout | Counts for the first reconnaissance |
+| Marksman Team | Infantry | None. What it prefers to shoot at belongs to its weapon |
 | Scout Vehicle | Scout | Counts for the first reconnaissance |
 | Main Battle Tank | Battle tank | Counts for the first tank |
 | Mobile Artillery | Artillery | Shows its aim while a fire mission runs |
@@ -46,7 +47,7 @@ All infantry can enter buildings, needs treatment instead of repairs and is draw
 2. Add a method such as `CreateFlakTank` to `DirectorateContent` and list it in `CreateUnitCatalog`. Set `Roles`, and `Soldiers` for infantry. A definition whose roles do not fit its values is rejected at the start.
 3. Give the unit a place in the faction in `CreateFactionDefinition`, with the tier in which the production menu shows it. `RequiredTechnologyCapability` decides which research it needs.
 
-Abilities follow from values. A unit with `PassengerCapacity` carries squads, one with `SmokeCharges` launches smoke, one with `Setup` sets up its weapon, one with `StillDetectionFactor` hides while it stands still, one with `Observation` sees far ahead and marks targets, and one with `Flight` flies.
+Abilities follow from values. A unit with `PassengerCapacity` carries squads, one with `SmokeCharges` launches smoke, one with `Setup` sets up its weapon, one with `StillDetectionFactor` hides while it stands still, one with `Observation` sees far ahead and may mark targets, and one with `Flight` flies.
 
 A role is worth a new entry in `UnitRole` when a rule needs it. Do not compare IDs. An architecture test fails for each comparison outside the definitions.
 
