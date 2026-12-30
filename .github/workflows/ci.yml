@@ -357,7 +357,7 @@ jobs:
       - name: Graphics and client tests
         shell: pwsh
         env:
-          FORGELINE_SEEDED_CAPTURE_ROOT: artifacts/seeded-skirmish
+          FORGELINE_SEEDED_CAPTURE_ROOT: ${{ github.workspace }}/artifacts/seeded-skirmish
           FORGELINE_QUALIFICATION_SOURCE: ${{ github.sha }}
         run: ./build/Invoke-TestGroup.ps1 -Group Rendering
 

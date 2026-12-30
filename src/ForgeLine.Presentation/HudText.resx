@@ -481,6 +481,13 @@
   <data name="READY" xml:space="preserve"><value>Ready</value></data>
   <data name="ORDER ATTACK MOVE" xml:space="preserve"><value>Attack-move</value></data>
   <data name="View.Reduced" xml:space="preserve"><value>Reduced view</value></data>
+  <data name="Goal.Points" xml:space="preserve"><value>Points {0:N0} : {1:N0} / {2:N0}</value></data>
+  <data name="Goal.TownFalls" xml:space="preserve"><value>Town falls in {0} s</value></data>
+  <data name="Goal.LastAttack" xml:space="preserve"><value>Last attack {0}, {1}</value></data>
+  <data name="Goal.Attack" xml:space="preserve"><value>Attack {0}/{1} {2}</value></data>
+  <data name="Goal.NextAttack" xml:space="preserve"><value>Attack {0}/{1} {2} in {3}</value></data>
+  <data name="Goal.TownHeld" xml:space="preserve"><value>Town held</value></data>
+  <data name="Goal.TownLost" xml:space="preserve"><value>Town lost</value></data>
   <data name="Layer.Updating" xml:space="preserve"><value>being updated</value></data>
   <data name="Layer.Sectors" xml:space="preserve"><value>areas</value></data>
   <data name="Layer.Marks" xml:space="preserve"><value>marks</value></data>

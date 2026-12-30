@@ -6,7 +6,7 @@ using ForgeLine.Simulation;
 namespace ForgeLine.Game;
 
 public enum MatchDebriefOutcome : byte { Incomplete = 0, Victory = 1, Defeat = 2, Draw = 3 }
-public enum MatchDebriefReason : byte { Unknown = 0, CommandCoreDestroyed = 1, Surrender = 2, MutualCommandCoreDestruction = 3, AllParticipantsEliminated = 4 }
+public enum MatchDebriefReason : byte { Unknown = 0, CommandCoreDestroyed = 1, Surrender = 2, MutualCommandCoreDestruction = 3, AllParticipantsEliminated = 4, PointGoalReached = 5, TownLost = 6, TownHeld = 7 }
 public enum MatchDebriefCategory : byte { All = 0, Industry = 1, Supply = 2, Reconnaissance = 3, Infrastructure = 4, Forces = 5, Result = 6 }
 public enum MatchDebriefEventKind : byte
 {
@@ -36,6 +36,9 @@ public sealed record MatchDebriefEvent(ulong Tick, MatchDebriefEventKind Kind, i
 /// <summary>One of the best units of a side. It has no identity that leads back into the match.</summary>
 public sealed record MatchDebriefUnit(bool Own, string Name, UnitRank Rank, double Points, int Destroyed, double DamageDealt, double DamageSurvived, bool Lost);
 
+/// <summary>Sectors and points of both sides at one moment of a Front Line match.</summary>
+public readonly record struct MatchDebriefFront(ulong Tick, int OwnSectors, int EnemySectors, int OwnPoints, int EnemyPoints);
+
 /// <summary>Player-scoped first/latest evidence, not a complete history or a causal analysis.</summary>
 public sealed class MatchDebriefSummary
 {
@@ -43,6 +46,7 @@ public sealed class MatchDebriefSummary
     /// <summary>Reports of this version have no best units.</summary>
     public const int FirstSchemaVersion = 1;
     public const int MaximumUnits = 24;
+    public const int MaximumFrontMoments = 6;
     public const int MaximumEvents = 128;
     public const int MaximumSubjectLength = 48;
     public const int MaximumScenarioLength = 128;
@@ -105,6 +109,39 @@ public sealed class MatchDebriefSummary
     public IReadOnlyList<MatchDebriefEvent> Events { get; }
     /// <summary>Up to three units of the player, then up to three of every other side once the match is over.</summary>
     public IReadOnlyList<MatchDebriefUnit> BestUnits { get; }
+    /// <summary>The commander of the first computer opponent. It stays secret until the match is over.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public OpponentCommanderId EnemyCommander
+    {
+        get;
+        init => field = Enum.IsDefined(value) ? value : throw new ArgumentException("Invalid commander.");
+    }
+    /// <summary>One to five for a town that was held, by the losses of the defenders. Zero in every other match.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int TownRating
+    {
+        get;
+        init => field = value is >= 0 and <= 5 ? value : throw new ArgumentException("Invalid rating.");
+    }
+    /// <summary>How the front moved in a Front Line match, oldest first. Empty in every other match.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<MatchDebriefFront>? Front
+    {
+        get;
+        init
+        {
+            ulong previous = StartedAtTick;
+            foreach (MatchDebriefFront moment in value ?? [])
+            {
+                if (value!.Count > MaximumFrontMoments || moment.Tick < previous || moment.Tick > ObservedThroughTick || moment.OwnPoints < 0 || moment.EnemyPoints < 0 ||
+                    moment.OwnSectors < 0 || moment.EnemySectors < 0 || moment.OwnSectors + moment.EnemySectors > BattlefieldSectors.MaximumSectors)
+                    throw new ArgumentException("Invalid course of the front in the debrief.");
+                previous = moment.Tick;
+            }
+
+            field = value is null ? null : Array.AsReadOnly(value.ToArray());
+        }
+    }
     private static bool IsAmount(double value) => double.IsFinite(value) && value >= 0;
     internal static bool ValidText(string? text, int maximum) => !string.IsNullOrWhiteSpace(text) &&
         text.Length <= maximum && !text.Any(char.IsControl);
@@ -121,15 +158,48 @@ public static class MatchDebriefCapture
         var tick = runtime.Simulation.CurrentTick;
         return FromPublished(runtime.Simulation.SessionId, player, runtime.RuntimeSettings.Composition.Key,
             runtime.Simulation.Clock.TicksPerSecond, tick, runtime.GetMatchState(),
-            runtime.Progress.CaptureFirst(player, tick), runtime.Progress.Capture(player, tick), item => Subject(runtime, item), BestUnits(runtime, player));
+            runtime.Progress.CaptureFirst(player, tick), runtime.Progress.Capture(player, tick), item => Subject(runtime, item), BestUnits(runtime, player), EnemyCommander(runtime, player), Front(runtime, player), runtime.HoldTheLine?.Capture().Rating ?? 0);
     }
+
+    // Evenly spread over the match, with the last moment at the end.
+    private static List<MatchDebriefFront>? Front(MatchRuntime runtime, PlayerId player)
+    {
+        if (runtime.FrontLine is not { } front) return null;
+        var moments = new List<MatchDebriefFront>();
+        FrontLineReadModel now = front.Capture();
+        int count = front.History.Count, rows = Math.Min(count, MatchDebriefSummary.MaximumFrontMoments);
+        for (int row = 1; row <= rows; row++)
+        {
+            FrontLineSample sample = front.History[(int)((long)count * row / rows) - 1];
+            int own = 0, enemy = 0;
+            for (int i = 0; i < now.Players.Count; i++)
+                if (now.Players[i] == player) own = sample.Points[i];
+                else enemy = Math.Max(enemy, sample.Points[i]);
+            moments.Add(new(sample.Tick.Value, sample.Owners.Count(o => o == player), sample.Owners.Count(o => o.IsSpecified && o != player), own, enemy));
+        }
+
+        return moments;
+    }
+
+    private static OpponentCommanderId EnemyCommander(MatchRuntime runtime, PlayerId player)
+    {
+        if (!IsOver(runtime)) return OpponentCommanderId.None;
+        foreach (var participant in runtime.MatchConfiguration.Participants)
+            if (participant.Player != player && participant.IsComputerControlled &&
+                runtime.RuntimeSettings.Scenario.OpponentConfigurations.TryGetValue(participant.Player.Value, out var opponent))
+                return opponent.Commander.Id;
+        return OpponentCommanderId.None;
+    }
+
+    private static bool IsOver(MatchRuntime runtime) =>
+        runtime.GetMatchState() is { IsTerminal: true, HasResult: true, Outcome: MatchOutcome.Victory or MatchOutcome.Draw };
 
     private static List<MatchDebriefUnit> BestUnits(MatchRuntime runtime, PlayerId player)
     {
         var units = new List<MatchDebriefUnit>();
         Add(player);
         // The other sides stay secret until the match has a result.
-        if (runtime.GetMatchState() is { IsTerminal: true, HasResult: true, Outcome: MatchOutcome.Victory or MatchOutcome.Draw })
+        if (IsOver(runtime))
             foreach (var participant in runtime.MatchConfiguration.Participants)
                 if (participant.Player != player && units.Count + UnitExperienceRules.RecordsPerSide <= MatchDebriefSummary.MaximumUnits) Add(participant.Player);
         return units;
@@ -144,7 +214,8 @@ public static class MatchDebriefCapture
 
     internal static MatchDebriefSummary FromPublished(SimulationSessionId session, PlayerId player, string scenario,
         int tickRate, SimulationTick through, MatchState state, IReadOnlyList<GameplayProgressEvent> first,
-        IReadOnlyList<GameplayProgressEvent> latest, Func<GameplayProgressEvent, string> subject, IReadOnlyList<MatchDebriefUnit>? bestUnits = null)
+        IReadOnlyList<GameplayProgressEvent> latest, Func<GameplayProgressEvent, string> subject, IReadOnlyList<MatchDebriefUnit>? bestUnits = null,
+        OpponentCommanderId enemyCommander = OpponentCommanderId.None, IReadOnlyList<MatchDebriefFront>? front = null, int townRating = 0)
     {
         bool hasResult = state.IsTerminal && state.HasResult && state.Outcome is MatchOutcome.Victory or MatchOutcome.Draw;
         var retained = new Dictionary<ulong, (GameplayProgressEvent Event, MatchDebriefEventKind Kind, MatchDebriefEvidence Evidence)>();
@@ -170,13 +241,17 @@ public static class MatchDebriefCapture
         {
             MatchTerminationReason.CommandCoreDestroyed => MatchDebriefReason.CommandCoreDestroyed,
             MatchTerminationReason.Surrender => MatchDebriefReason.Surrender,
+            MatchTerminationReason.PointGoalReached => MatchDebriefReason.PointGoalReached,
+            MatchTerminationReason.TownLost => MatchDebriefReason.TownLost,
+            MatchTerminationReason.TownHeld => MatchDebriefReason.TownHeld,
             MatchTerminationReason.MutualCommandCoreDestruction => MatchDebriefReason.MutualCommandCoreDestruction,
             MatchTerminationReason.AllParticipantsEliminated => MatchDebriefReason.AllParticipantsEliminated,
             _ => MatchDebriefReason.Unknown
         };
         if (hasResult) rows.Add(new(end, MatchDebriefEventKind.MatchEnded, 0, "PUBLIC MATCH RESULT", null, MatchDebriefEvidence.PublicResult));
         return new(MatchDebriefSummary.CurrentSchemaVersion, session.Value, player.Value, scenario, tickRate,
-            state.StartedAtTick.Value, through.Value, hasResult ? end : null, outcome, reason, ordered.Length > limit, rows, bestUnits);
+            state.StartedAtTick.Value, through.Value, hasResult ? end : null, outcome, reason, ordered.Length > limit, rows, bestUnits)
+        { EnemyCommander = enemyCommander, Front = front, TownRating = townRating };
 
         void Add(IReadOnlyList<GameplayProgressEvent> source, MatchDebriefEvidence evidence)
         {
