@@ -100,6 +100,8 @@ A building changes to its first reduced form when a meter covers fewer than five
 
 The triangles of the near form are sorted by part: walls, floors, roof, fittings. `exports.json` lists the range of each part, so that damage can use them later.
 
+`windows.json` lists where soldiers can look out of a model: the windows of each wall with their height, and the edge of a flat roof. [Infantry in buildings](CombatOrdersAndReadiness.md#infantry-in-buildings) uses it. The game contains the file, so commit it together with the models.
+
 After a change, copy the sizes from `exports.json` to `SettlementCatalog.cs`; a test compares both. Append new models at the end, because the order is part of the map identity. The trees of villages are drawn with plants of the [forest kit](Graphics.md#forests).
 
 ## Looks and yards

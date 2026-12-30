@@ -32,6 +32,7 @@ internal static class SquadMovement
     private const float FarthestBehind = 2.6f;
     // So long everybody keeps his place in a firefight after the last target is gone. Getting up holds him for this share of the way.
     private const float AlertSeconds = 4, StillGettingUp = .3f;
+    private const float LyingBack = 1.6f;
     private const int Gunner = 1, Kneeling = 2, LauncherCarrier = 3;
     private const uint BothStagger = 3;
 
@@ -110,11 +111,50 @@ internal static class SquadMovement
         return new(soldiers);
     }
 
+    /// <summary>
+    /// The soldiers of a squad in a building. Nobody sees them walk inside, so they leave one window and turn up at another.
+    /// </summary>
+    internal static SquadSoldiers Hold(SquadSoldiers? previous, Quaternion previousRotation, SquadPost[] posts, in SquadStep squad)
+    {
+        float yaw = YawOf(squad.Rotation), before = YawOf(previousRotation), reach = 0;
+        Vector2 center = new(squad.Position.X, squad.Position.Z);
+        var soldiers = new Soldier[SquadSoldiers.Count];
+        for (int i = 0; i < soldiers.Length; i++)
+        {
+            SquadPost post = posts[i];
+            if (post.Number == 0 || !SquadSoldiers.Stands(i, squad.Strength, squad.Seed)) continue;
+            Soldier last = previous is not null && previous[i].IsPresent && previous[i].Post == post.Number ? previous[i] : default;
+            float look = post.Look;
+            if (last.IsPresent)
+            {
+                float most = TurnWhileStanding * (float)squad.Step, now = before + last.Turn;
+                look = now + Math.Clamp(MathF.IEEERemainder(post.Look - now, MathF.Tau), -most, most);
+            }
+            InfantryPosture posture = squad.Input.Posture;
+            // At a window one stands, behind the edge of a roof one kneels. Under fire both go down.
+            if (posture is InfantryPosture.Standing or InfantryPosture.Cover) posture = post.IsRoof ? InfantryPosture.Cover : InfantryPosture.Standing;
+            InfantryActionInput input = squad.Input with
+            {
+                Posture = posture, Slope = default, Signals = false, Hit = squad.Hit.Force != HitForce.None && Staggers(i, squad),
+                Stance = i == LauncherCarrier && squad.HasSupport && squad.AimsAtArmor && !post.IsRoof && squad.Input.Aiming ? SoldierStance.Launcher : SoldierStance.None
+            };
+            Vector2 place = new(post.Feet.X, post.Feet.Z);
+            // Who lies down must not stick out of the wall.
+            if (posture == InfantryPosture.Pinned) place -= post.Out * LyingBack;
+            Vector2 away = place - center;
+            float rise = post.Feet.Y - squad.Position.Y;
+            reach = MathF.Max(reach, new Vector2(away.Length(), rise).Length());
+            soldiers[i] = new(true, Turned(away, -yaw), MathF.IEEERemainder(look - yaw, MathF.Tau), rise,
+                InfantryAnimationState.Advance(last.Pose, input, squad.Step, default, squad.ShotAge), default) { Post = post.Number };
+        }
+        return new(soldiers) { Reach = reach };
+    }
+
     /// <summary>The soldiers of a squad that was just destroyed fall where they stood.</summary>
     internal static SquadSoldiers Fall(SquadSoldiers standing, SquadHit hit, Vector3 position, Quaternion rotation, SquadSurroundings? surroundings)
     {
         var soldiers = new Soldier[SquadSoldiers.Count];
-        for (int i = 0; i < soldiers.Length; i++) if (standing[i].IsPresent) soldiers[i] = hit.Fell(standing[i], position, YawOf(rotation), surroundings);
+        for (int i = 0; i < soldiers.Length; i++) if (standing[i].IsPresent && standing[i].Post == 0) soldiers[i] = hit.Fell(standing[i], position, YawOf(rotation), surroundings);
         return new(soldiers);
     }
 
@@ -239,6 +279,8 @@ internal readonly record struct SquadInput(SquadSurroundings? Surroundings, int 
 {
     /// <summary>The position of a squad is this high above its feet.</summary>
     internal float MiddleHeight { get; init; }
+    /// <summary>The windows of a squad in a building, otherwise null.</summary>
+    internal SquadPost[]? Posts { get; init; }
     internal SquadHit Hit { get; init; }
     internal bool HasSupport { get; init; }
     internal bool AimsAtArmor { get; init; }

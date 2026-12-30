@@ -9,6 +9,8 @@ internal sealed class SelectedUnitOrderStatusSurface : IGameplayHudSurface
     private readonly UiTextBatch _text;
     public void ConfigureDisplay(TacticalDisplaySettings settings) => _text.HighContrast = settings.HighContrast;
     private bool _disposed;
+    /// <summary>The longest reason of a large group fits in one line.</summary>
+    internal const float ReasonWidth = 560;
 
     public SelectedUnitOrderStatusSurface(IGraphicsDevice graphics)
     {
@@ -52,7 +54,7 @@ internal sealed class SelectedUnitOrderStatusSurface : IGameplayHudSurface
             MathF.Max(context.Layout.SafeArea.X, context.Layout.SafeArea.Right - width));
         y = Math.Clamp(y, context.Layout.TopStatusBar.Bottom + 4 * scale,
             MathF.Max(context.Layout.TopStatusBar.Bottom + 4 * scale,
-                context.Layout.SafeArea.Bottom - 22 * scale));
+                context.Layout.SafeArea.Bottom - 40 * scale));
 
         const float textSize = 13;
         float size = textSize * Math.Clamp(scale, 0.7f, 2.0f);
@@ -62,6 +64,17 @@ internal sealed class SelectedUnitOrderStatusSurface : IGameplayHudSurface
         _text.Add(orders.Summary, x, y, size,
             RtsSelectionVisualStyle.Selected with { W = 0.93f },
             context.Graphics.Width, context.Graphics.Height, width, bold: true);
+        string obstacle = context.Snapshot.FireStatus is { } fire && fire.Tick == context.Snapshot.Tick ? fire.Summary : "";
+        if (obstacle.Length > 0)
+        {
+            float below = y + size * 1.3f, room = MathF.Min(ReasonWidth * scale, MathF.Max(40, context.Layout.SafeArea.Width));
+            float left = Math.Clamp(x, context.Layout.SafeArea.X, MathF.Max(context.Layout.SafeArea.X,
+                context.Layout.SafeArea.Right - MathF.Min(room, UiFontMetrics.Default.Measure(obstacle, size) * 1.1f)));
+            _text.Add(obstacle, left + scale, below + scale, size, new Vector4(0, 0, 0, 0.82f),
+                context.Graphics.Width, context.Graphics.Height, room, bold: true);
+            _text.Add(obstacle, left, below, size, GameplayHudVisualStyle.Warning,
+                context.Graphics.Width, context.Graphics.Height, room, bold: true);
+        }
         _text.Render(context.Graphics);
         LastRenderedVertexCount = _text.VertexCount;
     }

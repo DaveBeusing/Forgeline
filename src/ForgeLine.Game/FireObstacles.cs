@@ -1,0 +1,91 @@
+using System.Numerics;
+using ForgeLine.Combat;
+using ForgeLine.Core;
+using ForgeLine.Ecs;
+using ForgeLine.Economy;
+using ForgeLine.Intelligence;
+using ForgeLine.Simulation;
+using ForgeLine.World;
+
+namespace ForgeLine.Game;
+
+/// <summary>Why a unit does not fire at a target, in the words of the player.</summary>
+public enum FireObstacle : byte
+{
+    None = 0,
+    TargetGone = 1,
+    Friendly = 2,
+    NotATarget = 3,
+    NotIdentified = 4,
+    CannotHurt = 5,
+    HoldsFire = 6,
+    NoAmmunition = 7,
+    Pinned = 8,
+    OutOfRange = 9,
+    NoLineOfFire = 10,
+    Reloading = 11
+}
+
+/// <param name="MetersTooFar">How much closer the unit must come. Only for targets out of range.</param>
+public readonly record struct FireReport(FireObstacle Obstacle, float MetersTooFar = 0);
+
+/// <summary>
+/// Explains in the order in which a player can do something about it. It follows the rules of target acquisition and of
+/// firing, but looks only at the own unit and at enemies that the own side identifies right now.
+/// </summary>
+public sealed class FireObstacleFinder(WeaponCatalog weapons, InventoryStore inventories, FactionIntelligenceStore intelligence,
+    ITargetAvailabilityPolicy availability, ILineOfFirePolicy lineOfFire)
+{
+    public FireReport Find(EntityRegistry entities, SimulationTick tick, EntityId unit, EntityId target)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        if (!entities.IsAlive(unit) || !entities.TryGetComponent(unit, out WeaponState weapon) || !entities.TryGetComponent(unit, out Combatant own) ||
+            entities.HasComponent<CloseCombat>(unit) || !entities.TryGetComponent(unit, out WorldTransform from) || !weapons.TryGet(weapon.WeaponId, out WeaponDefinition? definition) || definition is null) return default;
+        // Nothing else about an enemy may be told before it is identified, not even that it is gone.
+        bool isOwn = entities.IsAlive(target) && entities.TryGetComponent(target, out Combatant other) && other.Faction == own.Faction;
+        if (!isOwn && !intelligence.IsEntityCurrentlyIdentified(own.Faction, target)) return new(FireObstacle.NotIdentified);
+        if (!entities.IsAlive(target) || !entities.TryGetComponent(target, out WorldTransform to)) return new(FireObstacle.TargetGone);
+        if (isOwn) return new(FireObstacle.Friendly);
+        if (!entities.HasComponent<Combatant>(target) || !entities.TryGetComponent(target, out HealthState health)) return new(FireObstacle.NotATarget);
+        if (health.IsDepleted) return new(FireObstacle.TargetGone);
+        if (entities.TryGetComponent(target, out Targetable targetable) && !GarrisonRules.CanFight(entities, definition.Effectiveness, target, targetable.Class))
+            return new(FireObstacle.CannotHurt);
+        if (entities.TryGetComponent(unit, out FirePolicyState policy) && !policy.Permits(target)) return new(FireObstacle.HoldsFire);
+        if (Empty(entities, unit, definition)) return new(FireObstacle.NoAmmunition);
+        if (entities.TryGetComponent(unit, out SuppressionState suppression) && suppression.Level == SuppressionLevel.Pinned) return new(FireObstacle.Pinned);
+        float distance = Vector3.Distance(from.Position, to.Position);
+        if (distance > definition.RangeMeters) return new(FireObstacle.OutOfRange, distance - definition.RangeMeters);
+        if (!availability.IsTargetAvailable(unit, target)) return new(FireObstacle.NotIdentified);
+        if (!lineOfFire.HasLineOfFire(unit, target, from.Position, to.Position)) return new(FireObstacle.NoLineOfFire);
+        return weapon.ReloadUntilTick > tick ? new(FireObstacle.Reloading) : default;
+    }
+
+    /// <summary>What keeps a unit from firing at anything, for units that have no target.</summary>
+    public FireReport FindWithoutTarget(EntityRegistry entities, EntityId unit)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        if (!entities.IsAlive(unit) || !entities.TryGetComponent(unit, out WeaponState weapon) || entities.HasComponent<CloseCombat>(unit) ||
+            !weapons.TryGet(weapon.WeaponId, out WeaponDefinition? definition) || definition is null) return default;
+        if (Empty(entities, unit, definition)) return new(FireObstacle.NoAmmunition);
+        return entities.TryGetComponent(unit, out SuppressionState suppression) && suppression.Level == SuppressionLevel.Pinned ? new(FireObstacle.Pinned) : default;
+    }
+
+    private bool Empty(EntityRegistry entities, EntityId unit, WeaponDefinition definition) =>
+        !entities.TryGetComponent(unit, out AmmunitionState ammunition) || !inventories.Contains(ammunition.InventoryId) ||
+        inventories.GetAvailableQuantity(ammunition.InventoryId, ResourceIds.Ammunition) < definition.AmmunitionPerShot;
+
+    /// <summary>The words for what target acquisition found out.</summary>
+    public static FireObstacle Of(TargetRejectionReason reason) => reason switch
+    {
+        TargetRejectionReason.None => FireObstacle.None,
+        TargetRejectionReason.Dead or TargetRejectionReason.MissingHealth or TargetRejectionReason.MissingTransform => FireObstacle.TargetGone,
+        TargetRejectionReason.Friendly => FireObstacle.Friendly,
+        TargetRejectionReason.NotTargetable => FireObstacle.NotATarget,
+        TargetRejectionReason.UnsupportedTargetClass => FireObstacle.CannotHurt,
+        TargetRejectionReason.OutOfRange => FireObstacle.OutOfRange,
+        TargetRejectionReason.UnavailableIntelligence => FireObstacle.NotIdentified,
+        TargetRejectionReason.BlockedLineOfFire => FireObstacle.NoLineOfFire,
+        TargetRejectionReason.FirePolicy => FireObstacle.HoldsFire,
+        _ => throw new ArgumentOutOfRangeException(nameof(reason))
+    };
+}

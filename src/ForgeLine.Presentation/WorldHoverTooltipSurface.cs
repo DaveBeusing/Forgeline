@@ -132,6 +132,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         if (resolved.Selection is not null) BlankLine();
         Line(resolved.Role);
         Line(resolved.Status);
+        Line(resolved.FireStatus);
         if (resolved.ProductionOutput is { } output) EmitProductionOutput(output);
         if (resolved.ProductionInput is { MissingInput: true } input) EmitProductionInput(input);
         Line(resolved.ActionTitle, true);

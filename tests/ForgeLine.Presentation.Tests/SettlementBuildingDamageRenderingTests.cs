@@ -108,7 +108,7 @@ public sealed class SettlementBuildingDamageRenderingTests
         var source = ChunkDecorationFixture.Settlement(plan);
         var chunk = Assert.Single(source.Chunks);
         int index = Array.FindIndex(chunk.Instances, item => item.StableId == SettlementDecoration.BuildingIdentity(0));
-        var original = ChunkDecorationResidency.Describe(chunk, chunk.Instances[index], (uint)index, false);
+        var original = ChunkDecorationResidency.Describe(chunk, chunk.Instances[index], (uint)index, ForestSeason.Summer);
         var projected = SettlementBuildingDamageRendering.Project(original, plan, Knowledge(1, SettlementBuildingStage.Rubble));
         Assert.Equal(original.Transform, projected.Transform);
         Assert.Equal(original.Decoration.StableId, projected.Decoration.StableId);

@@ -70,6 +70,12 @@ def is_wide(style):
     return style.startswith(('panel', 'sheet'))
 
 
+def note(f, s0, s1, sill):
+    """Remembers an opening from which soldiers can look out: its middle, its lower edge and the way out."""
+    x, _, z = f.at((s0 + s1) / 2, 0)
+    f.mesh.openings.append((x, z, sill, f.out[0], f.out[1]))
+
+
 def window(f, s0, width, y0, height, style, dark, rng, rich, shutter=None, proud=.14):
     """One wall bay with a window. The rich form adds a casing, bars and shutters for low houses.
     Nothing stands further in front of the wall than the given distance, so the model keeps its size."""
@@ -78,6 +84,7 @@ def window(f, s0, width, y0, height, style, dark, rng, rich, shutter=None, proud
     a, b, low, high = f.framed(s0, width, y0, height, cell, hole)
     trim = f'{style}.trim'
     f.recess(a, b, low, high, REVEAL, trim)
+    note(f, a, b, low)
     kind = rng.random()
     if dark and kind < .7:
         f.rect(a, b, low, high, -REVEAL, 'pane_boarded' if kind < .25 else 'pane_broken')
@@ -137,6 +144,7 @@ def shopfront(f, s0, width, y0, height, style, sign, rng, door=False):
     f.block(b, s0 + width, y0, y0 + height, -REVEAL, .06, f'{style}.trim', 'fl')
     low = y0 + (.02 if door else base)
     if not door:
+        note(f, a, b, low)
         f.block(a, b, y0, low, -REVEAL, .02, 'stone', 'ft')
     pane = (.05, .16, .95, .88)
     f.rect(a, b, low, y0 + head, -REVEAL, 'door_steel' if door and rng.random() < .3 else 'shopfront', pane)

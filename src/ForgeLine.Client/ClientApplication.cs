@@ -1977,6 +1977,8 @@ internal sealed class ClientApplication
                     RtsOverviewDetail.ShowsSymbols(camera));
                 if (sightPreview.IsVisible) sightPreview.DrawRanges(gameplayDraw);
                 movePreview.Draw(gameplayDraw);
+                if (!RtsOverviewDetail.ShowsSymbols(camera))
+                    AirGroundMarks.Draw(gameplayDraw, renderWorld, renderAlpha, terrainWorld, LocalPlayer, _settings.TacticalDisplay);
                 if (selectedSight is { SelectionHasInfantry: true })
                 {
                     RtsStrategicOverlayVisualization.DrawCoverSpots(gameplayDraw, selectedSight.CoverSpots);
@@ -2619,6 +2621,7 @@ internal sealed class ClientApplication
             tacticalFeedback.IsVisible ||
             plannedOrders.HasMarkers ||
             selectionController.CommandFeedback.IsVisible ||
+            renderWorld.CurrentSnapshot?.Strongholds.Occupied.Count > 0 ||
             strategicOverlayMode !=
                 StrategicOverlayMode.None;
         gameplayDraw.Enabled =
@@ -2632,6 +2635,10 @@ internal sealed class ClientApplication
         selectionController.CommandFeedback.Draw(gameplayDraw);
         tacticalFeedback.Draw(gameplayDraw);
         plannedOrders.Draw(gameplayDraw);
+        // From far away the symbols of the squads say enough.
+        if (!overviewSymbols && !buildingPlacementController.IsActive && !tacticalTargeting.IsActive)
+            renderWorld.CurrentSnapshot?.Strongholds.Draw(gameplayDraw, selectionController.IsMoveDragging ? null : selectionController.HoveredStronghold,
+                selectionController.HoveredAssault);
 
         Vector4 selectedColor = RtsSelectionVisualStyle.Selected;
         Vector4 hoveredColor = RtsSelectionVisualStyle.Hovered;

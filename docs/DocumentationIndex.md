@@ -13,7 +13,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | :--- | ---: |
 | [Start here and governance](#start-here-and-governance) | 11 |
 | [Client, interface and audio](#client-interface-and-audio) | 56 |
-| [World, maps and movement](#world-maps-and-movement) | 29 |
+| [World, maps and movement](#world-maps-and-movement) | 30 |
 | [Industry, logistics and operations](#industry-logistics-and-operations) | 32 |
 | [Simulation, warfare and recovery](#simulation-warfare-and-recovery) | 48 |
 | [Graphics and measurement](#graphics-and-measurement) | 18 |
@@ -23,7 +23,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Qualification archives and integration records](#qualification-archives-and-integration-records) | 23 |
 | [Architecture decisions](#architecture-decisions) | 78 |
 | [Implementation plans](#implementation-plans) | 9 |
-| [Asset-source instructions](#asset-source-instructions) | 13 |
+| [Asset-source instructions](#asset-source-instructions) | 14 |
 | [Tooling and build documentation](#tooling-and-build-documentation) | 6 |
 
 ## Start here and governance
@@ -116,7 +116,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 ## World, maps and movement
 
 <details>
-<summary>Browse 29 documents</summary>
+<summary>Browse 30 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -127,6 +127,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Prototype Battlefield: Central Divide](CentralDivideBattlefield.md) | Guide / contract | `docs/CentralDivideBattlefield.md` |
 | [Directorate Vertical Slice](CentralDivideScenario.md) | Guide / contract | `docs/CentralDivideScenario.md` |
 | [Chunk decoration rendering](ChunkDecorationRendering.md) | Guide / contract | `docs/ChunkDecorationRendering.md` |
+| [Maps of real places](RealPlaces.md) | Guide / contract | `docs/RealPlaces.md` |
 | [Deterministic world generation contracts](DeterministicWorldGeneration.md) | Guide / contract | `docs/DeterministicWorldGeneration.md` |
 | [Central Divide environment composition](EnvironmentDressing.md) | Guide / contract | `docs/EnvironmentDressing.md` |
 | [Deterministic environment scatter](EnvironmentScatter.md) | Guide / contract | `docs/EnvironmentScatter.md` |
@@ -593,7 +594,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 ## Asset-source instructions
 
 <details>
-<summary>Browse 13 documents</summary>
+<summary>Browse 14 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -601,6 +602,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Runtime content notices](../assets/RuntimeNotices.md) | Source instructions | `assets/RuntimeNotices.md` |
 | [Directorate title composition](../assets/source/branding/forgeline/menu/README.md) | Source instructions | `assets/source/branding/forgeline/menu/README.md` |
 | [Raised Directorate Conveyor V1](../assets/source/infrastructure/directorate/conveyors/README.md) | Source instructions | `assets/source/infrastructure/directorate/conveyors/README.md` |
+| [Licences of the map data](../assets/source/maps/LICENCES.md) | Source instructions | `assets/source/maps/LICENCES.md` |
 | [Directorate Shared Material Sources](../assets/source/materials/directorate/README.md) | Source instructions | `assets/source/materials/directorate/README.md` |
 | [Directorate concept surface atlas](../assets/source/materials/directorate/surfaces/README.md) | Source instructions | `assets/source/materials/directorate/surfaces/README.md` |
 | [FORGELINE Source Assets](../assets/source/README.md) | Source instructions | `assets/source/README.md` |
