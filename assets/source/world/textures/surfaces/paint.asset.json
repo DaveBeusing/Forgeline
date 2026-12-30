@@ -2,7 +2,7 @@
   "id": "texture.world.surface.paint",
   "type": "texture",
   "source": "paint.png",
-  "textureUsage": "genericData",
+  "textureUsage": "fineSurface",
   "textureColorSpace": "linear",
   "textureGenerateMipmaps": true,
   "textureMaxDimension": 512,

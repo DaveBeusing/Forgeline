@@ -2,7 +2,7 @@
   "id": "texture.world.surface.concrete",
   "type": "texture",
   "source": "concrete.png",
-  "textureUsage": "genericData",
+  "textureUsage": "fineSurface",
   "textureColorSpace": "linear",
   "textureGenerateMipmaps": true,
   "textureMaxDimension": 512,

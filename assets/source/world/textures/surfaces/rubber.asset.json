@@ -2,7 +2,7 @@
   "id": "texture.world.surface.rubber",
   "type": "texture",
   "source": "rubber.png",
-  "textureUsage": "genericData",
+  "textureUsage": "fineSurface",
   "textureColorSpace": "linear",
   "textureGenerateMipmaps": true,
   "textureMaxDimension": 512,

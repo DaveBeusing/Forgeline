@@ -2,7 +2,7 @@
   "id": "texture.world.surface.wood",
   "type": "texture",
   "source": "wood.png",
-  "textureUsage": "genericData",
+  "textureUsage": "fineSurface",
   "textureColorSpace": "linear",
   "textureGenerateMipmaps": true,
   "textureMaxDimension": 512,

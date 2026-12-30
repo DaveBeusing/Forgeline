@@ -2,7 +2,7 @@
   "id": "texture.world.surface.metal",
   "type": "texture",
   "source": "metal.png",
-  "textureUsage": "genericData",
+  "textureUsage": "fineSurface",
   "textureColorSpace": "linear",
   "textureGenerateMipmaps": true,
   "textureMaxDimension": 512,

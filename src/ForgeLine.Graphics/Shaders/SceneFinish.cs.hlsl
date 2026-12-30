@@ -26,10 +26,11 @@ Texture2D<float4> Colors : register(t2, space1);
 Texture2D<float> Depth : register(t3, space1);
 #endif
 #if OCCLUSION
+#include "SceneShade.hlsli"
 #if ATMOSPHERE
-Texture2D<float> Occlusion : register(t4, space1);
+Texture2D<float2> Occlusion : register(t4, space1);
 #else
-Texture2D<float> Occlusion : register(t3, space1);
+Texture2D<float2> Occlusion : register(t3, space1);
 #endif
 #if AIR
 Texture2D<float4> Air : register(t5, space1);
@@ -57,7 +58,7 @@ void CSMain(uint3 id : SV_DispatchThreadID) {
     if (Authored(scene.a)) { Target[id.xy] = float4(scene.rgb, 0); return; }
     float3 value = scene.rgb;
 #if OCCLUSION
-    value *= 1 - saturate(scene.a) * (1 - Occlusion.Load(uint3(id.xy, 0)));
+    value = ShadeScene(scene, Occlusion.Load(uint3(id.xy, 0)));
 #endif
     float2 place = (id.xy + .5) / Size;
 #if ATMOSPHERE

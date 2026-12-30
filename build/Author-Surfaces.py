@@ -126,9 +126,17 @@ def rubber(f):
 SURFACES = {'paint': paint, 'metal': metal, 'concrete': concrete, 'brick': brick, 'wood': wood, 'fabric': fabric, 'rubber': rubber}
 
 
+def fine_only(value):
+    """Takes out most of what is larger than a third of a meter. A stain of that size would show how the texture repeats."""
+    f = np.fft.fftfreq(SIZE, 1 / SIZE)
+    r = np.hypot(f[None, :], f[:, None]) * .33 / TILE_METERS
+    return np.fft.ifft2(np.fft.fft2(value) * (1 - .8 * np.exp(-r ** 4))).real
+
+
 def draw(name):
     seed = int.from_bytes(hashlib.sha256(name.encode()).digest()[:8], 'little')
     height, tone, rough = SURFACES[name](Field(seed))
+    tone, rough = fine_only(tone), fine_only(rough)
     texel = TILE_METERS * 1000 / SIZE
     across = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) / (2 * texel)
     down = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) / (2 * texel)
@@ -139,7 +147,7 @@ def draw(name):
 
 def definition(name):
     return json.dumps({
-        'id': f'texture.world.surface.{name}', 'type': 'texture', 'source': f'{name}.png', 'textureUsage': 'genericData',
+        'id': f'texture.world.surface.{name}', 'type': 'texture', 'source': f'{name}.png', 'textureUsage': 'fineSurface',
         'textureColorSpace': 'linear', 'textureGenerateMipmaps': True, 'textureMaxDimension': SIZE, 'textureFormat': 'bc7Unorm',
         'textureMaxMipLevels': 8, 'textureCompressionQuality': 'balanced'}, indent=2) + '\n'
 

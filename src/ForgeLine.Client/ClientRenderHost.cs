@@ -337,6 +337,9 @@ internal sealed partial class ClientRenderHost : IDisposable
         }
     }
 
+    internal static GraphicsAmbientOcclusionView OcclusionView(in CameraMatrices camera, float distance, SceneLightingSettings lighting) =>
+        GraphicsAmbientOcclusionView.From(camera.Projection, distance, camera.View, lighting.DirectionToLight);
+
     internal static void ApplyCameraShake(RtsCamera renderCamera, RenderWorld world, in ClientRenderFrame frame,
         float alpha, bool reference)
     {
@@ -542,7 +545,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             using var frameWorkers = new WorkerTeam(SimpleInstanceRenderer.HelpersFor(Environment.ProcessorCount), "ForgeLine Frame");
             using var instanceRenderer = new SimpleInstanceRenderer(graphics, _runtimeAssets, lighting,
                 lodDiameterScale: qualityProfile.LodDiameterScale, textureDetail: qualityProfile.Textures, vegetationMotion: qualityProfile.VegetationMotion,
-                environment: qualityProfile.Environment, vegetation: qualityProfile.Vegetation, unitHighlights: true, workers: frameWorkers) { Camouflage = terrainRenderer.PresentationProfile.Biome.Camouflage };
+                environment: qualityProfile.Environment, vegetation: qualityProfile.Vegetation, unitHighlights: true, workers: frameWorkers) { Camouflage = terrainRenderer.PresentationProfile.Biome.Camouflage, Dust = terrainRenderer.PresentationProfile.Biome.Dust };
             if (_referenceFixture is not null) instanceRenderer.EnableContentEvidence();
             else instanceRenderer.DecorationSettings = ChunkDecorationRenderSettings.WholeMap;
             instanceRenderer.DecorationSettings = instanceRenderer.DecorationSettings with { GroundCover = qualityProfile.GroundCover };
@@ -950,7 +953,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                         ClientWorldPassSequence.Record(context,
                             atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(renderCamera, context.Width, context.Height) : null,
                             preparedShadow, shadowSettings, ref worldPasses,
-                            graphics.AmbientOcclusion.Enabled ? GraphicsAmbientOcclusionView.From(renderCamera.GetMatrices(context.Width, context.Height).Projection, renderCamera.Distance) : null,
+                            graphics.AmbientOcclusion.Enabled ? OcclusionView(renderCamera.GetMatrices(context.Width, context.Height), renderCamera.Distance, lighting) : null,
                             ClientTemporalView.From(graphics, renderCamera, renderWorld, context.Width, context.Height));
                         sightPreviewRenderer.Render(context, renderCamera, current.SightPreview);
                         long debugStartedAt =

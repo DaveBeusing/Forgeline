@@ -357,6 +357,7 @@ internal sealed partial class D3D12GraphicsDevice
         GraphicsFrameTargetFormat.Rgba16Float => Format.R16G16B16A16_Float,
         GraphicsFrameTargetFormat.Rg16Float => Format.R16G16_Float,
         GraphicsFrameTargetFormat.R8Unorm => Format.R8_UNorm,
+        GraphicsFrameTargetFormat.Rg8Unorm => Format.R8G8_UNorm,
         GraphicsFrameTargetFormat.Rgb10A2Unorm => Format.R10G10B10A2_UNorm,
         GraphicsFrameTargetFormat.Rgba8Unorm => BackBufferFormat,
         _ => throw new ArgumentOutOfRangeException(nameof(format))

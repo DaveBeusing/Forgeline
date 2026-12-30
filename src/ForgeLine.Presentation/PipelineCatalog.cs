@@ -85,7 +85,7 @@ public static class PipelineCatalog
     /// </summary>
     public static IEnumerable<Func<IReadOnlyList<GraphicsPipelineDescription>>> DescribeAll()
     {
-        var known = new HashSet<(bool Linear, bool Shadows, bool Lights, bool Atmosphere, bool Scaled, bool Detail, AmbientOcclusionQuality Occlusion, bool Temporal, bool Reflections)>();
+        var known = new HashSet<(bool Linear, bool Shadows, bool Lights, bool Atmosphere, bool Scaled, bool Detail, GraphicsAmbientOcclusionSettings Occlusion, bool Temporal, bool Reflections)>();
         foreach (RenderQuality quality in Enum.GetValues<RenderQuality>())
         foreach (DirectionalShadowQuality? shadows in (DirectionalShadowQuality?[])[null, DirectionalShadowQuality.Disabled, DirectionalShadowQuality.Medium])
         foreach (AtmosphereQuality? atmosphere in (AtmosphereQuality?[])[null, AtmosphereQuality.Disabled, AtmosphereQuality.Height])
@@ -106,13 +106,13 @@ public static class PipelineCatalog
             foreach (bool lit in profile.LocalLights.Enabled ? (bool[])[false, true] : [false])
             {
                 if (!known.Add((profile.LinearScene, profile.Shadows.Enabled, lit, profile.Atmosphere != AtmosphereQuality.Disabled,
-                    profile.ResolutionScale < 1, profile.TerrainDetail.Enabled, profile.AmbientOcclusion.Quality, profile.PostProcessing.Temporal, profile.Reflections))) continue;
+                    profile.ResolutionScale < 1, profile.TerrainDetail.Enabled, profile.AmbientOcclusion, profile.PostProcessing.Temporal, profile.Reflections))) continue;
                 var settings = new GraphicsPipelineRecorder(new(profile.LinearScene, 1, true, profile.ResolutionScale, profile.VariableScale),
                     GraphicsAtmosphereSettings.Default with { Quality = profile.Atmosphere }, profile.Shadows,
                     lit ? profile.LocalLights : default, profile.AmbientOcclusion, profile.PostProcessing.Temporal, profile.Reflections);
                 yield return () =>
                 {
-                    IReadOnlyList<GraphicsPipelineDescription> match = Describe(settings, profile.TerrainDetail, new());
+                    IReadOnlyList<GraphicsPipelineDescription> match = Describe(settings, profile.TerrainDetail, profile.Environment);
                     // The device creates its composition as soon as it gets the scene settings.
                     if (settings.SceneOutput.Enabled)
                     {
