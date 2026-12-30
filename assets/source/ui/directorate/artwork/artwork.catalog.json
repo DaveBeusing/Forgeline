@@ -32207,7 +32207,7 @@
     },
     {
       "domain": "RtsUiIcon",
-      "member": "Marksman",
+      "member": "UnitMarksman",
       "role": "unit_role.marksman",
       "legacyAssetId": "ui.icon.unit_role.marksman",
       "availability": "runtime_required"
@@ -34073,12 +34073,47 @@
     },
     {
       "domain": "UnitId",
+      "member": "10",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "11",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "12",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
       "member": "20",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
       "domain": "UnitId",
       "member": "21",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "22",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "23",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "8",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "9",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
@@ -34104,31 +34139,6 @@
     {
       "domain": "BuildingId",
       "member": "21",
-      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
-    },
-    {
-      "domain": "UnitId",
-      "member": "10",
-      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
-    },
-    {
-      "domain": "UnitId",
-      "member": "11",
-      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
-    },
-    {
-      "domain": "UnitId",
-      "member": "12",
-      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
-    },
-    {
-      "domain": "UnitId",
-      "member": "8",
-      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
-    },
-    {
-      "domain": "UnitId",
-      "member": "9",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
