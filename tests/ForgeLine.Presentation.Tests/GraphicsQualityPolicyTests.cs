@@ -22,6 +22,7 @@ public sealed class GraphicsQualityPolicyTests
         Assert.Equal(wind, profile.VegetationMotion);
         Assert.Equal(quality != RenderQuality.Low, profile.SoldierMotion);
         Assert.Equal(quality != RenderQuality.Low, profile.FallenSoldiers);
+        Assert.Equal(quality != RenderQuality.Low, profile.MovingFittings);
         Assert.Equal(quality != RenderQuality.Low, profile.MovingClouds);
         Assert.Equal((quality != RenderQuality.Low, quality == RenderQuality.Low ? 0 : .5f), (profile.PostProcessing.InSteps, profile.PostProcessing.Glow));
         Assert.Equal(occlusion, profile.AmbientOcclusion.Quality);

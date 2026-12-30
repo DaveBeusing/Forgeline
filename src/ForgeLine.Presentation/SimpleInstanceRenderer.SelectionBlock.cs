@@ -547,8 +547,12 @@ public sealed partial class SimpleInstanceRenderer
         {
             Matrix4x4[] transforms = _scratch.PartTransforms, places = _scratch.PartPlaces;
             MechanicalTransforms.Compose(parts, instance, transform, transforms, place, places, source.Motion, owner.MeshOf(mesh).Clip);
+            // The body and everything that is fixed to it have a number of their own behind the parts.
+            bool fitted = !owner.MovingFittings && owner.MeshOf(mesh).FittedBody > 0;
             for (int i = 0; i < parts.Length; i++)
             {
+                if (fitted && MechanicalGeometryBatching.IsFitting(parts[i])) continue;
+                if (fitted && i == 0) { AddPart(transforms[0], places[0], mesh, parts.Length, source); continue; }
                 Matrix4x4 offset = Matrix4x4.CreateTranslation(parts[i].GeometryOffset);
                 AddPart(offset * transforms[i], offset * places[i], mesh, parts[i].GeometryPartIndex >= 0 ? parts[i].GeometryPartIndex : i, source);
             }

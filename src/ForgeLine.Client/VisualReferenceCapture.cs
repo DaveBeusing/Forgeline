@@ -267,6 +267,7 @@ internal static class VisualReferenceCapture
                     if (fixture.Map is not null) meshes.DecorationSettings = ChunkDecorationRenderSettings.WholeMap;
                     meshes.DecorationSettings = meshes.DecorationSettings with { GroundCover = profile.GroundCover };
                     meshes.SoldierMotion = profile.SoldierMotion;
+                    meshes.MovingFittings = profile.MovingFittings;
                     using var cover = new GroundCoverRenderer(graphics, terrain, ground.PresentationProfile, lighting, profile.GroundCover,
                         profile.Environment, profile.VegetationMotion) { Complete = true };
                     try

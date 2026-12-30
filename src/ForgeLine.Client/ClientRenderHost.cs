@@ -550,6 +550,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             else instanceRenderer.DecorationSettings = ChunkDecorationRenderSettings.WholeMap;
             instanceRenderer.DecorationSettings = instanceRenderer.DecorationSettings with { GroundCover = qualityProfile.GroundCover };
             instanceRenderer.SoldierMotion = qualityProfile.SoldierMotion;
+            instanceRenderer.MovingFittings = qualityProfile.MovingFittings;
             using var coverRenderer = new GroundCoverRenderer(graphics, terrain, terrainRenderer.PresentationProfile, lighting,
                 qualityProfile.GroundCover, qualityProfile.Environment, qualityProfile.VegetationMotion) { Complete = _referenceFixture is not null };
             using var particleRenderer = new ParticleVfxRenderer(graphics, _runtimeAssets, qualityProfile.Particles, lighting,
