@@ -172,6 +172,28 @@ public sealed class VehicleQueuePhysicalTests
         Assert.Single(fixture.Completed);
     }
 
+    [Fact]
+    public void AQueueMovesWhenANewFactoryNeedsTheGroundAtItsFront()
+    {
+        using var navigation = new HierarchicalNavigationSystem(new HierarchicalPathfinder(
+            NavigationWorld.Build(FlatTerrain(), [], new NavigationGridSettings { CellSizeMeters = 32 })));
+        var fixture = new Traffic(1, false, navigation: navigation);
+        var entities = fixture.Simulation.Entities;
+        entities.AddComponent(fixture.Trucks[0], new NavigationAgent(NavigationMovementClass.Wheeled));
+        fixture.Simulation.AdvanceOneTick();
+        Vector3 front = entities.GetComponent<VehicleQueueLane>(fixture.Building).Front;
+        VehicleDockingService.Cancel(entities, fixture.Trucks[0]);
+        EntityId factory = entities.CreateEntity();
+        entities.AddComponent(factory, new WorldTransform(front + new Vector3(0, 0, 32), Quaternion.Identity, new(12, 8, 12)));
+        entities.AddComponent(factory, new UnitProductionFacility(new ForgeLine.Economy.InventoryId(9), UnitProductionCapability.Vehicle, new(1),
+            Vector3.UnitZ * -32, SimulationTick.Zero));
+
+        for (int tick = 0; tick < 3_000 && fixture.Completed.Count == 0; tick++) fixture.Simulation.AdvanceOneTick();
+
+        Assert.NotEqual(front, entities.GetComponent<VehicleQueueLane>(fixture.Building).Front);
+        Assert.Single(fixture.Completed);
+    }
+
     private static TerrainWorld FlatTerrain() => new(new WorldGridSettings { ChunkSizeMeters = 1024, HeightSamplesPerSide = 3 },
         [new TerrainChunk(new(0, 0), new TerrainHeightfield(3, 1024, new float[9]))]);
 

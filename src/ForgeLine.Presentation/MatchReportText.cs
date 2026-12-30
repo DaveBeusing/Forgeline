@@ -14,6 +14,8 @@ internal sealed class MatchReportText
     internal CultureInfo Culture { get; } = CultureInfo.CurrentUICulture;
     internal string Result { get; }
     internal string Duration { get; }
+    /// <summary>Empty without a named commander.</summary>
+    internal string Commander { get; }
     internal string[] Reasons { get; }
     internal Pair[] Losses { get; }
     internal Pair[] Economy { get; }
@@ -29,6 +31,8 @@ internal sealed class MatchReportText
         var world = new AxisAlignedBounds(System.Numerics.Vector3.Zero, new(history.WidthMeters, 1, history.DepthMeters));
         Result = HudText.Get("Debrief." + report.Outcome);
         Duration = Say("Duration", Time(end));
+        Commander = report.EnemyCommander == OpponentCommanderId.None ? string.Empty : RankText.EnemyCommander(report.EnemyCommander);
+        MatchDebriefFront front = report.Front is { Count: > 0 } moments ? moments[^1] : default;
         Times = [Time(report.StartedAtTick), Time(report.StartedAtTick + (end - report.StartedAtTick) / 2), Time(end)];
         Strongest = Math.Max(1, history.Samples.Select(static sample => Math.Max(sample.Own, sample.Enemy)).DefaultIfEmpty(1).Max());
         int most = Math.Max(1, history.Losses.Select(static item => Math.Max(item.Own, item.Enemy)).DefaultIfEmpty(1).Max());
@@ -59,8 +63,11 @@ internal sealed class MatchReportText
                 MatchDebriefReason.Surrender => report.Outcome == MatchDebriefOutcome.Defeat ? "Why.OwnSurrender" : "Why.EnemySurrender",
                 MatchDebriefReason.MutualCommandCoreDestruction => "Why.BothCores",
                 MatchDebriefReason.AllParticipantsEliminated => "Why.AllGone",
+                MatchDebriefReason.PointGoalReached => report.Outcome == MatchDebriefOutcome.Defeat ? "Why.EnemyPoints" : "Why.OwnPoints",
+                MatchDebriefReason.TownHeld => "Why.TownHeld",
+                MatchDebriefReason.TownLost => "Why.TownLost",
                 _ => "Why.Ended"
-            }, Time(reason.Tick)),
+            }, Time(reason.Tick), report.Reason == MatchDebriefReason.TownHeld ? report.TownRating : Number(front.OwnPoints), Number(front.EnemyPoints)),
             MatchResultReasonKind.Battle => Say("Why.Battle", Number(reason.Battle + 1), Square(history.Battles[reason.Battle]), Number(reason.Own), Number(reason.Enemy)),
             MatchResultReasonKind.Lead => Say(report.Outcome == MatchDebriefOutcome.Defeat ? "Why.EnemyLead" : "Why.OwnLead", Time(reason.Tick)),
             MatchResultReasonKind.ShortSupply or MatchResultReasonKind.ShortPower or MatchResultReasonKind.IdleFactories => Say("Why." + reason.Kind, Percent(reason.Own), Percent(reason.Enemy)),

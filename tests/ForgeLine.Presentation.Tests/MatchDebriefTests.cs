@@ -191,12 +191,25 @@ public sealed class MatchDebriefTests
         finally{System.Globalization.CultureInfo.CurrentUICulture=before;}
     }
 
-    private static MatchDebriefSummary WithCourse()
+    [Theory]
+    [InlineData(MatchDebriefReason.PointGoalReached,MatchDebriefOutcome.Victory,"You reached the point goal after 0:06: 500 to 320.")]
+    [InlineData(MatchDebriefReason.PointGoalReached,MatchDebriefOutcome.Defeat,"The enemy reached the point goal after 0:06: 500 to 320.")]
+    [InlineData(MatchDebriefReason.TownHeld,MatchDebriefOutcome.Victory,"The town held against every attack for 0:06. Rating: 4 of 5.")]
+    [InlineData(MatchDebriefReason.TownLost,MatchDebriefOutcome.Defeat,"The town fell after 0:06.")]
+    public void EveryMatchTypeHasItsOwnEnding(MatchDebriefReason reason,MatchDebriefOutcome outcome,string expected)
+    {
+        var words=new MatchReportText(WithCourse(reason,outcome,reason==MatchDebriefReason.TownHeld?4:0));
+        Assert.Equal(expected,words.Reasons[0]);
+        Assert.NotEmpty(words.Commander);
+    }
+
+    private static MatchDebriefSummary WithCourse(MatchDebriefReason reason=MatchDebriefReason.CommandCoreDestroyed,MatchDebriefOutcome outcome=MatchDebriefOutcome.Victory,int rating=0)
     {
         var plain=Report();
-        return new(MatchDebriefSummary.CurrentSchemaVersion,plain.SessionId,plain.Player,plain.Scenario,20,0,120,120,plain.Outcome,plain.Reason,false,plain.Events,
+        return new(MatchDebriefSummary.CurrentSchemaVersion,plain.SessionId,plain.Player,plain.Scenario,20,0,120,120,outcome,reason,false,plain.Events,
             history:new(1000,800,[new(0,500,500),new(60,520,300),new(120,510,40)],[new(MatchForceKind.Infantry,1,4),new(MatchForceKind.Buildings,0,2)],
-                [new(40,80,250,150,1,6,100,900)],new(8,3,1200,.1,.2,0),new(4,2,700,.4,.5,.3)));
+                [new(40,80,250,150,1,6,100,900)],new(8,3,1200,.1,.2,0),new(4,2,700,.4,.5,.3)))
+            {TownRating=rating,EnemyCommander=OpponentCommanderId.Fox,Front=[new(100,2,1,outcome==MatchDebriefOutcome.Victory?500:320,outcome==MatchDebriefOutcome.Victory?320:500)]};
     }
 
     internal static MatchDebriefSummary Report(ulong session=9,ulong player=1,MatchDebriefOutcome outcome=MatchDebriefOutcome.Victory)=>

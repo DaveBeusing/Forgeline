@@ -71,6 +71,14 @@ at tick 1 for every profile; subsequent decisions use the configured cadence.
 | Maximum raiders | 2 | 3 | 3 |
 | Raid cooldown | 1200 | 600 | 400 |
 | Lost-contact search duration | 160 | 80 | 40 |
+| [Tools](SkirmishOpponent.md#tools-of-the-opponent) | support teams, houses, transports, care | all | all |
+
+Easy uses no smoke, no suppressive fire, no mortars, no field defences, storms no houses
+and does not save its veterans. Standard and Hard have the same tools. Hard only
+decides more often.
+
+A [commander](SkirmishOpponent.md#commanders) adds a style to a difficulty. It never changes the reaction time,
+the production queue or the tools. `Identify` then reports both keys, for example `skirmish.hard.v1+commander.fox.v1`.
 
 At 20 Hz, strategic cadences correspond to 2, 1 and 0.5 seconds. They alter
 strategic planning, not weapon simulation or local unit reflexes. Bounded attack

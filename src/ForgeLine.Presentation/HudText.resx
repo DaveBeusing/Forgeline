@@ -1675,18 +1675,6 @@
   <data name="Flak Tank" xml:space="preserve"><value>Flak Tank</value></data>
   <data name="Recon Drone" xml:space="preserve"><value>Recon Drone</value></data>
   <data name="Attack Drone" xml:space="preserve"><value>Attack Drone</value></data>
-  <data name="Light Tank" xml:space="preserve"><value>Light Tank</value></data>
-  <data name="Unlocks Combat Engineer, Flak Tank, Armoured Carrier and Light Tank production (Field Engineering)" xml:space="preserve"><value>Allows you to train combat engineers and to build flak tanks, armoured carriers and light tanks.</value></data>
-  <data name="LT" xml:space="preserve"><value>Light tanks</value></data>
-  <data name="HUNT" xml:space="preserve"><value>Hunt in an area</value></data>
-  <data name="Ring.HUNT" xml:space="preserve"><value>Hunt</value></data>
-  <data name="NO LIGHT TANK" xml:space="preserve"><value>No light tank</value></data>
-  <data name="Ring.NO LIGHT TANK" xml:space="preserve"><value>no light tank</value></data>
-  <data name="Ring.Light Tank" xml:space="preserve"><value>Light Tank</value></data>
-  <data name="ON ITS WAY" xml:space="preserve"><value>On the way there</value></data>
-  <data name="TARGET FOUND" xml:space="preserve"><value>Target found</value></data>
-  <data name="BREAKING OFF" xml:space="preserve"><value>Breaking off</value></data>
-  <data name="WATCHING" xml:space="preserve"><value>Watching</value></data>
   <data name="Jamming Vehicle" xml:space="preserve"><value>Jamming Vehicle</value></data>
   <data name="Troop Truck" xml:space="preserve"><value>Troop Truck</value></data>
   <data name="Unmanned Systems" xml:space="preserve"><value>Unmanned Systems</value></data>
@@ -2224,4 +2212,37 @@
   <data name="Menu.UNKNOWN, MODIFIER, GROUP, RETIRED F3-F9 OR DEVELOPER KEY IS RESERVED." xml:space="preserve"><value>THIS KEY IS RESERVED.</value></data>
   <data name="Menu.GAMEPLAY BINDING CONFLICTS WITH A SAVED CAMERA KEY; CHANGE THE GAMEPLAY KEY." xml:space="preserve"><value>THIS KEY ALREADY MOVES THE CAMERA. TAKE ANOTHER ONE.</value></data>
   <data name="Menu.CONFLICTS WITH" xml:space="preserve"><value>CONFLICTS WITH</value></data>
+  <data name="Light Tank" xml:space="preserve"><value>Light Tank</value></data>
+  <data name="Unlocks Combat Engineer, Flak Tank, Armoured Carrier and Light Tank production (Field Engineering)" xml:space="preserve"><value>Allows you to train combat engineers and to build flak tanks, armoured carriers and light tanks.</value></data>
+  <data name="LT" xml:space="preserve"><value>Light tanks</value></data>
+  <data name="HUNT" xml:space="preserve"><value>Hunt in an area</value></data>
+  <data name="Ring.HUNT" xml:space="preserve"><value>Hunt</value></data>
+  <data name="NO LIGHT TANK" xml:space="preserve"><value>No light tank</value></data>
+  <data name="Ring.NO LIGHT TANK" xml:space="preserve"><value>no light tank</value></data>
+  <data name="Ring.Light Tank" xml:space="preserve"><value>Light Tank</value></data>
+  <data name="ON ITS WAY" xml:space="preserve"><value>On the way there</value></data>
+  <data name="TARGET FOUND" xml:space="preserve"><value>Target found</value></data>
+  <data name="BREAKING OFF" xml:space="preserve"><value>Breaking off</value></data>
+  <data name="WATCHING" xml:space="preserve"><value>Watching</value></data>
+  <data name="Goal.Points" xml:space="preserve"><value>Points {0:N0} : {1:N0} / {2:N0}</value></data>
+  <data name="Goal.TownFalls" xml:space="preserve"><value>Town falls in {0} s</value></data>
+  <data name="Goal.LastAttack" xml:space="preserve"><value>Last attack {0}, {1}</value></data>
+  <data name="Goal.Attack" xml:space="preserve"><value>Attack {0}/{1} {2}</value></data>
+  <data name="Goal.NextAttack" xml:space="preserve"><value>Attack {0}/{1} {2} in {3}</value></data>
+  <data name="Goal.TownHeld" xml:space="preserve"><value>Town held</value></data>
+  <data name="Goal.TownLost" xml:space="preserve"><value>Town lost</value></data>
+  <data name="Menu.# MIN" xml:space="preserve"><value># MIN</value></data>
+  <data name="Menu.SECTORS # : #" xml:space="preserve"><value>SECTORS # : #</value></data>
+  <data name="Menu.POINTS # : #" xml:space="preserve"><value>POINTS # : #</value></data>
+  <data name="Menu.RATING # OF #" xml:space="preserve"><value>RATING # OF #</value></data>
+  <data name="Menu.RECORDED TERMINATION: POINT GOAL REACHED" xml:space="preserve"><value>RECORDED TERMINATION: POINT GOAL REACHED</value></data>
+  <data name="Menu.RECORDED TERMINATION: TOWN LOST" xml:space="preserve"><value>RECORDED TERMINATION: TOWN LOST</value></data>
+  <data name="Menu.RECORDED TERMINATION: TOWN HELD AGAINST ALL ATTACKS" xml:space="preserve"><value>RECORDED TERMINATION: TOWN HELD AGAINST ALL ATTACKS</value></data>
+  <data name="Debrief.Why.OwnPoints" xml:space="preserve"><value>You reached the point goal after {0}: {1} to {2}.</value></data>
+  <data name="Debrief.Why.EnemyPoints" xml:space="preserve"><value>The enemy reached the point goal after {0}: {2} to {1}.</value></data>
+  <data name="Debrief.Why.TownHeld" xml:space="preserve"><value>The town held against every attack for {0}. Rating: {1} of 5.</value></data>
+  <data name="Debrief.Why.TownLost" xml:space="preserve"><value>The town fell after {0}.</value></data>
+  <data name="Menu.You hold a town with a small garrison. The attackers come in ten waves, each stronger than the last." xml:space="preserve"><value>You hold a town with a small garrison. The attackers come in ten waves, each stronger than the last.</value></data>
+  <data name="Menu.Goal: collect the points of the sectors before the enemy does, or destroy the enemy Command Core." xml:space="preserve"><value>Goal: collect the points of the sectors before the enemy does, or destroy the enemy Command Core.</value></data>
+  <data name="Menu.Goal: hold the center of the town until the last attack is beaten." xml:space="preserve"><value>Goal: hold the center of the town until the last attack is beaten.</value></data>
 </root>

@@ -17,6 +17,18 @@
 <data name="Winter" xml:space="preserve"><value>WINTER</value></data>
 <data name="Autumn" xml:space="preserve"><value>AUTUMN</value></data>
 <data name="Desert" xml:space="preserve"><value>DESERT</value></data>
+<data name="Commander" xml:space="preserve"><value>ENEMY COMMANDER</value></data>
+<data name="CommanderRandom" xml:space="preserve"><value>RANDOM</value></data>
+<data name="CommanderHammer" xml:space="preserve"><value>HAMMER / LARGE ARMORED FORCE</value></data>
+<data name="CommanderFox" xml:space="preserve"><value>FOX / RAIDS AND FLANKS</value></data>
+<data name="CommanderWall" xml:space="preserve"><value>WALL / FORTIFIES</value></data>
+<data name="CommanderForeman" xml:space="preserve"><value>FOREMAN / STRONG LATE</value></data>
+<data name="MatchType" xml:space="preserve"><value>MATCH TYPE</value></data>
+<data name="Annihilation" xml:space="preserve"><value>ANNIHILATION / DESTROY THE COMMAND CORE</value></data>
+<data name="FrontLine" xml:space="preserve"><value>FRONT LINE / {0} POINTS</value></data>
+<data name="HoldTheLineEasy" xml:space="preserve"><value>HOLD THE LINE / EASY</value></data>
+<data name="HoldTheLineStandard" xml:space="preserve"><value>HOLD THE LINE / STANDARD</value></data>
+<data name="HoldTheLineHard" xml:space="preserve"><value>HOLD THE LINE / HARD</value></data>
 <data name="Water" xml:space="preserve"><value>WATER</value></data>
 <data name="NoRiver" xml:space="preserve"><value>NO RIVER</value></data>
 <data name="OneRiver" xml:space="preserve"><value>ONE RIVER</value></data>

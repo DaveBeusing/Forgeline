@@ -118,10 +118,16 @@ choice for the visit. The vehicle clears the through lane sideways before its
 job ends. Collision and terrain restrictions remain active; an obstructed or
 fuel-blocked departure retains ownership and reports `Exit blocked`.
 
-A vehicle that stays within three metres for a minute although it has somewhere to
+A truck that stays within three metres for 20 seconds, or another unit or a truck on its way out of a dock for a minute,
+although it has somewhere to
 go counts as stalled, even if it rocks back and forth. It then moves to free ground
 nearby and continues its journey afterwards. If it cannot turn there, it rolls
 straight ahead or back for up to three seconds before it tries to turn again.
+The same is true for a truck that something stops on the way to its place in a
+queue. A truck that already stands in its place waits as long as it takes.
+A unit without any journey that stands in the lane another vehicle waits for also
+moves away. If there is no room to turn beside the building, for example because
+its job ended in the bay, it rolls straight out of the lane.
 A truck without enough fuel for the reserve still sets off for the fuel station.
 
 An empty loading source or full destination yields its bay after a safe exit.

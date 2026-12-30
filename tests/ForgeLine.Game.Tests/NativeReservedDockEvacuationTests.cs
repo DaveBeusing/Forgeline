@@ -60,7 +60,11 @@ public sealed class NativeReservedDockEvacuationTests
         entities.AddComponent(cargo, new CargoFuelServiceState(depot, CargoFuelServicePhase.ToProvider,
             CargoFuelServiceReason.None, SimulationTick.Zero));
         entities.AddComponent(cargo, new CargoFuelServiceDemand(SimulationTick.Zero));
-        scene.Simulation.RunTicks(1000, TestContext.Current.CancellationToken);
+        // Units that stand still for long make way on their own, whatever the dock says. Up to then only a current
+        // reservation may move the supply truck, and that takes less time.
+        scene.Simulation.RunTicks(VehicleDockingService.StallTicks - 20, TestContext.Current.CancellationToken);
+        Assert.Equal(currentGeneration,
+            Vector3.Distance(entities.GetComponent<WorldTransform>(supply).Position, supplyPose.Position) > 1);
         if (!currentGeneration)
         {
             Assert.Equal(supplyPose, entities.GetComponent<WorldTransform>(supply));
@@ -70,6 +74,7 @@ public sealed class NativeReservedDockEvacuationTests
             Assert.Equal(43UL, retained.Generation);
             return;
         }
+        scene.Simulation.RunTicks(1020 - VehicleDockingService.StallTicks, TestContext.Current.CancellationToken);
         Assert.InRange(scene.Inventories.GetQuantity(stock, ResourceIds.Fuel) +
             scene.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel) +
             scene.Inventories.GetQuantity(supplyFuel.InventoryId, ResourceIds.Fuel), 0, 200 + initialFuel + initialSupplyFuel);

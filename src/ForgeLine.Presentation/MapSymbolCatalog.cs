@@ -42,6 +42,8 @@ internal static class MapSymbolCatalog
     internal static string Soldier(float pixels) => Soldiers[Step(pixels)];
     internal static string Structure(float pixels) => Structures[Step(pixels)];
 
+    internal static UnitDefinition? Definition(UnitId unit) => UnitDefinitions.TryGet(unit, out UnitDefinition? definition) ? definition : null;
+
     internal static RtsUiIcon Unit(UnitId unit) =>
         UnitPresentationCatalog.TryGet(unit, out var look) && look.Symbol is { } symbol ? symbol :
         UnitDefinitions.TryGet(unit, out UnitDefinition? definition) ? Branch(definition) : RtsUiIcon.SymbolUnidentified;

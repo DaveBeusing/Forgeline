@@ -138,6 +138,12 @@ public sealed class MatchRuntime : IDisposable
 
     public OperationsRuleSystem OperationsRules { get; }
 
+    /// <summary>Sectors and points of a Front Line match, otherwise nothing.</summary>
+    public FrontLineSystem? FrontLine { get; private init; }
+
+    /// <summary>Town and attacks of a match in which a town is held, otherwise nothing.</summary>
+    public HoldTheLineSystem? HoldTheLine { get; private init; }
+
     public SkirmishMatchInitialization Initialization { get; }
 
     public SkirmishStartingBase GetBase(PlayerId player) => Initialization.GetBase(player);
@@ -460,6 +466,15 @@ public sealed class MatchRuntime : IDisposable
                 battlefieldRuntime,
                 matchConfiguration,
                 settings.StartingStock);
+        MatchParticipantConfiguration? defender = null, attacker = null;
+        System.Numerics.Vector3 town = default;
+        if (settings.MatchType == SkirmishMatchType.HoldTheLine)
+        {
+            defender = matchConfiguration.Participants[0];
+            attacker = matchConfiguration.Participants[1];
+            town = HoldTheLineSystem.FindTown(battlefield, battlefield.Starts[defender.StartIndex].CommandCorePosition, pathfinder);
+            HoldTheLineSetup.RemoveBase(simulation.Entities, attacker.Player, initialization.GetBase(attacker.Player).Controller);
+        }
         BridgeCombatInitialization.Initialize(simulation.Entities, logistics,
             battlefieldRuntime.CrossingEntities.Values, matchConfiguration.Participants.Select(participant => participant.Faction));
         AxisAlignedBounds[] entityObstacles =
@@ -695,6 +710,8 @@ public sealed class MatchRuntime : IDisposable
                 battlefield,
                 configurations, navigation, weapons, technologyDefinitions, artilleryWeapons, docking)
             {
+                Garrisons = garrisons,
+                Roads = logistics,
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture
             };
@@ -702,6 +719,20 @@ public sealed class MatchRuntime : IDisposable
         var matchObjectives =
             new MatchObjectiveSystem(
                 battlefieldRuntime.MatchStateEntity);
+
+        FrontLineSystem? frontLine = settings.MatchType == SkirmishMatchType.FrontLine
+            ? new FrontLineSystem(battlefieldRuntime.MatchStateEntity, BattlefieldSectors.Create(battlefield, terrain.WorldBounds), battlefield, inventories, settings.PointGoal)
+            : null;
+        opponents.FrontLine = frontLine;
+        HoldTheLineSystem? holdTheLine = null;
+        if (defender is not null && attacker is not null)
+        {
+            System.Numerics.Vector3 home = battlefield.Starts[defender.StartIndex].CommandCorePosition;
+            holdTheLine = new HoldTheLineSystem(battlefieldRuntime.MatchStateEntity, initialization.GetBase(defender.Player).CommandCore,
+                defender.Player, attacker.Player, town, settings.AttackDifficulty, unitFactory, unitDefinitions, pathfinder, terrain.WorldBounds, home, runtimeSettings.Seed);
+            HoldTheLineSetup.PlaceGarrison(unitFactory, unitDefinitions, pathfinder, defender.Player, town, home);
+            opponents.HoldTheLine = holdTheLine;
+        }
 
         var conveyorFlow = new ConveyorSimulationSystem(inventories, automatedDistribution, recipes, unitDefinitions) { Progress = progress };
 
@@ -784,6 +815,9 @@ public sealed class MatchRuntime : IDisposable
         ];
 
         systems = runtimeSettings.Composition.ConfigureSystems(systems).ToArray();
+        // Points count after a lost Command Core, which always decides first.
+        if (frontLine is not null) systems = [.. systems, frontLine];
+        if (holdTheLine is not null) systems = [.. systems, holdTheLine];
 
         var registeredSystemTypes =
             new Type[systems.Length];
@@ -875,7 +909,7 @@ public sealed class MatchRuntime : IDisposable
             intelligence,
             opponents,
             unitFactory,
-            initialization, progress, history);
+            initialization, progress, history) { FrontLine = frontLine, HoldTheLine = holdTheLine };
         if(PracticeLessons.TryGet(runtimeSettings.Composition.Key,out var practice))
         {
             runtime.Practice=new PracticeSession(runtime,practice!);

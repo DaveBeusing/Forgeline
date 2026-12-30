@@ -55,7 +55,7 @@ public sealed partial class SkirmishOpponentSystem
         !context.Entities.HasComponent<ResupplyOrder>(unit) &&
         !TacticalCommandUtilities.TryGetMovementIntent(context, unit, out _) &&
         context.Entities.TryGetComponent(unit, out CombatOrderState order) &&
-        order.Kind == CombatOrderKind.HoldPosition &&
+        order.Kind is CombatOrderKind.HoldPosition or CombatOrderKind.Retreat &&
         (!context.Entities.TryGetComponent(unit, out UnitFuelState fuel) ||
          _inventories.Contains(fuel.InventoryId) &&
          _inventories.GetAvailableQuantity(fuel.InventoryId, ResourceIds.Fuel) >= fuel.Capacity * 0.15);
