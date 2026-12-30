@@ -54,7 +54,7 @@ internal static class GameplayUiMeasurements
                         var panel = controller.CreateView(display.Item1, display.Item2, actions, display.Item3, scale) with
                         { ContextualHoveredIndex = state is "Hover" or "Pressed" ? 0 : -1, ContextualPressed = state == "Pressed" };
                         var layout=GameplayHudLayout.Create(display.Item1,display.Item2,display.Item3,scale);
-                        var occupied=new HudRect[8];RadialActionLayout.ResolveObstacles(occupied,layout);
+                        var occupied=new HudRect[9];RadialActionLayout.ResolveObstacles(occupied,layout);
                         var ring=panel.Ring.Project(world,camera,1,snapshot,layout,occupied);
                         if(!ring.Geometry.IsValid) throw new InvalidOperationException("Gameplay benchmark requires an active ring.");
                         panel=panel with {Ring=ring with {HoveredSlot=state is "Hover" or "Pressed" ? 0 : -1,Pressed=state=="Pressed"}};
