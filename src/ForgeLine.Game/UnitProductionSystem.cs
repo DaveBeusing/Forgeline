@@ -191,6 +191,7 @@ public sealed partial class UnitProductionSystem : ISimulationSystem
                 continue;
             }
 
+            EndRepeat(entities, request.Facility, requestEntity);
             if (entities.TryGetComponent(
                     request.Facility,
                     out UnitProductionFacility facility) &&
@@ -303,6 +304,9 @@ public sealed partial class UnitProductionSystem : ISimulationSystem
                 out UnitProductionRequest request))
         {
             facility.ClearActive();
+            if (!TryRepeat(context, facilityEntity, ref facility, out requestEntity, out UnitDefinition? repeated)) return;
+            facility.ActivateRequest(requestEntity, repeated!.Id);
+            ProcessActiveProduction(context, facilityEntity, ref facility, requestEntity, repeated);
             return;
         }
 

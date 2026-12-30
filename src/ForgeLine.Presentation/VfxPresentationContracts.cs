@@ -196,7 +196,7 @@ public static class VfxPresentationCatalog
         weapon == DirectorateContent.WeaponIds.ReconCarbine || weapon == DirectorateContent.WeaponIds.MarksmanRifle ||
         weapon == DirectorateContent.WeaponIds.SubmachineGun;
 
-    public static bool IsCannon(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.MainBattleCannon || weapon == DirectorateContent.WeaponIds.LightCannon;
+    public static bool IsCannon(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.MainBattleCannon || weapon == DirectorateContent.WeaponIds.LightCannon || weapon == DirectorateContent.WeaponIds.HeavyCannon;
 
     public static bool IsMissile(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.AntiTankMissile || weapon == DirectorateContent.WeaponIds.VehicleMissile;
 
@@ -229,7 +229,7 @@ public static class VfxPresentationCatalog
         {
             var id when IsHandheld(id) =>
                 VfxEffectKind.ProjectileBulletTracer,
-            var id when id == DirectorateContent.WeaponIds.ScoutAutocannon || id == DirectorateContent.WeaponIds.InfantryAutocannon || id == DirectorateContent.WeaponIds.TwinFlak || id == DirectorateContent.WeaponIds.MachineGun || id == DirectorateContent.WeaponIds.PatrolMachineGun || id == DirectorateContent.WeaponIds.HeavyMachineGun => VfxEffectKind.ProjectileMachineGunTracer,
+            var id when id == DirectorateContent.WeaponIds.ScoutAutocannon || id == DirectorateContent.WeaponIds.InfantryAutocannon || id == DirectorateContent.WeaponIds.TwinFlak || id == DirectorateContent.WeaponIds.MachineGun || id == DirectorateContent.WeaponIds.PatrolMachineGun || id == DirectorateContent.WeaponIds.HeavyMachineGun || id == DirectorateContent.WeaponIds.TurretMachineGun => VfxEffectKind.ProjectileMachineGunTracer,
             var id when IsCannon(id) =>
                 VfxEffectKind.ProjectileCannonShell,
             var id when IsMissile(id) || id == DirectorateContent.WeaponIds.Mortar || IsThrown(id) => VfxEffectKind.ProjectileCannonShell,
@@ -278,7 +278,7 @@ public static class VfxPresentationCatalog
         weapon switch
         {
             var id when id ==
-                DirectorateContent.WeaponIds.MobileArtillery =>
+                DirectorateContent.WeaponIds.MobileArtillery || id == DirectorateContent.WeaponIds.HeavyCannon =>
                 VfxEffectKind.ExplosionMedium,
             var id when IsCannon(id) ||
                 IsMissile(id) || id == DirectorateContent.WeaponIds.Mortar || IsThrown(id) =>

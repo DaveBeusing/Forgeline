@@ -72,24 +72,24 @@ public sealed class RadialActionVisualTests
         var open = OpenRing();
         var opening = start + TimeSpan.FromMilliseconds(16);
         Assert.Equal(0, motion.Update(open, opening, true).Opacity);
-        Assert.Equal(.5f, motion.Update(open, opening + TimeSpan.FromMilliseconds(80), true).Opacity);
+        Assert.Equal(.5f, motion.Update(open, opening + TimeSpan.FromMilliseconds(75), true).Opacity);
 
         var closed = open with { Open = false };
-        var fading = motion.Update(closed, opening + TimeSpan.FromMilliseconds(80), true);
+        var fading = motion.Update(closed, opening + TimeSpan.FromMilliseconds(75), true);
         Assert.Equal(.5f, fading.Opacity);
         Assert.False(fading.Open);
         Assert.False(fading.TryHit(Geometry.LabelCenter(0), out _));
 
-        Assert.Equal(.25f, motion.Update(closed, opening + TimeSpan.FromMilliseconds(160), true).Opacity);
-        Assert.Equal(.25f, motion.Update(open, opening + TimeSpan.FromMilliseconds(160), true).Opacity);
-        Assert.Equal(1, motion.Update(open, opening + TimeSpan.FromMilliseconds(320), true).Opacity);
+        Assert.Equal(.25f, motion.Update(closed, opening + TimeSpan.FromMilliseconds(150), true).Opacity);
+        Assert.Equal(.25f, motion.Update(open, opening + TimeSpan.FromMilliseconds(150), true).Opacity);
+        Assert.Equal(1, motion.Update(open, opening + TimeSpan.FromMilliseconds(300), true).Opacity);
     }
 
     [Theory]
     [InlineData(30)]
     [InlineData(60)]
     [InlineData(144)]
-    public void InjectedPresentationRatesRemainMonotonicAndSettleAt160Milliseconds(int hz)
+    public void InjectedPresentationRatesRemainMonotonicAndSettleAt150Milliseconds(int hz)
     {
         var motion = new ObjectActionRingMotion();
         var start = TimeSpan.FromSeconds(1);
@@ -98,13 +98,13 @@ public sealed class RadialActionVisualTests
         var opening = start + TimeSpan.FromMilliseconds(16);
         motion.Update(open, opening, true);
         float previous = 0;
-        for (int frame = 1; frame * 1000d / hz < 160; frame++)
+        for (int frame = 1; frame * 1000d / hz < 150; frame++)
         {
             float alpha = motion.Update(open, opening + TimeSpan.FromSeconds(frame / (double)hz), true).Opacity;
             Assert.InRange(alpha, previous, 1);
             previous = alpha;
         }
-        Assert.Equal(1, motion.Update(open, opening + TimeSpan.FromMilliseconds(160), true).Opacity);
+        Assert.Equal(1, motion.Update(open, opening + TimeSpan.FromMilliseconds(150), true).Opacity);
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public sealed class RadialActionVisualTests
         var ring = OpenRing();
         motion.Update(default, start, true, first);
         motion.Update(ring, start + TimeSpan.FromMilliseconds(16), true, first);
-        Assert.Equal(.5f, motion.Update(ring, start + TimeSpan.FromMilliseconds(96), true, first).Opacity);
+        Assert.Equal(.5f, motion.Update(ring, start + TimeSpan.FromMilliseconds(91), true, first).Opacity);
         Assert.Equal(1, motion.Update(ring, start + TimeSpan.FromMilliseconds(112), true, second).Opacity);
 
         var invalid = ring with { Geometry = default };

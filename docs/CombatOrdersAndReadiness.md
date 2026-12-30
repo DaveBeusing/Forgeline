@@ -36,6 +36,7 @@
   - [Armoured Carrier](#armoured-carrier)
   - [Missile Carrier](#missile-carrier)
   - [Light Tank](#light-tank)
+  - [Assault Tank](#assault-tank)
   - [Smoke](#smoke)
   - [Treatment and New Soldiers](#treatment-and-new-soldiers)
 - [Read Models and Diagnostics](#read-models-and-diagnostics)
@@ -765,6 +766,29 @@ A fast tank that turns flanks, uses gaps and hunts supply. The Vehicle Factory b
 - Without a target they wait in the middle of the area. The hunt ends with the next order.
 
 `UnitDefinition.DrivingFire` switches on both. `HuntSystem` runs in the order phase and keeps its state in `HuntOrder`, which is part of a move command as `MoveShape.Hunt`. `LightTankTests` plays the battles. The computer opponents do not build the vehicle yet.
+
+### Assault Tank
+
+The answer to bunkers, walls and minefields at the end of a long build-up. The Vehicle Factory builds it after the research Heavy Armour for 546 Steel, 169 Electronics, 281 Fuel and 52 Ammunition, 2.6 times the price of a battle tank.
+
+![An assault tank rolls through mines and wire](evidence/assault-tank/lane.jpg)
+
+| | Value |
+| --- | --- |
+| Speed | 7 m/s, and it turns slowly |
+| Health | 1,100 |
+| Armor | 380 front, 140 side, 90 rear |
+| Main gun | 420 damage every 9 seconds, penetration 210, range 260 m. The shell also hurts everybody within 9 m of the target |
+| Second gun | Machine gun on the turret, range 160 m, only against infantry |
+| Fuel | 0.45 per metre, a battle tank needs 0.18 |
+| Repair | Takes twice as long and twice as much material for every point of health |
+
+- **The front takes about 20 shells of a battle tank,** the rear and the sides ten. Three anti-tank teams that fire from both sides, or two missile carriers with a recon team 200 m away, destroy it for a lower price. They won all of 12 battles each.
+- **The second gun aims on its own.** It fires at the nearest infantry while the main gun fires at something else, and keeps to the fire policy of the tank.
+- **It opens a lane.** Its rollers set off mines without harm, and its tracks flatten wire. Whoever follows in its track finds the segment empty. A right click on known mines, wire, a wall or tank traps sends it there to clear that one obstacle: 3 seconds for mines and wire, 8 seconds for a wall. Bunkers and weapon positions need its gun.
+- **It is too heavy for some bridges.** A map can mark a crossing as weak with `IsWeak`. The way of the tank then leads around, and all other vehicles still use the bridge. The tooltip of a bridge says whether it carries all vehicles, and the preview of a move order crosses out the bridges that are too weak. On the existing maps every bridge carries it.
+
+`NavigationMovementClass.Heavy` is the weight class of the tank. `SecondGunSystem` fires the machine gun, `MineRoller` marks vehicles with rollers and `HeavyRepair` holds the factor of the repair. `AssaultTankTests` covers all of this. The computer opponents do not build the vehicle yet.
 
 ### Recon Drone
 

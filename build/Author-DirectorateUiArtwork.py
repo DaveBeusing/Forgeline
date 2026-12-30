@@ -197,6 +197,10 @@ def draw(g, name):
         # Low flat hull, a turret far forward and a long thin gun.
         g.polygon([(5, 38), (9, 31), (42, 31), (58, 38), (54, 41), (8, 41)]); g.polygon([(17, 29), (21, 19), (35, 19), (41, 29)]); g.rect(39, 22, 22, 3)
         g.polygon([(8, 44), (55, 44), (49, 54), (14, 54)]); g.rect(9, 14, 2, 15)
+    elif n == "assault_tank":
+        # High slab with a big turret, a short thick gun and rollers in front.
+        g.polygon([(3, 41), (5, 31), (43, 31), (50, 37), (49, 41)]); g.polygon([(9, 29), (12, 15), (33, 15), (39, 22), (38, 29)]); g.rect(39, 19, 20, 6)
+        g.polygon([(5, 44), (47, 44), (42, 55), (10, 55)]); g.rect(49, 38, 7, 4); g.circle(56, 49, 7); g.rect(18, 8, 12, 4)
     elif n == "troop_truck":
         # Truck with a curved cover and three heads below it.
         g.polygon([(4, 45), (4, 19), (10, 11), (30, 11), (37, 19), (37, 45)]); g.polygon([(38, 28), (48, 28), (59, 38), (59, 47), (38, 47)])
@@ -351,6 +355,7 @@ GAMEPLAY.update({"Attack":"command.attack","AttackMove":"command.attack_move","S
 GAMEPLAY.update({"NextAlert":"utility.next_item","SlowerGame":"utility.decrease","FasterGame":"utility.increase","SightPreview":"utility.overlay","ReverseMove":"command.retreat","SuppressArea":"command.fire_mission","AcknowledgeAlerts":"utility.info","ReducedInterface":"utility.display","HideInterface":"utility.display","FollowSelection":"utility.group"})
 REQUESTS = dict(zip("BeginBuildingPlacement QueueProduction SetProductionPaused CancelProduction QueueUnitProduction CancelUnitProduction SetStockPolicy RemoveStockPolicy SetAutomaticResupplyPolicy RequestResupply BeginAttackTargeting BeginAttackMoveTargeting SubmitStopCombat SubmitHoldPosition BeginRetreatTargeting BeginFireMissionTargeting CancelFireMission SubmitAttack SubmitAttackMove SubmitRetreat SubmitFireMissionCoordinate SubmitFireMissionContact Surrender SetSupplyPriority SubmitRetreatToRecovery StartTechnologyResearch CancelTechnologyResearch CreateCargoConvoy DissolveCargoConvoy".split(),
                     "command.build building_role.factory command.production_pause command.cancel_production command.unit_production command.cancel_unit_production command.stock command.remove_stock command.automatic_resupply command.supply command.attack command.attack_move command.stop command.hold command.retreat command.fire_mission command.cancel_fire_mission command.attack command.attack_move command.retreat command.fire_mission command.fire_mission command.surrender command.priority command.recovery utility.research command.cancel_research utility.group command.cancel".split()))
+REQUESTS.update({"RepeatUnitProduction":"utility.next_item"})
 REQUESTS["SubmitOperationsRule"] = "utility.settings"
 REQUESTS["RepairBridge"] = "command.repair"
 REQUESTS["SetFirePolicy"] = "command.hold"
@@ -474,7 +479,7 @@ def main():
     for member in enum_members('src/ForgeLine.UI/FrontendInteraction.cs','FrontendSettingsField'):
         role='utility.audio' if member.startswith(('UiSound', 'WorldSound', 'MasterSound', 'AlertSound', 'AmbienceSound')) else 'utility.bindings' if member.startswith('Binding') else 'utility.info' if member=='Onboarding' else 'utility.general' if member in ('CameraSpeed','ZoomToPointer','CameraSmoothing','NormalSpeedOnAlert','EdgeScroll','ReducedUiMotion','TooltipDelay') else 'utility.display'
         bindings.append({'domain':'FrontendSettingsField','member':member,'role':role,'availability':'runtime_required','dynamicLabelRequired':True})
-    for identity,role in [(1,'building_role.processing'),(2,'unit_role.logistics'),(3,'unit_role.armor'),(4,'unit_role.reconnaissance'),(5,'unit_role.drone'),(6,'building_role.factory')]:
+    for identity,role in [(1,'building_role.processing'),(2,'unit_role.logistics'),(3,'unit_role.armor'),(4,'unit_role.reconnaissance'),(5,'unit_role.drone'),(6,'building_role.factory'),(7,'unit_role.assault_tank')]:
         bindings.append({'domain':'TechnologyId','member':str(identity),'role':role,'availability':'runtime_required','dynamicLabelRequired':True})
     catalog={'schemaVersion':1,'purpose':'ui-artwork-authoring-contract','baseSkinCatalog':'../skin.catalog.json',
              'runtimeLoader':'none; ordinary texture compiler definitions only','reviewStatus':'pending_human_review',

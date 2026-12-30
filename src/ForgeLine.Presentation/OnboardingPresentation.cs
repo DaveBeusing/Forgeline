@@ -13,7 +13,7 @@ public readonly record struct OnboardingPresentation(OnboardingPhase Phase, HudR
     public int FocusControl { get; init; } = -1;
     public const float BackgroundAlpha = .94f;
     public const float TabWidth = 56;
-    public static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(220);
+    public static readonly TimeSpan Duration = UiMotionTimeline.Longest;
     public string AccessibleName => Collapse > 0 ? "Restore onboarding hint" : "Minimize onboarding hint";
     public HudRect TabLabelBounds => new(Tab.X + 4, Tab.Y + 4, MathF.Max(0, Tab.Width - 8), Tab.Height * .5f);
     public float TabTextSize => MathF.Min(24, MathF.Max(14, Tab.Width * 16 / TabWidth));

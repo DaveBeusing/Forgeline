@@ -29,14 +29,14 @@ public sealed class NotificationRowMotionTests
         motion.Update(shown, new(1), layout, start + TimeSpan.FromMilliseconds(16), true);
         Assert.Equal(0, motion.Opacity(0));
         float previous = 0;
-        for (int n = 1; n * 1000d / rate < 180; n++)
+        for (int n = 1; n * 1000d / rate < 150; n++)
         {
             motion.Update(shown, new(1), layout,
                 start + TimeSpan.FromMilliseconds(16) + TimeSpan.FromSeconds(n / (double)rate), true);
             Assert.InRange(motion.Opacity(0), previous, 1);
             previous = motion.Opacity(0);
         }
-        motion.Update(shown, new(1), layout, start + TimeSpan.FromMilliseconds(196), true);
+        motion.Update(shown, new(1), layout, start + TimeSpan.FromMilliseconds(166), true);
         Assert.Equal(1, motion.Opacity(0));
     }
 
@@ -55,7 +55,7 @@ public sealed class NotificationRowMotionTests
         motion.Update(card, new(1), layout, start + TimeSpan.FromMilliseconds(16), true);
         Assert.Equal(area.Right, motion.EnteringBounds(area, 0).X);
         float lastX = area.Right;
-        for (int n = 1; n * 1000d / rate < 180; n++)
+        for (int n = 1; n * 1000d / rate < 150; n++)
         {
             motion.Update(card, new(1), layout,
                 start + TimeSpan.FromMilliseconds(16) + TimeSpan.FromSeconds(n / (double)rate), true);
@@ -64,7 +64,7 @@ public sealed class NotificationRowMotionTests
             Assert.Equal(area.Right, entering.Right, 3);
             lastX = entering.X;
         }
-        motion.Update(card, new(1), layout, start + TimeSpan.FromMilliseconds(196), true);
+        motion.Update(card, new(1), layout, start + TimeSpan.FromMilliseconds(166), true);
         Assert.Equal(area, motion.EnteringBounds(area, 0));
         motion.Update(default, new(1), layout, start + TimeSpan.FromMilliseconds(212), true);
         Assert.Equal(0, motion.Opacity(0));
@@ -81,7 +81,7 @@ public sealed class NotificationRowMotionTests
         var card = One(area);
         motion.Update(default, new(1), layout, start, true);
         motion.Update(card, new(1), layout, start + TimeSpan.FromMilliseconds(16), true);
-        motion.Update(card, new(1), layout, start + TimeSpan.FromMilliseconds(106), true);
+        motion.Update(card, new(1), layout, start + TimeSpan.FromMilliseconds(91), true);
         Assert.InRange(motion.Opacity(0), .45f, .55f);
         motion.Update(default, new(1), layout, start + TimeSpan.FromMilliseconds(122), true);
         Assert.Equal(1, motion.RetiredCount);
@@ -106,9 +106,9 @@ public sealed class NotificationRowMotionTests
         motion.Update(empty, new(1), layout, start + TimeSpan.FromMilliseconds(16), true);
         Assert.False(empty.Contains(new Vector2(area.X + 5, area.Y + 5)));
         Assert.Equal(1, motion.RetiredCount);
-        motion.Update(empty, new(1), layout, start + TimeSpan.FromMilliseconds(106), true);
+        motion.Update(empty, new(1), layout, start + TimeSpan.FromMilliseconds(91), true);
         Assert.InRange(motion.Retired(0).Opacity, .49f, .51f);
-        motion.Update(empty, new(1), layout, start + TimeSpan.FromMilliseconds(196), true);
+        motion.Update(empty, new(1), layout, start + TimeSpan.FromMilliseconds(166), true);
         Assert.Equal(0, motion.RetiredCount);
     }
 

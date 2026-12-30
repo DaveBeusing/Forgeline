@@ -330,7 +330,7 @@ internal sealed partial class ResourcePowerHudRenderer : IDisposable
         {
             if (snapshot?.PlayerExperience is PlayerExperienceSnapshot experience)
             {
-                EmitStatusStrip(snapshot, experience, layout, graphics.Width, graphics.Height);
+                EmitStatusStrip(snapshot, experience, layout, graphics.Width, graphics.Height, presentationTime, animateNotifications);
                 if (!hideNotifications)
                 {
                     EmitNotificationStack(snapshot, experience, layout, dockExpanded, graphics.Width, graphics.Height, localFeedback,

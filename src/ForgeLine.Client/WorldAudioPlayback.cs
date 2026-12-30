@@ -22,6 +22,7 @@ internal sealed class WorldAudioPlayback(WorldPcmMixer mixer, SimulationSessionI
     private WorldAudioSettings _lastSettings;
     private readonly WorldAudioEvent[] _events = new WorldAudioEvent[256];
     private readonly AudioMixSource[] _loops = new AudioMixSource[1024];
+    private readonly long[] _alertAt = new long[WorldAudioCatalog.All.Length + 1];
     internal bool Active => _active;
     internal void Update(PresentationSnapshot? snapshot, AudioListener listener, WorldAudioSettings settings, bool active, long now)
     {
@@ -56,15 +57,24 @@ internal sealed class WorldAudioPlayback(WorldPcmMixer mixer, SimulationSessionI
         mixer.SetLoops(_loops.AsSpan(0, loops));
         int count = _cursor!.CopyFreshEvents(snapshot!, _events, now);
         // Admit low priorities first so combat and alerts can replace them under pressure.
-        for (int priority = 0; priority <= 2; priority++)
+        for (int priority = 0; priority <= 4; priority++)
             for (int i = 0; i < count; i++)
             {
                 var item = _events[i]; var definition = WorldAudioCatalog.Get(item.Cue);
                 if (!definition.Bound || definition.Loop || Priority(item.Cue) != priority) continue;
+                if (priority >= 2)
+                {
+                    ref long last = ref _alertAt[(int)item.Cue];
+                    if (last != 0 && now >= last && Stopwatch.GetElapsedTime(last, now) < AlertGap(item.Cue)) continue;
+                    last = now;
+                }
                 mixer.Play(new((int)item.Cue, item.Entity, item.Sequence, item.Position, item.Spatial, (AudioMixBus)definition.Bus, priority));
             }
     }
-    internal static int Priority(WorldAudioCue cue) => WorldAudioCatalog.Get(cue).Bus == WorldAudioBus.Alerts ? 2 :
+    /// <summary>The same alert is not repeated within this time, so a large battle stays readable.</summary>
+    internal static TimeSpan AlertGap(WorldAudioCue cue) => TimeSpan.FromSeconds(WorldAudioCatalog.Level(cue) == WorldAudioAlertLevel.Notice ? 4 : 10);
+
+    internal static int Priority(WorldAudioCue cue) => WorldAudioCatalog.Get(cue).Bus == WorldAudioBus.Alerts ? 2 + (int)WorldAudioCatalog.Level(cue) :
         cue is >= WorldAudioCue.CombatRifleFire01 and <= WorldAudioCue.CombatImpactConcrete ? 1 : 0;
 }
 

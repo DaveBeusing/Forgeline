@@ -205,7 +205,7 @@ records bounded batches without source-asset discovery during gameplay.
 Missing required production assets fail preparation explicitly. Resource/glyph
 counters remain collected independently of diagnostic visibility.
 
-Existing 160 ms ring alpha tracks retain fixed geometry. Logical close releases
+Existing 150 ms ring alpha tracks retain fixed geometry. Logical close releases
 capture immediately; reduced motion and Low/fallback settle directly. Current
 qualification is separate from the source-bound historical measurements below.
 

@@ -51,7 +51,7 @@ public readonly record struct RadialActionLayout(Vector2 Anchor, Vector2 Center,
 
     /// <summary>One obstacle contract for gameplay, fixture preparation and native recording.</summary>
     public static void ResolveObstacles(Span<HudRect> occupied, in GameplayHudLayout layout,
-        OnboardingPresentation? onboarding = null, OperationsView operations = default, CombatGroupOverviewView? groups = null, NotificationStackLayout? notifications = null)
+        OnboardingPresentation? onboarding = null, OperationsView operations = default, CombatGroupOverviewView? groups = null, NotificationStackLayout? notifications = null, UnitMenuView unitMenu = default)
     {
         if (occupied.Length != 9) throw new ArgumentException("Ring obstacle storage must contain nine rectangles.",nameof(occupied));
         occupied[0]=layout.TopStatusBar;
@@ -62,7 +62,7 @@ public readonly record struct RadialActionLayout(Vector2 Anchor, Vector2 Center,
         occupied[5]=onboarding?.VisiblePanel ?? default;
         occupied[6]=onboarding?.Tab ?? default;
         occupied[8]=layout.CrewBounds;
-        occupied[7]=operations.Open && !operations.Suppressed ? OperationsLayout.Panel(layout) : default;
+        occupied[7]=operations.Open && !operations.Suppressed ? OperationsLayout.Panel(layout) : unitMenu.Open ? unitMenu.Bounds : default;
     }
 
     public static RadialActionLayout Fit(Vector2 anchor, float footprintRadius, in GameplayHudLayout hud,

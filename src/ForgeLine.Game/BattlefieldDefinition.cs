@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json.Serialization;
 using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Logistics;
@@ -131,7 +132,12 @@ public readonly record struct BattlefieldCrossingDefinition(
     string LogisticsEdgeKey,
     bool InitiallyOperational,
     bool Restorable,
-    uint RestorationTicks);
+    uint RestorationTicks)
+{
+    /// <summary>Whether the crossing is too weak for heavy vehicles. Without this entry it carries all of them.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsWeak { get; init; }
+}
 
 public readonly record struct BattlefieldObjectiveDefinition(
     string Key,
@@ -242,6 +248,9 @@ public sealed class BattlefieldDefinition
         throw new KeyNotFoundException(
             $"Unknown battlefield road edge '{key}'.");
     }
+
+    /// <summary>The passages that heavy vehicles cannot use.</summary>
+    public IReadOnlyCollection<AxisAlignedBounds> WeakCrossings => [.. Crossings.Where(crossing => crossing.IsWeak).Select(crossing => crossing.PassageBounds)];
 
     public IReadOnlyList<AxisAlignedBounds> CreateNavigationObstacles(
         IReadOnlyDictionary<string, bool>? crossingAvailability = null)

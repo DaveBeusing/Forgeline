@@ -194,7 +194,9 @@ internal sealed class WorldAudioEventBridge(Func<long>? clock = null)
             {
                 AlertEdge(current.Alerts, PlayerAlertState.LowPower, Cue.AlertsPowerLow);
                 AlertEdge(current.Alerts, PlayerAlertState.SupplyCritical, Cue.AlertsSupplyCritical);
-                AlertEdge(current.Alerts, PlayerAlertState.CommandCoreDamaged, Cue.AlertsBaseUnderAttack);
+                AlertEdge(current.Alerts, PlayerAlertState.CommandCoreDamaged | PlayerAlertState.CommandCoreUnderAttack, Cue.AlertsBaseUnderAttack);
+                AlertEdge(current.Alerts, PlayerAlertState.ProductionBlocked | PlayerAlertState.CargoFleetShortage |
+                    PlayerAlertState.SectorEndangered | PlayerAlertState.AirAttack, Cue.AlertsWarning);
                 if ((_previousExperience.Alerts & PlayerAlertState.LowPower) != 0 && (current.Alerts & PlayerAlertState.LowPower) == 0)
                     Add(Cue.AlertsPowerRestored, default, default, false, true);
                 if (_lowSupply && !_previousLowSupply) Add(Cue.AlertsSupplyLow, default, default, false, true);
@@ -203,9 +205,8 @@ internal sealed class WorldAudioEventBridge(Func<long>? clock = null)
                 if (current.Feedback != _previousExperience.Feedback && current.Feedback.Kind != PlayerCommandFeedbackKind.None &&
                     current.Feedback.ResolvedAtTick <= _tick && current.Feedback.ResolvedAtTick >= _previousExperience.Tick)
                 {
-                    if (current.Feedback.State is PlayerCommandFeedbackState.Rejected or PlayerCommandFeedbackState.Partial)
-                        Add(Cue.AlertsInvalidOrder, default, default, false, true);
-                    else if (current.Feedback.Kind == PlayerCommandFeedbackKind.Construction && current.Feedback.State == PlayerCommandFeedbackState.Accepted)
+                    // The interface cue plays a refused order.
+                    if (current.Feedback.Kind == PlayerCommandFeedbackKind.Construction && current.Feedback.State == PlayerCommandFeedbackState.Accepted)
                         Add(Cue.ConstructionPlace, default, default, false, true);
                 }
             }
@@ -220,9 +221,9 @@ internal sealed class WorldAudioEventBridge(Func<long>? clock = null)
             new(_droppedEvents, _droppedLoops, _replacedHistory, _eventCount, _loopCount, _retracted), _capturedAtTimestamp);
     }
 
-    private void AlertEdge(PlayerAlertState state, PlayerAlertState flag, Cue cue)
+    private void AlertEdge(PlayerAlertState state, PlayerAlertState flags, Cue cue)
     {
-        if ((state & flag) != 0 && (_previousExperience.Alerts & flag) == 0) Add(cue, default, default, false, true);
+        if ((state & ~_previousExperience.Alerts & flags) != 0) Add(cue, default, default, false, true);
     }
     private Cue Variant(Cue first, int family)
     {

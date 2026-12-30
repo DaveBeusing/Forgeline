@@ -15,7 +15,7 @@ public sealed class SeededSkirmishTests
 {
     private static readonly string Assets = new('a', 64);
     private static readonly Lazy<GeneratedMapPackage> Package = new(() =>
-        GeneratedMapCompiler.Compile(new() { SettlementProfileId = SettlementGenerator.CountrysideProfile, ScatterProfileId = "scatter.temperate.v2" }, Assets));
+        GeneratedMapCompiler.Compile(new() { SettlementProfileId = SettlementGenerator.CountrysideProfile, ScatterProfileId = "scatter.temperate.v2", CompositionProfileId = MapCompositionProfiles.Strongholds }, Assets));
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Theory]
