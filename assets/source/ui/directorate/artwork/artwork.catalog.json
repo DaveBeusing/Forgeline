@@ -33506,6 +33506,13 @@
       "dynamicLabelRequired": true
     },
     {
+      "domain": "TechnologyId",
+      "member": "5",
+      "role": "unit_role.drone",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
       "domain": "PauseMenuCommand",
       "member": "RetryPractice",
       "role": "utility.play",
@@ -33965,6 +33972,16 @@
     {
       "domain": "UnitId",
       "member": "40",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "41",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "42",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
