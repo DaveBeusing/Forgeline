@@ -49,7 +49,8 @@ internal static class ReconDroneReferenceScene
         AirGroundMarks.Draw(draw, world, 1, match.Terrain, VisualReferenceScene.OwnSide, new());
         snapshot.Marks.Draw(draw);
         DroneOverlay.Draw(draw, snapshot.SelectedSight!.Drones, world, 1, match.Terrain);
-        Vector3 target = session.Ground(Target);
+        // Between the ground and the drones, so that both are in the picture.
+        Vector3 target = session.Ground(Target) + Vector3.UnitY * 28;
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {
             kind = VisualReferenceSceneKind.ReconDrone, version = 1, target, instances = snapshot.Instances.ToArray()
