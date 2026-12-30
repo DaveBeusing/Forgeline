@@ -61,13 +61,14 @@ internal static class PlayerHoverSummaryFactory
                 scenario.Services.UnitDefinitions,scenario.Services.BuildingDefinitions);
             var row=ConveyorConstructionService.Capture(entities,extraction.Player,scenario.Inventories).First(p=>p.Entity==entity);
             string info=row.Flow is {} flow?FormattableString.Invariant(
-                $"IN {flow.InputPerSecond:0.##}/s; OUT {flow.OutputPerSecond:0.##}/s; BUFFER {conveyor.BufferedQuantity:0.##}/{flow.Capacity:0}; NETWORK {flow.Network}; IN [{flow.InputA}, {flow.InputB}] OUT [{flow.OutputA}, {flow.OutputB}]. {flow.Cause}."):
-                "STRUCTURAL PART; NO CARGO";
-            if(row.Cargo is {} cargo && cargo.Count>0)info+=" CARGO: "+string.Join(", ",cargo.Select(c=>FormattableString.Invariant($"{c.ResourceId}: {c.Quantity:0.##}")));
+                $"{flow.Cause} / IN {flow.InputPerSecond:0.##} PER SECOND / OUT {flow.OutputPerSecond:0.##} PER SECOND"):
+                "STRUCTURAL PART";
+            if(row.Cargo is {} cargo && cargo.Count>0)info+=" / "+string.Join(" / ",cargo.Select(c=>FormattableString.Invariant(
+                $"{c.Quantity:0.##} ")+(scenario.Services.Resources.TryGet(c.ResourceId,out var resource)?resource.DisplayName:c.ResourceId.ToString())));
             return new(entity,scenario.Simulation.SessionId,context.Tick,PlayerHoverCategory.Conveyor,
-                "Conveyor / "+ConveyorGeometry.Slug(conveyor.Placement.Module),RtsUiIcon.CommandBuild,detail,
+                "Conveyor / "+ConveyorGeometry.Name(conveyor.Placement.Module),RtsUiIcon.CommandBuild,detail,
                 ExtractionState:row.Status.ToString(),
-                Requirement:info+" BUILD MENU / V TO REPAIR, REMOVE OR REPLACE. OCCUPIED PARTS MUST DRAIN; REPAIR WRECKS TO RECOVER CARGO.");
+                Requirement:info);
         }
         if (entities.HasComponent<BridgeCombat>(entity) &&
             scenario.Intelligence.IsEntityCurrentlyIdentified(faction, entity))
