@@ -47,6 +47,13 @@ public sealed class UnitCompletenessTests
         Assert.Equal(DirectorateContent.CreateUnitCatalog().Definitions.Select(static unit => unit.Id), all.Select(static unit => unit.Unit));
     }
 
+    [Fact]
+    public void AllSoldiersOfABattleFitIntoTheMemoryForSkinsAndMotions()
+    {
+        Assert.InRange(SourceAssets.Value.Count(static asset => asset.StartsWith("skin.", StringComparison.Ordinal)), 1, ResidentAssetStore.MaximumLoadedSkins);
+        Assert.InRange(SourceAssets.Value.Count(static asset => asset.StartsWith("animation.", StringComparison.Ordinal)), 1, ResidentAssetStore.MaximumLoadedClips);
+    }
+
     private static HashSet<string> ReadSourceAssets()
     {
         HashSet<string> found = new(StringComparer.Ordinal);
