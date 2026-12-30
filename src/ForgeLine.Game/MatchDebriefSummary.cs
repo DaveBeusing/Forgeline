@@ -39,9 +39,9 @@ public sealed record MatchDebriefUnit(bool Own, string Name, UnitRank Rank, doub
 /// <summary>Player-scoped first/latest evidence, not a complete history or a causal analysis.</summary>
 public sealed class MatchDebriefSummary
 {
-    public const int CurrentSchemaVersion = 2;
-    /// <summary>Reports of this version have no best units.</summary>
-    public const int FirstSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 3;
+    /// <summary>Reports of the first version have no best units, and those of the first two no course of the match.</summary>
+    public const int FirstSchemaVersion = 1, HistorySchemaVersion = 3;
     public const int MaximumUnits = 24;
     public const int MaximumEvents = 128;
     public const int MaximumSubjectLength = 48;
@@ -51,7 +51,7 @@ public sealed class MatchDebriefSummary
     public MatchDebriefSummary(int schemaVersion, ulong sessionId, ulong player, string scenario, int tickRate,
         ulong startedAtTick, ulong observedThroughTick, ulong? resultAtTick, MatchDebriefOutcome outcome,
         MatchDebriefReason reason, bool truncated, IReadOnlyList<MatchDebriefEvent> events,
-        IReadOnlyList<MatchDebriefUnit>? bestUnits = null)
+        IReadOnlyList<MatchDebriefUnit>? bestUnits = null, MatchHistory? history = null)
     {
         ArgumentNullException.ThrowIfNull(events);
         bestUnits ??= [];
@@ -65,6 +65,9 @@ public sealed class MatchDebriefSummary
             if (unit is null || !ValidText(unit.Name, MaximumSubjectLength) || !Enum.IsDefined(unit.Rank) || unit.Destroyed < 0 || !IsAmount(unit.Points) || !IsAmount(unit.DamageDealt) || !IsAmount(unit.DamageSurvived) ||
                 !unit.Own && outcome == MatchDebriefOutcome.Incomplete)
                 throw new ArgumentException("Invalid unit in the debrief.");
+        // The course names the enemy too, so it belongs to a finished match only.
+        if (history is not null && (schemaVersion < HistorySchemaVersion || outcome == MatchDebriefOutcome.Incomplete || !history.IsValid(startedAtTick, resultAtTick!.Value)))
+            throw new ArgumentException("Invalid course of the match in the debrief.");
         ulong previous = startedAtTick;
         int resultEvents = 0;
         foreach (var item in events)
@@ -90,6 +93,7 @@ public sealed class MatchDebriefSummary
         SchemaVersion = schemaVersion; SessionId = sessionId; Player = player; Scenario = scenario; TickRate = tickRate;
         StartedAtTick = startedAtTick; ObservedThroughTick = observedThroughTick; ResultAtTick = resultAtTick;
         Outcome = outcome; Reason = reason; Truncated = truncated; Events = Array.AsReadOnly(events.ToArray()); BestUnits = Array.AsReadOnly(bestUnits.ToArray());
+        History = history;
     }
     public int SchemaVersion { get; }
     public ulong SessionId { get; }
@@ -105,6 +109,9 @@ public sealed class MatchDebriefSummary
     public IReadOnlyList<MatchDebriefEvent> Events { get; }
     /// <summary>Up to three units of the player, then up to three of every other side once the match is over.</summary>
     public IReadOnlyList<MatchDebriefUnit> BestUnits { get; }
+    /// <summary>The course of the match, once it is over. Older reports have none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MatchHistory? History { get; }
     private static bool IsAmount(double value) => double.IsFinite(value) && value >= 0;
     internal static bool ValidText(string? text, int maximum) => !string.IsNullOrWhiteSpace(text) &&
         text.Length <= maximum && !text.Any(char.IsControl);
@@ -121,7 +128,8 @@ public static class MatchDebriefCapture
         var tick = runtime.Simulation.CurrentTick;
         return FromPublished(runtime.Simulation.SessionId, player, runtime.RuntimeSettings.Composition.Key,
             runtime.Simulation.Clock.TicksPerSecond, tick, runtime.GetMatchState(),
-            runtime.Progress.CaptureFirst(player, tick), runtime.Progress.Capture(player, tick), item => Subject(runtime, item), BestUnits(runtime, player));
+            runtime.Progress.CaptureFirst(player, tick), runtime.Progress.Capture(player, tick), item => Subject(runtime, item), BestUnits(runtime, player),
+            end => runtime.History.Capture(player, runtime.Battlefield.Metadata.WidthMeters, runtime.Battlefield.Metadata.HeightMeters, end));
     }
 
     private static List<MatchDebriefUnit> BestUnits(MatchRuntime runtime, PlayerId player)
@@ -144,7 +152,7 @@ public static class MatchDebriefCapture
 
     internal static MatchDebriefSummary FromPublished(SimulationSessionId session, PlayerId player, string scenario,
         int tickRate, SimulationTick through, MatchState state, IReadOnlyList<GameplayProgressEvent> first,
-        IReadOnlyList<GameplayProgressEvent> latest, Func<GameplayProgressEvent, string> subject, IReadOnlyList<MatchDebriefUnit>? bestUnits = null)
+        IReadOnlyList<GameplayProgressEvent> latest, Func<GameplayProgressEvent, string> subject, IReadOnlyList<MatchDebriefUnit>? bestUnits = null, Func<ulong, MatchHistory?>? history = null)
     {
         bool hasResult = state.IsTerminal && state.HasResult && state.Outcome is MatchOutcome.Victory or MatchOutcome.Draw;
         var retained = new Dictionary<ulong, (GameplayProgressEvent Event, MatchDebriefEventKind Kind, MatchDebriefEvidence Evidence)>();
@@ -176,7 +184,7 @@ public static class MatchDebriefCapture
         };
         if (hasResult) rows.Add(new(end, MatchDebriefEventKind.MatchEnded, 0, "PUBLIC MATCH RESULT", null, MatchDebriefEvidence.PublicResult));
         return new(MatchDebriefSummary.CurrentSchemaVersion, session.Value, player.Value, scenario, tickRate,
-            state.StartedAtTick.Value, through.Value, hasResult ? end : null, outcome, reason, ordered.Length > limit, rows, bestUnits);
+            state.StartedAtTick.Value, through.Value, hasResult ? end : null, outcome, reason, ordered.Length > limit, rows, bestUnits, hasResult ? history?.Invoke(end) : null);
 
         void Add(IReadOnlyList<GameplayProgressEvent> source, MatchDebriefEvidence evidence)
         {
