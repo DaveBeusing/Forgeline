@@ -104,22 +104,9 @@ public sealed partial class RtsInformationOverlayRenderer
     private void EmitSymbolText(ReadOnlySpan<char> text, float center, float top, float scale, float opacity, int width, int height)
     {
         float pixels = 14 * scale, textWidth = UiFontMetrics.Default.Measure(text, pixels, true) + 4 * scale;
-        _skin.SymbolPlate(new(center - textWidth * .5f, top, textWidth, 15 * scale), new(.025f, .03f, .04f, .85f * opacity));
+        _skin.SymbolPlate(new(center - textWidth * .5f, top, textWidth, 15 * scale), ForgeLineUiPalette.BackgroundDeep with { W = .85f * opacity });
         _text.AddCentered(text, new(center - textWidth * .5f, top, textWidth, 15 * scale), pixels, ForgeLineUiPalette.TextPrimary with { W = opacity },
             width, height, bold: true);
-    }
-
-    /// <summary>Explains the frames in the help panel.</summary>
-    private void EmitSymbolLegend(float x, float y, float right, float scale, int width, int height)
-    {
-        float size = 24 * scale, step = (right - x) / 5;
-        for (int i = 0; i < 5; i++, x += step)
-        {
-            MapSide side = i < 4 ? (MapSide)i : MapSide.Enemy;
-            _skin.Symbol(x, y, size, side, RtsUiIcon.SymbolArmor, MapSymbolCatalog.Color(side, _displaySettings), reported: i == 4);
-            _text.Add(i < 4 ? MapSymbolCatalog.Label(side) : MapSymbolCatalog.Text("Report"), x + size + 6 * scale, y + 4 * scale, 14 * scale,
-                ForgeLineUiPalette.TextPrimary, width, height, step - size - 10 * scale);
-        }
     }
 
     /// <summary>The minimap shows frames only. A sign would not be readable at this size, except for the larger command core.</summary>

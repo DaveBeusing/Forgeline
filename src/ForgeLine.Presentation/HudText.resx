@@ -482,9 +482,6 @@
   <data name="ORDER ATTACK MOVE" xml:space="preserve"><value>Attack-move</value></data>
   <data name="View.Reduced" xml:space="preserve"><value>Reduced view</value></data>
   <data name="Layer.Updating" xml:space="preserve"><value>being updated</value></data>
-  <data name="Layer.Sectors" xml:space="preserve"><value>areas</value></data>
-  <data name="Layer.Marks" xml:space="preserve"><value>marks</value></data>
-  <data name="Layer.More" xml:space="preserve"><value>and more</value></data>
   <data name="Layer.Key" xml:space="preserve"><value>situation map</value></data>
   <data name="Layer.MapKey" xml:space="preserve"><value>minimap</value></data>
   <data name="OVERLAYS OFF" xml:space="preserve"><value>No layer</value></data>

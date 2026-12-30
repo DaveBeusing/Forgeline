@@ -339,8 +339,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             if (facts.HasSupply && double.IsFinite(facts.FuelFraction) && double.IsFinite(facts.AmmunitionFraction))
             {
                 LastWorldMeters += 2;
-                _skin.Bar(new(x,y+5*scale,23*scale,3*scale), facts.FuelFraction, new(.95f,.7f,.2f,1));
-                _skin.Bar(new(x+25*scale,y+5*scale,23*scale,3*scale), facts.AmmunitionFraction, new(.7f,.85f,1,1));
+                _skin.Bar(new(x,y+5*scale,23*scale,3*scale), facts.FuelFraction, ForgeLineUiPalette.Warning);
+                _skin.Bar(new(x+25*scale,y+5*scale,23*scale,3*scale), facts.AmmunitionFraction, ForgeLineUiPalette.Own);
             }
         }
         if (!symbols)
@@ -382,12 +382,12 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             Vector4 color = marker.Critical ? ForgeLineUiPalette.Critical : ForgeLineUiPalette.Warning;
             float x = marker.Position.X, y = marker.Position.Y;
             // Backing and stable letter/shape semantics survive dark terrain, VFX and label-density limits.
-            EmitQuad(x - 7 * scale, y - 8 * scale, 14 * scale, 16 * scale, new(.025f, .03f, .04f, .95f), width, height);
+            EmitQuad(x - 7 * scale, y - 8 * scale, 14 * scale, 16 * scale, ForgeLineUiPalette.BackgroundDeep with { W = .95f }, width, height);
             EmitQuad(x - scale, y - 5 * scale, 2 * scale, 6 * scale, color, width, height);
             EmitQuad(x - scale, y + 3 * scale, 2 * scale, 2 * scale, color, width, height);
             if (marker.Label.Length == 0) continue;
             EmitQuad(marker.Bounds.X, y + 10 * scale, marker.Bounds.Width, 17 * scale,
-                new(.025f, .03f, .04f, .95f), width, height);
+                ForgeLineUiPalette.BackgroundDeep with { W = .95f }, width, height);
             EmitText(marker.Label, marker.Bounds.X + 3 * scale, y + 11 * scale,
                 marker.Bounds.Right - 3 * scale, new(1, 1, 1, 1), BattlefieldStatusOverlay.LabelScale * scale, width, height);
         }
@@ -481,7 +481,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             map.Height;
 
         _chartMap = map;
-        if (!_chart.Ready) EmitQuad(left, top, mapWidth, mapHeight, new Vector4(.115f, .125f, .118f, 1), width, height);
+        if (!_chart.Ready) EmitQuad(left, top, mapWidth, mapHeight, ForgeLineUiPalette.BackgroundRaised, width, height);
 
         EmitFog(model, map, width, height);
         EmitMapGrid(map, model.WorldBounds, scale, width, height);
@@ -783,7 +783,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             // The land is known. The veil is lighter where the own troops have been before.
             bool solid = fog.Presentation.Pattern == RtsFogPattern.Solid;
             EmitQuad(cellLeft, cellTop, cellRight - cellLeft, cellBottom - cellTop,
-                solid ? new Vector4(.020f, .024f, .028f, .46f) : new Vector4(.030f, .036f, .038f, .24f), width, height);
+                solid ? ForgeLineUiPalette.BackgroundDeep with { W = .46f } : ForgeLineUiPalette.BackgroundDeep with { W = .24f }, width, height);
         }
     }
 
@@ -913,47 +913,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         if (view.GameSpeed.Visible) EmitGameSpeed(view.GameSpeed, layout, width, height);
         if (view.PlanningPause) EmitPausedBanner(view.PlannedOrders, layout, width, height);
 
-        switch (view.Mode)
-        {
-            case PreAlphaUxMode.MatchSetup:
-                EmitSystemPanel(
-                    "MATCH SETUP",
-                    "ENTER START  ESC EXIT",
-                    "ESC CONTROLS",
-                    layout,
-                    width,
-                    height);
-                break;
-
-            case PreAlphaUxMode.Paused:
-                EmitSystemPanel(
-                    "PAUSED",
-                    _bindings.Text("ESC OR SPACE RESUME"),
-                    "ESC CONTROLS",
-                    layout,
-                    width,
-                    height);
-                break;
-
-            case PreAlphaUxMode.Help:
-                EmitHelpPanel(
-                    layout,
-                    width,
-                    height);
-                break;
-
-            default:
-                if (view.Placement.Visible)
-                {
-                    EmitOnboardingHint(
-                        view.InteractionHint,
-                        layout,
-                        width,
-                        height);
-                }
-
-                break;
-        }
+        if (view.Mode == PreAlphaUxMode.None && view.Placement.Visible)
+            EmitOnboardingHint(view.InteractionHint, layout, width, height);
     }
 
     private void EmitGameSpeed(in GameSpeedView speed, in GameplayHudLayout layout, int width, int height)
@@ -1098,66 +1059,6 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             scale * 0.72f,
             width,
             height);
-    }
-
-    private void EmitHelpPanel(
-        in GameplayHudLayout layout,
-        int width,
-        int height)
-    {
-        float scale =
-            layout.Scale;
-        float panelWidth =
-            MathF.Min(
-                720.0f * scale,
-                layout.SafeArea.Width);
-        float panelHeight =
-            MathF.Min(
-                (Military ? 330.0f : 250.0f) * scale,
-                layout.SafeArea.Height);
-        float x =
-            layout.SafeArea.X +
-            MathF.Max(
-                0.0f,
-                (layout.SafeArea.Width -
-                 panelWidth) *
-                0.5f);
-        float y =
-            layout.SafeArea.Y +
-            MathF.Max(
-                0.0f,
-                (layout.SafeArea.Height -
-                 panelHeight) *
-                0.18f);
-
-        EmitSurface(new HudRect(x, y, panelWidth, panelHeight), scale, width, height);
-        EmitText(
-            "CONTROLS",
-            x + 16.0f * scale,
-            y + 14.0f * scale,
-            x + panelWidth - 12.0f * scale,
-            GameplayHudVisualStyle.TextPrimary,
-            scale,
-            width,
-            height);
-
-        for (int index = 0;
-             index < PlayerSystemHudModel.HelpLineCount;
-             index++)
-        {
-            EmitText(
-                _bindings.Text(PlayerSystemHudModel.GetHelpLine(
-                    index)),
-                x + 16.0f * scale,
-                y + (44.0f + index * 24.0f) * scale,
-                x + panelWidth - 12.0f * scale,
-                GameplayHudVisualStyle.TextSecondary,
-                scale * 0.72f,
-                width,
-                height);
-        }
-        if (Military)
-            EmitSymbolLegend(x + 16.0f * scale, y + 292.0f * scale, x + panelWidth - 12.0f * scale, scale, width, height);
     }
 
     private void EmitGameplayLabels(RtsCamera camera, DebugDraw? draw, HudRect notifications, in GameplayHudLayout layout, int width, int height)

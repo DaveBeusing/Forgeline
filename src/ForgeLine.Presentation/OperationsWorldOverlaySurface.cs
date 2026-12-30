@@ -52,9 +52,9 @@ internal sealed class OperationsWorldOverlaySurface : IGameplayHudSurface
         // No hit regions are added. The existing controls are drawn afterwards and keep input ownership.
         foreach (ref readonly var link in _overlay.Links)
         {
-            Vector4 color = !link.Enabled ? new(.95f, .38f, .25f, .6f) :
-                link.Loaded ? new(.35f, .88f, .7f, .65f) : link.Request ? new(.95f, .74f, .3f, .6f) :
-                new(.58f, .72f, .78f, .32f);
+            Vector4 color = !link.Enabled ? ForgeLineUiPalette.Critical with { W = .6f } :
+                link.Loaded ? ForgeLineUiPalette.Ready with { W = .65f } : link.Request ? ForgeLineUiPalette.Warning with { W = .6f } :
+                ForgeLineUiPalette.Edge with { W = .4f };
             Vector2 delta = link.End - link.Start;
             float length = delta.Length();
             if (!float.IsFinite(length) || length < 8 * scale) continue;
@@ -78,7 +78,7 @@ internal sealed class OperationsWorldOverlaySurface : IGameplayHudSurface
                 if (available)
                 {
                     _linkLabels[linkLabelCount++] = bounds;
-                    Quad(bounds, new(.035f, .05f, .055f, .87f));
+                    Quad(bounds, ForgeLineUiPalette.BackgroundDeep with { W = .87f });
                     _text.Add(HudText.Get(!link.Enabled ? "Link.Disabled" : link.Loaded ? "Link.Loaded" :
                         link.Request ? "Link.Request" : link.Conveyor ? "Link.Conveyor" : "Link.Network"), bounds.X + 3 * scale,
                         bounds.Y + scale, 14 * scale, color with { W = 1 }, _width, _height, bounds.Width - 6 * scale);
@@ -100,7 +100,7 @@ internal sealed class OperationsWorldOverlaySurface : IGameplayHudSurface
             _glyphs[glyphCount++] = p;
             bool blocked = marker.Diagnosis is { PrimaryReason: not OperationsDiagnosisReason.None } ||
                 marker.Facility is { Cause.Length: > 0 };
-            Vector4 color = blocked ? GameplayHudVisualStyle.Warning : new(.55f, .85f, .9f, .85f);
+            Vector4 color = blocked ? GameplayHudVisualStyle.Warning : ForgeLineUiPalette.Own with { W = .85f };
             Quad(new(p.X - 5 * scale, p.Y - 5 * scale, 2 * scale, 10 * scale), color);
             Quad(new(p.X + 3 * scale, p.Y - 5 * scale, 2 * scale, 10 * scale), color);
             Quad(new(p.X - 3 * scale, p.Y - 5 * scale, 6 * scale, 2 * scale), color);
@@ -114,7 +114,7 @@ internal sealed class OperationsWorldOverlaySurface : IGameplayHudSurface
                 if (_linkLabels[i].Intersects(bounds)) { crowded = true; break; }
             if (crowded) continue;
             _labels[labelCount++] = bounds;
-            Quad(bounds, new(.035f, .05f, .055f, .87f));
+            Quad(bounds, ForgeLineUiPalette.BackgroundDeep with { W = .87f });
             _text.Add(HudText.Get(marker.Facility?.Name ?? "Mark.Place"), bounds.X + 5 * scale, bounds.Y + 3 * scale,
                 14 * scale, color, _width, _height, bounds.Width - 10 * scale, bold: true);
             int count = Caption(marker, context.Snapshot.Operations, caption);

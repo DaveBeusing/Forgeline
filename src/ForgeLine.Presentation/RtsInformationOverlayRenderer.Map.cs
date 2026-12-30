@@ -5,7 +5,7 @@ namespace ForgeLine.Presentation;
 
 public sealed partial class RtsInformationOverlayRenderer
 {
-    private static readonly Vector4 GridColor = new(.72f, .80f, .78f, .16f), GridText = new(.80f, .86f, .84f, .80f);
+    private static readonly Vector4 GridColor = ForgeLineUiPalette.TextPrimary with { W = .16f }, GridText = ForgeLineUiPalette.TextPrimary with { W = .8f };
     private readonly MapChartLayer _chart;
     private HudRect _chartMap;
 

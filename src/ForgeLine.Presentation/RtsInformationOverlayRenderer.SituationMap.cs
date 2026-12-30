@@ -125,7 +125,7 @@ public sealed partial class RtsInformationOverlayRenderer
         SituationLayers layers = view.SituationMap.Layers;
         _chartMap = map;
         _mapLabels.Clear();
-        if (!_chart.Ready) EmitQuad(map, new Vector4(.115f, .125f, .118f, 1), width, height);
+        if (!_chart.Ready) EmitQuad(map, ForgeLineUiPalette.BackgroundRaised, width, height);
         PlayerId player = snapshot.PlayerExperience?.Player ?? new PlayerId(1);
         RtsMinimapFrame model = _minimapScratch.Update(snapshot, world, player, view.SelectedEntities, groups.ActiveMembers);
         EmitFog(model, map, width, height);
