@@ -205,16 +205,15 @@ public sealed class SolidObstacleTests
     }
 
     /// <summary>A match on open ground with one turned house and nobody who gives orders.</summary>
-    private sealed class Town : IDisposable
+    internal sealed class Town : IDisposable
     {
         private static readonly Lazy<Vector3> Site = new(FindOpenGround);
 
-        internal Town(string model, ushort yaw)
+        internal Town(string model, ushort yaw, int reach = 16)
         {
             MatchComposition original = ScenarioRegistry.Default.Resolve(CentralDivideScenario.CompositionKey);
             BattlefieldDefinition map = original.Battlefield;
             Vector3 middle = Site.Value;
-            const int reach = 16;
             var obstacles = new List<AxisAlignedBounds>();
             // A turned house is covered by several boxes in the plan.
             var item = new SettlementObject(SettlementCatalog.IndexOf(model), (int)(middle.X * 1000), (int)(middle.Y * 1000) - SettlementCatalog.FoundationMillimeters,
@@ -252,6 +251,23 @@ public sealed class SolidObstacleTests
             new TerrainLineOfFirePolicy(Match.Terrain, solid: Match.Services.Obstacles, entities: Entities).HasLineOfFire(from, to, Position(from), Position(to));
         internal void Run(int ticks) => Match.Simulation.RunTicks((ulong)ticks, TestContext.Current.CancellationToken);
         public void Dispose() => Match.Dispose();
+
+        internal CoverSpot[] Around(Func<CoverSpot, bool> kind)
+        {
+            var spots = new List<CoverSpot>();
+            Match.Services.Cover.FindSpots(Site.Value, 120, spots);
+            return [.. spots.Where(kind)];
+        }
+
+        internal void UnderFire(EntityId squad, Vector3 flight, int ticks)
+        {
+            for (int tick = 0; tick < ticks; tick++)
+            {
+                Entities.SetComponent(squad, new SuppressionState(.05, SuppressionLevel.Normal, Match.Simulation.CurrentTick, Match.Simulation.CurrentTick)
+                { FireDirection = flight });
+                Run(1);
+            }
+        }
 
         private static Vector3 FindOpenGround()
         {
