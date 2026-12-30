@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.helipad.partial_shell",
+  "type": "mesh",
+  "source": "sources/helipads/helipad_partial_shell.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ]
+}

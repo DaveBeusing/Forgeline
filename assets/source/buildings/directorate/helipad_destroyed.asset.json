@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.helipad.destroyed",
+  "type": "mesh",
+  "source": "sources/helipads/helipad_destroyed.gltf",
+  "materialReferences": [
+    "material.directorate.building.destroyed"
+  ]
+}

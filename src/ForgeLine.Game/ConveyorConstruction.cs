@@ -110,7 +110,8 @@ public static class ConveyorGeometry
         id==BuildingIds.Smelter || id==BuildingIds.Refinery?new(18,10,16):
         id==BuildingIds.ElectronicsPlant || id==BuildingIds.AmmunitionPlant?new(18,10,18):
         id==BuildingIds.LogisticsHub?new(18,9,18):id==BuildingIds.SupplyDepot?new(16,8,16):
-        id==BuildingIds.Barracks?new(18,8,16):id==BuildingIds.VehicleFactory?new(26,12,24):default;
+        id==BuildingIds.Barracks?new(18,8,16):id==BuildingIds.VehicleFactory?new(26,12,24):
+        id==BuildingIds.Helipad?new(26,5,26):default;
     public static string Slug(ConveyorModule module) => module switch
     {
         ConveyorModule.ShortSegment=>"straight_short", ConveyorModule.Standard=>"straight_standard",
@@ -192,7 +193,7 @@ public static class ConveyorGeometry
         Vector3 dimensions = BuildingPortDimensions(building);
         socket = default;
         if (dimensions == default || building == BuildingIds.Extractor && input ||
-            !input && (building == BuildingIds.Barracks || building == BuildingIds.VehicleFactory)) return false;
+            !input && (building == BuildingIds.Barracks || building == BuildingIds.VehicleFactory || building == BuildingIds.Helipad)) return false;
         float sign = input ? -1 : 1;
         socket = new(ground + Vector3.Transform(new Vector3(sign * dimensions.X / 2, 5.8f, 0), rotation),
             Vector3.Transform(sign * Vector3.UnitX, rotation), input);
@@ -297,7 +298,7 @@ public sealed class ConveyorConstructionService
                     (socket.Input || !entities.TryGetComponent(entity, out ResourceExtractor extractor) ||
                      !ConveyorSimulationSystem.Eligible(extractor.ResourceId))) continue;
                 if (!socket.Input && !physical.Adaptable &&
-                    (building.BuildingId == BuildingIds.Barracks || building.BuildingId == BuildingIds.VehicleFactory))
+                    (building.BuildingId == BuildingIds.Barracks || building.BuildingId == BuildingIds.VehicleFactory || building.BuildingId == BuildingIds.Helipad))
                     continue;
 
                 if (!physical.Adaptable)

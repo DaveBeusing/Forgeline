@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.field_helipad.damaged",
+  "type": "mesh",
+  "source": "sources/helipads/field_helipad_damaged.gltf",
+  "materialReferences": [
+    "material.directorate.building.damaged"
+  ]
+}

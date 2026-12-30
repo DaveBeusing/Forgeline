@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.helipad.lod2",
+  "type": "mesh",
+  "source": "sources/helipads/helipad_lod2.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ]
+}

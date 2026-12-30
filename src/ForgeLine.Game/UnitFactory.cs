@@ -125,6 +125,7 @@ public sealed class UnitFactory
             _entities.AddComponent(entity, flight);
             _entities.AddComponent(entity, AirMovementState.At(position));
             if (definition.Link is null) _entities.AddComponent(entity, new AirHome(position));
+            if (definition.IsHelicopter) _entities.AddComponent(entity, default(Helicopter));
         }
         else
         {

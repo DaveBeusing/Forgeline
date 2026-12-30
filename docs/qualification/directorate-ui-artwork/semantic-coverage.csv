@@ -219,3 +219,4 @@ TechnologyId,1,building_role.processing,runtime_required
 TechnologyId,2,unit_role.logistics,runtime_required
 TechnologyId,3,unit_role.armor,runtime_required
 TechnologyId,4,unit_role.reconnaissance,runtime_required
+TechnologyId,6,building_role.factory,runtime_required
