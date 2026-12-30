@@ -15,7 +15,10 @@ public sealed partial class VehicleDockingService
 {
     // Regular waits for a crossing, queue or dock end well before this. A unit that has not
     // moved for this long is part of a circular wait the local traffic rules cannot see.
+    // Haulage stops for everybody behind a jammed truck. Troops that share a place get along with less hurry, and
+    // asking them aside sooner would only keep them from settling down.
     internal const int StallTicks = 20 * FixedTickClock.DefaultTicksPerSecond;
+    private const int TroopStallTicks = 60 * FixedTickClock.DefaultTicksPerSecond;
     // Two vehicles that push against each other rock back and forth by a metre or two without getting anywhere.
     private const float StallRadiusMeters = 3;
     private const int DetourTicks = 10 * FixedTickClock.DefaultTicksPerSecond;
@@ -78,10 +81,13 @@ public sealed partial class VehicleDockingService
             if (!known || VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) > StallRadiusMeters * StallRadiusMeters)
                 Put(entities, unit, new StalledUnit(position, context.Tick, known &&
                     VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) < 32 * 32 ? stalled.Attempts : 0));
-            else if (context.Tick.Value - stalled.Since.Value >= StallTicks)
+            else if (context.Tick.Value - stalled.Since.Value >= (blocksLane || IsTruck(entities, unit) ? (ulong)StallTicks : TroopStallTicks))
                 BeginDetour(context, unit, order, stalled);
         }
     }
+
+    private static bool IsTruck(EntityRegistry entities, EntityId unit) =>
+        entities.HasComponent<CargoTransport>(unit) || entities.HasComponent<SupplyTruck>(unit);
 
     // The next truck for a bay waits until its lane is free. Whoever stands there must leave, even if it waits
     // for that same bay behind the truck or has nothing to do. Otherwise both wait for good.

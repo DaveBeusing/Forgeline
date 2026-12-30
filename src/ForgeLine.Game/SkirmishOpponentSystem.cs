@@ -3347,6 +3347,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 nextConstruction = _buildings[BuildingIds.LogisticsHub];
         }
 
+        bool ammunitionRecoveryRequired = !powerRecoveryRequired && NeedsAmmunitionInputsFirst(context, controller, owned);
         bool mechanizedResearchFunding = _research is not null &&
             GetUnitCount(owned, UnitIds.ScoutVehicle) >= 1 &&
             GetUnitCount(owned, UnitIds.SupplyTruck) >= configuration.MinimumSupplyTrucks &&
@@ -3355,6 +3356,10 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
 
         LogisticsStockPriority ConstructionPriority(ResourceId resource)
         {
+            // Research, buildings and tanks take every ton of steel. The troops they are meant for cannot attack without
+            // ammunition, so an empty ammunition plant gets its next batch before them.
+            if (ammunitionRecoveryRequired && (resource == ResourceIds.Steel || resource == ResourceIds.Electronics))
+                return LogisticsStockPriority.High;
             // Research pays from real storage. Routine factory/munition buffers
             // must not indefinitely outrank the core that funds the artillery unlock.
             if (mechanizedResearchFunding && (resource == ResourceIds.Steel || resource == ResourceIds.Electronics))
@@ -3371,13 +3376,14 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         if (context.Entities.IsAlive(
                 controller.PreferredConstructionSource))
         {
+            // The core needs raw materials for buildings only. Without a building to come, they go straight to the plants.
             SetStockPolicy(
                 context,
                 controller.Player,
                 controller.PreferredConstructionSource,
                 ResourceIds.FerrousOre,
                 220.0,
-                650.0,
+                nextConstruction is null ? 220.0 : 650.0,
                 1_100.0,
                 ConstructionPriority(ResourceIds.FerrousOre));
             SetStockPolicy(
@@ -3386,7 +3392,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 controller.PreferredConstructionSource,
                 ResourceIds.Volatiles,
                 140.0,
-                450.0,
+                nextConstruction is null ? 140.0 : 450.0,
                 800.0,
                 ConstructionPriority(ResourceIds.Volatiles));
             SetStockPolicy(
@@ -3395,7 +3401,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 controller.PreferredConstructionSource,
                 ResourceIds.Silicates,
                 140.0,
-                450.0,
+                nextConstruction is null ? 140.0 : 450.0,
                 800.0,
                 ConstructionPriority(ResourceIds.Silicates));
             SetStockPolicy(
@@ -3570,7 +3576,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 context.Entities.TryGetComponent(entity, out PowerConsumer productionPower) && productionPower.State == PowerOperationalState.Powered &&
                 GetUnitCount(owned, UnitIds.RifleSquad) < initialInfantry;
             LogisticsStockPriority productionPriority =
-                plannedUnit ==
+                ammunitionRecoveryRequired && !cargoFleetRecovery
+                    ? LogisticsStockPriority.High
+                    : plannedUnit ==
                     UnitIds.MainBattleTank ||
                 matureReconnaissanceRecovery || cargoFleetRecovery || blockedLogisticsProduction || formingInitialForce || initialVehiclePipeline
                     ? LogisticsStockPriority.Critical
@@ -3659,8 +3667,41 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 350.0,
                 800.0,
                 1_200.0,
-                LogisticsStockPriority.High);
+                // Supply trucks load here. Without ammunition the assault has to wait for them.
+                context.Entities.TryGetComponent(entity, out InventoryStorage depotStorage) &&
+                _inventories.GetAvailableQuantity(depotStorage.InventoryId, ResourceIds.Ammunition) >= LowAmmunitionStock
+                    ? LogisticsStockPriority.High
+                    : LogisticsStockPriority.Critical);
         }
+    }
+
+    // Enough for a supply truck to leave and for the first shots, not so much that the plant takes the steel for tanks.
+    private const double LowAmmunitionStock = 40;
+
+    /// <summary>The ammunition plant stands still, and the stores have too little left to load a supply truck.</summary>
+    private bool NeedsAmmunitionInputsFirst(SimulationContext context, SkirmishOpponentController controller, OwnedState owned)
+    {
+        if (GetUnitCount(owned, UnitIds.SupplyTruck) == 0) return false;
+        double stock = 0;
+        bool plantWaits = false;
+        void Count(EntityId entity)
+        {
+            if (context.Entities.TryGetComponent(entity, out InventoryStorage storage))
+                stock += _inventories.GetAvailableQuantity(storage.InventoryId, ResourceIds.Ammunition);
+        }
+
+        foreach (EntityId entity in owned.ProductionFacilities)
+        {
+            ProductionFacility facility = context.Entities.GetComponent<ProductionFacility>(entity);
+            if (!facility.Supports(ProductionCapability.AmmunitionProcessing)) continue;
+            plantWaits |= facility.Status == ProductionStatus.NoInput;
+            stock += _inventories.GetAvailableQuantity(facility.OutputInventory, ResourceIds.Ammunition);
+        }
+
+        if (!plantWaits) return false;
+        Count(controller.PreferredConstructionSource);
+        foreach (var depot in owned.SupplyDepots) Count(depot.Entity);
+        return stock < LowAmmunitionStock;
     }
 
     private void SetUnitProductionStockPolicy(
@@ -4941,10 +4982,11 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
 
         return UnitId.None;
 
-        // Specialists come once the squads that they support exist: one of each kind next to the first squads, the others with the full force.
+        // Specialists come once the squads that they support exist: one of each kind after the first tanks, the others with the full force.
         int Grown(OpponentTools tool, int count) => !configuration.Tools.HasFlag(tool) ? 0 :
             HasLiveCoreAssaultForce(owned, configuration) ? count :
-            GetUnitCount(owned, UnitIds.RifleSquad) >= ResolveOffensiveInfantryTarget(owned, configuration) ? Math.Min(count, 1) : 0;
+            GetUnitCount(owned, UnitIds.RifleSquad) >= ResolveOffensiveInfantryTarget(owned, configuration) &&
+            GetUnitCount(owned, UnitIds.MainBattleTank) >= configuration.MinimumObjectivePressureUnits ? Math.Min(count, 1) : 0;
     }
 
     private bool TryIssueBuilding(
