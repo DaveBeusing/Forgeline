@@ -3633,5 +3633,37 @@
       146
     ],
     "sha256": "948523f77b59002733fe109b918dec80e4e8f1b450e0a5d82d94c9f0d71967f1"
+  },
+  "old_trench": {
+    "sizeMeters": [
+      11.309,
+      0.8,
+      4.049
+    ],
+    "centreMeters": [
+      0.029,
+      -0.018
+    ],
+    "triangles": [
+      362,
+      44
+    ],
+    "sha256": "de1b81b5ff118f5924c912bf84aac0d1839eaec4c4dbccb7520e5195e7960140"
+  },
+  "old_crater": {
+    "sizeMeters": [
+      6.011,
+      0.8,
+      6.142
+    ],
+    "centreMeters": [
+      0.065,
+      0.0
+    ],
+    "triangles": [
+      324,
+      37
+    ],
+    "sha256": "d4c0d7f04cb5dfef900d5ff3c6eb05a310bef3797a0a06119f747219c8e65900"
   }
 }

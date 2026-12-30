@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.old_crater_lod1",
+  "type": "mesh",
+  "source": "old_crater_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

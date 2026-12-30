@@ -147,7 +147,7 @@ internal static class Program
             {
                 if (index + 1 >= args.Length || ForgeLine.Game.SettledBattlefields.ResolveAlias(args[++index]) is null)
                 {
-                    Console.Error.WriteLine("--scenario requires central-divide, split-basin, central-divide-settled, split-basin-settled or a registered composition key.");
+                    Console.Error.WriteLine("--scenario requires central-divide, split-basin, central-divide-settled, split-basin-settled, central-divide-composed, split-basin-composed or a registered composition key.");
                     return false;
                 }
                 continue;

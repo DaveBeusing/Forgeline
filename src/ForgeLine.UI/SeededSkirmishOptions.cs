@@ -88,6 +88,7 @@ public sealed record SeededSkirmishOptions
                 SeededSkirmishProfile.Industrial => SettlementGenerator.IndustrialProfile,
                 _ => null
             },
+            CompositionProfileId = HasSettlements ? MapCompositionProfiles.Strongholds : null,
             SettlementDensityPermille = !HasSettlements ? null : Settlements switch
             {
                 SeededSkirmishSettlements.FewSettlements => 500, SeededSkirmishSettlements.ManySettlements => 1_750, _ => null

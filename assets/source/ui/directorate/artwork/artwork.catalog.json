@@ -35793,7 +35793,7 @@
     },
     {
       "domain": "BuildingId",
-      "member": "24",
+      "member": "22",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
@@ -35806,12 +35806,12 @@
     },
     {
       "domain": "BuildingId",
-      "member": "22",
+      "member": "23",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
       "domain": "BuildingId",
-      "member": "23",
+      "member": "24",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     }
   ],

@@ -4008,6 +4008,7 @@ internal sealed class ClientApplication
 
     /// <summary>The maps with settlements come first. The same maps without them stay available at the end.</summary>
     internal static NewGameScenarioOption[] InspectScenarios() => ScenarioRegistry.Default.Inspect()
+        .Where(entry => !SettledBattlefields.IsReplaced(entry.Descriptor.Key))
         .Select(entry => new NewGameScenarioOption(entry.Descriptor.Key,
             entry.Descriptor.DisplayName + (IsPlain(entry.Descriptor.Key) ? " / Nature" : string.Empty),
             entry.Available, entry.Error, entry.Descriptor.Description))
