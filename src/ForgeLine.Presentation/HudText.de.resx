@@ -1694,7 +1694,7 @@
   <data name="STRIKE" xml:space="preserve"><value>Angriffsdrohnen</value></data>
   <data name="JAMMER" xml:space="preserve"><value>Störfahrzeuge</value></data>
   <data name="TROOPS" xml:space="preserve"><value>Truppenlaster</value></data>
-  <data name="PROTECT" xml:space="preserve"><value>Schützen</value></data>
+  <data name="PROTECT" xml:space="preserve"><value>Beschützen</value></data>
   <data name="BRING TO" xml:space="preserve"><value>Mit Lastwagen bringen</value></data>
   <data name="AIR TARGETS ONLY" xml:space="preserve"><value>Nur auf Luftziele schießen</value></data>
   <data name="HOLD FOR AIR TARGETS" xml:space="preserve"><value>Feuer für Luftziele aufsparen</value></data>
@@ -1794,4 +1794,6 @@
   <data name="Ring.Jamming Vehicle" xml:space="preserve"><value>Stör­fahrzeug</value></data>
   <data name="Ring.Troop Truck" xml:space="preserve"><value>Truppen­laster</value></data>
   <data name="Ring.Unmanned Systems" xml:space="preserve"><value>Drohnen, Störer</value></data>
+  <data name="Ring.NO ACTIVE FIRE MISSION" xml:space="preserve"><value>läuft nicht</value></data>
+  <data name="Ring.NO ACTIVE MISSION" xml:space="preserve"><value>läuft nicht</value></data>
 </root>

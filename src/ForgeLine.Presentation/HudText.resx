@@ -1794,4 +1794,6 @@
   <data name="Ring.Jamming Vehicle" xml:space="preserve"><value>Jamming Vehicle</value></data>
   <data name="Ring.Troop Truck" xml:space="preserve"><value>Troop Truck</value></data>
   <data name="Ring.Unmanned Systems" xml:space="preserve"><value>Unmanned Systems</value></data>
+  <data name="Ring.NO ACTIVE FIRE MISSION" xml:space="preserve"><value>none running</value></data>
+  <data name="Ring.NO ACTIVE MISSION" xml:space="preserve"><value>none running</value></data>
 </root>
