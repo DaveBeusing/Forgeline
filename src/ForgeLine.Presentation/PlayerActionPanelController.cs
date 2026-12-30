@@ -945,6 +945,7 @@ public sealed partial class PlayerActionPanelController
                 30 => PlayerActionRequest.SetTargetChoice(tactical.SelectedEntities, TargetChoice.SpecialistsFirst),
                 31 => PlayerActionRequest.SetTargetChoice(tactical.SelectedEntities, TargetChoice.Nearest),
                 32 => PlayerActionRequest.BeginBringTargeting(tactical.SelectedEntities),
+                33 => PlayerActionRequest.BeginHuntTargeting(tactical.SelectedEntities),
                 _ =>
                     default
             };

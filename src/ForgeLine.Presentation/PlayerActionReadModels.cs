@@ -576,6 +576,9 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected vehicles that follow the way of advancing too: with side doors once their squads are out, with a missile rack after they have fired.</summary>
     public int SelfActingVehicleCount { get; init; }
 
+    /// <summary>Selected vehicles that take the order to hunt.</summary>
+    public int HunterCount { get; init; }
+
     /// <summary>The same squads, or none while the player has no place that sends new soldiers.</summary>
     public int ReinforceableCount { get; init; }
 
@@ -598,6 +601,7 @@ public sealed class PlayerTacticalActionReadModel
         27 or 28 => AirDefenceCount,
         29 or 30 or 31 => TargetChoiceCount,
         32 => RidingCount,
+        33 => HunterCount,
         _ => CombatEligibleCount
     };
 
@@ -1150,7 +1154,7 @@ internal static partial class PlayerActionSnapshotFactory
         int infantryUnits = 0;
         int smokeLaunchers = 0;
         int smokeReady = 0;
-        int carriers = 0, selfActing = 0;
+        int carriers = 0, selfActing = 0, hunters = 0;
         int hurtInfantry = 0;
         int airDefence = 0;
         int choosing = 0;
@@ -1202,6 +1206,7 @@ internal static partial class PlayerActionSnapshotFactory
                 }
                 if (FieldMedicineRules.IsHurtInfantry(entities, entity, out _)) hurtInfantry++;
                 if (entities.TryGetComponent(entity, out TroopCarrier doors) && doors.SideDoors || MissileCarrierSystem.Applies(entities, entity)) selfActing++;
+                if (HuntSystem.CanHunt(entities, entity)) hunters++;
                 if (entities.TryGetComponent(entity, out TroopCarrier carrier) && TransportRules.FreePlaces(entities, entity) < carrier.Capacity) carriers++;
                 if (entities.HasComponent<WeaponState>(entity) && entities.HasComponent<FirePolicyState>(entity) &&
                     (!entities.TryGetComponent(entity, out HealthState policyHealth) || !policyHealth.IsDepleted)) firePolicyEligible++;
@@ -1489,6 +1494,7 @@ internal static partial class PlayerActionSnapshotFactory
                 : TransportRules.Assign(entities, player, CollectionsMarshal.AsSpan(owned), null, vehicle => ShuttleRules.IsFree(entities, vehicle)).Count,
             CarrierCount = carriers,
             SelfActingVehicleCount = selfActing,
+            HunterCount = hunters,
             HurtInfantryCount = hurtInfantry,
             ReinforceableCount = hurtInfantry > 0 && FieldMedicineRules.CanReinforce(entities, player) ? hurtInfantry : 0
         };

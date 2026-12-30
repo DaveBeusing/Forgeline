@@ -267,7 +267,7 @@ public static class RtsCursorResolver
             return context.TargetingMode switch
             {
                 TacticalTargetingMode.Attack => RtsCursorKind.Attack,
-                TacticalTargetingMode.AttackMove => RtsCursorKind.AttackMove,
+                TacticalTargetingMode.AttackMove or TacticalTargetingMode.Hunt => RtsCursorKind.AttackMove,
                 TacticalTargetingMode.FireMission or TacticalTargetingMode.SuppressArea => RtsCursorKind.Attack,
                 TacticalTargetingMode.Retreat or TacticalTargetingMode.Rally or TacticalTargetingMode.Unload or TacticalTargetingMode.BringTo or TacticalTargetingMode.Protect => RtsCursorKind.Move,
                 _ => RtsCursorKind.Default
