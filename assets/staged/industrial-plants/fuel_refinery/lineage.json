@@ -3,7 +3,7 @@
   "status": "staged-not-promoted",
   "sourceSha": "a1cfd0f89e4c047733520063073cbfe7b654f384",
   "sourceSignature": "5dc75e02c5e7bf0607c1d27c97bfcc5f8b84f2785ce8d1e61df3d8deb6a32b63",
-  "portableSourceSignature": "4df1cd1790610999b62555080ee4f924adc66dd1da93df1f82ee669953ea9a1b",
+  "portableSourceSignature": "4f967e08f06ae4632b5b70ae6bf9fb6b77ce469c38bc27ba163941b481016240",
   "fixtureSha256": "152c514c530b475c6ec8f36f3763c51c1b9f96abb21077490e37ae40233b458e",
   "blenderVersion": "5.2.2",
   "master": "fuel_refinery.blend",

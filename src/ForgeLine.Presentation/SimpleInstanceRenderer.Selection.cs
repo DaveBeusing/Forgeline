@@ -272,7 +272,9 @@ public sealed partial class SimpleInstanceRenderer
     {
         int mesh = source.Mesh, geometryPart = source.Key.Part;
         RuntimeMeshBuffers buffers = mesh >= 0 ? MeshOf(mesh) : default;
-        if (geometryPart >= 0)
+        if (geometryPart >= 0 && geometryPart == buffers.MechanicalParts!.Length)
+            buffers = buffers with { FirstIndex = buffers.MechanicalParts[0].Part.FirstIndex, IndexCount = buffers.FittedBody };
+        else if (geometryPart >= 0)
             buffers = buffers with { FirstIndex = buffers.MechanicalParts![geometryPart].Part.FirstIndex, IndexCount = buffers.MechanicalParts[geometryPart].Part.IndexCount };
         RuntimeMaterialResources material = source.Key.Material >= 0 ? MaterialOf(source.Key.Material) : default;
         return new()
@@ -432,7 +434,7 @@ public sealed partial class SimpleInstanceRenderer
         internal int Root, Material;
         internal byte Views;
         internal bool Foreground, Decal, Moves, FreePlace;
-        internal float Light, Team, Motion, SkinDetail, Diameter;
+        internal float Light, Team, Height, Motion, SkinDetail, Diameter;
         internal Vector4 Color;
     }
 

@@ -13,7 +13,7 @@ namespace ForgeLine.Presentation.Tests.WorldSelection;
 [Collection("Native scene output")]
 public sealed class CardSelectionTests
 {
-    private const int RowWords = 28, MaterialWord = 20;
+    private const int RowWords = 28, MaterialWord = 20, HeightWord = 26;
     internal static readonly Lazy<RuntimeAssetCatalog> Assets = new(() => RuntimeAssetCatalog.Load(Path.Combine(RepositoryRoot(), "assets/runtime")));
 
     [Fact]
@@ -490,7 +490,8 @@ public sealed class CardSelectionTests
         bool instance = left.Words.Length == RowWords;
         for (int word = 0; word < left.Words.Length; word++)
             if (instance && word == MaterialWord) continue;
-            else if (word < 16 || !instance
+            // The height of the object is measured from its place, so it rounds like the place.
+            else if (word < 16 || word == HeightWord || !instance
                 ? !(MathF.Abs(left.Words[word] - right.Words[word]) <= (word % 16 >= 12 ? 2e-3f : 3e-4f))
                 : BitConverter.SingleToUInt32Bits(left.Words[word]) != BitConverter.SingleToUInt32Bits(right.Words[word])) return false;
         if (!instance) return true;

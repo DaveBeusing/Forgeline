@@ -86,13 +86,21 @@ public sealed class TerrainSurfaceDetailTests
             new() { ForceSoftwareAdapter = true, EnableDebugLayer = false, EnableVSync = false });
         var terrain = new TerrainWorld(new WorldGridSettings { ChunkSizeMeters = 2048, HeightSamplesPerSide = 2 },
             [new TerrainChunk(new(0, 0), new TerrainHeightfield(2, 2048, new float[4]))]);
-        var camera = new RtsCamera(new() { InitialTarget = new(1024, 0, 1024), InitialDistance = 1000, MaximumDistance = 2000 });
         var settings = TerrainSurfaceDetailSettings.Default with { MicroTileMeters = 1 };
-        Assert.Equal(Capture(settings with { MicroColorStrength = 0, MicroNormalStrength = 0 }), Capture(settings));
-
-        byte[] Capture(TerrainSurfaceDetailSettings detail)
+        // Both have detail, so the same instructions run and every bit has to match. Without detail the compiler leaves some
+        // out, and the rest may round a pixel in another way.
+        using var detailed = new TerrainRenderer(graphics, terrain, surfaceDetail: settings) { DebugChunksEnabled = false };
+        using var weaker = new TerrainRenderer(graphics, terrain, surfaceDetail: settings with
         {
-            using var renderer = new TerrainRenderer(graphics, terrain, surfaceDetail: detail) { DebugChunksEnabled = false };
+            MicroColorStrength = settings.MicroColorStrength / 2, MicroNormalStrength = settings.MicroNormalStrength / 2
+        }) { DebugChunksEnabled = false };
+        for (int place = 0; place < 48; place++)
+            Assert.Equal(Capture(weaker, 1000 + place * 9, place), Capture(detailed, 1000 + place * 9, place));
+        Assert.NotEqual(Capture(weaker, 20, 0), Capture(detailed, 20, 0));
+
+        byte[] Capture(TerrainRenderer renderer, float distance, int place)
+        {
+            var camera = new RtsCamera(new() { InitialTarget = new(1024 + place * 7.3f, 0, 1024 - place * 3.1f), InitialDistance = distance, MaximumDistance = 2000 });
             return graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context => renderer.Render(context, camera));
         }
     }

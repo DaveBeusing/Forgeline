@@ -207,6 +207,7 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
         var footerLines = Wrap(view.Footer, layout.Footer.Width / scale, 22 * .78f);
         for (int i = 0; i < Math.Min(2, footerLines.Length); i++)
             Text(footerLines[i], layout.Footer with { Y = layout.Footer.Y + i * 24 * scale }, ForgeLineUiPalette.TextMuted, .78f);
+        if (!string.IsNullOrEmpty(view.Note)) Text(view.Note, layout.Footer with { Y = layout.Footer.Y + 48 * scale }, ForgeLineUiPalette.TextSecondary, .78f);
         if (!string.IsNullOrEmpty(view.Feedback))
             Text(view.Feedback, layout.Feedback,
                 view.IsError || view.LoadingIsError ? ForgeLineUiPalette.Warning : ForgeLineUiPalette.TextSecondary, .8f);

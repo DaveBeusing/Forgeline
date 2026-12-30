@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces the run of the same pull request. Manual runs never replace each other.
+concurrency:
+  group: frame-hotpaths-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   frame-contracts:
     runs-on: windows-latest

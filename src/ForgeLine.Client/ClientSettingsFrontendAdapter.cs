@@ -1,3 +1,4 @@
+using ForgeLine.Presentation;
 using ForgeLine.UI;
 
 namespace ForgeLine.Client;
@@ -68,11 +69,26 @@ internal sealed class ClientSettingsFrontendAdapter
                 WorldAudio = snapshot.WorldAudio,
                 Tooltips = snapshot.Tooltips,
                 FramePresentation = snapshot.FramePresentation,
-                Notifications = snapshot.Notifications
+                Notifications = snapshot.Notifications,
+                FollowsAdvice = false
             };
 
         settings.Validate();
         return settings;
+    }
+
+    /// <summary>Keeps what was measured. Settings that nobody has chosen yet change to what suits the machine.</summary>
+    internal ClientUserSettings Remember(MachineMeasurement machine, GraphicsAdvice? advice)
+    {
+        ClientUserSettings saved = _store.Load().Settings with { Machine = machine };
+        if (saved.FollowsAdvice)
+        {
+            var model = new SettingsModel(ToSnapshot(saved));
+            if (advice is { } suitable) model.Follow(suitable);
+            saved = saved with { RenderQuality = model.GraphicsSettings, FramePresentation = model.Settings.FramePresentation, FollowsAdvice = false };
+        }
+        _store.Save(saved);
+        return saved;
     }
 
     internal static FrontendSettingsSnapshot ToSnapshot(
