@@ -442,7 +442,7 @@ def main():
     for member in enum_members('src/ForgeLine.UI/FrontendInteraction.cs','FrontendSettingsField'):
         role='utility.audio' if member.startswith(('UiSound', 'WorldSound', 'MasterSound', 'AlertSound', 'AmbienceSound')) else 'utility.bindings' if member.startswith('Binding') else 'utility.info' if member=='Onboarding' else 'utility.general' if member in ('CameraSpeed','ZoomToPointer','CameraSmoothing','NormalSpeedOnAlert','EdgeScroll','ReducedUiMotion','TooltipDelay') else 'utility.display'
         bindings.append({'domain':'FrontendSettingsField','member':member,'role':role,'availability':'runtime_required','dynamicLabelRequired':True})
-    for identity,role in [(1,'building_role.processing'),(2,'unit_role.logistics'),(3,'unit_role.armor'),(4,'unit_role.reconnaissance')]:
+    for identity,role in [(1,'building_role.processing'),(2,'unit_role.logistics'),(3,'unit_role.armor'),(4,'unit_role.reconnaissance'),(5,'unit_role.drone')]:
         bindings.append({'domain':'TechnologyId','member':str(identity),'role':role,'availability':'runtime_required','dynamicLabelRequired':True})
     catalog={'schemaVersion':1,'purpose':'ui-artwork-authoring-contract','baseSkinCatalog':'../skin.catalog.json',
              'runtimeLoader':'none; ordinary texture compiler definitions only','reviewStatus':'pending_human_review',
@@ -470,6 +470,9 @@ def main():
                                       {'domain':'UnitId','member':'12','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'10','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'20','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'UnitId','member':'40','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'UnitId','member':'41','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'UnitId','member':'42','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'role':'cursor.*.p16','reason':'Inspection-only: action badge is too small; intended cursor sizes begin at 24 pixels; no runtime definitions.'},
                                       {'role':'command.patrol','reason':'Legacy icon role exists; no implemented patrol submission; source-only, no texture registration.'}],
              'privacy':'Detected contacts use only generic contact geometry; portraits require permitted identification. Markers never infer an enemy class.',
