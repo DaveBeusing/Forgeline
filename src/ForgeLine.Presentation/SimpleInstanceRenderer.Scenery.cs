@@ -341,7 +341,7 @@ public sealed partial class SimpleInstanceRenderer
             WriteMatrix(shadow?.ViewProjection ?? _sceneryMatrices.ViewProjection, constants);
             _lighting.WriteShaderConstants(constants[MatrixRootConstantCount..]);
             constants[30] = 0; constants[31] = 0;
-            constants[32] = _sceneryCamera.X; constants[33] = _sceneryCamera.Y; constants[34] = _sceneryCamera.Z;
+            constants[32] = _sceneryCamera.X; constants[33] = _sceneryCamera.Y; constants[34] = _sceneryCamera.Z; constants[35] = PackedDust();
             int list = shadow is { } frame ? SceneryList.FirstShadow + frame.Cascade : SceneryList.Main, draws = 0;
             foreach (SceneryRun run in _sceneryRuns)
             {

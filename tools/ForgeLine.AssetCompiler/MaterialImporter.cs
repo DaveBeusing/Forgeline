@@ -88,6 +88,9 @@ internal static class MaterialImporter
         if (definition.TeamColor && (definition.Foliage || string.IsNullOrWhiteSpace(definition.BaseColorTexture)))
             throw new InvalidDataException("Material teamColor needs a base color texture and excludes foliage, because both use its alpha.");
 
+        if (definition.FineSurfaces is not null && (definition.Foliage || definition.Views))
+            throw new InvalidDataException("Leaves and cards have no fine surfaces.");
+
         foreach (var id in definition.ReferencedTextureIds)
         {
             _ = AssetId.Parse(id);

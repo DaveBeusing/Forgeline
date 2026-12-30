@@ -137,7 +137,7 @@ internal sealed class ClientApplication
         bool showSplash = splashBypassReason is null;
         _startup.Begin(StartupPhase.BootRenderer);
         using var bootRenderer = new ClientFrontendRenderHost(bootstrapTarget, _startup,
-            ClientStartupLoop.InitialSurface(showSplash), asynchronousStartup: true, framePresentation: () => _settings.FramePresentation);
+            ClientStartupLoop.InitialSurface(showSplash), asynchronousStartup: true, framePresentation: () => _settings.FramePresentation, measures: smokeTest ? null : NeedsMeasurement);
         {
             string startupSaveDirectory = ResolveSaveDirectory();
             using var coordinator = new ClientStartupCoordinator<RuntimeAssetCatalog, IReadOnlyList<LoadGameEntry>>(
@@ -633,7 +633,7 @@ internal sealed class ClientApplication
         var gameSpeedMonitor = new GameSpeedMonitor();
         var criticalAlertSpeed = new CriticalAlertSpeedTrigger();
         bool pauseControlsVisible = false;
-        using var pauseSettings = new PausedSettingsController(window, _settings, CreateSettingsAdapter());
+        using var pauseSettings = new PausedSettingsController(window, _settings, CreateSettingsAdapter()) { Advice = AdviceFor(window) };
         string pauseMenuFeedback = string.Empty;
         FormationTemplate activeFormation =
             FormationTemplate.Compact;
@@ -827,6 +827,7 @@ internal sealed class ClientApplication
                 if (applied is not null)
                 {
                     _settings = PausedSettingsController.LiveSettings(_settings, applied);
+                    _ = renderHost.TryApplyQuality(_settings.CreateRenderQualitySettings());
                     presentationInteraction.SetNotificationPreferences(_settings.Notifications);
                     camera.ConfigureControls(_settings.EdgeScrollEnabled, _settings.CameraPanSpeedMultiplier,
                         _settings.ZoomToPointerEnabled, _settings.CameraSmoothingTimeSeconds);
@@ -3495,6 +3496,29 @@ internal sealed class ClientApplication
         return new(new ClientSettingsStore(Directory.GetParent(directory)?.FullName ?? directory));
     }
 
+    private bool NeedsMeasurement(string adapter) => _settings.Machine?.Adapter != adapter;
+
+    private GraphicsAdvice? AdviceFor(IWindow window) => _settings.Machine is { Teraflops: > 0 } machine
+        ? GraphicsAdvice.For(machine, window.ClientSize.Width, window.ClientSize.Height, WindowsDisplay.RefreshRate(window.NativeHandle.Value)) : null;
+
+    /// <summary>Remembers the graphics card. In the first start its advice becomes the settings.</summary>
+    private void FollowMachine(MachineMeasurement machine, IWindow window, SettingsModel shown)
+    {
+        ClientUserSettings before = _settings;
+        _settings = _settings with { Machine = machine };
+        GraphicsAdvice? advice = AdviceFor(window);
+        Console.WriteLine($"[graphics:advice] adapter=\"{machine.Adapter}\" teraflops={machine.Teraflops:F1} advice={advice}");
+        try
+        {
+            // Without a speed nothing changes, not even in the first start.
+            ClientUserSettings saved = CreateSettingsAdapter().Remember(machine, advice);
+            _settings = _settings with { RenderQuality = saved.RenderQuality, FramePresentation = saved.FramePresentation, FollowsAdvice = saved.FollowsAdvice };
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { Console.Error.WriteLine($"[settings:advice-failed] {error.Message}"); }
+        if (_settings.RenderQuality != before.RenderQuality) shown.SetGraphicsSettings(_settings.CreateRenderQualitySettings());
+        if (_settings.FramePresentation != before.FramePresentation) shown.SetFramePresentation(_settings.FramePresentation);
+    }
+
     private FrontendSessionSelectionResult RunFrontendSessionSelection(
         IWindow window,
         GameFrontendShell shell,
@@ -3541,7 +3565,7 @@ internal sealed class ClientApplication
                 window.IsMinimized ||
                 window.ClientSize.IsEmpty);
         using ClientFrontendRenderHost? ownedRenderer = initialRenderer is null
-            ? new ClientFrontendRenderHost(target, _startup, asynchronousStartup: true, framePresentation: () => _settings.FramePresentation) : null;
+            ? new ClientFrontendRenderHost(target, _startup, asynchronousStartup: true, framePresentation: () => _settings.FramePresentation, measures: NeedsMeasurement) : null;
         ClientFrontendRenderHost renderer = initialRenderer ?? ownedRenderer!;
         renderer.SetMenuAssets(menuAssets);
         _startup.End(StartupPhase.Frontend);
@@ -3575,6 +3599,9 @@ internal sealed class ClientApplication
                 continue;
             }
             settingsInteraction.VisibleCapacity = frontendLayout.Geometry.VisibleDetailRows;
+            settingsInteraction.HdrOffered = ShownDisplay.OffersHdr;
+            if (renderer.Measured is { } measured && _settings.Machine != measured) FollowMachine(measured, window, settings);
+            settingsInteraction.Advice = AdviceFor(window);
             bool enter =
                 ConsumeKeyPress(
                     input,
