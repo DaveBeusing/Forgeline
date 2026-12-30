@@ -704,6 +704,7 @@ public sealed class MatchRuntime : IDisposable
             cargoConvoys,
             navigation,
             groundMovement,
+            new AirMovementSystem(terrain, inventories),
             new SpatialIndexSystem(
                 spatialSynchronizer),
             battlefieldIntelligence,

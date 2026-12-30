@@ -24,6 +24,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             src
+            build/navigation
             assets/maps
             assets/source/branding
             assets/source/ui/fonts

@@ -78,6 +78,8 @@ internal static class MatchPersistenceValidation
                 if (command.TacticalOperation is >= PlayerTacticalActionOperation.RetreatWithSmoke and <= PlayerTacticalActionOperation.FireSmokeMission)
                     Require(payloadSchema >= 16, "Smoke orders need a newer payload version.");
             }
+            if (command.Kind == ReplayCommandKind.FlightHeight)
+                Require(command.Entities.Length > 0 && command.IntValue is >= 0 and <= (int)FlightHeight.High, "Invalid flight height command.");
             if (command.Kind == ReplayCommandKind.QueuedOrders)
                 Require(payloadSchema >= 11 && command.Issuer.IsSpecified && command.Entities.Length is > 0 and <= QueuedUnitOrders.MaximumUnits &&
                     Enum.IsDefined(command.QueueEdit) && Enum.IsDefined(command.QueueKind) && Enum.IsDefined(command.Formation) &&

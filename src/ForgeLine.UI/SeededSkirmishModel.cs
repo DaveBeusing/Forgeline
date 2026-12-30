@@ -9,6 +9,8 @@ public enum SkirmishMapKind { Authored, Generated }
 public enum SeededSkirmishState { Draft, Generating, Verifying, Cancelling, Ready, Failed }
 /// <summary>Landscape of a generated map. The last two are nature without settlements.</summary>
 public enum SeededSkirmishProfile { Countryside, Town, Industrial, Temperate, Sparse }
+/// <summary>Climate of a generated map. It only changes the picture.</summary>
+public enum SeededSkirmishClimate { Summer, Winter, Autumn, Desert }
 public readonly record struct SeededSkirmishIdentity(int GeneratorVersion, string GameplaySha256, string VisualSha256);
 
 public static class SeededSkirmishText
@@ -32,6 +34,7 @@ public sealed class SeededSkirmishModel
     /// <summary>What the selected size needs, if this computer has less than recommended. Otherwise null.</summary>
     public string? SizeAdvice => _machine.AdviceFor(SizeInChunks);
     public SeededSkirmishProfile Profile { get; private set; }
+    public SeededSkirmishClimate Climate { get; private set; }
     public int Players { get; } = 2;
     public SeededSkirmishState State { get; private set; }
     public SeededSkirmishIdentity? Identity { get; private set; }
@@ -74,6 +77,13 @@ public sealed class SeededSkirmishModel
         Profile = (SeededSkirmishProfile)(((int)Profile + Math.Sign(direction) + count) % count);
         Invalidate();
     }
+    public void AdjustClimate(int direction)
+    {
+        if (Busy || direction == 0) return;
+        int count = Enum.GetValues<SeededSkirmishClimate>().Length;
+        Climate = (SeededSkirmishClimate)(((int)Climate + Math.Sign(direction) + count) % count);
+        Invalidate();
+    }
     public bool TryCreateRecipe(out GeneratedMapRecipe? recipe)
     {
         recipe = null;
@@ -84,6 +94,13 @@ public sealed class SeededSkirmishModel
             Terrain = defaults.Terrain with { Generation = defaults.Terrain.Generation with { Seed = seed } },
             ScatterProfileId = EnvironmentScatterProfile.TemperateWoodsId,
             ScatterDensityPermille = Profile == SeededSkirmishProfile.Sparse ? 350 : 650,
+            BiomeProfileId = Climate switch
+            {
+                SeededSkirmishClimate.Winter => BiomeProfiles.Winter,
+                SeededSkirmishClimate.Autumn => BiomeProfiles.Autumn,
+                SeededSkirmishClimate.Desert => BiomeProfiles.Desert,
+                _ => null
+            },
             SettlementProfileId = Profile switch
             {
                 SeededSkirmishProfile.Countryside => SettlementGenerator.CountrysideProfile,
