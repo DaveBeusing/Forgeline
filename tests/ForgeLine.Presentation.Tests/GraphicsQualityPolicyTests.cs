@@ -9,7 +9,7 @@ public sealed class GraphicsQualityPolicyTests
     [InlineData(RenderQuality.Low, 1024, .8f, TextureDetailQuality.Quarter, false, AmbientOcclusionQuality.Disabled)]
     [InlineData(RenderQuality.Medium, 2048, 1f, TextureDetailQuality.Full, true, AmbientOcclusionQuality.Low)]
     [InlineData(RenderQuality.High, 2048, 1.1f, TextureDetailQuality.Full, true, AmbientOcclusionQuality.High)]
-    [InlineData(RenderQuality.Ultra, 2048, 1.25f, TextureDetailQuality.Full, true, AmbientOcclusionQuality.High)]
+    [InlineData(RenderQuality.Ultra, 3072, 1.25f, TextureDetailQuality.Full, true, AmbientOcclusionQuality.Ultra)]
     public void PresetsHaveBoundedDistinctPolicies(RenderQuality quality, int shadow, float lod, TextureDetailQuality textures, bool wind,
         AmbientOcclusionQuality occlusion)
     {
@@ -22,13 +22,39 @@ public sealed class GraphicsQualityPolicyTests
         Assert.Equal(wind, profile.VegetationMotion);
         Assert.Equal(quality != RenderQuality.Low, profile.SoldierMotion);
         Assert.Equal(quality != RenderQuality.Low, profile.FallenSoldiers);
+        Assert.Equal(quality != RenderQuality.Low, profile.MovingFittings);
         Assert.Equal(quality != RenderQuality.Low, profile.MovingClouds);
         Assert.Equal((quality != RenderQuality.Low, quality == RenderQuality.Low ? 0 : .5f), (profile.PostProcessing.InSteps, profile.PostProcessing.Glow));
         Assert.Equal(occlusion, profile.AmbientOcclusion.Quality);
         Assert.Equal(quality >= RenderQuality.High, profile.Reflections);
+        Assert.Equal(quality >= RenderQuality.High, profile.AmbientOcclusion.ContactShadows);
+        Assert.Equal(quality != RenderQuality.Low, profile.Environment.FineSurfaces);
+        Assert.False((settings with { SurfaceDetail = false }).Resolve(true, false, 1920, 1080, 3).Environment.FineSurfaces);
         Assert.Equal(settings, profile.RequestedSettings);
         Assert.Equal((ParticleQuality)((int)quality + 1), profile.Particles.Quality);
+        Assert.Equal(quality == RenderQuality.Low ? RenderQualitySettings.LowResolutionScale : 1, profile.ResolutionScale);
+        Assert.Equal(quality is RenderQuality.Low or RenderQuality.Ultra, profile.PostProcessing.Temporal);
+        Assert.True(profile.RelievesOverload);
         Assert.InRange(profile.Particles.Capacity, 16_384, 262_144);
+    }
+
+    [Fact]
+    public void EveryPresetStaysWithinItsDocumentedMemoryAndCostsMoreThanTheOneBefore()
+    {
+        double before = 0;
+        int time = 0;
+        foreach (RenderQuality quality in Enum.GetValues<RenderQuality>())
+        {
+            double megabytes = new RenderQualitySettings { Quality = quality }.Resolve(true, false, 1920, 1080, 3).MemoryBytes(1920, 1080, 3) / 1048576.0;
+            RenderQualityCosts costs = RenderQualityCosts.Of(quality);
+            TestContext.Current.TestOutputHelper?.WriteLine($"{quality}: {megabytes:F0} MB of {costs.MemoryMegabytes}");
+            Assert.InRange(megabytes, before, costs.MemoryMegabytes);
+            Assert.InRange(costs.MemoryMegabytes, megabytes, megabytes * 1.35);
+            Assert.True(costs.TimePercent > time);
+            (before, time) = (megabytes, costs.TimePercent);
+        }
+        Assert.Equal(1, new RenderQualitySettings { Quality = RenderQuality.Low }.Resolve(true, true, 1920, 1080, 3).ResolutionScale);
+        Assert.False(new RenderQualitySettings { OverloadRelief = false }.Resolve(true, false, 1920, 1080, 3).RelievesOverload);
     }
 
     [Fact]
@@ -51,7 +77,7 @@ public sealed class GraphicsQualityPolicyTests
     public void GlowAndSharpnessWorkInEveryPresetButNotWithoutAGraphicsCard()
     {
         var low = new RenderQualitySettings { Quality = RenderQuality.Low };
-        Assert.True((low with { Glow = .75f }).Resolve(true, false, 1920, 1080, 3).PostProcessing is { InSteps: true, Glow: .75f, Sharpness: 0 });
+        Assert.True((low with { Glow = .75f }).Resolve(true, false, 1920, 1080, 3).PostProcessing is { InSteps: true, Glow: .75f, Sharpness: .5f });
         Assert.True((low with { Sharpness = .25f }).Resolve(true, false, 1920, 1080, 3).PostProcessing is { InSteps: true, Glow: 0, Sharpness: .25f });
         Assert.False((low with { Glow = 0 }).Resolve(true, false, 1920, 1080, 3).PostProcessing.InSteps);
         Assert.False(new RenderQualitySettings { Glow = 1 }.Resolve(true, true, 1920, 1080, 3).PostProcessing.InSteps);

@@ -5,8 +5,8 @@
   "textureUsage": "normal",
   "textureColorSpace": "linear",
   "textureGenerateMipmaps": true,
-  "textureMaxDimension": 1024,
+  "textureMaxDimension": 2048,
   "textureFormat": "bc7Unorm",
-  "textureMaxMipLevels": 4,
+  "textureMaxMipLevels": 5,
   "textureCompressionQuality": "balanced"
 }

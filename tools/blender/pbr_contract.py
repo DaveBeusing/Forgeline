@@ -7,7 +7,7 @@ from asset_contract import require
 
 FAMILIES = ('painted_armor','gunmetal','rubber','canvas','glass','concrete','heat_steel','grime')
 CELLS = dict(zip(FAMILIES,(0,1,2,3,4,6,7,8)))
-MAPS = {'base':('baseColor','srgb',2048,5),'normal':('normal','linear',1024,4),'orm':('orm','linear',512,3)}
+MAPS = {'base':('baseColor','srgb',4096,6),'normal':('normal','linear',2048,5),'orm':('orm','linear',1024,4)}
 DEFINITIONS = {'base':'surface_atlas.asset.json','normal':'surface_normal.asset.json','orm':'surface_orm.asset.json'}
 SURFACES = Path('materials/directorate/surfaces')
 
@@ -19,7 +19,7 @@ def digest(path):
 def validate(config):
     require(set(config)=={'schemaVersion','masterSize','runtimeCaps','seed','recipes'},'Unknown/missing recipe configuration field')
     require(config['schemaVersion']==1 and config['masterSize']==4096,'Canonical master must be 4096 square, schema 1')
-    require(set(config['runtimeCaps'])==set(MAPS) and all(type(config['runtimeCaps'][k]) is int and config['runtimeCaps'][k] in (512,1024,2048) and config['runtimeCaps'][k]<=MAPS[k][2] for k in MAPS),'Runtime profile must stay within approved 2K/1K/512 caps')
+    require(set(config['runtimeCaps'])==set(MAPS) and all(type(config['runtimeCaps'][k]) is int and config['runtimeCaps'][k] in (512,1024,2048,4096) and config['runtimeCaps'][k]<=MAPS[k][2] for k in MAPS),'Runtime profile must stay within approved 4K/2K/1K caps')
     require(type(config['seed']) is int and 0<=config['seed']<=2147483647,'Seed must be uint31')
     require(set(config['recipes'])==set(FAMILIES),'All eight material families required')
     for family,r in config['recipes'].items():
