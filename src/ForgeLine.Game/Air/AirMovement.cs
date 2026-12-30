@@ -77,6 +77,9 @@ public readonly record struct AirMovement
 
     public double FuelPerSecond { get; }
 
+    /// <summary>Distance at which units on the ground hear it. Zero for quiet drones.</summary>
+    public float NoiseRangeMeters { get; init; }
+
     [System.Text.Json.Serialization.JsonIgnore]
     public bool Hovers => MinimumSpeed <= 0.0f;
 

@@ -25,7 +25,10 @@ public enum PlayerTacticalActionOperation : byte
     StayInPlace = 15,
     RetreatWithSmoke = 16,
     LaunchSmoke = 17,
-    FireSmokeMission = 18
+    FireSmokeMission = 18,
+    AdvanceBalanced = 19,
+    AdvanceFast = 20,
+    AdvanceCareful = 21
 }
 
 public enum PlayerTacticalActionFailureReason : byte
@@ -446,6 +449,31 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
             issuer, units, default, default, default, FormationTemplate.Compact, 0, tick,
             intelligence, weapons, artilleryWeapons);
 
+    public static PlayerTacticalActionCommand SetAdvance(PlayerId issuer, ReadOnlySpan<EntityId> units,
+        AdvanceBehaviour behaviour, SimulationTick tick, FactionIntelligenceStore intelligence,
+        WeaponCatalog weapons, ArtilleryWeaponCatalog artilleryWeapons) =>
+        new(behaviour switch
+            {
+                AdvanceBehaviour.Fast => PlayerTacticalActionOperation.AdvanceFast,
+                AdvanceBehaviour.Careful => PlayerTacticalActionOperation.AdvanceCareful,
+                _ => PlayerTacticalActionOperation.AdvanceBalanced
+            },
+            issuer, units, default, default, default, FormationTemplate.Compact, 0, tick,
+            intelligence, weapons, artilleryWeapons);
+
+    private void ExecuteAdvance(SimulationContext context, AdvanceBehaviour behaviour)
+    {
+        foreach (EntityId unit in TacticalCommandUtilities.FilterOwnedCombatUnits(context, Issuer, _units, out _))
+        {
+            if (!context.Entities.HasComponent<SuppressionProfile>(unit)) continue;
+            TacticalCommandUtilities.RemoveIfPresent<AdvanceStyle>(context, unit);
+            if (behaviour != AdvanceBehaviour.Balanced) context.Entities.AddComponent(unit, new AdvanceStyle(behaviour));
+            AcceptedTargetCount++;
+        }
+        RejectedTargetCount = _units.Length - AcceptedTargetCount;
+        if (AcceptedTargetCount == 0) FailureReason = PlayerTacticalActionFailureReason.NoEligibleUnits;
+    }
+
     private void ExecuteCoverUse(SimulationContext context)
     {
         foreach (EntityId unit in TacticalCommandUtilities.FilterOwnedCombatUnits(context, Issuer, _units, out _))
@@ -509,6 +537,15 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
             case PlayerTacticalActionOperation.UseCover:
             case PlayerTacticalActionOperation.StayInPlace:
                 ExecuteCoverUse(context);
+                break;
+            case PlayerTacticalActionOperation.AdvanceBalanced:
+                ExecuteAdvance(context, AdvanceBehaviour.Balanced);
+                break;
+            case PlayerTacticalActionOperation.AdvanceFast:
+                ExecuteAdvance(context, AdvanceBehaviour.Fast);
+                break;
+            case PlayerTacticalActionOperation.AdvanceCareful:
+                ExecuteAdvance(context, AdvanceBehaviour.Careful);
                 break;
             case PlayerTacticalActionOperation.SuppressArea:
                 ExecuteSuppressArea(context);
@@ -632,8 +669,7 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
                     weaponState.WeaponId,
                     out WeaponDefinition? weapon) ||
                 weapon is null ||
-                !weapon.Effectiveness.CanEngage(
-                    targetable.Class))
+                !GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, Target, targetable.Class))
             {
                 continue;
             }

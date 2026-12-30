@@ -66,6 +66,12 @@ public sealed class SelectedUnitOrderOverlay
             if (!Finite(start))
                 continue;
 
+            if (order.HasTarget && Finite(order.Target) && order.Stage is { } stage && LastConnectionCount < MaximumTargets - 1)
+            {
+                draw.Line(start, stage, stroke);
+                LastConnectionCount++;
+                start = stage;
+            }
             if (order.HasTarget && Finite(order.Target))
             { draw.Line(start, order.Target, stroke); LastConnectionCount++; }
             if (order.HasNextTarget && Finite(order.NextTarget) && LastConnectionCount < MaximumTargets)

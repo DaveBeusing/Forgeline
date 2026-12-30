@@ -579,6 +579,8 @@ public sealed class MatchRuntime : IDisposable
                     runtimeSettings.EnableDebugCapture
             };
         var derivedCover = new DerivedCoverSystem(cover, battlefield, terrain, settlementBuildings, combatRuntime, artilleryWeapons, unitDefinitions);
+        var garrisons = new GarrisonSystem(battlefield, settlementBuildings, navigation, terrain, combatRuntime);
+        var coverAdvance = new CoverAdvanceSystem(cover, navigation, terrain, weapons);
         var infantryCover = new InfantryCoverSystem(terrain, cover, navigation, spatialIndex);
         var combatDebugSnapshots =
             new CombatDebugSnapshotSystem(
@@ -696,7 +698,9 @@ public sealed class MatchRuntime : IDisposable
             new FieldCoverSystem(cover),
             solidObstacles,
             derivedCover,
+            garrisons,
             infantryCover,
+            coverAdvance,
             new SmokeSystem(smokeScreens),
             formationMovement,
             cargoConvoys,
@@ -710,6 +714,7 @@ public sealed class MatchRuntime : IDisposable
             tacticalCombat,
             artillery,
             combatExecution,
+            new FallingWreckSystem(combatRuntime, terrain, spatialIndex),
             damage,
             new SettlementBuildingDamageSystem(settlementBuildings, combatRuntime, weapons, artilleryWeapons),
             battlefieldSupply,
@@ -792,10 +797,13 @@ public sealed class MatchRuntime : IDisposable
         services.Conveyors = conveyors;
         services.CostPolicy = costPolicy;
         services.ConveyorFlow = conveyorFlow;
+        services.CoverAdvance = coverAdvance;
+        services.FireObstacles = new FireObstacleFinder(weapons, inventories, intelligence, intelligenceAvailability, terrainLineOfFire);
         services.InfantryCover = infantryCover;
         services.Cover = cover;
         services.Obstacles = obstacles;
         services.DerivedCover = derivedCover;
+        services.Garrisons = garrisons;
 
         var runtime = new MatchRuntime(
             runtimeSettings,

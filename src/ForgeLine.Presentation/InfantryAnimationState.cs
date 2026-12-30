@@ -263,7 +263,7 @@ internal static class SkinPresentationBounds
             return new(level.Minimum - new Vector3(reach), level.Maximum + new Vector3(reach));
         }
         if (!instance.MechanicalPose.Infantry.IsSpecified) return PresentationBounds.ResolveAxisAlignedBounds(instance);
-        float radius = Vector3.Abs(instance.Transform.Scale).Length() * RuntimeSkinData.CullingRadius;
+        float radius = Vector3.Abs(instance.Transform.Scale).Length() * RuntimeSkinData.CullingRadius + (instance.MechanicalPose.Infantry.Soldiers?.Reach ?? 0);
         return new(instance.Transform.Position - new Vector3(radius), instance.Transform.Position + new Vector3(radius));
     }
     internal static float Radius(in RenderInstance instance)

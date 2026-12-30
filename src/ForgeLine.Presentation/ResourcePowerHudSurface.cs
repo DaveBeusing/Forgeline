@@ -64,7 +64,7 @@ internal static class ResourcePowerHudModel
                 HudAlertSeverity.Critical,
             PlayerAlertState.ProductionBlocked =>
                 HudAlertSeverity.Warning,
-            PlayerAlertState.CargoFleetShortage or PlayerAlertState.SectorEndangered =>
+            PlayerAlertState.CargoFleetShortage or PlayerAlertState.SectorEndangered or PlayerAlertState.AirAttack =>
                 HudAlertSeverity.Warning,
             PlayerAlertState.LowPower =>
                 HudAlertSeverity.Warning,
@@ -122,6 +122,7 @@ internal static class ResourcePowerHudModel
         if (HasAlert(alerts, PlayerAlertState.CommandCoreUnderAttack)) count++;
         if (HasAlert(alerts, PlayerAlertState.WorkCompleted)) count++;
         if (HasAlert(alerts, PlayerAlertState.SectorEndangered)) count++;
+        if (HasAlert(alerts, PlayerAlertState.AirAttack)) count++;
         return count;
     }
 

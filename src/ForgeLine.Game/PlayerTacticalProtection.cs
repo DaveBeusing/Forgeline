@@ -20,6 +20,8 @@ public static class PlayerTacticalProtection
         bool infantry = entities.TryGetComponent(selection.PrimaryEntity, out Targetable target) &&
             target.Class == TargetClass.Infantry;
         var protection = cover.ProtectionAt(pose.Position);
+        if (infantry && entities.HasComponent<Garrison>(selection.PrimaryEntity))
+            return selection with { TacticalProtection = new PlayerTacticalProtectionSummary(true, GarrisonRules.DamageMultiplier, "BUILDING", "") };
         string screen = cover.Areas.VisualScreenAt(pose.Position);
         return selection with { TacticalProtection = new PlayerTacticalProtectionSummary(infantry,
             infantry ? protection.DamageMultiplier : 1, cover.NameOf(protection.AreaKey), cover.NameOf(screen)) };

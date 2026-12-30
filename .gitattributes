@@ -84,6 +84,11 @@ docs/qualification/infrastructure/**/*.png binary
 assets/maps/runtime/*.flmap.json -text -whitespace
 assets/maps/runtime/*.sha256 text eol=lf
 
+# Place sources and their recorded inputs are hashed byte for byte.
+assets/source/maps/**/*.json text eol=lf
+assets/source/maps/**/*.gz binary
+assets/source/maps/**/*.bin binary
+
 # Deterministic derived settlement exports retain authoring bytes after checkout.
 assets/source/world/meshes/settlement/damage/*.json text eol=lf
 assets/source/world/meshes/settlement/damage/*.glb binary

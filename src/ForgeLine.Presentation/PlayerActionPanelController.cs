@@ -929,6 +929,9 @@ public sealed partial class PlayerActionPanelController
                 14 => PlayerActionRequest.LaunchSmoke(tactical.SelectedEntities),
                 15 => PlayerActionRequest.BeginRetreatTargeting(tactical.SelectedEntities) with { Smoke = true },
                 16 => PlayerActionRequest.BeginFireMissionTargeting(tactical.SelectedEntities) with { Smoke = true },
+                17 => PlayerActionRequest.SetAdvance(tactical.SelectedEntities, AdvanceBehaviour.Fast),
+                18 => PlayerActionRequest.SetAdvance(tactical.SelectedEntities, AdvanceBehaviour.Balanced),
+                19 => PlayerActionRequest.SetAdvance(tactical.SelectedEntities, AdvanceBehaviour.Careful),
                 _ =>
                     default
             };
