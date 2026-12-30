@@ -47,7 +47,7 @@ public sealed class DirectorateSurfaceConsistencyTests
             Assert.True(ProductionAssetFixture.CompileTo(root).Success);
             var catalog = RuntimeAssetCatalog.Load(root);
             string[] ids = ["unit.directorate.main_battle_tank", "unit.directorate.scout_vehicle",
-                "unit.directorate.cargo_truck", "unit.directorate.supply_truck", "unit.directorate.troop_truck",
+                "unit.directorate.cargo_truck", "unit.directorate.supply_truck", "unit.directorate.troop_truck", "unit.directorate.armoured_carrier",
                 "building.directorate.command_core", "building.directorate.vehicle_factory", "building.directorate.power_plant"];
             foreach (string id in ids)
             {

@@ -167,6 +167,11 @@ def draw(g, name):
         # Long rifle with a telescope and two legs.
         g.polygon([(4, 34), (20, 30), (20, 40), (6, 48)]); g.rect(19, 30, 21, 8); g.line([(39, 33), (61, 33)], width=5); g.rect(15, 16, 22, 8); g.rect(36, 13, 7, 14)
         g.line([(26, 23), (26, 31)], width=4); g.line([(25, 38), (22, 50)], width=6); g.line([(46, 34), (40, 52)], width=4); g.line([(47, 34), (54, 52)], width=4)
+    elif n == "armoured_carrier":
+        # Long sloped hull on four axles with a door in the middle and a small gun on top.
+        g.polygon([(3, 42), (3, 24), (40, 24), (57, 34), (61, 42)]); g.rect(24, 28, 9, 14, EDGE)
+        for x in (10, 23, 38, 51): g.circle(x, 47, 6)
+        g.rect(20, 16, 11, 7); g.line([(31, 19), (50, 19)], width=4)
     elif n == "troop_truck":
         # Truck with a curved cover and three heads below it.
         g.polygon([(4, 45), (4, 19), (10, 11), (30, 11), (37, 19), (37, 45)]); g.polygon([(38, 28), (48, 28), (59, 38), (59, 47), (38, 47)])

@@ -2633,6 +2633,31 @@
       "sha256": "cab6dafc65377e0511a014400f316b89b0e3e6508d95b96c9da82ce14770abe9"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p16",
+      "source": "artwork/unit_role/armoured_carrier_16.png",
+      "sha256": "f172768d61a58b8ca9841aeb87f543fc6c171066c6b482904e90adc2ede9b9ed"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p24",
+      "source": "artwork/unit_role/armoured_carrier_24.png",
+      "sha256": "315b2d86873fff88e45892a0560e7d032e836da7c9a7633c42342ff96a42ff8e"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p32",
+      "source": "artwork/unit_role/armoured_carrier_32.png",
+      "sha256": "1cdcd764748f0c9fcfe74809d17f01497d57165626cfdd12f2c6293073541300"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p48",
+      "source": "artwork/unit_role/armoured_carrier_48.png",
+      "sha256": "5bfb387034db5fd5187dc5fdf7f289b450dec5d01413f9dd4617c144d5856f07"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p64",
+      "source": "artwork/unit_role/armoured_carrier_64.png",
+      "sha256": "76d9f67a7846747de3fc52b6137599141d5b9b64ced531ced524526a3188236f"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.artillery.p16",
       "source": "artwork/unit_role/artillery_16.png",
       "sha256": "545140034041ec4dd98879cdddeee499485ccb1b0e324f146fde114efcaaff0a"

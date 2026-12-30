@@ -212,7 +212,7 @@ public static class UnitDuels
         return new(left, otherLeft, ticks / (double)ticksPerSecond, attack.AmmunitionUsed, defence.AmmunitionUsed);
     }
 
-    private static Vector3 Ground(TerrainWorld terrain, Vector2 place) => terrain.TrySampleHeight(place.X, place.Y, out float height)
+    internal static Vector3 Ground(TerrainWorld terrain, Vector2 place) => terrain.TrySampleHeight(place.X, place.Y, out float height)
         ? new(place.X, height, place.Y)
         : throw new InvalidOperationException("The place of a duel lies outside of the map.");
 
@@ -309,7 +309,7 @@ public static class UnitDuels
     }
 
     /// <summary>One map with its places: flat open ground, the same ground with cover or a wood on it, and a village.</summary>
-    private sealed class Arena(MatchComposition composition, Vector2 field, Vector2 village)
+    internal sealed class Arena(MatchComposition composition, Vector2 field, Vector2 village)
     {
         internal Vector2 Middle(DuelPlace place) => place == DuelPlace.Village ? village : field;
 

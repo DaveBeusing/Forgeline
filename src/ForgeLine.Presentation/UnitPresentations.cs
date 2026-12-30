@@ -39,6 +39,15 @@ public static partial class UnitPresentationCatalog
                 IdleSound = WorldAudioCue.VehiclesScoutIdleLoop, MoveSound = WorldAudioCue.VehiclesScoutMoveLoop,
                 Vehicle = new(1.90f, .32f, .0068f, .0070f, .095f, .004f, .18f, 1.0f)
             };
+        yield return Vehicle(UnitIds.ArmouredCarrier, "armoured_carrier", new Vector4(0.30f, 0.33f, 0.27f, 1.0f), 130, 360,
+            ["turret_pivot", "gun_pivot", "weapon_muzzle", "ramp"], turretPivot: new Vector3(0.0f, 0.33704f, 0.02027f))
+            with
+            {
+                Icon = RtsUiIcon.UnitArmouredCarrier, ShortName = "APC", SelectionType = SelectionType.Tank,
+                ReadabilityScale = new Vector3(1.12f, 1.15f, 1.15f),
+                IdleSound = WorldAudioCue.VehiclesTruckIdleLoop, MoveSound = WorldAudioCue.VehiclesTruckMoveLoop,
+                Vehicle = new(1.30f, .30f, .0065f, .0060f, .085f, .005f, .13f, 1.2f)
+            };
         yield return Vehicle(UnitIds.MainBattleTank, "main_battle_tank", new Vector4(0.27f, 0.30f, 0.26f, 1.0f), 140, 380,
             ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor"], turretPivot: new Vector3(0.0f, 0.10f, 0.02f))
             with

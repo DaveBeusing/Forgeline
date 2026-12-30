@@ -174,6 +174,7 @@ internal static class MechanicalTransforms
                     MechanicalMotionKind.Antenna when vehicle.IsSpecified => Bend(vehicle.Antenna * part.Rate),
                     MechanicalMotionKind.Hatch when vehicle.IsSpecified => Quaternion.CreateFromAxisAngle(Vector3.UnitX, vehicle.Hatch * part.Travel),
                     MechanicalMotionKind.Spade when vehicle.IsSpecified => Quaternion.CreateFromAxisAngle(Vector3.UnitX, vehicle.Spade * part.Travel),
+                    MechanicalMotionKind.Gate when vehicle.IsSpecified => Quaternion.CreateFromAxisAngle(Vector3.UnitY, vehicle.Spade * part.Travel),
                     MechanicalMotionKind.Fan or MechanicalMotionKind.Radar => Quaternion.CreateFromAxisAngle(Vector3.UnitY, phase),
                     MechanicalMotionKind.Crane => Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.Sin(phase) * part.Travel),
                     _ => Quaternion.Identity

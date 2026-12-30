@@ -168,6 +168,31 @@ public sealed class VehicleMotionTests
         static float Angle(Matrix4x4 matrix) { Vector3 spoke = Vector3.TransformNormal(new(0, 1 / 3f, 0), matrix); return MathF.Atan2(spoke.Z, spoke.Y); }
     }
 
+    [Theory]
+    [InlineData(1, -1.9f)]
+    [InlineData(-1, 1.9f)]
+    public void SideDoorsSwingOutwardsAroundTheirUprightEdge(int side, float travel)
+    {
+        var scale = new Vector3(3.2f, 2.7f, 7.4f);
+        Vector3 hinge = new(side * .48f, 0, .06f), edge = hinge - new Vector3(0, 0, .12f);
+        MechanicalPartBinding[] parts = [Part("body", MechanicalMotionKind.Static, default, -1, 1, 0), Part("door", MechanicalMotionKind.Gate, hinge, 0, 1, travel)];
+        Vector3 closed = Place(0), open = Place(1), pivot = hinge * scale;
+        Assert.InRange(Vector3.Distance(closed, edge * scale), 0, 1e-3f);
+        Assert.True(side * (open.X - closed.X) > .7f);
+        Assert.InRange(open.Y - closed.Y, -1e-3f, 1e-3f);
+        Assert.InRange(Vector3.Distance(open, pivot) - Vector3.Distance(closed, pivot), -1e-3f, 1e-3f);
+
+        Vector3 Place(float spade)
+        {
+            VehicleBody body = VehicleBody.AtRest(default, 0) with { Spade = spade };
+            var instance = new RenderInstance(new EntityId(1, 1), new(default, Quaternion.Identity, scale), new(1), RenderMaterialHandle.Default, RenderVisibilityMask.World,
+                UnitFeature: new(UnitIds.ArmouredCarrier, UnitPresentationDamageState.Intact), MechanicalPose: new MechanicalPose(true, 0, 0, 0, -1, 0, 0) { Vehicle = new(body) });
+            var transforms = new Matrix4x4[2];
+            MechanicalTransforms.Compose(parts, instance, instance.Transform.ToMatrix(), transforms);
+            return Vector3.Transform(edge, transforms[1]);
+        }
+    }
+
     private static MechanicalPartBinding Part(string name, MechanicalMotionKind kind, Vector3 pivot, int parent, float rate, float travel) =>
         new(new(name, 0, 3, parent, kind, name, rate, travel), pivot);
 

@@ -152,6 +152,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             TacticalCommandUtilities.RemoveIfPresent<ClearObstacleOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<FieldWorkOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<UnloadOrder>(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<WithdrawOrder>(context, entity);
             if (Shape is { Transport: TransportOrder.Unload or TransportOrder.UnloadUnderSmoke } unload && context.Entities.HasComponent<TroopCarrier>(entity))
                 context.Entities.AddComponent(entity, new UnloadOrder(unload.Transport == TransportOrder.UnloadUnderSmoke, WorldTarget));
             TacticalCommandUtilities.RemoveIfPresent<ProtectOrder>(context, entity);
@@ -480,6 +481,7 @@ public sealed class StopMovementCommand : ISimulationCommand
 
             TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<ProtectOrder>(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<WithdrawOrder>(context, entity);
             TacticalCommandUtilities.ClearMovementIntent(
                 context,
                 entity);

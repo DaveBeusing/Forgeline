@@ -24,6 +24,7 @@ public static class DirectorateContent
         public static readonly WeaponId MarksmanRifle = new(20_022);
         public static readonly WeaponId PatrolMachineGun = new(20_023);
         public static readonly WeaponId SubmachineGun = new(20_024);
+        public static readonly WeaponId HeavyMachineGun = new(20_025);
         public static readonly WeaponId MobileArtillery = new(21_001);
         public static readonly WeaponId Mortar = new(21_002);
         public static readonly WeaponId HandGrenade = new(21_020);
@@ -41,6 +42,7 @@ public static class DirectorateContent
         public static readonly ArmorProfileId InfantryFightingVehicle = new(20_006);
         public static readonly ArmorProfileId Bunker = new(20_007);
         public static readonly ArmorProfileId FlakTank = new(20_020);
+        public static readonly ArmorProfileId ArmouredCarrier = new(20_021);
     }
 
     public static FactionContentDefinition CreateFactionDefinition() =>
@@ -93,7 +95,8 @@ public static class DirectorateContent
                 new(UnitIds.MarksmanTeam, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.PatrolVehicle, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.AssaultSquad, ContentAvailabilityTier.MechanizedWarfare),
-                new(UnitIds.TroopTruck, ContentAvailabilityTier.IndustrialFoundation)
+                new(UnitIds.TroopTruck, ContentAvailabilityTier.IndustrialFoundation),
+                new(UnitIds.ArmouredCarrier, ContentAvailabilityTier.IndustrialFoundation)
             ]
         };
 
@@ -120,7 +123,8 @@ public static class DirectorateContent
             CreateMarksmanTeam(),
             CreatePatrolVehicle(),
             CreateAssaultSquad(),
-            CreateTroopTruck()
+            CreateTroopTruck(),
+            CreateArmouredCarrier()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -194,6 +198,23 @@ public static class DirectorateContent
                         TargetClassMask.LightVehicle,
                         penetration: 22.0),
                 suppression: new WeaponSuppression(perShot: 0.1, radiusMeters: 9.0f)));
+
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.HeavyMachineGun,
+                rangeMeters: 200.0f,
+                fireIntervalTicks: 4,
+                ammunitionPerShot: 0.5,
+                new DamagePayload(7.0),
+                WeaponDeliveryModel.Hitscan,
+                magazineSize: 24,
+                reloadTicks: 50,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry |
+                        TargetClassMask.LightVehicle,
+                        penetration: 32.0),
+                suppression: new WeaponSuppression(perShot: 0.14, radiusMeters: 9.0f)));
 
         catalog.Add(
             new WeaponDefinition(
@@ -485,6 +506,13 @@ public static class DirectorateContent
                 side: 42.0,
                 rear: 28.0,
                 top: 20.0));
+        catalog.Add(
+            new ArmorProfileDefinition(
+                ArmorIds.ArmouredCarrier,
+                front: 70.0,
+                side: 46.0,
+                rear: 32.0,
+                top: 24.0));
 
         return catalog;
     }
@@ -1059,6 +1087,57 @@ public static class DirectorateContent
             InitialFuelFraction = 0.9,
             InitialAmmunitionFraction = 0.0,
             TargetPriority = 45
+        };
+
+    private static UnitDefinition CreateArmouredCarrier() =>
+        new()
+        {
+            Id = UnitIds.ArmouredCarrier,
+            Faction = FactionId,
+            Key = "directorate.unit.armoured_carrier",
+            DisplayName = "Armoured Carrier",
+            RequiredProductionCapability = UnitProductionCapability.Vehicle,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.FieldEngineering,
+            ProductionTicks = 130,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 96.0),
+                new UnitResourceCost(ResourceIds.Electronics, 18.0),
+                new UnitResourceCost(ResourceIds.Fuel, 55.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 40.0)
+            ],
+            MovementClass = NavigationMovementClass.Wheeled,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 15.0f,
+                    acceleration: 6.5f,
+                    deceleration: 10.0f,
+                    turnRateRadiansPerSecond: 2.1f,
+                    radius: 2.1f,
+                    stopRadius: 1.0f,
+                    separationRadius: 5.8f,
+                    obstacleLookAhead: 10.0f,
+                    maximumSlopeDegrees: 28.0f,
+                    heightOffset: 1.35f),
+            OffRoadSlowdown = 0.15f,
+            VisualScale = new Vector3(3.2f, 2.7f, 7.4f),
+            VisualId = 226,
+            Roles = UnitRole.TroopCarrier,
+            TargetClass = TargetClass.ArmoredVehicle,
+            // One hit of an anti-tank missile is more than it survives.
+            MaximumHealth = 260.0,
+            ArmorProfileId = ArmorIds.ArmouredCarrier,
+            WeaponId = WeaponIds.HeavyMachineGun,
+            PassengerCapacity = 3,
+            SideDoors = true,
+            VisualSensorRangeMeters = 220.0f,
+            FuelCapacity = 120.0,
+            AmmunitionCapacity = 80.0,
+            SmokeCharges = 1,
+            FuelConsumptionPerMeter = 0.06,
+            InitialFuelFraction = 0.45,
+            InitialAmmunitionFraction = 0.5,
+            TargetPriority = 60
         };
 
     private static UnitDefinition CreateInfantryFightingVehicle() =>

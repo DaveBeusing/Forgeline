@@ -99,6 +99,7 @@ the normal content process.
 | antenna | Bends back and to the side, as far as the spring state of the vehicle says |
 | hatch | Turns around game +X by travel when the crew feels safe |
 | spade | Turns around game +X by travel when a gun is ready to fire. The ramp of a troop carrier uses it too and turns while its passengers get in or out |
+| gate | A side door. It opens together with the spade, but turns around game +Y |
 
 Rate is consumed by wheel, fan, radar, crane and stride. Cannon timing and door
 progress speed retain their existing runtime policy; changing their rate field

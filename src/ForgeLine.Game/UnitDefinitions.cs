@@ -50,6 +50,7 @@ public static class UnitIds
     public static readonly UnitId PatrolVehicle = new(23);
     public static readonly UnitId AssaultSquad = new(24);
     public static readonly UnitId TroopTruck = new(25);
+    public static readonly UnitId ArmouredCarrier = new(26);
 }
 
 [Flags]
@@ -192,6 +193,13 @@ public sealed record UnitDefinition
     public float PassengerFire { get; init; }
 
     /// <summary>
+    /// Squads leave on the side away from the enemy, the standing hull is cover, and the vehicle behaves as it was told once they
+    /// are out. Left out of the content identity while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SideDoors { get; init; }
+
+    /// <summary>
     /// Share of its speed that the unit loses beside the roads. Left out of the content identity while it is not set.
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -274,6 +282,7 @@ public sealed record UnitDefinition
         if (!(OffRoadSlowdown is >= 0 and < 1)) throw new InvalidOperationException($"Unit '{Key}' can lose only a part of its speed beside the roads.");
         if (!(PassengerFire is >= 0 and <= 1) || PassengerFire > 0 && PassengerCapacity == 0)
             throw new InvalidOperationException($"Unit '{Key}' lets passengers fire at an invalid speed, or has no room for them.");
+        if (SideDoors && PassengerCapacity == 0) throw new InvalidOperationException($"Unit '{Key}' has doors for squads, but no room for them.");
         ArgumentNullException.ThrowIfNull(ReplacementStock);
         if (ReplacementStock.Any(item => !Costs.Any(cost => cost.ResourceId == item.ResourceId && cost.Quantity >= item.Quantity)))
             throw new InvalidOperationException($"Unit '{Key}' starts with material that its costs do not contain.");

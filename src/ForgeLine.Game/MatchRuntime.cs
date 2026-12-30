@@ -590,7 +590,7 @@ public sealed class MatchRuntime : IDisposable
             };
         var derivedCover = new DerivedCoverSystem(cover, battlefield, terrain, settlementBuildings, combatRuntime, artilleryWeapons, unitDefinitions);
         var garrisons = new GarrisonSystem(battlefield, settlementBuildings, navigation, terrain, combatRuntime);
-        var transport = new TroopTransportSystem(navigation, terrain, combatRuntime, unitDefinitions);
+        var transport = new TroopTransportSystem(navigation, terrain, combatRuntime, unitDefinitions, intelligence);
         var shuttles = new TroopShuttleSystem(battlefield, battlefieldRuntime, roads, navigation, terrain, intelligence, unitDefinitions, weapons);
         var medicine = new FieldMedicineSystem(inventories, unitDefinitions, navigation, terrain, cover) { CostPolicy = costPolicy };
         var coverAdvance = new CoverAdvanceSystem(cover, navigation, terrain, weapons);
