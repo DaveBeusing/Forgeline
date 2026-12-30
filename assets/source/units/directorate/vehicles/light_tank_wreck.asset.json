@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.light_tank.wreck",
+  "type": "mesh",
+  "source": "../sources/combat_support/light_tank/wreck.gltf",
+  "materialReferences": [
+    "material.directorate.unit.light_tank"
+  ]
+}

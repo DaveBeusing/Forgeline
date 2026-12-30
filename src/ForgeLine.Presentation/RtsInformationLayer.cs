@@ -28,6 +28,7 @@ public enum RtsUiIcon : byte
     UnitTroopTruck,
     UnitArmouredCarrier,
     UnitMissileCarrier,
+    UnitLightTank,
     UnitDrone,
     UnitStrikeDrone,
     UnitJammer,
@@ -325,7 +326,7 @@ public static class RtsCursorResolver
             return context.TargetingMode switch
             {
                 TacticalTargetingMode.Attack => RtsCursorKind.Attack,
-                TacticalTargetingMode.AttackMove => RtsCursorKind.AttackMove,
+                TacticalTargetingMode.AttackMove or TacticalTargetingMode.Hunt => RtsCursorKind.AttackMove,
                 TacticalTargetingMode.FireMission or TacticalTargetingMode.SuppressArea => RtsCursorKind.AreaFire,
                 TacticalTargetingMode.Retreat or TacticalTargetingMode.Rally or TacticalTargetingMode.Unload or TacticalTargetingMode.BringTo or TacticalTargetingMode.Protect or
                     TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle => RtsCursorKind.Move,
@@ -492,6 +493,7 @@ public static class RtsUiIconCatalog
         Add(RtsUiIcon.UnitTroopTruck, "ui.icon.unit_role.troop_truck", RtsUiGlyph.Truck, friendly, "TT");
         Add(RtsUiIcon.UnitArmouredCarrier, "ui.icon.unit_role.armoured_carrier", RtsUiGlyph.Truck, friendly, "AC");
         Add(RtsUiIcon.UnitMissileCarrier, "ui.icon.unit_role.missile_carrier", RtsUiGlyph.Armor, friendly, "MC");
+        Add(RtsUiIcon.UnitLightTank, "ui.icon.unit_role.light_tank", RtsUiGlyph.Armor, friendly, "LT");
         Add(RtsUiIcon.UnitDrone, "ui.icon.unit_role.drone", RtsUiGlyph.Reconnaissance, friendly, "DR");
         Add(RtsUiIcon.UnitStrikeDrone, "ui.icon.unit_role.strike_drone", RtsUiGlyph.Reconnaissance, friendly, "SD");
         Add(RtsUiIcon.UnitJammer, "ui.icon.unit_role.jammer", RtsUiGlyph.Reconnaissance, friendly, "JM");

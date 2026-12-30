@@ -228,6 +228,8 @@ void ApplyTerrainMicroDetail(float3 p, float3 dx, float3 dy, inout float3 color,
     // Fade before the detail approaches a pixel, independent of camera distance.
     float footprint = max(length(dx.xz), length(dy.xz)) / DetailTile;
     float fade = 1 - smoothstep(.08, .3, footprint);
+    // Far ground keeps its exact values, and it saves the noise.
+    [branch] if (fade <= 0) return;
     // Irregular bumps, half a detail tile apart. Regular waves show as a woven grid.
     float2 bumps = TerrainNoise(p.xz * (2 / DetailTile) + 11.3);
     color *= 1 + DetailColor * fade * bumps.x;

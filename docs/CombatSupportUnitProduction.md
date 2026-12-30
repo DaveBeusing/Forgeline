@@ -3,7 +3,7 @@
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
 Scout Vehicle, Patrol Vehicle, Self-Propelled Artillery, Flak Tank, Cargo Truck, Supply Truck, Troop Truck,
-Armoured Carrier and Missile Carrier use
+Armoured Carrier, Missile Carrier and Light Tank use
 editable component kits, real glTF geometry, three distinct LODs and dedicated
 damaged/critical/wreck meshes. Stable primary/LOD/material/collision/symbol IDs,
 authoritative scales, movement, hitboxes, navigation, cargo and supply rules remain.
@@ -66,6 +66,7 @@ No new material, texture, descriptor family or shader is required.
 | Troop Truck | 3.2 × 2.4 × 6.4 m | 1.1 m | 11170 / 1189 / 459 |
 | Armoured Carrier | 3.2 × 2.7 × 7.4 m | 1.35 m | 11724 / 1320 / 540 |
 | Missile Carrier | 2.6 × 2.2 × 5.4 m | 1.1 m | 9152 / 1368 / 580 |
+| Light Tank | 3.0 × 2.5 × 5.8 m | 1.3 m | 11492 / 1552 / 528 |
 
 `build/vehicle_parts.py` holds the parts that several vehicles share: running tracks, antennas and the hatch of the commander.
 At LOD0 every vehicle now has them, together with tools, lamps, mirrors, handles and bolts at the level of the tank.
