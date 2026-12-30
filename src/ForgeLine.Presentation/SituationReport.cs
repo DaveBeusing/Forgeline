@@ -79,21 +79,18 @@ public readonly record struct SituationBalance(string Label, int Own, int Enemy)
         {
             ref readonly InstanceCore unit = ref snapshot.GetCore(i);
             if (unit.UnitFeature.IsSpecified && !unit.UnitFeature.IsWreck && unit.Motion?.IsDying != true && unit.Selectable.Owner == player &&
-                Row(MapSymbolCatalog.Unit(unit.UnitFeature.Unit)) is >= 0 and var own)
+                Row(unit.UnitFeature.Unit) is >= 0 and var own)
                 rows[own] = rows[own] with { Own = rows[own].Own + 1 };
         }
         foreach (IntelligenceContact contact in snapshot.Intelligence?.Contacts ?? [])
-            if (Row(MapSymbolCatalog.Report(contact.IdentityKey)) is >= 0 and var known) rows[known] = rows[known] with { Enemy = rows[known].Enemy + 1 };
+            if (Row(new(contact.IdentityKey)) is >= 0 and var known) rows[known] = rows[known] with { Enemy = rows[known].Enemy + 1 };
         return rows;
     }
 
-    private static int Row(RtsUiIcon type) => type switch
-    {
-        RtsUiIcon.SymbolArmor or RtsUiIcon.SymbolLightArmor or RtsUiIcon.SymbolInfantryCarrier or RtsUiIcon.SymbolReconnaissance => 0,
-        RtsUiIcon.SymbolInfantry or RtsUiIcon.SymbolMachineGun or RtsUiIcon.SymbolAntiTank or RtsUiIcon.SymbolEngineer or RtsUiIcon.SymbolMedic or RtsUiIcon.SymbolMarksman => 1,
-        RtsUiIcon.SymbolArtillery or RtsUiIcon.SymbolMortar or RtsUiIcon.SymbolAirDefence => 2,
-        _ => -1
-    };
+    /// <summary>The branch follows from what a unit is, so a new type is counted without a line here. Supply, cargo and aircraft are not counted.</summary>
+    internal static int Row(UnitId id) => MapSymbolCatalog.Definition(id) is not { } unit || unit.IsSupplyTruck || unit.CargoCapacity > 0 || unit.Flight is not null ? -1 :
+        unit.ArtilleryWeaponId.IsSpecified || MapSymbolCatalog.Unit(id) == RtsUiIcon.SymbolAirDefence ? 2 :
+        unit.RequiredProductionCapability == UnitProductionCapability.Infantry ? 1 : 0;
 }
 
 public enum SituationArrowKind : byte { Attack, Move, Supply, Retreat, Defence }

@@ -60,6 +60,7 @@ public sealed class CombatEntityLifecycleSystem : ISimulationSystem
             }
 
             if (UnitExperienceRules.TryRecord(context.Entities, destruction.Entity, lost: true, out UnitServiceRecord service)) _runtime.RecordLoss(service);
+            _runtime.History?.RecordLoss(context.Tick, destruction.Entity);
             if (destruction.EmitCombatDestructionEvent)
             {
                 _runtime.RecordDestruction(

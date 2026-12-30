@@ -481,13 +481,6 @@
   <data name="READY" xml:space="preserve"><value>Ready</value></data>
   <data name="ORDER ATTACK MOVE" xml:space="preserve"><value>Attack-move</value></data>
   <data name="View.Reduced" xml:space="preserve"><value>Reduced view</value></data>
-  <data name="Goal.Points" xml:space="preserve"><value>Points {0:N0} : {1:N0} / {2:N0}</value></data>
-  <data name="Goal.TownFalls" xml:space="preserve"><value>Town falls in {0} s</value></data>
-  <data name="Goal.LastAttack" xml:space="preserve"><value>Last attack {0}, {1}</value></data>
-  <data name="Goal.Attack" xml:space="preserve"><value>Attack {0}/{1} {2}</value></data>
-  <data name="Goal.NextAttack" xml:space="preserve"><value>Attack {0}/{1} {2} in {3}</value></data>
-  <data name="Goal.TownHeld" xml:space="preserve"><value>Town held</value></data>
-  <data name="Goal.TownLost" xml:space="preserve"><value>Town lost</value></data>
   <data name="Layer.Updating" xml:space="preserve"><value>being updated</value></data>
   <data name="Layer.Sectors" xml:space="preserve"><value>areas</value></data>
   <data name="Layer.Marks" xml:space="preserve"><value>marks</value></data>
@@ -1682,18 +1675,6 @@
   <data name="Flak Tank" xml:space="preserve"><value>Flak Tank</value></data>
   <data name="Recon Drone" xml:space="preserve"><value>Recon Drone</value></data>
   <data name="Attack Drone" xml:space="preserve"><value>Attack Drone</value></data>
-  <data name="Light Tank" xml:space="preserve"><value>Light Tank</value></data>
-  <data name="Unlocks Combat Engineer, Flak Tank, Armoured Carrier and Light Tank production (Field Engineering)" xml:space="preserve"><value>Allows you to train combat engineers and to build flak tanks, armoured carriers and light tanks.</value></data>
-  <data name="LT" xml:space="preserve"><value>Light tanks</value></data>
-  <data name="HUNT" xml:space="preserve"><value>Hunt in an area</value></data>
-  <data name="Ring.HUNT" xml:space="preserve"><value>Hunt</value></data>
-  <data name="NO LIGHT TANK" xml:space="preserve"><value>No light tank</value></data>
-  <data name="Ring.NO LIGHT TANK" xml:space="preserve"><value>no light tank</value></data>
-  <data name="Ring.Light Tank" xml:space="preserve"><value>Light Tank</value></data>
-  <data name="ON ITS WAY" xml:space="preserve"><value>On the way there</value></data>
-  <data name="TARGET FOUND" xml:space="preserve"><value>Target found</value></data>
-  <data name="BREAKING OFF" xml:space="preserve"><value>Breaking off</value></data>
-  <data name="WATCHING" xml:space="preserve"><value>Watching</value></data>
   <data name="Jamming Vehicle" xml:space="preserve"><value>Jamming Vehicle</value></data>
   <data name="Troop Truck" xml:space="preserve"><value>Troop Truck</value></data>
   <data name="Unmanned Systems" xml:space="preserve"><value>Unmanned Systems</value></data>
@@ -1815,6 +1796,455 @@
   <data name="Ring.Unmanned Systems" xml:space="preserve"><value>Unmanned Systems</value></data>
   <data name="Ring.NO ACTIVE FIRE MISSION" xml:space="preserve"><value>none running</value></data>
   <data name="Ring.NO ACTIVE MISSION" xml:space="preserve"><value>none running</value></data>
+  <data name="Menu.COMMAND POST" xml:space="preserve"><value>COMMAND POST</value></data>
+  <data name="Menu.CONTINUE" xml:space="preserve"><value>CONTINUE</value></data>
+  <data name="Menu.CONTINUE WITH" xml:space="preserve"><value>CONTINUE WITH</value></data>
+  <data name="Menu.NEW GAME" xml:space="preserve"><value>NEW GAME</value></data>
+  <data name="Menu.LOAD GAME" xml:space="preserve"><value>LOAD GAME</value></data>
+  <data name="Menu.SETTINGS" xml:space="preserve"><value>SETTINGS</value></data>
+  <data name="Menu.CONTROLS" xml:space="preserve"><value>CONTROLS</value></data>
+  <data name="Menu.CREDITS" xml:space="preserve"><value>CREDITS</value></data>
+  <data name="Menu.EXIT" xml:space="preserve"><value>EXIT</value></data>
+  <data name="Menu.PAUSED" xml:space="preserve"><value>PAUSED</value></data>
+  <data name="Menu.RESUME" xml:space="preserve"><value>RESUME</value></data>
+  <data name="Menu.SAVE GAME" xml:space="preserve"><value>SAVE GAME</value></data>
+  <data name="Menu.SAVE AND RETURN TO MENU" xml:space="preserve"><value>SAVE AND RETURN TO MENU</value></data>
+  <data name="Menu.RETURN TO MENU" xml:space="preserve"><value>RETURN TO MENU</value></data>
+  <data name="Menu.RETRY PRACTICE" xml:space="preserve"><value>RETRY PRACTICE</value></data>
+  <data name="Menu.SKIP PRACTICE / MENU" xml:space="preserve"><value>SKIP PRACTICE / MENU</value></data>
+  <data name="Menu.DEVELOPER TOOLS" xml:space="preserve"><value>DEVELOPER TOOLS</value></data>
+  <data name="Menu.ENTER" xml:space="preserve"><value>ENTER</value></data>
+  <data name="Menu.N/A" xml:space="preserve"><value>NOT AVAILABLE</value></data>
+  <data name="Menu.BACK" xml:space="preserve"><value>BACK</value></data>
+  <data name="Menu.START" xml:space="preserve"><value>START</value></data>
+  <data name="Menu.LOAD" xml:space="preserve"><value>LOAD</value></data>
+  <data name="Menu.APPLY" xml:space="preserve"><value>APPLY</value></data>
+  <data name="Menu.VERSION" xml:space="preserve"><value>VERSION</value></data>
+  <data name="Menu.BUILD. SUPPLY. CONQUER." xml:space="preserve"><value>BUILD. SUPPLY. CONQUER.</value></data>
+  <data name="Menu.ENTER  SELECT     UP/DOWN  NAVIGATE" xml:space="preserve"><value>ENTER  SELECT     UP/DOWN  NAVIGATE</value></data>
+  <data name="Menu.ENTER  SELECT     UP/DOWN  NAVIGATE     ESC  RESUME" xml:space="preserve"><value>ENTER  SELECT     UP/DOWN  NAVIGATE     ESC  RESUME</value></data>
+  <data name="Menu.ESC  BACK" xml:space="preserve"><value>ESC  BACK</value></data>
+  <data name="Menu.UP/DOWN / WHEEL SCROLL   ESC  BACK" xml:space="preserve"><value>UP/DOWN / WHEEL SCROLL   ESC  BACK</value></data>
+  <data name="Menu.UP/DOWN  SELECT SAVE     ENTER  LOAD     ESC  BACK" xml:space="preserve"><value>UP/DOWN  SELECT SAVE     ENTER  LOAD     ESC  BACK</value></data>
+  <data name="Menu.TAB  MAP SOURCE     UP/DOWN  SCENARIO     LEFT/RIGHT  SEED     ENTER  START" xml:space="preserve"><value>TAB  MAP SOURCE     UP/DOWN  SCENARIO     LEFT/RIGHT  SEED     ENTER  START</value></data>
+  <data name="Menu.SCENARIO UNAVAILABLE" xml:space="preserve"><value>SCENARIO UNAVAILABLE</value></data>
+  <data name="Menu.STATUS" xml:space="preserve"><value>STATUS</value></data>
+  <data name="Menu.NO SAVED MATCHES" xml:space="preserve"><value>NO SAVED MATCHES</value></data>
+  <data name="Menu.SELECT A VALID SAVE TO LOAD" xml:space="preserve"><value>SELECT A VALID SAVE TO LOAD</value></data>
+  <data name="Menu.CORRUPT" xml:space="preserve"><value>CORRUPT</value></data>
+  <data name="Menu.INCOMPATIBLE" xml:space="preserve"><value>INCOMPATIBLE</value></data>
+  <data name="Menu.BATTLEFIELD" xml:space="preserve"><value>BATTLEFIELD</value></data>
+  <data name="Menu.GEOGRAPHY" xml:space="preserve"><value>GEOGRAPHY</value></data>
+  <data name="Menu.FACTION" xml:space="preserve"><value>FACTION</value></data>
+  <data name="Menu.SEED" xml:space="preserve"><value>SEED</value></data>
+  <data name="Menu.# KM - RIDGE" xml:space="preserve"><value># KM - RIDGE</value></data>
+  <data name="Menu.# KM - TOWNS" xml:space="preserve"><value># KM - TOWNS</value></data>
+  <data name="Menu.# KM - OPEN BASIN" xml:space="preserve"><value># KM - OPEN BASIN</value></data>
+  <data name="Menu.# KM - VILLAGES" xml:space="preserve"><value># KM - VILLAGES</value></data>
+  <data name="Menu.TWO CROSSINGS" xml:space="preserve"><value>TWO CROSSINGS</value></data>
+  <data name="Menu.OUTER ROUTE" xml:space="preserve"><value>OUTER ROUTE</value></data>
+  <data name="Menu.Nature" xml:space="preserve"><value>Nature</value></data>
+  <data name="Menu.GAMEPLAY SHA-256 #/#" xml:space="preserve"><value>GAMEPLAY SHA-256 #/#</value></data>
+  <data name="Menu.VISUAL SHA-256 #/#" xml:space="preserve"><value>VISUAL SHA-256 #/#</value></data>
+  <data name="Menu.# PLACE" xml:space="preserve"><value># PLACE</value></data>
+  <data name="Menu.# CONDITIONS" xml:space="preserve"><value># CONDITIONS</value></data>
+  <data name="Menu.# TEMPLATES" xml:space="preserve"><value># TEMPLATES</value></data>
+  <data name="Menu.# CHECK" xml:space="preserve"><value># CHECK</value></data>
+  <data name="Menu.SITUATION" xml:space="preserve"><value>SITUATION</value></data>
+  <data name="Menu.SAVED MATCH" xml:space="preserve"><value>SAVED MATCH</value></data>
+  <data name="Menu.GENERATED MAP" xml:space="preserve"><value>GENERATED MAP</value></data>
+  <data name="Menu.OTHER MAP" xml:space="preserve"><value>OTHER MAP</value></data>
+  <data name="Menu.Map" xml:space="preserve"><value>Map</value></data>
+  <data name="Menu.Playing time" xml:space="preserve"><value>Playing time</value></data>
+  <data name="Menu.Saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="Menu.Units now" xml:space="preserve"><value>Units now</value></data>
+  <data name="Menu.Buildings now" xml:space="preserve"><value>Buildings now</value></data>
+  <data name="Menu.Lost so far" xml:space="preserve"><value>Lost so far</value></data>
+  <data name="Menu.Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Menu.Crossings" xml:space="preserve"><value>Crossings</value></data>
+  <data name="Menu.Houses" xml:space="preserve"><value>Houses</value></data>
+  <data name="Menu.Deposits" xml:space="preserve"><value>Deposits</value></data>
+  <data name="Menu.Your forces" xml:space="preserve"><value>Your forces</value></data>
+  <data name="Menu.Enemy" xml:space="preserve"><value>Enemy</value></data>
+  <data name="Menu.Computer" xml:space="preserve"><value>Computer</value></data>
+  <data name="Menu.Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Menu.Directorate" xml:space="preserve"><value>Directorate</value></data>
+  <data name="Menu.You and the enemy start with a base of the same size. The rest of the country belongs to nobody yet." xml:space="preserve"><value>You and the enemy start with a base of the same size. The rest of the country belongs to nobody yet.</value></data>
+  <data name="Menu.The map is not made yet. Check it to see it here." xml:space="preserve"><value>The map is not made yet. Check it to see it here.</value></data>
+  <data name="Menu.Goal: destroy the enemy Command Core and keep your own." xml:space="preserve"><value>Goal: destroy the enemy Command Core and keep your own.</value></data>
+  <data name="Menu.The map is being drawn" xml:space="preserve"><value>The map is being drawn</value></data>
+  <data name="Menu.No picture of this map" xml:space="preserve"><value>No picture of this map</value></data>
+  <data name="Menu.This save comes from another version of the game and cannot be loaded." xml:space="preserve"><value>This save comes from another version of the game and cannot be loaded.</value></data>
+  <data name="Menu.This save is damaged and cannot be loaded." xml:space="preserve"><value>This save is damaged and cannot be loaded.</value></data>
+  <data name="Menu.WAITING FOR COMMAND SYSTEMS" xml:space="preserve"><value>WAITING FOR COMMAND SYSTEMS</value></data>
+  <data name="Menu.CANCELLATION REQUESTED" xml:space="preserve"><value>CANCELLATION REQUESTED</value></data>
+  <data name="Menu.COMMAND SYSTEMS READY" xml:space="preserve"><value>COMMAND SYSTEMS READY</value></data>
+  <data name="Menu.SESSION RECOVERY REQUIRED" xml:space="preserve"><value>SESSION RECOVERY REQUIRED</value></data>
+  <data name="Menu.COMMAND SYSTEMS FAILED" xml:space="preserve"><value>COMMAND SYSTEMS FAILED</value></data>
+  <data name="Menu.INITIALIZING COMMAND SYSTEMS" xml:space="preserve"><value>INITIALIZING COMMAND SYSTEMS</value></data>
+  <data name="Menu.CHECK THE ORDER" xml:space="preserve"><value>CHECK THE ORDER</value></data>
+  <data name="Menu.BUILD THE BATTLEFIELD" xml:space="preserve"><value>BUILD THE BATTLEFIELD</value></data>
+  <data name="Menu.PLAY BACK THE MATCH" xml:space="preserve"><value>PLAY BACK THE MATCH</value></data>
+  <data name="Menu.COMPARE THE RESULT" xml:space="preserve"><value>COMPARE THE RESULT</value></data>
+  <data name="Menu.PREPARE THE VIEW" xml:space="preserve"><value>PREPARE THE VIEW</value></data>
+  <data name="Menu.START THE GRAPHICS" xml:space="preserve"><value>START THE GRAPHICS</value></data>
+  <data name="Menu.DONE" xml:space="preserve"><value>DONE</value></data>
+  <data name="Menu.RUNNING" xml:space="preserve"><value>RUNNING</value></data>
+  <data name="Menu.WAITING" xml:space="preserve"><value>WAITING</value></data>
+  <data name="Menu.VALIDATING SESSION CONFIGURATION" xml:space="preserve"><value>VALIDATING SESSION CONFIGURATION</value></data>
+  <data name="Menu.ASSEMBLING BATTLEFIELD" xml:space="preserve"><value>ASSEMBLING BATTLEFIELD</value></data>
+  <data name="Menu.RESTORING TICK # / #" xml:space="preserve"><value>REPLAYING STEP # OF #</value></data>
+  <data name="Menu.VERIFYING AUTHORITATIVE STATE" xml:space="preserve"><value>CHECKING THE SAVED MATCH</value></data>
+  <data name="Menu.BINDING PRESENTATION STATE" xml:space="preserve"><value>BINDING PRESENTATION STATE</value></data>
+  <data name="Menu.PREPARING GAMEPLAY PRESENTATION" xml:space="preserve"><value>PREPARING GAMEPLAY PRESENTATION</value></data>
+  <data name="Menu.PREPARING SESSION" xml:space="preserve"><value>PREPARING SESSION</value></data>
+  <data name="Menu.PREPARING COMMAND INTERFACE" xml:space="preserve"><value>PREPARING COMMAND INTERFACE</value></data>
+  <data name="Menu.LOADING RUNTIME ASSETS" xml:space="preserve"><value>LOADING RUNTIME ASSETS</value></data>
+  <data name="Menu.CANCELLING SESSION LOAD" xml:space="preserve"><value>CANCELLING SESSION LOAD</value></data>
+  <data name="Menu.CANCELLATION REQUESTED - WAITING FOR ACTIVE WORK" xml:space="preserve"><value>CANCELLATION REQUESTED - WAITING FOR ACTIVE WORK</value></data>
+  <data name="Menu.ESC  RETURN TO MENU" xml:space="preserve"><value>ESC  RETURN TO MENU</value></data>
+  <data name="Menu.SESSION LOAD CANCELLED" xml:space="preserve"><value>SESSION LOAD CANCELLED</value></data>
+  <data name="Menu.LOAD FAILED - GENERATED MAP IS MISSING OR INCOMPATIBLE" xml:space="preserve"><value>LOAD FAILED - GENERATED MAP IS MISSING OR INCOMPATIBLE</value></data>
+  <data name="Menu.LOAD FAILED - SAVE DATA IS CORRUPT" xml:space="preserve"><value>LOAD FAILED - SAVE DATA IS CORRUPT</value></data>
+  <data name="Menu.LOAD FAILED - SAVE VERSION IS INCOMPATIBLE" xml:space="preserve"><value>LOAD FAILED - SAVE VERSION IS INCOMPATIBLE</value></data>
+  <data name="Menu.LOAD FAILED - SAVED STATE DOES NOT MATCH" xml:space="preserve"><value>LOAD FAILED - SAVED STATE DOES NOT MATCH</value></data>
+  <data name="Menu.LOAD FAILED - SAVE COULD NOT BE RECONSTRUCTED" xml:space="preserve"><value>LOAD FAILED - SAVE COULD NOT BE RECONSTRUCTED</value></data>
+  <data name="Menu.LOAD FAILED - PRESENTATION SETUP FAILED" xml:space="preserve"><value>LOAD FAILED - PRESENTATION SETUP FAILED</value></data>
+  <data name="Menu.LOAD FAILED - GRAPHICS SETUP FAILED" xml:space="preserve"><value>LOAD FAILED - GRAPHICS SETUP FAILED</value></data>
+  <data name="Menu.LOAD FAILED - SESSION CONFIGURATION IS INVALID" xml:space="preserve"><value>LOAD FAILED - SESSION CONFIGURATION IS INVALID</value></data>
+  <data name="Menu.GAME SAVED" xml:space="preserve"><value>GAME SAVED</value></data>
+  <data name="Menu.SAVE FAILED" xml:space="preserve"><value>SAVE FAILED</value></data>
+  <data name="Menu.SAVE FAILED - FILE TOO LARGE" xml:space="preserve"><value>SAVE FAILED - FILE TOO LARGE</value></data>
+  <data name="Menu.Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Menu.Speed" xml:space="preserve"><value>Speed</value></data>
+  <data name="Menu.Production" xml:space="preserve"><value>Production</value></data>
+  <data name="Menu.It holds woods and houses well. In the open it needs cover from tanks." xml:space="preserve"><value>It holds woods and houses well. In the open it needs cover from tanks.</value></data>
+  <data name="Menu.They repair vehicles and buildings and open the way through obstacles." xml:space="preserve"><value>They repair vehicles and buildings and open the way through obstacles.</value></data>
+  <data name="Menu.It sees far and drives fast. Send it ahead before the tanks follow." xml:space="preserve"><value>It sees far and drives fast. Send it ahead before the tanks follow.</value></data>
+  <data name="Menu.Its front takes much more than its sides and its rear. Turn it toward the enemy." xml:space="preserve"><value>Its front takes much more than its sides and its rear. Turn it toward the enemy.</value></data>
+  <data name="Menu.It shoots farther than it sees. Another unit has to find the target." xml:space="preserve"><value>It shoots farther than it sees. Another unit has to find the target.</value></data>
+  <data name="Menu.It brings fuel and ammunition to the front. Without it an attack stops." xml:space="preserve"><value>It brings fuel and ammunition to the front. Without it an attack stops.</value></data>
+  <data name="Menu.It waits for tanks from an ambush. Its first missile often decides." xml:space="preserve"><value>It waits for tanks from an ambush. Its first missile often decides.</value></data>
+  <data name="Menu.It fires over hills and houses, but it has to set up first." xml:space="preserve"><value>It fires over hills and houses, but it has to set up first.</value></data>
+  <data name="Menu.ON" xml:space="preserve"><value>ON</value></data>
+  <data name="Menu.OFF" xml:space="preserve"><value>OFF</value></data>
+  <data name="Menu.LOW" xml:space="preserve"><value>LOW</value></data>
+  <data name="Menu.MEDIUM" xml:space="preserve"><value>MEDIUM</value></data>
+  <data name="Menu.HIGH" xml:space="preserve"><value>HIGH</value></data>
+  <data name="Menu.ULTRA" xml:space="preserve"><value>ULTRA</value></data>
+  <data name="Menu.RESET DRAFT" xml:space="preserve"><value>START OVER</value></data>
+  <data name="Menu.GENERAL" xml:space="preserve"><value>GENERAL</value></data>
+  <data name="Menu.GRAPHICS" xml:space="preserve"><value>GRAPHICS</value></data>
+  <data name="Menu.AUDIO" xml:space="preserve"><value>AUDIO</value></data>
+  <data name="Menu.BINDINGS" xml:space="preserve"><value>BINDINGS</value></data>
+  <data name="Menu.BINDING READY - APPLY TO SAVE" xml:space="preserve"><value>BINDING READY - APPLY TO SAVE</value></data>
+  <data name="Menu.DEFAULT RESTORED - APPLY TO SAVE" xml:space="preserve"><value>DEFAULT RESTORED - APPLY TO SAVE</value></data>
+  <data name="Menu.ACTION" xml:space="preserve"><value>ACTION</value></data>
+  <data name="Menu.INPUT" xml:space="preserve"><value>INPUT</value></data>
+  <data name="Menu.PAN FORWARD" xml:space="preserve"><value>PAN FORWARD</value></data>
+  <data name="Menu.PAN LEFT" xml:space="preserve"><value>PAN LEFT</value></data>
+  <data name="Menu.PAN BACKWARD" xml:space="preserve"><value>PAN BACKWARD</value></data>
+  <data name="Menu.PAN RIGHT" xml:space="preserve"><value>PAN RIGHT</value></data>
+  <data name="Menu.ROTATE LEFT" xml:space="preserve"><value>ROTATE LEFT</value></data>
+  <data name="Menu.ROTATE RIGHT" xml:space="preserve"><value>ROTATE RIGHT</value></data>
+  <data name="Menu.PLACE TURN LEFT" xml:space="preserve"><value>PLACE TURN LEFT</value></data>
+  <data name="Menu.PLACE TURN RIGHT" xml:space="preserve"><value>PLACE TURN RIGHT</value></data>
+  <data name="Menu.Q (WHILE PLACING)" xml:space="preserve"><value>Q (WHILE PLACING)</value></data>
+  <data name="Menu.E (WHILE PLACING)" xml:space="preserve"><value>E (WHILE PLACING)</value></data>
+  <data name="Menu.RING PAGE PREV" xml:space="preserve"><value>RING PAGE PREV</value></data>
+  <data name="Menu.RING PAGE NEXT" xml:space="preserve"><value>RING PAGE NEXT</value></data>
+  <data name="Menu.Q (PAGED SUBMENU)" xml:space="preserve"><value>Q (PAGED SUBMENU)</value></data>
+  <data name="Menu.E (PAGED SUBMENU)" xml:space="preserve"><value>E (PAGED SUBMENU)</value></data>
+  <data name="Menu.PITCH UP" xml:space="preserve"><value>PITCH UP</value></data>
+  <data name="Menu.PITCH DOWN" xml:space="preserve"><value>PITCH DOWN</value></data>
+  <data name="Menu.ZOOM" xml:space="preserve"><value>ZOOM</value></data>
+  <data name="Menu.MOUSE WHEEL" xml:space="preserve"><value>MOUSE WHEEL</value></data>
+  <data name="Menu.DRAG CAMERA" xml:space="preserve"><value>DRAG CAMERA</value></data>
+  <data name="Menu.MIDDLE MOUSE DRAG" xml:space="preserve"><value>MIDDLE MOUSE DRAG</value></data>
+  <data name="Menu.RIGHT MOUSE DRAG" xml:space="preserve"><value>RIGHT MOUSE DRAG</value></data>
+  <data name="Menu.LEFT MOUSE DRAG" xml:space="preserve"><value>LEFT MOUSE DRAG</value></data>
+  <data name="Menu.EDGE SCROLL" xml:space="preserve"><value>EDGE SCROLL</value></data>
+  <data name="Menu.POINTER AT SCREEN EDGE" xml:space="preserve"><value>POINTER AT SCREEN EDGE</value></data>
+  <data name="Menu.DISABLED" xml:space="preserve"><value>DISABLED</value></data>
+  <data name="Menu.SELECT" xml:space="preserve"><value>SELECT</value></data>
+  <data name="Menu.LEFT CLICK" xml:space="preserve"><value>LEFT CLICK</value></data>
+  <data name="Menu.SELECT VISIBLE SAME TYPE" xml:space="preserve"><value>SELECT VISIBLE SAME TYPE</value></data>
+  <data name="Menu.DOUBLE LEFT CLICK" xml:space="preserve"><value>DOUBLE LEFT CLICK</value></data>
+  <data name="Menu.EXTEND SELECTION" xml:space="preserve"><value>EXTEND SELECTION</value></data>
+  <data name="Menu.SHIFT + LEFT CLICK" xml:space="preserve"><value>SHIFT + LEFT CLICK</value></data>
+  <data name="Menu.MOVE" xml:space="preserve"><value>MOVE</value></data>
+  <data name="Menu.TARGET" xml:space="preserve"><value>TARGET</value></data>
+  <data name="Menu.RIGHT CLICK" xml:space="preserve"><value>RIGHT CLICK</value></data>
+  <data name="Menu.CANCEL" xml:space="preserve"><value>CANCEL</value></data>
+  <data name="Menu.PAUSE" xml:space="preserve"><value>PAUSE</value></data>
+  <data name="Menu.REPEAT BUILDING" xml:space="preserve"><value>REPEAT BUILDING</value></data>
+  <data name="Menu.SHIFT + WORLD CLICK" xml:space="preserve"><value>SHIFT + WORLD CLICK</value></data>
+  <data name="Menu.ASSIGN CONTROL GROUP" xml:space="preserve"><value>ASSIGN CONTROL GROUP</value></data>
+  <data name="Menu.CTRL + DIGIT" xml:space="preserve"><value>CTRL + DIGIT</value></data>
+  <data name="Menu.RECALL CONTROL GROUP" xml:space="preserve"><value>RECALL CONTROL GROUP</value></data>
+  <data name="Menu.DIGIT" xml:space="preserve"><value>DIGIT</value></data>
+  <data name="Menu.FOCUS CONTROL GROUP" xml:space="preserve"><value>FOCUS CONTROL GROUP</value></data>
+  <data name="Menu.DOUBLE DIGIT" xml:space="preserve"><value>DOUBLE DIGIT</value></data>
+  <data name="Menu.CLEAR CONTROL GROUP" xml:space="preserve"><value>CLEAR CONTROL GROUP</value></data>
+  <data name="Menu.CTRL + SHIFT + DIGIT" xml:space="preserve"><value>CTRL + SHIFT + DIGIT</value></data>
+  <data name="Menu.OPTIONAL GUIDE" xml:space="preserve"><value>OPTIONAL GUIDE</value></data>
+  <data name="Menu.DETAILED STATS" xml:space="preserve"><value>DETAILED STATS</value></data>
+  <data name="Menu.WORLD DEBUG" xml:space="preserve"><value>WORLD DEBUG</value></data>
+  <data name="Menu.F1 / PAUSE MENU" xml:space="preserve"><value>F1 / PAUSE MENU</value></data>
+  <data name="Menu.DIAGNOSTIC CHECKBOXES" xml:space="preserve"><value>DIAGNOSTIC CHECKBOXES</value></data>
+  <data name="Menu.F1 / VISUALIZATION" xml:space="preserve"><value>F1 / VISUALIZATION</value></data>
+  <data name="Menu.HOME" xml:space="preserve"><value>HOME</value></data>
+  <data name="Menu.CAMERA BINDING" xml:space="preserve"><value>CAMERA BINDING</value></data>
+  <data name="Menu.ACKNOWLEDGE WARNINGS" xml:space="preserve"><value>ACKNOWLEDGE WARNINGS</value></data>
+  <data name="Menu.ACTIVATE" xml:space="preserve"><value>ACTIVATE</value></data>
+  <data name="Menu.ATTACK MOVE" xml:space="preserve"><value>ATTACK MOVE</value></data>
+  <data name="Menu.ATTACK" xml:space="preserve"><value>ATTACK</value></data>
+  <data name="Menu.BASE FOCUS" xml:space="preserve"><value>BASE FOCUS</value></data>
+  <data name="Menu.BUILD" xml:space="preserve"><value>BUILD</value></data>
+  <data name="Menu.CANCEL FIRE MISSION" xml:space="preserve"><value>CANCEL FIRE MISSION</value></data>
+  <data name="Menu.CANCEL JOB" xml:space="preserve"><value>CANCEL JOB</value></data>
+  <data name="Menu.COMBAT" xml:space="preserve"><value>COMBAT</value></data>
+  <data name="Menu.DECREASE" xml:space="preserve"><value>DECREASE</value></data>
+  <data name="Menu.DEMOLISH BUILDING" xml:space="preserve"><value>DEMOLISH BUILDING</value></data>
+  <data name="Menu.DRONE" xml:space="preserve"><value>DRONE</value></data>
+  <data name="Menu.FASTER GAME" xml:space="preserve"><value>FASTER GAME</value></data>
+  <data name="Menu.FIRE MISSION" xml:space="preserve"><value>FIRE MISSION</value></data>
+  <data name="Menu.FOLLOW SELECTION" xml:space="preserve"><value>FOLLOW SELECTION</value></data>
+  <data name="Menu.FORMATION" xml:space="preserve"><value>FORMATION</value></data>
+  <data name="Menu.HIDE INTERFACE" xml:space="preserve"><value>HIDE INTERFACE</value></data>
+  <data name="Menu.HOLD FOR SIGHT AND FIRE" xml:space="preserve"><value>HOLD FOR SIGHT AND FIRE</value></data>
+  <data name="Menu.HOLD POSITION" xml:space="preserve"><value>HOLD POSITION</value></data>
+  <data name="Menu.HOLD TO REVERSE" xml:space="preserve"><value>HOLD TO REVERSE</value></data>
+  <data name="Menu.INCREASE" xml:space="preserve"><value>INCREASE</value></data>
+  <data name="Menu.LOGISTICS" xml:space="preserve"><value>LOGISTICS</value></data>
+  <data name="Menu.MINIMAP" xml:space="preserve"><value>MINIMAP</value></data>
+  <data name="Menu.NEXT ALERT" xml:space="preserve"><value>NEXT ALERT</value></data>
+  <data name="Menu.NEXT ITEM" xml:space="preserve"><value>NEXT ITEM</value></data>
+  <data name="Menu.PLACE CORE" xml:space="preserve"><value>PLACE CORE</value></data>
+  <data name="Menu.PLACE EXTRACTOR" xml:space="preserve"><value>PLACE EXTRACTOR</value></data>
+  <data name="Menu.PLACE POWER" xml:space="preserve"><value>PLACE POWER</value></data>
+  <data name="Menu.PRIMARY SETTING" xml:space="preserve"><value>PRIMARY SETTING</value></data>
+  <data name="Menu.SECONDARY SETTING" xml:space="preserve"><value>SECONDARY SETTING</value></data>
+  <data name="Menu.PROCESS" xml:space="preserve"><value>PROCESS</value></data>
+  <data name="Menu.PROTECT" xml:space="preserve"><value>PROTECT</value></data>
+  <data name="Menu.REDUCED INTERFACE" xml:space="preserve"><value>REDUCED INTERFACE</value></data>
+  <data name="Menu.RETREAT TO RECOVERY" xml:space="preserve"><value>RETREAT TO RECOVERY</value></data>
+  <data name="Menu.RETREAT" xml:space="preserve"><value>RETREAT</value></data>
+  <data name="Menu.ROTATE BUILDING" xml:space="preserve"><value>ROTATE BUILDING</value></data>
+  <data name="Menu.SITUATION MAP" xml:space="preserve"><value>SITUATION MAP</value></data>
+  <data name="Menu.SLOWER GAME" xml:space="preserve"><value>SLOWER GAME</value></data>
+  <data name="Menu.STOP" xml:space="preserve"><value>STOP</value></data>
+  <data name="Menu.SUPPLY" xml:space="preserve"><value>SUPPLY</value></data>
+  <data name="Menu.SUPPRESS AREA" xml:space="preserve"><value>SUPPRESS AREA</value></data>
+  <data name="Menu.TECHNOLOGY" xml:space="preserve"><value>TECHNOLOGY</value></data>
+  <data name="Menu.UNBOUND" xml:space="preserve"><value>UNBOUND</value></data>
+  <data name="Menu.UNITS" xml:space="preserve"><value>UNITS</value></data>
+  <data name="Menu.STUDIO" xml:space="preserve"><value>STUDIO</value></data>
+  <data name="Menu.LEAD DEVELOPER" xml:space="preserve"><value>LEAD DEVELOPER</value></data>
+  <data name="Menu.FORGELINE VERSION" xml:space="preserve"><value>FORGELINE VERSION</value></data>
+  <data name="Menu.ENGINE" xml:space="preserve"><value>ENGINE</value></data>
+  <data name="Menu.MAP DATA" xml:space="preserve"><value>MAP DATA</value></data>
+  <data name="Debrief.Victory" xml:space="preserve"><value>Victory</value></data>
+  <data name="Debrief.Defeat" xml:space="preserve"><value>Defeat</value></data>
+  <data name="Debrief.Draw" xml:space="preserve"><value>Draw</value></data>
+  <data name="Debrief.Incomplete" xml:space="preserve"><value>Not finished</value></data>
+  <data name="Debrief.Duration" xml:space="preserve"><value>Duration {0}</value></data>
+  <data name="Debrief.SavedReport" xml:space="preserve"><value>Saved report</value></data>
+  <data name="Debrief.Strength" xml:space="preserve"><value>Strength</value></data>
+  <data name="Debrief.Losses" xml:space="preserve"><value>Losses</value></data>
+  <data name="Debrief.Economy" xml:space="preserve"><value>Economy</value></data>
+  <data name="Debrief.Reasons" xml:space="preserve"><value>Why it ended this way</value></data>
+  <data name="Debrief.Battles" xml:space="preserve"><value>Battles</value></data>
+  <data name="Debrief.NoBattles" xml:space="preserve"><value>No unit was lost.</value></data>
+  <data name="Debrief.Course" xml:space="preserve"><value>Course on the map</value></data>
+  <data name="Debrief.CourseNote" xml:space="preserve"><value>The numbers show the largest battles in their order.</value></data>
+  <data name="Debrief.NoMap" xml:space="preserve"><value>No sheet of this map</value></data>
+  <data name="Debrief.You" xml:space="preserve"><value>You</value></data>
+  <data name="Debrief.Enemy" xml:space="preserve"><value>Enemy</value></data>
+  <data name="Debrief.Infantry" xml:space="preserve"><value>Infantry</value></data>
+  <data name="Debrief.Tanks" xml:space="preserve"><value>Tanks</value></data>
+  <data name="Debrief.Vehicles" xml:space="preserve"><value>Other vehicles</value></data>
+  <data name="Debrief.Artillery" xml:space="preserve"><value>Artillery</value></data>
+  <data name="Debrief.Trucks" xml:space="preserve"><value>Trucks</value></data>
+  <data name="Debrief.Buildings" xml:space="preserve"><value>Buildings</value></data>
+  <data name="Debrief.UnitsBuilt" xml:space="preserve"><value>Units built</value></data>
+  <data name="Debrief.BuildingsBuilt" xml:space="preserve"><value>Buildings built</value></data>
+  <data name="Debrief.Extracted" xml:space="preserve"><value>Raw materials</value></data>
+  <data name="Debrief.ShortSupply" xml:space="preserve"><value>Short of supplies</value></data>
+  <data name="Debrief.IdleFactories" xml:space="preserve"><value>Factories idle</value></data>
+  <data name="Debrief.ShortPower" xml:space="preserve"><value>Short of energy</value></data>
+  <data name="Debrief.BattleLosses" xml:space="preserve"><value>you lost {0}, enemy {1}</value></data>
+  <data name="Debrief.Why.EnemyCore" xml:space="preserve"><value>The enemy Command Core fell after {0}.</value></data>
+  <data name="Debrief.Why.OwnCore" xml:space="preserve"><value>Your Command Core fell after {0}.</value></data>
+  <data name="Debrief.Why.EnemySurrender" xml:space="preserve"><value>The enemy gave up after {0}.</value></data>
+  <data name="Debrief.Why.OwnSurrender" xml:space="preserve"><value>You gave up after {0}.</value></data>
+  <data name="Debrief.Why.BothCores" xml:space="preserve"><value>Both Command Cores fell after {0}.</value></data>
+  <data name="Debrief.Why.AllGone" xml:space="preserve"><value>After {0} neither side was left.</value></data>
+  <data name="Debrief.Why.Ended" xml:space="preserve"><value>The match ended after {0}.</value></data>
+  <data name="Debrief.Why.Battle" xml:space="preserve"><value>Battle {0} at {1} weighed most: you lost {2}, the enemy {3}.</value></data>
+  <data name="Debrief.Why.Losses" xml:space="preserve"><value>In all you lost {0} units and buildings, the enemy {1}.</value></data>
+  <data name="Debrief.Why.Production" xml:space="preserve"><value>You built {0} units, the enemy {1}.</value></data>
+  <data name="Debrief.Why.OwnLead" xml:space="preserve"><value>From {0} until the end you were the stronger side.</value></data>
+  <data name="Debrief.Why.EnemyLead" xml:space="preserve"><value>From {0} until the end the enemy was the stronger side.</value></data>
+  <data name="Debrief.Why.ShortSupply" xml:space="preserve"><value>On average {0} % of your units were short of fuel or ammunition, of the enemy {1} %.</value></data>
+  <data name="Debrief.Why.ShortPower" xml:space="preserve"><value>You were short of energy {0} % of the time, the enemy {1} %.</value></data>
+  <data name="Debrief.Why.IdleFactories" xml:space="preserve"><value>Your factories stood idle {0} % of the time, those of the enemy {1} %.</value></data>
+  <data name="Debrief.Why.Extraction" xml:space="preserve"><value>You extracted {0} units of raw material, the enemy {1}.</value></data>
+  <data name="Menu.EVENT LOG" xml:space="preserve"><value>EVENT LOG</value></data>
+  <data name="Menu.BACK TO THE REPORT" xml:space="preserve"><value>BACK TO THE REPORT</value></data>
+  <data name="Menu.RESTART" xml:space="preserve"><value>RESTART</value></data>
+  <data name="Menu.R" xml:space="preserve"><value>R</value></data>
+  <data name="Menu.ESC" xml:space="preserve"><value>ESC</value></data>
+  <data name="Menu.SAVE CURRENT" xml:space="preserve"><value>SAVE CURRENT</value></data>
+  <data name="Menu.LOAD SAVED" xml:space="preserve"><value>LOAD SAVED</value></data>
+  <data name="Menu.CURRENT" xml:space="preserve"><value>CURRENT</value></data>
+  <data name="Menu.CURRENT RESULT" xml:space="preserve"><value>CURRENT RESULT</value></data>
+  <data name="Menu.CURRENT REPORT SAVED" xml:space="preserve"><value>CURRENT REPORT SAVED</value></data>
+  <data name="Menu.REPORT NOT SAVED" xml:space="preserve"><value>REPORT NOT SAVED</value></data>
+  <data name="Menu.RESULT REMAINS AVAILABLE" xml:space="preserve"><value>RESULT REMAINS AVAILABLE</value></data>
+  <data name="Menu.SAVED REPORT LOADED" xml:space="preserve"><value>SAVED REPORT LOADED</value></data>
+  <data name="Menu.HISTORICAL EVIDENCE" xml:space="preserve"><value>HISTORICAL EVIDENCE</value></data>
+  <data name="Menu.NO SAVED REPORT" xml:space="preserve"><value>NO SAVED REPORT</value></data>
+  <data name="Menu.CURRENT RESULT RETAINED" xml:space="preserve"><value>CURRENT RESULT RETAINED</value></data>
+  <data name="Menu.SAVED REPORT HAS A DIFFERENT PLAYER SCOPE" xml:space="preserve"><value>SAVED REPORT HAS A DIFFERENT PLAYER SCOPE</value></data>
+  <data name="Menu.SAVED REPORT VERSION IS UNSUPPORTED" xml:space="preserve"><value>SAVED REPORT VERSION IS UNSUPPORTED</value></data>
+  <data name="Menu.SAVED REPORT EXCEEDS THE SIZE LIMIT" xml:space="preserve"><value>SAVED REPORT EXCEEDS THE SIZE LIMIT</value></data>
+  <data name="Menu.SAVED REPORT STORAGE UNAVAILABLE" xml:space="preserve"><value>SAVED REPORT STORAGE UNAVAILABLE</value></data>
+  <data name="Menu.SAVED REPORT INVALID" xml:space="preserve"><value>SAVED REPORT INVALID</value></data>
+  <data name="Menu.VICTORY" xml:space="preserve"><value>VICTORY</value></data>
+  <data name="Menu.DEFEAT" xml:space="preserve"><value>DEFEAT</value></data>
+  <data name="Menu.DRAW" xml:space="preserve"><value>DRAW</value></data>
+  <data name="Menu.INCOMPLETE" xml:space="preserve"><value>INCOMPLETE</value></data>
+  <data name="Menu.AFTER ACTION" xml:space="preserve"><value>AFTER ACTION</value></data>
+  <data name="Menu.CURRENT FIRST/LATEST" xml:space="preserve"><value>CURRENT FIRST/LATEST</value></data>
+  <data name="Menu.SAVED FIRST/LATEST" xml:space="preserve"><value>SAVED FIRST/LATEST</value></data>
+  <data name="Menu.EVIDENCE UNAVAILABLE" xml:space="preserve"><value>EVIDENCE UNAVAILABLE</value></data>
+  <data name="Menu.ALL EVENTS" xml:space="preserve"><value>ALL EVENTS</value></data>
+  <data name="Menu.INDUSTRY" xml:space="preserve"><value>INDUSTRY</value></data>
+  <data name="Menu.RECON" xml:space="preserve"><value>RECON</value></data>
+  <data name="Menu.INFRASTRUCTURE" xml:space="preserve"><value>INFRASTRUCTURE</value></data>
+  <data name="Menu.FORCE PRESERVATION" xml:space="preserve"><value>FORCE PRESERVATION</value></data>
+  <data name="Menu.RESULT" xml:space="preserve"><value>RESULT</value></data>
+  <data name="Menu.PAGE #" xml:space="preserve"><value>PAGE #</value></data>
+  <data name="Menu.NEXT" xml:space="preserve"><value>NEXT</value></data>
+  <data name="Menu.EVENT DETAILS" xml:space="preserve"><value>EVENT DETAILS</value></data>
+  <data name="Menu.COVERAGE" xml:space="preserve"><value>COVERAGE</value></data>
+  <data name="Menu.TIMELINE UNAVAILABLE" xml:space="preserve"><value>TIMELINE UNAVAILABLE</value></data>
+  <data name="Menu.NO RECORDED EVENTS FOR THIS FILTER" xml:space="preserve"><value>NO RECORDED EVENTS FOR THIS FILTER</value></data>
+  <data name="Menu.LIMITED RETAINED RECORDS" xml:space="preserve"><value>LIMITED RETAINED RECORDS</value></data>
+  <data name="Menu.FIRST AND LATEST ONLY" xml:space="preserve"><value>FIRST AND LATEST ONLY</value></data>
+  <data name="Menu.FIRST AND LATEST RECORDED OBSERVATIONS ONLY" xml:space="preserve"><value>FIRST AND LATEST RECORDED OBSERVATIONS ONLY</value></data>
+  <data name="Menu.UP TO THREE BEST UNITS OF EACH SIDE" xml:space="preserve"><value>UP TO THREE BEST UNITS OF EACH SIDE</value></data>
+  <data name="Menu.BATTLE HISTORY UNAVAILABLE" xml:space="preserve"><value>BATTLE HISTORY UNAVAILABLE</value></data>
+  <data name="Menu.SCOUT COMPLETIONS ONLY" xml:space="preserve"><value>SCOUT COMPLETIONS ONLY</value></data>
+  <data name="Menu.CONTACT TIMES UNAVAILABLE" xml:space="preserve"><value>CONTACT TIMES UNAVAILABLE</value></data>
+  <data name="Menu.CONVEYOR HANDOFFS ONLY" xml:space="preserve"><value>CONVEYOR HANDOFFS ONLY</value></data>
+  <data name="Menu.TERRITORY HISTORY UNAVAILABLE" xml:space="preserve"><value>TERRITORY HISTORY UNAVAILABLE</value></data>
+  <data name="Menu.EVENT QUANTITIES ARE OBSERVATIONS, NOT MATCH TOTALS" xml:space="preserve"><value>EVENT QUANTITIES ARE OBSERVATIONS, NOT MATCH TOTALS</value></data>
+  <data name="Menu.STRATEGIC CAUSES UNKNOWN" xml:space="preserve"><value>STRATEGIC CAUSES UNKNOWN</value></data>
+  <data name="Menu.NO CAUSAL LINKS RECORDED" xml:space="preserve"><value>NO CAUSAL LINKS RECORDED</value></data>
+  <data name="Menu.NO RECORDED SAFE MAP COORDINATES" xml:space="preserve"><value>NO RECORDED SAFE MAP COORDINATES</value></data>
+  <data name="Menu.R RESTART" xml:space="preserve"><value>R RESTART</value></data>
+  <data name="Menu.ESC RETURN" xml:space="preserve"><value>ESC RETURN</value></data>
+  <data name="Menu.FIRST" xml:space="preserve"><value>FIRST</value></data>
+  <data name="Menu.LATEST" xml:space="preserve"><value>LATEST</value></data>
+  <data name="Menu.FIRST AND LATEST" xml:space="preserve"><value>FIRST AND LATEST</value></data>
+  <data name="Menu.PUBLIC RESULT" xml:space="preserve"><value>PUBLIC RESULT</value></data>
+  <data name="Menu.OWN SUBJECT #" xml:space="preserve"><value>OWN SUBJECT #</value></data>
+  <data name="Menu.THE TRIGGER IS UNKNOWN" xml:space="preserve"><value>THE TRIGGER IS UNKNOWN</value></data>
+  <data name="Menu.NO POWER OR SUPPLY CAUSE INFERRED" xml:space="preserve"><value>NO POWER OR SUPPLY CAUSE INFERRED</value></data>
+  <data name="Menu.EVENT ORDER DOES NOT ESTABLISH STRATEGIC CAUSATION" xml:space="preserve"><value>EVENT ORDER DOES NOT ESTABLISH STRATEGIC CAUSATION</value></data>
+  <data name="Menu.REPORT-LOCAL SUBJECTS" xml:space="preserve"><value>REPORT-LOCAL SUBJECTS</value></data>
+  <data name="Menu.NO ENTITY IDS OR MAP TARGETS" xml:space="preserve"><value>NO NAMES AND NO PLACES ON THE MAP</value></data>
+  <data name="Menu.EXTRACTION" xml:space="preserve"><value>EXTRACTION</value></data>
+  <data name="Menu.CARGO PICKUP" xml:space="preserve"><value>CARGO PICKUP</value></data>
+  <data name="Menu.CARGO DELIVERED" xml:space="preserve"><value>CARGO DELIVERED</value></data>
+  <data name="Menu.CONVEYOR HANDOFF" xml:space="preserve"><value>CONVEYOR HANDOFF</value></data>
+  <data name="Menu.OUTPUT COMMITTED" xml:space="preserve"><value>OUTPUT COMMITTED</value></data>
+  <data name="Menu.SCOUT PRODUCED" xml:space="preserve"><value>SCOUT PRODUCED</value></data>
+  <data name="Menu.SUPPLY TRUCK PRODUCED" xml:space="preserve"><value>SUPPLY TRUCK PRODUCED</value></data>
+  <data name="Menu.FIELD FUEL TRANSFER" xml:space="preserve"><value>FIELD FUEL TRANSFER</value></data>
+  <data name="Menu.FIELD AMMO TRANSFER" xml:space="preserve"><value>FIELD AMMO TRANSFER</value></data>
+  <data name="Menu.SUPPLY LOAD COMPLETED" xml:space="preserve"><value>SUPPLY LOAD COMPLETED</value></data>
+  <data name="Menu.RESEARCH COMPLETED" xml:space="preserve"><value>RESEARCH COMPLETED</value></data>
+  <data name="Menu.WORK BLOCK OBSERVED" xml:space="preserve"><value>WORK BLOCK OBSERVED</value></data>
+  <data name="Menu.WORK RESUMED" xml:space="preserve"><value>WORK RESUMED</value></data>
+  <data name="Menu.MATCH RESULT" xml:space="preserve"><value>MATCH RESULT</value></data>
+  <data name="Menu.COMPLETED EXTRACTION" xml:space="preserve"><value>COMPLETED EXTRACTION</value></data>
+  <data name="Menu.NOT A DEPOSIT OR STOCK TOTAL" xml:space="preserve"><value>NOT A DEPOSIT OR STOCK TOTAL</value></data>
+  <data name="Menu.PHYSICAL PICKUP" xml:space="preserve"><value>PHYSICAL PICKUP</value></data>
+  <data name="Menu.DELIVERY IS A SEPARATE EVENT" xml:space="preserve"><value>DELIVERY IS A SEPARATE EVENT</value></data>
+  <data name="Menu.POSITIVE COMMITTED DELIVERY TO AN OWNED RECEIVER" xml:space="preserve"><value>POSITIVE COMMITTED DELIVERY TO AN OWNED RECEIVER</value></data>
+  <data name="Menu.COMMITTED OUTPUT" xml:space="preserve"><value>COMMITTED OUTPUT</value></data>
+  <data name="Menu.STARTING STOCK IS NOT PRODUCTION" xml:space="preserve"><value>STARTING STOCK IS NOT PRODUCTION</value></data>
+  <data name="Menu.RECORDED COMPLETION" xml:space="preserve"><value>RECORDED COMPLETION</value></data>
+  <data name="Menu.CAPABILITY EFFECTS NOT INFERRED" xml:space="preserve"><value>CAPABILITY EFFECTS NOT INFERRED</value></data>
+  <data name="Menu.AN OWNED PRODUCTION FACILITY WAS OBSERVED BLOCKED" xml:space="preserve"><value>AN OWNED PRODUCTION FACILITY WAS OBSERVED BLOCKED</value></data>
+  <data name="Menu.OWNED PRODUCTION RESUMED AFTER ITS OBSERVED BLOCK" xml:space="preserve"><value>OWNED PRODUCTION RESUMED AFTER ITS OBSERVED BLOCK</value></data>
+  <data name="Menu.POSITIVE PHYSICAL TRANSFER TO AN OWNED UNIT" xml:space="preserve"><value>POSITIVE PHYSICAL TRANSFER TO AN OWNED UNIT</value></data>
+  <data name="Menu.A COMPLETED SUPPLY LOADING VISIT WAS RECORDED" xml:space="preserve"><value>A COMPLETED SUPPLY LOADING VISIT WAS RECORDED</value></data>
+  <data name="Menu.RECORDED UNIT COMPLETION" xml:space="preserve"><value>RECORDED UNIT COMPLETION</value></data>
+  <data name="Menu.STARTING UNITS ARE EXCLUDED" xml:space="preserve"><value>STARTING UNITS ARE EXCLUDED</value></data>
+  <data name="Menu.RECORDED TERMINATION: COMMAND CORE DESTROYED" xml:space="preserve"><value>RECORDED TERMINATION: COMMAND CORE DESTROYED</value></data>
+  <data name="Menu.RECORDED TERMINATION: SURRENDER" xml:space="preserve"><value>RECORDED TERMINATION: SURRENDER</value></data>
+  <data name="Menu.RECORDED TERMINATION: BOTH COMMAND CORES DESTROYED" xml:space="preserve"><value>RECORDED TERMINATION: BOTH COMMAND CORES DESTROYED</value></data>
+  <data name="Menu.RECORDED TERMINATION: ALL PARTICIPANTS ELIMINATED" xml:space="preserve"><value>RECORDED TERMINATION: ALL PARTICIPANTS ELIMINATED</value></data>
+  <data name="Menu.TERMINATION CAUSE UNAVAILABLE" xml:space="preserve"><value>TERMINATION CAUSE UNAVAILABLE</value></data>
+  <data name="Debrief.CourseWon" xml:space="preserve"><value>Blue: the enemy lost more strength.</value></data>
+  <data name="Debrief.CourseLost" xml:space="preserve"><value>Red: you lost more strength.</value></data>
+  <data name="Menu.Production facility" xml:space="preserve"><value>Production facility</value></data>
+  <data name="Menu.PUBLIC MATCH RESULT" xml:space="preserve"><value>PUBLIC MATCH RESULT</value></data>
+  <data name="Menu.Climate" xml:space="preserve"><value>Climate</value></data>
+  <data name="Menu.PLACE SMELTER" xml:space="preserve"><value>PLACE SMELTER</value></data>
+  <data name="Menu.PLACE STORAGE" xml:space="preserve"><value>PLACE STORAGE</value></data>
+  <data name="Menu.CTRL TEMPLATE" xml:space="preserve"><value>CTRL TEMPLATE</value></data>
+  <data name="Menu.DISTANCE" xml:space="preserve"><value>DISTANCE</value></data>
+  <data name="Menu.HEIGHT" xml:space="preserve"><value>HEIGHT</value></data>
+  <data name="Menu.NORMAL" xml:space="preserve"><value>NORMAL</value></data>
+  <data name="Menu.TEMPORAL" xml:space="preserve"><value>TEMPORAL</value></data>
+  <data name="Menu.FULL" xml:space="preserve"><value>FULL</value></data>
+  <data name="Menu.HALF" xml:space="preserve"><value>HALF</value></data>
+  <data name="Menu.QUARTER" xml:space="preserve"><value>QUARTER</value></data>
+  <data name="Menu.ALL" xml:space="preserve"><value>ALL</value></data>
+  <data name="Menu.BATCHED" xml:space="preserve"><value>BATCHED</value></data>
+  <data name="Menu.QUIET" xml:space="preserve"><value>QUIET</value></data>
+  <data name="Menu.DEFAULT" xml:space="preserve"><value>DEFAULT</value></data>
+  <data name="Menu.UNKNOWN, MODIFIER, GROUP, RETIRED F3-F9 OR DEVELOPER KEY IS RESERVED." xml:space="preserve"><value>THIS KEY IS RESERVED.</value></data>
+  <data name="Menu.GAMEPLAY BINDING CONFLICTS WITH A SAVED CAMERA KEY; CHANGE THE GAMEPLAY KEY." xml:space="preserve"><value>THIS KEY ALREADY MOVES THE CAMERA. TAKE ANOTHER ONE.</value></data>
+  <data name="Menu.CONFLICTS WITH" xml:space="preserve"><value>CONFLICTS WITH</value></data>
+  <data name="Light Tank" xml:space="preserve"><value>Light Tank</value></data>
+  <data name="Unlocks Combat Engineer, Flak Tank, Armoured Carrier and Light Tank production (Field Engineering)" xml:space="preserve"><value>Allows you to train combat engineers and to build flak tanks, armoured carriers and light tanks.</value></data>
+  <data name="LT" xml:space="preserve"><value>Light tanks</value></data>
+  <data name="HUNT" xml:space="preserve"><value>Hunt in an area</value></data>
+  <data name="Ring.HUNT" xml:space="preserve"><value>Hunt</value></data>
+  <data name="NO LIGHT TANK" xml:space="preserve"><value>No light tank</value></data>
+  <data name="Ring.NO LIGHT TANK" xml:space="preserve"><value>no light tank</value></data>
+  <data name="Ring.Light Tank" xml:space="preserve"><value>Light Tank</value></data>
+  <data name="ON ITS WAY" xml:space="preserve"><value>On the way there</value></data>
+  <data name="TARGET FOUND" xml:space="preserve"><value>Target found</value></data>
+  <data name="BREAKING OFF" xml:space="preserve"><value>Breaking off</value></data>
+  <data name="WATCHING" xml:space="preserve"><value>Watching</value></data>
+  <data name="Goal.Points" xml:space="preserve"><value>Points {0:N0} : {1:N0} / {2:N0}</value></data>
+  <data name="Goal.TownFalls" xml:space="preserve"><value>Town falls in {0} s</value></data>
+  <data name="Goal.LastAttack" xml:space="preserve"><value>Last attack {0}, {1}</value></data>
+  <data name="Goal.Attack" xml:space="preserve"><value>Attack {0}/{1} {2}</value></data>
+  <data name="Goal.NextAttack" xml:space="preserve"><value>Attack {0}/{1} {2} in {3}</value></data>
+  <data name="Goal.TownHeld" xml:space="preserve"><value>Town held</value></data>
+  <data name="Goal.TownLost" xml:space="preserve"><value>Town lost</value></data>
+  <data name="Menu.# MIN" xml:space="preserve"><value># MIN</value></data>
+  <data name="Menu.SECTORS # : #" xml:space="preserve"><value>SECTORS # : #</value></data>
+  <data name="Menu.POINTS # : #" xml:space="preserve"><value>POINTS # : #</value></data>
+  <data name="Menu.RATING # OF #" xml:space="preserve"><value>RATING # OF #</value></data>
+  <data name="Menu.RECORDED TERMINATION: POINT GOAL REACHED" xml:space="preserve"><value>RECORDED TERMINATION: POINT GOAL REACHED</value></data>
+  <data name="Menu.RECORDED TERMINATION: TOWN LOST" xml:space="preserve"><value>RECORDED TERMINATION: TOWN LOST</value></data>
+  <data name="Menu.RECORDED TERMINATION: TOWN HELD AGAINST ALL ATTACKS" xml:space="preserve"><value>RECORDED TERMINATION: TOWN HELD AGAINST ALL ATTACKS</value></data>
+  <data name="Debrief.Why.OwnPoints" xml:space="preserve"><value>You reached the point goal after {0}: {1} to {2}.</value></data>
+  <data name="Debrief.Why.EnemyPoints" xml:space="preserve"><value>The enemy reached the point goal after {0}: {2} to {1}.</value></data>
+  <data name="Debrief.Why.TownHeld" xml:space="preserve"><value>The town held against every attack for {0}. Rating: {1} of 5.</value></data>
+  <data name="Debrief.Why.TownLost" xml:space="preserve"><value>The town fell after {0}.</value></data>
+  <data name="Menu.You hold a town with a small garrison. The attackers come in ten waves, each stronger than the last." xml:space="preserve"><value>You hold a town with a small garrison. The attackers come in ten waves, each stronger than the last.</value></data>
+  <data name="Menu.Goal: collect the points of the sectors before the enemy does, or destroy the enemy Command Core." xml:space="preserve"><value>Goal: collect the points of the sectors before the enemy does, or destroy the enemy Command Core.</value></data>
+  <data name="Menu.Goal: hold the center of the town until the last attack is beaten." xml:space="preserve"><value>Goal: hold the center of the town until the last attack is beaten.</value></data>
   <data name="Helipad" xml:space="preserve"><value>Helipad</value></data>
   <data name="Field Helipad" xml:space="preserve"><value>Field Helipad</value></data>
   <data name="Rotor Flight" xml:space="preserve"><value>Rotor Flight</value></data>
