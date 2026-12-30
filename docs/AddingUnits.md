@@ -80,6 +80,7 @@ Add the unit to the table on this page.
 - `DirectorateContentTests` checks references between definitions and the production menus.
 - `UnitRolesTests` builds, saves and destroys a unit that exists only in the test. It shows that a definition alone is enough for the rules.
 - Look at the unit in the game by day and at night, as an enemy, damaged and destroyed.
+- [Unit duels](UnitDuels.md) show whom it beats at equal cost. Write a new table, and look at the unit in the reference scene `UnitGallery`.
 
 ## What still names units
 

@@ -42,7 +42,12 @@ internal static class UnitGalleryReferenceScene
             entities.DestroyEntity(broken);
         }
         match.Run(3);
-        PresentationSnapshot snapshot = match.Capture();
+        PresentationSnapshot last = match.Capture();
+        // Without the flash and smoke of new wrecks, which would hide them.
+        PresentationSnapshot snapshot = new(last.Tick, last.TickDuration, last.SimulationEntityCount,
+            [.. last.Instances.ToArray().Where(static instance => !instance.VfxFeature.IsSpecified)], last.Intelligence, last.SessionId,
+            last.PlayerExperience, playerActions: last.PlayerActions, vfxMetrics: last.VfxMetrics, strategicOverlay: last.StrategicOverlay)
+        { ChunkDecorations = last.ChunkDecorations, DecalMetrics = last.DecalMetrics };
         Vector3 target = match.Ground(Target);
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {
