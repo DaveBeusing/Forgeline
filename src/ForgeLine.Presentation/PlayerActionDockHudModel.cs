@@ -58,7 +58,8 @@ internal static class PlayerActionDockHudModel
             14 => "Smoke", 15 => compact ? "Smk ret" : "Smoke retreat", 16 => compact ? "Smk fire" : "Smoke rounds",
             17 => compact ? "Adv fast" : "Advance fast", 18 => compact ? "Adv bal" : "Advance balanced", 19 => compact ? "Adv care" : "Advance careful",
             20 => compact ? "Smk auto" : "Smoke by itself", 21 => compact ? "Smk ord" : "Smoke on order",
-            22 => "Board", 23 => compact ? "Unl" : "Unload here", 24 => compact ? "Unl smk" : "Unload in smoke", _ => ""
+            22 => "Board", 23 => compact ? "Unl" : "Unload here", 24 => compact ? "Unl smk" : "Unload in smoke",
+            25 => compact ? "Reinf" : "Reinforce", _ => ""
         };
     }
 
@@ -367,6 +368,7 @@ internal static class PlayerActionDockHudModel
                     22 => "BOARD",
                     23 => "UNLOAD HERE",
                     24 => "UNLOAD UNDER SMOKE",
+                    25 => "REINFORCE",
                     _ =>
                         string.Empty
                 };
@@ -1369,6 +1371,9 @@ internal static class PlayerActionDockHudModel
 
         if (index == 24 && tactical.SmokeReadyCount == 0)
             return PlayerActionDockItemState.Disabled("SMOKE EMPTY / RESUPPLY");
+
+        if (index == 25 && tactical.ReinforceableCount == 0)
+            return PlayerActionDockItemState.Disabled(tactical.CoverEligibleCount == 0 ? "NO INFANTRY" : tactical.HurtInfantryCount == 0 ? "NO LOSSES" : "NEEDS AID STATION, BARRACKS OR IFV");
 
         if (index is 20 or 21 && tactical.SmokeLauncherCount == 0)
             return PlayerActionDockItemState.Disabled("NO SMOKE LAUNCHER");

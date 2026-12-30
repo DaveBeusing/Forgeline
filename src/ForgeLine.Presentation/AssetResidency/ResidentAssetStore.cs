@@ -32,9 +32,9 @@ internal sealed partial class ResidentAssetStore : IDisposable
     private long _residentMeshBytes;
     private long _residentClipBytes;
     private long _residentSkinBytes;
-    internal const int MaximumLoadedSkins = 16;
+    internal const int MaximumLoadedSkins = 24;
     internal const long MaximumSkinCacheBytes = 32 * 1024 * 1024;
-    internal const int MaximumLoadedClips = 256;
+    internal const int MaximumLoadedClips = 320;
     internal const long MaximumClipCacheBytes = 32 * 1024 * 1024;
     private bool _disposed;
     private readonly PreparedAssetSet _prepared;

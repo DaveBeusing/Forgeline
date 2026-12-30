@@ -65,6 +65,7 @@ The first visual baseline intentionally uses compact modular geometry. Stable as
 | Trench | `building.directorate.trench` | two earth and sandbag parapets, revetment, duckboards, open ends |
 | Barrier Wall | `building.directorate.barrier_wall` | two rows of earth-filled baskets on a footing |
 | Weapon Position | `building.directorate.weapon_position` | open ring of baskets around an autocannon on a turntable |
+| Aid Station | `building.directorate.aid_station` | two tents with a pale cross on olive cloth, awning with stretchers, supply module, sandbags |
 
 The existing gameplay `BuildingId` values and building-definition keys remain authoritative. The presentation catalog maps those IDs to stable Directorate runtime assets rather than creating a second gameplay roster.
 
@@ -322,7 +323,7 @@ At operational qualification the catalog contained 401 assets (218 meshes, 56 te
 
 ## Field defence geometry
 
-`authoring/fortifications.kit.json` contains the trench, the barrier wall and the weapon position with three LODs and seven state meshes each. The families have a `size`, so their parts are authored in metres from the ground centre and the exporter converts them to the unit cube. Parts of a ring share one segment that is turned with `yaw`. The trenches and walls reach exactly to the end of their footprint, so that neighbouring segments close.
+`authoring/fortifications.kit.json` contains the trench, the barrier wall, the weapon position and the aid station with three LODs and seven state meshes each. The families have a `size`, so their parts are authored in metres from the ground centre and the exporter converts them to the unit cube. Parts of a ring share one segment that is turned with `yaw`. The trenches and walls reach exactly to the end of their footprint, so that neighbouring segments close.
 
 ```powershell
 python build/Author-OperationalBuildings.py --recipe assets/source/buildings/directorate/authoring/fortifications.kit.json --output assets/source/buildings/directorate/sources/fortifications --update-metadata

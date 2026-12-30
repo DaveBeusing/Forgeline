@@ -17,14 +17,13 @@ public sealed class SkirmishTransportTests
     {
         using MatchRuntime match = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation), seed: 2026);
         EntityRegistry entities = match.Simulation.Entities;
-        Vector3 home = entities.GetComponent<WorldTransform>(match.GetBase(Owner).CommandCore).Position;
         var all = new List<EntityId>();
-        Units(UnitIds.InfantryFightingVehicle, 2);
-        EntityId[] squads = [.. Units(UnitIds.RifleSquad, 10)];
-        Units(UnitIds.MainBattleTank, 4);
-        Units(UnitIds.SupplyTruck, 3);
-        Units(UnitIds.ScoutVehicle, 2);
-        Units(UnitIds.MobileArtillery, 1);
+        Units(match, UnitIds.InfantryFightingVehicle, 2, all);
+        EntityId[] squads = [.. Units(match, UnitIds.RifleSquad, 10, all)];
+        Units(match, UnitIds.MainBattleTank, 4, all);
+        Units(match, UnitIds.SupplyTruck, 3, all);
+        Units(match, UnitIds.ScoutVehicle, 2, all);
+        Units(match, UnitIds.MobileArtillery, 1, all);
         foreach (EntityId entity in entities.Query<SkirmishOpponentState>())
             if (entities.GetComponent<SkirmishOpponentController>(entity).Player == Owner)
                 entities.SetComponent(entity, entities.GetComponent<SkirmishOpponentState>(entity) with { DeepOffensiveCommitted = true });
@@ -43,23 +42,50 @@ public sealed class SkirmishTransportTests
         }
         Assert.True(ridden.Count >= 4, $"{boarded.Count} got in, {ridden.Count} got out");
         Assert.All(ridden.Values, distance => Assert.True(distance > 300, $"{distance}"));
+    }
 
-        List<EntityId> Units(UnitId kind, int count)
+    [Fact]
+    public void DecimatedSquadsFillUpAgainWhenMaterialIsNear()
+    {
+        using MatchRuntime match = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation), seed: 2026);
+        EntityRegistry entities = match.Simulation.Entities;
+        var all = new List<EntityId>();
+        Units(match, UnitIds.InfantryFightingVehicle, 3, all);
+        EntityId[] squads = [.. Units(match, UnitIds.RifleSquad, 6, all)];
+        double full = entities.GetComponent<HealthState>(squads[0]).Maximum;
+        foreach (EntityId squad in squads[..2]) entities.SetComponent(squad, new HealthState(full * .4, full));
+        // This one lost too little to leave the others.
+        entities.SetComponent(squads[2], new HealthState(full * .8, full));
+        var sent = new HashSet<EntityId>();
+        for (int tick = 0; tick < 2400 && !squads[..2].All(squad => entities.GetComponent<HealthState>(squad).Current >= full); tick += 5)
         {
-            var units = new List<EntityId>();
-            for (int i = 0; i < count; i++)
-            {
-                Vector3 place = home + new Vector3(80 + all.Count % 6 * 16, 0, 100 + all.Count / 6 * 16);
-                Assert.True(match.Terrain.TrySampleHeight(place.X, place.Z, out place.Y));
-                EntityId unit = match.UnitFactory.Create(match.Services.UnitDefinitions[kind], place, Owner);
-                InventoryId fuel = entities.GetComponent<UnitFuelState>(unit).InventoryId;
-                match.Inventories.Add(fuel, ResourceIds.Fuel, match.Inventories.GetAddableQuantity(fuel, ResourceIds.Fuel, 1000));
-                if (entities.TryGetComponent(unit, out AmmunitionState ammunition))
-                    match.Inventories.Add(ammunition.InventoryId, ResourceIds.Ammunition, match.Inventories.GetAddableQuantity(ammunition.InventoryId, ResourceIds.Ammunition, 1000));
-                units.Add(unit);
-                all.Add(unit);
-            }
-            return units;
+            match.Simulation.RunTicks(5, TestContext.Current.CancellationToken);
+            Assert.All(squads, squad => Assert.True(entities.IsAlive(squad)));
+            sent.UnionWith(squads.Where(entities.HasComponent<ReinforceOrder>));
         }
+        Assert.Equal(squads[..2].ToHashSet(), sent);
+        Assert.All(squads[..2], squad => Assert.Equal(full, entities.GetComponent<HealthState>(squad).Current));
+        match.Simulation.RunTicks(3, TestContext.Current.CancellationToken);
+        Assert.DoesNotContain(squads, entities.HasComponent<ReinforceOrder>);
+    }
+
+    private static List<EntityId> Units(MatchRuntime match, UnitId kind, int count, List<EntityId> all)
+    {
+        EntityRegistry entities = match.Simulation.Entities;
+        Vector3 home = entities.GetComponent<WorldTransform>(match.GetBase(Owner).CommandCore).Position;
+        var units = new List<EntityId>();
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 place = home + new Vector3(80 + all.Count % 6 * 16, 0, 100 + all.Count / 6 * 16);
+            Assert.True(match.Terrain.TrySampleHeight(place.X, place.Z, out place.Y));
+            EntityId unit = match.UnitFactory.Create(match.Services.UnitDefinitions[kind], place, Owner);
+            InventoryId fuel = entities.GetComponent<UnitFuelState>(unit).InventoryId;
+            match.Inventories.Add(fuel, ResourceIds.Fuel, match.Inventories.GetAddableQuantity(fuel, ResourceIds.Fuel, 1000));
+            if (entities.TryGetComponent(unit, out AmmunitionState ammunition))
+                match.Inventories.Add(ammunition.InventoryId, ResourceIds.Ammunition, match.Inventories.GetAddableQuantity(ammunition.InventoryId, ResourceIds.Ammunition, 1000));
+            units.Add(unit);
+            all.Add(unit);
+        }
+        return units;
     }
 }

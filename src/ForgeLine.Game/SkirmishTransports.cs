@@ -16,9 +16,13 @@ public sealed partial class SkirmishOpponentSystem
     private const float StoppingMeters = 15;
     private const double CarrierFuelShare = .4, DropHealthShare = .6;
 
-    /// <summary>Passengers, squads on the way to their vehicle and loaded vehicles get no other orders until the squads are outside again.</summary>
-    internal static bool TakesPartInRide(EntityRegistry entities, EntityId unit) =>
+    /// <summary>
+    /// Passengers, squads on the way to their vehicle and loaded vehicles get no other orders until the squads are outside again.
+    /// The same goes for squads that wait for new soldiers, and medics find their squads themselves.
+    /// </summary>
+    internal static bool HasOwnTask(EntityRegistry entities, EntityId unit) =>
         entities.HasComponent<Passenger>(unit) || entities.HasComponent<BoardOrder>(unit) || entities.HasComponent<AwaitsPassengers>(unit) ||
+        entities.HasComponent<ReinforceOrder>(unit) || entities.HasComponent<MedicState>(unit) ||
         entities.TryGetComponent(unit, out TroopCarrier carrier) && TransportRules.FreePlaces(entities, unit) < carrier.Capacity;
 
     // Squads that set out for a distant goal ride there.

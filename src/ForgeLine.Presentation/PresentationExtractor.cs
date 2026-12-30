@@ -282,6 +282,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.SelectedOrders = interaction.SelectedEntities.Count == 0 ? null
             : SelectedUnitOrderSnapshotFactory.Capture(context, extraction, interaction.SelectedEntities);
         frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
+        frame.Care = CareSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.FireStatus = _fireStatus.Capture(context, extraction, interaction.SelectedEntities,
             frame.Hover is { Category: PlayerHoverCategory.IdentifiedContact } enemy ? enemy.Entity : default);
     }
@@ -395,6 +396,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             SelectedOrders = frame.SelectedOrders,
             FireStatus = frame.FireStatus,
             Transports = frame.Transports,
+            Care = frame.Care,
             MapObstacles = frame.MapObstacles,
             Strongholds = _extraction is null ? StrongholdSnapshot.Empty : _strongholds.Capture(context.Entities, _extraction.Scenario.Services.Garrisons,
                 _extraction.Player, frame.CollapsedHouses, entity => IsVisibleToViewer(context.Entities, entity)),
@@ -1358,6 +1360,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             SteersMissiles = feature.Unit == UnitIds.AntiTankTeam,
             HasMortar = feature.Unit == UnitIds.MortarTeam,
             MissileFlies = feature.Unit == UnitIds.AntiTankTeam && SteersNow(entities, entity),
+            Care = entities.TryGetComponent(entity, out MedicState medic) ? medic.Phase : MedicPhase.None,
             WeaponIsDown = entities.TryGetComponent(entity, out WeaponSetupState setup) && setup.Status != WeaponSetupStatus.Packed,
             AimsAtArmor = entities.TryGetComponent(entity, out WeaponState weapon) && weapon.Target.IsValid &&
                 entities.TryGetComponent(weapon.Target, out Targetable target) && target.Class != TargetClass.Infantry,

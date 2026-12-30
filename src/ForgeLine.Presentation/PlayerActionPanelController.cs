@@ -937,6 +937,7 @@ public sealed partial class PlayerActionPanelController
                 22 => PlayerActionRequest.BoardVehicles(tactical.SelectedEntities),
                 23 => PlayerActionRequest.BeginUnloadTargeting(tactical.SelectedEntities, underSmoke: false),
                 24 => PlayerActionRequest.BeginUnloadTargeting(tactical.SelectedEntities, underSmoke: true),
+                25 => PlayerActionRequest.ReinforceSquads(tactical.SelectedEntities),
                 _ =>
                     default
             };

@@ -60,14 +60,14 @@ public sealed class UiArtworkCoverageTests
             .Where(e => e.TryGetProperty("domain", out JsonElement domain) && domain.GetString() == kind)
             .Select(static e => e.GetProperty("member").GetString()!)];
         string[] waitingUnits = Waiting(nameof(UnitId));
-        Assert.Equal(["10", "11", "8", "9"], waitingUnits);
+        Assert.Equal(["10", "11", "12", "8", "9"], waitingUnits);
         Assert.DoesNotContain(portraits, p => p.GetProperty("gameplayKind").GetString() == "unit" &&
             waitingUnits.Contains(p.GetProperty("gameplayId").GetUInt32().ToString(System.Globalization.CultureInfo.InvariantCulture)));
         foreach (UnitDefinition unit in DirectorateContent.CreateUnitCatalog().Definitions.Where(u =>
             !waitingUnits.Contains(u.Id.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))))
             Verify("unit", unit.Id.Value, unit.Key, UnitPresentationCatalog.Get(unit.Id).MeshAssetId);
         string[] waiting = Waiting(nameof(BuildingId));
-        Assert.Equal(["14", "15", "16"], waiting);
+        Assert.Equal(["14", "15", "16", "17"], waiting);
         Assert.DoesNotContain(portraits, p => p.GetProperty("gameplayKind").GetString() == "building" &&
             waiting.Contains(p.GetProperty("gameplayId").GetUInt32().ToString(System.Globalization.CultureInfo.InvariantCulture)));
         foreach (BuildingDefinition building in DirectorateContent.CreateBuildingCatalog().Definitions.Where(b =>

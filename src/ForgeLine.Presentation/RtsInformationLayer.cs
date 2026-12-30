@@ -25,6 +25,7 @@ public enum RtsUiIcon : byte
     UnitAntiTank,
     UnitMortar,
     UnitInfantryVehicle,
+    UnitMedic,
     BuildingCommand,
     BuildingExtraction,
     BuildingProcessing,
@@ -353,6 +354,7 @@ public static class RtsUiIconCatalog
             var id when id == UnitIds.AntiTankTeam => RtsUiIcon.UnitAntiTank,
             var id when id == UnitIds.MortarTeam => RtsUiIcon.UnitMortar,
             var id when id == UnitIds.InfantryFightingVehicle => RtsUiIcon.UnitInfantryVehicle,
+            var id when id == UnitIds.FieldMedic => RtsUiIcon.UnitMedic,
             var id when id == UnitIds.CombatEngineer => RtsUiIcon.UnitRepair,
             var id when id == UnitIds.ScoutVehicle => RtsUiIcon.UnitReconnaissance,
             var id when id == UnitIds.MainBattleTank => RtsUiIcon.UnitArmor,
@@ -377,7 +379,7 @@ public static class RtsUiIconCatalog
             var id when id == BuildingIds.VehicleFactory || id == BuildingIds.Barracks =>
                 RtsUiIcon.BuildingFactory,
             var id when id == BuildingIds.StorageDepot => RtsUiIcon.BuildingStorage,
-            var id when id == BuildingIds.SupplyDepot || id == BuildingIds.LogisticsHub =>
+            var id when id == BuildingIds.SupplyDepot || id == BuildingIds.LogisticsHub || id == BuildingIds.AidStation =>
                 RtsUiIcon.BuildingSupply,
             var id when id == BuildingIds.PowerPlant => RtsUiIcon.BuildingPower,
             var id when id == BuildingIds.Trench || id == BuildingIds.BarrierWall => RtsUiIcon.CommandHold,
@@ -440,6 +442,7 @@ public static class RtsUiIconCatalog
         Add(RtsUiIcon.UnitAntiTank, "ui.icon.unit_role.anti_tank", RtsUiGlyph.Infantry, friendly, "AT");
         Add(RtsUiIcon.UnitMortar, "ui.icon.unit_role.mortar", RtsUiGlyph.Infantry, friendly, "MO");
         Add(RtsUiIcon.UnitInfantryVehicle, "ui.icon.unit_role.infantry_vehicle", RtsUiGlyph.Armor, friendly, "IV");
+        Add(RtsUiIcon.UnitMedic, "ui.icon.unit_role.medic", RtsUiGlyph.Infantry, friendly, "ME");
         Add(RtsUiIcon.BuildingCommand, "ui.icon.building_role.command", RtsUiGlyph.Command, command, "CMD");
         Add(RtsUiIcon.BuildingExtraction, "ui.icon.building_role.extraction", RtsUiGlyph.Extraction, industrial, "EXTR");
         Add(RtsUiIcon.BuildingProcessing, "ui.icon.building_role.processing", RtsUiGlyph.Processing, industrial, "PROC");

@@ -413,7 +413,19 @@ def mortar_bomb(detail, joints):
     return loft([((0, 0, z), X * r, Y * r) for z, r in rings], (6, 4, 3)[detail], 'paint', joints, caps=(True, True), crease=40)
 
 
+def cross(centre, arm, across, up, joints, detail):
+    """A pale cross, two flat bars on a surface that `across` and `up` span."""
+    axes = np.column_stack((across, up, np.cross(across, up)))
+    return Mesh().join(*(block(centre, size, 'light', joints, 0, axes) for size in ((arm * 2, arm * .62, .012), (arm * .62, arm * 2, .012))))
+
+
 def backpack(detail, kind):
+    if kind == 'medic':
+        # A tall pack that opens at the back. The cross is on top too, because the squad is seen from above.
+        mesh = block((0, 1.25, -.24), (.33, .43, .18), 'pack', SPINE, .035 if not detail else 0)
+        mesh.join(cross((0, 1.27, -.332), .095, X, Y, SPINE, detail), cross((0, 1.467, -.24), .075, X, Z, SPINE, detail))
+        if not detail: mesh.join(*(pouch((x, 1.18, -.235), (.06, .25, .13), SPINE) for x in (-.19, .19)), tube((-.15, 1.0, -.24), (.15, 1.0, -.24), .055, 12, 'roll', SPINE))
+        return mesh
     if kind == 'gunner':
         mesh = block((0, 1.22, -.215), (.27, .31, .13), 'pack', SPINE, .03 if not detail else 0)
         if not detail: mesh.join(pouch((.075, 1.15, -.295), (.11, .13, .05), SPINE), pouch((-.075, 1.15, -.295), (.11, .13, .05), SPINE))
@@ -557,16 +569,28 @@ def fallen_mortar(detail):
     return mesh
 
 
-WEAPONS = dict(rifle=rifle, carbine=carbine, machine_gun=machine_gun, launcher=launcher, mortar=mortar, missile_launcher=missile_launcher)
+def medical_case(detail, w=WEAPON):
+    """A case with a handle on top. It takes the place of a weapon, because the medic has none."""
+    mesh = block((0, -.175, -.008), (.15, .22, .36), 'paint', w, .02 if not detail else 0)
+    if detail < 2:
+        mesh.join(tube((0, -.035, -.075), (0, -.035, .06), .014, (8, 4)[detail], 'polymer', w), *(tube((0, -.07, z), (0, -.03, z), .009, (6, 3)[detail], 'polymer', w) for z in (-.072, .057)))
+        mesh.join(cross((.076, -.18, -.008), .065, Z, Y, w, detail), cross((-.076, -.18, -.008), .065, Z, Y, w, detail))
+    if not detail: mesh.join(block((0, -.125, -.008), (.156, .012, .366), 'steel', w, 0), *(block((.078, -.115, z), (.012, .04, .03), 'steel', w, 0) for z in (-.12, .10)))
+    return mesh
+
+
+WEAPONS = dict(rifle=rifle, carbine=carbine, machine_gun=machine_gun, launcher=launcher, mortar=mortar, missile_launcher=missile_launcher, medical_case=medical_case)
 # Grip of the left hand and the end of the barrel, in the frame of the weapon.
 GRIPS = dict(rifle=((0, .012, .255), (0, .068, .52)), carbine=((0, .012, .235), (0, .068, .40)), machine_gun=((0, .01, .30), (0, .072, .76)), launcher=((0, -.09, .22), (0, 0, .53)),
-             missile_launcher=((0, -.105, .22), (0, 0, .66)))
+             missile_launcher=((0, -.105, .22), (0, 0, .66)), medical_case=((0, -.035, .07), (0, 0, .18)))
 # The figures of each squad: role, weapon.
 SQUADS = dict(rifle_squad=(('leader', 'carbine'), ('gunner', 'machine_gun'), ('rifleman', 'rifle'), ('launcher', 'rifle')),
               combat_engineer=(('leader', 'carbine'), ('engineer', 'carbine'), ('engineer', 'rifle'), ('engineer', 'carbine')),
               machine_gun_team=(('gunner', 'machine_gun'), ('leader', 'carbine'), ('loader', 'carbine')),
               anti_tank_team=(('missile_gunner', 'carbine'), ('missile_loader', 'carbine')),
-              mortar_team=(('mortar_gunner', 'carbine'), ('mortar_loader', 'carbine'), ('leader', 'carbine')))
+              mortar_team=(('mortar_gunner', 'carbine'), ('mortar_loader', 'carbine'), ('leader', 'carbine')),
+              # The second figure is the soldier whom the medic pulls away and treats.
+              field_medic=(('medic', 'medical_case'), ('wounded', 'rifle')))
 
 
 def figure(role, weapon, detail, engineers=False):

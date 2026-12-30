@@ -314,7 +314,7 @@ public sealed class SkirmishRaidPlanner
         entities.HasComponent<WorldTransform>(entity) && entities.HasComponent<WeaponState>(entity) &&
         entities.HasComponent<Combatant>(entity) && entities.TryGetComponent(entity, out UnitCombatReadiness readiness) &&
         readiness.OverallReadiness >= policy.ReadinessThreshold * (continuing ? 0.5 : 1) &&
-        !entities.HasComponent<ResupplyOrder>(entity) && !SkirmishOpponentSystem.TakesPartInRide(entities, entity);
+        !entities.HasComponent<ResupplyOrder>(entity) && !SkirmishOpponentSystem.HasOwnTask(entities, entity);
 
     private static bool IsIdle(EntityRegistry entities, EntityId unit) =>
         !entities.HasComponent<MovementOrder>(unit) && !entities.HasComponent<NavigationPendingPath>(unit) &&

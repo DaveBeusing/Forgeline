@@ -30,11 +30,15 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public EntityId? Vehicle { get; init; }
 
+    /// <summary>Damaged squads go to the nearest place that sends new soldiers.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Reinforce { get; init; }
+
     public bool IsValid =>
         (!HeadingRadians.HasValue || float.IsFinite(HeadingRadians.Value)) &&
         float.IsFinite(WidthMeters) && WidthMeters is >= 0 and <= MaximumWidthMeters &&
         (WidthMeters == 0 || HeadingRadians.HasValue) && Enter is not { IsValid: false } && (!Assault || Enter is { IsHouse: true }) &&
-        Enum.IsDefined(Transport) && (Transport == TransportOrder.None || Enter is null) && (Vehicle is not { } vehicle || vehicle.IsValid && Transport == TransportOrder.Board);
+        Enum.IsDefined(Transport) && (Transport == TransportOrder.None || Enter is null) && (!Reinforce || Transport == TransportOrder.None && Enter is null) && (Vehicle is not { } vehicle || vehicle.IsValid && Transport == TransportOrder.Board);
 
     public static Vector3 Forward(float headingRadians) => new(MathF.Sin(headingRadians), 0, MathF.Cos(headingRadians));
 

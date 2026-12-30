@@ -113,6 +113,7 @@ public sealed class CombatEntityLifecycleSystem : ISimulationSystem
             ? transport.CargoInventory : default;
         if (fuel != cargo) _inventories.DestroyInventory(fuel);
         if (ammunition != fuel && ammunition != cargo) _inventories.DestroyInventory(ammunition);
+        if (context.Entities.TryGetComponent(entity, out ReinforcementProvider replacements)) _inventories.DestroyInventory(replacements.InventoryId);
     }
 
     private static void CreateUnitWreckPresentation(

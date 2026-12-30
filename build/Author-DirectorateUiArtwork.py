@@ -142,6 +142,9 @@ def draw(g, name):
         g.polygon([(5, 40), (18, 26), (57, 26), (57, 44), (5, 44)]); g.rect(25, 15, 17, 11); g.line([(27, 20), (7, 17)], width=4)
         for x in (12, 23, 34, 45, 54): g.circle(x, 49, 5)
         g.line([(44, 26), (44, 44)], EDGE, 3)
+    elif n == "medic":
+        g.rect(8, 20, 48, 34); g.line([(24, 20), (24, 11), (40, 11), (40, 20)], width=5)
+        g.line([(32, 27), (32, 47)], EDGE, 8); g.line([(22, 37), (42, 37)], EDGE, 8)
     elif n == "anti_tank":
         g.line([(8, 47), (43, 18)], width=11); g.line([(5, 42), (13, 52)], width=4); g.polygon([(39, 10), (58, 6), (53, 25)]); g.rect(24, 40, 10, 14)
     elif n in ("logistics", "truck"):
@@ -433,9 +436,11 @@ def main():
                                       {'domain':'BuildingId','member':'14','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'BuildingId','member':'15','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'BuildingId','member':'16','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'BuildingId','member':'17','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'8','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'9','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'11','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'UnitId','member':'12','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'10','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'role':'cursor.*.p16','reason':'Inspection-only: action badge is too small; intended cursor sizes begin at 24 pixels; no runtime definitions.'},
                                       {'role':'command.patrol','reason':'Legacy icon role exists; no implemented patrol submission; source-only, no texture registration.'}],

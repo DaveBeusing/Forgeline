@@ -90,6 +90,7 @@ internal static class MatchPersistenceValidation
                     (!command.Patrol || command.QueueKind == QueuedOrderKind.Move) &&
                     (command.QueueKind != QueuedOrderKind.Attack || command.TargetEntity.IsValid), "Invalid queued order command.");
             Require(command.Shape is not { Transport: not TransportOrder.None } || payloadSchema >= 20, "Orders for squads in vehicles need a newer payload version.");
+            Require(command.Shape is not { Reinforce: true } || payloadSchema >= 21, "Orders to reinforce squads need a newer payload version.");
             if (command.Shape is { } shape)
                 Require(payloadSchema >= 13 && shape.IsValid && (command.Kind == ReplayCommandKind.Movement ||
                     command.Kind == ReplayCommandKind.QueuedOrders && command.QueueKind == QueuedOrderKind.Move && !command.Patrol),

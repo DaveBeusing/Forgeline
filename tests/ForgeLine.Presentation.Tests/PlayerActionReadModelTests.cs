@@ -607,13 +607,24 @@ public sealed class PlayerActionReadModelTests
                 snapshot.PlayerActions?.Tactical);
         Assert.Equal(1, tactical.SuppressedCount);
         Assert.Equal(0, tactical.PinnedCount);
-        Assert.Equal(1, tactical.RepairingCount);
+        // Soldiers get treatment instead of repairs.
+        Assert.Equal(0, tactical.RepairingCount);
         Assert.Equal(
             RetreatRecoveryReason.RepairAndSupply,
             tactical.RetreatReason);
         Assert.Equal(
             scenario.GetBase(new ForgeLine.Game.PlayerId(1)).CommandCore,
             tactical.RetreatProvider);
+
+        // Repairs are for combat vehicles, so the truck counts as one here.
+        scenario.Simulation.Entities.SetComponent(cargoTruck, new ControllableEntity(new ForgeLine.Game.PlayerId(1), ControllableEntityCategory.Unit));
+        scenario.Simulation.Entities.SetComponent(cargoTruck, scenario.Simulation.Entities.GetComponent<WorldTransform>(engineer));
+        HealthState truckHealth = scenario.Simulation.Entities.GetComponent<HealthState>(cargoTruck);
+        scenario.Simulation.Entities.SetComponent(cargoTruck, new HealthState(truckHealth.Maximum - 20.0, truckHealth.Maximum));
+        interaction.SetSelection([cargoTruck]);
+        scenario.Simulation.AdvanceOneTick();
+        Assert.True(buffer.TryReadLatest(out snapshot));
+        Assert.Equal(1, Assert.IsType<PlayerTacticalActionReadModel>(snapshot.PlayerActions?.Tactical).RepairingCount);
 
         interaction.SetSelection(
             [scenario.GetBase(new ForgeLine.Game.PlayerId(1)).CommandCore, engineer]);

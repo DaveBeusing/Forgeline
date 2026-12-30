@@ -48,6 +48,7 @@ public static class BuildingIds
     public static readonly BuildingId Trench = new(14);
     public static readonly BuildingId BarrierWall = new(15);
     public static readonly BuildingId WeaponPosition = new(16);
+    public static readonly BuildingId AidStation = new(17);
 }
 
 public enum BuildingOrientation : byte
@@ -225,6 +226,9 @@ public sealed record BuildingDefinition
     public int RadarUpdateIntervalTicks { get; init; } = 4;
 
     public FortificationKind Fortification { get; init; }
+
+    /// <summary>Own combat troops nearby are enough to build it. It does not need a building area.</summary>
+    public bool StandsInField { get; init; }
 
     public WeaponId WeaponId { get; init; }
 
@@ -850,6 +854,26 @@ public static class InitialBuildingDefinitions
                     AmmunitionCapacity = 120.0,
                     InitialAmmunition = 40.0,
                     VisualSensorRangeMeters = 180.0f
+                },
+                new BuildingDefinition
+                {
+                    Id = BuildingIds.AidStation,
+                    MaximumHealth = 350.0,
+                    Key = "building.aid_station",
+                    DisplayName = "Aid Station",
+                    VisualId = 117,
+                    Footprint = new BuildingFootprint(12.0f, 9.0f, 4.0f),
+                    LoadingDock = new(new Vector3(0, -4.0f * 0.5f, 9.0f * 0.5f + 4.5f), Vector3.UnitX, 12),
+                    ConstructionTicks = 240,
+                    Costs =
+                    [
+                        new BuildingResourceCost(ResourceIds.Steel, 50.0),
+                        new BuildingResourceCost(ResourceIds.Electronics, 15.0)
+                    ],
+                    MaximumSlopeDegrees = 15.0f,
+                    StandsInField = true,
+                    Capabilities = BuildingCapability.Storage,
+                    StorageCapacity = 200.0
                 }
             ]);
     }

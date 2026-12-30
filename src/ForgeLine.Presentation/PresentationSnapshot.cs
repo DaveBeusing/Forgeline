@@ -158,6 +158,8 @@ public sealed class PresentationSnapshot
 
     public TransportSnapshot Transports { get; init; } = TransportSnapshot.Empty;
 
+    public CareSnapshot Care { get; init; } = CareSnapshot.Empty;
+
     public VfxPresentationMetrics VfxMetrics { get; }
 
     public DecalPresentationMetrics DecalMetrics { get; init; }

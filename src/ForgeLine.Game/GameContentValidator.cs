@@ -41,7 +41,8 @@ public static class GameContentValidator
         BuildingIds.Radar,
         BuildingIds.Trench,
         BuildingIds.BarrierWall,
-        BuildingIds.WeaponPosition
+        BuildingIds.WeaponPosition,
+        BuildingIds.AidStation
     ];
 
     private static readonly UnitId[] RequiredDirectorateUnits =
@@ -52,6 +53,7 @@ public static class GameContentValidator
         UnitIds.AntiTankTeam,
         UnitIds.MortarTeam,
         UnitIds.InfantryFightingVehicle,
+        UnitIds.FieldMedic,
         UnitIds.ScoutVehicle,
         UnitIds.MainBattleTank,
         UnitIds.MobileArtillery,

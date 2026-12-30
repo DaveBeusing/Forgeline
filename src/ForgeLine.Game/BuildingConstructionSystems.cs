@@ -678,7 +678,7 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
                 definition.Capabilities.HasFlag(BuildingCapability.Extraction) &&
                 site.ExtractedResourceId.IsSpecified
                     ? new[] { site.ExtractedResourceId }
-                    : null;
+                    : site.BuildingId == BuildingIds.AidStation ? [ResourceIds.Steel, ResourceIds.Electronics] : null;
 
             InventoryId inventoryId =
                 _inventories.CreateInventory(
@@ -702,6 +702,14 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
                 entities.AddComponent(
                     entity,
                     new LogisticsHub(inventoryId, owner));
+            }
+
+            if (site.BuildingId == BuildingIds.AidStation)
+            {
+                entities.AddComponent(entity, new TreatmentProvider(site.Owner, FieldMedicineRules.BuildingRangeMeters));
+                entities.AddComponent(entity, new ReinforcementProvider(inventoryId, site.Owner, FieldMedicineRules.BuildingRangeMeters));
+                CreateSupplyStockPolicy(entities, entity, ResourceIds.Steel, desiredMinimum: 40, desiredTarget: 80, desiredMaximum: 120);
+                CreateSupplyStockPolicy(entities, entity, ResourceIds.Electronics, desiredMinimum: 15, desiredTarget: 30, desiredMaximum: 45);
             }
 
             if (site.BuildingId == BuildingIds.SupplyDepot)
@@ -786,6 +794,8 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
                     site.Owner,
                     definition.UnitSpawnOffset,
                     activatedAtTick));
+            if (definition.UnitProductionCapabilities.HasFlag(UnitProductionCapability.Infantry))
+                entities.AddComponent(entity, new ReinforcementProvider(inputInventory, site.Owner, FieldMedicineRules.BuildingRangeMeters));
         }
 
         if (definition.Capabilities.HasFlag(BuildingCapability.Radar))

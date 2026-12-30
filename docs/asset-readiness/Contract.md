@@ -86,7 +86,7 @@ Recheck these source anchors whenever the renderer changes:
 | Native scene texture residency | Existing 64 MiB peak-texture gate; a different metric from container file lengths |
 | Prepared payloads | `AssetResidency/PreparedAssetSet.cs`: 16 MiB per container, 320 MiB admitted payloads |
 | Pinned mesh and texture mips | `AssetResidency/ResidentAssetStore.cs`: 224 MiB per device/catalog/profile; separate skin/clip bounds |
-| Skin / clip caches | 8 skins / 32 MiB, 128 clips / 16 MiB |
+| Skin / clip caches | 24 skins / 32 MiB, 320 clips / 32 MiB |
 | LOD hysteresis | `ScreenSpaceLod.cs`: 12%; retain asset-specific selection thresholds and world High/Reduced conventions |
 
 These are independent existing limits. Their sum is not measured process VRAM.
