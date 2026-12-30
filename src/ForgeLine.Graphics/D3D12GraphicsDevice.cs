@@ -283,7 +283,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 Particles = new(_particleDepth, _particleGpuFence, _particleGpu, _particleDepth ? 1 : 0),
                 Frame = new GraphicsFrameDiagnostics(
                     new GraphicsFramePlan(_surfaceLifecycle.Width, _surfaceLifecycle.Height, _configuration.BufferCount, _sceneOutput.Enabled, _directionalShadows.Resolution, _atmosphere.Enabled || _particleDepth, _sceneOutput.ResolutionScale,
-                        Math.Max(1, _directionalShadows.CascadeCount), _ambientOcclusion.Enabled, TemporalAntialiasing, halfSmoke: _sceneOutput.Enabled && _particleDepth, enlarges: EnlargesOverTime),
+                        Math.Max(1, _directionalShadows.CascadeCount), _ambientOcclusion.Enabled, TemporalAntialiasing, halfSmoke: _sceneOutput.Enabled && _particleDepth, enlarges: EnlargesOverTime, contactShadows: _ambientOcclusion.ContactShadows),
                     _cpuTimingSubmission, _worldCpuMilliseconds, _overlayCpuMilliseconds,
                     _gpuTimingFence, _worldGpuMilliseconds, _overlayGpuMilliseconds)
                 {

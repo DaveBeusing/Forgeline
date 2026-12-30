@@ -137,7 +137,7 @@ class OwnershipTests(unittest.TestCase):
 
     def test_changes_of_the_pipeline_description_are_rejected(self):
         source=(ROOT/'src/ForgeLine.Presentation/InstanceMaterialPipeline.cs').read_text(encoding='utf-8-sig')
-        for old,new in (('ShaderConstantCount + 5','ShaderConstantCount + 6'),('GraphicsCullMode.Clockwise','GraphicsCullMode.None'),
+        for old,new in (('ShaderConstantCount + 6','ShaderConstantCount + 7'),('GraphicsCullMode.Clockwise','GraphicsCullMode.None'),
             ('DepthEnabled =\n                    true','DepthEnabled =\n                    false')):
             with self.subTest(mutation=old):
                 self.assertIn(old,source)

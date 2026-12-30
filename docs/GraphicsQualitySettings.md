@@ -13,6 +13,8 @@ The client defaults to Medium. Settings offers Low, Medium, High and Ultra, with
 
 From High on, water and puddles also [mirror what the picture shows around them](adr/LightAndReflectionsOfTheSky.md). This has no switch of its own.
 
+**Surface detail** also controls the [fine surfaces, dust and damage](adr/FineSurfaces.md) of units and buildings near the camera. With ambient occlusion from High on come short shadows below wheels, hatches and grass, which the shadow maps are too coarse for.
+
 All presets default to 100% world resolution. Ultra retains more object detail; it shares the bounded High shadow/AA/occlusion resources and allows twice as many particles. It does not enable additional effects. Vegetation motion controls wind animation, not vegetation visibility or gameplay coverage.
 
 <details>

@@ -21,7 +21,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Navigation design and diagnostics](#navigation-design-and-diagnostics) | 13 |
 | [Rendering lanes and source-bound records](#rendering-lanes-and-source-bound-records) | 53 |
 | [Qualification archives and integration records](#qualification-archives-and-integration-records) | 23 |
-| [Architecture decisions](#architecture-decisions) | 76 |
+| [Architecture decisions](#architecture-decisions) | 77 |
 | [Implementation plans](#implementation-plans) | 9 |
 | [Asset-source instructions](#asset-source-instructions) | 13 |
 | [Tooling and build documentation](#tooling-and-build-documentation) | 6 |
@@ -507,6 +507,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Conservative snapshot culling and spatial reconstruction](adr/ConservativeSnapshotCullingAndSpatialReconstruction.md) | Decision | `docs/adr/ConservativeSnapshotCullingAndSpatialReconstruction.md` |
 | [Copied contextual information and local tooltip preferences](adr/CopiedContextualInformation.md) | Decision | `docs/adr/CopiedContextualInformation.md` |
 | [Dense smoke](adr/DenseSmoke.md) | Decision | `docs/adr/DenseSmoke.md` |
+| [Fine surfaces, contact shadows and calm highlights](adr/FineSurfaces.md) | Decision | `docs/adr/FineSurfaces.md` |
 | [Finish of the picture](adr/FinishOfThePicture.md) | Decision | `docs/adr/FinishOfThePicture.md` |
 | [Light in the air](adr/LightInTheAir.md) | Decision | `docs/adr/LightInTheAir.md` |
 | [Clouds and wind](adr/CloudsAndWind.md) | Decision | `docs/adr/CloudsAndWind.md` |

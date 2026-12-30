@@ -27,6 +27,9 @@ public sealed class GraphicsQualityPolicyTests
         Assert.Equal((quality != RenderQuality.Low, quality == RenderQuality.Low ? 0 : .5f), (profile.PostProcessing.InSteps, profile.PostProcessing.Glow));
         Assert.Equal(occlusion, profile.AmbientOcclusion.Quality);
         Assert.Equal(quality >= RenderQuality.High, profile.Reflections);
+        Assert.Equal(quality >= RenderQuality.High, profile.AmbientOcclusion.ContactShadows);
+        Assert.Equal(quality != RenderQuality.Low, profile.Environment.FineSurfaces);
+        Assert.False((settings with { SurfaceDetail = false }).Resolve(true, false, 1920, 1080, 3).Environment.FineSurfaces);
         Assert.Equal(settings, profile.RequestedSettings);
         Assert.Equal((ParticleQuality)((int)quality + 1), profile.Particles.Quality);
         Assert.InRange(profile.Particles.Capacity, 16_384, 262_144);

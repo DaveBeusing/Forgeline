@@ -167,7 +167,7 @@ public readonly record struct RenderQualitySettings
             {
                 LocalLights = linear && (input.LocalLights ?? true) && shadow != DirectionalShadowQuality.Disabled && selected != RenderQuality.Low
                     ? new(GraphicsLocalLightSettings.MaximumLights, selected == RenderQuality.Medium ? 4 : GraphicsLocalLightSettings.MaximumShadows) : default,
-                AmbientOcclusion = new(occlusion),
+                AmbientOcclusion = new(occlusion) { ContactShadows = occlusion != AmbientOcclusionQuality.Disabled && selected >= RenderQuality.High },
                 AirLight = air,
                 Reflections = linear && !software && selected >= RenderQuality.High,
                 ResolutionScale = linear ? input.ResolutionScale ?? 1 : 1,
@@ -182,7 +182,10 @@ public readonly record struct RenderQualitySettings
                 FallenSoldiers = input.FallenSoldiers ?? selected != RenderQuality.Low,
                 SoldierMotion = (input.SoldierMotion ?? selected != RenderQuality.Low) && (!limited || selected != RenderQuality.Low),
                 RequestedSettings = input,
-                Environment = limited && selected == RenderQuality.Low ? input.Environment with { CloudCover = 0, Wetness = 0 } : input.Environment,
+                Environment = (limited && selected == RenderQuality.Low ? input.Environment with { CloudCover = 0, Wetness = 0 } : input.Environment) with
+                {
+                    FineSurfaces = (input.SurfaceDetail ?? selected != RenderQuality.Low) && (!limited || selected != RenderQuality.Low)
+                },
                 Vegetation = input.Vegetation, TerrainResidency = input.TerrainResidency
             };
         }
