@@ -81,7 +81,8 @@ public sealed class AirDisplayTests
         var terrain = new Hill();
         static Vector3 At(float x, float z, float height) => new(x, Hill.Height(x) + height, z);
         Vector3 unit = At(900, 760, 60), heard = At(2000, 2000, 60);
-        var draw = new DebugDraw { Enabled = true };
+        var draw = new DebugDraw();
+        draw.Enabled = false;
 
         AirGroundMarks.Draw(draw, World([Unit(1, unit, Local), Flying(2, unit, Foreign)]),
             1, terrain, Local, new());
@@ -96,8 +97,10 @@ public sealed class AirDisplayTests
         Assert.DoesNotContain(draw.Lines.ToArray(), line => MathF.Abs(line.Start.Y - line.End.Y) > 1);
 
         draw.Clear();
+        draw.Enabled = false;
         AirGroundMarks.Draw(draw, World([Unit(1, unit, Local)]), 1, terrain, Local, new());
         Assert.Empty(draw.Lines.ToArray());
+        Assert.False(draw.Enabled);
     }
 
     [Theory]

@@ -30,6 +30,8 @@ public static class AirGroundMarks
             ref readonly InstanceCore core = ref snapshot.GetCore(index);
             if (!core.UnitFeature.IsAirborne || core.UnitFeature.IsWreck) continue;
             RenderInstance instance = world.GetInterpolatedInstance(index, interpolationAlpha);
+            // The client switches the lines off while nothing is selected. A unit in the air always has its mark.
+            draw.Enabled = true;
             Vector4 color = instance.Selectable.Owner == player ? friendly : enemy;
             Vector3 position = instance.Transform.Position, ground = OnGround(terrain, position);
             if (position.Y > ground.Y) draw.Line(ground, position, color);
@@ -41,6 +43,7 @@ public static class AirGroundMarks
         {
             IntelligenceContact contact = intelligence.Contacts[index];
             if (!contact.IsAir || contact.IsCurrent && contact.State != IntelligenceState.Detected) continue;
+            draw.Enabled = true;
             Vector4 color = contact.IsCurrent ? enemy : enemy with { W = enemy.W * .5f };
             // A contact has a rough place and no known height, so there is no line that would claim more.
             draw.Circle(OnGround(terrain, contact.LastKnownPosition), contact.IsHeard ? HeardRadiusMeters : MarkRadiusMeters, color);
