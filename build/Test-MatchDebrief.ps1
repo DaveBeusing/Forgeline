@@ -20,7 +20,7 @@ $repeat = Join-Path $destination "repeat.json"
 Invoke-DebriefContract @('--scenario','central-divide','--profile','validation','--ticks','12','--seed','7511','--debrief-output',$first)
 Invoke-DebriefContract @('--scenario','central-divide','--profile','validation','--ticks','12','--seed','7511','--debrief-output',$repeat)
 $report = Get-Content -LiteralPath $first -Raw | ConvertFrom-Json -Depth 8
-if ($report.SchemaVersion -ne 1 -or $report.Player -ne 1 -or $report.Outcome -ne 0 -or $null -ne $report.ResultAtTick -or $report.Events.Count -gt 128) { throw "Invalid incomplete player report." }
+if ($report.SchemaVersion -ne 2 -or $report.Player -ne 1 -or $report.Outcome -ne 0 -or $null -ne $report.ResultAtTick -or $report.Events.Count -gt 128) { throw "Invalid incomplete player report." }
 if ((Get-FileHash -LiteralPath $first).Hash -ne (Get-FileHash -LiteralPath $repeat).Hash) { throw "Repeated seeded summaries differ." }
 $text = Get-Content -LiteralPath $first -Raw
 foreach ($forbidden in @('Actor','Target','OrderIdentity','Position','Debug','Metrics','Opponent')) {
