@@ -48,7 +48,6 @@ internal static class PlayerActionDockHudModel
         PlayerActionPanelMode.Production when actions?.Production is { } plant && index < plant.QueueRecipes.Count => plant.QueueRecipes[index].Inputs,
         PlayerActionPanelMode.UnitProduction when actions?.UnitProduction is { } factory && index < factory.Units.Count => factory.Units[index].Costs,
         PlayerActionPanelMode.Technology when index < actions?.Technology.Count => actions.Technology[index].Costs,
-        40 => "Hunt",
         _ => null
     };
 

@@ -3373,6 +3373,11 @@
       "sha256": "45671260a5da1a3cdec4c9497e80c60dddbc5878e4d688c2bc2210a5553614ba"
     },
     {
+      "id": "ui.symbol.directorate.order_hunt.p48",
+      "source": "symbols/order_hunt_48.png",
+      "sha256": "c062da15fbff1483c8125f56a374b136ce3ddf4c9cc7671f7ed22fa8fe21d678"
+    },
+    {
       "id": "ui.symbol.directorate.order_jam.p48",
       "source": "symbols/order_jam_48.png",
       "sha256": "6742460831c906fb1dec3b2a8676e429cd4cf6f57fa3fafeb54273e2ac7dc007"
@@ -4528,6 +4533,11 @@
       "sha256": "ba7c3d641b5daa1e6c861922fccf4192d0d1184f6852b93f9055670daf9e538c"
     },
     {
+      "id": "ui.symbol.directorate.order_hunt.p32",
+      "source": "symbols/order_hunt_32.png",
+      "sha256": "ca30d2ab8c81326f172e9938862d455e015231457bd2eff75f29c7f042cd2194"
+    },
+    {
       "id": "ui.symbol.directorate.order_jam.p32",
       "source": "symbols/order_jam_32.png",
       "sha256": "e130b519a6316747208885690865f087451d6201565963eb704df15127449280"
@@ -5681,6 +5691,11 @@
       "id": "ui.symbol.directorate.order_hold_for_air.p24",
       "source": "symbols/order_hold_for_air_24.png",
       "sha256": "9196bab22c2b36e96f8eb35817aea62f2496c6f815d42b2b937923154b237786"
+    },
+    {
+      "id": "ui.symbol.directorate.order_hunt.p24",
+      "source": "symbols/order_hunt_24.png",
+      "sha256": "3ef1c296ce0423b08c9556036cf75caa0243d958484c1f781db55f27c48e3e9d"
     },
     {
       "id": "ui.symbol.directorate.order_jam.p24",
