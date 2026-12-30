@@ -110,7 +110,7 @@ public static class AirLiftRules
         return entities.HasComponent<LiftOrder>(unit);
     }
 
-    internal static TransportOrder OrderOf(LiftTask task) => task switch
+    public static TransportOrder OrderOf(LiftTask task) => task switch
     {
         LiftTask.Rope => TransportOrder.Rope,
         LiftTask.PickUp => TransportOrder.PickUp,

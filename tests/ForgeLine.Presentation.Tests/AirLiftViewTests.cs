@@ -113,6 +113,21 @@ public sealed class AirLiftViewTests
         Assert.Equal(0, scene.Find(lifter)?.UnitFeature.RopeMeters ?? 0);
     }
 
+    [Theory]
+    [InlineData(VisualReferenceSceneKind.HelicopterLanding, 2)]
+    [InlineData(VisualReferenceSceneKind.HelicopterRopes, 2)]
+    [InlineData(VisualReferenceSceneKind.HelicopterPlaces, 3)]
+    public void ScenesShowTheOrdersOfAMatch(VisualReferenceSceneKind kind, int helicopters)
+    {
+        VisualReferenceScene scene = VisualReferenceScene.Create(kind, CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create()));
+        RenderInstance[] flyers = [.. scene.Snapshot.Instances.ToArray().Where(static item => item.UnitFeature.Unit == UnitIds.TransportHelicopter)];
+        Assert.Equal(helicopters, flyers.Length);
+        Assert.All(flyers, item => Assert.Equal(kind == VisualReferenceSceneKind.HelicopterRopes, item.UnitFeature.RopeMeters > 20));
+        SquadSoldiers[] squads = [.. scene.Snapshot.Instances.ToArray().Select(static item => item.MechanicalPose.Infantry.Soldiers).OfType<SquadSoldiers>()];
+        Assert.Equal(kind == VisualReferenceSceneKind.HelicopterRopes, squads.Any(static squad => squad.OnRopes));
+        Assert.Equal(kind == VisualReferenceSceneKind.HelicopterPlaces, scene.Overlay is not null);
+    }
+
     [Fact]
     public void FlaresOfAnAircraftAreSeenOnce()
     {
