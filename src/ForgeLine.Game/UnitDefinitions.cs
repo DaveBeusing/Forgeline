@@ -111,6 +111,10 @@ public sealed record UnitDefinition
 
     public required GroundMovement Movement { get; init; }
 
+    /// <summary>Only for units that fly. Left out of the content identity while no unit does.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AirMovement? Flight { get; init; }
+
     public required Vector3 VisualScale { get; init; }
 
     public required uint VisualId { get; init; }
