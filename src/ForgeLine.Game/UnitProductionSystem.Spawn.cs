@@ -19,7 +19,7 @@ public sealed partial class UnitProductionSystem
         {
             if (bounds.Count == 4096) return false;
             var presence = entities.GetComponent<SpatialPresence>(entity);
-            if (presence.Metadata.Mobility == SpatialMobility.Passable) continue;
+            if (presence.Metadata.Mobility is SpatialMobility.Passable or SpatialMobility.Airborne) continue;
             var occupant = entities.GetComponent<WorldTransform>(entity);
             // Mobile extents are stored in the vehicle's own axes. A truck passing sideways
             // reaches further than its unrotated box, and overlapping vehicles never separate.

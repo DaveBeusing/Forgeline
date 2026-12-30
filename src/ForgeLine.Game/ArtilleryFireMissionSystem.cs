@@ -100,6 +100,9 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
     private double _totalAmmunitionConsumed;
     private double _totalAreaDamageQueued;
 
+    /// <summary>Roofs that shells can come down on. Null when they always reach the ground.</summary>
+    public SolidObstacleSet? Obstacles { get; init; }
+
     public ArtilleryFireMissionSystem(
         ArtilleryWeaponCatalog weapons,
         InventoryStore inventories,
@@ -389,6 +392,7 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
             {
                 dispersedTarget.Y = impactHeight;
             }
+            dispersedTarget = OnRoof(dispersedTarget);
 
             SpawnProjectile(
                 context,
@@ -457,6 +461,8 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
 
             if (context.Tick >= state.ImpactTick)
             {
+                if (Obstacles is { IsEmpty: false })
+                    state = state with { TargetPosition = OnRoof(state.TargetPosition) };
                 WorldTransform transform =
                     context.Entities.GetComponent<WorldTransform>(
                         projectile);
@@ -533,6 +539,15 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
                     Position = position
                 });
         }
+    }
+
+    // Shells fly over everything on their way and burst on the roof that stands where they come down.
+    private Vector3 OnRoof(Vector3 target)
+    {
+        if (Obstacles is not { IsEmpty: false }) return target;
+        if (_terrain.TrySampleHeight(target.X, target.Z, out float ground)) target.Y = ground;
+        if (Obstacles.TryRoof(target.X, target.Z, out float roof) && roof > target.Y) target.Y = roof;
+        return target;
     }
 
     private void SpawnProjectile(
@@ -649,7 +664,9 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
                 health.IsDepleted ||
                 !context.Entities.TryGetComponent(
                     target,
-                    out WorldTransform transform))
+                    out WorldTransform transform) ||
+                // Shells burst on the ground, below everything that flies.
+                context.Entities.TryGetComponent(target, out AirMovementState flight) && flight.IsAirborne)
             {
                 continue;
             }

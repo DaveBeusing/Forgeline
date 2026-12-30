@@ -404,7 +404,9 @@ public sealed class MatchRuntime : IDisposable
         var tacticalAreas = battlefield.TacticalAreas;
         var cover = new CoverMap(tacticalAreas);
         var smokeScreens = new SmokeScreenSet();
-        var visualOcclusion = new VisualOcclusionPolicy(terrain, tacticalAreas, smokeScreens);
+        var obstacles = new SolidObstacleSet();
+        var solidObstacles = new SolidObstacleSystem(obstacles, battlefield, terrain, settlementBuildings);
+        var visualOcclusion = new VisualOcclusionPolicy(terrain, tacticalAreas, smokeScreens, obstacles);
         var battlefieldIntelligence =
             new BattlefieldIntelligenceSystem(
                 intelligence,
@@ -515,7 +517,9 @@ public sealed class MatchRuntime : IDisposable
             new CombatRuntime();
         var terrainLineOfFire =
             new TerrainLineOfFirePolicy(
-                terrain);
+                terrain,
+                solid: obstacles,
+                entities: simulation.Entities);
         var targetAcquisition =
             new TargetAcquisitionSystem(
                 weapons,
@@ -534,7 +538,10 @@ public sealed class MatchRuntime : IDisposable
                 spatialIndex,
                 intelligenceAvailability,
                 terrainLineOfFire,
-                terrain);
+                terrain)
+            {
+                Obstacles = obstacles
+            };
         var artillery =
             new ArtilleryFireMissionSystem(
                 artilleryWeapons,
@@ -544,6 +551,7 @@ public sealed class MatchRuntime : IDisposable
                 terrain,
                 spatialIndex)
             {
+                Obstacles = obstacles,
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture
             };
@@ -606,6 +614,7 @@ public sealed class MatchRuntime : IDisposable
                 intelligenceAvailability,
                 terrainLineOfFire)
             {
+                Obstacles = obstacles,
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture
             };
@@ -684,12 +693,14 @@ public sealed class MatchRuntime : IDisposable
             suppression,
             automaticResupply,
             new FieldCoverSystem(cover),
+            solidObstacles,
             infantryCover,
             new SmokeSystem(smokeScreens),
             formationMovement,
             cargoConvoys,
             navigation,
             groundMovement,
+            new AirMovementSystem(terrain, inventories),
             new SpatialIndexSystem(
                 spatialSynchronizer),
             battlefieldIntelligence,
@@ -781,6 +792,7 @@ public sealed class MatchRuntime : IDisposable
         services.ConveyorFlow = conveyorFlow;
         services.InfantryCover = infantryCover;
         services.Cover = cover;
+        services.Obstacles = obstacles;
 
         var runtime = new MatchRuntime(
             runtimeSettings,

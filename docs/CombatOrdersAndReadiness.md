@@ -146,6 +146,7 @@ If the target is legitimate:
 
 - inside weapon range and permitted by `FirePolicyState`: stop and engage;
 - outside weapon range but inside the pursuit leash: issue a normal `MovementOrder` toward the current legitimate position;
+- hidden by a [house](CoverAndVisualOcclusion.md#houses-rocks-and-buildings): drive to the place where the own side identified the target last, within the same leash;
 - outside the pursuit leash: hold;
 - no longer identified: clear the exact target and wait for legitimate intelligence.
 
