@@ -949,7 +949,7 @@ public static class DirectorateContent
             VisualSensorRangeMeters = 220.0f,
             RadarDetectionRangeMeters = 500.0f,
             RadarIdentificationRangeMeters = 400.0f,
-            RadarUpdateIntervalTicks = 2,
+            RadarUpdateIntervalTicks = 1,
             RadarSeesOnlyAir = true,
             FuelCapacity = 140.0,
             AmmunitionCapacity = 240.0,

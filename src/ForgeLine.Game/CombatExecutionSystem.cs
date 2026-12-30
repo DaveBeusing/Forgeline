@@ -367,7 +367,9 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 definition.AmmunitionPerShot);
 
             bool inFlight = context.Entities.TryGetComponent(target, out AirMovementState air) && air.IsAirborne;
-            Vector3 flight = inFlight ? air.Velocity : Vector3.Zero;
+            Vector3 flight = inFlight
+                ? air.Velocity
+                : Vector3.Zero;
 
             if (definition.DeliveryModel == WeaponDeliveryModel.Hitscan && inFlight &&
                 definition.AirAccuracy is { } accuracy && !accuracy.Hits(entity, target, context.Tick, delta, flight, FirePolicyRules.ClassOf(context.Entities, target)))

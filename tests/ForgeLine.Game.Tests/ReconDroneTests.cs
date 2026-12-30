@@ -262,6 +262,23 @@ public sealed class ReconDroneTests
         Assert.InRange(flak, 0, 1.5);
     }
 
+    /// <summary>Nobody can see the small drone from there, so the gun depends on the radar in every tick.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void AFlakTankHitsADroneThatOnlyItsRadarFinds(int late)
+    {
+        var land = new Land(fight: true);
+        land.Run(late);
+        EntityId flak = land.Add(UnitIds.FlakTank, Home, Red);
+        EntityId drone = land.Add(UnitIds.ReconDrone, Home + new Vector3(280, 0, 0), Blue);
+        land.Shift(drone, Vector3.UnitY * 50);
+        land.Entities.SetComponent(drone, AirMovementState.At(land.Position(drone)));
+        for (int tick = 0; tick < 15 * Second && land.Entities.IsAlive(drone); tick++) land.Run(1);
+        Assert.False(land.Entities.IsAlive(drone));
+        Assert.True(land.Entities.IsAlive(flak));
+    }
+
     private static double SecondsToShootDown(UnitId shooter, int seed)
     {
         var land = new Land(fight: true);
