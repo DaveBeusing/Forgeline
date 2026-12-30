@@ -22,8 +22,8 @@ public sealed class ContextCursorTests
     [InlineData(TacticalTargetingMode.Attack, RtsCursorKind.Attack)]
     [InlineData(TacticalTargetingMode.AttackMove, RtsCursorKind.AttackMove)]
     [InlineData(TacticalTargetingMode.Retreat, RtsCursorKind.Move)]
-    [InlineData(TacticalTargetingMode.FireMission, RtsCursorKind.Attack)]
-    [InlineData(TacticalTargetingMode.SuppressArea, RtsCursorKind.Attack)]
+    [InlineData(TacticalTargetingMode.FireMission, RtsCursorKind.AreaFire)]
+    [InlineData(TacticalTargetingMode.SuppressArea, RtsCursorKind.AreaFire)]
     public void SupportedTargetingUsesItsValidatedModeAndUiCaptureAlwaysWins(TacticalTargetingMode mode, RtsCursorKind expected)
     {
         var context = new RtsCursorContext(true, false, false, false, false, mode, true, false, true);

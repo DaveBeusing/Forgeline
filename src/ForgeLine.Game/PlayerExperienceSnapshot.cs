@@ -684,7 +684,7 @@ public static class PlayerExperienceSnapshotFactory
                 units,
                 buildings);
         if(ownedCount==1 && entities.TryGetComponent(primary,out ConveyorPiece conveyor))
-            displayName="Conveyor / "+ConveyorGeometry.Slug(conveyor.Placement.Module);
+            displayName="Conveyor / "+ConveyorGeometry.Name(conveyor.Placement.Module);
         bool hasSingleEntityDetails =
             ownedCount == 1;
 
