@@ -46,6 +46,11 @@ public interface IGraphicsCommandContext
     // Follows the shadow pass and precedes all world draws. Without a call the frame has no local lights.
     void SetLocalLights(GraphicsLocalLightFrame frame) => throw new NotSupportedException();
 
+    /// <summary>True if this frame has shadows that clouds can add to.</summary>
+    bool ReceivesClouds => false;
+    // Follows the shadow pass and precedes lit air and all world draws. Without a call the sky is open.
+    void SetClouds(in GraphicsCloudFrame clouds) => throw new NotSupportedException();
+
     /// <summary>True if this frame can show light in the air.</summary>
     bool LightsAir => false;
     // Follows the local lights and precedes all world draws. Without a call the frame only has the plain haze.

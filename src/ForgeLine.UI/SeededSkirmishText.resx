@@ -13,6 +13,11 @@
 <data name="Industrial" xml:space="preserve"><value>INDUSTRY</value></data>
 <data name="Temperate" xml:space="preserve"><value>NATURE</value></data>
 <data name="Sparse" xml:space="preserve"><value>NATURE / SPARSE</value></data>
+<data name="Climate" xml:space="preserve"><value>CLIMATE</value></data>
+<data name="Summer" xml:space="preserve"><value>SUMMER</value></data>
+<data name="Winter" xml:space="preserve"><value>WINTER</value></data>
+<data name="Autumn" xml:space="preserve"><value>AUTUMN</value></data>
+<data name="Desert" xml:space="preserve"><value>DESERT</value></data>
 <data name="Daylight" xml:space="preserve"><value>TIME OF DAY</value></data>
 <data name="ClearDay" xml:space="preserve"><value>CLEAR DAY</value></data>
 <data name="Overcast" xml:space="preserve"><value>OVERCAST</value></data>
