@@ -9,7 +9,7 @@ explicit development fallback remains available to legacy direct material caller
 
 CPU reads, integrity checks and typed payload decoding run in bounded startup steps (up to sixteen
 assets, 4 MiB and four milliseconds between assets), before the first rendered frame. One bounded
-asset may exceed a step; sealed containers above 24 MiB and total encoded payload above 416 MiB
+asset may exceed a step; sealed containers above 24 MiB and total encoded payload above 480 MiB
 are rejected. Startup drains required steps synchronously rather than blocking a frame on Task
 Wait/Result. There is no background GPU work or asynchronous result that can outlive its owner.
 Cancellation is checked at every publication boundary. No unsupported worker integration is claimed.

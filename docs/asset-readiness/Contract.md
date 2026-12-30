@@ -84,7 +84,7 @@ Recheck these source anchors whenever the renderer changes:
 | Shared surface runtime maps | `ProductionSurfaceMasters.md`: 2048 Base Color / 1024 Normal / 512 ORM, BC7 full mips; 7,323,648 logical texture bytes |
 | Gameplay compiled textures | Existing window qualification: 56 MiB container gate, with its existing explicit splash exclusions |
 | Native scene texture residency | Existing 64 MiB peak-texture gate; a different metric from container file lengths |
-| Prepared payloads | `AssetResidency/PreparedAssetSet.cs`: 24 MiB per container, 416 MiB admitted payloads |
+| Prepared payloads | `AssetResidency/PreparedAssetSet.cs`: 24 MiB per container, 480 MiB admitted payloads |
 | Pinned mesh and texture mips | `AssetResidency/ResidentAssetStore.cs`: 384 MiB per device/catalog/profile; separate skin/clip bounds |
 | Skin / clip caches | 32 skins / 32 MiB, 448 clips / 32 MiB |
 | LOD hysteresis | `ScreenSpaceLod.cs`: 12%; retain asset-specific selection thresholds and world High/Reduced conventions |
