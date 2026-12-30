@@ -287,7 +287,7 @@ The normal gameplay profile keeps the product-facing starting stock, default str
 
 ## Current Limitations
 
-The first opponent deliberately does not include build-order search or economic optimization, opponent modeling, personalities, diplomacy, doctrine variants, learned behavior, dynamic difficulty, deception planning, advanced multi-front force allocation, persistent named task forces across strategic replans, predictive artillery against stale contacts, or campaign scripting.
+The first opponent deliberately does not include build-order search or economic optimization, opponent modeling, diplomacy, doctrine variants, learned behavior, dynamic difficulty, deception planning, advanced multi-front force allocation, persistent named task forces across strategic replans, predictive artillery against stale contacts, or campaign scripting.
 
 These are future strategy-layer capabilities and must preserve the same knowledge and authority boundaries if added.
 
