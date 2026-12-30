@@ -11,9 +11,9 @@ internal readonly record struct AssetResidencyProgress(long Generation, AssetRes
 /// <summary>Bounded startup work. No device calls, tasks, or source-format decoding.</summary>
 internal sealed class PreparedAssetSet
 {
-    // The catalog with damaged buildings and view cards measured 255,689,939 serialized payload bytes; the units added since need a few more MiB.
+    // The catalog up to the recon team measured 293,438,192 serialized payload bytes. A squad with its skin adds about 4 to 7 MiB.
     // This bounds startup decoding; it is separate from pinned GPU residency and reference frame/memory budgets.
-    internal const long MaximumPayloadBytes = 272 * 1024 * 1024;
+    internal const long MaximumPayloadBytes = 320 * 1024 * 1024;
     internal const long MaximumContainerBytes = 16 * 1024 * 1024;
     internal const long StepBytes = 4 * 1024 * 1024;
     internal static readonly TimeSpan StepTime = TimeSpan.FromMilliseconds(4);
