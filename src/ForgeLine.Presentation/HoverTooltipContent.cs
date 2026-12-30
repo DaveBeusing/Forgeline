@@ -120,6 +120,8 @@ internal static class HoverTooltipResolver
         }
         foreach (CarrierView carrier in snapshot.Transports.Carriers)
             if (carrier.Vehicle == world.Entity) explanation = TransportText.Places(carrier.Inside, carrier.Expected, carrier.Capacity) + (explanation.Length > 0 ? ". " + explanation : "");
+        foreach (MissileRackView rack in snapshot.Racks.Vehicles)
+            if (rack.Vehicle == world.Entity) explanation = MissileRackText.Of(rack) + (explanation.Length > 0 ? ". " + explanation : "");
         foreach (ObstacleView obstacle in snapshot.Obstacles.Obstacles)
             if (obstacle.Entity == world.Entity) explanation = ObstacleText.Remaining(obstacle);
         if(world.Category==PlayerHoverCategory.Conveyor) explanation=world.Requirement;

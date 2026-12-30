@@ -291,6 +291,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.SelectedOrders = interaction.SelectedEntities.Count == 0 ? null
             : SelectedUnitOrderSnapshotFactory.Capture(context, extraction, interaction.SelectedEntities);
         frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
+        frame.Racks = MissileRackSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
         frame.Marks = TargetMarkSnapshot.Capture(extraction.Scenario.Intelligence, extraction.Player);
         frame.Care = CareSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Ranks = RankSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
@@ -408,6 +409,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             SelectedOrders = frame.SelectedOrders,
             FireStatus = frame.FireStatus,
             Transports = frame.Transports,
+            Racks = frame.Racks,
             Care = frame.Care,
             Marks = frame.Marks,
             Ranks = frame.Ranks,
@@ -1461,7 +1463,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         bool aims = entities.TryGetComponent(entity, out WeaponState weapon) && weapon.Target.IsValid && IsVisibleToViewer(entities, weapon.Target) ||
             TryReadGroundAim(entities, entity, out _, out _);
         return new(_vehicleGround, traits, Vector3.Abs(place.Scale), feature.AimYawRadians, feature.IsWreck,
-            traits.HasSpade && (aims || _mechanicalShots.Contains(entity)) || entities.TryGetComponent(entity, out TroopCarrier carrier) && carrier.RampOpen, aims || _infantryHits.ContainsKey(entity));
+            traits.HasSpade && (aims || _mechanicalShots.Contains(entity)) || entities.TryGetComponent(entity, out TroopCarrier carrier) && carrier.RampOpen, aims || _infantryHits.ContainsKey(entity),
+            entities.TryGetComponent(entity, out MissileRack rack) ? rack.Ready + Math.Min(.99f, MissileCarrierSystem.LoadedShare(entities, _extraction.Scenario.Services.Weapons, entity, _extraction.Scenario.Simulation.CurrentTick)) : 0);
     }
 
     private InfantryPosture ResolvePosture(EntityRegistry entities, EntityId entity)
@@ -1547,7 +1550,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 muzzleDefinition.BaseScale),
             combatEvent.Tick, sourceVelocity: speed);
 
-        if (observed.SourceVisible && combatEvent.Weapon != DirectorateContent.WeaponIds.AntiTankMissile && combatEvent.Weapon != DirectorateContent.WeaponIds.Mortar)
+        if (observed.SourceVisible && !VfxPresentationCatalog.IsMissile(combatEvent.Weapon) && combatEvent.Weapon != DirectorateContent.WeaponIds.Mortar)
         {
             var casing = VfxPresentationCatalog.Get(VfxEffectKind.EjectedCasing);
             _vfxPool.TrySpawn(casing.Kind, new(muzzlePosition, sourceTransform.Rotation, casing.BaseScale), combatEvent.Tick, sourceVelocity: speed);
@@ -1557,7 +1560,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 DirectorateContent.WeaponIds.MainBattleCannon ||
             combatEvent.Weapon ==
                 DirectorateContent.WeaponIds.MobileArtillery ||
-            combatEvent.Weapon == DirectorateContent.WeaponIds.AntiTankMissile || combatEvent.Weapon == DirectorateContent.WeaponIds.Mortar)
+            VfxPresentationCatalog.IsMissile(combatEvent.Weapon) || combatEvent.Weapon == DirectorateContent.WeaponIds.Mortar)
         {
             VfxPresentationDefinition dustDefinition =
                 VfxPresentationCatalog.Get(
@@ -1961,7 +1964,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Quaternion rotation =
                 CreateDirectionRotation(
                     projectile.Velocity);
-            QueueProjectileTrail(entity, projectile.Weapon == DirectorateContent.WeaponIds.AntiTankMissile ? VfxEffectKind.MissileTrail :
+            QueueProjectileTrail(entity, VfxPresentationCatalog.IsMissile(projectile.Weapon) ? VfxEffectKind.MissileTrail :
                 kind is VfxEffectKind.ProjectileArtilleryShell or VfxEffectKind.ProjectileGenericExplosive ? VfxEffectKind.ProjectileSmokeTrail : null, transform.Position, context.Tick);
 
             QueueVfx(
@@ -2001,7 +2004,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Vector3 direction =
                 projectile.TargetPosition -
                 transform.Position;
-            QueueProjectileTrail(entity, projectile.Weapon == DirectorateContent.WeaponIds.AntiTankMissile ? VfxEffectKind.MissileTrail :
+            QueueProjectileTrail(entity, VfxPresentationCatalog.IsMissile(projectile.Weapon) ? VfxEffectKind.MissileTrail :
                 kind is VfxEffectKind.ProjectileArtilleryShell or VfxEffectKind.ProjectileGenericExplosive ? VfxEffectKind.ProjectileSmokeTrail : null, transform.Position, context.Tick);
 
             QueueVfx(
@@ -2288,7 +2291,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private void QueueImpactDecal(in CombatEvent impact, in CombatPresentationFacts observed)
     {
         if (!observed.PositionVisible) return;
-        if (impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery || impact.Weapon == DirectorateContent.WeaponIds.MainBattleCannon || impact.Weapon == DirectorateContent.WeaponIds.AntiTankMissile || impact.Weapon == DirectorateContent.WeaponIds.Mortar ||
+        if (impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery || impact.Weapon == DirectorateContent.WeaponIds.MainBattleCannon || VfxPresentationCatalog.IsMissile(impact.Weapon) || impact.Weapon == DirectorateContent.WeaponIds.Mortar ||
             VfxPresentationCatalog.IsThrown(impact.Weapon))
         {
             // A shell that bursts on a roof leaves nothing on the ground.

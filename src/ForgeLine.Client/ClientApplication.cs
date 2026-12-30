@@ -2627,6 +2627,7 @@ internal sealed class ClientApplication
             selectionController.CommandFeedback.IsVisible ||
             renderWorld.CurrentSnapshot?.Strongholds.Occupied.Count > 0 ||
             renderWorld.CurrentSnapshot?.Transports.Carriers.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Racks.Vehicles.Count > 0 ||
             renderWorld.CurrentSnapshot?.Care.Squads.Count > 0 ||
             renderWorld.CurrentSnapshot?.Marks.Targets.Count > 0 ||
             renderWorld.CurrentSnapshot?.FieldWork.Work.Count > 0 ||
@@ -2646,7 +2647,10 @@ internal sealed class ClientApplication
         plannedOrders.Draw(gameplayDraw);
         // From far away the symbols of the squads say enough.
         if (!overviewSymbols && !buildingPlacementController.IsActive)
+        {
             renderWorld.CurrentSnapshot?.Care.Draw(gameplayDraw);
+            renderWorld.CurrentSnapshot?.Racks.Draw(gameplayDraw);
+        }
         renderWorld.CurrentSnapshot?.Marks.Draw(gameplayDraw);
         if (!overviewSymbols)
             renderWorld.CurrentSnapshot?.Obstacles.Draw(gameplayDraw, tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredObstacle, selectionController.ObstaclesNeedCharge);

@@ -26,11 +26,11 @@ public sealed class DirectorateUiArtworkSourceTests
     {
         using JsonDocument document = JsonDocument.Parse(File.ReadAllText(Path.Combine(Source, "artwork.catalog.json")));
         JsonElement[] sprites = document.RootElement.GetProperty("sprites").EnumerateArray().ToArray();
-        Assert.Equal(875, sprites.Length);
-        Assert.Equal(859, sprites.Count(static s => s.GetProperty("availability").GetString() == "runtime_required"));
+        Assert.Equal(880, sprites.Length);
+        Assert.Equal(864, sprites.Count(static s => s.GetProperty("availability").GetString() == "runtime_required"));
         Assert.Equal(sprites.Length, sprites.Select(static s => s.GetProperty("id").GetString()).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(sprites.Length, Directory.EnumerateFiles(Source, "*.png", SearchOption.AllDirectories).Count());
-        Assert.Equal(859, Directory.EnumerateFiles(Source, "*.asset.json", SearchOption.AllDirectories).Count());
+        Assert.Equal(864, Directory.EnumerateFiles(Source, "*.asset.json", SearchOption.AllDirectories).Count());
         foreach (var group in sprites.GroupBy(static s => s.GetProperty("logicalRole").GetString()))
         {
             int[] sizes = group.Select(static s => s.GetProperty("width").GetInt32()).Order().ToArray();
@@ -83,7 +83,7 @@ public sealed class DirectorateUiArtworkSourceTests
             }
             AssetCompilationResult result = AssetPipelineCompiler.Compile(source, runtime, clean: true);
             Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
-            Assert.Equal(875, result.CompiledCount);
+            Assert.Equal(880, result.CompiledCount);
             RuntimeAssetCatalog catalog = RuntimeAssetCatalog.Load(runtime);
             var statusMasks = new HashSet<string>(StringComparer.Ordinal);
             foreach (JsonElement sprite in sprites)

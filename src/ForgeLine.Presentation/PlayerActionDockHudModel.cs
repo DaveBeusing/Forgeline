@@ -1378,7 +1378,7 @@ internal static class PlayerActionDockHudModel
         if (index == 11 && tactical.SuppressiveCount == 0)
             return PlayerActionDockItemState.Disabled("NO SUPPRESSIVE WEAPON");
 
-        if (index is 12 or 13 && tactical.CoverEligibleCount == 0 || index is 17 or 18 or 19 && tactical.CoverEligibleCount + tactical.SideDoorCount == 0)
+        if (index is 12 or 13 && tactical.CoverEligibleCount == 0 || index is 17 or 18 or 19 && tactical.CoverEligibleCount + tactical.SelfActingVehicleCount == 0)
             return PlayerActionDockItemState.Disabled("NO INFANTRY");
 
         if (index == 22 && tactical.BoardingCount == 0)

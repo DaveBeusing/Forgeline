@@ -75,7 +75,7 @@ public sealed class DirectorateContentTests
             artillery);
 
         Assert.Equal(21, buildings.Count);
-        Assert.Equal(19, units.Count);
+        Assert.Equal(20, units.Count);
         Assert.Equal(
             DirectorateContent.FactionId,
             faction.Id);
@@ -128,6 +128,7 @@ public sealed class DirectorateContentTests
         Assert.Contains(
             UnitIds.MainBattleTank,
             mechanizedVehicles);
+        Assert.Contains(UnitIds.MissileCarrier, mechanizedVehicles);
         Assert.Contains(
             UnitIds.MobileArtillery,
             mechanizedVehicles);

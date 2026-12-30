@@ -20702,6 +20702,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p16",
+      "logicalRole": "unit_role.missile_carrier",
+      "file": "unit_role/missile_carrier_16.png",
+      "editableSource": "unit_role/missile_carrier.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "28726ed78ec3768068ca0218f1ed48a6328d076e72b6af328e8ef8253e2f79b2",
+      "editableSha256": "5b6b03e4d54be8f95a3ab9d65bffaafc050086c2c44706e4c5505cbeee1d31e9",
+      "visibleBounds": [
+        1,
+        2,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p24",
+      "logicalRole": "unit_role.missile_carrier",
+      "file": "unit_role/missile_carrier_24.png",
+      "editableSource": "unit_role/missile_carrier.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "5e803d631e63cd81182fb6b34107cf8493f6208bc1358cdce459146315334038",
+      "editableSha256": "5b6b03e4d54be8f95a3ab9d65bffaafc050086c2c44706e4c5505cbeee1d31e9",
+      "visibleBounds": [
+        1,
+        1,
+        23,
+        22
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p32",
+      "logicalRole": "unit_role.missile_carrier",
+      "file": "unit_role/missile_carrier_32.png",
+      "editableSource": "unit_role/missile_carrier.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "4413309b1c3eda59ed1f825ad7a02fb856a3855e0a9a1945f4dbaf9b29a6121a",
+      "editableSha256": "5b6b03e4d54be8f95a3ab9d65bffaafc050086c2c44706e4c5505cbeee1d31e9",
+      "visibleBounds": [
+        1,
+        3,
+        30,
+        31
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p48",
+      "logicalRole": "unit_role.missile_carrier",
+      "file": "unit_role/missile_carrier_48.png",
+      "editableSource": "unit_role/missile_carrier.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "212a73d8643ec7c07d7effbc86de0be41fdacdc6f98282e02186ca23f464759e",
+      "editableSha256": "5b6b03e4d54be8f95a3ab9d65bffaafc050086c2c44706e4c5505cbeee1d31e9",
+      "visibleBounds": [
+        3,
+        6,
+        45,
+        45
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p64",
+      "logicalRole": "unit_role.missile_carrier",
+      "file": "unit_role/missile_carrier_64.png",
+      "editableSource": "unit_role/missile_carrier.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "79d51c9049803ddcf828c7bc4cdfff702114a563d9fe2b39e076f7281dae59b1",
+      "editableSha256": "5b6b03e4d54be8f95a3ab9d65bffaafc050086c2c44706e4c5505cbeee1d31e9",
+      "visibleBounds": [
+        4,
+        8,
+        59,
+        58
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.mortar.p16",
       "logicalRole": "unit_role.mortar",
       "file": "unit_role/mortar_16.png",
@@ -32612,6 +32797,13 @@
     },
     {
       "domain": "RtsUiIcon",
+      "member": "UnitMissileCarrier",
+      "role": "unit_role.missile_carrier",
+      "legacyAssetId": "ui.icon.unit_role.missile_carrier",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
       "member": "BuildingCommand",
       "role": "building_role.command",
       "legacyAssetId": "ui.icon.building_role.command",
@@ -34521,6 +34713,11 @@
     {
       "domain": "UnitId",
       "member": "26",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "27",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {

@@ -40,6 +40,7 @@ Rules ask for a role and never for a fixed ID. A new unit takes part in every ru
 | Flak Tank | Air defence | |
 | Cargo Truck | Cargo truck | Uses the routes of the logistics network |
 | Armoured Carrier | Troop carrier | |
+| Missile Carrier | Tank hunter | |
 | Troop Truck | Troop carrier, troop truck | Is offered to every group nearby and brings squads from a barracks to a rally point far away |
 | Supply Truck | Supply truck | Uses the routes of the logistics network and supplies units |
 

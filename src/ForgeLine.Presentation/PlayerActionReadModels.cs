@@ -573,8 +573,8 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected squads with losses or wounds.</summary>
     public int HurtInfantryCount { get; init; }
 
-    /// <summary>Selected vehicles with side doors. They follow the way of advancing too, once their squads are out.</summary>
-    public int SideDoorCount { get; init; }
+    /// <summary>Selected vehicles that follow the way of advancing too: with side doors once their squads are out, with a missile rack after they have fired.</summary>
+    public int SelfActingVehicleCount { get; init; }
 
     /// <summary>The same squads, or none while the player has no place that sends new soldiers.</summary>
     public int ReinforceableCount { get; init; }
@@ -589,7 +589,7 @@ public sealed class PlayerTacticalActionReadModel
         8 or 9 or 10 => FirePolicyEligibleCount,
         11 => SuppressiveCount,
         12 or 13 => CoverEligibleCount,
-        17 or 18 or 19 => CoverEligibleCount + SideDoorCount,
+        17 or 18 or 19 => CoverEligibleCount + SelfActingVehicleCount,
         14 => SmokeReadyCount,
         20 or 21 => SmokeLauncherCount,
         22 => BoardingCount,
@@ -1150,7 +1150,7 @@ internal static partial class PlayerActionSnapshotFactory
         int infantryUnits = 0;
         int smokeLaunchers = 0;
         int smokeReady = 0;
-        int carriers = 0, sideDoors = 0;
+        int carriers = 0, selfActing = 0;
         int hurtInfantry = 0;
         int airDefence = 0;
         int choosing = 0;
@@ -1201,7 +1201,7 @@ internal static partial class PlayerActionSnapshotFactory
                     if (smoke.Charges > 0) smokeReady++;
                 }
                 if (FieldMedicineRules.IsHurtInfantry(entities, entity, out _)) hurtInfantry++;
-                if (entities.TryGetComponent(entity, out TroopCarrier doors) && doors.SideDoors) sideDoors++;
+                if (entities.TryGetComponent(entity, out TroopCarrier doors) && doors.SideDoors || MissileCarrierSystem.Applies(entities, entity)) selfActing++;
                 if (entities.TryGetComponent(entity, out TroopCarrier carrier) && TransportRules.FreePlaces(entities, entity) < carrier.Capacity) carriers++;
                 if (entities.HasComponent<WeaponState>(entity) && entities.HasComponent<FirePolicyState>(entity) &&
                     (!entities.TryGetComponent(entity, out HealthState policyHealth) || !policyHealth.IsDepleted)) firePolicyEligible++;
@@ -1488,7 +1488,7 @@ internal static partial class PlayerActionSnapshotFactory
             RidingCount = infantryUnits == 0 || entities.GetComponentCount<TroopCarrier>() == 0 ? 0
                 : TransportRules.Assign(entities, player, CollectionsMarshal.AsSpan(owned), null, vehicle => ShuttleRules.IsFree(entities, vehicle)).Count,
             CarrierCount = carriers,
-            SideDoorCount = sideDoors,
+            SelfActingVehicleCount = selfActing,
             HurtInfantryCount = hurtInfantry,
             ReinforceableCount = hurtInfantry > 0 && FieldMedicineRules.CanReinforce(entities, player) ? hurtInfantry : 0
         };

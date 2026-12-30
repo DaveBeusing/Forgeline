@@ -179,6 +179,13 @@ public sealed class WeaponDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<UnitRole>? PreferredTargets { get; init; }
 
+    /// <summary>
+    /// The magazine is a rack that is loaded one round after the other, each in this time, while the rest stays ready to fire.
+    /// Without it the whole magazine is changed when it is empty.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? RoundReloadTicks { get; init; }
+
     /// <summary>How far away enemies hear where a single shot came from. Without it nobody takes notice of it.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public float? HeardMeters { get; init; }

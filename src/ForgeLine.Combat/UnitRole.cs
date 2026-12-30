@@ -25,6 +25,8 @@ public enum UnitRole : ushort
     AirDefence = 1 << 11,
     /// <summary>Carries squads far behind the front and is offered to every group nearby.</summary>
     TroopTruck = 1 << 13,
+    /// <summary>A light vehicle that destroys armour from far away and then leaves.</summary>
+    TankHunter = 1 << 15,
 
     /// <summary>Trucks follow the routes of the logistics network.</summary>
     Truck = CargoTruck | SupplyTruck

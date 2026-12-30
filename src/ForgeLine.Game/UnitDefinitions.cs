@@ -51,6 +51,7 @@ public static class UnitIds
     public static readonly UnitId AssaultSquad = new(24);
     public static readonly UnitId TroopTruck = new(25);
     public static readonly UnitId ArmouredCarrier = new(26);
+    public static readonly UnitId MissileCarrier = new(27);
 }
 
 [Flags]
@@ -198,6 +199,13 @@ public sealed record UnitDefinition
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool SideDoors { get; init; }
+
+    /// <summary>
+    /// Loads its rack one missile after the other and leaves its place after it has fired. Left out of the content identity
+    /// while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ChangesPosition { get; init; }
 
     /// <summary>
     /// Share of its speed that the unit loses beside the roads. Left out of the content identity while it is not set.

@@ -66,7 +66,7 @@ public sealed class FireObstacleFinder(WeaponCatalog weapons, InventoryStore inv
         if (!lineOfFire.HasLineOfFire(unit, target, from.Position, to.Position)) return new(FireObstacle.NoLineOfFire);
         if (!WeaponSetupSystem.CanFire(entities, unit, from.Position, to.Position))
             return new(WeaponSetupSystem.Covers(entities, unit, from.Position, to.Position) ? FireObstacle.NotSetUp : FireObstacle.OutsideArc);
-        return weapon.ReloadUntilTick > tick ? new(FireObstacle.Reloading) : default;
+        return weapon.ReloadUntilTick > tick || entities.TryGetComponent(unit, out MissileRack rack) && rack.Ready == 0 && weapon.MagazineInitialized ? new(FireObstacle.Reloading) : default;
     }
 
     /// <summary>What keeps a unit from firing at anything, for units that have no target.</summary>

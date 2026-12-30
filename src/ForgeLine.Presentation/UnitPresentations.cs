@@ -48,6 +48,15 @@ public static partial class UnitPresentationCatalog
                 IdleSound = WorldAudioCue.VehiclesTruckIdleLoop, MoveSound = WorldAudioCue.VehiclesTruckMoveLoop,
                 Vehicle = new(1.30f, .30f, .0065f, .0060f, .085f, .005f, .13f, 1.2f)
             };
+        yield return Vehicle(UnitIds.MissileCarrier, "missile_carrier", new Vector4(0.30f, 0.34f, 0.28f, 1.0f), 120, 340,
+            ["turret_pivot", "gun_pivot", "weapon_muzzle"], turretPivot: new Vector3(0.0f, 0.25455f, -0.18519f))
+            with
+            {
+                Icon = RtsUiIcon.UnitMissileCarrier, ShortName = "ATGM", SelectionType = SelectionType.Tank,
+                ReadabilityScale = new Vector3(1.18f, 1.25f, 1.18f),
+                IdleSound = WorldAudioCue.VehiclesScoutIdleLoop, MoveSound = WorldAudioCue.VehiclesScoutMoveLoop,
+                Vehicle = new(1.60f, .32f, .0065f, .0065f, .090f, .010f, .16f, 1.1f)
+            };
         yield return Vehicle(UnitIds.MainBattleTank, "main_battle_tank", new Vector4(0.27f, 0.30f, 0.26f, 1.0f), 140, 380,
             ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor"], turretPivot: new Vector3(0.0f, 0.10f, 0.02f))
             with
