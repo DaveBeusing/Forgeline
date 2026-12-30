@@ -92,6 +92,8 @@ public sealed class WeaponSetupSystem : ISimulationSystem
             if (next == state) continue;
             entities.SetComponent(unit, next);
             if (next.Status != WeaponSetupStatus.SettingUp || state.Status == WeaponSetupStatus.SettingUp && next.Direction == state.Direction) continue;
+            // A weapon that turns on its vehicle does not turn the vehicle.
+            if (next.Setup.ArcDegrees >= 360) continue;
             float heading = MathF.Atan2(next.Direction.X, next.Direction.Z);
             entities.SetComponent(unit, transform with { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, heading) });
             if (entities.HasComponent<GroundMovementState>(unit)) entities.SetComponent(unit, movement with { HeadingRadians = GroundMovementState.NormalizeAngle(heading) });

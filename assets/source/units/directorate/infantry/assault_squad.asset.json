@@ -1,0 +1,31 @@
+{
+  "id": "unit.directorate.assault_squad",
+  "type": "mesh",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.assault_squad.lod1",
+      "maxDistance": 80
+    },
+    {
+      "level": 2,
+      "assetId": "unit.directorate.assault_squad.lod2",
+      "maxDistance": 220
+    }
+  ],
+  "collisionRequired": true,
+  "collisionReference": "unit.directorate.rifle_squad.collision",
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.073709,
+      "y": 0.073892,
+      "z": 0.520987
+    }
+  ],
+  "source": "../authoring/infantry/assault_squad.glb",
+  "skinReference": "skin.directorate.assault_squad"
+}

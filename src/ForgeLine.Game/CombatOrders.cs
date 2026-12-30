@@ -588,6 +588,7 @@ internal static class TacticalCommandUtilities
     {
         RemoveIfPresent<QueuedUnitOrders>(context, entity);
         RemoveIfPresent<ProtectOrder>(context, entity);
+        RemoveIfPresent<WithdrawOrder>(context, entity);
         DroneRules.Interrupt(context, entity);
         MoveShapeState.Clear(context, entity);
         ClearCombatGroupMembership(

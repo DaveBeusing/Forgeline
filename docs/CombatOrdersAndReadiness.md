@@ -28,7 +28,13 @@
   - [Anti-Tank Team](#anti-tank-team)
   - [Mortar Team](#mortar-team)
   - [Recon Team](#recon-team)
+  - [Marksman Team](#marksman-team)
+  - [Assault Squad](#assault-squad)
   - [Infantry Fighting Vehicle](#infantry-fighting-vehicle)
+  - [Patrol Vehicle](#patrol-vehicle)
+  - [Troop Truck](#troop-truck)
+  - [Armoured Carrier](#armoured-carrier)
+  - [Missile Carrier](#missile-carrier)
   - [Smoke](#smoke)
   - [Treatment and New Soldiers](#treatment-and-new-soldiers)
 - [Read Models and Diagnostics](#read-models-and-diagnostics)
@@ -156,7 +162,7 @@ If the target is legitimate:
 - inside weapon range and permitted by `FirePolicyState`: stop and engage;
 - outside weapon range but inside the pursuit leash: issue a normal `MovementOrder` toward the current legitimate position;
 - hidden by a [house](CoverAndVisualOcclusion.md#houses-rocks-and-buildings): drive to the place where the own side identified the target last, within the same leash;
-- outside the pursuit leash: hold;
+- outside the pursuit leash: hold, unless the weapon reaches the target from where the unit stands;
 - no longer identified: clear the exact target and wait for legitimate intelligence.
 
 The pursuit anchor is the unit position when the order is accepted.
@@ -244,10 +250,11 @@ For AttackMove and Hold Position groups, candidates are currently `Identified` e
 
 Assignments prefer:
 
-1. fewest already assigned group members;
-2. higher `TargetPriority`;
-3. shorter range;
-4. stable entity identity.
+1. the target group that the weapon prefers, if it has any;
+2. fewest already assigned group members;
+3. higher `TargetPriority`;
+4. shorter range;
+5. stable entity identity.
 
 This avoids every compatible unit blindly selecting the same target while remaining deterministic.
 
@@ -493,7 +500,7 @@ The team steers the missile until it hits, so it has to stand still and see its 
 | `CREW MOVED` | The team got another order |
 | `TARGET ALREADY DESTROYED` | Somebody else was faster |
 
-**Smoke against missiles:** tanks and scouts launch their smoke by themselves one second after a missile is fired at them, if they have a charge. A missile from less than about 120 m arrives before the smoke. `SMOKE ON ORDER ONLY` in the combat ring (`K`, sixth page) keeps the charges for the player, `SMOKE WHEN AIMED AT` is the default. The setting belongs to each vehicle and is saved. The vehicles of all sides follow the same rule.
+**Smoke against missiles:** tanks and scouts launch their smoke by themselves one second after a missile is fired at them, if they have a charge. A missile from less than about 120 m arrives before the smoke. Nobody notices a launch that their own side does not see, so a hidden shooter with a scout as its eyes reaches them without smoke. `SMOKE ON ORDER ONLY` in the combat ring (`K`, sixth page) keeps the charges for the player, `SMOKE WHEN AIMED AT` is the default. The setting belongs to each vehicle and is saved. The vehicles of all sides follow the same rule.
 
 In 50 battles with fixed seeds the team stands 110 to 260 m away from a single tank that uses its smoke. After 90 seconds it has destroyed the tank 31 times from the side and 3 times from the front. A tank that drives at the team from the front always gets through, because its smoke stops the first missiles. A rifle squad that attacks the team wins all 50 fights without a loss. `GuidedMissileTests` plays all of them.
 
@@ -544,6 +551,167 @@ Two soldiers with 50 health find the enemy without being seen and point out targ
 
 The computer opponents do not build it yet.
 
+### Marksman Team
+
+Two soldiers with 45 health stop weapon crews and slow down the soldiers that a side needs most. The Barracks train them after Field Engineering for 50 Steel, 37 Electronics, 5 Fuel and 18 Ammunition, which is 1.8 times the raw materials of a rifle squad.
+
+![A marksman team aims over open ground at a machine gun team](evidence/marksman-team/aiming.jpg)
+
+| | Value |
+| --- | --- |
+| Weapon | One shot every 4 seconds, 320 m. 30 damage against infantry, none against vehicles, armor and buildings |
+| Hit | Takes at least one soldier out in the open and suppresses the squad for some seconds |
+| Setup | 2 seconds, then it covers a sector of 90° |
+| Sight | 165 m all around, 330 m within the sector |
+| Hidden | Enemies detect the team only from 60% of their range, 3 seconds after it last moved or fired |
+| Ammunition | 24 shots |
+
+- **Whom it takes first:** weapon crews such as machine gun, missile and mortar teams come first, then engineers, medics and scouts, then everybody else. The combat menu changes it to `SPECIALISTS FIRST` or `NEAREST TARGET FIRST`. If somebody more valuable comes into sight, the team changes its target at once. An attack order always counts more.
+- **The shot gives it away:** for 3 seconds every enemy who has the place in sight sees the team. Enemies on the ground within 220 m who do not see it hear the shot. They get a contact without a type, whose place is rounded to 32 m, and a circle shows it for some seconds. Farther away nobody notices anything.
+- The usual rules for a clear shot apply. Hills and houses stop it. Woods and smoke hide the target.
+- **Weakness:** a rifle squad that comes within 80 m wins, even against a team in cover. Keep somebody close to it, and move it after some shots.
+
+In 50 battles with fixed seeds, one team in cover stopped a machine gun team that came over 300 m of open ground, and lost against a rifle squad that began 80 m away. `MarksmanTeamTests` plays them.
+
+The order of the targets is data of the weapon (`WeaponDefinition.PreferredTargets`), and so is the distance at which a shot is heard (`HeardMeters`). Other units can use both. The computer opponents do not build the team yet.
+
+### Assault Squad
+
+Four soldiers in heavy armour take what riflemen only hold: houses, trenches and fortified lines. The Barracks train them after Mechanized Systems for 42 Steel, 9 Electronics, 5 Fuel and 48 Ammunition, which is 1.6 times the raw materials of a rifle squad.
+
+![Two assault squads throw grenades over a wall at the riflemen behind it](evidence/assault-squad/grenades.jpg)
+
+| | Value |
+| --- | --- |
+| Health | 130 |
+| Speed | 7.5 m/s, a little faster than riflemen |
+| Weapon | Submachine guns, 90 m |
+| Hand grenades | 10 to 30 m, 40 damage within 5 m, one every 10 seconds, 4 ammunition |
+| Charge | 5 seconds of work, 900 damage to a solid obstacle, 10 ammunition |
+
+- **Inside a house** the squad counts 1.75 times as strong as riflemen with the same health, and its grenades cost the defenders 30 health instead of 10. At equal cost it wins at least two of three assaults on ready riflemen. Riflemen win less than half of theirs. [Storming a building](#storming-a-building) explains the fight, and the badge with the odds knows the squad.
+- **Grenades** fly on their own at identified enemy infantry in cover, for example in a trench or behind a wall. Cover does not protect against them. Nobody throws where an own squad stands or could run to in time, nor with a [fire policy](#fire-policy) other than fire at will.
+- **Charges:** right-click an enemy wall, tank trap, weapon position, bunker, wire or minefield. The squad walks there, sets the charge and opens the obstacle at once. One order is one charge, and one charge opens even an intact bunker. Every other order ends the work. An engineer takes longer for wire and mines, needs no ammunition and goes on with the next segment.
+- **Weakness:** open ground. Riflemen of the same cost who see it coming from 150 m win. Use smoke, vehicles or the cover of houses to get close.
+
+`UnitDefinition.Assault` (`AssaultKit`) holds the grenade, the skill inside and the charge, so other units can get them too. `ArtilleryWeaponDefinition.ReachesBehindCover` is what makes a grenade ignore cover. `AssaultSquadTests` plays the fights. The computer opponents do not build the squad yet.
+
+### Patrol Vehicle
+
+An open car with a machine gun on its roof brings one squad anywhere fast. The Vehicle Factory builds it without research for 50 Steel, 16 Electronics, 42 Fuel and 28 Ammunition, which is 70% of the price of a scout vehicle.
+
+![Two patrol vehicles pass an engineer team, one with a squad on board](evidence/patrol-vehicle/driving.jpg)
+
+| | Value |
+| --- | --- |
+| Speed | 21 m/s, faster than every other ground unit |
+| Health | 110, with the armor of the scout vehicle |
+| Weapon | Machine gun, 180 m, against infantry and light vehicles |
+| Room | One squad |
+| Sight | 220 m, no radar |
+
+- **The squad fires on the move:** it uses its own weapons and its own ammunition, but only half as fast as on the ground. It follows the fire policy of the vehicle and picks its own targets. As in every vehicle, nobody can hit it as long as the vehicle lives.
+- **Crews ride along only:** machine gun, missile, mortar and marksman teams have to set up on the ground before they fire.
+- Getting in and out works as with the [infantry fighting vehicle](#infantry-fighting-vehicle), also under fire. It has no smoke.
+- **Escort:** the [protect order](#protect) and the convoy escort work as for any other armed vehicle.
+- **Weakness:** one hit of a tank gun destroys it, and rifles do so within some seconds. It survives the splinters of a mortar shell that kill a small team. The squad inside loses 60% of its full health with the vehicle.
+
+`UnitDefinition.PassengerFire` holds how fast passengers fire. 0, the value of all closed vehicles, means not at all. The computer opponents do not build the vehicle yet.
+
+### Troop Truck
+
+A truck without weapon and armor takes four squads far across the map. The Vehicle Factory builds it without research for 50 Steel, 10 Electronics and 110 Fuel, about the price of a cargo truck.
+
+![Troop trucks beside a road with squads at the tailgate](evidence/troop-truck/loading.jpg)
+
+| | Value |
+| --- | --- |
+| Speed | 20 m/s on roads and streets, 13 m/s beside them |
+| Health | 140, with the thin armor of the logistics trucks |
+| Room | Four squads, which cannot fire from inside |
+| Sight | 170 m, no radar |
+
+**`BRING TO`** in the command ring asks for a place on the ground or on the minimap and does the rest:
+
+1. Every selected squad walks to the nearest free truck within 120 m. If vehicles are selected too, the squads take those, and those can also be other vehicles with room. Whoever finds no place walks to the goal.
+2. A truck sets out as soon as its squads are on board. It takes the road wherever that saves time, and never one over a broken bridge.
+3. At the goal the squads get out and take their places. The trucks stop behind them.
+4. The empty trucks drive back to where they waited. On the way back other groups can have them already.
+
+- **Enemies:** the truck stops 60 m outside the range of the next enemy ahead that your side knows of, or 260 m before a contact that nobody has identified. The squads get out and walk the rest. Hidden enemies are a risk, so send scouts first.
+- **A lost truck:** its squads get out as with every [vehicle](#infantry-fighting-vehicle) and walk on to the same goal.
+- **Rally points:** new squads take a free truck next to their barracks when the rally point is more than 600 m away. The truck waits 20 s for more squads with the same goal.
+- Every other order ends the trip. `BOARD` and `UNLOAD HERE` work as well.
+
+Forty squads with twenty trucks need 187 s for a way of 2.7 km over the northern bridge of Central Divide. On foot it takes 489 s, and their supplies do not last that long.
+
+`RoadMap` finds the fastest way over the roads of the map and the streets of its settlements. `TroopShuttleSystem` runs in the order phase and holds each trip in `ShuttleOrder` and `RideOrder`. `TroopTruckTests` drives the trips. The computer opponents do not build the truck yet.
+
+### Armoured Carrier
+
+An eight-wheeled vehicle that brings three squads through machine-gun fire over the last kilometre. The Vehicle Factory builds it after Industrial Standardization for 96 Steel, 18 Electronics, 55 Fuel and 40 Ammunition, which is 55% of the price of an infantry fighting vehicle.
+
+![An armoured carrier with open doors, and squads that gather behind its hull](evidence/armoured-carrier/doors.jpg)
+
+| | Value |
+| --- | --- |
+| Speed | 15 m/s on roads, 12.8 m/s beside them |
+| Health | 260 |
+| Armor | Rifles and machine guns cannot hurt it. One anti-tank missile destroys it |
+| Weapon | Heavy machine gun, 200 m, against infantry and light vehicles |
+| Room | Three squads, which cannot fire from inside |
+| Smoke | One charge |
+
+- **Doors on both sides and at the rear:** all three squads are out two seconds after the doors begin to open. They gather behind the side of the hull that looks away from the enemy. If the enemy is behind the vehicle, that is its front.
+- **Cover:** as long as it stands, its hull protects squads beside it like a wall, 45% less damage from the other side. That counts for every squad, also for hostile ones. Squads under fire run there by themselves. A moving hull protects nobody.
+- **After the squads are out**, it does what `ADVANCE` in the command ring says. The setting is the same as for infantry:
+
+| Setting | What the vehicle does |
+| --- | --- |
+| Balanced | Stays where it is, as cover |
+| Careful | Drives 110 m away from the enemy. Without a known enemy within 300 m it stays |
+| Fast | Follows its squads 22 m behind them, as with the [protect order](#protect), and supports them |
+
+- It never pushes its own squads. Before it leaves, it looks for a way past them, and when it follows, it waits until they are 12 m away. Every other order ends its behaviour.
+
+Getting in, getting out under smoke and the loss of the vehicle follow the rules of the infantry fighting vehicle below.
+
+Six squads with two carriers took a village with three machine-gun teams in all of 30 battles and lost 0.03 squads on average. On foot the same squads took it 7 times and lost 4.9 of 6.
+
+`UnitDefinition.SideDoors` switches on the doors, the cover and the behaviour, so other vehicles can get them too. `CarrierConduct` finds the sheltered side and the way back. `DerivedCoverSystem` keeps the cover. `ArmouredCarrierTests` plays the battles. The computer opponents do not build the vehicle yet.
+
+### Missile Carrier
+
+A light vehicle with four ready missiles that destroys tanks from far away and does not survive a direct fight. The Vehicle Factory builds it after Mechanized Systems for 62 Steel, 44 Electronics, 30 Fuel and 80 Ammunition, about half the price of a battle tank.
+
+![A missile carrier loads the next missile](evidence/missile-carrier/loading.jpg)
+
+| | Value |
+| --- | --- |
+| Speed | 15 m/s on roads |
+| Health | 160, with the armor of a scout vehicle |
+| Range | 60 to 380 m. It sees 220 m far, so somebody else has to find targets beyond that |
+| Damage | 290 per missile, like the anti-tank team. No use against infantry |
+| Missiles | 4 on the launcher and 4 in reserve, each costs 10 ammunition |
+| Loading | 12 seconds for each missile, one after the other |
+
+- **It fires from a halt.** 1.5 seconds after it has stopped the launcher is ready. The launcher turns to every side and the vehicle does not have to.
+- **It loads while it stands** and has no target, or as soon as the launcher is empty. The badge above the selected vehicle shows `MISSILES 1/4, LOADING 40%`, and the missile comes forward on its rail. Missiles that are fired are missing on the vehicle.
+- **It changes its position by itself** after it has fired. It looks for the nearest place 60 to 150 m away that no known enemy can see, and never drives towards the target. If there is none, it simply drives farther away. `ADVANCE` in the command ring says when it leaves:
+
+| Setting | When the vehicle leaves |
+| --- | --- |
+| Careful | After every missile |
+| Balanced | When the launcher is empty, after a hit, or 3 seconds after the target is gone |
+| Fast | Never |
+
+- `HOLD POSITION`, a [protect order](#protect), planned orders and a way to supplies also keep it in its place. Every order of the player comes first.
+- Smoke, houses and hills between vehicle and target stop its missile, with the same messages as for the [anti-tank team](#anti-tank-team).
+
+Two carriers cost as much as one battle tank. From an ambush 330 m beside its way they destroyed it in all of 12 battles without a loss, with a recon team as their eyes. In the open at 150 m the tank won all of 12 battles.
+
+`UnitDefinition.ChangesPosition` switches on the behaviour and `WeaponDefinition.RoundReloadTicks` the loading one by one. `MissileCarrierSystem` runs in the order phase and keeps both in `MissileRack`. `MissileCarrierTests` plays the battles. The computer opponents do not build the vehicle yet.
+
 ### Recon Drone
 
 Every recon team carries a drone for a look over the next hill. It is quiet, sees everything within 200 m from above and marks targets like its team.
@@ -561,12 +729,12 @@ Every recon team carries a drone for a look over the next hill. It is quiet, see
 | Health | 8 |
 | Replacement | 6 Steel and 14 Electronics, 20 seconds next to a place that sends new soldiers |
 
-- **`DRONE`** in the combat ring (`K`, eighth page) starts it. A click on the ground lets it watch that place, a click on a unit lets it follow the unit. An enemy that nobody sees any more ends that, and the drone watches the last known place.
+- **`DRONE`** in the combat ring (`K`, ninth page) starts it. A click on the ground lets it watch that place, a click on a unit lets it follow the unit. An enemy that nobody sees any more ends that, and the drone watches the last known place.
 - **`DRONE CIRCLE`** flies around a place with a radius of 90 m, **`DRONE BACK`** brings it home. The team or the drone can be selected for all orders. The drone also takes normal move orders.
 - While one of the two is selected, a large circle shows the link, a small one under the drone the remaining time, and the lines below it the ground that it sees. All turn amber near the end.
 - The drone never leaves its link by itself. It flies back in time, also from a task. When the team moves away, it follows.
 - If the team is destroyed or gets too far away, for example in a vehicle, the drone lands where it is and is lost.
-- `FLY LOW` and `FLY HIGH` on the ninth page change the height. High up it is safer from rifles but sees a smaller part of the ground.
+- `FLY LOW` and `FLY HIGH` on the tenth page change the height. High up it is safer from rifles but sees a smaller part of the ground.
 
 **Shooting it down:** rifles need about three seconds on average, machine guns as well, a flak tank one burst of 1.4 seconds. The numbers come from 24 fights each with fixed seeds in `ReconDroneTests`.
 
@@ -588,7 +756,7 @@ there, lowers its ramp and lets the squads out one after the other. If other veh
 If there is no way at all, the squads get out after ten seconds and walk the rest. With smoke it first launches one of its two
 charges. All three orders can be queued.
 
-**Inside:** the squads keep their health and supplies, burn no fuel, and can neither be hit nor see, fire or be selected. The
+**Inside:** the squads keep their health and supplies, burn no fuel, and can neither be hit nor see, fire or be selected. Only from the open [patrol vehicle](#patrol-vehicle) they fire. The
 vehicle shows `SQUADS 1/2`, and its places when the pointer rests on it.
 
 **When the vehicle is destroyed**, every squad lies pinned next to the wreck and loses 60% of its full health. Whoever had less
@@ -686,7 +854,7 @@ figure of the picture. In the simulation the squad stays one unit and only its h
 
 ### Clearing Obstacles
 
-Combat Engineers remove [barbed wire and mines](BuildingPlacementAndConstruction.md#wire-tank-traps-and-mines) of an enemy with a right click.
+Combat Engineers remove [barbed wire and mines](BuildingPlacementAndConstruction.md#wire-tank-traps-and-mines) of an enemy with a right click. An [assault squad](#assault-squad) blows up one of them, or a wall, tank trap, weapon position or bunker.
 
 ### Experience and Ranks
 

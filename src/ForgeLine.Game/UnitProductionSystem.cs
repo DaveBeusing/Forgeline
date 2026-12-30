@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Ecs;
@@ -490,7 +491,8 @@ public sealed partial class UnitProductionSystem : ISimulationSystem
 
         if (context.Entities.TryGetComponent(
                 facilityEntity,
-                out UnitProductionRallyPoint rallyPoint))
+                out UnitProductionRallyPoint rallyPoint) &&
+            !ShuttleRules.TryRide(context, facility.Owner, producedUnit, rallyPoint.WorldPosition))
         {
             context.Entities.AddComponent(
                 producedUnit,

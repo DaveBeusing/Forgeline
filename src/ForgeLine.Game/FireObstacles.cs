@@ -55,7 +55,7 @@ public sealed class FireObstacleFinder(WeaponCatalog weapons, InventoryStore inv
         if (entities.TryGetComponent(target, out Targetable targetable) && !GarrisonRules.CanFight(entities, definition.Effectiveness, target, targetable.Class))
             return new(FireObstacle.CannotHurt);
         TargetClass? kind = FirePolicyRules.ClassOf(entities, target);
-        if (entities.TryGetComponent(unit, out FirePolicyState policy) && !policy.Permits(target, kind)) return new(FireObstacle.HoldsFire);
+        if (!FirePolicyRules.PolicyOf(entities, unit).Permits(target, kind)) return new(FireObstacle.HoldsFire);
         if (Empty(entities, unit, definition)) return new(FireObstacle.NoAmmunition);
         if (entities.TryGetComponent(unit, out SuppressionState suppression) && suppression.Level == SuppressionLevel.Pinned) return new(FireObstacle.Pinned);
         float distance = Vector3.Distance(from.Position, to.Position);
@@ -66,7 +66,7 @@ public sealed class FireObstacleFinder(WeaponCatalog weapons, InventoryStore inv
         if (!lineOfFire.HasLineOfFire(unit, target, from.Position, to.Position)) return new(FireObstacle.NoLineOfFire);
         if (!WeaponSetupSystem.CanFire(entities, unit, from.Position, to.Position))
             return new(WeaponSetupSystem.Covers(entities, unit, from.Position, to.Position) ? FireObstacle.NotSetUp : FireObstacle.OutsideArc);
-        return weapon.ReloadUntilTick > tick ? new(FireObstacle.Reloading) : default;
+        return weapon.ReloadUntilTick > tick || entities.TryGetComponent(unit, out MissileRack rack) && rack.Ready == 0 && weapon.MagazineInitialized ? new(FireObstacle.Reloading) : default;
     }
 
     /// <summary>What keeps a unit from firing at anything, for units that have no target.</summary>

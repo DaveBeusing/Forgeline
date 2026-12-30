@@ -16,7 +16,7 @@ foreach($run in @('committed','export-a','export-b','edited')) {
     if($run -in @('export-a','export-b')) {
         & "$PSScriptRoot/Invoke-Blender.ps1" -Action Script -Script "$PSScriptRoot/infantry_models.py" -InputRoot assets/source -OutputRoot (Join-Path $root "$run/export")
     }
-    foreach($family in @('rifle_squad','combat_engineer','machine_gun_team','anti_tank_team','mortar_team','field_medic','recon_team')) {
+    foreach($family in @('rifle_squad','combat_engineer','machine_gun_team','anti_tank_team','mortar_team','field_medic','recon_team','marksman_team','assault_squad')) {
         $work=Join-Path $root "$run/$family"
         $source=Join-Path $work 'source'
         New-Item -ItemType Directory -Path $source -Force | Out-Null
@@ -44,7 +44,7 @@ foreach($run in @('committed','export-a','export-b','edited')) {
         $results+=@{run=$run;family=$family;payloads=$payloads}
     }
 }
-foreach($family in @('rifle_squad','combat_engineer','machine_gun_team','anti_tank_team','mortar_team','field_medic','recon_team')){
+foreach($family in @('rifle_squad','combat_engineer','machine_gun_team','anti_tank_team','mortar_team','field_medic','recon_team','marksman_team','assault_squad')){
     $reference=@($results|Where-Object{$_.run -eq 'committed' -and $_.family -eq $family})[0]
     foreach($run in @('export-a','export-b')){
         $current=@($results|Where-Object{$_.run -eq $run -and $_.family -eq $family})[0]

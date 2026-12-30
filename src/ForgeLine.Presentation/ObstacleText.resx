@@ -8,4 +8,8 @@
 <data name="Clearing" xml:space="preserve"><value>CLEARING {0} %</value></data>
 <data name="Mines" xml:space="preserve"><value>MINES {0}/{1}; OWN UNITS KNOW THE WAY THROUGH</value></data>
 <data name="Wire" xml:space="preserve"><value>SLOWS DOWN INFANTRY AND WHEELS; TRACKS FLATTEN IT</value></data>
+<data name="SetCharge" xml:space="preserve"><value>SET CHARGE</value></data>
+<data name="OnTheWayWithCharge" xml:space="preserve"><value>MOVING UP WITH THE CHARGE</value></data>
+<data name="SettingCharge" xml:space="preserve"><value>SETTING CHARGE {0} %</value></data>
+<data name="Solid" xml:space="preserve"><value>ONLY A CHARGE OF AN ASSAULT SQUAD OR HEAVY FIRE OPENS IT</value></data>
 </root>

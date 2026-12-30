@@ -19,6 +19,7 @@ public static class AirGroundMarks
 
     /// <summary>Radius of the area in which a contact is that was only heard.</summary>
     private const float HeardRadiusMeters = FactionIntelligenceStore.HeardCellMeters * .5f;
+    private const float HeardShotRadiusMeters = FactionIntelligenceStore.HeardShotCellMeters * .5f;
 
     public static void Draw(DebugDraw draw, RenderWorld world, float interpolationAlpha, ITerrainQuery terrain, PlayerId player,
         TacticalDisplaySettings display)
@@ -45,22 +46,25 @@ public static class AirGroundMarks
         for (int index = 0; index < intelligence.Contacts.Count; index++)
         {
             IntelligenceContact contact = intelligence.Contacts[index];
-            if (!contact.IsAir || contact.IsCurrent && contact.State != IntelligenceState.Detected) continue;
+            if (!IsFleeting(contact) || contact.IsCurrent && contact.State != IntelligenceState.Detected) continue;
             ulong age = Age(contact, intelligence);
             if (age >= FadeTicks) continue;
             draw.Enabled = true;
             Vector4 color = contact.IsCurrent ? enemy : enemy with { W = enemy.W * .5f * (1 - age / (float)FadeTicks) };
             // A contact has a rough place and no known height, so there is no line that would claim more.
-            draw.Circle(OnGround(terrain, contact.LastKnownPosition), contact.IsHeard ? HeardRadiusMeters : MarkRadiusMeters, color);
+            draw.Circle(OnGround(terrain, contact.LastKnownPosition), !contact.IsHeard ? MarkRadiusMeters : contact.IsAir ? HeardRadiusMeters : HeardShotRadiusMeters, color);
         }
     }
 
     private static ulong Age(in IntelligenceContact contact, FactionIntelligenceSnapshot intelligence) =>
         intelligence.Tick.Value - Math.Min(contact.LastSeenTick.Value, intelligence.Tick.Value);
 
-    /// <summary>The last place of something that flew there a while ago. Contacts are never forgotten, but no view shows these.</summary>
+    // Whatever flies is elsewhere soon, and so is somebody whose shot was only heard.
+    private static bool IsFleeting(in IntelligenceContact contact) => contact.IsAir || contact.IsHeard;
+
+    /// <summary>The last place of something that flew or fired there a while ago. Contacts are never forgotten, but no view shows these.</summary>
     internal static bool IsOld(in IntelligenceContact contact, FactionIntelligenceSnapshot intelligence) =>
-        contact.IsAir && Age(contact, intelligence) >= FadeTicks;
+        IsFleeting(contact) && Age(contact, intelligence) >= FadeTicks;
 
     private static Vector3 OnGround(ITerrainQuery terrain, Vector3 position) =>
         position with { Y = (terrain.TrySampleHeight(position.X, position.Z, out float height) ? height : position.Y) + LiftMeters };

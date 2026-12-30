@@ -553,6 +553,12 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected units whose weapon reaches the air.</summary>
     public int AirDefenceCount { get; init; }
 
+    /// <summary>Selected units whose weapon knows several groups of valuable targets.</summary>
+    public int TargetChoiceCount { get; init; }
+
+    /// <summary>Whom all of them take first, or null when they differ.</summary>
+    public TargetChoice? CommonTargetChoice { get; init; }
+
     /// <summary>Selected drones and teams that have one.</summary>
     public int DroneCount { get; init; }
 
@@ -572,11 +578,17 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected squads for which a vehicle has a free place.</summary>
     public int BoardingCount { get; init; }
 
+    /// <summary>Selected squads that a selected vehicle or a free truck nearby can bring somewhere.</summary>
+    public int RidingCount { get; init; }
+
     /// <summary>Selected vehicles with squads inside or on their way.</summary>
     public int CarrierCount { get; init; }
 
     /// <summary>Selected squads with losses or wounds.</summary>
     public int HurtInfantryCount { get; init; }
+
+    /// <summary>Selected vehicles that follow the way of advancing too: with side doors once their squads are out, with a missile rack after they have fired.</summary>
+    public int SelfActingVehicleCount { get; init; }
 
     /// <summary>The same squads, or none while the player has no place that sends new soldiers.</summary>
     public int ReinforceableCount { get; init; }
@@ -590,16 +602,19 @@ public sealed class PlayerTacticalActionReadModel
         5 or 6 or 16 => Artillery.Count,
         8 or 9 or 10 => FirePolicyEligibleCount,
         11 => SuppressiveCount,
-        12 or 13 or 17 or 18 or 19 => CoverEligibleCount,
+        12 or 13 => CoverEligibleCount,
+        17 or 18 or 19 => CoverEligibleCount + SelfActingVehicleCount,
         14 => SmokeReadyCount,
         20 or 21 => SmokeLauncherCount,
         22 => BoardingCount,
         23 or 24 => CarrierCount,
         25 => ReinforceableCount,
         27 or 28 => AirDefenceCount,
-        29 or 30 => DroneReadyCount,
-        31 => DroneAirborneCount,
-        32 or 33 => FlyingCount,
+        29 or 30 or 31 => TargetChoiceCount,
+        32 => RidingCount,
+        33 or 34 => DroneReadyCount,
+        35 => DroneAirborneCount,
+        36 or 37 => FlyingCount,
         _ => CombatEligibleCount
     };
 
@@ -1152,9 +1167,11 @@ internal static partial class PlayerActionSnapshotFactory
         int infantryUnits = 0;
         int smokeLaunchers = 0;
         int smokeReady = 0;
-        int carriers = 0;
+        int carriers = 0, selfActing = 0;
         int hurtInfantry = 0;
         int airDefence = 0;
+        int choosing = 0;
+        TargetChoice? targetChoice = null;
         int drones = 0;
         int dronesReady = 0;
         int dronesAirborne = 0;
@@ -1221,6 +1238,7 @@ internal static partial class PlayerActionSnapshotFactory
                 if (airborne) dronesAirborne++;
                 if (airborne || startsDrone) dronesReady++;
                 if (FieldMedicineRules.IsHurtInfantry(entities, entity, out _)) hurtInfantry++;
+                if (entities.TryGetComponent(entity, out TroopCarrier doors) && doors.SideDoors || MissileCarrierSystem.Applies(entities, entity)) selfActing++;
                 if (entities.TryGetComponent(entity, out TroopCarrier carrier) && TransportRules.FreePlaces(entities, entity) < carrier.Capacity) carriers++;
                 if (entities.HasComponent<WeaponState>(entity) && entities.HasComponent<FirePolicyState>(entity) &&
                     (!entities.TryGetComponent(entity, out HealthState policyHealth) || !policyHealth.IsDepleted)) firePolicyEligible++;
@@ -1229,6 +1247,11 @@ internal static partial class PlayerActionSnapshotFactory
                 {
                     if (SuppressiveFire.CanSuppressArea(suppressive!)) suppressiveUnits++;
                     if ((suppressive!.Effectiveness.ValidTargets & TargetClassMask.Air) != 0) airDefence++;
+                    if (suppressive.PreferredTargets is { Count: > 0 })
+                    {
+                        TargetChoice own = TargetPreference.ChoiceOf(entities, entity);
+                        targetChoice = choosing++ == 0 || targetChoice == own ? own : null;
+                    }
                 }
 
                 if (entities.TryGetComponent(
@@ -1495,6 +1518,8 @@ internal static partial class PlayerActionSnapshotFactory
             smokeReady)
         {
             AirDefenceCount = airDefence,
+            TargetChoiceCount = choosing,
+            CommonTargetChoice = targetChoice,
             DroneCount = drones,
             DroneReadyCount = dronesReady,
             DroneAirborneCount = dronesAirborne,
@@ -1502,7 +1527,10 @@ internal static partial class PlayerActionSnapshotFactory
             FlyingCount = flying,
             BoardingCount = infantryUnits == 0 || entities.GetComponentCount<TroopCarrier>() == 0 ? 0
                 : TransportRules.Assign(entities, player, CollectionsMarshal.AsSpan(owned), null).Count,
+            RidingCount = infantryUnits == 0 || entities.GetComponentCount<TroopCarrier>() == 0 ? 0
+                : TransportRules.Assign(entities, player, CollectionsMarshal.AsSpan(owned), null, vehicle => ShuttleRules.IsFree(entities, vehicle)).Count,
             CarrierCount = carriers,
+            SelfActingVehicleCount = selfActing,
             HurtInfantryCount = hurtInfantry,
             ReinforceableCount = hurtInfantry > 0 && FieldMedicineRules.CanReinforce(entities, player) ? hurtInfantry : 0
         };

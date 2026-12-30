@@ -212,8 +212,8 @@ public sealed class UnitFactory
                     definition.WeaponId,
                     EntityId.Invalid));
             if (definition.HasGunMount) entities.AddComponent(entity, new GunMount(0));
-            // A squad that was inside a vehicle keeps the policy of the player. Whoever can hide does not give itself away.
-            if (!entities.HasComponent<FirePolicyState>(entity)) entities.AddComponent(entity, definition.StillDetectionFactor > 0 ? new FirePolicyState(FirePolicy.ReturnFire) : FirePolicyState.FireAtWill);
+            // A squad that was inside a vehicle keeps the policy of the player. A scout that can hide does not give itself away.
+            if (!entities.HasComponent<FirePolicyState>(entity)) entities.AddComponent(entity, definition.StillDetectionFactor > 0 && definition.Roles.Has(UnitRole.Scout) ? new FirePolicyState(FirePolicy.ReturnFire) : FirePolicyState.FireAtWill);
             entities.AddComponent(
                 entity,
                 AutoTargetState.EnabledByDefault);
@@ -303,17 +303,23 @@ public sealed class UnitFactory
         if (definition.Setup is { } setup)
             _entities.AddComponent(entity, new WeaponSetupState(setup, WeaponSetupStatus.Packed, Vector3.UnitZ, default, default));
 
+        if (definition.Assault is { } assault)
+            _entities.AddComponent(entity, new AssaultKitState(assault));
+
         if (definition.StillDetectionFactor > 0)
             _entities.AddComponent(entity, new Concealment(definition.StillDetectionFactor, default));
 
         if (definition.Observation is { } post)
         {
             _entities.AddComponent(entity, new ObservationPost(post.Ticks, post.ArcDegrees, post.RangeMeters, Vector3.UnitZ, false, default));
-            _entities.AddComponent(entity, default(TargetMarker));
+            if (post.MarksTargets) _entities.AddComponent(entity, default(TargetMarker));
         }
 
         if (definition.SteersMissiles)
             _entities.AddComponent(entity, default(MissileReport));
+
+        if (definition.ChangesPosition)
+            _entities.AddComponent(entity, default(MissileRack));
 
         if (definition.HasRadar)
         {
@@ -328,7 +334,8 @@ public sealed class UnitFactory
 
         AttachCombatPresence(_entities, entity, definition, ownerFaction);
         if (definition.PassengerCapacity > 0)
-            _entities.AddComponent(entity, new TroopCarrier(definition.PassengerCapacity, false, default, default));
+            _entities.AddComponent(entity, new TroopCarrier(definition.PassengerCapacity, false, default, default, definition.PassengerFire, definition.SideDoors));
+        if (definition.OffRoadSlowdown > 0) _entities.AddComponent(entity, new RoadVehicle(1 - definition.OffRoadSlowdown));
         if (definition.ReplacementStock.Count > 0)
         {
             InventoryId stock = _inventories.CreateInventory(new InventorySpecification(definition.ReplacementStock.Sum(static item => item.Quantity),

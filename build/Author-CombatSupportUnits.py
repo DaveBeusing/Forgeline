@@ -13,7 +13,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'assets/source/units/directorate'
-FOLDERS = dict(scout_vehicle='vehicles', infantry_fighting_vehicle='vehicles', flak_tank='vehicles', recon_drone='drones', self_propelled_artillery='artillery', cargo_truck='logistics', supply_truck='logistics')
+FOLDERS = dict(scout_vehicle='vehicles', patrol_vehicle='vehicles', infantry_fighting_vehicle='vehicles', flak_tank='vehicles', self_propelled_artillery='artillery', cargo_truck='logistics', supply_truck='logistics', troop_truck='logistics', armoured_carrier='vehicles', missile_carrier='vehicles', recon_drone='drones')
 spec = importlib.util.spec_from_file_location('combat_support_geometry', Path(__file__).with_name('Author-MainBattleTank.py'))
 geometry = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(geometry)
@@ -109,7 +109,7 @@ def export(kit, shared, names, lod, path, articulated=False):
             pivot[1] -= kit['heightOffsetMeters']
             pivot /= np.asarray(kit['gameScaleMeters'], float)
             sockets.append(dict(name='motion_'+group, x=pivot[0], y=pivot[1], z=pivot[2]))
-        if binding['motion'] != 'static' and bindings: binding['parent'] = 0
+        if binding['motion'] != 'static' and bindings: binding['parent'] = next((i for i, before in enumerate(bindings) if motion and before['name'] == motion.get('parent')), 0)
         bindings.append(binding)
     if not mesh.indices:
         raise ValueError('Empty component export: ' + str(path))

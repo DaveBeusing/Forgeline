@@ -14,7 +14,7 @@ namespace ForgeLine.Presentation.Tests;
 
 public sealed class SoldierPosesTests
 {
-    private static readonly Lazy<Dictionary<string, RuntimeSkinBinding>> Skins = new(() => new[] { "rifle_squad", "combat_engineer", "machine_gun_team", "anti_tank_team", "mortar_team", "field_medic", "recon_team" }.ToDictionary(static name => name, Load));
+    private static readonly Lazy<Dictionary<string, RuntimeSkinBinding>> Skins = new(() => new[] { "rifle_squad", "combat_engineer", "machine_gun_team", "anti_tank_team", "mortar_team", "field_medic", "recon_team", "marksman_team", "assault_squad" }.ToDictionary(static name => name, Load));
 
     [Theory]
     [InlineData("rifle_squad")]
@@ -24,6 +24,8 @@ public sealed class SoldierPosesTests
     [InlineData("mortar_team")]
     [InlineData("field_medic")]
     [InlineData("recon_team")]
+    [InlineData("marksman_team")]
+    [InlineData("assault_squad")]
     public void TheJointsOfEveryActionMatchTheSkinThatDeformsVerticesOnTheProcessor(string family)
     {
         RuntimeSkinBinding skin = Skins.Value[family];

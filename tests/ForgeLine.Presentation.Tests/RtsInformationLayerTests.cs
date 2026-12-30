@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Intelligence;
@@ -19,7 +20,7 @@ public sealed class RtsInformationLayerTests
     public void CatalogContainsStableDistinctProductionIconFamilies()
     {
         Assert.Equal(
-            69,
+            75,
             RtsUiIconCatalog.All.Count);
 
         Assert.Equal(
@@ -45,6 +46,12 @@ public sealed class RtsInformationLayerTests
         Assert.Equal(RtsUiIcon.UnitInfantryVehicle, RtsUiIconCatalog.ResolveUnitRole(UnitIds.InfantryFightingVehicle));
         Assert.Equal(RtsUiIcon.UnitMedic, RtsUiIconCatalog.ResolveUnitRole(UnitIds.FieldMedic));
         Assert.Equal(RtsUiIcon.UnitObserver, RtsUiIconCatalog.ResolveUnitRole(UnitIds.ReconTeam));
+        Assert.Equal(RtsUiIcon.UnitMarksman, RtsUiIconCatalog.ResolveUnitRole(UnitIds.MarksmanTeam));
+        Assert.Equal(RtsUiIcon.UnitPatrol, RtsUiIconCatalog.ResolveUnitRole(UnitIds.PatrolVehicle));
+        Assert.Equal(RtsUiIcon.UnitAssault, RtsUiIconCatalog.ResolveUnitRole(UnitIds.AssaultSquad));
+        Assert.Equal(RtsUiIcon.UnitTroopTruck, RtsUiIconCatalog.ResolveUnitRole(UnitIds.TroopTruck));
+        Assert.Equal(RtsUiIcon.UnitArmouredCarrier, RtsUiIconCatalog.ResolveUnitRole(UnitIds.ArmouredCarrier));
+        Assert.Equal(RtsUiIcon.UnitMissileCarrier, RtsUiIconCatalog.ResolveUnitRole(UnitIds.MissileCarrier));
         Assert.Equal(RtsUiIcon.UnitDrone, RtsUiIconCatalog.ResolveUnitRole(UnitIds.ReconDrone));
         Assert.Equal(
             RtsUiIcon.UnitAirDefence,

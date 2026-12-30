@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ForgeLine.Combat;
 using ForgeLine.Game;
 using ForgeLine.Navigation;
 using Xunit;
@@ -31,7 +32,7 @@ public sealed class UnitCompletenessTests
         Assert.Equal(!infantry, look.MoveSound != WorldAudioCue.None);
         Assert.Equal(unit.MovementClass == NavigationMovementClass.Tracked, look.IsTracked);
         Assert.Equal(unit.Roles.HasFlag(UnitRole.SupportWeapon), look.CrewWeapon != CrewWeapon.None);
-        Assert.Equal(unit.SteersMissiles, look.CrewWeapon == CrewWeapon.GuidedMissile);
+        Assert.Equal(unit.SteersMissiles && infantry, look.CrewWeapon == CrewWeapon.GuidedMissile);
 
         string?[] needed = [look.MeshAssetId, look.Lod1AssetId, look.Lod2AssetId, look.TurretMeshAssetId, look.DamagedAssetId, look.CriticalAssetId,
             look.WreckAssetId, look.MaterialAssetId, look.CollisionAssetId, look.StrategicSymbolAssetId];

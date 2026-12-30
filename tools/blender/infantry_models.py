@@ -166,6 +166,10 @@ def equipment(family, state, material):
             for x, z, yaw in ((.55, -.85, .5), (.70, -.72, .9), (.42, -.66, 1.7)): place(shapes.mortar_bomb(detail, shapes.PELVIS), x, z, yaw, .04)
         elif family == 'recon_team':
             place(shapes.block((0, .08, 0), (.30, .16, .34), 'polymer', shapes.PELVIS, .02).join(shapes.tube((.1, .14, .17), (.2, .05, 1.0), .008, 4, 'polymer', shapes.PELVIS)), -.05, -1.0, 1.3)
+        elif family == 'assault_squad':
+            for x, z, yaw in ((-.15, -1.0, 1.1), (.95, .45, 2.4)): place(shapes.pole_charge(detail, shapes.PELVIS).moved(shapes.turn((1, 0, 0), math.pi / 2)), x, z, yaw, .06)
+        elif family == 'marksman_team':
+            place(shapes.tube((0, .05, -.18), (0, .05, .16), .042, 8, 'polymer', shapes.PELVIS).join(shapes.tube((0, .05, .15), (0, .05, .27), .056, 8, 'polymer', shapes.PELVIS)), -.05, -1.0, 1.3)
         elif family == 'field_medic':
             place(shapes.medical_case(detail), .30, -.55, .9, .08, flat); place(pouch(), .62, -.30, 2.2)
         else: place(shapes.launcher(detail), -.05, -1.0, 1.3, .06)

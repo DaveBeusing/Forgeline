@@ -145,7 +145,7 @@ internal static class UiTypographyCapture
                 Version = typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion,
                 Device = graphics.Diagnostics.Device,
                 WindowDpi = window.Dpi,
-                AtlasResidentBytes = 2048 * 4096,
+                AtlasResidentBytes = 2048 * 2560,
                 DpiContract = "Requested HUD layout DPI sampling; this is not a physical monitor DPI certification.",
                 TimingContract = "Capture readback timing includes GPU waits; it is not an isolated text GPU benchmark.",
                 NativeComparison = nativeComparison,

@@ -174,6 +174,7 @@ internal static class MechanicalTransforms
                     MechanicalMotionKind.Antenna when vehicle.IsSpecified => Bend(vehicle.Antenna * part.Rate),
                     MechanicalMotionKind.Hatch when vehicle.IsSpecified => Quaternion.CreateFromAxisAngle(Vector3.UnitX, vehicle.Hatch * part.Travel),
                     MechanicalMotionKind.Spade when vehicle.IsSpecified => Quaternion.CreateFromAxisAngle(Vector3.UnitX, vehicle.Spade * part.Travel),
+                    MechanicalMotionKind.Gate when vehicle.IsSpecified => Quaternion.CreateFromAxisAngle(Vector3.UnitY, vehicle.Spade * part.Travel),
                     MechanicalMotionKind.Fan or MechanicalMotionKind.Radar => Quaternion.CreateFromAxisAngle(Vector3.UnitY, phase),
                     MechanicalMotionKind.Crane => Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.Sin(phase) * part.Travel),
                     _ => Quaternion.Identity
@@ -188,6 +189,14 @@ internal static class MechanicalTransforms
                     _ => Vector3.Zero
                 };
             }
+            float size = 1;
+            if (enabled && vehicle.IsSpecified && part.Motion == MechanicalMotionKind.Missile)
+            {
+                float loaded = Math.Clamp(vehicle.Missiles - part.Rate + 1, 0, 1);
+                translation = new(0, 0, (loaded - 1) * part.Travel);
+                // An empty rail. The smallest size keeps the normals valid.
+                size = Math.Clamp(loaded * 12, .001f, 1);
+            }
             if (enabled && clip is not null)
             {
                 if (binding.ClipTranslation is { } ct) { Vector4 v = ct.Evaluate(clipTime); translation = new(v.X, v.Y, v.Z); }
@@ -198,7 +207,7 @@ internal static class MechanicalTransforms
             Matrix4x4 motion = clip is null
                 ? Matrix4x4.CreateTranslation(translation) * MechanicalMotionSpace.Rotation(scale, rotation)
                 : Matrix4x4.CreateFromQuaternion(rotation) * Matrix4x4.CreateTranslation(translation);
-            Matrix4x4 local = Matrix4x4.CreateTranslation(-binding.Pivot) * motion * Matrix4x4.CreateTranslation(binding.Pivot);
+            Matrix4x4 local = Matrix4x4.CreateTranslation(-binding.Pivot) * (size == 1 ? motion : Matrix4x4.CreateScale(size) * motion) * Matrix4x4.CreateTranslation(binding.Pivot);
             if (rolls) local *= undercarriage;
             bool root = part.Parent < 0 || rolls;
             transforms[i] = local * (root ? world : transforms[part.Parent]);

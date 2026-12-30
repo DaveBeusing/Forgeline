@@ -8,4 +8,8 @@
 <data name="Clearing" xml:space="preserve"><value>RAEUMT {0} %</value></data>
 <data name="Mines" xml:space="preserve"><value>MINEN {0}/{1}; EIGENE EINHEITEN KENNEN DEN WEG</value></data>
 <data name="Wire" xml:space="preserve"><value>BREMST INFANTERIE UND RAEDER; KETTEN WALZEN IHN NIEDER</value></data>
+<data name="SetCharge" xml:space="preserve"><value>SPRENGLADUNG LEGEN</value></data>
+<data name="OnTheWayWithCharge" xml:space="preserve"><value>GEHT MIT DER LADUNG VOR</value></data>
+<data name="SettingCharge" xml:space="preserve"><value>LEGT LADUNG {0} %</value></data>
+<data name="Solid" xml:space="preserve"><value>NUR EINE LADUNG DES STURMTRUPPS ODER SCHWERES FEUER OEFFNET ES</value></data>
 </root>

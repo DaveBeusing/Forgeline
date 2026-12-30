@@ -1,0 +1,5 @@
+{
+  "id": "material.directorate.unit.patrol_vehicle",
+  "type": "material",
+  "source": "patrol_vehicle.material.json"
+}

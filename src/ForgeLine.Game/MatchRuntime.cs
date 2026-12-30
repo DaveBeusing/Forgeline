@@ -496,6 +496,8 @@ public sealed class MatchRuntime : IDisposable
         groundMovement.SettlementBuildings = settlementBuildings;
         var fieldObstacles = new FieldObstacleMap();
         groundMovement.Wire = fieldObstacles;
+        var roads = new RoadMap(battlefield);
+        groundMovement.Roads = roads;
         groundMovement.ConnectNavigation(navigation, terrain, settlementBuildings.StaticNavigationObstacles);
         var strategicInfrastructure =
             new StrategicInfrastructureSystem(
@@ -588,7 +590,9 @@ public sealed class MatchRuntime : IDisposable
             };
         var derivedCover = new DerivedCoverSystem(cover, battlefield, terrain, settlementBuildings, combatRuntime, artilleryWeapons, unitDefinitions);
         var garrisons = new GarrisonSystem(battlefield, settlementBuildings, navigation, terrain, combatRuntime);
-        var transport = new TroopTransportSystem(navigation, terrain, combatRuntime, unitDefinitions);
+        var transport = new TroopTransportSystem(navigation, terrain, combatRuntime, unitDefinitions, intelligence);
+        var shuttles = new TroopShuttleSystem(battlefield, battlefieldRuntime, roads, navigation, terrain, intelligence, unitDefinitions, weapons);
+        var missileCarriers = new MissileCarrierSystem(inventories, weapons, unitDefinitions, intelligence, navigation, terrain, terrainLineOfFire);
         var medicine = new FieldMedicineSystem(inventories, unitDefinitions, navigation, terrain, cover) { CostPolicy = costPolicy };
         var coverAdvance = new CoverAdvanceSystem(cover, navigation, terrain, weapons);
         var infantryCover = new InfantryCoverSystem(terrain, cover, navigation, spatialIndex);
@@ -712,9 +716,11 @@ public sealed class MatchRuntime : IDisposable
             derivedCover,
             garrisons,
             transport,
+            shuttles,
+            missileCarriers,
             infantryCover,
             coverAdvance,
-            new MissileWarningSystem(),
+            new MissileWarningSystem(intelligence),
             new SmokeSystem(smokeScreens),
             formationMovement,
             cargoConvoys,
@@ -725,10 +731,11 @@ public sealed class MatchRuntime : IDisposable
             new AirMovementSystem(terrain, inventories),
             new SpatialIndexSystem(
                 spatialSynchronizer),
-            new FieldObstacleSystem(fieldObstacles, spatialIndex, combatRuntime, navigation, terrain),
+            new FieldObstacleSystem(fieldObstacles, spatialIndex, combatRuntime, navigation, terrain, inventories),
             battlefieldIntelligence,
             targetAcquisition,
             tacticalCombat,
+            new GrenadeSystem(artilleryWeapons, artillery, inventories, intelligence, spatialIndex, cover, obstacles),
             artillery,
             combatExecution,
             new FallingWreckSystem(combatRuntime, terrain, spatialIndex),

@@ -89,7 +89,7 @@ Optional menu artwork retains its own Ready/loading/fallback diagnostics.
 `SkinDiagnostics` reports actual pages, textures, shared leases, draws, vertices,
 uploads and drops; `LastSkinnedControlCount` counts drawn controls. Core page
 residency remains 4 MiB and one texture descriptor per shared device group, plus
-the existing 8 MiB font. The frontend does not prepare icons/portraits. A default
+the existing 5 MiB font. The frontend does not prepare icons/portraits. A default
 skin batch reserves 3 MiB of bounded frame upload buffers; existing colored/text
 buffers remain separately owned. Actual capture measurements and limits appear
 in [qualification](GraphicalFrontendQualification.md).

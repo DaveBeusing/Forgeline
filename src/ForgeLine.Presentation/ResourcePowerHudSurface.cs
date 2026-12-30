@@ -302,7 +302,7 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
         ThrowIfDisposed();
         _text.Begin();
         ArgumentNullException.ThrowIfNull(graphics);
-        if (graphics.Width > 0 && graphics.Height > 0) _skin.Begin(graphics);
+        if (graphics.Width > 0 && graphics.Height > 0) _skin.Begin(graphics, layout.Scale);
 
         if (graphics.Width <= 0 ||
             graphics.Height <= 0 ||
@@ -781,45 +781,8 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
         double value)
     {
         if (!double.IsFinite(value)) { builder.Append("N/A"); return; }
-        double normalized = Math.Max(0.0, value);
-
-        if (normalized >= 1_000_000_000_000.0)
-        {
-            builder.Append(normalized, "0.#E0");
-            return;
-        }
-        if (normalized >= 1_000_000_000.0)
-        {
-            builder.Append(normalized / 1_000_000_000.0, "F1");
-            builder.Append("B");
-            return;
-        }
-
-        if (normalized >=
-            1_000_000.0)
-        {
-            builder.Append(
-                normalized /
-                1_000_000.0,
-                "F1");
-            builder.Append("M");
-            return;
-        }
-
-        if (normalized >=
-            10_000.0)
-        {
-            builder.Append(
-                normalized /
-                1_000.0,
-                "F1");
-            builder.Append("K");
-            return;
-        }
-
-        builder.Append(
-            normalized,
-            "F0");
+        Span<char> amount = stackalloc char[16];
+        builder.Append(amount[..ReadoutFormat.ShortAmount(amount, Math.Max(0.0, value))]);
     }
 
     private void EmitText(
@@ -1197,7 +1160,7 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
 
         // Long authorized alert labels must remain representable as bounded
         // summaries instead of silently disappearing when the buffer fills.
-        public void Append(ReadOnlySpan<char> value)
+        public void Append(scoped ReadOnlySpan<char> value)
         {
             int count = Math.Min(value.Length, _buffer.Length - _length);
             if (count <= 0) return;
