@@ -31838,7 +31838,7 @@
     {
       "domain": "GameplayAction",
       "member": "AcknowledgeAlerts",
-      "role": "utility.activate",
+      "role": "utility.info",
       "availability": "runtime_required"
     },
     {

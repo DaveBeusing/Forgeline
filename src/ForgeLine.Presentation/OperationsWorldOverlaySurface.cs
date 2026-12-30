@@ -115,7 +115,7 @@ internal sealed class OperationsWorldOverlaySurface : IGameplayHudSurface
             if (crowded) continue;
             _labels[labelCount++] = bounds;
             Quad(bounds, new(.035f, .05f, .055f, .87f));
-            _text.Add(marker.Facility?.Name ?? "OPERATIONS", bounds.X + 5 * scale, bounds.Y + 3 * scale,
+            _text.Add(marker.Facility?.Name ?? HudText.Get("Mark.Place"), bounds.X + 5 * scale, bounds.Y + 3 * scale,
                 13 * scale, color, _width, _height, bounds.Width - 10 * scale, bold: true);
             int count = Caption(marker, context.Snapshot.Operations, caption);
             _text.Add(caption[..count], bounds.X + 5 * scale, bounds.Y + 22 * scale,
@@ -147,22 +147,22 @@ internal sealed class OperationsWorldOverlaySurface : IGameplayHudSurface
                 {
                     var resource = operations.Resources[i];
                     if (resource.Resource == row.Resource)
-                    { caption.Append(resource.Name); caption.Append(": "); break; }
+                    { caption.Append(HudText.Get(resource.Name)); caption.Append(": "); break; }
                 }
             caption.Append(row.PrimaryReason != OperationsDiagnosisReason.None
-                ? OperationsDiagnosisSnapshot.Label(row.PrimaryReason) : row.Status);
-            caption.Number(row.Subject == OperationsDiagnosisSubject.CargoTransport ? " / ON BOARD " : " / LOAD ",
+                ? HudText.Get(OperationsDiagnosisSnapshot.Label(row.PrimaryReason)) : HudText.State(row.Status));
+            caption.Number(row.Subject == OperationsDiagnosisSubject.CargoTransport ? "Mark.OnBoard" : "Mark.Load",
                 row.LoadedCargoQuantity);
-            caption.Number(" / STOCK ", row.LocalQuantity);
-            caption.Number(" / REQUEST ", row.OutstandingRequestQuantity);
-            caption.Number(" / CONFIRMED ", row.ConfirmedIncomingQuantity);
-            caption.Number(" / QUEUE ", row.DockQueuePosition);
+            caption.Number("Mark.Stock", row.LocalQuantity);
+            caption.Number("Mark.Ordered", row.OutstandingRequestQuantity);
+            caption.Number("Mark.Coming", row.ConfirmedIncomingQuantity);
+            caption.Number("Mark.Queue", row.DockQueuePosition);
         }
         else if (marker.Facility is { } facility)
         {
-            caption.Append(facility.Cause.Length > 0 ? facility.Cause : facility.Status);
-            caption.Number(" / STOCK ", facility.InventoryQuantity);
-            caption.Number(" / QUEUE ", facility.Service.VehicleQueue?.Position ?? facility.Service.LoadingQueue?.WaitingCount);
+            caption.Append(HudText.State(facility.Cause.Length > 0 ? facility.Cause : facility.Status));
+            caption.Number("Mark.Stock", facility.InventoryQuantity);
+            caption.Number("Mark.Queue", facility.Service.VehicleQueue?.Position ?? facility.Service.LoadingQueue?.WaitingCount);
         }
         return caption.Length;
     }
@@ -228,11 +228,9 @@ internal sealed class OperationsWorldOverlaySurface : IGameplayHudSurface
         }
         public void Number(string label, double? value)
         {
-            if (!value.HasValue) return;
-            Append(label);
-            if (double.IsFinite(value.Value) && value.Value.TryFormat(_text[Length..], out int count, "0.#", CultureInfo.InvariantCulture))
-                Length += count;
-            else Append("N/A");
+            if (value is not { } known || !double.IsFinite(known)) return;
+            Append(", "); Append(HudText.Get(label)); Append(" ");
+            if (known.TryFormat(_text[Length..], out int count, "0.#", CultureInfo.InvariantCulture)) Length += count;
         }
     }
 }

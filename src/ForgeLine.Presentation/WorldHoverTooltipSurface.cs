@@ -212,7 +212,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
             text.Append(" / UNRESERVED HERE "); text.Number(amount.AvailableQuantity, "0.##");
             Line(text.Written);
         }
-        if (input.MissingMaterials.Count == 0) Line("MATERIAL BREAKDOWN UNAVAILABLE AT CAPTURED TICK");
+        if (input.MissingMaterials.Count == 0) Line("MATERIAL BREAKDOWN UNAVAILABLE");
         if (input.MoreMaterials) Line("ADDITIONAL INPUTS: SEE LOGISTICS REQUIREMENTS");
         Line("LOGISTICS: STOCK POLICY / OPERATIONS: INPUT DIAGNOSIS");
         if (input.Automatic) Line("AUTOMATIC PROCESSING: CONTROL INPUT DELIVERY");

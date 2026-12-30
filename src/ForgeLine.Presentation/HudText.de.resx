@@ -546,4 +546,14 @@
   <data name="X OFF" xml:space="preserve"><value>X aus</value></data>
   <data name="View.Hidden" xml:space="preserve"><value>Anzeigen ausgeblendet</value></data>
   <data name="View.Back" xml:space="preserve"><value>zeigt alles wieder</value></data>
+  <data name="Mark.OnBoard" xml:space="preserve"><value>an Bord</value></data>
+  <data name="Mark.Load" xml:space="preserve"><value>Ladung</value></data>
+  <data name="Mark.Stock" xml:space="preserve"><value>auf Lager</value></data>
+  <data name="Mark.Ordered" xml:space="preserve"><value>bestellt</value></data>
+  <data name="Mark.Coming" xml:space="preserve"><value>unterwegs</value></data>
+  <data name="Mark.Queue" xml:space="preserve"><value>Platz in der Schlange</value></data>
+  <data name="Mark.Place" xml:space="preserve"><value>Anlage</value></data>
+  <data name="OPS" xml:space="preserve"><value>Anlagen</value></data>
+  <data name="FOLD" xml:space="preserve"><value>Kleiner</value></data>
+  <data name="OPEN" xml:space="preserve"><value>Größer</value></data>
 </root>

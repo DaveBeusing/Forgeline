@@ -42,7 +42,7 @@ internal static class HoverTooltipResolver
                 (ring.Group is not null && (experience.Selection.Count != ring.Group.SelectedCount ||
                     !ring.Group.MatchesSelection(snapshot.PlayerActions?.Tactical?.SelectedEntities)))) return null;
             var content = new HoverTooltipContent(experience.Selection.Count == 0 ? "COMMANDS" : experience.Selection.DisplayName,
-                SelectionInspectorHudModel.ResolveKindLabel(experience.Selection.Kind), "", "READ-ONLY STATUS",
+                SelectionInspectorHudModel.ResolveKindLabel(experience.Selection.Kind), "", "STATUS ONLY",
                 WrapDetails: true, Selection: experience.Selection,
                 Group: ring.Group is not null && group?.Tick == snapshot.Tick && group.TotalCount == experience.Selection.Count ? group : null,
                 Formation: formation, Feedback: experience.Feedback,
@@ -132,7 +132,7 @@ internal static class HoverTooltipResolver
             int groupControl = -100 - view.DockIndex;
             if (view.DockIndex == -99) return new($"GROUP {group.Count} / SELECTED {group.SelectedCount}", "SELECTION TOOLS",
                 panel.Ring.VisibleMembers < group.Count ? "PART OF SELECTION VISIBLE" : "SELECTION VISIBLE",
-                "VISIBILITY DOES NOT FILTER COMMAND MEMBERS");
+                "HIDDEN MEMBERS GET THE ORDER TOO");
             if (groupControl is < 0 or > 11) return null;
             int participants = group.Participants(groupControl);
             return new(GroupActionRingContext.Label(groupControl), "GROUP SELECTION",
@@ -168,14 +168,14 @@ internal static class HoverTooltipResolver
         string title = item ? PlayerActionDockHudModel.ResolveItemTitle(mode, index, actions) :
             ResolveControlTitle(control, mode);
         if (title.Length == 0) return null;
-        string status = enabled ? "AVAILABLE AT CAPTURED TICK" :
+        string status = enabled ? "AVAILABLE" :
             !state.CanActivate && control is PlayerActionDockControlKind.Item or PlayerActionDockControlKind.Activate
                 ? state.DisabledReason : "UNAVAILABLE IN CURRENT CONTEXT";
         string hint = !enabled ? string.Empty : item ? (panel.Ring.UsesRing ? "CLICK TO ACT / PARAMETERS TO EDIT" : "SELECT CARD / ENTER TO ACT") : "CLICK TO REQUEST";
         IReadOnlyList<PlayerActionResourceAmount>? costs = null, outputs = null;
         uint? ticks = null;
         string requirement = mode == PlayerActionPanelMode.Tactical && panel.Ring.Group is { } selectedGroup && actions.Tactical is { } tactical
-              ? $"ELIGIBLE {tactical.EligibleCount(index)} / SELECTED {selectedGroup.SelectedCount}; AUTHORITATIVE PARTIAL RESULTS APPLY" : string.Empty;
+              ? $"ELIGIBLE {tactical.EligibleCount(index)} / SELECTED {selectedGroup.SelectedCount}; THE OTHERS KEEP THEIR ORDERS" : string.Empty;
         IReadOnlyList<PlayerTechnologyPrerequisiteReadModel>? prerequisites = null;
         if ((item || control == PlayerActionDockControlKind.Activate) && index >= 0 &&
             index < PlayerActionDockInteractionLayout.GetItemCount(mode, actions))

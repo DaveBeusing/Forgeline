@@ -1700,6 +1700,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         text.Append(HudText.Get(label));
         text.Append(" ");
         text.Append(Percent(fraction));
+        text.Append("%");
         if (!_text.Add(text.Written, x, y - 2 * scale, 9.5f * scale, GameplayHudVisualStyle.TextSecondary, width, height, columnWidth - 4 * scale))
             EmitText(text.Written, x, y - scale, x + columnWidth, GameplayHudVisualStyle.TextSecondary, scale * .55f, width, height);
         var bar = new HudRect(x, y + 11 * scale, columnWidth - 6 * scale, MathF.Max(2, 3 * scale));

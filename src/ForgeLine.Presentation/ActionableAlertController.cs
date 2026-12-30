@@ -142,8 +142,8 @@ public sealed class ActionableAlertController
             if (!originValid || !stack.Contains(origin)) return new(captured);
             _row = stack.Hit(origin);
             _pressHeader = _row < 0 && stack.Header.Contains(origin);
-            if (_pressHeader) { _pending = true; _pressedStack = stack; return new(true); }
-            if (_row < 0) return new(captured);
+            if (_row < 0 && !_pressHeader) return new(captured);
+            _pending = true;
             var card = stack.Card(_row);
             _item = card.Item;
             _pressedCauses = causes;
