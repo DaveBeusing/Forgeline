@@ -13,10 +13,10 @@ public sealed class TechnologyDefinitionTests
             DirectorateTechnologyDefinitions.CreateCatalog();
 
         Assert.Equal(
-            6,
+            7,
             catalog.Count);
         Assert.Equal(
-            6,
+            7,
             catalog.Definitions
                 .Select(
                     static definition =>
