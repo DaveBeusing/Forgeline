@@ -13,6 +13,8 @@ namespace ForgeLine.Presentation;
 /// <summary>A jamming vehicle works between trucks. An enemy drone and an own one have lost their link and come down.</summary>
 internal static class JammingReferenceScene
 {
+    private const int LongestWaitTicks = 600;
+    private const float PictureHeightMeters = 14;
     private static readonly Vector3 Target = new(312, 0, 1224);
     private static readonly JsonSerializerOptions JsonOptions = new() { IncludeFields = true };
 
@@ -33,7 +35,9 @@ internal static class JammingReferenceScene
         Send(enemy, VisualReferenceScene.OtherSide, session.Ground(Target + new Vector3(20, 0, 24)));
         session.Run(260);
         match.Simulation.SubmitCommand(new SwitchJammerCommand(VisualReferenceScene.OwnSide, [jammer], on: true, match.Simulation.CurrentTick), match.Simulation.CurrentTick.Next());
-        session.Run(80);
+        session.Run(60);
+        // Both drones go down. The picture is taken shortly before the first one lands.
+        for (int tick = 0; tick < LongestWaitTicks && !AreLow(); tick++) session.Run(1);
 
         PresentationSnapshot snapshot = session.Capture();
         var world = new RenderWorld();
@@ -49,6 +53,17 @@ internal static class JammingReferenceScene
             kind = VisualReferenceSceneKind.Jamming, version = 1, target, instances = snapshot.Instances.ToArray()
         }, JsonOptions)));
         return new(VisualReferenceSceneKind.Jamming, target, snapshot, default, fingerprint) { Overlay = new(draw, default, StrategicOverlayMode.None) };
+
+        bool AreLow()
+        {
+            foreach (EntityId drone in entities.Query<DroneLink, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+            {
+                Vector3 place = entities.GetComponent<WorldTransform>(drone).Position;
+                if (place.Y - session.Ground(place).Y < PictureHeightMeters) return true;
+            }
+
+            return false;
+        }
 
         EntityId Unit(UnitId unit, PlayerId owner, float x, float z)
         {

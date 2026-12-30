@@ -505,6 +505,8 @@ A light vehicle without a weapon that breaks the radio links of drones. It needs
 
 ![A jamming vehicle between two trucks. A drone of each side has lost its link](evidence/jamming-vehicle/active.jpg)
 
+![The vehicle from close by. The purple arcs show that it works](evidence/jamming-vehicle/close.jpg)
+
 | | Value |
 | --- | --- |
 | Reach | 220 m around the vehicle |
