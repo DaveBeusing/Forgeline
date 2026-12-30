@@ -1663,4 +1663,6 @@
   <data name="CANNOT FIRE / AMMO / RESUPPLY" xml:space="preserve"><value>Kann nicht feuern, keine Munition</value></data>
   <data name="FAST" xml:space="preserve"><value>Zügig</value></data>
   <data name="CAREFUL" xml:space="preserve"><value>Vorsichtig</value></data>
+  <data name="Ring.Trench" xml:space="preserve"><value>Schützen­graben</value></data>
+  <data name="Ring.Weapon Position" xml:space="preserve"><value>Geschütz­stellung</value></data>
 </root>

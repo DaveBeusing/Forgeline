@@ -172,6 +172,8 @@ The placement ghost is green when the matching preview is currently valid and re
 - `Stale` — a previous or out-of-order preview arrived after a newer request was issued;
 - `Unavailable` — no result exists yet for the current placement intent.
 
+`PlacementSurvey` measures the place on the ground: two sides in metres, always those that face the camera, the entrance, and a dashed line with the distance to the end of the road that the building would be connected to. If no road is within 700 m, the building says so. The frame has an edge that is readable on every ground, and one that is blocked is also crossed out. The card beside it names the reason in words. It also warns if the building needs more power than is free; that does not prevent the order. Conveyor ports are named with their direction.
+
 A click can produce a build request only from a `Current` valid preview. Stale/unavailable previews remain advisory display state and cannot authorize a command. Invalid previews expose the rejection reason but not the identity of an obstructing entity, so placement feedback does not become an enemy-information side channel.
 
 ## Authoritative placement validation
