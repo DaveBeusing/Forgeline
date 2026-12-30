@@ -31,7 +31,7 @@ public sealed partial class SkirmishOpponentSystem
         {
             Vector3 place = SectorPlace(sector)!.Value;
             EntityId squad = owned.CombatUnits
-                .Where(unit => owned.UnitByEntity.TryGetValue(unit, out UnitId type) && type == UnitIds.RifleSquad && !entities.HasComponent<ResupplyOrder>(unit))
+                .Where(unit => owned.UnitByEntity.TryGetValue(unit, out UnitId type) && UnitRoles.Of(type).Has(UnitRole.LineInfantry) && !entities.HasComponent<ResupplyOrder>(unit))
                 .OrderBy(unit => HasPlace(unit, place) ? 0 : 1)
                 .ThenBy(unit => HorizontalDistanceSquared(PositionOf(entities, unit), place)).ThenBy(static unit => unit)
                 .FirstOrDefault();

@@ -22,7 +22,7 @@ public sealed partial class SkirmishOpponentSystem
     {
         if (!configuration.Tools.HasFlag(OpponentTools.SupportTeams)) return;
         EntityId[] teams = [.. owned.CombatUnits.Where(unit => owned.UnitByEntity.TryGetValue(unit, out UnitId type) &&
-            (type == UnitIds.MachineGunTeam || type == UnitIds.AntiTankTeam))];
+            UnitRoles.Of(type).Has(UnitRole.SupportWeapon) && !context.Entities.HasComponent<ArtilleryCapability>(unit))];
         if (teams.Length == 0) return;
         owned.CombatUnits.RemoveAll(teams.Contains);
         HashSet<EntityId> firing = SuppressKnownPositions(context, controller, teams, intelligence, configuration);

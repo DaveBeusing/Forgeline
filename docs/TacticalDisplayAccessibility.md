@@ -22,9 +22,12 @@ keyboard and pointer viewport:
   units that are selected, pointed at or part of the control group whose card is
   pointed at. Off removes shapes and outlines. The setting also controls the
   [infantry markers](CameraAndInput.md#infantry-markers). High contrast widens the outlines.
+- **Map symbols:** Military (default) marks units and buildings with
+  [map symbols](MilitaryInterface.md#map-symbols) in the world, on the minimap and in the build and unit menus.
+  Pictures shows the simple icons instead. Both adds the picture beside each symbol on the map.
 - **Reset readability:** resets scale, contrast, team colors, reduced motion and
   tooltip preferences in the current draft. APPLY saves; BACK discards the draft.
-  Unit highlights, resolution, camera and gameplay bindings, graphics, onboarding and sound choices
+  Unit highlights, map symbols, resolution, camera and gameplay bindings, graphics, onboarding and sound choices
   are preserved. Presets preserve tooltip choices; the explicit reset also restores
   their defaults.
 

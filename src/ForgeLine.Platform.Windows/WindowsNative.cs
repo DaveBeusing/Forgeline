@@ -146,6 +146,8 @@ internal static partial class WindowsNative
     internal const uint WmDpiChanged = 0x02E0;
     internal const uint WmKeyDown = 0x0100;
     internal const uint WmKeyUp = 0x0101;
+    internal const uint WmSysKeyDown = 0x0104;
+    internal const uint WmSysKeyUp = 0x0105;
     internal const uint WmKillFocus = 0x0008;
     internal const uint WmLButtonDown = 0x0201;
     internal const uint WmLButtonUp = 0x0202;

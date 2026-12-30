@@ -77,6 +77,11 @@
   <data name="AllUnitHighlight" xml:space="preserve"><value>ALL</value></data>
   <data name="SelectedOnlyUnitHighlight" xml:space="preserve"><value>SELECTED ONLY</value></data>
   <data name="OffUnitHighlight" xml:space="preserve"><value>OFF</value></data>
+  <data name="MapSymbols" xml:space="preserve"><value>MAP SYMBOLS</value></data>
+  <data name="MapSymbolsHelp" xml:space="preserve"><value>Military: a rectangle is yours, a diamond the enemy, a square neutral, a clover unknown. The sign inside shows the type. A broken frame is an old or uncertain report.</value></data>
+  <data name="MilitaryMapSymbols" xml:space="preserve"><value>MILITARY</value></data>
+  <data name="PicturesMapSymbols" xml:space="preserve"><value>PICTURES</value></data>
+  <data name="BothMapSymbols" xml:space="preserve"><value>BOTH</value></data>
   <data name="TeamPaletteHelp" xml:space="preserve"><value>Minimap and unit highlights: standard, blue/orange or grayscale. Friendly, enemy and detected-contact glyphs retain distinct shapes.</value></data>
   <data name="ResetAccessibility" xml:space="preserve"><value>RESET READABILITY</value></data>
   <data name="ResetAccessibilityHelp" xml:space="preserve"><value>Reset UI scale, contrast, team colors, motion and tooltips in this draft. Other settings remain. APPLY saves; BACK discards.</value></data>

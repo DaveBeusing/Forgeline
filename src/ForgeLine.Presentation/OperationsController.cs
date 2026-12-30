@@ -21,19 +21,37 @@ public readonly record struct OperationsView(bool Open, OperationsCategory Filte
 public readonly record struct OperationsInteraction(bool Captured, EntityId Navigate = default,
     PlayerActionPanelMode Controls = PlayerActionPanelMode.Closed, bool BeginRally = false);
 
+/// <summary>The four pages behind the soft keys at the left edge.</summary>
+public enum OperationsPage : byte { Production, Supply, Facilities, Reports }
+
+public static class OperationsPages
+{
+    public static OperationsPage Of(in OperationsView view) => view.Production.HasValue ? OperationsPage.Production :
+        view.Notifications ? OperationsPage.Reports :
+        view.Filter == OperationsCategory.Supply && !view.RuleControls.HasValue && !view.TemplateControls.HasValue ? OperationsPage.Supply : OperationsPage.Facilities;
+
+    internal static string Label(OperationsPage page) => page switch
+    {
+        OperationsPage.Production => "Page.Production", OperationsPage.Supply => "Page.Supply",
+        OperationsPage.Facilities => "Page.Facilities", _ => "Page.Reports"
+    };
+
+    /// <summary>The key at the position, or -1.</summary>
+    public static int KeyAt(System.Numerics.Vector2 position, in GameplayHudLayout layout)
+    {
+        for (int i = 0; i < GameplayHudLayout.PageKeys; i++) if (layout.PageKey(i).Contains(position)) return i;
+        return -1;
+    }
+}
+
 public static class OperationsLayout
 {
     public const int PageSize = 6;
     internal const float DesignHeight = 400;
     public static HudRect Panel(in GameplayHudLayout layout)
     {
-        float gap = 8 * MathF.Min(layout.Scale, 1.25f);
-        float y = layout.TopStatusBar.Bottom + gap;
-        float height = MathF.Max(0, layout.SafeArea.Bottom - y - gap);
-        float width = MathF.Min(450 * layout.Scale,
-            MathF.Max(0, layout.TopStatusBar.X - layout.SafeArea.X - gap));
-        float panelHeight = MathF.Min(height, DesignHeight * layout.Scale);
-        return new(layout.SafeArea.X, y, width, panelHeight);
+        HudRect area = layout.PageArea;
+        return new(area.X, area.Y, MathF.Min(450 * layout.Scale, area.Width), MathF.Min(area.Height, DesignHeight * layout.Scale));
     }
     // Narrow columns fit horizontally without shrinking text and row height.
     public static float Scale(in GameplayHudLayout layout) { var p = Panel(layout); return p.IsEmpty ? 0 : MathF.Min(layout.Scale, p.Height / DesignHeight); }
@@ -180,6 +198,7 @@ public sealed class OperationsController
                 ? SurfaceBounds(layout).Contains(capturedOrigin) ||
                     _initialized && SurfaceBounds(_layout).Contains(capturedOrigin)
                 : layout.TopStatusBar.Contains(capturedOrigin);
+            _consumeLeftGesture |= OperationsPages.KeyAt(capturedOrigin, layout) >= 0;
             consumedGesture |= _consumeLeftGesture;
         }
         if (!input.IsMouseButtonDown(PlatformMouseButton.Left)) _consumeLeftGesture = false;
@@ -205,6 +224,21 @@ public sealed class OperationsController
             return new(consumedGesture);
         }
         interaction.SetOperationsOpen(View.Open);
+        bool usable = !inputCaptured && !transition && snapshot is { SessionId.IsSpecified: true, PlayerExperience: not null };
+        if (fresh)
+            _pageKey = usable && input.TryGetMousePressPosition(PlatformMouseButton.Left, out var keyOrigin) ? OperationsPages.KeyAt(keyOrigin, layout) : -1;
+        if (_pageKey >= 0)
+        {
+            if (!usable) _pageKey = -1;
+            else if (!input.IsMouseButtonDown(PlatformMouseButton.Left))
+            {
+                int key = _pageKey;
+                _pageKey = -1;
+                if (input.HasPointerPosition && OperationsPages.KeyAt(input.PointerPosition, layout) == key)
+                    TogglePage((OperationsPage)key, input, interaction);
+            }
+            return new(true);
+        }
         if (View.Open && View.Production.HasValue)
         {
             var result = _production.Update(input, snapshot, layout, selection?.Entities,
@@ -388,6 +422,16 @@ public sealed class OperationsController
                     facility.Service.VehicleQueue is { WaitReason: not VehicleQueueWaitReason.Unavailable } queue
                     ? queue.Building : facility.Entity;
         return default;
+    }
+    private int _pageKey = -1;
+    /// <summary>Opens a page, or closes it if it is the open one.</summary>
+    private void TogglePage(OperationsPage page, InputState input, PresentationInteractionState interaction)
+    {
+        if (View.Open && OperationsPages.Of(View) == page) { Close(input, interaction); return; }
+        if (page == OperationsPage.Reports) OpenNotifications(_session, interaction);
+        else OpenCategory(page == OperationsPage.Supply ? OperationsCategory.Supply : OperationsCategory.All, _session, interaction);
+        if (page == OperationsPage.Production) OpenProduction(input);
+        _press = input.MousePressSequence(PlatformMouseButton.Left);
     }
     private void NextMeasurement() => View = View with { MeasurementPage = View.MeasurementPage == int.MaxValue ? 0 : View.MeasurementPage + 1 };
     private void OpenProduction(InputState input)

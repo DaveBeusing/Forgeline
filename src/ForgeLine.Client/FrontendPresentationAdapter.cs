@@ -333,6 +333,7 @@ internal static class FrontendPresentationAdapter
                 new(GraphicsSettingsText.Get("OverloadRelief"), graphics.OverloadRelief == false ? "OFF" : "ON", IsFocused: focused == FrontendSettingsField.OverloadRelief, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("Advice"), interaction.Advice is { } advice ? Describe(advice) : GraphicsSettingsText.Get("AdviceMissing"),
                     IsFocused: focused == FrontendSettingsField.Advice, CanDecrease: interaction.Advice.HasValue, CanIncrease: interaction.Advice.HasValue),
+                new(GraphicsSettingsText.Get("MapSymbols"), GraphicsSettingsText.Get(settings.TacticalDisplay.MapSymbols + "MapSymbols"), IsFocused: focused == FrontendSettingsField.MapSymbols, CanDecrease: true, CanIncrease: true),
             };
         interaction ??= new SettingsInteractionModel();
         foreach (var settingField in Enum.GetValues<FrontendSettingsField>())

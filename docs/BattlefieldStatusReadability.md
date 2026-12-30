@@ -32,7 +32,7 @@ Selections of more than 32 units are examined over several ticks. One examinatio
 
 ## Battlefield markers
 
-Selected owned units receive an objective/status marker. Supply and All also enable unselected low/critical supply and active suppression markers through the existing F10 cycle and minimap selector. Overlays Off removes unselected status detail. No new settings or simulation commands are introduced.
+Selected owned units receive an objective/status marker. Supply and All also enable unselected low/critical supply and active suppression markers through the minimap selector. Overlays Off removes unselected status detail. No new settings or simulation commands are introduced.
 
 Priority is selection, Pinned, Unsupplied, Critical, Suppressed, Low Supply. Each update examines at most the first 4,096 published render instances once, using six stable priority buckets. Selection membership retains at most 4,096 identities. A disabled unselected overlay returns before that scan. Projection reuses one camera matrix per frame. Membership uses the existing copied group lookup. Tactical views admit at most 64 markers and eight labels. Camera distance 600 and above admits at most 32 smaller markers and four labels. Occupied screen rectangles suppress overlapping labels/markers. Retained fixed scratch arrays are cleared each frame; no history or unbounded queue grows.
 

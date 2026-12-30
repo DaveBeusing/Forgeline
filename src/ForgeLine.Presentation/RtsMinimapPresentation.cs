@@ -54,6 +54,9 @@ public readonly record struct RtsMinimapSymbol(
 {
     /// <summary>Lines of trenches and walls stay readable as small marks instead of a row of building icons.</summary>
     public bool IsFieldWork { get; init; }
+    public MapSide Side { get; init; }
+    /// <summary>Type as far as the player's side knows it.</summary>
+    public RtsUiIcon Type { get; init; }
 
     /// <summary>An own observer points at this enemy.</summary>
     public bool IsMarked { get; init; }
@@ -199,7 +202,8 @@ public static class RtsMinimapModelBuilder
                         instance.Entity,
                         true,
                         isSelected,
-                        IsAir: instance.UnitFeature.IsAirborne));
+                        IsAir: instance.UnitFeature.IsAirborne)
+                    { Side = friendly ? MapSide.Own : MapSide.Enemy, Type = MapSymbolCatalog.Unit(instance.UnitFeature.Unit) });
 
                 if (isSelected ||
                     isActiveGroup)
@@ -246,8 +250,8 @@ public static class RtsMinimapModelBuilder
                         instance.Entity,
                         true,
                         isSelected)
-                    { IsFieldWork = building == BuildingIds.Trench || building == BuildingIds.BarrierWall ||
-                        building == BuildingIds.BarbedWire || building == BuildingIds.TankTraps || building == BuildingIds.Minefield });
+                    { Side = owner == localPlayer ? MapSide.Own : owner.IsSpecified ? MapSide.Enemy : MapSide.Neutral, Type = MapSymbolCatalog.Building(building),
+                        IsFieldWork = MapSymbolCatalog.IsFieldWork(building) });
 
                 if (building == BuildingIds.CommandCore)
                 {
@@ -337,6 +341,7 @@ public static class RtsMinimapModelBuilder
                     continue;
                 }
 
+                RtsUiIcon type = MapSymbolCatalog.Report(contact.IdentityKey);
                 symbols.Add(
                     new RtsMinimapSymbol(
                         RtsMinimapSymbolKind.DetectedContact,
@@ -345,7 +350,8 @@ public static class RtsMinimapModelBuilder
                         EntityId.Invalid,
                         contact.IsCurrent,
                         false,
-                        IsAir: contact.IsAir));
+                        IsAir: contact.IsAir)
+                    { Side = MapSymbolCatalog.IsType(type) ? MapSide.Enemy : MapSide.Unknown, Type = type });
             }
         }
     }
@@ -442,6 +448,8 @@ public readonly record struct RtsInformationLayerView(
     bool MinimapCameraDragging = false)
 {
     public HudRect MinimapBounds { get; init; }
+    public HudViewMode View { get; init; }
+    public SituationMapView SituationMap { get; init; }
     public RtsCommandMarkerView MovementFeedback { get; init; }
     public RtsCommandMarkerView TacticalFeedback { get; init; }
 
@@ -460,15 +468,24 @@ public readonly record struct RtsInformationLayerView(
 
 public sealed class RtsInformationLayerController
 {
-    public bool MinimapEnabled { get; private set; } =
-        true;
+    private bool _minimapWanted = true;
+
+    /// <summary>The minimap belongs to the full interface only. The player's choice is kept for the return to it.</summary>
+    public bool MinimapEnabled => _minimapWanted && View == HudViewMode.Full;
+
+    public HudViewMode View { get; private set; }
+
+    /// <summary>Changes to this view, or back to the full interface when it is already on.</summary>
+    public void ToggleView(HudViewMode view) => View = View == view ? HudViewMode.Full : view;
+
+    public void ShowAll() => View = HudViewMode.Full;
 
     public StrategicOverlayMode OverlayMode { get; private set; } =
         StrategicOverlayMode.None;
 
     public void ToggleMinimap() =>
-        MinimapEnabled =
-            !MinimapEnabled;
+        _minimapWanted =
+            !_minimapWanted;
 
     public void SetOverlay(
         StrategicOverlayMode mode)
@@ -482,35 +499,5 @@ public sealed class RtsInformationLayerController
 
         OverlayMode =
             mode;
-    }
-
-    public void CycleOverlay()
-    {
-        OverlayMode =
-            OverlayMode switch
-            {
-                StrategicOverlayMode.None =>
-                    StrategicOverlayMode.Logistics,
-                StrategicOverlayMode.Logistics =>
-                    StrategicOverlayMode.Conveyors,
-                StrategicOverlayMode.Conveyors =>
-                    StrategicOverlayMode.Cargo,
-                StrategicOverlayMode.Cargo =>
-                    StrategicOverlayMode.FieldLogistics,
-                StrategicOverlayMode.FieldLogistics =>
-                    StrategicOverlayMode.Supply,
-                StrategicOverlayMode.Supply =>
-                    StrategicOverlayMode.Sensors,
-                StrategicOverlayMode.Sensors =>
-                    StrategicOverlayMode.Navigation,
-                StrategicOverlayMode.Navigation =>
-                    StrategicOverlayMode.Power,
-                StrategicOverlayMode.Power =>
-                    StrategicOverlayMode.Front,
-                StrategicOverlayMode.Front =>
-                    StrategicOverlayMode.All,
-                _ =>
-                    StrategicOverlayMode.None
-            };
     }
 }

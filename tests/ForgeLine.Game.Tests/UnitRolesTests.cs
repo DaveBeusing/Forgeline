@@ -24,7 +24,7 @@ public sealed partial class UnitRolesTests
     // The computer opponent still counts and orders units by ID. It follows with its own change.
     private static readonly string[] StillToDo =
     [
-        "SkirmishOpponentSystem.cs", "SkirmishAssaultAssembly.cs", "SkirmishAssaultEscort.cs", "SkirmishMachineGuns.cs", "SkirmishParkedGuards.cs",
+        "SkirmishOpponentSystem.cs", "SkirmishAssaultAssembly.cs", "SkirmishAssaultEscort.cs", "SkirmishParkedGuards.cs",
         "SkirmishProgressionDiagnostics.cs", "SkirmishRaidPlanner.cs", "SkirmishSiege.cs", "SkirmishTransports.cs",
     ];
 

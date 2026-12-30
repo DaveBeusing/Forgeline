@@ -56,6 +56,7 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
             _motion.Update(false, context.Snapshot.SessionId, context.Layout, context.PresentationTime, false);
             RenderDebrief(context, debrief); Flush(context); return;
         }
+        if (context.PreAlphaUx.Mode == PreAlphaUxMode.None && context.Snapshot.PlayerExperience is { IsMatchComplete: false }) RenderPageKeys(context);
         bool panelVisible = context.Operations.Open && !context.Operations.Suppressed &&
             context.Operations.Session == context.Snapshot.SessionId;
         bool activePresentation = context.AnimateOperations && !context.PreAlphaUx.Placement.Visible;
@@ -103,32 +104,29 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
                 Control(context.Layout, 14, "FLOW >", selected: view.MeasurementFocused);
                 Control(context.Layout, 12, view.Notifications ? "FACILITIES" : "NOTIFICATIONS");
                 var data = OperationsSnapshot.Resolve(context.Snapshot);
-                if (data is null) Line("WAITING FOR CURRENT OWNED DATA");
+                if (data is null) Line(HudText.Get("Ops.Waiting"));
                 else
                 {
                     Span<char> text = stackalloc char[192];
                     var b = new OperationsTextBuilder(text);
-                    b.Append("FACILITIES "); b.Number(data.FacilityCount, "0"); b.Append(" LISTED "); b.Number(data.Facilities.Count, "0");
-                    b.Append(" ROUTES "); b.Number(data.RouteCount, "0");
-                    if (OperationsCauseSnapshot.Resolve(context.Snapshot) is { } causes)
-                    { b.Append(" GROUPS "); b.Number(causes.Groups.Count, "0"); if (causes.Limited) b.Append("+"); }
+                    b.Word("Ops.Count"); b.Number(data.FacilityCount, "0"); b.Append("   ");
+                    b.Word("Ops.Links"); b.Number(data.RouteCount, "0");
+                    var causes = OperationsCauseSnapshot.Resolve(context.Snapshot);
+                    if (causes is { Groups.Count: > 0 }) { b.Append("   "); b.Word("Ops.Causes"); b.Number(causes.Groups.Count, "0"); }
                     Line(b.Written);
-                    b = new(text); b.Append("INPUT WINDOW "); b.Number(ForgeLine.Game.GameplayProgressJournal.OperationsWindowTicks, "0");
-                    b.Append("t / BOUNDED");
-                    var observed = OperationsDiagnosisSnapshot.Resolve(context.Snapshot)?.Observation;
-                    if (observed is { Limited: true }) b.Append(" / LIMITED SUBJECTS");
-                    Line(b.Written);
+                    if (causes is { Limited: true } || OperationsDiagnosisSnapshot.Resolve(context.Snapshot)?.Observation is { Limited: true } ||
+                        data.Facilities.Count < data.FacilityCount) Line(HudText.Get("Ops.Partial"));
                     if (!RenderObservation(context, data, view, text))
                     {
                     for (int i = 0; i < Math.Min(6, data.Resources.Count); i += 2)
                     {
                         b = new(text);
                         for (int j = i; j < Math.Min(i + 2, data.Resources.Count); j++)
-                        { b.Append(data.Resources[j].Name); b.Append(" "); b.Number(data.Resources[j].Quantity, "0"); b.Append("   "); }
+                        { b.Append(HudText.Get(data.Resources[j].Name)); b.Append(" "); b.Number(data.Resources[j].Quantity, "0"); b.Append("   "); }
                         Line(b.Written);
                     }
                     if (data.Resources.Count > 6)
-                    { b = new(text); b.Append(data.Resources[6].Name); b.Append(" "); b.Number(data.Resources[6].Quantity, "0"); Line(b.Written); }
+                    { b = new(text); b.Append(HudText.Get(data.Resources[6].Name)); b.Append(" "); b.Number(data.Resources[6].Quantity, "0"); Line(b.Written); }
                     }
                     _bounds = surface; _line = 0;
                     Control(context.Layout, 1, view.Filter switch
@@ -145,8 +143,11 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
                     {
                         b = new(text);
                         if (OperationsLayout.Row(data, view, i) is { } row)
-                        { b.Append(row.Entity == view.Selected ? "> " : "  "); b.Append(row.Name); b.Append(" / "); b.Append(row.Cause.Length > 0 ? row.Cause : row.Status); b.Append(" / Q "); b.Number(row.QueueCount, "0"); }
-                        else b.Append(i == 0 ? "NO MATCHING FACILITIES" : "");
+                        {
+                            b.Append(HudText.Get(row.Name)); b.Append(": "); b.Append(HudText.State(row.Cause.Length > 0 ? row.Cause : row.Status));
+                            if (row.QueueCount > 0) { b.Append(", "); b.Number(row.QueueCount, "0"); b.Append(" "); b.Append(HudText.Get(row.QueueCount == 1 ? "Ops.Job" : "Ops.Queue")); }
+                        }
+                        else b.Append(i == 0 ? HudText.Get("Ops.NoMatch") : "");
                         var facility = OperationsLayout.Row(data, view, i);
                         Control(context.Layout, i + 3, b.Written,
                             facility is { } active && active.Entity == view.Selected,
@@ -173,27 +174,29 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
                             ? OperationsActionGuidance.NextAction(current.PrimaryReason) : string.Empty;
                         if (diagnosis is { } issue && nextAction.Length > 0)
                         {
-                            b = new(text); b.Append("CAUSE "); b.Append(OperationsDiagnosisSnapshot.Label(issue.PrimaryReason));
+                            b = new(text); b.Append(HudText.Get(OperationsDiagnosisSnapshot.Label(issue.PrimaryReason)));
                             if (issue.Resource.IsSpecified)
                                 for (int resourceIndex = 0; resourceIndex < data.Resources.Count; resourceIndex++)
                                     if (data.Resources[resourceIndex].Resource == issue.Resource)
-                                    { b.Append(" / "); b.Append(data.Resources[resourceIndex].Name); break; }
-                            b.Append(" / NEXT "); b.Append(nextAction); Line(b.Written);
+                                    { b.Append(" ("); b.Append(HudText.Get(data.Resources[resourceIndex].Name)); b.Append(")"); break; }
+                            b.Append(". "); b.Append(HudText.Get("Ops.Help")); b.Append(": "); b.Append(HudText.Get(nextAction)); Line(b.Written);
                         }
-                        else Line(detail.Explanation);
+                        else Line(HudText.Say(detail.Explanation, text));
                         b = new(text);
                         if (diagnosis is { Resource.IsSpecified: true, LocalQuantity: not null } local)
                         {
-                            b.Append("LOCAL "); Number(ref b, local.LocalQuantity);
-                            b.Append(" FREE "); Number(ref b, local.FreeQuantity);
-                            b.Append(" RESERVED "); Number(ref b, local.ReservedQuantity);
+                            b.Word("Ops.Local"); Number(ref b, local.LocalQuantity);
+                            b.Append(", "); b.Word("Ops.Free"); Number(ref b, local.FreeQuantity);
+                            b.Append(", "); b.Word("Ops.Reserved"); Number(ref b, local.ReservedQuantity);
                         }
-                        else { b.Append("STOCK "); Number(ref b, detail.InventoryQuantity); b.Append(" / "); Number(ref b, detail.InventoryCapacity); }
-                        b.Append(" POWER "); Number(ref b, detail.AllocatedPower); b.Append(" / "); Number(ref b, detail.PowerDemand);
+                        else if (detail.InventoryCapacity.HasValue)
+                        { b.Word("Ops.Stock"); Number(ref b, detail.InventoryQuantity); b.Append(" / "); Number(ref b, detail.InventoryCapacity); }
+                        if (detail.PowerDemand.HasValue)
+                        { b.Separate(); b.Word("Ops.Power"); Number(ref b, detail.AllocatedPower); b.Append(" / "); Number(ref b, detail.PowerDemand); }
                         if (detail.GenerationCapacity.HasValue)
-                        { b.Append(" GEN "); Number(ref b, detail.GenerationCapacity); }
-                        if (detail.Utilization.HasValue)
-                        { b.Append(" USE "); Number(ref b, detail.Utilization, "P0"); }
+                        { b.Separate(); b.Word("Ops.Generation"); Number(ref b, detail.GenerationCapacity); }
+                        if (detail.Utilization is { } load && double.IsFinite(load))
+                        { b.Separate(); b.Word("Ops.Use"); b.Number(load * 100, "0"); b.Append("%"); }
                         Line(b.Written);
                         int routes = 0, unavailable = 0;
                         for (int routeIndex = 0; routeIndex < data.Routes.Count; routeIndex++)
@@ -203,45 +206,43 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
                             { routes++; if (!route.Enabled) unavailable++; }
                         }
                         b = new(text);
+                        Span<char> service = stackalloc char[96];
                         bool hasRelated = OperationsCauseSnapshot.Resolve(context.Snapshot)?.NextRelatedMember(detail.Entity).IsValid == true;
                         if (currentDiagnosis is { Root.IsValid: true } chain)
                         {
-                            b.Append(OperationsActionGuidance.NextChainEntity(chain, detail.Entity).IsValid ? "TRACE NEXT / EXTRA BRANCHES " :
-                                hasRelated ? "RELATED > / EXTRA BRANCHES " : "TRACE END / EXTRA BRANCHES "); b.Number(chain.Branches, "0");
+                            b.Append(HudText.Get(OperationsActionGuidance.NextChainEntity(chain, detail.Entity).IsValid ? "Ops.NextCause" :
+                                hasRelated ? "Ops.Related" : "Ops.EndCause"));
                             if (transport is { PrimaryReason: not (OperationsDiagnosisReason.None or OperationsDiagnosisReason.Unknown) } transportBlock)
-                            { b.Append(" / "); b.Append(OperationsDiagnosisSnapshot.Label(transportBlock.PrimaryReason)); }
-                            b.Append(" OMITTED "); b.Number(chain.OmittedSteps + chain.TotalLinks - chain.Links.Count + chain.TotalRows - chain.Rows.Count, "0");
-                            if (OperationsActionGuidance.SourceForEntity(chain, detail.Entity) is { } source)
-                            { b.Append(" / SOURCE FREE "); Number(ref b, source.SourceFreeQuantity); }
-                            if (chain.HasCycle) b.Append(" / CYCLE");
-                            if (chain.MissingObservation) b.Append(" / NOT OBSERVED");
+                            { b.Append(": "); b.Append(HudText.Get(OperationsDiagnosisSnapshot.Label(transportBlock.PrimaryReason))); }
                             Control(context.Layout, 11, b.Written,
                                 enabled: OperationsActionGuidance.NextChainEntity(chain, detail.Entity).IsValid || hasRelated);
                         }
                         else if (hasRelated)
-                            Control(context.Layout, 11, "SHARED CAUSE / RELATED >", enabled: true);
+                            Control(context.Layout, 11, HudText.Get("Ops.Related"), enabled: true);
                         else if (transport is { } reported)
                         {
-                            b.Append("STATE "); b.Append(reported.Status);
+                            b.Word("Ops.State"); b.Append(HudText.State(reported.Status));
                             if (reported.OutstandingRequestQuantity.HasValue)
-                            { b.Append(" REQUEST "); Number(ref b, reported.OutstandingRequestQuantity); }
+                            { b.Append(", "); b.Word("Ops.Ordered"); Number(ref b, reported.OutstandingRequestQuantity); }
                             if (reported.ConfirmedIncomingQuantity.HasValue)
-                            { b.Append(" CONFIRMED "); Number(ref b, reported.ConfirmedIncomingQuantity); }
+                            { b.Append(", "); b.Word("Ops.Coming"); Number(ref b, reported.ConfirmedIncomingQuantity); }
                             if (reported.LoadedCargoQuantity.HasValue)
-                            { b.Append(" LOADED "); Number(ref b, reported.LoadedCargoQuantity); }
+                            { b.Append(", "); b.Word("Ops.Loaded"); Number(ref b, reported.LoadedCargoQuantity); }
                             Line(b.Written);
                         }
                         else if (detail.Service.LoadingQueue is { } loading)
-                        { b.Append(LogisticsStatusCatalog.Service(detail.Service)); b.Append(" / WAITING "); b.Number(loading.WaitingCount, "0"); Line(b.Written); }
+                        { b.Append(HudText.Say(LogisticsStatusCatalog.Service(detail.Service), service)); b.Append(", "); b.Word("Ops.Waiting2"); b.Number(loading.WaitingCount, "0"); Line(b.Written); }
                         else if (detail.Service.VehicleQueue is { } vehicle)
-                        { b.Append(LogisticsStatusCatalog.Service(detail.Service)); b.Append(" / POSITION "); b.Number(vehicle.Position, "0"); Line(b.Written); }
+                        { b.Append(HudText.Say(LogisticsStatusCatalog.Service(detail.Service), service)); b.Append(", "); b.Word("Ops.Position"); b.Number(vehicle.Position, "0"); Line(b.Written); }
                         else
                         {
-                        b.Append("LISTED LINKS "); b.Number(routes, "0"); b.Append(" DISABLED "); b.Number(unavailable, "0");
-                        b.Append(" NODE CAP/S "); Number(ref b, detail.TransportCapacity); b.Append(" / FOCUS NEXT"); Line(b.Written);
+                        b.Word("Ops.Links"); b.Number(routes, "0");
+                        if (unavailable > 0) { b.Append(", "); b.Number(unavailable, "0"); b.Append(" "); b.Append(HudText.Get("Ops.Off")); }
+                        if (detail.TransportCapacity.HasValue) { b.Append(", "); Number(ref b, detail.TransportCapacity); b.Append(" "); b.Append(HudText.Get("Ops.Capacity")); }
+                        Line(b.Written);
                         }
                     }
-                    else Line("SELECT A FACILITY FOR CAUSE AND CONTROLS");
+                    else Line(HudText.Get("Ops.SelectHint"));
                     _bounds = panel;
                     Control(context.Layout, 13, "RULES", selected: view.RuleEntryFocused);
                     Control(context.Layout, 15, "TEMPLATES", selected: view.TemplateEntryFocused);
@@ -253,6 +254,28 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
             }
         }
         Flush(context);
+    }
+    /// <summary>The soft keys at the left edge. The key of the open page is inverted.</summary>
+    private void RenderPageKeys(in GameplayHudRenderContext context)
+    {
+        if (context.Layout.PageKeyColumn.IsEmpty) return;
+        var open = context.Operations is { Open: true, Suppressed: false } view ? OperationsPages.Of(view) : (OperationsPage?)null;
+        float opacity = _panelOpacity, scale = _scale;
+        _panelOpacity = 1; _scale = context.Layout.PageKey(0).Height / 36;
+        for (int i = 0; i < GameplayHudLayout.PageKeys; i++)
+        {
+            var key = context.Layout.PageKey(i);
+            bool active = open == (OperationsPage)i;
+            if (!_skin.Panel(key, "control.button_compact", OperationsPanelVisuals.BackgroundOpacity)) Quad(key, GameplayHudVisualStyle.PanelRaised);
+            if (active) Quad(new(key.X + _scale, key.Y + _scale, key.Width - 2 * _scale, key.Height - 2 * _scale), GameplayHudVisualStyle.Focus);
+            string label = HudText.Get(OperationsPages.Label((OperationsPage)i));
+            float size = 15 * _scale, padding = 12 * _scale, needed = UiFontMetrics.Default.Measure(label, size, active);
+            if (needed > key.Width - 2 * padding) size *= (key.Width - 2 * padding) / needed;
+            float line = UiFontMetrics.Default.Description.LineHeight / UiFontMetrics.Default.Description.PixelSize * size;
+            _text.Add(label, key.X + padding, key.Y + (key.Height - line) * .5f, size,
+                active ? GameplayHudVisualStyle.TextInverse : GameplayHudVisualStyle.TextPrimary, _width, _height, key.Width - padding, bold: active);
+        }
+        _panelOpacity = opacity; _scale = scale;
     }
     private void Flush(in GameplayHudRenderContext context)
     {
@@ -276,37 +299,38 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
         if (!view.Selected.IsValid) return false;
         var diagnosis = OperationsDiagnosisSnapshot.Resolve(context.Snapshot);
         if (OperationsMeasurementDisplay.Find(diagnosis, view.Selected, view.MeasurementPage) is not { } flow)
-        { Line("INPUT FLOW / WAIT / BACKLOG NOT OBSERVED"); Line("SELECT OWNED FACILITY AND KEEP OPERATIONS OPEN"); return true; }
+        { Line(HudText.Get("Ops.NoFlow")); Line(HudText.Get("Ops.NoFlowHint")); return true; }
         var b = new OperationsTextBuilder(text);
-        string resource = "UNKNOWN RESOURCE";
         for (int i = 0; i < data.Resources.Count; i++)
-            if (data.Resources[i].Resource == flow.Resource) { resource = data.Resources[i].Name; break; }
-        b.Append(resource); b.Append(" DEL "); Number(ref b, flow.DeliveredQuantity, "0.##");
-        b.Append(" / "); Number(ref b, flow.DeliveredPerSecond, "0.##"); b.Append("/s"); Line(b.Written);
-        b = new(text); b.Append("COVER "); b.Number(flow.CoveredTicks, "0"); b.Append("/600t ");
-        b.Number(flow.Seconds, "0.##"); b.Append("s WAIT "); Number(ref b, flow.WaitingFraction, "P0");
-        b.Append(" ("); b.Number(flow.WaitObservedTicks, "0"); b.Append("t)"); Line(b.Written);
-        b = new(text); b.Append("BACKLOG "); Number(ref b, flow.Backlog, "0.##");
-        b.Append(" ["); Number(ref b, flow.MinimumBacklog, "0.##"); b.Append(".."); Number(ref b, flow.MaximumBacklog, "0.##");
-        b.Append("] "); b.Number(flow.BacklogObservedTicks, "0"); b.Append("t"); Line(b.Written);
+            if (data.Resources[i].Resource == flow.Resource) { b.Append(HudText.Get(data.Resources[i].Name)); b.Append(": "); break; }
+        b.Word("Ops.Delivered"); Number(ref b, flow.DeliveredQuantity, "0.##");
+        b.Append(", "); Number(ref b, flow.DeliveredPerSecond, "0.##"); b.Append(" "); b.Append(HudText.Get("Ops.PerSecond")); Line(b.Written);
+        b = new(text); b.Word("Ops.LastSeconds"); b.Number(flow.Seconds, "0"); b.Append(" s, ");
+        if (flow.WaitingFraction is { } waiting) { b.Number(waiting * 100, "0"); b.Append("% "); b.Append(HudText.Get("Ops.Waited")); } Line(b.Written);
+        b = new(text); b.Word("Ops.Backlog"); Number(ref b, flow.Backlog, "0.##");
+        if (flow.MinimumBacklog.HasValue && flow.MaximumBacklog.HasValue)
+        {
+            b.Append(", "); b.Word("Ops.Between"); Number(ref b, flow.MinimumBacklog, "0.##"); b.Append(" ");
+            b.Word("Ops.And"); Number(ref b, flow.MaximumBacklog, "0.##");
+        }
+        Line(b.Written);
         var current = OperationsMeasurementDisplay.Current(diagnosis, flow);
-        b = new(text); b.Append("REQ "); Number(ref b, current?.OutstandingRequestQuantity);
-        b.Append(" RSV "); Number(ref b, current?.ReservedQuantity);
-        b.Append(" CONF "); Number(ref b, current?.ConfirmedIncomingQuantity);
-        b.Append(" LOAD "); Number(ref b, OperationsMeasurementDisplay.Loaded(diagnosis, flow));
+        b = new(text); b.Word("Ops.Ordered"); Number(ref b, current?.OutstandingRequestQuantity);
+        b.Append(", "); b.Word("Ops.Reserved"); Number(ref b, current?.ReservedQuantity);
+        b.Append(", "); b.Word("Ops.Coming"); Number(ref b, current?.ConfirmedIncomingQuantity);
+        b.Append(", "); b.Word("Ops.Loaded"); Number(ref b, OperationsMeasurementDisplay.Loaded(diagnosis, flow));
         Line(b.Written);
         return true;
     }
 
     private void RenderRules(in GameplayHudRenderContext context, in OperationsRulePanelView view)
     {
-        Line("RULES", true);
+        Line(HudText.Get("RULES"), true);
         var panel = _bounds;
         _bounds = panel with { Y = panel.Y + 28 * _scale, Height = 24 * _scale };
         _line = 0;
         bool compact = panel.Width < 320 * MathF.Min(1, context.Layout.Scale);
-        Line(view.Data is null ? compact ? "SELECT PROCESSOR" : "SELECT ONE OWNED PROCESSOR" :
-            compact ? "OWN PROCESSOR" : "SELECTED PROCESSOR / LOCAL DRAFT");
+        Line(HudText.Get(view.Data is null ? "Rule.SelectOne" : "Rule.Selected"));
         _bounds = panel;
         for (int i = 0; i < OperationsRulePanelLayout.ControlCount; i++)
         {
@@ -332,8 +356,9 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
                 10 => view.NewDraft ? "RESET" : "RELOAD",
                 _ => compact ? "DETAILS / NEXT" : "DETAILS / NEXT PAGE"
             };
-            if (!_text.AddCentered(label, bounds, LastPanelTextSize,
-                enabled ? GameplayHudVisualStyle.TextPrimary : GameplayHudVisualStyle.TextSecondary, _width, _height))
+            label = HudText.Say(label);
+            if (!AddKey(label, bounds,
+                enabled ? GameplayHudVisualStyle.TextPrimary : GameplayHudVisualStyle.TextSecondary))
             { _bounds = bounds; _line = 0; Line(label, enabled); _bounds = panel; }
         }
         var detail = OperationsRulePanelLayout.Details(context.Layout);
@@ -346,7 +371,7 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
     {
         if (view.Draft.Template == ForgeLine.Game.OperationsRuleTemplate.PauseUntilOutputAvailable) return "REAL OUTPUT CAPACITY";
         if (view.Data is not null)
-            foreach (var input in view.Data.Inputs) if (input.ResourceId == view.Draft.Resource) return input.DisplayName;
+            foreach (var input in view.Data.Inputs) if (input.ResourceId == view.Draft.Resource) return HudText.Get(input.DisplayName);
         return "QUEUE AN INPUT RECIPE";
     }
 
@@ -357,7 +382,7 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
         var panel = _bounds;
         var close = OperationsLayout.NotificationControl(context.Layout, 0);
         var title = new HudRect(panel.X + 8, close.Y, MathF.Max(0, close.X - panel.X - 16), close.Height);
-        _text.AddCentered("NOTIFICATIONS", title, LastPanelTextSize, GameplayHudVisualStyle.TextPrimary, _width, _height, true);
+        _text.AddCentered(HudText.Get("Page.Reports"), title, LastPanelTextSize, GameplayHudVisualStyle.TextPrimary, _width, _height, true);
         NotificationControl(context.Layout, 0, "CLOSE");
         NotificationControl(context.Layout, 1, "FACILITIES");
         NotificationControl(context.Layout, 2, "NEXT PAGE");
@@ -377,11 +402,19 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
         var bounds = OperationsLayout.NotificationControl(layout, index);
         if (!_skin.Panel(bounds, "control.button_compact", OperationsPanelVisuals.BackgroundOpacity * _panelOpacity))
             Quad(bounds, GameplayHudVisualStyle.PanelRaised with { W = OperationsPanelVisuals.BackgroundOpacity * _panelOpacity });
-        _text.AddCentered(label, bounds, LastPanelTextSize, GameplayHudVisualStyle.TextPrimary, _width, _height);
+        AddKey(HudText.Get(label), bounds, GameplayHudVisualStyle.TextPrimary);
+    }
+
+    /// <summary>The name of a key, a little smaller if it would not fit.</summary>
+    private bool AddKey(string label, in HudRect bounds, Vector4 color)
+    {
+        float needed = UiFontMetrics.Default.Measure(label, LastPanelTextSize), room = MathF.Max(1, bounds.Width - 8 * _scale);
+        return _text.AddCentered(label, bounds, needed <= room ? LastPanelTextSize : MathF.Max(LastPanelTextSize * .7f, LastPanelTextSize * room / needed * .99f),
+            color, _width, _height);
     }
 
     private static void Number(ref OperationsTextBuilder builder, double? value, string format = "0")
-    { if (value.HasValue && double.IsFinite(value.Value)) builder.Number(value.Value, format); else builder.Append("N/A"); }
+    { if (value.HasValue && double.IsFinite(value.Value)) builder.Number(value.Value, format); else builder.Append(HudText.Get("Ops.Unknown")); }
     internal static RtsUiIcon CategoryIcon(OperationsCategory category) => category switch
     {
         OperationsCategory.Production => RtsUiIcon.BuildingFactory,
@@ -403,7 +436,9 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
     {
         var previous = _bounds; int line = _line;
         _bounds = bounds ?? OperationsLayout.Control(layout, index); _line = 0;
-        if (_skin.Ready && label.IsEmpty) { _bounds = previous; _line = line; return; }
+        Span<char> buffer = stackalloc char[192];
+        ReadOnlySpan<char> words = HudText.Say(label, buffer);
+        if (_skin.Ready && words.IsEmpty) { _bounds = previous; _line = line; return; }
         if (!_skin.Panel(_bounds, "control.button_compact", OperationsPanelVisuals.BackgroundOpacity * _panelOpacity))
             Quad(_bounds, (selected ? GameplayHudVisualStyle.PanelSelected : GameplayHudVisualStyle.PanelRaised)
                 with { W = OperationsPanelVisuals.BackgroundOpacity * _panelOpacity });
@@ -425,7 +460,7 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
         // The caution picture keeps its corner free of letters.
         if (blocked && _skin.Ready && !inverse) _bounds = _bounds with { Width = _bounds.Width - 10 * _scale };
         _inverse = inverse;
-        Line(label, enabled, fit: true);
+        Line(words, enabled, fit: true);
         _inverse = false;
         _bounds = previous; _line = line;
     }
@@ -497,15 +532,18 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
         private readonly Span<char> _buffer = buffer;
         private int _length;
         public readonly ReadOnlySpan<char> Written => _buffer[.._length];
-        public void Append(string value)
+        public void Append(scoped ReadOnlySpan<char> value)
         {
             int length = Math.Min(value.Length, _buffer.Length - _length);
-            value.AsSpan(0, length).CopyTo(_buffer[_length..]);
+            value[..length].CopyTo(_buffer[_length..]);
             _length += length;
         }
+        /// <summary>A caption and a space for its value.</summary>
+        public void Word(string key) { Append(HudText.Get(key)); Append(" "); }
+        public void Separate() { if (_length > 0) Append(", "); }
         public void Number(double value, string format)
         {
-            if (!double.IsFinite(value)) { Append("N/A"); return; }
+            if (!double.IsFinite(value)) { Append(HudText.Get("Ops.Unknown")); return; }
             if (value.TryFormat(_buffer[_length..], out int written, format, CultureInfo.InvariantCulture)) _length += written;
         }
     }

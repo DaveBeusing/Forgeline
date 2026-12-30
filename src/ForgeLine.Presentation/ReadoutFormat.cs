@@ -46,6 +46,15 @@ public static class ReadoutFormat
         return target.TryWrite(CultureInfo.InvariantCulture, $"{seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}", out int written) ? written : 0;
     }
 
+    /// <summary>Minutes and seconds, and hours only if there are any.</summary>
+    public static int ShortClock(Span<char> target, TimeSpan time)
+    {
+        int length = Clock(target, time);
+        if (time.TotalHours >= 1) return length;
+        target[3..length].CopyTo(target);
+        return length - 3;
+    }
+
     /// <summary>Grid square, column first: E5. Columns count A to Z, then AA.</summary>
     public static int GridSquare(Span<char> target, int column, int row)
     {

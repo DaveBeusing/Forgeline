@@ -49,7 +49,7 @@ public sealed class GameplayGuidanceInteractionTests
     public void SamplingUsesPresentationTimeAndExactSmoothEndpoints(int hz)
     {
         var input = new InputState(); var guide = new GameplayGuidanceInteraction();
-        Update(guide, input, 0); Click(input, Layout.SafeArea.X + 5, Layout.SafeArea.Y + 5); Update(guide, input, 1);
+        Update(guide, input, 0); Click(input, Layout.OnboardingBounds.X + 5, Layout.OnboardingBounds.Y + 5); Update(guide, input, 1);
         Release(input);
         for (double t = 1000.0 / hz; t < 110; t += 1000.0 / hz) Update(guide, input, 1 + t);
         Update(guide, input, 111);
@@ -62,7 +62,7 @@ public sealed class GameplayGuidanceInteractionTests
     public void RapidReversalStartsAtPaintedPositionAndHasOneTransition()
     {
         var input = new InputState(); var guide = new GameplayGuidanceInteraction();
-        Update(guide, input, 0); Click(input, Layout.SafeArea.X + 5, Layout.SafeArea.Y + 5); Update(guide, input, 1);
+        Update(guide, input, 0); Click(input, Layout.OnboardingBounds.X + 5, Layout.OnboardingBounds.Y + 5); Update(guide, input, 1);
         Release(input); Update(guide, input, 111); var halfway = guide.View;
         Click(input, halfway.Tab.X + 5, halfway.Tab.Y + 5); Update(guide, input, 111);
         Assert.Equal(halfway.Panel, guide.View.Panel); Assert.Equal(OnboardingPhase.Expanding, guide.View.Phase);
@@ -75,7 +75,7 @@ public sealed class GameplayGuidanceInteractionTests
     public void InterruptedMotionSettlesToLogicalTarget(string interruption)
     {
         var input = new InputState(); var guide = new GameplayGuidanceInteraction();
-        Update(guide, input, 0); Click(input, Layout.SafeArea.X + 5, Layout.SafeArea.Y + 5); Update(guide, input, 10);
+        Update(guide, input, 0); Click(input, Layout.OnboardingBounds.X + 5, Layout.OnboardingBounds.Y + 5); Update(guide, input, 10);
         Release(input); Update(guide, input, 65);
         if (interruption == "focus") input.Apply(PlatformInputEvent.FocusLost());
         var layout = interruption == "resize" ? GameplayHudLayout.Create(1280, 720, 192, 2) : Layout;
@@ -88,7 +88,7 @@ public sealed class GameplayGuidanceInteractionTests
     public void DisabledAndBlockedHintsHaveNoSurfaceAndNewSessionRestartsExpanded()
     {
         var input = new InputState(); var guide = new GameplayGuidanceInteraction();
-        Update(guide, input, 0); Click(input, Layout.SafeArea.X + 5, Layout.SafeArea.Y + 5); Update(guide, input, 1, animate: false);
+        Update(guide, input, 0); Click(input, Layout.OnboardingBounds.X + 5, Layout.OnboardingBounds.Y + 5); Update(guide, input, 1, animate: false);
         Release(input); Update(guide, input, 2, enabled: false);
         Assert.False(guide.View.Visible); Assert.True(guide.Hidden);
         Update(guide, input, 3); Assert.Equal(OnboardingPhase.Collapsed, guide.View.Phase);
@@ -103,7 +103,7 @@ public sealed class GameplayGuidanceInteractionTests
         var input = new InputState(); var guide = new GameplayGuidanceInteraction();
         Update(guide, input, 0);
         Click(input, 1000, 500); Update(guide, input, 1);
-        input.BeginFrame(); input.Apply(PlatformInputEvent.PointerMoved((int)Layout.SafeArea.X + 10, (int)Layout.SafeArea.Y + 10));
+        input.BeginFrame(); input.Apply(PlatformInputEvent.PointerMoved((int)Layout.OnboardingBounds.X + 10, (int)Layout.OnboardingBounds.Y + 10));
         Update(guide, input, 2); Assert.False(guide.Hidden); Assert.False(guide.BlocksGameplayThisFrame);
         Release(input); input.Apply(PlatformInputEvent.KeyChanged(PlatformInputEventKind.KeyDown, PlatformKey.Enter));
         Update(guide, input, 3); Assert.False(guide.Hidden);
@@ -118,7 +118,7 @@ public sealed class GameplayGuidanceInteractionTests
     public void DisablingDuringASlideSettlesWithoutLosingTheSessionTarget()
     {
         var input = new InputState(); var guide = new GameplayGuidanceInteraction();
-        Update(guide, input, 0); Click(input, Layout.SafeArea.X + 5, Layout.SafeArea.Y + 5); Update(guide, input, 1);
+        Update(guide, input, 0); Click(input, Layout.OnboardingBounds.X + 5, Layout.OnboardingBounds.Y + 5); Update(guide, input, 1);
         Release(input); Update(guide, input, 56); Assert.InRange(guide.View.Collapse, .15f, .16f);
         Update(guide, input, 57, enabled: false); Assert.False(guide.View.Visible);
         Update(guide, input, 58); Assert.Equal(OnboardingPhase.Collapsed, guide.View.Phase);
@@ -131,7 +131,7 @@ public sealed class GameplayGuidanceInteractionTests
         Update(guide, input, 0);
         Click(input, 1000, 500); input.Apply(PlatformInputEvent.KeyChanged(PlatformInputEventKind.KeyDown, PlatformKey.Escape));
         Update(guide, input, 1); Assert.False(guide.Hidden);
-        Release(input); Click(input, Layout.SafeArea.X + 5, Layout.SafeArea.Y + 5);
+        Release(input); Click(input, Layout.OnboardingBounds.X + 5, Layout.OnboardingBounds.Y + 5);
         guide.Update(input, Session, true, GameplayHudLayout.Create(1280, 720, 144, 2), TimeSpan.FromMilliseconds(2), true);
         Assert.False(guide.Hidden);
         input.BeginFrame(); Update(guide, input, 3); Assert.False(guide.Hidden);

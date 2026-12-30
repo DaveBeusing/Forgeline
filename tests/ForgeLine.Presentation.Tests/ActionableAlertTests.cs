@@ -236,13 +236,14 @@ public sealed class ActionableAlertTests
         Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
     }
     [Fact]
-    public void RowGapsLeaveWorldInputAvailable()
+    public void WorldInputStartsRightBelowThePanel()
     {
         var controller = new ActionableAlertController(); var input = new InputState(); var layout = GameplayHudLayout.Create(1600, 900, 96);
         var snapshot = Snapshot(new AlertLifecycleTracker().Capture(new(1), Experience(4, PlayerAlertState.LowPower), []));
         controller.Update(input, snapshot, layout);
-        var card = ActionableAlertLayout.Resolve(snapshot, layout).Card(0).Bounds;
-        var gap = new HudRect(card.X, card.Bottom + 1, card.Width, 1);
+        // The rows form one panel, so the world starts right below its foot.
+        var panel = ActionableAlertLayout.Resolve(snapshot, layout).PaintedBounds;
+        var gap = new HudRect(panel.X, panel.Bottom + 1, panel.Width, 1);
         Click(input, gap);
         var result = controller.Update(input, snapshot, layout);
         Assert.False(result.Captured); Assert.False(result.OpenOperations); Assert.False(result.Target.IsValid);
@@ -276,7 +277,7 @@ public sealed class ActionableAlertTests
         var rect = ActionableAlertLayout.Resolve(experience, layout).Card(0).Bounds;
         Assert.True(ActionableAlertLayout.Contains(experience, layout, new(rect.X + 10, rect.Y + 5)));
         Assert.False(ActionableAlertLayout.Contains(experience, layout, new(rect.Right + 1, rect.Y + 5)));
-        Assert.False(ActionableAlertLayout.Contains(experience, layout, new(rect.X + 10, rect.Bottom + 5)));
+        Assert.False(ActionableAlertLayout.Contains(experience, layout, new(rect.X + 10, ActionableAlertLayout.Resolve(experience, layout).PaintedBounds.Bottom + 1)));
         Assert.False(ActionableAlertLayout.Contains(Experience(), layout, new(rect.X + 10, rect.Y + 5)));
         var controller = new ActionableAlertController(); var operations = new OperationsController();
         var state = new PresentationInteractionState(); var input = new InputState();

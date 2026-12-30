@@ -21,50 +21,42 @@ internal sealed class OperationsRuleDetailText
         if (_initialized && _view == view && _width == width && _size == size) return;
         _initialized = true; _view = view; _width = width; _size = size;
         var text = new StringBuilder();
-        if (view.Feedback.Length > 0) text.AppendLine(view.Feedback);
-        if (view.Data is null) text.AppendLine("Select exactly one owned processing facility in the world, then open Operations Rules.");
+        if (view.Feedback.Length > 0) Line(HudText.Say(view.Feedback));
+        if (view.Data is null) Line(HudText.Get("Rule.Help"));
         else
         {
             if (view.Observed is { } row)
             {
-                text.Append(row.Enabled ? row.Result == OperationsRuleResult.ManualOverride ? "SUSPENDED / MANUAL" : "ENABLED" : "DISABLED")
-                    .Append(" / ").AppendLine(row.Result.ToString());
-                text.Append("REVISION ").Append(row.Revision).Append(" / DRAFT EXPECTED ").AppendLine(view.ExpectedRevision.ToString(CultureInfo.InvariantCulture));
-                text.Append("EVALUATED TICK ").Append(row.LastEvaluated.Value).Append(" / LAST SUCCESS ").AppendLine(row.LastFired == ForgeLine.Simulation.SimulationTick.Zero ? "NONE YET" : row.LastFired.Value.ToString(CultureInfo.InvariantCulture));
-                text.Append("ATTEMPTS ").Append(row.AttemptCount).Append(" / REMAINING ")
-                    .Append(Math.Max(0, OperationsRuleSystem.MaximumActionsPerRule - row.AttemptCount))
-                    .Append(" / ACTIONS ").Append(row.ActionCount).Append(" / LAST ATTEMPT ").AppendLine(row.LastAttempt.Value.ToString(CultureInfo.InvariantCulture));
+                Line(HudText.Get(!row.Enabled ? "Rule.Off" : row.Result == OperationsRuleResult.ManualOverride ? "Rule.Manual" : "Rule.On"));
+                Line(row.ActionCount == 0 ? HudText.Get("Rule.Never") : $"{HudText.Get("Rule.Acted")}: {row.ActionCount}");
                 if (row.ManagedProductionRequest.IsValid)
                 {
-                    string name = "CURRENT REQUEST UNAVAILABLE";
+                    string name = HudText.Get("Rule.OrderGone");
                     foreach (var request in view.Data.ManagedRequests)
                         if (request.RequestEntity == row.ManagedProductionRequest) name = request.DisplayName;
-                    text.Append("RULE-MANAGED PAUSE: ").AppendLine(name);
+                    Line($"{HudText.Get("Rule.Pauses")}: {name}");
                 }
-                else text.AppendLine("NO RULE-MANAGED PAUSE");
             }
-            else text.AppendLine("NEW LOCAL DRAFT / EXPECTED REVISION 0");
+            else Line(HudText.Get("Rule.New"));
             var d = view.Draft;
-            text.Append("RULE REFERENCE ").AppendLine(d.Id.ToString("X16", CultureInfo.InvariantCulture));
             if (d.Template == OperationsRuleTemplate.EnsureInputStockPolicy)
             {
-                string resource = "NOT IN CURRENT RECIPE";
-                foreach (var input in view.Data.Inputs) if (input.ResourceId == d.Resource) resource = input.DisplayName;
-                text.Append("INPUT RESOURCE: ").AppendLine(resource);
+                string resource = HudText.Get("Rule.NoMaterial");
+                foreach (var input in view.Data.Inputs) if (input.ResourceId == d.Resource) resource = HudText.Get(input.DisplayName);
+                Line($"{HudText.Get("Rule.Material")}: {resource}");
+                Line(FormattableString.Invariant($"{HudText.Get("Rule.Minimum")} {d.Minimum:G}, {HudText.Get("Rule.Target")} {d.Target:G}, {HudText.Get("Rule.Maximum")} {d.Maximum:G}"));
             }
-            text.AppendLine(FormattableString.Invariant($"DRAFT MIN {d.Minimum:G} / TARGET {d.Target:G} / MAX {d.Maximum:G}"));
-            text.AppendLine(FormattableString.Invariant($"PRIORITY {d.Priority} / COOLDOWN {d.CooldownTicks} TICKS ({d.CooldownTicks * view.Data.TickDuration.TotalSeconds:0.###}s)"));
-            text.AppendLine(d.Template == OperationsRuleTemplate.EnsureInputStockPolicy
-                ? "INPUT STOCK: after missing recipe input, create one absent stock policy. Existing enabled or manually disabled policies win. This confirms no reservation, loading or delivery. A removed policy is not automatically recreated."
-                : "OUTPUT RECOVERY: pause the exact active request only while output is full; resume it when real output capacity returns. Manual pause or resume suspends automation. Disable/remove releases only a rule-owned pause.");
+            Line(FormattableString.Invariant($"{HudText.Get("Rule.Priority")} {d.Priority}, {HudText.Get("Rule.Pause")} {d.CooldownTicks * view.Data.TickDuration.TotalSeconds:0.#} s"));
+            Line(HudText.Get(d.Template == OperationsRuleTemplate.EnsureInputStockPolicy ? "Rule.InputHelp" : "Rule.OutputHelp"));
             var bindings = view.Bindings ?? GameplayBindingRegistry.Default;
-            text.Append("KEYS ").Append(bindings.Prompt(GameplayAction.NextItem)).Append(": NEXT CONTROL / ")
-                .Append(bindings.Prompt(GameplayAction.Activate)).Append(": ACTIVATE / ")
-                .Append(bindings.Prompt(GameplayAction.PrimarySetting)).Append(": FIELD / ")
-                .Append(bindings.Prompt(GameplayAction.Decrease)).Append(" / ").Append(bindings.Prompt(GameplayAction.Increase))
-                .Append(": ADJUST / ").Append(bindings.Prompt(GameplayAction.CancelJob)).AppendLine(": REMOVE");
-            text.AppendLine("Edits are local until APPLY. ENABLE explicitly rearms the rule. Limits: 32/player, 8/facility, 16 attempts/revision. Managed recovery can complete at the attempt limit.");
+            Line($"{HudText.Get("Rule.Keys")}: {bindings.Prompt(GameplayAction.NextItem)} {HudText.Get("Rule.KeyNext")}, " +
+                $"{bindings.Prompt(GameplayAction.Activate)} {HudText.Get("Rule.KeyActivate")}, " +
+                $"{bindings.Prompt(GameplayAction.PrimarySetting)} {HudText.Get("Rule.KeyField")}, " +
+                $"{bindings.Prompt(GameplayAction.Decrease)} / {bindings.Prompt(GameplayAction.Increase)} {HudText.Get("Rule.KeyAdjust")}, " +
+                $"{bindings.Prompt(GameplayAction.CancelJob)} {HudText.Get("Rule.KeyRemove")}");
+            Line(HudText.Get("Rule.Limits"));
         }
+        void Line(string line) => text.Append(line).Append('\n');
         string content = text.ToString();
         int count = 0, offset = 0;
         while (offset < content.Length)

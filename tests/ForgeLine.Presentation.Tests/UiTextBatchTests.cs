@@ -177,31 +177,31 @@ public sealed class UiTextBatchTests
                 v.Position.Y >= 1 - 2 * region.Bottom / context.Height);
     }
     [StructLayout(LayoutKind.Sequential)] private readonly record struct Vertex(Vector2 Position, Vector4 Color, Vector2 Uv);
-    private sealed class Device : IGraphicsDevice
+    internal sealed class Device : IGraphicsDevice
     {
         public bool SupportsUiText => true; public bool FailBuffer { get; set; }
-        public bool FailTexture { get; set; }
+        public bool FailTexture { get; set; } public bool KeepsBytes { get; init; } = true;
         public int TextureCreates { get; private set; }
         public Texture? Texture { get; private set; }
         public List<Buffer> Buffers { get; } = []; public List<Pipeline> Pipelines { get; } = [];
         public GraphicsDiagnostics Diagnostics => throw new NotSupportedException();
         public IGraphicsPipeline CreateGraphicsPipeline(GraphicsPipelineDescription d) { var p = new Pipeline(d); Pipelines.Add(p); return p; }
-        public IGraphicsBuffer CreateBuffer(GraphicsBufferDescription d) { if (FailBuffer) throw new InvalidOperationException("Upload unavailable."); var b = new Buffer(d); Buffers.Add(b); return b; }
+        public IGraphicsBuffer CreateBuffer(GraphicsBufferDescription d) { if (FailBuffer) throw new InvalidOperationException("Upload unavailable."); var b = new Buffer(d, KeepsBytes); Buffers.Add(b); return b; }
         public IGraphicsTexture CreateTexture(GraphicsTextureData d) { if (FailTexture) throw new NotSupportedException("Font texture unavailable."); TextureCreates++; return Texture = new Texture(d.Description); }
         public void RenderFrame(GraphicsColor color, Action<IGraphicsCommandContext>? commands = null) => commands?.Invoke(new RecordingContext());
         public void Resize(int width, int height) { }
         public void WaitForIdle() { }
         public void Dispose() { }
     }
-    private sealed class Texture(GraphicsTextureDescription description) : IGraphicsTexture
+    internal sealed class Texture(GraphicsTextureDescription description) : IGraphicsTexture
     { public GraphicsTextureDescription Description => description; public bool Disposed { get; private set; } public void Dispose() => Disposed = true; }
-    private sealed class Pipeline(GraphicsPipelineDescription description) : IGraphicsPipeline
+    internal sealed class Pipeline(GraphicsPipelineDescription description) : IGraphicsPipeline
     { public GraphicsPipelineDescription Description => description; public bool Disposed { get; private set; } public void Dispose() => Disposed = true; }
-    private sealed class Buffer(GraphicsBufferDescription description) : IGraphicsBuffer
+    internal sealed class Buffer(GraphicsBufferDescription description, bool keepsBytes = true) : IGraphicsBuffer
     {
         public GraphicsBufferDescription Description => description; public bool Disposed { get; private set; }
         public byte[] Bytes { get; private set; } = [];
-        public void SetData<T>(ReadOnlySpan<T> data, int offsetInBytes = 0) where T : unmanaged => Bytes = MemoryMarshal.AsBytes(data).ToArray();
+        public void SetData<T>(ReadOnlySpan<T> data, int offsetInBytes = 0) where T : unmanaged { if (keepsBytes) Bytes = MemoryMarshal.AsBytes(data).ToArray(); }
         public void Dispose() => Disposed = true;
     }
 }
