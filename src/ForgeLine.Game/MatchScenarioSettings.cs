@@ -28,11 +28,27 @@ public sealed record MatchScenarioSettings
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public MatchDaylight Daylight { get; init; }
 
+    /// <summary>How the match is won. Annihilation is not written, so older saves and replays stay readable and unchanged.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public SkirmishMatchType MatchType { get; init; }
+
+    /// <summary>The points that win a Front Line match. Zero in every other match.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int PointGoal { get; init; }
+
     public void Validate()
     {
         if (!Enum.IsDefined(Daylight))
         {
             throw new InvalidOperationException("Match daylight is invalid.");
+        }
+        if (!Enum.IsDefined(MatchType))
+        {
+            throw new InvalidOperationException("Match type is invalid.");
+        }
+        if (MatchType == SkirmishMatchType.FrontLine ? PointGoal is < FrontLineRules.MinimumPointGoal or > FrontLineRules.MaximumPointGoal : PointGoal != 0)
+        {
+            throw new InvalidOperationException("The point goal does not fit the match type.");
         }
         if (!Enum.IsDefined(Profile))
         {

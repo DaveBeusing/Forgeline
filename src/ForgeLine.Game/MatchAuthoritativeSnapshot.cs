@@ -76,6 +76,9 @@ public sealed record MatchAuthoritativeSnapshot(
         if (operations.Count > 0)
             domains.Add(CaptureDomain("operations.rules", operations));
 
+        if (scenario.FrontLine is { } frontLine)
+            domains.Add(CaptureDomain("match.front_line.v1", frontLine.CaptureAuthoritative()));
+
         if (scenario.Services.Navigation.VehicleRoutingConnected)
             domains.Add(CaptureDomain("navigation.routing.v1", scenario.Services.Navigation.CaptureRoutingState()));
 

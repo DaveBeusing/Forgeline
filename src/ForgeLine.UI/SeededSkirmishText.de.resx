@@ -24,6 +24,9 @@
 <data name="CommanderFox" xml:space="preserve"><value>FUCHS / STREIFZUEGE UND FLANKEN</value></data>
 <data name="CommanderWall" xml:space="preserve"><value>MAUER / VERSCHANZT SICH</value></data>
 <data name="CommanderForeman" xml:space="preserve"><value>VORARBEITER / SPAET STARK</value></data>
+<data name="MatchType" xml:space="preserve"><value>SPIELART</value></data>
+<data name="Annihilation" xml:space="preserve"><value>VERNICHTUNG / KOMMANDOZENTRALE ZERSTOEREN</value></data>
+<data name="FrontLine" xml:space="preserve"><value>FRONTLINIE / {0} PUNKTE</value></data>
 <data name="Daylight" xml:space="preserve"><value>TAGESZEIT</value></data>
 <data name="ClearDay" xml:space="preserve"><value>KLARER TAG</value></data>
 <data name="Overcast" xml:space="preserve"><value>BEWOELKT</value></data>

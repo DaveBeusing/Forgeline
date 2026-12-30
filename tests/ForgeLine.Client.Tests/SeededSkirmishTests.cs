@@ -178,12 +178,12 @@ public sealed class SeededSkirmishTests
         input.Apply(PlatformInputEvent.MouseButtonChanged(PlatformInputEventKind.MouseButtonDown, PlatformMouseButton.Left, (int)(mode.X + 20), (int)(mode.Y + 10)));
         Assert.Null(controller.Handle(input, layout, false, false, true)); Assert.Equal(SkirmishMapKind.Generated, model.MapKind);
         model.Generated.Complete(new(1, new string('a', 64), new string('b', 64)));
-        for (int row = 13; row < 21; row++)
+        for (int row = 14; row < 22; row++)
         {
             model.FocusRow(row); var view = FrontendPresentationAdapter.NewGame(model);
-            Assert.Equal(21, view.TotalDetailRows); Assert.InRange(view.DetailLines.Count, 1, layout.Geometry.VisibleDetailRows);
+            Assert.Equal(22, view.TotalDetailRows); Assert.InRange(view.DetailLines.Count, 1, layout.Geometry.VisibleDetailRows);
             var focused = Assert.Single(view.DetailLines, line => line.IsFocused);
-            Assert.Equal(new string(row < 17 ? 'a' : 'b', 16), focused.Value);
+            Assert.Equal(new string(row < 18 ? 'a' : 'b', 16), focused.Value);
             Assert.True(layout.Geometry.DetailRow(row - model.VisibleStart).Interactive);
         }
     }
@@ -309,6 +309,35 @@ public sealed class SeededSkirmishTests
         Assert.DoesNotContain("Daylight", MatchPersistenceSerializer.SerializeSave(clearSave), StringComparison.Ordinal);
         Assert.Contains("Daylight", MatchPersistenceSerializer.SerializeSave(save), StringComparison.Ordinal);
         Assert.Throws<InvalidOperationException>(() => (clear.Runtime.RuntimeSettings.Scenario with { Daylight = (MatchDaylight)9 }).Validate());
+    }
+
+    [Fact]
+    public void FrontLineChoiceReachesTheMatchItsSaveAndItsRestart()
+    {
+        using var directory = new TemporaryMaps(); var model = new NewGameModel();
+        using var controller = new NewGameSelectionController(model, directory.Store, new Clipboard());
+        var layout = FrontendDesign.ResolveLayout(1920, 1080);
+        using (var usual = ClientSessionFactory.CreateOwned(controller.Primary()!.Value, _ => { }, Token)) Assert.Null(usual.Runtime.FrontLine);
+        foreach (SkirmishMapKind kind in new[] { SkirmishMapKind.Generated, SkirmishMapKind.Authored })
+        {
+            model.SelectMapKind(kind); model.FocusRow(model.MatchTypeRow);
+            var input = new InputState(); input.Apply(PlatformInputEvent.KeyChanged(PlatformInputEventKind.KeyDown, PlatformKey.Right));
+            Assert.Null(controller.Handle(input, layout, false, false, false));
+            var focused = Assert.Single(FrontendPresentationAdapter.NewGame(model).DetailLines, line => line.IsFocused);
+            Assert.Contains(model.Configuration.PointGoal.ToString(System.Globalization.CultureInfo.InvariantCulture), focused.Value, StringComparison.Ordinal);
+        }
+        Assert.Equal(FrontLineRules.DefaultPointGoal, model.Configuration.PointGoal);
+        using var session = ClientSessionFactory.CreateOwned(controller.Primary()!.Value, _ => { }, Token);
+        Assert.Equal(FrontLineRules.DefaultPointGoal, session.Runtime.FrontLine!.PointGoal);
+        session.Runtime.Simulation.RunTicks(20, Token);
+        string path = System.IO.Path.Combine(directory.Path, "front.save.json");
+        MatchPersistenceSerializer.WriteSaveCancellable(path, MatchPersistenceService.CaptureSave(session.Runtime), Token);
+        using var restored = ClientSessionFactory.CreateOwned(ClientSessionRequest.Load(new("front", "front", path, 20, LoadGameEntryState.Available)), _ => { }, Token);
+        Assert.Equal(FrontLineRules.DefaultPointGoal, restored.Runtime.FrontLine!.PointGoal);
+        using var restarted = ClientSessionFactory.CreateOwned(ClientSessionRequest.Restart(restored.Runtime.RuntimeSettings), _ => { }, Token);
+        Assert.Equal(FrontLineRules.DefaultPointGoal, restarted.Runtime.FrontLine!.PointGoal);
+        model.AdjustMatchType(1); model.AdjustMatchType(1);
+        Assert.Equal(0, model.Configuration.PointGoal);
     }
 
     [Fact]

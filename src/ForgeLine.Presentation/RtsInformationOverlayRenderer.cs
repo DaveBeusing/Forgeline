@@ -153,6 +153,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 camera,
                 view,
                 RtsStrategicOverlayHudModel.IsCurrent(snapshot, view.OverlayMode) ? snapshot.StrategicOverlay : null,
+                snapshot.PlayerExperience is { } experience ? FrontLineScore.Create(experience.FrontLine, experience.Player) : null,
                 layout,
                 context.Width,
                 context.Height);
@@ -399,6 +400,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         RtsCamera camera,
         in RtsInformationLayerView view,
         StrategicOverlaySnapshot? overlay,
+        FrontLineScore? score,
         in GameplayHudLayout layout,
         int width,
         int height)
@@ -441,6 +443,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         EmitOverlayLegend(
             view.OverlayMode,
             overlay,
+            score,
             legend,
             scale,
             width,
@@ -820,6 +823,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
     private void EmitOverlayLegend(
         StrategicOverlayMode mode,
         StrategicOverlaySnapshot? overlay,
+        FrontLineScore? score,
         in HudRect legend,
         float scale,
         int width,
@@ -836,8 +840,10 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
 
         Span<char> buffer = stackalloc char[96];
         var text = new HudTextBuilder(buffer);
-        text.Append(RtsStrategicOverlayHudModel.Label(mode));
-        if (mode != StrategicOverlayMode.None)
+        // The points matter more than the name of the layer.
+        if (score is { } points && mode is StrategicOverlayMode.None or StrategicOverlayMode.Front) text.Append(points.Text);
+        else text.Append(RtsStrategicOverlayHudModel.Label(mode));
+        if (mode != StrategicOverlayMode.None && (score is null || mode != StrategicOverlayMode.Front))
         {
             if (overlay is null) text.Append(" N/A - UPDATING");
             else

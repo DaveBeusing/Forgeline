@@ -134,6 +134,9 @@ public sealed class MatchRuntime : IDisposable
 
     public OperationsRuleSystem OperationsRules { get; }
 
+    /// <summary>Sectors and points of a Front Line match, otherwise nothing.</summary>
+    public FrontLineSystem? FrontLine { get; private init; }
+
     public SkirmishMatchInitialization Initialization { get; }
 
     public SkirmishStartingBase GetBase(PlayerId player) => Initialization.GetBase(player);
@@ -692,6 +695,11 @@ public sealed class MatchRuntime : IDisposable
             new MatchObjectiveSystem(
                 battlefieldRuntime.MatchStateEntity);
 
+        FrontLineSystem? frontLine = settings.MatchType == SkirmishMatchType.FrontLine
+            ? new FrontLineSystem(battlefieldRuntime.MatchStateEntity, BattlefieldSectors.Create(battlefield, terrain.WorldBounds), battlefield, inventories, settings.PointGoal)
+            : null;
+        opponents.FrontLine = frontLine;
+
         var conveyorFlow = new ConveyorSimulationSystem(inventories, automatedDistribution, recipes, unitDefinitions) { Progress = progress };
 
         ISimulationSystem[] systems =
@@ -758,6 +766,8 @@ public sealed class MatchRuntime : IDisposable
         ];
 
         systems = runtimeSettings.Composition.ConfigureSystems(systems).ToArray();
+        // Points count after a lost Command Core, which always decides first.
+        if (frontLine is not null) systems = [.. systems, frontLine];
 
         var registeredSystemTypes =
             new Type[systems.Length];
@@ -848,7 +858,7 @@ public sealed class MatchRuntime : IDisposable
             intelligence,
             opponents,
             unitFactory,
-            initialization, progress);
+            initialization, progress) { FrontLine = frontLine };
         if(PracticeLessons.TryGet(runtimeSettings.Composition.Key,out var practice))
         {
             runtime.Practice=new PracticeSession(runtime,practice!);

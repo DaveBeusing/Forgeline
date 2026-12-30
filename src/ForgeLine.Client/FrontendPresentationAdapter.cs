@@ -73,6 +73,8 @@ internal static class FrontendPresentationAdapter
     {
         string Text(string key) => SeededSkirmishText.Get(key);
         string Commander() => Text(model.Configuration.Commander is { } commander ? "Commander" + commander : "CommanderRandom");
+        string MatchType() => model.Configuration.PointGoal == 0 ? Text("Annihilation") :
+            string.Format(System.Globalization.CultureInfo.InvariantCulture, Text("FrontLine"), model.Configuration.PointGoal);
         var lines = new List<FrontendDetailLineView>();
         void Add(string label, string value, bool selectable = false, bool decrease = false, bool increase = false,
             bool warning = false, FrontendValueKind kind = FrontendValueKind.Text) => lines.Add(new(label, value, warning,
@@ -86,6 +88,7 @@ internal static class FrontendPresentationAdapter
             Add("BATTLEFIELD", model.Configuration.MapName);
             if (!string.IsNullOrEmpty(model.SelectedScenario.Description)) Add("GEOGRAPHY", model.SelectedScenario.Description);
             Add("FACTION", model.Configuration.FactionName);
+            Add(Text("MatchType"), MatchType(), true, true, true, kind: FrontendValueKind.Choice);
             Add(Text("Commander"), Commander(), true, true, true, kind: FrontendValueKind.Choice);
             Add(Text("Daylight"), Text(model.Configuration.Daylight.ToString()), true, true, true, kind: FrontendValueKind.Choice);
             Add("SEED", model.Configuration.Seed.ToString(System.Globalization.CultureInfo.InvariantCulture),
@@ -106,6 +109,7 @@ internal static class FrontendPresentationAdapter
         Add(Text("Climate"), Text(draft.Climate.ToString()), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
         Add(Text("Daylight"), Text(model.Configuration.Daylight.ToString()), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
         Add(Text("Commander"), Commander(), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
+        Add(Text("MatchType"), MatchType(), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
         Add(Text("Players"), draft.Players.ToString(System.Globalization.CultureInfo.InvariantCulture));
         Add(Text("Randomize"), Text("Action"), !busy);
         Add(Text("Copy"), Text("Action"), !busy);

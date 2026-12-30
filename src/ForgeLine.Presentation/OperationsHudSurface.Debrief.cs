@@ -53,6 +53,13 @@ internal sealed partial class OperationsHudSurface
                 if(item.Quantity is { } quantity){b.Append(" ");b.Number(quantity,"0.##");}
             }
             else if(view.Filter==MatchDebriefCategory.Forces && row<units.Length)b.Append(units[row]);
+            // The result itself takes the first row. The course of the front follows, newest last.
+            else if(view.Filter==MatchDebriefCategory.Result && report?.Front is { } front && FrontRow(report,view,row) is >=0 and var moment && moment<front.Count)
+            {
+                var item=front[moment];b.Number((item.Tick-report.StartedAtTick)/(double)report.TickRate/60,"0");b.Append(" MIN / SECTORS ");
+                b.Number(item.OwnSectors,"0");b.Append(" : ");b.Number(item.EnemySectors,"0");b.Append(" / POINTS ");
+                b.Number(item.OwnPoints,"0");b.Append(" : ");b.Number(item.EnemyPoints,"0");
+            }
             else if(row==0)b.Append(report is null?"TIMELINE UNAVAILABLE":"NO RECORDED EVENTS FOR THIS FILTER");
             DebriefControl(context.Layout,view,10+row,b.Written,index>=0,index==view.Selected && index>=0);
         }
@@ -97,6 +104,12 @@ internal sealed partial class OperationsHudSurface
     }
     private void DebriefLine(HudRect panel,float y,ReadOnlySpan<char> text,bool primary=false)
     {var old=_bounds;_bounds=new(panel.X+4*_scale,panel.Y+y*_scale,panel.Width-8*_scale,26*_scale);_line=0;Line(text,primary);_bounds=old;}
+    // With a result only five rows are left, so the oldest moment is dropped.
+    private static int FrontRow(MatchDebriefSummary report,in MatchDebriefView view,int row)
+    {
+        int events=report.Events.Count(item=>item.Category==MatchDebriefCategory.Result);
+        return view.Page>0?-1:row-events+Math.Max(0,report.Front!.Count-(MatchDebriefLayout.Rows-events));
+    }
     private static string CategoryText(MatchDebriefCategory category)=>category switch
     {MatchDebriefCategory.Industry=>"INDUSTRY",MatchDebriefCategory.Supply=>"SUPPLY",MatchDebriefCategory.Reconnaissance=>"RECON",MatchDebriefCategory.Infrastructure=>"INFRASTRUCTURE",MatchDebriefCategory.Forces=>"FORCE PRESERVATION",MatchDebriefCategory.Result=>"RESULT",_=>"ALL EVENTS"};
     private static string EventText(MatchDebriefEventKind kind)=>kind switch
@@ -125,6 +138,7 @@ internal sealed partial class OperationsHudSurface
     {
         MatchDebriefReason.CommandCoreDestroyed=>"RECORDED TERMINATION: COMMAND CORE DESTROYED",
         MatchDebriefReason.Surrender=>"RECORDED TERMINATION: SURRENDER",
+        MatchDebriefReason.PointGoalReached=>"RECORDED TERMINATION: POINT GOAL REACHED",
         MatchDebriefReason.MutualCommandCoreDestruction=>"RECORDED TERMINATION: BOTH COMMAND CORES DESTROYED",
         MatchDebriefReason.AllParticipantsEliminated=>"RECORDED TERMINATION: ALL PARTICIPANTS ELIMINATED",
         _=>"TERMINATION CAUSE UNAVAILABLE"
