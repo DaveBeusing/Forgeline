@@ -104,7 +104,7 @@ public sealed class DerivedCoverSystem : ISimulationSystem
 {
     /// <summary>Craters that give cover at once. The oldest one is forgotten first.</summary>
     public const int MaximumCraters = 256;
-    private const int MapObject = 1, MapRock = 2, Structure = 3, Wreck = 4, Crater = 5;
+    private const int MapObject = 1, MapRock = 2, Structure = 3, Wreck = 4, Crater = 5, Vehicle = 6;
     private const float RubbleMeters = 1.5f, NeighbourMeters = 40, CraterSpacingMeters = 4, RoofMeters = 3;
 
     private readonly CoverMap _cover;
@@ -120,6 +120,7 @@ public sealed class DerivedCoverSystem : ISimulationSystem
     private readonly HashSet<EntityId> _standing = [];
     private readonly List<EntityId> _gone = [];
     private readonly HashSet<EntityId> _wrecks = [];
+    private readonly Dictionary<EntityId, SolidBox> _vehicles = [];
     private readonly Queue<(uint Number, Vector3 Position)> _craters = new();
     private readonly HashSet<int> _collapsed = [];
     private uint _nextCrater;
@@ -154,6 +155,7 @@ public sealed class DerivedCoverSystem : ISimulationSystem
         if (_houseVersion != _houses.GeometryVersion) FollowHouses();
         FollowStructures(context.Entities);
         FollowWrecks(context.Entities);
+        FollowVehicles(context);
         AddCraters();
     }
 
@@ -246,6 +248,33 @@ public sealed class DerivedCoverSystem : ISimulationSystem
                 unit!.MovementClass == NavigationMovementClass.Infantry) continue;
             WorldTransform place = entities.GetComponent<WorldTransform>(entity);
             _cover.SetSpots((Wreck, entity.Index), DerivedCover.Around(SolidObstacles.OfBuilding(place.Position, place.Rotation, place.Scale), CoverKind.Wreck, _terrain, _solid, _keepOut));
+        }
+    }
+
+    // Only while they stand. A squad that walks beside a vehicle finds nothing to hide behind.
+    private void FollowVehicles(SimulationContext context)
+    {
+        EntityRegistry entities = context.Entities;
+        if (_vehicles.Count == 0 && entities.GetComponentCount<TroopCarrier>() == 0) return;
+        _standing.Clear();
+        foreach (EntityId vehicle in entities.Query<TroopCarrier, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+        {
+            if (!entities.GetComponent<TroopCarrier>(vehicle).SideDoors || !entities.TryGetComponent(vehicle, out GroundMovementState state) ||
+                state.Velocity != Vector3.Zero || TacticalCommandUtilities.TryGetMovementIntent(context, vehicle, out _)) continue;
+            _standing.Add(vehicle);
+            WorldTransform place = entities.GetComponent<WorldTransform>(vehicle);
+            SolidBox box = SolidObstacles.OfBuilding(place.Position, place.Rotation, place.Scale);
+            if (_vehicles.TryGetValue(vehicle, out SolidBox known) && known == box) continue;
+            _vehicles[vehicle] = box;
+            _cover.SetSpots((Vehicle, vehicle.Index), DerivedCover.Around(box, CoverKind.Vehicle, _terrain, _solid, _keepOut));
+        }
+        if (_standing.Count == _vehicles.Count) return;
+        _gone.Clear();
+        foreach (EntityId vehicle in _vehicles.Keys) if (!_standing.Contains(vehicle)) _gone.Add(vehicle);
+        foreach (EntityId vehicle in _gone)
+        {
+            _vehicles.Remove(vehicle);
+            if (!_standing.Any(other => other.Index == vehicle.Index)) _cover.SetSpots((Vehicle, vehicle.Index), []);
         }
     }
 

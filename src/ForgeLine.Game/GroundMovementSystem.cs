@@ -794,6 +794,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
 
         Vector3 steering = Vector3.Zero;
         ReadOnlySpan<EntityId> neighbors = _neighborBuffer.Results;
+        bool withdraws = entities.HasComponent<WithdrawOrder>(entity);
 
         for (int index = 0; index < neighbors.Length; index++)
         {
@@ -817,6 +818,9 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
                 adjustmentCount++;
                 continue;
             }
+
+            // It drives straight past the squads it has let out. Turning away from them would swing the rear against them.
+            if (withdraws && GarrisonRules.IsInfantry(entities, neighbor)) continue;
 
             float neighborRadius = HorizontalRadius(entry.Bounds);
             float influenceRadius = MathF.Max(

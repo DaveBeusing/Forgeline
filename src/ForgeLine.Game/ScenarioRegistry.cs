@@ -5,12 +5,12 @@ namespace ForgeLine.Game;
 // Registrations are application-owned data. Files cannot name types or introduce executable rules.
 public sealed class ScenarioRegistry
 {
-    public const string SplitBasinMapSha256 = "8896736489caa75fb396b08d5c25e8af6a1ae1f454b86d7b077ef406ff94a03f";
-    public const string CentralDivideMapSha256 = "39aaf47d5a4bbbe7349d94a11e3b64d700617e298f135d52984bfe66c977788c";
-    public const string CentralDivideContentSha256 = "ef6ac7083e05d5c160432c522399e2219f00378d58a222584fe1f8f70dbbfc3f";
+    public const string SplitBasinMapSha256 = "06b75b4c074bb8d51be95739d3ff44a211837351d08a181ddc5d1667d4504c20";
+    public const string CentralDivideMapSha256 = "aed60652b73a2925559de98ebdbcbe9e91c3d8ccf6c396e44c28fe41b3822df8";
+    public const string CentralDivideContentSha256 = "7362144aff95ccd39e68741907d5c206ddc135a243d3c9fea15a8f6603a9142a";
     public const string CentralDivideMapPath = "central-divide.flmap.json";
-    public const string SettledCentralDivideMapSha256 = "9d6e9594ffb2cd6e8b2584551334f9a51dcc9733bfc95d7c604583f806d78fbc";
-    public const string SettledSplitBasinMapSha256 = "a226faa7142e1a6091089c9b0cc08f94b10d78c52a45687bd118b5767a3b7a6d";
+    public const string SettledCentralDivideMapSha256 = "08da5a014f6a40f071a32df5ec46f226ee3689d2679f2db9cfb829d9b0fe6a0a";
+    public const string SettledSplitBasinMapSha256 = "a430679e6a0e8713f6a6e6d9f04d56377b822838445466877cbddb0a3fdb935f";
     private readonly string _contentRoot;
     private readonly ScenarioDescriptor[] _descriptors;
 

@@ -16,7 +16,13 @@ public enum TransportOrder : byte { None, Board, Unload, UnloadUnderSmoke, Bring
 /// <param name="RampSince">When the ramp began to open or to close.</param>
 /// <param name="LastUseTick">When it was needed for the last time.</param>
 /// <param name="PassengerFire">How fast squads inside fire compared with squads outside, or 0 in a closed vehicle.</param>
-public readonly record struct TroopCarrier(int Capacity, bool RampOpen, SimulationTick RampSince, SimulationTick LastUseTick, float PassengerFire = 0);
+/// <param name="SideDoors">Squads leave on the side away from the enemy, and the standing hull is cover.</param>
+public readonly record struct TroopCarrier(int Capacity, bool RampOpen, SimulationTick RampSince, SimulationTick LastUseTick, float PassengerFire = 0, bool SideDoors = false);
+
+/// <summary>A vehicle with side doors that leaves its squads behind and goes away from the enemy.</summary>
+/// <param name="Place">Where it goes at the moment.</param>
+/// <param name="Start">Where it let the squads out.</param>
+public readonly record struct WithdrawOrder(Vector3 Threat, Vector3 Start, Vector3 Place, SimulationTick ChangedAt);
 
 /// <summary>Queued orders of a vehicle wait until nobody is on the way to it any more.</summary>
 public readonly record struct AwaitsPassengers(SimulationTick Since);
@@ -151,23 +157,25 @@ public static class TransportRules
 /// </summary>
 public sealed class TroopTransportSystem : ISimulationSystem
 {
-    private const float ReachMeters = 3, CrowdedReachMeters = 9, FollowMeters = 4, RampMeters = 1.5f, StandingSpeed = .3f, OpenRampMeters = 14, ExitSpreadMeters = 2.2f, NearGoalMeters = 25;
-    private const int RetryTicks = 40, MaximumAttempts = 8, LeaveIntervalTicks = 16, SmokeTicks = 30, CloseTicks = 30, PatienceTicks = 30, BlockedTicks = 200;
+    private const float ReachMeters = 3, CrowdedReachMeters = 9, FollowMeters = 4, RampMeters = 1.5f, StandingSpeed = .3f, OpenRampMeters = 14, ExitSpreadMeters = 2.2f, SideExitSpreadMeters = 3.05f, NearGoalMeters = 25;
+    private const int RetryTicks = 40, MaximumAttempts = 8, LeaveIntervalTicks = 16, SideDoorIntervalTicks = 10, SmokeTicks = 30, CloseTicks = 30, PatienceTicks = 30, BlockedTicks = 200;
     private readonly HierarchicalNavigationSystem _navigation;
     private readonly ITerrainQuery _terrain;
     private readonly CombatRuntime _combat;
     private readonly UnitDefinitionCatalog _definitions;
+    private readonly CarrierConduct _conduct;
     private readonly List<EntityId> _units = [];
     private readonly List<Vector2> _exits = [];
     private readonly HashSet<EntityId> _expected = [];
     private readonly Dictionary<EntityId, List<EntityId>> _inside = [];
 
-    public TroopTransportSystem(HierarchicalNavigationSystem navigation, ITerrainQuery terrain, CombatRuntime combat, UnitDefinitionCatalog definitions)
+    public TroopTransportSystem(HierarchicalNavigationSystem navigation, ITerrainQuery terrain, CombatRuntime combat, UnitDefinitionCatalog definitions, FactionIntelligenceStore intelligence)
     {
         _navigation = navigation ?? throw new ArgumentNullException(nameof(navigation));
         _terrain = terrain ?? throw new ArgumentNullException(nameof(terrain));
         _combat = combat ?? throw new ArgumentNullException(nameof(combat));
         _definitions = definitions ?? throw new ArgumentNullException(nameof(definitions));
+        _conduct = new(navigation, terrain, intelligence ?? throw new ArgumentNullException(nameof(intelligence)));
     }
 
     public SimulationPhase Phase => SimulationPhase.OrderProcessing;
@@ -194,6 +202,8 @@ public sealed class TroopTransportSystem : ISimulationSystem
         foreach (EntityId unit in _units) Approach(context, unit);
         Collect<UnloadOrder>(entities);
         foreach (EntityId vehicle in _units) Unload(context, vehicle);
+        Collect<WithdrawOrder>(entities);
+        foreach (EntityId vehicle in _units) _conduct.Withdraw(context, vehicle);
         Collect<AwaitsPassengers>(entities);
         foreach (EntityId vehicle in _units) if (!_expected.Contains(vehicle)) entities.RemoveComponent<AwaitsPassengers>(vehicle);
         Collect<TroopCarrier>(entities);
@@ -333,6 +343,7 @@ public sealed class TroopTransportSystem : ISimulationSystem
         if (!_inside.TryGetValue(vehicle, out List<EntityId>? squads) || squads.Count == 0)
         {
             entities.RemoveComponent<UnloadOrder>(vehicle);
+            if (order.NextTick != default && entities.GetComponent<TroopCarrier>(vehicle).SideDoors) _conduct.Begin(context, vehicle);
             return;
         }
         bool down = OpenRamp(context, vehicle);
@@ -346,7 +357,7 @@ public sealed class TroopTransportSystem : ISimulationSystem
         EntityId next = squads.MinBy(squad => entities.GetComponent<Passenger>(squad).Place);
         squads.Remove(next);
         Leave(context, next, FindExit(entities, vehicle, entities.GetComponent<Passenger>(next).Place));
-        entities.SetComponent(vehicle, order with { NextTick = new(context.Tick.Value + LeaveIntervalTicks) });
+        entities.SetComponent(vehicle, order with { NextTick = new(context.Tick.Value + (ulong)(entities.GetComponent<TroopCarrier>(vehicle).SideDoors ? SideDoorIntervalTicks : LeaveIntervalTicks)) });
     }
 
     private void Leave(SimulationContext context, EntityId unit, Vector3 exit)
@@ -381,8 +392,15 @@ public sealed class TroopTransportSystem : ISimulationSystem
     private Vector3 FindExit(EntityRegistry entities, EntityId vehicle, int? place)
     {
         (Vector2 ramp, Vector2 outward, Vector3 position) = RampOf(entities, vehicle);
+        bool sheltered = place.HasValue && entities.TryGetComponent(vehicle, out TroopCarrier carrier) && carrier.SideDoors;
+        if (sheltered)
+        {
+            (ramp, outward) = _conduct.ShelteredDoor(entities, vehicle, RampMeters);
+            // All of them stay behind the hull.
+            ramp += new Vector2(-outward.Y, outward.X) * ((place!.Value % 3) switch { 0 => 0, 1 => SideExitSpreadMeters, _ => -SideExitSpreadMeters });
+        }
         // Squads that leave one after the other turn to different sides, because the first may still stand there.
-        if (place is { } side) ramp += new Vector2(-outward.Y, outward.X) * (side % 2 == 0 ? ExitSpreadMeters : -ExitSpreadMeters);
+        else if (place is { } side) ramp += new Vector2(-outward.Y, outward.X) * (side % 2 == 0 ? ExitSpreadMeters : -ExitSpreadMeters);
         // The vehicle got here, so its own place is always legal.
         Vector3 ground = _terrain.TrySampleHeight(position.X, position.Z, out float height) ? position with { Y = height } : position;
         if (!ExitSearch.TryFind(_navigation.World.Grid, _terrain, ramp, outward, null, _exits, out Vector3 exit, ground) &&

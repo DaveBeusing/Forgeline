@@ -520,7 +520,8 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
     {
         foreach (EntityId unit in TacticalCommandUtilities.FilterOwnedCombatUnits(context, Issuer, _units, out _))
         {
-            if (!context.Entities.HasComponent<SuppressionProfile>(unit)) continue;
+            // A vehicle with side doors stays with its squads, follows them or leaves.
+            if (!context.Entities.HasComponent<SuppressionProfile>(unit) && !CarrierConduct.Applies(context.Entities, unit)) continue;
             TacticalCommandUtilities.RemoveIfPresent<AdvanceStyle>(context, unit);
             if (behaviour != AdvanceBehaviour.Balanced) context.Entities.AddComponent(unit, new AdvanceStyle(behaviour));
             AcceptedTargetCount++;
