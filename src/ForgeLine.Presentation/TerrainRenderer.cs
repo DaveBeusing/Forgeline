@@ -153,7 +153,7 @@ public sealed partial class TerrainRenderer : IDisposable
                 AssetPreparationScope.ThrowIfStopped();
                 TerrainLayerResource[] layers = LayersOf(tile.Splat.Palette);
                 _materials[index] = Describe(layers);
-                foreach (TerrainLayerResource layer in layers) colors[(int)layer.Slot] = layer.Material.MeanColor;
+                foreach (TerrainLayerResource layer in layers) colors[(int)layer.Slot] = layer.MeanColor;
             }
             _materialMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
@@ -209,8 +209,8 @@ public sealed partial class TerrainRenderer : IDisposable
         if (layers.Length != LayerCount) throw new InvalidOperationException($"Terrain rendering requires {LayerCount} active material layers.");
         return new((uint)layers[0].Material.TableIndex, (uint)layers[1].Material.TableIndex, (uint)layers[2].Material.TableIndex, (uint)layers[3].Material.TableIndex,
             layers[0].WorldUvScale, layers[1].WorldUvScale, layers[2].WorldUvScale, layers[3].WorldUvScale,
-            PackRgb10(layers[0].Material.BaseColorFactor), PackRgb10(layers[1].Material.BaseColorFactor),
-            PackRgb10(layers[2].Material.BaseColorFactor), PackRgb10(layers[3].Material.BaseColorFactor),
+            PackRgb10(layers[0].Color), PackRgb10(layers[1].Color),
+            PackRgb10(layers[2].Color), PackRgb10(layers[3].Color),
             (uint)layers[0].Slot | (uint)layers[1].Slot << 8 | (uint)layers[2].Slot << 16 | (uint)layers[3].Slot << 24);
     }
 
@@ -468,7 +468,9 @@ public sealed partial class TerrainRenderer : IDisposable
                 new TerrainLayerResource(
                     slot,
                     material,
-                    worldUvScale);
+                    worldUvScale,
+                    material.BaseColorFactor * new Vector4(definition.Tint, 1),
+                    material.MeanColor * definition.Tint);
         }
 
         return layers;
@@ -586,5 +588,7 @@ public sealed partial class TerrainRenderer : IDisposable
     private readonly record struct TerrainLayerResource(
         TerrainMaterialSlot Slot,
         RuntimeMaterialResources Material,
-        Vector2 WorldUvScale);
+        Vector2 WorldUvScale,
+        Vector4 Color,
+        Vector3 MeanColor);
 }

@@ -175,6 +175,7 @@ public sealed record BattlefieldMapArtifact(
             artifact.ProfileId,
             definition.ProfileId,
             StringComparison.Ordinal) &&
+        artifact.BiomeProfileId == definition.BiomeProfileId &&
         artifact.ControlEncoding ==
             definition.ControlEncoding &&
         artifact.ActiveLayerLimit ==

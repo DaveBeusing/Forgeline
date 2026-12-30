@@ -115,6 +115,8 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
         _owner.SetLocalLights(this, frame);
     }
 
+    public bool ReceivesClouds => _owner.DirectionalShadows.Enabled;
+    public void SetClouds(in GraphicsCloudFrame clouds) => _owner.SetClouds(clouds);
     public bool LightsAir => _owner.LightsAir;
 
     public void LightAir(GraphicsAirFrame frame)
