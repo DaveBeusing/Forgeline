@@ -53,7 +53,7 @@ public sealed partial class RtsInformationOverlayRenderer
                 if (filled >= 0)
                 {
                     // Neighbours with the same pattern share one rectangle.
-                    Vector2 a = MapGrid.OnMap(CellCorner(bounds, start, z + 1), map, bounds), b = MapGrid.OnMap(CellCorner(bounds, x, z), map, bounds);
+                    Vector2 a = MapGrid.OnMap(CellCorner(bounds, start, z), map, bounds), b = MapGrid.OnMap(CellCorner(bounds, x, z + 1), map, bounds);
                     EmitQuad(a.X, a.Y, b.X - a.X, b.Y - a.Y,
                         SectorControlRules.Color(sectors.Sectors[filled].State) with { W = .3f }, width, height);
                 }

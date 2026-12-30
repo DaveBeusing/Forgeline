@@ -192,7 +192,7 @@ public sealed class MapChart
         internal Vector2 Origin => new(_world.Minimum.X, _world.Minimum.Z);
 
         /// <summary>The place in the middle of a pixel. The first row is the north border.</summary>
-        internal Vector2 Place(int x, int y) => new(_world.Minimum.X + (x + .5f) / PixelsPerMeter, _world.Maximum.Z - (y + .5f) / PixelsPerMeter);
+        internal Vector2 Place(int x, int y) => new(_world.Minimum.X + (x + .5f) / PixelsPerMeter, _world.Minimum.Z + (y + .5f) / PixelsPerMeter);
 
         internal void Set(int x, int y, Vector4 color) => _pixels[y * Width + x] = color;
 
@@ -211,12 +211,12 @@ public sealed class MapChart
             Fill(middle - new Vector2(size.Length() + 1), middle + new Vector2(size.Length() + 1), color, point =>
             {
                 Vector2 from = point - middle;
-                Vector2 local = new(MathF.Abs(from.X * cosine + from.Y * sine), MathF.Abs(from.Y * cosine - from.X * sine));
+                Vector2 local = new(MathF.Abs(from.X * cosine - from.Y * sine), MathF.Abs(from.Y * cosine + from.X * sine));
                 return MathF.Min(size.X + .5f - local.X, size.Y + .5f - local.Y);
             });
         }
 
-        private Vector2 Pixel(Vector2 place) => new((place.X - _world.Minimum.X) * PixelsPerMeter, (_world.Maximum.Z - place.Y) * PixelsPerMeter);
+        private Vector2 Pixel(Vector2 place) => new((place.X - _world.Minimum.X) * PixelsPerMeter, (place.Y - _world.Minimum.Z) * PixelsPerMeter);
 
         private void Fill(Vector2 minimum, Vector2 maximum, Vector4 color, Func<Vector2, float> cover)
         {

@@ -134,7 +134,7 @@ All layers alone: [Central Divide](evidence/situation-map/layers-central-divide.
 - **Reports** list the warnings first, then what is seen now, then what was seen before with the latest at the top. Equal contacts in one square share a line. Old reports are grey, and a contact that is not identified is only called a movement.
 - **Balance of forces** counts own units and the enemy units that are known. The note below says so.
 - **Chart**: `MapChart` paints relief, contour lines, woods, water, roads, fields and houses once for each match, in the background and only from the public data of the map. It says nothing about the enemy. The minimap uses a smaller sheet with wider roads and without contour lines.
-- **Grid**: `MapGrid` names the squares on both maps, in the warnings, in the reports and in the fire mission panel. A1 is the north-west corner.
+- **Grid**: `MapGrid` names the squares on both maps, in the warnings, in the reports and in the fire mission panel. A1 is the north-west corner. North is towards smaller Z, as in the air attack warnings and in names such as North Bridge. With east on the right, nothing on the maps is mirrored against the view. The view starts towards the south-east, so its outline points to the lower right.
 - **Cost**: `SituationSnapshot` collects orders and fire only while the map is open, and only the data of the shown layers is requested.
 
 ![Minimap before, now, and with all layers](evidence/situation-map/minimap-before-after.png)

@@ -141,6 +141,31 @@ public sealed class SituationMapTests
     public void OnlyTheDataOfTheShownLayersIsRequested(SituationLayers layers, StrategicOverlayMode mode) =>
         Assert.Equal(mode, new SituationMapView(true, layers, 0).Mode);
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(45)]
+    [InlineData(135)]
+    [InlineData(-100)]
+    public void NothingIsMirroredBetweenTheMapsAndTheView(float yawDegrees)
+    {
+        var world = new AxisAlignedBounds(new(-400, 0, -300), new(400, 0, 300));
+        var camera = new RtsCamera(new RtsCameraSettings { InitialYawRadians = yawDegrees * MathF.PI / 180 });
+        var layout = GameplayHudLayout.Create(1920, 1080, 96);
+        var map = new HudRect(100, 100, 800, 600);
+        foreach (Func<Vector3, Vector2> draw in (Func<Vector3, Vector2>[])[place => MapGrid.OnMap(place, map, world), place => RtsMinimapInteractionLayout.MapWorldToPointer(place, layout, world)])
+        {
+            Vector2 here = draw(camera.Target), ahead = draw(camera.Target + camera.GroundForward * 50) - here, right = draw(camera.Target + camera.GroundRight * 50) - here;
+            // With Y downwards, right lies clockwise of ahead, as it does on the screen.
+            Assert.True(ahead.X * right.Y - ahead.Y * right.X > 0);
+            Assert.True(draw(new(0, 0, -200)).Y < draw(new(0, 0, 200)).Y);
+        }
+        Vector2 point = RtsMinimapInteractionLayout.MapWorldToPointer(new(120, 0, -90), layout, world);
+        Assert.True(RtsMinimapInteractionLayout.TryMapPointerToWorld(point, layout, world, out Vector3 back));
+        Assert.True(Vector3.Distance(new(120, 0, -90), back) < .1f);
+        Assert.True(Vector3.Distance(new(120, 0, -90), MapGrid.Place(MapGrid.OnMap(new(120, 0, -90), map, world), map, world)) < .1f);
+        Assert.Equal("A1", MapGrid.Name(world, new(-399, 0, -299)));
+    }
+
     [Fact]
     public void KeysSwitchLayersAndAReportLeadsToItsPlace()
     {
@@ -184,9 +209,9 @@ public sealed class SituationMapTests
         Press(PlatformKey.F10);
         Vector2 point = new(places.Map.X + places.Map.Width * .25f, places.Map.Y + places.Map.Height * .25f);
         Vector3 place = Click(point)!.Value;
-        // The upper left quarter of the map is the north-west.
+        // The upper left quarter of the map is the north-west, and north lies towards smaller Z.
         Vector3 center = (terrain.WorldBounds.Minimum + terrain.WorldBounds.Maximum) * .5f;
-        Assert.True(place.X < center.X && place.Z > center.Z);
+        Assert.True(place.X < center.X && place.Z < center.Z);
         Assert.False(controller.View.Open);
         Press(PlatformKey.F10);
         Assert.Null(Click(Middle(places.CloseKey)));

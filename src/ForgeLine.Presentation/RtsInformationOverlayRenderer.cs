@@ -504,8 +504,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 mapWidth;
             float y =
                 top +
-                (1.0f -
-                 normalized.Y) *
+                normalized.Y *
                 mapHeight;
 
             if (military && EmitMinimapSymbol(symbol, x, y, scale, width, height)) continue;
@@ -638,8 +637,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             mapWidth;
         float cameraY =
             top +
-            (1.0f -
-             cameraPosition.Y) *
+            cameraPosition.Y *
             mapHeight;
         Vector4 cameraColor =
             new(
@@ -764,13 +762,11 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 mapWidth;
             float cellTop =
                 top +
-                (1.0f -
-                 second.Y) *
+                first.Y *
                 mapHeight;
             float cellBottom =
                 top +
-                (1.0f -
-                 first.Y) *
+                second.Y *
                 mapHeight;
 
             // The land is known. The veil is lighter where the own troops have been before.

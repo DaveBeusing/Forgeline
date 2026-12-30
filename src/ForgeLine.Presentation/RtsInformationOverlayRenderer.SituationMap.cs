@@ -259,7 +259,7 @@ public sealed partial class RtsInformationOverlayRenderer
 
     private void EmitMapObstacle(in ObstacleView item, in HudRect map, in AxisAlignedBounds world, float s, int width, int height)
     {
-        Vector2 a = MapGrid.OnMap(new(item.Bounds.Minimum.X, 0, item.Bounds.Maximum.Z), map, world), b = MapGrid.OnMap(new(item.Bounds.Maximum.X, 0, item.Bounds.Minimum.Z), map, world);
+        Vector2 a = MapGrid.OnMap(new(item.Bounds.Minimum.X, 0, item.Bounds.Minimum.Z), map, world), b = MapGrid.OnMap(new(item.Bounds.Maximum.X, 0, item.Bounds.Maximum.Z), map, world);
         Vector2 middle = (a + b) * .5f, half = Vector2.Max((b - a) * .5f, new(3 * s));
         Vector4 color = MapSymbolCatalog.Color(item.IsOwn ? MapSide.Own : MapSide.Enemy, _displaySettings);
         var box = new HudRect(middle.X - half.X, middle.Y - half.Y, 2 * half.X, 2 * half.Y);
@@ -323,7 +323,7 @@ public sealed partial class RtsInformationOverlayRenderer
         {
             Vector3 way = (segment.Start + segment.End) * .5f - place;
             float distance = way.X * way.X + way.Z * way.Z;
-            if (distance < nearest && distance > 1) (nearest, found) = (distance, Vector2.Normalize(new(way.X, -way.Z)));
+            if (distance < nearest && distance > 1) (nearest, found) = (distance, Vector2.Normalize(new(way.X, way.Z)));
         }
         return found;
     }
