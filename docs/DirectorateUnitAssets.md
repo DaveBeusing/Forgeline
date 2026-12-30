@@ -35,6 +35,7 @@ Simulation remains authoritative for movement, combat, health, supply, ownership
 | --- | --- | --- |
 | Rifle Squad | `unit.directorate.rifle_squad` | four-person infantry silhouette |
 | Machine Gun Team | `unit.directorate.machine_gun_team` | three-person crew: gunner with a belt-fed gun, leader, loader with two ammunition boxes |
+| Anti-Tank Team | `unit.directorate.anti_tank_team` | two-person crew: gunner with a thick launch tube, loader with two missiles across the back |
 | Scout Vehicle | `unit.directorate.scout_vehicle` | light 6×6-style reconnaissance silhouette with dominant sensor mast |
 | Main Battle Tank | `unit.directorate.main_battle_tank` | wide tracked chassis, angular turret, long cannon |
 | Mobile Artillery | `unit.directorate.self_propelled_artillery` | tracked chassis with rear weapon mass and dominant long artillery barrel |
@@ -108,6 +109,7 @@ The LOD0 assets expose the anchors currently required by gameplay or near-term V
 | --- | --- |
 | Rifle Squad | `weapon_muzzle` |
 | Machine Gun Team | `weapon_muzzle` |
+| Anti-Tank Team | `weapon_muzzle`, at the end of the launch tube |
 | Scout Vehicle | `weapon_muzzle`, `sensor_origin` |
 | Main Battle Tank | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor` |
 | Mobile Artillery | `gun_pivot`, `weapon_muzzle`, `recoil_anchor` |

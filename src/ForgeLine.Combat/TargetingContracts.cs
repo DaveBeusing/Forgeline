@@ -142,7 +142,8 @@ public enum TargetRejectionReason : byte
     MissingHealth = 9,
     MissingTransform = 10,
     /// <summary>The weapon is set up for another direction.</summary>
-    OutsideArc = 11
+    OutsideArc = 11,
+    TooClose = 12
 }
 
 public interface ITargetAvailabilityPolicy

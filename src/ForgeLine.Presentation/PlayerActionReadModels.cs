@@ -557,6 +557,7 @@ public sealed class PlayerTacticalActionReadModel
         11 => SuppressiveCount,
         12 or 13 or 17 or 18 or 19 => CoverEligibleCount,
         14 => SmokeReadyCount,
+        20 or 21 => SmokeLauncherCount,
         _ => CombatEligibleCount
     };
 

@@ -60,7 +60,7 @@ Output Create(Particle p, uint vertex) {
         corner = float2(thin.x * cos(angle) - thin.y * sin(angle), thin.x * sin(angle) + thin.y * cos(angle));
     }
     float3 right = Right.xyz, up = Up.xyz;
-    float3 view = 0;
+    float3 view = 0; float along = 0;
     bool grounded = (p.Shape.z >= 7.5 && p.Shape.z < 10.5) || p.Shape.z == 13;
     if (p.Shape.z == 11) {
         float3 segment = p.VelocityLife.xyz;
@@ -77,6 +77,8 @@ Output Create(Particle p, uint vertex) {
         float3 eye = float3(Right.w, Up.w, DepthSettings.z);
         float3 across = cross(right, eye - position);
         up = dot(across, across) > .000001 ? normalize(across) : Up.xyz;
+        // One pattern runs through all pieces of a trail.
+        if (p.Shape.y == 0) along = dot(position + segment * .5 * corner.x, right) / p.Shape.x;
         right *= segmentLength / (2 * size);
     }
     if (grounded) {
@@ -106,7 +108,7 @@ Output Create(Particle p, uint vertex) {
     if ((p.Shape.z > 8.5 && p.Shape.z < 10.5) || p.Shape.z == 13) o.Color = p.Color;
     float3 sunDirection = float3(DepthSettings.w, 0, OutputSettings.w);
     sunDirection.y = sqrt(saturate(1 - dot(sunDirection, sunDirection)));
-    o.Light = float4(dot(sunDirection, right), dot(sunDirection, up), dot(sunDirection, cross(right, up)), 0);
+    o.Light = float4(dot(sunDirection, right), dot(sunDirection, up), dot(sunDirection, cross(right, up)), along);
     o.Picture = corner;
     o.WorldPosition = position + (right * corner.x + up * corner.y) * size;
     o.Shape = p.Shape; o.DepthSettings = float4(DepthSettings.xy, fraction, 0); o.OutputSettings = OutputSettings;

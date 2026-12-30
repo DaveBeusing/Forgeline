@@ -24,8 +24,8 @@ internal readonly record struct PlayerActionDockHitTarget(
 
 internal static class PlayerActionDockInteractionLayout
 {
-    /// <summary>Orders 0 to 7, the engagement settings 8 to 10, suppress area, the cover settings 12 and 13, the smoke orders 14 to 16 and how infantry advances, 17 to 19.</summary>
-    public const int TacticalItemCount = 20;
+    /// <summary>Orders 0 to 7, the engagement settings 8 to 10, suppress area, the cover settings 12 and 13, the smoke orders 14 to 16, how infantry advances, 17 to 19, and whether vehicles use smoke by themselves, 20 and 21.</summary>
+    public const int TacticalItemCount = 22;
 
     public static int GetItemCount(
         PlayerActionPanelMode mode,

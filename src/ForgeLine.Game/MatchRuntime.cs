@@ -519,7 +519,10 @@ public sealed class MatchRuntime : IDisposable
             new TerrainLineOfFirePolicy(
                 terrain,
                 solid: obstacles,
-                entities: simulation.Entities);
+                entities: simulation.Entities)
+            {
+                Smoke = smokeScreens
+            };
         var targetAcquisition =
             new TargetAcquisitionSystem(
                 weapons,
@@ -540,7 +543,8 @@ public sealed class MatchRuntime : IDisposable
                 terrainLineOfFire,
                 terrain)
             {
-                Obstacles = obstacles
+                Obstacles = obstacles,
+                Smoke = smokeScreens
             };
         var artillery =
             new ArtilleryFireMissionSystem(
@@ -701,6 +705,7 @@ public sealed class MatchRuntime : IDisposable
             garrisons,
             infantryCover,
             coverAdvance,
+            new MissileWarningSystem(),
             new SmokeSystem(smokeScreens),
             formationMovement,
             cargoConvoys,

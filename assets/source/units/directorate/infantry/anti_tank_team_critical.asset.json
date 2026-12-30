@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.anti_tank_team.critical",
+  "type": "mesh",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "source": "../authoring/infantry/anti_tank_team_critical.glb"
+}

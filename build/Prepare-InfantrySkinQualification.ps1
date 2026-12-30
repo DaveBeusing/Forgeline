@@ -14,7 +14,7 @@ Copy-Item -LiteralPath (Join-Path $repo 'assets/source') -Destination $source -R
 $compiler=[IO.Path]::GetFullPath($CompilerPath,$repo)
 foreach($variant in @('skin','bind')) {
     if($variant -eq 'bind') {
-        foreach($family in @('rifle_squad','combat_engineer','machine_gun_team')) {
+        foreach($family in @('rifle_squad','combat_engineer','machine_gun_team','anti_tank_team')) {
             $path=Join-Path $source "units/directorate/infantry/$family.asset.json"
             $definition=Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
             $inputPath=[IO.Path]::GetFullPath($definition.source,[IO.Path]::GetDirectoryName($path))

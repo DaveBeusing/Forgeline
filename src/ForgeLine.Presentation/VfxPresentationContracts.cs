@@ -57,7 +57,8 @@ public enum VfxEffectKind : byte
     ImpactWater = 46,
     ArmorRicochet = 47,
     ArmorPenetration = 48,
-    EjectedCasing = 49
+    EjectedCasing = 49,
+    MissileTrail = 50
 }
 
 public readonly record struct VfxPresentationDefinition(
@@ -202,7 +203,8 @@ public static class VfxPresentationCatalog
                 DirectorateContent.WeaponIds.ScoutAutocannon =>
                 VfxEffectKind.MuzzleMachineGun,
             var id when id ==
-                DirectorateContent.WeaponIds.MainBattleCannon =>
+                DirectorateContent.WeaponIds.MainBattleCannon ||
+                id == DirectorateContent.WeaponIds.AntiTankMissile =>
                 VfxEffectKind.MuzzleTankCannon,
             var id when id ==
                 DirectorateContent.WeaponIds.MobileArtillery =>
@@ -224,6 +226,7 @@ public static class VfxPresentationCatalog
             var id when id ==
                 DirectorateContent.WeaponIds.MainBattleCannon =>
                 VfxEffectKind.ProjectileCannonShell,
+            var id when id == DirectorateContent.WeaponIds.AntiTankMissile => VfxEffectKind.ProjectileCannonShell,
             var id when id ==
                 DirectorateContent.WeaponIds.MobileArtillery =>
                 VfxEffectKind.ProjectileArtilleryShell,
@@ -273,7 +276,8 @@ public static class VfxPresentationCatalog
                 DirectorateContent.WeaponIds.MobileArtillery =>
                 VfxEffectKind.ExplosionMedium,
             var id when id ==
-                DirectorateContent.WeaponIds.MainBattleCannon =>
+                DirectorateContent.WeaponIds.MainBattleCannon ||
+                id == DirectorateContent.WeaponIds.AntiTankMissile =>
                 VfxEffectKind.ExplosionSmall,
             _ =>
                 null
@@ -674,6 +678,9 @@ public static class VfxPresentationCatalog
         Add(VfxEffectKind.EjectedCasing, "vfx.destruction.debris", "material.vfx.impact.dirt", new(.12f), 30, 75, new(.48f, .31f, .09f, 1), true);
         Add(VfxEffectKind.ProjectileSmokeTrail, "vfx.combat.projectile.generic_explosive", "material.vfx.projectile",
             new(.18f, .18f, 1), 60, 1050, new(.35f, .34f, .32f, .45f));
+        // The player should be able to follow a missile from the shooter to its end.
+        Add(VfxEffectKind.MissileTrail, "vfx.combat.projectile.generic_explosive", "material.vfx.projectile",
+            new(.26f, .26f, 1), 60, 1050, new(.74f, .73f, .7f, .75f));
         foreach (VfxPresentationDefinition definition in result.Values) definition.Validate();
         return result;
 

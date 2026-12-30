@@ -397,6 +397,13 @@ def ammunition_box(detail, joints):
     return mesh
 
 
+def missile_tube(detail, joints):
+    """A missile in its sealed tube, along Z."""
+    rings = [(-.40, .072), (-.355, .072), (-.35, .06), (.35, .06), (.355, .072), (.40, .072)]
+    if detail == 2: rings = [(-.40, .066), (.40, .066)]
+    return loft([((0, 0, z), X * r, Y * r) for z, r in rings], (12, 7, 5)[detail], 'paint', joints, caps=(True, True), crease=40)
+
+
 def backpack(detail, kind):
     if kind == 'gunner':
         mesh = block((0, 1.22, -.215), (.27, .31, .13), 'pack', SPINE, .03 if not detail else 0)
@@ -408,9 +415,13 @@ def backpack(detail, kind):
         for y in (1.10, 1.335):
             mesh.join(ammunition_box(detail, SPINE).moved(turn(Y, math.pi / 2), (0, y, -.25)) if detail < 2 else block((0, y, -.25), (.27, .19, .115), 'pouch', SPINE))
         return mesh
-    if kind == 'launcher':
+    if kind == 'missile_loader':
+        # A carrying frame with two sealed missiles beside each other.
+        mesh = block((0, 1.22, -.175), (.33, .46, .03), 'strap', SPINE, .008 if not detail else 0)
+        return mesh.join(*(missile_tube(detail, SPINE).moved(turn(X, -math.pi / 2), (x, 1.27, -.262)) for x in (-.086, .086)))
+    if kind in ('launcher', 'missile_gunner'):
         mesh = block((0, 1.18, -.205), (.25, .24, .11), 'pack', SPINE, .025 if not detail else 0)
-        return mesh.join(launcher(detail).moved(SLUNG, JOINTS['launcher']).bound_to(LAUNCHER))
+        return mesh.join((launcher if kind == 'launcher' else missile_launcher)(detail).moved(SLUNG, JOINTS['launcher']).bound_to(LAUNCHER))
     engineer = kind == 'engineer'; depth, high = (.19, .43) if engineer else (.155, .37)
     mesh = block((0, 1.235, -.15 - depth / 2), (.30, high, depth), 'pack', SPINE, .04 if not detail else 0)
     if detail < 2: mesh.join(tube((-.17, 1.475 if not engineer else 1.50, -.215), (.17, 1.475 if not engineer else 1.50, -.215), .058, (12, 6)[detail], 'roll', SPINE))
@@ -489,6 +500,21 @@ def launcher(detail):
     return mesh
 
 
+def missile_launcher(detail):
+    """Launch tube of a guided missile with thick ends and a large sight. Its grips are where the light launcher has them."""
+    w = WEAPON; mesh = Mesh(); rings = [(-.62, .086), (-.54, .086), (-.53, .064), (.55, .064), (.56, .086), (.66, .086)]
+    if detail == 2: rings = [(-.62, .072), (.66, .072)]
+    mesh.join(loft([((0, 0, z), X * r, Y * r) for z, r in rings], (12, 8, 5)[detail], 'paint', w, caps=(True, True), crease=40))
+    if detail == 2: return mesh.join(block((.10, .02, .16), (.10, .15, .22), 'polymer', w), block((0, -.10, .12), (.04, .10, .26), 'polymer', w))
+    bevel = .008 if not detail else 0
+    mesh.join(block((0, -.105, .02), (.034, .10, .045), 'polymer', w, bevel, turn(X, .25)), block((0, -.105, .22), (.034, .10, .045), 'polymer', w, bevel), block((.105, .02, .17), (.10, .15, .22), 'polymer', w, bevel))
+    if not detail:
+        mesh.join(tube((.105, .045, .28), (.105, .045, .33), .038, 9, 'metal', w), block((.105, .045, .331), (.044, .044, .003), 'lens', w), tube((.105, -.025, .28), (.105, -.025, .30), .02, 10, 'metal', w),
+                  tube((.105, .045, .06), (.105, .045, .0), .024, 10, 'polymer', w), block((0, -.075, -.16), (.075, .03, .18), 'pouch', w, .01),
+                  *[loft([((0, 0, z - .014), X * .069, Y * .069), ((0, 0, z + .014), X * .069, Y * .069)], 9, 'polymer', w, caps=(True, True)) for z in (-.32, .40)])
+    return mesh
+
+
 def mortar(detail):
     """Light infantry mortar: tube, base plate, bipod and sight. It stands on the ground at y = 0."""
     w = WEAPON; mesh = Mesh(); sides = (14, 7, 5)[detail]; along = unit((0, 1.18, .62)); foot = np.array((0, .05, -.26))
@@ -506,13 +532,15 @@ def mortar(detail):
     return mesh
 
 
-WEAPONS = dict(rifle=rifle, carbine=carbine, machine_gun=machine_gun, launcher=launcher, mortar=mortar)
+WEAPONS = dict(rifle=rifle, carbine=carbine, machine_gun=machine_gun, launcher=launcher, mortar=mortar, missile_launcher=missile_launcher)
 # Grip of the left hand and the end of the barrel, in the frame of the weapon.
-GRIPS = dict(rifle=((0, .012, .255), (0, .068, .52)), carbine=((0, .012, .235), (0, .068, .40)), machine_gun=((0, .01, .30), (0, .072, .76)), launcher=((0, -.09, .22), (0, 0, .53)))
-# The four figures of each squad: role, weapon.
+GRIPS = dict(rifle=((0, .012, .255), (0, .068, .52)), carbine=((0, .012, .235), (0, .068, .40)), machine_gun=((0, .01, .30), (0, .072, .76)), launcher=((0, -.09, .22), (0, 0, .53)),
+             missile_launcher=((0, -.105, .22), (0, 0, .66)))
+# The figures of each squad: role, weapon.
 SQUADS = dict(rifle_squad=(('leader', 'carbine'), ('gunner', 'machine_gun'), ('rifleman', 'rifle'), ('launcher', 'rifle')),
               combat_engineer=(('leader', 'carbine'), ('engineer', 'carbine'), ('engineer', 'rifle'), ('engineer', 'carbine')),
-              machine_gun_team=(('gunner', 'machine_gun'), ('leader', 'carbine'), ('loader', 'carbine')))
+              machine_gun_team=(('gunner', 'machine_gun'), ('leader', 'carbine'), ('loader', 'carbine')),
+              anti_tank_team=(('missile_gunner', 'carbine'), ('missile_loader', 'carbine')))
 
 
 def figure(role, weapon, detail, engineers=False):

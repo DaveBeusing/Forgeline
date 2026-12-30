@@ -245,6 +245,9 @@ public sealed class UnitFactory
         if (definition.Setup is { } setup)
             _entities.AddComponent(entity, new WeaponSetupState(setup, WeaponSetupStatus.Packed, Vector3.UnitZ, default, default));
 
+        if (definition.SteersMissiles)
+            _entities.AddComponent(entity, default(MissileReport));
+
         if (definition.HasDirectWeapon)
         {
             _entities.AddComponent(

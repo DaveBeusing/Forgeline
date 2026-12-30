@@ -309,7 +309,7 @@ public sealed class SkirmishRaidPlanner
         SkirmishRaidConfiguration policy, bool continuing = false) =>
         entities.IsAlive(entity) && entities.TryGetComponent(entity, out ControllableEntity controllable) &&
         controllable.IsControllable && controllable.Owner == owner && entities.TryGetComponent(entity, out UnitIdentity identity) &&
-        identity.UnitId != UnitIds.ScoutVehicle && identity.UnitId != UnitIds.MachineGunTeam && identity.UnitId != UnitIds.CargoTruck && identity.UnitId != UnitIds.SupplyTruck &&
+        identity.UnitId != UnitIds.ScoutVehicle && identity.UnitId != UnitIds.MachineGunTeam && identity.UnitId != UnitIds.AntiTankTeam && identity.UnitId != UnitIds.CargoTruck && identity.UnitId != UnitIds.SupplyTruck &&
         entities.TryGetComponent(entity, out HealthState health) && !health.IsDepleted &&
         entities.HasComponent<WorldTransform>(entity) && entities.HasComponent<WeaponState>(entity) &&
         entities.HasComponent<Combatant>(entity) && entities.TryGetComponent(entity, out UnitCombatReadiness readiness) &&

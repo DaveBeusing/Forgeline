@@ -171,7 +171,7 @@ public static class UnitPresentationCatalog
     private sealed record StateAssets(string Damaged, string Critical, string Wreck);
 
     private static readonly Dictionary<UnitId, StateAssets> ProductionStates =
-        new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MachineGunTeam, UnitIds.MainBattleTank, UnitIds.ScoutVehicle, UnitIds.MobileArtillery, UnitIds.CargoTruck, UnitIds.SupplyTruck }
+        new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MainBattleTank, UnitIds.ScoutVehicle, UnitIds.MobileArtillery, UnitIds.CargoTruck, UnitIds.SupplyTruck }
         .ToDictionary(unit => unit, unit =>
         {
             string prefix = Get(unit).MeshAssetId;
@@ -238,14 +238,17 @@ public static class UnitPresentationCatalog
             StrategicSymbolAssetId = result[UnitIds.RifleSquad].StrategicSymbolAssetId
         };
 
-        Add(UnitIds.MachineGunTeam, "machine_gun_team", new Vector4(0.31f, 0.34f, 0.29f, 1.0f),
-            80, 220, ["weapon_muzzle"]);
-        result[UnitIds.MachineGunTeam] = result[UnitIds.MachineGunTeam] with
+        foreach (var (team, name) in new[] { (UnitIds.MachineGunTeam, "machine_gun_team"), (UnitIds.AntiTankTeam, "anti_tank_team") })
         {
-            MaterialAssetId = result[UnitIds.RifleSquad].MaterialAssetId,
-            CollisionAssetId = result[UnitIds.RifleSquad].CollisionAssetId,
-            StrategicSymbolAssetId = result[UnitIds.RifleSquad].StrategicSymbolAssetId
-        };
+            Add(team, name, new Vector4(0.31f, 0.34f, 0.29f, 1.0f),
+                80, 220, ["weapon_muzzle"]);
+            result[team] = result[team] with
+            {
+                MaterialAssetId = result[UnitIds.RifleSquad].MaterialAssetId,
+                CollisionAssetId = result[UnitIds.RifleSquad].CollisionAssetId,
+                StrategicSymbolAssetId = result[UnitIds.RifleSquad].StrategicSymbolAssetId
+            };
+        }
 
         Add(
             UnitIds.ScoutVehicle,

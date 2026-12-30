@@ -23702,7 +23702,7 @@
   },
   "mapRevision": 3,
   "contentKey": "directorate.v1",
-  "contentSha256": "51ba0568d047543dbcc0051ca9f067726eeb103daf51c4c26bfa5577f2e2b8ad",
+  "contentSha256": "58b670db02662a6d0f6e77168cf9e0323d8f37e3683c53303382ee0b2d735315",
   "startRule": "directorate.starting-base.v1",
   "objectiveRule": "command-core-elimination.v1",
   "tacticalAreas": [

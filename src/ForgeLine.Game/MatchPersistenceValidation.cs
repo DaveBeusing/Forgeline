@@ -79,6 +79,8 @@ internal static class MatchPersistenceValidation
                     Require(payloadSchema >= 16, "Smoke orders need a newer payload version.");
                 if (command.TacticalOperation is >= PlayerTacticalActionOperation.AdvanceBalanced and <= PlayerTacticalActionOperation.AdvanceCareful)
                     Require(payloadSchema >= 17, "Settings for the advance need a newer payload version.");
+                if (command.TacticalOperation is PlayerTacticalActionOperation.SmokeWhenAimedAt or PlayerTacticalActionOperation.SmokeOnOrder)
+                    Require(payloadSchema >= 19, "Settings for smoke need a newer payload version.");
             }
             if (command.Kind == ReplayCommandKind.FlightHeight)
                 Require(command.Entities.Length > 0 && command.IntValue is >= 0 and <= (int)FlightHeight.High, "Invalid flight height command.");

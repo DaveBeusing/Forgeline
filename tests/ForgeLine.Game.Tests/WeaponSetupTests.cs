@@ -150,7 +150,7 @@ public sealed class WeaponSetupTests
         }
     }
 
-    private sealed class Field : IDisposable
+    internal sealed class Field : IDisposable
     {
         private (CoverSpot, Vector3)[]? _corners;
         private readonly SolidObstacleTests.Town _town = new("apartment_brick", 3000);
@@ -247,7 +247,7 @@ public sealed class WeaponSetupTests
             float Next() => random.NextUInt32() / (float)uint.MaxValue;
         }
 
-        private void Remove(params EntityId[] units)
+        internal void Remove(params EntityId[] units)
         {
             foreach (EntityId unit in units) if (Entities.IsAlive(unit)) Entities.DestroyEntity(unit);
             Run(3);

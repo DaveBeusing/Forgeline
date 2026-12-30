@@ -11,6 +11,7 @@
 - [Weapon State and Fire Eligibility](#weapon-state-and-fire-eligibility)
 - [Ammunition](#ammunition)
 - [Hitscan](#hitscan)
+- [Guided Missiles](#guided-missiles)
 - [Physical Projectiles](#physical-projectiles)
 - [Damage Resolution](#damage-resolution)
 - [Destruction and Lifecycle](#destruction-and-lifecycle)
@@ -65,6 +66,7 @@ The first execution layer supports:
 - reload duration in simulation ticks
 - hitscan delivery
 - simple physical projectile delivery
+- guided missiles
 - projectile speed
 - projectile collision radius
 - projectile lifetime
@@ -105,6 +107,17 @@ Combat does not own a parallel ammunition counter.
 `AmmunitionState` points to the same `InventoryStore` inventory used by battlefield supply. Firing calls `AmmunitionConsumption.TryConsume`, which removes `ResourceIds.Ammunition` only when the authoritative inventory has enough unreserved quantity.
 
 Supply therefore changes future combat endurance through the same inventory state used by logistics.
+
+## Guided Missiles
+
+`WeaponDeliveryModel.GuidedMissile` is a physical projectile that its shooter steers. It needs a speed, and the weapon can have a `MinimumRangeMeters`.
+
+- Every tick `MissileGuidance` checks that the shooter lives, is not pinned and has its weapon set up, that the target lives, and that neither smoke nor an obstacle is in between. Then the missile points at the target again.
+- If one check fails, the missile keeps the reason as `MissileLoss`, turns away and falls to the ground. It cannot hit a unit afterwards.
+- The shooter keeps the result of its last missile in `MissileReport`. Interfaces read the reason there.
+- `MissileWarningSystem` lets the target launch smoke after one second. `KeepsSmoke` on a vehicle turns that off.
+
+All three are components, so they are part of every checkpoint. Which way a lost missile turns depends only on its identity.
 
 ## Hitscan
 

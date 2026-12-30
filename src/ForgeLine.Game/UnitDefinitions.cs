@@ -40,9 +40,10 @@ public static class UnitIds
     public static readonly UnitId CargoTruck = new(6);
     public static readonly UnitId SupplyTruck = new(7);
     public static readonly UnitId MachineGunTeam = new(8);
+    public static readonly UnitId AntiTankTeam = new(9);
 
     /// <summary>Soldiers on foot. They are drawn and hidden differently from vehicles.</summary>
-    public static bool IsInfantry(UnitId unit) => unit == RifleSquad || unit == CombatEngineer || unit == MachineGunTeam;
+    public static bool IsInfantry(UnitId unit) => unit == RifleSquad || unit == CombatEngineer || unit == MachineGunTeam || unit == AntiTankTeam;
 }
 
 [Flags]
@@ -146,6 +147,9 @@ public sealed record UnitDefinition
 
     /// <summary>Only for weapons that must be set up before they fire.</summary>
     public WeaponSetup? Setup { get; init; }
+
+    /// <summary>Must be set exactly for units whose weapon fires guided missiles.</summary>
+    public bool SteersMissiles { get; init; }
 
     public double InitialFuelFraction { get; init; } = 1.0;
 

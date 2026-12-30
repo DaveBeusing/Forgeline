@@ -49,6 +49,7 @@ public static class GameContentValidator
         UnitIds.RifleSquad,
         UnitIds.CombatEngineer,
         UnitIds.MachineGunTeam,
+        UnitIds.AntiTankTeam,
         UnitIds.ScoutVehicle,
         UnitIds.MainBattleTank,
         UnitIds.MobileArtillery,
@@ -336,6 +337,13 @@ public static class GameContentValidator
         {
             errors.Add(
                 $"Unit '{definition.Key}' references unknown weapon '{definition.WeaponId}'.");
+        }
+
+        bool guided = weapons.TryGet(definition.WeaponId, out WeaponDefinition? weapon) && weapon!.DeliveryModel == WeaponDeliveryModel.GuidedMissile;
+        if (definition.SteersMissiles != guided)
+        {
+            errors.Add(
+                $"Unit '{definition.Key}' must steer missiles exactly if its weapon fires them.");
         }
 
         if (definition.ArtilleryWeaponId.IsSpecified &&

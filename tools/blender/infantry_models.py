@@ -20,7 +20,7 @@ FAMILIES = tuple(shapes.SQUADS)
 
 def bones(family, member):
     """Only one soldier carries a launcher, so only he has a joint for it."""
-    return tuple(bone for bone in shapes.BONES if bone != 'launcher' or shapes.SQUADS[family][member][0] == 'launcher')
+    return tuple(bone for bone in shapes.BONES if bone != 'launcher' or shapes.SQUADS[family][member][0] in ('launcher', 'missile_gunner'))
 
 
 def joints_of(family): return tuple(f'member_{member}_{bone}' for member in range(len(shapes.SQUADS[family])) for bone in bones(family, member))
@@ -157,6 +157,9 @@ def equipment(family, state, material):
         if engineers: place(shapes.tube((0, .02, -.4), (0, .02, .4), .014, 6, 'wood', shapes.PELVIS).join(shapes.block((0, .02, .48), (.17, .02, .2), 'steel', shapes.PELVIS)), .10, .95, 1.2)
         elif family == 'machine_gun_team':
             for x, z, yaw in ((-.20, -.95, .4), (.05, -1.02, 1.5), (.95, .55, 2.2)): place(shapes.ammunition_box(detail, shapes.PELVIS), x, z, yaw, .095)
+        elif family == 'anti_tank_team':
+            place(shapes.missile_launcher(detail), -.05, -1.0, 1.3, .07)
+            for x, z, yaw in ((.55, -.85, .5), (.70, -.72, .9)): place(shapes.missile_tube(detail, shapes.PELVIS), x, z, yaw, .07)
         else: place(shapes.launcher(detail), -.05, -1.0, 1.3, .06)
     positions, normals, uv, _, indices = mesh.finish()
     positions[:, 1] -= positions[:, 1].min()
@@ -203,7 +206,7 @@ def rebuild_family(source, output, family):
 
 
 def rebuild_weapons(source, output):
-    """All five weapons beside each other, for new roles and later animations."""
+    """All six weapons beside each other, for new roles and later animations."""
     bpy.ops.wm.read_factory_settings(use_empty=True); material = surface_material(source); objects = {}
     for index, (name, weapon) in enumerate(shapes.WEAPONS.items()):
         for detail in range(3):

@@ -55,6 +55,9 @@ public sealed class CombatExecutionSystem : ISimulationSystem
     /// <summary>What stops shots on the way. Null when only units and buildings do.</summary>
     public SolidObstacleSet? Obstacles { get; init; }
 
+    /// <summary>Smoke that breaks the guidance of missiles.</summary>
+    public SmokeScreenSet? Smoke { get; init; }
+
     public void Execute(SimulationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -102,17 +105,38 @@ public sealed class CombatExecutionSystem : ISimulationSystem
             }
 
             Vector3 start = transform.Position;
+            bool guided = context.Entities.TryGetComponent(projectile, out GuidedMissile missile);
+            if (guided)
+            {
+                missile = MissileGuidance.Steer(context, projectile, missile, start, _lineOfFire, Smoke, ref state);
+                context.Entities.SetComponent(projectile, missile);
+            }
+
             Vector3 end =
                 start + state.Velocity * deltaSeconds;
 
-            bool hits = TryFindProjectileHit(
+            bool lost = guided && missile.Loss != MissileLoss.None;
+            EntityId target = EntityId.Invalid;
+            Vector3 impactPosition = default;
+            bool hits = !lost && TryFindProjectileHit(
                 context.Entities,
                 projectile,
                 state,
                 start,
                 end,
-                out EntityId target,
-                out Vector3 impactPosition);
+                out target,
+                out impactPosition);
+
+            // A lost missile ends in the ground.
+            if (lost && _terrain is not null && _terrain.TrySampleHeight(end.X, end.Z, out float ground) && end.Y <= ground)
+            {
+                end.Y = ground;
+                context.Entities.SetComponent(projectile, transform with { Position = end });
+                context.Entities.SetComponent(projectile, state with { HasImpacted = true });
+                _runtime.RecordImpact(state.Source, EntityId.Invalid, projectile, state.Weapon, end);
+                _runtime.QueueProjectileRemoval(projectile);
+                continue;
+            }
 
             // The weapon damages a house where the shot meets it. An enemy building in front of the shot takes it as before.
             if (TryStop(start, end, out Vector3 wall) &&
@@ -121,6 +145,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 context.Entities.SetComponent(projectile, transform with { Position = wall });
                 context.Entities.SetComponent(projectile, state with { HasImpacted = true });
                 _runtime.RecordImpact(state.Source, EntityId.Invalid, projectile, state.Weapon, wall);
+                if (guided && !lost) MissileGuidance.End(context.Entities, state.Source, projectile, missile.Target, MissileLoss.Obstacle, context.Tick);
                 _runtime.QueueProjectileRemoval(projectile);
                 continue;
             }
@@ -154,6 +179,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                     impactPosition,
                     Vector3.Normalize(state.Velocity),
                     state.Damage);
+                if (guided) MissileGuidance.End(context.Entities, state.Source, projectile, missile.Target, MissileLoss.None, context.Tick);
                 _runtime.QueueProjectileRemoval(projectile);
                 continue;
             }
@@ -300,6 +326,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 definition.RangeMeters;
 
             if (distanceSquared > maximumRangeSquared ||
+                distanceSquared < definition.MinimumRangeMeters * definition.MinimumRangeMeters ||
                 !WeaponSetupSystem.CanFire(context.Entities, entity, sourceTransform.Position, targetTransform.Position))
             {
                 continue;
@@ -546,6 +573,9 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                     spawn.Definition.ProjectileLifetimeTicks,
                     spawn.Definition.ProjectileRadiusMeters,
                     spawn.Definition.Damage));
+
+            if (spawn.Definition.DeliveryModel == WeaponDeliveryModel.GuidedMissile)
+                context.Entities.AddComponent(projectile, new GuidedMissile(spawn.Target, context.Tick, MissileLoss.None, false));
 
             if (context.Entities.HasComponent<BridgeCombat>(spawn.Target))
                 context.Entities.AddComponent(projectile, new BridgeProjectileTarget(spawn.Target));

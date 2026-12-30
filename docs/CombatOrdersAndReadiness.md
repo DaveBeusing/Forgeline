@@ -23,6 +23,7 @@
 - [Group Readiness](#group-readiness)
 - [Suppression and Recovery](#suppression-and-recovery)
   - [Machine Gun Team](#machine-gun-team)
+  - [Anti-Tank Team](#anti-tank-team)
   - [Smoke](#smoke)
 - [Read Models and Diagnostics](#read-models-and-diagnostics)
 - [Tactical Test Opponent](#tactical-test-opponent)
@@ -424,6 +425,39 @@ A unit definition with a `Setup` has these rules. Time and angle are part of the
 
 ![Two selected teams: one is ready, the other is still setting up](evidence/machine-gun-team/arcs.jpg)
 
+### Anti-Tank Team
+
+Two soldiers with 60 health steer a missile into a vehicle up to 300 m away. They can do nothing against infantry. The team needs [Mechanized Systems](CentralDivideScenario.md) and comes from the Barracks.
+
+| | Value |
+| --- | --- |
+| Range | 40 to 300 m |
+| Damage | 290 before armor |
+| Reload | 9 seconds |
+| Missiles | 4, each costs 10 ammunition |
+| Flight | 120 m/s |
+| Setting up | 2 seconds, then 60° to either side, as with the [machine gun team](#machine-gun-team) |
+
+A tank survives two hits from the front. Two hits from the side or the rear destroy it. The normal armor rule decides that.
+
+The team steers the missile until it hits, so it has to stand still and see its target. A missile that is lost never comes back: it turns away and falls to the ground. The status of the selected team names the reason for 5 seconds.
+
+| Reason | What happened |
+| --- | --- |
+| `SMOKE IN BETWEEN` | Smoke hides the target. The missile misses in every case |
+| `TARGET OUT OF SIGHT` | A house, a wall or a hill came in between |
+| `CREW PINNED DOWN` | Fire pinned the team |
+| `CREW MOVED` | The team got another order |
+| `TARGET ALREADY DESTROYED` | Somebody else was faster |
+
+**Smoke against missiles:** tanks and scouts launch their smoke by themselves one second after a missile is fired at them, if they have a charge. A missile from less than about 120 m arrives before the smoke. `SMOKE ON ORDER ONLY` in the combat ring (`K`, sixth page) keeps the charges for the player, `SMOKE WHEN AIMED AT` is the default. The setting belongs to each vehicle and is saved. The vehicles of all sides follow the same rule.
+
+In 50 battles with fixed seeds the team stands 110 to 260 m away from a single tank that uses its smoke. After 90 seconds it has destroyed the tank 31 times from the side and 3 times from the front. A tank that drives at the team from the front always gets through, because its smoke stops the first missiles. A rifle squad that attacks the team wins all 50 fights without a loss. `GuidedMissileTests` plays all of them.
+
+The computer opponents do not build the team yet.
+
+![A missile on its way to a tank](evidence/anti-tank-team/missile.jpg)
+
 ### Smoke
 
 Smoke blocks sight for a short time. It does not stop shots, movement or radar. `SmokeSystem` owns the clouds in the simulation, and the [sight checks](CoverAndVisualOcclusion.md#smoke) and the picture both read the same circles.
@@ -445,7 +479,7 @@ The combat ring has three orders for it (`K`, fourth and fifth page):
 
 A vehicle carries 2 charges. Vehicles closer than 10 m to a wall of the same tick share it and keep their charge. A [supply provider](BattlefieldSupply.md#smoke-charges) refills them. At most 64 clouds exist at once; a new one then replaces the cloud that would end first.
 
-The computer opponents do not use smoke yet.
+The computer opponents only use the smoke that their vehicles launch by themselves [against missiles](#anti-tank-team).
 
 `RepairRecoverySystem` runs in the Supply phase after damage resolution. Owned damaged units inside an owned `RepairProvider` radius consume physical Steel from that provider's authoritative inventory and restore bounded Health. Command Cores and completed Supply Depots are the first recovery providers. Repair never creates material implicitly: a provider can restore Health only from Steel that physically exists in its inventory, so recovery remains coupled to the existing production/logistics economy without adding automatic high-priority transport demand.
 

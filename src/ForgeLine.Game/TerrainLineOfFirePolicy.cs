@@ -46,6 +46,9 @@ public sealed class TerrainLineOfFirePolicy : ILineOfFirePolicy
         _entities = entities;
     }
 
+    /// <summary>Clouds that hide a target from whoever has to steer a missile to it.</summary>
+    public SmokeScreenSet? Smoke { get; init; }
+
     public bool HasLineOfFire(
         EntityId source,
         EntityId target,
@@ -54,6 +57,11 @@ public sealed class TerrainLineOfFirePolicy : ILineOfFirePolicy
     {
         if (!source.IsValid ||
             !target.IsValid)
+        {
+            return false;
+        }
+
+        if (Smoke is not null && _entities?.HasComponent<MissileReport>(source) == true && Smoke.BlocksVisual(sourcePosition, targetPosition))
         {
             return false;
         }
