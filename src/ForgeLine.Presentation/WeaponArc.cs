@@ -25,7 +25,8 @@ public readonly record struct WeaponArc(EntityId Unit, Vector3 Position, Vector3
         foreach (EntityId unit in selected)
         {
             if (!entities.IsAlive(unit)) continue;
-            if (Observes(context, extraction, unit) is { } view)
+            // Whoever also sets up a weapon looks where it points. The arc of the weapon says enough.
+            if (!entities.HasComponent<WeaponSetupState>(unit) && Observes(context, extraction, unit) is { } view)
             {
                 (arcs ??= []).Add(view);
                 if (arcs.Count == MaximumArcs) break;

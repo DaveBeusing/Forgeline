@@ -12,6 +12,8 @@ internal readonly record struct VehicleStep(GroundBoard Ground, double Travel, d
     internal bool Deployed { get; init; }
     /// <summary>Has something to aim at or was just hit, so the crew keeps its hatches closed.</summary>
     internal bool Alert { get; init; }
+    /// <summary>Missiles on the launcher. The fraction belongs to the one that is loaded.</summary>
+    internal float Missiles { get; init; }
 }
 
 /// <summary>
@@ -34,6 +36,8 @@ internal sealed record VehicleBody(GroundBoard Ground, float Pitch, float Roll, 
     internal float Spade { get; init; }
     /// <summary>1 when the hatch of the commander is open.</summary>
     internal float Hatch { get; init; }
+    /// <summary>Missiles on the launcher. The fraction belongs to the one that is loaded.</summary>
+    internal float Missiles { get; init; }
     /// <summary>Seconds until the crew feels safe.</summary>
     internal float Alert { get; init; } = CalmSeconds;
     /// <summary>Radians by which the antennas bend back (X) and to the left (Y).</summary>
@@ -44,7 +48,7 @@ internal sealed record VehicleBody(GroundBoard Ground, float Pitch, float Roll, 
 
     internal static VehicleBody Advance(VehicleBody? before, in VehicleTraits traits, in VehicleStep now)
     {
-        if (before is null || !(now.Step > 0)) return AtRest(now.Ground, now.Lift) with { Alert = now.Alert ? CalmSeconds : 0, Hatch = now.Alert ? 0 : 1, Spade = now.Deployed ? 1 : 0, Turned = before?.Turned ?? 0 };
+        if (before is null || !(now.Step > 0)) return AtRest(now.Ground, now.Lift) with { Alert = now.Alert ? CalmSeconds : 0, Hatch = now.Alert ? 0 : 1, Spade = now.Deployed ? 1 : 0, Missiles = now.Missiles, Turned = before?.Turned ?? 0 };
         double speed = now.Travel / now.Step;
         float ahead = (float)Math.Clamp((speed - before.Speed) / now.Step, -MostAcceleration, MostAcceleration);
         float side = (float)Math.Clamp(speed * now.Turned / now.Step, -MostAcceleration, MostAcceleration);
@@ -81,7 +85,7 @@ internal sealed record VehicleBody(GroundBoard Ground, float Pitch, float Roll, 
         {
             Spade = Approach(before.Spade, now.Deployed && !moves ? 1 : 0, (float)now.Step / SpadeSeconds),
             Hatch = Approach(before.Hatch, alert > 0 ? 0 : 1, (float)now.Step / HatchSeconds),
-            Alert = alert, Antenna = antenna, AntennaSwing = antennaSwing
+            Missiles = now.Missiles, Alert = alert, Antenna = antenna, AntennaSwing = antennaSwing
         };
         // A vehicle that stands still keeps its object, so that nothing has to be sent again.
         return next == before ? before : next;
@@ -116,6 +120,8 @@ internal readonly record struct VehiclePose(VehicleBody? Now)
     internal double Turned => Before is { } before ? before.Turned + (Now!.Turned - before.Turned) * Share : Now!.Turned;
     internal float Spade => Mix(static body => body.Spade);
     internal float Hatch => Mix(static body => body.Hatch);
+    // A missile that flies away does not slide back.
+    internal float Missiles => Before is { } before && Now!.Missiles < before.Missiles ? Now.Missiles : Mix(static body => body.Missiles);
     internal Vector2 Antenna => Before is { } before ? Vector2.Lerp(before.Antenna, Now!.Antenna, Share) : Now!.Antenna;
     /// <summary>Radians by which the ground below points down ahead (X) and up on the left (Y).</summary>
     internal Vector2 GroundTilt => Now is null ? default : Before is { } before

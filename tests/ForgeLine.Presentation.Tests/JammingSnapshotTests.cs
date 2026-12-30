@@ -18,13 +18,13 @@ public sealed class JammingSnapshotTests
     {
         using var field = new Field(Player);
         Assert.EndsWith("JAMMER OFF", field.Status(field.Jammer), StringComparison.Ordinal);
-        Assert.True(field.Item(34).CanActivate);
-        Assert.Equal("ALREADY OFF", field.Item(35).DisabledReason);
+        Assert.True(field.Item(38).CanActivate);
+        Assert.Equal("ALREADY OFF", field.Item(39).DisabledReason);
         field.SwitchOn();
         Assert.Contains("JAMMER READY IN", field.Status(field.Jammer), StringComparison.Ordinal);
         field.Run(60);
         Assert.EndsWith("JAMMER ACTIVE", field.Status(field.Jammer), StringComparison.Ordinal);
-        Assert.Equal("ALREADY ON", field.Item(34).DisabledReason);
+        Assert.Equal("ALREADY ON", field.Item(38).DisabledReason);
         JammerView view = Assert.Single(field.Snapshot.Jamming.Jammers);
         Assert.True(view.Selected && view.Status == JammerStatus.Active);
         Assert.Equal(220, view.RadiusMeters);
@@ -33,7 +33,7 @@ public sealed class JammingSnapshotTests
         // Without the selection only the small sign above the vehicle is left.
         field.Status(field.Team);
         Assert.DoesNotContain(field.Lines(), line => Vector2.Distance(new(line.Start.X, line.Start.Z), new(view.Place.X, view.Place.Z)) > 100);
-        Assert.Equal("NO JAMMER", field.Item(34).DisabledReason);
+        Assert.Equal("NO JAMMER", field.Item(38).DisabledReason);
     }
 
     [Fact]

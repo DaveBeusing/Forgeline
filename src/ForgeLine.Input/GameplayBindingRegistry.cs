@@ -146,11 +146,11 @@ public sealed class GameplayBindingRegistry
         6 => GameplayAction.CancelFireMission, 7 => GameplayAction.RetreatToRecovery,
         11 => GameplayAction.SuppressArea,
         26 => GameplayAction.Protect,
-        29 => GameplayAction.Drone,
+        33 => GameplayAction.Drone,
         _ => throw new ArgumentOutOfRangeException(nameof(itemIndex))
     };
     /// <summary>The three engagement settings between the orders have no keys of their own.</summary>
-    public static bool HasTacticalAction(int itemIndex) => itemIndex is >= 0 and < 8 or 11 or 26 or 29;
+    public static bool HasTacticalAction(int itemIndex) => itemIndex is >= 0 and < 8 or 11 or 26 or 33;
     public string TacticalShortcut(int itemIndex) => Key(TacticalAction(itemIndex)) == PlatformKey.Unknown
         ? TacticalPrompt : Prompt(TacticalAction(itemIndex));
     public PlatformKey Key(GameplayAction action) => _keys[(int)action];

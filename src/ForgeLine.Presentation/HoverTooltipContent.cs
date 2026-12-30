@@ -83,7 +83,7 @@ internal static class HoverTooltipResolver
                     string fire = snapshot.FireStatus is { Armed: > 0 } ? FireObstacleText.Get(new(FireObstacle.NotIdentified)) : "";
                     return contact.IsAir
                         ? new("AIR CONTACT", contact.IsHeard ? "HEARD / POSITION ROUGH" : "DETECTED", "IDENTITY UNAVAILABLE", "", FireStatus: fire, WrapDetails: true)
-                        : new("UNKNOWN CONTACT", contact.IsHeard ? "RADIO SIGNAL / POSITION ROUGH" : "DETECTED", "IDENTITY UNAVAILABLE", "", FireStatus: fire, WrapDetails: true);
+                        : new("UNKNOWN CONTACT", contact.IsSignal ? "RADIO SIGNAL / POSITION ROUGH" : contact.IsHeard ? "SHOT HEARD / POSITION ROUGH" : "DETECTED", "IDENTITY UNAVAILABLE", "", FireStatus: fire, WrapDetails: true);
                 }
             }
             return null;
@@ -121,6 +121,8 @@ internal static class HoverTooltipResolver
         }
         foreach (CarrierView carrier in snapshot.Transports.Carriers)
             if (carrier.Vehicle == world.Entity) explanation = TransportText.Places(carrier.Inside, carrier.Expected, carrier.Capacity) + (explanation.Length > 0 ? ". " + explanation : "");
+        foreach (MissileRackView rack in snapshot.Racks.Vehicles)
+            if (rack.Vehicle == world.Entity) explanation = MissileRackText.Of(rack) + (explanation.Length > 0 ? ". " + explanation : "");
         foreach (HelipadView pad in snapshot.Helipads)
             if (pad.Pad == world.Entity) explanation = HelipadText.Describe(pad) + (explanation.Length > 0 ? ". " + explanation : "");
         foreach (ObstacleView obstacle in snapshot.Obstacles.Obstacles)

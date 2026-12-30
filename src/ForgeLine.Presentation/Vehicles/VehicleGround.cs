@@ -39,7 +39,7 @@ internal struct WheelHeights : IEquatable<WheelHeights>
 internal readonly record struct GroundBoard(float Pitch, float Roll, float Rise, WheelHeights Left, WheelHeights Right);
 
 /// <summary>What a vehicle needs besides its place to hang on its springs. Without <paramref name="Ground"/> it stays level.</summary>
-internal readonly record struct VehicleInput(VehicleGround? Ground, VehicleTraits Traits, Vector3 Size, float AimYaw, bool Wreck, bool Deployed, bool Alert);
+internal readonly record struct VehicleInput(VehicleGround? Ground, VehicleTraits Traits, Vector3 Size, float AimYaw, bool Wreck, bool Deployed, bool Alert, float Missiles = 0);
 
 /// <summary>
 /// Reads the ground for vehicles. The simulation only knows the height of the terrain. Craters and small bumps exist in

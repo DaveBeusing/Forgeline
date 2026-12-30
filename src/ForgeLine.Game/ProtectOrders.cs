@@ -102,6 +102,7 @@ public sealed class ProtectSystem : ISimulationSystem
     /// <summary>Distance to the last vehicle of the group.</summary>
     public const float GapMeters = 22.0f;
     private const float RowMeters = 12.0f;
+    private const float CarrierGapMeters = 12.0f;
     private const float StartMeters = 25.0f;
     private const float LostMeters = 120.0f;
     private const float CompanyMeters = 200.0f;
@@ -150,6 +151,13 @@ public sealed class ProtectSystem : ISimulationSystem
         float distance = ProtectRules.HorizontalDistance(position, nearest);
         bool flies = entities.HasComponent<AirMovement>(unit);
         float gap = GapMeters + row * RowMeters;
+        if (distance < CarrierGapMeters && CarrierConduct.Applies(entities, unit))
+        {
+            // Its squads are still beside the hull. It would push them if it moved.
+            if (ProtectRules.TryGetDestination(entities, unit, out _)) TacticalCommandUtilities.ClearMovementIntent(context, unit);
+            Store(entities, unit, order with { Goal = null, MaximumSpeed = float.MaxValue });
+            return;
+        }
 
         if (!travels || flies || distance > LostMeters)
         {

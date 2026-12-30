@@ -93,8 +93,8 @@ internal sealed partial class OperationsHudSurface
 
     private void ProductionControl(in GameplayHudLayout layout, in GlobalProductionView view, int index,
         ReadOnlySpan<char> text, bool enabled = true, bool selected = false, bool blocked = false) =>
-        Control(layout, index, text, selected || view.Focus == index, blocked, enabled,
-            bounds: GlobalProductionLayout.Control(layout, index));
+        Control(layout, index, text, selected, blocked, enabled,
+            bounds: GlobalProductionLayout.Control(layout, index), focused: view.Focus == index);
     private void ProductionLine(HudRect panel, float y, ReadOnlySpan<char> text, bool primary = false)
     { var previous = _bounds; _bounds = new(panel.X, panel.Y+y*_scale, panel.Width, 22*_scale); _line=0; Line(text,primary); _bounds=previous; }
     private static string FilterLabel(GlobalProductionFilter filter) => filter switch

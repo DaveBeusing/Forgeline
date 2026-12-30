@@ -103,13 +103,15 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         // Whoever finds no place, and vehicles that nobody needs, keep their orders.
         HashSet<EntityId>? selfGuided = Shape is { Transport: TransportOrder.Board } board
             ? TransportRules.Board(context, Issuer, _targets, board.Vehicle, SubmittedAtTick)
+            : Shape is { Transport: TransportOrder.BringTo } ? ShuttleRules.Order(context, Issuer, _targets, WorldTarget, Formation, SubmittedAtTick)
             : Shape is { Reinforce: true } ? FieldMedicineRules.Reinforce(context, Issuer, _targets, SubmittedAtTick)
             : Shape is { Clear: { } obstacle } ? ObstacleClearing.Order(context, Issuer, _targets, obstacle, SubmittedAtTick)
             : Shape is { Work: { } place } ? FieldWork.Order(context, Issuer, _targets, place, Shape is { Camouflage: true }, SubmittedAtTick) : null;
         for (int index = 0; index < _targets.Length; index++)
         {
             EntityId entity = _targets[index];
-            if (selfGuided is not null)
+            // Who gets no place in a vehicle walks to the same goal. Empty vehicles stay where they are.
+            if (selfGuided is not null && (selfGuided.Contains(entity) || Shape is not { Transport: TransportOrder.BringTo } || context.Entities.HasComponent<TroopCarrier>(entity)))
             {
                 if (!selfGuided.Contains(entity)) { rejected++; continue; }
                 TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, entity);
@@ -117,7 +119,8 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
                 VehicleDockingService.Cancel(context.Entities, entity);
                 MoveShapeState.Clear(context, entity);
                 TacticalCommandUtilities.RemoveIfPresent<GarrisonOrder>(context, entity);
-                if (Shape is not { Transport: TransportOrder.Board }) TacticalCommandUtilities.RemoveIfPresent<BoardOrder>(context, entity);
+                if (Shape is not { Transport: TransportOrder.Board or TransportOrder.BringTo }) TacticalCommandUtilities.RemoveIfPresent<BoardOrder>(context, entity);
+                if (Shape is not { Transport: TransportOrder.BringTo }) ShuttleRules.Forget(context, entity);
                 if (Shape is not { Reinforce: true }) TacticalCommandUtilities.RemoveIfPresent<ReinforceOrder>(context, entity);
                 if (Shape is not { Clear: not null }) TacticalCommandUtilities.RemoveIfPresent<ClearObstacleOrder>(context, entity);
                 if (Shape is not { Work: not null }) TacticalCommandUtilities.RemoveIfPresent<FieldWorkOrder>(context, entity);
@@ -153,10 +156,12 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             MoveShapeState.Clear(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<GarrisonOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<BoardOrder>(context, entity);
+            ShuttleRules.Forget(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<ReinforceOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<ClearObstacleOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<FieldWorkOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<UnloadOrder>(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<WithdrawOrder>(context, entity);
             if (Shape is { Transport: TransportOrder.Unload or TransportOrder.UnloadUnderSmoke } unload && context.Entities.HasComponent<TroopCarrier>(entity))
                 context.Entities.AddComponent(entity, new UnloadOrder(unload.Transport == TransportOrder.UnloadUnderSmoke, WorldTarget));
             TacticalCommandUtilities.RemoveIfPresent<ProtectOrder>(context, entity);
@@ -487,6 +492,7 @@ public sealed class StopMovementCommand : ISimulationCommand
 
             TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<ProtectOrder>(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<WithdrawOrder>(context, entity);
             DroneRules.Interrupt(context, entity);
             HelicopterRules.Interrupt(context, entity);
             TacticalCommandUtilities.ClearMovementIntent(

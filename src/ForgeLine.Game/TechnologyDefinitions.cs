@@ -431,7 +431,7 @@ public static class DirectorateTechnologyDefinitions
                 {
                     Id =
                         TechnologyIds.IndustrialStandardization,
-                    EffectDescription = "Unlocks Combat Engineer and Flak Tank production (Field Engineering).",
+                    EffectDescription = "Unlocks Combat Engineer, Flak Tank and Armoured Carrier production (Field Engineering).",
                     Key =
                         "directorate.technology.industrial_standardization",
                     DisplayName =
@@ -499,7 +499,7 @@ public static class DirectorateTechnologyDefinitions
                 {
                     Id =
                         TechnologyIds.MechanizedSystems,
-                    EffectDescription = "Unlocks Mobile Artillery production. Main Battle Tank remains unrestricted.",
+                    EffectDescription = "Unlocks Mobile Artillery and Missile Carrier production. Main Battle Tank remains unrestricted.",
                     Key =
                         "directorate.technology.mechanized_systems",
                     DisplayName =

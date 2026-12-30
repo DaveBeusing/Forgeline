@@ -361,6 +361,12 @@ public static class GameContentValidator
                 $"Unit '{definition.Key}' must steer missiles exactly if its weapon fires them.");
         }
 
+        if (definition.ChangesPosition != (weapon?.RoundReloadTicks is not null))
+        {
+            errors.Add(
+                $"Unit '{definition.Key}' must have a rack exactly if its weapon is loaded round by round.");
+        }
+
         if (definition.ArtilleryWeaponId.IsSpecified &&
             !artillery.TryGet(
                 definition.ArtilleryWeaponId,

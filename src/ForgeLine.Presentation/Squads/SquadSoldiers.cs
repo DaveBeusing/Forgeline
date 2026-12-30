@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Game;
 
@@ -36,7 +37,7 @@ internal sealed class SquadSoldiers(Soldier[] soldiers) : IEquatable<SquadSoldie
     /// The soldiers of a crew that carries one heavy weapon together, or 0 for any other squad. The first one serves the
     /// weapon.
     /// </summary>
-    internal static int CrewOf(UnitId unit) => UnitRoles.Of(unit).Has(UnitRole.SupportWeapon | UnitRole.Medic | UnitRole.Scout) ? UnitRoles.SoldiersOf(unit) : 0;
+    internal static int CrewOf(UnitId unit) => UnitRoles.IsInfantry(unit) && !UnitRoles.Of(unit).Has(UnitRole.LineInfantry | UnitRole.Engineer) ? UnitRoles.SoldiersOf(unit) : 0;
     /// <summary>No soldier goes farther from the middle of his squad.</summary>
     internal const float MostDistance = 4;
     /// <summary>Metres to the left and ahead at which the figures stand in the mesh. PLACES in infantry_poses.py has the same.</summary>

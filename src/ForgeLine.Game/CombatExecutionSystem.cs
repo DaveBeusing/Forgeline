@@ -24,6 +24,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
     private readonly SpatialQueryBuffer _projectileQueryBuffer = new(128);
     private readonly List<ProjectileSpawnRequest> _projectileSpawns = new();
     private readonly List<EntityId> _endedAreaFire = new();
+    private readonly List<(EntityId Unit, LoudShot Shot)> _loudShots = [];
 
     public CombatExecutionSystem(
         WeaponCatalog weapons,
@@ -65,16 +66,27 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         _runtime.BeginTick(context.Tick);
         _projectileSpawns.Clear();
         _endedAreaFire.Clear();
+        _loudShots.Clear();
 
         ProcessProjectiles(context);
         ProcessWeapons(context);
         EndAreaFire(context);
+        NoteLoudShots(context.Entities);
         CreatePendingProjectiles(context);
 
         _runtime.SetActiveProjectiles(
             checked(
                 context.Entities.GetComponentCount<ProjectileState>() +
                 context.Entities.GetComponentCount<IndirectFireProjectileState>()));
+    }
+
+    private void NoteLoudShots(EntityRegistry entities)
+    {
+        foreach ((EntityId unit, LoudShot shot) in _loudShots)
+        {
+            if (entities.HasComponent<LoudShot>(unit)) entities.SetComponent(unit, shot);
+            else entities.AddComponent(unit, shot);
+        }
     }
 
     private void ProcessProjectiles(SimulationContext context)
@@ -253,6 +265,9 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 continue;
             }
 
+            // The vehicle loads its rack itself.
+            if (definition.RoundReloadTicks is not null && state.MagazineShotsRemaining == 0) continue;
+
             // A target that is gone is forgotten below, so the gun does not have to point at it.
             if (!onTarget && context.Entities.IsAlive(state.Target))
             {
@@ -297,10 +312,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 continue;
             }
 
-            if (context.Entities.TryGetComponent(
-                    entity,
-                    out FirePolicyState firePolicy) &&
-                !firePolicy.Permits(target, FirePolicyRules.ClassOf(context.Entities, target)))
+            if (!FirePolicyRules.PolicyOf(context.Entities, entity).Permits(target, FirePolicyRules.ClassOf(context.Entities, target)))
             {
                 continue;
             }
@@ -379,6 +391,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                     UnitExperienceRules.FactorsOf(context.Entities, entity).ReloadTime));
                 continue;
             }
+            if (definition.HeardMeters is { } heard) _loudShots.Add((entity, new(heard, sourceTransform.Position, context.Tick)));
 
             bool inFlight = context.Entities.TryGetComponent(target, out AirMovementState air) && air.IsAirborne;
             Vector3 flight = inFlight
@@ -437,7 +450,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                     state,
                     definition,
                     context.Tick,
-                    UnitExperienceRules.FactorsOf(context.Entities, entity).ReloadTime));
+                    UnitExperienceRules.FactorsOf(context.Entities, entity).ReloadTime,
+                    TransportRules.FireTime(context.Entities, entity)));
         }
     }
 
@@ -565,10 +579,13 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         in WeaponState state,
         WeaponDefinition definition,
         SimulationTick tick,
-        double reloadTime)
+        double reloadTime,
+        double fireTime = 1)
     {
+        reloadTime *= fireTime;
         // A gun that takes one round at a time reloads between its shots.
-        int interval = definition.MagazineSize == 1 ? UnitExperienceRules.ReloadTicks(definition.FireIntervalTicks, reloadTime) : definition.FireIntervalTicks;
+        int interval = definition.MagazineSize == 1 ? UnitExperienceRules.ReloadTicks(definition.FireIntervalTicks, reloadTime)
+            : fireTime == 1 ? definition.FireIntervalTicks : Math.Max(1, (int)Math.Round(definition.FireIntervalTicks * fireTime));
         int remainingMagazineShots =
             state.MagazineShotsRemaining - 1;
         SimulationTick nextFireTick =
@@ -580,7 +597,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         SimulationTick reloadUntilTick =
             state.ReloadUntilTick;
 
-        if (remainingMagazineShots <= 0)
+        if (remainingMagazineShots <= 0 && definition.RoundReloadTicks is null)
         {
             remainingMagazineShots =
                 definition.MagazineSize;
