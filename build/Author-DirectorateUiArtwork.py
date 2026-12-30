@@ -142,6 +142,11 @@ def draw(g, name):
         g.polygon([(5, 40), (18, 26), (57, 26), (57, 44), (5, 44)]); g.rect(25, 15, 17, 11); g.line([(27, 20), (7, 17)], width=4)
         for x in (12, 23, 34, 45, 54): g.circle(x, 49, 5)
         g.line([(44, 26), (44, 44)], EDGE, 3)
+    elif n == "patrol_vehicle":
+        # Open car with a roll bar and a machine gun above it.
+        g.polygon([(5, 30), (30, 30), (36, 34), (57, 36), (59, 47), (5, 47)]); g.line([(12, 30), (16, 18), (36, 18), (41, 33)], width=4)
+        for x in (17, 47): g.circle(x, 49, 8)
+        g.rect(20, 9, 12, 7); g.line([(32, 12), (54, 12)], width=4)
     elif n == "medic":
         g.rect(8, 20, 48, 34); g.line([(24, 20), (24, 11), (40, 11), (40, 20)], width=5)
         g.line([(32, 27), (32, 47)], EDGE, 8); g.line([(22, 37), (42, 37)], EDGE, 8)

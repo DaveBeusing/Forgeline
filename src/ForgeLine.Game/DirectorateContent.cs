@@ -22,6 +22,7 @@ public static class DirectorateContent
         public static readonly WeaponId TwinFlak = new(20_020);
         public static readonly WeaponId ReconCarbine = new(20_021);
         public static readonly WeaponId MarksmanRifle = new(20_022);
+        public static readonly WeaponId PatrolMachineGun = new(20_023);
         public static readonly WeaponId MobileArtillery = new(21_001);
         public static readonly WeaponId Mortar = new(21_002);
         /// <summary>Not a weapon that fires. It names what a unit that falls from the sky destroys.</summary>
@@ -87,7 +88,8 @@ public static class DirectorateContent
                 new(UnitIds.FieldMedic, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.FlakTank, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.ReconTeam, ContentAvailabilityTier.IndustrialFoundation),
-                new(UnitIds.MarksmanTeam, ContentAvailabilityTier.IndustrialFoundation)
+                new(UnitIds.MarksmanTeam, ContentAvailabilityTier.IndustrialFoundation),
+                new(UnitIds.PatrolVehicle, ContentAvailabilityTier.IndustrialFoundation)
             ]
         };
 
@@ -111,7 +113,8 @@ public static class DirectorateContent
             CreateFieldMedic(),
             CreateFlakTank(),
             CreateReconTeam(),
-            CreateMarksmanTeam()
+            CreateMarksmanTeam(),
+            CreatePatrolVehicle()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -151,6 +154,23 @@ public static class DirectorateContent
                         TargetClassMask.LightVehicle,
                         penetration: 22.0),
                 suppression: new WeaponSuppression(perShot: 0.12, radiusMeters: 12.0f)));
+
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.PatrolMachineGun,
+                rangeMeters: 180.0f,
+                fireIntervalTicks: 3,
+                ammunitionPerShot: 0.25,
+                new DamagePayload(4.5),
+                WeaponDeliveryModel.Hitscan,
+                magazineSize: 30,
+                reloadTicks: 50,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry |
+                        TargetClassMask.LightVehicle,
+                        penetration: 22.0),
+                suppression: new WeaponSuppression(perShot: 0.1, radiusMeters: 9.0f)));
 
         catalog.Add(
             new WeaponDefinition(
@@ -854,6 +874,54 @@ public static class DirectorateContent
             InitialAmmunitionFraction = 0.5,
             SupplyPriority = BattlefieldSupplyPriority.High,
             TargetPriority = 55
+        };
+
+    private static UnitDefinition CreatePatrolVehicle() =>
+        new()
+        {
+            Id = UnitIds.PatrolVehicle,
+            Faction = FactionId,
+            Key = "directorate.unit.patrol_vehicle",
+            DisplayName = "Patrol Vehicle",
+            RequiredProductionCapability = UnitProductionCapability.Vehicle,
+            ProductionTicks = 90,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 50.0),
+                new UnitResourceCost(ResourceIds.Electronics, 16.0),
+                new UnitResourceCost(ResourceIds.Fuel, 42.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 28.0)
+            ],
+            MovementClass = NavigationMovementClass.Wheeled,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 21.0f,
+                    acceleration: 10.0f,
+                    deceleration: 13.0f,
+                    turnRateRadiansPerSecond: 3.0f,
+                    radius: 1.5f,
+                    stopRadius: 0.9f,
+                    separationRadius: 4.6f,
+                    obstacleLookAhead: 9.0f,
+                    maximumSlopeDegrees: 24.0f,
+                    heightOffset: 1.0f),
+            VisualScale = new Vector3(2.4f, 2.0f, 4.6f),
+            VisualId = 223,
+            Roles = UnitRole.TroopCarrier,
+            TargetClass = TargetClass.LightVehicle,
+            // One hit of a tank gun is more than it survives.
+            MaximumHealth = 110.0,
+            ArmorProfileId = ArmorIds.LightVehicle,
+            WeaponId = WeaponIds.PatrolMachineGun,
+            PassengerCapacity = 1,
+            PassengerFire = 0.5f,
+            VisualSensorRangeMeters = 220.0f,
+            FuelCapacity = 84.0,
+            AmmunitionCapacity = 56.0,
+            FuelConsumptionPerMeter = 0.05,
+            InitialFuelFraction = 0.5,
+            InitialAmmunitionFraction = 0.5,
+            TargetPriority = 50
         };
 
     private static UnitDefinition CreateInfantryFightingVehicle() =>

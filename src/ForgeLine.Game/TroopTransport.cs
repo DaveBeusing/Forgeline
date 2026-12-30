@@ -15,7 +15,8 @@ public enum TransportOrder : byte { None, Board, Unload, UnloadUnderSmoke }
 /// <summary>A vehicle with room for squads. It opens its ramp whenever somebody comes or goes.</summary>
 /// <param name="RampSince">When the ramp began to open or to close.</param>
 /// <param name="LastUseTick">When it was needed for the last time.</param>
-public readonly record struct TroopCarrier(int Capacity, bool RampOpen, SimulationTick RampSince, SimulationTick LastUseTick);
+/// <param name="PassengerFire">How fast squads inside fire compared with squads outside, or 0 in a closed vehicle.</param>
+public readonly record struct TroopCarrier(int Capacity, bool RampOpen, SimulationTick RampSince, SimulationTick LastUseTick, float PassengerFire = 0);
 
 /// <summary>Queued orders of a vehicle wait until nobody is on the way to it any more.</summary>
 public readonly record struct AwaitsPassengers(SimulationTick Since);
@@ -32,7 +33,7 @@ public readonly record struct BoardOrder(EntityId Vehicle, PlayerId Issuer, Simu
 /// <param name="StandingSince">Since when it has stood on its way.</param>
 public readonly record struct UnloadOrder(bool UnderSmoke, Vector3 Goal, SimulationTick NextTick = default, SimulationTick StandingSince = default);
 
-/// <summary>A squad inside a vehicle. It stays the same unit, but takes no part in anything outside.</summary>
+/// <summary>A squad inside a vehicle. It stays the same unit, but takes no part in anything outside. Only from an open vehicle it fires.</summary>
 /// <param name="Place">Its place inside, from 0 to the capacity.</param>
 public readonly record struct Passenger(EntityId Vehicle, int Place, SimulationTick BoardedAtTick);
 
@@ -43,6 +44,31 @@ public static class TransportRules
     /// <summary>Squads without a vehicle in the same selection look for one within this distance.</summary>
     public const float SearchMeters = 120;
     public const int RampTicks = FixedTickClock.DefaultTicksPerSecond;
+
+    /// <summary>
+    /// Whether the squad can use its weapon in this vehicle. Weapons that have to be set up need firm ground.
+    /// </summary>
+    public static bool CanFireFrom(EntityRegistry entities, EntityId unit, EntityId vehicle)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        return entities.TryGetComponent(vehicle, out TroopCarrier carrier) && carrier.PassengerFire > 0 &&
+            entities.HasComponent<WeaponState>(unit) && !entities.HasComponent<WeaponSetupState>(unit);
+    }
+
+    /// <summary>How much more time a unit needs between its shots, because it fires out of a vehicle.</summary>
+    public static double FireTime(EntityRegistry entities, EntityId unit)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        return entities.TryGetComponent(unit, out Passenger passenger) && entities.TryGetComponent(passenger.Vehicle, out TroopCarrier carrier) &&
+            carrier.PassengerFire > 0 ? 1.0 / carrier.PassengerFire : 1;
+    }
+
+    /// <summary>Whoever fires out of a vehicle cannot be hit. The answer goes to the vehicle.</summary>
+    public static EntityId Outside(EntityRegistry entities, EntityId unit)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        return entities.IsAlive(unit) && entities.TryGetComponent(unit, out Passenger passenger) ? passenger.Vehicle : unit;
+    }
 
     public static int FreePlaces(EntityRegistry entities, EntityId vehicle, IReadOnlySet<EntityId>? leaving = null)
     {
@@ -257,7 +283,9 @@ public sealed class TroopTransportSystem : ISimulationSystem
         ForgetOrders(context, unit);
         entities.RemoveComponent<BoardOrder>(unit);
         Remove<GroundMovement>(); Remove<NavigationAgent>(); Remove<SpatialPresence>(); Remove<Targetable>(); Remove<CombatHitbox>();
-        Remove<VisualSensorState>(); Remove<IntelligenceSignature>(); Remove<WeaponState>(); Remove<AutoTargetState>(); Remove<ArtilleryCapability>();
+        Remove<VisualSensorState>(); Remove<IntelligenceSignature>(); Remove<ArtilleryCapability>();
+        if (TransportRules.CanFireFrom(entities, unit, vehicle)) entities.SetComponent(unit, entities.GetComponent<WeaponState>(unit) with { Target = EntityId.Invalid });
+        else { Remove<WeaponState>(); Remove<AutoTargetState>(); }
         Remove<FireMissionRequest>(); Remove<FireMissionState>(); Remove<CoverReaction>();
         entities.SetComponent(unit, GroundMovementState.Stationary());
         entities.AddComponent(unit, new Passenger(vehicle, place, context.Tick));
@@ -324,6 +352,8 @@ public sealed class TroopTransportSystem : ISimulationSystem
         PlayerId owner = entities.GetComponent<ControllableEntity>(unit).Owner;
         ForgetOrders(context, unit);
         entities.RemoveComponent<Passenger>(unit);
+        TacticalCommandUtilities.RemoveIfPresent<WeaponState>(context, unit);
+        TacticalCommandUtilities.RemoveIfPresent<AutoTargetState>(context, unit);
         exit.Y += definition.Movement.HeightOffset;
         entities.SetComponent(unit, entities.GetComponent<WorldTransform>(unit) with { Position = exit });
         UnitFactory.AttachPresence(entities, unit, definition, owner);

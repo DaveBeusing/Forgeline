@@ -15,10 +15,11 @@ public sealed class ProtectOrderTests
     private static readonly UnitDefinitionCatalog Units = CreateUnitCatalog();
 
     [Theory]
-    [InlineData(-40)]
-    [InlineData(0)]
-    [InlineData(40)]
-    public void AProtectorKeepsUpWithAColumnOverTwoKilometersWithoutBlockingIt(float ahead)
+    [InlineData(-40, "directorate.unit.scout_vehicle")]
+    [InlineData(0, "directorate.unit.scout_vehicle")]
+    [InlineData(40, "directorate.unit.scout_vehicle")]
+    [InlineData(0, "directorate.unit.patrol_vehicle")]
+    public void AProtectorKeepsUpWithAColumnOverTwoKilometersWithoutBlockingIt(float ahead, string protector)
     {
         Vector3 end = new(2160, 0, 64);
         int alone = Drive(null, out _, out _);
@@ -32,7 +33,7 @@ public sealed class ProtectOrderTests
         {
             var road = new Field();
             EntityId[] tanks = [.. Enumerable.Range(0, 8).Select(index => road.Add(UnitIds.MainBattleTank, new(130 - index * 12, 0, 64), MathF.PI / 2))];
-            EntityId? guard = place is { } offset ? road.Add(UnitIds.ScoutVehicle, new(88 + offset, 0, 72), MathF.PI / 2) : null;
+            EntityId? guard = place is { } offset ? road.Add(Units.Definitions.First(unit => unit.Key == protector).Id, new(88 + offset, 0, 72), MathF.PI / 2) : null;
             road.Move(tanks, end, FormationTemplate.Column);
             road.Tick();
             if (guard is { } unit) road.Protect([unit], tanks[3]);

@@ -20,6 +20,12 @@
       "group": "icons"
     },
     {
+      "id": "ui.atlas.directorate.icons.p3",
+      "width": 1024,
+      "height": 1024,
+      "group": "icons"
+    },
+    {
       "id": "ui.atlas.directorate.portraits.p1",
       "width": 1024,
       "height": 1024,
@@ -14892,9 +14898,139 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.unit_role.reconnaissance.p16",
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p16",
       "page": 2,
       "x": 682,
+      "y": 410,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p24",
+      "page": 2,
+      "x": 702,
+      "y": 410,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p32",
+      "page": 2,
+      "x": 730,
+      "y": 410,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p48",
+      "page": 2,
+      "x": 766,
+      "y": 410,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p64",
+      "page": 2,
+      "x": 818,
+      "y": 410,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.reconnaissance.p16",
+      "page": 2,
+      "x": 886,
       "y": 410,
       "width": 16,
       "height": 16,
@@ -14920,7 +15056,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p24",
       "page": 2,
-      "x": 702,
+      "x": 906,
       "y": 410,
       "width": 24,
       "height": 24,
@@ -14946,7 +15082,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p32",
       "page": 2,
-      "x": 730,
+      "x": 934,
       "y": 410,
       "width": 32,
       "height": 32,
@@ -14972,7 +15108,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p48",
       "page": 2,
-      "x": 766,
+      "x": 970,
       "y": 410,
       "width": 48,
       "height": 48,
@@ -14998,8 +15134,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p64",
       "page": 2,
-      "x": 818,
-      "y": 410,
+      "x": 2,
+      "y": 478,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -15024,8 +15160,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.repair.p16",
       "page": 2,
-      "x": 886,
-      "y": 410,
+      "x": 70,
+      "y": 478,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -15050,8 +15186,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.repair.p24",
       "page": 2,
-      "x": 906,
-      "y": 410,
+      "x": 90,
+      "y": 478,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -15076,8 +15212,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.repair.p32",
       "page": 2,
-      "x": 934,
-      "y": 410,
+      "x": 118,
+      "y": 478,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -15102,8 +15238,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.repair.p48",
       "page": 2,
-      "x": 970,
-      "y": 410,
+      "x": 154,
+      "y": 478,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -15128,7 +15264,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.repair.p64",
       "page": 2,
-      "x": 2,
+      "x": 206,
       "y": 478,
       "width": 64,
       "height": 64,
@@ -15154,7 +15290,7 @@
     {
       "id": "ui.artwork.directorate.utility.audio.p16",
       "page": 2,
-      "x": 70,
+      "x": 274,
       "y": 478,
       "width": 16,
       "height": 16,
@@ -15180,7 +15316,7 @@
     {
       "id": "ui.artwork.directorate.utility.audio.p24",
       "page": 2,
-      "x": 90,
+      "x": 294,
       "y": 478,
       "width": 24,
       "height": 24,
@@ -15206,7 +15342,7 @@
     {
       "id": "ui.artwork.directorate.utility.audio.p32",
       "page": 2,
-      "x": 118,
+      "x": 322,
       "y": 478,
       "width": 32,
       "height": 32,
@@ -15232,7 +15368,7 @@
     {
       "id": "ui.artwork.directorate.utility.audio.p48",
       "page": 2,
-      "x": 154,
+      "x": 358,
       "y": 478,
       "width": 48,
       "height": 48,
@@ -15258,7 +15394,7 @@
     {
       "id": "ui.artwork.directorate.utility.audio.p64",
       "page": 2,
-      "x": 206,
+      "x": 410,
       "y": 478,
       "width": 64,
       "height": 64,
@@ -15284,7 +15420,7 @@
     {
       "id": "ui.artwork.directorate.utility.back.p16",
       "page": 2,
-      "x": 274,
+      "x": 478,
       "y": 478,
       "width": 16,
       "height": 16,
@@ -15310,7 +15446,7 @@
     {
       "id": "ui.artwork.directorate.utility.back.p24",
       "page": 2,
-      "x": 294,
+      "x": 498,
       "y": 478,
       "width": 24,
       "height": 24,
@@ -15336,7 +15472,7 @@
     {
       "id": "ui.artwork.directorate.utility.back.p32",
       "page": 2,
-      "x": 322,
+      "x": 526,
       "y": 478,
       "width": 32,
       "height": 32,
@@ -15362,7 +15498,7 @@
     {
       "id": "ui.artwork.directorate.utility.back.p48",
       "page": 2,
-      "x": 358,
+      "x": 562,
       "y": 478,
       "width": 48,
       "height": 48,
@@ -15388,7 +15524,7 @@
     {
       "id": "ui.artwork.directorate.utility.back.p64",
       "page": 2,
-      "x": 410,
+      "x": 614,
       "y": 478,
       "width": 64,
       "height": 64,
@@ -15414,7 +15550,7 @@
     {
       "id": "ui.artwork.directorate.utility.bindings.p16",
       "page": 2,
-      "x": 478,
+      "x": 682,
       "y": 478,
       "width": 16,
       "height": 16,
@@ -15440,7 +15576,7 @@
     {
       "id": "ui.artwork.directorate.utility.bindings.p24",
       "page": 2,
-      "x": 498,
+      "x": 702,
       "y": 478,
       "width": 24,
       "height": 24,
@@ -15466,7 +15602,7 @@
     {
       "id": "ui.artwork.directorate.utility.bindings.p32",
       "page": 2,
-      "x": 526,
+      "x": 730,
       "y": 478,
       "width": 32,
       "height": 32,
@@ -15492,7 +15628,7 @@
     {
       "id": "ui.artwork.directorate.utility.bindings.p48",
       "page": 2,
-      "x": 562,
+      "x": 766,
       "y": 478,
       "width": 48,
       "height": 48,
@@ -15518,7 +15654,7 @@
     {
       "id": "ui.artwork.directorate.utility.bindings.p64",
       "page": 2,
-      "x": 614,
+      "x": 818,
       "y": 478,
       "width": 64,
       "height": 64,
@@ -15544,7 +15680,7 @@
     {
       "id": "ui.artwork.directorate.utility.collapse.p16",
       "page": 2,
-      "x": 682,
+      "x": 886,
       "y": 478,
       "width": 16,
       "height": 16,
@@ -15570,7 +15706,7 @@
     {
       "id": "ui.artwork.directorate.utility.collapse.p24",
       "page": 2,
-      "x": 702,
+      "x": 906,
       "y": 478,
       "width": 24,
       "height": 24,
@@ -15596,7 +15732,7 @@
     {
       "id": "ui.artwork.directorate.utility.collapse.p32",
       "page": 2,
-      "x": 730,
+      "x": 934,
       "y": 478,
       "width": 32,
       "height": 32,
@@ -15622,7 +15758,7 @@
     {
       "id": "ui.artwork.directorate.utility.collapse.p48",
       "page": 2,
-      "x": 766,
+      "x": 970,
       "y": 478,
       "width": 48,
       "height": 48,
@@ -15648,8 +15784,8 @@
     {
       "id": "ui.artwork.directorate.utility.collapse.p64",
       "page": 2,
-      "x": 818,
-      "y": 478,
+      "x": 2,
+      "y": 546,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -15674,8 +15810,8 @@
     {
       "id": "ui.artwork.directorate.utility.controls.p16",
       "page": 2,
-      "x": 886,
-      "y": 478,
+      "x": 70,
+      "y": 546,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -15700,8 +15836,8 @@
     {
       "id": "ui.artwork.directorate.utility.controls.p24",
       "page": 2,
-      "x": 906,
-      "y": 478,
+      "x": 90,
+      "y": 546,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -15726,8 +15862,8 @@
     {
       "id": "ui.artwork.directorate.utility.controls.p32",
       "page": 2,
-      "x": 934,
-      "y": 478,
+      "x": 118,
+      "y": 546,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -15752,8 +15888,8 @@
     {
       "id": "ui.artwork.directorate.utility.controls.p48",
       "page": 2,
-      "x": 970,
-      "y": 478,
+      "x": 154,
+      "y": 546,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -15778,7 +15914,7 @@
     {
       "id": "ui.artwork.directorate.utility.controls.p64",
       "page": 2,
-      "x": 2,
+      "x": 206,
       "y": 546,
       "width": 64,
       "height": 64,
@@ -15804,7 +15940,7 @@
     {
       "id": "ui.artwork.directorate.utility.credits.p16",
       "page": 2,
-      "x": 70,
+      "x": 274,
       "y": 546,
       "width": 16,
       "height": 16,
@@ -15830,7 +15966,7 @@
     {
       "id": "ui.artwork.directorate.utility.credits.p24",
       "page": 2,
-      "x": 90,
+      "x": 294,
       "y": 546,
       "width": 24,
       "height": 24,
@@ -15856,7 +15992,7 @@
     {
       "id": "ui.artwork.directorate.utility.credits.p32",
       "page": 2,
-      "x": 118,
+      "x": 322,
       "y": 546,
       "width": 32,
       "height": 32,
@@ -15882,7 +16018,7 @@
     {
       "id": "ui.artwork.directorate.utility.credits.p48",
       "page": 2,
-      "x": 154,
+      "x": 358,
       "y": 546,
       "width": 48,
       "height": 48,
@@ -15908,7 +16044,7 @@
     {
       "id": "ui.artwork.directorate.utility.credits.p64",
       "page": 2,
-      "x": 206,
+      "x": 410,
       "y": 546,
       "width": 64,
       "height": 64,
@@ -15934,7 +16070,7 @@
     {
       "id": "ui.artwork.directorate.utility.decrease.p16",
       "page": 2,
-      "x": 274,
+      "x": 478,
       "y": 546,
       "width": 16,
       "height": 16,
@@ -15960,7 +16096,7 @@
     {
       "id": "ui.artwork.directorate.utility.decrease.p24",
       "page": 2,
-      "x": 294,
+      "x": 498,
       "y": 546,
       "width": 24,
       "height": 24,
@@ -15986,7 +16122,7 @@
     {
       "id": "ui.artwork.directorate.utility.decrease.p32",
       "page": 2,
-      "x": 322,
+      "x": 526,
       "y": 546,
       "width": 32,
       "height": 32,
@@ -16012,7 +16148,7 @@
     {
       "id": "ui.artwork.directorate.utility.decrease.p48",
       "page": 2,
-      "x": 358,
+      "x": 562,
       "y": 546,
       "width": 48,
       "height": 48,
@@ -16038,7 +16174,7 @@
     {
       "id": "ui.artwork.directorate.utility.decrease.p64",
       "page": 2,
-      "x": 410,
+      "x": 614,
       "y": 546,
       "width": 64,
       "height": 64,
@@ -16064,7 +16200,7 @@
     {
       "id": "ui.artwork.directorate.utility.display.p16",
       "page": 2,
-      "x": 478,
+      "x": 682,
       "y": 546,
       "width": 16,
       "height": 16,
@@ -16090,7 +16226,7 @@
     {
       "id": "ui.artwork.directorate.utility.display.p24",
       "page": 2,
-      "x": 498,
+      "x": 702,
       "y": 546,
       "width": 24,
       "height": 24,
@@ -16116,7 +16252,7 @@
     {
       "id": "ui.artwork.directorate.utility.display.p32",
       "page": 2,
-      "x": 526,
+      "x": 730,
       "y": 546,
       "width": 32,
       "height": 32,
@@ -16142,7 +16278,7 @@
     {
       "id": "ui.artwork.directorate.utility.display.p48",
       "page": 2,
-      "x": 562,
+      "x": 766,
       "y": 546,
       "width": 48,
       "height": 48,
@@ -16168,7 +16304,7 @@
     {
       "id": "ui.artwork.directorate.utility.display.p64",
       "page": 2,
-      "x": 614,
+      "x": 818,
       "y": 546,
       "width": 64,
       "height": 64,
@@ -16194,7 +16330,7 @@
     {
       "id": "ui.artwork.directorate.utility.exit.p16",
       "page": 2,
-      "x": 682,
+      "x": 886,
       "y": 546,
       "width": 16,
       "height": 16,
@@ -16220,7 +16356,7 @@
     {
       "id": "ui.artwork.directorate.utility.exit.p24",
       "page": 2,
-      "x": 702,
+      "x": 906,
       "y": 546,
       "width": 24,
       "height": 24,
@@ -16246,7 +16382,7 @@
     {
       "id": "ui.artwork.directorate.utility.exit.p32",
       "page": 2,
-      "x": 730,
+      "x": 934,
       "y": 546,
       "width": 32,
       "height": 32,
@@ -16272,7 +16408,7 @@
     {
       "id": "ui.artwork.directorate.utility.exit.p48",
       "page": 2,
-      "x": 766,
+      "x": 970,
       "y": 546,
       "width": 48,
       "height": 48,
@@ -16298,8 +16434,8 @@
     {
       "id": "ui.artwork.directorate.utility.exit.p64",
       "page": 2,
-      "x": 818,
-      "y": 546,
+      "x": 2,
+      "y": 614,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -16324,8 +16460,8 @@
     {
       "id": "ui.artwork.directorate.utility.expand.p16",
       "page": 2,
-      "x": 886,
-      "y": 546,
+      "x": 70,
+      "y": 614,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -16350,8 +16486,8 @@
     {
       "id": "ui.artwork.directorate.utility.expand.p24",
       "page": 2,
-      "x": 906,
-      "y": 546,
+      "x": 90,
+      "y": 614,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -16376,8 +16512,8 @@
     {
       "id": "ui.artwork.directorate.utility.expand.p32",
       "page": 2,
-      "x": 934,
-      "y": 546,
+      "x": 118,
+      "y": 614,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -16402,8 +16538,8 @@
     {
       "id": "ui.artwork.directorate.utility.expand.p48",
       "page": 2,
-      "x": 970,
-      "y": 546,
+      "x": 154,
+      "y": 614,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -16428,7 +16564,7 @@
     {
       "id": "ui.artwork.directorate.utility.expand.p64",
       "page": 2,
-      "x": 2,
+      "x": 206,
       "y": 614,
       "width": 64,
       "height": 64,
@@ -16454,7 +16590,7 @@
     {
       "id": "ui.artwork.directorate.utility.formation.p16",
       "page": 2,
-      "x": 70,
+      "x": 274,
       "y": 614,
       "width": 16,
       "height": 16,
@@ -16480,7 +16616,7 @@
     {
       "id": "ui.artwork.directorate.utility.formation.p24",
       "page": 2,
-      "x": 90,
+      "x": 294,
       "y": 614,
       "width": 24,
       "height": 24,
@@ -16506,7 +16642,7 @@
     {
       "id": "ui.artwork.directorate.utility.formation.p32",
       "page": 2,
-      "x": 118,
+      "x": 322,
       "y": 614,
       "width": 32,
       "height": 32,
@@ -16532,7 +16668,7 @@
     {
       "id": "ui.artwork.directorate.utility.formation.p48",
       "page": 2,
-      "x": 154,
+      "x": 358,
       "y": 614,
       "width": 48,
       "height": 48,
@@ -16558,7 +16694,7 @@
     {
       "id": "ui.artwork.directorate.utility.formation.p64",
       "page": 2,
-      "x": 206,
+      "x": 410,
       "y": 614,
       "width": 64,
       "height": 64,
@@ -16584,7 +16720,7 @@
     {
       "id": "ui.artwork.directorate.utility.forward.p16",
       "page": 2,
-      "x": 274,
+      "x": 478,
       "y": 614,
       "width": 16,
       "height": 16,
@@ -16610,7 +16746,7 @@
     {
       "id": "ui.artwork.directorate.utility.forward.p24",
       "page": 2,
-      "x": 294,
+      "x": 498,
       "y": 614,
       "width": 24,
       "height": 24,
@@ -16636,7 +16772,7 @@
     {
       "id": "ui.artwork.directorate.utility.forward.p32",
       "page": 2,
-      "x": 322,
+      "x": 526,
       "y": 614,
       "width": 32,
       "height": 32,
@@ -16662,7 +16798,7 @@
     {
       "id": "ui.artwork.directorate.utility.forward.p48",
       "page": 2,
-      "x": 358,
+      "x": 562,
       "y": 614,
       "width": 48,
       "height": 48,
@@ -16688,7 +16824,7 @@
     {
       "id": "ui.artwork.directorate.utility.forward.p64",
       "page": 2,
-      "x": 410,
+      "x": 614,
       "y": 614,
       "width": 64,
       "height": 64,
@@ -16714,7 +16850,7 @@
     {
       "id": "ui.artwork.directorate.utility.general.p16",
       "page": 2,
-      "x": 478,
+      "x": 682,
       "y": 614,
       "width": 16,
       "height": 16,
@@ -16740,7 +16876,7 @@
     {
       "id": "ui.artwork.directorate.utility.general.p24",
       "page": 2,
-      "x": 498,
+      "x": 702,
       "y": 614,
       "width": 24,
       "height": 24,
@@ -16766,7 +16902,7 @@
     {
       "id": "ui.artwork.directorate.utility.general.p32",
       "page": 2,
-      "x": 526,
+      "x": 730,
       "y": 614,
       "width": 32,
       "height": 32,
@@ -16792,7 +16928,7 @@
     {
       "id": "ui.artwork.directorate.utility.general.p48",
       "page": 2,
-      "x": 562,
+      "x": 766,
       "y": 614,
       "width": 48,
       "height": 48,
@@ -16818,7 +16954,7 @@
     {
       "id": "ui.artwork.directorate.utility.general.p64",
       "page": 2,
-      "x": 614,
+      "x": 818,
       "y": 614,
       "width": 64,
       "height": 64,
@@ -16844,7 +16980,7 @@
     {
       "id": "ui.artwork.directorate.utility.group.p16",
       "page": 2,
-      "x": 682,
+      "x": 886,
       "y": 614,
       "width": 16,
       "height": 16,
@@ -16870,7 +17006,7 @@
     {
       "id": "ui.artwork.directorate.utility.group.p24",
       "page": 2,
-      "x": 702,
+      "x": 906,
       "y": 614,
       "width": 24,
       "height": 24,
@@ -16896,7 +17032,7 @@
     {
       "id": "ui.artwork.directorate.utility.group.p32",
       "page": 2,
-      "x": 730,
+      "x": 934,
       "y": 614,
       "width": 32,
       "height": 32,
@@ -16922,7 +17058,7 @@
     {
       "id": "ui.artwork.directorate.utility.group.p48",
       "page": 2,
-      "x": 766,
+      "x": 970,
       "y": 614,
       "width": 48,
       "height": 48,
@@ -16948,8 +17084,8 @@
     {
       "id": "ui.artwork.directorate.utility.group.p64",
       "page": 2,
-      "x": 818,
-      "y": 614,
+      "x": 2,
+      "y": 682,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -16974,8 +17110,8 @@
     {
       "id": "ui.artwork.directorate.utility.increase.p16",
       "page": 2,
-      "x": 886,
-      "y": 614,
+      "x": 70,
+      "y": 682,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -17000,8 +17136,8 @@
     {
       "id": "ui.artwork.directorate.utility.increase.p24",
       "page": 2,
-      "x": 906,
-      "y": 614,
+      "x": 90,
+      "y": 682,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -17026,8 +17162,8 @@
     {
       "id": "ui.artwork.directorate.utility.increase.p32",
       "page": 2,
-      "x": 934,
-      "y": 614,
+      "x": 118,
+      "y": 682,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -17052,8 +17188,8 @@
     {
       "id": "ui.artwork.directorate.utility.increase.p48",
       "page": 2,
-      "x": 970,
-      "y": 614,
+      "x": 154,
+      "y": 682,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -17078,7 +17214,7 @@
     {
       "id": "ui.artwork.directorate.utility.increase.p64",
       "page": 2,
-      "x": 2,
+      "x": 206,
       "y": 682,
       "width": 64,
       "height": 64,
@@ -17104,7 +17240,7 @@
     {
       "id": "ui.artwork.directorate.utility.info.p16",
       "page": 2,
-      "x": 70,
+      "x": 274,
       "y": 682,
       "width": 16,
       "height": 16,
@@ -17130,7 +17266,7 @@
     {
       "id": "ui.artwork.directorate.utility.info.p24",
       "page": 2,
-      "x": 90,
+      "x": 294,
       "y": 682,
       "width": 24,
       "height": 24,
@@ -17156,7 +17292,7 @@
     {
       "id": "ui.artwork.directorate.utility.info.p32",
       "page": 2,
-      "x": 118,
+      "x": 322,
       "y": 682,
       "width": 32,
       "height": 32,
@@ -17182,7 +17318,7 @@
     {
       "id": "ui.artwork.directorate.utility.info.p48",
       "page": 2,
-      "x": 154,
+      "x": 358,
       "y": 682,
       "width": 48,
       "height": 48,
@@ -17208,7 +17344,7 @@
     {
       "id": "ui.artwork.directorate.utility.info.p64",
       "page": 2,
-      "x": 206,
+      "x": 410,
       "y": 682,
       "width": 64,
       "height": 64,
@@ -17234,7 +17370,7 @@
     {
       "id": "ui.artwork.directorate.utility.load.p16",
       "page": 2,
-      "x": 274,
+      "x": 478,
       "y": 682,
       "width": 16,
       "height": 16,
@@ -17260,7 +17396,7 @@
     {
       "id": "ui.artwork.directorate.utility.load.p24",
       "page": 2,
-      "x": 294,
+      "x": 498,
       "y": 682,
       "width": 24,
       "height": 24,
@@ -17286,7 +17422,7 @@
     {
       "id": "ui.artwork.directorate.utility.load.p32",
       "page": 2,
-      "x": 322,
+      "x": 526,
       "y": 682,
       "width": 32,
       "height": 32,
@@ -17312,7 +17448,7 @@
     {
       "id": "ui.artwork.directorate.utility.load.p48",
       "page": 2,
-      "x": 358,
+      "x": 562,
       "y": 682,
       "width": 48,
       "height": 48,
@@ -17338,7 +17474,7 @@
     {
       "id": "ui.artwork.directorate.utility.load.p64",
       "page": 2,
-      "x": 410,
+      "x": 614,
       "y": 682,
       "width": 64,
       "height": 64,
@@ -17364,7 +17500,7 @@
     {
       "id": "ui.artwork.directorate.utility.minimap.p16",
       "page": 2,
-      "x": 478,
+      "x": 682,
       "y": 682,
       "width": 16,
       "height": 16,
@@ -17390,7 +17526,7 @@
     {
       "id": "ui.artwork.directorate.utility.minimap.p24",
       "page": 2,
-      "x": 498,
+      "x": 702,
       "y": 682,
       "width": 24,
       "height": 24,
@@ -17416,7 +17552,7 @@
     {
       "id": "ui.artwork.directorate.utility.minimap.p32",
       "page": 2,
-      "x": 526,
+      "x": 730,
       "y": 682,
       "width": 32,
       "height": 32,
@@ -17442,7 +17578,7 @@
     {
       "id": "ui.artwork.directorate.utility.minimap.p48",
       "page": 2,
-      "x": 562,
+      "x": 766,
       "y": 682,
       "width": 48,
       "height": 48,
@@ -17468,7 +17604,7 @@
     {
       "id": "ui.artwork.directorate.utility.minimap.p64",
       "page": 2,
-      "x": 614,
+      "x": 818,
       "y": 682,
       "width": 64,
       "height": 64,
@@ -17494,7 +17630,7 @@
     {
       "id": "ui.artwork.directorate.utility.muted.p16",
       "page": 2,
-      "x": 682,
+      "x": 886,
       "y": 682,
       "width": 16,
       "height": 16,
@@ -17520,7 +17656,7 @@
     {
       "id": "ui.artwork.directorate.utility.muted.p24",
       "page": 2,
-      "x": 702,
+      "x": 906,
       "y": 682,
       "width": 24,
       "height": 24,
@@ -17546,7 +17682,7 @@
     {
       "id": "ui.artwork.directorate.utility.muted.p32",
       "page": 2,
-      "x": 730,
+      "x": 934,
       "y": 682,
       "width": 32,
       "height": 32,
@@ -17572,7 +17708,7 @@
     {
       "id": "ui.artwork.directorate.utility.muted.p48",
       "page": 2,
-      "x": 766,
+      "x": 970,
       "y": 682,
       "width": 48,
       "height": 48,
@@ -17598,8 +17734,8 @@
     {
       "id": "ui.artwork.directorate.utility.muted.p64",
       "page": 2,
-      "x": 818,
-      "y": 682,
+      "x": 2,
+      "y": 750,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -17624,8 +17760,8 @@
     {
       "id": "ui.artwork.directorate.utility.new_game.p16",
       "page": 2,
-      "x": 886,
-      "y": 682,
+      "x": 70,
+      "y": 750,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -17650,8 +17786,8 @@
     {
       "id": "ui.artwork.directorate.utility.new_game.p24",
       "page": 2,
-      "x": 906,
-      "y": 682,
+      "x": 90,
+      "y": 750,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -17676,8 +17812,8 @@
     {
       "id": "ui.artwork.directorate.utility.new_game.p32",
       "page": 2,
-      "x": 934,
-      "y": 682,
+      "x": 118,
+      "y": 750,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -17702,8 +17838,8 @@
     {
       "id": "ui.artwork.directorate.utility.new_game.p48",
       "page": 2,
-      "x": 970,
-      "y": 682,
+      "x": 154,
+      "y": 750,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -17728,7 +17864,7 @@
     {
       "id": "ui.artwork.directorate.utility.new_game.p64",
       "page": 2,
-      "x": 2,
+      "x": 206,
       "y": 750,
       "width": 64,
       "height": 64,
@@ -17754,7 +17890,7 @@
     {
       "id": "ui.artwork.directorate.utility.next_item.p16",
       "page": 2,
-      "x": 70,
+      "x": 274,
       "y": 750,
       "width": 16,
       "height": 16,
@@ -17780,7 +17916,7 @@
     {
       "id": "ui.artwork.directorate.utility.next_item.p24",
       "page": 2,
-      "x": 90,
+      "x": 294,
       "y": 750,
       "width": 24,
       "height": 24,
@@ -17806,7 +17942,7 @@
     {
       "id": "ui.artwork.directorate.utility.next_item.p32",
       "page": 2,
-      "x": 118,
+      "x": 322,
       "y": 750,
       "width": 32,
       "height": 32,
@@ -17832,7 +17968,7 @@
     {
       "id": "ui.artwork.directorate.utility.next_item.p48",
       "page": 2,
-      "x": 154,
+      "x": 358,
       "y": 750,
       "width": 48,
       "height": 48,
@@ -17858,7 +17994,7 @@
     {
       "id": "ui.artwork.directorate.utility.next_item.p64",
       "page": 2,
-      "x": 206,
+      "x": 410,
       "y": 750,
       "width": 64,
       "height": 64,
@@ -17884,7 +18020,7 @@
     {
       "id": "ui.artwork.directorate.utility.overlay.p16",
       "page": 2,
-      "x": 274,
+      "x": 478,
       "y": 750,
       "width": 16,
       "height": 16,
@@ -17910,7 +18046,7 @@
     {
       "id": "ui.artwork.directorate.utility.overlay.p24",
       "page": 2,
-      "x": 294,
+      "x": 498,
       "y": 750,
       "width": 24,
       "height": 24,
@@ -17936,7 +18072,7 @@
     {
       "id": "ui.artwork.directorate.utility.overlay.p32",
       "page": 2,
-      "x": 322,
+      "x": 526,
       "y": 750,
       "width": 32,
       "height": 32,
@@ -17962,7 +18098,7 @@
     {
       "id": "ui.artwork.directorate.utility.overlay.p48",
       "page": 2,
-      "x": 358,
+      "x": 562,
       "y": 750,
       "width": 48,
       "height": 48,
@@ -17988,7 +18124,7 @@
     {
       "id": "ui.artwork.directorate.utility.overlay.p64",
       "page": 2,
-      "x": 410,
+      "x": 614,
       "y": 750,
       "width": 64,
       "height": 64,
@@ -18014,7 +18150,7 @@
     {
       "id": "ui.artwork.directorate.utility.pause.p16",
       "page": 2,
-      "x": 478,
+      "x": 682,
       "y": 750,
       "width": 16,
       "height": 16,
@@ -18040,7 +18176,7 @@
     {
       "id": "ui.artwork.directorate.utility.pause.p24",
       "page": 2,
-      "x": 498,
+      "x": 702,
       "y": 750,
       "width": 24,
       "height": 24,
@@ -18066,7 +18202,7 @@
     {
       "id": "ui.artwork.directorate.utility.pause.p32",
       "page": 2,
-      "x": 526,
+      "x": 730,
       "y": 750,
       "width": 32,
       "height": 32,
@@ -18092,7 +18228,7 @@
     {
       "id": "ui.artwork.directorate.utility.pause.p48",
       "page": 2,
-      "x": 562,
+      "x": 766,
       "y": 750,
       "width": 48,
       "height": 48,
@@ -18118,7 +18254,7 @@
     {
       "id": "ui.artwork.directorate.utility.pause.p64",
       "page": 2,
-      "x": 614,
+      "x": 818,
       "y": 750,
       "width": 64,
       "height": 64,
@@ -18144,7 +18280,7 @@
     {
       "id": "ui.artwork.directorate.utility.play.p16",
       "page": 2,
-      "x": 682,
+      "x": 886,
       "y": 750,
       "width": 16,
       "height": 16,
@@ -18170,7 +18306,7 @@
     {
       "id": "ui.artwork.directorate.utility.play.p24",
       "page": 2,
-      "x": 702,
+      "x": 906,
       "y": 750,
       "width": 24,
       "height": 24,
@@ -18196,7 +18332,7 @@
     {
       "id": "ui.artwork.directorate.utility.play.p32",
       "page": 2,
-      "x": 730,
+      "x": 934,
       "y": 750,
       "width": 32,
       "height": 32,
@@ -18222,7 +18358,7 @@
     {
       "id": "ui.artwork.directorate.utility.play.p48",
       "page": 2,
-      "x": 766,
+      "x": 970,
       "y": 750,
       "width": 48,
       "height": 48,
@@ -18248,8 +18384,8 @@
     {
       "id": "ui.artwork.directorate.utility.play.p64",
       "page": 2,
-      "x": 818,
-      "y": 750,
+      "x": 2,
+      "y": 818,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -18274,8 +18410,8 @@
     {
       "id": "ui.artwork.directorate.utility.primary_setting.p16",
       "page": 2,
-      "x": 886,
-      "y": 750,
+      "x": 70,
+      "y": 818,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -18300,8 +18436,8 @@
     {
       "id": "ui.artwork.directorate.utility.primary_setting.p24",
       "page": 2,
-      "x": 906,
-      "y": 750,
+      "x": 90,
+      "y": 818,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -18326,8 +18462,8 @@
     {
       "id": "ui.artwork.directorate.utility.primary_setting.p32",
       "page": 2,
-      "x": 934,
-      "y": 750,
+      "x": 118,
+      "y": 818,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -18352,8 +18488,8 @@
     {
       "id": "ui.artwork.directorate.utility.primary_setting.p48",
       "page": 2,
-      "x": 970,
-      "y": 750,
+      "x": 154,
+      "y": 818,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -18378,7 +18514,7 @@
     {
       "id": "ui.artwork.directorate.utility.primary_setting.p64",
       "page": 2,
-      "x": 2,
+      "x": 206,
       "y": 818,
       "width": 64,
       "height": 64,
@@ -18404,7 +18540,7 @@
     {
       "id": "ui.artwork.directorate.utility.research.p16",
       "page": 2,
-      "x": 70,
+      "x": 274,
       "y": 818,
       "width": 16,
       "height": 16,
@@ -18430,7 +18566,7 @@
     {
       "id": "ui.artwork.directorate.utility.research.p24",
       "page": 2,
-      "x": 90,
+      "x": 294,
       "y": 818,
       "width": 24,
       "height": 24,
@@ -18456,7 +18592,7 @@
     {
       "id": "ui.artwork.directorate.utility.research.p32",
       "page": 2,
-      "x": 118,
+      "x": 322,
       "y": 818,
       "width": 32,
       "height": 32,
@@ -18482,7 +18618,7 @@
     {
       "id": "ui.artwork.directorate.utility.research.p48",
       "page": 2,
-      "x": 154,
+      "x": 358,
       "y": 818,
       "width": 48,
       "height": 48,
@@ -18508,7 +18644,7 @@
     {
       "id": "ui.artwork.directorate.utility.research.p64",
       "page": 2,
-      "x": 206,
+      "x": 410,
       "y": 818,
       "width": 64,
       "height": 64,
@@ -18534,7 +18670,7 @@
     {
       "id": "ui.artwork.directorate.utility.return_menu.p16",
       "page": 2,
-      "x": 274,
+      "x": 478,
       "y": 818,
       "width": 16,
       "height": 16,
@@ -18560,7 +18696,7 @@
     {
       "id": "ui.artwork.directorate.utility.return_menu.p24",
       "page": 2,
-      "x": 294,
+      "x": 498,
       "y": 818,
       "width": 24,
       "height": 24,
@@ -18586,7 +18722,7 @@
     {
       "id": "ui.artwork.directorate.utility.return_menu.p32",
       "page": 2,
-      "x": 322,
+      "x": 526,
       "y": 818,
       "width": 32,
       "height": 32,
@@ -18612,7 +18748,7 @@
     {
       "id": "ui.artwork.directorate.utility.return_menu.p48",
       "page": 2,
-      "x": 358,
+      "x": 562,
       "y": 818,
       "width": 48,
       "height": 48,
@@ -18638,7 +18774,7 @@
     {
       "id": "ui.artwork.directorate.utility.return_menu.p64",
       "page": 2,
-      "x": 410,
+      "x": 614,
       "y": 818,
       "width": 64,
       "height": 64,
@@ -18664,7 +18800,7 @@
     {
       "id": "ui.artwork.directorate.utility.rotate.p16",
       "page": 2,
-      "x": 478,
+      "x": 682,
       "y": 818,
       "width": 16,
       "height": 16,
@@ -18690,7 +18826,7 @@
     {
       "id": "ui.artwork.directorate.utility.rotate.p24",
       "page": 2,
-      "x": 498,
+      "x": 702,
       "y": 818,
       "width": 24,
       "height": 24,
@@ -18716,7 +18852,7 @@
     {
       "id": "ui.artwork.directorate.utility.rotate.p32",
       "page": 2,
-      "x": 526,
+      "x": 730,
       "y": 818,
       "width": 32,
       "height": 32,
@@ -18742,7 +18878,7 @@
     {
       "id": "ui.artwork.directorate.utility.rotate.p48",
       "page": 2,
-      "x": 562,
+      "x": 766,
       "y": 818,
       "width": 48,
       "height": 48,
@@ -18768,7 +18904,7 @@
     {
       "id": "ui.artwork.directorate.utility.rotate.p64",
       "page": 2,
-      "x": 614,
+      "x": 818,
       "y": 818,
       "width": 64,
       "height": 64,
@@ -18794,7 +18930,7 @@
     {
       "id": "ui.artwork.directorate.utility.save.p16",
       "page": 2,
-      "x": 682,
+      "x": 886,
       "y": 818,
       "width": 16,
       "height": 16,
@@ -18820,7 +18956,7 @@
     {
       "id": "ui.artwork.directorate.utility.save.p24",
       "page": 2,
-      "x": 702,
+      "x": 906,
       "y": 818,
       "width": 24,
       "height": 24,
@@ -18846,7 +18982,7 @@
     {
       "id": "ui.artwork.directorate.utility.save.p32",
       "page": 2,
-      "x": 730,
+      "x": 934,
       "y": 818,
       "width": 32,
       "height": 32,
@@ -18872,7 +19008,7 @@
     {
       "id": "ui.artwork.directorate.utility.save.p48",
       "page": 2,
-      "x": 766,
+      "x": 970,
       "y": 818,
       "width": 48,
       "height": 48,
@@ -18898,8 +19034,8 @@
     {
       "id": "ui.artwork.directorate.utility.save.p64",
       "page": 2,
-      "x": 818,
-      "y": 818,
+      "x": 2,
+      "y": 886,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -18924,8 +19060,8 @@
     {
       "id": "ui.artwork.directorate.utility.save_return.p16",
       "page": 2,
-      "x": 886,
-      "y": 818,
+      "x": 70,
+      "y": 886,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -18950,8 +19086,8 @@
     {
       "id": "ui.artwork.directorate.utility.save_return.p24",
       "page": 2,
-      "x": 906,
-      "y": 818,
+      "x": 90,
+      "y": 886,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -18976,8 +19112,8 @@
     {
       "id": "ui.artwork.directorate.utility.save_return.p32",
       "page": 2,
-      "x": 934,
-      "y": 818,
+      "x": 118,
+      "y": 886,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -19002,8 +19138,8 @@
     {
       "id": "ui.artwork.directorate.utility.save_return.p48",
       "page": 2,
-      "x": 970,
-      "y": 818,
+      "x": 154,
+      "y": 886,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -19028,7 +19164,7 @@
     {
       "id": "ui.artwork.directorate.utility.save_return.p64",
       "page": 2,
-      "x": 2,
+      "x": 206,
       "y": 886,
       "width": 64,
       "height": 64,
@@ -19054,7 +19190,7 @@
     {
       "id": "ui.artwork.directorate.utility.scroll_down.p16",
       "page": 2,
-      "x": 70,
+      "x": 274,
       "y": 886,
       "width": 16,
       "height": 16,
@@ -19080,7 +19216,7 @@
     {
       "id": "ui.artwork.directorate.utility.scroll_down.p24",
       "page": 2,
-      "x": 90,
+      "x": 294,
       "y": 886,
       "width": 24,
       "height": 24,
@@ -19106,7 +19242,7 @@
     {
       "id": "ui.artwork.directorate.utility.scroll_down.p32",
       "page": 2,
-      "x": 118,
+      "x": 322,
       "y": 886,
       "width": 32,
       "height": 32,
@@ -19132,7 +19268,7 @@
     {
       "id": "ui.artwork.directorate.utility.scroll_down.p48",
       "page": 2,
-      "x": 154,
+      "x": 358,
       "y": 886,
       "width": 48,
       "height": 48,
@@ -19158,7 +19294,7 @@
     {
       "id": "ui.artwork.directorate.utility.scroll_down.p64",
       "page": 2,
-      "x": 206,
+      "x": 410,
       "y": 886,
       "width": 64,
       "height": 64,
@@ -19184,7 +19320,7 @@
     {
       "id": "ui.artwork.directorate.utility.scroll_up.p16",
       "page": 2,
-      "x": 274,
+      "x": 478,
       "y": 886,
       "width": 16,
       "height": 16,
@@ -19210,7 +19346,7 @@
     {
       "id": "ui.artwork.directorate.utility.scroll_up.p24",
       "page": 2,
-      "x": 294,
+      "x": 498,
       "y": 886,
       "width": 24,
       "height": 24,
@@ -19236,7 +19372,7 @@
     {
       "id": "ui.artwork.directorate.utility.scroll_up.p32",
       "page": 2,
-      "x": 322,
+      "x": 526,
       "y": 886,
       "width": 32,
       "height": 32,
@@ -19262,7 +19398,7 @@
     {
       "id": "ui.artwork.directorate.utility.scroll_up.p48",
       "page": 2,
-      "x": 358,
+      "x": 562,
       "y": 886,
       "width": 48,
       "height": 48,
@@ -19288,7 +19424,7 @@
     {
       "id": "ui.artwork.directorate.utility.scroll_up.p64",
       "page": 2,
-      "x": 410,
+      "x": 614,
       "y": 886,
       "width": 64,
       "height": 64,
@@ -19314,7 +19450,7 @@
     {
       "id": "ui.artwork.directorate.utility.secondary_setting.p16",
       "page": 2,
-      "x": 478,
+      "x": 682,
       "y": 886,
       "width": 16,
       "height": 16,
@@ -19340,7 +19476,7 @@
     {
       "id": "ui.artwork.directorate.utility.secondary_setting.p24",
       "page": 2,
-      "x": 498,
+      "x": 702,
       "y": 886,
       "width": 24,
       "height": 24,
@@ -19366,7 +19502,7 @@
     {
       "id": "ui.artwork.directorate.utility.secondary_setting.p32",
       "page": 2,
-      "x": 526,
+      "x": 730,
       "y": 886,
       "width": 32,
       "height": 32,
@@ -19392,7 +19528,7 @@
     {
       "id": "ui.artwork.directorate.utility.secondary_setting.p48",
       "page": 2,
-      "x": 562,
+      "x": 766,
       "y": 886,
       "width": 48,
       "height": 48,
@@ -19418,7 +19554,7 @@
     {
       "id": "ui.artwork.directorate.utility.secondary_setting.p64",
       "page": 2,
-      "x": 614,
+      "x": 818,
       "y": 886,
       "width": 64,
       "height": 64,
@@ -19444,7 +19580,7 @@
     {
       "id": "ui.artwork.directorate.utility.settings.p16",
       "page": 2,
-      "x": 682,
+      "x": 886,
       "y": 886,
       "width": 16,
       "height": 16,
@@ -19470,7 +19606,7 @@
     {
       "id": "ui.artwork.directorate.utility.settings.p24",
       "page": 2,
-      "x": 702,
+      "x": 906,
       "y": 886,
       "width": 24,
       "height": 24,
@@ -19496,7 +19632,7 @@
     {
       "id": "ui.artwork.directorate.utility.settings.p32",
       "page": 2,
-      "x": 730,
+      "x": 934,
       "y": 886,
       "width": 32,
       "height": 32,
@@ -19522,7 +19658,7 @@
     {
       "id": "ui.artwork.directorate.utility.settings.p48",
       "page": 2,
-      "x": 766,
+      "x": 970,
       "y": 886,
       "width": 48,
       "height": 48,
@@ -19548,136 +19684,6 @@
     {
       "id": "ui.artwork.directorate.utility.settings.p64",
       "page": 2,
-      "x": 818,
-      "y": 886,
-      "width": 64,
-      "height": 64,
-      "logicalWidth": 64,
-      "logicalHeight": 64,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.world.attack_move.p16",
-      "page": 2,
-      "x": 886,
-      "y": 886,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.world.attack_move.p24",
-      "page": 2,
-      "x": 906,
-      "y": 886,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.world.attack_move.p32",
-      "page": 2,
-      "x": 934,
-      "y": 886,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.world.attack_move.p48",
-      "page": 2,
-      "x": 970,
-      "y": 886,
-      "width": 48,
-      "height": 48,
-      "logicalWidth": 48,
-      "logicalHeight": 48,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.world.attack_move.p64",
-      "page": 2,
       "x": 2,
       "y": 954,
       "width": 64,
@@ -19702,7 +19708,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.move.p16",
+      "id": "ui.artwork.directorate.world.attack_move.p16",
       "page": 2,
       "x": 70,
       "y": 954,
@@ -19728,7 +19734,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.move.p24",
+      "id": "ui.artwork.directorate.world.attack_move.p24",
       "page": 2,
       "x": 90,
       "y": 954,
@@ -19754,7 +19760,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.move.p32",
+      "id": "ui.artwork.directorate.world.attack_move.p32",
       "page": 2,
       "x": 118,
       "y": 954,
@@ -19780,7 +19786,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.move.p48",
+      "id": "ui.artwork.directorate.world.attack_move.p48",
       "page": 2,
       "x": 154,
       "y": 954,
@@ -19806,7 +19812,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.move.p64",
+      "id": "ui.artwork.directorate.world.attack_move.p64",
       "page": 2,
       "x": 206,
       "y": 954,
@@ -19832,7 +19838,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.ring_segment.p16",
+      "id": "ui.artwork.directorate.world.move.p16",
       "page": 2,
       "x": 274,
       "y": 954,
@@ -19858,7 +19864,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.ring_segment.p24",
+      "id": "ui.artwork.directorate.world.move.p24",
       "page": 2,
       "x": 294,
       "y": 954,
@@ -19884,7 +19890,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.ring_segment.p32",
+      "id": "ui.artwork.directorate.world.move.p32",
       "page": 2,
       "x": 322,
       "y": 954,
@@ -19910,7 +19916,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.ring_segment.p48",
+      "id": "ui.artwork.directorate.world.move.p48",
       "page": 2,
       "x": 358,
       "y": 954,
@@ -19936,7 +19942,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.ring_segment.p64",
+      "id": "ui.artwork.directorate.world.move.p64",
       "page": 2,
       "x": 410,
       "y": 954,
@@ -19962,7 +19968,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.selection_corner.p16",
+      "id": "ui.artwork.directorate.world.ring_segment.p16",
       "page": 2,
       "x": 478,
       "y": 954,
@@ -19988,7 +19994,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.selection_corner.p24",
+      "id": "ui.artwork.directorate.world.ring_segment.p24",
       "page": 2,
       "x": 498,
       "y": 954,
@@ -20014,7 +20020,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.selection_corner.p32",
+      "id": "ui.artwork.directorate.world.ring_segment.p32",
       "page": 2,
       "x": 526,
       "y": 954,
@@ -20040,7 +20046,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.selection_corner.p48",
+      "id": "ui.artwork.directorate.world.ring_segment.p48",
       "page": 2,
       "x": 562,
       "y": 954,
@@ -20066,7 +20072,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.selection_corner.p64",
+      "id": "ui.artwork.directorate.world.ring_segment.p64",
       "page": 2,
       "x": 614,
       "y": 954,
@@ -20092,7 +20098,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.target.p16",
+      "id": "ui.artwork.directorate.world.selection_corner.p16",
       "page": 2,
       "x": 682,
       "y": 954,
@@ -20118,7 +20124,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.target.p24",
+      "id": "ui.artwork.directorate.world.selection_corner.p24",
       "page": 2,
       "x": 702,
       "y": 954,
@@ -20144,7 +20150,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.target.p32",
+      "id": "ui.artwork.directorate.world.selection_corner.p32",
       "page": 2,
       "x": 730,
       "y": 954,
@@ -20170,7 +20176,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.target.p48",
+      "id": "ui.artwork.directorate.world.selection_corner.p48",
       "page": 2,
       "x": 766,
       "y": 954,
@@ -20196,7 +20202,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.target.p64",
+      "id": "ui.artwork.directorate.world.selection_corner.p64",
       "page": 2,
       "x": 818,
       "y": 954,
@@ -20222,8 +20228,138 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.portrait.building_1.p128",
+      "id": "ui.artwork.directorate.world.target.p16",
+      "page": 2,
+      "x": 886,
+      "y": 954,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.target.p24",
+      "page": 2,
+      "x": 906,
+      "y": 954,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.target.p32",
+      "page": 2,
+      "x": 934,
+      "y": 954,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.target.p48",
+      "page": 2,
+      "x": 970,
+      "y": 954,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.target.p64",
       "page": 3,
+      "x": 2,
+      "y": 2,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_1.p128",
+      "page": 4,
       "x": 2,
       "y": 2,
       "width": 128,
@@ -20249,7 +20385,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_1.p256",
-      "page": 3,
+      "page": 4,
       "x": 134,
       "y": 2,
       "width": 256,
@@ -20275,7 +20411,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_1.p48",
-      "page": 3,
+      "page": 4,
       "x": 394,
       "y": 2,
       "width": 48,
@@ -20301,7 +20437,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_1.p64",
-      "page": 3,
+      "page": 4,
       "x": 446,
       "y": 2,
       "width": 64,
@@ -20327,7 +20463,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_1.p96",
-      "page": 3,
+      "page": 4,
       "x": 514,
       "y": 2,
       "width": 96,
@@ -20353,7 +20489,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_10.p128",
-      "page": 3,
+      "page": 4,
       "x": 614,
       "y": 2,
       "width": 128,
@@ -20379,7 +20515,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_10.p256",
-      "page": 3,
+      "page": 4,
       "x": 746,
       "y": 2,
       "width": 256,
@@ -20405,7 +20541,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_10.p48",
-      "page": 3,
+      "page": 4,
       "x": 2,
       "y": 262,
       "width": 48,
@@ -20431,7 +20567,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_10.p64",
-      "page": 3,
+      "page": 4,
       "x": 54,
       "y": 262,
       "width": 64,
@@ -20457,7 +20593,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_10.p96",
-      "page": 3,
+      "page": 4,
       "x": 122,
       "y": 262,
       "width": 96,
@@ -20483,7 +20619,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_11.p128",
-      "page": 3,
+      "page": 4,
       "x": 222,
       "y": 262,
       "width": 128,
@@ -20509,7 +20645,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_11.p256",
-      "page": 3,
+      "page": 4,
       "x": 354,
       "y": 262,
       "width": 256,
@@ -20535,7 +20671,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_11.p48",
-      "page": 3,
+      "page": 4,
       "x": 614,
       "y": 262,
       "width": 48,
@@ -20561,7 +20697,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_11.p64",
-      "page": 3,
+      "page": 4,
       "x": 666,
       "y": 262,
       "width": 64,
@@ -20587,7 +20723,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_11.p96",
-      "page": 3,
+      "page": 4,
       "x": 734,
       "y": 262,
       "width": 96,
@@ -20613,7 +20749,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_12.p128",
-      "page": 3,
+      "page": 4,
       "x": 834,
       "y": 262,
       "width": 128,
@@ -20639,7 +20775,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_12.p256",
-      "page": 3,
+      "page": 4,
       "x": 2,
       "y": 522,
       "width": 256,
@@ -20665,7 +20801,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_12.p48",
-      "page": 3,
+      "page": 4,
       "x": 262,
       "y": 522,
       "width": 48,
@@ -20691,7 +20827,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_12.p64",
-      "page": 3,
+      "page": 4,
       "x": 314,
       "y": 522,
       "width": 64,
@@ -20717,7 +20853,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_12.p96",
-      "page": 3,
+      "page": 4,
       "x": 382,
       "y": 522,
       "width": 96,
@@ -20743,7 +20879,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_13.p128",
-      "page": 3,
+      "page": 4,
       "x": 482,
       "y": 522,
       "width": 128,
@@ -20769,7 +20905,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_13.p256",
-      "page": 3,
+      "page": 4,
       "x": 614,
       "y": 522,
       "width": 256,
@@ -20795,7 +20931,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_13.p48",
-      "page": 3,
+      "page": 4,
       "x": 874,
       "y": 522,
       "width": 48,
@@ -20821,7 +20957,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_13.p64",
-      "page": 3,
+      "page": 4,
       "x": 926,
       "y": 522,
       "width": 64,
@@ -20847,7 +20983,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_13.p96",
-      "page": 3,
+      "page": 4,
       "x": 2,
       "y": 782,
       "width": 96,
@@ -20873,7 +21009,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_2.p128",
-      "page": 3,
+      "page": 4,
       "x": 102,
       "y": 782,
       "width": 128,
@@ -20899,7 +21035,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_2.p256",
-      "page": 4,
+      "page": 5,
       "x": 2,
       "y": 2,
       "width": 256,
@@ -20925,7 +21061,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_2.p48",
-      "page": 4,
+      "page": 5,
       "x": 262,
       "y": 2,
       "width": 48,
@@ -20951,7 +21087,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_2.p64",
-      "page": 4,
+      "page": 5,
       "x": 314,
       "y": 2,
       "width": 64,
@@ -20977,7 +21113,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_2.p96",
-      "page": 4,
+      "page": 5,
       "x": 382,
       "y": 2,
       "width": 96,
@@ -21003,7 +21139,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_3.p128",
-      "page": 4,
+      "page": 5,
       "x": 482,
       "y": 2,
       "width": 128,
@@ -21029,7 +21165,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_3.p256",
-      "page": 4,
+      "page": 5,
       "x": 614,
       "y": 2,
       "width": 256,
@@ -21055,7 +21191,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_3.p48",
-      "page": 4,
+      "page": 5,
       "x": 874,
       "y": 2,
       "width": 48,
@@ -21081,7 +21217,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_3.p64",
-      "page": 4,
+      "page": 5,
       "x": 926,
       "y": 2,
       "width": 64,
@@ -21107,7 +21243,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_3.p96",
-      "page": 4,
+      "page": 5,
       "x": 2,
       "y": 262,
       "width": 96,
@@ -21133,7 +21269,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_4.p128",
-      "page": 4,
+      "page": 5,
       "x": 102,
       "y": 262,
       "width": 128,
@@ -21159,7 +21295,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_4.p256",
-      "page": 4,
+      "page": 5,
       "x": 234,
       "y": 262,
       "width": 256,
@@ -21185,7 +21321,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_4.p48",
-      "page": 4,
+      "page": 5,
       "x": 494,
       "y": 262,
       "width": 48,
@@ -21211,7 +21347,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_4.p64",
-      "page": 4,
+      "page": 5,
       "x": 546,
       "y": 262,
       "width": 64,
@@ -21237,7 +21373,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_4.p96",
-      "page": 4,
+      "page": 5,
       "x": 614,
       "y": 262,
       "width": 96,
@@ -21263,7 +21399,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_5.p128",
-      "page": 4,
+      "page": 5,
       "x": 714,
       "y": 262,
       "width": 128,
@@ -21289,7 +21425,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_5.p256",
-      "page": 4,
+      "page": 5,
       "x": 2,
       "y": 522,
       "width": 256,
@@ -21315,7 +21451,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_5.p48",
-      "page": 4,
+      "page": 5,
       "x": 262,
       "y": 522,
       "width": 48,
@@ -21341,7 +21477,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_5.p64",
-      "page": 4,
+      "page": 5,
       "x": 314,
       "y": 522,
       "width": 64,
@@ -21367,7 +21503,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_5.p96",
-      "page": 4,
+      "page": 5,
       "x": 382,
       "y": 522,
       "width": 96,
@@ -21393,7 +21529,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_6.p128",
-      "page": 4,
+      "page": 5,
       "x": 482,
       "y": 522,
       "width": 128,
@@ -21419,7 +21555,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_6.p256",
-      "page": 4,
+      "page": 5,
       "x": 614,
       "y": 522,
       "width": 256,
@@ -21445,7 +21581,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_6.p48",
-      "page": 4,
+      "page": 5,
       "x": 874,
       "y": 522,
       "width": 48,
@@ -21471,7 +21607,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_6.p64",
-      "page": 4,
+      "page": 5,
       "x": 926,
       "y": 522,
       "width": 64,
@@ -21497,7 +21633,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_6.p96",
-      "page": 4,
+      "page": 5,
       "x": 2,
       "y": 782,
       "width": 96,
@@ -21523,7 +21659,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_7.p128",
-      "page": 4,
+      "page": 5,
       "x": 102,
       "y": 782,
       "width": 128,
@@ -21549,7 +21685,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_7.p256",
-      "page": 5,
+      "page": 6,
       "x": 2,
       "y": 2,
       "width": 256,
@@ -21575,7 +21711,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_7.p48",
-      "page": 5,
+      "page": 6,
       "x": 262,
       "y": 2,
       "width": 48,
@@ -21601,7 +21737,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_7.p64",
-      "page": 5,
+      "page": 6,
       "x": 314,
       "y": 2,
       "width": 64,
@@ -21627,7 +21763,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_7.p96",
-      "page": 5,
+      "page": 6,
       "x": 382,
       "y": 2,
       "width": 96,
@@ -21653,7 +21789,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_8.p128",
-      "page": 5,
+      "page": 6,
       "x": 482,
       "y": 2,
       "width": 128,
@@ -21679,7 +21815,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_8.p256",
-      "page": 5,
+      "page": 6,
       "x": 614,
       "y": 2,
       "width": 256,
@@ -21705,7 +21841,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_8.p48",
-      "page": 5,
+      "page": 6,
       "x": 874,
       "y": 2,
       "width": 48,
@@ -21731,7 +21867,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_8.p64",
-      "page": 5,
+      "page": 6,
       "x": 926,
       "y": 2,
       "width": 64,
@@ -21757,7 +21893,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_8.p96",
-      "page": 5,
+      "page": 6,
       "x": 2,
       "y": 262,
       "width": 96,
@@ -21783,7 +21919,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_9.p128",
-      "page": 5,
+      "page": 6,
       "x": 102,
       "y": 262,
       "width": 128,
@@ -21809,7 +21945,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_9.p256",
-      "page": 5,
+      "page": 6,
       "x": 234,
       "y": 262,
       "width": 256,
@@ -21835,7 +21971,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_9.p48",
-      "page": 5,
+      "page": 6,
       "x": 494,
       "y": 262,
       "width": 48,
@@ -21861,7 +21997,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_9.p64",
-      "page": 5,
+      "page": 6,
       "x": 546,
       "y": 262,
       "width": 64,
@@ -21887,7 +22023,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_9.p96",
-      "page": 5,
+      "page": 6,
       "x": 614,
       "y": 262,
       "width": 96,
@@ -21913,7 +22049,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_1.p128",
-      "page": 5,
+      "page": 6,
       "x": 714,
       "y": 262,
       "width": 128,
@@ -21939,7 +22075,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_1.p256",
-      "page": 5,
+      "page": 6,
       "x": 2,
       "y": 522,
       "width": 256,
@@ -21965,7 +22101,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_1.p48",
-      "page": 5,
+      "page": 6,
       "x": 262,
       "y": 522,
       "width": 48,
@@ -21991,7 +22127,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_1.p64",
-      "page": 5,
+      "page": 6,
       "x": 314,
       "y": 522,
       "width": 64,
@@ -22017,7 +22153,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_1.p96",
-      "page": 5,
+      "page": 6,
       "x": 382,
       "y": 522,
       "width": 96,
@@ -22043,7 +22179,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_2.p128",
-      "page": 5,
+      "page": 6,
       "x": 482,
       "y": 522,
       "width": 128,
@@ -22069,7 +22205,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_2.p256",
-      "page": 5,
+      "page": 6,
       "x": 614,
       "y": 522,
       "width": 256,
@@ -22095,7 +22231,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_2.p48",
-      "page": 5,
+      "page": 6,
       "x": 874,
       "y": 522,
       "width": 48,
@@ -22121,7 +22257,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_2.p64",
-      "page": 5,
+      "page": 6,
       "x": 926,
       "y": 522,
       "width": 64,
@@ -22147,7 +22283,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_2.p96",
-      "page": 5,
+      "page": 6,
       "x": 2,
       "y": 782,
       "width": 96,
@@ -22173,7 +22309,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_3.p128",
-      "page": 5,
+      "page": 6,
       "x": 102,
       "y": 782,
       "width": 128,
@@ -22199,7 +22335,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_3.p256",
-      "page": 6,
+      "page": 7,
       "x": 2,
       "y": 2,
       "width": 256,
@@ -22225,7 +22361,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_3.p48",
-      "page": 6,
+      "page": 7,
       "x": 262,
       "y": 2,
       "width": 48,
@@ -22251,7 +22387,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_3.p64",
-      "page": 6,
+      "page": 7,
       "x": 314,
       "y": 2,
       "width": 64,
@@ -22277,7 +22413,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_3.p96",
-      "page": 6,
+      "page": 7,
       "x": 382,
       "y": 2,
       "width": 96,
@@ -22303,7 +22439,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_4.p128",
-      "page": 6,
+      "page": 7,
       "x": 482,
       "y": 2,
       "width": 128,
@@ -22329,7 +22465,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_4.p256",
-      "page": 6,
+      "page": 7,
       "x": 614,
       "y": 2,
       "width": 256,
@@ -22355,7 +22491,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_4.p48",
-      "page": 6,
+      "page": 7,
       "x": 874,
       "y": 2,
       "width": 48,
@@ -22381,7 +22517,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_4.p64",
-      "page": 6,
+      "page": 7,
       "x": 926,
       "y": 2,
       "width": 64,
@@ -22407,7 +22543,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_4.p96",
-      "page": 6,
+      "page": 7,
       "x": 2,
       "y": 262,
       "width": 96,
@@ -22433,7 +22569,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_5.p128",
-      "page": 6,
+      "page": 7,
       "x": 102,
       "y": 262,
       "width": 128,
@@ -22459,7 +22595,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_5.p256",
-      "page": 6,
+      "page": 7,
       "x": 234,
       "y": 262,
       "width": 256,
@@ -22485,7 +22621,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_5.p48",
-      "page": 6,
+      "page": 7,
       "x": 494,
       "y": 262,
       "width": 48,
@@ -22511,7 +22647,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_5.p64",
-      "page": 6,
+      "page": 7,
       "x": 546,
       "y": 262,
       "width": 64,
@@ -22537,7 +22673,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_5.p96",
-      "page": 6,
+      "page": 7,
       "x": 614,
       "y": 262,
       "width": 96,
@@ -22563,7 +22699,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_6.p128",
-      "page": 6,
+      "page": 7,
       "x": 714,
       "y": 262,
       "width": 128,
@@ -22589,7 +22725,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_6.p256",
-      "page": 6,
+      "page": 7,
       "x": 2,
       "y": 522,
       "width": 256,
@@ -22615,7 +22751,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_6.p48",
-      "page": 6,
+      "page": 7,
       "x": 262,
       "y": 522,
       "width": 48,
@@ -22641,7 +22777,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_6.p64",
-      "page": 6,
+      "page": 7,
       "x": 314,
       "y": 522,
       "width": 64,
@@ -22667,7 +22803,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_6.p96",
-      "page": 6,
+      "page": 7,
       "x": 382,
       "y": 522,
       "width": 96,
@@ -22693,7 +22829,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_7.p128",
-      "page": 6,
+      "page": 7,
       "x": 482,
       "y": 522,
       "width": 128,
@@ -22719,7 +22855,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_7.p256",
-      "page": 6,
+      "page": 7,
       "x": 614,
       "y": 522,
       "width": 256,
@@ -22745,7 +22881,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_7.p48",
-      "page": 6,
+      "page": 7,
       "x": 874,
       "y": 522,
       "width": 48,
@@ -22771,7 +22907,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_7.p64",
-      "page": 6,
+      "page": 7,
       "x": 926,
       "y": 522,
       "width": 64,
@@ -22797,7 +22933,7 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_7.p96",
-      "page": 6,
+      "page": 7,
       "x": 2,
       "y": 782,
       "width": 96,

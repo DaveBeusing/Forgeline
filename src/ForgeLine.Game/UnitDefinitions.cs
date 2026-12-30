@@ -47,6 +47,7 @@ public static class UnitIds
     public static readonly UnitId FlakTank = new(20);
     public static readonly UnitId ReconTeam = new(21);
     public static readonly UnitId MarksmanTeam = new(22);
+    public static readonly UnitId PatrolVehicle = new(23);
 }
 
 [Flags]
@@ -181,6 +182,13 @@ public sealed record UnitDefinition
     /// <summary>How many squads the vehicle can carry.</summary>
     public int PassengerCapacity { get; init; }
 
+    /// <summary>
+    /// How fast squads inside fire compared with squads outside. 0 means that the vehicle is closed. Left out of the content
+    /// identity while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public float PassengerFire { get; init; }
+
     /// <summary>Material for new soldiers that the vehicle carries from the start. Its costs include it.</summary>
     public IReadOnlyList<UnitResourceCost> ReplacementStock { get; init; } = [];
 
@@ -251,6 +259,8 @@ public sealed record UnitDefinition
         }
 
         ArgumentOutOfRangeException.ThrowIfNegative(PassengerCapacity);
+        if (!(PassengerFire is >= 0 and <= 1) || PassengerFire > 0 && PassengerCapacity == 0)
+            throw new InvalidOperationException($"Unit '{Key}' lets passengers fire at an invalid speed, or has no room for them.");
         ArgumentNullException.ThrowIfNull(ReplacementStock);
         if (ReplacementStock.Any(item => !Costs.Any(cost => cost.ResourceId == item.ResourceId && cost.Quantity >= item.Quantity)))
             throw new InvalidOperationException($"Unit '{Key}' starts with material that its costs do not contain.");

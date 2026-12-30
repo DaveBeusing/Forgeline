@@ -29,6 +29,15 @@ public static partial class UnitPresentationCatalog
                 IdleSound = WorldAudioCue.VehiclesScoutIdleLoop, MoveSound = WorldAudioCue.VehiclesScoutMoveLoop,
                 Vehicle = new(1.70f, .34f, .0060f, .0060f, .085f, .006f, .16f, 1.2f)
             };
+        yield return Vehicle(UnitIds.PatrolVehicle, "patrol_vehicle", new Vector4(0.31f, 0.34f, 0.28f, 1.0f), 110, 320,
+            ["turret_pivot", "gun_pivot", "weapon_muzzle", "ramp"], turretPivot: new Vector3(0.0f, 0.4f, -0.01087f))
+            with
+            {
+                Icon = RtsUiIcon.UnitPatrol, ShortName = "PATROL", SelectionType = SelectionType.Scout,
+                ReadabilityScale = new Vector3(1.20f, 1.35f, 1.20f),
+                IdleSound = WorldAudioCue.VehiclesScoutIdleLoop, MoveSound = WorldAudioCue.VehiclesScoutMoveLoop,
+                Vehicle = new(1.90f, .32f, .0068f, .0070f, .095f, .004f, .18f, 1.0f)
+            };
         yield return Vehicle(UnitIds.MainBattleTank, "main_battle_tank", new Vector4(0.27f, 0.30f, 0.26f, 1.0f), 140, 380,
             ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor"], turretPivot: new Vector3(0.0f, 0.10f, 0.02f))
             with

@@ -2858,6 +2858,31 @@
       "sha256": "e01f630fe79df12c8a8caf1cef8d1cefd4cc130cf555dfc0d84fca9d6d5e97d9"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p16",
+      "source": "artwork/unit_role/patrol_vehicle_16.png",
+      "sha256": "467d9799abf45f4679c98067fdd4cbdc9185a2dd91676fe5617b9761d89fbccf"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p24",
+      "source": "artwork/unit_role/patrol_vehicle_24.png",
+      "sha256": "d55fb7127a86930e483d0d688b186097b9f82eae716fc45a159f6bccb08500d1"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p32",
+      "source": "artwork/unit_role/patrol_vehicle_32.png",
+      "sha256": "0e8801621506ef6d2472c24ffd6a2196fa82708c8ecb0b34c6a8e3134191d20e"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p48",
+      "source": "artwork/unit_role/patrol_vehicle_48.png",
+      "sha256": "f374981303cd484618def8a2c6af62bb20fbd2227c6d5c5ffb7126900191a774"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p64",
+      "source": "artwork/unit_role/patrol_vehicle_64.png",
+      "sha256": "dc11268d6e8fe8602886e7a54eaefc80d0f2af9752256f24b98ff01d3e55bb11"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p16",
       "source": "artwork/unit_role/reconnaissance_16.png",
       "sha256": "d4e20f8af3f5461c5c6fe5a0cb5bad5dc360452fe5918808bc5a09c65644fd3a"

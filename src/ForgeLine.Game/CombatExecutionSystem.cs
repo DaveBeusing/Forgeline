@@ -309,10 +309,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 continue;
             }
 
-            if (context.Entities.TryGetComponent(
-                    entity,
-                    out FirePolicyState firePolicy) &&
-                !firePolicy.Permits(target, FirePolicyRules.ClassOf(context.Entities, target)))
+            if (!FirePolicyRules.PolicyOf(context.Entities, entity).Permits(target, FirePolicyRules.ClassOf(context.Entities, target)))
             {
                 continue;
             }
@@ -437,7 +434,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                     state,
                     definition,
                     context.Tick,
-                    UnitExperienceRules.FactorsOf(context.Entities, entity).ReloadTime));
+                    UnitExperienceRules.FactorsOf(context.Entities, entity).ReloadTime,
+                    TransportRules.FireTime(context.Entities, entity)));
         }
     }
 
@@ -565,10 +563,13 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         in WeaponState state,
         WeaponDefinition definition,
         SimulationTick tick,
-        double reloadTime)
+        double reloadTime,
+        double fireTime = 1)
     {
+        reloadTime *= fireTime;
         // A gun that takes one round at a time reloads between its shots.
-        int interval = definition.MagazineSize == 1 ? UnitExperienceRules.ReloadTicks(definition.FireIntervalTicks, reloadTime) : definition.FireIntervalTicks;
+        int interval = definition.MagazineSize == 1 ? UnitExperienceRules.ReloadTicks(definition.FireIntervalTicks, reloadTime)
+            : fireTime == 1 ? definition.FireIntervalTicks : Math.Max(1, (int)Math.Round(definition.FireIntervalTicks * fireTime));
         int remainingMagazineShots =
             state.MagazineShotsRemaining - 1;
         SimulationTick nextFireTick =
