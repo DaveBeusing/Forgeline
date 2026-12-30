@@ -84,8 +84,8 @@ internal sealed class SceneryRemovals
             if (_marks.TryGetValue((chunk.X, chunk.Z), out GroundMarkChunk? seen) && ReferenceEquals(seen, chunk)) continue;
             _marks[(chunk.X, chunk.Z)] = chunk;
             foreach (ref readonly GroundMark mark in chunk.Marks)
-                if (mark.Kind == GroundMarkKind.Crater)
-                    Remove(new(new(mark.Position.X, mark.Position.Z), mark.RadiusMeters * CraterShare, mark.RadiusMeters * CraterShare, 0), crater: true);
+                for (int bowl = mark.Kind != GroundMarkKind.Crater ? -1 : mark.IsDouble ? 1 : 0; bowl >= 0; bowl--)
+                    Remove(new(mark.Bowl(bowl), mark.RadiusMeters * CraterShare, mark.RadiusMeters * CraterShare, 0), crater: true);
         }
         if (!ReferenceEquals(breaks, _breakSnapshot)) Break(breaks, snapshot);
         if (_gone.Count != before) { State = new(); ShadowState = new(); }
