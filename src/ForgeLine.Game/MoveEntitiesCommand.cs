@@ -126,7 +126,8 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
                 controllable.Owner != Issuer ||
                 controllable.Category ==
                     ControllableEntityCategory.Building ||
-                company is not null && !ProtectRules.CanProtect(context.Entities, entity, company))
+                company is not null && !ProtectRules.CanProtect(context.Entities, entity, company) ||
+                Shape is { Hunt: true } && !HuntSystem.CanHunt(context.Entities, entity))
             {
                 rejected++;
                 continue;
@@ -156,6 +157,10 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             if (Shape is { Transport: TransportOrder.Unload or TransportOrder.UnloadUnderSmoke } unload && context.Entities.HasComponent<TroopCarrier>(entity))
                 context.Entities.AddComponent(entity, new UnloadOrder(unload.Transport == TransportOrder.UnloadUnderSmoke, WorldTarget));
             TacticalCommandUtilities.RemoveIfPresent<ProtectOrder>(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<HuntOrder>(context, entity);
+
+            if (Shape is { Hunt: true })
+                context.Entities.AddComponent(entity, new HuntOrder(Issuer, WorldTarget, HuntSystem.PostOf(WorldTarget, accepted - 1)));
 
             if (company is not null)
             {
@@ -481,6 +486,7 @@ public sealed class StopMovementCommand : ISimulationCommand
 
             TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<ProtectOrder>(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<HuntOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<WithdrawOrder>(context, entity);
             TacticalCommandUtilities.ClearMovementIntent(
                 context,

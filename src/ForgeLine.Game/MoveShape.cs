@@ -51,7 +51,12 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public EntityId? Protect { get; init; }
 
+    /// <summary>The units look for light targets around the goal until they get another order.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Hunt { get; init; }
+
     public bool IsValid =>
+        (!Hunt || Protect is null && Enter is null && Transport == TransportOrder.None && !Reinforce && Clear is null && Work is null && !Reverse) &&
         (Protect is not { } unit || unit.IsValid && !HeadingRadians.HasValue && !Reverse) &&
         (!HeadingRadians.HasValue || float.IsFinite(HeadingRadians.Value)) &&
         float.IsFinite(WidthMeters) && WidthMeters is >= 0 and <= MaximumWidthMeters &&
