@@ -144,7 +144,7 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
                         b = new(text);
                         if (OperationsLayout.Row(data, view, i) is { } row)
                         {
-                            b.Append(row.Name); b.Append(": "); b.Append(HudText.State(row.Cause.Length > 0 ? row.Cause : row.Status));
+                            b.Append(HudText.Get(row.Name)); b.Append(": "); b.Append(HudText.State(row.Cause.Length > 0 ? row.Cause : row.Status));
                             if (row.QueueCount > 0) { b.Append(", "); b.Number(row.QueueCount, "0"); b.Append(" "); b.Append(HudText.Get(row.QueueCount == 1 ? "Ops.Job" : "Ops.Queue")); }
                         }
                         else b.Append(i == 0 ? HudText.Get("Ops.NoMatch") : "");

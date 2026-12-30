@@ -556,4 +556,27 @@
   <data name="OPS" xml:space="preserve"><value>Facilities</value></data>
   <data name="FOLD" xml:space="preserve"><value>Smaller</value></data>
   <data name="OPEN" xml:space="preserve"><value>Larger</value></data>
+  <data name="Ammunition Plant" xml:space="preserve"><value>Ammunition Plant</value></data>
+  <data name="Barracks" xml:space="preserve"><value>Barracks</value></data>
+  <data name="Barrier Wall" xml:space="preserve"><value>Barrier Wall</value></data>
+  <data name="Command Core" xml:space="preserve"><value>Command Core</value></data>
+  <data name="Electronics Fabricator" xml:space="preserve"><value>Electronics Fabricator</value></data>
+  <data name="Logistics Hub" xml:space="preserve"><value>Logistics Hub</value></data>
+  <data name="Power Plant" xml:space="preserve"><value>Power Plant</value></data>
+  <data name="Radar" xml:space="preserve"><value>Radar</value></data>
+  <data name="Mine / Extractor" xml:space="preserve"><value>Extractor</value></data>
+  <data name="Refinery" xml:space="preserve"><value>Refinery</value></data>
+  <data name="Smelter" xml:space="preserve"><value>Smelter</value></data>
+  <data name="Storage Depot" xml:space="preserve"><value>Storage Depot</value></data>
+  <data name="Supply Depot" xml:space="preserve"><value>Supply Depot</value></data>
+  <data name="Trench" xml:space="preserve"><value>Trench</value></data>
+  <data name="Vehicle Factory" xml:space="preserve"><value>Vehicle Factory</value></data>
+  <data name="Weapon Position" xml:space="preserve"><value>Weapon Position</value></data>
+  <data name="Cargo Truck" xml:space="preserve"><value>Cargo Truck</value></data>
+  <data name="Combat Engineer" xml:space="preserve"><value>Combat Engineer</value></data>
+  <data name="Main Battle Tank" xml:space="preserve"><value>Main Battle Tank</value></data>
+  <data name="Mobile Artillery" xml:space="preserve"><value>Mobile Artillery</value></data>
+  <data name="Rifle Squad" xml:space="preserve"><value>Rifle Squad</value></data>
+  <data name="Scout Vehicle" xml:space="preserve"><value>Scout Vehicle</value></data>
+  <data name="Supply Truck" xml:space="preserve"><value>Supply Truck</value></data>
 </root>

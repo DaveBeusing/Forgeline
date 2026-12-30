@@ -84,7 +84,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         TacticalTargetingView targeting = default,
         TimeSpan presentationTime = default,
         bool animateNotifications = false,
-        DebugDraw? gameplayOverlay = null)
+        DebugDraw? gameplayOverlay = null,
+        HudRect openPage = default)
     {
         ThrowIfDisposed();
         _text.Begin();
@@ -185,9 +186,12 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                             { W = NotificationSurfaceVisuals.BackgroundOpacity * opacity }, context.Width, context.Height);
                 }
         }
+        // At a large interface size an open page takes the place of the groups. Their number keys keep working.
+        HudRect groupBounds = layout.GroupOverviewBounds(combatGroups);
+        if (!groupBounds.Intersects(openPage))
         EmitCombatGroupOverview(
             combatGroups,
-            layout.GroupOverviewBounds(combatGroups),
+            groupBounds,
             layout.GroupOverviewScale,
             context.Width,
             context.Height);

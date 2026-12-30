@@ -138,7 +138,7 @@
   <data name="Ops.Causes" xml:space="preserve"><value>Gemeinsame Ursachen</value></data>
   <data name="Ops.Partial" xml:space="preserve"><value>Nicht alles ist aufgeführt</value></data>
   <data name="Ops.NoFlow" xml:space="preserve"><value>Noch keine Lieferung gemessen.</value></data>
-  <data name="Ops.NoFlowHint" xml:space="preserve"><value>Anlage wählen und diese Seite offen lassen.</value></data>
+  <data name="Ops.NoFlowHint" xml:space="preserve"><value>Anlage wählen, Seite offen lassen.</value></data>
   <data name="Ops.Delivered" xml:space="preserve"><value>Geliefert</value></data>
   <data name="Ops.PerSecond" xml:space="preserve"><value>pro Sekunde</value></data>
   <data name="Ops.LastSeconds" xml:space="preserve"><value>gemessen über</value></data>
@@ -172,7 +172,7 @@
   <data name="Ops.SelectHint" xml:space="preserve"><value>Anlage wählen, um ihren Bedarf zu sehen.</value></data>
   <data name="Ops.Unknown" xml:space="preserve"><value>unbekannt</value></data>
   <data name="CLOSE" xml:space="preserve"><value>Schließen</value></data>
-  <data name="FLOW &gt;" xml:space="preserve"><value>Lieferungen</value></data>
+  <data name="FLOW &gt;" xml:space="preserve"><value>Fracht</value></data>
   <data name="QUEUES &gt;" xml:space="preserve"><value>Aufträge</value></data>
   <data name="NOTIFICATIONS" xml:space="preserve"><value>Meldungen</value></data>
   <data name="FACILITIES" xml:space="preserve"><value>Anlagen</value></data>
@@ -556,4 +556,27 @@
   <data name="OPS" xml:space="preserve"><value>Anlagen</value></data>
   <data name="FOLD" xml:space="preserve"><value>Kleiner</value></data>
   <data name="OPEN" xml:space="preserve"><value>Größer</value></data>
+  <data name="Ammunition Plant" xml:space="preserve"><value>Munitionswerk</value></data>
+  <data name="Barracks" xml:space="preserve"><value>Kaserne</value></data>
+  <data name="Barrier Wall" xml:space="preserve"><value>Sperrmauer</value></data>
+  <data name="Command Core" xml:space="preserve"><value>Kommandozentrale</value></data>
+  <data name="Electronics Fabricator" xml:space="preserve"><value>Elektronikwerk</value></data>
+  <data name="Logistics Hub" xml:space="preserve"><value>Logistikzentrum</value></data>
+  <data name="Power Plant" xml:space="preserve"><value>Kraftwerk</value></data>
+  <data name="Radar" xml:space="preserve"><value>Radar</value></data>
+  <data name="Mine / Extractor" xml:space="preserve"><value>Förderanlage</value></data>
+  <data name="Refinery" xml:space="preserve"><value>Raffinerie</value></data>
+  <data name="Smelter" xml:space="preserve"><value>Hüttenwerk</value></data>
+  <data name="Storage Depot" xml:space="preserve"><value>Lager</value></data>
+  <data name="Supply Depot" xml:space="preserve"><value>Versorgungslager</value></data>
+  <data name="Trench" xml:space="preserve"><value>Schützengraben</value></data>
+  <data name="Vehicle Factory" xml:space="preserve"><value>Fahrzeugwerk</value></data>
+  <data name="Weapon Position" xml:space="preserve"><value>Geschützstellung</value></data>
+  <data name="Cargo Truck" xml:space="preserve"><value>Lastwagen</value></data>
+  <data name="Combat Engineer" xml:space="preserve"><value>Pioniere</value></data>
+  <data name="Main Battle Tank" xml:space="preserve"><value>Kampfpanzer</value></data>
+  <data name="Mobile Artillery" xml:space="preserve"><value>Panzerhaubitze</value></data>
+  <data name="Rifle Squad" xml:space="preserve"><value>Schützengruppe</value></data>
+  <data name="Scout Vehicle" xml:space="preserve"><value>Spähfahrzeug</value></data>
+  <data name="Supply Truck" xml:space="preserve"><value>Versorgungswagen</value></data>
 </root>

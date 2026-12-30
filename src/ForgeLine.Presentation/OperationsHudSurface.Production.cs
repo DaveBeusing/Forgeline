@@ -37,7 +37,7 @@ internal sealed partial class OperationsHudSurface
             {
                 b.Append(HudText.Get(RoleLabel(factory.Capabilities))); b.Append(" "); b.Number(factory.Entity.Index, "0"); b.Append(": ");
                 if (factory.Orders.Count > 0)
-                { b.Append(factory.Orders[0].Name); b.Append(" "); b.Number(factory.Progress * 100, "0"); b.Append("%"); }
+                { b.Append(HudText.Get(factory.Orders[0].Name)); b.Append(" "); b.Number(factory.Progress * 100, "0"); b.Append("%"); }
                 else b.Append(HudText.Get("IDLE"));
                 if (factory.QueueCount > 1) { b.Append(", "); b.Number(factory.QueueCount,"0"); b.Append(" "); b.Append(HudText.Get("Prod.Jobs")); }
             }
@@ -69,8 +69,8 @@ internal sealed partial class OperationsHudSurface
         }
         else
         {
-            b = new(text); if (order is null) b.Append(selected.Name);
-            if (order is not null) { b.Append(order.Name); b.Append(", "); b.Word("Prod.Priority"); b.Append(HudText.Get(PriorityLabel(order.Priority))); }
+            b = new(text); if (order is null) b.Append(HudText.Get(selected.Name));
+            if (order is not null) { b.Append(HudText.Get(order.Name)); b.Append(", "); b.Word("Prod.Priority"); b.Append(HudText.Get(PriorityLabel(order.Priority))); }
             ProductionLine(panel, 234, b.Written, true);
             b = new(text); b.Append(HudText.Get(selected.BlockReason == UnitProductionBlockReason.None ? StatusLabel(selected.Status) : BlockLabel(selected.BlockReason)));
             if (order?.Paused == true) { b.Append(", "); b.Append(HudText.Get("Prod.OrderPaused")); }

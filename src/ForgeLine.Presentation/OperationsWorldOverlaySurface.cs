@@ -115,7 +115,7 @@ internal sealed class OperationsWorldOverlaySurface : IGameplayHudSurface
             if (crowded) continue;
             _labels[labelCount++] = bounds;
             Quad(bounds, new(.035f, .05f, .055f, .87f));
-            _text.Add(marker.Facility?.Name ?? HudText.Get("Mark.Place"), bounds.X + 5 * scale, bounds.Y + 3 * scale,
+            _text.Add(HudText.Get(marker.Facility?.Name ?? "Mark.Place"), bounds.X + 5 * scale, bounds.Y + 3 * scale,
                 13 * scale, color, _width, _height, bounds.Width - 10 * scale, bold: true);
             int count = Caption(marker, context.Snapshot.Operations, caption);
             _text.Add(caption[..count], bounds.X + 5 * scale, bounds.Y + 22 * scale,

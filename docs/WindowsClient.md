@@ -237,8 +237,9 @@ The following gameplay keys are defaults; command cards and help show the active
 The player-facing HUD is rendered through the existing lightweight overlay path but is independent from the Shift + F1 development metrics toggle.
 
 Detailed statistics remain on Shift+F1 and F2 remains world diagnostics.
-The shared version 4 layout publishes the right resource strip, notifications
-immediately below it, minimap and left guidance/group/Operations column. It has
+The shared version 5 layout publishes the status strip across the full width, page keys
+at the left edge, warnings at the upper right, minimap, groups and the column for pages
+and guidance ([command station](GraphicalBattlefieldHud.md#command-station)). It has
 no rectangular command dock or selection inspector. Selection release opens
 single/group action rings; B/P/U/L/Y/K/H retain their defaults and can be rebound.
 Global actions without selection use the same shortcuts. The existing tooltip

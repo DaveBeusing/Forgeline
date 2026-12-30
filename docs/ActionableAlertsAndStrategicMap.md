@@ -5,6 +5,7 @@
 <details>
 <summary>On this page</summary>
 
+- [Warning panel](#warning-panel)
 - [Current interactive notification stack](#current-interactive-notification-stack)
 - [Current notification and context-hint presentation](#current-notification-and-context-hint-presentation)
 - [Strategic layers](#strategic-layers)
@@ -19,6 +20,18 @@
 - [Air attack warning](#air-attack-warning)
 
 </details>
+
+## Warning panel
+
+The reports form one panel with a title. This section describes the current behaviour; where the sections below differ in names or looks, this one applies.
+
+- **Three levels**: warning (red square) for what is lost without action, caution (yellow triangle) for what is slowed down, advice (white ring) for what is good to know. A refused order is a caution.
+- **Order**: command core destroyed, under attack, damaged, supplies critical, refused order, air attack, sector, production, cargo fleet, power, accepted order, work completed. The first report always has the highest level. At most three are visible, and one line counts the rest and names a warning among them.
+- **Acknowledge**: a click on the title or N marks all current reports as seen. Opening a report or its place does the same for this one. If the condition lasts, it asks again after 60 seconds of match time. A new condition asks at once.
+- **Attention**: while a warning is not acknowledged, the title is red and the row flashes three times per second. With reduced motion both stay lit. Cautions and advice never flash.
+- **Row**: title, then level and number of affected units or facilities. Show jumps to the place, and a click on the text opens the details below.
+
+`NextAlert` still jumps from place to place, and `AcknowledgeAlerts` can be rebound in the settings.
 
 ## Current interactive notification stack
 

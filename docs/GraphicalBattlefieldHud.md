@@ -2,8 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-The player HUD contains the right-aligned resource/power strip, notifications,
-minimap, guidance, assigned-group overview, Operations and the existing single/group
+The player HUD contains the status strip, page keys, warnings, minimap, guidance, assigned-group overview, Operations and the existing single/group
 action rings. The rectangular ActionBar/Action Dock, global mode bar, contextual
 command band and SelectionPanel/selection inspector have been removed from
 render composition, pointer capture and layout. They have no hidden hit targets
@@ -20,6 +19,7 @@ remain world input. Central outside dismissal preserves the original world gestu
 <details>
 <summary>On this page</summary>
 
+- [Command station](#command-station)
 - [Selection and result information](#selection-and-result-information)
 - [Shared responsive layout](#shared-responsive-layout)
 - [Rendering and asset ownership](#rendering-and-asset-ownership)
@@ -28,6 +28,29 @@ remain world input. Central outside dismissal preserves the original world gestu
 - [Subsequent tactical integration](#subsequent-tactical-integration)
 
 </details>
+
+## Command station
+
+![Before and after](evidence/command-station/before-after.png)
+
+Every kind of information has a fixed place, as at the crew station of a vehicle. [German](evidence/command-station/german.png), [200 % size](evidence/command-station/german-200-percent.png), [reduced view](evidence/command-station/reduced.png).
+
+| Place | Content | Input |
+| :--- | :--- | :--- |
+| Status strip, top | Time, seven resources with trend, energy, units without supplies, goal | Click opens Operations, as before |
+| Page keys, left edge | Production, Supply, Facilities, Reports | Click opens a page, a second click closes it |
+| Warnings, upper right | See [warning panel](ActionableAlertsAndStrategicMap.md#warning-panel) | Show, details, acknowledge |
+| Game speed, top centre | Four steps | As before |
+| Groups, lower left | Assigned groups with condition, fuel and ammunition | As before |
+| Minimap, lower right | Map and layers | As before |
+
+- **Trends** compare the visible amounts over the last ten seconds. A resource gets the caution mark when it is empty or will be within 60 seconds.
+- **Goal** shows only what the own side knows about the enemy command core: not found, found, or its condition while it is in sight.
+- **Views**: Z changes to the reduced view with warnings and the fields that need attention. V hides every panel and map symbol; selection marks, orders and the action ring stay. The same key brings everything back, and a line names it for four seconds. Building and the end of a match switch back to the full interface. All three keys can be rebound; a saved binding that already uses one keeps it.
+- **Coverage**: at most 22 % at 1920 × 1080 with all warnings and groups and no open page. The strip takes at most 15 % of the height and changes to two rows on narrow screens and large sizes. At large sizes an open page covers the groups.
+- **Words**: `HudText` turns the fixed labels of the read models into words for the player, in English and German, from `HudText.resx` and `HudText.de.resx`. A label without its own entry is read part by part. A test fails if a label of the read models has no words or if an internal term appears.
+
+Tooltips, action rings and the first steps are still in English and get their new form with the issues for the crew display and the action rings.
 
 ## Selection and result information
 
@@ -48,17 +71,17 @@ the existing authoritative feedback lifetime; intent is distinct from execution.
 
 ## Shared responsive layout
 
-`GameplayHudLayout.ContractVersion` is 4. Its published persistent bounds are
+`GameplayHudLayout.ContractVersion` is 5. Its published persistent bounds are
 `SafeArea`, `TopStatusBar`, `AlertStack`, `Minimap` and `SecondaryView`.
-Notifications begin one capped physical-pixel `Gap` below the resource strip and
+`PageKeyColumn`, `PageArea` and `GameSpeedBounds` follow from them, and `For(view)` removes what a view leaves out.
+Warnings begin one capped physical-pixel `Gap` below the status strip and
 fit above the minimap. Their bounds do not change with ring open/close state.
-Guidance uses the left top column; group overview and Operations entry use the
+Guidance and the open page use the column beside the page keys; group overview and Operations entry use the
 remaining left column. Operations owns its own panel/control geometry. The
 minimap retains its own map and selector geometry. Ring placement considers the
 remaining published obstacles and the actual translated onboarding panel/tab.
 
-Resource names, quantities and existing power state retain the 1064/640 design
-width density rules. All seven resources remain visible. DPI and UI scale are
+`ResourceStripLayout` divides the strip into fields for 1440 design units in one row or 760 in two rows. All seven resources remain visible. DPI and UI scale are
 resolved once; clients below 320 by 240 expose no input geometry. Resize, focus,
 session and layout changes invalidate retained gestures. Normal HUD has no
 FPS/SIM/TPS reservation; F2 and Shift+F1 remain unchanged diagnostics.

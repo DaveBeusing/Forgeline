@@ -71,6 +71,7 @@ dotnet test --solution ForgeLine.sln --configuration Release --no-build --max-pa
 | Build / industrial production / unit production | B / P / U |
 | Logistics / supply / combat / technology | L / Y / K / H |
 | Strategic overlays | F10 |
+| Acknowledge warnings / reduced view / hide interface | N / Z / V |
 | Statistics overlay | F1 |
 
 Settings supports gameplay rebinding and conflict checks. See [camera and input](docs/CameraAndInput.md).

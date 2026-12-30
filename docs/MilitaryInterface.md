@@ -66,7 +66,7 @@ All sizes are given for 1920 × 1080 and grow with the interface scale.
 | Map | lower right, 280 wide |
 | Selected unit or building | bottom centre, 880 × 178 |
 | Groups | lower left, 440 wide |
-| Covered part of the picture | at most 22 %, with a selection |
+| Covered part of the picture | at most 22 % at 1920 × 1080, without an open page |
 
 The middle of the picture stays free. A panel that opens on demand uses the left side and does not move the others.
 
@@ -159,11 +159,13 @@ A new type needs a line there, otherwise `MapSymbolTests` fails. Signs for machi
 
 | Level | Mark | Meaning | Behaviour |
 | :--- | :--- | :--- | :--- |
-| Warning | red square | Act now, or something is lost | On top, tinted field, may flash 3 to 5 times per second until acknowledged |
+| Warning | red square | Act now, or something is lost | On top, tinted field, flashes 3 times per second until acknowledged |
 | Caution | yellow triangle | Something is slowed down | Steady |
 | Advice | white ring | Good to know | Steady, leaves by itself |
 
 Each entry names the problem in one line and the place in a second one. At most three are visible, the most important one first. Nothing flashes when reduced motion is on. The titles are 15 pixels high and smaller than the standard asks for warnings, because the picture must stay free; mark, field and sound make up for it.
+
+The [command station](GraphicalBattlefieldHud.md#command-station) and the [warning panel](ActionableAlertsAndStrategicMap.md#warning-panel) follow these rules in the game.
 
 ## Motion and sound
 
