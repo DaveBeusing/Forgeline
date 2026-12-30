@@ -22,7 +22,7 @@ public readonly record struct CarrierView(EntityId Vehicle, Vector3 Position, fl
 public sealed record TransportSnapshot(IReadOnlyList<CarrierView> Carriers, string Summary)
 {
     private const float PickMeters = 4;
-    private static readonly Vector4 Color = new(.45f, .92f, .68f, .95f), FullColor = new(.95f, .8f, .4f, .95f);
+    private static readonly Vector4 Color = ForgeLineUiPalette.Ready with { W = .95f }, FullColor = ForgeLineUiPalette.Warning with { W = .95f };
     public static TransportSnapshot Empty { get; } = new([], "");
 
     internal static TransportSnapshot Capture(EntityRegistry entities, PlayerId player, IReadOnlyList<EntityId> selected)
