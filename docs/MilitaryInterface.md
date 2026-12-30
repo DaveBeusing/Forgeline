@@ -64,7 +64,7 @@ All sizes are given for 1920 × 1080 and grow with the interface scale.
 | Page keys | left edge, 176 × 36 each |
 | Warnings | upper right, 380 wide |
 | Map | lower right, 280 wide |
-| Selected unit or building | bottom centre, 880 × 178 |
+| Selected unit or building | bottom centre, 780 × 154 |
 | Groups | lower left, 440 wide |
 | Covered part of the picture | at most 22 % at 1920 × 1080, without an open page |
 
@@ -165,7 +165,7 @@ A new type needs a line there, otherwise `MapSymbolTests` fails. Signs for machi
 
 Each entry names the problem in one line and the place in a second one. At most three are visible, the most important one first. Nothing flashes when reduced motion is on. The titles are 15 pixels high and smaller than the standard asks for warnings, because the picture must stay free; mark, field and sound make up for it.
 
-The [command station](GraphicalBattlefieldHud.md#command-station) and the [warning panel](ActionableAlertsAndStrategicMap.md#warning-panel) follow these rules in the game.
+The [command station](GraphicalBattlefieldHud.md#command-station), the [crew display](GraphicalBattlefieldHud.md#crew-display) and the [warning panel](ActionableAlertsAndStrategicMap.md#warning-panel) follow these rules in the game.
 
 ## Motion and sound
 

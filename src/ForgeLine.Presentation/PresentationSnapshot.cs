@@ -164,6 +164,9 @@ public sealed class PresentationSnapshot
     /// <summary>The selected own units that have a rank.</summary>
     public RankSnapshot Ranks { get; init; } = RankSnapshot.Empty;
 
+    /// <summary>The single selected own unit or building, as its crew sees it.</summary>
+    public CrewDetail? Crew { get; init; }
+
     /// <summary>Wire and mines that the player knows, and the engineers that clear them.</summary>
     public ObstacleSnapshot Obstacles { get; init; } = ObstacleSnapshot.Empty;
 

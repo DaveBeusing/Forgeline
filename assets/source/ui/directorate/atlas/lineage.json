@@ -418,6 +418,11 @@
       "sha256": "70c63ecaa6fffd6ab470130fd034865e6d57bf09e8f0d8edc3bee54a27d05d86"
     },
     {
+      "id": "ui.symbol.directorate.soldier.p64",
+      "source": "symbols/soldier_64.png",
+      "sha256": "91cb997012ed9b5b833eecd5f3ff7aca6434509478581ad3faf6736b2bca26e5"
+    },
+    {
       "id": "ui.symbol.directorate.structure.p64",
       "source": "symbols/structure_64.png",
       "sha256": "9f59c53d38553c43fa0b1c650cc12e59f650a94d4792dd4d8d94bec23b2120de"
@@ -651,6 +656,11 @@
       "id": "ui.symbol.directorate.sign_vehicle_production.p48",
       "source": "symbols/sign_vehicle_production_48.png",
       "sha256": "a9453e6e84b94d36ebf99380962164448facbc47c69a7afdf89d6384bc72dc47"
+    },
+    {
+      "id": "ui.symbol.directorate.soldier.p48",
+      "source": "symbols/soldier_48.png",
+      "sha256": "ebc54e782680a248f17f675e62d7335d1e89099e2c6f14a47980255c25f6c0c0"
     },
     {
       "id": "ui.symbol.directorate.structure.p48",
@@ -888,6 +898,11 @@
       "sha256": "610a4606713d52ef96a807c69462d02189173d9e14ac88e2b2d9f9959a03fde3"
     },
     {
+      "id": "ui.symbol.directorate.soldier.p32",
+      "source": "symbols/soldier_32.png",
+      "sha256": "aed4e0304ce5a62ca6606404ba030cd9e853f72dd9bbd99bad4df46bbb24121f"
+    },
+    {
       "id": "ui.symbol.directorate.structure.p32",
       "source": "symbols/structure_32.png",
       "sha256": "43c801ef38cbcd02e594979d8fe2189f5dc301f052cd583c85b7a5cb41fe4303"
@@ -1121,6 +1136,11 @@
       "id": "ui.symbol.directorate.sign_vehicle_production.p24",
       "source": "symbols/sign_vehicle_production_24.png",
       "sha256": "266aa6fdcd1132c941394799593df8cc04af8c35444240b0de17a39108ee3e53"
+    },
+    {
+      "id": "ui.symbol.directorate.soldier.p24",
+      "source": "symbols/soldier_24.png",
+      "sha256": "606578a1487d75f6b666fee91c4e09c924698aa85783c86de3e526cb7846b59d"
     },
     {
       "id": "ui.symbol.directorate.structure.p24",
@@ -1361,6 +1381,11 @@
       "id": "ui.symbol.directorate.sign_vehicle_production.p16",
       "source": "symbols/sign_vehicle_production_16.png",
       "sha256": "5bb4cbfeee3cfe9fe4e7d552731bb3840e5ebb62e505f5758a15210e1d4de819"
+    },
+    {
+      "id": "ui.symbol.directorate.soldier.p16",
+      "source": "symbols/soldier_16.png",
+      "sha256": "dd3a5e5c57a0b134c29f0cc750b93acf9b49174b06188527b79ba74ee315ec8c"
     },
     {
       "id": "ui.symbol.directorate.structure.p16",
@@ -5486,6 +5511,161 @@
       "id": "ui.artwork.directorate.portrait.unit_7.p96",
       "source": "artwork/portrait/unit_7_96.png",
       "sha256": "fb33b708eee5c76c74a2bf2800e8e0d4da9196429eda1de3810aaa5261553115"
+    },
+    {
+      "id": "ui.plan.directorate.building.aid_station",
+      "source": "plans/building_aid_station.png",
+      "sha256": "cec76ae31b250e6e65a28cc0e1d106afbe6f505293e741e663b91b403811a1a7"
+    },
+    {
+      "id": "ui.plan.directorate.building.ammunition_plant",
+      "source": "plans/building_ammunition_plant.png",
+      "sha256": "4715aac4ee9c73ea2f6cdf53c720b716f443d23427efcb17376146c372bc842e"
+    },
+    {
+      "id": "ui.plan.directorate.building.barbed_wire",
+      "source": "plans/building_barbed_wire.png",
+      "sha256": "4cff0316a2d4363def75d08b07d0f521b0522522cf1eb074f9ddc1692fd3dfba"
+    },
+    {
+      "id": "ui.plan.directorate.building.barracks",
+      "source": "plans/building_barracks.png",
+      "sha256": "3301685355c143784c6004e72b0a6c33b2f0123f4d393c4d7a4336ad07dbf9cb"
+    },
+    {
+      "id": "ui.plan.directorate.building.barrier_wall",
+      "source": "plans/building_barrier_wall.png",
+      "sha256": "2f38a3fa827db87c914259ea5f4f484f60b5c568860680a5fb6317d501838558"
+    },
+    {
+      "id": "ui.plan.directorate.building.bunker",
+      "source": "plans/building_bunker.png",
+      "sha256": "8bdc7843f6c6ac9eaf0227006f7629f5c87c109a53369fd41cb8e0e96105d0d4"
+    },
+    {
+      "id": "ui.plan.directorate.building.command_core",
+      "source": "plans/building_command_core.png",
+      "sha256": "0b145ef930651ca217b7f167be1777963e34bb5dc3313ec45df3828262ddaf67"
+    },
+    {
+      "id": "ui.plan.directorate.building.electronics_plant",
+      "source": "plans/building_electronics_plant.png",
+      "sha256": "35f3b42e5bd0c7ac38b1c1650c9404644db991cde9152c33c571b100e11b9f7e"
+    },
+    {
+      "id": "ui.plan.directorate.building.extractor",
+      "source": "plans/building_extractor.png",
+      "sha256": "4c20c95d7542ed94e0143880714ce2a4305fd69549b61f35f51c9212310a1ce0"
+    },
+    {
+      "id": "ui.plan.directorate.building.fuel_refinery",
+      "source": "plans/building_fuel_refinery.png",
+      "sha256": "3f49fdf4a40e73185ebb4c21925209cc78bec968583fd996d55c9fab58d782a5"
+    },
+    {
+      "id": "ui.plan.directorate.building.logistics_hub",
+      "source": "plans/building_logistics_hub.png",
+      "sha256": "b924127e5b70dd926b4c2bdce29151eee175dcab97e716929c3a4c5f88e11ff6"
+    },
+    {
+      "id": "ui.plan.directorate.building.minefield",
+      "source": "plans/building_minefield.png",
+      "sha256": "c5bf500b59d99aa86ae0e64669c4141bbf7682b60c74c8954901ce35da153a24"
+    },
+    {
+      "id": "ui.plan.directorate.building.power_plant",
+      "source": "plans/building_power_plant.png",
+      "sha256": "f63c139a020d78703e1d3679d644588e2915ff6f11a2560d4177c6ab05e0c8dd"
+    },
+    {
+      "id": "ui.plan.directorate.building.radar",
+      "source": "plans/building_radar.png",
+      "sha256": "86a5c4d9bc779913961e8b582384e87a4236ac7ef0a0a05406f6d64e1e5cc91b"
+    },
+    {
+      "id": "ui.plan.directorate.building.smelter",
+      "source": "plans/building_smelter.png",
+      "sha256": "b7db986a94c0564651434201c120cd73a84e4560652fa8c4afd36b5443d25919"
+    },
+    {
+      "id": "ui.plan.directorate.building.storage_depot",
+      "source": "plans/building_storage_depot.png",
+      "sha256": "29dea753af2e516fe5c72653879875638c56b4b159121b453c7133d447889f1c"
+    },
+    {
+      "id": "ui.plan.directorate.building.supply_depot",
+      "source": "plans/building_supply_depot.png",
+      "sha256": "6e8998d4efe76721ce3d1f2e6713d362db32aa8ddb378959713fe1eeba8a61f6"
+    },
+    {
+      "id": "ui.plan.directorate.building.tank_traps",
+      "source": "plans/building_tank_traps.png",
+      "sha256": "11401b45a1357c6ad5b2f5b00d1ba3b72134b08448669c1971c06848fb2557e5"
+    },
+    {
+      "id": "ui.plan.directorate.building.trench",
+      "source": "plans/building_trench.png",
+      "sha256": "99761c125b8f25c06e1872198446cd8d9dc8a25a78b16f97a7e7845427e1ddf8"
+    },
+    {
+      "id": "ui.plan.directorate.building.vehicle_factory",
+      "source": "plans/building_vehicle_factory.png",
+      "sha256": "47d17887ebb277d90393d56ee991104c8ad5a466cf701b8fc78c7ab037616911"
+    },
+    {
+      "id": "ui.plan.directorate.building.weapon_position",
+      "source": "plans/building_weapon_position.png",
+      "sha256": "ccc6ac04beb2ea97268797dbb20c2f2ab0b747cee29f004db9395c3455e64846"
+    },
+    {
+      "id": "ui.plan.directorate.unit.cargo_truck",
+      "source": "plans/unit_cargo_truck.png",
+      "sha256": "2e145023d8032e6ea97c94ec85cfdff0cece1eddd82cf7d1b0f41165f2db0a08"
+    },
+    {
+      "id": "ui.plan.directorate.unit.infantry_fighting_vehicle",
+      "source": "plans/unit_infantry_fighting_vehicle.png",
+      "sha256": "9fa3f981bdb31cdd14f6f3234ebf21e0770c623eb3bfb0a662ec356a49492986"
+    },
+    {
+      "id": "ui.plan.directorate.unit.infantry_fighting_vehicle.turret",
+      "source": "plans/unit_infantry_fighting_vehicle_turret.png",
+      "sha256": "678829c5368417524c006145f48dc68531978f532443e59a167e0349b378f104"
+    },
+    {
+      "id": "ui.plan.directorate.unit.main_battle_tank",
+      "source": "plans/unit_main_battle_tank.png",
+      "sha256": "ff39d92fd6c2567ee98ce1fc0b7bb7a582b083f4a1e2e59770e05b3bd616356a"
+    },
+    {
+      "id": "ui.plan.directorate.unit.main_battle_tank.turret",
+      "source": "plans/unit_main_battle_tank_turret.png",
+      "sha256": "08b244e71e554e7c008253fcda170032cca3a4ff536413661084d4b792f0db6c"
+    },
+    {
+      "id": "ui.plan.directorate.unit.scout_vehicle",
+      "source": "plans/unit_scout_vehicle.png",
+      "sha256": "973b24c048d4d6c9b3c064f65d389d96cdafc7c876d3deef1e57e324fbdf9a01"
+    },
+    {
+      "id": "ui.plan.directorate.unit.scout_vehicle.turret",
+      "source": "plans/unit_scout_vehicle_turret.png",
+      "sha256": "bf76414e56c3c7389da6bcdf19e5c0038baeddfa5c5c9f97fe782f1b50f2fe06"
+    },
+    {
+      "id": "ui.plan.directorate.unit.self_propelled_artillery",
+      "source": "plans/unit_self_propelled_artillery.png",
+      "sha256": "dae7c5a9000e55f351223a895f6cf28bafc411778361eb0e83f3cc50583fee3a"
+    },
+    {
+      "id": "ui.plan.directorate.unit.self_propelled_artillery.turret",
+      "source": "plans/unit_self_propelled_artillery_turret.png",
+      "sha256": "05aff99cdbdf7c0eaadca3de0e1fd05444bc2557dfed8922a7a03b94425e1fd2"
+    },
+    {
+      "id": "ui.plan.directorate.unit.supply_truck",
+      "source": "plans/unit_supply_truck.png",
+      "sha256": "47581641e2b6acea2eec7d8d9e47afbe7967a001dc89378d4d55fa2feebedad2"
     }
   ]
 }

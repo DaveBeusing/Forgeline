@@ -17,13 +17,13 @@ def write(path, data):
 def main():
     OUT.mkdir(exist_ok=True)
     groups = {"core": [], "icons": [], "portraits": []}
-    for folder, catalog in [(BASE, "skin.catalog.json"), (BASE / "artwork", "artwork.catalog.json"), (BASE / "symbols", "symbols.catalog.json")]:
+    for folder, catalog in [(BASE, "skin.catalog.json"), (BASE / "artwork", "artwork.catalog.json"), (BASE / "symbols", "symbols.catalog.json"), (BASE / "plans", "plans.catalog.json")]:
         for sprite in json.loads((folder / catalog).read_text())["sprites"]:
             if sprite.get("availability", "runtime_required") != "runtime_required":
                 continue
             path = folder / sprite["file"]
             assert hashlib.sha256(path.read_bytes()).hexdigest() == sprite["sha256"]
-            group = "core" if folder.name != "artwork" else "portraits" if sprite["logicalRole"].startswith("portrait.") else "icons"
+            group = "core" if folder.name not in ("artwork", "plans") else "portraits" if folder.name == "plans" or sprite["logicalRole"].startswith("portrait.") else "icons"
             groups[group].append((sprite, path))
     pages, sprites, lineage = [], [], []
     for group, entries in groups.items():

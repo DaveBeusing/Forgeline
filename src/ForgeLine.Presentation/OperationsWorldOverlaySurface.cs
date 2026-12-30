@@ -44,7 +44,7 @@ internal sealed class OperationsWorldOverlaySurface : IGameplayHudSurface
         _overlay.Build(context);
         if (_overlay.Markers.IsEmpty && _overlay.Links.IsEmpty) return;
         float scale = Math.Clamp(context.Layout.Scale, .7f, 1.75f);
-        Span<HudRect> occupied = stackalloc HudRect[8];
+        Span<HudRect> occupied = stackalloc HudRect[9];
         RadialActionLayout.ResolveObstacles(occupied, context.Layout, context.PreAlphaUx.Onboarding,
             context.Operations, context.CombatGroups);
         var ring = context.ActionPanel.Ring.Geometry;

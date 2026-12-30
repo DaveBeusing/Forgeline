@@ -1090,7 +1090,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                                 runtimeMetrics: new RuntimeMetricsView(60, 20, RuntimeSimulationState.Running), showRuntimeMetrics: false);
                             return;
                         }
-                        var ringLayout = GameplayHudLayout.Create(context.Width, context.Height, current.Dpi, current.UiScale).For(current.InformationLayer.View);
+                        var ringLayout = GameplayHudLayout.Create(context.Width, context.Height, current.Dpi, current.UiScale).For(current.InformationLayer.View)
+                            .WithCrew(snapshot, current.InformationLayer.SelectedEntities, current.Operations);
                         if (current.InformationLayer.MinimapEnabled &&
                             !current.InformationLayer.MinimapBounds.IsEmpty &&
                             current.InformationLayer.MinimapBounds.X >= ringLayout.SafeArea.X &&
@@ -1098,7 +1099,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                             current.InformationLayer.MinimapBounds.Right <= ringLayout.SafeArea.Right &&
                             current.InformationLayer.MinimapBounds.Bottom <= ringLayout.SafeArea.Bottom)
                             ringLayout = ringLayout with { Minimap = current.InformationLayer.MinimapBounds };
-                        Span<HudRect> occupied = stackalloc HudRect[8];
+                        Span<HudRect> occupied = stackalloc HudRect[9];
                         RadialActionLayout.ResolveObstacles(occupied,ringLayout,current.PreAlphaUx.Onboarding,current.Operations,current.CombatGroups,
                             ActionableAlertLayout.Resolve(snapshot,ringLayout,localFeedback:current.PreAlphaUx.Placement.Visible ? "" : current.PreAlphaUx.InteractionHint,
                                 expansion: current.NotificationExpansion));

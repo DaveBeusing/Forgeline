@@ -1405,6 +1405,7 @@ internal sealed class ClientApplication
                 window.ClientSize.Width, window.ClientSize.Height, window.Dpi, _settings.UiScale).For(informationLayer.View);
             if (selectionController.ReconcileSelection(renderWorld))
                 presentationInteraction.SetSelection(selectionController.Selection.Entities);
+            interactionLayout = interactionLayout.WithCrew(inputSnapshot, selectionController.Selection.Entities, operationsController.View);
             transientMenus.Update(inputState, inputSnapshot, interactionLayout, selectionController.Selection,
                 actionPanel, operationsController, presentationInteraction, informationLayer.MinimapEnabled,
                 buildingPlacementController.IsActive,

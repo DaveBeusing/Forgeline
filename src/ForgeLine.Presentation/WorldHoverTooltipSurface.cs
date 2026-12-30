@@ -86,7 +86,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         }
         if(view.SelectionStatus)
         {
-            Span<HudRect> occupied=stackalloc HudRect[8];
+            Span<HudRect> occupied=stackalloc HudRect[9];
             var notifications=ActionableAlertLayout.Resolve(context.Snapshot,context.Layout,
                 localFeedback:context.PreAlphaUx.Placement.Visible ? "" : context.PreAlphaUx.InteractionHint);
             RadialActionLayout.ResolveObstacles(occupied,context.Layout,context.PreAlphaUx.Onboarding,context.Operations,

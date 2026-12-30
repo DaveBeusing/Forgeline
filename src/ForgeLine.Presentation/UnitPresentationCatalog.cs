@@ -69,6 +69,8 @@ public static class UnitPresentationCatalog
     private static readonly Dictionary<UnitId, UnitPresentationDefinition> Definitions =
         CreateDefinitions();
 
+    public static IReadOnlyCollection<UnitPresentationDefinition> All => Definitions.Values;
+
     public static UnitPresentationDefinition Get(UnitId unit) =>
         Definitions.TryGetValue(
             unit,

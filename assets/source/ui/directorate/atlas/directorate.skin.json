@@ -42,6 +42,12 @@
       "width": 1024,
       "height": 1024,
       "group": "portraits"
+    },
+    {
+      "id": "ui.atlas.directorate.portraits.p5",
+      "width": 1024,
+      "height": 1024,
+      "group": "portraits"
     }
   ],
   "sprites": [
@@ -2204,7 +2210,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.structure.p64",
+      "id": "ui.symbol.directorate.soldier.p64",
       "page": 0,
       "x": 954,
       "y": 570,
@@ -2230,9 +2236,35 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.frame_enemy.p48",
+      "id": "ui.symbol.directorate.structure.p64",
       "page": 0,
       "x": 2,
+      "y": 638,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy.p48",
+      "page": 0,
+      "x": 70,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2258,7 +2290,7 @@
     {
       "id": "ui.symbol.directorate.frame_enemy_reported.p48",
       "page": 0,
-      "x": 54,
+      "x": 122,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2284,7 +2316,7 @@
     {
       "id": "ui.symbol.directorate.frame_neutral.p48",
       "page": 0,
-      "x": 106,
+      "x": 174,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2310,7 +2342,7 @@
     {
       "id": "ui.symbol.directorate.frame_neutral_reported.p48",
       "page": 0,
-      "x": 158,
+      "x": 226,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2336,7 +2368,7 @@
     {
       "id": "ui.symbol.directorate.frame_own.p48",
       "page": 0,
-      "x": 210,
+      "x": 278,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2362,7 +2394,7 @@
     {
       "id": "ui.symbol.directorate.frame_own_reported.p48",
       "page": 0,
-      "x": 262,
+      "x": 330,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2388,7 +2420,7 @@
     {
       "id": "ui.symbol.directorate.frame_unknown.p48",
       "page": 0,
-      "x": 314,
+      "x": 382,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2414,7 +2446,7 @@
     {
       "id": "ui.symbol.directorate.frame_unknown_reported.p48",
       "page": 0,
-      "x": 366,
+      "x": 434,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2440,7 +2472,7 @@
     {
       "id": "ui.symbol.directorate.sign_aid_station.p48",
       "page": 0,
-      "x": 418,
+      "x": 486,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2466,7 +2498,7 @@
     {
       "id": "ui.symbol.directorate.sign_air_defence.p48",
       "page": 0,
-      "x": 470,
+      "x": 538,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2492,7 +2524,7 @@
     {
       "id": "ui.symbol.directorate.sign_aircraft.p48",
       "page": 0,
-      "x": 522,
+      "x": 590,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2518,7 +2550,7 @@
     {
       "id": "ui.symbol.directorate.sign_ammunition.p48",
       "page": 0,
-      "x": 574,
+      "x": 642,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2544,7 +2576,7 @@
     {
       "id": "ui.symbol.directorate.sign_anti_tank.p48",
       "page": 0,
-      "x": 626,
+      "x": 694,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2570,7 +2602,7 @@
     {
       "id": "ui.symbol.directorate.sign_armor.p48",
       "page": 0,
-      "x": 678,
+      "x": 746,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2596,7 +2628,7 @@
     {
       "id": "ui.symbol.directorate.sign_artillery.p48",
       "page": 0,
-      "x": 730,
+      "x": 798,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2622,7 +2654,7 @@
     {
       "id": "ui.symbol.directorate.sign_barbed_wire.p48",
       "page": 0,
-      "x": 782,
+      "x": 850,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2648,7 +2680,7 @@
     {
       "id": "ui.symbol.directorate.sign_bunker.p48",
       "page": 0,
-      "x": 834,
+      "x": 902,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2674,7 +2706,7 @@
     {
       "id": "ui.symbol.directorate.sign_cargo.p48",
       "page": 0,
-      "x": 886,
+      "x": 954,
       "y": 638,
       "width": 48,
       "height": 48,
@@ -2700,8 +2732,8 @@
     {
       "id": "ui.symbol.directorate.sign_command.p48",
       "page": 0,
-      "x": 938,
-      "y": 638,
+      "x": 2,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -2726,8 +2758,8 @@
     {
       "id": "ui.symbol.directorate.sign_drone.p48",
       "page": 0,
-      "x": 2,
-      "y": 690,
+      "x": 54,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -2752,8 +2784,8 @@
     {
       "id": "ui.symbol.directorate.sign_electronics.p48",
       "page": 0,
-      "x": 54,
-      "y": 690,
+      "x": 106,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -2778,8 +2810,8 @@
     {
       "id": "ui.symbol.directorate.sign_engineer.p48",
       "page": 0,
-      "x": 106,
-      "y": 690,
+      "x": 158,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -2804,8 +2836,8 @@
     {
       "id": "ui.symbol.directorate.sign_extraction.p48",
       "page": 0,
-      "x": 158,
-      "y": 690,
+      "x": 210,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -2830,8 +2862,8 @@
     {
       "id": "ui.symbol.directorate.sign_fortification.p48",
       "page": 0,
-      "x": 210,
-      "y": 690,
+      "x": 262,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -2856,8 +2888,8 @@
     {
       "id": "ui.symbol.directorate.sign_gun_position.p48",
       "page": 0,
-      "x": 262,
-      "y": 690,
+      "x": 314,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -2882,8 +2914,8 @@
     {
       "id": "ui.symbol.directorate.sign_helicopter.p48",
       "page": 0,
-      "x": 314,
-      "y": 690,
+      "x": 366,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -2908,8 +2940,8 @@
     {
       "id": "ui.symbol.directorate.sign_infantry.p48",
       "page": 0,
-      "x": 366,
-      "y": 690,
+      "x": 418,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -2934,8 +2966,8 @@
     {
       "id": "ui.symbol.directorate.sign_infantry_carrier.p48",
       "page": 0,
-      "x": 418,
-      "y": 690,
+      "x": 470,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -2960,8 +2992,8 @@
     {
       "id": "ui.symbol.directorate.sign_infantry_production.p48",
       "page": 0,
-      "x": 470,
-      "y": 690,
+      "x": 522,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -2986,8 +3018,8 @@
     {
       "id": "ui.symbol.directorate.sign_light_armor.p48",
       "page": 0,
-      "x": 522,
-      "y": 690,
+      "x": 574,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3012,8 +3044,8 @@
     {
       "id": "ui.symbol.directorate.sign_logistics_hub.p48",
       "page": 0,
-      "x": 574,
-      "y": 690,
+      "x": 626,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3038,8 +3070,8 @@
     {
       "id": "ui.symbol.directorate.sign_machine_gun.p48",
       "page": 0,
-      "x": 626,
-      "y": 690,
+      "x": 678,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3064,8 +3096,8 @@
     {
       "id": "ui.symbol.directorate.sign_marksman.p48",
       "page": 0,
-      "x": 678,
-      "y": 690,
+      "x": 730,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3090,8 +3122,8 @@
     {
       "id": "ui.symbol.directorate.sign_medic.p48",
       "page": 0,
-      "x": 730,
-      "y": 690,
+      "x": 782,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3116,8 +3148,8 @@
     {
       "id": "ui.symbol.directorate.sign_minefield.p48",
       "page": 0,
-      "x": 782,
-      "y": 690,
+      "x": 834,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3142,8 +3174,8 @@
     {
       "id": "ui.symbol.directorate.sign_mortar.p48",
       "page": 0,
-      "x": 834,
-      "y": 690,
+      "x": 886,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3168,8 +3200,8 @@
     {
       "id": "ui.symbol.directorate.sign_power.p48",
       "page": 0,
-      "x": 886,
-      "y": 690,
+      "x": 938,
+      "y": 706,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3194,8 +3226,8 @@
     {
       "id": "ui.symbol.directorate.sign_radar.p48",
       "page": 0,
-      "x": 938,
-      "y": 690,
+      "x": 2,
+      "y": 758,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3220,8 +3252,8 @@
     {
       "id": "ui.symbol.directorate.sign_reconnaissance.p48",
       "page": 0,
-      "x": 2,
-      "y": 742,
+      "x": 54,
+      "y": 758,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3246,8 +3278,8 @@
     {
       "id": "ui.symbol.directorate.sign_refinery.p48",
       "page": 0,
-      "x": 54,
-      "y": 742,
+      "x": 106,
+      "y": 758,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3272,8 +3304,8 @@
     {
       "id": "ui.symbol.directorate.sign_smelter.p48",
       "page": 0,
-      "x": 106,
-      "y": 742,
+      "x": 158,
+      "y": 758,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3298,8 +3330,8 @@
     {
       "id": "ui.symbol.directorate.sign_storage.p48",
       "page": 0,
-      "x": 158,
-      "y": 742,
+      "x": 210,
+      "y": 758,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3324,8 +3356,8 @@
     {
       "id": "ui.symbol.directorate.sign_supply.p48",
       "page": 0,
-      "x": 210,
-      "y": 742,
+      "x": 262,
+      "y": 758,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3350,8 +3382,8 @@
     {
       "id": "ui.symbol.directorate.sign_supply_depot.p48",
       "page": 0,
-      "x": 262,
-      "y": 742,
+      "x": 314,
+      "y": 758,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3376,8 +3408,8 @@
     {
       "id": "ui.symbol.directorate.sign_tank_traps.p48",
       "page": 0,
-      "x": 314,
-      "y": 742,
+      "x": 366,
+      "y": 758,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3402,8 +3434,34 @@
     {
       "id": "ui.symbol.directorate.sign_vehicle_production.p48",
       "page": 0,
-      "x": 366,
-      "y": 742,
+      "x": 418,
+      "y": 758,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.soldier.p48",
+      "page": 0,
+      "x": 470,
+      "y": 758,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3428,8 +3486,8 @@
     {
       "id": "ui.symbol.directorate.structure.p48",
       "page": 0,
-      "x": 418,
-      "y": 742,
+      "x": 522,
+      "y": 758,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -3454,8 +3512,8 @@
     {
       "id": "ui.symbol.directorate.frame_enemy.p32",
       "page": 0,
-      "x": 470,
-      "y": 742,
+      "x": 574,
+      "y": 758,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3480,8 +3538,8 @@
     {
       "id": "ui.symbol.directorate.frame_enemy_reported.p32",
       "page": 0,
-      "x": 506,
-      "y": 742,
+      "x": 610,
+      "y": 758,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3506,8 +3564,8 @@
     {
       "id": "ui.symbol.directorate.frame_neutral.p32",
       "page": 0,
-      "x": 542,
-      "y": 742,
+      "x": 646,
+      "y": 758,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3532,8 +3590,8 @@
     {
       "id": "ui.symbol.directorate.frame_neutral_reported.p32",
       "page": 0,
-      "x": 578,
-      "y": 742,
+      "x": 682,
+      "y": 758,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3558,8 +3616,8 @@
     {
       "id": "ui.symbol.directorate.frame_own.p32",
       "page": 0,
-      "x": 614,
-      "y": 742,
+      "x": 718,
+      "y": 758,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3584,8 +3642,8 @@
     {
       "id": "ui.symbol.directorate.frame_own_reported.p32",
       "page": 0,
-      "x": 650,
-      "y": 742,
+      "x": 754,
+      "y": 758,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3610,8 +3668,8 @@
     {
       "id": "ui.symbol.directorate.frame_unknown.p32",
       "page": 0,
-      "x": 686,
-      "y": 742,
+      "x": 790,
+      "y": 758,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3636,8 +3694,8 @@
     {
       "id": "ui.symbol.directorate.frame_unknown_reported.p32",
       "page": 0,
-      "x": 722,
-      "y": 742,
+      "x": 826,
+      "y": 758,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3662,8 +3720,8 @@
     {
       "id": "ui.symbol.directorate.sign_aid_station.p32",
       "page": 0,
-      "x": 758,
-      "y": 742,
+      "x": 862,
+      "y": 758,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3688,8 +3746,8 @@
     {
       "id": "ui.symbol.directorate.sign_air_defence.p32",
       "page": 0,
-      "x": 794,
-      "y": 742,
+      "x": 898,
+      "y": 758,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3714,8 +3772,8 @@
     {
       "id": "ui.symbol.directorate.sign_aircraft.p32",
       "page": 0,
-      "x": 830,
-      "y": 742,
+      "x": 934,
+      "y": 758,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3740,8 +3798,8 @@
     {
       "id": "ui.symbol.directorate.sign_ammunition.p32",
       "page": 0,
-      "x": 866,
-      "y": 742,
+      "x": 970,
+      "y": 758,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3766,8 +3824,8 @@
     {
       "id": "ui.symbol.directorate.sign_anti_tank.p32",
       "page": 0,
-      "x": 902,
-      "y": 742,
+      "x": 2,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3792,8 +3850,8 @@
     {
       "id": "ui.symbol.directorate.sign_armor.p32",
       "page": 0,
-      "x": 938,
-      "y": 742,
+      "x": 38,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3818,8 +3876,8 @@
     {
       "id": "ui.symbol.directorate.sign_artillery.p32",
       "page": 0,
-      "x": 974,
-      "y": 742,
+      "x": 74,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3844,8 +3902,8 @@
     {
       "id": "ui.symbol.directorate.sign_barbed_wire.p32",
       "page": 0,
-      "x": 2,
-      "y": 794,
+      "x": 110,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3870,8 +3928,8 @@
     {
       "id": "ui.symbol.directorate.sign_bunker.p32",
       "page": 0,
-      "x": 38,
-      "y": 794,
+      "x": 146,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3896,8 +3954,8 @@
     {
       "id": "ui.symbol.directorate.sign_cargo.p32",
       "page": 0,
-      "x": 74,
-      "y": 794,
+      "x": 182,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3922,8 +3980,8 @@
     {
       "id": "ui.symbol.directorate.sign_command.p32",
       "page": 0,
-      "x": 110,
-      "y": 794,
+      "x": 218,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3948,8 +4006,8 @@
     {
       "id": "ui.symbol.directorate.sign_drone.p32",
       "page": 0,
-      "x": 146,
-      "y": 794,
+      "x": 254,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -3974,8 +4032,8 @@
     {
       "id": "ui.symbol.directorate.sign_electronics.p32",
       "page": 0,
-      "x": 182,
-      "y": 794,
+      "x": 290,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4000,8 +4058,8 @@
     {
       "id": "ui.symbol.directorate.sign_engineer.p32",
       "page": 0,
-      "x": 218,
-      "y": 794,
+      "x": 326,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4026,8 +4084,8 @@
     {
       "id": "ui.symbol.directorate.sign_extraction.p32",
       "page": 0,
-      "x": 254,
-      "y": 794,
+      "x": 362,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4052,8 +4110,8 @@
     {
       "id": "ui.symbol.directorate.sign_fortification.p32",
       "page": 0,
-      "x": 290,
-      "y": 794,
+      "x": 398,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4078,8 +4136,8 @@
     {
       "id": "ui.symbol.directorate.sign_gun_position.p32",
       "page": 0,
-      "x": 326,
-      "y": 794,
+      "x": 434,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4104,8 +4162,8 @@
     {
       "id": "ui.symbol.directorate.sign_helicopter.p32",
       "page": 0,
-      "x": 362,
-      "y": 794,
+      "x": 470,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4130,8 +4188,8 @@
     {
       "id": "ui.symbol.directorate.sign_infantry.p32",
       "page": 0,
-      "x": 398,
-      "y": 794,
+      "x": 506,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4156,8 +4214,8 @@
     {
       "id": "ui.symbol.directorate.sign_infantry_carrier.p32",
       "page": 0,
-      "x": 434,
-      "y": 794,
+      "x": 542,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4182,8 +4240,8 @@
     {
       "id": "ui.symbol.directorate.sign_infantry_production.p32",
       "page": 0,
-      "x": 470,
-      "y": 794,
+      "x": 578,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4208,8 +4266,8 @@
     {
       "id": "ui.symbol.directorate.sign_light_armor.p32",
       "page": 0,
-      "x": 506,
-      "y": 794,
+      "x": 614,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4234,8 +4292,8 @@
     {
       "id": "ui.symbol.directorate.sign_logistics_hub.p32",
       "page": 0,
-      "x": 542,
-      "y": 794,
+      "x": 650,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4260,8 +4318,8 @@
     {
       "id": "ui.symbol.directorate.sign_machine_gun.p32",
       "page": 0,
-      "x": 578,
-      "y": 794,
+      "x": 686,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4286,8 +4344,8 @@
     {
       "id": "ui.symbol.directorate.sign_marksman.p32",
       "page": 0,
-      "x": 614,
-      "y": 794,
+      "x": 722,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4312,8 +4370,8 @@
     {
       "id": "ui.symbol.directorate.sign_medic.p32",
       "page": 0,
-      "x": 650,
-      "y": 794,
+      "x": 758,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4338,8 +4396,8 @@
     {
       "id": "ui.symbol.directorate.sign_minefield.p32",
       "page": 0,
-      "x": 686,
-      "y": 794,
+      "x": 794,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4364,8 +4422,8 @@
     {
       "id": "ui.symbol.directorate.sign_mortar.p32",
       "page": 0,
-      "x": 722,
-      "y": 794,
+      "x": 830,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4390,8 +4448,8 @@
     {
       "id": "ui.symbol.directorate.sign_power.p32",
       "page": 0,
-      "x": 758,
-      "y": 794,
+      "x": 866,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4416,8 +4474,8 @@
     {
       "id": "ui.symbol.directorate.sign_radar.p32",
       "page": 0,
-      "x": 794,
-      "y": 794,
+      "x": 902,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4442,8 +4500,8 @@
     {
       "id": "ui.symbol.directorate.sign_reconnaissance.p32",
       "page": 0,
-      "x": 830,
-      "y": 794,
+      "x": 938,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4468,8 +4526,8 @@
     {
       "id": "ui.symbol.directorate.sign_refinery.p32",
       "page": 0,
-      "x": 866,
-      "y": 794,
+      "x": 974,
+      "y": 810,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4494,8 +4552,8 @@
     {
       "id": "ui.symbol.directorate.sign_smelter.p32",
       "page": 0,
-      "x": 902,
-      "y": 794,
+      "x": 2,
+      "y": 846,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4520,8 +4578,8 @@
     {
       "id": "ui.symbol.directorate.sign_storage.p32",
       "page": 0,
-      "x": 938,
-      "y": 794,
+      "x": 38,
+      "y": 846,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4546,8 +4604,8 @@
     {
       "id": "ui.symbol.directorate.sign_supply.p32",
       "page": 0,
-      "x": 974,
-      "y": 794,
+      "x": 74,
+      "y": 846,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4572,8 +4630,8 @@
     {
       "id": "ui.symbol.directorate.sign_supply_depot.p32",
       "page": 0,
-      "x": 2,
-      "y": 830,
+      "x": 110,
+      "y": 846,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4598,8 +4656,8 @@
     {
       "id": "ui.symbol.directorate.sign_tank_traps.p32",
       "page": 0,
-      "x": 38,
-      "y": 830,
+      "x": 146,
+      "y": 846,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4624,8 +4682,34 @@
     {
       "id": "ui.symbol.directorate.sign_vehicle_production.p32",
       "page": 0,
-      "x": 74,
-      "y": 830,
+      "x": 182,
+      "y": 846,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.soldier.p32",
+      "page": 0,
+      "x": 218,
+      "y": 846,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4650,8 +4734,8 @@
     {
       "id": "ui.symbol.directorate.structure.p32",
       "page": 0,
-      "x": 110,
-      "y": 830,
+      "x": 254,
+      "y": 846,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4676,8 +4760,8 @@
     {
       "id": "ui.symbol.directorate.frame_enemy.p24",
       "page": 0,
-      "x": 146,
-      "y": 830,
+      "x": 290,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -4702,8 +4786,8 @@
     {
       "id": "ui.symbol.directorate.frame_enemy_reported.p24",
       "page": 0,
-      "x": 174,
-      "y": 830,
+      "x": 318,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -4728,8 +4812,8 @@
     {
       "id": "ui.symbol.directorate.frame_neutral.p24",
       "page": 0,
-      "x": 202,
-      "y": 830,
+      "x": 346,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -4754,8 +4838,8 @@
     {
       "id": "ui.symbol.directorate.frame_neutral_reported.p24",
       "page": 0,
-      "x": 230,
-      "y": 830,
+      "x": 374,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -4780,8 +4864,8 @@
     {
       "id": "ui.symbol.directorate.frame_own.p24",
       "page": 0,
-      "x": 258,
-      "y": 830,
+      "x": 402,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -4806,8 +4890,8 @@
     {
       "id": "ui.symbol.directorate.frame_own_reported.p24",
       "page": 0,
-      "x": 286,
-      "y": 830,
+      "x": 430,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -4832,8 +4916,8 @@
     {
       "id": "ui.symbol.directorate.frame_unknown.p24",
       "page": 0,
-      "x": 314,
-      "y": 830,
+      "x": 458,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -4858,8 +4942,8 @@
     {
       "id": "ui.symbol.directorate.frame_unknown_reported.p24",
       "page": 0,
-      "x": 342,
-      "y": 830,
+      "x": 486,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -4884,8 +4968,8 @@
     {
       "id": "ui.symbol.directorate.sign_aid_station.p24",
       "page": 0,
-      "x": 370,
-      "y": 830,
+      "x": 514,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -4910,8 +4994,8 @@
     {
       "id": "ui.symbol.directorate.sign_air_defence.p24",
       "page": 0,
-      "x": 398,
-      "y": 830,
+      "x": 542,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -4936,8 +5020,8 @@
     {
       "id": "ui.symbol.directorate.sign_aircraft.p24",
       "page": 0,
-      "x": 426,
-      "y": 830,
+      "x": 570,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -4962,8 +5046,8 @@
     {
       "id": "ui.symbol.directorate.sign_ammunition.p24",
       "page": 0,
-      "x": 454,
-      "y": 830,
+      "x": 598,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -4988,8 +5072,8 @@
     {
       "id": "ui.symbol.directorate.sign_anti_tank.p24",
       "page": 0,
-      "x": 482,
-      "y": 830,
+      "x": 626,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5014,8 +5098,8 @@
     {
       "id": "ui.symbol.directorate.sign_armor.p24",
       "page": 0,
-      "x": 510,
-      "y": 830,
+      "x": 654,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5040,8 +5124,8 @@
     {
       "id": "ui.symbol.directorate.sign_artillery.p24",
       "page": 0,
-      "x": 538,
-      "y": 830,
+      "x": 682,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5066,8 +5150,8 @@
     {
       "id": "ui.symbol.directorate.sign_barbed_wire.p24",
       "page": 0,
-      "x": 566,
-      "y": 830,
+      "x": 710,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5092,8 +5176,8 @@
     {
       "id": "ui.symbol.directorate.sign_bunker.p24",
       "page": 0,
-      "x": 594,
-      "y": 830,
+      "x": 738,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5118,8 +5202,8 @@
     {
       "id": "ui.symbol.directorate.sign_cargo.p24",
       "page": 0,
-      "x": 622,
-      "y": 830,
+      "x": 766,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5144,8 +5228,8 @@
     {
       "id": "ui.symbol.directorate.sign_command.p24",
       "page": 0,
-      "x": 650,
-      "y": 830,
+      "x": 794,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5170,8 +5254,8 @@
     {
       "id": "ui.symbol.directorate.sign_drone.p24",
       "page": 0,
-      "x": 678,
-      "y": 830,
+      "x": 822,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5196,8 +5280,8 @@
     {
       "id": "ui.symbol.directorate.sign_electronics.p24",
       "page": 0,
-      "x": 706,
-      "y": 830,
+      "x": 850,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5222,8 +5306,8 @@
     {
       "id": "ui.symbol.directorate.sign_engineer.p24",
       "page": 0,
-      "x": 734,
-      "y": 830,
+      "x": 878,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5248,8 +5332,8 @@
     {
       "id": "ui.symbol.directorate.sign_extraction.p24",
       "page": 0,
-      "x": 762,
-      "y": 830,
+      "x": 906,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5274,8 +5358,8 @@
     {
       "id": "ui.symbol.directorate.sign_fortification.p24",
       "page": 0,
-      "x": 790,
-      "y": 830,
+      "x": 934,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5300,8 +5384,8 @@
     {
       "id": "ui.symbol.directorate.sign_gun_position.p24",
       "page": 0,
-      "x": 818,
-      "y": 830,
+      "x": 962,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5326,8 +5410,8 @@
     {
       "id": "ui.symbol.directorate.sign_helicopter.p24",
       "page": 0,
-      "x": 846,
-      "y": 830,
+      "x": 990,
+      "y": 846,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5352,8 +5436,8 @@
     {
       "id": "ui.symbol.directorate.sign_infantry.p24",
       "page": 0,
-      "x": 874,
-      "y": 830,
+      "x": 2,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5378,8 +5462,8 @@
     {
       "id": "ui.symbol.directorate.sign_infantry_carrier.p24",
       "page": 0,
-      "x": 902,
-      "y": 830,
+      "x": 30,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5404,8 +5488,8 @@
     {
       "id": "ui.symbol.directorate.sign_infantry_production.p24",
       "page": 0,
-      "x": 930,
-      "y": 830,
+      "x": 58,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5430,8 +5514,8 @@
     {
       "id": "ui.symbol.directorate.sign_light_armor.p24",
       "page": 0,
-      "x": 958,
-      "y": 830,
+      "x": 86,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5456,8 +5540,8 @@
     {
       "id": "ui.symbol.directorate.sign_logistics_hub.p24",
       "page": 0,
-      "x": 986,
-      "y": 830,
+      "x": 114,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5482,8 +5566,8 @@
     {
       "id": "ui.symbol.directorate.sign_machine_gun.p24",
       "page": 0,
-      "x": 2,
-      "y": 866,
+      "x": 142,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5508,8 +5592,8 @@
     {
       "id": "ui.symbol.directorate.sign_marksman.p24",
       "page": 0,
-      "x": 30,
-      "y": 866,
+      "x": 170,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5534,8 +5618,8 @@
     {
       "id": "ui.symbol.directorate.sign_medic.p24",
       "page": 0,
-      "x": 58,
-      "y": 866,
+      "x": 198,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5560,8 +5644,8 @@
     {
       "id": "ui.symbol.directorate.sign_minefield.p24",
       "page": 0,
-      "x": 86,
-      "y": 866,
+      "x": 226,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5586,8 +5670,8 @@
     {
       "id": "ui.symbol.directorate.sign_mortar.p24",
       "page": 0,
-      "x": 114,
-      "y": 866,
+      "x": 254,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5612,8 +5696,8 @@
     {
       "id": "ui.symbol.directorate.sign_power.p24",
       "page": 0,
-      "x": 142,
-      "y": 866,
+      "x": 282,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5638,8 +5722,8 @@
     {
       "id": "ui.symbol.directorate.sign_radar.p24",
       "page": 0,
-      "x": 170,
-      "y": 866,
+      "x": 310,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5664,8 +5748,8 @@
     {
       "id": "ui.symbol.directorate.sign_reconnaissance.p24",
       "page": 0,
-      "x": 198,
-      "y": 866,
+      "x": 338,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5690,8 +5774,8 @@
     {
       "id": "ui.symbol.directorate.sign_refinery.p24",
       "page": 0,
-      "x": 226,
-      "y": 866,
+      "x": 366,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5716,8 +5800,8 @@
     {
       "id": "ui.symbol.directorate.sign_smelter.p24",
       "page": 0,
-      "x": 254,
-      "y": 866,
+      "x": 394,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5742,8 +5826,8 @@
     {
       "id": "ui.symbol.directorate.sign_storage.p24",
       "page": 0,
-      "x": 282,
-      "y": 866,
+      "x": 422,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5768,8 +5852,8 @@
     {
       "id": "ui.symbol.directorate.sign_supply.p24",
       "page": 0,
-      "x": 310,
-      "y": 866,
+      "x": 450,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5794,8 +5878,8 @@
     {
       "id": "ui.symbol.directorate.sign_supply_depot.p24",
       "page": 0,
-      "x": 338,
-      "y": 866,
+      "x": 478,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5820,8 +5904,8 @@
     {
       "id": "ui.symbol.directorate.sign_tank_traps.p24",
       "page": 0,
-      "x": 366,
-      "y": 866,
+      "x": 506,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5846,8 +5930,34 @@
     {
       "id": "ui.symbol.directorate.sign_vehicle_production.p24",
       "page": 0,
-      "x": 394,
-      "y": 866,
+      "x": 534,
+      "y": 882,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.soldier.p24",
+      "page": 0,
+      "x": 562,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5872,8 +5982,8 @@
     {
       "id": "ui.symbol.directorate.structure.p24",
       "page": 0,
-      "x": 422,
-      "y": 866,
+      "x": 590,
+      "y": 882,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -5898,8 +6008,8 @@
     {
       "id": "ui.symbol.directorate.frame_enemy.p16",
       "page": 0,
-      "x": 450,
-      "y": 866,
+      "x": 618,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -5924,8 +6034,8 @@
     {
       "id": "ui.symbol.directorate.frame_enemy_reported.p16",
       "page": 0,
-      "x": 470,
-      "y": 866,
+      "x": 638,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -5950,8 +6060,8 @@
     {
       "id": "ui.symbol.directorate.frame_neutral.p16",
       "page": 0,
-      "x": 490,
-      "y": 866,
+      "x": 658,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -5976,8 +6086,8 @@
     {
       "id": "ui.symbol.directorate.frame_neutral_reported.p16",
       "page": 0,
-      "x": 510,
-      "y": 866,
+      "x": 678,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6002,8 +6112,8 @@
     {
       "id": "ui.symbol.directorate.frame_own.p16",
       "page": 0,
-      "x": 530,
-      "y": 866,
+      "x": 698,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6028,8 +6138,8 @@
     {
       "id": "ui.symbol.directorate.frame_own_reported.p16",
       "page": 0,
-      "x": 550,
-      "y": 866,
+      "x": 718,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6054,8 +6164,8 @@
     {
       "id": "ui.symbol.directorate.frame_unknown.p16",
       "page": 0,
-      "x": 570,
-      "y": 866,
+      "x": 738,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6080,8 +6190,8 @@
     {
       "id": "ui.symbol.directorate.frame_unknown_reported.p16",
       "page": 0,
-      "x": 590,
-      "y": 866,
+      "x": 758,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6106,8 +6216,8 @@
     {
       "id": "ui.symbol.directorate.plate.p16",
       "page": 0,
-      "x": 610,
-      "y": 866,
+      "x": 778,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6132,8 +6242,8 @@
     {
       "id": "ui.symbol.directorate.sign_aid_station.p16",
       "page": 0,
-      "x": 630,
-      "y": 866,
+      "x": 798,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6158,8 +6268,8 @@
     {
       "id": "ui.symbol.directorate.sign_air_defence.p16",
       "page": 0,
-      "x": 650,
-      "y": 866,
+      "x": 818,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6184,8 +6294,8 @@
     {
       "id": "ui.symbol.directorate.sign_aircraft.p16",
       "page": 0,
-      "x": 670,
-      "y": 866,
+      "x": 838,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6210,8 +6320,8 @@
     {
       "id": "ui.symbol.directorate.sign_ammunition.p16",
       "page": 0,
-      "x": 690,
-      "y": 866,
+      "x": 858,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6236,8 +6346,8 @@
     {
       "id": "ui.symbol.directorate.sign_anti_tank.p16",
       "page": 0,
-      "x": 710,
-      "y": 866,
+      "x": 878,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6262,8 +6372,8 @@
     {
       "id": "ui.symbol.directorate.sign_armor.p16",
       "page": 0,
-      "x": 730,
-      "y": 866,
+      "x": 898,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6288,8 +6398,8 @@
     {
       "id": "ui.symbol.directorate.sign_artillery.p16",
       "page": 0,
-      "x": 750,
-      "y": 866,
+      "x": 918,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6314,8 +6424,8 @@
     {
       "id": "ui.symbol.directorate.sign_barbed_wire.p16",
       "page": 0,
-      "x": 770,
-      "y": 866,
+      "x": 938,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6340,8 +6450,8 @@
     {
       "id": "ui.symbol.directorate.sign_bunker.p16",
       "page": 0,
-      "x": 790,
-      "y": 866,
+      "x": 958,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6366,8 +6476,8 @@
     {
       "id": "ui.symbol.directorate.sign_cargo.p16",
       "page": 0,
-      "x": 810,
-      "y": 866,
+      "x": 978,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6392,8 +6502,8 @@
     {
       "id": "ui.symbol.directorate.sign_command.p16",
       "page": 0,
-      "x": 830,
-      "y": 866,
+      "x": 998,
+      "y": 882,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6418,8 +6528,8 @@
     {
       "id": "ui.symbol.directorate.sign_drone.p16",
       "page": 0,
-      "x": 850,
-      "y": 866,
+      "x": 2,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6444,8 +6554,8 @@
     {
       "id": "ui.symbol.directorate.sign_electronics.p16",
       "page": 0,
-      "x": 870,
-      "y": 866,
+      "x": 22,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6470,8 +6580,8 @@
     {
       "id": "ui.symbol.directorate.sign_engineer.p16",
       "page": 0,
-      "x": 890,
-      "y": 866,
+      "x": 42,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6496,8 +6606,8 @@
     {
       "id": "ui.symbol.directorate.sign_extraction.p16",
       "page": 0,
-      "x": 910,
-      "y": 866,
+      "x": 62,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6522,8 +6632,8 @@
     {
       "id": "ui.symbol.directorate.sign_fortification.p16",
       "page": 0,
-      "x": 930,
-      "y": 866,
+      "x": 82,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6548,8 +6658,8 @@
     {
       "id": "ui.symbol.directorate.sign_gun_position.p16",
       "page": 0,
-      "x": 950,
-      "y": 866,
+      "x": 102,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6574,8 +6684,8 @@
     {
       "id": "ui.symbol.directorate.sign_helicopter.p16",
       "page": 0,
-      "x": 970,
-      "y": 866,
+      "x": 122,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6600,8 +6710,8 @@
     {
       "id": "ui.symbol.directorate.sign_infantry.p16",
       "page": 0,
-      "x": 990,
-      "y": 866,
+      "x": 142,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6626,8 +6736,8 @@
     {
       "id": "ui.symbol.directorate.sign_infantry_carrier.p16",
       "page": 0,
-      "x": 2,
-      "y": 894,
+      "x": 162,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6652,8 +6762,8 @@
     {
       "id": "ui.symbol.directorate.sign_infantry_production.p16",
       "page": 0,
-      "x": 22,
-      "y": 894,
+      "x": 182,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6678,8 +6788,8 @@
     {
       "id": "ui.symbol.directorate.sign_light_armor.p16",
       "page": 0,
-      "x": 42,
-      "y": 894,
+      "x": 202,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6704,8 +6814,8 @@
     {
       "id": "ui.symbol.directorate.sign_logistics_hub.p16",
       "page": 0,
-      "x": 62,
-      "y": 894,
+      "x": 222,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6730,8 +6840,8 @@
     {
       "id": "ui.symbol.directorate.sign_machine_gun.p16",
       "page": 0,
-      "x": 82,
-      "y": 894,
+      "x": 242,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6756,8 +6866,8 @@
     {
       "id": "ui.symbol.directorate.sign_marksman.p16",
       "page": 0,
-      "x": 102,
-      "y": 894,
+      "x": 262,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6782,8 +6892,8 @@
     {
       "id": "ui.symbol.directorate.sign_medic.p16",
       "page": 0,
-      "x": 122,
-      "y": 894,
+      "x": 282,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6808,8 +6918,8 @@
     {
       "id": "ui.symbol.directorate.sign_minefield.p16",
       "page": 0,
-      "x": 142,
-      "y": 894,
+      "x": 302,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6834,8 +6944,8 @@
     {
       "id": "ui.symbol.directorate.sign_mortar.p16",
       "page": 0,
-      "x": 162,
-      "y": 894,
+      "x": 322,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6860,8 +6970,8 @@
     {
       "id": "ui.symbol.directorate.sign_power.p16",
       "page": 0,
-      "x": 182,
-      "y": 894,
+      "x": 342,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6886,8 +6996,8 @@
     {
       "id": "ui.symbol.directorate.sign_radar.p16",
       "page": 0,
-      "x": 202,
-      "y": 894,
+      "x": 362,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6912,8 +7022,8 @@
     {
       "id": "ui.symbol.directorate.sign_reconnaissance.p16",
       "page": 0,
-      "x": 222,
-      "y": 894,
+      "x": 382,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6938,8 +7048,8 @@
     {
       "id": "ui.symbol.directorate.sign_refinery.p16",
       "page": 0,
-      "x": 242,
-      "y": 894,
+      "x": 402,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6964,8 +7074,8 @@
     {
       "id": "ui.symbol.directorate.sign_smelter.p16",
       "page": 0,
-      "x": 262,
-      "y": 894,
+      "x": 422,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -6990,8 +7100,8 @@
     {
       "id": "ui.symbol.directorate.sign_storage.p16",
       "page": 0,
-      "x": 282,
-      "y": 894,
+      "x": 442,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -7016,8 +7126,8 @@
     {
       "id": "ui.symbol.directorate.sign_supply.p16",
       "page": 0,
-      "x": 302,
-      "y": 894,
+      "x": 462,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -7042,8 +7152,8 @@
     {
       "id": "ui.symbol.directorate.sign_supply_depot.p16",
       "page": 0,
-      "x": 322,
-      "y": 894,
+      "x": 482,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -7068,8 +7178,8 @@
     {
       "id": "ui.symbol.directorate.sign_tank_traps.p16",
       "page": 0,
-      "x": 342,
-      "y": 894,
+      "x": 502,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -7094,8 +7204,34 @@
     {
       "id": "ui.symbol.directorate.sign_vehicle_production.p16",
       "page": 0,
-      "x": 362,
-      "y": 894,
+      "x": 522,
+      "y": 910,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.soldier.p16",
+      "page": 0,
+      "x": 542,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -7120,8 +7256,8 @@
     {
       "id": "ui.symbol.directorate.structure.p16",
       "page": 0,
-      "x": 382,
-      "y": 894,
+      "x": 562,
+      "y": 910,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -28550,6 +28686,812 @@
       "height": 96,
       "logicalWidth": 96,
       "logicalHeight": 96,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.aid_station",
+      "page": 6,
+      "x": 102,
+      "y": 782,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.ammunition_plant",
+      "page": 6,
+      "x": 234,
+      "y": 782,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.barbed_wire",
+      "page": 6,
+      "x": 366,
+      "y": 782,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.barracks",
+      "page": 6,
+      "x": 498,
+      "y": 782,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.barrier_wall",
+      "page": 6,
+      "x": 630,
+      "y": 782,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.bunker",
+      "page": 6,
+      "x": 762,
+      "y": 782,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.command_core",
+      "page": 6,
+      "x": 894,
+      "y": 782,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.electronics_plant",
+      "page": 7,
+      "x": 2,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.extractor",
+      "page": 7,
+      "x": 134,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.fuel_refinery",
+      "page": 7,
+      "x": 266,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.logistics_hub",
+      "page": 7,
+      "x": 398,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.minefield",
+      "page": 7,
+      "x": 530,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.power_plant",
+      "page": 7,
+      "x": 662,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.radar",
+      "page": 7,
+      "x": 794,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.smelter",
+      "page": 7,
+      "x": 2,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.storage_depot",
+      "page": 7,
+      "x": 134,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.supply_depot",
+      "page": 7,
+      "x": 266,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.tank_traps",
+      "page": 7,
+      "x": 398,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.trench",
+      "page": 7,
+      "x": 530,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.vehicle_factory",
+      "page": 7,
+      "x": 662,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.weapon_position",
+      "page": 7,
+      "x": 794,
+      "y": 134,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.unit.cargo_truck",
+      "page": 7,
+      "x": 2,
+      "y": 266,
+      "width": 192,
+      "height": 192,
+      "logicalWidth": 192,
+      "logicalHeight": 192,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.unit.infantry_fighting_vehicle",
+      "page": 7,
+      "x": 198,
+      "y": 266,
+      "width": 192,
+      "height": 192,
+      "logicalWidth": 192,
+      "logicalHeight": 192,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.unit.infantry_fighting_vehicle.turret",
+      "page": 7,
+      "x": 394,
+      "y": 266,
+      "width": 192,
+      "height": 192,
+      "logicalWidth": 192,
+      "logicalHeight": 192,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.unit.main_battle_tank",
+      "page": 7,
+      "x": 590,
+      "y": 266,
+      "width": 192,
+      "height": 192,
+      "logicalWidth": 192,
+      "logicalHeight": 192,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.unit.main_battle_tank.turret",
+      "page": 7,
+      "x": 786,
+      "y": 266,
+      "width": 192,
+      "height": 192,
+      "logicalWidth": 192,
+      "logicalHeight": 192,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.unit.scout_vehicle",
+      "page": 7,
+      "x": 2,
+      "y": 462,
+      "width": 192,
+      "height": 192,
+      "logicalWidth": 192,
+      "logicalHeight": 192,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.unit.scout_vehicle.turret",
+      "page": 7,
+      "x": 198,
+      "y": 462,
+      "width": 192,
+      "height": 192,
+      "logicalWidth": 192,
+      "logicalHeight": 192,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.unit.self_propelled_artillery",
+      "page": 7,
+      "x": 394,
+      "y": 462,
+      "width": 192,
+      "height": 192,
+      "logicalWidth": 192,
+      "logicalHeight": 192,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.unit.self_propelled_artillery.turret",
+      "page": 7,
+      "x": 590,
+      "y": 462,
+      "width": 192,
+      "height": 192,
+      "logicalWidth": 192,
+      "logicalHeight": 192,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.unit.supply_truck",
+      "page": 7,
+      "x": 786,
+      "y": 462,
+      "width": 192,
+      "height": 192,
+      "logicalWidth": 192,
+      "logicalHeight": 192,
       "padding": 2,
       "insets": {
         "left": 0,

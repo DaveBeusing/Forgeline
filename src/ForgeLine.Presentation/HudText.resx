@@ -589,4 +589,64 @@
   <data name="Mortar Team" xml:space="preserve"><value>Mortar Team</value></data>
   <data name="Field Medic" xml:space="preserve"><value>Field Medic</value></data>
   <data name="Infantry Fighting Vehicle" xml:space="preserve"><value>Infantry Fighting Vehicle</value></data>
+  <data name="Crew.Health" xml:space="preserve"><value>Condition</value></data>
+  <data name="Crew.Strength" xml:space="preserve"><value>Soldiers</value></data>
+  <data name="Crew.Shots" xml:space="preserve"><value>Shots</value></data>
+  <data name="Crew.Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Crew.Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Crew.Range" xml:space="preserve"><value>Range</value></data>
+  <data name="Crew.Load" xml:space="preserve"><value>Load</value></data>
+  <data name="Crew.Fuel" xml:space="preserve"><value>Fuel</value></data>
+  <data name="Crew.Cover" xml:space="preserve"><value>Cover</value></data>
+  <data name="Crew.Damage" xml:space="preserve"><value>Damage</value></data>
+  <data name="Crew.Hidden" xml:space="preserve"><value>Hard to see</value></data>
+  <data name="Crew.Open" xml:space="preserve"><value>In the open</value></data>
+  <data name="Crew.NoCover" xml:space="preserve"><value>None</value></data>
+  <data name="Crew.Experience" xml:space="preserve"><value>Experience</value></data>
+  <data name="Crew.RankNone" xml:space="preserve"><value>No rank</value></data>
+  <data name="Crew.RankSeasoned" xml:space="preserve"><value>Seasoned</value></data>
+  <data name="Crew.RankVeteran" xml:space="preserve"><value>Veteran</value></data>
+  <data name="Crew.RankElite" xml:space="preserve"><value>Elite</value></data>
+  <data name="Crew.Smoke" xml:space="preserve"><value>Smoke</value></data>
+  <data name="Crew.UnderFire" xml:space="preserve"><value>Under fire</value></data>
+  <data name="Crew.FireNormal" xml:space="preserve"><value>No</value></data>
+  <data name="Crew.FireSuppressed" xml:space="preserve"><value>Suppressed</value></data>
+  <data name="Crew.FirePinned" xml:space="preserve"><value>Pinned down</value></data>
+  <data name="Crew.Active" xml:space="preserve"><value>In service</value></data>
+  <data name="Crew.Unarmed" xml:space="preserve"><value>No weapon</value></data>
+  <data name="Crew.SettingUp" xml:space="preserve"><value>Sets up the weapon</value></data>
+  <data name="Crew.Packed" xml:space="preserve"><value>Weapon packed for the march</value></data>
+  <data name="Crew.Aiming" xml:space="preserve"><value>Takes aim</value></data>
+  <data name="Crew.Reloading" xml:space="preserve"><value>Reloading</value></data>
+  <data name="Crew.Firing" xml:space="preserve"><value>Engages a target</value></data>
+  <data name="Crew.ReadyToFire" xml:space="preserve"><value>Ready to fire</value></data>
+  <data name="Crew.Generates" xml:space="preserve"><value>Generates</value></data>
+  <data name="Crew.Energy" xml:space="preserve"><value>Energy</value></data>
+  <data name="Crew.Powered" xml:space="preserve"><value>Supplied</value></data>
+  <data name="Crew.Brownout" xml:space="preserve"><value>Too little</value></data>
+  <data name="Crew.NoPower" xml:space="preserve"><value>No power</value></data>
+  <data name="Crew.Stock" xml:space="preserve"><value>Stock</value></data>
+  <data name="Crew.Orders" xml:space="preserve"><value>Orders</value></data>
+  <data name="Crew.Progress" xml:space="preserve"><value>Progress</value></data>
+  <data name="Crew.Trucks" xml:space="preserve"><value>Trucks waiting</value></data>
+  <data name="Crew.UnderConstruction" xml:space="preserve"><value>Under construction</value></data>
+  <data name="Crew.Producing" xml:space="preserve"><value>Produces</value></data>
+  <data name="Crew.Working" xml:space="preserve"><value>Working</value></data>
+  <data name="Crew.Idle" xml:space="preserve"><value>No order</value></data>
+  <data name="Crew.Operational" xml:space="preserve"><value>Ready for use</value></data>
+  <data name="Crew.Selected" xml:space="preserve"><value>units selected</value></data>
+  <data name="Crew.OrderPatrol" xml:space="preserve"><value>Patrol</value></data>
+  <data name="Crew.OrderAttack" xml:space="preserve"><value>Attack</value></data>
+  <data name="Crew.OrderAttackMove" xml:space="preserve"><value>Attack on the way</value></data>
+  <data name="Crew.OrderHoldPosition" xml:space="preserve"><value>Hold position</value></data>
+  <data name="Crew.OrderRetreat" xml:space="preserve"><value>Retreat</value></data>
+  <data name="Crew.OrderSuppressArea" xml:space="preserve"><value>Suppress area</value></data>
+  <data name="Crew.OrderMove" xml:space="preserve"><value>Moving</value></data>
+  <data name="Crew.OrderNone" xml:space="preserve"><value>No order</value></data>
+  <data name="Crew.Armor" xml:space="preserve"><value>Armour</value></data>
+  <data name="Crew.Inside" xml:space="preserve"><value>Inside</value></data>
+  <data name="Crew.Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Crew.Number" xml:space="preserve"><value>Number</value></data>
+  <data name="Crew.Weakest" xml:space="preserve"><value>Weakest</value></data>
+  <data name="Crew.Others" xml:space="preserve"><value>more</value></data>
 </root>

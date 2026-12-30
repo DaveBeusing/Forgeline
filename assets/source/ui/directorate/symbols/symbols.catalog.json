@@ -1016,6 +1016,116 @@
       "sha256": "9f59c53d38553c43fa0b1c650cc12e59f650a94d4792dd4d8d94bec23b2120de"
     },
     {
+      "id": "ui.symbol.directorate.soldier.p16",
+      "logicalRole": "symbol.soldier",
+      "file": "soldier_16.png",
+      "editableSource": "soldier.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "dd3a5e5c57a0b134c29f0cc750b93acf9b49174b06188527b79ba74ee315ec8c"
+    },
+    {
+      "id": "ui.symbol.directorate.soldier.p24",
+      "logicalRole": "symbol.soldier",
+      "file": "soldier_24.png",
+      "editableSource": "soldier.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "606578a1487d75f6b666fee91c4e09c924698aa85783c86de3e526cb7846b59d"
+    },
+    {
+      "id": "ui.symbol.directorate.soldier.p32",
+      "logicalRole": "symbol.soldier",
+      "file": "soldier_32.png",
+      "editableSource": "soldier.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "aed4e0304ce5a62ca6606404ba030cd9e853f72dd9bbd99bad4df46bbb24121f"
+    },
+    {
+      "id": "ui.symbol.directorate.soldier.p48",
+      "logicalRole": "symbol.soldier",
+      "file": "soldier_48.png",
+      "editableSource": "soldier.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ebc54e782680a248f17f675e62d7335d1e89099e2c6f14a47980255c25f6c0c0"
+    },
+    {
+      "id": "ui.symbol.directorate.soldier.p64",
+      "logicalRole": "symbol.soldier",
+      "file": "soldier_64.png",
+      "editableSource": "soldier.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "91cb997012ed9b5b833eecd5f3ff7aca6434509478581ad3faf6736b2bca26e5"
+    },
+    {
       "id": "ui.symbol.directorate.sign_infantry.p16",
       "logicalRole": "symbol.sign_infantry",
       "file": "sign_infantry_16.png",

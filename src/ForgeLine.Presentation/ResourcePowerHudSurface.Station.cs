@@ -157,42 +157,11 @@ internal sealed partial class ResourcePowerHudRenderer
         }
     }
 
-    /// <summary>Red square, yellow triangle or white ring: every level has a shape of its own.</summary>
     private void EmitLevelMark(HudAlertSeverity severity, float x, float y, float size, float alpha, int width, int height)
     {
-        var color = SeverityColor(severity) with { W = alpha };
-        var dark = ForgeLineUiPalette.BackgroundDeep with { W = alpha };
-        float line = MathF.Max(1, size * .14f);
-        if (severity == HudAlertSeverity.Critical)
-        {
-            EmitQuad(x, y, size, size, color, width, height);
-            EmitQuad(x + (size - line) * .5f, y + size * .18f, line, size * .4f, dark, width, height);
-            EmitQuad(x + (size - line) * .5f, y + size * .7f, line, line, dark, width, height);
-        }
-        else if (severity == HudAlertSeverity.Warning)
-        {
-            int rows = Math.Max(5, (int)MathF.Round(size));
-            for (int i = 0; i < rows; i++)
-            {
-                float part = size * (i + 1) / rows;
-                EmitQuad(x + (size - part) * .5f, y + size * i / rows, part, size / rows + .3f, color, width, height);
-            }
-            EmitQuad(x + (size - line) * .5f, y + size * .4f, line, size * .28f, dark, width, height);
-            EmitQuad(x + (size - line) * .5f, y + size * .78f, line, line, dark, width, height);
-        }
-        else
-        {
-            float corner = size * .28f;
-            EmitQuad(x + corner, y, size - 2 * corner, line, color, width, height);
-            EmitQuad(x + corner, y + size - line, size - 2 * corner, line, color, width, height);
-            EmitQuad(x, y + corner, line, size - 2 * corner, color, width, height);
-            EmitQuad(x + size - line, y + corner, line, size - 2 * corner, color, width, height);
-            for (int side = 0; side < 4; side++)
-                EmitQuad(side % 2 == 0 ? x + corner * .4f : x + size - corner * .4f - line, side < 2 ? y + corner * .4f : y + size - corner * .4f - line,
-                    line, line, color, width, height);
-            EmitQuad(x + (size - line) * .5f, y + size * .42f, line, size * .32f, color, width, height);
-            EmitQuad(x + (size - line) * .5f, y + size * .24f, line, line, color, width, height);
-        }
+        Span<(HudRect Area, Vector4 Color)> parts = stackalloc (HudRect, Vector4)[HudLevelMark.MaximumParts];
+        foreach (var (area, color) in parts[..HudLevelMark.Create(severity, x, y, size, alpha, parts)])
+            EmitQuad(area.X, area.Y, area.Width, area.Height, color, width, height);
     }
 
     private void EmitNotificationStack(PresentationSnapshot? snapshot, in PlayerExperienceSnapshot experience,
