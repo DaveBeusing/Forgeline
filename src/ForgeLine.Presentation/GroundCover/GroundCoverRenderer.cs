@@ -38,7 +38,7 @@ public sealed class GroundCoverRenderer : IDisposable
     private Task<GroundCoverField>? _field;
     private Task<GroundCoverCell[]>? _building;
     private CancellationTokenSource _cancel = new();
-    private (Matrix4x4 View, int Traces, int Cells) _sorted;
+    private (Matrix4x4 View, int Traces, int Cells, float Range) _sorted;
     private int _generation, _cellVersion;
     private ulong _use;
 
@@ -79,7 +79,10 @@ public sealed class GroundCoverRenderer : IDisposable
         }
     }
 
-    public GroundCoverSettings Settings { get; }
+    public GroundCoverSettings Settings { get; private set; }
+
+    /// <summary>Ends the cover at half the distance or at the full one again. It takes effect with the next picture.</summary>
+    public bool Shortened { get => Settings.Shortened; set => Settings = Settings with { Shortened = value }; }
     public GroundCoverDiagnostics Diagnostics { get; private set; }
 
     /// <summary>Waits for every cell of the picture instead of drawing those that are ready.</summary>
@@ -190,8 +193,8 @@ public sealed class GroundCoverRenderer : IDisposable
     private int Sort(Vector3 camera, in Matrix4x4 view, out int visible)
     {
         visible = _visible;
-        if (_generation > 0 && _sorted == (view, _traces.Version, _cellVersion)) return _skipped;
-        _sorted = (view, _traces.Version, _cellVersion);
+        if (_generation > 0 && _sorted == (view, _traces.Version, _cellVersion, Settings.RangeMeters)) return _skipped;
+        _sorted = (view, _traces.Version, _cellVersion, Settings.RangeMeters);
         _generation++;
         foreach (var step in _steps) step.Clear();
         ViewFrustum frustum = ViewFrustum.FromViewProjection(view);
