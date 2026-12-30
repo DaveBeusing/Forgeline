@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace ForgeLine.Input;
 
-public enum GameplayAction : byte { Build, Process, Units, Logistics, Supply, Combat, Technology, NextItem, PrimarySetting, SecondarySetting, Decrease, Increase, Activate, CancelJob, FocusBase, Formation, Overlay, Minimap, Pause, CorePlacement, PowerPlacement, ExtractorPlacement, StoragePlacement, SmelterPlacement, RotatePlacement, Demolish, Attack, AttackMove, Stop, Hold, Retreat, FireMission, CancelFireMission, RetreatToRecovery, NextAlert, SlowerGame, FasterGame, SightPreview, ReverseMove, SuppressArea, FollowSelection }
+public enum GameplayAction : byte { Build, Process, Units, Logistics, Supply, Combat, Technology, NextItem, PrimarySetting, SecondarySetting, Decrease, Increase, Activate, CancelJob, FocusBase, Formation, Overlay, Minimap, Pause, CorePlacement, PowerPlacement, ExtractorPlacement, StoragePlacement, SmelterPlacement, RotatePlacement, Demolish, Attack, AttackMove, Stop, Hold, Retreat, FireMission, CancelFireMission, RetreatToRecovery, NextAlert, SlowerGame, FasterGame, SightPreview, ReverseMove, SuppressArea, FollowSelection, AcknowledgeAlerts, ReducedInterface, HideInterface }
 public enum GameplayBindingScope : byte { Global, Dock }
 public readonly record struct GameplayBindingDefinition(GameplayAction Action, PlatformKey DefaultKey, string Label, GameplayBindingScope Scope);
 public readonly record struct GameplayBindingOverride(GameplayAction Action, PlatformKey Key);
@@ -84,7 +84,10 @@ public sealed class GameplayBindingRegistry
         new(GameplayAction.SightPreview, PlatformKey.G, "HOLD FOR SIGHT AND FIRE", GameplayBindingScope.Global),
         new(GameplayAction.ReverseMove, PlatformKey.X, "HOLD TO REVERSE", GameplayBindingScope.Global),
         new(GameplayAction.SuppressArea, PlatformKey.Unknown, "SUPPRESS AREA", GameplayBindingScope.Global),
-        new(GameplayAction.FollowSelection, PlatformKey.J, "FOLLOW SELECTION", GameplayBindingScope.Global)
+        new(GameplayAction.FollowSelection, PlatformKey.J, "FOLLOW SELECTION", GameplayBindingScope.Global),
+        new(GameplayAction.AcknowledgeAlerts, PlatformKey.N, "ACKNOWLEDGE WARNINGS", GameplayBindingScope.Global),
+        new(GameplayAction.ReducedInterface, PlatformKey.Z, "REDUCED INTERFACE", GameplayBindingScope.Global),
+        new(GameplayAction.HideInterface, PlatformKey.V, "HIDE INTERFACE", GameplayBindingScope.Global)
     ];
     public static IReadOnlyList<GameplayBindingDefinition> Definitions { get; } = Array.AsReadOnly(DefinitionsArray);
     public static GameplayBindingRegistry Default { get; } = new(new());
@@ -111,7 +114,8 @@ public sealed class GameplayBindingRegistry
             _keys[(int)item.Action] = item.Key;
         }
         // These defaults came later. A saved binding that already uses the key keeps it.
-        foreach (GameplayAction added in new[] { GameplayAction.SlowerGame, GameplayAction.FasterGame, GameplayAction.SightPreview, GameplayAction.ReverseMove, GameplayAction.FollowSelection })
+        foreach (GameplayAction added in new[] { GameplayAction.SlowerGame, GameplayAction.FasterGame, GameplayAction.SightPreview, GameplayAction.ReverseMove, GameplayAction.FollowSelection,
+            GameplayAction.AcknowledgeAlerts, GameplayAction.ReducedInterface, GameplayAction.HideInterface })
             if (!seen.Contains(added) && bindings.Overrides.Any(item => item.Key == _keys[(int)added]))
                 _keys[(int)added] = PlatformKey.Unknown;
         for (int i = 0; i < _keys.Length; i++)

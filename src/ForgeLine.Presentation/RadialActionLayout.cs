@@ -53,7 +53,7 @@ public readonly record struct RadialActionLayout(Vector2 Anchor, Vector2 Center,
         occupied[0]=layout.TopStatusBar;
         occupied[1]=layout.GroupOverviewBounds(groups);
         occupied[2]=layout.Minimap;
-        occupied[3]=default;
+        occupied[3]=layout.PageKeyColumn;
         occupied[4]=notifications?.PaintedBounds ?? layout.NotificationBounds();
         occupied[5]=onboarding?.VisiblePanel ?? default;
         occupied[6]=onboarding?.Tab ?? default;

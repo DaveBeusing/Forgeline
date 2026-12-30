@@ -562,6 +562,7 @@ internal sealed class ClientApplication
         bool formationToggleHeld = false;
         bool strategicOverlayToggleHeld = false;
         bool minimapToggleHeld = false;
+        var interfaceViewHeld = new bool[3];
 #if FORGELINE_DEVELOPER_TOOLS
         using var defaultDeveloperBackend = new ClientDeveloperMenuBackend(scenario, simulationHost, developerAccess, settings =>
         {
@@ -741,11 +742,11 @@ internal sealed class ClientApplication
             pictureExtractor.FallenSoldiersStay = renderHost.LatestQualification?.QualityProfile.FallenSoldiers ?? true;
             pauseMenu.SetDeveloperToolsAvailable(developerSessionActive);
             bool wasShellBlocking = pauseMenuActive;
-            var guidanceLayout = GameplayHudLayout.Create(window.ClientSize.Width, window.ClientSize.Height, window.Dpi, _settings.UiScale);
+            var guidanceLayout = GameplayHudLayout.Create(window.ClientSize.Width, window.ClientSize.Height, window.Dpi, _settings.UiScale).For(informationLayer.View);
             var inputGuidance = guidance.Update(renderWorld.CurrentSnapshot, true, bindings: _gameplayBindings, layout: guidanceLayout);
             guidanceInteraction.Update(inputState, renderWorld.CurrentSnapshot?.SessionId ?? SimulationSessionId.None,
                 _settings.ShowOnboarding && !smokeTest && inputGuidance.Visible,
-                GameplayHudLayout.Create(window.ClientSize.Width, window.ClientSize.Height, window.Dpi, _settings.UiScale),
+                GameplayHudLayout.Create(window.ClientSize.Width, window.ClientSize.Height, window.Dpi, _settings.UiScale).For(informationLayer.View),
                 _platform.Clock.GetElapsedTime(startedAt, now),
                 _settings.CreateUiFeedbackSettings().Animate(renderHost.LatestQualification?.QualityProfile.Active ?? RenderQuality.Low),
                 wasShellBlocking || operationsController.View.Open || !window.IsFocused || window.IsMinimized || selectionController.IsDragSelecting ||
@@ -807,6 +808,14 @@ internal sealed class ClientApplication
                 {
                     informationLayer.ToggleMinimap();
                 }
+
+                // Building shows its hints in the full interface, and the end of a match its report.
+                bool allNeeded = buildingPlacementController.IsActive || renderWorld.CurrentSnapshot?.PlayerExperience?.IsMatchComplete == true;
+                foreach (HudViewMode view in new[] { HudViewMode.Reduced, HudViewMode.Hidden })
+                    if (ConsumeKeyPress(inputState, _gameplayBindings.Key(view == HudViewMode.Reduced ? GameplayAction.ReducedInterface : GameplayAction.HideInterface),
+                            ref interfaceViewHeld[(int)view]) && !allNeeded)
+                        informationLayer.ToggleView(view);
+                if (allNeeded) informationLayer.ShowAll();
             }
 
             bool developerOwnedFrame = false;
@@ -877,7 +886,7 @@ internal sealed class ClientApplication
                 true;
 
             var debriefLayout = window.ClientSize.IsEmpty ? default : GameplayHudLayout.Create(
-                window.ClientSize.Width, window.ClientSize.Height, window.Dpi, _settings.UiScale);
+                window.ClientSize.Width, window.ClientSize.Height, window.Dpi, _settings.UiScale).For(informationLayer.View);
             var debriefInput = debriefController.Update(inputState, inputSnapshot, debriefLayout,
                 blocked: modalFrame || settingsOwnedFrame || !window.IsFocused || window.IsMinimized);
             if (inputMatchTerminal)
@@ -1114,6 +1123,7 @@ internal sealed class ClientApplication
                 formationToggleHeld = false;
                 strategicOverlayToggleHeld = false;
                 minimapToggleHeld = false;
+                Array.Clear(interfaceViewHeld);
                 debugMasterToggleHeld = false;
                 selectionController.CancelPointerInteraction();
                 minimapInteraction.Reset();
@@ -1268,7 +1278,7 @@ internal sealed class ClientApplication
                 shellBlocksGameplay || modalFrame || shellChanged || !window.IsFocused)
             {
                 transientMenus.Update(inputState, inputSnapshot,
-                    GameplayHudLayout.Create(window.ClientSize.Width, window.ClientSize.Height, window.Dpi, _settings.UiScale),
+                    GameplayHudLayout.Create(window.ClientSize.Width, window.ClientSize.Height, window.Dpi, _settings.UiScale).For(informationLayer.View),
                     selectionController.Selection, actionPanel, operationsController, presentationInteraction,
                     informationLayer.MinimapEnabled, false, blocked: true);
                 operationsController.CancelInput(inputState);
@@ -1392,7 +1402,7 @@ internal sealed class ClientApplication
             }
 
             GameplayHudLayout interactionLayout = GameplayHudLayout.Create(
-                window.ClientSize.Width, window.ClientSize.Height, window.Dpi, _settings.UiScale);
+                window.ClientSize.Width, window.ClientSize.Height, window.Dpi, _settings.UiScale).For(informationLayer.View);
             if (selectionController.ReconcileSelection(renderWorld))
                 presentationInteraction.SetSelection(selectionController.Selection.Entities);
             transientMenus.Update(inputState, inputSnapshot, interactionLayout, selectionController.Selection,
@@ -1497,7 +1507,7 @@ internal sealed class ClientApplication
                 selectionController.CancelPointerInteraction(); minimapInteraction.Reset(); actionPanel.Close();
             }
             var operationsResult = operationsController.Update(inputState, inputSnapshot, interactionLayout, presentationInteraction,
-                blocked: modalFrame || simulationPaused || !window.IsFocused || inputMatchTerminal ||
+                blocked: modalFrame || informationLayer.View == HudViewMode.Hidden || simulationPaused || !window.IsFocused || inputMatchTerminal ||
                     buildingPlacementController.IsActive || tacticalTargetingController.IsActive, inputCaptured: alertResult.Captured || logisticsCaptured,
                 selection: selectionController.Selection);
             hudInteraction.CapturePointer(operationsResult.Captured);
@@ -2066,7 +2076,8 @@ internal sealed class ClientApplication
                 {
                     MinimapBounds = minimapInteraction.DisplayedBounds,
                     MovementFeedback = selectionController.CommandFeedback.View,
-                    TacticalFeedback = tacticalTargetingController.CommandFeedback.View
+                    TacticalFeedback = tacticalTargetingController.CommandFeedback.View,
+                    View = informationLayer.View
                 };
 
             hoverTooltip.Configure(_settings.Tooltips);

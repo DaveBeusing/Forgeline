@@ -31,14 +31,16 @@ public sealed class GameplayHudVisualQualificationTests
     [Theory]
     [InlineData(1920, 1080, 96)]
     [InlineData(2560, 1440, 144)]
-    public void StatusAndNotificationsUseTheVersionedRightAlignedContract(int width, int height, uint dpi)
+    public void StatusAndNotificationsUseTheVersionedStationContract(int width, int height, uint dpi)
     {
         var layout = GameplayHudLayout.Create(width, height, dpi);
-        Assert.Equal(4, GameplayHudLayout.ContractVersion);
+        Assert.Equal(5, GameplayHudLayout.ContractVersion);
         Assert.Equal(layout.SafeArea.Right, layout.TopStatusBar.Right, 3);
         Assert.Equal(layout.SafeArea.Right, layout.AlertStack.Right, 3);
         Assert.Equal(layout.SafeArea.Y, layout.TopStatusBar.Y);
-        Assert.True(layout.TopStatusBar.Width <= 2 * layout.AlertStack.Width);
+        Assert.Equal(layout.SafeArea.X, layout.TopStatusBar.X, 3);
+        Assert.False(layout.PageKeyColumn.Intersects(layout.OnboardingBounds));
+        AssertRegionInside(layout.SafeArea, layout.PageKeyColumn);
         Assert.False(layout.OnboardingBounds.Intersects(layout.TopStatusBar));
         AssertRegionInside(layout.SafeArea, layout.OnboardingBounds);
     }

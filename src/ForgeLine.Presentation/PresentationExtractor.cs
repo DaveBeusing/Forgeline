@@ -385,6 +385,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Diagnosis = frame.Diagnosis,
             OperationsCauses = frame.Causes,
             MatchDebrief = frame.Debrief,
+            Goal = _extraction is null ? default : MatchGoalReadModel.Capture(context.Entities, _extraction, intelligenceSnapshot),
             NavigationDiagnosis = frame.Navigation,
             ConstructionTemplate = frame.ConstructionTemplate,
             Conveyors = CaptureConveyors(frame, playerExperience?.Selection),

@@ -117,7 +117,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 context.Width,
                 context.Height,
                 dpi,
-                uiScale);
+                uiScale).For(view.View);
         _skin.Begin(context, layout.Scale);
         if (view.MinimapEnabled && !view.MinimapBounds.IsEmpty &&
             view.MinimapBounds.X >= layout.SafeArea.X &&
@@ -132,9 +132,12 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         {
             EmitLogisticsCapacity(camera, snapshot, view, layout, context.Width, context.Height);
             EmitWorldArtwork(camera, snapshot, view, targeting, layout, context.Width, context.Height);
-            EmitInfantryMarkers(camera, snapshot, view, layout, context.Width, context.Height);
-            EmitBattlefieldStatus(camera, snapshot, view, layout, context.Width, context.Height);
-            EmitOverviewSymbols(camera, snapshot, view, layout, context.Width, context.Height);
+            if (view.View != HudViewMode.Hidden)
+            {
+                EmitInfantryMarkers(camera, snapshot, view, layout, context.Width, context.Height);
+                EmitBattlefieldStatus(camera, snapshot, view, layout, context.Width, context.Height);
+                EmitOverviewSymbols(camera, snapshot, view, layout, context.Width, context.Height);
+            }
             EmitGameplayLabels(camera, gameplayOverlay, ActionableAlertLayout.Resolve(snapshot, layout).PaintedBounds, layout, context.Width, context.Height);
         }
         if (view.MinimapEnabled)
@@ -160,7 +163,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
 
         bool placementVisible = preAlphaUx.Placement.Visible && preAlphaUx.Placement.SessionId == snapshot.SessionId && preAlphaUx.Placement.Tick == snapshot.Tick;
         bool contextVisible = preAlphaUx.Mode == PreAlphaUxMode.None && !view.IsDragSelecting && snapshot.PlayerExperience is { IsMatchComplete: false } &&
-            ((preAlphaUx.Guidance.Visible && preAlphaUx.Guidance.SessionId == snapshot.SessionId) ||
+            ((view.View == HudViewMode.Full && preAlphaUx.Guidance.Visible && preAlphaUx.Guidance.SessionId == snapshot.SessionId) ||
                 placementVisible);
         if (contextVisible)
         {
@@ -188,6 +191,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             layout.GroupOverviewScale,
             context.Width,
             context.Height);
+        EmitViewNotice(view.View, layout, presentationTime, context.Width, context.Height);
         if (preAlphaUx.Debrief is not { } debrief || !debrief.IsCurrent(snapshot))
         EmitSystemOverlay(
             snapshot.PlayerExperience,
@@ -832,10 +836,10 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
 
         Span<char> buffer = stackalloc char[96];
         var text = new HudTextBuilder(buffer);
-        text.Append(RtsStrategicOverlayHudModel.Label(mode));
+        text.Append(HudText.Get(RtsStrategicOverlayHudModel.Label(mode)));
         if (mode != StrategicOverlayMode.None)
         {
-            if (overlay is null) text.Append(" N/A - UPDATING");
+            if (overlay is null) { text.Append(", "); text.Append(HudText.Get("Layer.Updating")); }
             else
             {
                 int count = mode switch
@@ -848,16 +852,56 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                     StrategicOverlayMode.Front => overlay.Sectors?.Sectors.Count ?? 0,
                     _ => overlay.LogisticsNodes.Count + overlay.Supply.Count + overlay.PowerEntities.Count
                 };
-                text.Append(mode == StrategicOverlayMode.Front ? " SECTORS " : " SAMPLED "); text.Append(count);
-                if (overlay.LogisticsCapacity is { } capacity && (capacity.Omitted > 0 || capacity.ScanLimited)) text.Append(" +LIMIT");
+                text.Append(", "); text.Append(count); text.Append(" "); text.Append(HudText.Get(mode == StrategicOverlayMode.Front ? "Layer.Sectors" : "Layer.Marks"));
+                if (overlay.LogisticsCapacity is { } capacity && (capacity.Omitted > 0 || capacity.ScanLimited)) { text.Append(" "); text.Append(HudText.Get("Layer.More")); }
             }
         }
         float fittedScale = MathF.Min(scale * .8f, legend.Height / 30);
         EmitText(text.Written, legend.X + 6 * scale, legend.Y + 2 * scale, legend.Right - 4 * scale,
             GameplayHudVisualStyle.TextPrimary, fittedScale, width, height);
-        EmitText(_bindings.Text(RtsStrategicOverlayHudModel.Legend(mode)), legend.X + 6 * scale, legend.Y + 15 * scale, legend.Right - 4 * scale,
+        EmitText(LayerLegend(mode), legend.X + 6 * scale, legend.Y + 15 * scale, legend.Right - 4 * scale,
             GameplayHudVisualStyle.TextSecondary, fittedScale, width, height);
     }
+
+    private string LayerLegend(StrategicOverlayMode mode)
+    {
+        if (mode != StrategicOverlayMode.None) return HudText.Get(RtsStrategicOverlayHudModel.Legend(mode));
+        // Rebuilt only for other keys or another language.
+        if (_layerKeys.Bindings != _bindings || _layerKeys.German != HudText.German)
+            _layerKeys = (_bindings, HudText.German, $"{_bindings.Prompt(GameplayAction.Overlay)} {HudText.Get("Layer.Key")}, {_bindings.Prompt(GameplayAction.Minimap)} {HudText.Get("Layer.MapKey")}");
+        return _layerKeys.Text;
+    }
+
+    private HudViewMode _lastView;
+    private TimeSpan _viewNoticeEnd;
+
+    /// <summary>For four seconds after the change, a line says which key brings the interface back.</summary>
+    private void EmitViewNotice(HudViewMode mode, in GameplayHudLayout layout, TimeSpan now, int width, int height)
+    {
+        if (_lastView != mode) (_lastView, _viewNoticeEnd) = (mode, now + TimeSpan.FromSeconds(4));
+        if (mode == HudViewMode.Full || now >= _viewNoticeEnd) return;
+        Span<char> buffer = stackalloc char[96];
+        var text = new HudTextBuilder(buffer);
+        text.Append(HudText.Get(mode == HudViewMode.Reduced ? "View.Reduced" : "View.Hidden"));
+        text.Append(": ");
+        text.Append(_bindings.Prompt(mode == HudViewMode.Reduced ? GameplayAction.ReducedInterface : GameplayAction.HideInterface));
+        text.Append(" ");
+        text.Append(HudText.Get("View.Back"));
+        float scale = MathF.Min(layout.Scale, 1.5f), wide = MathF.Min(layout.SafeArea.Width, 360 * scale);
+        var bounds = new HudRect((width - wide) * .5f, layout.SafeArea.Bottom - 34 * scale, wide, 28 * scale);
+        EmitSurface(bounds, scale, width, height);
+        if (!_text.AddCentered(text.Written, bounds, 14 * scale, GameplayHudVisualStyle.TextPrimary, width, height))
+            EmitText(text.Written, bounds.X + 8 * scale, bounds.Y + 6 * scale, bounds.Right, GameplayHudVisualStyle.TextPrimary, scale, width, height);
+    }
+
+    private string PauseHint()
+    {
+        if (_pauseKeys.Bindings != _bindings || _pauseKeys.German != HudText.German)
+            _pauseKeys = (_bindings, HudText.German, $"{_bindings.Prompt(GameplayAction.Pause)} {HudText.Get("Pause.Resume")}, ESC {HudText.Get("Pause.Menu")}");
+        return _pauseKeys.Text;
+    }
+
+    private (GameplayBindingRegistry? Bindings, bool German, string Text) _layerKeys, _pauseKeys;
 
     private void EmitSystemOverlay(
         PlayerExperienceSnapshot? experience,
@@ -951,9 +995,10 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         if (!speed.IsBehind) return;
         Span<char> buffer = stackalloc char[32];
         var text = new HudTextBuilder(buffer);
-        text.Append("ACTUAL ");
+        text.Append(HudText.Get("Speed.Real"));
+        text.Append(" ");
         text.Append(speed.Achieved.GetValueOrDefault());
-        text.Append("X");
+        text.Append("x");
         EmitText(text.Written, layout.GameSpeedStepBounds(GameSpeed.Steps.Length - 1).Right + 8 * scale, row.Y + 6 * scale,
             row.Right, GameplayHudVisualStyle.Warning, scale, width, height);
     }
@@ -966,12 +1011,14 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         EmitSurface(bounds, scale, width, height);
         Span<char> buffer = stackalloc char[48];
         var text = new HudTextBuilder(buffer);
-        text.Append("PAUSED / ");
+        text.Append(HudText.Get("Pause.Title"));
+        text.Append(": ");
         text.Append(plannedOrders);
-        text.Append(plannedOrders == 1 ? " ORDER PLANNED" : " ORDERS PLANNED");
+        text.Append(" ");
+        text.Append(HudText.Get(plannedOrders == 1 ? "Pause.Order" : "Pause.Orders"));
         float x = bounds.X + 12 * scale, right = bounds.Right - 6 * scale;
         EmitText(text.Written, x, bounds.Y + 7 * scale, right, GameplayHudVisualStyle.TextPrimary, scale, width, height);
-        EmitText(_bindings.Text(PlayerSystemHudModel.PlanningPauseHint), x, bounds.Y + 28 * scale, right,
+        EmitText(PauseHint(), x, bounds.Y + 28 * scale, right,
             GameplayHudVisualStyle.TextSecondary, scale * .78f, width, height);
     }
 
@@ -1559,7 +1606,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
 
         Span<char> buffer = stackalloc char[128];
         var header = new HudTextBuilder(buffer);
-        header.Append("COMBAT GROUPS ");
+        header.Append(HudText.Get("COMBAT GROUPS"));
+        header.Append(" ");
         header.Append(assigned);
         float headerSize = 11 * scale;
         if (!_text.Add(header.Written, region.X + padding + 3 * scale, region.Y + 5 * scale, headerSize,
@@ -1584,7 +1632,6 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             var overflow = new HudTextBuilder(buffer);
             overflow.Append("+");
             overflow.Append(assigned - visibleRows);
-            overflow.Append(" MORE");
             if (!_text.Add(overflow.Written, region.Right - 70 * scale, region.Y + 5 * scale, headerSize,
                 GameplayHudVisualStyle.TextSecondary, width, height, 64 * scale, alignment: UiTextAlignment.Right))
                 EmitText(overflow.Written, region.Right - 66 * scale, region.Y + 5 * scale, region.Right - padding,
@@ -1611,15 +1658,18 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
 
         float line = 12 * scale, textX = slot.Right + 6 * scale, right = card.Right - 6 * scale;
         text = new HudTextBuilder(buffer);
-        text.Append(group.Label);
-        text.Append(" / ");
+        // A group without a name of its own shows the word in the player's language.
+        if (group.Label.StartsWith("GROUP ", StringComparison.Ordinal) && int.TryParse(group.Label.AsSpan(6), out int number) && number == group.Slot) { text.Append(HudText.Get("Group.Name")); text.Append(" "); text.Append(group.Slot); }
+        else text.Append(group.Label);
+        text.Append(", ");
         text.Append(group.MemberCount);
-        text.Append(group.MemberCount == 1 ? " UNIT" : " UNITS");
+        text.Append(" ");
+        text.Append(HudText.Get(group.MemberCount == 1 ? "Alert.Unit" : "Alert.Units"));
         // The triangle of an active group keeps its corner.
         if (marked && _skin.Ready) right -= 10 * GameplayHudSkin.FrameScale(scale);
         float nameRight = right;
-        string state = group.IsActive ? "ACTIVE" : group.IsSelected ? "SELECTED" : group.HasOrder ?
-            group.MixedOrder ? "MIXED ORDERS" : ResolveOrderLabel(group.Order) : "";
+        string state = group.IsActive ? HudText.Get("Group.Active") : group.IsSelected ? HudText.Get("SELECTED") : group.HasOrder ?
+            HudText.Get(group.MixedOrder ? "MIXED ORDERS" : ResolveOrderLabel(group.Order)) : "";
         if (state.Length > 0 && _text.Ready)
         {
             float stateWidth = MathF.Min(card.Width * .4f, UiFontMetrics.Default.Measure(state, 10.5f * scale) + scale);
@@ -1647,7 +1697,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         Span<char> buffer, int width, int height)
     {
         var text = new HudTextBuilder(buffer);
-        text.Append(label);
+        text.Append(HudText.Get(label));
         text.Append(" ");
         text.Append(Percent(fraction));
         if (!_text.Add(text.Written, x, y - 2 * scale, 9.5f * scale, GameplayHudVisualStyle.TextSecondary, width, height, columnWidth - 4 * scale))

@@ -13,7 +13,7 @@ public sealed class OnboardingGeometryTests
     {
         var layout = GameplayHudLayout.Create(1920, 1080, 144, 1);
         var state = OnboardingPresentation.Resolve(layout, collapse);
-        Assert.Equal(layout.SafeArea.X, state.Clip.X); Assert.Equal(layout.SafeArea.Y, state.Clip.Y);
+        Assert.Equal(layout.PageArea.X, state.Clip.X); Assert.Equal(layout.PageArea.Y, state.Clip.Y);
         Assert.Equal(OnboardingPresentation.Intersect(state.Panel, state.Clip), state.VisiblePanel);
         for (float x = state.Clip.X; x < state.Clip.Right; x += 3)
         {

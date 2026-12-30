@@ -13,21 +13,27 @@ public readonly record struct NotificationCardLayout(AlertNotification Item, Hud
 
 public readonly record struct NotificationStackLayout(HudRect Bounds, float FontSize, int Count,
     NotificationCardLayout First = default, NotificationCardLayout Second = default,
-    NotificationCardLayout Third = default, NotificationCardLayout Overflow = default, int Revision = 0)
+    NotificationCardLayout Third = default, NotificationCardLayout Overflow = default, int Revision = 0,
+    HudRect Header = default, HudRect Acknowledge = default)
 {
-    public HudRect PaintedBounds => Count==0 ? default : Bounds with {Height=Card(Count-1).InteractiveBounds.Bottom-Bounds.Y};
+    public HudRect PaintedBounds => Count==0 ? default : Bounds with
+        {Height=Card(Count-1).InteractiveBounds.Bottom+ActionableAlertLayout.Foot*FontSize/14-Bounds.Y};
     public NotificationCardLayout Card(int index) => index >= 0 && index < Count ? index switch
     { 0 => First, 1 => Second, 2 => Third, _ => Overflow } : default;
     public int Hit(Vector2 point)
     { for (int i = 0; i < Count; i++) if (Card(i).InteractiveBounds.Contains(point)) return i; return -1; }
-    public bool Contains(Vector2 point) => Hit(point) >= 0;
+    public bool Contains(Vector2 point) => PaintedBounds.Contains(point);
 }
 
-/// <summary>Bounded copied notifications; the same card geometry drives rendering and input.</summary>
+/// <summary>
+/// The warning panel: a title with one key for all, then at most three reports with title and detail, the most important one first.
+/// The same geometry drives rendering and input.
+/// </summary>
 public static class ActionableAlertLayout
 {
-    public const int ContractVersion = 5;
+    public const int ContractVersion = 6;
     public const int MaximumCards = 3;
+    internal const float HeaderHeight = 31, RowHeight = 44, Foot = 6;
     public static float Scale(in GameplayHudLayout layout) => MathF.Max(1, layout.NotificationScale);
     public static NotificationStackLayout Resolve(PresentationSnapshot? snapshot, in GameplayHudLayout layout,
         bool expanded = false, string localFeedback = "", NotificationExpansion expansion = default) =>
@@ -40,11 +46,11 @@ public static class ActionableAlertLayout
         var displayed = alerts?.Preferences.Apply(experience) ?? experience;
         localFeedback ??= "";
         var bounds = layout.NotificationBounds(expanded);
-        float scale = Scale(layout), font = 14 * scale, padding = 4 * scale, gap = 4 * scale;
+        float scale = Scale(layout), font = 14 * scale, padding = 8 * scale, gap = 4 * scale;
         float line = UiFontMetrics.Default.Description.LineHeight / UiFontMetrics.Default.Description.PixelSize * font;
-        float summary = line + 2 * padding;
+        float summary = RowHeight * scale, more = line + gap, header = HeaderHeight * scale;
         int total = ResourcePowerHudModel.ResolveNotificationCount(displayed) + (localFeedback.Length > 0 ? 1 : 0);
-        if (bounds.IsEmpty || total == 0 || bounds.Width < 64 || bounds.Height < summary) return new(bounds, font, 0);
+        if (bounds.IsEmpty || total == 0 || bounds.Width < 64 || bounds.Height < header + summary + Foot * scale) return new(bounds, font, 0);
         Span<NotificationCardLayout> cards = stackalloc NotificationCardLayout[4];
         cards.Clear();
         var revision = new HashCode();
@@ -53,24 +59,25 @@ public static class ActionableAlertLayout
         revision.Add(localFeedback);
         if (alerts is not null)
             for (int a = 0; a < alerts.Alerts.Count; a++) revision.Add(alerts.Alerts[a]);
-        Span<char> text = stackalloc char[2048];
-        float y = bounds.Y;
+        Span<char> text = stackalloc char[NotificationText.Capacity];
+        // The foot stays free, so the last row never ends below the region.
+        float y = bounds.Y + header, end = bounds.Bottom - Foot * scale;
         int count = 0, consumed = 0;
         // Reserve the regular rows first: expanding one card must never make a
         // subsequent actionable row or overflow card disappear.
-        int normalRows = Math.Min(total, MaximumCards) + (total > MaximumCards ? 1 : 0);
-        float freeHeight = MathF.Max(0, bounds.Height -
-            (normalRows * summary + MathF.Max(0, normalRows - 1) * gap));
-        float detailBudget = MathF.Min(126 * scale, freeHeight);
+        float freeHeight = MathF.Max(0, end - y -
+            (Math.Min(total, MaximumCards) * summary + (total > MaximumCards ? more : 0)));
+        float detailBudget = MathF.Min(140 * scale, freeHeight);
         for (int i = 0; i < Math.Min(total, MaximumCards); i++)
         {
             var item = i == ResourcePowerHudModel.ResolveNotificationCount(displayed) ? new AlertNotification(default, Local: true) : Ordered(displayed, i);
-            var value = NotificationText.Format(displayed, alerts, item, text, localFeedback);
+            var value = NotificationText.Title(displayed, alerts, item, text, localFeedback);
             float height = summary;
-            float rail = 5 * scale, icon = font, controlWidth = MathF.Min(86 * scale, MathF.Max(28 * scale, bounds.Width * .23f));
-            float textStart = bounds.X + rail + padding + icon + gap;
+            float icon = font, controlWidth = MathF.Min(68 * scale, MathF.Max(28 * scale, bounds.Width * .2f));
+            float textStart = bounds.X + padding + icon + padding;
             float available = MathF.Max(1, bounds.Right - padding - textStart);
             bool actionRequired = !item.Feedback && !item.Local;
+            controlWidth = MathF.Min(controlWidth, MathF.Max(1, available - gap - 1));
             float reserved = actionRequired ? controlWidth + gap : 0;
             float textWidth = MathF.Max(1, available - reserved);
             bool truncated = NotificationText.Truncated(value, textWidth, font);
@@ -81,14 +88,14 @@ public static class ActionableAlertLayout
             else if (truncated)
                 textWidth = MathF.Max(1, available - controlWidth - gap);
             truncated = NotificationText.Truncated(value, textWidth, font);
-            float required = height + (i + 1 < total ? gap + summary : 0);
-            if (y + required > bounds.Bottom) break;
+            float required = height + (i + 1 < total ? more : 0);
+            if (y + required > end + .01f) break;
             var rect = new HudRect(bounds.X, y, bounds.Width, height);
-            var content = new HudRect(textStart, rect.Y + (height - line) * .5f, textWidth, line);
+            var content = new HudRect(textStart, rect.Y + (height - 2 * line) * .5f, textWidth, line);
             var action = actionRequired || truncated
-                ? new HudRect(rect.Right - padding - controlWidth, content.Y, controlWidth, line) : default;
+                ? new HudRect(rect.Right - padding - controlWidth, rect.Y + (height - line - gap) * .5f, controlWidth, line + gap) : default;
             var details = truncated && actionRequired
-                ? separateDetails ? new HudRect(action.X - gap - controlWidth, content.Y, controlWidth, line)
+                ? separateDetails ? new HudRect(action.X - gap - controlWidth, rect.Y + (height - line - gap) * .5f, controlWidth, line + gap)
                     : action
                 : default;
             AlertIdentity identity = default;
@@ -96,7 +103,7 @@ public static class ActionableAlertLayout
                 for (int a = 0; a < alerts.Alerts.Count; a++)
                     if (alerts.Alerts[a].Identity.Kind == item.Kind)
                     { identity = alerts.Alerts[a].Identity; break; }
-            ulong textRevision = NotificationText.Revision(value);
+            ulong textRevision = NotificationText.Revision(value) * 31 + NotificationText.Revision(NotificationText.Detail(displayed, alerts, item, text[value.Length..]));
             HudRect expandedBounds = default;
             if ((expansion.Open || expansion.Progress > 0) && item.Hidden == 0 && expansion.Item == item &&
                 expansion.Identity == identity && expansion.Revision == textRevision &&
@@ -108,11 +115,11 @@ public static class ActionableAlertLayout
             }
             cards[count++] = new(item, rect, content, action, details, truncated,
                 textRevision, identity, expandedBounds, expansion.Open);
-            consumed++; y += height + (expandedBounds.IsEmpty ? 0 : expandedBounds.Height) + gap;
+            consumed++; y += height + (expandedBounds.IsEmpty ? 0 : expandedBounds.Height);
         }
-        if (consumed < total && y + summary <= bounds.Bottom)
+        if (consumed < total && y + more <= end + .01f)
         {
-            var rect = new HudRect(bounds.X, y, bounds.Width, summary);
+            var rect = new HudRect(bounds.X, y, bounds.Width, more);
             var representative = consumed == ResourcePowerHudModel.ResolveNotificationCount(displayed)
                 ? new AlertNotification(default, Local: true) : Ordered(displayed, consumed);
             for (int i = consumed + 1; i < total; i++)
@@ -122,21 +129,22 @@ public static class ActionableAlertLayout
                 if (NotificationText.Severity(displayed, candidate) > NotificationText.Severity(displayed, representative)) representative = candidate;
             }
             cards[count++] = new(representative with { Hidden = total - consumed }, rect,
-                new(rect.X + 5 * scale + padding + font + gap, rect.Y + (rect.Height - line) * .5f,
-                    MathF.Max(1, rect.Width - 5 * scale - 2 * padding - font - gap), line), rect, rect, false);
+                new(rect.X + 2 * padding + font, rect.Y + (rect.Height - line) * .5f,
+                    MathF.Max(1, rect.Width - 3 * padding - font), line), rect, rect, false);
         }
-        return new(bounds, font, count, cards[0], cards[1], cards[2], cards[3], revision.ToHashCode());
+        return new(bounds, font, count, cards[0], cards[1], cards[2], cards[3], revision.ToHashCode(),
+            bounds with { Height = header }, new(bounds.Right - padding - 116 * scale, bounds.Y + (header - line - gap) * .5f, 116 * scale, line + gap));
     }
     internal static AlertNotification Ordered(in PlayerExperienceSnapshot experience, int index)
     {
         int ordinal = 0;
+        // An accepted order can wait. A refused one follows the warnings that need action at once.
+        int feedbackSlot = experience.Feedback.State == PlayerCommandFeedbackState.Accepted ? 9 : 4;
         for (int slot = 0; slot < AlertLifecycleTracker.Categories + 1; slot++)
         {
-            bool feedback = slot == 4;
-            // Important freight-capacity warnings precede low power, while
-            // command feedback retains its established higher-priority slot.
+            bool feedback = slot == feedbackSlot;
             var kind = feedback ? default : AlertLifecycleTracker.Kind(
-                slot switch { 0 => 0, 1 => 6, 2 => 1, 3 => 2, 5 => 9, 6 => 8, 7 => 3, 8 => 5, 9 => 4, _ => 7 });
+                (slot > feedbackSlot ? slot - 1 : slot) switch { 0 => 0, 1 => 6, 2 => 1, 3 => 2, 4 => 9, 5 => 8, 6 => 3, 7 => 5, 8 => 4, _ => 7 });
             if (feedback ? !ResourcePowerHudModel.IsCommandFeedbackVisible(experience) : (experience.Alerts & kind) == 0) continue;
             if (ordinal++ == index) return new(kind, feedback);
         }
@@ -149,50 +157,93 @@ public static class ActionableAlertLayout
 
 internal static class NotificationText
 {
-    public static ReadOnlySpan<char> Format(in PlayerExperienceSnapshot experience, ActionableAlertSnapshot? alerts,
+    internal const int Capacity = 1024;
+
+    public static string Level(HudAlertSeverity severity) => HudText.Get(severity switch
+    { HudAlertSeverity.Critical => "Alert.Critical", HudAlertSeverity.Warning => "Alert.Warning", _ => "Alert.Information" });
+
+    /// <summary>The problem in one line.</summary>
+    public static ReadOnlySpan<char> Title(in PlayerExperienceSnapshot experience, ActionableAlertSnapshot? alerts,
         in AlertNotification item, Span<char> buffer, string localFeedback = "")
     {
-        var b = new ResourcePowerHudRenderer.HudTextBuilder(buffer);
-        if (item.Hidden > 0) { var severity = Severity(experience, item);
-            if (severity == HudAlertSeverity.Critical) b.Append("CRITICAL / ");
-            else if (severity == HudAlertSeverity.Warning) b.Append("WARNING / ");
-            b.Append("MORE / "); b.Append(item.Hidden); b.Append(" MESSAGES"); }
-        else if (item.Local) b.Append(localFeedback);
-        else if (item.Feedback)
+        if (item.Hidden > 0)
         {
-            b.Append(experience.Feedback.State switch { PlayerCommandFeedbackState.Accepted => "ACCEPTED", PlayerCommandFeedbackState.Partial => "PARTIAL", _ => "REJECTED" });
-            b.Append(" / "); b.Append(ResourcePowerHudRenderer.CommandLabel(experience.Feedback.Kind));
-            b.Append(" "); b.Append(experience.Feedback.AcceptedTargets); b.Append("/"); b.Append(experience.Feedback.RejectedTargets);
-            b.Append(" "); b.Append(ResourcePowerHudRenderer.ResolveFailureLabel(experience.Feedback));
+            var more = new ResourcePowerHudRenderer.HudTextBuilder(buffer);
+            // The summary names the level when one of the hidden reports needs action at once.
+            if (Severity(experience, item) == HudAlertSeverity.Critical) { more.Append(Level(HudAlertSeverity.Critical)); more.Append(": "); }
+            more.Append(item.Hidden); more.Append(" ");
+            more.Append(HudText.Get(item.Hidden == 1 ? "Alert.OneMore" : "Alert.More"));
+            return more.Written;
         }
-        else
+        if (item.Local) return HudText.Say(localFeedback, buffer);
+        if (item.Feedback) return HudText.Say(experience.Feedback.State switch
+            { PlayerCommandFeedbackState.Accepted => "ACCEPTED", PlayerCommandFeedbackState.Partial => "PARTIAL", _ => "REJECTED" }, buffer);
+        return HudText.Say(Source(alerts, item.Kind)?.Label ?? AlertLifecycleTracker.Label(item.Kind), buffer);
+    }
+
+    /// <summary>The level in words and how much is affected. The words repeat what the mark shows.</summary>
+    public static ReadOnlySpan<char> Detail(in PlayerExperienceSnapshot experience, ActionableAlertSnapshot? alerts,
+        in AlertNotification item, Span<char> buffer)
+    {
+        var b = new ResourcePowerHudRenderer.HudTextBuilder(buffer);
+        if (item.Hidden > 0) return b.Written;
+        if (item.Feedback)
         {
-            b.Append(ResourcePowerHudModel.ResolveAlertSeverity(item.Kind) switch
-            { HudAlertSeverity.Critical => "CRITICAL / ", HudAlertSeverity.Warning => "WARNING / ", _ => "INFO / " });
-            string label = AlertLifecycleTracker.Label(item.Kind);
-            if (alerts is not null)
-                for (int i = 0; i < alerts.Alerts.Count; i++)
-                    if (alerts.Alerts[i].Identity.Kind == item.Kind) { label = alerts.Alerts[i].Label; break; }
-            b.Append(label.AsSpan());
-            if (item.Kind == PlayerAlertState.CargoFleetShortage && alerts is not null)
-                for (int i = 0; i < alerts.Alerts.Count; i++)
-                    if (alerts.Alerts[i].Identity.Kind == item.Kind && alerts.Alerts[i].Fleet is { } fleet)
-                    {
-                        b.Append(" / BACKLOG "); b.Append(fleet.BacklogRequests);
-                        b.Append(" ACTIVE "); b.Append(fleet.ActiveTrucks);
-                        b.Append(" IDLE "); b.Append(fleet.IdleTrucks);
-                        b.Append(" EFFECTIVE "); b.Append(fleet.EffectiveTrucks);
-                        break;
-                    }
-            int count = item.Kind == PlayerAlertState.SupplyCritical ? experience.CriticalSupplyUnits :
-                item.Kind == PlayerAlertState.ProductionBlocked ? experience.BlockedProductionFacilities : 0;
-            if (count > 0) { b.Append(" / "); b.Append(count); }
+            b.Append(HudText.Get(ResourcePowerHudRenderer.CommandLabel(experience.Feedback.Kind)));
+            string reason = ResourcePowerHudRenderer.ResolveFailureLabel(experience.Feedback);
+            if (reason.Length > 0) { b.Append(": "); b.Append(HudText.Say(reason)); }
+            if (experience.Feedback.RejectedTargets > 0 && experience.Feedback.AcceptedTargets > 0)
+            {
+                b.Append(", "); b.Append(experience.Feedback.AcceptedTargets); b.Append(" / ");
+                b.Append(experience.Feedback.AcceptedTargets + experience.Feedback.RejectedTargets);
+            }
+            return b.Written;
+        }
+        b.Append(Level(Severity(experience, item)));
+        if (item.Local) return b.Written;
+        if (item.Kind == PlayerAlertState.SupplyCritical) Count(ref b, experience.CriticalSupplyUnits, "Alert.Unit", "Alert.Units");
+        else if (item.Kind == PlayerAlertState.ProductionBlocked) Count(ref b, experience.BlockedProductionFacilities, "Alert.Facility", "Alert.Facilities");
+        else if (item.Kind == PlayerAlertState.CargoFleetShortage && Source(alerts, item.Kind)?.Fleet is { } fleet)
+        {
+            Count(ref b, fleet.BacklogRequests, "Alert.Loads", "Alert.Loads");
+            Count(ref b, fleet.ActiveTrucks, "Alert.Trucks", "Alert.Trucks");
         }
         return b.Written;
     }
+
+    /// <summary>The title without the limit of a row on the screen.</summary>
+    public static string FullTitle(in PlayerExperienceSnapshot experience, ActionableAlertSnapshot? alerts, in AlertNotification item, string localFeedback = "")
+    {
+        if (item is { Hidden: 0, Local: true }) return HudText.Say(localFeedback);
+        if (item is { Hidden: 0, Feedback: false } && Source(alerts, item.Kind) is { } source) return HudText.Say(source.Label);
+        Span<char> title = stackalloc char[Capacity];
+        return Title(experience, alerts, item, title, localFeedback).ToString();
+    }
+
+    /// <summary>Title and detail as one line of the report list.</summary>
+    public static string Line(in PlayerExperienceSnapshot experience, ActionableAlertSnapshot? alerts, in AlertNotification item, string localFeedback = "")
+    {
+        Span<char> detail = stackalloc char[Capacity];
+        return $"{FullTitle(experience, alerts, item, localFeedback)}. {Detail(experience, alerts, item, detail)}";
+    }
+
+    internal static ActionableAlert? Source(ActionableAlertSnapshot? alerts, PlayerAlertState kind)
+    {
+        if (alerts is not null)
+            for (int i = 0; i < alerts.Alerts.Count; i++)
+                if (alerts.Alerts[i].Identity.Kind == kind) return alerts.Alerts[i];
+        return null;
+    }
+
+    private static void Count(ref ResourcePowerHudRenderer.HudTextBuilder b, int count, string one, string many)
+    {
+        if (count <= 0) return;
+        b.Append(", "); b.Append(count); b.Append(" "); b.Append(HudText.Get(count == 1 ? one : many));
+    }
+
     public static HudAlertSeverity Severity(in PlayerExperienceSnapshot experience, in AlertNotification item) =>
         item.Local ? HudAlertSeverity.Information : item.Feedback ? experience.Feedback.State switch
-        { PlayerCommandFeedbackState.Rejected => HudAlertSeverity.Critical, PlayerCommandFeedbackState.Partial => HudAlertSeverity.Warning, _ => HudAlertSeverity.Information }
+        { PlayerCommandFeedbackState.Rejected or PlayerCommandFeedbackState.Partial => HudAlertSeverity.Warning, _ => HudAlertSeverity.Information }
         : ResourcePowerHudModel.ResolveAlertSeverity(item.Kind);
 
     public static bool Truncated(ReadOnlySpan<char> text, float width, float size)

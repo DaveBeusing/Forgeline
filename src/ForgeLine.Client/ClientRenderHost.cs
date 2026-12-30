@@ -1090,7 +1090,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                                 runtimeMetrics: new RuntimeMetricsView(60, 20, RuntimeSimulationState.Running), showRuntimeMetrics: false);
                             return;
                         }
-                        var ringLayout = GameplayHudLayout.Create(context.Width, context.Height, current.Dpi, current.UiScale);
+                        var ringLayout = GameplayHudLayout.Create(context.Width, context.Height, current.Dpi, current.UiScale).For(current.InformationLayer.View);
                         if (current.InformationLayer.MinimapEnabled &&
                             !current.InformationLayer.MinimapBounds.IsEmpty &&
                             current.InformationLayer.MinimapBounds.X >= ringLayout.SafeArea.X &&

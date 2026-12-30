@@ -21,6 +21,8 @@ public readonly record struct AlertActivation(bool Captured, EntityId Target = d
 public readonly record struct NotificationExpansion(AlertNotification Item, AlertIdentity Identity, ulong Revision,
     bool Open = false, float Progress = 0, int Page = 0, string Content = "")
 {
+    /// <summary>Warnings that nobody has acknowledged yet.</summary>
+    public PlayerAlertState Unacknowledged { get; init; }
     public bool Matches(in NotificationCardLayout card) =>
         (Open || Progress > 0) && card.Item == Item && card.Identity == Identity &&
         card.Revision == Revision && card.Item.Hidden == 0;
@@ -59,9 +61,17 @@ public sealed class ActionableAlertController
     private NotificationExpansion _expansion;
     public NotificationExpansion Expansion => _expansion with
     {
+        Unacknowledged = _unacknowledged,
         Progress = UiMotionTimeline.SmoothStep(TimeSpan.FromMilliseconds(_expansionPosition * 200),
             TimeSpan.FromMilliseconds(200))
     };
+    /// <summary>An acknowledged warning that still holds asks for attention again after this time.</summary>
+    public static readonly TimeSpan RepeatAfter = TimeSpan.FromSeconds(60);
+    private readonly AlertIdentity[] _acknowledged = new AlertIdentity[AlertLifecycleTracker.Categories];
+    private readonly SimulationTick[] _acknowledgedAt = new SimulationTick[AlertLifecycleTracker.Categories];
+    private PlayerAlertState _unacknowledged;
+    private bool _pressHeader;
+    private ulong _acknowledgePress;
     public string Feedback { get; private set; } = string.Empty;
     public void Unavailable() { Feedback = "TARGET UNAVAILABLE - OPEN OPERATIONS"; _feedbackSeconds = 3; }
     public void CancelInput(InputState input) { _press = input.MousePressSequence(PlatformMouseButton.Left); _pending = false; }
@@ -77,6 +87,10 @@ public sealed class ActionableAlertController
         ulong keyPress = input.KeyPressSequence(key);
         bool nextAlert = input.WasKeyPressed(key) && keyPress != _keyPress;
         _keyPress = keyPress;
+        PlatformKey acknowledgeKey = (bindings ?? GameplayBindingRegistry.Default).Key(GameplayAction.AcknowledgeAlerts);
+        ulong acknowledgePress = input.KeyPressSequence(acknowledgeKey);
+        bool acknowledge = input.WasKeyPressed(acknowledgeKey) && acknowledgePress != _acknowledgePress;
+        _acknowledgePress = acknowledgePress;
         ulong press = input.MousePressSequence(PlatformMouseButton.Left); bool fresh = press != _press; _press = press;
         PlayerId currentPlayer = snapshot?.PlayerExperience?.Player ?? default;
         bool changed = _initialized && (_layout != layout || _session != snapshot?.SessionId ||
@@ -89,6 +103,7 @@ public sealed class ActionableAlertController
         _tick = snapshot?.Tick ?? default;
         if (blocked || input.FocusLostThisFrame || snapshot?.PlayerExperience is not { IsMatchComplete: false } experience)
         { _pending = false; _expansionPosition = _expansion.Open ? 1 : 0; return default; }
+        ObserveAcknowledged(ActionableAlertSnapshot.Resolve(snapshot), snapshot.TickDuration);
         var plain = ActionableAlertLayout.Resolve(snapshot, layout, dockExpanded, localFeedback);
         var alerts = ActionableAlertSnapshot.Resolve(snapshot);
         experience = alerts?.Preferences.Apply(experience) ?? experience;
@@ -109,6 +124,12 @@ public sealed class ActionableAlertController
         bool originValid = input.TryGetMousePressPosition(PlatformMouseButton.Left, out var origin);
         bool captured = _pending || input.HasPointerPosition && stack.Contains(input.PointerPosition) || fresh && originValid && stack.Contains(origin);
         if (changed) { _pending = false; return new(captured); }
+        if (acknowledge && _unacknowledged != PlayerAlertState.None)
+        {
+            _pending = false;
+            Acknowledge(alerts, _unacknowledged);
+            return new(captured);
+        }
         if (nextAlert && !input.IsKeyDown(PlatformKey.LeftControl) && !input.IsKeyDown(PlatformKey.RightControl) &&
             !input.IsKeyDown(PlatformKey.LeftShift) && !input.IsKeyDown(PlatformKey.RightShift) && !input.WasKeyPressedWithShift(key) && !input.WasKeyPressedWithControl(key))
         {
@@ -120,6 +141,8 @@ public sealed class ActionableAlertController
             _pending = false; _identity = default;
             if (!originValid || !stack.Contains(origin)) return new(captured);
             _row = stack.Hit(origin);
+            _pressHeader = _row < 0 && stack.Header.Contains(origin);
+            if (_pressHeader) { _pending = true; _pressedStack = stack; return new(true); }
             if (_row < 0) return new(captured);
             var card = stack.Card(_row);
             _item = card.Item;
@@ -137,6 +160,12 @@ public sealed class ActionableAlertController
         }
         if (!_pending || input.IsMouseButtonDown(PlatformMouseButton.Left)) return new(captured);
         _pending = false;
+        if (_pressHeader)
+        {
+            _pressHeader = false;
+            if (input.HasPointerPosition && stack.Header.Contains(input.PointerPosition)) Acknowledge(alerts, _unacknowledged);
+            return new(true);
+        }
         if (!input.HasPointerPosition || _row < 0 || _row >= stack.Count ||
             !stack.Card(_row).InteractiveBounds.Contains(input.PointerPosition) || stack != _pressedStack) return new(true);
         var item = stack.Card(_row).Item;
@@ -149,6 +178,8 @@ public sealed class ActionableAlertController
         bool releasedPaging = !releasedCard.ExpansionBounds.IsEmpty &&
             releasedCard.ExpansionBounds.Contains(input.PointerPosition);
         if (_details != releasedDetails || _pressFocus != releasedFocus || _pressPaging != releasedPaging) return new(true);
+        // Whoever opens a report has seen it.
+        Acknowledge(alerts, item.Kind);
         if (_details) return new(true, OpenOperations: true, NotificationDetails: true);
         if (_pressPaging)
         {
@@ -162,7 +193,7 @@ public sealed class ActionableAlertController
             else
             {
                 _expansion = new(item, releasedCard.Identity, releasedCard.Revision, true,
-                    _expansionPosition, 0, BuildDetail(experience, alerts, item, localFeedback, causes));
+                    _expansionPosition, 0, BuildDetail(experience, alerts, item, localFeedback, causes, snapshot.TickDuration));
                 _expandedTarget = _target;
                 _expandedCauses = causes;
                 _expandedStackRevision = plain.Revision;
@@ -216,6 +247,7 @@ public sealed class ActionableAlertController
                 if (alerts.Alerts[a].Identity.Kind == candidate.Kind &&
                     alerts.Alerts[a].CanFocus)
                 {
+                    Acknowledge(alerts, candidate.Kind);
                     _focusCursor = alerts.Alerts[a].Identity;
                     _hasFocusCursor = true;
                     _focusRevision = plain.Revision;
@@ -225,6 +257,34 @@ public sealed class ActionableAlertController
         _hasFocusCursor = false;
         Unavailable();
         return new(true, OpenOperations: true, Category: AlertLifecycleTracker.Category(item.Kind));
+    }
+
+    private void ObserveAcknowledged(ActionableAlertSnapshot? alerts, TimeSpan tickDuration)
+    {
+        _unacknowledged = PlayerAlertState.None;
+        if (alerts is null) return;
+        for (int i = 0; i < alerts.Alerts.Count; i++)
+        {
+            var identity = alerts.Alerts[i].Identity;
+            if (alerts.Alerts[i].Severity == AlertSeverity.Information) continue;
+            int slot = AlertLifecycleTracker.Slot(identity.Kind);
+            bool seen = _acknowledged[slot] == identity && _acknowledgedAt[slot].Value <= _tick.Value &&
+                (_tick.Value - _acknowledgedAt[slot].Value) * tickDuration.TotalSeconds < RepeatAfter.TotalSeconds;
+            if (!seen) _unacknowledged |= identity.Kind;
+        }
+    }
+
+    private void Acknowledge(ActionableAlertSnapshot? alerts, PlayerAlertState kinds)
+    {
+        if (alerts is null) return;
+        for (int i = 0; i < alerts.Alerts.Count; i++)
+        {
+            var identity = alerts.Alerts[i].Identity;
+            if ((kinds & identity.Kind) == 0) continue;
+            int slot = AlertLifecycleTracker.Slot(identity.Kind);
+            _acknowledged[slot] = identity; _acknowledgedAt[slot] = _tick;
+            _unacknowledged &= ~identity.Kind;
+        }
     }
 
     private AlertActivation NextAlert(in PlayerExperienceSnapshot experience, ActionableAlertSnapshot? alerts, int revision)
@@ -242,6 +302,7 @@ public sealed class ActionableAlertController
             foreach (var alert in alerts.Alerts)
                 if (alert.Identity.Kind == candidate.Kind && alert.CanFocus)
                 {
+                    Acknowledge(alerts, alert.Identity.Kind);
                     _focusCursor = alert.Identity; _hasFocusCursor = true; _focusRevision = revision;
                     return new(false, alert.Target, Category: alert.Operations) { Position = alert.Position };
                 }
@@ -270,55 +331,52 @@ public sealed class ActionableAlertController
     }
 
     private static string BuildDetail(in PlayerExperienceSnapshot experience,
-        ActionableAlertSnapshot? alerts, in AlertNotification item, string localFeedback, OperationsCauseSnapshot? causes)
+        ActionableAlertSnapshot? alerts, in AlertNotification item, string localFeedback, OperationsCauseSnapshot? causes, TimeSpan tickDuration)
     {
-        Span<char> summary = stackalloc char[2048];
+        Span<char> buffer = stackalloc char[NotificationText.Capacity];
         var text = new StringBuilder(320);
-        text.AppendLine(NotificationText.Format(experience, alerts, item, summary, localFeedback).ToString());
-        text.Append("SEVERITY: ").AppendLine(NotificationText.Severity(experience, item).ToString().ToUpperInvariant());
+        text.Append(NotificationText.FullTitle(experience, alerts, item, localFeedback)).Append('\n');
+        Add("Alert.Kind", NotificationText.Level(NotificationText.Severity(experience, item)));
         if (item.Local || item.Feedback)
         {
-            text.Append("REASON: ").AppendLine(item.Local ? localFeedback : ResourcePowerHudRenderer.ResolveFailureLabel(experience.Feedback));
-            text.Append("TICK: ").AppendLine((item.Feedback ? experience.Feedback.ResolvedAtTick : experience.Tick).Value.ToString(CultureInfo.InvariantCulture));
-            text.AppendLine("FOCUS: N/A");
-            text.AppendLine("NEXT ACTION: OPEN OPERATIONS NOTIFICATIONS");
+            string reason = item.Local ? "" : ResourcePowerHudRenderer.ResolveFailureLabel(experience.Feedback);
+            if (reason.Length > 0) Add("Alert.Reason", HudText.Say(reason));
+            Add("Alert.Next", HudText.Get("Alert.NextReports"));
             return text.ToString();
         }
-        ActionableAlert? source = null;
-        if (alerts is not null)
-            for (int i = 0; i < alerts.Alerts.Count; i++)
-                if (alerts.Alerts[i].Identity.Kind == item.Kind) { source = alerts.Alerts[i]; break; }
-        text.Append("REASON: ").AppendLine(source?.Label ?? AlertLifecycleTracker.Label(item.Kind));
+        ActionableAlert? source = NotificationText.Source(alerts, item.Kind);
         if (item.Kind == PlayerAlertState.CargoFleetShortage && source?.Fleet is { } fleet)
         {
-            text.Append("BACKLOG: ").AppendLine(fleet.BacklogRequests.ToString(CultureInfo.InvariantCulture));
-            text.Append("ACTIVE TRUCKS: ").AppendLine(fleet.ActiveTrucks.ToString(CultureInfo.InvariantCulture));
-            text.Append("IDLE TRUCKS: ").AppendLine(fleet.IdleTrucks.ToString(CultureInfo.InvariantCulture));
-            text.Append("EFFECTIVE TRUCKS: ").AppendLine(fleet.EffectiveTrucks.ToString(CultureInfo.InvariantCulture));
-            text.Append("AFFECTED FACILITY: ").AppendLine(fleet.AffectedFacility.ToString());
-            text.AppendLine("NEXT ACTION: REVIEW LOGISTICS ORDERS AND OWNED CARGO FLEET; ADD CAPACITY ONLY IF THIS CONDITION PERSISTS");
+            text.Append(NotificationText.Detail(experience, alerts, item, buffer)).Append('\n');
+            Add("Alert.IdleTrucks", fleet.IdleTrucks.ToString(CultureInfo.InvariantCulture));
+            Add("Alert.Next", HudText.Get("Alert.NextFleet"));
             return text.ToString();
         }
+        bool shared = false;
         if (item.Kind == PlayerAlertState.LowPower && causes is not null)
         {
+            int members = 0;
             foreach (var group in causes.Groups)
-            {
-                if (group.Reason != OperationsDiagnosisReason.NoPower) continue;
-                text.Append("SHARED POWER DEFICIT / NETWORK ").Append(group.Network).Append(" / OBSERVED FACILITIES ").AppendLine(group.Members.Count.ToString(CultureInfo.InvariantCulture));
-                foreach (var member in group.Members) text.Append("FACILITY ").AppendLine(member.ToString());
-            }
-            text.AppendLine(causes.Limited ? "CAUSE COVERAGE: LIMITED" : "CAUSE COVERAGE: CURRENT OWNED OBSERVATIONS");
-            text.AppendLine("FOCUS CYCLES AFFECTED FACILITIES; OPEN THEIR EXISTING CONTROLS IN OPERATIONS");
+                if (group.Reason == OperationsDiagnosisReason.NoPower) members += group.Members.Count;
+            shared = members > 0;
+            if (shared) Add("Alert.Affected", $"{members} {HudText.Get(members == 1 ? "Alert.Facility" : "Alert.Facilities")}");
+            if (causes.Limited) text.Append(HudText.Get("Alert.Partial")).Append('\n');
         }
         int affected = item.Kind == PlayerAlertState.SupplyCritical ? experience.CriticalSupplyUnits :
             item.Kind == PlayerAlertState.ProductionBlocked ? experience.BlockedProductionFacilities : 0;
-        text.Append("AFFECTED: ").AppendLine(affected > 0 ? affected.ToString(CultureInfo.InvariantCulture) : "N/A");
-        text.Append("ONSET TICK: ").AppendLine(source?.Identity.Started.Value.ToString(CultureInfo.InvariantCulture) ?? "N/A");
-        text.Append("FOCUS: ").AppendLine(source is { Target.IsValid: true } ? source.Value.Target.ToString() :
-            source is { Position: not null } ? "KNOWN ENEMY POSITION" : "N/A");
-        text.Append("NEXT ACTION: ").AppendLine(source is { Target.IsValid: true } ?
-            "FOCUS AFFECTED ENTITY" : source is { Position: not null } ? "FOCUS THE SECTOR OR OPEN THE FRONT LAYER" : "OPEN OPERATIONS DETAILS");
+        if (affected > 0)
+            Add("Alert.Affected", $"{affected} {HudText.Get(item.Kind == PlayerAlertState.SupplyCritical ?
+                affected == 1 ? "Alert.Unit" : "Alert.Units" : affected == 1 ? "Alert.Facility" : "Alert.Facilities")}");
+        if (source is { } alert && tickDuration > TimeSpan.Zero)
+        {
+            Span<char> clock = stackalloc char[16];
+            Add("Alert.Since", clock[..ReadoutFormat.Clock(clock, alert.Identity.Started.Value * tickDuration)].ToString());
+        }
+        Add("Alert.Next", HudText.Get(shared ? "Alert.NextPower" : source is { Target.IsValid: true } ? "Alert.NextShow" :
+            source is { Position: not null } ? "Alert.NextSector" : "Alert.NextOpen"));
         return text.ToString();
+
+        void Add(string caption, string value) => text.Append(HudText.Get(caption)).Append(": ").Append(value).Append('\n');
     }
 
     private void ResetTransient()

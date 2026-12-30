@@ -142,7 +142,7 @@ public sealed class GameplayHudRenderer : IDisposable
                 context.Width,
                 context.Height,
                 dpi,
-                uiScale);
+                uiScale).For(snapshot is null ? HudViewMode.Full : informationLayer.View);
         _frameSkin = default;
         State = ResolveState(snapshot);
         LastRenderedVertexCount = 0;

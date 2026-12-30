@@ -1,0 +1,549 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>2.0</value></resheader>
+  <data name="Strip.Time" xml:space="preserve"><value>Einsatzzeit</value></data>
+  <data name="Strip.Energy" xml:space="preserve"><value>Energie</value></data>
+  <data name="Strip.EnergyShort" xml:space="preserve"><value>Energie: Bedarf ungedeckt</value></data>
+  <data name="Strip.Supply" xml:space="preserve"><value>Versorgung</value></data>
+  <data name="Strip.SupplyShort" xml:space="preserve"><value>Ohne Nachschub</value></data>
+  <data name="Strip.SupplyGood" xml:space="preserve"><value>Gut</value></data>
+  <data name="Strip.Goal" xml:space="preserve"><value>Ziel: feindliche Zentrale</value></data>
+  <data name="Strip.GoalHidden" xml:space="preserve"><value>Nicht gefunden</value></data>
+  <data name="Strip.GoalFound" xml:space="preserve"><value>Gefunden</value></data>
+  <data name="Strip.Unknown" xml:space="preserve"><value>Keine Daten</value></data>
+  <data name="Strip.WaitingMatch" xml:space="preserve"><value>Warten auf die Partie</value></data>
+  <data name="Strip.WaitingPlayer" xml:space="preserve"><value>Warten auf Daten</value></data>
+  <data name="Ferrous Ore" xml:space="preserve"><value>Eisenerz</value></data>
+  <data name="Volatiles" xml:space="preserve"><value>Rohöl</value></data>
+  <data name="Silicates" xml:space="preserve"><value>Silikate</value></data>
+  <data name="Steel" xml:space="preserve"><value>Stahl</value></data>
+  <data name="Fuel" xml:space="preserve"><value>Treibstoff</value></data>
+  <data name="Electronics" xml:space="preserve"><value>Elektronik</value></data>
+  <data name="Ammunition" xml:space="preserve"><value>Munition</value></data>
+  <data name="Alert.Title" xml:space="preserve"><value>Warnungen</value></data>
+  <data name="Alert.Acknowledge" xml:space="preserve"><value>Bestätigen</value></data>
+  <data name="Alert.Show" xml:space="preserve"><value>Zeigen</value></data>
+  <data name="Alert.Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Alert.Open" xml:space="preserve"><value>Öffnen</value></data>
+  <data name="Alert.Critical" xml:space="preserve"><value>Warnung</value></data>
+  <data name="Alert.Warning" xml:space="preserve"><value>Achtung</value></data>
+  <data name="Alert.Information" xml:space="preserve"><value>Hinweis</value></data>
+  <data name="Alert.More" xml:space="preserve"><value>weitere Meldungen</value></data>
+  <data name="Alert.OneMore" xml:space="preserve"><value>weitere Meldung</value></data>
+  <data name="Alert.Unit" xml:space="preserve"><value>Einheit</value></data>
+  <data name="Alert.Units" xml:space="preserve"><value>Einheiten</value></data>
+  <data name="Alert.Facility" xml:space="preserve"><value>Anlage</value></data>
+  <data name="Alert.Facilities" xml:space="preserve"><value>Anlagen</value></data>
+  <data name="Alert.Loads" xml:space="preserve"><value>Ladungen warten</value></data>
+  <data name="Alert.Trucks" xml:space="preserve"><value>Lkw unterwegs</value></data>
+  <data name="Alert.Page" xml:space="preserve"><value>Seite</value></data>
+  <data name="Alert.PageHint" xml:space="preserve"><value>Klick zeigt die nächste</value></data>
+  <data name="Alert.Kind" xml:space="preserve"><value>Stufe</value></data>
+  <data name="Alert.Reason" xml:space="preserve"><value>Grund</value></data>
+  <data name="Alert.Affected" xml:space="preserve"><value>Betroffen</value></data>
+  <data name="Alert.Since" xml:space="preserve"><value>Seit</value></data>
+  <data name="Alert.Next" xml:space="preserve"><value>Was hilft</value></data>
+  <data name="Alert.NextShow" xml:space="preserve"><value>"Zeigen" führt zum Ort.</value></data>
+  <data name="Alert.NextSector" xml:space="preserve"><value>"Zeigen" führt zum Gegner. Die Frontebene der Karte zeigt die Sektoren.</value></data>
+  <data name="Alert.NextOpen" xml:space="preserve"><value>Die Seite Anlagen zeigt die Ursache.</value></data>
+  <data name="Alert.NextReports" xml:space="preserve"><value>Die Seite Meldungen zeigt alles.</value></data>
+  <data name="Alert.NextFleet" xml:space="preserve"><value>Aufträge und Lkw prüfen. Weitere Lkw nur bauen, wenn der Stau bleibt.</value></data>
+  <data name="Alert.NextPower" xml:space="preserve"><value>"Zeigen" besucht die betroffenen Anlagen nacheinander.</value></data>
+  <data name="Alert.IdleTrucks" xml:space="preserve"><value>Lkw ohne Auftrag</value></data>
+  <data name="Alert.Partial" xml:space="preserve"><value>Nur die jetzt sichtbaren Ursachen stehen hier.</value></data>
+  <data name="Alert.None" xml:space="preserve"><value>Keine Meldungen</value></data>
+  <data name="CORE DESTROYED" xml:space="preserve"><value>Zentrale zerstört</value></data>
+  <data name="CORE UNDER ATTACK" xml:space="preserve"><value>Zentrale wird angegriffen</value></data>
+  <data name="CORE DAMAGED" xml:space="preserve"><value>Zentrale beschädigt</value></data>
+  <data name="WORK COMPLETED" xml:space="preserve"><value>Fertig</value></data>
+  <data name="UNIT(S)" xml:space="preserve"><value>neue Einheiten</value></data>
+  <data name="BUILDING(S)" xml:space="preserve"><value>neue Gebäude</value></data>
+  <data name="SUPPLY CRITICAL" xml:space="preserve"><value>Einheiten geht der Nachschub aus</value></data>
+  <data name="SUPPLY CRITICAL / UNSUPPLIED" xml:space="preserve"><value>Einheiten ohne Nachschub</value></data>
+  <data name="PRODUCTION BLOCKED" xml:space="preserve"><value>Produktion steht</value></data>
+  <data name="PRODUCTION BLOCKED / NO INPUT" xml:space="preserve"><value>Produktion steht: Material fehlt</value></data>
+  <data name="PRODUCTION BLOCKED / NO POWER" xml:space="preserve"><value>Produktion steht: kein Strom</value></data>
+  <data name="PRODUCTION BLOCKED / OUTPUT FULL" xml:space="preserve"><value>Produktion steht: Lager voll</value></data>
+  <data name="PRODUCTION BLOCKED / PAUSED" xml:space="preserve"><value>Produktion pausiert</value></data>
+  <data name="PRODUCTION BLOCKED / MULTIPLE CURRENT CAUSES" xml:space="preserve"><value>Produktion steht: mehrere Ursachen</value></data>
+  <data name="INSUFFICIENT CARGO TRANSPORT CAPACITY" xml:space="preserve"><value>Zu wenige Lkw</value></data>
+  <data name="POWER CONSTRAINED" xml:space="preserve"><value>Zu wenig Strom</value></data>
+  <data name="POWER BROWNOUT" xml:space="preserve"><value>Zu wenig Strom</value></data>
+  <data name="POWER OFFLINE" xml:space="preserve"><value>Anlagen ohne Strom</value></data>
+  <data name="MULTIPLE STATES" xml:space="preserve"><value></value></data>
+  <data name="SHARED CAUSE(S)" xml:space="preserve"><value></value></data>
+  <data name="LIMITED" xml:space="preserve"><value></value></data>
+  <data name="SECTOR ENDANGERED" xml:space="preserve"><value>Sektor in Gefahr</value></data>
+  <data name="SECTOR THREATENED" xml:space="preserve"><value>Sektor bedroht</value></data>
+  <data name="SECTOR LOST" xml:space="preserve"><value>Sektor verloren</value></data>
+  <data name="MORE" xml:space="preserve"><value>weitere</value></data>
+  <data name="AIR ATTACK" xml:space="preserve"><value>Luftangriff</value></data>
+  <data name="NORTH" xml:space="preserve"><value>aus Norden</value></data>
+  <data name="NORTHEAST" xml:space="preserve"><value>aus Nordosten</value></data>
+  <data name="EAST" xml:space="preserve"><value>aus Osten</value></data>
+  <data name="SOUTHEAST" xml:space="preserve"><value>aus Südosten</value></data>
+  <data name="SOUTH" xml:space="preserve"><value>aus Süden</value></data>
+  <data name="SOUTHWEST" xml:space="preserve"><value>aus Südwesten</value></data>
+  <data name="WEST" xml:space="preserve"><value>aus Westen</value></data>
+  <data name="NORTHWEST" xml:space="preserve"><value>aus Nordwesten</value></data>
+  <data name="ACCEPTED" xml:space="preserve"><value>Befehl erteilt</value></data>
+  <data name="PARTIAL" xml:space="preserve"><value>Befehl teilweise erteilt</value></data>
+  <data name="REJECTED" xml:space="preserve"><value>Befehl abgelehnt</value></data>
+  <data name="MOVE" xml:space="preserve"><value>Bewegen</value></data>
+  <data name="ORDER QUEUE" xml:space="preserve"><value>Befehlsfolge</value></data>
+  <data name="BUILD" xml:space="preserve"><value>Bauen</value></data>
+  <data name="PROCESS" xml:space="preserve"><value>Verarbeitung</value></data>
+  <data name="UNITS" xml:space="preserve"><value>Einheiten</value></data>
+  <data name="LOGISTICS" xml:space="preserve"><value>Transport</value></data>
+  <data name="SUPPLY" xml:space="preserve"><value>Versorgung</value></data>
+  <data name="TACTICAL" xml:space="preserve"><value>Kampf</value></data>
+  <data name="ARTILLERY" xml:space="preserve"><value>Artillerie</value></data>
+  <data name="SURRENDER" xml:space="preserve"><value>Aufgeben</value></data>
+  <data name="COMMAND" xml:space="preserve"><value>Befehl</value></data>
+  <data name="UNKNOWN BUILDING" xml:space="preserve"><value>Dieses Gebäude gibt es nicht</value></data>
+  <data name="INVALID SOURCE" xml:space="preserve"><value>Kein Lager für den Bau</value></data>
+  <data name="SOURCE OWNER" xml:space="preserve"><value>Das Lager gehört nicht dir</value></data>
+  <data name="NO MATERIALS" xml:space="preserve"><value>Material fehlt</value></data>
+  <data name="PLACEMENT" xml:space="preserve"><value>Hier passt es nicht</value></data>
+  <data name="BUILD REJECTED" xml:space="preserve"><value>Bau nicht möglich</value></data>
+  <data name="INVALID TARGET" xml:space="preserve"><value>Dieses Ziel geht nicht</value></data>
+  <data name="FOREIGN TARGET" xml:space="preserve"><value>Das gehört nicht dir</value></data>
+  <data name="UNSUPPORTED" xml:space="preserve"><value>Hier nicht möglich</value></data>
+  <data name="NO POLICY" xml:space="preserve"><value>Keine Bestandsgrenzen gesetzt</value></data>
+  <data name="THRESHOLDS" xml:space="preserve"><value>Diese Grenzen passen nicht zusammen</value></data>
+  <data name="NO RESUPPLY" xml:space="preserve"><value>Kein Nachschub in der Nähe</value></data>
+  <data name="ACTION REJECTED" xml:space="preserve"><value>Jetzt nicht möglich</value></data>
+  <data name="NO UNITS" xml:space="preserve"><value>Keine Einheit kann das</value></data>
+  <data name="NO TARGET" xml:space="preserve"><value>Kein Ziel</value></data>
+  <data name="TARGET UNKNOWN" xml:space="preserve"><value>Ziel nicht erkannt</value></data>
+  <data name="FRIENDLY TARGET" xml:space="preserve"><value>Das ist eine eigene Einheit</value></data>
+  <data name="NOT TARGETABLE" xml:space="preserve"><value>Das ist nicht angreifbar</value></data>
+  <data name="NO WEAPON" xml:space="preserve"><value>Keine Waffe für dieses Ziel</value></data>
+  <data name="NO ARTILLERY" xml:space="preserve"><value>Keine Artillerie gewählt</value></data>
+  <data name="NO ARTY TARGET" xml:space="preserve"><value>Kein Ziel für die Artillerie</value></data>
+  <data name="OUT OF RANGE" xml:space="preserve"><value>Außer Reichweite</value></data>
+  <data name="NO RECOVERY" xml:space="preserve"><value>Kein Reparaturplatz</value></data>
+  <data name="NO SUPPRESSIVE WEAPON" xml:space="preserve"><value>Keine Waffe zum Niederhalten</value></data>
+  <data name="NO SMOKE CHARGES" xml:space="preserve"><value>Kein Nebel mehr</value></data>
+  <data name="TACTICAL REJECTED" xml:space="preserve"><value>Jetzt nicht möglich</value></data>
+  <data name="TARGET UNAVAILABLE - OPEN OPERATIONS" xml:space="preserve"><value>Der Ort ist jetzt nicht sichtbar</value></data>
+  <data name="NO ACTIVE ALERTS" xml:space="preserve"><value>Keine Warnungen</value></data>
+  <data name="Page.Production" xml:space="preserve"><value>Produktion</value></data>
+  <data name="Page.Supply" xml:space="preserve"><value>Versorgung</value></data>
+  <data name="Page.Facilities" xml:space="preserve"><value>Anlagen</value></data>
+  <data name="Page.Reports" xml:space="preserve"><value>Meldungen</value></data>
+  <data name="Ops.Waiting" xml:space="preserve"><value>Warten auf Daten deiner Anlagen</value></data>
+  <data name="Ops.Count" xml:space="preserve"><value>Anlagen</value></data>
+  <data name="Ops.Links" xml:space="preserve"><value>Transportwege</value></data>
+  <data name="Ops.Causes" xml:space="preserve"><value>Gemeinsame Ursachen</value></data>
+  <data name="Ops.Partial" xml:space="preserve"><value>Nicht alles ist aufgeführt</value></data>
+  <data name="Ops.NoFlow" xml:space="preserve"><value>Noch keine Lieferung gemessen.</value></data>
+  <data name="Ops.NoFlowHint" xml:space="preserve"><value>Anlage wählen und diese Seite offen lassen.</value></data>
+  <data name="Ops.Delivered" xml:space="preserve"><value>Geliefert</value></data>
+  <data name="Ops.PerSecond" xml:space="preserve"><value>pro Sekunde</value></data>
+  <data name="Ops.LastSeconds" xml:space="preserve"><value>gemessen über</value></data>
+  <data name="Ops.Waited" xml:space="preserve"><value>wartend</value></data>
+  <data name="Ops.Backlog" xml:space="preserve"><value>Noch offen</value></data>
+  <data name="Ops.Between" xml:space="preserve"><value>zwischen</value></data>
+  <data name="Ops.And" xml:space="preserve"><value>und</value></data>
+  <data name="Ops.Ordered" xml:space="preserve"><value>Bestellt</value></data>
+  <data name="Ops.Reserved" xml:space="preserve"><value>reserviert</value></data>
+  <data name="Ops.Coming" xml:space="preserve"><value>unterwegs</value></data>
+  <data name="Ops.Loaded" xml:space="preserve"><value>geladen</value></data>
+  <data name="Ops.Queue" xml:space="preserve"><value>Aufträge</value></data>
+  <data name="Ops.Job" xml:space="preserve"><value>Auftrag</value></data>
+  <data name="Ops.NoMatch" xml:space="preserve"><value>Keine Anlage dieser Art</value></data>
+  <data name="Ops.Cause" xml:space="preserve"><value>Ursache</value></data>
+  <data name="Ops.Help" xml:space="preserve"><value>Hilfe</value></data>
+  <data name="Ops.Local" xml:space="preserve"><value>Hier</value></data>
+  <data name="Ops.Free" xml:space="preserve"><value>frei</value></data>
+  <data name="Ops.Stock" xml:space="preserve"><value>Bestand</value></data>
+  <data name="Ops.Power" xml:space="preserve"><value>Strom</value></data>
+  <data name="Ops.Generation" xml:space="preserve"><value>erzeugt</value></data>
+  <data name="Ops.Use" xml:space="preserve"><value>Last</value></data>
+  <data name="Ops.State" xml:space="preserve"><value>Zustand</value></data>
+  <data name="Ops.Waiting2" xml:space="preserve"><value>warten</value></data>
+  <data name="Ops.Position" xml:space="preserve"><value>Platz</value></data>
+  <data name="Ops.Off" xml:space="preserve"><value>abgeschaltet</value></data>
+  <data name="Ops.Capacity" xml:space="preserve"><value>pro Sekunde höchstens</value></data>
+  <data name="Ops.NextCause" xml:space="preserve"><value>Nächste Ursache</value></data>
+  <data name="Ops.Related" xml:space="preserve"><value>Gleiche Ursache</value></data>
+  <data name="Ops.EndCause" xml:space="preserve"><value>Letzte Ursache</value></data>
+  <data name="Ops.SelectHint" xml:space="preserve"><value>Anlage wählen, um ihren Bedarf zu sehen.</value></data>
+  <data name="Ops.Unknown" xml:space="preserve"><value>unbekannt</value></data>
+  <data name="CLOSE" xml:space="preserve"><value>Schließen</value></data>
+  <data name="FLOW &gt;" xml:space="preserve"><value>Lieferungen</value></data>
+  <data name="QUEUES &gt;" xml:space="preserve"><value>Aufträge</value></data>
+  <data name="NOTIFICATIONS" xml:space="preserve"><value>Meldungen</value></data>
+  <data name="FACILITIES" xml:space="preserve"><value>Anlagen</value></data>
+  <data name="NEXT PAGE" xml:space="preserve"><value>Nächste Seite</value></data>
+  <data name="PRODUCTION" xml:space="preserve"><value>Produktion</value></data>
+  <data name="POWER" xml:space="preserve"><value>Strom</value></data>
+  <data name="BLOCKED" xml:space="preserve"><value>Stillstand</value></data>
+  <data name="ALL FACILITIES" xml:space="preserve"><value>Alle Anlagen</value></data>
+  <data name="RULES" xml:space="preserve"><value>Regeln</value></data>
+  <data name="TEMPLATES" xml:space="preserve"><value>Vorlagen</value></data>
+  <data name="FOCUS FACILITY" xml:space="preserve"><value>Anlage zeigen</value></data>
+  <data name="SELECT FACILITY TO FOCUS" xml:space="preserve"><value>Anlage wählen</value></data>
+  <data name="OPEN EXISTING CONTROLS" xml:space="preserve"><value>Steuerung öffnen</value></data>
+  <data name="NO FACILITY CONTROLS" xml:space="preserve"><value>Keine Steuerung</value></data>
+  <data name="NO REPORTED BLOCK" xml:space="preserve"><value>Läuft ohne Störung</value></data>
+  <data name="NO POWER" xml:space="preserve"><value>Kein Strom</value></data>
+  <data name="NO INPUT" xml:space="preserve"><value>Material fehlt</value></data>
+  <data name="NO SOURCE STOCK" xml:space="preserve"><value>Quelle ist leer</value></data>
+  <data name="NO ROUTE" xml:space="preserve"><value>Keine Verbindung</value></data>
+  <data name="NO TRUCK" xml:space="preserve"><value>Kein freier Lkw</value></data>
+  <data name="CAPACITY" xml:space="preserve"><value>Weg ist überlastet</value></data>
+  <data name="WAITING FOR BAY" xml:space="preserve"><value>Wartet auf Ladeplatz</value></data>
+  <data name="PRODUCTION PAUSED" xml:space="preserve"><value>Produktion pausiert</value></data>
+  <data name="OUTPUT FULL" xml:space="preserve"><value>Lager voll</value></data>
+  <data name="NO DRIVE FUEL" xml:space="preserve"><value>Lkw ohne Treibstoff</value></data>
+  <data name="DESTINATION FULL" xml:space="preserve"><value>Ziel ist voll</value></data>
+  <data name="DESTINATION TARGET COVERED" xml:space="preserve"><value>Zielbestand erreicht</value></data>
+  <data name="DAMAGED TRANSPORT ROUTE" xml:space="preserve"><value>Weg ist beschädigt</value></data>
+  <data name="DESTROYED SUPPORT" xml:space="preserve"><value>Stütze ist zerstört</value></data>
+  <data name="DISCONNECTED PORT" xml:space="preserve"><value>Anschluss ist offen</value></data>
+  <data name="INCOMPATIBLE RESOURCE" xml:space="preserve"><value>Falsches Material auf dem Weg</value></data>
+  <data name="SOURCE STOCK RESERVED" xml:space="preserve"><value>Bestand ist reserviert</value></data>
+  <data name="SOURCE STOCK RETAINED" xml:space="preserve"><value>Quelle behält ihren Bestand</value></data>
+  <data name="UNKNOWN/NOT OBSERVED" xml:space="preserve"><value>Ursache noch unbekannt</value></data>
+  <data name="CHECK POWER" xml:space="preserve"><value>mehr Strom erzeugen</value></data>
+  <data name="INSPECT REPAIR" xml:space="preserve"><value>reparieren</value></data>
+  <data name="CHECK CONNECTIONS" xml:space="preserve"><value>Verbindungen prüfen</value></data>
+  <data name="CHECK SOURCE STOCK" xml:space="preserve"><value>Quelle prüfen</value></data>
+  <data name="OPEN LOGISTICS" xml:space="preserve"><value>Material liefern</value></data>
+  <data name="CHECK CARGO FLEET" xml:space="preserve"><value>Lkw prüfen</value></data>
+  <data name="CHECK LINK OR HUB" xml:space="preserve"><value>Weg prüfen</value></data>
+  <data name="INSPECT LOADING QUEUE" xml:space="preserve"><value>Ladeplatz prüfen</value></data>
+  <data name="OPEN PRODUCTION" xml:space="preserve"><value>Produktion öffnen</value></data>
+  <data name="CHECK OUTPUT COLLECTION" xml:space="preserve"><value>Waren abholen</value></data>
+  <data name="OPEN SUPPLY" xml:space="preserve"><value>auftanken</value></data>
+  <data name="CHECK DESTINATION STOCK" xml:space="preserve"><value>Ziel prüfen</value></data>
+  <data name="CHECK STOCK POLICY" xml:space="preserve"><value>Grenzen prüfen</value></data>
+  <data name="NO UNRESERVED ELIGIBLE INPUT / CHECK SOURCE STOCK AND ACCEPTING DOWNSTREAM PORT" xml:space="preserve"><value>Nichts zu befördern. Quelle und Ziel prüfen.</value></data>
+  <data name="POWER OR SUPPORTING FOOT UNAVAILABLE" xml:space="preserve"><value>Strom oder eine Stütze fehlt.</value></data>
+  <data name="CARGO RETAINED / REPAIR WRECK TO RESUME AND DRAIN" xml:space="preserve"><value>Zerstört, die Ladung liegt noch darauf. Reparieren.</value></data>
+  <data name="UNMATED PORT / CONNECT A MATCHING BELT OR BUILDING ADAPTER" xml:space="preserve"><value>Ein Ende ist offen. Förderband oder Gebäude anschließen.</value></data>
+  <data name="NO ACCEPTING DOWNSTREAM BUILDING PORT / CHECK ROUTE AND RESOURCE FILTER" xml:space="preserve"><value>Kein Gebäude nimmt die Ladung an. Weg prüfen.</value></data>
+  <data name="BUFFERED CARGO WITH NO OPEN OUTPUT / DRAIN BEFORE DEMOLITION" xml:space="preserve"><value>Die Ladung kommt nicht weg. Vor dem Abriss leeren.</value></data>
+  <data name="CONVEYOR BUILD MENU / V TO REPAIR OR REPLACE" xml:space="preserve"><value>Beschädigt. Im Baumenü mit V reparieren.</value></data>
+  <data name="STRUCTURAL PART / NO CARGO" xml:space="preserve"><value>Befördert nichts.</value></data>
+  <data name="INPUT STOCK INSUFFICIENT - CHECK LOGISTICS" xml:space="preserve"><value>Material fehlt. Lieferungen prüfen.</value></data>
+  <data name="CONFIRMED LOADING ACCESS BLOCKED - FOCUS THE BUILDING" xml:space="preserve"><value>Der Weg zum Ladeplatz ist versperrt.</value></data>
+  <data name="CONFIRMED LOADING EXIT BLOCKED - FOCUS THE BUILDING" xml:space="preserve"><value>Die Ausfahrt vom Ladeplatz ist versperrt.</value></data>
+  <data name="DRIVE TANK EMPTY - OPEN VEHICLE SUPPLY" xml:space="preserve"><value>Der Lkw hat keinen Treibstoff.</value></data>
+  <data name="SOURCE STOCK EMPTY - CHECK SOURCE LOGISTICS" xml:space="preserve"><value>Die Quelle ist leer.</value></data>
+  <data name="ALLOCATED POWER BELOW REQUIREMENT" xml:space="preserve"><value>Es kommt zu wenig Strom an.</value></data>
+  <data name="REPORTED POWER BROWNOUT" xml:space="preserve"><value>Es kommt zu wenig Strom an.</value></data>
+  <data name="REPORTED POWER CONSUMER OFFLINE" xml:space="preserve"><value>Es kommt kein Strom an.</value></data>
+  <data name="OUTPUT STORAGE FULL - CHECK COLLECTION" xml:space="preserve"><value>Das Lager ist voll. Waren abholen.</value></data>
+  <data name="REQUEST PAUSED BY POLICY" xml:space="preserve"><value>Durch Regel oder Bestandsgrenze pausiert.</value></data>
+  <data name="TARGET STOCK REACHED" xml:space="preserve"><value>Der Zielbestand ist erreicht.</value></data>
+  <data name="ABOVE CONFIGURED MAXIMUM / NEW INBOUND BLOCKED" xml:space="preserve"><value>Über der Obergrenze. Es kommt nichts mehr an.</value></data>
+  <data name="MAXIMUM STOCK REACHED / NEW INBOUND BLOCKED" xml:space="preserve"><value>Obergrenze erreicht. Es kommt nichts mehr an.</value></data>
+  <data name="INVENTORY UNAVAILABLE" xml:space="preserve"><value>Das Lager fehlt.</value></data>
+  <data name="REPORTED ROUTE UNAVAILABLE - CHECK CONNECTIONS" xml:space="preserve"><value>Es gibt keinen Weg. Verbindungen prüfen.</value></data>
+  <data name="REPORTED LINK OR HUB CAPACITY SATURATED" xml:space="preserve"><value>Der Weg oder Umschlagplatz ist überlastet.</value></data>
+  <data name="DESTINATION STORAGE FULL" xml:space="preserve"><value>Das Ziel ist voll.</value></data>
+  <data name="NO SOURCE SURPLUS FOR TRANSPORT" xml:space="preserve"><value>Die Quelle hat nichts übrig.</value></data>
+  <data name="NO AVAILABLE TRANSPORT VEHICLE" xml:space="preserve"><value>Kein Lkw ist frei.</value></data>
+  <data name="INPUT BLOCK WITH REPORTED TRANSPORT FAILURE" xml:space="preserve"><value>Material fehlt, weil die Lieferung scheitert.</value></data>
+  <data name="REPORTED FACILITY BLOCK" xml:space="preserve"><value>Die Anlage steht.</value></data>
+  <data name="Running" xml:space="preserve"><value>Läuft</value></data>
+  <data name="Idle" xml:space="preserve"><value>Wartet</value></data>
+  <data name="Paused" xml:space="preserve"><value>Pausiert</value></data>
+  <data name="ENABLED" xml:space="preserve"><value>An</value></data>
+  <data name="DISABLED" xml:space="preserve"><value>Aus</value></data>
+  <data name="AVAILABLE" xml:space="preserve"><value>Bereit</value></data>
+  <data name="NoInput" xml:space="preserve"><value>Material fehlt</value></data>
+  <data name="NoPower" xml:space="preserve"><value>Kein Strom</value></data>
+  <data name="OutputFull" xml:space="preserve"><value>Lager voll</value></data>
+  <data name="OutputBlocked" xml:space="preserve"><value>Ausgang versperrt</value></data>
+  <data name="OUTPUT BLOCKED" xml:space="preserve"><value>Ausgang versperrt</value></data>
+  <data name="Brownout" xml:space="preserve"><value>Zu wenig Strom</value></data>
+  <data name="Offline" xml:space="preserve"><value>Kein Strom</value></data>
+  <data name="Active" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="Operational" xml:space="preserve"><value>Bereit</value></data>
+  <data name="Depleted" xml:space="preserve"><value>Leer</value></data>
+  <data name="SourceEmpty" xml:space="preserve"><value>Quelle leer</value></data>
+  <data name="DestinationFull" xml:space="preserve"><value>Ziel voll</value></data>
+  <data name="NoRoute" xml:space="preserve"><value>Keine Verbindung</value></data>
+  <data name="CapacitySaturated" xml:space="preserve"><value>Überlastet</value></data>
+  <data name="NoSourceSurplus" xml:space="preserve"><value>Nichts übrig</value></data>
+  <data name="NoTruckAvailable" xml:space="preserve"><value>Kein freier Lkw</value></data>
+  <data name="NoDriveFuel" xml:space="preserve"><value>Lkw ohne Treibstoff</value></data>
+  <data name="LoadingAccessBlocked" xml:space="preserve"><value>Ladeplatz versperrt</value></data>
+  <data name="LoadingExitBlocked" xml:space="preserve"><value>Ausfahrt versperrt</value></data>
+  <data name="DesiredStockReached" xml:space="preserve"><value>Ziel erreicht</value></data>
+  <data name="MaximumStockReached" xml:space="preserve"><value>Obergrenze erreicht</value></data>
+  <data name="AboveConfiguredMaximum" xml:space="preserve"><value>Über der Obergrenze</value></data>
+  <data name="InvalidInventory" xml:space="preserve"><value>Lager fehlt</value></data>
+  <data name="ConveyorNoInput" xml:space="preserve"><value>Nichts zu befördern</value></data>
+  <data name="ConveyorOffline" xml:space="preserve"><value>Kein Strom</value></data>
+  <data name="ConveyorDestroyed" xml:space="preserve"><value>Zerstört</value></data>
+  <data name="ConveyorDisconnected" xml:space="preserve"><value>Nicht verbunden</value></data>
+  <data name="ConveyorBlocked" xml:space="preserve"><value>Blockiert</value></data>
+  <data name="ConveyorCongested" xml:space="preserve"><value>Gestaut</value></data>
+  <data name="ConveyorDamaged" xml:space="preserve"><value>Beschädigt</value></data>
+  <data name="ConveyorCritical" xml:space="preserve"><value>Schwer beschädigt</value></data>
+  <data name="STEEL SHORTAGE" xml:space="preserve"><value>Stahl fehlt</value></data>
+  <data name="Prod.Title" xml:space="preserve"><value>Aufträge</value></data>
+  <data name="Prod.Factory" xml:space="preserve"><value>Fabrik</value></data>
+  <data name="Prod.Factories" xml:space="preserve"><value>Fabriken</value></data>
+  <data name="Prod.Job" xml:space="preserve"><value>Auftrag</value></data>
+  <data name="Prod.Jobs" xml:space="preserve"><value>Aufträge</value></data>
+  <data name="Prod.Waiting" xml:space="preserve"><value>Warten auf die Aufträge deiner Fabriken</value></data>
+  <data name="Prod.NoMatch" xml:space="preserve"><value>Keine Fabrik dieser Art</value></data>
+  <data name="Prod.Select" xml:space="preserve"><value>Fabrik wählen, um ihre Aufträge zu sehen.</value></data>
+  <data name="Prod.Needs" xml:space="preserve"><value>braucht</value></data>
+  <data name="Prod.Held" xml:space="preserve"><value>reserviert</value></data>
+  <data name="Prod.NotHeld" xml:space="preserve"><value>noch nicht reserviert</value></data>
+  <data name="Prod.NoStorage" xml:space="preserve"><value>Die Fabrik hat kein Lager</value></data>
+  <data name="Prod.Here" xml:space="preserve"><value>In der Fabrik</value></data>
+  <data name="Prod.All" xml:space="preserve"><value>Alle Fabriken</value></data>
+  <data name="Prod.Free" xml:space="preserve"><value>frei</value></data>
+  <data name="Prod.OrderPaused" xml:space="preserve"><value>Auftrag pausiert</value></data>
+  <data name="Prod.InputsHeld" xml:space="preserve"><value>Material liegt bereit</value></data>
+  <data name="Prod.InputsMissing" xml:space="preserve"><value>Material nicht vollständig</value></data>
+  <data name="Prod.Rally" xml:space="preserve"><value>Neue Einheiten fahren zum Sammelpunkt</value></data>
+  <data name="Prod.NoRally" xml:space="preserve"><value>Neue Einheiten warten an der Fabrik</value></data>
+  <data name="Prod.Priority" xml:space="preserve"><value>Vorrang</value></data>
+  <data name="COLLAPSE" xml:space="preserve"><value>Kleiner</value></data>
+  <data name="EXPAND" xml:space="preserve"><value>Größer</value></data>
+  <data name="&lt; FACILITIES" xml:space="preserve"><value>Anlagen</value></data>
+  <data name="BACK" xml:space="preserve"><value>Zurück</value></data>
+  <data name="SELECTED" xml:space="preserve"><value>Ausgewählt</value></data>
+  <data name="INFANTRY" xml:space="preserve"><value>Infanterie</value></data>
+  <data name="VEHICLES" xml:space="preserve"><value>Fahrzeuge</value></data>
+  <data name="ALL" xml:space="preserve"><value>Alle</value></data>
+  <data name="PAGE" xml:space="preserve"><value>Seite</value></data>
+  <data name="INFO" xml:space="preserve"><value>Material</value></data>
+  <data name="FOCUS" xml:space="preserve"><value>Zeigen</value></data>
+  <data name="SELECT" xml:space="preserve"><value>Auswählen</value></data>
+  <data name="NEXT" xml:space="preserve"><value>Nächster</value></data>
+  <data name="CANCEL" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="PRIO" xml:space="preserve"><value>Vorrang</value></data>
+  <data name="RALLY" xml:space="preserve"><value>Sammelpunkt</value></data>
+  <data name="HIGH" xml:space="preserve"><value>hoch</value></data>
+  <data name="NORMAL" xml:space="preserve"><value>normal</value></data>
+  <data name="LOW" xml:space="preserve"><value>niedrig</value></data>
+  <data name="INF" xml:space="preserve"><value>Infanterie</value></data>
+  <data name="VEH" xml:space="preserve"><value>Fahrzeuge</value></data>
+  <data name="LOG" xml:space="preserve"><value>Lkw</value></data>
+  <data name="MIXED" xml:space="preserve"><value>Gemischt</value></data>
+  <data name="UNSUPPORTED UNIT" xml:space="preserve"><value>Diese Fabrik kann das nicht bauen</value></data>
+  <data name="INVALID FACILITY" xml:space="preserve"><value>Die Fabrik ist nicht nutzbar</value></data>
+  <data name="UNKNOWN BLOCK" xml:space="preserve"><value>Steht still</value></data>
+  <data name="SUBMITTED / WAIT FOR AUTHORITATIVE QUEUE" xml:space="preserve"><value>Auftrag gesendet. Die Liste ändert sich gleich.</value></data>
+  <data name="NOT SUBMITTED / RETRY" xml:space="preserve"><value>Auftrag nicht gesendet. Noch einmal versuchen.</value></data>
+  <data name="ACCEPTED / CURRENT QUEUE ABOVE" xml:space="preserve"><value>Auftrag angenommen.</value></data>
+  <data name="REJECTED / REVIEW CURRENT QUEUE" xml:space="preserve"><value>Auftrag abgelehnt. Liste prüfen.</value></data>
+  <data name="FACTORY UNAVAILABLE IN THIS VIEW" xml:space="preserve"><value>Diese Fabrik ist jetzt nicht in der Liste.</value></data>
+  <data name="FACTORY NOT CURRENTLY VISIBLE / CANNOT TARGET" xml:space="preserve"><value>Diese Fabrik ist jetzt nicht sichtbar.</value></data>
+  <data name="LOCAL INTENT / AWAITING SUBMISSION" xml:space="preserve"><value>Der Auftrag wird gesendet.</value></data>
+  <data name="Rule.SelectOne" xml:space="preserve"><value>Eine Verarbeitungsanlage wählen</value></data>
+  <data name="Rule.Selected" xml:space="preserve"><value>Regeln der gewählten Anlage</value></data>
+  <data name="Rule.Help" xml:space="preserve"><value>Wähle genau eine deiner Verarbeitungsanlagen auf der Karte und öffne die Regeln erneut.</value></data>
+  <data name="Rule.On" xml:space="preserve"><value>An</value></data>
+  <data name="Rule.Off" xml:space="preserve"><value>Aus</value></data>
+  <data name="Rule.Manual" xml:space="preserve"><value>Von Hand angehalten</value></data>
+  <data name="Rule.New" xml:space="preserve"><value>Neue Regel. Sie gilt, sobald du Übernehmen drückst.</value></data>
+  <data name="Rule.Never" xml:space="preserve"><value>Sie hat noch nicht eingegriffen.</value></data>
+  <data name="Rule.Acted" xml:space="preserve"><value>So oft hat sie eingegriffen</value></data>
+  <data name="Rule.Pauses" xml:space="preserve"><value>Sie pausiert gerade diesen Auftrag</value></data>
+  <data name="Rule.OrderGone" xml:space="preserve"><value>einen Auftrag, den es nicht mehr gibt</value></data>
+  <data name="Rule.Material" xml:space="preserve"><value>Material</value></data>
+  <data name="Rule.NoMaterial" xml:space="preserve"><value>nicht im aktuellen Rezept</value></data>
+  <data name="Rule.Minimum" xml:space="preserve"><value>Untergrenze</value></data>
+  <data name="Rule.Target" xml:space="preserve"><value>Ziel</value></data>
+  <data name="Rule.Maximum" xml:space="preserve"><value>Obergrenze</value></data>
+  <data name="Rule.Priority" xml:space="preserve"><value>Vorrang</value></data>
+  <data name="Rule.Pause" xml:space="preserve"><value>Pause zwischen Eingriffen</value></data>
+  <data name="Rule.InputHelp" xml:space="preserve"><value>Setzt Bestandsgrenzen, sobald Material fehlt. Grenzen, die du selbst gesetzt oder abgeschaltet hast, bleiben, und eine gelöschte Grenze kommt nicht zurück. Die Regel selbst bewegt kein Material.</value></data>
+  <data name="Rule.OutputHelp" xml:space="preserve"><value>Pausiert den laufenden Auftrag, solange das Lager voll ist, und startet ihn, sobald Platz ist. Greifst du selbst ein, hält die Regel an.</value></data>
+  <data name="Rule.Keys" xml:space="preserve"><value>Tasten</value></data>
+  <data name="Rule.KeyNext" xml:space="preserve"><value>nächstes Feld</value></data>
+  <data name="Rule.KeyActivate" xml:space="preserve"><value>auslösen</value></data>
+  <data name="Rule.KeyField" xml:space="preserve"><value>welcher Wert</value></data>
+  <data name="Rule.KeyAdjust" xml:space="preserve"><value>ändern</value></data>
+  <data name="Rule.KeyRemove" xml:space="preserve"><value>entfernen</value></data>
+  <data name="Rule.Limits" xml:space="preserve"><value>Ein Spieler kann 32 Regeln haben, eine Anlage 8.</value></data>
+  <data name="RULE" xml:space="preserve"><value>Regel</value></data>
+  <data name="NEW / NEXT RULE" xml:space="preserve"><value>Neue oder nächste Regel</value></data>
+  <data name="NEW DRAFT / SELECT RULE" xml:space="preserve"><value>Neue Regel</value></data>
+  <data name="RULE UNAVAILABLE / RELOAD" xml:space="preserve"><value>Regel fehlt. Neu laden.</value></data>
+  <data name="OUTPUT RECOVERY" xml:space="preserve"><value>Pause bei vollem Lager</value></data>
+  <data name="INPUT STOCK" xml:space="preserve"><value>Material vorhalten</value></data>
+  <data name="INPUT STOCK POLICY" xml:space="preserve"><value>Material vorhalten</value></data>
+  <data name="REAL OUTPUT CAPACITY" xml:space="preserve"><value>Platz im Lager</value></data>
+  <data name="QUEUE AN INPUT RECIPE" xml:space="preserve"><value>Zuerst ein Rezept starten</value></data>
+  <data name="DECREASE" xml:space="preserve"><value>Weniger</value></data>
+  <data name="INCREASE" xml:space="preserve"><value>Mehr</value></data>
+  <data name="PENDING" xml:space="preserve"><value>Gesendet</value></data>
+  <data name="APPLY" xml:space="preserve"><value>Übernehmen</value></data>
+  <data name="ON" xml:space="preserve"><value>An</value></data>
+  <data name="OFF" xml:space="preserve"><value>Aus</value></data>
+  <data name="DRAFT ENABLED" xml:space="preserve"><value>Regel an</value></data>
+  <data name="DRAFT DISABLED" xml:space="preserve"><value>Regel aus</value></data>
+  <data name="DISABLE" xml:space="preserve"><value>Abschalten</value></data>
+  <data name="ENABLE" xml:space="preserve"><value>Einschalten</value></data>
+  <data name="REMOVE" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="RESET" xml:space="preserve"><value>Zurücksetzen</value></data>
+  <data name="RELOAD" xml:space="preserve"><value>Neu laden</value></data>
+  <data name="DETAILS / NEXT" xml:space="preserve"><value>Weitere Angaben</value></data>
+  <data name="DETAILS / NEXT PAGE" xml:space="preserve"><value>Weitere Angaben</value></data>
+  <data name="MIN" xml:space="preserve"><value>Untergrenze</value></data>
+  <data name="TARGET" xml:space="preserve"><value>Ziel</value></data>
+  <data name="MAX" xml:space="preserve"><value>Obergrenze</value></data>
+  <data name="PRIORITY" xml:space="preserve"><value>Vorrang</value></data>
+  <data name="COOLDOWN" xml:space="preserve"><value>Pause</value></data>
+  <data name="SELECT ONE OWNED PROCESSOR" xml:space="preserve"><value>Eine Verarbeitungsanlage wählen.</value></data>
+  <data name="NEW ID UNAVAILABLE / RETRY NEW" xml:space="preserve"><value>Keine neue Regel möglich. Noch einmal versuchen.</value></data>
+  <data name="LOCAL DRAFT / APPLY TO CREATE" xml:space="preserve"><value>Neue Regel. Mit Übernehmen gilt sie.</value></data>
+  <data name="COPIED RULE / LOCAL EDITS ONLY" xml:space="preserve"><value>Aktuelle Regel geladen.</value></data>
+  <data name="COMMAND PENDING" xml:space="preserve"><value>Die Änderung ist unterwegs.</value></data>
+  <data name="WAIT BEFORE NEXT CHANGE" xml:space="preserve"><value>Einen Moment warten.</value></data>
+  <data name="NO UNAPPLIED CHANGES" xml:space="preserve"><value>Nichts wurde geändert.</value></data>
+  <data name="RULE REMOVED / RELOAD" xml:space="preserve"><value>Die Regel fehlt. Neu laden.</value></data>
+  <data name="RULE LIMIT REACHED" xml:space="preserve"><value>Mehr Regeln gehen nicht.</value></data>
+  <data name="INPUT CAPACITY BELOW EDITOR STEP" xml:space="preserve"><value>Das Lager ist zu klein.</value></data>
+  <data name="INVALID RULE SETTINGS" xml:space="preserve"><value>Diese Werte passen nicht zusammen.</value></data>
+  <data name="QUEUE MATCHING INPUT RECIPE" xml:space="preserve"><value>Zuerst ein Rezept mit diesem Material starten.</value></data>
+  <data name="INPUT CAPACITY EXCEEDED" xml:space="preserve"><value>Das Lager ist zu klein für diese Grenze.</value></data>
+  <data name="ACTION UNAVAILABLE / REVIEW CURRENT STATE" xml:space="preserve"><value>Jetzt nicht möglich.</value></data>
+  <data name="CURRENT SETTINGS RELOADED / REVIEW BEFORE APPLY" xml:space="preserve"><value>Aktuelle Werte geladen.</value></data>
+  <data name="LOCAL DRAFT / APPLY TO CHANGE RULE" xml:space="preserve"><value>Geändert. Mit Übernehmen gilt es.</value></data>
+  <data name="NO INPUT QUANTITIES FOR OUTPUT TEMPLATE" xml:space="preserve"><value>Diese Regel hat keine Mengen.</value></data>
+  <data name="PENDING / WAIT FOR AUTHORITATIVE RESULT" xml:space="preserve"><value>Gesendet. Die Antwort kommt gleich.</value></data>
+  <data name="SUBMISSION FAILED / APPLY AGAIN WHEN READY" xml:space="preserve"><value>Nicht gesendet. Noch einmal Übernehmen drücken.</value></data>
+  <data name="REVISION CHANGED / REVIEW CURRENT / APPLY AGAIN" xml:space="preserve"><value>Die Regel hat sich inzwischen geändert. Prüfen und erneut Übernehmen drücken.</value></data>
+  <data name="RULE CHANGE CONFIRMED" xml:space="preserve"><value>Die Regel ist geändert.</value></data>
+  <data name="Template.Changed" xml:space="preserve"><value>Geändert. Vor der Vorschau speichern.</value></data>
+  <data name="Template.Saved" xml:space="preserve"><value>Gespeichert. Es gilt erst nach dem Anwenden.</value></data>
+  <data name="Template.Empty" xml:space="preserve"><value>Dieser Platz ist leer.</value></data>
+  <data name="Template.Place" xml:space="preserve"><value>Platz</value></data>
+  <data name="Template.Help" xml:space="preserve"><value>Wähle eine Anlage und kopiere ihre Werte. Ändere sie, speichere, wähle die Anlagen, die sie bekommen sollen, sieh dir die Vorschau an und wende sie an.</value></data>
+  <data name="Template.Before" xml:space="preserve"><value>Jetzt</value></data>
+  <data name="Template.After" xml:space="preserve"><value>Danach</value></data>
+  <data name="Template.Ready" xml:space="preserve"><value>Bereit. Die Vorschau ändert nichts.</value></data>
+  <data name="Template.Omitted" xml:space="preserve"><value>ausgewählte Anlagen fehlen. Möglich sind 32.</value></data>
+  <data name="Template.Note" xml:space="preserve"><value>Laufende Aufträge, aktive Regeln und abgeschaltete Grenzen bleiben.</value></data>
+  <data name="POLICY TEMPLATES" xml:space="preserve"><value>Vorlagen</value></data>
+  <data name="STOCK POLICY" xml:space="preserve"><value>Bestandsgrenzen</value></data>
+  <data name="COPY / NEXT SOURCE" xml:space="preserve"><value>Werte kopieren</value></data>
+  <data name="SAVE SLOT" xml:space="preserve"><value>Speichern</value></data>
+  <data name="PREVIEW" xml:space="preserve"><value>Vorschau</value></data>
+  <data name="APPLYING" xml:space="preserve"><value>Wird angewendet</value></data>
+  <data name="APPLY PREVIEW" xml:space="preserve"><value>Anwenden</value></data>
+  <data name="CLEAR SLOT" xml:space="preserve"><value>Leeren</value></data>
+  <data name="POLICY ENABLED" xml:space="preserve"><value>Grenzen an</value></data>
+  <data name="POLICY DISABLED" xml:space="preserve"><value>Grenzen aus</value></data>
+  <data name="MODE" xml:space="preserve"><value>Art</value></data>
+  <data name="OUTPUT" xml:space="preserve"><value>Produkt</value></data>
+  <data name="OUTPUT TARGET" xml:space="preserve"><value>Menge</value></data>
+  <data name="Row.Ready" xml:space="preserve"><value>Bereit</value></data>
+  <data name="Row.Skipped" xml:space="preserve"><value>Ausgelassen</value></data>
+  <data name="Row.Pending" xml:space="preserve"><value>Gesendet</value></data>
+  <data name="Row.Confirmed" xml:space="preserve"><value>Erledigt</value></data>
+  <data name="Row.Rejected" xml:space="preserve"><value>Abgelehnt</value></data>
+  <data name="Row.Cancelled" xml:space="preserve"><value>Abgebrochen</value></data>
+  <data name="EMPTY SLOT / SELECT ONE SOURCE AND COPY" xml:space="preserve"><value>Anlage wählen und ihre Werte kopieren.</value></data>
+  <data name="NEW SESSION / LOCAL SLOTS EMPTY" xml:space="preserve"><value>Neue Partie. Alle Plätze sind leer.</value></data>
+  <data name="CLOSED / UNSENT TARGETS CANCELLED" xml:space="preserve"><value>Geschlossen. Nicht Gesendetes ist abgebrochen.</value></data>
+  <data name="INPUT INTERRUPTED / PREVIEW AGAIN" xml:space="preserve"><value>Unterbrochen. Vorschau noch einmal ansehen.</value></data>
+  <data name="NOT SUBMITTED" xml:space="preserve"><value>Nicht gesendet</value></data>
+  <data name="SELECTION CHANGED / PREVIEW AGAIN" xml:space="preserve"><value>Die Auswahl hat sich geändert. Vorschau noch einmal ansehen.</value></data>
+  <data name="REVIEW DRAFT, SAVE, PREVIEW, THEN APPLY" xml:space="preserve"><value>Erst speichern, dann Vorschau ansehen, dann anwenden.</value></data>
+  <data name="SAVED LOCAL TEMPLATE / PREVIEW TO APPLY" xml:space="preserve"><value>Gespeicherte Vorlage. Zuerst kommt die Vorschau.</value></data>
+  <data name="EMPTY SLOT / COPY SOURCE" xml:space="preserve"><value>Leer. Werte einer Anlage kopieren.</value></data>
+  <data name="SAVED LOCALLY / NO COMMAND SENT" xml:space="preserve"><value>Gespeichert. Noch ist nichts geändert.</value></data>
+  <data name="PREVIEW ONLY / APPLY SENDS ONE COMMAND PER READY TARGET" xml:space="preserve"><value>Vorschau. Anwenden ändert jede bereite Anlage.</value></data>
+  <data name="APPLYING / RESULTS ARE PER FACILITY" xml:space="preserve"><value>Wird angewendet. Das Ergebnis steht bei jeder Anlage.</value></data>
+  <data name="LOCAL SLOT CLEARED" xml:space="preserve"><value>Der Platz ist jetzt leer.</value></data>
+  <data name="LOCAL DRAFT / SAVE DOES NOT APPLY" xml:space="preserve"><value>Geändert, nicht gespeichert.</value></data>
+  <data name="SELECT ONE ELIGIBLE OWNED SOURCE TO COPY" xml:space="preserve"><value>Eine Anlage mit solchen Werten wählen.</value></data>
+  <data name="SOURCE HAS NO STOCK CONTROLS" xml:space="preserve"><value>Diese Anlage hat keine Bestandsgrenzen.</value></data>
+  <data name="SOURCE HAS NO PRODUCTION RECIPE" xml:space="preserve"><value>Diese Anlage hat kein Rezept.</value></data>
+  <data name="MINIMUM IS 50" xml:space="preserve"><value>50 ist die kleinste Menge.</value></data>
+  <data name="TEMPLATE QUANTITY LIMIT" xml:space="preserve"><value>Das ist die größte Menge.</value></data>
+  <data name="COPY A SOURCE TO CHOOSE OUTPUT" xml:space="preserve"><value>Zuerst eine Anlage kopieren, dann das Produkt wählen.</value></data>
+  <data name="STATE CHANGED / PREVIEW AGAIN" xml:space="preserve"><value>Inzwischen geändert. Vorschau noch einmal ansehen.</value></data>
+  <data name="SUBMISSION FAILED" xml:space="preserve"><value>Nicht gesendet</value></data>
+  <data name="SUBMISSION FAILED / TARGET WILL NOT RETRY" xml:space="preserve"><value>Nicht gesendet. Diese Anlage bleibt, wie sie ist.</value></data>
+  <data name="COMMAND CONFIRMED / STOCK AND PRODUCTION REMAIN PHYSICAL" xml:space="preserve"><value>Erledigt</value></data>
+  <data name="COMMAND REJECTED" xml:space="preserve"><value>Abgelehnt</value></data>
+  <data name="COMBAT GROUPS" xml:space="preserve"><value>Gruppen</value></data>
+  <data name="MIXED ORDERS" xml:space="preserve"><value>Verschiedene Befehle</value></data>
+  <data name="ARMOR" xml:space="preserve"><value>Panzer</value></data>
+  <data name="UNIT" xml:space="preserve"><value>Einheit</value></data>
+  <data name="HP" xml:space="preserve"><value>Zustand</value></data>
+  <data name="AMMO" xml:space="preserve"><value>Munition</value></data>
+  <data name="READY" xml:space="preserve"><value>Bereit</value></data>
+  <data name="ORDER ATTACK MOVE" xml:space="preserve"><value>Angriffsbewegung</value></data>
+  <data name="View.Reduced" xml:space="preserve"><value>Reduzierte Ansicht</value></data>
+  <data name="Layer.Updating" xml:space="preserve"><value>wird aktualisiert</value></data>
+  <data name="Layer.Sectors" xml:space="preserve"><value>Gebiete</value></data>
+  <data name="Layer.Marks" xml:space="preserve"><value>Zeichen</value></data>
+  <data name="Layer.More" xml:space="preserve"><value>und weitere</value></data>
+  <data name="Layer.Key" xml:space="preserve"><value>Ebenen</value></data>
+  <data name="Layer.MapKey" xml:space="preserve"><value>Karte</value></data>
+  <data name="OVERLAYS OFF" xml:space="preserve"><value>Keine Ebene</value></data>
+  <data name="BELT / CARGO / FIELD" xml:space="preserve"><value>Alle Transporte</value></data>
+  <data name="LOCAL CONVEYORS" xml:space="preserve"><value>Förderbänder</value></data>
+  <data name="REGIONAL CARGO" xml:space="preserve"><value>Frachtwege</value></data>
+  <data name="FIELD SERVICE ORDERS" xml:space="preserve"><value>Versorgungsfahrten</value></data>
+  <data name="SENSORS" xml:space="preserve"><value>Sicht und Radar</value></data>
+  <data name="NAVIGATION" xml:space="preserve"><value>Bewegung</value></data>
+  <data name="FRONT LINE" xml:space="preserve"><value>Frontlinie</value></data>
+  <data name="ALL LAYERS" xml:space="preserve"><value>Alle Ebenen</value></data>
+  <data name="LOG: FILTER / X BLOCK / ? UNKNOWN" xml:space="preserve"><value>Klick zeigt die nächste Art. X blockiert, ? unbekannt</value></data>
+  <data name="LOG: NEXT / SOLID BELT / X BLOCK" xml:space="preserve"><value>Volle Linie: Band. X blockiert</value></data>
+  <data name="LOG: NEXT / DASH ROAD / RESV LOAD" xml:space="preserve"><value>Gestrichelt: Straße. Prozent: geplante Last</value></data>
+  <data name="LOG: NEXT / DOT ORDER / RATE N/A" xml:space="preserve"><value>Gepunktet: Versorger unterwegs</value></data>
+  <data name="! CRITICAL P PIN S SUP L LOW" xml:space="preserve"><value>! kritisch, P festgenagelt, S unterdrückt, L knapp</value></data>
+  <data name="GREEN COVER / AMBER SCREEN / RANGES" xml:space="preserve"><value>Grün: Deckung. Gelb: Sichtschutz</value></data>
+  <data name="BOX SECTOR POINT PORTAL" xml:space="preserve"><value>Kasten: Gebiet. Punkt: Durchgang</value></data>
+  <data name="X OFF DIAMOND BROWNOUT" xml:space="preserve"><value>X kein Strom, Raute: zu wenig Strom</value></data>
+  <data name="S SAFE C FIGHT T THREAT L LOST" xml:space="preserve"><value>S sicher, C umkämpft, T bedroht, L verloren</value></data>
+  <data name="LOCAL STATES - LOAD N/A" xml:space="preserve"><value>Zeichen aller Ebenen zusammen</value></data>
+  <data name="Speed.Real" xml:space="preserve"><value>wirklich</value></data>
+  <data name="Pause.Title" xml:space="preserve"><value>Pause</value></data>
+  <data name="Pause.Order" xml:space="preserve"><value>Befehl geplant</value></data>
+  <data name="Pause.Orders" xml:space="preserve"><value>Befehle geplant</value></data>
+  <data name="Pause.Resume" xml:space="preserve"><value>weiter</value></data>
+  <data name="Pause.Menu" xml:space="preserve"><value>Menü</value></data>
+  <data name="Group.Name" xml:space="preserve"><value>Gruppe</value></data>
+  <data name="Group.Active" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="ORDER ATTACK" xml:space="preserve"><value>Angriff</value></data>
+  <data name="ORDER STOP" xml:space="preserve"><value>Halt</value></data>
+  <data name="ORDER HOLD" xml:space="preserve"><value>Halten</value></data>
+  <data name="ORDER RETREAT" xml:space="preserve"><value>Rückzug</value></data>
+  <data name="ORDER SUPPRESS AREA" xml:space="preserve"><value>Fläche niederhalten</value></data>
+  <data name="ORDER" xml:space="preserve"><value>Befehl</value></data>
+  <data name="Net.Conveyor" xml:space="preserve"><value>Förderband</value></data>
+  <data name="Net.Cargo" xml:space="preserve"><value>Fracht</value></data>
+  <data name="Net.Supply" xml:space="preserve"><value>Versorgung</value></data>
+  <data name="Net.Delivers" xml:space="preserve"><value>liefert</value></data>
+  <data name="Net.OnBelt" xml:space="preserve"><value>darauf</value></data>
+  <data name="Net.Planned" xml:space="preserve"><value>geplante Last</value></data>
+  <data name="Net.Most" xml:space="preserve"><value>höchstens</value></data>
+  <data name="Net.Click" xml:space="preserve"><value>Klick zeigt Einzelheiten</value></data>
+  <data name="! RESV SAT" xml:space="preserve"><value>! voll verplant</value></data>
+  <data name="X PORT" xml:space="preserve"><value>X kein Anschluss</value></data>
+  <data name="! FULL" xml:space="preserve"><value>! voll</value></data>
+  <data name="RESERVED" xml:space="preserve"><value>reserviert</value></data>
+  <data name="TARGET COVERED" xml:space="preserve"><value>Ziel hat genug</value></data>
+  <data name="X SUPPORT" xml:space="preserve"><value>X Stütze zerstört</value></data>
+  <data name="X POWER" xml:space="preserve"><value>X kein Strom</value></data>
+  <data name="? UNKNOWN" xml:space="preserve"><value>? unbekannt</value></data>
+  <data name="CONNECTED" xml:space="preserve"><value>verbunden</value></data>
+  <data name="FLOW" xml:space="preserve"><value>läuft</value></data>
+  <data name="X DISCONNECTED" xml:space="preserve"><value>X nicht verbunden</value></data>
+  <data name="X BLOCKED" xml:space="preserve"><value>X blockiert</value></data>
+  <data name="! CONGESTED" xml:space="preserve"><value>! überlastet</value></data>
+  <data name="! DAMAGED" xml:space="preserve"><value>! beschädigt</value></data>
+  <data name="X DESTROYED" xml:space="preserve"><value>X zerstört</value></data>
+  <data name="X OFF" xml:space="preserve"><value>X aus</value></data>
+  <data name="View.Hidden" xml:space="preserve"><value>Anzeigen ausgeblendet</value></data>
+  <data name="View.Back" xml:space="preserve"><value>zeigt alles wieder</value></data>
+</root>

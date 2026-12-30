@@ -430,6 +430,7 @@ public readonly record struct RtsInformationLayerView(
     bool MinimapCameraDragging = false)
 {
     public HudRect MinimapBounds { get; init; }
+    public HudViewMode View { get; init; }
     public RtsCommandMarkerView MovementFeedback { get; init; }
     public RtsCommandMarkerView TacticalFeedback { get; init; }
 
@@ -448,15 +449,24 @@ public readonly record struct RtsInformationLayerView(
 
 public sealed class RtsInformationLayerController
 {
-    public bool MinimapEnabled { get; private set; } =
-        true;
+    private bool _minimapWanted = true;
+
+    /// <summary>The minimap belongs to the full interface only. The player's choice is kept for the return to it.</summary>
+    public bool MinimapEnabled => _minimapWanted && View == HudViewMode.Full;
+
+    public HudViewMode View { get; private set; }
+
+    /// <summary>Changes to this view, or back to the full interface when it is already on.</summary>
+    public void ToggleView(HudViewMode view) => View = View == view ? HudViewMode.Full : view;
+
+    public void ShowAll() => View = HudViewMode.Full;
 
     public StrategicOverlayMode OverlayMode { get; private set; } =
         StrategicOverlayMode.None;
 
     public void ToggleMinimap() =>
-        MinimapEnabled =
-            !MinimapEnabled;
+        _minimapWanted =
+            !_minimapWanted;
 
     public void SetOverlay(
         StrategicOverlayMode mode)

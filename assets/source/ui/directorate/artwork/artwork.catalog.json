@@ -31836,6 +31836,24 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "GameplayAction",
+      "member": "AcknowledgeAlerts",
+      "role": "utility.activate",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "GameplayAction",
+      "member": "ReducedInterface",
+      "role": "utility.display",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "GameplayAction",
+      "member": "HideInterface",
+      "role": "utility.display",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "FrontendSettingsField",
       "member": "NotificationMode",
       "role": "utility.display",
