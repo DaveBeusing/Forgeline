@@ -703,7 +703,7 @@ generated maps from `settlement.kit.json`. See [Procedural settlements](Procedur
 
 ### Ground surfaces
 
-`build/Author-GroundSurfaces.py` writes the seven ground textures in `assets/source/world/textures/terrain/ground`. It needs Python with NumPy and Pillow. Fixed seeds give the same files every time, and names as arguments limit the run to these textures.
+`build/Author-GroundSurfaces.py` writes the seven ground textures in `assets/source/world/textures/terrain/ground` and those of single [climates](MapClimates.md), such as `textures/winter/ground`. It needs Python with NumPy and Pillow. Fixed seeds give the same files every time, and names as arguments limit the run to these textures.
 
 Every surface starts as a height field that repeats without a seam. Color, normals, occlusion and roughness follow from it. The blue channel of the ORM texture holds the height instead of metal, because no ground is metal; the terrain shader uses it to blend materials. `GroundSurfaceTests` checks the seam, the range of the height and that no large patches reveal the repetition.
 
@@ -711,7 +711,7 @@ The Blender masters of the former flat textures stay as saved sources, see [Save
 
 ### Forest kit
 
-`build/Author-Forest.py` writes the trees, bushes, dead trunks and stumps with all their levels, and the shared leaf pictures for summer and autumn, from `assets/source/world/authoring/forest.kit.json`. It needs Python with NumPy and Pillow. The same recipe always gives the same files. After a change, copy the sizes from `exports.json` to `ForestCatalog.cs`; a test compares both. The leaf pictures compile to 1024 x 1024. Twice that size would leave little room in the limit for pinned models and textures.
+`build/Author-Forest.py` writes the trees, bushes, dead trunks and stumps with all their levels, and the shared leaf pictures for summer, autumn and winter, from `assets/source/world/authoring/forest.kit.json`. It needs Python with NumPy and Pillow. The same recipe always gives the same files. After a change, copy the sizes from `exports.json` to `ForestCatalog.cs`; a test compares both. The leaf pictures compile to 1024 x 1024. Twice that size would leave little room in the limit for pinned models and textures.
 
 A material with `"foliage": true` in its source file is drawn from both sides and cut out by the alpha of its base color. The blue part of its ORM texture says how much of a pixel is leaf, so that light shines through leaves and not through bark. Shadows use the same cut.
 

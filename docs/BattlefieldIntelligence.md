@@ -14,6 +14,7 @@
 - [Controlled Update Frequency](#controlled-update-frequency)
 - [Radar Sensors](#radar-sensors)
   - [Powered radar operation](#powered-radar-operation)
+- [Detection in the air](#detection-in-the-air)
 - [Detection and Identification](#detection-and-identification)
 - [Contact Loss and Last-Known State](#contact-loss-and-last-known-state)
 - [Targeting Integration](#targeting-integration)
@@ -194,6 +195,22 @@ Building presentation reports an unavailable radar as `Unpowered`, including
 missing economic bindings, while preserving existing damage-state precedence.
 Faction filtering remains unchanged: no foreign sensor range or hidden enemy
 transform is published by these status updates.
+
+## Detection in the air
+
+Units in the air feed the same knowledge and the same contact keys as units on the ground. A unit that has landed or fallen counts as a unit on the ground.
+
+| Sensor | Rule |
+| --- | --- |
+| Radar | Needs a free line over the terrain. From 80 m above the ground on, a target is seen from twice the normal range. Woods and smoke do not matter. |
+| Sight | Woods hide a target only where the line runs below 22 m above the ground, and smoke only below 16 m. Houses and buildings block with their real height. Units in the air look over both by the same rule. |
+| Sound | Every unit on the ground hears a flying enemy within `AirMovement.NoiseRangeMeters`. Hills and woods do not stop the sound. Quiet drones have the value 0. |
+
+A sound creates a contact without a type. Its place is rounded to 128 m, and `IsHeard` is set. Sound replaces a better contact only when that contact is at least one second old.
+
+`IntelligenceContact.IsAir` tells that a contact is in the air. This is known without an identification.
+
+Lines to units in the air use the same limits per tick as all others, and at most 64 terrain samples each. Targets take turns when the limit is reached.
 
 ## Detection and Identification
 
