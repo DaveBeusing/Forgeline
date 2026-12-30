@@ -71,7 +71,7 @@ The first execution layer supports:
 - projectile collision radius
 - projectile lifetime
 
-Directional armor, logical penetration, target classes, and automatic acquisition extend this layer through the contracts documented in `ArmorAndTargetAcquisition.md`. Realistic ballistic penetration, crew/module damage, suppression, artillery workflow, repair, and veterancy remain separate refinements.
+Directional armor, logical penetration, target classes, and automatic acquisition extend this layer through the contracts documented in `ArmorAndTargetAcquisition.md`. Realistic ballistic penetration, crew/module damage, suppression, artillery workflow, and repair remain separate refinements.
 
 ## Weapon State and Fire Eligibility
 
@@ -372,7 +372,7 @@ Correctness remains separate from timing. Benchmark results are measurement evid
 
 ## Extension Boundary
 
-Later combat work may add realistic ballistic penetration, aiming, accuracy, guided projectiles, area effects, indirect fire, suppression, artillery workflow, repair, and veterancy.
+Later combat work may add realistic ballistic penetration, aiming, accuracy, guided projectiles, area effects, indirect fire, suppression, artillery workflow, and repair.
 
 Those systems should extend the existing weapon, projectile, Health, damage, event, and lifecycle foundations rather than create parallel combat authorities.
 

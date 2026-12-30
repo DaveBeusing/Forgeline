@@ -442,7 +442,7 @@ internal static class StrategicOverlaySnapshotFactory
                     faction)
             {
                 visualRange =
-                    visual.RangeMeters;
+                    UnitExperienceRules.SensorOf(entities, entity, visual).RangeMeters;
             }
 
             if (entities.TryGetComponent(

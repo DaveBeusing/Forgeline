@@ -25,7 +25,7 @@ public sealed record MatchAuthoritativeSnapshot(
     InventoryStoreSnapshot Inventories,
     IReadOnlyList<AuthoritativeDomainSnapshot> Domains)
 {
-    public const int CurrentSchemaVersion = 36;
+    public const int CurrentSchemaVersion = 37;
 
     private static readonly JsonSerializerOptions s_jsonOptions =
         new()

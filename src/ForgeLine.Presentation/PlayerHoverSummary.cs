@@ -30,7 +30,11 @@ public readonly record struct PlayerHoverSummary(
     string ExtractionState = "",
     string Requirement = "",
     ProductionInputInformation? ProductionInput = null,
-    ProductionOutputStock? ProductionOutput = null);
+    ProductionOutputStock? ProductionOutput = null)
+{
+    /// <summary>The rank of an identified enemy unit. Own units have it in their details.</summary>
+    public UnitRank EnemyRank { get; init; }
+}
 
 internal static class PlayerHoverSummaryFactory
 {
@@ -141,6 +145,6 @@ internal static class PlayerHoverSummaryFactory
             icon = RtsUiIconCatalog.ResolveBuildingRole(building.BuildingId);
         }
         return new(entity, scenario.Simulation.SessionId, context.Tick, PlayerHoverCategory.IdentifiedContact,
-            name, icon, PlayerSelectionSummary.Empty);
+            name, icon, PlayerSelectionSummary.Empty) { EnemyRank = UnitExperienceRules.RankOf(entities, entity) };
     }
 }

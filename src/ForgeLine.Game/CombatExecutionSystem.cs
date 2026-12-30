@@ -412,7 +412,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 AfterShot(
                     state,
                     definition,
-                    context.Tick));
+                    context.Tick,
+                    UnitExperienceRules.FactorsOf(context.Entities, entity).ReloadTime));
         }
     }
 
@@ -457,7 +458,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         _runtime.RecordImpact(entity, EntityId.Invalid, EntityId.Invalid, definition.Id, impact);
         _runtime.QueueGroundImpact(entity, definition.Id, impact,
             CreateProjectileDirection(impact - transform.Position, transform.Rotation));
-        context.Entities.SetComponent(entity, AfterShot(state, definition, context.Tick));
+        context.Entities.SetComponent(entity, AfterShot(state, definition, context.Tick, UnitExperienceRules.FactorsOf(context.Entities, entity).ReloadTime));
     }
 
     // Units aim at this height, so a shot meets exactly what the line of fire has checked.
@@ -502,15 +503,18 @@ public sealed class CombatExecutionSystem : ISimulationSystem
     private static WeaponState AfterShot(
         in WeaponState state,
         WeaponDefinition definition,
-        SimulationTick tick)
+        SimulationTick tick,
+        double reloadTime)
     {
+        // A gun that takes one round at a time reloads between its shots.
+        int interval = definition.MagazineSize == 1 ? UnitExperienceRules.ReloadTicks(definition.FireIntervalTicks, reloadTime) : definition.FireIntervalTicks;
         int remainingMagazineShots =
             state.MagazineShotsRemaining - 1;
         SimulationTick nextFireTick =
             new(
                 checked(
                     tick.Value +
-                    (ulong)definition.FireIntervalTicks));
+                    (ulong)interval));
 
         SimulationTick reloadUntilTick =
             state.ReloadUntilTick;
@@ -525,7 +529,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                     ? new SimulationTick(
                         checked(
                             tick.Value +
-                            (ulong)definition.ReloadTicks))
+                            (ulong)UnitExperienceRules.ReloadTicks(definition.ReloadTicks, reloadTime)))
                     : tick;
         }
 

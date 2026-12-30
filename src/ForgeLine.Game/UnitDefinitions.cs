@@ -154,6 +154,9 @@ public sealed record UnitDefinition
     /// <summary>Material for new soldiers that the vehicle carries from the start. Its costs include it.</summary>
     public IReadOnlyList<UnitResourceCost> ReplacementStock { get; init; } = [];
 
+    /// <summary>What the unit gains with every rank.</summary>
+    public RankBonus RankBonus { get; init; } = RankBonus.Default;
+
     /// <summary>Only for weapons that must be set up before they fire.</summary>
     public WeaponSetup? Setup { get; init; }
 
@@ -221,6 +224,8 @@ public sealed record UnitDefinition
         ArgumentNullException.ThrowIfNull(ReplacementStock);
         if (ReplacementStock.Any(item => !Costs.Any(cost => cost.ResourceId == item.ResourceId && cost.Quantity >= item.Quantity)))
             throw new InvalidOperationException($"Unit '{Key}' starts with material that its costs do not contain.");
+
+        if (!RankBonus.IsValid) throw new InvalidOperationException($"Unit '{Key}' has an invalid bonus for its ranks.");
 
         if (ProductionTicks == 0)
         {

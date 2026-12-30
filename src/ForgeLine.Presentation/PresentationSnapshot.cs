@@ -160,6 +160,9 @@ public sealed class PresentationSnapshot
 
     public CareSnapshot Care { get; init; } = CareSnapshot.Empty;
 
+    /// <summary>The selected own units that have a rank.</summary>
+    public RankSnapshot Ranks { get; init; } = RankSnapshot.Empty;
+
     /// <summary>Wire and mines that the player knows, and the engineers that clear them.</summary>
     public ObstacleSnapshot Obstacles { get; init; } = ObstacleSnapshot.Empty;
 

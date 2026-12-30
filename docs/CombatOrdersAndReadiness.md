@@ -599,6 +599,39 @@ figure of the picture. In the simulation the squad stays one unit and only its h
 
 Combat Engineers remove [barbed wire and mines](BuildingPlacementAndConstruction.md#wire-tank-traps-and-mines) of an enemy with a right click.
 
+### Experience and Ranks
+
+Units that survive become more valuable. Every unit has a `UnitExperience` component. `UnitExperienceRules` is the only place that hands out points and adds up bonuses.
+
+| Points for | Amount |
+| --- | --- |
+| Damage to an enemy unit | 100 for as much damage as the unit has health itself |
+| Damage to an enemy building | a quarter of that |
+| Damage from the enemy that the unit survives | half of that |
+| Fuel or ammunition for another unit under fire | up to 40 for a complete filling |
+| A squad treated by a medic within 10 seconds after a hit | 8 |
+| An obstacle cleared by engineers under fire | 15 |
+
+A unit counts as under fire for 10 seconds after a hit or after shots that suppressed it. Hits on the own side, bridges and damage without an attacker give nothing. The highest number of points is 600.
+
+| Rank | From | Reload | Recovery from suppression | Sight |
+| --- | ---: | ---: | ---: | ---: |
+| Seasoned | 100 | 5 % faster | 10 % faster | 5 % farther |
+| Veteran | 250 | 10 % faster | 20 % faster | 10 % farther |
+| Elite | 450 | 15 % faster | 30 % faster | 15 % farther |
+
+The bonus per rank is `UnitDefinition.RankBonus`, so a unit type can have its own values. Weapons that hold a single round reload between their shots, so the bonus also shortens the time between those shots. The same goes for artillery. Weapons with a magazine only get a shorter pause for the change.
+
+New soldiers bring no experience. A squad that replaces half of its soldiers keeps half of its points and may lose a rank. Treatment and repairs cost none.
+
+The simulation is deterministic, so without chance the better of two equal units always wins. A test lets an elite tank and a new one notice each other at a random time within six seconds. The elite tank wins about 60 % of 200 such duels. Between rifle squads the first volley decides more, because it pins the other squad before anybody reloads. There an elite squad wins 53 % when one side fires up to half a second earlier.
+
+The status card and the tooltip show the rank, the results, the way to the next rank and the bonuses of an own unit. One to three golden stripes above selected units show the rank. The tooltip of an enemy shows its rank only while the unit is identified. The report after the match names the [three best units of each side](AfterActionStrategicDebrief.md#best-units).
+
+![Selected units with golden stripes above them](evidence/unit-experience/rank-marks.jpg)
+
+The rules cost two component lookups for each hit and one for each shot, each suppressed squad and each sensor update. There is no setting for them because they are part of the simulation.
+
 ### Repair of Vehicles
 
 `RepairRecoverySystem` runs in the Supply phase after damage resolution. Owned damaged vehicles inside an owned `RepairProvider` radius consume physical Steel from that provider's authoritative inventory and restore bounded Health. Command Cores and completed Supply Depots are the first recovery providers. Repair never creates material implicitly: a provider can restore Health only from Steel that physically exists in its inventory, so recovery remains coupled to the existing production/logistics economy without adding automatic high-priority transport demand. Infantry recovers in [another way](#treatment-and-new-soldiers).
@@ -680,7 +713,7 @@ Benchmark timing remains measurement evidence rather than a hardware-sensitive C
 
 ## Deferred Work
 
-The first tactical layer deliberately leaves strategic/campaign opponent planning, morale beyond the current suppression model, veterancy, flanking, dedicated maintenance resources, mobile repair specialization, faction-specific doctrine, multiplayer, and final combat-command UI polish to later work.
+The first tactical layer deliberately leaves strategic/campaign opponent planning, morale beyond the current suppression model, flanking, dedicated maintenance resources, mobile repair specialization, faction-specific doctrine, multiplayer, and final combat-command UI polish to later work.
 
 ## Human Player Tactical Controls
 

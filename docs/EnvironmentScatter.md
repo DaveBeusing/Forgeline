@@ -290,7 +290,7 @@ implementation and tests in this PR; .NET SDK 10.0.402, Release, Windows x64.
   Save/Replay recovery and missing-content rejection.
 - CLI seed 17 with a 10,000-instance cap yields 8,035 instances and zero blocked
   footprints; repeated aggregate SHA-256 is
-  `0dd05aa7cf32198c7e2c263b25a91057b5c985a7330a569bda221caf9f938f40`.
+  `653ab1bec9106c11f6375787f4ebf82fb25cb854ea3e2d26d92934cb74913fb0`.
   All four SVG fixtures were rendered and inspected. Forest has more tree
   placements than clearing; yard props stay inside the annotated zone and the
   approach remains clear. Unknown options and invalid budgets fail explicitly.

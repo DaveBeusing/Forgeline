@@ -156,13 +156,15 @@ Payload 22 adds the order to [clear obstacles](CombatOrdersAndReadiness.md#clear
 
 Payload 23 adds the order to [work on a field defence](BuildingPlacementAndConstruction.md#builders-repairs-and-nets). Authoritative schema 36 adds the `FieldWorkOrder`, `SiteCrew` and `CamouflageNets` components. Saves and replays with schema 35 or earlier are rejected as incompatible.
 
+Authoritative schema 37 adds the `UnitExperience` component ([experience and ranks](CombatOrdersAndReadiness.md#experience-and-ranks)). The payload stays at 23. Saves and replays with schema 36 or earlier are rejected as incompatible.
+
 | Boundary | Current version | Contract |
 | --- | ---: | --- |
 | Document envelope | 1 | Header, document kind, serialized payload, and payload checksum |
 | Save/replay payload | 23 | Configuration, recorded command history, and checkpoint/replay metadata |
-| Authoritative simulation state | 36 | Deterministic reconstruction and checkpoint comparison |
+| Authoritative simulation state | 37 | Deterministic reconstruction and checkpoint comparison |
 
-New captures before developer action persistence use payload schema 7 and authoritative schema 9. The reader accepts supported payload schemas 1 through 23, but discovery, loading and replaying now require authoritative schema 36. An older payload layout being readable does not establish simulation compatibility. The schema-1 composition migration still runs only after the envelope checksum is validated and does not upgrade an old authoritative checkpoint.
+New captures before developer action persistence use payload schema 7 and authoritative schema 9. The reader accepts supported payload schemas 1 through 23, but discovery, loading and replaying now require authoritative schema 37. An older payload layout being readable does not establish simulation compatibility. The schema-1 composition migration still runs only after the envelope checksum is validated and does not upgrade an old authoritative checkpoint.
 
 Payload schema 8 adds typed developer simulation commands, an optional initial developer parameter profile and the ordered parameter audit. Developer action payload schema 1 records the operation, complete target identity, correlation, expected revision, typed finite values and whether execution was activated at its recorded tick. Commands remain in their original full sequence even when their later result is Rejected; replay therefore preserves rejected and pending command ordering. Developer initial parameters are separate from later command-driven changes, and recovery verifies the ordered audit and authoritative `developer.state.v1` contribution. Developer Save/Replay requires a compiled Developer host and explicit `RestoreDeveloper` or `PlayDeveloperReplay` capability. Public recovery rejects these payloads before handler execution; diagnostic flags and persisted markers do not create access. Developer persistence originally retained authoritative schema 9; later compatibility changes are listed below. See [Developer simulation actions](DeveloperSimulationActions.md) for the operation and host-binding contract.
 

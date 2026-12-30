@@ -430,7 +430,7 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
                 new(
                     checked(
                         context.Tick.Value +
-                        (ulong)definition.FireIntervalTicks));
+                        (ulong)UnitExperienceRules.ReloadTicks(definition.FireIntervalTicks, UnitExperienceRules.FactorsOf(context.Entities, entity).ReloadTime)));
 
             context.Entities.SetComponent(
                 entity,

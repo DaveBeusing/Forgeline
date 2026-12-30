@@ -141,6 +141,8 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
             context.Entities.SetComponent(
                 request.Target,
                 updated);
+            if (request.DeveloperCorrelation == Guid.Empty)
+                UnitExperienceRules.RecordDamage(context.Entities, request.Source, request.Target, appliedDamage, updated.IsDepleted, context.Tick);
             RecordRetaliation(
                 context,
                 request);
