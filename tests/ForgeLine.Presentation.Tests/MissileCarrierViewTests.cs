@@ -13,6 +13,15 @@ public sealed class MissileCarrierViewTests
     private static readonly PlayerId Blue = new(1);
 
     [Fact]
+    public void ItsMissilesLookLikeThoseOfTheAntiTankTeam()
+    {
+        WeaponId vehicle = DirectorateContent.WeaponIds.VehicleMissile, team = DirectorateContent.WeaponIds.AntiTankMissile;
+        Assert.Equal(VfxPresentationCatalog.ResolveMuzzle(team), VfxPresentationCatalog.ResolveMuzzle(vehicle));
+        Assert.Equal(VfxPresentationCatalog.ResolveProjectile(team), VfxPresentationCatalog.ResolveProjectile(vehicle));
+        Assert.Equal(VfxPresentationCatalog.ResolveImpactExplosion(team), VfxPresentationCatalog.ResolveImpactExplosion(vehicle));
+    }
+
+    [Fact]
     public void ThePlayerSeesEveryMissileAndCanChooseWhenTheVehicleLeaves()
     {
         using MatchRuntime match = WorldHoverExtractionTests.CreateScenario();
