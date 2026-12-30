@@ -291,6 +291,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.SelectedOrders = interaction.SelectedEntities.Count == 0 ? null
             : SelectedUnitOrderSnapshotFactory.Capture(context, extraction, interaction.SelectedEntities);
         frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
+        frame.Racks = MissileRackSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
         frame.Marks = TargetMarkSnapshot.Capture(extraction.Scenario.Intelligence, extraction.Player);
         frame.Care = CareSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Ranks = RankSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
@@ -408,6 +409,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             SelectedOrders = frame.SelectedOrders,
             FireStatus = frame.FireStatus,
             Transports = frame.Transports,
+            Racks = frame.Racks,
             Care = frame.Care,
             Marks = frame.Marks,
             Ranks = frame.Ranks,
@@ -1461,7 +1463,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         bool aims = entities.TryGetComponent(entity, out WeaponState weapon) && weapon.Target.IsValid && IsVisibleToViewer(entities, weapon.Target) ||
             TryReadGroundAim(entities, entity, out _, out _);
         return new(_vehicleGround, traits, Vector3.Abs(place.Scale), feature.AimYawRadians, feature.IsWreck,
-            traits.HasSpade && (aims || _mechanicalShots.Contains(entity)) || entities.TryGetComponent(entity, out TroopCarrier carrier) && carrier.RampOpen, aims || _infantryHits.ContainsKey(entity));
+            traits.HasSpade && (aims || _mechanicalShots.Contains(entity)) || entities.TryGetComponent(entity, out TroopCarrier carrier) && carrier.RampOpen, aims || _infantryHits.ContainsKey(entity),
+            entities.TryGetComponent(entity, out MissileRack rack) ? rack.Ready + Math.Min(.99f, MissileCarrierSystem.LoadedShare(entities, _extraction.Scenario.Services.Weapons, entity, _extraction.Scenario.Simulation.CurrentTick)) : 0);
     }
 
     private InfantryPosture ResolvePosture(EntityRegistry entities, EntityId entity)

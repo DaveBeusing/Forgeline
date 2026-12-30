@@ -100,6 +100,7 @@ the normal content process.
 | hatch | Turns around game +X by travel when the crew feels safe |
 | spade | Turns around game +X by travel when a gun is ready to fire. The ramp of a troop carrier uses it too and turns while its passengers get in or out |
 | gate | A side door. It opens together with the spade, but turns around game +Y |
+| missile | A missile on a launcher. Rate is its number from 1. It comes forward by travel while it is loaded and is gone after the launch. The motion can name a `parent` group, so that it rises with its rails |
 
 Rate is consumed by wheel, fan, radar, crane and stride. Cannon timing and door
 progress speed retain their existing runtime policy; changing their rate field

@@ -44,6 +44,17 @@ public sealed class MissileCarrierSystem(InventoryStore inventories, WeaponCatal
 
     public static bool Applies(EntityRegistry entities, EntityId unit) => entities.HasComponent<MissileRack>(unit);
 
+    /// <summary>How much of the next missile is loaded, from 0 to 1. 0 when the vehicle does not load.</summary>
+    public static float LoadedShare(EntityRegistry entities, WeaponCatalog weapons, EntityId unit, SimulationTick now)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        ArgumentNullException.ThrowIfNull(weapons);
+        return entities.TryGetComponent(unit, out MissileRack rack) && rack.Loading && entities.TryGetComponent(unit, out WeaponState weapon) &&
+            weapons.GetRequired(weapon.WeaponId).RoundReloadTicks is { } ticks ? Math.Clamp((now.Value - (float)rack.LoadingSince.Value) / LoadTicks(entities, unit, ticks), 0, 1) : 0;
+    }
+
+    private static int LoadTicks(EntityRegistry entities, EntityId unit, int ticks) => UnitExperienceRules.ReloadTicks(ticks, UnitExperienceRules.FactorsOf(entities, unit).ReloadTime);
+
     public void Execute(SimulationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -85,7 +96,7 @@ public sealed class MissileCarrierSystem(InventoryStore inventories, WeaponCatal
         if (rack.Ready >= full || _steering.Contains(carrier) || entities.IsAlive(weapon.Target) && rack.Ready > 0 ||
             entities.TryGetComponent(carrier, out WeaponSetupState setup) && setup.Status != WeaponSetupStatus.Ready) return rack with { Loading = false };
         if (!rack.Loading) return rack with { Loading = true, LoadingSince = context.Tick };
-        if (context.Tick.Value < rack.LoadingSince.Value + (ulong)UnitExperienceRules.ReloadTicks(ticks, UnitExperienceRules.FactorsOf(entities, carrier).ReloadTime)) return rack;
+        if (context.Tick.Value < rack.LoadingSince.Value + (ulong)LoadTicks(entities, carrier, ticks)) return rack;
         entities.SetComponent(carrier, weapon with { MagazineShotsRemaining = rack.Ready + 1 });
         return rack with { Ready = rack.Ready + 1, Loading = false };
     }

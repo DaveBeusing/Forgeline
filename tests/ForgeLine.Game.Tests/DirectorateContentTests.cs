@@ -128,6 +128,7 @@ public sealed class DirectorateContentTests
         Assert.Contains(
             UnitIds.MainBattleTank,
             mechanizedVehicles);
+        Assert.Contains(UnitIds.MissileCarrier, mechanizedVehicles);
         Assert.Contains(
             UnitIds.MobileArtillery,
             mechanizedVehicles);

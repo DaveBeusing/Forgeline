@@ -193,6 +193,36 @@ public sealed class VehicleMotionTests
         }
     }
 
+    [Fact]
+    public void AMissileComesForwardWhileItIsLoadedAndIsGoneAfterTheLaunch()
+    {
+        VehicleTraits traits = Traits(UnitIds.MissileCarrier);
+        VehicleBody full = VehicleBody.Advance(null, traits, Step(0) with { Missiles = 4 }), fired = VehicleBody.Advance(full, traits, Step(0) with { Missiles = 3 });
+        // It does not slide back between two ticks.
+        Assert.Equal(3, VehiclePose.Interpolate(new(full), new(fired), .1f).Missiles);
+        VehicleBody half = VehicleBody.Advance(fired, traits, Step(0) with { Missiles = 3.5f });
+        Assert.Equal(3.25f, VehiclePose.Interpolate(new(fired), new(half), .5f).Missiles);
+
+        const float Travel = .2f;
+        MechanicalPartBinding[] parts = [Part("body", MechanicalMotionKind.Static, default, -1, 1, 0), Part("third", MechanicalMotionKind.Missile, default, 0, 3, Travel), Part("fourth", MechanicalMotionKind.Missile, default, 0, 4, Travel)];
+        Assert.Equal((0f, 1f), Look(4, 2));
+        Assert.Equal((0f, 1f), Look(3, 1));
+        Assert.InRange(Look(3, 2).Size, 0, .01f);
+        Assert.InRange(Look(0, 1).Size, 0, .01f);
+        Assert.InRange(Look(3.5f, 2).Place, -.51f * Travel, -.49f * Travel);
+        Assert.Equal(1, Look(3.5f, 2).Size);
+
+        (float Place, float Size) Look(float missiles, int part)
+        {
+            VehicleBody body = VehicleBody.AtRest(default, 0) with { Missiles = missiles };
+            var instance = new RenderInstance(new EntityId(1, 1), new(default, Quaternion.Identity, Vector3.One), new(1), RenderMaterialHandle.Default, RenderVisibilityMask.World,
+                UnitFeature: new(UnitIds.MissileCarrier, UnitPresentationDamageState.Intact), MechanicalPose: new MechanicalPose(true, 0, 0, 0, -1, 0, 0) { Vehicle = new(body) });
+            var transforms = new Matrix4x4[3];
+            MechanicalTransforms.Compose(parts, instance, instance.Transform.ToMatrix(), transforms);
+            return (transforms[part].M43, transforms[part].M11);
+        }
+    }
+
     private static MechanicalPartBinding Part(string name, MechanicalMotionKind kind, Vector3 pivot, int parent, float rate, float travel) =>
         new(new(name, 0, 3, parent, kind, name, rate, travel), pivot);
 

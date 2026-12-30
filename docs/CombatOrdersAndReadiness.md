@@ -34,6 +34,7 @@
   - [Patrol Vehicle](#patrol-vehicle)
   - [Troop Truck](#troop-truck)
   - [Armoured Carrier](#armoured-carrier)
+  - [Missile Carrier](#missile-carrier)
   - [Smoke](#smoke)
   - [Treatment and New Soldiers](#treatment-and-new-soldiers)
 - [Read Models and Diagnostics](#read-models-and-diagnostics)
@@ -499,7 +500,7 @@ The team steers the missile until it hits, so it has to stand still and see its 
 | `CREW MOVED` | The team got another order |
 | `TARGET ALREADY DESTROYED` | Somebody else was faster |
 
-**Smoke against missiles:** tanks and scouts launch their smoke by themselves one second after a missile is fired at them, if they have a charge. A missile from less than about 120 m arrives before the smoke. `SMOKE ON ORDER ONLY` in the combat ring (`K`, sixth page) keeps the charges for the player, `SMOKE WHEN AIMED AT` is the default. The setting belongs to each vehicle and is saved. The vehicles of all sides follow the same rule.
+**Smoke against missiles:** tanks and scouts launch their smoke by themselves one second after a missile is fired at them, if they have a charge. A missile from less than about 120 m arrives before the smoke. Nobody notices a launch that their own side does not see, so a hidden shooter with a scout as its eyes reaches them without smoke. `SMOKE ON ORDER ONLY` in the combat ring (`K`, sixth page) keeps the charges for the player, `SMOKE WHEN AIMED AT` is the default. The setting belongs to each vehicle and is saved. The vehicles of all sides follow the same rule.
 
 In 50 battles with fixed seeds the team stands 110 to 260 m away from a single tank that uses its smoke. After 90 seconds it has destroyed the tank 31 times from the side and 3 times from the front. A tank that drives at the team from the front always gets through, because its smoke stops the first missiles. A rifle squad that attacks the team wins all 50 fights without a loss. `GuidedMissileTests` plays all of them.
 
@@ -678,6 +679,38 @@ Getting in, getting out under smoke and the loss of the vehicle follow the rules
 Six squads with two carriers took a village with three machine-gun teams in all of 30 battles and lost 0.03 squads on average. On foot the same squads took it 7 times and lost 4.9 of 6.
 
 `UnitDefinition.SideDoors` switches on the doors, the cover and the behaviour, so other vehicles can get them too. `CarrierConduct` finds the sheltered side and the way back. `DerivedCoverSystem` keeps the cover. `ArmouredCarrierTests` plays the battles. The computer opponents do not build the vehicle yet.
+
+### Missile Carrier
+
+A light vehicle with four ready missiles that destroys tanks from far away and does not survive a direct fight. The Vehicle Factory builds it after Mechanized Systems for 62 Steel, 44 Electronics, 30 Fuel and 80 Ammunition, about half the price of a battle tank.
+
+![A missile carrier loads the next missile](evidence/missile-carrier/loading.jpg)
+
+| | Value |
+| --- | --- |
+| Speed | 15 m/s on roads |
+| Health | 160, with the armor of a scout vehicle |
+| Range | 60 to 380 m. It sees 220 m far, so somebody else has to find targets beyond that |
+| Damage | 290 per missile, like the anti-tank team. No use against infantry |
+| Missiles | 4 on the launcher and 4 in reserve, each costs 10 ammunition |
+| Loading | 12 seconds for each missile, one after the other |
+
+- **It fires from a halt.** 1.5 seconds after it has stopped the launcher is ready. The launcher turns to every side and the vehicle does not have to.
+- **It loads while it stands** and has no target, or as soon as the launcher is empty. The badge above the selected vehicle shows `MISSILES 1/4, LOADING 40%`, and the missile comes forward on its rail. Missiles that are fired are missing on the vehicle.
+- **It changes its position by itself** after it has fired. It looks for the nearest place 60 to 150 m away that no known enemy can see, and never drives towards the target. If there is none, it simply drives farther away. `ADVANCE` in the command ring says when it leaves:
+
+| Setting | When the vehicle leaves |
+| --- | --- |
+| Careful | After every missile |
+| Balanced | When the launcher is empty, after a hit, or 3 seconds after the target is gone |
+| Fast | Never |
+
+- `HOLD POSITION`, a [protect order](#protect), planned orders and a way to supplies also keep it in its place. Every order of the player comes first.
+- Smoke, houses and hills between vehicle and target stop its missile, with the same messages as for the [anti-tank team](#anti-tank-team).
+
+Two carriers cost as much as one battle tank. From an ambush 330 m beside its way they destroyed it in all of 12 battles without a loss, with a recon team as their eyes. In the open at 150 m the tank won all of 12 battles.
+
+`UnitDefinition.ChangesPosition` switches on the behaviour and `WeaponDefinition.RoundReloadTicks` the loading one by one. `MissileCarrierSystem` runs in the order phase and keeps both in `MissileRack`. `MissileCarrierTests` plays the battles. The computer opponents do not build the vehicle yet.
 
 ### Infantry Fighting Vehicle
 
