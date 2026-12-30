@@ -25,7 +25,8 @@ public sealed class SelectedCombatGroup
     public bool MixedOrder { get; private set; }
     public CombatOrderKind Order { get; private set; }
     public string PolicyLabel => PolicyCount == 0 ? "ENGAGEMENT N/A" : MixedPolicy ? "ENGAGEMENT MIXED" : FirePolicy switch
-    { FirePolicy.HoldFire => "ENGAGEMENT HOLD FIRE", FirePolicy.ReturnFire => "ENGAGEMENT RETURN FIRE", _ => "ENGAGEMENT FIRE AT WILL" };
+    { FirePolicy.HoldFire => "ENGAGEMENT HOLD FIRE", FirePolicy.ReturnFire => "ENGAGEMENT RETURN FIRE",
+      FirePolicy.AirOnly => "ENGAGEMENT AIR ONLY", FirePolicy.HoldForAir => "ENGAGEMENT HOLD FOR AIR", _ => "ENGAGEMENT FIRE AT WILL" };
     public string ObjectiveLabel => OrderCount == 0
         ? PatrollingCount > 0 ? PatrollingCount == LiveCount ? "OBJECTIVE PATROL" : "OBJECTIVE MIXED"
             : MovingCount > 0 ? MovingCount == LiveCount ? "OBJECTIVE MOVE" : "OBJECTIVE MIXED" : "OBJECTIVE NONE"

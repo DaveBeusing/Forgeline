@@ -89,6 +89,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         var formationTargetSet = new HashSet<EntityId>();
         var individualTargets = new List<EntityId>();
         var flyingTargets = new List<EntityId>();
+        EntityId[]? company = Shape?.Protect is { } anchor ? ProtectRules.Company(context.Entities, Issuer, anchor, _targets) : null;
 
         for (int index = 0; index < _targets.Length; index++)
         {
@@ -100,7 +101,8 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
                 !controllable.IsControllable ||
                 controllable.Owner != Issuer ||
                 controllable.Category ==
-                    ControllableEntityCategory.Building)
+                    ControllableEntityCategory.Building ||
+                company is not null && !ProtectRules.CanProtect(context.Entities, entity, company))
             {
                 rejected++;
                 continue;
@@ -119,8 +121,15 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
 
             ClearFormationMembership(context, entity);
             MoveShapeState.Clear(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<ProtectOrder>(context, entity);
 
-            if (IsMovementCapable(context, entity))
+            if (company is not null)
+            {
+                // ProtectSystem picks the place and follows it.
+                TacticalCommandUtilities.ClearMovementIntent(context, entity);
+                context.Entities.AddComponent(entity, new ProtectOrder(Issuer, company));
+            }
+            else if (IsMovementCapable(context, entity))
             {
                 if (formationTargetSet.Add(entity))
                 {
@@ -428,6 +437,7 @@ public sealed class StopMovementCommand : ISimulationCommand
             }
 
             TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<ProtectOrder>(context, entity);
             TacticalCommandUtilities.ClearMovementIntent(
                 context,
                 entity);

@@ -178,6 +178,11 @@ public static class PlayerActionRequestDispatcher
                     request.Kind == PlayerActionRequestKind.UseCover, observedTick);
                 return true;
 
+            case PlayerActionRequestKind.SubmitProtect:
+                receipt = gateway.SubmitMovement(player, request.TacticalEntities ?? [], request.TacticalWorldTarget, observedTick,
+                    request.TacticalFormation, new MoveShape { Protect = request.TacticalTarget });
+                return true;
+
             case PlayerActionRequestKind.SetFirePolicy:
                 receipt = gateway.SubmitFirePolicy(player, request.TacticalEntities ?? [], request.FirePolicy, observedTick);
                 return true;

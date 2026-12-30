@@ -32,6 +32,8 @@ public enum TargetClassMask : byte
 
 public static class TargetClassRules
 {
+    public static bool IsAir(TargetClass targetClass) => (ToMask(targetClass) & TargetClassMask.Air) != 0;
+
     public static TargetClassMask ToMask(TargetClass targetClass) =>
         targetClass switch
         {
@@ -91,7 +93,11 @@ public enum FirePolicy : byte
 {
     HoldFire = 0,
     ReturnFire = 1,
-    FireAtWill = 2
+    FireAtWill = 2,
+    /// <summary>Fires at drones, helicopters and aircraft only.</summary>
+    AirOnly = 3,
+    /// <summary>Like <see cref="AirOnly"/>, but stays silent until the target is well inside the range.</summary>
+    HoldForAir = 4
 }
 
 public readonly record struct FirePolicyState
@@ -126,6 +132,15 @@ public readonly record struct FirePolicyState
             FirePolicy.FireAtWill => true,
             _ => false
         };
+
+    /// <summary>The policies for air defence also depend on what the target is.</summary>
+    public bool Permits(EntityId target, TargetClass? targetClass) =>
+        Policy is FirePolicy.AirOnly or FirePolicy.HoldForAir
+            ? targetClass is { } known && TargetClassRules.IsAir(known)
+            : Permits(target);
+
+    /// <summary>The part of the weapon range in which a unit opens fire on its own.</summary>
+    public float OpeningRangeFraction => Policy == FirePolicy.HoldForAir ? 2.0f / 3.0f : 1.0f;
 }
 
 public enum TargetRejectionReason : byte

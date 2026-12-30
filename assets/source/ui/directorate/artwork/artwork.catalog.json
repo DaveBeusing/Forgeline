@@ -30895,6 +30895,18 @@
     },
     {
       "domain": "PlayerActionRequestKind",
+      "member": "BeginProtectTargeting",
+      "role": "command.hold",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SubmitProtect",
+      "role": "command.hold",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
       "member": "RequestResupply",
       "role": "command.supply",
       "availability": "runtime_required"
@@ -31197,6 +31209,12 @@
       "domain": "TacticalTargetingMode",
       "member": "SuppressArea",
       "role": "command.fire_mission",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "Protect",
+      "role": "command.hold",
       "availability": "runtime_required"
     },
     {
@@ -31815,6 +31833,12 @@
       "domain": "GameplayAction",
       "member": "FollowSelection",
       "role": "utility.group",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "GameplayAction",
+      "member": "Protect",
+      "role": "command.hold",
       "availability": "runtime_required"
     },
     {

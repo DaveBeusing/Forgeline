@@ -264,7 +264,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
             if (context.Entities.TryGetComponent(
                     entity,
                     out FirePolicyState firePolicy) &&
-                !firePolicy.Permits(target))
+                !firePolicy.Permits(target, FirePolicyRules.ClassOf(context.Entities, target)))
             {
                 continue;
             }

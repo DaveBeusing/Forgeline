@@ -25,7 +25,9 @@ public enum PlayerTacticalActionOperation : byte
     StayInPlace = 15,
     RetreatWithSmoke = 16,
     LaunchSmoke = 17,
-    FireSmokeMission = 18
+    FireSmokeMission = 18,
+    AirOnly = 40,
+    HoldForAir = 41
 }
 
 public enum PlayerTacticalActionFailureReason : byte
@@ -395,6 +397,8 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
         new(policy switch { FirePolicy.HoldFire => PlayerTacticalActionOperation.HoldFire,
                 FirePolicy.ReturnFire => PlayerTacticalActionOperation.ReturnFire,
                 FirePolicy.FireAtWill => PlayerTacticalActionOperation.FireAtWill,
+                FirePolicy.AirOnly => PlayerTacticalActionOperation.AirOnly,
+                FirePolicy.HoldForAir => PlayerTacticalActionOperation.HoldForAir,
                 _ => throw new ArgumentOutOfRangeException(nameof(policy)) },
             issuer, units, default, default, default, FormationTemplate.Compact, 0, tick,
             intelligence, weapons, artilleryWeapons);
@@ -465,20 +469,21 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
 
     private void ExecuteFirePolicy(SimulationContext context)
     {
-        FirePolicy policy = Operation switch { PlayerTacticalActionOperation.HoldFire => FirePolicy.HoldFire,
-            PlayerTacticalActionOperation.ReturnFire => FirePolicy.ReturnFire, _ => FirePolicy.FireAtWill };
+        FirePolicy policy = FirePolicyRules.PolicyOf(Operation);
+        bool forAir = policy is FirePolicy.AirOnly or FirePolicy.HoldForAir;
         // Policy edits leave explicit movement, deferred orders, Hold and Retreat intact.
         var owned = TacticalCommandUtilities.FilterOwnedCombatUnits(context, Issuer, _units, out _);
         foreach (var unit in owned)
         {
             if (!context.Entities.HasComponent<FirePolicyState>(unit) ||
                 !context.Entities.TryGetComponent(unit, out WeaponState weapon) ||
-                context.Entities.TryGetComponent(unit, out HealthState health) && health.IsDepleted) continue;
+                context.Entities.TryGetComponent(unit, out HealthState health) && health.IsDepleted ||
+                forAir && !FirePolicyRules.ReachesAir(_weapons, weapon.WeaponId)) continue;
             var previous = context.Entities.GetComponent<FirePolicyState>(unit);
             var retaliation = previous.Policy == policy ? previous.RetaliationTarget : default;
             var next = new FirePolicyState(policy, retaliation);
             context.Entities.SetComponent(unit, next);
-            if (!next.Permits(weapon.Target))
+            if (!next.Permits(weapon.Target, FirePolicyRules.ClassOf(context.Entities, weapon.Target)))
                 context.Entities.SetComponent(unit, weapon with { Target = EntityId.Invalid });
             AcceptedTargetCount++;
         }
@@ -501,6 +506,8 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
             case PlayerTacticalActionOperation.HoldFire:
             case PlayerTacticalActionOperation.ReturnFire:
             case PlayerTacticalActionOperation.FireAtWill:
+            case PlayerTacticalActionOperation.AirOnly:
+            case PlayerTacticalActionOperation.HoldForAir:
                 ExecuteFirePolicy(context);
                 break;
             case PlayerTacticalActionOperation.LaunchSmoke:

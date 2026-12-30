@@ -929,6 +929,9 @@ public sealed partial class PlayerActionPanelController
                 14 => PlayerActionRequest.LaunchSmoke(tactical.SelectedEntities),
                 15 => PlayerActionRequest.BeginRetreatTargeting(tactical.SelectedEntities) with { Smoke = true },
                 16 => PlayerActionRequest.BeginFireMissionTargeting(tactical.SelectedEntities) with { Smoke = true },
+                17 => PlayerActionRequest.BeginProtectTargeting(tactical.SelectedEntities),
+                18 => PlayerActionRequest.SetFirePolicy(tactical.SelectedEntities, ForgeLine.Combat.FirePolicy.AirOnly),
+                19 => PlayerActionRequest.SetFirePolicy(tactical.SelectedEntities, ForgeLine.Combat.FirePolicy.HoldForAir),
                 _ =>
                     default
             };

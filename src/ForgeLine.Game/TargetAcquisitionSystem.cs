@@ -531,7 +531,10 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
             return false;
         }
 
-        if (!firePolicy.Permits(candidate))
+        // Whoever already fires goes on while the target is in range.
+        float openingRange = weapon.RangeMeters * firePolicy.OpeningRangeFraction;
+        if (!firePolicy.Permits(candidate, hasTargetClass ? targetable.Class : null) ||
+            requireTargetable && distanceSquared > openingRange * openingRange)
         {
             Reject(
                 source,

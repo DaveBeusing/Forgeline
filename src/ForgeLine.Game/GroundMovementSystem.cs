@@ -279,8 +279,8 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
             return;
         }
 
-        if (entities.TryGetComponent(entity, out CargoConvoyMotionConstraint convoyHold) &&
-            convoyHold.Hold && !entities.HasComponent<StalledUnitDetour>(entity))
+        if ((entities.TryGetComponent(entity, out CargoConvoyMotionConstraint convoyHold) && convoyHold.Hold ||
+                entities.TryGetComponent(entity, out ProtectOrder waitsForColumn) && waitsForColumn.MaximumSpeed <= 0.0f) && !entities.HasComponent<StalledUnitDetour>(entity))
         {
             var waiting = state with
             {
@@ -485,6 +485,8 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
 
         if (entities.TryGetComponent(entity, out CargoConvoyMotionConstraint convoyPacing))
             maximumSpeed = MathF.Min(maximumSpeed, convoyPacing.MaximumSpeed);
+        if (entities.TryGetComponent(entity, out ProtectOrder protect))
+            maximumSpeed = MathF.Min(maximumSpeed, protect.MaximumSpeed);
         if (reversing)
             maximumSpeed = MathF.Min(maximumSpeed, movement.MaximumSpeed * ReverseMovement.SpeedFactor);
 

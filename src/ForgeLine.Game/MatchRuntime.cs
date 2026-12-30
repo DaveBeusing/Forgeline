@@ -689,6 +689,7 @@ public sealed class MatchRuntime : IDisposable
             opponents,
             tacticalOpponent,
             new QueuedOrderSystem(intelligence, weapons, artilleryWeapons),
+            new ProtectSystem(),
             tacticalPreparation,
             suppression,
             automaticResupply,

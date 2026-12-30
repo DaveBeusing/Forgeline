@@ -708,7 +708,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 ? configuredPolicy
                 : FirePolicyState.FireAtWill;
 
-        if (!policy.Permits(target))
+        if (!policy.Permits(target, FirePolicyRules.ClassOf(context.Entities, target)))
         {
             ClearWeaponTarget(
                 context,
@@ -1287,11 +1287,11 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 Vector3.DistanceSquared(
                     memberPosition,
                     candidate.Position);
-            float rangeSquared =
+            float range =
                 weapon.RangeMeters *
-                weapon.RangeMeters;
+                firePolicy.OpeningRangeFraction;
 
-            if (distanceSquared > rangeSquared)
+            if (distanceSquared > range * range)
             {
                 continue;
             }
@@ -1322,7 +1322,8 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 !weapon.Effectiveness.CanEngage(
                     candidate.TargetClass) ||
                 !firePolicy.Permits(
-                    candidate.Entity) ||
+                    candidate.Entity,
+                    candidate.TargetClass) ||
                 !_lineOfFire.HasLineOfFire(
                     member,
                     candidate.Entity,

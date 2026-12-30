@@ -544,6 +544,9 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected infantry, which can look for cover by itself.</summary>
     public int CoverEligibleCount { get; }
 
+    /// <summary>Selected units whose weapon reaches the air.</summary>
+    public int AirDefenceCount { get; init; }
+
     public int SmokeLauncherCount { get; }
 
     /// <summary>Selected vehicles with at least one smoke charge.</summary>
@@ -557,6 +560,7 @@ public sealed class PlayerTacticalActionReadModel
         11 => SuppressiveCount,
         12 or 13 => CoverEligibleCount,
         14 => SmokeReadyCount,
+        18 or 19 => AirDefenceCount,
         _ => CombatEligibleCount
     };
 
@@ -1109,6 +1113,7 @@ internal static partial class PlayerActionSnapshotFactory
         int infantryUnits = 0;
         int smokeLaunchers = 0;
         int smokeReady = 0;
+        int airDefence = 0;
         bool observedRetreatRecovery = false;
         bool mixedRetreatRecovery = false;
         RetreatRecoveryReason retreatReason =
@@ -1157,8 +1162,11 @@ internal static partial class PlayerActionSnapshotFactory
                 if (entities.HasComponent<WeaponState>(entity) && entities.HasComponent<FirePolicyState>(entity) &&
                     (!entities.TryGetComponent(entity, out HealthState policyHealth) || !policyHealth.IsDepleted)) firePolicyEligible++;
                 if (entities.TryGetComponent(entity, out WeaponState armed) &&
-                    scenario.Services.Weapons.TryGet(armed.WeaponId, out WeaponDefinition? suppressive) &&
-                    SuppressiveFire.CanSuppressArea(suppressive!)) suppressiveUnits++;
+                    scenario.Services.Weapons.TryGet(armed.WeaponId, out WeaponDefinition? suppressive))
+                {
+                    if (SuppressiveFire.CanSuppressArea(suppressive!)) suppressiveUnits++;
+                    if ((suppressive!.Effectiveness.ValidTargets & TargetClassMask.Air) != 0) airDefence++;
+                }
 
                 if (entities.TryGetComponent(
                         entity,
@@ -1422,7 +1430,7 @@ internal static partial class PlayerActionSnapshotFactory
             suppressiveUnits,
             infantryUnits,
             smokeLaunchers,
-            smokeReady);
+            smokeReady) { AirDefenceCount = airDefence };
     }
 
     private static PlayerLogisticsActionReadModel? CaptureLogistics(

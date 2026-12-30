@@ -17,7 +17,9 @@ public enum TacticalTargetingMode : byte
     Retreat = 3,
     FireMission = 4,
     Rally = 5,
-    SuppressArea = 6
+    SuppressArea = 6,
+    /// <summary>Picks an own unit that the selection stays with.</summary>
+    Protect = 7
 }
 
 public readonly record struct TacticalTargetingView(
@@ -97,6 +99,8 @@ public sealed class RtsTacticalTargetingController
                     TacticalTargetingMode.FireMission,
                 PlayerActionRequestKind.BeginSuppressAreaTargeting =>
                     TacticalTargetingMode.SuppressArea,
+                PlayerActionRequestKind.BeginProtectTargeting =>
+                    TacticalTargetingMode.Protect,
                 _ =>
                     TacticalTargetingMode.None
             };
@@ -323,6 +327,7 @@ public sealed class RtsTacticalTargetingController
                         viewportWidth,
                         viewportHeight,
                         out _),
+                TacticalTargetingMode.Protect => TryPickOwnUnit(camera, snapshot, pointer, viewportWidth, viewportHeight, out _),
                 TacticalTargetingMode.Rally => _hasPointerTarget && pointer.X >= 0 && pointer.Y >= 0 &&
                     pointer.X < viewportWidth && pointer.Y < viewportHeight &&
                     float.IsFinite(_pointerWorldTarget.X) && float.IsFinite(_pointerWorldTarget.Y) && float.IsFinite(_pointerWorldTarget.Z),
@@ -432,6 +437,15 @@ public sealed class RtsTacticalTargetingController
                 if (TryResolveTerrainTarget(camera, terrain, pointer, viewportWidth, viewportHeight, out Vector3 area))
                 {
                     _pendingRequest = PlayerActionRequest.SuppressArea(_entities, area);
+                    Complete();
+                }
+
+                break;
+
+            case TacticalTargetingMode.Protect:
+                if (TryPickOwnUnit(camera, snapshot, pointer, viewportWidth, viewportHeight, out RenderInstance friend))
+                {
+                    _pendingRequest = PlayerActionRequest.Protect(_entities, friend.Entity, friend.Transform.Position);
                     Complete();
                 }
 
@@ -555,6 +569,35 @@ public sealed class RtsTacticalTargetingController
         }
 
         return target.IsValid;
+    }
+
+    /// <summary>The own unit closest to the pointer. Members of the selection can be picked too, the others then protect them.</summary>
+    private bool TryPickOwnUnit(RtsCamera camera, PresentationSnapshot? snapshot, Vector2 pointer, int viewportWidth, int viewportHeight,
+        out RenderInstance unit)
+    {
+        unit = default;
+        if (snapshot?.PlayerExperience is not { } experience) return false;
+        int symbol = -1;
+        if (RtsOverviewDetail.ShowsSymbols(camera))
+        {
+            _symbols.Update(snapshot, camera, experience.Player, viewportWidth, viewportHeight, _displayScale);
+            symbol = _symbols.Pick(pointer);
+            if (symbol >= 0 && _symbols.Symbols[symbol].Enemy) symbol = -1;
+        }
+
+        float nearest = symbol >= 0 ? float.PositiveInfinity : TargetPickRadiusPixels * TargetPickRadiusPixels;
+        foreach (RenderInstance candidate in snapshot.Instances)
+        {
+            if (!candidate.Selectable.IsSelectable || candidate.Selectable.Owner != experience.Player || !candidate.UnitFeature.Unit.IsSpecified ||
+                _entities.Length == 1 && _entities[0] == candidate.Entity || symbol >= 0 && !_symbols.Contains(symbol, candidate.Entity)) continue;
+            ScreenProjection projection = camera.WorldToScreen(candidate.Transform.Position, viewportWidth, viewportHeight);
+            float distance = Vector2.DistanceSquared(pointer, projection.Position);
+            if (!projection.IsVisible || distance > nearest || distance == nearest && unit.Entity.IsValid && candidate.Entity >= unit.Entity) continue;
+            nearest = distance;
+            unit = candidate;
+        }
+
+        return unit.Entity.IsValid;
     }
 
     private static bool TryPickContact(

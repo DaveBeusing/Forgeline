@@ -212,7 +212,7 @@ public sealed class QueuedOrderSystem(FactionIntelligenceStore intelligence, Wea
         if (context.Entities.HasComponent<FireMissionRequest>(unit) ||
             context.Entities.TryGetComponent(unit, out FireMissionState mission) &&
                 mission.Status is not (FireMissionStatus.Complete or FireMissionStatus.Cancelled)) return true;
-        if (context.Entities.HasComponent<MovementGroupMember>(unit) ||
+        if (context.Entities.HasComponent<ProtectOrder>(unit) || context.Entities.HasComponent<MovementGroupMember>(unit) ||
             TacticalCommandUtilities.TryGetMovementIntent(context, unit, out _) ||
             context.Entities.HasComponent<ArrivalFacing>(unit) ||
             context.Entities.HasComponent<NavigationFailureState>(unit)) return true;

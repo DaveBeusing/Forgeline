@@ -45,7 +45,9 @@ public enum PlayerActionRequestKind : byte
     SubmitSuppressArea = 35,
     UseCover = 36,
     StayInPlace = 37,
-    LaunchSmoke = 38
+    LaunchSmoke = 38,
+    BeginProtectTargeting = 60,
+    SubmitProtect = 61
 }
 
 public readonly record struct PlayerActionRequest(
@@ -371,6 +373,13 @@ public readonly record struct PlayerActionRequest(
 
     public static PlayerActionRequest SetCoverUse(IReadOnlyList<EntityId> entities, bool useCover) =>
         CreateTactical(useCover ? PlayerActionRequestKind.UseCover : PlayerActionRequestKind.StayInPlace, entities);
+
+    public static PlayerActionRequest BeginProtectTargeting(IReadOnlyList<EntityId> entities) =>
+        CreateTactical(PlayerActionRequestKind.BeginProtectTargeting, entities);
+
+    /// <summary>The units stay with an own unit and everybody who travels with it.</summary>
+    public static PlayerActionRequest Protect(IReadOnlyList<EntityId> entities, EntityId target, Vector3 place) =>
+        CreateTactical(PlayerActionRequestKind.SubmitProtect, entities, tacticalWorldTarget: place) with { TacticalTarget = target };
 
     public static PlayerActionRequest BeginSuppressAreaTargeting(
         IReadOnlyList<EntityId> entities) =>
