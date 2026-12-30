@@ -27,6 +27,7 @@ public static class DirectorateContent
         public static readonly WeaponId SubmachineGun = new(20_024);
         public static readonly WeaponId HeavyMachineGun = new(20_025);
         public static readonly WeaponId VehicleMissile = new(20_026);
+        public static readonly WeaponId LightCannon = new(20_027);
         public static readonly WeaponId AttackDrone = new(20_060);
         public static readonly WeaponId MobileArtillery = new(21_001);
         public static readonly WeaponId Mortar = new(21_002);
@@ -46,6 +47,7 @@ public static class DirectorateContent
         public static readonly ArmorProfileId Bunker = new(20_007);
         public static readonly ArmorProfileId FlakTank = new(20_020);
         public static readonly ArmorProfileId ArmouredCarrier = new(20_021);
+        public static readonly ArmorProfileId LightTank = new(20_022);
         public static readonly ArmorProfileId Drone = new(20_040);
     }
 
@@ -105,7 +107,8 @@ public static class DirectorateContent
                 new(UnitIds.ReconDrone, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.DroneTeam, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.AttackDrone, ContentAvailabilityTier.MechanizedWarfare),
-                new(UnitIds.JammingVehicle, ContentAvailabilityTier.MechanizedWarfare)
+                new(UnitIds.JammingVehicle, ContentAvailabilityTier.MechanizedWarfare),
+                new(UnitIds.LightTank, ContentAvailabilityTier.IndustrialFoundation)
             ]
         };
 
@@ -138,7 +141,8 @@ public static class DirectorateContent
             CreateReconDrone(),
             CreateDroneTeam(),
             CreateAttackDrone(),
-            CreateJammingVehicle()
+            CreateJammingVehicle(),
+            CreateLightTank()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -396,6 +400,26 @@ public static class DirectorateContent
 
         catalog.Add(
             new WeaponDefinition(
+                WeaponIds.LightCannon,
+                rangeMeters: 230.0f,
+                fireIntervalTicks: 16,
+                ammunitionPerShot: 0.5,
+                new DamagePayload(56.0),
+                WeaponDeliveryModel.PhysicalProjectile,
+                magazineSize: 1,
+                projectileSpeedMetersPerSecond: 210.0f,
+                projectileRadiusMeters: 0.2f,
+                projectileLifetimeTicks: 60,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.LightVehicle |
+                        TargetClassMask.ArmoredVehicle |
+                        TargetClassMask.Structure,
+                        penetration: 105.0),
+                suppression: new WeaponSuppression(perShot: 0.25, radiusMeters: 9.0f)));
+
+        catalog.Add(
+            new WeaponDefinition(
                 WeaponIds.InfantryAutocannon,
                 rangeMeters: 200.0f,
                 fireIntervalTicks: 5,
@@ -578,6 +602,13 @@ public static class DirectorateContent
                 ArmorIds.ArmouredCarrier,
                 front: 70.0,
                 side: 46.0,
+                rear: 32.0,
+                top: 24.0));
+        catalog.Add(
+            new ArmorProfileDefinition(
+                ArmorIds.LightTank,
+                front: 80.0,
+                side: 45.0,
                 rear: 32.0,
                 top: 24.0));
         catalog.Add(
@@ -1614,6 +1645,56 @@ public static class DirectorateContent
             InitialAmmunitionFraction = 0.5,
             SupplyPriority = BattlefieldSupplyPriority.High,
             TargetPriority = 75
+        };
+
+    private static UnitDefinition CreateLightTank() =>
+        new()
+        {
+            Id = UnitIds.LightTank,
+            Faction = FactionId,
+            Key = "directorate.unit.light_tank",
+            DisplayName = "Light Tank",
+            RequiredProductionCapability = UnitProductionCapability.Vehicle,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.FieldEngineering,
+            ProductionTicks = 150,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 124.0),
+                new UnitResourceCost(ResourceIds.Electronics, 36.0),
+                new UnitResourceCost(ResourceIds.Fuel, 64.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 19.0)
+            ],
+            MovementClass = NavigationMovementClass.Tracked,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 15.0f,
+                    acceleration: 7.0f,
+                    deceleration: 10.0f,
+                    turnRateRadiansPerSecond: 2.2f,
+                    radius: 2.0f,
+                    stopRadius: 1.1f,
+                    separationRadius: 5.6f,
+                    obstacleLookAhead: 10.0f,
+                    maximumSlopeDegrees: 35.0f,
+                    heightOffset: 1.3f),
+            VisualScale = new Vector3(3.0f, 2.5f, 5.8f),
+            VisualId = 228,
+            Roles = UnitRole.BattleTank,
+            TargetClass = TargetClass.ArmoredVehicle,
+            MaximumHealth = 320.0,
+            ArmorProfileId = ArmorIds.LightTank,
+            WeaponId = WeaponIds.LightCannon,
+            // It aims while it drives and loses little time by it.
+            DrivingFire = 0.85f,
+            VisualSensorRangeMeters = 260.0f,
+            FuelCapacity = 140.0,
+            AmmunitionCapacity = 38.0,
+            SmokeCharges = 2,
+            FuelConsumptionPerMeter = 0.11,
+            InitialFuelFraction = 0.45,
+            InitialAmmunitionFraction = 0.5,
+            SupplyPriority = BattlefieldSupplyPriority.High,
+            TargetPriority = 65
         };
 
     private static UnitDefinition CreateMobileArtillery() =>

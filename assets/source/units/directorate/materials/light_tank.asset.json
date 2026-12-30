@@ -1,0 +1,5 @@
+{
+  "id": "material.directorate.unit.light_tank",
+  "type": "material",
+  "source": "light_tank.material.json"
+}

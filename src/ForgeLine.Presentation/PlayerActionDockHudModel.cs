@@ -374,6 +374,7 @@ internal static class PlayerActionDockHudModel
                     37 => "FLY HIGH",
                     38 => "JAM RADIO LINKS",
                     39 => "STOP JAMMING",
+                    40 => "HUNT",
                     _ =>
                         string.Empty
                 };
@@ -1382,6 +1383,9 @@ internal static class PlayerActionDockHudModel
 
         if (index == 32 && tactical.RidingCount == 0)
             return PlayerActionDockItemState.Disabled(tactical.CoverEligibleCount == 0 ? "NO INFANTRY" : "NO FREE TRUCK NEARBY");
+
+        if (index == 40 && tactical.HunterCount == 0)
+            return PlayerActionDockItemState.Disabled("NO LIGHT TANK");
 
         if (index is 23 or 24 && tactical.CarrierCount == 0)
             return PlayerActionDockItemState.Disabled("NOBODY INSIDE");

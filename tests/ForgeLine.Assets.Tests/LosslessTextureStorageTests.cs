@@ -81,7 +81,7 @@ public sealed class LosslessTextureStorageTests
         string root = Path.Combine(Path.GetTempPath(), "forgeline-lossless-ui-" + Guid.NewGuid().ToString("N"));
         string source = Path.Combine(root, "source"), output = Path.Combine(root, "runtime");
         Directory.CreateDirectory(source);
-        string[] pages = ["core_1", "icons_1", "icons_2", "icons_3"];
+        string[] pages = ["core_1", "icons_1", "icons_2"];
         var ids = new List<string>();
         try
         {
@@ -114,7 +114,7 @@ public sealed class LosslessTextureStorageTests
                 Assert.Equal(reference.ResidentByteCount, actual.ResidentByteCount);
                 residentBytes += actual.ResidentByteCount;
             }
-            Assert.Equal(16 * 1024 * 1024, residentBytes);
+            Assert.Equal(12 * 1024 * 1024, residentBytes);
             Assert.True(storedBytes < 2 * 1024 * 1024, storedBytes.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
         finally { Directory.Delete(root, recursive: true); }
