@@ -201,14 +201,17 @@ The opponent may use what the player can use, at the same costs. `OpponentTools`
 | `SuppressiveFire` | a contact without a name, or infantry that went out of sight less than 10 s ago | two teams |
 | `Mortars` | a current contact in range that is not known to be a vehicle or building | three rounds per target |
 | `Smoke` | a squad is suppressed on open ground 70 to 260 m from the enemy | one place, 60 m apart |
-| `FieldDefences` | the assault force stands and 300 Steel is left over | two unfinished pieces |
+| `FieldDefences` | the assault force stands, and for everything that costs Steel two Mobile Artillery exist and 300 Steel is left over | two unfinished pieces |
 | `Transports` | squads have a long way ahead ([fighting vehicles](CombatOrdersAndReadiness.md#infantry-fighting-vehicle)) | two vehicles |
 | `Care` | a decimated squad is near a place with material, and a medic follows the troops | |
 | `SaveVeterans` | a unit with the rank of a veteran is damaged | leaves the fight earlier |
+| `HuntGuns` | an identified Mobile Artillery was seen less than a minute ago within 900 m of the base | the three nearest vehicles |
 
 Shells, smoke and suppressive fire stay 35 m away from the opponent's own troops. A squad stays in a house for at least 10 s, and steps out toward the base when it is calm.
 
-Field defences form one line 90 to 210 m in front of the base on the side of the enemy: four trenches, wire in front of them, a weapon position and a bunker. Contacts on another side get a second line. Nothing is built on roads or in front of loading docks. Engineers build first, otherwise squads that have not left yet dig themselves.
+Field defences form one line 90 to 210 m in front of the base on the side of the enemy: four trenches, wire in front of them, a weapon position and a bunker. Contacts on another side get a second line. Nothing is built on roads or in front of loading docks. Engineers build. Squads that have not left yet only dig themselves when a known enemy is within 700 m of the base, otherwise they would be missing in the attack.
+
+Artillery decides more matches than anything else. So Machine Gun and Anti-Tank Teams, mortars and medics are only trained once two Mobile Artillery exist or are in production.
 
 Every decision reads faction knowledge only. `CaptureToolUses` counts how often a tool was used and gives the reason of the last time. The reason never names an enemy or a place. The counts are for reports, no decision reads them, and they are not part of a save.
 

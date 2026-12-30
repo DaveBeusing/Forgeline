@@ -4996,7 +4996,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
 
         // Specialists come once the force that they support exists.
         int Grown(OpponentTools tool, int count) =>
-            configuration.Tools.HasFlag(tool) && HasLiveCoreAssaultForce(owned, configuration) ? count : 0;
+            configuration.Tools.HasFlag(tool) && HasLiveCoreAssaultForce(owned, configuration) && HasFullBattery(owned) ? count : 0;
     }
 
     private bool TryIssueBuilding(

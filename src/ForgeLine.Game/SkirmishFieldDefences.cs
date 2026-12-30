@@ -16,6 +16,10 @@ public sealed partial class SkirmishOpponentSystem
     /// <summary>Field defences never take the Steel that factories and buildings wait for.</summary>
     private const double SpareSteel = 300;
 
+    // Guns decide more matches than anything else. The second one comes before support teams and everything that costs Steel in a line.
+    private static bool HasFullBattery(OwnedState owned) =>
+        GetUnitCount(owned, UnitIds.MobileArtillery) + GetPendingUnitCount(owned, UnitIds.MobileArtillery) >= 2;
+
     // One line across the threatened side: trenches in the middle, a weapon position and a bunker at the ends, wire in front.
     // Lateral and Ahead are meters from the middle of the line.
     private static readonly (BuildingId Building, float Lateral, float Ahead)[] DefenceLine =
@@ -32,11 +36,12 @@ public sealed partial class SkirmishOpponentSystem
     {
         EntityRegistry entities = context.Entities;
         if (!configuration.Tools.HasFlag(OpponentTools.FieldDefences)) return;
-        SendWorkers(context, controller, owned);
+        SendWorkers(context, controller, owned, squads: intelligence.Contacts.Any(contact => !IsIgnoredIdentity(contact.IdentityKey) &&
+            HorizontalDistanceSquared(contact.LastKnownPosition, controller.HomePosition) <= SideThreatMeters * SideThreatMeters));
         if (owned.FieldSites.Count >= UnfinishedDefences || !HasLiveCoreAssaultForce(owned, configuration) || HasPendingBuildRequest(context, controller.Player, fieldDefences: true)) return;
 
         Vector3 enemy = SelectDeepOffensiveWaypoint(controller) - controller.HomePosition;
-        bool steel = StoredQuantity(economy, ResourceIds.Steel) >= SpareSteel;
+        bool steel = StoredQuantity(economy, ResourceIds.Steel) >= SpareSteel && HasFullBattery(owned);
         if (Continue(Side(enemy), Vector3.Normalize(enemy with { Y = 0 }))) return;
         // Whoever comes from another side gets a second line in his way.
         foreach (IntelligenceContact contact in intelligence.Contacts)
@@ -113,8 +118,8 @@ public sealed partial class SkirmishOpponentSystem
         }
     }
 
-    // Engineers build first. Without one near the base, squads that have not left yet dig themselves.
-    private static void SendWorkers(SimulationContext context, SkirmishOpponentController controller, OwnedState owned)
+    // Engineers build first. Squads that have not left yet only dig themselves when an enemy is near, otherwise they are missing in the attack.
+    private static void SendWorkers(SimulationContext context, SkirmishOpponentController controller, OwnedState owned, bool squads)
     {
         EntityRegistry entities = context.Entities;
         foreach (EntityId site in owned.FieldSites)
@@ -124,7 +129,7 @@ public sealed partial class SkirmishOpponentSystem
             if (taken) continue;
             Vector3 place = PositionOf(entities, site);
             EntityId worker = owned.Units
-                .Where(unit => FieldWork.WorkOf(entities, unit) > 0 && !HasOwnTask(entities, unit) && !entities.HasComponent<ResupplyOrder>(unit) && !entities.HasComponent<Garrison>(unit) &&
+                .Where(unit => (squads ? FieldWork.WorkOf(entities, unit) > 0 : ObstacleClearing.IsEngineer(entities, unit)) && !HasOwnTask(entities, unit) && !entities.HasComponent<ResupplyOrder>(unit) && !entities.HasComponent<Garrison>(unit) &&
                     !entities.HasComponent<GarrisonOrder>(unit) && FieldMedicineRules.IsCalm(entities, unit) && !HasDeparted(context, controller, unit) &&
                     HorizontalDistanceSquared(PositionOf(entities, unit), place) <= WorkerReachMeters * WorkerReachMeters)
                 .OrderByDescending(unit => FieldWork.WorkOf(entities, unit)).ThenBy(unit => HorizontalDistanceSquared(PositionOf(entities, unit), place)).ThenBy(static unit => unit)
