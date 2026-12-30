@@ -938,6 +938,9 @@ public sealed partial class PlayerActionPanelController
                 23 => PlayerActionRequest.BeginUnloadTargeting(tactical.SelectedEntities, underSmoke: false),
                 24 => PlayerActionRequest.BeginUnloadTargeting(tactical.SelectedEntities, underSmoke: true),
                 25 => PlayerActionRequest.ReinforceSquads(tactical.SelectedEntities),
+                26 => PlayerActionRequest.BeginProtectTargeting(tactical.SelectedEntities),
+                27 => PlayerActionRequest.SetFirePolicy(tactical.SelectedEntities, ForgeLine.Combat.FirePolicy.AirOnly),
+                28 => PlayerActionRequest.SetFirePolicy(tactical.SelectedEntities, ForgeLine.Combat.FirePolicy.HoldForAir),
                 _ =>
                     default
             };

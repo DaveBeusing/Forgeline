@@ -12,6 +12,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
 {
     private const float DirectionEpsilonSquared = 0.000001f;
     private const float SegmentEpsilon = 0.000001f;
+    private const float MissMeters = 5.0f;
 
     private readonly WeaponCatalog _weapons;
     private readonly InventoryStore _inventories;
@@ -232,11 +233,13 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 context.Entities.SetComponent(entity, state);
             }
 
+            bool onTarget = TurnGun(context, entity, state, definition);
+
             if (context.Entities.TryGetComponent(
                     entity,
                     out AreaFire area))
             {
-                FireAtArea(
+                if (onTarget) FireAtArea(
                     context,
                     entity,
                     state,
@@ -246,6 +249,12 @@ public sealed class CombatExecutionSystem : ISimulationSystem
             }
 
             if (!state.CanAttemptFire(context.Tick))
+            {
+                continue;
+            }
+
+            // A target that is gone is forgotten below, so the gun does not have to point at it.
+            if (!onTarget && context.Entities.IsAlive(state.Target))
             {
                 continue;
             }
@@ -291,7 +300,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
             if (context.Entities.TryGetComponent(
                     entity,
                     out FirePolicyState firePolicy) &&
-                !firePolicy.Permits(target))
+                !firePolicy.Permits(target, FirePolicyRules.ClassOf(context.Entities, target)))
             {
                 continue;
             }
@@ -320,9 +329,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 sourceTransform.Position;
             float distanceSquared =
                 delta.LengthSquared();
-            float maximumRangeSquared =
-                definition.RangeMeters *
-                definition.RangeMeters;
+            float range = definition.RangeAgainst(FirePolicyRules.ClassOf(context.Entities, target));
+            float maximumRangeSquared = range * range;
 
             if (distanceSquared > maximumRangeSquared ||
                 distanceSquared < definition.MinimumRangeMeters * definition.MinimumRangeMeters ||
@@ -358,7 +366,19 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 sourceTransform.Position,
                 definition.AmmunitionPerShot);
 
-            if (definition.DeliveryModel ==
+            Vector3 flight = context.Entities.TryGetComponent(target, out AirMovementState air) && air.IsAirborne
+                ? air.Velocity
+                : Vector3.Zero;
+
+            if (definition.DeliveryModel == WeaponDeliveryModel.Hitscan && air.IsAirborne &&
+                definition.AirAccuracy is { } accuracy && !accuracy.Hits(entity, target, context.Tick, delta, flight, FirePolicyRules.ClassOf(context.Entities, target)))
+            {
+                // It passes behind the target, which has moved on.
+                Vector3 passed = MissedPoint(targetTransform.Position, delta, flight);
+                _runtime.RecordImpact(entity, EntityId.Invalid, EntityId.Invalid, definition.Id, passed);
+                Burst(context, entity, target, sourceCombatant.Faction, definition, passed, delta);
+            }
+            else if (definition.DeliveryModel ==
                 WeaponDeliveryModel.Hitscan)
             {
                 _runtime.RecordImpact(
@@ -377,12 +397,13 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                         delta,
                         sourceTransform.Rotation),
                     definition.Damage);
+                if (air.IsAirborne) Burst(context, entity, target, sourceCombatant.Faction, definition, targetTransform.Position, delta);
             }
             else
             {
                 Vector3 direction =
                     CreateProjectileDirection(
-                        delta,
+                        delta + flight * FlightSeconds(delta, flight, definition.ProjectileSpeedMetersPerSecond),
                         sourceTransform.Rotation);
 
                 _projectileSpawns.Add(
@@ -402,6 +423,43 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                     definition,
                     context.Tick,
                     UnitExperienceRules.FactorsOf(context.Entities, entity).ReloadTime));
+        }
+    }
+
+    /// <summary>Turns the gun by one tick and says whether it may fire. Weapons without a turning speed always may.</summary>
+    private static bool TurnGun(SimulationContext context, EntityId entity, in WeaponState state, WeaponDefinition definition)
+    {
+        if (definition.TraverseRadiansPerSecond is not { } speed || !context.Entities.TryGetComponent(entity, out GunMount gun)) return true;
+        WorldTransform place = context.Entities.GetComponent<WorldTransform>(entity);
+        Vector3 aim;
+        bool aims = true;
+        if (context.Entities.TryGetComponent(entity, out AreaFire area)) aim = area.Center - place.Position;
+        else if (context.Entities.IsAlive(state.Target) && context.Entities.TryGetComponent(state.Target, out WorldTransform target))
+            aim = target.Position - place.Position;
+        else (aim, aims) = (Vector3.Transform(Vector3.UnitZ, place.Rotation), false);
+
+        // Straight above the vehicle every direction is right.
+        if (aim.X * aim.X + aim.Z * aim.Z < 1.0f && aims) return true;
+        float heading = MathF.Atan2(aim.X, aim.Z);
+        GunMount turned = gun.TurnedTowards(heading, speed * (float)context.TickDuration.TotalSeconds);
+        if (turned != gun) context.Entities.SetComponent(entity, turned);
+        return turned.PointsAt(heading);
+    }
+
+    /// <summary>Hurts all other enemies in flight around a bursting shell.</summary>
+    private void Burst(SimulationContext context, EntityId source, EntityId target, FactionId faction, WeaponDefinition definition,
+        Vector3 place, Vector3 direction)
+    {
+        if (definition.AirBurst is not { } burst) return;
+        foreach (EntityId near in context.Entities.Query<AirMovementState, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+        {
+            if (near == target || !context.Entities.GetComponent<AirMovementState>(near).IsAirborne) continue;
+            Vector3 position = context.Entities.GetComponent<WorldTransform>(near).Position;
+            float distance = Vector3.Distance(position, place);
+            if (distance > burst.RadiusMeters || !context.Entities.TryGetComponent(near, out Combatant combatant) ||
+                combatant.Faction == faction || !context.Entities.TryGetComponent(near, out HealthState health) || health.IsDepleted) continue;
+            _runtime.QueueDamage(source, near, EntityId.Invalid, definition.Id, position,
+                CreateProjectileDirection(direction, Quaternion.Identity), burst.At(definition.Damage, distance));
         }
     }
 
@@ -471,6 +529,21 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 SuppressAreaCommand.HoldPosition(context, entity, order);
             }
         }
+    }
+
+    private static Vector3 MissedPoint(Vector3 target, Vector3 delta, Vector3 flight)
+    {
+        Vector3 behind = flight.LengthSquared() > 1.0f ? -Vector3.Normalize(flight) : Vector3.UnitY;
+        return target + behind * MissMeters + delta * 0.1f;
+    }
+
+    /// <summary>Seconds until a shot meets a target that keeps its speed, or zero when it never does.</summary>
+    private static float FlightSeconds(Vector3 delta, Vector3 velocity, float speed)
+    {
+        float a = speed * speed - velocity.LengthSquared();
+        if (velocity == Vector3.Zero || a <= 0.0f) return 0.0f;
+        float b = Vector3.Dot(delta, velocity);
+        return (b + MathF.Sqrt(b * b + a * delta.LengthSquared())) / a;
     }
 
     private static WeaponState AfterShot(

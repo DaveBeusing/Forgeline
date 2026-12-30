@@ -95,6 +95,30 @@ public sealed class RtsStrategicOverlayVisualizationTests
     }
 
     [Fact]
+    public void AirDefenceShowsItsReachAndOldPlacesFade()
+    {
+        var snapshot = new StrategicOverlaySnapshot(new SimulationTick(1), StrategicOverlayMode.Sensors, [], [], [], [], [], [], [], [])
+        {
+            AirDefences =
+            [
+                new(new Vector3(0, 0, 0), 350, IsHostile: false, IsCurrent: true),
+                new(new Vector3(900, 0, 0), 350, IsHostile: true, IsCurrent: true),
+                new(new Vector3(1800, 0, 0), 350, IsHostile: true, IsCurrent: false)
+            ]
+        };
+        var draw = new DebugDraw { Enabled = true };
+
+        RtsStrategicOverlayVisualization.Draw(draw, StrategicOverlayMode.Sensors, snapshot);
+
+        DebugLine[] Around(float x) => [.. draw.Lines.ToArray().Where(line => MathF.Abs(line.Start.X - x) < 400)];
+        Assert.Equal(3 * 48, draw.Lines.Length);
+        Assert.All(Around(0), static line => Assert.True(line.Color.Y > line.Color.X));
+        Assert.All(Around(900), static line => Assert.True(line.Color.X > line.Color.Y));
+        Assert.All(Around(1800), line => Assert.True(line.Color.W < Around(900)[0].Color.W));
+        Assert.Equal(["FLAK", "FLAK / LAST SEEN"], draw.Labels.ToArray().Select(static label => label.Text));
+    }
+
+    [Fact]
     public void AllOverlayUsesBoundedLayerCounts()
     {
         StrategicNavigationSectorReadModel[] sectors =

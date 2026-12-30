@@ -606,6 +606,12 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 width,
                 height,
                 symbol.IsCurrent ? 1 : .5f);
+            if (symbol.IsAir)
+            {
+                Vector4 airColor = ResolveColor(symbol.Icon);
+                if (!symbol.IsCurrent) airColor.W *= .5f;
+                EmitAirMark(new(x, y - symbolSize * .5f - scale), symbolSize, MathF.Max(1, scale), airColor, width, height);
+            }
 
             if (symbol.Kind ==
                     RtsMinimapSymbolKind.SelectedGroup &&

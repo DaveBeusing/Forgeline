@@ -44,6 +44,7 @@ public static class UnitIds
     public static readonly UnitId MortarTeam = new(10);
     public static readonly UnitId InfantryFightingVehicle = new(11);
     public static readonly UnitId FieldMedic = new(12);
+    public static readonly UnitId FlakTank = new(20);
 
     /// <summary>Soldiers on foot. They are drawn and hidden differently from vehicles.</summary>
     public static bool IsInfantry(UnitId unit) => unit == RifleSquad || unit == CombatEngineer || unit == MachineGunTeam || unit == AntiTankTeam || unit == MortarTeam || unit == FieldMedic;
@@ -138,6 +139,14 @@ public sealed record UnitDefinition
     public float RadarIdentificationRangeMeters { get; init; }
 
     public int RadarUpdateIntervalTicks { get; init; } = 4;
+
+    /// <summary>The radar finds only targets in flight. Left out of the content identity while it is not set.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RadarSeesOnlyAir { get; init; }
+
+    /// <summary>The weapon sits on a mount that needs time to turn.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HasGunMount { get; init; }
 
     public double FuelCapacity { get; init; }
 

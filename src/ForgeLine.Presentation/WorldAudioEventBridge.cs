@@ -144,7 +144,7 @@ internal sealed class WorldAudioEventBridge(Func<long>? clock = null)
             VfxEffectKind.ImpactDirt => Cue.CombatImpactDirt,
             VfxEffectKind.ImpactMetal or VfxEffectKind.ImpactArmor => Cue.CombatImpactMetal,
             VfxEffectKind.ImpactConcrete => Cue.CombatImpactConcrete,
-            VfxEffectKind.ImpactExplosive or VfxEffectKind.ExplosionSmall or VfxEffectKind.ExplosionMedium or VfxEffectKind.ExplosionAmmunitionSecondary => Cue.CombatExplosionSmall,
+            VfxEffectKind.ImpactExplosive or VfxEffectKind.ExplosionSmall or VfxEffectKind.ExplosionAirburst or VfxEffectKind.ExplosionMedium or VfxEffectKind.ExplosionAmmunitionSecondary => Cue.CombatExplosionSmall,
             VfxEffectKind.ExplosionVehicle => Cue.CombatExplosionVehicle,
             VfxEffectKind.ExplosionBuilding => Cue.CombatExplosionBuilding,
             _ => Cue.None
@@ -259,7 +259,7 @@ internal sealed class WorldAudioEventBridge(Func<long>? clock = null)
         double.IsFinite(s.AmmunitionFraction) && s.AmmunitionFraction is >= 0 and <= 1 && Enum.IsDefined(s.Status);
     private static Cue Vehicle(UnitId id, bool moving) => id == UnitIds.ScoutVehicle ? moving ? Cue.VehiclesScoutMoveLoop : Cue.VehiclesScoutIdleLoop :
         id == UnitIds.CargoTruck || id == UnitIds.SupplyTruck ? moving ? Cue.VehiclesTruckMoveLoop : Cue.VehiclesTruckIdleLoop :
-        id == UnitIds.MainBattleTank || id == UnitIds.MobileArtillery ? moving ? Cue.VehiclesTankMoveLoop : Cue.VehiclesTankIdleLoop : Cue.None;
+        id == UnitIds.MainBattleTank || id == UnitIds.MobileArtillery || id == UnitIds.FlakTank ? moving ? Cue.VehiclesTankMoveLoop : Cue.VehiclesTankIdleLoop : Cue.None;
     private static Cue Industry(BuildingId id) => id == BuildingIds.Extractor ? Cue.IndustryExtractorLoop :
         id == BuildingIds.Smelter ? Cue.IndustrySmelterLoop : id == BuildingIds.Refinery ? Cue.IndustryRefineryLoop :
         id == BuildingIds.PowerPlant ? Cue.IndustryPowerPlantLoop :

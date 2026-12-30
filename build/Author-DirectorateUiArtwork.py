@@ -147,6 +147,9 @@ def draw(g, name):
         g.line([(32, 27), (32, 47)], EDGE, 8); g.line([(22, 37), (42, 37)], EDGE, 8)
     elif n == "anti_tank":
         g.line([(8, 47), (43, 18)], width=11); g.line([(5, 42), (13, 52)], width=4); g.polygon([(39, 10), (58, 6), (53, 25)]); g.rect(24, 40, 10, 14)
+    elif n == "air_defence":
+        g.rect(11, 38, 42, 9); g.line([(15, 53), (49, 53)], width=8); g.rect(21, 27, 22, 11)
+        g.line([(25, 29), (10, 9)], width=6); g.line([(39, 29), (54, 9)], width=6); g.line([(24, 17), (40, 17)], width=4); g.line([(32, 17), (32, 27)], width=4)
     elif n in ("logistics", "truck"):
         g.rect(8, 22, 29, 23); g.polygon([(38, 28), (47, 28), (57, 38), (57, 45), (38, 45)]); g.circle(19, 48, 6); g.circle(47, 48, 6)
     elif n in ("repair", "maintenance"):
@@ -299,7 +302,7 @@ REQUESTS = dict(zip("BeginBuildingPlacement QueueProduction SetProductionPaused 
 REQUESTS["SubmitOperationsRule"] = "utility.settings"
 REQUESTS["RepairBridge"] = "command.repair"
 REQUESTS["SetFirePolicy"] = "command.hold"
-REQUESTS.update({"BeginSuppressAreaTargeting":"command.fire_mission","SubmitSuppressArea":"command.fire_mission","UseCover":"command.hold","StayInPlace":"command.hold","LaunchSmoke":"command.retreat"})
+REQUESTS.update({"BeginSuppressAreaTargeting":"command.fire_mission","SubmitSuppressArea":"command.fire_mission","UseCover":"command.hold","StayInPlace":"command.hold","LaunchSmoke":"command.retreat","BeginProtectTargeting":"command.hold","SubmitProtect":"command.hold"})
 REQUESTS.update({x:"command.attack_move" for x in ("AdvanceBalanced","AdvanceFast","AdvanceCareful")})
 REQUESTS.update({"SmokeWhenAimedAt":"command.retreat","SmokeOnOrder":"command.hold"})
 REQUESTS.update({"BoardVehicles":"command.attack_move","BeginUnloadTargeting":"command.attack_move","SubmitUnload":"command.attack_move"})
@@ -446,6 +449,7 @@ def main():
                                       {'domain':'UnitId','member':'11','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'12','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'10','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'UnitId','member':'20','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'role':'cursor.*.p16','reason':'Inspection-only: action badge is too small; intended cursor sizes begin at 24 pixels; no runtime definitions.'},
                                       {'role':'command.patrol','reason':'Legacy icon role exists; no implemented patrol submission; source-only, no texture registration.'}],
              'privacy':'Detected contacts use only generic contact geometry; portraits require permitted identification. Markers never infer an enemy class.',

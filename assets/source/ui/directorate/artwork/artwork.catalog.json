@@ -18482,6 +18482,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p16",
+      "logicalRole": "unit_role.air_defence",
+      "file": "unit_role/air_defence_16.png",
+      "editableSource": "unit_role/air_defence.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "b7802928b8e815c881adba1c04d05fb7506f6f9ac27197423a5608d98aa56378",
+      "editableSha256": "ce3ea7053f4ae5ec133d6fdd4e6735e4044cb55c427d1842b8b8539da9254839",
+      "visibleBounds": [
+        1,
+        1,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p24",
+      "logicalRole": "unit_role.air_defence",
+      "file": "unit_role/air_defence_24.png",
+      "editableSource": "unit_role/air_defence.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "5b458c6fd46655763666306db4ef4270e25a89e2bd9453f91513e193997b3e80",
+      "editableSha256": "ce3ea7053f4ae5ec133d6fdd4e6735e4044cb55c427d1842b8b8539da9254839",
+      "visibleBounds": [
+        2,
+        2,
+        23,
+        23
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p32",
+      "logicalRole": "unit_role.air_defence",
+      "file": "unit_role/air_defence_32.png",
+      "editableSource": "unit_role/air_defence.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "236edde85779981513972b5cb9f2eefdbe011c51ebd4f96882ee2ee02c8f23e1",
+      "editableSha256": "ce3ea7053f4ae5ec133d6fdd4e6735e4044cb55c427d1842b8b8539da9254839",
+      "visibleBounds": [
+        3,
+        1,
+        29,
+        30
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p48",
+      "logicalRole": "unit_role.air_defence",
+      "file": "unit_role/air_defence_48.png",
+      "editableSource": "unit_role/air_defence.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "49932825bc45f234effb419451d1958115b8a93ef72dd4ba7b72c71dc1b8a071",
+      "editableSha256": "ce3ea7053f4ae5ec133d6fdd4e6735e4044cb55c427d1842b8b8539da9254839",
+      "visibleBounds": [
+        5,
+        4,
+        44,
+        45
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p64",
+      "logicalRole": "unit_role.air_defence",
+      "file": "unit_role/air_defence_64.png",
+      "editableSource": "unit_role/air_defence.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "455837cb0838452659b6770b0b891a6c50d8a17c2a06969489239eadb4d9166a",
+      "editableSha256": "ce3ea7053f4ae5ec133d6fdd4e6735e4044cb55c427d1842b8b8539da9254839",
+      "visibleBounds": [
+        6,
+        6,
+        58,
+        59
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.anti_tank.p16",
       "logicalRole": "unit_role.anti_tank",
       "file": "unit_role/anti_tank_16.png",
@@ -31233,6 +31418,13 @@
     },
     {
       "domain": "RtsUiIcon",
+      "member": "UnitAirDefence",
+      "role": "unit_role.air_defence",
+      "legacyAssetId": "ui.icon.unit_role.air_defence",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
       "member": "UnitMachineGun",
       "role": "unit_role.machine_gun",
       "legacyAssetId": "ui.icon.unit_role.machine_gun",
@@ -31855,6 +32047,18 @@
     },
     {
       "domain": "PlayerActionRequestKind",
+      "member": "BeginProtectTargeting",
+      "role": "command.hold",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SubmitProtect",
+      "role": "command.hold",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
       "member": "AdvanceBalanced",
       "role": "command.attack_move",
       "availability": "runtime_required"
@@ -32211,6 +32415,12 @@
       "domain": "TacticalTargetingMode",
       "member": "SuppressArea",
       "role": "command.fire_mission",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "Protect",
+      "role": "command.hold",
       "availability": "runtime_required"
     },
     {
@@ -32838,6 +33048,12 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "GameplayAction",
+      "member": "Protect",
+      "role": "command.hold",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "FrontendSettingsField",
       "member": "NotificationMode",
       "role": "utility.display",
@@ -33018,6 +33234,11 @@
     {
       "domain": "BuildingId",
       "member": "16",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "20",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {

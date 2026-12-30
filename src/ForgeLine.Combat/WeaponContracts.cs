@@ -152,6 +152,31 @@ public sealed class WeaponDefinition
 
     /// <summary>Without it, the weapon suppresses only through the damage it does.</summary>
     public WeaponSuppression? Suppression { get; }
+
+    /// <summary>
+    /// How well bullets hit something in flight. Without it they never miss, as on the ground. Left out of the
+    /// content identity while no weapon has it.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AirAccuracy? AirAccuracy { get; init; }
+
+    /// <summary>Shells burst next to targets in flight. Left out of the content identity while no weapon does it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AirBurst? AirBurst { get; init; }
+
+    /// <summary>Range against everything on the ground when it is shorter than the range in the air.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public float? GroundRangeMeters { get; init; }
+
+    /// <summary>How fast the gun turns towards its target. Without it the weapon fires in every direction at once.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public float? TraverseRadiansPerSecond { get; init; }
+
+    /// <summary>A gun that is made for the air leaves targets on the ground as soon as something flies in range.</summary>
+    public bool Prefers(TargetClass target) => AirBurst is not null && TargetClassRules.IsAir(target);
+
+    public float RangeAgainst(TargetClass? target) =>
+        GroundRangeMeters is { } ground && !(target is { } known && TargetClassRules.IsAir(known)) ? ground : RangeMeters;
 }
 
 public sealed class WeaponCatalog

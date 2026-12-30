@@ -698,9 +698,8 @@ public sealed class TacticalCombatSystem : ISimulationSystem
             Vector3.DistanceSquared(
                 transform.Position,
                 targetTransform.Position);
-        float rangeSquared =
-            weapon.RangeMeters *
-            weapon.RangeMeters;
+        float range = weapon.RangeAgainst(FirePolicyRules.ClassOf(context.Entities, target));
+        float rangeSquared = range * range;
 
         FirePolicyState policy =
             context.Entities.TryGetComponent(
@@ -709,7 +708,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 ? configuredPolicy
                 : FirePolicyState.FireAtWill;
 
-        if (!policy.Permits(target))
+        if (!policy.Permits(target, FirePolicyRules.ClassOf(context.Entities, target)))
         {
             ClearWeaponTarget(
                 context,
@@ -837,7 +836,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
         bool mayFire = !context.Entities.TryGetComponent(entity, out FirePolicyState policy) ||
             policy.Policy == FirePolicy.FireAtWill;
         float range = context.Entities.TryGetComponent(entity, out WeaponState weapon)
-            ? _weapons.GetRequired(weapon.WeaponId).RangeMeters : 0;
+            ? _weapons.GetRequired(weapon.WeaponId).RangeAgainst(null) : 0;
         bool ready = mayFire && Vector3.DistanceSquared(transform.Position, center) <= range * range &&
             SuppressiveFire.HasLineOfFire(_lineOfFire, entity, transform.Position, center);
         bool drives = mayFire && !ready && CanNavigate(context, entity);
@@ -1278,6 +1277,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
             int.MinValue;
         float bestDistanceSquared =
             float.PositiveInfinity;
+        bool bestPreferred = false;
 
         for (int index = 0;
              index < _candidates.Count;
@@ -1292,11 +1292,11 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 Vector3.DistanceSquared(
                     memberPosition,
                     candidate.Position);
-            float rangeSquared =
-                weapon.RangeMeters *
-                weapon.RangeMeters;
+            float range =
+                weapon.RangeAgainst(candidate.TargetClass) *
+                firePolicy.OpeningRangeFraction;
 
-            if (distanceSquared > rangeSquared ||
+            if (distanceSquared > range * range ||
                 !WeaponSetupSystem.Covers(context.Entities, member, memberPosition, candidate.Position))
             {
                 continue;
@@ -1308,8 +1308,10 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                     out int count)
                     ? count
                     : 0;
-            bool better =
-                assignments < bestAssignments ||
+            bool preferred = weapon.Prefers(candidate.TargetClass);
+            bool better = preferred != bestPreferred
+                ? preferred
+                : assignments < bestAssignments ||
                 (assignments == bestAssignments &&
                  (candidate.Priority > bestPriority ||
                   (candidate.Priority == bestPriority &&
@@ -1329,7 +1331,8 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                     candidate.TargetClass) ||
                 !GarrisonRules.CanAim(context.Entities, member, candidate.Entity) ||
                 !firePolicy.Permits(
-                    candidate.Entity) ||
+                    candidate.Entity,
+                    candidate.TargetClass) ||
                 !_lineOfFire.HasLineOfFire(
                     member,
                     candidate.Entity,
@@ -1341,6 +1344,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
 
             best =
                 candidate.Entity;
+            bestPreferred = preferred;
             bestAssignments =
                 assignments;
             bestPriority =

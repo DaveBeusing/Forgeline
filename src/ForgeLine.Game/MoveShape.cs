@@ -46,7 +46,12 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Camouflage { get; init; }
 
+    /// <summary>The units stay with this unit and its group. Absent for plain orders, so that existing replays keep their exact text.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EntityId? Protect { get; init; }
+
     public bool IsValid =>
+        (Protect is not { } unit || unit.IsValid && !HeadingRadians.HasValue && !Reverse) &&
         (!HeadingRadians.HasValue || float.IsFinite(HeadingRadians.Value)) &&
         float.IsFinite(WidthMeters) && WidthMeters is >= 0 and <= MaximumWidthMeters &&
         (WidthMeters == 0 || HeadingRadians.HasValue) && Enter is not { IsValid: false } && (!Assault || Enter is { IsHouse: true }) &&

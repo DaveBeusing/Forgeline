@@ -61,6 +61,7 @@ public static class GameContentValidator
         UnitIds.ScoutVehicle,
         UnitIds.MainBattleTank,
         UnitIds.MobileArtillery,
+        UnitIds.FlakTank,
         UnitIds.CargoTruck,
         UnitIds.SupplyTruck
     ];

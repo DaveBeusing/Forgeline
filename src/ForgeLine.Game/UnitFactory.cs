@@ -205,6 +205,7 @@ public sealed class UnitFactory
                 new WeaponState(
                     definition.WeaponId,
                     EntityId.Invalid));
+            if (definition.HasGunMount) entities.AddComponent(entity, new GunMount(0));
             // A squad that was inside a vehicle keeps the policy of the player.
             if (!entities.HasComponent<FirePolicyState>(entity)) entities.AddComponent(entity, FirePolicyState.FireAtWill);
             entities.AddComponent(
@@ -301,7 +302,7 @@ public sealed class UnitFactory
                     ownerFaction,
                     definition.RadarDetectionRangeMeters,
                     definition.RadarIdentificationRangeMeters,
-                    definition.RadarUpdateIntervalTicks));
+                    definition.RadarUpdateIntervalTicks) { AirOnly = definition.RadarSeesOnlyAir });
         }
 
         AttachCombatPresence(_entities, entity, definition, ownerFaction);

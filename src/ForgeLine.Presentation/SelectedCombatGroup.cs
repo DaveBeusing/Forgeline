@@ -25,7 +25,8 @@ public sealed class SelectedCombatGroup
     public bool MixedOrder { get; private set; }
     public CombatOrderKind Order { get; private set; }
     public string PolicyLabel => PolicyCount == 0 ? "ENGAGEMENT N/A" : MixedPolicy ? "ENGAGEMENT MIXED" : FirePolicy switch
-    { FirePolicy.HoldFire => "ENGAGEMENT HOLD FIRE", FirePolicy.ReturnFire => "ENGAGEMENT RETURN FIRE", _ => "ENGAGEMENT FIRE AT WILL" };
+    { FirePolicy.HoldFire => "ENGAGEMENT HOLD FIRE", FirePolicy.ReturnFire => "ENGAGEMENT RETURN FIRE",
+      FirePolicy.AirOnly => "ENGAGEMENT AIR ONLY", FirePolicy.HoldForAir => "ENGAGEMENT HOLD FOR AIR", _ => "ENGAGEMENT FIRE AT WILL" };
     public string ObjectiveLabel => OrderCount == 0
         ? PatrollingCount > 0 ? PatrollingCount == LiveCount ? "OBJECTIVE PATROL" : "OBJECTIVE MIXED"
             : MovingCount > 0 ? MovingCount == LiveCount ? "OBJECTIVE MOVE" : "OBJECTIVE MIXED" : "OBJECTIVE NONE"
@@ -44,7 +45,7 @@ public sealed class SelectedCombatGroup
 
     public int Composition(int index) => index is >= 0 and < 8 ? _composition[index] : 0;
     /// <summary>Machine gun teams count as infantry.</summary>
-    public static int TypeIndex(UnitId unit) => unit == UnitIds.MachineGunTeam || unit == UnitIds.AntiTankTeam || unit == UnitIds.MortarTeam || unit == UnitIds.FieldMedic ? 0 : unit == UnitIds.InfantryFightingVehicle ? 3 : unit.Value is >= 1 and <= 7 ? (int)unit.Value - 1 : 7;
+    public static int TypeIndex(UnitId unit) => unit == UnitIds.MachineGunTeam || unit == UnitIds.AntiTankTeam || unit == UnitIds.MortarTeam || unit == UnitIds.FieldMedic ? 0 : unit == UnitIds.InfantryFightingVehicle || unit == UnitIds.FlakTank ? 3 : unit.Value is >= 1 and <= 7 ? (int)unit.Value - 1 : 7;
     public static string TypeLabel(int index) => index switch
     {
         0 => "INF",

@@ -427,7 +427,7 @@ public static class DirectorateTechnologyDefinitions
                 {
                     Id =
                         TechnologyIds.IndustrialStandardization,
-                    EffectDescription = "Unlocks Combat Engineer production (Field Engineering).",
+                    EffectDescription = "Unlocks Combat Engineer and Flak Tank production (Field Engineering).",
                     Key =
                         "directorate.technology.industrial_standardization",
                     DisplayName =

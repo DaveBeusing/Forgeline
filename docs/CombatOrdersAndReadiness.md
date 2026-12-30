@@ -15,7 +15,9 @@
 - [AttackMove](#attackmove)
 - [Stop and Hold Position](#stop-and-hold-position)
 - [Retreat / Disengage](#retreat--disengage)
+- [Protect](#protect)
 - [Fire Policy](#fire-policy)
+- [Flak Tank](#flak-tank)
 - [Combat Groups and Target Assignment](#combat-groups-and-target-assignment)
 - [Pursuit Leash](#pursuit-leash)
 - [Automatic Resupply](#automatic-resupply)
@@ -186,6 +188,18 @@ No teleport, speed bonus, Fuel exemption, or hidden route knowledge is granted.
 
 If resupply temporarily takes precedence, the stored Retreat destination can resume afterward.
 
+## Protect
+
+`PROTECT` lets the selected units stay with an own unit and everybody who travels with it. Pick the unit in the world after the order (`K`, fifth page, or a key from the settings).
+
+- The group is fixed with the order: the picked unit and its movement group or truck convoy. A unit that stands without an order brings its neighbors within 40 m, as long as they stand too. At most 64 units belong to a group.
+- On the way a protecting unit drives to the same destination and keeps 22 m behind the last vehicle, the next one 12 m more. It hurries when it is late and drops back when it is too far forward, so it does not block the column. Farther away than 120 m it drives to the group first.
+- When the group stops, the unit stops behind it and stays there. It follows the next order of the group on its own.
+- If the picked unit is lost, the next member leads. The order ends when nobody is left, or with any other order.
+- A supply trip interrupts it, and the unit returns to its group afterwards. The unit shoots by its [fire policy](#fire-policy) all the time.
+
+Cargo and supply trucks can be protected but do not protect others. `ProtectSystem` runs with the order processing. The order is part of a move command, so replays and saves without it keep their exact text.
+
 ## Fire Policy
 
 The tactical layer reuses the existing `FirePolicyState`:
@@ -195,6 +209,31 @@ The tactical layer reuses the existing `FirePolicyState`:
 - `FireAtWill`: valid targets may be engaged.
 
 Combat intent does not bypass Fire Policy.
+
+Two more policies are for weapons that reach the air. `AIR TARGETS ONLY` ignores the ground, so that ammunition is left for the next attack. `HOLD FOR AIR TARGETS` also stays silent until the target is within two thirds of the range, which hides the position longer and brings better hits. A fight that has begun goes on in the full range. Units whose weapon does not reach the air keep their old policy.
+
+## Flak Tank
+
+The Vehicle Factory builds the `Flak Tank` after Industrial Standardization. It drives with a column at 12.5 m/s, best with [`PROTECT`](#protect), and keeps drones and helicopters away from it.
+
+![Two flak tanks next to battle tanks fire at test targets in the air by day](evidence/flak-tank/day.jpg)
+
+![The same place at night](evidence/flak-tank/night.jpg)
+
+| Rule | Value |
+| --- | ---: |
+| Range against the air / the ground | 350 m / 200 m |
+| Guns turn | 86° per second |
+| Shells burst | hit every enemy in flight within 7 m, a third as strong at the edge |
+| Search radar | finds what flies within 500 m and identifies it within 400 m, sees nothing on the ground |
+| Full load of ammunition | lasts for less than a minute of fire |
+
+- As soon as something flies in range, the guns leave a target on the ground.
+- One flak tank stops six attack drones that come from one direction, but not twelve. The same number from two sides keeps the guns turning, so many more of them get through.
+- Against infantry and light vehicles the guns are useful. At equal cost battle tanks win clearly.
+- The Sensors overlay shows [how far known air defence reaches](RTSInformationLayer.md): the own one in green and the enemy's in red.
+
+![The Sensors overlay with a red circle around an enemy flak tank and green ones around two own](evidence/flak-tank/reach.jpg)
 
 ## Combat Groups and Target Assignment
 
@@ -717,7 +756,7 @@ The first tactical layer deliberately leaves strategic/campaign opponent plannin
 
 ## Human Player Tactical Controls
 
-The human player uses the same authoritative tactical commands as the simulation systems: Attack, AttackMove, Stop, Hold Position, Retreat, Retreat to Recovery, Suppress Area, the cover settings, and how infantry advances. `K` opens the combat section of the shared action palette. `Tab` selects an action and `Enter` activates it. Attack, AttackMove, Retreat, Fire Mission, and Suppress Area enter an explicit target mode; Stop, Hold Position, Retreat to Recovery, and fire-mission cancellation submit immediately. The optional Formation binding starts unbound; another permitted key can cycle Compact, Line, Column and Wedge. F3-F9 are retired. The selected formation remains preserved for AttackMove and Retreat.
+The human player uses the same authoritative tactical commands as the simulation systems: Attack, AttackMove, Stop, Hold Position, Retreat, Retreat to Recovery, Suppress Area, Protect, the cover settings, and how infantry advances. `K` opens the combat section of the shared action palette. `Tab` selects an action and `Enter` activates it. Attack, AttackMove, Retreat, Fire Mission, Suppress Area, and Protect enter an explicit target mode; Stop, Hold Position, Retreat to Recovery, and fire-mission cancellation submit immediately. The optional Formation binding starts unbound; another permitted key can cycle Compact, Line, Column and Wedge. F3-F9 are retired. The selected formation remains preserved for AttackMove and Retreat.
 
 `PlayerActionRequestDispatcher` and `PlayerActionRequest` live in the cross-platform game layer and are shared by the Windows client, interaction tests, and the bounded headless player-acceptance flow. They submit resolved player actions through `PlayerCommandGateway`; simulation commands remain the only tactical state authority. The gateway reports accepted, partial, and rejected target counts plus a causal tactical failure such as missing current identification, incompatible target class, unavailable artillery target, or range failure.
 

@@ -934,10 +934,10 @@ public static class ReplayCommandCodec
         MatchRuntime scenario) =>
         command.TacticalOperation switch
         {
-            PlayerTacticalActionOperation.HoldFire or PlayerTacticalActionOperation.ReturnFire or PlayerTacticalActionOperation.FireAtWill =>
+            PlayerTacticalActionOperation.HoldFire or PlayerTacticalActionOperation.ReturnFire or PlayerTacticalActionOperation.FireAtWill or
+                PlayerTacticalActionOperation.AirOnly or PlayerTacticalActionOperation.HoldForAir =>
                 PlayerTacticalActionCommand.SetFirePolicy(command.Issuer, command.Entities,
-                    command.TacticalOperation switch { PlayerTacticalActionOperation.HoldFire => FirePolicy.HoldFire,
-                        PlayerTacticalActionOperation.ReturnFire => FirePolicy.ReturnFire, _ => FirePolicy.FireAtWill },
+                    FirePolicyRules.PolicyOf(command.TacticalOperation),
                     submittedAtTick, scenario.Intelligence, scenario.Services.Weapons, scenario.Services.ArtilleryWeapons),
             PlayerTacticalActionOperation.Attack =>
                 PlayerTacticalActionCommand.Attack(

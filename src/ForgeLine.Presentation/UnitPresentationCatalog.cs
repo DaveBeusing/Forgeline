@@ -54,6 +54,9 @@ public readonly record struct UnitFeaturePresentationMetadata(
 {
     public static UnitFeaturePresentationMetadata None => default;
 
+    /// <summary>In the air right now. A unit that has landed or fallen is not.</summary>
+    public bool IsAirborne { get; init; }
+
     public bool IsSpecified =>
         Unit.IsSpecified;
 
@@ -119,6 +122,9 @@ public static class UnitPresentationCatalog
         if (unit == UnitIds.InfantryFightingVehicle)
             return new Vector3(1.15f, 1.20f, 1.25f);
 
+        if (unit == UnitIds.FlakTank)
+            return new Vector3(1.15f, 1.35f, 1.30f);
+
         if (unit == UnitIds.MobileArtillery)
         {
             return new Vector3(
@@ -171,7 +177,7 @@ public static class UnitPresentationCatalog
     private sealed record StateAssets(string Damaged, string Critical, string Wreck);
 
     private static readonly Dictionary<UnitId, StateAssets> ProductionStates =
-        new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.FieldMedic, UnitIds.MainBattleTank, UnitIds.ScoutVehicle, UnitIds.MobileArtillery, UnitIds.InfantryFightingVehicle, UnitIds.CargoTruck, UnitIds.SupplyTruck }
+        new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.FieldMedic, UnitIds.MainBattleTank, UnitIds.ScoutVehicle, UnitIds.MobileArtillery, UnitIds.InfantryFightingVehicle, UnitIds.FlakTank, UnitIds.CargoTruck, UnitIds.SupplyTruck }
         .ToDictionary(unit => unit, unit =>
         {
             string prefix = Get(unit).MeshAssetId;
@@ -298,6 +304,13 @@ public static class UnitPresentationCatalog
         {
             TurretMeshAssetId = "unit.directorate.infantry_fighting_vehicle.turret",
             TurretPivot = new Vector3(0.0f, 0.19655f, 0.01471f)
+        };
+        Add(UnitIds.FlakTank, "flak_tank", new Vector4(0.29f, 0.32f, 0.27f, 1.0f), 140.0f, 380.0f,
+            ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor", "sensor_origin"]);
+        result[UnitIds.FlakTank] = result[UnitIds.FlakTank] with
+        {
+            TurretMeshAssetId = "unit.directorate.flak_tank.turret",
+            TurretPivot = new Vector3(0.0f, 0.0125f, 0.0f)
         };
         Add(
             UnitIds.CargoTruck,

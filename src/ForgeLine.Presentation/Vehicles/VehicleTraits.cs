@@ -18,6 +18,7 @@ internal readonly record struct VehicleTraits(float Frequency, float Damping, fl
         if (unit == UnitIds.MainBattleTank) traits = new(1.05f, .30f, .0075f, .0045f, .075f, .045f, .06f, 1.5f);
         else if (unit == UnitIds.MobileArtillery) traits = new(.90f, .28f, .0080f, .0050f, .075f, .075f, .06f, 1.4f, HasSpade: true);
         else if (unit == UnitIds.InfantryFightingVehicle) traits = new(1.20f, .31f, .0072f, .0048f, .078f, .005f, .06f, 1.45f);
+        else if (unit == UnitIds.FlakTank) traits = new(1.20f, .30f, .0075f, .0050f, .075f, .004f, .06f, 1.45f);
         else if (unit == UnitIds.ScoutVehicle) traits = new(1.70f, .34f, .0060f, .0060f, .085f, .006f, .16f, 1.2f);
         else if (unit == UnitIds.CargoTruck || unit == UnitIds.SupplyTruck) traits = new(1.25f, .30f, .0070f, .0065f, .090f, 0, .14f, 1.1f);
         else { traits = default; return false; }

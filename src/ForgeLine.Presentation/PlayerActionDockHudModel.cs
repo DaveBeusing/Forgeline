@@ -59,7 +59,8 @@ internal static class PlayerActionDockHudModel
             17 => compact ? "Adv fast" : "Advance fast", 18 => compact ? "Adv bal" : "Advance balanced", 19 => compact ? "Adv care" : "Advance careful",
             20 => compact ? "Smk auto" : "Smoke by itself", 21 => compact ? "Smk ord" : "Smoke on order",
             22 => "Board", 23 => compact ? "Unl" : "Unload here", 24 => compact ? "Unl smk" : "Unload in smoke",
-            25 => compact ? "Reinf" : "Reinforce", _ => ""
+            25 => compact ? "Reinf" : "Reinforce",
+            26 => "Protect", 27 => "Air only", 28 => compact ? "Hold air" : "Hold for air", _ => ""
         };
     }
 
@@ -369,6 +370,9 @@ internal static class PlayerActionDockHudModel
                     23 => "UNLOAD HERE",
                     24 => "UNLOAD UNDER SMOKE",
                     25 => "REINFORCE",
+                    26 => "PROTECT",
+                    27 => "AIR TARGETS ONLY",
+                    28 => "HOLD FOR AIR TARGETS",
                     _ =>
                         string.Empty
                 };
@@ -1351,11 +1355,14 @@ internal static class PlayerActionDockHudModel
                 "NO ELIGIBLE UNITS");
         }
 
-        if (index is 8 or 9 or 10 or 12 or 13 or 17 or 18 or 19 or 20 or 21 && tactical.RequestedSelectionCount > 1024)
+        if (index is 8 or 9 or 10 or 12 or 13 or 17 or 18 or 19 or 20 or 21 or 27 or 28 && tactical.RequestedSelectionCount > 1024)
             return PlayerActionDockItemState.Disabled("SELECTION LIMIT 1024");
 
         if (index is 8 or 9 or 10 && tactical.FirePolicyEligibleCount == 0)
             return PlayerActionDockItemState.Disabled("NO ARMED UNITS");
+
+        if (index is 27 or 28 && tactical.AirDefenceCount == 0)
+            return PlayerActionDockItemState.Disabled("NO AIR DEFENCE WEAPON");
 
         if (index == 11 && tactical.SuppressiveCount == 0)
             return PlayerActionDockItemState.Disabled("NO SUPPRESSIVE WEAPON");
