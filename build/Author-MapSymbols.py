@@ -183,6 +183,16 @@ def sign(s, name):
         s.area((17, 43), (17, 24), (23, 24), (23, 31), (29, 31), (29, 24), (35, 24), (35, 31), (41, 31), (41, 24), (47, 24), (47, 43))
     elif name == "gun_position":
         s.dot(32, 27, 7.5); s.line((19, 36), (19, 44), (45, 44), (45, 36), width=4.5)
+    elif name == "aid_station":
+        s.line((32, 18), (32, 36), width=6.5); s.line((23, 27), (41, 27), width=6.5); s.line((19, 45), (45, 45), width=4.5)
+    elif name == "barbed_wire":
+        for x in (18, 32): s.line((x, 25), (x + 14, 39), width=4); s.line((x + 14, 25), (x, 39), width=4)
+    elif name == "tank_traps":
+        s.line((32, 18), (32, 45)); s.line((19, 25), (45, 40)); s.line((45, 25), (19, 40))
+    elif name == "minefield":
+        for x, y in ((22, 39), (32, 24), (42, 39)): s.dot(x, y, 5)
+    elif name == "bunker":
+        s.area((23, 20), (41, 20), (43, 29), (21, 29)); s.area((18, 45), (20, 34), (44, 34), (46, 45))
     else:
         raise ValueError(name)
 
@@ -190,7 +200,7 @@ def sign(s, name):
 UNITS = ("infantry machine_gun anti_tank mortar marksman medic engineer reconnaissance armor light_armor infantry_carrier artillery air_defence "
          "cargo supply helicopter aircraft drone").split()
 BUILDINGS = ("command radar extraction smelter refinery electronics ammunition vehicle_production infantry_production storage logistics_hub supply_depot power "
-             "fortification gun_position").split()
+             "fortification gun_position aid_station barbed_wire tank_traps minefield bunker").split()
 SHAPES = {**{f"frame_{side}{suffix}": (lambda s, side=side, suffix=suffix: frame(s, side, bool(suffix))) for side in FRAMES for suffix in ("", "_reported")},
           "plate": lambda s: s.box(0, 0, 64, 64),
           "structure": lambda s: (s.box(17, 1, 47, 10, DARK), s.box(19.5, 3.5, 44.5, 8)),

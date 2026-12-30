@@ -25,6 +25,7 @@
 - [Battlefield Resupply](#battlefield-resupply)
 - [Projectile Travel Model](#projectile-travel-model)
 - [Dispersion](#dispersion)
+- [Mortar Teams](#mortar-teams)
 - [Terrain Impact](#terrain-impact)
 - [Area Damage](#area-damage)
 - [Armor Interaction](#armor-interaction)
@@ -73,7 +74,9 @@ This allows artillery and later tactical systems to use reconnaissance informati
 - minimum edge damage fraction;
 - projectile travel speed;
 - trajectory apex height;
-- dispersion radius;
+- dispersion radius, and a smaller one while the own side sees the target;
+- suppression of a burst and its radius;
+- damage multiplier against dug-in infantry;
 - weapon effectiveness/penetration.
 
 `ArtilleryWeaponCatalog` owns the definitions.
@@ -249,11 +252,19 @@ This is the V1 indirect-fire travel model. It is deterministic-friendly and give
 
 Dispersion is applied once when a shell is spawned.
 
-The offset uses the simulation-owned deterministic random source and a uniform-disc distribution inside the configured dispersion radius.
+The offset uses the simulation-owned deterministic random source and a uniform-disc distribution inside the configured dispersion radius. A weapon with an `ObservedDispersionRadiusMeters` uses that radius if the own side sees the target place at the moment of the shot. While the player aims, a circle shows the radius that applies, with its size, such as `SCATTER 6 M`.
 
 The resulting coordinate becomes the shell's immutable impact target.
 
 No renderer randomness participates.
+
+## Mortar Teams
+
+The [Mortar Team](CombatOrdersAndReadiness.md#mortar-team) uses the same missions, projectiles, scatter and commands as Mobile Artillery. Three things are different:
+
+- It is a crew weapon. A mission stops the team, turns it to the target and waits until the weapon is set up. A new order to move ends the mission.
+- Every burst suppresses all enemy squads around it once. The walls of a trench do not help against that, a [house](CombatOrdersAndReadiness.md#infantry-in-buildings) does.
+- Its small bombs do little to infantry in a trench: 15% of the damage.
 
 ## Terrain Impact
 

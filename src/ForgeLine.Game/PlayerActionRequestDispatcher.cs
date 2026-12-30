@@ -22,6 +22,21 @@ public static class PlayerActionRequestDispatcher
                 QueuedOrderEdit.Append, false, observedTick, request.TacticalFormation);
             return true;
         }
+        if (request.Kind is PlayerActionRequestKind.BoardVehicles or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.ReinforceSquads)
+        {
+            var shape = new MoveShape
+            {
+                Reinforce = request.Kind == PlayerActionRequestKind.ReinforceSquads,
+                Transport = request.Kind == PlayerActionRequestKind.ReinforceSquads ? TransportOrder.None
+                    : request.Kind == PlayerActionRequestKind.BoardVehicles ? TransportOrder.Board
+                    : request.Smoke ? TransportOrder.UnloadUnderSmoke : TransportOrder.Unload
+            };
+            receipt = request.AppendOrders
+                ? gateway.SubmitQueuedOrders(player, request.TacticalEntities ?? [], request.TacticalWorldTarget, default, QueuedOrderKind.Move,
+                    QueuedOrderEdit.Append, false, observedTick, request.TacticalFormation, shape)
+                : gateway.SubmitMovement(player, request.TacticalEntities ?? [], request.TacticalWorldTarget, observedTick, request.TacticalFormation, shape);
+            return true;
+        }
         switch (request.Kind)
         {
             case PlayerActionRequestKind.RepairBridge:
@@ -176,6 +191,12 @@ public static class PlayerActionRequestDispatcher
             case PlayerActionRequestKind.StayInPlace:
                 receipt = gateway.SubmitCoverUse(player, request.TacticalEntities ?? [],
                     request.Kind == PlayerActionRequestKind.UseCover, observedTick);
+                return true;
+
+            case PlayerActionRequestKind.SmokeWhenAimedAt:
+            case PlayerActionRequestKind.SmokeOnOrder:
+                receipt = gateway.SubmitAutomaticSmoke(player, request.TacticalEntities ?? [],
+                    request.Kind == PlayerActionRequestKind.SmokeWhenAimedAt, observedTick);
                 return true;
 
             case PlayerActionRequestKind.AdvanceBalanced:

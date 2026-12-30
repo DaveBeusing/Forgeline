@@ -1,0 +1,10 @@
+{
+  "id": "building.directorate.trench_nets",
+  "type": "mesh",
+  "source": "sources/fortifications/trench_nets_lod0.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ],
+  "collisionRequired": true,
+  "collisionReference": "building.directorate.module.collision_box"
+}

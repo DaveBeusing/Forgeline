@@ -1,0 +1,119 @@
+{
+  "id": "unit.directorate.infantry_fighting_vehicle.turret",
+  "type": "mesh",
+  "source": "../sources/combat_support/infantry_fighting_vehicle/turret.gltf",
+  "materialReferences": [
+    "material.directorate.unit.infantry_fighting_vehicle"
+  ],
+  "mechanicalParts": [
+    {
+      "name": "turret_body",
+      "firstIndex": 0,
+      "indexCount": 3612,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "cannon",
+      "firstIndex": 3612,
+      "indexCount": 1056,
+      "parent": 0,
+      "motion": "cannon",
+      "socket": "motion_cannon",
+      "rate": 1,
+      "travel": 0.012
+    },
+    {
+      "name": "commander_hatch",
+      "firstIndex": 4668,
+      "indexCount": 312,
+      "parent": 0,
+      "motion": "hatch",
+      "socket": "motion_commander_hatch",
+      "rate": 1,
+      "travel": -1.9
+    },
+    {
+      "name": "antenna_0",
+      "firstIndex": 4980,
+      "indexCount": 180,
+      "parent": 0,
+      "motion": "antenna",
+      "socket": "motion_antenna_0",
+      "rate": 1,
+      "travel": 0
+    },
+    {
+      "name": "antenna_1",
+      "firstIndex": 5160,
+      "indexCount": 180,
+      "parent": 0,
+      "motion": "antenna",
+      "socket": "motion_antenna_1",
+      "rate": 1,
+      "travel": 0
+    }
+  ],
+  "sockets": [
+    {
+      "name": "turret_pivot",
+      "x": 0.0,
+      "y": 0.19655,
+      "z": 0.01471
+    },
+    {
+      "name": "gun_pivot",
+      "x": 0.0,
+      "y": 0.32759,
+      "z": 0.13971
+    },
+    {
+      "name": "weapon_muzzle",
+      "x": 0.0,
+      "y": 0.32759,
+      "z": 0.5
+    },
+    {
+      "name": "recoil_anchor",
+      "x": 0.0,
+      "y": 0.32759,
+      "z": 0.17647
+    },
+    {
+      "name": "sensor_origin",
+      "x": 0.14444,
+      "y": 0.45862,
+      "z": 0.05147
+    },
+    {
+      "name": "ramp",
+      "x": 0.0,
+      "y": -0.3069,
+      "z": -0.45588
+    },
+    {
+      "name": "motion_cannon",
+      "x": 0.0,
+      "y": 0.3275862068965517,
+      "z": 0.13970588235294118
+    },
+    {
+      "name": "motion_commander_hatch",
+      "x": -0.08888888888888889,
+      "y": 0.44137931034482764,
+      "z": -0.07794117647058824
+    },
+    {
+      "name": "motion_antenna_0",
+      "x": -0.17222222222222222,
+      "y": 0.40344827586206905,
+      "z": -0.125
+    },
+    {
+      "name": "motion_antenna_1",
+      "x": 0.17222222222222222,
+      "y": 0.40344827586206905,
+      "z": -0.125
+    }
+  ]
+}

@@ -80,13 +80,15 @@ internal readonly record struct InfantryActionInput(bool Enabled, bool Wreck, bo
     public InfantryAction Stagger { get; init; } = InfantryAction.Hit;
     /// <summary>Begins to wave his comrades on.</summary>
     public bool Signals { get; init; }
+    /// <summary>He works on a field defence.</summary>
+    public bool Builds { get; init; }
     /// <summary>The soldiers of this wreck are still lying there.</summary>
     public bool BodiesStay { get; init; }
 }
 /// <summary>Decides what a squad shows. It only follows copied facts of completed ticks and never changes the simulation.</summary>
 internal static class InfantryAnimationState
 {
-    private const double ShotSeconds = .18, HitSeconds = .3, SignalSeconds = 1.6;
+    private const double ShotSeconds = .18, HitSeconds = .3, SignalSeconds = 1.6, BuildSeconds = 2.8;
     // Seconds in which the arms begin or end something of their own.
     private const double ArmSeconds = .2;
     private const float LeanPerAcceleration = .02f, LeanPerSideways = .008f, MostLean = .16f, LeanPerSecond = 1.2f;
@@ -139,7 +141,7 @@ internal static class InfantryAnimationState
         bool low = input.Posture != InfantryPosture.Standing || input.Stance != SoldierStance.None, lies = input.Stance == SoldierStance.Lies;
         if (!low && Stagger(previous, input, step) is { } hit) (action, phase) = hit;
         // The launcher has no shots of its own in the simulation, so it only aims.
-        else if (input.Stance == SoldierStance.Launcher) { action = InfantryAction.LauncherAim; loop = true; phase = previous.IsSpecified && previous.Action == action ? previous.Phase + step : 0; }
+        else if (input.Stance == SoldierStance.Launcher) { action = InfantryAction.LauncherAim; loop = true; phase = previous.IsSpecified && previous.Action == action ? previous.Phase + (input.Builds ? step / BuildSeconds : step) : 0; }
         else if (shooting) { action = lies ? InfantryAction.ProneFire : low ? InfantryAction.CrouchFire : InfantryAction.Fire; phase = shotAge / ShotSeconds; }
         else if (input.Reloading)
         {

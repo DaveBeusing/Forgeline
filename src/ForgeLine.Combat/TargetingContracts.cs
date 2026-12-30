@@ -140,7 +140,10 @@ public enum TargetRejectionReason : byte
     BlockedLineOfFire = 7,
     FirePolicy = 8,
     MissingHealth = 9,
-    MissingTransform = 10
+    MissingTransform = 10,
+    /// <summary>The weapon is set up for another direction.</summary>
+    OutsideArc = 11,
+    TooClose = 12
 }
 
 public interface ITargetAvailabilityPolicy

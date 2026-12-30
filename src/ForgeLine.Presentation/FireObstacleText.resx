@@ -24,6 +24,18 @@
 <data name="NoLineOfFireHint" xml:space="preserve"><value>GO AROUND THE OBSTACLE</value></data>
 <data name="Reloading" xml:space="preserve"><value>RELOADING</value></data>
 <data name="ReloadingHint" xml:space="preserve"><value>WAIT</value></data>
+<data name="NotSetUp" xml:space="preserve"><value>NOT SET UP</value></data>
+<data name="NotSetUpHint" xml:space="preserve"><value>LET IT STAND STILL</value></data>
+<data name="OutsideArc" xml:space="preserve"><value>OUTSIDE ITS ARC</value></data>
+<data name="OutsideArcHint" xml:space="preserve"><value>ORDER IT TO ATTACK</value></data>
+<data name="TooClose" xml:space="preserve"><value>TOO CLOSE</value></data>
+<data name="TooCloseHint" xml:space="preserve"><value>MOVE {0} M AWAY</value></data>
+<data name="MissileLost" xml:space="preserve"><value>MISSILE LOST</value></data>
+<data name="MissileSmoke" xml:space="preserve"><value>SMOKE IN BETWEEN</value></data>
+<data name="MissileObstacle" xml:space="preserve"><value>TARGET OUT OF SIGHT</value></data>
+<data name="MissileShooterPinned" xml:space="preserve"><value>CREW PINNED DOWN</value></data>
+<data name="MissileShooterMoved" xml:space="preserve"><value>CREW MOVED</value></data>
+<data name="MissileTargetGone" xml:space="preserve"><value>TARGET ALREADY DESTROYED</value></data>
 <data name="Closing" xml:space="preserve"><value>IS MOVING CLOSER</value></data>
 <data name="Group" xml:space="preserve"><value>{0} OF {1}: {2}</value></data>
 </root>

@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.mortar_team.signal",
+  "type": "animation",
+  "source": "../authoring/infantry/mortar_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "signal"
+}

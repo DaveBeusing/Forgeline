@@ -51,7 +51,7 @@ internal sealed class OverviewSymbols
     private const int KindShift = 56;
     private const int SeparationPasses = 4;
     private const int TableSize = MaximumSymbols * 4;
-    private const int RoleCount = RtsUiIcon.SymbolGunPosition - RtsUiIcon.SymbolUnidentified + 1;
+    private const int RoleCount = RtsUiIcon.SymbolBunker - RtsUiIcon.SymbolUnidentified + 1;
 
     private struct Group
     {

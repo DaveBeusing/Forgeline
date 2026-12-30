@@ -96,7 +96,7 @@ public sealed class MatchDebriefTests
             var node=JsonNode.Parse(MatchDebriefSerializer.Serialize(Project([],[])))!.AsObject();
             switch(invalid)
             {
-                case 0:node["SchemaVersion"]=2;break;
+                case 0:node["SchemaVersion"]=3;break;
                 case 1:node["Player"]=2;break;
                 case 2:node["EnemyInventory"]=9000;break;
                 case 3:node["Events"]!.AsArray()[0]!["Kind"]=255;break;

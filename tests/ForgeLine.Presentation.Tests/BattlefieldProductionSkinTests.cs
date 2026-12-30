@@ -22,10 +22,13 @@ public sealed class BattlefieldProductionSkinTests
         var packed = RuntimeUiSkinData.FromPayload(RuntimeAssetCatalog.Load(RuntimeRoot()).Read(AssetId.Parse(UiSkinResources.AssetName)).Payload);
         foreach (string id in GameplayHudArtwork.RequiredIcons.Concat(GameplayHudArtwork.RequiredPortraits))
             Assert.Contains(packed.Sprites, sprite => sprite.Id == id);
-        foreach (var definition in DirectorateContent.CreateUnitCatalog().Definitions)
+        // These units and buildings still wait for a portrait capture and show their role icon.
+        var waitingUnits = new[] { UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.InfantryFightingVehicle, UnitIds.FieldMedic };
+        foreach (var id in waitingUnits)
+            Assert.Null(GameplayHudArtwork.Portrait(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Unit, CommonUnitId = id }, 96));
+        foreach (var definition in DirectorateContent.CreateUnitCatalog().Definitions.Where(d => !waitingUnits.Contains(d.Id)))
             Verify(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Unit, CommonUnitId = definition.Id }, "unit", definition.Id.Value);
-        // These buildings still wait for a portrait capture and show their role icon.
-        var waiting = new[] { BuildingIds.Trench, BuildingIds.BarrierWall, BuildingIds.WeaponPosition };
+        var waiting = new[] { BuildingIds.Trench, BuildingIds.BarrierWall, BuildingIds.WeaponPosition, BuildingIds.AidStation, BuildingIds.BarbedWire, BuildingIds.TankTraps, BuildingIds.Minefield, BuildingIds.Bunker };
         foreach (var id in waiting)
             Assert.Null(GameplayHudArtwork.Portrait(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Building, CommonBuildingId = id }, 96));
         foreach (var definition in DirectorateContent.CreateBuildingCatalog().Definitions.Where(d => !waiting.Contains(d.Id)))

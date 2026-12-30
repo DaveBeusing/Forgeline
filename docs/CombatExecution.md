@@ -11,6 +11,7 @@
 - [Weapon State and Fire Eligibility](#weapon-state-and-fire-eligibility)
 - [Ammunition](#ammunition)
 - [Hitscan](#hitscan)
+- [Guided Missiles](#guided-missiles)
 - [Physical Projectiles](#physical-projectiles)
 - [Damage Resolution](#damage-resolution)
 - [Destruction and Lifecycle](#destruction-and-lifecycle)
@@ -65,11 +66,12 @@ The first execution layer supports:
 - reload duration in simulation ticks
 - hitscan delivery
 - simple physical projectile delivery
+- guided missiles
 - projectile speed
 - projectile collision radius
 - projectile lifetime
 
-Directional armor, logical penetration, target classes, and automatic acquisition extend this layer through the contracts documented in `ArmorAndTargetAcquisition.md`. Realistic ballistic penetration, crew/module damage, suppression, artillery workflow, repair, and veterancy remain separate refinements.
+Directional armor, logical penetration, target classes, and automatic acquisition extend this layer through the contracts documented in `ArmorAndTargetAcquisition.md`. Realistic ballistic penetration, crew/module damage, suppression, artillery workflow, and repair remain separate refinements.
 
 ## Weapon State and Fire Eligibility
 
@@ -91,7 +93,8 @@ Directional armor, logical penetration, target classes, and automatic acquisitio
 6. both source and target have simulation `WorldTransform` state;
 7. the target is within weapon range;
 8. the source has an existing `AmmunitionState`;
-9. the authoritative inventory can consume the configured Ammunition quantity.
+9. the authoritative inventory can consume the configured Ammunition quantity;
+10. a weapon that has to be [set up](CombatOrdersAndReadiness.md#machine-gun-team) is ready and covers the direction of the target.
 
 Failed range, target, or Ammunition checks do not consume Ammunition.
 
@@ -104,6 +107,17 @@ Combat does not own a parallel ammunition counter.
 `AmmunitionState` points to the same `InventoryStore` inventory used by battlefield supply. Firing calls `AmmunitionConsumption.TryConsume`, which removes `ResourceIds.Ammunition` only when the authoritative inventory has enough unreserved quantity.
 
 Supply therefore changes future combat endurance through the same inventory state used by logistics.
+
+## Guided Missiles
+
+`WeaponDeliveryModel.GuidedMissile` is a physical projectile that its shooter steers. It needs a speed, and the weapon can have a `MinimumRangeMeters`.
+
+- Every tick `MissileGuidance` checks that the shooter lives, is not pinned and has its weapon set up, that the target lives, and that neither smoke nor an obstacle is in between. Then the missile points at the target again.
+- If one check fails, the missile keeps the reason as `MissileLoss`, turns away and falls to the ground. It cannot hit a unit afterwards.
+- The shooter keeps the result of its last missile in `MissileReport`. Interfaces read the reason there.
+- `MissileWarningSystem` lets the target launch smoke after one second. `KeepsSmoke` on a vehicle turns that off.
+
+All three are components, so they are part of every checkpoint. Which way a lost missile turns depends only on its identity.
 
 ## Hitscan
 
@@ -358,7 +372,7 @@ Correctness remains separate from timing. Benchmark results are measurement evid
 
 ## Extension Boundary
 
-Later combat work may add realistic ballistic penetration, aiming, accuracy, guided projectiles, area effects, indirect fire, suppression, artillery workflow, repair, and veterancy.
+Later combat work may add realistic ballistic penetration, aiming, accuracy, guided projectiles, area effects, indirect fire, suppression, artillery workflow, and repair.
 
 Those systems should extend the existing weapon, projectile, Health, damage, event, and lifecycle foundations rather than create parallel combat authorities.
 

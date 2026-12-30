@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Collections.ObjectModel;
 using ForgeLine.Combat;
 using ForgeLine.Core;
@@ -449,6 +450,11 @@ public readonly record struct PlayerArtilleryActionReadModel(
     int RoundsFired,
     int RequestedRounds)
 {
+    /// <summary>How far a round can miss its target.</summary>
+    public float ScatterMeters { get; init; }
+    /// <summary>The same while the player sees the target.</summary>
+    public float ObservedScatterMeters { get; init; }
+
     public bool HasActiveMission =>
         MissionStatus is not
             FireMissionStatus.Complete and not
@@ -546,6 +552,18 @@ public sealed class PlayerTacticalActionReadModel
 
     public int SmokeLauncherCount { get; }
 
+    /// <summary>Selected squads for which a vehicle has a free place.</summary>
+    public int BoardingCount { get; init; }
+
+    /// <summary>Selected vehicles with squads inside or on their way.</summary>
+    public int CarrierCount { get; init; }
+
+    /// <summary>Selected squads with losses or wounds.</summary>
+    public int HurtInfantryCount { get; init; }
+
+    /// <summary>The same squads, or none while the player has no place that sends new soldiers.</summary>
+    public int ReinforceableCount { get; init; }
+
     /// <summary>Selected vehicles with at least one smoke charge.</summary>
     public int SmokeReadyCount { get; }
 
@@ -557,6 +575,10 @@ public sealed class PlayerTacticalActionReadModel
         11 => SuppressiveCount,
         12 or 13 or 17 or 18 or 19 => CoverEligibleCount,
         14 => SmokeReadyCount,
+        20 or 21 => SmokeLauncherCount,
+        22 => BoardingCount,
+        23 or 24 => CarrierCount,
+        25 => ReinforceableCount,
         _ => CombatEligibleCount
     };
 
@@ -1109,6 +1131,8 @@ internal static partial class PlayerActionSnapshotFactory
         int infantryUnits = 0;
         int smokeLaunchers = 0;
         int smokeReady = 0;
+        int carriers = 0;
+        int hurtInfantry = 0;
         bool observedRetreatRecovery = false;
         bool mixedRetreatRecovery = false;
         RetreatRecoveryReason retreatReason =
@@ -1154,6 +1178,8 @@ internal static partial class PlayerActionSnapshotFactory
                     smokeLaunchers++;
                     if (smoke.Charges > 0) smokeReady++;
                 }
+                if (FieldMedicineRules.IsHurtInfantry(entities, entity, out _)) hurtInfantry++;
+                if (entities.TryGetComponent(entity, out TroopCarrier carrier) && TransportRules.FreePlaces(entities, entity) < carrier.Capacity) carriers++;
                 if (entities.HasComponent<WeaponState>(entity) && entities.HasComponent<FirePolicyState>(entity) &&
                     (!entities.TryGetComponent(entity, out HealthState policyHealth) || !policyHealth.IsDepleted)) firePolicyEligible++;
                 if (entities.TryGetComponent(entity, out WeaponState armed) &&
@@ -1312,7 +1338,7 @@ internal static partial class PlayerActionSnapshotFactory
                         definition.MaximumRangeMeters,
                         mission.Status,
                         mission.RoundsFired,
-                        mission.RequestedRounds));
+                        mission.RequestedRounds) { ScatterMeters = definition.DispersionRadiusMeters, ObservedScatterMeters = definition.ObservedDispersionRadiusMeters });
             }
         }
 
@@ -1421,7 +1447,14 @@ internal static partial class PlayerActionSnapshotFactory
             suppressiveUnits,
             infantryUnits,
             smokeLaunchers,
-            smokeReady);
+            smokeReady)
+        {
+            BoardingCount = infantryUnits == 0 || entities.GetComponentCount<TroopCarrier>() == 0 ? 0
+                : TransportRules.Assign(entities, player, CollectionsMarshal.AsSpan(owned), null).Count,
+            CarrierCount = carriers,
+            HurtInfantryCount = hurtInfantry,
+            ReinforceableCount = hurtInfantry > 0 && FieldMedicineRules.CanReinforce(entities, player) ? hurtInfantry : 0
+        };
     }
 
     private static PlayerLogisticsActionReadModel? CaptureLogistics(

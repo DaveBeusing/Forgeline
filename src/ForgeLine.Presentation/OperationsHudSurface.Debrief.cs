@@ -4,6 +4,18 @@ namespace ForgeLine.Presentation;
 
 internal sealed partial class OperationsHudSurface
 {
+    // The report never changes, so its lines are only written once.
+    private MatchDebriefSummary? _unitReport;
+    private System.Globalization.CultureInfo? _unitCulture;
+    private string[] _unitLines=[];
+    private string[] UnitLines(MatchDebriefSummary? report)
+    {
+        var culture=System.Globalization.CultureInfo.CurrentUICulture;
+        if(!ReferenceEquals(report,_unitReport) || !ReferenceEquals(culture,_unitCulture))
+        {_unitReport=report;_unitCulture=culture;_unitLines=report is null?[]:[..report.BestUnits.Select(RankText.Report)];}
+        return _unitLines;
+    }
+
     private void RenderDebrief(in GameplayHudRenderContext context,in MatchDebriefView view)
     {
         _bounds=MatchDebriefLayout.Panel(context.Layout);_scale=MatchDebriefLayout.Scale(context.Layout);
@@ -12,6 +24,7 @@ internal sealed partial class OperationsHudSurface
         if(!_skin.Panel(panel,"panel.primary",.9f))Quad(panel,GameplayHudVisualStyle.PanelBackground with {W=.9f});
         var experience=context.Snapshot.PlayerExperience!.Value;
         var report=view.Resolve(context.Snapshot);
+        var units=UnitLines(report);
         Span<char> text=stackalloc char[256];var b=new OperationsTextBuilder(text);
         b.Append(PlayerSystemHudModel.ResolveMatchResultLabel(experience.MatchStatus));b.Append(" / AFTER ACTION");
         DebriefLine(panel,8,b.Written,true);
@@ -37,6 +50,7 @@ internal sealed partial class OperationsHudSurface
                 b.Append(EventText(item.Kind));b.Append(" / ");b.Append(item.Subject);
                 if(item.Quantity is { } quantity){b.Append(" ");b.Number(quantity,"0.##");}
             }
+            else if(view.Filter==MatchDebriefCategory.Forces && row<units.Length)b.Append(units[row]);
             else if(row==0)b.Append(report is null?"TIMELINE UNAVAILABLE":"NO RECORDED EVENTS FOR THIS FILTER");
             DebriefControl(context.Layout,view,10+row,b.Written,index>=0,index==view.Selected && index>=0);
         }
@@ -45,13 +59,13 @@ internal sealed partial class OperationsHudSurface
             DebriefLine(panel,300,report is {Truncated:true}?"LIMITED RETAINED RECORDS / FIRST AND LATEST ONLY":"FIRST AND LATEST RECORDED OBSERVATIONS ONLY",true);
             DebriefLine(panel,324,view.Filter switch
             {
-                MatchDebriefCategory.Forces=>"CASUALTY AND BATTLE HISTORY UNAVAILABLE",
+                MatchDebriefCategory.Forces=>"UP TO THREE BEST UNITS OF EACH SIDE / BATTLE HISTORY UNAVAILABLE",
                 MatchDebriefCategory.Reconnaissance=>"SCOUT COMPLETIONS ONLY / CONTACT TIMES UNAVAILABLE",
                 MatchDebriefCategory.Infrastructure=>"CONVEYOR HANDOFFS ONLY / TERRITORY HISTORY UNAVAILABLE",
                 _=>"EVENT QUANTITIES ARE OBSERVATIONS, NOT MATCH TOTALS"
             });
             DebriefLine(panel,348,"STRATEGIC CAUSES UNKNOWN / NO CAUSAL LINKS RECORDED");
-            DebriefLine(panel,372,"NO RECORDED SAFE MAP COORDINATES / R RESTART / ESC RETURN");
+            DebriefLine(panel,372,units.Length>0 && view.Filter!=MatchDebriefCategory.Forces?units[0]:"NO RECORDED SAFE MAP COORDINATES / R RESTART / ESC RETURN");
         }
         else
         {

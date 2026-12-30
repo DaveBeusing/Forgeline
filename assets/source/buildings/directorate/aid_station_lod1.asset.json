@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.aid_station.lod1",
+  "type": "mesh",
+  "source": "sources/fortifications/aid_station_lod1.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ]
+}

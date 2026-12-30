@@ -16,7 +16,11 @@ public static class DirectorateContent
         public static readonly WeaponId EngineerCarbine = new(20_002);
         public static readonly WeaponId ScoutAutocannon = new(20_003);
         public static readonly WeaponId MainBattleCannon = new(20_004);
+        public static readonly WeaponId MachineGun = new(20_005);
+        public static readonly WeaponId AntiTankMissile = new(20_006);
+        public static readonly WeaponId InfantryAutocannon = new(20_007);
         public static readonly WeaponId MobileArtillery = new(21_001);
+        public static readonly WeaponId Mortar = new(21_002);
         /// <summary>Not a weapon that fires. It names what a unit that falls from the sky destroys.</summary>
         public static readonly WeaponId FallingWreck = new(29_001);
     }
@@ -28,6 +32,8 @@ public static class DirectorateContent
         public static readonly ArmorProfileId MainBattleTank = new(20_003);
         public static readonly ArmorProfileId MobileArtillery = new(20_004);
         public static readonly ArmorProfileId LogisticsVehicle = new(20_005);
+        public static readonly ArmorProfileId InfantryFightingVehicle = new(20_006);
+        public static readonly ArmorProfileId Bunker = new(20_007);
     }
 
     public static FactionContentDefinition CreateFactionDefinition() =>
@@ -54,17 +60,27 @@ public static class DirectorateContent
                 new(BuildingIds.Radar, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.Trench, ContentAvailabilityTier.Bootstrap),
                 new(BuildingIds.BarrierWall, ContentAvailabilityTier.IndustrialFoundation),
-                new(BuildingIds.WeaponPosition, ContentAvailabilityTier.IndustrialFoundation)
+                new(BuildingIds.WeaponPosition, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.AidStation, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.BarbedWire, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.TankTraps, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.Minefield, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.Bunker, ContentAvailabilityTier.IndustrialFoundation)
             ],
             Units =
             [
                 new(UnitIds.RifleSquad, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.CombatEngineer, ContentAvailabilityTier.IndustrialFoundation),
+                new(UnitIds.MachineGunTeam, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.ScoutVehicle, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.CargoTruck, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.SupplyTruck, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.MainBattleTank, ContentAvailabilityTier.MechanizedWarfare),
-                new(UnitIds.MobileArtillery, ContentAvailabilityTier.MechanizedWarfare)
+                new(UnitIds.MobileArtillery, ContentAvailabilityTier.MechanizedWarfare),
+                new(UnitIds.AntiTankTeam, ContentAvailabilityTier.MechanizedWarfare),
+                new(UnitIds.MortarTeam, ContentAvailabilityTier.IndustrialFoundation),
+                new(UnitIds.InfantryFightingVehicle, ContentAvailabilityTier.MechanizedWarfare),
+                new(UnitIds.FieldMedic, ContentAvailabilityTier.IndustrialFoundation)
             ]
         };
 
@@ -80,7 +96,12 @@ public static class DirectorateContent
             CreateMainBattleTank(),
             CreateMobileArtillery(),
             CreateCargoTruck(),
-            CreateSupplyTruck()
+            CreateSupplyTruck(),
+            CreateMachineGunTeam(),
+            CreateAntiTankTeam(),
+            CreateMortarTeam(),
+            CreateInfantryFightingVehicle(),
+            CreateFieldMedic()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -103,6 +124,23 @@ public static class DirectorateContent
                         TargetClassMask.LightVehicle,
                         penetration: 20.0),
                 suppression: new WeaponSuppression(perShot: 0.18, radiusMeters: 8.0f)));
+
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.MachineGun,
+                rangeMeters: 220.0f,
+                fireIntervalTicks: 3,
+                ammunitionPerShot: 1.0,
+                new DamagePayload(4.5),
+                WeaponDeliveryModel.Hitscan,
+                magazineSize: 40,
+                reloadTicks: 60,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry |
+                        TargetClassMask.LightVehicle,
+                        penetration: 22.0),
+                suppression: new WeaponSuppression(perShot: 0.12, radiusMeters: 12.0f)));
 
         catalog.Add(
             new WeaponDefinition(
@@ -160,6 +198,44 @@ public static class DirectorateContent
                         penetration: 185.0),
                 suppression: new WeaponSuppression(perShot: 0.4, radiusMeters: 12.0f)));
 
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.AntiTankMissile,
+                rangeMeters: 300.0f,
+                fireIntervalTicks: 20,
+                ammunitionPerShot: 10.0,
+                new DamagePayload(290.0),
+                WeaponDeliveryModel.GuidedMissile,
+                magazineSize: 1,
+                reloadTicks: 180,
+                projectileSpeedMetersPerSecond: 120.0f,
+                projectileRadiusMeters: 0.2f,
+                projectileLifetimeTicks: 80,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.LightVehicle |
+                        TargetClassMask.ArmoredVehicle,
+                        penetration: 150.0),
+                minimumRangeMeters: 40.0f));
+
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.InfantryAutocannon,
+                rangeMeters: 200.0f,
+                fireIntervalTicks: 5,
+                ammunitionPerShot: 1.0,
+                new DamagePayload(18.0),
+                WeaponDeliveryModel.Hitscan,
+                magazineSize: 15,
+                reloadTicks: 40,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry |
+                        TargetClassMask.LightVehicle |
+                        TargetClassMask.ArmoredVehicle,
+                        penetration: 72.0),
+                suppression: new WeaponSuppression(perShot: 0.16, radiusMeters: 9.0f)));
+
         return catalog;
     }
 
@@ -186,6 +262,31 @@ public static class DirectorateContent
                         TargetClassMask.Ground,
                         penetration: 125.0),
                 smokeRadiusMeters: 16.0f));
+
+        catalog.Add(
+            new ArtilleryWeaponDefinition(
+                WeaponIds.Mortar,
+                minimumRangeMeters: 60.0f,
+                maximumRangeMeters: 350.0f,
+                fireIntervalTicks: 100,
+                acquisitionTicks: 20,
+                ammunitionPerShot: 2.0,
+                new DamagePayload(45.0),
+                areaRadiusMeters: 9.0f,
+                minimumDamageFraction: 0.25,
+                projectileSpeedMetersPerSecond: 75.0f,
+                apexHeightMeters: 70.0f,
+                dispersionRadiusMeters: 12.0f,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry |
+                        TargetClassMask.LightVehicle |
+                        TargetClassMask.Structure,
+                        penetration: 18.0),
+                smokeRadiusMeters: 10.0f,
+                observedDispersionRadiusMeters: 6.0f,
+                suppression: new WeaponSuppression(perShot: 1.0, radiusMeters: 24.0f),
+                entrenchedDamageMultiplier: 0.15));
 
         return catalog;
     }
@@ -229,6 +330,20 @@ public static class DirectorateContent
                 side: 20.0,
                 rear: 16.0,
                 top: 12.0));
+        catalog.Add(
+            new ArmorProfileDefinition(
+                ArmorIds.InfantryFightingVehicle,
+                front: 95.0,
+                side: 58.0,
+                rear: 38.0,
+                top: 28.0));
+        catalog.Add(
+            new ArmorProfileDefinition(
+                ArmorIds.Bunker,
+                front: 130.0,
+                side: 120.0,
+                rear: 40.0,
+                top: 60.0));
 
         return catalog;
     }
@@ -323,6 +438,187 @@ public static class DirectorateContent
             TargetPriority = 35
         };
 
+    private static UnitDefinition CreateMachineGunTeam() =>
+        new()
+        {
+            Id = UnitIds.MachineGunTeam,
+            Faction = FactionId,
+            Key = "directorate.unit.machine_gun_team",
+            DisplayName = "Machine Gun Team",
+            RequiredProductionCapability = UnitProductionCapability.Infantry,
+            ProductionTicks = 115,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 32.0),
+                new UnitResourceCost(ResourceIds.Electronics, 8.0),
+                new UnitResourceCost(ResourceIds.Fuel, 5.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 120.0)
+            ],
+            MovementClass = NavigationMovementClass.Infantry,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 6.0f,
+                    acceleration: 7.0f,
+                    deceleration: 10.0f,
+                    turnRateRadiansPerSecond: MathF.PI * 1.5f,
+                    radius: 0.9f,
+                    stopRadius: 0.6f,
+                    separationRadius: 2.4f,
+                    obstacleLookAhead: 4.0f,
+                    maximumSlopeDegrees: 45.0f,
+                    heightOffset: 0.9f),
+            VisualScale = new Vector3(1.8f, 1.8f, 1.8f),
+            VisualId = 208,
+            TargetClass = TargetClass.Infantry,
+            MaximumHealth = 80.0,
+            ArmorProfileId = ArmorIds.Infantry,
+            WeaponId = WeaponIds.MachineGun,
+            Setup = new WeaponSetup(ticks: 60, arcDegrees: 90.0f),
+            VisualSensorRangeMeters = 165.0f,
+            FuelCapacity = 8.0,
+            AmmunitionCapacity = 240.0,
+            FuelConsumptionPerMeter = 0.004,
+            InitialFuelFraction = 0.5,
+            InitialAmmunitionFraction = 0.5,
+            TargetPriority = 45
+        };
+
+    private static UnitDefinition CreateAntiTankTeam() =>
+        new()
+        {
+            Id = UnitIds.AntiTankTeam,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.MechanizedSystems,
+            Faction = FactionId,
+            Key = "directorate.unit.anti_tank_team",
+            DisplayName = "Anti-Tank Team",
+            RequiredProductionCapability = UnitProductionCapability.Infantry,
+            ProductionTicks = 130,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 40.0),
+                new UnitResourceCost(ResourceIds.Electronics, 24.0),
+                new UnitResourceCost(ResourceIds.Fuel, 5.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 40.0)
+            ],
+            MovementClass = NavigationMovementClass.Infantry,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 6.4f,
+                    acceleration: 7.0f,
+                    deceleration: 10.0f,
+                    turnRateRadiansPerSecond: MathF.PI * 1.5f,
+                    radius: 0.9f,
+                    stopRadius: 0.6f,
+                    separationRadius: 2.4f,
+                    obstacleLookAhead: 4.0f,
+                    maximumSlopeDegrees: 45.0f,
+                    heightOffset: 0.9f),
+            VisualScale = new Vector3(1.8f, 1.8f, 1.8f),
+            VisualId = 209,
+            TargetClass = TargetClass.Infantry,
+            MaximumHealth = 60.0,
+            ArmorProfileId = ArmorIds.Infantry,
+            WeaponId = WeaponIds.AntiTankMissile,
+            Setup = new WeaponSetup(ticks: 40, arcDegrees: 120.0f),
+            SteersMissiles = true,
+            VisualSensorRangeMeters = 200.0f,
+            FuelCapacity = 8.0,
+            AmmunitionCapacity = 40.0,
+            FuelConsumptionPerMeter = 0.004,
+            InitialFuelFraction = 0.5,
+            InitialAmmunitionFraction = 1.0,
+            TargetPriority = 50
+        };
+
+    private static UnitDefinition CreateMortarTeam() =>
+        new()
+        {
+            Id = UnitIds.MortarTeam,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.FieldEngineering,
+            Faction = FactionId,
+            Key = "directorate.unit.mortar_team",
+            DisplayName = "Mortar Team",
+            RequiredProductionCapability = UnitProductionCapability.Infantry,
+            ProductionTicks = 130,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 38.0),
+                new UnitResourceCost(ResourceIds.Electronics, 14.0),
+                new UnitResourceCost(ResourceIds.Fuel, 5.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 48.0)
+            ],
+            MovementClass = NavigationMovementClass.Infantry,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 5.6f,
+                    acceleration: 7.0f,
+                    deceleration: 10.0f,
+                    turnRateRadiansPerSecond: MathF.PI * 1.5f,
+                    radius: 0.9f,
+                    stopRadius: 0.6f,
+                    separationRadius: 2.4f,
+                    obstacleLookAhead: 4.0f,
+                    maximumSlopeDegrees: 45.0f,
+                    heightOffset: 0.9f),
+            VisualScale = new Vector3(1.8f, 1.8f, 1.8f),
+            VisualId = 210,
+            TargetClass = TargetClass.Infantry,
+            MaximumHealth = 70.0,
+            ArmorProfileId = ArmorIds.Infantry,
+            ArtilleryWeaponId = WeaponIds.Mortar,
+            Setup = new WeaponSetup(ticks: 60, arcDegrees: 90.0f),
+            VisualSensorRangeMeters = 150.0f,
+            FuelCapacity = 8.0,
+            AmmunitionCapacity = 48.0,
+            FuelConsumptionPerMeter = 0.004,
+            InitialFuelFraction = 0.5,
+            InitialAmmunitionFraction = 1.0,
+            TargetPriority = 50
+        };
+
+    private static UnitDefinition CreateFieldMedic() =>
+        new()
+        {
+            Id = UnitIds.FieldMedic,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.FieldEngineering,
+            Faction = FactionId,
+            Key = "directorate.unit.field_medic",
+            DisplayName = "Field Medic",
+            RequiredProductionCapability = UnitProductionCapability.Infantry,
+            ProductionTicks = 80,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 10.0),
+                new UnitResourceCost(ResourceIds.Electronics, 12.0),
+                new UnitResourceCost(ResourceIds.Fuel, 5.0)
+            ],
+            MovementClass = NavigationMovementClass.Infantry,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 7.2f,
+                    acceleration: 9.0f,
+                    deceleration: 11.0f,
+                    turnRateRadiansPerSecond: MathF.PI * 1.6f,
+                    radius: 0.8f,
+                    stopRadius: 0.6f,
+                    separationRadius: 2.0f,
+                    obstacleLookAhead: 4.0f,
+                    maximumSlopeDegrees: 45.0f,
+                    heightOffset: 0.9f),
+            VisualScale = new Vector3(1.4f, 1.8f, 1.4f),
+            VisualId = 212,
+            TargetClass = TargetClass.Infantry,
+            MaximumHealth = 40.0,
+            ArmorProfileId = ArmorIds.Infantry,
+            VisualSensorRangeMeters = 100.0f,
+            FuelCapacity = 8.0,
+            AmmunitionCapacity = 1.0,
+            FuelConsumptionPerMeter = 0.004,
+            InitialFuelFraction = 0.5,
+            InitialAmmunitionFraction = 0.0,
+            TargetPriority = 0
+        };
+
     private static UnitDefinition CreateScoutVehicle() =>
         new()
         {
@@ -370,6 +666,54 @@ public static class DirectorateContent
             InitialAmmunitionFraction = 0.5,
             SupplyPriority = BattlefieldSupplyPriority.High,
             TargetPriority = 55
+        };
+
+    private static UnitDefinition CreateInfantryFightingVehicle() =>
+        new()
+        {
+            Id = UnitIds.InfantryFightingVehicle,
+            Faction = FactionId,
+            Key = "directorate.unit.infantry_fighting_vehicle",
+            DisplayName = "Infantry Fighting Vehicle",
+            RequiredProductionCapability = UnitProductionCapability.Vehicle,
+            ProductionTicks = 180,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 154.0),
+                new UnitResourceCost(ResourceIds.Electronics, 46.0),
+                new UnitResourceCost(ResourceIds.Fuel, 90.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 90.0)
+            ],
+            MovementClass = NavigationMovementClass.Tracked,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 13.5f,
+                    acceleration: 6.0f,
+                    deceleration: 9.0f,
+                    turnRateRadiansPerSecond: 1.9f,
+                    radius: 2.2f,
+                    stopRadius: 1.1f,
+                    separationRadius: 6.0f,
+                    obstacleLookAhead: 10.0f,
+                    maximumSlopeDegrees: 35.0f,
+                    heightOffset: 1.45f),
+            VisualScale = new Vector3(3.6f, 2.9f, 6.8f),
+            VisualId = 211,
+            TargetClass = TargetClass.ArmoredVehicle,
+            MaximumHealth = 340.0,
+            ArmorProfileId = ArmorIds.InfantryFightingVehicle,
+            WeaponId = WeaponIds.InfantryAutocannon,
+            VisualSensorRangeMeters = 230.0f,
+            FuelCapacity = 140.0,
+            AmmunitionCapacity = 180.0,
+            SmokeCharges = 2,
+            PassengerCapacity = 2,
+            ReplacementStock = [new UnitResourceCost(ResourceIds.Steel, 24.0), new UnitResourceCost(ResourceIds.Electronics, 6.0)],
+            FuelConsumptionPerMeter = 0.075,
+            InitialFuelFraction = 0.6,
+            InitialAmmunitionFraction = 0.5,
+            SupplyPriority = BattlefieldSupplyPriority.High,
+            TargetPriority = 70
         };
 
     private static UnitDefinition CreateMainBattleTank() =>
