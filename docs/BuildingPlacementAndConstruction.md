@@ -55,7 +55,9 @@ The initial construction slice supports:
 - Supply Depot;
 - Barracks;
 - Vehicle Factory;
-- Radar.
+- Radar;
+- Helipad;
+- Field Helipad.
 
 Building definitions are data-driven and use stable `BuildingId` values rather than CLR type names.
 
@@ -90,6 +92,8 @@ The current durability values are shared by normal construction and starting bui
 | Barbed Wire | 60 | 0 |
 | Tank Traps | 600 | 0 |
 | Minefield | 40 | 0 |
+| Helipad | 800 | 0 |
+| Field Helipad | 450 | 0 |
 
 All current definitions leave `ArmorProfileId` unspecified and retain the existing unarmored damage resolution. A content definition can declare an armor profile without changing the construction or damage pipeline.
 
@@ -354,6 +358,19 @@ The critical invariants are:
 - completion consumes costs once;
 - capability activation occurs once;
 - construction remains runnable without graphics, audio, UI, or a window.
+
+## Landing pads
+
+Both need the research `Rotor Flight` in a powered Radar. Before that, the build menu shows them with `TECH REQUIRED`, the tooltip names the research, and Enter opens the technology list.
+
+| Building | Cost | Build time | Power | Stock | Effect |
+| --- | --- | --- | ---: | ---: | --- |
+| Helipad, 26 m × 26 m | 260 Steel, 110 Electronics | 10 s | 25 | 4,000 | Produces helicopters. One place to land, refuel and rearm. |
+| Field Helipad, 26 m × 26 m | 130 Steel, 55 Electronics | 7 s | 10 | 1,500 | One place to land, refuel and rearm. |
+
+A Helipad stands in the own building areas. A Field Helipad can also stand within 60 m of an own armed unit. Both builds go on by themselves, without a builder. Trucks use the loading dock on one side. Another building about 5 m next to a pad can block that lane, as with every other loading dock.
+
+What happens on a pad is in [Helicopters and landing pads](AirMovement.md#helicopters-and-landing-pads).
 
 ## Field defences
 

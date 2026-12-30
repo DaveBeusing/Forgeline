@@ -33711,6 +33711,13 @@
       "dynamicLabelRequired": true
     },
     {
+      "domain": "TechnologyId",
+      "member": "6",
+      "role": "building_role.factory",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
       "domain": "PauseMenuCommand",
       "member": "RetryPractice",
       "role": "utility.play",
