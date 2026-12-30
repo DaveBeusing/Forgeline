@@ -66,20 +66,50 @@ Settings retain particles.quality and FORGELINE_PARTICLE_QUALITY; profile change
 
 ## Lasting ground marks
 
-Craters and burnt ground stay for the whole match. `GroundMarkField` stores them per 256 m terrain chunk; vehicle tracks and hit marks on units stay in DecalPool.
+Craters, burnt ground and the things that lie around after a fight stay for the whole match. `BattleTraces` in the game remembers them for every side in a `GroundMarkField` with chunks of 256 m; vehicle tracks and hit marks on units stay in DecalPool.
 
-| Event that the player sees | Mark |
+| Event | Mark |
 | --- | --- |
-| Artillery impact | crater, 5 m radius |
-| Tank gun impact | scorch mark, 2.2 m radius |
-| Vehicle wreck | burnt ground, 5.5 m radius |
-| Building wreck | burnt ground, 6 to 16 m radius by building size |
+| Artillery shell | crater, 5 m radius |
+| Missile or attack drone that misses its target | crater, 3.3 m radius |
+| Mortar shell | crater, 2.2 m radius |
+| Tank gun, missile that hits | scorch mark, 2.2 m radius |
+| Hand grenade | scorch mark, 1.3 m radius |
+| Lost vehicle | burnt ground, 6.5 m radius, and parts of the vehicle beside it |
+| Lost drone | burnt ground, 2.5 m radius |
+| Lost building | burnt ground, 6 to 16 m radius by building size |
+| Lost squad | helmets, a pack, a rifle and bandages |
+| 30 shots of soldiers in a square of 16 m | cartridge cases, or empty crates behind machine guns, missiles and mortars; at most three times per square |
 
-A chunk holds at most 64 marks and a match at most 1,024 chunks, so storage cannot exceed about 2.4 MB. A hit close to an existing mark of the same kind merges into it: the mark grows by 6%, up to 1.6 times the radius of the hit, and gets a little darker. In a full chunk a new mark replaces the smallest and faintest one, and the oldest of equal ones. Snapshots share the immutable chunk arrays; only a changed chunk is copied.
+**Limits:** a chunk holds at most 64 marks, at most 12 of them things that lie around, and a match at most 1,024 chunks. A hit close to an existing mark of the same kind merges into it: the mark grows by 6%, up to 1.6 times the radius of the hit, and gets a little darker. Two craters of similar size that touch become one mark with two bowls. In a full chunk a new mark replaces the smallest and faintest one, and the oldest of equal ones. Snapshots share the immutable chunk arrays; only a changed chunk is copied.
 
-Marks are created only for events at a place that the viewer currently sees. They then stay visible after sight is lost, like terrain that the player remembers. They do not change terrain height, movement, cover, selection or simulation state. They are not saved: a loaded match starts with clean ground, because old marks would otherwise need to be stored per player in the save.
+**What a side knows:** a side gets a mark when it sees the place at that moment. All others wait, at most 512 of them, until somebody looks there. Marks then stay visible after sight is lost.
 
-The renderer draws marks in the existing particle draw, before all clouds. The pixel shader projects each mark onto the opaque depth, so it follows uneven ground and leaves units standing in a crater clean. Craters get a bowl, a rim and a thrown-out edge, shaded by the scene light. Soil color comes from the terrain material below. The mark blends over the lit ground, so shadows that fall into it stay visible but lose some strength.
+**Saves:** the marks belong to the state of the match (`world.battle_traces.v1`), so a loaded match shows the same ground. They do not change terrain height, movement, cover or selection. The cover that a crater gives comes from [derived cover](CoverAndVisualOcclusion.md).
+
+**Shapes of craters:** there are eight, turned by their place. They differ in the height of the wall, the depth, the outline and the rays of thrown earth, which reach 1.5 times as far as the crater. A new crater takes a shape that no crater within 24 m has. The middle is burnt dark. Where the ground lies less than 1.2 m above the next water, water stands in the bowl. Grass is gone in the inner 60% of a crater and in the inner 85% of burnt ground.
+
+**Things that lie around:** `BattleLitter` draws them as small models, the nearest 96 within 400 m of the place that the camera looks at. `build/Author-BattleLitter.py` builds the four models.
+
+## Wrecks
+
+A wreck goes through three phases, counted from the tick in which the unit was lost, so they continue after a save is loaded.
+
+| Phase | Time | Look |
+| --- | --- | --- |
+| Burning | 30 s | black, flames and heavy smoke |
+| Smouldering | to 150 s | dark grey, heavy smoke up to 90 s and then light smoke |
+| Cold | after that | rust and pale ash, no smoke |
+
+Vehicles with a turret have several wrecks: a burnt-out shell, one with open hatches and one whose turret lies beside it. Tracked vehicles also have one that has lost a track. Which one appears depends on the unit that was lost. `build/Author-VehicleWrecks.py` builds them from the parts of the intact vehicles; run it again after a kit of a vehicle has changed. Wrecks that belong to a map keep the shell.
+
+![Before and after a barrage](evidence/battle-traces/before-after.jpg)
+
+![The three phases of a wreck](evidence/battle-traces/wreck-phases.jpg)
+
+## Drawing marks
+
+The renderer draws marks in the existing particle draw, before all clouds. The pixel shader projects each mark onto the opaque depth, so it follows uneven ground and leaves units standing in a crater clean. Craters get a bowl, a wall and thrown earth, shaded by the scene light. Soil color comes from the terrain material below. The mark blends over the lit ground, so shadows that fall into it stay visible but lose some strength.
 
 | | Low | Medium | High |
 | --- | ---: | ---: | ---: |

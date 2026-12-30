@@ -59,6 +59,81 @@ public sealed class GroundMarkTests
     }
 
     [Fact]
+    public void TwoCratersThatTouchGrowTogetherAndOthersStayApart()
+    {
+        var field = new GroundMarkField();
+        field.Add(Crater(100, 100));
+        field.Add(Crater(105, 100));
+        GroundMark both = Assert.Single(Assert.Single(field.Capture().Chunks).Marks.ToArray());
+        Assert.True(both.IsDouble);
+        Assert.Equal((new Vector3(102.5f, 0, 100), new Vector2(2.5f, 0), 5f), (both.Position, both.Twin, both.RadiusMeters));
+        // A third hit on one of the bowls stays there, one beside them is a crater of its own.
+        field.Add(Crater(104.5f, 101));
+        Assert.Single(field.Capture().Chunks[0].Marks.ToArray());
+        field.Add(Crater(102, 109));
+        field.Add(Crater(112, 100, radius: 2));
+        Assert.Equal(3, field.Capture().Count);
+
+        Span<GroundMark> near = stackalloc GroundMark[8];
+        // Wheels feel two bowls and not one between them.
+        Assert.Equal(2, field.FindCraters(new(102.5f, 100), .1f, near));
+        Assert.Equal([100f, 105f], new[] { near[0].Position.X, near[1].Position.X }.Order());
+    }
+
+    [Fact]
+    public void NeighborsDoNotRepeatTheirShape()
+    {
+        var field = new GroundMarkField();
+        for (int i = 0; i < 20; i++) field.Add(Crater(20 + i % 5 * 12, 20 + i / 5 * 12) with { Variant = 3 });
+        GroundMark[] marks = field.Capture().Chunks[0].Marks.ToArray();
+        Assert.Equal(20, marks.Length);
+        Assert.InRange(marks.Select(static mark => mark.Variant).Distinct().Count(), 4, GroundMark.CraterVariants);
+        foreach (GroundMark mark in marks)
+            Assert.InRange(marks.Count(other => other.Variant == mark.Variant && Vector3.Distance(other.Position, mark.Position) is > 0 and < 13), 0, 1);
+        // The picture gets the shape, the water and the distance of the bowls in one number.
+        Assert.Equal(3 + 8 * 7 + 64 * 8, GroundMarkSubmission.CraterLook(3, 1, .25f));
+    }
+
+    [Fact]
+    public void ThingsLyingAroundNeverPushOutCraters()
+    {
+        var field = new GroundMarkField();
+        for (int i = 0; i < 40; i++) field.Add(Crater(5 + i % 8 * 24, 5 + i / 8 * 24));
+        for (int i = 0; i < 60; i++) field.Add(new(GroundMarkKind.Litter, new(200 + i % 8 * 6, 0, 10 + i / 8 * 6), Vector3.UnitY, 2, .5f));
+        GroundMark[] marks = field.Capture().Chunks[0].Marks.ToArray();
+        Assert.Equal(GroundMarkField.MaximumLitterPerChunk, marks.Count(static mark => mark.Kind == GroundMarkKind.Litter));
+        Assert.Equal(40, marks.Count(static mark => mark.Kind == GroundMarkKind.Crater));
+        // The oldest things go first.
+        Assert.DoesNotContain(marks, static mark => mark.Position == new Vector3(200, 0, 10));
+    }
+
+    [Fact]
+    public void LitterIsShownAsAFixedNumberOfModelsAroundTheCamera()
+    {
+        var field = new GroundMarkField();
+        for (int i = 0; i < 400; i++)
+            field.Add(new(GroundMarkKind.Litter, new(i % 20 * 50, 3, i / 20 * 50), Vector3.Normalize(new(.2f, 1, 0)), 2, .5f) { Variant = (byte)(i % GroundMark.LitterVariants) });
+        var litter = new BattleLitter();
+        GroundMarkSnapshot marks = field.Capture();
+        litter.Prepare(marks, new(500, 0, 500));
+        RenderInstance[] parts = litter.Parts;
+        Assert.InRange(parts.Length, 40, BattleLitter.MaximumParts);
+        Assert.Equal(parts.Length, parts.Select(static part => part.Entity).Distinct().Count());
+        Assert.All(parts, static part => Assert.InRange(Vector3.Distance(part.Transform.Position, new(496, 3, 496)), 0, BattleLitter.ReachMeters));
+        Assert.Equal(GroundMark.LitterVariants, parts.Select(static part => part.Decoration.MeshAssetId).Distinct().Count());
+        // It lies along the slope.
+        Assert.All(parts, static part => Assert.True(Vector3.Dot(Vector3.Transform(Vector3.UnitY, part.Transform.Rotation), Vector3.Normalize(new(.2f, 1, 0))) > .999f));
+        litter.Prepare(marks, new(505, 0, 505));
+        Assert.Same(parts, litter.Parts);
+        litter.Prepare(GroundMarkSnapshot.Empty, new(505, 0, 505));
+        Assert.Empty(litter.Parts);
+        // Craters and burnt ground are painted, things are not.
+        var submission = new GroundMarkSubmission(128, 1, null);
+        submission.Prepare(marks, new RtsCamera(new() { InitialTarget = new(500, 0, 500), InitialDistance = 150 }), 640, 360);
+        Assert.Equal(0, submission.Marks.Length);
+    }
+
+    [Fact]
     public void FullChunkDropsTheWeakestMarkAndKeepsItsSize()
     {
         var field = new GroundMarkField();

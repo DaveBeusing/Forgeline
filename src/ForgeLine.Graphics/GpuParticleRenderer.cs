@@ -19,10 +19,11 @@ public readonly record struct GraphicsParticle(Vector4 OriginAge, Vector4 Veloci
 
     internal void Validate()
     {
-        float maximumRadius = Shape.Z switch { 13 => 64, >= ParticlePicture.SheetKind => 28, _ => 16 };
+        // A crater draws the earth around it too, and its second number holds its shape instead of a speed.
+        float maximumRadius = Shape.Z switch { 13 => 64, 9 => 48, >= ParticlePicture.SheetKind => 28, _ => 16 };
         if (!Finite(OriginAge) || OriginAge.W < 0 || !Finite(VelocityLife) || VelocityLife.W is < .05f or > 15 ||
             !Finite(Color) || Color.W is < 0 or > 1 and < 2 or > 3 + MostLayers * LayerSteps || Color.X < 0 || Color.Y < 0 || Color.Z < 0 ||
-            !Finite(Shape) || Shape.X <= 0 || Shape.X > maximumRadius || MathF.Abs(Shape.Y) > 20 ||
+            !Finite(Shape) || Shape.X <= 0 || Shape.X > maximumRadius || MathF.Abs(Shape.Y) > (Shape.Z == 9 ? 2_047 : 20) ||
             Shape.Z is < 0 or > 14 && !ParticlePicture.TryRead(Shape.Z, out _))
             throw new ArgumentException("Particle initial conditions must be finite and bounded.");
     }
