@@ -68,7 +68,7 @@ internal sealed class BattlefieldStatusOverlay
             float size = (strategic ? 7 : 9) * scale;
             var bounds = new HudRect(position.X - size, position.Y - size, size * 2, size * 2);
             if (bounds.X < clip.X || bounds.Right > clip.Right || bounds.Y < clip.Y || bounds.Bottom > clip.Bottom) continue;
-            string label = labels > 0 ? Label(unit) : string.Empty;
+            string label = labels > 0 && Label(unit) is { Length: > 0 } status ? HudText.Say(status) : string.Empty;
             var occupied = label.Length > 0
                 ? new HudRect(bounds.X, bounds.Y, MathF.Min(LabelWidth(label, scale), clip.Right - bounds.X), 38 * scale)
                 : bounds;

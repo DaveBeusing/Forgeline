@@ -128,7 +128,7 @@ geometry remains an independent bootstrap/debug path. [Domain cards, operations 
 | --- | --- | --- |
 | Selection outlines, drag box, orders and targeting | `RtsInformationOverlayRenderer`, `TacticalFootprint` and interaction owners; actual extents, rotation, camera and copied intent | projected corner/target/move art; terrain-sampled oriented group outlines and drag geometry retained |
 | Build placement footprint and valid/invalid preview | Client placement controller and presentation world overlays; actual placement footprint | retain authoritative validity and dynamic geometry; tactical migration |
-| Native pointer | Windows platform / `TacticalCursorSet` | single native pointer, eleven roles, four sizes with authored hotspots; OS ownership restored on exit |
+| Native pointer | Windows platform / `TacticalCursorSet` | single native pointer, thirteen roles, four sizes with authored hotspots; OS ownership restored on exit |
 | Debug primitives, development overlays | `DebugDrawRenderer`, `DebugOverlayState`; debug projection/layout | retain asset-independent diagnostics |
 | Early bootstrap and native fatal/startup failure | `ForgeLine.Platform.Windows/WindowsBootstrapSurface`, Client bootstrap/failure owners | retain independent native rendering; no required production art |
 | Studio/product identity | existing embedded marks and wordmark | retain approved branding; no reference insignia replacement |

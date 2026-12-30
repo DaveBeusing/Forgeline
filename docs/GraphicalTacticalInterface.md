@@ -18,7 +18,7 @@ Health and supply facts require the current experience tick, a matching entity, 
 
 ## One native cursor
 
-`TacticalCursorSet` validates all eleven supported roles and four sizes against compiled atlas metadata, copies atlas RGBA regions during session preparation, and passes `WindowCursorImage` values across the platform boundary. The player never parses authoring JSON or SVG. Choose 24/32/48/64 pixels from effective DPI and user scale, capped at the largest authored variant; 16-pixel inspection artwork stays unavailable.
+`TacticalCursorSet` validates all thirteen supported roles and four sizes against compiled atlas metadata, copies atlas RGBA regions during session preparation, and passes `WindowCursorImage` values across the platform boundary. The player never parses authoring JSON or SVG. Choose 24/32/48/64 pixels from effective DPI and user scale, capped at the largest authored variant; 16-pixel inspection artwork stays unavailable.
 
 `WindowCursorImage` validates dimensions/hotspots, converts straight RGBA into bottom-up premultiplied BGRA and an AND mask. Windows owns the resulting cursor handles. Client-area `WM_SETCURSOR` installs the selected handle; window-class/nonclient ownership remains Windows. Focus loss restores the system arrow. Menu/pause/HUD ownership clears the tactical cursor. DPI and window transitions choose the prepared variant on the next platform update. No `ShowCursor`, simulated pointer movement, coordinate offset or software cursor is introduced. A bounded 44-handle cache avoids recreating active variants; session exit clears it, including after the native window has closed.
 
@@ -30,7 +30,7 @@ Terrain, fog/explored hatching, camera footprint, green drag selection, terrain-
 
 The information owner prepares one 1,024-quad Core batch and one 4,096-quad Icons batch, each with four frame buffers. Whole-HUD preparation is 13 batches / 52 buffers / 8,749,056 reserved upload bytes, compared with the preceding 12 / 48 / 5,603,328. The increase is bounded recording capacity, not texture residency. Seven shared atlas pages remain 28 MiB; the font remains a separate shared page. Atlas uploads are shared and stable across repeated updates. Saturation is exposed by existing dropped-quad diagnostics, never by unbounded growth or per-unit textures. The native thousand-unit contract checks repeated updates without extra texture uploads or growth in prepared skin buffers, and with no dropped quads.
 
-The cursor set retains 352,000 bytes of authored RGBA pixel arrays plus object overhead; Windows handles are created on first use and released per session. This is not a driver-memory measurement. See [qualification](GraphicalTacticalInterfaceQualification.md) for source-bound tests, captures, draw/upload measurements, package identity and remaining human/CI acceptance.
+The cursor set retains 416,000 bytes of authored RGBA pixel arrays plus object overhead; Windows handles are created on first use and released per session. This is not a driver-memory measurement. See [qualification](GraphicalTacticalInterfaceQualification.md) for source-bound tests, captures, draw/upload measurements, package identity and remaining human/CI acceptance.
 
 ## Animated tactical minimap
 

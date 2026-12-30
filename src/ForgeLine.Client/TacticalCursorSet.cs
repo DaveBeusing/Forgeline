@@ -7,9 +7,10 @@ namespace ForgeLine.Client;
 /// <summary>Prepared runtime atlas pixels; no authoring catalog or frame-time asset reads.</summary>
 internal sealed class TacticalCursorSet : IDisposable
 {
-    private static readonly string[] Roles = ["default", "select", "move", "attack", "attack_move", "build", "repair", "supply", "invalid", "pan", "drag_select"];
-    private static readonly int[] Sizes = [24, 32, 48, 64];
-    private readonly WindowCursorImage[,] _images = new WindowCursorImage[11, 4];
+    /// <summary>One pointer for every <see cref="RtsCursorKind"/>, drawn by build/Author-MapSymbols.py.</summary>
+    internal static readonly string[] Roles = ["default", "select", "move", "attack", "attack_move", "build", "repair", "supply", "invalid", "pan", "drag_select", "enter", "area_fire"];
+    internal static readonly int[] Sizes = [24, 32, 48, 64];
+    private readonly WindowCursorImage[,] _images = new WindowCursorImage[Roles.Length, 4];
     private readonly IWindow _window;
     internal TacticalCursorSet(IWindow window, RuntimeAssetCatalog catalog)
     {
@@ -18,7 +19,7 @@ internal sealed class TacticalCursorSet : IDisposable
         var pages = new Dictionary<int, RuntimeTextureData>();
         for (int role = 0; role < Roles.Length; role++) for (int size = 0; size < Sizes.Length; size++)
         {
-            string id = $"ui.artwork.directorate.cursor.{Roles[role]}.p{Sizes[size]}";
+            string id = $"ui.symbol.directorate.cursor_{Roles[role]}.p{Sizes[size]}";
             var sprite = data.Sprites.SingleOrDefault(s => s.Id == id)
                 ?? throw new InvalidDataException($"Required native cursor '{id}' is missing. Reinstall the complete player.");
             if (sprite.Width != Sizes[size] || sprite.Height != Sizes[size] || sprite.HotspotX < 0 || sprite.HotspotY < 0)

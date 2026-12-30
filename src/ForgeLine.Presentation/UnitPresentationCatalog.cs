@@ -47,6 +47,9 @@ public sealed record UnitPresentationDefinition(
     /// <summary>The icon of its role in lists, on the map and above the unit.</summary>
     public required RtsUiIcon Icon { get; init; }
 
+    /// <summary>The sign of the type on the map. Without it the unit carries the sign of its branch.</summary>
+    public RtsUiIcon? Symbol { get; init; }
+
     /// <summary>At most six letters for narrow places.</summary>
     public required string ShortName { get; init; }
 

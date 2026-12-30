@@ -98,11 +98,11 @@ public sealed class EarlyGameGuidanceController
             _cachedHelp = help;
             _cachedConfirmed = confirmed;
             _cachedKey = step.Key; _cachedBindings = bindings; _cachedLayout = layout;
-            _binding = bindings.Prompt(step.Action) + " " + step.Action.ToString().ToUpperInvariant() + " / " +
-                bindings.Prompt(GameplayAction.Activate) + " ACTIVATE / " + bindings.Prompt(GameplayAction.NextItem) + " NEXT ITEM / " +
-                bindings.Prompt(GameplayAction.SecondarySetting) + " THRESHOLD / " + bindings.Prompt(GameplayAction.PrimarySetting) + " PRIORITY / " +
-                bindings.Prompt(GameplayAction.Decrease) + " - / " + bindings.Prompt(GameplayAction.Increase) + " +";
-            _pages = GuidanceCardLayout.Pages((confirmed ? "Already confirmed: use this explanation as a reference; no repeat action is required. " : "") + step.Context + (help.Length > 0 ? " CURRENT SELECTION HELP: " + help : "") + " CONTROLS: " + _binding, layout);
+            _binding = $"{bindings.Prompt(step.Action)} {HudText.Get(step.Action.ToString())}, {bindings.Prompt(GameplayAction.Activate)} {HudText.Get("Guide.Activate")}, " +
+                $"{bindings.Prompt(GameplayAction.NextItem)} {HudText.Get("Guide.NextItem")}, {bindings.Prompt(GameplayAction.SecondarySetting)} {HudText.Get("Guide.Threshold")}, " +
+                $"{bindings.Prompt(GameplayAction.PrimarySetting)} {HudText.Get("Guide.Priority")}, {bindings.Prompt(GameplayAction.Decrease)} -, {bindings.Prompt(GameplayAction.Increase)} +";
+            _pages = GuidanceCardLayout.Pages((confirmed ? HudText.Get("Guide.Known") + " " : "") + step.Context +
+                (help.Length > 0 ? $" {HudText.Get("Guide.Help")} {HudText.Say(help)}." : "") + $" {HudText.Get("Guide.Keys")} {_binding}", layout);
         }
         _page = Math.Clamp(_page, 0, Math.Max(0, _pages.Count - 1));
         return new(true, step.Objective, _pages.Count > 0 ? _pages[_page] : "", _binding,
@@ -129,11 +129,10 @@ public sealed class EarlyGameGuidanceController
         if(_cachedKey!=key||_cachedHelp!=status||_cachedConfirmed!=confirmed||_cachedLayout!=layout||!ReferenceEquals(_cachedBindings,bindings))
         {
             _cachedKey=key;_cachedHelp=status;_cachedConfirmed=confirmed;_cachedLayout=layout;_cachedBindings=bindings;
-            _binding=bindings.Prompt(GameplayAction.Activate)+" READ / "+bindings.Prompt(GameplayAction.NextItem)+" GUIDE FOCUS / ESC PAUSE";
-            _pages=GuidanceCardLayout.Pages(lesson.Title+". "+goal.Hint+" "+goal.Explanation+
-                (confirmed?" CONFIRMED BY COMPLETED SIMULATION OUTCOME.":"")+
-                (practice.Status==PracticeStatus.Failed?" FAILURE: "+practice.Failure:"")+" "+_binding+
-                " Reading or deferring hints never completes an objective. Pause offers Retry Practice and Skip Practice / Menu.",layout);
+            _binding=$"{bindings.Prompt(GameplayAction.Activate)} {HudText.Get("Guide.Read")}, {bindings.Prompt(GameplayAction.NextItem)} {HudText.Get("Guide.Focus")}, {HudText.Get("Guide.Pause")}";
+            _pages=GuidanceCardLayout.Pages((confirmed?HudText.Get("Guide.Done")+" ":"")+HudText.Get("Practice."+goal.Goal)+
+                (practice.Status==PracticeStatus.Failed?$" {HudText.Get("Guide.Failed")} {HudText.Get(practice.Failure)}":"")+
+                $" {HudText.Get("Guide.Lesson")} {HudText.Get("Guide.Keys")} {_binding}",layout);
         }
         _page=Math.Clamp(_page,0,Math.Max(0,_pages.Count-1));
         string next=practice.Status==PracticeStatus.Complete?"PRACTICE COMPLETE / ESC MENU OR RETRY":

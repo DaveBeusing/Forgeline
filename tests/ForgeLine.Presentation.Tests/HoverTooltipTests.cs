@@ -33,10 +33,11 @@ public sealed class HoverTooltipTests
         var view = new HoverTooltipView(Session, default, default, new(800, 450), true, 1600, 900, 1,
             panel.Mode, (int)PlayerActionDockControlKind.Item, hovered);
         var content = Assert.IsType<HoverTooltipContent>(HoverTooltipResolver.Resolve(snapshot, view, panel));
-        Assert.Equal(showsDraft, content.Requirement.Contains("DRAFT MIN 75 / MAX 175", StringComparison.Ordinal));
+        string Field(string label) => content.Fields!.FirstOrDefault(field => field.Label == label).Value ?? "";
+        Assert.Equal(showsDraft ? "75 / 175" : "", Field("Tip.Draft"));
         Assert.Equal(showsDraft, content.Requirement.Contains("STEEL DRAFT", StringComparison.Ordinal));
-        Assert.Contains(showsDraft ? "CORE STOCK 40" : "CORE STOCK 5", content.Requirement);
-        Assert.Contains(showsDraft ? "SAVED MIN 50" : "SAVED MIN 10", content.Requirement);
+        Assert.Equal(showsDraft ? "40" : "5", Field("Tip.Here"));
+        Assert.Equal(showsDraft ? "50 / 100" : "10 / 20", Field("Tip.Limits"));
     }
 
     [Fact]

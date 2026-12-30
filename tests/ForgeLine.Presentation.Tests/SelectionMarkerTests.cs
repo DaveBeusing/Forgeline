@@ -102,7 +102,29 @@ public sealed class SelectionMarkerTests
         Assert.Equal(24, draw.Lines.Length);
         draw.Clear();
         RtsWorldMarkerVisualization.DrawTarget(draw, Vector3.Zero, true, Vector4.One, Vector4.One);
-        Assert.Equal(22, draw.Lines.Length);
+        // Four corners in the style of the selection frame and a small cross.
+        Assert.Equal(10, draw.Lines.Length);
+    }
+
+    [Theory]
+    [InlineData(0.86f, 0.89f, 0.93f)] // snow
+    [InlineData(0.72f, 0.62f, 0.45f)] // sand
+    [InlineData(0.36f, 0.40f, 0.24f)] // grass
+    [InlineData(0.30f, 0.30f, 0.31f)] // asphalt
+    [InlineData(0.07f, 0.07f, 0.10f)] // dusk
+    [InlineData(1f, 1f, 1f)]
+    [InlineData(0f, 0f, 0f)]
+    public void EveryMarkStandsOutFromItsDarkEdgeOnEveryGround(float r, float g, float b)
+    {
+        Vector4 edge = RtsSelectionVisualStyle.Edge;
+        Vector3 rim = Vector3.Lerp(new(r, g, b), new(edge.X, edge.Y, edge.Z), edge.W);
+        foreach (Vector4 mark in new[] { RtsSelectionVisualStyle.Selected, RtsSelectionVisualStyle.Hovered, RtsSelectionVisualStyle.ForeignHover,
+            RtsSelectionVisualStyle.Queued, RtsSelectionVisualStyle.Blocked, ForgeLineUiPalette.TextPrimary, ForgeLineUiPalette.Ready,
+            ForgeLineUiPalette.Enemy, ForgeLineUiPalette.Unknown, ForgeLineUiPalette.Warning, ForgeLineUiPalette.Critical })
+            Assert.True((Light(new(mark.X, mark.Y, mark.Z)) + .05f) / (Light(rim) + .05f) >= 3, $"{mark} on {rim}");
+
+        static float Light(Vector3 color) => Vector3.Dot(new(.2126f, .7152f, .0722f), new(Linear(color.X), Linear(color.Y), Linear(color.Z)));
+        static float Linear(float value) => value <= .04045f ? value / 12.92f : MathF.Pow((value + .055f) / 1.055f, 2.4f);
     }
 
     private static RenderInstance Instance(ControllableEntityCategory category, Vector3 scale) =>
