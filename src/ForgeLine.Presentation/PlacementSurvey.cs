@@ -52,8 +52,8 @@ public static class PlacementSurvey
         // The two sides that face the camera are measured, so the building never hides the numbers.
         bool west = camera.Position.X < middle.X, north = camera.Position.Z < middle.Z;
         float z = north ? reserved.Minimum.Z - gap : reserved.Maximum.Z + gap, x = west ? reserved.Minimum.X - gap : reserved.Maximum.X + gap;
-        Measure(new(body.Minimum.X, ground, z), new(body.Maximum.X, ground, z), Vector3.UnitZ);
-        Measure(new(x, ground, body.Minimum.Z), new(x, ground, body.Maximum.Z), Vector3.UnitX);
+        Measure(new(body.Minimum.X, ground, z), new(body.Maximum.X, ground, z), Vector3.UnitZ, north ? -1 : 1);
+        Measure(new(x, ground, body.Minimum.Z), new(x, ground, body.Maximum.Z), Vector3.UnitX, west ? -1 : 1);
 
         // A building with a loading lane has its own gates there.
         if (preview.LoadingCorridor is null && capabilities != BuildingCapability.None)
@@ -89,12 +89,12 @@ public static class PlacementSurvey
             return point with { Y = (terrain.TrySampleHeight(point.X, point.Z, out float height) ? height : point.Y) + .4f };
         }
 
-        void Measure(Vector3 from, Vector3 to, Vector3 tick)
+        void Measure(Vector3 from, Vector3 to, Vector3 tick, float outside)
         {
             draw.Line(from, to, ink);
             draw.Line(from - tick * unit * .5f, from + tick * unit * .5f, ink);
             draw.Line(to - tick * unit * .5f, to + tick * unit * .5f, ink);
-            draw.Label((from + to) / 2, string.Create(HudText.Numbers, $"{Vector3.Distance(from, to):0.#} m"), ink);
+            draw.Label((from + to) / 2 + tick * (outside * unit * 3), string.Create(HudText.Numbers, $"{Vector3.Distance(from, to):0.#} m"), ink);
         }
     }
 }

@@ -1507,4 +1507,160 @@
   <data name="OUT" xml:space="preserve"><value>Out</value></data>
   <data name="IN / OUT" xml:space="preserve"><value>In or out</value></data>
   <data name="SECTOR CONTESTED" xml:space="preserve"><value>Sector contested</value></data>
+  <data name="UNDERSTAND YOUR STARTING BASE" xml:space="preserve"><value>Your base at the start</value></data>
+  <data name="Guide.starting-base" xml:space="preserve"><value>Your Command Core holds the material for the first buildings. It also supplies units that stand near it. Two Cargo Trucks are ready and drive deliveries on their own. Select the core and see what is in stock. A new factory is built from this stock, but its own store is empty at first. You can build and give orders at any time, whether you read these cards or not.</value></data>
+  <data name="ESTABLISH POWER" xml:space="preserve"><value>Get power</value></data>
+  <data name="Guide.power" xml:space="preserve"><value>Factories only work with power. Open Build, choose the Power Plant and click a free place. Wait until it is finished. The bar at the top shows how much power you make and how much you use. Each new factory needs more, so build the next plant in time. This goal is reached when your plant makes power.</value></data>
+  <data name="EXTRACT FERROUS ORE" xml:space="preserve"><value>Mine iron ore</value></data>
+  <data name="Guide.ore-extraction" xml:space="preserve"><value>Steel is made from Ferrous Ore. Open Build, choose the Extractor and place it on a deposit of Ferrous Ore. It needs power and it stops when its own store is full. A deposit is not endless. This goal is reached when your extractor has mined its first ore.</value></data>
+  <data name="BUILD YOUR SMELTER" xml:space="preserve"><value>Build a smelter</value></data>
+  <data name="Guide.smelter" xml:space="preserve"><value>The Smelter turns ore into steel. Place it so that trucks can drive up to its loading bay and away again. The line to the road shows how far deliveries have to go. This goal is reached when the smelter is finished.</value></data>
+  <data name="SUPPLY YOUR SMELTER" xml:space="preserve"><value>Order ore for the smelter</value></data>
+  <data name="Guide.smelter-policy" xml:space="preserve"><value>The smelter can only use ore that lies in its own store. Select it, open Transport and choose the card for steel. Prepare the material and then use these limits. From now on trucks bring ore whenever the stock falls below the lower limit. This goal is reached when the limits are set.</value></data>
+  <data name="FOLLOW THE ORE DELIVERY" xml:space="preserve"><value>Follow the ore</value></data>
+  <data name="Guide.ore-delivery" xml:space="preserve"><value>An order for ore is not yet ore in the store. Select a Cargo Truck to see what it carries, where it drives and how much fuel it has. At the loading bay trucks wait in line, that is normal. If nothing comes, the page Facilities names the reason: no truck, no stock or no way. This goal is reached when the first ore is unloaded at your smelter.</value></data>
+  <data name="PRODUCE STEEL AUTOMATICALLY" xml:space="preserve"><value>Make steel</value></data>
+  <data name="Guide.steel" xml:space="preserve"><value>With ore and power the smelter works on its own, you do not have to order anything. If it stands still, select it and read the reason: no material, no power or a full store. This goal is reached with the first finished steel.</value></data>
+  <data name="BUILD VEHICLE FACTORY" xml:space="preserve"><value>Build a vehicle factory</value></data>
+  <data name="Guide.factory" xml:space="preserve"><value>The Vehicle Factory builds your vehicles. Leave room in front of it for deliveries and for new vehicles that drive out. Its own store is empty at first, so order material for it before you order vehicles. This goal is reached when the factory is finished.</value></data>
+  <data name="PREPARE VEHICLE INPUTS" xml:space="preserve"><value>Order material for vehicles</value></data>
+  <data name="Guide.factory-inputs" xml:space="preserve"><value>Select the Vehicle Factory, open Transport and choose the card for the Scout Vehicle. It shows what one vehicle needs. Choose for how many vehicles you want material, prepare it and use the limits for each material. The lower limit starts a delivery and the target ends it. This goal is reached when the material for a scout is there.</value></data>
+  <data name="PRODUCE A SCOUT VEHICLE" xml:space="preserve"><value>Build a scout</value></data>
+  <data name="Guide.scout" xml:space="preserve"><value>Select the factory, open Units, choose the Scout Vehicle and order it. The card shows its cost, the time and what is still missing. This goal is reached when the scout drives out of your factory.</value></data>
+  <data name="CONNECT BASE PRODUCTION" xml:space="preserve"><value>Connect buildings with conveyors</value></data>
+  <data name="Guide.belt-production" xml:space="preserve"><value>Conveyors carry goods from the output of a building to the input of the next one, without trucks. Open Build and choose a conveyor. Click an output, then an input. Belts cost steel and need power. Keep the way to the loading bays free, because trucks still drive the long ways. If a belt stands still, the page Facilities names the reason and Next cause leads you to where it starts. This goal is reached when a belt has delivered and a factory has made something from it.</value></data>
+  <data name="CHOOSE A PAID RESEARCH INVESTMENT" xml:space="preserve"><value>Research something</value></data>
+  <data name="Guide.research" xml:space="preserve"><value>Open Research to see what you can research, what it costs and what it needs first. The cost is paid when the research starts and does not come back if you stop it. Keep enough material for trucks and defence. This goal is reached with your first finished research.</value></data>
+  <data name="UNDERSTAND YOUR TWO TRUCK ROLES" xml:space="preserve"><value>Two kinds of trucks</value></data>
+  <data name="Guide.truck-roles" xml:space="preserve"><value>Cargo Trucks drive goods between buildings. They do it on their own when a building asks for material. Supply Trucks bring fuel and ammunition to your units at the front. They load at a Supply Depot or at the Command Core, and you tell them where to go. Each truck also needs fuel for itself, and that is not the fuel it carries. There is no goal here, this card only explains.</value></data>
+  <data name="BUILD AND STOCK A SUPPLY DEPOT" xml:space="preserve"><value>Build and fill a supply depot</value></data>
+  <data name="Guide.depot" xml:space="preserve"><value>Build a Supply Depot between your base and the front and keep its loading bay free. It is empty at first. Select it, open Transport and set limits for fuel and for ammunition. Cargo Trucks then fill it. This goal is reached when the depot is finished and both have arrived.</value></data>
+  <data name="PRODUCE A SUPPLY TRUCK" xml:space="preserve"><value>Build a supply truck</value></data>
+  <data name="Guide.supply-truck" xml:space="preserve"><value>Select the Vehicle Factory, open Transport and order the material for a Supply Truck. When it has arrived, open Units and order the truck. A new truck is empty, so it has to load before it can help. This goal is reached when the truck drives out of the factory.</value></data>
+  <data name="LOAD AND DELIVER FIELD SUPPLY" xml:space="preserve"><value>Load the supply truck</value></data>
+  <data name="Guide.mobile-loading" xml:space="preserve"><value>Drive the Supply Truck close to a filled depot. Select it, open Supply and request supplies. It joins the line at the loading bay and then loads. Wait until it has fuel and ammunition on board. This goal is reached when it has loaded both.</value></data>
+  <data name="RESUPPLY YOUR FORCES" xml:space="preserve"><value>Supply your units</value></data>
+  <data name="Guide.field-supply" xml:space="preserve"><value>Drive the loaded Supply Truck close to your units. Units that run low fetch supplies on their own when a truck is near. You can also select a unit, open Supply and request supplies, or change at which level it asks for them. This goal is reached when a unit has received something from the truck.</value></data>
+  <data name="RECOVER A BLOCKED CHAIN" xml:space="preserve"><value>Get a stopped factory going</value></data>
+  <data name="Guide.recovery" xml:space="preserve"><value>When something stands still, a warning appears at the right. Open the page Facilities, choose Stopped and select an entry. It names the cause, and Next cause leads you to where the trouble starts. Mend it there: more power, a new delivery, a free store or a free way. With Rules you can have limits set or orders paused on their own. This goal is reached when a stopped factory works again.</value></data>
+  <data name="SCOUT THE OPPONENT" xml:space="preserve"><value>Find the enemy</value></data>
+  <data name="Guide.contact" xml:space="preserve"><value>Send your scout forward and keep an eye on its fuel. You only see what your units see. A faded symbol shows where an enemy was last, not where it is now. Select a unit to see its condition, its shots and why it does not fire. Point at an enemy to see which side you would hit and with what effect. Protect your trucks as well, because the enemy looks for them. This goal is reached with the first enemy you find.</value></data>
+  <data name="CONTINUE YOUR MATCH" xml:space="preserve"><value>Go on on your own</value></data>
+  <data name="Guide.victory" xml:space="preserve"><value>You now know the whole way from ore to a supplied unit at the front. The stock from the start runs out, so keep ore, steel and supplies flowing while your army grows. Destroy the enemy command core to win. You can open every card again at any time.</value></data>
+  <data name="Guide.Known" xml:space="preserve"><value>Already done, you can read this again.</value></data>
+  <data name="Guide.Help" xml:space="preserve"><value>For the building you selected:</value></data>
+  <data name="Guide.Keys" xml:space="preserve"><value>Keys:</value></data>
+  <data name="Guide.Activate" xml:space="preserve"><value>use</value></data>
+  <data name="Guide.NextItem" xml:space="preserve"><value>next entry</value></data>
+  <data name="Guide.Threshold" xml:space="preserve"><value>limit</value></data>
+  <data name="Guide.Priority" xml:space="preserve"><value>priority</value></data>
+  <data name="Guide.Focus" xml:space="preserve"><value>go to this card</value></data>
+  <data name="Guide.Read" xml:space="preserve"><value>read on</value></data>
+  <data name="Guide.Pause" xml:space="preserve"><value>Esc opens the menu</value></data>
+  <data name="Guide.Lesson" xml:space="preserve"><value>You can end or repeat the practice in the menu.</value></data>
+  <data name="Guide.Done" xml:space="preserve"><value>Done.</value></data>
+  <data name="Guide.Failed" xml:space="preserve"><value>Not reached:</value></data>
+  <data name="EXPLANATION VIEWED / NO SIMULATION GOAL" xml:space="preserve"><value>Read, there is no goal here</value></data>
+  <data name="EXPLANATION DEFERRED / NO SIMULATION GOAL" xml:space="preserve"><value>For later, there is no goal here</value></data>
+  <data name="EXPLANATION OFFERED / NO SIMULATION GOAL" xml:space="preserve"><value>There is no goal here</value></data>
+  <data name="GOAL NOT CONFIRMED" xml:space="preserve"><value>Goal open</value></data>
+  <data name="GOAL CONFIRMED" xml:space="preserve"><value>Goal reached</value></data>
+  <data name="EXPLANATION DEFERRED" xml:space="preserve"><value>for later</value></data>
+  <data name="EXPLANATION OFFERED" xml:space="preserve"><value></value></data>
+  <data name="EXPLANATION VIEWED" xml:space="preserve"><value>read</value></data>
+  <data name="PRACTICE COMPLETE / ESC MENU OR RETRY" xml:space="preserve"><value>Practice done, Esc opens the menu</value></data>
+  <data name="FAILED / ESC RETRY" xml:space="preserve"><value>Not reached, Esc opens the menu to try again</value></data>
+  <data name="MINIMIZE / SHIFT+F12" xml:space="preserve"><value>Fold away: Shift+F12</value></data>
+  <data name="&lt; MINIMIZE  /  SHIFT+F12" xml:space="preserve"><value>Fold away: Shift+F12</value></data>
+  <data name="&lt; HINT / SHIFT+F12" xml:space="preserve"><value>Hint: Shift+F12</value></data>
+  <data name="HINT" xml:space="preserve"><value>Hint</value></data>
+  <data name="Card.PREV" xml:space="preserve"><value>Back</value></data>
+  <data name="Card.NEXT" xml:space="preserve"><value>Next</value></data>
+  <data name="Card.READ" xml:space="preserve"><value>Read</value></data>
+  <data name="Card.PAGE &lt;" xml:space="preserve"><value>Page back</value></data>
+  <data name="Card.PAGE &gt;" xml:space="preserve"><value>Page on</value></data>
+  <data name="Card.LATER" xml:space="preserve"><value>Later</value></data>
+  <data name="Card.Section" xml:space="preserve"><value>Card</value></data>
+  <data name="Card.Page" xml:space="preserve"><value>page</value></data>
+  <data name="MOVE YOUR SCOUT" xml:space="preserve"><value>Move your scout</value></data>
+  <data name="Practice.Move" xml:space="preserve"><value>Select the scout and right-click a place on the road to the east. The goal is reached after 20 metres.</value></data>
+  <data name="RECON THE TRAINING AREA" xml:space="preserve"><value>Find the training target</value></data>
+  <data name="Practice.Contact" xml:space="preserve"><value>Drive on to the training area in the middle of the map. The enemy squad there does not shoot. You see it only when nothing stands between you. The goal is reached when your scout has recognised it.</value></data>
+  <data name="ENGAGE AN IDENTIFIED TARGET" xml:space="preserve"><value>Hit the target</value></data>
+  <data name="Practice.Damage" xml:space="preserve"><value>Choose Attack in the ring and click the squad. Your unit needs ammunition, range and a free line of fire. The goal is reached with the first hit.</value></data>
+  <data name="BUILD WORKING POWER" xml:space="preserve"><value>Get power</value></data>
+  <data name="Practice.Power" xml:space="preserve"><value>Build a Power Plant near your command core. An extractor is already being built for you. The goal is reached when the plant makes power.</value></data>
+  <data name="BUILD A SMELTER" xml:space="preserve"><value>Build a smelter</value></data>
+  <data name="Practice.Smelter" xml:space="preserve"><value>Place a Smelter near the extractor, so that the ore has a short way. The goal is reached when it is finished.</value></data>
+  <data name="PRODUCE REAL STEEL" xml:space="preserve"><value>Make steel</value></data>
+  <data name="Practice.Steel" xml:space="preserve"><value>Select the smelter, open Transport and order ore for it, or connect it to the extractor with a conveyor. With ore and power it works on its own. The goal is reached with the first steel, the stock from the start does not count.</value></data>
+  <data name="CONNECT LOCAL ORE FLOW" xml:space="preserve"><value>Connect extractor and smelter</value></data>
+  <data name="Practice.Conveyor" xml:space="preserve"><value>Two power plants, an extractor and a smelter are being built for you, but the smelter gets no ore. Wait until they are finished. Then build a conveyor from the output of the extractor to the input of the smelter. The goal is reached when ore arrives over the belt.</value></data>
+  <data name="RECOVER PROCESSING" xml:space="preserve"><value>Get the smelter going</value></data>
+  <data name="Practice.ProcessingAfterConveyor" xml:space="preserve"><value>Wait until the same smelter has made steel from this ore. If it stands still, select it and read the reason.</value></data>
+  <data name="LOAD A SUPPLY TRUCK" xml:space="preserve"><value>Load the supply truck</value></data>
+  <data name="Practice.LoadSupply" xml:space="preserve"><value>Select the empty Supply Truck near the core, open Supply and request supplies. Wait until it has loaded fuel and ammunition and has left the loading bay.</value></data>
+  <data name="RESTORE FIELD AMMUNITION" xml:space="preserve"><value>Bring ammunition to the squad</value></data>
+  <data name="Practice.FieldSupply" xml:space="preserve"><value>A Rifle Squad east of the core has no ammunition left and does not ask for any on its own. Drive the loaded truck close to it. Then select the squad, open Supply and request supplies. The goal is reached when ammunition has arrived.</value></data>
+  <data name="ENGAGING" xml:space="preserve"><value>Firing</value></data>
+  <data name="RESUPPLYING" xml:space="preserve"><value>Fetching supplies</value></data>
+  <data name="WAITING FOR INTELLIGENCE" xml:space="preserve"><value>Looking for the target</value></data>
+  <data name="PURSUING" xml:space="preserve"><value>Following</value></data>
+  <data name="RETREATING" xml:space="preserve"><value>Falling back</value></data>
+  <data name="FALLING BACK TO COVER" xml:space="preserve"><value>Back into cover</value></data>
+  <data name="RUNNING TO COVER" xml:space="preserve"><value>Running to cover</value></data>
+  <data name="STOPPED" xml:space="preserve"><value>Stopped</value></data>
+  <data name="HOLD POSITION" xml:space="preserve"><value>Hold here</value></data>
+  <data name="PATROL" xml:space="preserve"><value>Patrol</value></data>
+  <data name="COLLECT" xml:space="preserve"><value>Fetch goods</value></data>
+  <data name="DELIVER" xml:space="preserve"><value>Deliver</value></data>
+  <data name="DELIVERY" xml:space="preserve"><value>Delivery</value></data>
+  <data name="TAKING COVER" xml:space="preserve"><value>Taking cover</value></data>
+  <data name="ROUTE BLOCKED" xml:space="preserve"><value>The way is blocked</value></data>
+  <data name="OUT OF FUEL" xml:space="preserve"><value>No fuel left</value></data>
+  <data name="NO STOCK" xml:space="preserve"><value>Nothing in stock</value></data>
+  <data name="HOLDS EXACT POSITION" xml:space="preserve"><value>Stays exactly here</value></data>
+  <data name="TOOK COVER" xml:space="preserve"><value>Is in cover</value></data>
+  <data name="MOVE #" xml:space="preserve"><value>Move #</value></data>
+  <data name="ATTACK #" xml:space="preserve"><value>Attack #</value></data>
+  <data name="ATTACK MOVE #" xml:space="preserve"><value>Attack on the way #</value></data>
+  <data name="HOLD #" xml:space="preserve"><value>Hold #</value></data>
+  <data name="IDLE #" xml:space="preserve"><value>Idle #</value></data>
+  <data name="STOP #" xml:space="preserve"><value>Stopped #</value></data>
+  <data name="RETREAT #" xml:space="preserve"><value>Falling back #</value></data>
+  <data name="CARGO #" xml:space="preserve"><value>Trucks #</value></data>
+  <data name="PATROL #" xml:space="preserve"><value>Patrol #</value></data>
+  <data name="RESUPPLY #" xml:space="preserve"><value>Fetching supplies #</value></data>
+  <data name="SUPPRESSAREA #" xml:space="preserve"><value>Suppress an area #</value></data>
+  <data name="NEXT ORDERS #" xml:space="preserve"><value>With further orders #</value></data>
+  <data name="NEXT MOVE" xml:space="preserve"><value>then move</value></data>
+  <data name="NEXT ATTACK" xml:space="preserve"><value>then attack</value></data>
+  <data name="NEXT ATTACK MOVE" xml:space="preserve"><value>then attack on the way</value></data>
+  <data name="NEXT PATROL" xml:space="preserve"><value>then patrol</value></data>
+  <data name="Q #" xml:space="preserve"><value># waiting</value></data>
+  <data name="Q # LOOP" xml:space="preserve"><value># waiting, over and over</value></data>
+  <data name="QUEUE BLOCKED" xml:space="preserve"><value>Next order is blocked</value></data>
+  <data name="QUEUE WAITING" xml:space="preserve"><value>Next order waits</value></data>
+  <data name="CAUTIOUS" xml:space="preserve"><value>Careful</value></data>
+  <data name="BOLD" xml:space="preserve"><value>Bold</value></data>
+  <data name="Practice setup has no valid placement. Retry the lesson." xml:space="preserve"><value>There was no place for the practice. Try again.</value></data>
+  <data name="Practice observation was interrupted; retry for a complete result." xml:space="preserve"><value>The practice was interrupted. Try again.</value></data>
+  <data name="Practice setup was blocked or could not be funded. Retry from Pause." xml:space="preserve"><value>The practice could not be prepared. Try again in the menu.</value></data>
+  <data name="An owned practice unit or Core was destroyed. Retry from Pause." xml:space="preserve"><value>You lost a unit of the practice or your core. Try again in the menu.</value></data>
+  <data name="Practice combat observation budget exceeded; retry the lesson." xml:space="preserve"><value>Too much happened at once. Try again.</value></data>
+  <data name="Practice observation budget exceeded; retry with a smaller lesson state." xml:space="preserve"><value>Too much happened at once. Try again.</value></data>
+  <data name="The squad recovered without a Supply Truck. Retry to practise the mobile supply leg." xml:space="preserve"><value>The squad got ammunition without the truck. Try again with the truck.</value></data>
+  <data name="Technology" xml:space="preserve"><value>Research</value></data>
+  <data name="QUEUE WAITINGFORCURRENT" xml:space="preserve"><value>Next order waits</value></data>
+  <data name="QUEUE SUSPENDEDFORSUPPLY" xml:space="preserve"><value>Fetches supplies first</value></data>
+  <data name="QUEUE REJECTED" xml:space="preserve"><value>Next order was refused</value></data>
+  <data name="SWIFT" xml:space="preserve"><value>Straight on</value></data>
+  <data name="PINNED" xml:space="preserve"><value>Pinned down</value></data>
+  <data name="SUPPRESSED" xml:space="preserve"><value>Under fire</value></data>
+  <data name="RESUPPLY ORDER" xml:space="preserve"><value>Fetching supplies</value></data>
+  <data name="FUEL EMPTY / RESUPPLY" xml:space="preserve"><value>No fuel left</value></data>
+  <data name="AMMO EMPTY / RESUPPLY" xml:space="preserve"><value>No ammunition left</value></data>
+  <data name="CANNOT FIRE / AMMO / RESUPPLY" xml:space="preserve"><value>Cannot fire, no ammunition</value></data>
+  <data name="FAST" xml:space="preserve"><value>Straight on</value></data>
+  <data name="CAREFUL" xml:space="preserve"><value>Careful</value></data>
 </root>

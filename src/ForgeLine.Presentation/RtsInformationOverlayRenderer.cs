@@ -1180,7 +1180,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             if (!point.IsVisible) continue;
             float maximumWidth = MathF.Min(400 * layout.Scale, layout.SafeArea.Width);
             var visible = NotificationText.Ellipsized(HudText.Say(label.Text, words), maximumWidth - 8 * layout.Scale, font, text);
-            float labelWidth = UiFontMetrics.Default.Measure(visible, font) + 8 * layout.Scale;
+            float labelWidth = UiFontMetrics.Default.Measure(visible, font) + 9 * layout.Scale;
             var bounds = new HudRect(Math.Clamp(point.Position.X - labelWidth * .5f, layout.SafeArea.X,
                 layout.SafeArea.Right - labelWidth), point.Position.Y - line, labelWidth, line + 4 * layout.Scale);
             bool overlaps = false;
@@ -1326,8 +1326,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         }
         float y = region.Y + 8 * scale;
         if (!placement)
-            ContextBlock(state.Compact ? "< HINT / SHIFT+F12" : "< MINIMIZE  /  SHIFT+F12", ref y, region, scale, false, 1, width, height);
-        ContextBlock(placement ? view.Placement.Title : view.Guidance.Objective, ref y, region, scale, true, !placement && state.Compact ? 1 : 2, width, height);
+            ContextBlock(HudText.Get(state.Compact ? "< HINT / SHIFT+F12" : "< MINIMIZE  /  SHIFT+F12"), ref y, region, scale, false, 1, width, height);
+        ContextBlock(HudText.Get((placement ? view.Placement.Title : view.Guidance.Objective) ?? ""), ref y, region, scale, true, !placement && state.Compact ? 1 : 2, width, height);
         ContextBlock(placement ? view.Placement.Reason : view.Guidance.Binding, ref y, region, scale, false, !placement && state.Compact ? 1 : 2, width, height);
         if (placement || !state.Compact)
             ContextBlock(placement ? view.Placement.Hint : view.Guidance.Context, ref y, region, scale, false, 2, width, height);
@@ -1353,8 +1353,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 EmitQuad(tab.X, tab.Y, tab.Width, tab.Height, GameplayHudVisualStyle.PanelRaised with { W = OnboardingPresentation.BackgroundAlpha }, width, height);
             float tabSize = state.TabTextSize;
             var label = state.TabLabelBounds;
-            if (!_text.AddCentered("HINT", label, tabSize, GameplayHudVisualStyle.TextPrimary, width, height))
-                EmitText("HINT", label.X, label.Y, label.Right, GameplayHudVisualStyle.TextPrimary,
+            if (!_text.AddCentered(HudText.Get("HINT"), label, tabSize, GameplayHudVisualStyle.TextPrimary, width, height))
+                EmitText(HudText.Get("HINT"), label.X, label.Y, label.Right, GameplayHudVisualStyle.TextPrimary,
                     tabSize / UiTypography.Style(UiTextRole.Telemetry).Size, width, height);
             _text.Add(">", tab.X + 10, tab.Y + tab.Height / 2, tabSize, GameplayHudVisualStyle.TextPrimary, width, height, tab.Width - 12);
         }
@@ -1387,11 +1387,12 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             _text.Clip = content; _guidanceClip = content;
         }
         float y = panel.Y + 8;
-        ContextBlock("MINIMIZE / SHIFT+F12", ref y, panel, .875f, false, 1, width, height);
+        ContextBlock(HudText.Get("MINIMIZE / SHIFT+F12"), ref y, panel, .875f, false, 1, width, height);
         y = panel.Y + 28;
-        ContextBlock(view.Guidance.Objective, ref y, panel, .9f, true, 2, width, height);
+        ContextBlock(HudText.Get(view.Guidance.Objective ?? ""), ref y, panel, .9f, true, 2, width, height);
         y = panel.Y + 68;
-        ContextBlock(view.Guidance.Next, ref y, panel, .875f, false, 2, width, height);
+        Span<char> next = stackalloc char[128];
+        ContextBlock(HudText.Say(view.Guidance.Next, next), ref y, panel, .875f, false, 2, width, height);
         y = panel.Y + GuidanceCardLayout.Header;
         foreach (var line in view.Guidance.Context.AsSpan().EnumerateLines())
         {
@@ -1407,15 +1408,15 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             if (control.IsEmpty) continue;
             if (!_skin.Panel(control, "control.button_compact", OnboardingPresentation.BackgroundAlpha))
                 EmitQuad(control.X, control.Y, control.Width, control.Height, GameplayHudVisualStyle.PanelRaised with { W = OnboardingPresentation.BackgroundAlpha }, width, height);
-            if (!_text.AddCentered(GuidanceCardLayout.Label(i), control, 14, GameplayHudVisualStyle.TextPrimary, width, height))
-                EmitText(GuidanceCardLayout.Label(i), control.X + 4, control.Y + 6, control.Right - 4,
+            if (!_text.AddCentered(HudText.Get(GuidanceCardLayout.Label(i)), control, 14, GameplayHudVisualStyle.TextPrimary, width, height))
+                EmitText(HudText.Get(GuidanceCardLayout.Label(i)), control.X + 4, control.Y + 6, control.Right - 4,
                     GameplayHudVisualStyle.TextPrimary, 14 / UiTypography.Style(UiTextRole.Telemetry).Size, width, height);
             if (state.Focused && state.FocusControl == i) EmitQuad(control.X, control.Y, control.Width, 2, GameplayHudVisualStyle.Focus, width, height);
         }
         Span<char> buffer = stackalloc char[96];
         var label = new HudTextBuilder(buffer);
-        label.Append("SECTION "); label.Append(view.Guidance.Section + 1); label.Append(" / "); label.Append(view.Guidance.SectionCount);
-        label.Append("   PAGE "); label.Append(view.Guidance.Page + 1); label.Append(" / "); label.Append(view.Guidance.PageCount);
+        label.Append(HudText.Get("Card.Section")); label.Append(" "); label.Append(view.Guidance.Section + 1); label.Append(" / "); label.Append(view.Guidance.SectionCount);
+        label.Append(", "); label.Append(HudText.Get("Card.Page")); label.Append(" "); label.Append(view.Guidance.Page + 1); label.Append(" / "); label.Append(view.Guidance.PageCount);
         if (!_text.Add(label.Written, panel.X + 10, panel.Bottom - 15, 14, GameplayHudVisualStyle.TextPrimary, width, height, MathF.Max(1, panel.Width - 20)))
             EmitText(label.Written, panel.X + 10, panel.Bottom - 15, panel.Right - 10,
                 GameplayHudVisualStyle.TextPrimary, 14 / UiTypography.Style(UiTextRole.Telemetry).Size, width, height);
@@ -1425,8 +1426,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             if (!_skin.Panel(state.Tab, "control.button_compact", OnboardingPresentation.BackgroundAlpha))
                 EmitQuad(state.Tab.X, state.Tab.Y, state.Tab.Width, state.Tab.Height,
                     GameplayHudVisualStyle.PanelRaised with { W = OnboardingPresentation.BackgroundAlpha }, width, height);
-            if (!_text.AddCentered("HINT", state.TabLabelBounds, state.TabTextSize, GameplayHudVisualStyle.TextPrimary, width, height))
-                EmitText("HINT", state.TabLabelBounds.X, state.TabLabelBounds.Y, state.TabLabelBounds.Right,
+            if (!_text.AddCentered(HudText.Get("HINT"), state.TabLabelBounds, state.TabTextSize, GameplayHudVisualStyle.TextPrimary, width, height))
+                EmitText(HudText.Get("HINT"), state.TabLabelBounds.X, state.TabLabelBounds.Y, state.TabLabelBounds.Right,
                     GameplayHudVisualStyle.TextPrimary, state.TabTextSize / UiTypography.Style(UiTextRole.Telemetry).Size, width, height);
             if (!_text.Add(">", state.Tab.X + 10, state.Tab.Y + state.Tab.Height / 2, state.TabTextSize,
                 GameplayHudVisualStyle.TextPrimary, width, height, state.Tab.Width - 12))

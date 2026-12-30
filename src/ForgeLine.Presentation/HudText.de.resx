@@ -1507,4 +1507,160 @@
   <data name="OUT" xml:space="preserve"><value>Aus</value></data>
   <data name="IN / OUT" xml:space="preserve"><value>Ein oder aus</value></data>
   <data name="SECTOR CONTESTED" xml:space="preserve"><value>Sektor umkämpft</value></data>
+  <data name="UNDERSTAND YOUR STARTING BASE" xml:space="preserve"><value>Deine Basis am Anfang</value></data>
+  <data name="Guide.starting-base" xml:space="preserve"><value>Deine Kommandozentrale hält das Material für die ersten Gebäude. Sie versorgt auch Einheiten, die nah bei ihr stehen. Zwei Lastwagen stehen bereit und fahren Lieferungen von selbst. Wähle die Zentrale aus und sieh nach, was auf Lager ist. Ein neues Werk wird aus diesem Vorrat gebaut, sein eigenes Lager ist aber zuerst leer. Du kannst jederzeit bauen und Befehle geben, auch ohne diese Karten zu lesen.</value></data>
+  <data name="ESTABLISH POWER" xml:space="preserve"><value>Strom erzeugen</value></data>
+  <data name="Guide.power" xml:space="preserve"><value>Werke arbeiten nur mit Strom. Öffne Bauen, wähle das Kraftwerk und klicke auf einen freien Platz. Warte, bis es fertig ist. Die Leiste oben zeigt, wie viel Strom du erzeugst und wie viel du brauchst. Jedes neue Werk braucht mehr, baue das nächste Kraftwerk also rechtzeitig. Das Ziel ist erreicht, wenn dein Kraftwerk Strom liefert.</value></data>
+  <data name="EXTRACT FERROUS ORE" xml:space="preserve"><value>Eisenerz fördern</value></data>
+  <data name="Guide.ore-extraction" xml:space="preserve"><value>Stahl entsteht aus Eisenerz. Öffne Bauen, wähle die Förderanlage und setze sie auf ein Vorkommen von Eisenerz. Sie braucht Strom und hält an, wenn ihr Lager voll ist. Ein Vorkommen ist nicht endlos. Das Ziel ist erreicht, wenn deine Anlage das erste Erz gefördert hat.</value></data>
+  <data name="BUILD YOUR SMELTER" xml:space="preserve"><value>Hüttenwerk bauen</value></data>
+  <data name="Guide.smelter" xml:space="preserve"><value>Das Hüttenwerk macht aus Erz Stahl. Setze es so, dass Lastwagen an die Laderampe heran- und wieder wegfahren können. Die Linie zur Straße zeigt, wie weit Lieferungen fahren müssen. Das Ziel ist erreicht, wenn das Hüttenwerk fertig ist.</value></data>
+  <data name="SUPPLY YOUR SMELTER" xml:space="preserve"><value>Erz für das Hüttenwerk bestellen</value></data>
+  <data name="Guide.smelter-policy" xml:space="preserve"><value>Das Hüttenwerk kann nur Erz nutzen, das in seinem eigenen Lager liegt. Wähle es aus, öffne Transport und nimm die Karte für Stahl. Bereite das Material vor und nutze dann die Grenzen. Ab jetzt bringen Lastwagen Erz, sobald der Bestand unter die Untergrenze fällt. Das Ziel ist erreicht, wenn die Grenzen gesetzt sind.</value></data>
+  <data name="FOLLOW THE ORE DELIVERY" xml:space="preserve"><value>Dem Erz folgen</value></data>
+  <data name="Guide.ore-delivery" xml:space="preserve"><value>Bestelltes Erz liegt noch nicht im Lager. Wähle einen Lastwagen aus, um zu sehen, was er lädt, wohin er fährt und wie viel Kraftstoff er hat. An der Laderampe warten Lastwagen in einer Reihe, das ist normal. Kommt nichts an, nennt die Seite Anlagen den Grund: kein Lastwagen, kein Vorrat oder kein Weg. Das Ziel ist erreicht, wenn das erste Erz an deinem Hüttenwerk abgeladen ist.</value></data>
+  <data name="PRODUCE STEEL AUTOMATICALLY" xml:space="preserve"><value>Stahl herstellen</value></data>
+  <data name="Guide.steel" xml:space="preserve"><value>Mit Erz und Strom arbeitet das Hüttenwerk von selbst, du musst nichts bestellen. Steht es still, wähle es aus und lies den Grund: kein Material, kein Strom oder ein volles Lager. Das Ziel ist mit dem ersten fertigen Stahl erreicht.</value></data>
+  <data name="BUILD VEHICLE FACTORY" xml:space="preserve"><value>Fahrzeugwerk bauen</value></data>
+  <data name="Guide.factory" xml:space="preserve"><value>Das Fahrzeugwerk baut deine Fahrzeuge. Lass davor Platz für Lieferungen und für neue Fahrzeuge, die herausfahren. Sein eigenes Lager ist zuerst leer, bestelle also Material, bevor du Fahrzeuge bestellst. Das Ziel ist erreicht, wenn das Werk fertig ist.</value></data>
+  <data name="PREPARE VEHICLE INPUTS" xml:space="preserve"><value>Material für Fahrzeuge bestellen</value></data>
+  <data name="Guide.factory-inputs" xml:space="preserve"><value>Wähle das Fahrzeugwerk aus, öffne Transport und nimm die Karte für das Spähfahrzeug. Sie zeigt, was ein Fahrzeug braucht. Wähle, für wie viele Fahrzeuge du Material willst, bereite es vor und nutze die Grenzen für jedes Material. Die Untergrenze löst eine Lieferung aus, das Ziel beendet sie. Das Ziel ist erreicht, wenn das Material für ein Spähfahrzeug da ist.</value></data>
+  <data name="PRODUCE A SCOUT VEHICLE" xml:space="preserve"><value>Spähfahrzeug bauen</value></data>
+  <data name="Guide.scout" xml:space="preserve"><value>Wähle das Werk aus, öffne Einheiten, nimm das Spähfahrzeug und bestelle es. Die Karte zeigt Kosten, Dauer und was noch fehlt. Das Ziel ist erreicht, wenn das Spähfahrzeug aus deinem Werk fährt.</value></data>
+  <data name="CONNECT BASE PRODUCTION" xml:space="preserve"><value>Gebäude mit Förderbändern verbinden</value></data>
+  <data name="Guide.belt-production" xml:space="preserve"><value>Förderbänder tragen Waren vom Ausgang eines Gebäudes zum Eingang des nächsten, ohne Lastwagen. Öffne Bauen und wähle ein Förderband. Klicke einen Ausgang an, dann einen Eingang. Bänder kosten Stahl und brauchen Strom. Halte die Zufahrt zu den Laderampen frei, denn die weiten Wege fahren weiter Lastwagen. Steht ein Band still, nennt die Seite Anlagen den Grund, und Nächste Ursache führt dich zum Anfang. Das Ziel ist erreicht, wenn ein Band geliefert und ein Werk daraus etwas hergestellt hat.</value></data>
+  <data name="CHOOSE A PAID RESEARCH INVESTMENT" xml:space="preserve"><value>Etwas erforschen</value></data>
+  <data name="Guide.research" xml:space="preserve"><value>Öffne Forschung, um zu sehen, was du erforschen kannst, was es kostet und was es vorher braucht. Bezahlt wird beim Start, und beim Abbrechen kommt nichts zurück. Behalte genug Material für Lastwagen und Verteidigung. Das Ziel ist mit deiner ersten fertigen Forschung erreicht.</value></data>
+  <data name="UNDERSTAND YOUR TWO TRUCK ROLES" xml:space="preserve"><value>Zwei Arten von Wagen</value></data>
+  <data name="Guide.truck-roles" xml:space="preserve"><value>Lastwagen fahren Waren zwischen Gebäuden. Das tun sie von selbst, wenn ein Gebäude Material braucht. Versorgungswagen bringen Kraftstoff und Munition zu deinen Einheiten an der Front. Sie laden an einem Versorgungslager oder an der Kommandozentrale, und du sagst ihnen, wohin sie fahren. Jeder Wagen braucht auch selbst Kraftstoff, das ist nicht der geladene. Hier gibt es kein Ziel, die Karte erklärt nur.</value></data>
+  <data name="BUILD AND STOCK A SUPPLY DEPOT" xml:space="preserve"><value>Versorgungslager bauen und füllen</value></data>
+  <data name="Guide.depot" xml:space="preserve"><value>Baue ein Versorgungslager zwischen Basis und Front und halte seine Laderampe frei. Es ist zuerst leer. Wähle es aus, öffne Transport und setze Grenzen für Kraftstoff und für Munition. Lastwagen füllen es dann. Das Ziel ist erreicht, wenn das Lager fertig ist und beides angekommen ist.</value></data>
+  <data name="PRODUCE A SUPPLY TRUCK" xml:space="preserve"><value>Versorgungswagen bauen</value></data>
+  <data name="Guide.supply-truck" xml:space="preserve"><value>Wähle das Fahrzeugwerk aus, öffne Transport und bestelle das Material für einen Versorgungswagen. Ist es angekommen, öffne Einheiten und bestelle den Wagen. Ein neuer Wagen ist leer, er muss erst laden, bevor er helfen kann. Das Ziel ist erreicht, wenn der Wagen aus dem Werk fährt.</value></data>
+  <data name="LOAD AND DELIVER FIELD SUPPLY" xml:space="preserve"><value>Versorgungswagen beladen</value></data>
+  <data name="Guide.mobile-loading" xml:space="preserve"><value>Fahre den Versorgungswagen nah an ein gefülltes Lager. Wähle ihn aus, öffne Versorgung und fordere Nachschub an. Er stellt sich an der Laderampe an und lädt dann. Warte, bis er Kraftstoff und Munition an Bord hat. Das Ziel ist erreicht, wenn er beides geladen hat.</value></data>
+  <data name="RESUPPLY YOUR FORCES" xml:space="preserve"><value>Einheiten versorgen</value></data>
+  <data name="Guide.field-supply" xml:space="preserve"><value>Fahre den beladenen Versorgungswagen nah an deine Einheiten. Wird es bei ihnen knapp, holen sie sich Nachschub von selbst, wenn ein Wagen nah ist. Du kannst auch eine Einheit auswählen, Versorgung öffnen und Nachschub anfordern, oder ändern, ab wann sie danach fragt. Das Ziel ist erreicht, wenn eine Einheit etwas vom Wagen bekommen hat.</value></data>
+  <data name="RECOVER A BLOCKED CHAIN" xml:space="preserve"><value>Ein stehendes Werk wieder starten</value></data>
+  <data name="Guide.recovery" xml:space="preserve"><value>Steht etwas still, erscheint rechts eine Warnung. Öffne die Seite Anlagen, wähle Stillstand und nimm einen Eintrag. Er nennt die Ursache, und Nächste Ursache führt dich dorthin, wo das Problem beginnt. Behebe es dort: mehr Strom, eine neue Lieferung, ein freies Lager oder ein freier Weg. Mit Regeln kannst du Grenzen von selbst setzen oder Aufträge anhalten lassen. Das Ziel ist erreicht, wenn ein stehendes Werk wieder arbeitet.</value></data>
+  <data name="SCOUT THE OPPONENT" xml:space="preserve"><value>Den Gegner finden</value></data>
+  <data name="Guide.contact" xml:space="preserve"><value>Schicke dein Spähfahrzeug voraus und achte auf seinen Kraftstoff. Du siehst nur, was deine Einheiten sehen. Ein blasses Zeichen zeigt, wo ein Gegner zuletzt war, nicht wo er jetzt ist. Wähle eine Einheit aus, um ihren Zustand, ihre Schüsse und den Grund zu sehen, warum sie nicht feuert. Zeige auf einen Gegner, um zu sehen, welche Seite du triffst und mit welcher Wirkung. Schütze auch deine Lastwagen, denn der Gegner sucht sie. Das Ziel ist mit dem ersten gefundenen Gegner erreicht.</value></data>
+  <data name="CONTINUE YOUR MATCH" xml:space="preserve"><value>Selbst weitermachen</value></data>
+  <data name="Guide.victory" xml:space="preserve"><value>Du kennst jetzt den ganzen Weg vom Erz bis zur versorgten Einheit an der Front. Der Vorrat vom Anfang geht zu Ende, halte also Erz, Stahl und Nachschub in Gang, während deine Armee wächst. Zerstöre die Kommandozentrale des Gegners, um zu gewinnen. Du kannst jede Karte jederzeit wieder öffnen.</value></data>
+  <data name="Guide.Known" xml:space="preserve"><value>Schon erledigt, du kannst es noch einmal lesen.</value></data>
+  <data name="Guide.Help" xml:space="preserve"><value>Für das ausgewählte Gebäude:</value></data>
+  <data name="Guide.Keys" xml:space="preserve"><value>Tasten:</value></data>
+  <data name="Guide.Activate" xml:space="preserve"><value>ausführen</value></data>
+  <data name="Guide.NextItem" xml:space="preserve"><value>nächster Eintrag</value></data>
+  <data name="Guide.Threshold" xml:space="preserve"><value>Grenze</value></data>
+  <data name="Guide.Priority" xml:space="preserve"><value>Vorrang</value></data>
+  <data name="Guide.Focus" xml:space="preserve"><value>zu dieser Karte</value></data>
+  <data name="Guide.Read" xml:space="preserve"><value>weiterlesen</value></data>
+  <data name="Guide.Pause" xml:space="preserve"><value>Esc öffnet das Menü</value></data>
+  <data name="Guide.Lesson" xml:space="preserve"><value>Im Menü kannst du die Übung beenden oder wiederholen.</value></data>
+  <data name="Guide.Done" xml:space="preserve"><value>Geschafft.</value></data>
+  <data name="Guide.Failed" xml:space="preserve"><value>Nicht geschafft:</value></data>
+  <data name="EXPLANATION VIEWED / NO SIMULATION GOAL" xml:space="preserve"><value>Gelesen, hier gibt es kein Ziel</value></data>
+  <data name="EXPLANATION DEFERRED / NO SIMULATION GOAL" xml:space="preserve"><value>Für später, hier gibt es kein Ziel</value></data>
+  <data name="EXPLANATION OFFERED / NO SIMULATION GOAL" xml:space="preserve"><value>Hier gibt es kein Ziel</value></data>
+  <data name="GOAL NOT CONFIRMED" xml:space="preserve"><value>Ziel offen</value></data>
+  <data name="GOAL CONFIRMED" xml:space="preserve"><value>Ziel erreicht</value></data>
+  <data name="EXPLANATION DEFERRED" xml:space="preserve"><value>für später</value></data>
+  <data name="EXPLANATION OFFERED" xml:space="preserve"><value></value></data>
+  <data name="EXPLANATION VIEWED" xml:space="preserve"><value>gelesen</value></data>
+  <data name="PRACTICE COMPLETE / ESC MENU OR RETRY" xml:space="preserve"><value>Übung geschafft, Esc öffnet das Menü</value></data>
+  <data name="FAILED / ESC RETRY" xml:space="preserve"><value>Nicht geschafft, Esc öffnet das Menü für einen neuen Versuch</value></data>
+  <data name="MINIMIZE / SHIFT+F12" xml:space="preserve"><value>Einklappen: Umschalt+F12</value></data>
+  <data name="&lt; MINIMIZE  /  SHIFT+F12" xml:space="preserve"><value>Einklappen: Umschalt+F12</value></data>
+  <data name="&lt; HINT / SHIFT+F12" xml:space="preserve"><value>Hinweis: Umschalt+F12</value></data>
+  <data name="HINT" xml:space="preserve"><value>Hinweis</value></data>
+  <data name="Card.PREV" xml:space="preserve"><value>Zurück</value></data>
+  <data name="Card.NEXT" xml:space="preserve"><value>Weiter</value></data>
+  <data name="Card.READ" xml:space="preserve"><value>Gelesen</value></data>
+  <data name="Card.PAGE &lt;" xml:space="preserve"><value>Seite zurück</value></data>
+  <data name="Card.PAGE &gt;" xml:space="preserve"><value>Seite vor</value></data>
+  <data name="Card.LATER" xml:space="preserve"><value>Später</value></data>
+  <data name="Card.Section" xml:space="preserve"><value>Karte</value></data>
+  <data name="Card.Page" xml:space="preserve"><value>Seite</value></data>
+  <data name="MOVE YOUR SCOUT" xml:space="preserve"><value>Spähfahrzeug bewegen</value></data>
+  <data name="Practice.Move" xml:space="preserve"><value>Wähle das Spähfahrzeug aus und klicke rechts auf die Straße nach Osten. Das Ziel ist nach 20 Metern erreicht.</value></data>
+  <data name="RECON THE TRAINING AREA" xml:space="preserve"><value>Übungsziel finden</value></data>
+  <data name="Practice.Contact" xml:space="preserve"><value>Fahre weiter zum Übungsplatz in der Mitte der Karte. Der gegnerische Trupp dort schießt nicht. Du siehst ihn nur, wenn nichts dazwischen steht. Das Ziel ist erreicht, wenn dein Spähfahrzeug ihn erkannt hat.</value></data>
+  <data name="ENGAGE AN IDENTIFIED TARGET" xml:space="preserve"><value>Das Ziel treffen</value></data>
+  <data name="Practice.Damage" xml:space="preserve"><value>Wähle Angreifen im Ring und klicke auf den Trupp. Deine Einheit braucht Munition, Reichweite und freie Schussbahn. Das Ziel ist mit dem ersten Treffer erreicht.</value></data>
+  <data name="BUILD WORKING POWER" xml:space="preserve"><value>Strom erzeugen</value></data>
+  <data name="Practice.Power" xml:space="preserve"><value>Baue ein Kraftwerk nah an deiner Kommandozentrale. Eine Förderanlage wird schon für dich gebaut. Das Ziel ist erreicht, wenn das Kraftwerk Strom liefert.</value></data>
+  <data name="BUILD A SMELTER" xml:space="preserve"><value>Hüttenwerk bauen</value></data>
+  <data name="Practice.Smelter" xml:space="preserve"><value>Setze ein Hüttenwerk nah an die Förderanlage, damit das Erz einen kurzen Weg hat. Das Ziel ist erreicht, wenn es fertig ist.</value></data>
+  <data name="PRODUCE REAL STEEL" xml:space="preserve"><value>Stahl herstellen</value></data>
+  <data name="Practice.Steel" xml:space="preserve"><value>Wähle das Hüttenwerk aus, öffne Transport und bestelle Erz dafür, oder verbinde es mit einem Förderband mit der Förderanlage. Mit Erz und Strom arbeitet es von selbst. Das Ziel ist mit dem ersten Stahl erreicht, der Vorrat vom Anfang zählt nicht.</value></data>
+  <data name="CONNECT LOCAL ORE FLOW" xml:space="preserve"><value>Förderanlage und Hüttenwerk verbinden</value></data>
+  <data name="Practice.Conveyor" xml:space="preserve"><value>Zwei Kraftwerke, eine Förderanlage und ein Hüttenwerk werden für dich gebaut, aber das Hüttenwerk bekommt kein Erz. Warte, bis sie fertig sind. Baue dann ein Förderband vom Ausgang der Förderanlage zum Eingang des Hüttenwerks. Das Ziel ist erreicht, wenn Erz über das Band ankommt.</value></data>
+  <data name="RECOVER PROCESSING" xml:space="preserve"><value>Hüttenwerk zum Laufen bringen</value></data>
+  <data name="Practice.ProcessingAfterConveyor" xml:space="preserve"><value>Warte, bis dasselbe Hüttenwerk aus diesem Erz Stahl gemacht hat. Steht es still, wähle es aus und lies den Grund.</value></data>
+  <data name="LOAD A SUPPLY TRUCK" xml:space="preserve"><value>Versorgungswagen beladen</value></data>
+  <data name="Practice.LoadSupply" xml:space="preserve"><value>Wähle den leeren Versorgungswagen bei der Kommandozentrale aus, öffne Versorgung und fordere Nachschub an. Warte, bis er Kraftstoff und Munition geladen und die Laderampe verlassen hat.</value></data>
+  <data name="RESTORE FIELD AMMUNITION" xml:space="preserve"><value>Dem Trupp Munition bringen</value></data>
+  <data name="Practice.FieldSupply" xml:space="preserve"><value>Eine Schützengruppe östlich der Kommandozentrale hat keine Munition mehr und fragt nicht von selbst danach. Fahre den beladenen Wagen nah an sie heran. Wähle dann die Gruppe aus, öffne Versorgung und fordere Nachschub an. Das Ziel ist erreicht, wenn Munition angekommen ist.</value></data>
+  <data name="ENGAGING" xml:space="preserve"><value>Feuert</value></data>
+  <data name="RESUPPLYING" xml:space="preserve"><value>Holt Nachschub</value></data>
+  <data name="WAITING FOR INTELLIGENCE" xml:space="preserve"><value>Sucht das Ziel</value></data>
+  <data name="PURSUING" xml:space="preserve"><value>Verfolgt</value></data>
+  <data name="RETREATING" xml:space="preserve"><value>Geht zurück</value></data>
+  <data name="FALLING BACK TO COVER" xml:space="preserve"><value>Zurück in Deckung</value></data>
+  <data name="RUNNING TO COVER" xml:space="preserve"><value>Läuft in Deckung</value></data>
+  <data name="STOPPED" xml:space="preserve"><value>Hält an</value></data>
+  <data name="HOLD POSITION" xml:space="preserve"><value>Stellung halten</value></data>
+  <data name="PATROL" xml:space="preserve"><value>Patrouille</value></data>
+  <data name="COLLECT" xml:space="preserve"><value>Ware holen</value></data>
+  <data name="DELIVER" xml:space="preserve"><value>Ausliefern</value></data>
+  <data name="DELIVERY" xml:space="preserve"><value>Lieferung</value></data>
+  <data name="TAKING COVER" xml:space="preserve"><value>Geht in Deckung</value></data>
+  <data name="ROUTE BLOCKED" xml:space="preserve"><value>Weg versperrt</value></data>
+  <data name="OUT OF FUEL" xml:space="preserve"><value>Kein Kraftstoff mehr</value></data>
+  <data name="NO STOCK" xml:space="preserve"><value>Nichts auf Lager</value></data>
+  <data name="HOLDS EXACT POSITION" xml:space="preserve"><value>Bleibt genau hier</value></data>
+  <data name="TOOK COVER" xml:space="preserve"><value>Ist in Deckung</value></data>
+  <data name="MOVE #" xml:space="preserve"><value>Bewegen #</value></data>
+  <data name="ATTACK #" xml:space="preserve"><value>Angreifen #</value></data>
+  <data name="ATTACK MOVE #" xml:space="preserve"><value>Im Angriff vorgehen #</value></data>
+  <data name="HOLD #" xml:space="preserve"><value>Stellung halten #</value></data>
+  <data name="IDLE #" xml:space="preserve"><value>Warten #</value></data>
+  <data name="STOP #" xml:space="preserve"><value>Halten an #</value></data>
+  <data name="RETREAT #" xml:space="preserve"><value>Zurückziehen #</value></data>
+  <data name="CARGO #" xml:space="preserve"><value>Lastwagen #</value></data>
+  <data name="PATROL #" xml:space="preserve"><value>Patrouille #</value></data>
+  <data name="RESUPPLY #" xml:space="preserve"><value>Nachschub holen #</value></data>
+  <data name="SUPPRESSAREA #" xml:space="preserve"><value>Gebiet niederhalten #</value></data>
+  <data name="NEXT ORDERS #" xml:space="preserve"><value>Mit weiteren Befehlen #</value></data>
+  <data name="NEXT MOVE" xml:space="preserve"><value>danach bewegen</value></data>
+  <data name="NEXT ATTACK" xml:space="preserve"><value>danach angreifen</value></data>
+  <data name="NEXT ATTACK MOVE" xml:space="preserve"><value>danach im Angriff vorgehen</value></data>
+  <data name="NEXT PATROL" xml:space="preserve"><value>danach patrouillieren</value></data>
+  <data name="Q #" xml:space="preserve"><value># in der Reihe</value></data>
+  <data name="Q # LOOP" xml:space="preserve"><value># in der Reihe, immer wieder</value></data>
+  <data name="QUEUE BLOCKED" xml:space="preserve"><value>Nächster Befehl geht nicht</value></data>
+  <data name="QUEUE WAITING" xml:space="preserve"><value>Nächster Befehl wartet</value></data>
+  <data name="CAUTIOUS" xml:space="preserve"><value>Vorsichtig</value></data>
+  <data name="BOLD" xml:space="preserve"><value>Zügig</value></data>
+  <data name="Practice setup has no valid placement. Retry the lesson." xml:space="preserve"><value>Für die Übung war kein Platz. Versuche es noch einmal.</value></data>
+  <data name="Practice observation was interrupted; retry for a complete result." xml:space="preserve"><value>Die Übung wurde unterbrochen. Versuche es noch einmal.</value></data>
+  <data name="Practice setup was blocked or could not be funded. Retry from Pause." xml:space="preserve"><value>Die Übung konnte nicht vorbereitet werden. Versuche es im Menü noch einmal.</value></data>
+  <data name="An owned practice unit or Core was destroyed. Retry from Pause." xml:space="preserve"><value>Du hast eine Übungseinheit oder deine Zentrale verloren. Versuche es im Menü noch einmal.</value></data>
+  <data name="Practice combat observation budget exceeded; retry the lesson." xml:space="preserve"><value>Es ist zu viel auf einmal passiert. Versuche es noch einmal.</value></data>
+  <data name="Practice observation budget exceeded; retry with a smaller lesson state." xml:space="preserve"><value>Es ist zu viel auf einmal passiert. Versuche es noch einmal.</value></data>
+  <data name="The squad recovered without a Supply Truck. Retry to practise the mobile supply leg." xml:space="preserve"><value>Die Gruppe hat ohne den Wagen Munition bekommen. Versuche es noch einmal mit dem Wagen.</value></data>
+  <data name="Technology" xml:space="preserve"><value>Forschung</value></data>
+  <data name="QUEUE WAITINGFORCURRENT" xml:space="preserve"><value>Nächster Befehl wartet</value></data>
+  <data name="QUEUE SUSPENDEDFORSUPPLY" xml:space="preserve"><value>Holt erst Nachschub</value></data>
+  <data name="QUEUE REJECTED" xml:space="preserve"><value>Nächster Befehl abgelehnt</value></data>
+  <data name="SWIFT" xml:space="preserve"><value>Zügig</value></data>
+  <data name="PINNED" xml:space="preserve"><value>Liegt am Boden fest</value></data>
+  <data name="SUPPRESSED" xml:space="preserve"><value>Unter Beschuss</value></data>
+  <data name="RESUPPLY ORDER" xml:space="preserve"><value>Holt Nachschub</value></data>
+  <data name="FUEL EMPTY / RESUPPLY" xml:space="preserve"><value>Kein Kraftstoff mehr</value></data>
+  <data name="AMMO EMPTY / RESUPPLY" xml:space="preserve"><value>Keine Munition mehr</value></data>
+  <data name="CANNOT FIRE / AMMO / RESUPPLY" xml:space="preserve"><value>Kann nicht feuern, keine Munition</value></data>
+  <data name="FAST" xml:space="preserve"><value>Zügig</value></data>
+  <data name="CAREFUL" xml:space="preserve"><value>Vorsichtig</value></data>
 </root>

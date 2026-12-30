@@ -81,7 +81,7 @@ public static class RtsWorldMarkerVisualization
         if (valid)
         {
             // The corners of a selection frame, closed around the place, and a cross in the middle.
-            DrawFrame(draw, elevated, 5.0f, color);
+            DrawFrame(draw, elevated, 6.0f, color);
             draw.Line(elevated - Vector3.UnitX * 1.5f, elevated + Vector3.UnitX * 1.5f, color);
             draw.Line(elevated - Vector3.UnitZ * 1.5f, elevated + Vector3.UnitZ * 1.5f, color);
             return;
@@ -95,7 +95,7 @@ public static class RtsWorldMarkerVisualization
     /// <summary>Four corners around a place on the ground, eight lines.</summary>
     internal static void DrawFrame(DebugDraw draw, Vector3 middle, float half, Vector4 color)
     {
-        float arm = half * 0.45f;
+        float arm = half * 0.6f;
         for (int corner = 0; corner < 4; corner++)
         {
             float x = corner is 0 or 3 ? -1 : 1, z = corner < 2 ? -1 : 1;
