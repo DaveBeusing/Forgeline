@@ -34,7 +34,7 @@
       "parent": 0,
       "motion": "fan",
       "socket": "motion_rotor_0",
-      "rate": 38,
+      "rate": 19,
       "travel": 0
     },
     {
@@ -44,7 +44,7 @@
       "parent": 0,
       "motion": "fan",
       "socket": "motion_rotor_1",
-      "rate": -38,
+      "rate": -19,
       "travel": 0
     },
     {
@@ -54,7 +54,7 @@
       "parent": 0,
       "motion": "fan",
       "socket": "motion_rotor_2",
-      "rate": -38,
+      "rate": -19,
       "travel": 0
     },
     {
@@ -64,7 +64,7 @@
       "parent": 0,
       "motion": "fan",
       "socket": "motion_rotor_3",
-      "rate": 38,
+      "rate": 19,
       "travel": 0
     }
   ],
