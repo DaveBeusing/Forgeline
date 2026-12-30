@@ -32,14 +32,15 @@ public sealed partial class BattlefieldIntelligenceSystem
     private static bool IsAirborne(EntityRegistry entities, EntityId entity) =>
         entities.TryGetComponent(entity, out AirMovementState state) && state.IsAirborne;
 
-    private void ScanAir(SimulationContext context, EntityId sensorEntity, in VisualSensorState sensor, Vector3 position, ref int budget)
+    private void ScanAir(SimulationContext context, EntityId sensorEntity, in VisualSensorState sensor, in Sight sight, ref int budget)
     {
+        Vector3 position = sight.From;
         int first = FirstAirTarget(context.Tick, sensorEntity, sensor.UpdateIntervalTicks);
         for (int index = 0; index < _airTargets.Count; index++)
         {
             AirTarget target = _airTargets[(first + index) % _airTargets.Count];
             if (target.Signature.Faction == sensor.Faction || !target.Signature.VisualDetectable ||
-                VehicleDockPose.HorizontalDistanceSquared(position, target.Position) > sensor.RangeMeters * sensor.RangeMeters) continue;
+                sight.RangeTo(target.Position) is var range && VehicleDockPose.HorizontalDistanceSquared(position, target.Position) > range * range) continue;
             CountCandidate();
             if (!VisualClear(context, sensor.Faction, sensorEntity, target.Entity, position, target.Position, ref budget)) continue;
             Observe(context, sensor.Faction, target, IntelligenceState.Identified);

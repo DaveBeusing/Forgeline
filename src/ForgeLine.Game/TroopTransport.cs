@@ -328,6 +328,7 @@ public sealed class TroopTransportSystem : ISimulationSystem
         entities.SetComponent(unit, entities.GetComponent<WorldTransform>(unit) with { Position = exit });
         UnitFactory.AttachPresence(entities, unit, definition, owner);
         if (entities.TryGetComponent(unit, out WeaponSetupState setup)) entities.SetComponent(unit, setup with { Status = WeaponSetupStatus.Packed });
+        ReconnaissanceSystem.Restart(entities, unit, context.Tick);
     }
 
     // Whoever survives lies next to the wreck.
