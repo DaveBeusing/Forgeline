@@ -25,6 +25,8 @@ internal static class MapSymbolCatalog
     private static readonly string[][] Frames = [.. new[] { "", "_reported" }
         .SelectMany(suffix => Enum.GetNames<MapSide>().Select(side => Sprites("frame_" + side.ToLowerInvariant() + suffix)))];
     private static readonly string[][] Signs = [.. Enum.GetValues<RtsUiIcon>().Where(IsType).Select(icon => Sprites("sign_" + Name(icon)))];
+    private static readonly UnitDefinitionCatalog UnitDefinitions = DirectorateContent.CreateUnitCatalog();
+    private static readonly BuildingDefinitionCatalog BuildingDefinitions = InitialBuildingDefinitions.CreateCatalog();
     private static readonly ResourceManager Texts = new("ForgeLine.Presentation.MapSymbolText", typeof(MapSymbolCatalog).Assembly);
 
     internal static IEnumerable<string> RequiredSprites => Frames.Concat(Signs).Append(Structures).SelectMany(ids => ids).Append(Plate);
@@ -47,8 +49,16 @@ internal static class MapSymbolCatalog
         var id when id == UnitIds.MobileArtillery => RtsUiIcon.SymbolArtillery,
         var id when id == UnitIds.CargoTruck => RtsUiIcon.SymbolCargo,
         var id when id == UnitIds.SupplyTruck => RtsUiIcon.SymbolSupply,
-        _ => RtsUiIcon.SymbolUnidentified
+        _ => UnitDefinitions.TryGet(unit, out UnitDefinition? definition) ? Branch(definition) : RtsUiIcon.SymbolUnidentified
     };
+
+    /// <summary>The sign of the branch, for a unit type that has no line of its own above.</summary>
+    internal static RtsUiIcon Branch(UnitDefinition unit) =>
+        unit.IsSupplyTruck ? RtsUiIcon.SymbolSupply :
+        unit.CargoCapacity > 0 ? RtsUiIcon.SymbolCargo :
+        unit.Flight is not null ? RtsUiIcon.SymbolAircraft :
+        unit.RequiredProductionCapability == UnitProductionCapability.Infantry ? RtsUiIcon.SymbolInfantry :
+        unit.ArtilleryWeaponId.IsSpecified ? RtsUiIcon.SymbolArtillery : RtsUiIcon.SymbolLightArmor;
 
     /// <summary>Conveyor pieces are infrastructure without a type of their own.</summary>
     internal static RtsUiIcon Building(BuildingId building) => building switch
@@ -68,8 +78,23 @@ internal static class MapSymbolCatalog
         var id when id == BuildingIds.Radar => RtsUiIcon.SymbolRadar,
         var id when id == BuildingIds.Trench || id == BuildingIds.BarrierWall => RtsUiIcon.SymbolFortification,
         var id when id == BuildingIds.WeaponPosition => RtsUiIcon.SymbolGunPosition,
-        _ => RtsUiIcon.SymbolUnidentified
+        _ => BuildingDefinitions.TryGet(building, out BuildingDefinition? definition) ? Purpose(definition) : RtsUiIcon.SymbolUnidentified
     };
+
+    /// <summary>The sign of the main purpose, for a building type that has no line of its own above.</summary>
+    internal static RtsUiIcon Purpose(BuildingDefinition building)
+    {
+        bool Has(BuildingCapability capability) => (building.Capabilities & capability) != 0;
+        return Has(BuildingCapability.Command) ? RtsUiIcon.SymbolCommand :
+            Has(BuildingCapability.UnitProduction) ? RtsUiIcon.SymbolVehicleProduction :
+            Has(BuildingCapability.Radar) ? RtsUiIcon.SymbolRadar :
+            Has(BuildingCapability.PowerGeneration) ? RtsUiIcon.SymbolPower :
+            Has(BuildingCapability.Extraction) ? RtsUiIcon.SymbolExtraction :
+            Has(BuildingCapability.Processing) ? RtsUiIcon.SymbolSmelter :
+            Has(BuildingCapability.Supply) ? RtsUiIcon.SymbolSupplyDepot :
+            Has(BuildingCapability.Distribution) ? RtsUiIcon.SymbolLogisticsHub :
+            Has(BuildingCapability.Storage) ? RtsUiIcon.SymbolStorage : RtsUiIcon.SymbolFortification;
+    }
 
     /// <summary>The type that a report names. A sensor contact without identification has none.</summary>
     internal static RtsUiIcon Report(uint identityKey) =>

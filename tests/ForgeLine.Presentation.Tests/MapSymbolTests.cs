@@ -34,6 +34,20 @@ public sealed class MapSymbolTests
             .Where(field => field.FieldType == typeof(T)).Select(field => (field.Name, (T)field.GetValue(null)!));
     }
 
+    [Fact]
+    public void ANewTypeGetsTheSignOfItsBranchUntilItHasItsOwn()
+    {
+        var units = DirectorateContent.CreateUnitCatalog();
+        RtsUiIcon Branch(UnitId id) { Assert.True(units.TryGet(id, out var unit)); return MapSymbolCatalog.Branch(unit); }
+        Assert.Equal([RtsUiIcon.SymbolInfantry, RtsUiIcon.SymbolInfantry, RtsUiIcon.SymbolLightArmor, RtsUiIcon.SymbolArtillery, RtsUiIcon.SymbolCargo, RtsUiIcon.SymbolSupply],
+            new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MainBattleTank, UnitIds.MobileArtillery, UnitIds.CargoTruck, UnitIds.SupplyTruck }.Select(Branch));
+        var buildings = InitialBuildingDefinitions.CreateCatalog();
+        RtsUiIcon Purpose(BuildingId id) { Assert.True(buildings.TryGet(id, out var building)); return MapSymbolCatalog.Purpose(building); }
+        Assert.Equal([RtsUiIcon.SymbolPower, RtsUiIcon.SymbolSmelter, RtsUiIcon.SymbolVehicleProduction, RtsUiIcon.SymbolRadar, RtsUiIcon.SymbolFortification],
+            new[] { BuildingIds.PowerPlant, BuildingIds.Refinery, BuildingIds.Barracks, BuildingIds.Radar, BuildingIds.Trench }.Select(Purpose));
+        Assert.Equal(RtsUiIcon.SymbolUnidentified, MapSymbolCatalog.Unit(new(9999)));
+    }
+
     [Theory]
     [InlineData("en-US")]
     [InlineData("de-DE")]
