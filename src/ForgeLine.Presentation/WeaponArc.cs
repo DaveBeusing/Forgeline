@@ -9,7 +9,7 @@ using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
 
-/// <summary>The part of the ground that a weapon covers from where it is set up.</summary>
+/// <summary>The part of the ground that a weapon covers from where it is set up, or that an observer sees from his post.</summary>
 /// <param name="Ready">From 0 when the crew begins to 1 when the weapon can fire.</param>
 public readonly record struct WeaponArc(EntityId Unit, Vector3 Position, Vector3 Direction, float Degrees, float RangeMeters, float Ready)
 {
@@ -24,7 +24,16 @@ public readonly record struct WeaponArc(EntityId Unit, Vector3 Position, Vector3
         List<WeaponArc>? arcs = null;
         foreach (EntityId unit in selected)
         {
-            if (!entities.IsAlive(unit) || !entities.TryGetComponent(unit, out WeaponSetupState state) || state.Status == WeaponSetupStatus.Packed ||
+            if (!entities.IsAlive(unit)) continue;
+            // Whoever also sets up a weapon looks where it points. The arc of the weapon says enough.
+            if (!entities.HasComponent<WeaponSetupState>(unit) && Observes(context, extraction, unit) is { } view)
+            {
+                (arcs ??= []).Add(view);
+                if (arcs.Count == MaximumArcs) break;
+                continue;
+            }
+
+            if (!entities.TryGetComponent(unit, out WeaponSetupState state) || state.Status == WeaponSetupStatus.Packed ||
                 !entities.TryGetComponent(unit, out ControllableEntity control) || control.Owner != extraction.Player ||
                 !entities.TryGetComponent(unit, out WorldTransform pose)) continue;
             float range = entities.TryGetComponent(unit, out WeaponState weapon) && extraction.Scenario.Services.Weapons.TryGet(weapon.WeaponId, out WeaponDefinition? direct) ? direct!.RangeMeters
@@ -36,6 +45,18 @@ public readonly record struct WeaponArc(EntityId Unit, Vector3 Position, Vector3
             if (arcs.Count == MaximumArcs) break;
         }
         return arcs?.ToArray() ?? [];
+    }
+
+    // The far view of an observer looks the same: it also needs time and has a direction.
+    private static WeaponArc? Observes(SimulationContext context, PresentationExtractionContext extraction, EntityId unit)
+    {
+        EntityRegistry entities = context.Entities;
+        if (!entities.TryGetComponent(unit, out ObservationPost post) || !post.Still ||
+            !entities.TryGetComponent(unit, out ControllableEntity control) || control.Owner != extraction.Player ||
+            !entities.TryGetComponent(unit, out WorldTransform pose)) return null;
+        float left = post.ReadyAt > context.Tick ? post.ReadyAt.Value - context.Tick.Value : 0;
+        return new(unit, pose.Position, post.Direction, post.ArcDegrees, post.RangeMeters * (float)UnitExperienceRules.FactorsOf(entities, unit).Sight,
+            left == 0 ? 1 : Math.Clamp(1 - left / post.Ticks, 0, .99f));
     }
 
     /// <summary>Both edges and the far end on the ground. A short arc at the crew grows until the weapon is ready.</summary>

@@ -1,0 +1,5 @@
+imagecodecs==2026.11.11
+numpy==2.6.0
+pillow==13.0.0
+pyarrow==27.0.0
+tifffile==2026.12.12

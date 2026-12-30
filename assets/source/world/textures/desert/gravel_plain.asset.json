@@ -1,0 +1,12 @@
+{
+  "id": "texture.world.desert.gravel_plain",
+  "textureColorSpace": "srgb",
+  "textureEvenPatches": 12,
+  "textureCompressionQuality": "balanced",
+  "textureFormat": "bc7Unorm",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 1024,
+  "textureUsage": "baseColor",
+  "type": "texture",
+  "source": "ground/gravel_plain_base.png"
+}

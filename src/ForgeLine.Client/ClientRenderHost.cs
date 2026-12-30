@@ -192,15 +192,26 @@ internal sealed partial class ClientRenderHost : IDisposable
     private readonly object _disposeGate = new();
     private readonly object _faultWaitGate = new();
     private readonly GraphicsWindowTarget? _initialTarget;
+    private MatchInputs? _match;
+
+    /// <summary>What stays the same when a match gets other graphics settings, and the latest size of the window.</summary>
+    private sealed record MatchInputs(TerrainWorld Terrain, PresentationSnapshotBuffer Snapshots, RtsCameraSettings Camera, LiveRenderTelemetry? LiveTelemetry)
+    {
+        public GraphicsWindowTarget Target { get; set; }
+        public bool Resize { get; set; }
+    }
+
     private readonly TerrainWorld? _terrain;
     private readonly TerrainPresentationProfile? _terrainProfile;
     private readonly PresentationSnapshotBuffer? _snapshots;
     private readonly RtsCameraSettings? _cameraSettings;
     private readonly RuntimeAssetCatalog? _runtimeAssets;
     private readonly SceneLightingSettings _sceneLighting;
-    private readonly SceneAtmosphereSettings _sceneAtmosphere = SceneAtmosphereSettings.Default;
-    private readonly ParticleSettings _particleSettings = ParticleSettings.Default;
-    private readonly RenderQualitySettings _renderQuality = new();
+    private SceneAtmosphereSettings _sceneAtmosphere = SceneAtmosphereSettings.Default;
+    private ParticleSettings _particleSettings = ParticleSettings.Default;
+    private RenderQualitySettings _renderQuality = new();
+    private RenderQualitySettings? _requestedQuality, _earlierQuality;
+    private int _qualityChanges, _measuresMatch;
     private readonly Action<ClientRenderFrame>? _testRenderAction;
     private readonly AutoResetEvent _signal = new(false);
     private readonly ManualResetEventSlim _started = new(false);
@@ -286,7 +297,7 @@ internal sealed partial class ClientRenderHost : IDisposable
         _renderQuality.Validate();
 
         _thread = transitionHost?.ExecutionThread ?? CreateThread();
-        if (transitionHost is not null) transitionHost.ContinueWith(device => RenderLoop(device));
+        if (transitionHost is not null) transitionHost.ContinueWith(device => Render(device));
         else if (asynchronousStartup) _thread.Start();
         else StartAndWait();
     }
@@ -337,6 +348,9 @@ internal sealed partial class ClientRenderHost : IDisposable
         }
     }
 
+    internal static GraphicsAmbientOcclusionView OcclusionView(in CameraMatrices camera, float distance, SceneLightingSettings lighting) =>
+        GraphicsAmbientOcclusionView.From(camera.Projection, distance, camera.View, lighting.DirectionToLight);
+
     internal static void ApplyCameraShake(RtsCamera renderCamera, RenderWorld world, in ClientRenderFrame frame,
         float alpha, bool reference)
     {
@@ -358,7 +372,7 @@ internal sealed partial class ClientRenderHost : IDisposable
     }
 
     private Thread CreateThread() =>
-        new(RenderLoop)
+        new(Render)
         {
             IsBackground = true,
             Name = "ForgeLine Render"
@@ -456,9 +470,9 @@ internal sealed partial class ClientRenderHost : IDisposable
         }
     }
 
-    private void RenderLoop() => RenderLoop(null);
+    private void Render() => Render(null);
 
-    private void RenderLoop(IGraphicsDevice? existingDevice)
+    private void Render(IGraphicsDevice? existingDevice)
     {
         try
         {
@@ -498,6 +512,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 : ReferenceCollectorControl.CreateOptionalCollector(_referenceFixture.CollectorMode, (IGraphicsRenderTelemetry)graphics, _referenceFixture.Samples,
                     Path.Combine(_referenceFixture.OutputRoot, "owner.json"), _referenceFixture.Warmups,
                     _referenceFixture.RuntimeFingerprint, graphics.Diagnostics.Device);
+            Volatile.Write(ref _measuresMatch, liveTelemetry is null ? 0 : 1);
             liveTelemetry?.BindSessionOrigin(_referenceFixture is null ? _sessionOrigin : null);
             if (_referenceFixture is null && liveTelemetry is not null && _runtimeAssets is not null)
             {
@@ -510,6 +525,80 @@ internal sealed partial class ClientRenderHost : IDisposable
             }
             if (_referenceFixture is { } adapterFixture)
                 _fixtureAdapterBinding = ReferenceAdapterCheckpoint.PublishAndWait(adapterFixture.AdapterBindingDirectory, graphics, adapterFixture.RuntimeFingerprint, initialTarget.NativeHandle.ToInt64(), () => Volatile.Read(ref _stopping) == 0)?.Evidence;
+            // New graphics settings build everything anew except the device.
+            _match = new(terrain, snapshots, cameraSettings, liveTelemetry) { Target = initialTarget, Resize = existingDevice is not null };
+            while (RenderLoop(graphics)) _match.Resize = true;
+
+            graphics.WaitForIdle();
+            if (_referenceFixture is not null && liveTelemetry is not null) liveTelemetry.ValidateFixtureCorrespondence(_fixtureFrames!);
+            GraphicsDiagnostics completedGraphics = graphics.Diagnostics;
+            lock (_frameGate)
+            {
+                if (_latestQualification is { } qualification)
+                {
+                    _latestQualification = CompleteGpuQualification(qualification, completedGraphics);
+                }
+            }
+        }
+        catch (OperationCanceledException) when (Volatile.Read(ref _stopping) != 0)
+        {
+            _started.Set();
+        }
+        catch (Exception exception)
+        {
+            Interlocked.CompareExchange(
+                ref _failure,
+                ExceptionDispatchInfo.Capture(
+                    exception),
+                null);
+            _faulted.Set();
+            _started.Set();
+        }
+    }
+
+    /// <summary>Lets the match go on with other graphics settings. False if this match has to keep its settings.</summary>
+    internal bool TryApplyQuality(RenderQualitySettings settings)
+    {
+        settings.Validate();
+        // Measurements describe one set of settings from the start to the end.
+        if (_testRenderAction is not null || _referenceFixture is not null || _ownerObservationVersion != 0 || Volatile.Read(ref _measuresMatch) != 0) return false;
+        lock (_frameGate) _requestedQuality = settings;
+        _signal.Set();
+        return true;
+    }
+
+    /// <summary>How often this match was given other graphics settings.</summary>
+    internal int QualityChanges => Volatile.Read(ref _qualityChanges);
+
+    private bool TakeRequestedQuality()
+    {
+        lock (_frameGate)
+        {
+            if (_requestedQuality is not { } requested) return false;
+            _requestedQuality = null;
+            if (requested == _renderQuality) return false;
+            (_earlierQuality, _renderQuality) = (_renderQuality, requested);
+        }
+        // The player has chosen, so values from older settings files no longer fill the gaps.
+        _sceneAtmosphere = _sceneAtmosphere with { Quality = AtmosphereQuality.Disabled };
+        _particleSettings = ParticleSettings.Default;
+        Interlocked.Increment(ref _qualityChanges);
+        return true;
+    }
+
+    /// <summary>Builds the renderers for the current settings and draws until the match ends or other settings are chosen. True in the second case.</summary>
+    private bool RenderLoop(IGraphicsDevice graphics)
+    {
+        MatchInputs match = _match!;
+        GraphicsWindowTarget initialTarget = match.Target;
+        TerrainWorld terrain = match.Terrain;
+        PresentationSnapshotBuffer snapshots = match.Snapshots;
+        RtsCameraSettings cameraSettings = match.Camera;
+        LiveRenderTelemetry? liveTelemetry = match.LiveTelemetry;
+        bool resize = match.Resize;
+        bool first = QualityChanges == 0;
+        try
+        {
             var qualitySettings = _referenceFixture?.Settings ?? ClientGraphicsOverrides.Read(_renderQuality with
             {
                 Atmosphere = _renderQuality.Atmosphere ?? (_sceneAtmosphere.Quality != AtmosphereQuality.Disabled ? _sceneAtmosphere.Quality : null),
@@ -527,7 +616,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             // Without packaged shaders this would only compile more of them before the match.
             if (GraphicsShaders.Default.Packaged)
                 graphics.PreparePipelines(PipelineCatalog.Describe(graphics, qualityProfile.TerrainDetail, qualityProfile.Environment));
-            if (existingDevice is not null)
+            if (resize)
             {
                 graphics.WaitForIdle();
                 graphics.Resize(initialTarget.Suspended ? 0 : initialTarget.Width, initialTarget.Suspended ? 0 : initialTarget.Height);
@@ -542,11 +631,12 @@ internal sealed partial class ClientRenderHost : IDisposable
             using var frameWorkers = new WorkerTeam(SimpleInstanceRenderer.HelpersFor(Environment.ProcessorCount), "ForgeLine Frame");
             using var instanceRenderer = new SimpleInstanceRenderer(graphics, _runtimeAssets, lighting,
                 lodDiameterScale: qualityProfile.LodDiameterScale, textureDetail: qualityProfile.Textures, vegetationMotion: qualityProfile.VegetationMotion,
-                environment: qualityProfile.Environment, vegetation: qualityProfile.Vegetation, unitHighlights: true, workers: frameWorkers) { Camouflage = terrainRenderer.PresentationProfile.Biome.Camouflage };
+                environment: qualityProfile.Environment, vegetation: qualityProfile.Vegetation, unitHighlights: true, workers: frameWorkers) { Camouflage = terrainRenderer.PresentationProfile.Biome.Camouflage, Dust = terrainRenderer.PresentationProfile.Biome.Dust };
             if (_referenceFixture is not null) instanceRenderer.EnableContentEvidence();
             else instanceRenderer.DecorationSettings = ChunkDecorationRenderSettings.WholeMap;
             instanceRenderer.DecorationSettings = instanceRenderer.DecorationSettings with { GroundCover = qualityProfile.GroundCover };
             instanceRenderer.SoldierMotion = qualityProfile.SoldierMotion;
+            instanceRenderer.MovingFittings = qualityProfile.MovingFittings;
             using var coverRenderer = new GroundCoverRenderer(graphics, terrain, terrainRenderer.PresentationProfile, lighting,
                 qualityProfile.GroundCover, qualityProfile.Environment, qualityProfile.VegetationMotion) { Complete = _referenceFixture is not null };
             using var particleRenderer = new ParticleVfxRenderer(graphics, _runtimeAssets, qualityProfile.Particles, lighting,
@@ -661,7 +751,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 terrainRenderer.Prepare(renderCamera, setupWidth, setupHeight);
                 instanceRenderer.Prepare(renderCamera, renderWorld, new(setupWidth, setupHeight, 1, setupShadow, shadowSettings.MaximumCasters, fixtureSetup.VisualSeconds, true), particleRenderer);
             }
-            if (_asynchronousStartup)
+            if (_asynchronousStartup && first)
                 _startup.End(StartupPhase.GameplayRenderer, sessionId: _startup.CurrentSessionId);
             _started.Set();
 
@@ -672,9 +762,14 @@ internal sealed partial class ClientRenderHost : IDisposable
                 : graphics.Diagnostics.Device.IsSoftwareAdapter ? 1 : HiddenStartFrames;
             bool presentedLastIteration = false, menu = false, active = true;
             using var limiter = new FrameLimiter();
+            // Evidence and tests always show the size that was asked for.
+            var worldSize = _referenceFixture is null && HeldFrameRate.Needs(qualityProfile) && graphics is IGraphicsFrameObservation
+                ? new HeldFrameRate(graphics, qualityProfile) : null;
             var keptShadows = new KeptShadows();
             var pacing = new FramePacingStatistics();
-            bool cycleLoopCompleted=false;
+            FrontendSurfaceView? shownFrontend = null;
+            bool cycleLoopCompleted=false, rebuild = false;
+            ReliefStep relief = ReliefStep.None;
             try
             {
             while (Volatile.Read(ref _stopping) == 0 && ObserveOwnerCycleEdge(_ownerCycles,this))
@@ -691,10 +786,17 @@ internal sealed partial class ClientRenderHost : IDisposable
                     break;
                 }
 
+                if (TakeRequestedQuality())
+                {
+                    initialTarget = match.Target = initialTarget with { Width = surface.Width, Height = surface.Height, Suspended = surface.Suspended };
+                    rebuild = true;
+                    break;
+                }
+
                 if (_referenceFixture is null && _framePresentation?.Invoke() is { } presentation)
                 {
                     // Wait before the frame is taken, so that it holds the newest input and camera.
-                    graphics.ConfigurePresentation(presentation.Graphics);
+                    graphics.ConfigurePresentation(ShownDisplay.Preview(presentation, shownFrontend));
                     limiter.Wait(FrameLimiter.Resolve(presentation.FrameLimit, menu, active));
                     graphics.WaitForPresentation();
                 }
@@ -731,6 +833,9 @@ internal sealed partial class ClientRenderHost : IDisposable
                 ClientRenderFrame current =
                     frame.Value;
                 frontendRenderer.ConfigureDisplay(current.TacticalDisplay);
+                shownFrontend = current.Frontend;
+                graphics.ShowHdrCalibration(ShownDisplay.Calibration(shownFrontend, current.ViewportWidth, current.ViewportHeight, current.UiScale));
+                ShownDisplay.Publish(graphics.Display);
                 (menu, active) = (current.Frontend.HasValue || current.PreAlphaUx.Mode != PreAlphaUxMode.None, current.MetricsActive);
 
                 if (!surface.Update(graphics, current.ViewportWidth, current.ViewportHeight, current.SurfaceSuspended, out bool surfaceChanged))
@@ -810,7 +915,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                 var animatedPanel = dockFeedback.Gameplay(current.ActionPanel, snapshot, uiNow,
                     current.MetricsActive && current.Frontend is null && current.PreAlphaUx.Mode == PreAlphaUxMode.None, current.FeedbackSettings, qualityProfile.Active);
                 FrontendSurfaceView? animatedFrontend = current.Frontend.HasValue ? frontendFeedback.Frontend(
-                    current.Frontend.Value with { FeedbackSettings = current.FeedbackSettings, BackgroundQuality = qualityProfile.Active },
+                    current.Frontend.Value with { FeedbackSettings = current.FeedbackSettings, BackgroundQuality = qualityProfile.Active,
+                        ScreenEffect = !current.TacticalDisplay.HighContrast },
                     uiNow, current.MetricsActive, graphics.Diagnostics.Device.IsSoftwareAdapter) : null;
                 if (animatedFrontend.HasValue ? frontendFeedback.ResetAudio : dockFeedback.ResetAudio) uiAudio.StopPlayback();
                 uiAudio.Update(animatedFrontend.HasValue ? frontendFeedback.Cue : dockFeedback.Cue,
@@ -906,13 +1012,24 @@ internal sealed partial class ClientRenderHost : IDisposable
                     lastMeasuredRunningRates = runtimeMetrics;
 
                 ulong presentedBefore = graphics.PresentedFrameCount;
-                int worldWidth = Math.Max(1, (int)Math.Ceiling(width * (double)qualityProfile.ResolutionScale));
-                int worldHeight = Math.Max(1, (int)Math.Ceiling(height * (double)qualityProfile.ResolutionScale));
+                worldSize?.Choose();
+                float worldScale = worldSize?.Scale ?? qualityProfile.ResolutionScale;
+                if ((worldSize?.Relief ?? ReliefStep.None) is var step && step != relief)
+                {
+                    relief = step;
+                    Console.WriteLine($"[render:relief] step={relief}");
+                    coverRenderer.Shortened = relief >= ReliefStep.GroundCover;
+                    instanceRenderer.DecorationSettings = instanceRenderer.DecorationSettings with { GroundCover = coverRenderer.Settings };
+                    instanceRenderer.NearPlantShadows = relief >= ReliefStep.PlantShadows;
+                }
+                int worldWidth = Math.Max(1, (int)Math.Ceiling(width * (double)worldScale));
+                int worldHeight = Math.Max(1, (int)Math.Ceiling(height * (double)worldScale));
                 bool keepsShadows = _referenceFixture is null && graphics.MayUseEarlierFrames && shadowSettings.CascadeCount > 1;
                 GraphicsShadowCascades? preparedShadow = shadowSettings.Enabled
                     ? DirectionalShadowProjection.Create(renderCamera, worldWidth, worldHeight, lighting, shadowSettings, keepsShadows) : null;
                 double selectionBeforePrepare = instanceRenderer.SelectionMilliseconds;
                 long terrainStarted = Stopwatch.GetTimestamp();
+                terrainRenderer.Observe(snapshot);
                 if (_referenceFixture is not null) terrainRenderer.Prepare(renderCamera, worldWidth, worldHeight);
                 else terrainRenderer.PrepareStep(renderCamera, worldWidth, worldHeight);
                 long terrainEndedAt = Stopwatch.GetTimestamp();
@@ -921,7 +1038,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 localLights.Steady = current.FeedbackSettings.ReducedMotion;
                 instanceRenderer.AnimateCollapses = current.FeedbackSettings.Animate(qualityProfile.Active);
                 instanceRenderer.ConfigureHighlights(current.UnitHighlights with { Hovered = snapshot.Hover?.Entity ?? default },
-                    current.TacticalDisplay, RtsUiLayout.ScaleForDpi(current.Dpi) * current.UiScale * (float)qualityProfile.ResolutionScale);
+                    current.TacticalDisplay, RtsUiLayout.ScaleForDpi(current.Dpi) * current.UiScale * worldScale);
                 // Particles decide first which effects they draw themselves. The object selection depends on that.
                 particleRenderer.Prepare(renderWorld, renderCamera, worldWidth, worldHeight, particleDelta,
                     _referenceFixture is not null || current.PreAlphaUx.Mode is PreAlphaUxMode.Paused or PreAlphaUxMode.Help || !current.MetricsActive);
@@ -937,11 +1054,11 @@ internal sealed partial class ClientRenderHost : IDisposable
                     {
                         var worldPasses = new ClientWorldPassRecorder(terrainRenderer, instanceRenderer, particleRenderer, localLights,
                             renderWorld, renderCamera, renderAlpha,
-                            visualSeconds, coverRenderer, waterRenderer, keptShadows, airLight, clouds);
+                            visualSeconds, coverRenderer, waterRenderer, keptShadows, airLight, clouds, relief);
                         ClientWorldPassSequence.Record(context,
                             atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(renderCamera, context.Width, context.Height) : null,
                             preparedShadow, shadowSettings, ref worldPasses,
-                            graphics.AmbientOcclusion.Enabled ? GraphicsAmbientOcclusionView.From(renderCamera.GetMatrices(context.Width, context.Height).Projection, renderCamera.Distance) : null,
+                            graphics.AmbientOcclusion.Enabled && relief < ReliefStep.AmbientOcclusion ? OcclusionView(renderCamera.GetMatrices(context.Width, context.Height), renderCamera.Distance, lighting) : null,
                             ClientTemporalView.From(graphics, renderCamera, renderWorld, context.Width, context.Height));
                         sightPreviewRenderer.Render(context, renderCamera, current.SightPreview);
                         long debugStartedAt =
@@ -1043,6 +1160,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 long renderCallStartedAt = Stopwatch.GetTimestamp();
                 graphics.RenderFrame(terrainRenderer.Background, recordFrame);
                 long renderCallEndedAt = Stopwatch.GetTimestamp();
+                if (graphics.PresentedFrameCount > presentedBefore) worldSize?.Submitted();
                 if (_referenceFixture is not null)
                 {
                     fixtureRecord = recordFrame;
@@ -1057,6 +1175,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 presentedLastIteration = current.MetricsActive && graphics.PresentedFrameCount > presentedBefore;
                 if (graphics.PresentedFrameCount > presentedBefore)
                 {
+                    _earlierQuality = null;
                     if (hidden) { hiddenFrames--; Interlocked.Increment(ref _hiddenFramesDrawn); }
                     lock (_frameGate) _latestActionRing = inputRing;
                 }
@@ -1172,7 +1291,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                         $"particleBytes={particleRenderer.Diagnostics.BufferBytes} " +
                         $"particleGpuMs={diagnostics.Particles?.UpdateAndRenderGpuMilliseconds:F3} " +
                         $"quality={qualityProfile.Active} requestedQuality={qualityProfile.Requested} " +
-                        $"aa={diagnostics.PostProcessing?.Antialiasing} scale={diagnostics.PostProcessing?.ResolutionScale:F2} " +
+                        $"aa={diagnostics.PostProcessing?.Antialiasing} scale={worldScale:F2} relief={relief} " +
                         $"postGpuMs={diagnostics.PostProcessing?.GpuMilliseconds:F3} qualityFallback={qualityProfile.FallbackReason}");
                     nextDiagnosticAt =
                         renderFinishedAt;
@@ -1208,29 +1327,15 @@ internal sealed partial class ClientRenderHost : IDisposable
             finally { _ownerCycles?.Close(cycleLoopCompleted); }
 
             graphics.WaitForIdle();
-            if (_referenceFixture is not null && liveTelemetry is not null) liveTelemetry.ValidateFixtureCorrespondence(_fixtureFrames!);
-            GraphicsDiagnostics completedGraphics = graphics.Diagnostics;
-            lock (_frameGate)
-            {
-                if (_latestQualification is { } qualification)
-                {
-                    _latestQualification = CompleteGpuQualification(qualification, completedGraphics);
-                }
-            }
+            return rebuild;
         }
-        catch (OperationCanceledException) when (Volatile.Read(ref _stopping) != 0)
+        catch (Exception exception) when (_earlierQuality is not null && exception is GraphicsDeviceException or ArgumentException or InvalidOperationException or NotSupportedException)
         {
-            _started.Set();
-        }
-        catch (Exception exception)
-        {
-            Interlocked.CompareExchange(
-                ref _failure,
-                ExceptionDispatchInfo.Capture(
-                    exception),
-                null);
-            _faulted.Set();
-            _started.Set();
+            // The settings that worked until now come back. If they fail as well, the match ends.
+            Console.Error.WriteLine($"[render:quality-failed] {exception.Message}");
+            (_renderQuality, _earlierQuality) = (_earlierQuality!.Value, null);
+            graphics.WaitForIdle();
+            return true;
         }
     }
 

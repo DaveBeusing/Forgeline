@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Game;
 
@@ -8,7 +9,8 @@ namespace ForgeLine.Presentation;
 /// One marker above a squad, or above several squads that stand on the same spot of the screen. A <paramref name="Small"/>
 /// one is only a dot: it marks an enemy whose own sign would cover that of a neighbor.
 /// </summary>
-internal readonly record struct InfantryMarker(RtsUiIcon Icon, Vector2 Screen, bool Enemy, bool Selected, bool Small = false);
+internal readonly record struct InfantryMarker(RtsUiIcon Icon, Vector2 Screen, bool Enemy, bool Selected, bool Small = false,
+    bool Air = false);
 
 /// <summary>
 /// Marks infantry at tactical distances, and every enemy unit up to the overview. A soldier is only a few
@@ -49,7 +51,7 @@ internal sealed class InfantryMarkers
             if (!instance.UnitFeature.IsSpecified || instance.UnitFeature.IsWreck || instance.Motion?.IsDying == true || !instance.Selectable.Owner.IsSpecified ||
                 (instance.Visibility & RenderVisibilityMask.World) == 0) continue;
             bool enemy = instance.Selectable.Owner != player;
-            if (!enemy && (!showOwn || !UnitIds.IsInfantry(unit))) continue;
+            if (!enemy && (!showOwn || !UnitRoles.IsInfantry(unit))) continue;
             bool marked = selected.Contains(instance.Entity);
             if (!marked && mode == UnitHighlightMode.SelectedOnly) continue;
             float top = PresentationBounds.ResolveLocalHalfExtents(instances[i]).Y;
@@ -57,7 +59,7 @@ internal sealed class InfantryMarkers
             if (!anchor.IsVisible) continue;
             Vector2 screen = anchor.Position - new Vector2(0, half + 6 * scale);
             if (screen.X - half < clip.X || screen.X + half > clip.Right || screen.Y - half < clip.Y || screen.Y + half > clip.Bottom) continue;
-            int covered = Covering(screen, enemy, spacing);
+            int covered = Covering(screen, enemy, instance.UnitFeature.IsAirborne, spacing);
             if (covered >= 0)
             {
                 if (marked) _markers[covered] = _markers[covered] with { Selected = true };
@@ -67,16 +69,16 @@ internal sealed class InfantryMarkers
                     _markers[Count++] = new(default, dot, true, marked, Small: true);
                 continue;
             }
-            _markers[Count++] = new(RtsUiIconCatalog.ResolveUnitRole(unit), screen, enemy, marked);
+            _markers[Count++] = new(RtsUiIconCatalog.ResolveUnitRole(unit), screen, enemy, marked, Air: instance.UnitFeature.IsAirborne);
         }
     }
 
-    private int Covering(Vector2 screen, bool enemy, float spacing)
+    private int Covering(Vector2 screen, bool enemy, bool air, float spacing)
     {
         for (int i = 0; i < Count; i++)
         {
             Vector2 offset = Vector2.Abs(_markers[i].Screen - screen);
-            if (!_markers[i].Small && _markers[i].Enemy == enemy && offset.X < spacing && offset.Y < spacing) return i;
+            if (!_markers[i].Small && _markers[i].Enemy == enemy && _markers[i].Air == air && offset.X < spacing && offset.Y < spacing) return i;
         }
         return -1;
     }

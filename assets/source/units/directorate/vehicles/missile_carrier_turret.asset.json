@@ -1,0 +1,117 @@
+{
+  "id": "unit.directorate.missile_carrier.turret",
+  "type": "mesh",
+  "source": "../sources/combat_support/missile_carrier/turret.gltf",
+  "materialReferences": [
+    "material.directorate.unit.missile_carrier"
+  ],
+  "mechanicalParts": [
+    {
+      "name": "turret_body",
+      "firstIndex": 0,
+      "indexCount": 1488,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "weapon",
+      "firstIndex": 1488,
+      "indexCount": 1584,
+      "parent": 0,
+      "motion": "cannon",
+      "socket": "motion_weapon",
+      "rate": 1,
+      "travel": 0.004
+    },
+    {
+      "name": "missile_1",
+      "firstIndex": 3072,
+      "indexCount": 840,
+      "parent": 1,
+      "motion": "missile",
+      "socket": "motion_missile_1",
+      "rate": 4,
+      "travel": 0.2
+    },
+    {
+      "name": "missile_2",
+      "firstIndex": 3912,
+      "indexCount": 840,
+      "parent": 1,
+      "motion": "missile",
+      "socket": "motion_missile_2",
+      "rate": 3,
+      "travel": 0.2
+    },
+    {
+      "name": "missile_3",
+      "firstIndex": 4752,
+      "indexCount": 840,
+      "parent": 1,
+      "motion": "missile",
+      "socket": "motion_missile_3",
+      "rate": 2,
+      "travel": 0.2
+    },
+    {
+      "name": "missile_4",
+      "firstIndex": 5592,
+      "indexCount": 840,
+      "parent": 1,
+      "motion": "missile",
+      "socket": "motion_missile_4",
+      "rate": 1,
+      "travel": 0.2
+    }
+  ],
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.08077,
+      "y": 0.57273,
+      "z": -0.03704
+    },
+    {
+      "name": "gun_pivot",
+      "x": 0.0,
+      "y": 0.49091,
+      "z": -0.18519
+    },
+    {
+      "name": "turret_pivot",
+      "x": 0.0,
+      "y": 0.25455,
+      "z": -0.18519
+    },
+    {
+      "name": "motion_weapon",
+      "x": 0.0,
+      "y": 0.4909090909090907,
+      "z": -0.18518518518518517
+    },
+    {
+      "name": "motion_missile_1",
+      "x": -0.08076923076923076,
+      "y": 0.5727272727272725,
+      "z": -0.3074074074074074
+    },
+    {
+      "name": "motion_missile_2",
+      "x": 0.08076923076923076,
+      "y": 0.5727272727272725,
+      "z": -0.3074074074074074
+    },
+    {
+      "name": "motion_missile_3",
+      "x": -0.2423076923076923,
+      "y": 0.5727272727272725,
+      "z": -0.31666666666666665
+    },
+    {
+      "name": "motion_missile_4",
+      "x": 0.2423076923076923,
+      "y": 0.5727272727272725,
+      "z": -0.31666666666666665
+    }
+  ]
+}

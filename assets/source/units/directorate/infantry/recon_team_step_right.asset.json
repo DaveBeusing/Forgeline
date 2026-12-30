@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.recon_team.step_right",
+  "type": "animation",
+  "source": "../authoring/infantry/recon_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "step_right"
+}

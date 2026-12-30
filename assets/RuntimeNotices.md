@@ -29,9 +29,10 @@ BCnEncoder.Net 2.3.0 (MIT/Unlicense) is used only by the offline asset compiler.
 Neither that compiler nor its authoring dependency is part of the player package.
 The player package retains its required application runtime dependencies.
 
-Bundled UI text uses unmodified Inter Medium/Bold (font version 4.001) under the
-SIL Open Font License 1.1. The complete license is shipped in
-`ThirdPartyNotices/InterFont.txt`. Source revisions and SHA-256 hashes are
+Bundled UI text uses unmodified B612 Regular/Bold and B612 Mono Regular (font
+version 1.008), and Inter Medium/Bold (font version 4.001) for letters that B612
+does not have. Both are under the SIL Open Font License 1.1. The complete licenses
+are shipped in `ThirdPartyNotices/B612Font.txt` and `ThirdPartyNotices/InterFont.txt`. Source revisions and SHA-256 hashes are
 recorded in `assets/source/ui/fonts/README.md` and `metrics.json`. Only the
 precompiled atlas/metrics are needed by the player; source TTF files and
 font-authoring libraries are excluded from the package.
@@ -46,3 +47,8 @@ have a separate CC0 1.0 dedication. Their synthesis source uses no third-party s
 recordings or sample libraries. The exact notice ships as `ThirdPartyNotices/UiAudio.txt`.
 This dedication applies only to those four cues, not the studio introduction or other
 repository content. See `docs/UiMotionAndAudio.md` for their packaged resource contract.
+
+Maps of real places use open data: © OpenStreetMap contributors, available under
+the Open Database License, taken from releases of the Overture Maps Foundation,
+and heights of Geobasis NRW. The complete notices are
+shipped in `ThirdPartyNotices/MapData.md` and `ThirdPartyNotices/ODbL-1.0.txt`.

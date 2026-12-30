@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.yard_field_camp",
+  "type": "mesh",
+  "source": "yard_field_camp.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.yard_field_camp_lod1",
+      "maxDistance": 240
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "texture.world.autumn.mossy_concrete_normal",
+  "textureColorSpace": "linear",
+  "textureCompressionQuality": "balanced",
+  "textureFormat": "bc7Unorm",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 512,
+  "textureUsage": "normal",
+  "type": "texture",
+  "source": "ground/mossy_concrete_normal.png"
+}

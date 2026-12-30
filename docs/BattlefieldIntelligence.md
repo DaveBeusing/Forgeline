@@ -14,6 +14,7 @@
 - [Controlled Update Frequency](#controlled-update-frequency)
 - [Radar Sensors](#radar-sensors)
   - [Powered radar operation](#powered-radar-operation)
+- [Detection in the air](#detection-in-the-air)
 - [Detection and Identification](#detection-and-identification)
 - [Contact Loss and Last-Known State](#contact-loss-and-last-known-state)
 - [Targeting Integration](#targeting-integration)
@@ -119,6 +120,12 @@ A visual scan therefore:
 3. requires an admitted clear visual trace through authored screens and sampled terrain, then records an `Identified` contact at the observed simulation position;
 4. updates faction visual terrain coverage.
 
+### Hidden units and observation posts
+
+- `UnitDefinition.StillDetectionFactor` is the part of their range from which enemies detect a unit that neither moved nor fired for three seconds (`Concealment`). It applies to visual sensors and radar. Camouflage nets work in the same way, and the stronger of both counts.
+- `UnitDefinition.Observation` gives a unit that stands still a longer range within a sector (`ObservationPost`). The sector points where the unit looks. Terrain, woods and smoke block it as usual, and the fog of war opens only where it reaches.
+- Unless `ObservationSetup.MarksTargets` is off, such a unit also marks one identified enemy that it sees itself (`TargetMarker`). At the end of the sensors phase each mark gets one visual trace of its own. `FactionIntelligenceStore.Marks` holds the marks of the current tick, and [fire missions](ArtilleryAndIndirectFire.md) scatter half as much within 40 m of one.
+
 The ECS fallback remains available for headless compositions without a spatial index.
 
 ## Controlled Update Frequency
@@ -194,6 +201,24 @@ Building presentation reports an unavailable radar as `Unpowered`, including
 missing economic bindings, while preserving existing damage-state precedence.
 Faction filtering remains unchanged: no foreign sensor range or hidden enemy
 transform is published by these status updates.
+
+## Detection in the air
+
+Units in the air feed the same knowledge and the same contact keys as units on the ground. A unit that has landed or fallen counts as a unit on the ground.
+
+| Sensor | Rule |
+| --- | --- |
+| Radar | Needs a free line over the terrain. From 80 m above the ground on, a target is seen from twice the normal range. Woods and smoke do not matter. |
+| Sight | Woods hide a target only where the line runs below 22 m above the ground, and smoke only below 16 m. Houses and buildings block with their real height. Units in the air look over both by the same rule. A small target is seen only within its `AirMovement.SightingRangeMeters`, for the recon drone 120 m. |
+| Sound | Every unit on the ground hears a flying enemy within `AirMovement.NoiseRangeMeters`. Hills and woods do not stop the sound. Quiet drones have the value 0. |
+
+A shot from a weapon with `WeaponDefinition.HeardMeters` can be heard on the ground too. The shooter carries a `LoudShot` for 3 seconds. Enemies on the ground within that distance get a heard contact at the place of the shot, rounded to 32 m, and the shooter does not count as hidden in this time.
+
+A sound creates a contact without a type. Its place is rounded to 128 m, and `IsHeard` is set. Sound replaces a better contact only when that contact is at least one second old.
+
+`IntelligenceContact.IsAir` tells that a contact is in the air. This is known without an identification.
+
+Lines to units in the air use the same limits per tick as all others, and at most 64 terrain samples each. Targets take turns when the limit is reached.
 
 ## Detection and Identification
 

@@ -11,6 +11,7 @@ public static partial class ProceduralStrategicLayoutGenerator
     /// <summary>Largest side of version 1 in chunks of 256 m. Larger maps use version 2.</summary>
     public const int StandardSideInChunks = 16;
     public const int LargeSideInChunks = 32;
+    public const int SmallSideInChunks = 8;
     /// <summary>One node per navigation cell of a road.</summary>
     public const int MaximumLargeRoadNodes = 4096;
     private const ulong LargeStream = 2;
@@ -20,7 +21,8 @@ public static partial class ProceduralStrategicLayoutGenerator
 
     /// <summary>The profile for a size. Every size keeps the profile with which its older maps were made.</summary>
     public static string ProfileFor(int widthInChunks, int heightInChunks) =>
-        widthInChunks > StandardSideInChunks && heightInChunks > StandardSideInChunks ? LargeGeographyProfile : GeographyProfile;
+        widthInChunks > StandardSideInChunks && heightInChunks > StandardSideInChunks ? LargeGeographyProfile :
+        widthInChunks <= SmallSideInChunks && heightInChunks <= SmallSideInChunks ? SmallGeographyProfile : GeographyProfile;
 
     private static Placement PlaceLarge(TerrainWorld terrain, WorldGenerationRandom random, int attempt, CancellationToken cancellationToken)
     {

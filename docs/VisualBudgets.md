@@ -195,9 +195,37 @@ The cover is described in [Ground cover around the camera](adr/GroundCoverAround
 - The time of the whole frame differs more between two equal runs than between Off and Medium.
 - Along the camera path `Sweep` the difference between Off and Medium changes by at most 0.08 steps of 255 from one picture to the next, so nothing appears suddenly.
 - 39 of 40 repeated pictures are equal. In one, a single color channel of one pixel differs by one step.
-- These numbers are from before the cover received the light of fires and lamps, which adds work close to them.
+- These numbers are from before the cover received the light of fires and lamps. A second measurement with that light gave 0.41 ms (0.42) for `BattleStress` at 40 m, 0.21 ms (0.22) for `BattleVillage` and 0.34 ms (0.37) for `BattleOpenField` at 120 m, all in Medium. At night the values differ by at most 0.03 ms.
 
 [The village at 120 m without cover and with Medium](evidence/ground-cover/village-off-medium.jpg), drawn by the software adapter.
+
+## Forests
+
+The trees and shrubs that carry their own detailed shapes, measured on the reference machine at 1920 x 1080 in Medium over 512 pictures. The values are GPU milliseconds: the higher median of two runs, and the higher 95th percentile in brackets. "Off" and "Medium" are the settings of the ground cover. "Shadows" is the sum of all three passes and "Frame" the whole picture, both with cover.
+
+| Scene | Time | Zoom | Vegetation, cover Off | Vegetation, cover Medium | Shadows | Frame |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| `MapForest` | Day | 40 m | 0.98 (1.26) | 1.38 (1.77) | 1.37 (1.69) | 3.66 (4.53) |
+| `MapForest` | Day | 120 m | 1.42 (1.83) | 1.65 (2.01) | 1.30 (1.57) | 3.94 (4.68) |
+| `MapForest` | Night | 40 m | 0.95 (1.25) | 1.34 (1.72) | 1.35 (1.66) | 3.56 (4.37) |
+| `MapForest` | Night | 120 m | 1.42 (1.81) | 1.69 (2.13) | 1.34 (1.58) | 4.03 (4.82) |
+| `BattleStress` | Day | 40 m | 0.37 (0.47) | 0.68 (0.81) | 1.48 (1.74) | 3.67 (4.26) |
+| `BattleStress` | Day | 120 m | 0.40 (0.51) | 0.49 (0.62) | 1.49 (1.82) | 3.47 (4.22) |
+| `BattleStress` | Night | 40 m | 0.80 (1.03) | 1.55 (2.00) | 1.51 (1.83) | 5.15 (6.47) |
+| `BattleStress` | Night | 120 m | 0.61 (0.79) | 0.75 (0.82) | 1.48 (1.66) | 3.99 (4.28) |
+| `BattleVillage` | Day | 40 m | 0.03 (0.04) | 0.12 (0.15) | 1.17 (1.50) | 2.77 (3.46) |
+| `BattleVillage` | Day | 120 m | 0.14 (0.19) | 0.34 (0.42) | 1.15 (1.44) | 2.70 (3.30) |
+| `BattleVillage` | Night | 40 m | 0.04 (0.05) | 0.13 (0.17) | 1.19 (1.56) | 2.92 (3.71) |
+| `BattleVillage` | Night | 120 m | 0.15 (0.19) | 0.36 (0.48) | 1.13 (1.44) | 2.70 (3.41) |
+| `BattleOpenField` | Day | 40 m | 0.24 (0.31) | 0.26 (0.32) | 1.12 (1.46) | 2.50 (3.16) |
+| `BattleOpenField` | Day | 120 m | 0.18 (0.23) | 0.39 (0.49) | 1.17 (1.48) | 2.69 (3.34) |
+| `BattleOpenField` | Night | 40 m | 0.29 (0.38) | 0.31 (0.40) | 1.15 (1.46) | 2.69 (3.36) |
+| `BattleOpenField` | Night | 120 m | 0.21 (0.25) | 0.46 (0.56) | 1.16 (1.48) | 2.86 (3.48) |
+
+- At 420 m the forest edge takes 0.50 to 0.53 ms and at 1,000 m 0.24 to 0.25 ms. The battles stay at or below 0.27 ms there.
+- The budget for vegetation is 2.0 ms. The forest edge at 120 m is slightly above it at the 95th percentile (2.01 ms by day, 2.13 ms at night), `BattleStress` at night from 40 m reaches exactly 2.00 ms, everything else is below.
+- The slowest frame has 6.47 ms at the 95th percentile. The target is 11 ms.
+- Without any plants the forest edge at 120 m needs 1.79 instead of 3.75 ms for the frame, and 0.91 instead of 1.30 ms for the shadows.
 
 ## Unit contrast
 

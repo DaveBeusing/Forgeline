@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.desert_water_tower.damaged",
+  "type": "mesh",
+  "source": "desert_water_tower.damaged.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.desert_water_tower.damaged_lod1",
+      "maxDistance": 260
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.desert_water_tower.damaged_lod2",
+      "maxDistance": 780
+    }
+  ]
+}

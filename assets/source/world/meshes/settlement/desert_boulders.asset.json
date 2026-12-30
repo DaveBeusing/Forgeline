@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.desert_boulders",
+  "type": "mesh",
+  "source": "desert_boulders.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.desert_boulders_lod1",
+      "maxDistance": 200
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Presentation;
@@ -42,10 +43,10 @@ internal static partial class NavigationDiagnosticReportEncoder
         }
 
         PlayerSelectionSummary selection = experience.Selection;
-        bool cargoTruck = selection.CommonUnitId == UnitIds.CargoTruck;
+        bool cargoTruck = UnitRoles.Of(selection.CommonUnitId).Has(UnitRole.CargoTruck);
         if (selection.Count != 1 || selection.PrimaryEntity != selectedEntity ||
             selection.Kind != PlayerSelectionKind.Unit ||
-            !cargoTruck && selection.CommonUnitId != UnitIds.SupplyTruck ||
+            !cargoTruck && !UnitRoles.Of(selection.CommonUnitId).Has(UnitRole.SupplyTruck) ||
             !selection.HasHealth || !double.IsFinite(selection.HealthFraction) || selection.HealthFraction <= 0 ||
             actions.Tactical is not PlayerTacticalActionReadModel tactical ||
             tactical.RequestedSelectionCount != 1 ||

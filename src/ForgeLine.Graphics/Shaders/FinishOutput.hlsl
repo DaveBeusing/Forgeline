@@ -1,6 +1,12 @@
 // Last step of the picture: smooth edges or a crisp picture, the size of the window, and fine noise against visible steps.
 #include "SceneColor.hlsli"
 Texture2D<float4> Picture : register(t0);
+// Alpha tells the last step for a wide range where the interface is. The ordinary picture ignores it.
+#if WIDE
+static const float SceneAlpha = 0;
+#else
+static const float SceneAlpha = 1;
+#endif
 #if UPSAMPLE
 Texture2D<float> Depth : register(t1);
 #endif
@@ -57,7 +63,7 @@ Result PSMain(Output input) {
     weights = NormalizeWeights(weights, nearest);
     Result result;
     result.Color = float4(Finish(found[0] * weights.x + found[1] * weights.y + found[2] * weights.z + found[3] * weights.w,
-        input.Position.xy, authored > 0 ? 0 : input.Steps.x), 1);
+        input.Position.xy, authored > 0 ? 0 : input.Steps.x), authored > 0 ? 1 : SceneAlpha);
     result.Depth = reference;
     return result;
 }
@@ -72,6 +78,6 @@ float4 PSMain(Output input) : SV_Target0 {
         value = Refine(value, Decode(Picture.Load(int3(pixel.x, max(pixel.y - 1, 0), 0)).rgb), Decode(Picture.Load(int3(pixel.x, min(pixel.y + 1, last.y), 0)).rgb),
             Decode(Picture.Load(int3(max(pixel.x - 1, 0), pixel.y, 0)).rgb), Decode(Picture.Load(int3(min(pixel.x + 1, last.x), pixel.y, 0)).rgb),
             input.Settings.z, input.Settings.w);
-    return float4(Finish(value, input.Position.xy, input.Steps.x), 1);
+    return float4(Finish(value, input.Position.xy, input.Steps.x), SceneAlpha);
 }
 #endif

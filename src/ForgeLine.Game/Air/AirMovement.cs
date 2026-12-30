@@ -77,6 +77,13 @@ public readonly record struct AirMovement
 
     public double FuelPerSecond { get; }
 
+    /// <summary>Distance at which units on the ground hear it. Zero for quiet drones.</summary>
+    public float NoiseRangeMeters { get; init; }
+
+    /// <summary>Eyes find it only from this close. Zero for units that are as easy to see as any other.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public float SightingRangeMeters { get; init; }
+
     [System.Text.Json.Serialization.JsonIgnore]
     public bool Hovers => MinimumSpeed <= 0.0f;
 
@@ -112,8 +119,14 @@ public enum FlightStatus : byte
     /// <summary>Has no fuel and sinks to the ground.</summary>
     Sinking = 3,
 
-    /// <summary>Stands on the ground without fuel.</summary>
-    Down = 4
+    /// <summary>Stands on the ground, without fuel or after a landing.</summary>
+    Down = 4,
+
+    /// <summary>Goes down to a place on purpose.</summary>
+    Landing = 5,
+
+    /// <summary>An attack drone comes down on its target.</summary>
+    Diving = 6
 }
 
 public readonly record struct AirMovementState(
@@ -137,6 +150,9 @@ public readonly record struct AirMovementState(
 
 /// <summary>Where a flying unit goes when its fuel runs low.</summary>
 public readonly record struct AirHome(Vector3 Position);
+
+/// <summary>A unit that hovers goes down here and stays on the ground. The place may move while it does.</summary>
+public readonly record struct LandingOrder(Vector3 Place);
 
 /// <summary>The speed that a flying group keeps, so that its members arrive together.</summary>
 public readonly record struct FlightPace(float MetersPerSecond);

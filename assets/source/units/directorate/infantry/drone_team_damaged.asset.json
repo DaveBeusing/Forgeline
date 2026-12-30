@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.drone_team.damaged",
+  "type": "mesh",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "source": "../authoring/infantry/drone_team_damaged.glb"
+}

@@ -204,6 +204,10 @@ public readonly record struct RadarSensorState
     public float IdentificationRangeMeters { get; }
 
     public int UpdateIntervalTicks { get; }
+
+    /// <summary>Such a radar looks for targets in flight and ignores the ground. Left out of the checked state while it is not set.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AirOnly { get; init; }
 }
 
 public readonly record struct IntelligenceSignature
@@ -236,13 +240,19 @@ public readonly record struct IntelligenceSignature
     public bool RadarDetectable { get; }
 }
 
+/// <param name="IsAir">Known to be in the air. That is known even without an identification.</param>
+/// <param name="IsHeard">Known only by its sound or its radio signal, so its position is rough.</param>
+/// <param name="IsSignal">It is a sender, and not a sound.</param>
 public readonly record struct IntelligenceContact(
     IntelligenceContactKey ContactKey,
     Vector3 LastKnownPosition,
     IntelligenceState State,
     SimulationTick LastSeenTick,
     uint IdentityKey,
-    bool IsCurrent)
+    bool IsCurrent,
+    bool IsAir = false,
+    bool IsHeard = false,
+    bool IsSignal = false)
 {
     public bool IsIdentified =>
         State == IntelligenceState.Identified;

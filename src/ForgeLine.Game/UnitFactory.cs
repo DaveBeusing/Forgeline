@@ -11,7 +11,13 @@ namespace ForgeLine.Game;
 
 public readonly record struct UnitIdentity(
     UnitId UnitId,
-    FactionId ContentFaction);
+    FactionId ContentFaction)
+{
+    /// <summary>Copied from the definition, so that rules need no catalog to ask for it.</summary>
+    public UnitRole Roles { get; init; } = UnitRoles.Of(UnitId);
+
+    public byte Soldiers { get; init; } = UnitRoles.SoldiersOf(UnitId);
+}
 
 public sealed class UnitFactory
 {
@@ -118,7 +124,7 @@ public sealed class UnitFactory
         {
             _entities.AddComponent(entity, flight);
             _entities.AddComponent(entity, AirMovementState.At(position));
-            _entities.AddComponent(entity, new AirHome(position));
+            if (definition.Link is null) _entities.AddComponent(entity, new AirHome(position));
         }
         else
         {
@@ -205,8 +211,9 @@ public sealed class UnitFactory
                 new WeaponState(
                     definition.WeaponId,
                     EntityId.Invalid));
-            // A squad that was inside a vehicle keeps the policy of the player.
-            if (!entities.HasComponent<FirePolicyState>(entity)) entities.AddComponent(entity, FirePolicyState.FireAtWill);
+            if (definition.HasGunMount) entities.AddComponent(entity, new GunMount(0));
+            // A squad that was inside a vehicle keeps the policy of the player. A scout that can hide does not give itself away.
+            if (!entities.HasComponent<FirePolicyState>(entity)) entities.AddComponent(entity, definition.StillDetectionFactor > 0 && definition.Roles.Has(UnitRole.Scout) ? new FirePolicyState(FirePolicy.ReturnFire) : FirePolicyState.FireAtWill);
             entities.AddComponent(
                 entity,
                 AutoTargetState.EnabledByDefault);
@@ -255,7 +262,11 @@ public sealed class UnitFactory
             entity,
             new UnitIdentity(
                 definition.Id,
-                definition.Faction));
+                definition.Faction)
+            {
+                Roles = definition.Roles,
+                Soldiers = definition.Soldiers
+            });
         _entities.AddComponent(
             entity,
             new Combatant(ownerFaction));
@@ -265,7 +276,11 @@ public sealed class UnitFactory
         _entities.AddComponent(
             entity,
             HealthState.Full(definition.MaximumHealth));
-        _entities.AddComponent(entity, new UnitExperience(definition.RankBonus, 0, 0, 0, 0, 0, default));
+        if (definition.Link is null) _entities.AddComponent(entity, new UnitExperience(definition.RankBonus, 0, 0, 0, 0, 0, default));
+        else if (definition.Link.MarksTargets) _entities.AddComponent(entity, default(TargetMarker));
+        if (definition.AttackDrones > 0)
+            _entities.AddComponent(entity, new StrikeLauncher(definition.LaunchedDrone, definition.AttackDrones, definition.AttackDrones, 0, StrikeHold.None, EntityId.Invalid));
+        else if (definition.LaunchedDrone.IsSpecified) _entities.AddComponent(entity, new DroneLauncher(definition.LaunchedDrone, EntityId.Invalid, 1.0, default, default, default, default));
         if (definition.TargetClass == TargetClass.Infantry)
         {
             _entities.AddComponent(
@@ -290,8 +305,24 @@ public sealed class UnitFactory
         if (definition.Setup is { } setup)
             _entities.AddComponent(entity, new WeaponSetupState(setup, WeaponSetupStatus.Packed, Vector3.UnitZ, default, default));
 
+        if (definition.Assault is { } assault)
+            _entities.AddComponent(entity, new AssaultKitState(assault));
+
+        if (definition.StillDetectionFactor > 0)
+            _entities.AddComponent(entity, new Concealment(definition.StillDetectionFactor, default));
+
+        if (definition.Observation is { } post)
+        {
+            _entities.AddComponent(entity, new ObservationPost(post.Ticks, post.ArcDegrees, post.RangeMeters, Vector3.UnitZ, false, default));
+            if (post.MarksTargets) _entities.AddComponent(entity, default(TargetMarker));
+        }
+
+        if (definition.Jammer is { } jammer) _entities.AddComponent(entity, new Jammer(jammer, false, JammerStatus.Off, default));
         if (definition.SteersMissiles)
             _entities.AddComponent(entity, default(MissileReport));
+
+        if (definition.ChangesPosition)
+            _entities.AddComponent(entity, default(MissileRack));
 
         if (definition.HasRadar)
         {
@@ -301,12 +332,13 @@ public sealed class UnitFactory
                     ownerFaction,
                     definition.RadarDetectionRangeMeters,
                     definition.RadarIdentificationRangeMeters,
-                    definition.RadarUpdateIntervalTicks));
+                    definition.RadarUpdateIntervalTicks) { AirOnly = definition.RadarSeesOnlyAir });
         }
 
         AttachCombatPresence(_entities, entity, definition, ownerFaction);
         if (definition.PassengerCapacity > 0)
-            _entities.AddComponent(entity, new TroopCarrier(definition.PassengerCapacity, false, default, default));
+            _entities.AddComponent(entity, new TroopCarrier(definition.PassengerCapacity, false, default, default, definition.PassengerFire, definition.SideDoors));
+        if (definition.OffRoadSlowdown > 0) _entities.AddComponent(entity, new RoadVehicle(1 - definition.OffRoadSlowdown));
         if (definition.ReplacementStock.Count > 0)
         {
             InventoryId stock = _inventories.CreateInventory(new InventorySpecification(definition.ReplacementStock.Sum(static item => item.Quantity),
@@ -314,8 +346,9 @@ public sealed class UnitFactory
             foreach (UnitResourceCost item in definition.ReplacementStock) _inventories.Add(stock, item.ResourceId, item.Quantity);
             _entities.AddComponent(entity, new ReinforcementProvider(stock, owner, FieldMedicineRules.VehicleRangeMeters));
         }
-        if (definition.Id == UnitIds.FieldMedic) _entities.AddComponent(entity, default(MedicState));
+        if (definition.Roles.Has(UnitRole.Medic)) _entities.AddComponent(entity, default(MedicState));
 
+        if (definition.Link is not null) return;
         BattlefieldSupplyFactory.AttachUnitSupply(
             _entities,
             _inventories,

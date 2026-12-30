@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Intelligence;
@@ -6,7 +7,7 @@ using ForgeLine.Simulation;
 
 namespace ForgeLine.Presentation;
 
-internal enum OverviewSymbolKind : byte { Unit, Convoy, Building, EnemyUnit, EnemyBuilding, Contact }
+internal enum OverviewSymbolKind : byte { Unit, Convoy, Building, AirUnit, EnemyUnit, EnemyBuilding, EnemyAirUnit, Contact, AirContact }
 
 /// <summary>One symbol for a group of nearby objects of the same side and kind.</summary>
 internal readonly record struct OverviewSymbol(
@@ -22,6 +23,8 @@ internal readonly record struct OverviewSymbol(
     bool Current)
 {
     internal bool Enemy => Kind >= OverviewSymbolKind.EnemyUnit;
+    internal bool IsContact => Kind >= OverviewSymbolKind.Contact;
+    internal bool IsAir => Kind is OverviewSymbolKind.AirUnit or OverviewSymbolKind.EnemyAirUnit or OverviewSymbolKind.AirContact;
     internal const float Unknown = 2;
 }
 
@@ -107,7 +110,7 @@ internal sealed class OverviewSymbols
                     Vector2 offset = _symbols[j].Screen - _symbols[i].Screen;
                     float overlapX = size - MathF.Abs(offset.X), overlapY = size - MathF.Abs(offset.Y);
                     if (overlapX <= 0 || overlapY <= 0 || !_symbols[j].OnScreen) continue;
-                    bool pinnedI = _symbols[i].Kind == OverviewSymbolKind.Contact, pinnedJ = _symbols[j].Kind == OverviewSymbolKind.Contact;
+                    bool pinnedI = _symbols[i].IsContact, pinnedJ = _symbols[j].IsContact;
                     if (pinnedI && pinnedJ) continue;
                     Vector2 push = overlapX < overlapY ? new(offset.X < 0 ? -overlapX : overlapX, 0) : new(0, offset.Y < 0 ? -overlapY : overlapY);
                     float shareI = pinnedI ? 0 : pinnedJ ? 1 : .5f;
@@ -139,7 +142,7 @@ internal sealed class OverviewSymbols
     /// <summary>Appends the members that the filter allows. Contacts and enemies never have any for an own filter.</summary>
     internal void AddMembers(int symbol, in SelectionFilter filter, List<EntityId> members)
     {
-        if (_snapshot is null || _symbols[symbol].Kind == OverviewSymbolKind.Contact) return;
+        if (_snapshot is null || _symbols[symbol].IsContact) return;
         for (int i = _groups[symbol].First; i >= 0; i = _next[i])
         {
             ref readonly InstanceCore instance = ref _snapshot.GetCore(i);
@@ -149,7 +152,7 @@ internal sealed class OverviewSymbols
 
     internal bool Contains(int symbol, EntityId entity)
     {
-        if (_snapshot is null || _symbols[symbol].Kind == OverviewSymbolKind.Contact) return false;
+        if (_snapshot is null || _symbols[symbol].IsContact) return false;
         for (int i = _groups[symbol].First; i >= 0; i = _next[i])
             if (_snapshot.GetCore(i).Entity == entity) return true;
         return false;
@@ -157,7 +160,7 @@ internal sealed class OverviewSymbols
 
     internal bool ContainsAny(int symbol, HashSet<EntityId> entities)
     {
-        if (_snapshot is null || entities.Count == 0 || _symbols[symbol].Kind == OverviewSymbolKind.Contact) return false;
+        if (_snapshot is null || entities.Count == 0 || _symbols[symbol].IsContact) return false;
         for (int i = _groups[symbol].First; i >= 0; i = _next[i])
             if (entities.Contains(_snapshot.GetCore(i).Entity)) return true;
         return false;
@@ -192,8 +195,8 @@ internal sealed class OverviewSymbols
         {
             // The same rule as the minimap: a currently identified object has its own instance.
             IntelligenceContact contact = intelligence.Contacts[i];
-            if (contact.State != IntelligenceState.Detected && contact.IsCurrent) continue;
-            int index = Find(OverviewSymbolKind.Contact, contact.LastKnownPosition, cell, ref count);
+            if (contact.State != IntelligenceState.Detected && contact.IsCurrent || AirGroundMarks.IsOld(contact, intelligence)) continue;
+            int index = Find(contact.IsAir ? OverviewSymbolKind.AirContact : OverviewSymbolKind.Contact, contact.LastKnownPosition, cell, ref count);
             if (index < 0) return -1;
             ref Group group = ref _groups[index];
             group.Count++; group.Current |= contact.IsCurrent;
@@ -211,7 +214,8 @@ internal sealed class OverviewSymbols
         {
             if (instance.UnitFeature.IsWreck || instance.Motion?.IsDying == true) return false;
             icon = RtsUiIconCatalog.ResolveUnitRole(instance.UnitFeature.Unit);
-            kind = enemy ? OverviewSymbolKind.EnemyUnit :
+            kind = instance.UnitFeature.IsAirborne ? enemy ? OverviewSymbolKind.EnemyAirUnit : OverviewSymbolKind.AirUnit :
+                enemy ? OverviewSymbolKind.EnemyUnit :
                 icon == RtsUiIcon.UnitLogistics ? OverviewSymbolKind.Convoy : OverviewSymbolKind.Unit;
             return true;
         }
@@ -248,9 +252,9 @@ internal sealed class OverviewSymbols
     {
         ReadOnlySpan<OverviewSymbolKind> order = _groups[index].Kind switch
         {
-            OverviewSymbolKind.Contact => [],
-            >= OverviewSymbolKind.EnemyUnit => [OverviewSymbolKind.EnemyBuilding, OverviewSymbolKind.EnemyUnit],
-            _ => [OverviewSymbolKind.Building, OverviewSymbolKind.Unit, OverviewSymbolKind.Convoy]
+            >= OverviewSymbolKind.Contact => [],
+            >= OverviewSymbolKind.EnemyUnit => [OverviewSymbolKind.EnemyBuilding, OverviewSymbolKind.EnemyUnit, OverviewSymbolKind.EnemyAirUnit],
+            _ => [OverviewSymbolKind.Building, OverviewSymbolKind.Unit, OverviewSymbolKind.Convoy, OverviewSymbolKind.AirUnit]
         };
         ulong cell = _groups[index].Key & (1UL << KindShift) - 1;
         foreach (OverviewSymbolKind kind in order)
@@ -262,7 +266,7 @@ internal sealed class OverviewSymbols
     {
         ref readonly Group group = ref _groups[index];
         // Contacts stay exactly at a last known position.
-        bool contact = group.Kind == OverviewSymbolKind.Contact;
+        bool contact = group.Kind >= OverviewSymbolKind.Contact;
         ref readonly Group anchor = ref Anchor(index);
         Vector3 world = contact ? group.FirstPosition : anchor.Sum / anchor.Count;
         if (!contact && anchor.Count > 1)
@@ -289,6 +293,7 @@ internal sealed class OverviewSymbols
         {
             OverviewSymbolKind.Unit or OverviewSymbolKind.EnemyUnit => new(0, -.55f),
             OverviewSymbolKind.Convoy => new(1.1f, .55f),
+            OverviewSymbolKind.AirUnit or OverviewSymbolKind.EnemyAirUnit => new(1.1f, -.55f),
             OverviewSymbolKind.Building or OverviewSymbolKind.EnemyBuilding => new(0, .55f),
             _ => default
         };

@@ -35,6 +35,7 @@ The optional [render-owner telemetry](rendering/render-engine-upgrade/Telemetry.
 - [Explicit passes and optional linear scene output](#explicit-passes-and-optional-linear-scene-output)
 - [Directional shadows and contact occlusion](#directional-shadows-and-contact-occlusion)
 - [Ambient occlusion](#ambient-occlusion)
+- [Fine surfaces](#fine-surfaces)
 - [Temporal antialiasing](#temporal-antialiasing)
 - [Ground cover](#ground-cover)
 - [Direction of scene depth](#direction-of-scene-depth)
@@ -138,6 +139,18 @@ Both change without a new device. Resizing keeps the flags and the waitable obje
 `FrameLimiter` in the client keeps an even distance between frames. It sleeps on a high-resolution timer and waits actively for the last millisecond. A slow frame is not made up for. Menus use at most 60 frames per second and an inactive window 30.
 
 Once per second the client writes `[render:pacing]` with the median interval, the p95 deviation from it and the p95 time from reading the input to the end of `Present`, over the last 512 frames. The time until the display shows the picture is not included.
+
+### HDR output
+
+`GraphicsPresentationSettings.Hdr` asks for a wide brightness range. `IGraphicsDevice.Display` tells what the monitor with the window offers, whether the range is in use, and the peak it reports.
+
+- The frame is drawn into a window picture with 8 bits as usual. `WideOutput.hlsl` then writes PQ with BT.2020 colors into a swap chain with 10 bits. Without HDR neither exists.
+- The finished scene holds in its alpha how much brighter than the ordinary picture a place is (`WideRange.hlsli`).
+- `GraphicsConfiguration.KeepsInterfaceShare` lets pipelines that blend into the window add up how much of a pixel they cover. HDR needs it.
+- `ShowHdrCalibration` draws the picture for choosing the peak into a part of the window.
+- Captures hold the ordinary picture.
+
+The reasons are in [the decision record](adr/WideBrightnessOutput.md).
 
 ## Frame Lifecycle
 
@@ -390,7 +403,7 @@ A match has one of four presets: clear day, overcast, dusk or night. The player 
 
 [Four presets at three zoom levels](evidence/daylight/presets.jpg), rows from top: clear day, overcast, dusk, night, as they looked before the color mood. A reference capture request takes the preset in its `daylight` field; the capture key then ends with its name. Clear-day keys are unchanged.
 
-Two groups of reference scenes check light and ground. `UnitContrast` puts the same five units of both sides on grass, dirt, rock and concrete, without selection rings, and measures how far they stand out. `MapCentralDivide`, `MapSplitBasin` and `MapGenerated` load a whole map the way a match does, with its ground detail, roads and terrain materials, and look at the first player's base. `MapForest` looks at the edge of a wood on a generated map and `MapFields` at a harvested field. `BattleVillage`, `BattleOpenField` and `BattleStress` show crowded battles; see [Visual budgets and reference battles](VisualBudgets.md).
+Two groups of reference scenes check light and ground. `UnitContrast` puts the same five units of both sides on grass, dirt, rock and concrete, without selection rings, and measures how far they stand out. `UnitGallery` shows [every unit with its wreck](UnitDuels.md#all-units-in-one-picture). `ReconDrone` shows a drone with its link, the seen ground and the remaining time. `MapCentralDivide`, `MapSplitBasin` and `MapGenerated` load a whole map the way a match does, with its ground detail, roads and terrain materials, and look at the first player's base. `MapForest` looks at the edge of a wood on a generated map and `MapFields` at a harvested field. `BattleVillage`, `BattleOpenField` and `BattleStress` show crowded battles; see [Visual budgets and reference battles](VisualBudgets.md).
 
 The terrain shader already uses thirteen SRV descriptor tables. D3D12 root signatures are limited to 64 DWORDs, so terrain per-layer Base Color factors are packed as RGB10 values and roughness/metallic factors as paired UNorm16 values before scene-lighting constants are appended. The resulting terrain root-signature cost remains within the existing hardware limit without adding descriptors or draw calls.
 
@@ -572,6 +585,12 @@ Corners, trenches and the ground under vehicles get less light from the sky. `FO
 
 `GraphicsDiagnostics.AmbientOcclusion` reports quality and memory, and the pass timings have an entry `AmbientOcclusion`. The reasons are in [the decision record](adr/AmbientOcclusionOfTheSkyLight.md).
 
+With `ContactShadows` the smoothing pass also follows the sunlight back for up to 1.6 m and writes the lit share to a second channel (`SceneShade.hlsli` applies both). It is on in High and Ultra.
+
+## Fine surfaces
+
+Materials name what each cell of their texture is made of with `fineSurfaces` (see [the asset pipeline](AssetPipeline.md)). Up to 130 m from the camera `FineSurface.hlsli` adds relief, tone and roughness of paint, metal, concrete, brick, wood, cloth and rubber, the dust of the climate and bare spots on damaged objects. `build/Author-Surfaces.py` draws the textures. The reasons are in [the decision record](adr/FineSurfaces.md).
+
 ## Temporal antialiasing
 
 `FORGELINE_ANTIALIASING=Temporal` or the setting **Anti-aliasing** blends several pictures, which calms fences, grass and other thin objects. It needs linear scene composition.
@@ -585,6 +604,16 @@ Corners, trenches and the ground under vehicles get less light from the sky. `FO
 - Some graphics cards leave the outermost pixels empty while the picture is shifted. These pixels keep their earlier color, and haze and particles use the depth of the neighbor inside (`DepthInside` in `Depth.hlsli`).
 
 The reasons are in [the decision record](adr/TemporalAntialiasing.md).
+
+### Smaller world, full-size picture
+
+- With a resolution scale below one, or with `VariableScale` in `GraphicsSceneOutputSettings`, the blend also enlarges. `EnlargesOverTime` tells whether it does.
+- Everything after the blend, from water to the composition, works in the size of the window. `WorldScale` is the size of the world in this picture.
+- `SetWorldScale` changes the size between two pictures without creating anything. It needs `VariableScale`.
+- `ResolutionController` chooses the size from measured times. `HeldFrameRate` in the client gives it the time of each finished picture together with the size that picture had.
+- Another filter implements `ITemporalFilter`.
+
+The reasons are in [the decision record](adr/SharpPictureFromSmallerFrames.md).
 
 ## Ground cover
 

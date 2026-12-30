@@ -27,8 +27,9 @@ public static class SuppressiveFire
 
     private const float SightHeightMeters = 1.5f;
 
+    /// <summary>Only for weapons that fire bursts. One aimed shot every few seconds keeps nobody down.</summary>
     public static bool CanSuppressArea(WeaponDefinition weapon) =>
-        weapon is { Suppression: not null, DeliveryModel: WeaponDeliveryModel.Hitscan } &&
+        weapon is { Suppression: not null, DeliveryModel: WeaponDeliveryModel.Hitscan, FireIntervalTicks: < FixedTickClock.DefaultTicksPerSecond } &&
         weapon.Effectiveness.CanEngage(TargetClass.Infantry);
 
     /// <summary>Shots spread evenly over the area. The same unit and tick always give the same point.</summary>

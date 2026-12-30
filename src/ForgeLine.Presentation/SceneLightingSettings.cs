@@ -51,6 +51,13 @@ public readonly record struct SceneLightingSettings(
     /// <summary>Color of the sky at the horizon, up to 1. Without it the sky has the same light everywhere.</summary>
     public Vector3? Horizon { get; init; }
 
+    /// <summary>How much snow lies on everything that faces up, from 0 to 1. The ground has its own materials for it.</summary>
+    public float Snow { get; init; }
+    /// <summary>How much moss grows on houses and walls, from 0 to 1.</summary>
+    public float Moss { get; init; }
+    /// <summary>Everything under the open sky is wet, and rain falls.</summary>
+    public bool Rain { get; init; }
+
     /// <summary>Fog on low ground between hills, per meter. Only lit air shows it.</summary>
     [System.Text.Json.Serialization.JsonIgnore] public float LowFog { get; init; }
 
@@ -59,6 +66,8 @@ public readonly record struct SceneLightingSettings(
 
     public void Validate()
     {
+        if (!(Snow is >= 0 and <= 1)) throw new ArgumentOutOfRangeException(nameof(Snow));
+        if (!(Moss is >= 0 and <= 1)) throw new ArgumentOutOfRangeException(nameof(Moss));
         if (Horizon is { } horizon)
         {
             ValidateColor(horizon, nameof(Horizon));
@@ -167,7 +176,7 @@ public readonly record struct SceneLightingSettings(
             Exposure;
 
         destination[12] =
-            GroundAmbientFactor;
+            GroundAmbientFactor + 2 * SkyLight.PackCover(Snow, Moss, Rain);
         destination[13] =
             (float)ToneMapping + 2 * SkyLight.Pack(Horizon);
     }

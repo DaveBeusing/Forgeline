@@ -31,7 +31,7 @@ public readonly record struct BattlefieldIntelligenceMetrics(
     ulong TotalDetectedContacts,
     ulong TotalIdentifiedContacts);
 
-public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
+public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
 {
     private readonly FactionIntelligenceStore _intelligence;
     private readonly TechnologyDefinitionCatalog _technologies;
@@ -41,10 +41,13 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
     public const int MaximumVisualTracesPerSensor = 128;
     private int _visualTracesRemaining;
     private int _sensorSlots, _sensorOrdinal;
+    private bool _anyConcealed;
+    private readonly List<(EntityId Shooter, FactionId Side, LoudShot Shot)> _loudShots = [];
     // Who found which enemy. One trace per enemy keeps it in view, and the others are left to look for new ones.
     private readonly Dictionary<EntityId, List<EntityId>> _found = [];
     private readonly List<EntityId> _bridgeCandidates = new(32);
     private readonly List<EntityId> _enemies = new(64);
+    private readonly List<AirTarget> _airTargets = new();
     private readonly SpatialQueryBuffer _queryBuffer = new(512);
     private readonly Dictionary<EntityId, VisualCoverage> _visualCoverage =
         new();
@@ -145,6 +148,8 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
             if (_bridgeCandidates.Count == 32) break;
             _bridgeCandidates.Add(bridge);
         }
+        CollectAirTargets(context.Entities);
+        _anyConcealed = context.Entities.GetComponentCount<Concealment>() != 0;
         _sensorSlots = (int)Math.Max(1, Math.Min(int.MaxValue,
             (long)context.Entities.GetComponentCount<VisualSensorState>() + context.Entities.GetComponentCount<RadarSensorState>()));
         _intelligence.BeginTick(context.Tick);
@@ -154,6 +159,9 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
         RemoveStaleVisualCoverage();
         ReapplyVisualCoverage();
         ProcessRadarSensors(context);
+        ProcessSounds(context);
+        LocateJammers(context);
+        ProcessMarks(context);
 
         if (TimingEnabled)
         {
@@ -171,13 +179,14 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
             VisualSensorState sensor = UnitExperienceRules.SensorOf(entities, sensorEntity, entities.GetComponent<VisualSensorState>(sensorEntity));
             if (!IsSensorDue(context.Tick, sensorEntity, sensor.UpdateIntervalTicks)) continue;
             Vector3 position = entities.GetComponent<WorldTransform>(sensorEntity).Position;
+            Sight sight = Sight.Of(entities, sensorEntity, sensor, position, context.Tick);
             int kept = 0;
             for (int i = 0; i < targets.Count; i++)
             {
                 EntityId target = targets[i];
                 if (!entities.IsAlive(target) || _intelligence.IsEntityCurrentlyIdentified(sensor.Faction, target) ||
-                    !TryGetEnemySignature(entities, sensorEntity, sensor.Faction, target, visual: true, position, sensor.RangeMeters, out IntelligenceSignature signature, out WorldTransform place) ||
-                    Vector3.DistanceSquared(place.Position, position) > sensor.RangeMeters * sensor.RangeMeters) continue;
+                    !TryGetEnemySignature(entities, sensorEntity, sensor.Faction, target, visual: true, sight, context.Tick, out IntelligenceSignature signature, out WorldTransform place) ||
+                    Vector3.DistanceSquared(place.Position, position) > sight.FarthestMeters * sight.FarthestMeters) continue;
                 int one = 1;
                 if (!VisualClear(context, sensor.Faction, sensorEntity, target, position, place.Position, ref one)) continue;
                 _intelligence.Observe(sensor.Faction, target, signature, place.Position, IntelligenceState.Identified, context.Tick);
@@ -221,6 +230,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
                             sensor.RangeMeters));
             }
 
+            Sight sight = Sight.Of(context.Entities, sensorEntity, sensor, transform.Position, context.Tick);
             bool due =
                 IsSensorDue(
                     context.Tick,
@@ -233,8 +243,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
                 _visualCoverage[sensorEntity] =
                     new VisualCoverage(
                         sensor.Faction,
-                        transform.Position,
-                        sensor.RangeMeters);
+                        sight);
             }
 
             if (!due)
@@ -247,7 +256,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
                 context,
                 sensorEntity,
                 sensor,
-                transform.Position, traceBudget);
+                sight, traceBudget);
         }
     }
 
@@ -310,16 +319,17 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
         SimulationContext context,
         EntityId sensorEntity,
         VisualSensorState sensor,
-        Vector3 sensorPosition, int sensorBudget)
+        Sight sight, int sensorBudget)
     {
+        Vector3 sensorPosition = sight.From;
+        ScanAir(context, sensorEntity, sensor, sight, ref sensorBudget);
         ForEachCandidate(
             context,
             sensorEntity,
             sensor.Faction,
             visual: true,
             sensorBudget,
-            sensorPosition,
-            sensor.RangeMeters,
+            sight,
             candidate =>
             {
                 if (!TryGetEnemySignature(
@@ -327,7 +337,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
                         sensorEntity,
                         sensor.Faction,
                         candidate,
-                        visual: true, sensorPosition, sensor.RangeMeters,
+                        visual: true, sight, context.Tick,
                         out IntelligenceSignature signature,
                         out WorldTransform targetTransform))
                 {
@@ -363,6 +373,9 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
     {
         float identificationRange = RadarOperation.IdentificationRange(context.Entities, sensorEntity, sensor, _technologies);
         float identificationRangeSquared = identificationRange * identificationRange;
+        ScanAir(context, sensorEntity, sensor, identificationRange, sensorPosition, ref sensorBudget);
+        if (sensor.AirOnly) return;
+        var sight = new Sight(sensorPosition, sensor.DetectionRangeMeters);
 
         ForEachCandidate(
             context,
@@ -370,8 +383,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
             sensor.Faction,
             visual: false,
             sensorBudget,
-            sensorPosition,
-            sensor.DetectionRangeMeters,
+            sight,
             candidate =>
             {
                 if (!TryGetEnemySignature(
@@ -379,7 +391,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
                         sensorEntity,
                         sensor.Faction,
                         candidate,
-                        visual: false, sensorPosition, sensor.DetectionRangeMeters,
+                        visual: false, sight, context.Tick,
                         out IntelligenceSignature signature,
                         out WorldTransform targetTransform))
                 {
@@ -435,8 +447,10 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
         if (_intelligence.IsEntityCurrentlyIdentified(faction, candidate)) return true;
         if (sensorBudget <= 0 || _visualTracesRemaining <= 0) return false;
         sensorBudget--; _visualTracesRemaining--;
-        return _visualOcclusion.Evaluate(source, target, InfantryEyes.Lowered(context.Entities, sensor),
-            InfantryEyes.Lowered(context.Entities, candidate)) == VisualTraceResult.Clear;
+        float sensorLowered = InfantryEyes.Lowered(context.Entities, sensor), candidateLowered = InfantryEyes.Lowered(context.Entities, candidate);
+        bool inAir = IsAirborne(context.Entities, sensor) || IsAirborne(context.Entities, candidate);
+        return (inAir ? _visualOcclusion.EvaluateInAir(source, target, sensorLowered, candidateLowered)
+            : _visualOcclusion.Evaluate(source, target, sensorLowered, candidateLowered)) == VisualTraceResult.Clear;
     }
 
     private void ForEachCandidate(
@@ -445,17 +459,18 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
         FactionId faction,
         bool visual,
         int sensorBudget,
-        Vector3 center,
-        float rangeMeters,
+        Sight sight,
         Action<EntityId> visitor, ulong rotation = 0)
     {
+        Vector3 center = sight.From;
+        float rangeMeters = sight.FarthestMeters;
         if (_spatialIndex is not null)
         {
             _spatialIndex.QueryRadius(
                 center,
                 rangeMeters,
                 _queryBuffer);
-            if (TryVisitAll(context, sensorEntity, faction, visual, sensorBudget, center, rangeMeters, visitor)) return;
+            if (TryVisitAll(context, sensorEntity, faction, visual, sensorBudget, sight, visitor)) return;
 
             _queryBuffer.SortStable();
             ReadOnlySpan<EntityId> candidates =
@@ -509,16 +524,17 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
         FactionId faction,
         bool visual,
         int sensorBudget,
-        Vector3 center,
-        float rangeMeters,
+        in Sight sight,
         Action<EntityId> visitor)
     {
+        Vector3 center = sight.From;
+        float rangeMeters = sight.FarthestMeters;
         int traces = _visualOcclusion is null ? int.MaxValue : Math.Min(sensorBudget, _visualTracesRemaining);
         int total = _queryBuffer.Count;
         _enemies.Clear();
         foreach (EntityId candidate in _queryBuffer.Results)
         {
-            if (TryGetEnemySignature(context.Entities, sensorEntity, faction, candidate, visual, center, rangeMeters, out _, out _))
+            if (TryGetEnemySignature(context.Entities, sensorEntity, faction, candidate, visual, sight, context.Tick, out _, out _))
                 _enemies.Add(candidate);
         }
 
@@ -527,7 +543,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
             Vector3 delta = context.Entities.GetComponent<WorldTransform>(bridge).Position - center;
             if (delta.LengthSquared() > rangeMeters * rangeMeters) continue;
             total++;
-            if (TryGetEnemySignature(context.Entities, sensorEntity, faction, bridge, visual, center, rangeMeters, out _, out _))
+            if (TryGetEnemySignature(context.Entities, sensorEntity, faction, bridge, visual, sight, context.Tick, out _, out _))
                 _enemies.Add(bridge);
         }
 
@@ -544,7 +560,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
         FactionId sensorFaction,
         EntityId candidate,
         bool visual,
-        Vector3 from, float rangeMeters,
+        in Sight sight, SimulationTick tick,
         out IntelligenceSignature signature,
         out WorldTransform transform)
     {
@@ -557,12 +573,13 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
                 candidate,
                 out signature) ||
             signature.Faction == sensorFaction ||
+            // What flies is handled on its own.
+            _airTargets.Count != 0 && IsAirborne(entities, candidate) ||
             !entities.TryGetComponent(
                 candidate,
                 out transform) ||
             Minefield.IsHiddenFrom(entities, candidate, new PlayerId(sensorFaction.Value)) ||
-            Camouflage is not null && Vector3.DistanceSquared(from, transform.Position) is var distance &&
-                distance > rangeMeters * rangeMeters * CamouflageNets.RangeFactor * CamouflageNets.RangeFactor && Camouflage.Hides(entities, candidate, transform.Position))
+            IsTooFar(entities, candidate, sight, transform.Position, tick))
         {
             return false;
         }
@@ -572,6 +589,21 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
             : signature.RadarDetectable;
     }
 
+    /// <summary>Outside the sector of an observer, or hidden at this distance. Two ways to hide do not add up.</summary>
+    private bool IsTooFar(EntityRegistry entities, EntityId candidate, in Sight sight, Vector3 place, SimulationTick tick)
+    {
+        float range = sight.RangeTo(place), distance = Vector3.DistanceSquared(sight.From, place);
+        if (sight.HasSector && distance > range * range) return true;
+        if (_anyConcealed)
+        {
+            float hidden = range * Concealment.FactorOf(entities, candidate, tick);
+            if (distance > hidden * hidden && hidden < range) return true;
+        }
+
+        return Camouflage is not null && distance > range * range * CamouflageNets.RangeFactor * CamouflageNets.RangeFactor &&
+            Camouflage.Hides(entities, candidate, place);
+    }
+
     private void ReapplyVisualCoverage()
     {
         foreach (VisualCoverage coverage in
@@ -579,8 +611,10 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
         {
             _intelligence.MarkVisibleCircle(
                 coverage.Faction,
-                coverage.Center,
-                coverage.RangeMeters);
+                coverage.Sight.From,
+                coverage.Sight.NearMeters);
+            if (coverage.Sight.HasSector)
+                _intelligence.MarkVisibleSector(coverage.Faction, coverage.Sight.From, coverage.Sight.FarthestMeters, coverage.Sight.Ahead, coverage.Sight.ArcCosine);
         }
     }
 
@@ -643,6 +677,5 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
 
     private readonly record struct VisualCoverage(
         FactionId Faction,
-        Vector3 Center,
-        float RangeMeters);
+        Sight Sight);
 }

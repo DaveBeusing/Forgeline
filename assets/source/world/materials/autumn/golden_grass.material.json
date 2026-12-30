@@ -1,0 +1,13 @@
+{
+  "baseColorTexture": "texture.world.autumn.golden_grass",
+  "baseColorFactor": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 1,
+  "normalTexture": "texture.world.autumn.golden_grass_normal",
+  "ormTexture": "texture.world.autumn.golden_grass_orm"
+}

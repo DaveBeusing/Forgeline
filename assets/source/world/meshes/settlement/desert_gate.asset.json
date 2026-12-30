@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.desert_gate",
+  "type": "mesh",
+  "source": "desert_gate.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.desert_gate_lod1",
+      "maxDistance": 200
+    }
+  ]
+}

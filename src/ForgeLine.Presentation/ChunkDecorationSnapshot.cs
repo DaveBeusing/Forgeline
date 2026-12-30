@@ -25,8 +25,8 @@ public sealed class ChunkDecorationSnapshot
     /// <summary>Camera distance where small ground detail starts to thin out; zero keeps it up to the overview.</summary>
     public float FadeStartMeters { get; init; }
     public float FadeEndMeters { get; init; }
-    /// <summary>Draws all plants of the forest kit in their autumn colors.</summary>
-    public bool Autumn { get; init; }
+    /// <summary>The clothes of all plants of the forest kit.</summary>
+    public ForestSeason Season { get; init; }
     internal SettlementPlan Settlement { get; }
     public long CompactInstanceBytes => (long)InstanceCount * 28;
 
@@ -34,16 +34,19 @@ public sealed class ChunkDecorationSnapshot
     /// <param name="settlement">Buildings, vehicles, fields and planted trees of the same map.</param>
     /// <param name="keepSettlementTrees">Keeps planted trees and hedges when the small ground detail fades out.</param>
     /// <param name="ground">The ground below the settlement. Without it the yards stay empty.</param>
+    /// <param name="climate">Decides the season of the plants and what lies on fields and in yards.</param>
     public ChunkDecorationSnapshot(IEnumerable<EnvironmentScatterChunk> chunks, SettlementPlan? settlement = null, bool keepSettlementTrees = false,
-        ITerrainQuery? ground = null)
+        ITerrainQuery? ground = null, BiomeLook? climate = null)
     {
         ArgumentNullException.ThrowIfNull(chunks);
+        climate ??= BiomeLook.Temperate;
+        Season = climate.Season;
         var copied = new List<ChunkDecorationChunk>();
         var coordinates = new HashSet<ChunkCoordinate>();
         var identities = new HashSet<ulong>();
         var assets = new HashSet<string>(StringComparer.Ordinal);
         Settlement = settlement ?? SettlementPlan.Empty;
-        var built = SettlementDecoration.CreateChunks(Settlement, keepSettlementTrees, ground);
+        var built = SettlementDecoration.CreateChunks(Settlement, keepSettlementTrees, ground, climate.Harvest);
         foreach (var chunk in chunks)
         {
             ArgumentNullException.ThrowIfNull(chunk);
@@ -141,8 +144,8 @@ internal sealed class ChunkDecorationChunk
 public readonly record struct DecorationRenderMetadata(ulong StableId, string? MeshAssetId, float PivotHeight, float Tint, bool IsLandmark = false)
 {
     public bool IsSpecified => MeshAssetId is not null;
-    /// <summary>Draws the plant in its autumn colors.</summary>
-    public bool Autumn { get; init; }
+    /// <summary>The clothes of a plant of the forest kit.</summary>
+    public ForestSeason Season { get; init; }
     /// <summary>A model of the settlement kit. It changes its form by the pixels that a meter covers.</summary>
     public bool IsSettlement { get; init; }
     public bool IsCrop { get; init; }

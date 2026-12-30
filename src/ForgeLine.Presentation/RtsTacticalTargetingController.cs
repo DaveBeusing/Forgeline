@@ -18,7 +18,15 @@ public enum TacticalTargetingMode : byte
     FireMission = 4,
     Rally = 5,
     SuppressArea = 6,
-    Unload = 7
+    Unload = 7,
+    /// <summary>Picks an own unit that the selection stays with.</summary>
+    Protect = 8,
+    /// <summary>Picks the place where trucks bring the selected squads.</summary>
+    BringTo = 9,
+    /// <summary>A place to watch, or a unit to follow.</summary>
+    Drone = 20,
+    /// <summary>A place to fly around.</summary>
+    DroneCircle = 21
 }
 
 public readonly record struct TacticalTargetingView(
@@ -100,6 +108,12 @@ public sealed class RtsTacticalTargetingController
                     TacticalTargetingMode.SuppressArea,
                 PlayerActionRequestKind.BeginUnloadTargeting =>
                     TacticalTargetingMode.Unload,
+                PlayerActionRequestKind.BeginProtectTargeting =>
+                    TacticalTargetingMode.Protect,
+                PlayerActionRequestKind.BeginBringTargeting =>
+                    TacticalTargetingMode.BringTo,
+                PlayerActionRequestKind.BeginDroneTargeting =>
+                    request.Drone == DroneOrderKind.Circle ? TacticalTargetingMode.DroneCircle : TacticalTargetingMode.Drone,
                 _ =>
                     TacticalTargetingMode.None
             };
@@ -243,7 +257,7 @@ public sealed class RtsTacticalTargetingController
                 viewportWidth,
                 viewportHeight,
                 formation);
-            if (_pendingRequest is { Kind: PlayerActionRequestKind.SubmitAttack or PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitUnload } queued &&
+            if (_pendingRequest is { Kind: PlayerActionRequestKind.SubmitAttack or PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring } queued &&
                 input.WasMousePressedWithShift(PlatformMouseButton.Left))
                 _pendingRequest = queued with { AppendOrders = true };
         }
@@ -326,12 +340,16 @@ public sealed class RtsTacticalTargetingController
                         viewportWidth,
                         viewportHeight,
                         out _),
+                TacticalTargetingMode.Protect => TryPickOwnUnit(camera, snapshot, pointer, viewportWidth, viewportHeight, out _),
                 TacticalTargetingMode.Rally => _hasPointerTarget && pointer.X >= 0 && pointer.Y >= 0 &&
                     pointer.X < viewportWidth && pointer.Y < viewportHeight &&
                     float.IsFinite(_pointerWorldTarget.X) && float.IsFinite(_pointerWorldTarget.Y) && float.IsFinite(_pointerWorldTarget.Z),
                 TacticalTargetingMode.AttackMove or
                 TacticalTargetingMode.SuppressArea or
                 TacticalTargetingMode.Unload or
+                TacticalTargetingMode.BringTo or
+                TacticalTargetingMode.Drone or
+                TacticalTargetingMode.DroneCircle or
                 TacticalTargetingMode.Retreat =>
                     _hasPointerTarget,
                 TacticalTargetingMode.FireMission =>
@@ -441,10 +459,49 @@ public sealed class RtsTacticalTargetingController
 
                 break;
 
+            case TacticalTargetingMode.BringTo:
+                if (TryResolveTerrainTarget(camera, terrain, pointer, viewportWidth, viewportHeight, out Vector3 goal))
+                {
+                    _pendingRequest = PlayerActionRequest.Bring(_entities, goal, formation);
+                    Complete();
+                }
+
+                break;
+
             case TacticalTargetingMode.SuppressArea:
                 if (TryResolveTerrainTarget(camera, terrain, pointer, viewportWidth, viewportHeight, out Vector3 area))
                 {
                     _pendingRequest = PlayerActionRequest.SuppressArea(_entities, area);
+                    Complete();
+                }
+
+                break;
+
+            case TacticalTargetingMode.Protect:
+                if (TryPickOwnUnit(camera, snapshot, pointer, viewportWidth, viewportHeight, out RenderInstance friend))
+                {
+                    _pendingRequest = PlayerActionRequest.Protect(_entities, friend.Entity, friend.Transform.Position);
+                    Complete();
+                }
+
+                break;
+
+            case TacticalTargetingMode.Drone:
+                // An enemy next to an own unit is the more likely choice.
+                if (TryPickAttackTarget(camera, snapshot, pointer, viewportWidth, viewportHeight, out EntityId quarry, unarmed: true) ||
+                    (quarry = TryPickOwnUnit(camera, snapshot, pointer, viewportWidth, viewportHeight, out RenderInstance escorted) ? escorted.Entity : default).IsValid)
+                {
+                    _pendingRequest = PlayerActionRequest.SendDrone(_entities, DroneOrderKind.Follow, _pointerWorldTarget, quarry);
+                    Complete();
+                    break;
+                }
+
+                goto case TacticalTargetingMode.DroneCircle;
+
+            case TacticalTargetingMode.DroneCircle:
+                if (TryResolveTerrainTarget(camera, terrain, pointer, viewportWidth, viewportHeight, out Vector3 watched))
+                {
+                    _pendingRequest = PlayerActionRequest.SendDrone(_entities, Mode == TacticalTargetingMode.Drone ? DroneOrderKind.Watch : DroneOrderKind.Circle, watched);
                     Complete();
                 }
 
@@ -495,7 +552,8 @@ public sealed class RtsTacticalTargetingController
         Vector2 pointer,
         int viewportWidth,
         int viewportHeight,
-        out EntityId target)
+        out EntityId target,
+        bool unarmed = false)
     {
         target = EntityId.Invalid;
 
@@ -527,7 +585,7 @@ public sealed class RtsTacticalTargetingController
             PlayerTacticalTargetReadModel candidate =
                 tactical.Targets[index];
 
-            if (candidate.CompatibleUnitCount <= 0 ||
+            if (!unarmed && candidate.CompatibleUnitCount <= 0 ||
                 candidate.State !=
                     IntelligenceState.Identified ||
                 symbol >= 0 && !_symbols.Contains(symbol, candidate.Entity))
@@ -568,6 +626,35 @@ public sealed class RtsTacticalTargetingController
         }
 
         return target.IsValid;
+    }
+
+    /// <summary>The own unit closest to the pointer. Members of the selection can be picked too, the others then protect them.</summary>
+    private bool TryPickOwnUnit(RtsCamera camera, PresentationSnapshot? snapshot, Vector2 pointer, int viewportWidth, int viewportHeight,
+        out RenderInstance unit)
+    {
+        unit = default;
+        if (snapshot?.PlayerExperience is not { } experience) return false;
+        int symbol = -1;
+        if (RtsOverviewDetail.ShowsSymbols(camera))
+        {
+            _symbols.Update(snapshot, camera, experience.Player, viewportWidth, viewportHeight, _displayScale);
+            symbol = _symbols.Pick(pointer);
+            if (symbol >= 0 && _symbols.Symbols[symbol].Enemy) symbol = -1;
+        }
+
+        float nearest = symbol >= 0 ? float.PositiveInfinity : TargetPickRadiusPixels * TargetPickRadiusPixels;
+        foreach (RenderInstance candidate in snapshot.Instances)
+        {
+            if (!candidate.Selectable.IsSelectable || candidate.Selectable.Owner != experience.Player || !candidate.UnitFeature.Unit.IsSpecified ||
+                _entities.Length == 1 && _entities[0] == candidate.Entity || symbol >= 0 && !_symbols.Contains(symbol, candidate.Entity)) continue;
+            ScreenProjection projection = camera.WorldToScreen(candidate.Transform.Position, viewportWidth, viewportHeight);
+            float distance = Vector2.DistanceSquared(pointer, projection.Position);
+            if (!projection.IsVisible || distance > nearest || distance == nearest && unit.Entity.IsValid && candidate.Entity >= unit.Entity) continue;
+            nearest = distance;
+            unit = candidate;
+        }
+
+        return unit.Entity.IsValid;
     }
 
     private static bool TryPickContact(

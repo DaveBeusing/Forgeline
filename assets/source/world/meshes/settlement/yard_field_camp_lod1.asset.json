@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.yard_field_camp_lod1",
+  "type": "mesh",
+  "source": "yard_field_camp_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

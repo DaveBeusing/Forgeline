@@ -74,6 +74,10 @@ internal static class GameplayHudVisualStyle
     public static readonly Vector4 Focus =
         ForgeLineUiPalette.Accent;
 
+    /// <summary>Text on a key that is filled with <see cref="Focus"/>.</summary>
+    public static readonly Vector4 TextInverse =
+        ForgeLineUiPalette.TextInverse;
+
     public static readonly Vector4 Warning =
         ForgeLineUiPalette.Warning;
 
@@ -94,11 +98,22 @@ internal static class GameplayHudVisualStyle
         _ => new(.300f, .310f, .325f, 1)
     };
 
-    /// <summary>Meter color for conditions measured from empty to full.</summary>
+    /// <summary>Meter color for conditions measured from empty to full. Color appears only below a limit.</summary>
     public static Vector4 ConditionColor(double fraction) =>
-        fraction < .25 ? Critical : fraction < .5 ? Warning : Positive;
+        fraction < CriticalFraction ? Critical : fraction < .5 ? Warning : Positive;
 
-    public static readonly Vector4 Positive = new(.475f, .725f, .400f, 1);
+    /// <summary>Limit that bars mark in the caution color.</summary>
+    public const double CriticalFraction = .25;
+
+    /// <summary>One mark of a bar scale. Small marks hang below the bar, tall ones also cross it.</summary>
+    public static HudRect ScaleMark(in HudRect bar, double fraction, int size)
+    {
+        float unit = MathF.Max(1, MathF.Round(bar.Height / 3));
+        float x = MathF.Round(bar.X + bar.Width * (float)Math.Clamp(fraction, 0, 1));
+        return size > 1 ? new(x, bar.Y - unit, unit, bar.Height + 3 * unit) : new(x, bar.Bottom + unit, unit, unit);
+    }
+
+    public static readonly Vector4 Positive = ForgeLineUiPalette.TextPrimary;
 
     public static float ResolveSafeMargin(float scale) =>
         MathF.Max(

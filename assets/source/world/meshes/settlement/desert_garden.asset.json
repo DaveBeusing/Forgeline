@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.desert_garden",
+  "type": "mesh",
+  "source": "desert_garden.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.desert_garden_lod1",
+      "maxDistance": 160
+    }
+  ]
+}

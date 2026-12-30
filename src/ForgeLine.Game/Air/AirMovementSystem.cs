@@ -24,6 +24,9 @@ public sealed class AirMovementSystem : ISimulationSystem
     private const float LayerMargin = 1.25f;
     private const float PushSeconds = 2.5f;
     private const float ArrivalMeters = 1.0f;
+    private const float LandingMeters = 12.0f;
+    private const double DamagedHealth = 1.0 / 3.0;
+    private const float DamagedPace = 0.7f;
     private const float ReserveFactor = 1.3f;
     private const float ReserveSeconds = 15.0f;
     private const float GoldenAngle = 2.399963f;
@@ -68,10 +71,17 @@ public sealed class AirMovementSystem : ISimulationSystem
         for (int index = 0; index < _flyers.Count; index++) Advance(context, index, seconds);
     }
 
+    /// <summary>The highest speed in the present condition.</summary>
+    internal static float PaceOf(EntityRegistry entities, EntityId entity, in AirMovement movement) =>
+        entities.TryGetComponent(entity, out HealthState health) && health.Fraction <= DamagedHealth
+            ? MathF.Max(movement.MaximumSpeed * DamagedPace, movement.MinimumSpeed)
+            : movement.MaximumSpeed;
+
     private void Advance(SimulationContext context, int index, float seconds)
     {
         Flyer flyer = _flyers[index];
         EntityId entity = flyer.Entity;
+        if (context.Entities.HasComponent<Diving>(entity)) return;
         AirMovement movement = flyer.Movement;
         AirMovementState state = flyer.State;
         Vector3 position = flyer.Position;
@@ -86,7 +96,14 @@ public sealed class AirMovementSystem : ISimulationSystem
             return;
         }
 
-        bool returning = NeedsReturn(context, entity, movement, state, position, fuelSeconds, out Vector3 home);
+        if (movement.Hovers && context.Entities.TryGetComponent(entity, out LandingOrder landing))
+        {
+            if (state.Status != FlightStatus.Down) Land(context, index, landing.Place, seconds);
+            return;
+        }
+
+        float fastest = PaceOf(context.Entities, entity, movement);
+        bool returning = NeedsReturn(context, entity, movement, state, position, fastest, fuelSeconds, out Vector3 home);
         if (returning && (!hasOrder || state.Status != FlightStatus.Returning || order.WorldTarget != home))
         {
             hasOrder = OrderHome(context, entity, movement, position, home, state.Status == FlightStatus.Returning, out order);
@@ -102,10 +119,10 @@ public sealed class AirMovementSystem : ISimulationSystem
         bool moves = hasOrder && mayMove;
         if (hasOrder && !mayMove && state.Status != FlightStatus.Holding) state = state with { HoldPoint = position };
         Vector3 target = KeepInside(moves ? order.WorldTarget : state.HoldPoint, movement);
-        float pace = movement.MaximumSpeed;
+        float pace = fastest;
         if (moves && !returning && context.Entities.TryGetComponent(entity, out FlightPace group))
         {
-            pace = Math.Clamp(group.MetersPerSecond, MathF.Max(movement.MinimumSpeed, 0.1f), movement.MaximumSpeed);
+            pace = Math.Clamp(group.MetersPerSecond, MathF.Max(movement.MinimumSpeed, 0.1f), fastest);
         }
 
         float heading = state.HeadingRadians;
@@ -197,14 +214,14 @@ public sealed class AirMovementSystem : ISimulationSystem
     }
 
     private bool NeedsReturn(SimulationContext context, EntityId entity, in AirMovement movement, in AirMovementState state,
-        Vector3 position, double fuelSeconds, out Vector3 home)
+        Vector3 position, float pace, double fuelSeconds, out Vector3 home)
     {
         home = default;
         if (!double.IsFinite(fuelSeconds) || !context.Entities.TryGetComponent(entity, out AirHome station)) return false;
         home = KeepInside(station.Position, movement);
         // The turn and the first acceleration cost time as well.
         float turn = MathF.PI / movement.TurnRateRadiansPerSecond + movement.MaximumSpeed / movement.Acceleration;
-        double needed = Vector2.Distance(Horizontal(position), Horizontal(home)) / movement.MaximumSpeed * ReserveFactor +
+        double needed = Vector2.Distance(Horizontal(position), Horizontal(home)) / pace * ReserveFactor +
             turn + ReserveSeconds;
         return fuelSeconds <= (state.Status == FlightStatus.Returning ? needed * 2.0 : needed);
     }
@@ -246,6 +263,37 @@ public sealed class AirMovementSystem : ISimulationSystem
         {
             Velocity = down ? Vector3.Zero : new Vector3(velocity.X, -movement.ClimbRate, velocity.Y),
             Status = down ? FlightStatus.Down : FlightStatus.Sinking,
+            HoldPoint = next,
+            Layer = 0,
+            ObservedOrderTick = SimulationTick.Zero
+        });
+    }
+
+    // It first comes above the place and then goes straight down. A place that moves away is followed at the same height.
+    private void Land(SimulationContext context, int index, Vector3 place, float seconds)
+    {
+        Flyer flyer = _flyers[index];
+        AirMovement movement = flyer.Movement;
+        Vector3 position = flyer.Position;
+        float heading = flyer.State.HeadingRadians;
+        place = KeepInside(place, movement);
+        Vector2 velocity = Hover(movement, position, place, PaceOf(context.Entities, flyer.Entity, movement), Vector2.Zero, false, seconds,
+            ref heading, Horizontal(flyer.State.Velocity), out _);
+        bool above = Vector2.Distance(Horizontal(position), Horizontal(place)) <= LandingMeters;
+        float vertical = Approach(flyer.State.Velocity.Y, above ? -movement.ClimbRate : 0.0f, movement.ClimbRate * 2.0f * seconds);
+        Vector3 next = ClampToMap(position + new Vector3(velocity.X, vertical, velocity.Y) * seconds, movement.Radius);
+        bool down = false;
+        if (_terrain.TrySampleHeight(next.X, next.Z, out float ground) && next.Y <= ground + movement.Radius)
+        {
+            next.Y = ground + movement.Radius;
+            down = above;
+        }
+
+        Store(context, index, next, flyer.State with
+        {
+            Velocity = down ? Vector3.Zero : new Vector3(velocity.X, (next.Y - position.Y) / seconds, velocity.Y),
+            HeadingRadians = heading,
+            Status = down ? FlightStatus.Down : FlightStatus.Landing,
             HoldPoint = next,
             Layer = 0,
             ObservedOrderTick = SimulationTick.Zero

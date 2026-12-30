@@ -27,9 +27,11 @@ internal sealed class RoadVisualNetwork
     internal static RoadVisualNetwork? Create(BattlefieldDefinition map)
     {
         ArgumentNullException.ThrowIfNull(map);
-        if (map.RoadEdges.Count == 0 || map.Crossings.Count > 0) return null;
+        // The roads of a generated map end at its bridges and fords, which are drawn on their own.
+        if (map.RoadEdges.Count == 0 || map.Crossings.Count > 0 && map.Rivers.Count == 0) return null;
+        var crossed = map.Crossings.Select(c => c.LogisticsEdgeKey).ToHashSet(StringComparer.Ordinal);
         var positions = map.RoadNodes.ToDictionary(n => n.Key, n => new Vector2(n.Position.X, n.Position.Z), StringComparer.Ordinal);
-        var links = map.RoadEdges.Select(e => (positions[e.SourceNodeKey], positions[e.DestinationNodeKey])).ToArray();
+        var links = map.RoadEdges.Where(e => !crossed.Contains(e.Key)).Select(e => (positions[e.SourceNodeKey], positions[e.DestinationNodeKey])).ToArray();
         return links.Any(l => Vector2.Distance(l.Item1, l.Item2) > LongestCellLink) ? null : Create(links);
     }
 

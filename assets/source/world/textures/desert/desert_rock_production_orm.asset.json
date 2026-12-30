@@ -1,0 +1,11 @@
+{
+  "id": "texture.world.desert.desert_rock_orm",
+  "textureColorSpace": "linear",
+  "textureCompressionQuality": "balanced",
+  "textureFormat": "bc7Unorm",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 512,
+  "textureUsage": "orm",
+  "type": "texture",
+  "source": "ground/desert_rock_orm.png"
+}

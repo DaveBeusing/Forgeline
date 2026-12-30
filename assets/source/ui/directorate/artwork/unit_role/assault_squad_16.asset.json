@@ -1,0 +1,9 @@
+{
+  "id": "ui.artwork.directorate.unit_role.assault_squad.p16",
+  "type": "texture",
+  "source": "assault_squad_16.png",
+  "textureUsage": "displayImage",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": false,
+  "textureFormat": "rgba8Unorm"
+}

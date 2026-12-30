@@ -18,7 +18,7 @@ internal static class GeneratedMapCommand
         bool generate = args.Contains("--generate-map", StringComparer.Ordinal);
         var allowed = new HashSet<string>(["--load-generated-map", "--output", "--seed", "--width-chunks", "--height-chunks",
             "--recipe", "--asset-sha256", "--asset-root", "--expected-manifest-sha256", "--preview-output", "--qualification-output",
-            "--scatter-density", "--scatter-limit", "--material-profile", "--scatter-profile", "--settlement-profile", "--biome-profile"], StringComparer.Ordinal);
+            "--scatter-density", "--scatter-limit", "--material-profile", "--scatter-profile", "--settlement-profile", "--biome-profile", "--rivers", "--corner-starts", "--settlement-density", "--hill-height", "--ridge-height"], StringComparer.Ordinal);
         bool seenGenerate = false;
         for (int i = 0; i < args.Length; i++)
         {
@@ -57,7 +57,7 @@ internal static class GeneratedMapCommand
             var recipe = new GeneratedMapRecipe();
             if (values.TryGetValue("--recipe", out string? path))
             {
-                if (values.Keys.Any(k => k is "--seed" or "--width-chunks" or "--height-chunks" or "--scatter-density" or "--scatter-limit" or "--material-profile" or "--scatter-profile" or "--settlement-profile" or "--biome-profile"))
+                if (values.Keys.Any(k => k is "--seed" or "--width-chunks" or "--height-chunks" or "--scatter-density" or "--scatter-limit" or "--material-profile" or "--scatter-profile" or "--settlement-profile" or "--biome-profile" or "--rivers" or "--corner-starts" or "--settlement-density" or "--hill-height" or "--ridge-height"))
                     throw new ArgumentException("Recipe input cannot be combined with recipe overrides.");
                 using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
                 if (stream.Length is < 1 or > GeneratedMapPackage.MaximumManifestBytes) throw new InvalidDataException("Recipe exceeds its input budget.");
@@ -68,7 +68,9 @@ internal static class GeneratedMapCommand
             else
             {
                 var grid = recipe.Terrain.Generation;
-                recipe = recipe.WithSize(Integer("--width-chunks", grid.WidthInChunks), Integer("--height-chunks", grid.HeightInChunks));
+                recipe = recipe.WithSize(Integer("--width-chunks", grid.WidthInChunks), Integer("--height-chunks", grid.HeightInChunks)).WithRivers(Integer("--rivers", recipe.Rivers)).WithCornerStarts(Integer("--corner-starts", recipe.CornerStarts ? 1 : 0) != 0);
+                if (values.ContainsKey("--settlement-density")) recipe = recipe with { SettlementDensityPermille = Integer("--settlement-density", 1000) is var density and not 1000 ? density : null };
+                recipe = recipe with { Terrain = recipe.Terrain with { HillHeightMillimeters = Integer("--hill-height", recipe.Terrain.HillHeightMillimeters), RidgeHeightMillimeters = Integer("--ridge-height", recipe.Terrain.RidgeHeightMillimeters) } };
                 grid = recipe.Terrain.Generation;
                 recipe = recipe with
                 {

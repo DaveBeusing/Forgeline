@@ -2837,5 +2837,801 @@
       142
     ],
     "sha256": "266f02387c737ec12f17b33ddf6f6c0acd3542ab8c065ce5797fc392ee26c4c3"
+  },
+  "yard_pumpkins": {
+    "sizeMeters": [
+      3.04,
+      0.615,
+      2.702
+    ],
+    "centreMeters": [
+      -0.061,
+      0.15
+    ],
+    "triangles": [
+      626,
+      92
+    ],
+    "sha256": "ed6f431dfa6a322a938e70121b1af47978e763e2205f61342861a182fe93f4a8"
+  },
+  "yard_log_pile": {
+    "sizeMeters": [
+      4.213,
+      1.667,
+      2.14
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      394,
+      22
+    ],
+    "sha256": "97b25c8306a5a56c86efa9d83ca1b2863492a91a3bebc830add6d25640b260c7"
+  },
+  "yard_field_camp": {
+    "sizeMeters": [
+      4.8,
+      1.8,
+      5.05
+    ],
+    "centreMeters": [
+      0.05,
+      0.625
+    ],
+    "triangles": [
+      193,
+      21
+    ],
+    "sha256": "8a08eb3a7151177ca4b2a3ae4eee62861d7c35389848cdbd6bfb3d2d8491396e"
+  },
+  "desert_house_small": {
+    "sizeMeters": [
+      9.2,
+      6.05,
+      7.25
+    ],
+    "centreMeters": [
+      0.0,
+      0.025
+    ],
+    "triangles": [
+      617,
+      126,
+      100,
+      2
+    ],
+    "sha256": "52975f2903df561f0b6a05781b288106edbeb503b5f9270ddad1b5863506e3f5",
+    "parts": {
+      "walls": [
+        0,
+        340
+      ],
+      "floors": [
+        340,
+        36
+      ],
+      "roof": [
+        376,
+        60
+      ],
+      "fittings": [
+        436,
+        181
+      ]
+    }
+  },
+  "desert_house": {
+    "sizeMeters": [
+      12.05,
+      8.95,
+      8.25
+    ],
+    "centreMeters": [
+      0.425,
+      0.025
+    ],
+    "triangles": [
+      1176,
+      254,
+      190,
+      2
+    ],
+    "sha256": "04939c2b8c4dfbec1f574cd62eb3246c462e9d61946ef0df3776bc01dd3cd07a",
+    "parts": {
+      "walls": [
+        0,
+        568
+      ],
+      "floors": [
+        568,
+        44
+      ],
+      "roof": [
+        612,
+        106
+      ],
+      "fittings": [
+        718,
+        458
+      ]
+    }
+  },
+  "desert_house_wide": {
+    "sizeMeters": [
+      14.2,
+      6.05,
+      9.3
+    ],
+    "centreMeters": [
+      0.0,
+      0.55
+    ],
+    "triangles": [
+      1115,
+      248,
+      212,
+      2
+    ],
+    "sha256": "28e5f91b53c8be4c667bc2bbd782af207156574c963f1e8f8c99154c3e492212",
+    "parts": {
+      "walls": [
+        0,
+        728
+      ],
+      "floors": [
+        728,
+        58
+      ],
+      "roof": [
+        786,
+        100
+      ],
+      "fittings": [
+        886,
+        229
+      ]
+    }
+  },
+  "desert_house_tall": {
+    "sizeMeters": [
+      10.2,
+      8.95,
+      9.25
+    ],
+    "centreMeters": [
+      0.0,
+      0.025
+    ],
+    "triangles": [
+      945,
+      162,
+      128,
+      2
+    ],
+    "sha256": "0d06a67c7d79f4fe7fb05256a375df7506ca69854090a3509c4acd3d836eb2af",
+    "parts": {
+      "walls": [
+        0,
+        648
+      ],
+      "floors": [
+        648,
+        44
+      ],
+      "roof": [
+        692,
+        60
+      ],
+      "fittings": [
+        752,
+        193
+      ]
+    }
+  },
+  "desert_house_step": {
+    "sizeMeters": [
+      13.2,
+      8.95,
+      10.25
+    ],
+    "centreMeters": [
+      0.0,
+      0.025
+    ],
+    "triangles": [
+      1336,
+      262,
+      194,
+      2
+    ],
+    "sha256": "ef41ea3a28f9c30e6d4ebffa3f8d60d81d66a1cb14851336ece8afeb011510d2",
+    "parts": {
+      "walls": [
+        0,
+        748
+      ],
+      "floors": [
+        748,
+        54
+      ],
+      "roof": [
+        802,
+        136
+      ],
+      "fittings": [
+        938,
+        398
+      ]
+    }
+  },
+  "desert_court_small": {
+    "sizeMeters": [
+      18.2,
+      6.05,
+      12.25
+    ],
+    "centreMeters": [
+      0.0,
+      0.025
+    ],
+    "triangles": [
+      1733,
+      348,
+      292,
+      2
+    ],
+    "sha256": "806a4b8b59e84f1f3653d83849d2d9fc2e0575d2674b735140eddfd90cc4543a",
+    "parts": {
+      "walls": [
+        0,
+        936
+      ],
+      "floors": [
+        936,
+        98
+      ],
+      "roof": [
+        1034,
+        156
+      ],
+      "fittings": [
+        1190,
+        543
+      ]
+    }
+  },
+  "desert_court_large": {
+    "sizeMeters": [
+      26.2,
+      8.95,
+      13.25
+    ],
+    "centreMeters": [
+      0.0,
+      0.025
+    ],
+    "triangles": [
+      2479,
+      474,
+      380,
+      2
+    ],
+    "sha256": "0971c47fa641468effb87d7354f318115bf1a8d094f2e2469993b01e02ef7e2e",
+    "parts": {
+      "walls": [
+        0,
+        1480
+      ],
+      "floors": [
+        1480,
+        136
+      ],
+      "roof": [
+        1616,
+        188
+      ],
+      "fittings": [
+        1804,
+        675
+      ]
+    }
+  },
+  "desert_block_two": {
+    "sizeMeters": [
+      16.2,
+      8.95,
+      12.7
+    ],
+    "centreMeters": [
+      0.0,
+      0.75
+    ],
+    "triangles": [
+      1663,
+      312,
+      192,
+      2
+    ],
+    "sha256": "8f3445af9a2b07272e014b100972105b81eda68339451074d3d0b04678cbbb9e",
+    "parts": {
+      "walls": [
+        0,
+        1180
+      ],
+      "floors": [
+        1180,
+        70
+      ],
+      "roof": [
+        1250,
+        100
+      ],
+      "fittings": [
+        1350,
+        313
+      ]
+    }
+  },
+  "desert_block_three": {
+    "sizeMeters": [
+      16.2,
+      11.85,
+      13.7
+    ],
+    "centreMeters": [
+      0.0,
+      0.75
+    ],
+    "triangles": [
+      2775,
+      356,
+      228,
+      2
+    ],
+    "sha256": "58bdff651e99370621f41d9d3d6ae7788db0e61977fd6c68352e50766a8d9906",
+    "parts": {
+      "walls": [
+        0,
+        2284
+      ],
+      "floors": [
+        2284,
+        78
+      ],
+      "roof": [
+        2362,
+        100
+      ],
+      "fittings": [
+        2462,
+        313
+      ]
+    }
+  },
+  "desert_block_four": {
+    "sizeMeters": [
+      20.2,
+      14.75,
+      13.7
+    ],
+    "centreMeters": [
+      0.0,
+      0.75
+    ],
+    "triangles": [
+      3454,
+      544,
+      378,
+      2
+    ],
+    "sha256": "55918c301a6d4ca035d8a1051242245d53865f370a42720307fd54f860269b6b",
+    "parts": {
+      "walls": [
+        0,
+        2568
+      ],
+      "floors": [
+        2568,
+        88
+      ],
+      "roof": [
+        2656,
+        188
+      ],
+      "fittings": [
+        2844,
+        610
+      ]
+    }
+  },
+  "desert_block_five": {
+    "sizeMeters": [
+      18.2,
+      17.65,
+      13.7
+    ],
+    "centreMeters": [
+      0.0,
+      0.75
+    ],
+    "triangles": [
+      4196,
+      540,
+      386,
+      2
+    ],
+    "sha256": "867fe9f20e3582b3394d1a598d441ede8c9b1dcbffb487221c20cd0057b838a6",
+    "parts": {
+      "walls": [
+        0,
+        3382
+      ],
+      "floors": [
+        3382,
+        88
+      ],
+      "roof": [
+        3470,
+        164
+      ],
+      "fittings": [
+        3634,
+        562
+      ]
+    }
+  },
+  "desert_workshop": {
+    "sizeMeters": [
+      16.2,
+      8.15,
+      9.25
+    ],
+    "centreMeters": [
+      0.0,
+      -0.475
+    ],
+    "triangles": [
+      1012,
+      228,
+      180,
+      2
+    ],
+    "sha256": "b0a1a2514874b488dda03f91da7913b86c5ff59da923158d393863538386d23d",
+    "parts": {
+      "walls": [
+        0,
+        604
+      ],
+      "floors": [
+        604,
+        58
+      ],
+      "roof": [
+        662,
+        122
+      ],
+      "fittings": [
+        784,
+        228
+      ]
+    }
+  },
+  "desert_market": {
+    "sizeMeters": [
+      18.2,
+      8.15,
+      10.3
+    ],
+    "centreMeters": [
+      0.0,
+      0.05
+    ],
+    "triangles": [
+      1086,
+      338,
+      294,
+      2
+    ],
+    "sha256": "f135a125e46929b5eaf217cb505637f4eebc78e0467748dc28978fcae177540f",
+    "parts": {
+      "walls": [
+        0,
+        610
+      ],
+      "floors": [
+        610,
+        66
+      ],
+      "roof": [
+        676,
+        158
+      ],
+      "fittings": [
+        834,
+        252
+      ]
+    }
+  },
+  "desert_stalls": {
+    "sizeMeters": [
+      12.8,
+      2.8,
+      3.4
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      347,
+      140
+    ],
+    "sha256": "9f7160fbc8422e14566ee24f4d9a91791f9e3b8fb8af9094e814f1549661e835"
+  },
+  "desert_water_tower": {
+    "sizeMeters": [
+      5.15,
+      14.5,
+      5.0
+    ],
+    "centreMeters": [
+      0.075,
+      0.0
+    ],
+    "triangles": [
+      426,
+      172,
+      172,
+      2
+    ],
+    "sha256": "d1ae3eeb45053c40cd89ffd759212ae8dc28cbbd5afe8c4411012835626b079f",
+    "parts": {
+      "walls": [
+        0,
+        114
+      ],
+      "floors": [
+        114,
+        36
+      ],
+      "roof": [
+        150,
+        12
+      ],
+      "fittings": [
+        162,
+        264
+      ]
+    }
+  },
+  "desert_dome": {
+    "sizeMeters": [
+      18.8,
+      26.438,
+      15.8
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      2158,
+      914,
+      580,
+      2
+    ],
+    "sha256": "69d0243f0a29be775438a8a652ad1fa4aa115cb30f70033cbe3b262566573441",
+    "parts": {
+      "walls": [
+        0,
+        1062
+      ],
+      "floors": [
+        1062,
+        124
+      ],
+      "roof": [
+        1186,
+        772
+      ],
+      "fittings": [
+        1958,
+        200
+      ]
+    }
+  },
+  "desert_ruin": {
+    "sizeMeters": [
+      12.0,
+      7.3,
+      9.0
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      1890,
+      372,
+      228,
+      2
+    ],
+    "sha256": "78a23238e92ca93f18192aa4ecaf7b737d5d94523557cf0a8b0a4ac0320894ea",
+    "parts": {
+      "walls": [
+        0,
+        1048
+      ],
+      "floors": [
+        1048,
+        842
+      ],
+      "roof": [
+        1890,
+        0
+      ],
+      "fittings": [
+        1890,
+        0
+      ]
+    }
+  },
+  "desert_ruin_low": {
+    "sizeMeters": [
+      10.0,
+      4.4,
+      8.0
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      1210,
+      300,
+      156,
+      2
+    ],
+    "sha256": "87c5a2cd984a20cbe371644eeac2fd9f51e83e51b9ef213322a3d3e6b3dc7315",
+    "parts": {
+      "walls": [
+        0,
+        420
+      ],
+      "floors": [
+        420,
+        790
+      ],
+      "roof": [
+        1210,
+        0
+      ],
+      "fittings": [
+        1210,
+        0
+      ]
+    }
+  },
+  "desert_wall_clay": {
+    "sizeMeters": [
+      15.6,
+      4.22,
+      0.76
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      80,
+      80,
+      56,
+      2
+    ],
+    "sha256": "94d0d72bc34c9734cb03fd755715ac448d8c53f7286ecf46eba271976a28deda",
+    "parts": {
+      "walls": [
+        0,
+        62
+      ],
+      "floors": [
+        62,
+        18
+      ],
+      "roof": [
+        80,
+        0
+      ],
+      "fittings": [
+        80,
+        0
+      ]
+    }
+  },
+  "desert_wall_stone": {
+    "sizeMeters": [
+      15.6,
+      3.92,
+      0.76
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      80,
+      80,
+      56,
+      2
+    ],
+    "sha256": "f6aeb22cd81ad0ab8bec6aeb7166d4ea3a6513576b4df728eacbe16964169a2d",
+    "parts": {
+      "walls": [
+        0,
+        62
+      ],
+      "floors": [
+        62,
+        18
+      ],
+      "roof": [
+        80,
+        0
+      ],
+      "fittings": [
+        80,
+        0
+      ]
+    }
+  },
+  "desert_gate": {
+    "sizeMeters": [
+      17.24,
+      3.55,
+      3.231
+    ],
+    "centreMeters": [
+      0.0,
+      0.995
+    ],
+    "triangles": [
+      86,
+      54
+    ],
+    "sha256": "9a972047c9e9c0d89f9e049eace63b0ec390f660bfda81f440f69def16f8636a"
+  },
+  "desert_garden": {
+    "sizeMeters": [
+      7.941,
+      0.763,
+      5.2
+    ],
+    "centreMeters": [
+      -0.025,
+      0.0
+    ],
+    "triangles": [
+      410,
+      122
+    ],
+    "sha256": "0337a2e7189aaa5b3a687caf2f075d8331e3c2fbd5eaf143672e6ea57856796a"
+  },
+  "desert_boulders": {
+    "sizeMeters": [
+      3.959,
+      1.707,
+      3.37
+    ],
+    "centreMeters": [
+      0.004,
+      -0.122
+    ],
+    "triangles": [
+      362,
+      146
+    ],
+    "sha256": "948523f77b59002733fe109b918dec80e4e8f1b450e0a5d82d94c9f0d71967f1"
   }
 }

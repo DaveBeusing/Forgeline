@@ -5,187 +5,187 @@
     {
       "id": "ui.skin.directorate.control.button",
       "source": "control_button.png",
-      "sha256": "e4809348cfae7b0f34f38183c9455c4e6ec3c51bacf1bea11951760bad21dc51"
+      "sha256": "3ecb6db07c86a4412e46e1487e70cb107275378d7976bab380b0c651f35b5102"
     },
     {
       "id": "ui.skin.directorate.control.button_compact",
       "source": "control_button_compact.png",
-      "sha256": "6da7d89fbfd24a22d40b1978e9e2c78a7128068fe853fb672848a622a7d73604"
+      "sha256": "c95f237c4771abe4be10cd0990e627f022060f849fb70629236d14fc949941ef"
     },
     {
       "id": "ui.skin.directorate.control.checkbox",
       "source": "control_checkbox.png",
-      "sha256": "202c9c98797d82ac108d50b6a5c6d403ed13682abab97ab7bd716bc862cf70a8"
+      "sha256": "aef7ad0d42c5ba009610c1f1da7db154b21b6973a64544c5481829e5570639c8"
     },
     {
       "id": "ui.skin.directorate.control.checkmark",
       "source": "control_checkmark.png",
-      "sha256": "78f496498afa651721f051649256bfe93298e10f1abe5003542843ac4d86425d"
+      "sha256": "c4d62d0199f0db863aacfe46d7fcf62a0694164adffbfbd1c93468528a38ab5c"
     },
     {
       "id": "ui.skin.directorate.control.dropdown",
       "source": "control_dropdown.png",
-      "sha256": "6384167d6633f65017f4dbbd18cb814d3e78747b23bddac81b64f470139d04fa"
+      "sha256": "d82eb593acb57524f4acbfd9042955f3fd23a8dce0434b486a7e0ff2fc28f261"
     },
     {
       "id": "ui.skin.directorate.control.input",
       "source": "control_input.png",
-      "sha256": "6384167d6633f65017f4dbbd18cb814d3e78747b23bddac81b64f470139d04fa"
+      "sha256": "d82eb593acb57524f4acbfd9042955f3fd23a8dce0434b486a7e0ff2fc28f261"
     },
     {
       "id": "ui.skin.directorate.control.row",
       "source": "control_row.png",
-      "sha256": "dc856274df692def922644923589b1fde32901ccc6922a7d9466422e93fa4511"
+      "sha256": "716c5a1018466ba00fee94cc1ffcd357a80ccb58639d2ff1c07446a86576c98a"
     },
     {
       "id": "ui.skin.directorate.control.row_compact",
       "source": "control_row_compact.png",
-      "sha256": "d216c4b66dad6a8dd6072ebb328100483a6db7f489689f2262dd1548c597388f"
+      "sha256": "08ebe04e26f0ed4bc12c6ad0d2df549e98bc39d945e30214ba0eb73479459c29"
     },
     {
       "id": "ui.skin.directorate.control.scrollbar_thumb",
       "source": "control_scrollbar_thumb.png",
-      "sha256": "997ad6e81448a29739ebeb4108cba7af8e344ac2563699563997ebe0f4192a48"
+      "sha256": "892488237f156f6f19c39bd9ccf03aea09c532ab592ade92929f8baa783cac4f"
     },
     {
       "id": "ui.skin.directorate.control.scrollbar_track",
       "source": "control_scrollbar_track.png",
-      "sha256": "4de4fb0204bebef47b6b04e9210e84006d2e9fb17d2c849438eeed428be63ed3"
+      "sha256": "24f46f0730bd68d06e3bfaa10494b2ca9e440d73b00bb6ecb00c91547e311726"
     },
     {
       "id": "ui.skin.directorate.control.separator",
       "source": "control_separator.png",
-      "sha256": "6a28b6b97b7ca775def780272a6e67e0a1e0bcfc9c876cb4e431675bdb66deb0"
+      "sha256": "eb261a9e4df0781d3d932323d2b4226de27cc7319d46445c3ef08098cca6312b"
     },
     {
       "id": "ui.skin.directorate.control.slider_thumb",
       "source": "control_slider_thumb.png",
-      "sha256": "3514036195163542ced596a6a138e12345c74239777e733aba37a67ebf73cd1f"
+      "sha256": "8b574605a83b6c25009cfbb9bb2050b6bd9263287608da42807bbc7babeb8dab"
     },
     {
       "id": "ui.skin.directorate.control.slider_track",
       "source": "control_slider_track.png",
-      "sha256": "c9d51e90cb7c7c09a578687328b8df61b5a64644a3e7a4bf13f6ecaa989dedc2"
+      "sha256": "7051988dbe0e205b5e3e2d0bdc9d206642531eea92ec3653536f4490913184bf"
     },
     {
       "id": "ui.skin.directorate.control.tab",
       "source": "control_tab.png",
-      "sha256": "1b2123fe43b9e750f289e475432f4341c583bf8be120dbca33f7d0173077fdf3"
+      "sha256": "e314fff6ac216aaf54185248d1772f2be8eb2baad629c8320f86e71f9e7b4cb2"
     },
     {
       "id": "ui.skin.directorate.control.toggle_thumb",
       "source": "control_toggle_thumb.png",
-      "sha256": "b21ba9cddcb930650259fa04edbc68f8a0dd9e64117d12c59292b5cebada44eb"
+      "sha256": "14a2ccbb785225607c0fe32c8bc2ca1a86bee196a48ae37c4463bb8c998d2a8c"
     },
     {
       "id": "ui.skin.directorate.control.toggle_track",
       "source": "control_toggle_track.png",
-      "sha256": "5a6bae0e1c3254246af8333a251999d5d3621b753fba671e9465c5e700af4c69"
+      "sha256": "751cbf0dabd616147076d148a1e5a53a4f91b008bfb9400d471b6c00cda64382"
     },
     {
       "id": "ui.skin.directorate.overlay.accepted",
       "source": "overlay_accepted.png",
-      "sha256": "97b3c2e7da805ecc088a2d7c344c0eb0d340b73e4915c282eba9c77533984de8"
+      "sha256": "62595ff143f751dd81481eec4a7e136653190f8bc644f87ce3cbed8e763b57c9"
     },
     {
       "id": "ui.skin.directorate.overlay.disabled",
       "source": "overlay_disabled.png",
-      "sha256": "e1ac85751d153bebcb61e0173b781423a8d7af73620503a1a87750dd48834257"
+      "sha256": "a77bcec94625476cc3e9155969d1876a8d8d9ac84c4a76b94aaf5ce4472a1fa3"
     },
     {
       "id": "ui.skin.directorate.overlay.error",
       "source": "overlay_error.png",
-      "sha256": "8065f6166bf21a63d8e2d4669161de574b510e8577b3c13592cbce60dadaa3d1"
+      "sha256": "f9a4c3719cc5153132432cbd51fc58a23b5b1ef7c18fa77a3b3f0a3221dcd4b6"
     },
     {
       "id": "ui.skin.directorate.overlay.focus",
       "source": "overlay_focus.png",
-      "sha256": "7031f5952ae597556f86a51b72a8a21228b8117465d571c976b1b9b4602f6afe"
+      "sha256": "f184a010866aa631f878265b29d706d36ff7dcd37d70554e7bf44939d89ca037"
     },
     {
       "id": "ui.skin.directorate.overlay.hover",
       "source": "overlay_hover.png",
-      "sha256": "7acbf51ead73e23bef9199fc9562b2e27c7f2b54555ca335cb51c94186bd8c01"
+      "sha256": "4d28e435cfb1bf4ccc7a856134aad8caed70117b41b7cdcd4d1f44931f2bc899"
     },
     {
       "id": "ui.skin.directorate.overlay.pending",
       "source": "overlay_pending.png",
-      "sha256": "f1131827775918c83eb08e31180f003e26180d958aaaeeec4861bbdd89efa2f8"
+      "sha256": "2144046d6d83c31c092696cbea7b6737dce06eb0153d8f10abd314e597964955"
     },
     {
       "id": "ui.skin.directorate.overlay.pressed",
       "source": "overlay_pressed.png",
-      "sha256": "b8072c30f97679100cb41664988ad2bb918f27ead043ab4f84d221706ad86725"
+      "sha256": "4282f607443437086022c3c94254d940481ce534020022c11138013bdf51163f"
     },
     {
       "id": "ui.skin.directorate.overlay.selected",
       "source": "overlay_selected.png",
-      "sha256": "0bc999acfeec9131f12a085d01ff4e86ad59efb09e76d899e397a01d206ddc2b"
+      "sha256": "eb465d7adde360228b4820dd86760ec13668b44325bcbacbfe0ef9b715d01f7e"
     },
     {
       "id": "ui.skin.directorate.overlay.warning",
       "source": "overlay_warning.png",
-      "sha256": "7e1aa1d68f4223a6d6fb913409fc9746b68d65d177188f3773b5b6da7baec123"
+      "sha256": "c6c0281c1522f507518faba73b12a096b70ccc165a3e5611a1b4bca3d51b8e81"
     },
     {
       "id": "ui.skin.directorate.panel.banner",
       "source": "panel_banner.png",
-      "sha256": "121948852745564d1cfb95b9e274fae6cd32a2a38a8678e57cbea8162e0b4694"
+      "sha256": "62e30eb45d6884d98c376e3327b240836a9e7c266b99ae46b4afe3e9bfb09c46"
     },
     {
       "id": "ui.skin.directorate.panel.compact",
       "source": "panel_compact.png",
-      "sha256": "061d28d651b8b9bcd9c2954d18c45c42f4cb0d7791a8d8735102b2f3a6434670"
+      "sha256": "ae814d70f23c8a3473beaec8ef9af46c5c143d8c40765ff9405b662aaf548472"
     },
     {
       "id": "ui.skin.directorate.panel.dialog",
       "source": "panel_dialog.png",
-      "sha256": "8baa27c62b6c613f9a16b59d566ebdec6615bfb21df78c5ab03f2a4a09ea95fd"
+      "sha256": "069c37a51f17ba7d3fca23cb4a5684f38f89deccaf7c9d8006d750e8cdc302f2"
     },
     {
       "id": "ui.skin.directorate.panel.inset",
       "source": "panel_inset.png",
-      "sha256": "af83bed7fb039615580665ed39aa9c6947ae75027d60bcb3c505ac13d911de4b"
+      "sha256": "775e3045f895f1dd1e453af47f7416e635d7800e09d5b7fd312f72ec51e9c523"
     },
     {
       "id": "ui.skin.directorate.panel.minimap",
       "source": "panel_minimap.png",
-      "sha256": "e40b0b1474236bef28d2bd23f776cc2c5b4557c66050738e5bab24c24fbbb763"
+      "sha256": "7af6e2f26d641a0ec060e182179bca3c393ae3b3430200b9fa2d6d94087b0916"
     },
     {
       "id": "ui.skin.directorate.panel.portrait",
       "source": "panel_portrait.png",
-      "sha256": "692cba16362ee4944ee9503bcbc8a45a4c371e230f18cf7b8f91df73e13835a9"
+      "sha256": "7af6e2f26d641a0ec060e182179bca3c393ae3b3430200b9fa2d6d94087b0916"
     },
     {
       "id": "ui.skin.directorate.panel.primary",
       "source": "panel_primary.png",
-      "sha256": "b92afe47f1c6f117177db956417816fade7d1bf1e8add718d4156a19889e6d20"
+      "sha256": "069c37a51f17ba7d3fca23cb4a5684f38f89deccaf7c9d8006d750e8cdc302f2"
     },
     {
       "id": "ui.skin.directorate.panel.raised",
       "source": "panel_raised.png",
-      "sha256": "4e1e978ff98a9d45e49c8a3d983a7f5e1efed3dcb534d5abc3b1b083b229fe86"
+      "sha256": "65de063f8d94d11bb42679ce140e9a4ef29052bd220ed40fc9ddd09ece3cebbf"
     },
     {
       "id": "ui.skin.directorate.panel.resource",
       "source": "panel_resource.png",
-      "sha256": "6ddd5f8047ccb91ee9dce90fa1c4da6ee79f17f7d8adc301c6bbc9ac20daef38"
+      "sha256": "2e46f401eda278890f8073497bf9d1d28697c5bee5acae88990c7475fafff60a"
     },
     {
       "id": "ui.skin.directorate.panel.tooltip",
       "source": "panel_tooltip.png",
-      "sha256": "4e1e978ff98a9d45e49c8a3d983a7f5e1efed3dcb534d5abc3b1b083b229fe86"
+      "sha256": "65de063f8d94d11bb42679ce140e9a4ef29052bd220ed40fc9ddd09ece3cebbf"
     },
     {
       "id": "ui.skin.directorate.progress.progress_fill",
       "source": "progress_progress_fill.png",
-      "sha256": "df9a8d2b4e18bfb6c617e2dc8f2b0a398c6f7ab5d73b46ca8bb8e8d0cf1bdbbd"
+      "sha256": "24e1a2d16dd0187d0791b5d135ff28cbb946e1c51c2f6de1470c536c00fa8fd2"
     },
     {
       "id": "ui.skin.directorate.progress.progress_track",
       "source": "progress_progress_track.png",
-      "sha256": "c9d51e90cb7c7c09a578687328b8df61b5a64644a3e7a4bf13f6ecaa989dedc2"
+      "sha256": "7051988dbe0e205b5e3e2d0bdc9d206642531eea92ec3653536f4490913184bf"
     },
     {
       "id": "ui.artwork.directorate.building_role.command.p16",
@@ -2558,6 +2558,31 @@
       "sha256": "cc496792bf5f7e9a579c5c49e0e4dac16e75f4410621c1d4737cf964b840fa86"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p16",
+      "source": "artwork/unit_role/air_defence_16.png",
+      "sha256": "b7802928b8e815c881adba1c04d05fb7506f6f9ac27197423a5608d98aa56378"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p24",
+      "source": "artwork/unit_role/air_defence_24.png",
+      "sha256": "5b458c6fd46655763666306db4ef4270e25a89e2bd9453f91513e193997b3e80"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p32",
+      "source": "artwork/unit_role/air_defence_32.png",
+      "sha256": "236edde85779981513972b5cb9f2eefdbe011c51ebd4f96882ee2ee02c8f23e1"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p48",
+      "source": "artwork/unit_role/air_defence_48.png",
+      "sha256": "49932825bc45f234effb419451d1958115b8a93ef72dd4ba7b72c71dc1b8a071"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p64",
+      "source": "artwork/unit_role/air_defence_64.png",
+      "sha256": "455837cb0838452659b6770b0b891a6c50d8a17c2a06969489239eadb4d9166a"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.anti_tank.p16",
       "source": "artwork/unit_role/anti_tank_16.png",
       "sha256": "3eeadf1f99eec0e497b13a54d10b23f84f32a03da5b72ada973a8b70f4affc4d"
@@ -2608,6 +2633,31 @@
       "sha256": "cab6dafc65377e0511a014400f316b89b0e3e6508d95b96c9da82ce14770abe9"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p16",
+      "source": "artwork/unit_role/armoured_carrier_16.png",
+      "sha256": "f172768d61a58b8ca9841aeb87f543fc6c171066c6b482904e90adc2ede9b9ed"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p24",
+      "source": "artwork/unit_role/armoured_carrier_24.png",
+      "sha256": "315b2d86873fff88e45892a0560e7d032e836da7c9a7633c42342ff96a42ff8e"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p32",
+      "source": "artwork/unit_role/armoured_carrier_32.png",
+      "sha256": "1cdcd764748f0c9fcfe74809d17f01497d57165626cfdd12f2c6293073541300"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p48",
+      "source": "artwork/unit_role/armoured_carrier_48.png",
+      "sha256": "5bfb387034db5fd5187dc5fdf7f289b450dec5d01413f9dd4617c144d5856f07"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p64",
+      "source": "artwork/unit_role/armoured_carrier_64.png",
+      "sha256": "76d9f67a7846747de3fc52b6137599141d5b9b64ced531ced524526a3188236f"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.artillery.p16",
       "source": "artwork/unit_role/artillery_16.png",
       "sha256": "545140034041ec4dd98879cdddeee499485ccb1b0e324f146fde114efcaaff0a"
@@ -2631,6 +2681,56 @@
       "id": "ui.artwork.directorate.unit_role.artillery.p64",
       "source": "artwork/unit_role/artillery_64.png",
       "sha256": "d9396d8b1fbc1643aaa3634ed5c485012e5b92f8fd24b09047d95065edad49ae"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p16",
+      "source": "artwork/unit_role/assault_squad_16.png",
+      "sha256": "5d9ff580107f982b07d6d12653cf2dcf796db2915de64f23793eb812bedc9311"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p24",
+      "source": "artwork/unit_role/assault_squad_24.png",
+      "sha256": "fc25f7466b98bf9f0017e9c2122c155225ff1d5c692fa1790a352038b9fa5f06"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p32",
+      "source": "artwork/unit_role/assault_squad_32.png",
+      "sha256": "0f5b71a2a514f4893159e64fae7019334fb57e0460bcb6126dd29532d4b2a016"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p48",
+      "source": "artwork/unit_role/assault_squad_48.png",
+      "sha256": "a6636a5048d3b01e1e7a243ce06fa63c858441c1ad4e3021e62e6f0dbc925a74"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p64",
+      "source": "artwork/unit_role/assault_squad_64.png",
+      "sha256": "0df4aca4f128f0ccbfa264f3a5de8be89498db91afa65347dbaa5ea1fa73d07a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p16",
+      "source": "artwork/unit_role/drone_16.png",
+      "sha256": "836e827b105777cffbc98d5d1bd9d082c5881aa264438c21169b0c581a850e32"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p24",
+      "source": "artwork/unit_role/drone_24.png",
+      "sha256": "62ff66744ab27b1da2652ef6962e5f5d6719fa360ce43a7c767d183c3985cc55"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p32",
+      "source": "artwork/unit_role/drone_32.png",
+      "sha256": "2195a690ec7309ee7a2c3953fafea3d0506ff77fa3cf81ec3648468434e8c9e6"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p48",
+      "source": "artwork/unit_role/drone_48.png",
+      "sha256": "a89bd9afb237473a8af2fd633ea3dfa1c168f357126f2d7b88a081681ad63cb3"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p64",
+      "source": "artwork/unit_role/drone_64.png",
+      "sha256": "8ad950135f9cee3bdc92020ae0e835591ce2e5147b1d9ef92b13e728c1ed15ed"
     },
     {
       "id": "ui.artwork.directorate.unit_role.infantry.p16",
@@ -2683,6 +2783,31 @@
       "sha256": "9a17e499751d2766ef98d8a1e22122da521d41a90a1621c50e60022a8bc0c57e"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.jammer.p16",
+      "source": "artwork/unit_role/jammer_16.png",
+      "sha256": "a5a4e3db1420b663fa3dbaec7de616895b71c61fd6904e51623920ebd9d0d33f"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p24",
+      "source": "artwork/unit_role/jammer_24.png",
+      "sha256": "2263270d698c6a73ecc923ec866a703a15cb1cc99570a57cbf3da0ce7631ddff"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p32",
+      "source": "artwork/unit_role/jammer_32.png",
+      "sha256": "1596a683a1e688e5c05818a398601055423af59ecead409b653c48d028c44fb8"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p48",
+      "source": "artwork/unit_role/jammer_48.png",
+      "sha256": "114f9a5f5c7ff06e26e287c7a72ac3de06e2ec7f3989d1c7008e2919ecc4fd60"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p64",
+      "source": "artwork/unit_role/jammer_64.png",
+      "sha256": "4141f700ddf806f3b14ded625503c3f6f8a87ee5c99b44bf6c7bb219c2ea89aa"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p16",
       "source": "artwork/unit_role/logistics_16.png",
       "sha256": "02e68a33c8edd76c418e8bfa30d5bf05acfc23a12b75262f7128c3ca2c966592"
@@ -2733,6 +2858,31 @@
       "sha256": "172421df5778af4fd5d70466a89d84cd33f2c116997dcbe9dde3dd0369054216"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.marksman.p16",
+      "source": "artwork/unit_role/marksman_16.png",
+      "sha256": "371298f0489642a412b070cee4e20d1991a7b7d0591d3a320f984ec08b718c22"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.marksman.p24",
+      "source": "artwork/unit_role/marksman_24.png",
+      "sha256": "4649a4248b8be61386f97e66f13e8d731ee0c664d702f12e96738c9b2b106a4a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.marksman.p32",
+      "source": "artwork/unit_role/marksman_32.png",
+      "sha256": "4ee3d3cb251a9b0aea4b6ff192d38e26521ded8d27f7ec80fd52e5f45fb0f7b2"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.marksman.p48",
+      "source": "artwork/unit_role/marksman_48.png",
+      "sha256": "76c65e77c8af106ce980353e5ebdc7c573f7039891d02f7c925c1a505d6418a9"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.marksman.p64",
+      "source": "artwork/unit_role/marksman_64.png",
+      "sha256": "a86572d98cc74f667f8054a51561984342f1edcc782d019dfbe576caa3714489"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.medic.p16",
       "source": "artwork/unit_role/medic_16.png",
       "sha256": "7476d5cb5dc3d49e330cc601523a80563c288daa94a30f886ba969926acdcc9a"
@@ -2758,6 +2908,31 @@
       "sha256": "a11364265d7d9121335e79ef28fe50c1bd1a0a3cf78efcc5477f97630e361f8d"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p16",
+      "source": "artwork/unit_role/missile_carrier_16.png",
+      "sha256": "28726ed78ec3768068ca0218f1ed48a6328d076e72b6af328e8ef8253e2f79b2"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p24",
+      "source": "artwork/unit_role/missile_carrier_24.png",
+      "sha256": "5e803d631e63cd81182fb6b34107cf8493f6208bc1358cdce459146315334038"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p32",
+      "source": "artwork/unit_role/missile_carrier_32.png",
+      "sha256": "4413309b1c3eda59ed1f825ad7a02fb856a3855e0a9a1945f4dbaf9b29a6121a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p48",
+      "source": "artwork/unit_role/missile_carrier_48.png",
+      "sha256": "212a73d8643ec7c07d7effbc86de0be41fdacdc6f98282e02186ca23f464759e"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p64",
+      "source": "artwork/unit_role/missile_carrier_64.png",
+      "sha256": "79d51c9049803ddcf828c7bc4cdfff702114a563d9fe2b39e076f7281dae59b1"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.mortar.p16",
       "source": "artwork/unit_role/mortar_16.png",
       "sha256": "3ca580d3f53b4c14f217d339e51796fd5d65d4f541c88349ccbfca645718cff0"
@@ -2781,6 +2956,56 @@
       "id": "ui.artwork.directorate.unit_role.mortar.p64",
       "source": "artwork/unit_role/mortar_64.png",
       "sha256": "1872048e89a410a1efd5afe7f3d83016028ae5223bbb63b608191046074100f6"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p16",
+      "source": "artwork/unit_role/observer_16.png",
+      "sha256": "f1c08d1b5863297ed80648efca4b083678c689d368325bbc250bf72ff5f37f1f"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p24",
+      "source": "artwork/unit_role/observer_24.png",
+      "sha256": "3a85c14224b655e8906dafb9b0da46a739733274117a933ea801e13027b1709d"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p32",
+      "source": "artwork/unit_role/observer_32.png",
+      "sha256": "63c1ab4320257b51cf62b11f22e0920aa9f76e46cf04e682be81b104a9d91f56"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p48",
+      "source": "artwork/unit_role/observer_48.png",
+      "sha256": "df34a28d5ba7033cabfc53faf86eb451bee8a06f925431381b845e1a1866d122"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p64",
+      "source": "artwork/unit_role/observer_64.png",
+      "sha256": "e01f630fe79df12c8a8caf1cef8d1cefd4cc130cf555dfc0d84fca9d6d5e97d9"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p16",
+      "source": "artwork/unit_role/patrol_vehicle_16.png",
+      "sha256": "467d9799abf45f4679c98067fdd4cbdc9185a2dd91676fe5617b9761d89fbccf"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p24",
+      "source": "artwork/unit_role/patrol_vehicle_24.png",
+      "sha256": "d55fb7127a86930e483d0d688b186097b9f82eae716fc45a159f6bccb08500d1"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p32",
+      "source": "artwork/unit_role/patrol_vehicle_32.png",
+      "sha256": "0e8801621506ef6d2472c24ffd6a2196fa82708c8ecb0b34c6a8e3134191d20e"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p48",
+      "source": "artwork/unit_role/patrol_vehicle_48.png",
+      "sha256": "f374981303cd484618def8a2c6af62bb20fbd2227c6d5c5ffb7126900191a774"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p64",
+      "source": "artwork/unit_role/patrol_vehicle_64.png",
+      "sha256": "dc11268d6e8fe8602886e7a54eaefc80d0f2af9752256f24b98ff01d3e55bb11"
     },
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p16",
@@ -2831,6 +3056,56 @@
       "id": "ui.artwork.directorate.unit_role.repair.p64",
       "source": "artwork/unit_role/repair_64.png",
       "sha256": "74baa743c45d683a3f247fd689f9409212142b7ef24037d79283d0bf1f2943f8"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p16",
+      "source": "artwork/unit_role/strike_drone_16.png",
+      "sha256": "4790bc45a38dbdbfcf909ceca143491233ce651e90742f3f071aa061d896d41e"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p24",
+      "source": "artwork/unit_role/strike_drone_24.png",
+      "sha256": "7d7ae4ef2a88754619cbcc8f0303c9a269b3ffe3a7d3ffe1d018a770b53c4698"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p32",
+      "source": "artwork/unit_role/strike_drone_32.png",
+      "sha256": "ceba9a829bcbe66e39b042ee4836def91f0489ed7a45840d21b8295252b98c7a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p48",
+      "source": "artwork/unit_role/strike_drone_48.png",
+      "sha256": "cc8b6988c66432fe0b0ad77ef798b9fff30f8d70fc13eca7c251d8fff19e532c"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p64",
+      "source": "artwork/unit_role/strike_drone_64.png",
+      "sha256": "b0f5a4a04bf0cf5a8ccc86e01d01d4264092686b3bcda6aac2d7b0d38dc8ddd7"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p16",
+      "source": "artwork/unit_role/troop_truck_16.png",
+      "sha256": "035cda65c304d34c0d0d4356f0a52b62650737d7c6eb7cd5a7cec61be128a170"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p24",
+      "source": "artwork/unit_role/troop_truck_24.png",
+      "sha256": "cdbb6f4d1012d70d917a5e6482f78b338d99b2f30614d873c4fddb9806e4f4b2"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p32",
+      "source": "artwork/unit_role/troop_truck_32.png",
+      "sha256": "6402373e71f5c16f125473d86fad9a4566a1b58a4996377407036477fa84efed"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p48",
+      "source": "artwork/unit_role/troop_truck_48.png",
+      "sha256": "1306747e1be1ed84fe5fa0080564630ace24c04e4435a7f6fbeb1ebf99cb6174"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p64",
+      "source": "artwork/unit_role/troop_truck_64.png",
+      "sha256": "04c0196e84a4dd2e36c88e1088a622cee220d43e2b81db9014135082eff03cb6"
     },
     {
       "id": "ui.artwork.directorate.utility.audio.p16",

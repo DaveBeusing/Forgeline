@@ -1,0 +1,32 @@
+name: Closed pull request
+
+# CI of a closed pull request would hold up to eight runners. After a merge, CI on master checks the same code.
+# Workflows that run only on pull requests are not stopped.
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  actions: write
+
+jobs:
+  stop-ci:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Stop CI runs that are no longer needed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          CLOSED_AT: ${{ github.event.pull_request.closed_at }}
+        run: |
+          set -euo pipefail
+          gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+            -f event=pull_request -f branch="$HEAD_BRANCH" -f per_page=100 \
+            --jq '.workflow_runs[] | select(.status != "completed" and .created_at <= env.CLOSED_AT) | .id' |
+          while read -r run; do
+            echo "Stopping run $run"
+            # A run can finish between the two calls.
+            gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$run/cancel" --silent || echo "Run $run could not be stopped."
+          done

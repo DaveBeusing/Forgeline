@@ -14,6 +14,7 @@ Vehicles look heavy: the hull hangs on springs, follows the ground and rocks whe
 | Firing | The hull rocks against the direction of the shot. Artillery rocks most |
 | Artillery with a target | Lowers its spade before it fires. The spade takes a third of the push |
 | Infantry fighting vehicle with squads getting in or out | Lowers its rear ramp within a second and closes it again before it drives on |
+| Flak tank | The turret shows where the guns really point, also while they still turn. The guns rise almost straight up, and the search radar turns all the time |
 | Something to aim at, or just hit | The hatch of the commander closes and the lights go out |
 | 12 seconds of calm | The hatch opens. At night the vehicle drives with its lights on |
 | All the time | Antennas lag behind the hull and swing back |
@@ -57,6 +58,8 @@ dotnet run -c Release --project benchmarks/ForgeLine.Rendering.Benchmarks -- --f
 ```
 
 There is no setting for the springs, because turning them off would save nothing that can be noticed.
+
+The hatch and the antennas need two draws of their own for every kind of truck in view, and three for the scout. With **Object detail** on Low they stay at rest and are drawn together with the body, so a vehicle needs no more draws than before it had them. For this, `MechanicalGeometryBatching.JoinFittings` puts their triangles right behind those of the body when a mesh is loaded.
 
 ## Check it
 
