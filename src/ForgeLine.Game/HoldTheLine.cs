@@ -269,11 +269,7 @@ public sealed class HoldTheLineSystem : ISimulationSystem
             {
                 Vector3 place = Vector3.Clamp(edge + side * ((step + 1) / 2 * (step % 2 == 0 ? 1 : -1) * 48f), low with { Y = 0 }, high with { Y = 0 });
                 if (!_paths.World.Grid.IsOpenGround(place, tank)) continue;
-                NavigationSearchResult result = _paths.FindPath(place, Town, tank, projectBlockedEndpoints: true);
-                if (result.Path is not { } path) continue;
-                place = Shorten(place, path.Waypoints);
-                if (Distance(place, Town) < HoldTheLineRules.MinimumArrivalMeters || Distance(place, Home) < HoldTheLineRules.MinimumArrivalMeters ||
-                    !_paths.World.Grid.IsOpenGround(place, tank)) continue;
+                if (!TryShorten(ref place) || !IsFarEnough(place)) continue;
                 // The player reads the direction from which the attack comes in the end.
                 found.TryAdd(Name(place), place);
                 break;
@@ -287,6 +283,25 @@ public sealed class HoldTheLineSystem : ISimulationSystem
 
     private string Name(Vector3 place) =>
         Names[(int)MathF.Round(MathF.Atan2(place.X - Town.X, Town.Z - place.Z) / MathF.Tau * Names.Length + Names.Length) % Names.Length];
+
+    // From a place on the way the attackers can get another way than from the edge, so the last search has to fit.
+    private bool TryShorten(ref Vector3 place)
+    {
+        var tank = NavigationCapabilities.For(NavigationMovementClass.Tracked);
+        for (int search = 0; search < 4; search++)
+        {
+            if (_paths.FindPath(place, Town, tank, projectBlockedEndpoints: true).Path is not { } path) return false;
+            float length = 0;
+            for (int i = 0; i < path.Waypoints.Count; i++) length += Distance(i > 0 ? path.Waypoints[i - 1] : place, path.Waypoints[i]);
+            if (length <= HoldTheLineRules.LongestWayMeters + 1) return true;
+            place = Shorten(place, path.Waypoints);
+        }
+
+        return false;
+    }
+
+    private bool IsFarEnough(Vector3 place) => Distance(place, Town) >= HoldTheLineRules.MinimumArrivalMeters && Distance(place, Home) >= HoldTheLineRules.MinimumArrivalMeters &&
+        _paths.World.Grid.IsOpenGround(place, NavigationCapabilities.For(NavigationMovementClass.Tracked));
 
     private static Vector3 Shorten(Vector3 start, IReadOnlyList<Vector3> way)
     {
@@ -305,9 +320,18 @@ public sealed class HoldTheLineSystem : ISimulationSystem
     // The seed decides the directions, and none comes twice in a row.
     private void Announce()
     {
-        int index = (int)(Mix(_seed + (ulong)_attack * 0x9E3779B97F4A7C15UL) % (ulong)_arrivals.Length);
-        if (_arrivals.Length > 1 && _arrivals[index] == _next) index = (index + 1) % _arrivals.Length;
-        _next = _arrivals[index];
+        string? last = _next.Name;
+        int first = (int)(Mix(_seed + (ulong)_attack * 0x9E3779B97F4A7C15UL) % (ulong)_arrivals.Length);
+        if (_arrivals.Length > 1 && _arrivals[first].Name == last) first = (first + 1) % _arrivals.Length;
+        _next = _arrivals[first];
+        // Ruins and obstacles of the match can close a way. Then the attackers start closer, or come from another side.
+        for (int i = 0; i < _arrivals.Length; i++)
+        {
+            (string name, Vector3 place) = _arrivals[(first + i) % _arrivals.Length];
+            if (name == last && _arrivals.Length > 1 || !TryShorten(ref place) || !IsFarEnough(place)) continue;
+            _next = (name, place);
+            return;
+        }
     }
 
     private void SendAttack(EntityRegistry entities)
