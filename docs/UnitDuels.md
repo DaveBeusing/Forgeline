@@ -52,6 +52,8 @@ A unit beats another one when it wins at least 55 % of their battles. An empty f
 
 ## What it does not show
 
+Drones that start from another unit have no price of their own. They fight as part of that unit and get no rows.
+
 A group of one kind is not an army. Units that help others look weak here: engineers, medics, recon teams, marksmen and trucks. Artillery normally stands far behind the front, but here it stands close to it. Nobody hides, goes around the enemy or uses smoke on purpose.
 
 ## All units in one picture
