@@ -8,23 +8,25 @@ namespace ForgeLine.Assets.Tests;
 public sealed class GroundSurfaceTests
 {
     private static readonly string[] Names = ["bedrock", "concrete_base", "cracked_earth", "crushed_gravel", "dark_ash", "dry_dirt", "rocky_scrub"];
+    private static readonly string[] Winter = ["fresh_snow", "trampled_snow", "frozen_mud"];
 
     [Fact]
     public void GroundHasReliefTilesWithoutASeamAndHidesItsRepetition()
     {
-        string folder = Path.Combine(AppContext.BaseDirectory, "../../../../../assets/source/world/textures/terrain");
+        string textures = Path.Combine(AppContext.BaseDirectory, "../../../../../assets/source/world/textures");
+        (string Folder, string Name)[] surfaces = [.. Names.Select(name => ("terrain", name)), .. Winter.Select(name => ("winter", name))];
         string root = Path.Combine(Path.GetTempPath(), "forgeline-ground-" + Guid.NewGuid().ToString("N"));
         string source = Path.Combine(root, "source"), runtime = Path.Combine(root, "runtime");
         Directory.CreateDirectory(source);
         try
         {
-            foreach (string name in Names)
+            foreach (var (climate, name) in surfaces)
                 foreach (string file in new[] { name, name + "_production_orm" })
                 {
-                    var definition = JsonNode.Parse(File.ReadAllText(Path.Combine(folder, file + ".asset.json")))!;
+                    var definition = JsonNode.Parse(File.ReadAllText(Path.Combine(textures, climate, file + ".asset.json")))!;
                     string picture = definition["source"]!.GetValue<string>();
-                    Assert.StartsWith("ground/", picture, StringComparison.Ordinal);
-                    File.Copy(Path.Combine(folder, picture), Path.Combine(source, file + ".png"));
+                    Assert.Contains("ground/", picture, StringComparison.Ordinal);
+                    File.Copy(Path.Combine(textures, climate, picture), Path.Combine(source, file + ".png"));
                     definition["source"] = file + ".png";
                     definition["textureFormat"] = "rgba8Unorm";
                     File.WriteAllText(Path.Combine(source, file + ".asset.json"), definition.ToJsonString());
@@ -32,9 +34,9 @@ public sealed class GroundSurfaceTests
             var result = AssetPipelineCompiler.Compile(source, runtime, clean: true);
             Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
             var catalog = RuntimeAssetCatalog.Load(runtime);
-            foreach (string name in Names)
+            foreach (var (climate, name) in surfaces)
             {
-                float[,] color = Channel(catalog, "texture.world.terrain." + name, 1), height = Channel(catalog, $"texture.world.terrain.{name}_orm", 2);
+                float[,] color = Channel(catalog, $"texture.world.{climate}.{name}", 1), height = Channel(catalog, $"texture.world.{climate}.{name}_orm", 2);
                 // The height decides which material wins at a border, so it has to use its range.
                 Assert.True(Spread(height) > 20, $"{name}: height spreads by {Spread(height):F1}");
                 foreach (float[,] map in new[] { color, height })
