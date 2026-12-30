@@ -89,6 +89,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         var formationTargetSet = new HashSet<EntityId>();
         var individualTargets = new List<EntityId>();
         var flyingTargets = new List<EntityId>();
+        EntityId[]? company = Shape?.Protect is { } anchor ? ProtectRules.Company(context.Entities, Issuer, anchor, _targets) : null;
 
         // Whoever finds no place, and vehicles that nobody needs, keep their orders.
         HashSet<EntityId>? selfGuided = Shape is { Transport: TransportOrder.Board } board
@@ -121,7 +122,8 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
                 !controllable.IsControllable ||
                 controllable.Owner != Issuer ||
                 controllable.Category ==
-                    ControllableEntityCategory.Building)
+                    ControllableEntityCategory.Building ||
+                company is not null && !ProtectRules.CanProtect(context.Entities, entity, company))
             {
                 rejected++;
                 continue;
@@ -148,8 +150,15 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             TacticalCommandUtilities.RemoveIfPresent<UnloadOrder>(context, entity);
             if (Shape is { Transport: TransportOrder.Unload or TransportOrder.UnloadUnderSmoke } unload && context.Entities.HasComponent<TroopCarrier>(entity))
                 context.Entities.AddComponent(entity, new UnloadOrder(unload.Transport == TransportOrder.UnloadUnderSmoke, WorldTarget));
+            TacticalCommandUtilities.RemoveIfPresent<ProtectOrder>(context, entity);
 
-            if (Shape?.Enter is { } building && GarrisonRules.CanEnter(context.Entities, entity))
+            if (company is not null)
+            {
+                // ProtectSystem picks the place and follows it.
+                TacticalCommandUtilities.ClearMovementIntent(context, entity);
+                context.Entities.AddComponent(entity, new ProtectOrder(Issuer, company));
+            }
+            else if (Shape?.Enter is { } building && GarrisonRules.CanEnter(context.Entities, entity))
             {
                 // GarrisonSystem knows the door and sends the squad there in this tick.
                 TacticalCommandUtilities.ClearMovementIntent(context, entity);
@@ -466,6 +475,7 @@ public sealed class StopMovementCommand : ISimulationCommand
             }
 
             TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<ProtectOrder>(context, entity);
             TacticalCommandUtilities.ClearMovementIntent(
                 context,
                 entity);

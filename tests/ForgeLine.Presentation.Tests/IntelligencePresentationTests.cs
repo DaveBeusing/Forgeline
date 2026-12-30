@@ -41,6 +41,58 @@ public sealed class IntelligencePresentationTests
     }
 
     [Fact]
+    public void AirDefenceReachIsShownOnlyForIdentifiedEnemies()
+    {
+        var simulation = new SimulationCoordinator();
+        var store = new FactionIntelligenceStore(new IntelligenceGridSettings { CellSizeMeters = 8 });
+        simulation.RegisterSystem(new BattlefieldIntelligenceSystem(store));
+        EntityId Unit(float x, uint owner, UnitId unit)
+        {
+            EntityId entity = simulation.Entities.CreateEntity();
+            simulation.Entities.AddComponent(entity, new WorldTransform(new(x, 0, 0), Quaternion.Identity, Vector3.One));
+            simulation.Entities.AddComponent(entity, new UnitIdentity(unit, new FactionId(owner)));
+            simulation.Entities.AddComponent(entity, new ControllableEntity(new PlayerId(owner), ControllableEntityCategory.Unit));
+            simulation.Entities.AddComponent(entity, new IntelligenceSignature(new FactionId(owner), unit.Value));
+            return entity;
+        }
+        EntityId own = Unit(0, 1, UnitIds.FlakTank), near = Unit(20, 2, UnitIds.FlakTank);
+        Unit(25, 2, UnitIds.MainBattleTank);
+        Unit(200, 2, UnitIds.FlakTank);
+        simulation.Entities.AddComponent(own, new VisualSensorState(BlueFaction, rangeMeters: 30));
+        var knowledge = new KnownAirDefence();
+        StrategicAirDefenceReadModel[] AfterTicks(int count)
+        {
+            FactionIntelligenceSnapshot latest = store.Capture(BlueFaction);
+            for (int tick = 0; tick < count; tick++)
+            {
+                simulation.AdvanceOneTick();
+                latest = store.Capture(BlueFaction);
+                knowledge.Observe(latest, position => store.GetTerrainState(BlueFaction, store.WorldToCell(position)) == IntelligenceState.Visible, 20);
+            }
+            return [.. knowledge.Capture(simulation.Entities, new PlayerId(1), latest).Where(static defence => defence.IsHostile)];
+        }
+        void Move(EntityId unit, float x) =>
+            simulation.Entities.SetComponent(unit, new WorldTransform(new(x, 0, 0), Quaternion.Identity, Vector3.One));
+
+        Assert.Equal([new(new(20, 0, 0), 350, true, true)], AfterTicks(1));
+
+        // Out of sight the last place stays, however old the news is.
+        Move(own, -300);
+        Assert.Equal([new(new(20, 0, 0), 350, true, false)], AfterTicks(200));
+
+        // The place is in sight again and empty, so the news is wrong and does not come back.
+        Move(near, 150);
+        Move(own, 0);
+        Assert.Empty(AfterTicks(60));
+        Move(own, -300);
+        Assert.Empty(AfterTicks(60));
+
+        // Until somebody sees it again.
+        Move(own, 140);
+        Assert.Equal([new(new(150, 0, 0), 350, true, true)], AfterTicks(1));
+    }
+
+    [Fact]
     public void EnemyRenderInstanceDisappearsWhenIdentificationIsLost()
     {
         var simulation = new SimulationCoordinator();

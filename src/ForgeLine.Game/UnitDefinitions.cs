@@ -44,9 +44,7 @@ public static class UnitIds
     public static readonly UnitId MortarTeam = new(10);
     public static readonly UnitId InfantryFightingVehicle = new(11);
     public static readonly UnitId FieldMedic = new(12);
-
-    /// <summary>Soldiers on foot. They are drawn and hidden differently from vehicles.</summary>
-    public static bool IsInfantry(UnitId unit) => unit == RifleSquad || unit == CombatEngineer || unit == MachineGunTeam || unit == AntiTankTeam || unit == MortarTeam || unit == FieldMedic;
+    public static readonly UnitId FlakTank = new(20);
 }
 
 [Flags]
@@ -121,6 +119,17 @@ public sealed record UnitDefinition
 
     public required TargetClass TargetClass { get; init; }
 
+    /// <summary>
+    /// What the unit is there for. Not part of the content identity: the program decided it by ID before, and saved
+    /// matches must still load.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public UnitRole Roles { get; init; }
+
+    /// <summary>Soldiers of a full squad, or 0 for vehicles. Not part of the content identity, like <see cref="Roles"/>.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public byte Soldiers { get; init; }
+
     public required double MaximumHealth { get; init; }
 
     public ArmorProfileId ArmorProfileId { get; init; }
@@ -138,6 +147,14 @@ public sealed record UnitDefinition
     public float RadarIdentificationRangeMeters { get; init; }
 
     public int RadarUpdateIntervalTicks { get; init; } = 4;
+
+    /// <summary>The radar finds only targets in flight. Left out of the content identity while it is not set.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RadarSeesOnlyAir { get; init; }
+
+    /// <summary>The weapon sits on a mount that needs time to turn.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HasGunMount { get; init; }
 
     public double FuelCapacity { get; init; }
 
@@ -272,6 +289,26 @@ public sealed record UnitDefinition
         {
             throw new InvalidOperationException(
                 $"Unit '{Key}' has an invalid target class.");
+        }
+
+        if (Roles == UnitRole.None)
+        {
+            throw new InvalidOperationException(
+                $"Unit '{Key}' requires at least one role.");
+        }
+
+        if (Roles.Has(UnitRole.Infantry) != (Soldiers > 0) ||
+            Roles.Has(UnitRole.Infantry) != (TargetClass == TargetClass.Infantry))
+        {
+            throw new InvalidOperationException(
+                $"Unit '{Key}' must have soldiers and the target class of infantry if, and only if, its role is infantry.");
+        }
+
+        if (Roles.Has(UnitRole.SupplyTruck) != IsSupplyTruck ||
+            Roles.Has(UnitRole.CargoTruck) != (IsCargoTransport && !IsSupplyTruck))
+        {
+            throw new InvalidOperationException(
+                $"Unit '{Key}' has a truck role that does not match its cargo.");
         }
 
         if (!double.IsFinite(MaximumHealth) || MaximumHealth <= 0.0)

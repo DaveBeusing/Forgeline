@@ -46,7 +46,12 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Camouflage { get; init; }
 
+    /// <summary>The units stay with this unit and its group. Absent for plain orders, so that existing replays keep their exact text.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EntityId? Protect { get; init; }
+
     public bool IsValid =>
+        (Protect is not { } unit || unit.IsValid && !HeadingRadians.HasValue && !Reverse) &&
         (!HeadingRadians.HasValue || float.IsFinite(HeadingRadians.Value)) &&
         float.IsFinite(WidthMeters) && WidthMeters is >= 0 and <= MaximumWidthMeters &&
         (WidthMeters == 0 || HeadingRadians.HasValue) && Enter is not { IsValid: false } && (!Assault || Enter is { IsHouse: true }) &&
@@ -99,12 +104,12 @@ public readonly record struct ReverseMovement(float HeadingRadians)
     }
 
     /// <summary>Infantry turns freely, and logistics trucks belong to their own routing.</summary>
-    public static bool Supports(NavigationMovementClass movementClass, UnitId unit) =>
-        movementClass != NavigationMovementClass.Infantry && unit != UnitIds.CargoTruck && unit != UnitIds.SupplyTruck;
+    public static bool Supports(NavigationMovementClass movementClass, UnitRole roles) =>
+        movementClass != NavigationMovementClass.Infantry && !roles.Has(UnitRole.Truck);
 
     internal static bool Supports(EntityRegistry entities, EntityId entity) =>
         entities.TryGetComponent(entity, out NavigationAgent agent) &&
-        Supports(agent.Capabilities.MovementClass, entities.TryGetComponent(entity, out UnitIdentity identity) ? identity.UnitId : default);
+        Supports(agent.Capabilities.MovementClass, entities.TryGetComponent(entity, out UnitIdentity identity) ? identity.Roles : default);
 }
 
 /// <summary>Facing and width that a movement group takes up at its destination.</summary>

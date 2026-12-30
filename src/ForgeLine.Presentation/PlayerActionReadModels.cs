@@ -550,6 +550,9 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected infantry, which can look for cover by itself.</summary>
     public int CoverEligibleCount { get; }
 
+    /// <summary>Selected units whose weapon reaches the air.</summary>
+    public int AirDefenceCount { get; init; }
+
     public int SmokeLauncherCount { get; }
 
     /// <summary>Selected squads for which a vehicle has a free place.</summary>
@@ -579,6 +582,7 @@ public sealed class PlayerTacticalActionReadModel
         22 => BoardingCount,
         23 or 24 => CarrierCount,
         25 => ReinforceableCount,
+        27 or 28 => AirDefenceCount,
         _ => CombatEligibleCount
     };
 
@@ -1133,6 +1137,7 @@ internal static partial class PlayerActionSnapshotFactory
         int smokeReady = 0;
         int carriers = 0;
         int hurtInfantry = 0;
+        int airDefence = 0;
         bool observedRetreatRecovery = false;
         bool mixedRetreatRecovery = false;
         RetreatRecoveryReason retreatReason =
@@ -1183,8 +1188,11 @@ internal static partial class PlayerActionSnapshotFactory
                 if (entities.HasComponent<WeaponState>(entity) && entities.HasComponent<FirePolicyState>(entity) &&
                     (!entities.TryGetComponent(entity, out HealthState policyHealth) || !policyHealth.IsDepleted)) firePolicyEligible++;
                 if (entities.TryGetComponent(entity, out WeaponState armed) &&
-                    scenario.Services.Weapons.TryGet(armed.WeaponId, out WeaponDefinition? suppressive) &&
-                    SuppressiveFire.CanSuppressArea(suppressive!)) suppressiveUnits++;
+                    scenario.Services.Weapons.TryGet(armed.WeaponId, out WeaponDefinition? suppressive))
+                {
+                    if (SuppressiveFire.CanSuppressArea(suppressive!)) suppressiveUnits++;
+                    if ((suppressive!.Effectiveness.ValidTargets & TargetClassMask.Air) != 0) airDefence++;
+                }
 
                 if (entities.TryGetComponent(
                         entity,
@@ -1449,6 +1457,7 @@ internal static partial class PlayerActionSnapshotFactory
             smokeLaunchers,
             smokeReady)
         {
+            AirDefenceCount = airDefence,
             BoardingCount = infantryUnits == 0 || entities.GetComponentCount<TroopCarrier>() == 0 ? 0
                 : TransportRules.Assign(entities, player, CollectionsMarshal.AsSpan(owned), null).Count,
             CarrierCount = carriers,

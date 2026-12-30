@@ -17,7 +17,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Industry, logistics and operations](#industry-logistics-and-operations) | 32 |
 | [Simulation, warfare and recovery](#simulation-warfare-and-recovery) | 48 |
 | [Graphics and measurement](#graphics-and-measurement) | 18 |
-| [Content and authoring](#content-and-authoring) | 54 |
+| [Content and authoring](#content-and-authoring) | 55 |
 | [Navigation design and diagnostics](#navigation-design-and-diagnostics) | 13 |
 | [Rendering lanes and source-bound records](#rendering-lanes-and-source-bound-records) | 53 |
 | [Qualification archives and integration records](#qualification-archives-and-integration-records) | 23 |
@@ -288,10 +288,11 @@ This catalog groups repository guides, contracts and retained records by topic. 
 ## Content and authoring
 
 <details>
-<summary>Browse 54 documents</summary>
+<summary>Browse 55 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
+| [Adding units](AddingUnits.md) | Guide / contract | `docs/AddingUnits.md` |
 | [Artillery Blender preservation and inspection](ArtilleryBlenderMaster.md) | Guide / contract | `docs/ArtilleryBlenderMaster.md` |
 | [Asset Performance and Visual Qualification](AssetPerformanceQualification.md) | Qualification / record | `docs/AssetPerformanceQualification.md` |
 | [Asset Pipeline](AssetPipeline.md) | Guide / contract | `docs/AssetPipeline.md` |

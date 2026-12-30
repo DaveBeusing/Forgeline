@@ -399,10 +399,10 @@ public sealed class RtsSelectionController
         foreach (EntityId entity in Selection.AsSpan())
         {
             if (!world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) || !MoveOrderPreview.IsMovable(instance)) continue;
-            bool digs = instance.UnitFeature.Unit == UnitIds.CombatEngineer;
+            bool digs = UnitRoles.Of(instance.UnitFeature.Unit).Has(UnitRole.Engineer);
             engineer |= digs;
             others |= !digs;
-            builder |= digs || instance.UnitFeature.Unit == UnitIds.RifleSquad;
+            builder |= digs || UnitRoles.Of(instance.UnitFeature.Unit).Has(UnitRole.LineInfantry);
         }
         return builder && known.Pick(ground) is { } place && place.Offer(engineer, builder, engineer && !others) is { } kind ? (place, kind) : null;
     }
@@ -411,7 +411,7 @@ public sealed class RtsSelectionController
     {
         foreach (EntityId entity in Selection.AsSpan())
             if (world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) && MoveOrderPreview.IsMovable(instance) &&
-                instance.UnitFeature.Unit == UnitIds.CombatEngineer) return true;
+                UnitRoles.Of(instance.UnitFeature.Unit).Has(UnitRole.Engineer)) return true;
         return false;
     }
 
@@ -419,7 +419,7 @@ public sealed class RtsSelectionController
     {
         foreach (EntityId entity in Selection.AsSpan())
             if (world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) && MoveOrderPreview.IsMovable(instance) &&
-                instance.UnitFeature.Unit is { } unit && (UnitIds.IsInfantry(unit))) return true;
+                UnitRoles.IsInfantry(instance.UnitFeature.Unit)) return true;
         return false;
     }
 

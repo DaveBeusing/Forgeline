@@ -197,6 +197,15 @@ internal static class ParticleEffectLayers
                     Clods(6, 1.2f, .14f, 11),
                     Sparks(1, .5f, 4.5f)
                 ];
+            // A shell that bursts in the sky: a short flash and a dark puff that hangs in the wind.
+            case VfxEffectKind.ExplosionAirburst:
+                return
+                [
+                    Flash(2.4f, .1f),
+                    Fire(1, .3f, 1.8f, 0) with { Rise = 0 },
+                    Smoke(2, .08f, .1f, 2.4f, 2.1f, .5f, new(.07f, .068f, .066f, .75f)) with { Rise = 0 },
+                    Sparks(1, .35f, 3.2f)
+                ];
             // Artillery: little fire, a tall fountain of earth and a wide dust ring.
             case VfxEffectKind.ExplosionMedium:
                 return

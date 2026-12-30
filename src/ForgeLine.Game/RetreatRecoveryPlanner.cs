@@ -66,7 +66,7 @@ public static class RetreatRecoveryPlanner
     }
 
     private static bool IsInfantry(EntityRegistry entities, EntityId unit) =>
-        entities.TryGetComponent(unit, out UnitIdentity identity) && UnitIds.IsInfantry(identity.UnitId);
+        entities.TryGetComponent(unit, out UnitIdentity identity) && identity.Roles.Has(UnitRole.Infantry);
 
     private static bool Find(
         EntityRegistry entities,

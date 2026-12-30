@@ -96,6 +96,27 @@ public sealed class AirDisplayTests
         Assert.NotEmpty(draw.Lines.ToArray());
         Assert.DoesNotContain(draw.Lines.ToArray(), line => MathF.Abs(line.Start.Y - line.End.Y) > 1);
 
+        // The last place of something that flies soon means nothing any more.
+        float Strength(ulong age)
+        {
+            draw.Clear();
+            AirGroundMarks.Draw(draw, World([], Knowledge(1, store =>
+            {
+                store.Hear(Own, new(4, 1), heard, store.CurrentTick);
+                store.BeginTick(new(1 + age));
+            })), 1, terrain, Local, new());
+            return draw.Lines.IsEmpty ? 0 : draw.Lines[0].Color.W;
+        }
+        Assert.True(Strength(0) > Strength(1) && Strength(1) > Strength(AirGroundMarks.FadeTicks / 2) && Strength(AirGroundMarks.FadeTicks / 2) > 0);
+        Assert.Equal(0, Strength(AirGroundMarks.FadeTicks));
+        PresentationSnapshot Later(ulong age) => World([], Knowledge(1, store =>
+        {
+            store.Hear(Own, new(4, 1), heard, store.CurrentTick);
+            store.BeginTick(new(1 + age));
+        })).CurrentSnapshot!;
+        Assert.Single(Minimap(Later(1)), static symbol => symbol.Kind == RtsMinimapSymbolKind.DetectedContact);
+        Assert.DoesNotContain(Minimap(Later(AirGroundMarks.FadeTicks)), static symbol => symbol.Kind == RtsMinimapSymbolKind.DetectedContact);
+
         draw.Clear();
         draw.Enabled = false;
         AirGroundMarks.Draw(draw, World([Unit(1, unit, Local)]), 1, terrain, Local, new());

@@ -103,7 +103,7 @@ public static class ObstacleClearing
     public static bool IsEngineer(EntityRegistry entities, EntityId unit)
     {
         ArgumentNullException.ThrowIfNull(entities);
-        return entities.TryGetComponent(unit, out UnitIdentity identity) && identity.UnitId == UnitIds.CombatEngineer;
+        return entities.TryGetComponent(unit, out UnitIdentity identity) && identity.Roles.Has(UnitRole.Engineer);
     }
 
     internal static HashSet<EntityId> Order(SimulationContext context, PlayerId owner, ReadOnlySpan<EntityId> units, EntityId obstacle, SimulationTick submittedAt)

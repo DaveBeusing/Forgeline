@@ -2349,6 +2349,7 @@ internal sealed class ClientApplication
             case PlayerActionRequestKind.BeginFireMissionTargeting:
             case PlayerActionRequestKind.BeginSuppressAreaTargeting:
             case PlayerActionRequestKind.BeginUnloadTargeting:
+            case PlayerActionRequestKind.BeginProtectTargeting:
                 if (buildingPlacementController.IsActive)
                 {
                     buildingPlacementController.Cancel(
@@ -2371,7 +2372,7 @@ internal sealed class ClientApplication
         RtsCommandFeedback? marker = request.Kind is PlayerActionRequestKind.SubmitAttack or
             PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
             PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitFireMissionContact or
-            PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload
+            PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitProtect
             ? tacticalTargetingController.CommandFeedback : null;
         if (request.Kind is PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
             PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload)

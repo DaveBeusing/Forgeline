@@ -72,7 +72,7 @@ public static class NavigationDiagnosticsViewModel
             _ => value?.ToString() ?? "unavailable"
         };
         lines.Add($"Session {source.Session.Value} | tick {source.Tick.Value} | geometry {source.Revision.Geometry.Value}");
-        lines.Add($"Vehicle {f.Entity} | {(f.Unit == UnitIds.CargoTruck ? "Cargo Truck" : "Supply Truck")} | {Status(f)}");
+        lines.Add($"Vehicle {f.Entity} | {(UnitRoles.Of(f.Unit).Has(UnitRole.CargoTruck) ? "Cargo Truck" : "Supply Truck")} | {Status(f)}");
         lines.Add("Select diagnostic layers with the F1 menu checkboxes");
         lines.Add($"Layers {view.EnabledLayers} | selected {(NavigationDiagnosticLayers)(1 << view.FocusedLayer)}");
         lines.Add($"Traffic {f.Traffic.Availability}: {Value(f.TrafficAction)} / {Value(f.BlockReason)}");

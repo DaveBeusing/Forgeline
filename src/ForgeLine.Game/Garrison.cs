@@ -352,7 +352,7 @@ public sealed class GarrisonSystem : ISimulationSystem
     {
         ArgumentNullException.ThrowIfNull(entities);
         HealthState health = entities.TryGetComponent(unit, out HealthState state) ? state : default;
-        return new(health.Current, health.Maximum, entities.TryGetComponent(unit, out UnitIdentity identity) ? CloseCombatRules.SkillOf(identity.UnitId) : 1,
+        return new(health.Current, health.Maximum, entities.TryGetComponent(unit, out UnitIdentity identity) ? CloseCombatRules.SkillOf(identity.Roles) : 1,
             entities.TryGetComponent(unit, out CloseCombat fight) ? fight.Readiness : ReadinessOf(entities, unit));
     }
 

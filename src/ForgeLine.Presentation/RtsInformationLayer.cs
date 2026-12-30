@@ -19,6 +19,7 @@ public enum RtsUiIcon : byte
     UnitReconnaissance,
     UnitArmor,
     UnitArtillery,
+    UnitAirDefence,
     UnitLogistics,
     UnitRepair,
     UnitMachineGun,
@@ -260,7 +261,7 @@ public static class RtsCursorResolver
                 TacticalTargetingMode.Attack => RtsCursorKind.Attack,
                 TacticalTargetingMode.AttackMove => RtsCursorKind.AttackMove,
                 TacticalTargetingMode.FireMission or TacticalTargetingMode.SuppressArea => RtsCursorKind.Attack,
-                TacticalTargetingMode.Retreat or TacticalTargetingMode.Rally or TacticalTargetingMode.Unload => RtsCursorKind.Move,
+                TacticalTargetingMode.Retreat or TacticalTargetingMode.Rally or TacticalTargetingMode.Unload or TacticalTargetingMode.Protect => RtsCursorKind.Move,
                 _ => RtsCursorKind.Default
             };
         }
@@ -347,22 +348,7 @@ public static class RtsUiIconCatalog
         };
 
     public static RtsUiIcon ResolveUnitRole(UnitId unit) =>
-        unit switch
-        {
-            var id when id == UnitIds.RifleSquad => RtsUiIcon.UnitInfantry,
-            var id when id == UnitIds.MachineGunTeam => RtsUiIcon.UnitMachineGun,
-            var id when id == UnitIds.AntiTankTeam => RtsUiIcon.UnitAntiTank,
-            var id when id == UnitIds.MortarTeam => RtsUiIcon.UnitMortar,
-            var id when id == UnitIds.InfantryFightingVehicle => RtsUiIcon.UnitInfantryVehicle,
-            var id when id == UnitIds.FieldMedic => RtsUiIcon.UnitMedic,
-            var id when id == UnitIds.CombatEngineer => RtsUiIcon.UnitRepair,
-            var id when id == UnitIds.ScoutVehicle => RtsUiIcon.UnitReconnaissance,
-            var id when id == UnitIds.MainBattleTank => RtsUiIcon.UnitArmor,
-            var id when id == UnitIds.MobileArtillery => RtsUiIcon.UnitArtillery,
-            var id when id == UnitIds.CargoTruck || id == UnitIds.SupplyTruck =>
-                RtsUiIcon.UnitLogistics,
-            _ => RtsUiIcon.UnitInfantry
-        };
+        UnitPresentationCatalog.TryGet(unit, out UnitPresentationDefinition? definition) ? definition.Icon : RtsUiIcon.UnitInfantry;
 
     public static RtsUiIcon ResolveBuildingRole(BuildingId building) =>
         building.Value>=ConveyorGeometry.MenuBase ? RtsUiIcon.CommandBuild :
@@ -436,6 +422,7 @@ public static class RtsUiIconCatalog
         Add(RtsUiIcon.UnitReconnaissance, "ui.icon.unit_role.reconnaissance", RtsUiGlyph.Reconnaissance, friendly, "RECON");
         Add(RtsUiIcon.UnitArmor, "ui.icon.unit_role.armor", RtsUiGlyph.Armor, friendly, "ARMOR");
         Add(RtsUiIcon.UnitArtillery, "ui.icon.unit_role.artillery", RtsUiGlyph.Artillery, friendly, "ARTY");
+        Add(RtsUiIcon.UnitAirDefence, "ui.icon.unit_role.air_defence", RtsUiGlyph.Artillery, friendly, "FLAK");
         Add(RtsUiIcon.UnitLogistics, "ui.icon.unit_role.logistics", RtsUiGlyph.Truck, supply, "LOG");
         Add(RtsUiIcon.UnitRepair, "ui.icon.unit_role.repair", RtsUiGlyph.Repair, supply, "ENG");
         Add(RtsUiIcon.UnitMachineGun, "ui.icon.unit_role.machine_gun", RtsUiGlyph.Infantry, friendly, "MG");

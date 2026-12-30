@@ -368,6 +368,7 @@ public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
         float identificationRange = RadarOperation.IdentificationRange(context.Entities, sensorEntity, sensor, _technologies);
         float identificationRangeSquared = identificationRange * identificationRange;
         ScanAir(context, sensorEntity, sensor, identificationRange, sensorPosition, ref sensorBudget);
+        if (sensor.AirOnly) return;
 
         ForEachCandidate(
             context,

@@ -55,7 +55,9 @@ public enum PlayerActionRequestKind : byte
     BeginUnloadTargeting = 45,
     SubmitUnload = 46,
     /// <summary>Damaged squads go to the nearest place that sends new soldiers.</summary>
-    ReinforceSquads = 47
+    ReinforceSquads = 47,
+    BeginProtectTargeting = 60,
+    SubmitProtect = 61
 }
 
 public readonly record struct PlayerActionRequest(
@@ -406,6 +408,13 @@ public readonly record struct PlayerActionRequest(
             AdvanceBehaviour.Careful => PlayerActionRequestKind.AdvanceCareful,
             _ => PlayerActionRequestKind.AdvanceBalanced
         }, entities);
+
+    public static PlayerActionRequest BeginProtectTargeting(IReadOnlyList<EntityId> entities) =>
+        CreateTactical(PlayerActionRequestKind.BeginProtectTargeting, entities);
+
+    /// <summary>The units stay with an own unit and everybody who travels with it.</summary>
+    public static PlayerActionRequest Protect(IReadOnlyList<EntityId> entities, EntityId target, Vector3 place) =>
+        CreateTactical(PlayerActionRequestKind.SubmitProtect, entities, tacticalWorldTarget: place) with { TacticalTarget = target };
 
     public static PlayerActionRequest BeginSuppressAreaTargeting(
         IReadOnlyList<EntityId> entities) =>

@@ -86,7 +86,7 @@ internal sealed partial class LogisticsNavigationCoordinator
     internal static bool Controls(EntityRegistry entities, EntityId entity)
     {
         return entities.TryGetComponent(entity, out UnitIdentity identity) &&
-            (identity.UnitId == UnitIds.CargoTruck || identity.UnitId == UnitIds.SupplyTruck) &&
+            identity.Roles.Has(UnitRole.Truck) &&
             entities.TryGetComponent(entity, out NavigationRouteState route) &&
             route.OriginalOrder.Kind == MovementOrderKind.Strategic &&
             entities.TryGetComponent(entity, out MovementOrder direct) &&
