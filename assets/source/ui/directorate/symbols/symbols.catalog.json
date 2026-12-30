@@ -2226,6 +2226,116 @@
       "sha256": "6e3294c59ca32cdef1e5bef376a0a48e4591f3d21b11b19b57863d344b58dbd3"
     },
     {
+      "id": "ui.symbol.directorate.sign_heavy_armor.p16",
+      "logicalRole": "symbol.sign_heavy_armor",
+      "file": "sign_heavy_armor_16.png",
+      "editableSource": "sign_heavy_armor.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1133cff90e43562a7a29940173b938b519d6d9d687de6e461f96f317561f8aa0"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_heavy_armor.p24",
+      "logicalRole": "symbol.sign_heavy_armor",
+      "file": "sign_heavy_armor_24.png",
+      "editableSource": "sign_heavy_armor.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c2c8ceaf8e3707472ecbc85614b8937a7ef901dbcaafe9c689955131be76de8a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_heavy_armor.p32",
+      "logicalRole": "symbol.sign_heavy_armor",
+      "file": "sign_heavy_armor_32.png",
+      "editableSource": "sign_heavy_armor.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "15a8487f4cd49abc1e1f8de7d43867afcff5b66ed7014236dce981d9cde94e79"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_heavy_armor.p48",
+      "logicalRole": "symbol.sign_heavy_armor",
+      "file": "sign_heavy_armor_48.png",
+      "editableSource": "sign_heavy_armor.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "612ffc4c65980247a86946aee03f612f7a326b47f0fb6e2a3a3e22bc3fe38f30"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_heavy_armor.p64",
+      "logicalRole": "symbol.sign_heavy_armor",
+      "file": "sign_heavy_armor_64.png",
+      "editableSource": "sign_heavy_armor.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1fe4b402cec60e2c9456ac909ba9033cc13b9a0a3dd2fe60586adde0ede865fb"
+    },
+    {
       "id": "ui.symbol.directorate.sign_infantry_carrier.p16",
       "logicalRole": "symbol.sign_infantry_carrier",
       "file": "sign_infantry_carrier_16.png",

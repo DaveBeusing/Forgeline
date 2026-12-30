@@ -146,6 +146,10 @@ def sign(s, name):
         s.line(*points, points[0], width=w)
         if wide: s.line((25, 25), (39, 39), width=w); s.line((39, 25), (25, 39), width=w)
         if name == "light_armor": s.line((22, 45), (42, 19), width=w)
+    elif name == "heavy_armor":
+        # The oval of the tank, filled.
+        s.area(*[(32 + side * 7 + math.cos(math.radians(a)) * 10, 32 + math.sin(math.radians(a)) * 10)
+                 for side, start in ((1, -90), (-1, 90)) for a in range(start, start + 181, 10)])
     elif name == "artillery":
         s.dot(32, 32, 9.5)
     elif name == "air_defence":
@@ -432,7 +436,7 @@ def edged(image, size):
     return result.resize((size, size), Image.Resampling.LANCZOS)
 
 
-UNITS = ("infantry machine_gun anti_tank mortar marksman medic engineer reconnaissance armor light_armor infantry_carrier artillery air_defence "
+UNITS = ("infantry machine_gun anti_tank mortar marksman medic engineer reconnaissance armor light_armor heavy_armor infantry_carrier artillery air_defence "
          "cargo supply helicopter aircraft drone observer assault patrol_vehicle troop_truck troop_carrier missile_carrier drone_team attack_drone jamming transport_helicopter").split()
 BUILDINGS = ("command radar extraction smelter refinery electronics ammunition vehicle_production infantry_production storage logistics_hub supply_depot power "
              "fortification gun_position aid_station barbed_wire tank_traps minefield bunker helipad field_helipad").split()

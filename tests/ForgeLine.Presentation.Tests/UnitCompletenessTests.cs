@@ -21,7 +21,7 @@ public sealed class UnitCompletenessTests
         UnitDefinition unit = DirectorateContent.CreateUnitCatalog()[new(id)];
         Assert.True(UnitPresentationCatalog.TryGet(unit.Id, out UnitPresentationDefinition? look), $"{unit.DisplayName} is missing in UnitPresentations.cs.");
         Assert.True(Enum.IsDefined(look.Icon) && look.Icon != RtsUiIcon.None);
-        Assert.True(look.SelectionType is >= SelectionType.Infantry and < SelectionType.Other);
+        Assert.Equal(UnitGroups.Of(unit), look.Group);
         Assert.InRange(look.ShortName.Length, 2, 6);
         Assert.NotEqual("UNIT", look.ShortName);
 
@@ -30,7 +30,7 @@ public sealed class UnitCompletenessTests
         Assert.Equal(!infantry && unit.Flight is null, look.Vehicle.HasValue);
         Assert.Equal(!infantry, look.IdleSound != WorldAudioCue.None);
         Assert.Equal(!infantry, look.MoveSound != WorldAudioCue.None);
-        Assert.Equal(unit.MovementClass == NavigationMovementClass.Tracked, look.IsTracked);
+        Assert.Equal(unit.MovementClass is NavigationMovementClass.Tracked or NavigationMovementClass.Heavy, look.IsTracked);
         Assert.Equal(unit.Roles.HasFlag(UnitRole.SupportWeapon), look.CrewWeapon != CrewWeapon.None);
         Assert.Equal(unit.SteersMissiles && infantry, look.CrewWeapon == CrewWeapon.GuidedMissile);
 

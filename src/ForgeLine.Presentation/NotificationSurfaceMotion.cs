@@ -10,7 +10,7 @@ internal static class NotificationSurfaceVisuals
 /// <summary>Decorative, bounded notification visibility. The controller always uses the live layout.</summary>
 internal sealed class NotificationSurfaceMotion
 {
-    internal static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(180);
+    internal static readonly TimeSpan Duration = UiMotionTimeline.Longest;
     private readonly Track[] _current = new Track[4];
     private readonly Track[] _retired = new Track[4];
     private readonly float[] _opacities = new float[4];

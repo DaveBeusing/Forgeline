@@ -118,6 +118,9 @@ public sealed record RecordedSimulationCommand
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public QueuedOrderEdit QueueEdit { get; init; }
+    /// <summary>Units in one production order when there are more than one.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int UnitCount { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public QueuedOrderKind QueueKind { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -441,7 +444,8 @@ public static class ReplayCommandCodec
                         UnitProductionOperation =
                             command.Operation,
                         Position =
-                            command.RallyPoint
+                            command.RallyPoint,
+                        UnitCount = command.Count == 1 ? 0 : command.Count
                     };
                 return true;
 
@@ -819,7 +823,11 @@ public static class ReplayCommandCodec
                     command.TargetEntity,
                     command.UnitId,
                     submittedAtTick,
-                    command.ProductionPriority),
+                    command.ProductionPriority,
+                    Math.Max(1, command.UnitCount)),
+
+            PlayerUnitProductionOperation.SetRepeat =>
+                PlayerUnitProductionActionCommand.SetRepeat(command.Issuer, command.TargetEntity, command.UnitId, submittedAtTick),
 
             PlayerUnitProductionOperation.Cancel =>
                 PlayerUnitProductionActionCommand.Cancel(

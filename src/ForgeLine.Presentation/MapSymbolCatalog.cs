@@ -116,6 +116,7 @@ internal static class MapSymbolCatalog
         RtsUiIcon.SymbolReconnaissance or RtsUiIcon.SymbolHelicopter or RtsUiIcon.SymbolAircraft => RtsUiIcon.UnitReconnaissance,
         RtsUiIcon.SymbolArmor => RtsUiIcon.UnitArmor,
         RtsUiIcon.SymbolLightArmor => RtsUiIcon.UnitLightTank,
+        RtsUiIcon.SymbolHeavyArmor => RtsUiIcon.UnitAssaultTank,
         RtsUiIcon.SymbolInfantryCarrier => RtsUiIcon.UnitInfantryVehicle,
         RtsUiIcon.SymbolMortar => RtsUiIcon.UnitMortar,
         RtsUiIcon.SymbolAirDefence => RtsUiIcon.UnitAirDefence,

@@ -50,6 +50,11 @@ def metal(t: np.ndarray, rng: np.random.Generator, base: float = 330, tau: float
 
 def ui(kind: str, seconds: float, rng: np.random.Generator) -> np.ndarray:
     t=timebase(seconds)
+    if kind=='acquired':
+        # Two high ticks, like a sight that has found its target.
+        x=.45*np.sin(2*np.pi*1900*t)*decay(t,.008)
+        place(x,.55*np.sin(2*np.pi*2500*t)*decay(t,.009),.030)
+        return x
     freq={'navigation':900,'intent':610,'accepted':760,'rejected':230}[kind]
     x=.15*noise(len(t),rng,1200,9000)*decay(t,.004)
     if kind=='accepted':
@@ -176,13 +181,40 @@ def mechanism(kind: str, seconds: float, rng: np.random.Generator) -> np.ndarray
     x+=.12*noise(n,rng,150,2500)*decay(t,.14,.009)
     return x
 
+def radio(x: np.ndarray, rng: np.random.Generator, seconds: float) -> np.ndarray:
+    """Open and close a radio channel around the tones: a short burst of noise before and after."""
+    for at,length,gain in ((0,.055,.065),(seconds-.12,.085,.08)):
+        t=timebase(length)
+        place(x,gain*noise(len(t),rng,500,3000)*np.sin(np.pi*t/length)**.5,at)
+    return x
+
+# The three warning levels differ in rhythm and pitch, not only in loudness.
+NOTICES={'unit_ready':(440,660,True),'power_restored':(330,520,False)}
+WARNINGS={'supply_low':(520,True),'power_low':(430,False),'warning':(620,True)}
+CRITICAL={'supply_critical':(780,620,True),'base_under_attack':(1040,830,False)}
+LEVEL_PEAK={**dict.fromkeys(NOTICES,-18),**dict.fromkeys(WARNINGS,-15),**dict.fromkeys(CRITICAL,-11)}
+
+def alert(kind: str, seconds: float, rng: np.random.Generator) -> np.ndarray:
+    t=timebase(seconds);x=np.zeros_like(t);lead=.09
+    def tone(length: float, f0: float, f1: float, soft: float) -> np.ndarray:
+        u=timebase(length);phase=2*np.pi*np.cumsum(np.linspace(f0,f1,len(u)))/RATE
+        edge=np.minimum(1,np.minimum(u,length-u)/soft)
+        return (np.sin(phase)+.18*np.sin(2*phase)+.05*np.sin(3*phase))*edge
+    if kind in NOTICES:
+        low,high,speaks=NOTICES[kind]
+        place(x,tone(.24,low,high,.06),lead)
+    elif kind in WARNINGS:
+        pitch,speaks=WARNINGS[kind]
+        for at in (0,.26): place(x,tone(.16,pitch,pitch,.012),lead+at)
+    else:
+        first,second,speaks=CRITICAL[kind]
+        for i in range(8): place(x,tone(.075,first if i%2==0 else second,first if i%2==0 else second,.004),lead+.105*i)
+    return radio(x,rng,seconds) if speaks else x
+
 def notification(kind: str, seconds: float, rng: np.random.Generator) -> np.ndarray:
     t=timebase(seconds);x=np.zeros_like(t)
     melodies={
-        'supply_low':([440,330],[0,.28]), 'supply_critical':([415,311,415,311],[0,.24,.49,.73]),
-        'power_low':([280,210],[0,.26]), 'power_restored':([330,495,660],[0,.14,.29]),
-        'base_under_attack':([740,555,740],[0,.24,.49]),
-        'research_complete':([440,550,660],[0,.17,.34]), 'unit_ready':([440,660],[0,.13]),
+        'research_complete':([440,550,660],[0,.17,.34]),
         'invalid_order':([260,195],[0,.12]), 'supply_complete':([370,555],[0,.15]),
         'complete':([330,495,660],[0,.10,.22]),
         'victory':([220,330,440,550,660],[0,.26,.52,.8,1.10]),
@@ -253,8 +285,8 @@ def build(root: Path) -> list[dict]:
               'sha256':hashlib.sha256(raw).hexdigest(),
               'variant_group':variant_group,'runtime_status':'existing-ui-format' if folder=='ui' else 'requires-world-audio-integration'}
         entries.append(item)
-    for k,d,p in [('navigation',.035,-18),('intent',.055,-15),('accepted',.095,-12),('rejected',.110,-12)]:
-        add('ui',k,d,lambda s,r,k=k:ui(k,s,r),p,stereo=True,bus='ui',event='UiAudioCue.'+k.title())
+    for k,d,p in [('navigation',.035,-18),('intent',.055,-15),('accepted',.095,-12),('rejected',.110,-12),('acquired',.070,-18)]:
+        add('ui',k,d,lambda s,r,k=k:ui(k,s,r),p,stereo=True,bus='ui',event='UiAudioCue.'+('TargetAcquired' if k=='acquired' else k.title()))
     for kind,d in [('rifle',.42),('machine_gun',.72),('tank',1.5),('artillery',2.2)]:
         for v in range(1,4):
             def make(s,r,kind=kind):
@@ -277,8 +309,8 @@ def build(root: Path) -> list[dict]:
         add('logistics',k,d,lambda s,r,k=k:notification(k,s,r) if k=='supply_complete' else mechanism(k,s,r),-16)
     for k,d in [('place',.25),('start',1.1),('complete',.6)]:
         add('construction',k,d,lambda s,r,k=k:notification(k,s,r) if k=='complete' else mechanism(k,s,r),-15)
-    for k,d in [('supply_low',.8),('supply_critical',1.25),('power_low',.75),('power_restored',.7),('base_under_attack',1.1),('research_complete',.85),('unit_ready',.5),('invalid_order',.4)]:
-        add('alerts',k,d,lambda s,r,k=k:notification(k,s,r),-15 if k not in ('base_under_attack','supply_critical') else -12,stereo=True,bus='alerts')
+    for k,d in [('supply_low',.75),('supply_critical',1.15),('power_low',.6),('power_restored',.45),('base_under_attack',1.1),('research_complete',.85),('unit_ready',.5),('invalid_order',.4)]:
+        add('alerts',k,d,lambda s,r,k=k:alert(k,s,r) if k in LEVEL_PEAK else notification(k,s,r),LEVEL_PEAK.get(k,-15),stereo=True,bus='alerts')
     for k in ['wind','industrial','battlefield']:
         add('ambience',k+'_loop',16,lambda s,r,k=k:loop(k,s,r),-24,True,True,bus='ambience',event=k+'_ambience')
     add('combat','rocket_launch',1.3,lambda s,r:shot('rocket',s,r),-11)
@@ -288,6 +320,7 @@ def build(root: Path) -> list[dict]:
     add('vehicles','drone_loop',4,lambda s,r:loop('drone',s,r),-20,True,event='drone')
     for k in ['rotor','rotor_far','rotor_idle']:
         add('vehicles',k+'_loop',4,lambda s,r,k=k:loop(k,s,r),-17 if k=='rotor' else -18,True,event='rotor')
+    add('alerts','warning',.75,lambda s,r:alert('warning',s,r),LEVEL_PEAK['warning'],stereo=True,bus='alerts')
     manifest={'schema_version':1,'pack_name':'FORGELINE Industrial Sound Library','design_revision':'1.0.0',
               'reviewed_master':REVISION,'runtime_manifest_supported_by_master':False,
               'authoring':'Original deterministic DSP; no external sound samples.',

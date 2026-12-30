@@ -29,6 +29,7 @@ public enum RtsUiIcon : byte
     UnitArmouredCarrier,
     UnitMissileCarrier,
     UnitLightTank,
+    UnitAssaultTank,
     UnitDrone,
     UnitStrikeDrone,
     UnitJammer,
@@ -99,6 +100,7 @@ public enum RtsUiIcon : byte
     SymbolReconnaissance,
     SymbolArmor,
     SymbolLightArmor,
+    SymbolHeavyArmor,
     SymbolInfantryCarrier,
     SymbolArtillery,
     SymbolAirDefence,
@@ -498,6 +500,7 @@ public static class RtsUiIconCatalog
         Add(RtsUiIcon.UnitArmouredCarrier, "ui.icon.unit_role.armoured_carrier", RtsUiGlyph.Truck, friendly, "AC");
         Add(RtsUiIcon.UnitMissileCarrier, "ui.icon.unit_role.missile_carrier", RtsUiGlyph.Armor, friendly, "MC");
         Add(RtsUiIcon.UnitLightTank, "ui.icon.unit_role.light_tank", RtsUiGlyph.Armor, friendly, "LT");
+        Add(RtsUiIcon.UnitAssaultTank, "ui.icon.unit_role.assault_tank", RtsUiGlyph.Armor, friendly, "HVY");
         Add(RtsUiIcon.UnitDrone, "ui.icon.unit_role.drone", RtsUiGlyph.Reconnaissance, friendly, "DR");
         Add(RtsUiIcon.UnitStrikeDrone, "ui.icon.unit_role.strike_drone", RtsUiGlyph.Reconnaissance, friendly, "SD");
         Add(RtsUiIcon.UnitJammer, "ui.icon.unit_role.jammer", RtsUiGlyph.Reconnaissance, friendly, "JM");

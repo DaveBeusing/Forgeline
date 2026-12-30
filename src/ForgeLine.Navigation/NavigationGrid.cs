@@ -82,8 +82,10 @@ public sealed class NavigationGrid
         NavigationPosts? postLayout = null,
         AxisAlignedBounds[]? posts = null,
         VehicleObstacles? vehicleObstacles = null,
-        NavigationBarriers? wire = null)
+        NavigationBarriers? wire = null,
+        WeakBridges? weakBridges = null)
     {
+        WeakBridges = weakBridges;
         _postLayout = postLayout;
         VehicleObstacles = vehicleObstacles;
         Wire = wire;
@@ -118,6 +120,9 @@ public sealed class NavigationGrid
     /// <summary>Tank traps, or null without any. They only stop vehicles.</summary>
     public VehicleObstacles? VehicleObstacles { get; }
 
+    /// <summary>Bridges that do not carry heavy vehicles, or null without any.</summary>
+    public WeakBridges? WeakBridges { get; }
+
     /// <summary>Barbed wire on the borders between cells, or null without any. It stops nobody but takes time.</summary>
     public NavigationBarriers? Wire { get; }
 
@@ -131,7 +136,7 @@ public sealed class NavigationGrid
 
     /// <summary>What it costs to get through the wire between two neighbouring cells, in cells. Tracks flatten it.</summary>
     public float CrossingCost(NavigationCellCoordinate from, NavigationCellCoordinate to, in NavigationCapabilities capabilities) =>
-        Wire is null || capabilities.MovementClass == NavigationMovementClass.Tracked || !Wire.Blocks(from, to) ? 0 : WireDetourMeters / Settings.CellSizeMeters;
+        Wire is null || capabilities.MovementClass is NavigationMovementClass.Tracked or NavigationMovementClass.Heavy || !Wire.Blocks(from, to) ? 0 : WireDetourMeters / Settings.CellSizeMeters;
 
     /// <summary>A detour of this length is as good as the way through the wire.</summary>
     public const float WireDetourMeters = 24;
@@ -188,6 +193,7 @@ public sealed class NavigationGrid
         return ground.HasTerrain &&
                (_blocked.Length == 0 || !_blocked[index]) &&
                (capabilities.MovementClass == NavigationMovementClass.Infantry || VehicleObstacles?.Blocks(index) != true) &&
+               (capabilities.MovementClass != NavigationMovementClass.Heavy || WeakBridges?.Blocks(index) != true) &&
                ground.SlopeDegrees <= capabilities.MaximumSlopeDegrees;
     }
 
@@ -237,6 +243,7 @@ public sealed class NavigationGrid
         if (!cell.HasTerrain ||
             cell.StaticBlocked ||
             capabilities.MovementClass != NavigationMovementClass.Infantry && VehicleObstacles?.Blocks(GetIndex(coordinate)) == true ||
+            capabilities.MovementClass == NavigationMovementClass.Heavy && WeakBridges?.Blocks(GetIndex(coordinate)) == true ||
             cell.SlopeDegrees > capabilities.MaximumSlopeDegrees)
         {
             return float.PositiveInfinity;
@@ -374,6 +381,13 @@ public sealed class VehicleObstacles(IReadOnlyList<AxisAlignedBounds> bounds, Na
     internal bool Blocks(int cell) => blockedCells.Length != 0 && blockedCells[cell];
 }
 
+/// <summary>Bridges that stop heavy vehicles and carry all others.</summary>
+public sealed class WeakBridges(IReadOnlyList<AxisAlignedBounds> bounds, bool[] blockedCells)
+{
+    public IReadOnlyList<AxisAlignedBounds> Bounds { get; } = bounds;
+    internal bool Blocks(int cell) => blockedCells.Length != 0 && blockedCells[cell];
+}
+
 public static class NavigationGridBuilder
 {
     public static NavigationGrid Build(
@@ -383,7 +397,8 @@ public static class NavigationGridBuilder
         IReadOnlyCollection<AxisAlignedBounds>? walls = null,
         IReadOnlyCollection<AxisAlignedBounds>? posts = null,
         IReadOnlyCollection<AxisAlignedBounds>? traps = null,
-        IReadOnlyCollection<AxisAlignedBounds>? wire = null)
+        IReadOnlyCollection<AxisAlignedBounds>? wire = null,
+        IReadOnlyCollection<AxisAlignedBounds>? weakBridges = null)
     {
         ArgumentNullException.ThrowIfNull(terrain);
 
@@ -461,6 +476,14 @@ public static class NavigationGridBuilder
             wireLines = NavigationBarriers.Create(origin, width, height, resolvedSettings.CellSizeMeters, laid);
         }
 
+        WeakBridges? weak = null;
+        if (weakBridges is { Count: > 0 })
+        {
+            AxisAlignedBounds[] spans = [.. weakBridges];
+            ValidateObstacles(spans);
+            weak = new(spans, RasterizeStaticObstacles(worldBounds, width, height, resolvedSettings, spans));
+        }
+
         return new NavigationGrid(
             new Vector2(
                 worldBounds.Minimum.X,
@@ -470,7 +493,7 @@ public static class NavigationGridBuilder
             resolvedSettings,
             terrain.Settings.ChunkSizeMeters,
             GetGround(terrain, resolvedSettings.CellSizeMeters, width, height),
-            staticBlocked, obstacles, barriers, postLayout, standing, vehicleObstacles, wireLines);
+            staticBlocked, obstacles, barriers, postLayout, standing, vehicleObstacles, wireLines, weak);
     }
 
     // The heights of a terrain never change, and sampling them takes nearly all the time of a build. Each new

@@ -56,11 +56,11 @@ public sealed class OnboardingGeometryTests
     public void SmoothStepIsMonotonicSymmetricAndExactAtEndpoints()
     {
         float previous = 0;
-        for (int i = 0; i <= 220; i++)
+        for (int i = 0; i <= 150; i++)
         {
             float value = UiMotionTimeline.SmoothStep(TimeSpan.FromMilliseconds(i), OnboardingPresentation.Duration);
             Assert.InRange(value, previous, 1); previous = value;
-            float reverse = UiMotionTimeline.SmoothStep(TimeSpan.FromMilliseconds(220 - i), OnboardingPresentation.Duration);
+            float reverse = UiMotionTimeline.SmoothStep(TimeSpan.FromMilliseconds(150 - i), OnboardingPresentation.Duration);
             Assert.Equal(1, value + reverse, 5);
         }
         Assert.Equal(0, UiMotionTimeline.SmoothStep(TimeSpan.Zero, OnboardingPresentation.Duration));

@@ -372,7 +372,7 @@ public sealed class MatchRuntime : IDisposable
                 terrain,
                 battlefield.StandingObstacles,
                 gridSettings,
-                sectorSettings);
+                sectorSettings, weakBridges: battlefield.WeakCrossings);
         var pathfinder =
             new HierarchicalPathfinder(
                 navigationWorld);
@@ -494,7 +494,7 @@ public sealed class MatchRuntime : IDisposable
                 terrain,
                 navigationObstacles,
                 gridSettings,
-                sectorSettings));
+                sectorSettings, weakBridges: battlefield.WeakCrossings));
 
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -529,7 +529,7 @@ public sealed class MatchRuntime : IDisposable
                 navigation,
                 battlefield.StandingObstacles,
                 gridSettings,
-                sectorSettings) { CostPolicy = costPolicy, SettlementBuildings = settlementBuildings };
+                sectorSettings) { CostPolicy = costPolicy, SettlementBuildings = settlementBuildings, WeakBridges = battlefield.WeakCrossings };
         strategicInfrastructure.BindBridgeRepairs(simulation, inventories, intelligence);
 
         var conveyors = new ConveyorConstructionService(simulation, terrain, spatialIndex, inventories, battlefield)
@@ -785,6 +785,7 @@ public sealed class MatchRuntime : IDisposable
             new GrenadeSystem(artilleryWeapons, artillery, inventories, intelligence, spatialIndex, cover, obstacles),
             artillery,
             combatExecution,
+            new SecondGunSystem(weapons, inventories, combatRuntime, spatialIndex, intelligenceAvailability, terrainLineOfFire),
             new StrikeDroneSystem(unitFactory, unitDefinitions, weapons, intelligence, inventories, combatRuntime, terrain)
             {
                 Obstacles = obstacles,
@@ -875,6 +876,7 @@ public sealed class MatchRuntime : IDisposable
 
         services.StrategicInfrastructure = strategicInfrastructure;
         services.SettlementBuildings = settlementBuildings;
+        services.Armor = armor;
         services.SettlementKnowledge = settlementKnowledge;
         services.Conveyors = conveyors;
         services.CostPolicy = costPolicy;

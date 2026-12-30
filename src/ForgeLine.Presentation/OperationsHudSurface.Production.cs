@@ -38,7 +38,9 @@ internal sealed partial class OperationsHudSurface
                 b.Append(HudText.Get(RoleLabel(factory.Capabilities))); b.Append(" "); b.Number(factory.Entity.Index, "0"); b.Append(": ");
                 if (factory.Orders.Count > 0)
                 { b.Append(HudText.Get(factory.Orders[0].Name)); b.Append(" "); b.Number(factory.Progress * 100, "0"); b.Append("%"); }
-                else b.Append(HudText.Get("IDLE"));
+                else if (!factory.RepeatedUnit.IsSpecified) b.Append(HudText.Get("IDLE"));
+                if (factory.RepeatedUnit.IsSpecified)
+                { if (factory.Orders.Count > 0) b.Append(", "); b.Append(UnitMenuText.Text("Repeats", UnitMenuText.Name(CrewDisplay.NameOf(factory.RepeatedUnit)))); }
                 if (factory.QueueCount > 1) { b.Append(", "); b.Number(factory.QueueCount,"0"); b.Append(" "); b.Append(HudText.Get("Prod.Jobs")); }
             }
             else if (i == 0) b.Append(HudText.Get(data is null ? "Prod.Waiting" : "Prod.NoMatch"));
@@ -97,7 +99,7 @@ internal sealed partial class OperationsHudSurface
     private void ProductionLine(HudRect panel, float y, ReadOnlySpan<char> text, bool primary = false)
     { var previous = _bounds; _bounds = new(panel.X, panel.Y+y*_scale, panel.Width, 22*_scale); _line=0; Line(text,primary); _bounds=previous; }
     private static string FilterLabel(GlobalProductionFilter filter) => filter switch
-    { GlobalProductionFilter.Selected=>"SELECTED", GlobalProductionFilter.Infantry=>"INFANTRY", GlobalProductionFilter.Vehicles=>"VEHICLES", GlobalProductionFilter.Logistics=>"LOGISTICS", GlobalProductionFilter.Blocked=>"BLOCKED", _=>"ALL" };
+    { GlobalProductionFilter.Selected=>"SELECTED", GlobalProductionFilter.Blocked=>"BLOCKED", GlobalProductionFilter.All=>"ALL", _=>UnitMenuText.Group((UnitGroup)(filter - GlobalProductionFilter.Infantry)) };
     private static string RoleLabel(UnitProductionCapability capability) => capability switch
     { UnitProductionCapability.Infantry=>"INF", UnitProductionCapability.Vehicle=>"VEH", UnitProductionCapability.Logistics=>"LOG", UnitProductionCapability.Air=>"AIR", _=>"MIXED" };
     private static string StatusLabel(UnitProductionStatus status) => status switch

@@ -94,6 +94,8 @@ public sealed class MatchRuntimeServices
 
     public ArtilleryWeaponCatalog ArtilleryWeapons { get; }
 
+    public ArmorCatalog Armor { get; internal set; } = null!;
+
     public CombatRuntime CombatRuntime { get; }
 
     public SpatialGridIndex SpatialIndex { get; }

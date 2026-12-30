@@ -78,6 +78,8 @@ internal static class PlayerHoverSummaryFactory
             var health = entities.GetComponent<ForgeLine.Combat.HealthState>(entity);
             string status = FormattableString.Invariant(
                 $"{state.State.ToString().ToUpperInvariant()} / HP {health.Current:0}/{health.Maximum:0} / WORK {state.RestorationProgressTicks}/{infrastructure.RestorationTicks}");
+            status += scenario.Battlefield.Crossings.Any(crossing => crossing.IsWeak && crossing.Key == infrastructure.Key)
+                ? " / TOO WEAK FOR ASSAULT TANKS" : " / CARRIES ALL VEHICLES";
             bool paid = entities.TryGetComponent(entity, out BridgeRepairWork work);
             if (paid && work.Block != BridgeRepairFailure.None) status += " / " + BridgeRepairText.Describe(work.Block);
             return new(entity, scenario.Simulation.SessionId, context.Tick, PlayerHoverCategory.Bridge,

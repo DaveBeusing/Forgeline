@@ -216,66 +216,65 @@ public sealed class DirectorateVerticalSliceSmokeTests
             simulation,
             vehicleFactory);
 
-        var mechanization = PlayerTechnologyActionCommand.Start(Player,
-            TechnologyIds.MechanizedSystems, vehicleFactory, source,
-            simulation.CurrentTick, technologies);
-        simulation.SubmitCommand(mechanization, simulation.CurrentTick.Next(),
-            new SimulationCommandSource(Player.Value));
-        simulation.RunTicks(technologies[TechnologyIds.MechanizedSystems].ResearchTicks,
-            TestContext.Current.CancellationToken);
-        Assert.True(mechanization.Accepted);
-        Assert.True(TechnologyStateQueries.IsCapabilityUnlocked(simulation.Entities,
-            Player, TechnologyCapabilityIds.MechanizedSystems));
+        foreach ((TechnologyId technology, TechnologyCapabilityId capability) in new[]
+                 {
+                     (TechnologyIds.MechanizedSystems, TechnologyCapabilityIds.MechanizedSystems),
+                     (TechnologyIds.HeavyArmour, TechnologyCapabilityIds.HeavyArmour)
+                 })
+        {
+            var start = PlayerTechnologyActionCommand.Start(Player,
+                technology, vehicleFactory, source,
+                simulation.CurrentTick, technologies);
+            simulation.SubmitCommand(start, simulation.CurrentTick.Next(),
+                new SimulationCommandSource(Player.Value));
+            simulation.RunTicks(technologies[technology].ResearchTicks,
+                TestContext.Current.CancellationToken);
+            Assert.True(start.Accepted);
+            Assert.True(TechnologyStateQueries.IsCapabilityUnlocked(simulation.Entities,
+                Player, capability));
+        }
 
-        FundUnitProductionFacility(
-            simulation,
-            inventories,
-            barracks,
-            units.Definitions.Where(
-                definition =>
-                    definition.RequiredProductionCapability ==
-                    UnitProductionCapability.Infantry));
-        FundUnitProductionFacility(
-            simulation,
-            inventories,
-            vehicleFactory,
-            units.Definitions.Where(
-                definition =>
-                    definition.RequiredProductionCapability !=
-                    UnitProductionCapability.Infantry));
-
-        uint totalProductionTicks = 0;
         // A field unit comes from another unit and from no building.
         UnitDefinition[] built = units.Definitions.Where(static definition =>
             definition.RequiredProductionCapability != UnitProductionCapability.Field).ToArray();
-        Assert.Equal(23, built.Length);
-        foreach (UnitDefinition definition in built)
+        Assert.Equal(24, built.Length);
+        // The stock of a facility does not hold the price of every unit at once.
+        foreach (UnitDefinition[] batch in built.Chunk(8))
         {
-            EntityId facility =
-                definition.RequiredProductionCapability ==
-                UnitProductionCapability.Infantry
-                    ? barracks
-                    : vehicleFactory;
+            uint productionTicks = 0;
+            foreach (UnitDefinition definition in batch)
+            {
+                EntityId facility =
+                    definition.RequiredProductionCapability ==
+                    UnitProductionCapability.Infantry
+                        ? barracks
+                        : vehicleFactory;
 
-            simulation.SubmitCommand(
-                new QueueUnitProductionCommand(
-                    Player,
+                FundUnitProductionFacility(
+                    simulation,
+                    inventories,
                     facility,
-                    definition.Id,
-                    simulation.CurrentTick),
-                simulation.CurrentTick.Next(),
-                new SimulationCommandSource(Player.Value));
+                    definition);
+                simulation.SubmitCommand(
+                    new QueueUnitProductionCommand(
+                        Player,
+                        facility,
+                        definition.Id,
+                        simulation.CurrentTick),
+                    simulation.CurrentTick.Next(),
+                    new SimulationCommandSource(Player.Value));
 
-            totalProductionTicks =
-                checked(totalProductionTicks + definition.ProductionTicks);
+                productionTicks =
+                    checked(productionTicks + definition.ProductionTicks);
+            }
+
+            simulation.RunTicks(
+                checked((ulong)productionTicks + 2UL),
+                TestContext.Current.CancellationToken);
         }
 
-        simulation.RunTicks(
-            checked((ulong)totalProductionTicks + 2UL),
-            TestContext.Current.CancellationToken);
-
         Assert.Equal(
-            21L,
+            22L,
             unitProduction.Metrics.CompletedUnits);
 
         var createdUnits =
@@ -303,7 +302,7 @@ public sealed class DirectorateVerticalSliceSmokeTests
                 simulation.Entities.HasComponent<IntelligenceSignature>(entity));
         }
 
-        Assert.Equal(21, createdUnits.Count);
+        Assert.Equal(22, createdUnits.Count);
         Assert.True(
             simulation.Entities.HasComponent<WeaponState>(
                 createdUnits[UnitIds.RifleSquad]));
@@ -355,22 +354,19 @@ public sealed class DirectorateVerticalSliceSmokeTests
         SimulationCoordinator simulation,
         InventoryStore inventories,
         EntityId facility,
-        IEnumerable<UnitDefinition> definitions)
+        UnitDefinition definition)
     {
         UnitProductionFacility production =
             simulation.Entities.GetComponent<UnitProductionFacility>(
                 facility);
 
-        foreach (UnitDefinition definition in definitions)
+        foreach (UnitResourceCost cost in definition.Costs)
         {
-            foreach (UnitResourceCost cost in definition.Costs)
-            {
-                Assert.True(
-                    inventories.Add(
-                        production.InputInventory,
-                        cost.ResourceId,
-                        cost.Quantity).Succeeded);
-            }
+            Assert.True(
+                inventories.Add(
+                    production.InputInventory,
+                    cost.ResourceId,
+                    cost.Quantity).Succeeded);
         }
     }
 

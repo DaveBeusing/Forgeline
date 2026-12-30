@@ -68,7 +68,7 @@ public sealed class FieldObstacleMap
     public static bool Flattens(EntityRegistry entities, EntityId unit)
     {
         ArgumentNullException.ThrowIfNull(entities);
-        return entities.TryGetComponent(unit, out NavigationAgent agent) && agent.MovementClass == NavigationMovementClass.Tracked;
+        return entities.TryGetComponent(unit, out NavigationAgent agent) && agent.MovementClass is NavigationMovementClass.Tracked or NavigationMovementClass.Heavy;
     }
 
     internal void Set(List<AxisAlignedBounds> wire)
@@ -118,12 +118,16 @@ public static class ObstacleClearing
 
     /// <summary>Whether this unit can open this obstacle.</summary>
     public static bool CanOpen(EntityRegistry entities, EntityId unit, EntityId obstacle, PlayerId player) =>
-        IsEngineer(entities, unit) ? CanClear(entities, obstacle, player) : entities.HasComponent<AssaultKitState>(unit) && CanBreach(entities, obstacle, player);
+        IsEngineer(entities, unit) ? CanClear(entities, obstacle, player)
+        : entities.HasComponent<AssaultKitState>(unit) ? CanBreach(entities, obstacle, player)
+        : entities.HasComponent<MineRoller>(unit) && CanBreach(entities, obstacle, player) &&
+            (CanClear(entities, obstacle, player) || MineRoller.CanPush(Fortification.KindOf(entities, obstacle)));
 
     /// <summary>Time that the unit needs next to the obstacle.</summary>
     public static uint WorkTicks(EntityRegistry entities, EntityId unit, EntityId obstacle)
     {
         ArgumentNullException.ThrowIfNull(entities);
+        if (entities.HasComponent<MineRoller>(unit)) return IsSolid(Fortification.KindOf(entities, obstacle)) ? MineRoller.WallTicks : MineRoller.MineTicks;
         return entities.TryGetComponent(unit, out AssaultKitState kit) ? kit.ChargeTicks : entities.HasComponent<Minefield>(obstacle) ? MineTicks : WireTicks;
     }
 
@@ -239,11 +243,13 @@ public sealed class FieldObstacleSystem(
         if (field.Remaining <= 0 || context.Tick < field.ReadyAtTick) return;
         EntityRegistry entities = context.Entities;
         PlayerId owner = entities.GetComponent<ControllableEntity>(segment).Owner;
-        spatialIndex.QueryAabb(FieldPlaces.BoundsOf(entities, segment), _near, new SpatialQueryFilter(Mobility: SpatialMobility.Mobile), SpatialQueryOrder.StableEntityId);
+        AxisAlignedBounds bounds = FieldPlaces.BoundsOf(entities, segment);
+        if (RollOver(context, segment, field, bounds, owner)) return;
+        spatialIndex.QueryAabb(bounds, _near, new SpatialQueryFilter(Mobility: SpatialMobility.Mobile), SpatialQueryOrder.StableEntityId);
         foreach (EntityId unit in _near.Results)
         {
             // Engineers know where to step, and nobody sets off a mine without moving.
-            if (!IsOnGround(entities, unit, out PlayerId side) || side == owner || ObstacleClearing.IsEngineer(entities, unit) ||
+            if (!IsOnGround(entities, unit, out PlayerId side) || side == owner || ObstacleClearing.IsEngineer(entities, unit) || entities.HasComponent<MineRoller>(unit) ||
                 !entities.TryGetComponent(unit, out GroundMovementState motion) || motion.Velocity.LengthSquared() < MinimumSpeed * MinimumSpeed) continue;
             bool foot = entities.TryGetComponent(unit, out NavigationAgent agent) && agent.MovementClass == NavigationMovementClass.Infantry;
             Vector3 place = entities.GetComponent<WorldTransform>(unit).Position;
@@ -256,6 +262,35 @@ public sealed class FieldObstacleSystem(
             if (field.Remaining == 0) combat.QueueRemoval(segment);
             return;
         }
+    }
+
+    /// <summary>The rollers of a tank set off one mine after the other. Whoever follows it finds the segment empty.</summary>
+    private bool RollOver(SimulationContext context, EntityId segment, Minefield field, in AxisAlignedBounds bounds, PlayerId owner)
+    {
+        EntityRegistry entities = context.Entities;
+        if (entities.GetComponentCount<MineRoller>() == 0) return false;
+        float reach = 8 + MineRoller.ReachMeters;
+        spatialIndex.QueryAabb(new(bounds.Minimum - new Vector3(reach, 0, reach), bounds.Maximum + new Vector3(reach, 0, reach)), _near,
+            new SpatialQueryFilter(Mobility: SpatialMobility.Mobile), SpatialQueryOrder.StableEntityId);
+        foreach (EntityId unit in _near.Results)
+        {
+            if (!IsOnGround(entities, unit, out PlayerId side) || side == owner || !entities.HasComponent<MineRoller>(unit) ||
+                !entities.TryGetComponent(unit, out GroundMovementState motion) || motion.Velocity.LengthSquared() < MinimumSpeed * MinimumSpeed) continue;
+            WorldTransform hull = entities.GetComponent<WorldTransform>(unit);
+            Vector3 ahead = Vector3.Transform(Vector3.UnitZ, hull.Rotation) * (hull.Scale.Z * .5f + MineRoller.ReachMeters);
+            Vector3 place = hull.Position;
+            bool rolls = false;
+            // From the hull to the rollers, so that no mine is left between them.
+            for (int step = 0; step <= 4 && !rolls; step++) rolls = FieldPlaces.DistanceSquared(bounds, place + ahead * (step * .25f)) <= 1;
+            if (!rolls) continue;
+            combat.RecordImpact(EntityId.Invalid, EntityId.Invalid, EntityId.Invalid, WeaponId.None, bounds.Center);
+            _explosions++;
+            field = field.FoundBy(side) with { Remaining = field.Remaining - 1, ReadyAtTick = new(context.Tick.Value + MineRoller.PauseTicks) };
+            entities.SetComponent(segment, field);
+            if (field.Remaining == 0) combat.QueueRemoval(segment);
+            return true;
+        }
+        return false;
     }
 
     private void Flatten(SimulationContext context, EntityId segment)
@@ -315,9 +350,16 @@ public sealed class FieldObstacleSystem(
                     _cleared++;
                     return;
                 }
-                combat.QueueRemoval(order.Target);
+                bool pushes = entities.HasComponent<MineRoller>(engineer);
+                if (pushes && ObstacleClearing.IsSolid(Fortification.KindOf(entities, order.Target)))
+                    combat.QueueDamage(engineer, order.Target, EntityId.Invalid, WeaponId.None, bounds.Center, Vector3.UnitY,
+                        new DamagePayload(entities.GetComponent<HealthState>(order.Target).Maximum));
+                else combat.QueueRemoval(order.Target);
+                // It opens one lane and does not go on along the line.
+                if (pushes) entities.RemoveComponent<ClearObstacleOrder>(engineer);
                 UnitExperienceRules.RecordSupport(entities, engineer, engineer, UnitExperienceRules.ClearingPoints, context.Tick);
                 _cleared++;
+                if (pushes) return;
             }
         }
         else if (order.Working || !begun || !travels && context.Tick.Value >= order.StartedAtTick.Value + RetryTicks)

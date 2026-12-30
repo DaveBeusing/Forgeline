@@ -1,0 +1,9 @@
+{
+  "id": "ui.artwork.directorate.unit_role.assault_tank.p24",
+  "type": "texture",
+  "source": "assault_tank_24.png",
+  "textureUsage": "displayImage",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": false,
+  "textureFormat": "rgba8Unorm"
+}

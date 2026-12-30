@@ -19592,6 +19592,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.assault_tank.p16",
+      "logicalRole": "unit_role.assault_tank",
+      "file": "unit_role/assault_tank_16.png",
+      "editableSource": "unit_role/assault_tank.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "93bb4fe0614fc319323d0a17cba0ef72d0efa3c1570b9ff93aba64e8b1eba7df",
+      "editableSha256": "9906e844ca0d2acb8d0dd504c315c2e4c7b7755ed94ffb0be185b2c4d9b68c84",
+      "visibleBounds": [
+        1,
+        1,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_tank.p24",
+      "logicalRole": "unit_role.assault_tank",
+      "file": "unit_role/assault_tank_24.png",
+      "editableSource": "unit_role/assault_tank.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "f831f4360f6db9f802dd6a063b270fad0bc962b68cb4e6c2b643cefa9d26f43e",
+      "editableSha256": "9906e844ca0d2acb8d0dd504c315c2e4c7b7755ed94ffb0be185b2c4d9b68c84",
+      "visibleBounds": [
+        1,
+        2,
+        23,
+        23
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_tank.p32",
+      "logicalRole": "unit_role.assault_tank",
+      "file": "unit_role/assault_tank_32.png",
+      "editableSource": "unit_role/assault_tank.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "af49e2504f45e1c9d06825064837f568d8a71764f8bdc3e9ac1ed9b974cbe706",
+      "editableSha256": "9906e844ca0d2acb8d0dd504c315c2e4c7b7755ed94ffb0be185b2c4d9b68c84",
+      "visibleBounds": [
+        1,
+        3,
+        31,
+        30
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_tank.p48",
+      "logicalRole": "unit_role.assault_tank",
+      "file": "unit_role/assault_tank_48.png",
+      "editableSource": "unit_role/assault_tank.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "07c6b443dbbc3052aff531b9b8d67691aa4e634eb26da3183029ff6afb0a0397",
+      "editableSha256": "9906e844ca0d2acb8d0dd504c315c2e4c7b7755ed94ffb0be185b2c4d9b68c84",
+      "visibleBounds": [
+        1,
+        3,
+        47,
+        45
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_tank.p64",
+      "logicalRole": "unit_role.assault_tank",
+      "file": "unit_role/assault_tank_64.png",
+      "editableSource": "unit_role/assault_tank.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "5721ed617bcec461c41ba3cb4ed51c3a2ce241fd2285d2a499f34dad2cf51388",
+      "editableSha256": "9906e844ca0d2acb8d0dd504c315c2e4c7b7755ed94ffb0be185b2c4d9b68c84",
+      "visibleBounds": [
+        1,
+        7,
+        63,
+        60
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.infantry.p16",
       "logicalRole": "unit_role.infantry",
       "file": "unit_role/infantry_16.png",
@@ -33736,6 +33921,13 @@
     },
     {
       "domain": "RtsUiIcon",
+      "member": "UnitAssaultTank",
+      "role": "unit_role.assault_tank",
+      "legacyAssetId": "ui.icon.unit_role.assault_tank",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
       "member": "BuildingCommand",
       "role": "building_role.command",
       "legacyAssetId": "ui.icon.building_role.command",
@@ -34556,6 +34748,12 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "PlayerActionRequestKind",
+      "member": "RepeatUnitProduction",
+      "role": "utility.next_item",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "MainMenuCommand",
       "member": "Continue",
       "role": "utility.play",
@@ -35164,6 +35362,13 @@
       "dynamicLabelRequired": true
     },
     {
+      "domain": "TechnologyId",
+      "member": "7",
+      "role": "unit_role.assault_tank",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
       "domain": "PauseMenuCommand",
       "member": "RetryPractice",
       "role": "utility.play",
@@ -35752,6 +35957,11 @@
     {
       "domain": "UnitId",
       "member": "28",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "29",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {

@@ -79,7 +79,7 @@ public sealed class UiAudioReliabilityTests
             var api = new FakeApi();
             using var voice = new WaveOutUiVoice(root, api);
             voice.PrepareClips();
-            Assert.Equal(3, voice.ClipFailures);
+            Assert.Equal(4, voice.ClipFailures);
             Assert.False(voice.TryPlay(UiAudioCue.Intent, .25f));
             Assert.True(voice.TryPlay(UiAudioCue.Accepted, .25f));
             Assert.Equal(1, api.OpenCount);

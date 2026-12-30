@@ -53,6 +53,7 @@ public static class UnitIds
     public static readonly UnitId ArmouredCarrier = new(26);
     public static readonly UnitId MissileCarrier = new(27);
     public static readonly UnitId LightTank = new(28);
+    public static readonly UnitId AssaultTank = new(29);
     public static readonly UnitId ReconDrone = new(40);
     public static readonly UnitId DroneTeam = new(41);
     public static readonly UnitId AttackDrone = new(42);
@@ -245,6 +246,24 @@ public sealed record UnitDefinition
     public float DrivingFire { get; init; }
 
     /// <summary>
+    /// A machine gun that fires at infantry on its own. Left out of the content identity while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public WeaponId SecondWeaponId { get; init; }
+
+    /// <summary>
+    /// Rollers in front of the hull open wire, mines and walls. Left out of the content identity while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HasMineRoller { get; init; }
+
+    /// <summary>
+    /// A repair takes this many times longer and as much more material. Left out of the content identity while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public float RepairFactor { get; init; }
+
+    /// <summary>
     /// Share of its speed that the unit loses beside the roads. Left out of the content identity while it is not set.
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -345,6 +364,8 @@ public sealed record UnitDefinition
             throw new InvalidOperationException($"Unit '{Key}' lets passengers fire at an invalid speed, or has no room for them.");
         if (!(DrivingFire is >= 0 and <= 1) || DrivingFire > 0 && !WeaponId.IsSpecified)
             throw new InvalidOperationException($"Unit '{Key}' fires at an invalid speed while it drives, or has no gun for it.");
+        if (SecondWeaponId.IsSpecified && !WeaponId.IsSpecified) throw new InvalidOperationException($"Unit '{Key}' has a second gun, but no first one.");
+        if (RepairFactor != 0 && !(RepairFactor is >= 1 and <= 10)) throw new InvalidOperationException($"Unit '{Key}' takes an invalid time to repair.");
         if (SideDoors && PassengerCapacity == 0) throw new InvalidOperationException($"Unit '{Key}' has doors for squads, but no room for them.");
         ArgumentNullException.ThrowIfNull(ReplacementStock);
         if (ReplacementStock.Any(item => !Costs.Any(cost => cost.ResourceId == item.ResourceId && cost.Quantity >= item.Quantity)))
