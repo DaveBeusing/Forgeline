@@ -119,8 +119,15 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
 
             ClearFormationMembership(context, entity);
             MoveShapeState.Clear(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<GarrisonOrder>(context, entity);
 
-            if (IsMovementCapable(context, entity))
+            if (Shape?.Enter is { } building && GarrisonRules.CanEnter(context.Entities, entity))
+            {
+                // GarrisonSystem knows the door and sends the squad there in this tick.
+                TacticalCommandUtilities.ClearMovementIntent(context, entity);
+                context.Entities.AddComponent(entity, new GarrisonOrder(building, Issuer, SubmittedAtTick, default, default));
+            }
+            else if (IsMovementCapable(context, entity))
             {
                 if (formationTargetSet.Add(entity))
                 {

@@ -334,7 +334,7 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
             }
 
             if (candidate.IsValid &&
-                (weapon is null || !weapon.Effectiveness.CanEngage(prospect.Class)))
+                (weapon is null || !GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, candidate, prospect.Class)))
             {
                 continue;
             }

@@ -579,6 +579,7 @@ public sealed class MatchRuntime : IDisposable
                     runtimeSettings.EnableDebugCapture
             };
         var derivedCover = new DerivedCoverSystem(cover, battlefield, terrain, settlementBuildings, combatRuntime, artilleryWeapons, unitDefinitions);
+        var garrisons = new GarrisonSystem(battlefield, settlementBuildings, navigation, terrain, combatRuntime);
         var infantryCover = new InfantryCoverSystem(terrain, cover, navigation, spatialIndex);
         var combatDebugSnapshots =
             new CombatDebugSnapshotSystem(
@@ -696,6 +697,7 @@ public sealed class MatchRuntime : IDisposable
             new FieldCoverSystem(cover),
             solidObstacles,
             derivedCover,
+            garrisons,
             infantryCover,
             new SmokeSystem(smokeScreens),
             formationMovement,
@@ -796,6 +798,7 @@ public sealed class MatchRuntime : IDisposable
         services.Cover = cover;
         services.Obstacles = obstacles;
         services.DerivedCover = derivedCover;
+        services.Garrisons = garrisons;
 
         var runtime = new MatchRuntime(
             runtimeSettings,

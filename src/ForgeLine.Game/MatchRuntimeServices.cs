@@ -113,6 +113,8 @@ public sealed class MatchRuntimeServices
 
     public DerivedCoverSystem DerivedCover { get; internal set; } = null!;
 
+    public GarrisonSystem Garrisons { get; internal set; } = null!;
+
     public ConveyorConstructionService Conveyors { get; internal set; } = null!;
 
     public BuildingPlacementService BuildingPlacement { get; }

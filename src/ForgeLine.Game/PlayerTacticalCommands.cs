@@ -632,8 +632,7 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
                     weaponState.WeaponId,
                     out WeaponDefinition? weapon) ||
                 weapon is null ||
-                !weapon.Effectiveness.CanEngage(
-                    targetable.Class))
+                !GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, Target, targetable.Class))
             {
                 continue;
             }

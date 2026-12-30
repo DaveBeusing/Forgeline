@@ -1,0 +1,362 @@
+using System.Numerics;
+using ForgeLine.Combat;
+using ForgeLine.Core;
+using ForgeLine.Ecs;
+using ForgeLine.Intelligence;
+using ForgeLine.Navigation;
+using ForgeLine.Simulation;
+using ForgeLine.World;
+
+namespace ForgeLine.Game;
+
+/// <summary>A building that squads can enter: a house of the map by its place in the plan, or the building of a player.</summary>
+public readonly record struct GarrisonPlace(int House, EntityId Building)
+{
+    public static GarrisonPlace OfHouse(int objectIndex) => new(objectIndex, default);
+    public static GarrisonPlace OfBuilding(EntityId building) => new(-1, building);
+    public bool IsHouse => !Building.IsValid;
+    public bool IsValid => IsHouse ? House >= 0 : House == -1;
+}
+
+/// <summary>A squad on its way into a building. The door is zero until the way has begun.</summary>
+public readonly record struct GarrisonOrder(GarrisonPlace Place, PlayerId Issuer, SimulationTick SubmittedAtTick, Vector3 Door, SimulationTick StartedAtTick);
+
+/// <summary>A squad inside a building.</summary>
+/// <param name="Slot">Its place inside, from 0 to the capacity.</param>
+/// <param name="SightMeters">Its own sight, which it gets back when it leaves. Zero if it did not change.</param>
+public readonly record struct Garrison(GarrisonPlace Place, int Slot, float SightMeters, SimulationTick EnteredAtTick);
+
+/// <summary>What a squad needs to know about a building that it can enter.</summary>
+/// <param name="Door">Middle of the door on the wall. Houses have it on the side that faces the street.</param>
+/// <param name="Outward">Direction (x, z) out of the door.</param>
+public readonly record struct Stronghold(SolidBox Walls, Vector2 Door, Vector2 Outward, int Storeys, int Capacity)
+{
+    public const float StoreyMeters = 2.9f;
+
+    /// <summary>The floor of a place inside. The first squads take the highest one, because it has the best view.</summary>
+    public int StoreyOf(int slot) => Storeys - 1 - slot % Storeys;
+}
+
+public static class GarrisonRules
+{
+    /// <summary>Walls and window sills keep off this share of direct fire.</summary>
+    public const double DamageMultiplier = .4;
+    /// <summary>Longer sight from an upper floor.</summary>
+    public const float SightFactor = 1.2f;
+    /// <summary>The share of the damage to the building that each squad inside takes.</summary>
+    public const double SharedDamage = .25;
+    /// <summary>What a collapse costs every squad inside, as a share of its full strength.</summary>
+    public const double CollapseDamage = .6;
+    public const int MaximumSquads = 6, BuildingSquads = 2;
+    private const float SquareMetersPerSquad = 300, SmallestSquareMeters = 60;
+
+    /// <summary>How many squads fit into a house of the map. Zero for towers, tanks and sheds.</summary>
+    public static int CapacityOf(SettlementModel model, int scalePermille, out int storeys)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        float scale = scalePermille * 1e-6f, area = model.Width * scale * (model.Depth * scale);
+        storeys = 1;
+        if (model.Role != SettlementRole.Building || area < SmallestSquareMeters || model.Name is "silo" or "water_tower" or "smokestack" or "tank") return 0;
+        bool oneRoom = model.Name.StartsWith("hall_", StringComparison.Ordinal) || model.Name.StartsWith("barn_", StringComparison.Ordinal) ||
+            model.Name.StartsWith("garage_", StringComparison.Ordinal) || model.Name == "church";
+        // The foundation and the roof are part of the height.
+        if (!oneRoom) storeys = Math.Max(1, (int)((model.Height * scale - 3.4f) / Stronghold.StoreyMeters));
+        return Math.Clamp(1 + (int)(area * storeys / SquareMetersPerSquad), 1, MaximumSquads);
+    }
+
+    /// <summary>Buildings of a player that squads can hold.</summary>
+    public static bool CanHold(BuildingId building) => building == BuildingIds.CommandCore || building == BuildingIds.Barracks ||
+        building == BuildingIds.SupplyDepot || building == BuildingIds.StorageDepot || building == BuildingIds.LogisticsHub;
+
+    /// <summary>
+    /// Whether a weapon can fight this target. A squad inside a building can also be fought with a gun that only breaks walls,
+    /// because the damage to the building reaches it.
+    /// </summary>
+    public static bool CanFight(EntityRegistry entities, in WeaponEffectiveness weapon, EntityId target, TargetClass targetClass) =>
+        weapon.CanEngage(targetClass) || weapon.CanEngage(TargetClass.Structure) && entities.HasComponent<Garrison>(target);
+
+    public static bool CanEnter(EntityRegistry entities, EntityId unit) =>
+        entities.TryGetComponent(unit, out NavigationAgent agent) && agent.MovementClass == NavigationMovementClass.Infantry &&
+        entities.HasComponent<GroundMovement>(unit) && entities.HasComponent<Combatant>(unit) && entities.HasComponent<WorldTransform>(unit);
+}
+
+/// <summary>
+/// Leads squads into buildings and out again. A squad inside stays the same unit at a place inside the walls, so supply, healing,
+/// selection and targeting go on as before. Any movement makes it leave.
+/// </summary>
+public sealed class GarrisonSystem : ISimulationSystem
+{
+    private const float ArrivalMeters = 5, CrowdedArrivalMeters = 14, FloorMeters = 1.6f, DoorMeters = 2.2f;
+    private readonly BattlefieldDefinition _map;
+    private readonly SettlementBuildingState _houses;
+    private readonly HierarchicalNavigationSystem _navigation;
+    private readonly ITerrainQuery _terrain;
+    private readonly CombatRuntime _combat;
+    private readonly HashSet<int> _known;
+    private readonly List<EntityId> _units = [];
+    private readonly List<Vector2> _exits = [];
+    private readonly Dictionary<GarrisonPlace, List<EntityId>> _inside = [];
+    // How sound the occupied buildings were in the tick before.
+    private readonly Dictionary<GarrisonPlace, double> _health = [];
+
+    public GarrisonSystem(BattlefieldDefinition map, SettlementBuildingState houses, HierarchicalNavigationSystem navigation,
+        ITerrainQuery terrain, CombatRuntime combat)
+    {
+        _map = map ?? throw new ArgumentNullException(nameof(map));
+        _houses = houses ?? throw new ArgumentNullException(nameof(houses));
+        _navigation = navigation ?? throw new ArgumentNullException(nameof(navigation));
+        _terrain = terrain ?? throw new ArgumentNullException(nameof(terrain));
+        _combat = combat ?? throw new ArgumentNullException(nameof(combat));
+        _known = [.. houses.Buildings.Select(static house => house.ObjectIndex)];
+    }
+
+    public SimulationPhase Phase => SimulationPhase.OrderProcessing;
+
+    /// <summary>The houses of the map by their place in the plan. Some of them are too small for a squad.</summary>
+    public IEnumerable<int> Houses => _known;
+
+    /// <summary>The building as it stands now. False if it has fallen or if this player cannot enter it.</summary>
+    public bool TryGet(EntityRegistry entities, GarrisonPlace place, PlayerId visitor, out Stronghold stronghold)
+    {
+        stronghold = default;
+        if (place.IsHouse ? !_known.Contains(place.House) || _houses.GetCondition(place.House).Stage == SettlementBuildingStage.Rubble
+            : !entities.IsAlive(place.Building) || !entities.TryGetComponent(place.Building, out ControllableEntity control) || control.Owner != visitor) return false;
+        return TryDescribe(entities, place, out stronghold);
+    }
+
+    /// <summary>
+    /// The building without a look at the condition of houses. It only reads the map and the entities, so it may run beside the simulation
+    /// on a copy of them.
+    /// </summary>
+    public bool TryDescribe(EntityRegistry entities, GarrisonPlace place, out Stronghold stronghold)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        stronghold = default;
+        SolidBox walls;
+        int storeys = 1, capacity = GarrisonRules.BuildingSquads;
+        if (place.IsHouse)
+        {
+            if (!_known.Contains(place.House)) return false;
+            SettlementObject item = _map.Settlement.Objects[place.House];
+            capacity = GarrisonRules.CapacityOf(SettlementCatalog.Models[item.Model], item.ScalePermille, out storeys);
+            walls = SolidObstacles.Of(item);
+        }
+        else
+        {
+            if (!entities.IsAlive(place.Building) || !entities.TryGetComponent(place.Building, out CompletedBuilding building) || !GarrisonRules.CanHold(building.BuildingId) ||
+                entities.TryGetComponent(place.Building, out HealthState health) && health.IsDepleted) return false;
+            WorldTransform pose = entities.GetComponent<WorldTransform>(place.Building);
+            walls = SolidObstacles.OfBuilding(pose.Position, pose.Rotation, pose.Scale);
+        }
+        stronghold = new(walls, walls.Middle + walls.Ahead * walls.Half.Y, walls.Ahead, storeys, capacity);
+        return capacity > 0;
+    }
+
+    public void Execute(SimulationContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        EntityRegistry entities = context.Entities;
+        if (entities.GetComponentCount<GarrisonOrder>() + entities.GetComponentCount<Garrison>() == 0) { _health.Clear(); return; }
+        _exits.Clear();
+        _inside.Clear();
+        Collect<Garrison>(entities);
+        foreach (EntityId unit in _units)
+        {
+            Garrison garrison = entities.GetComponent<Garrison>(unit);
+            if (entities.TryGetComponent(unit, out HealthState health) && health.IsDepleted) continue;
+            if (!TryGet(entities, garrison.Place, Owner(entities, unit), out Stronghold home)) { ThrowOut(context, unit, garrison); continue; }
+            if (entities.TryGetComponent(unit, out GarrisonOrder transfer) && transfer.StartedAtTick == default && transfer.Place != garrison.Place ||
+                TacticalCommandUtilities.TryGetMovementIntent(context, unit, out _) || entities.HasComponent<MovementGroupMember>(unit))
+            {
+                Leave(entities, unit, garrison, home);
+                continue;
+            }
+            if (!_inside.TryGetValue(garrison.Place, out List<EntityId>? squads)) _inside.Add(garrison.Place, squads = []);
+            squads.Add(unit);
+            StandFast(context, unit);
+        }
+        ShareDamage(entities);
+        Collect<GarrisonOrder>(entities);
+        foreach (EntityId unit in _units) Approach(context, unit);
+        foreach (GarrisonPlace place in _health.Keys.Except(_inside.Keys).ToArray()) _health.Remove(place);
+    }
+
+    private void Collect<T>(EntityRegistry entities) where T : unmanaged
+    {
+        _units.Clear();
+        foreach (EntityId unit in entities.Query<T>(QueryIterationOrder.StableByEntityIndex)) _units.Add(unit);
+    }
+
+    private static PlayerId Owner(EntityRegistry entities, EntityId unit) =>
+        entities.TryGetComponent(unit, out ControllableEntity control) ? control.Owner : default;
+
+    private void Approach(SimulationContext context, EntityId unit)
+    {
+        EntityRegistry entities = context.Entities;
+        GarrisonOrder order = entities.GetComponent<GarrisonOrder>(unit);
+        bool begun = order.StartedAtTick != default;
+        if (!TryGet(entities, order.Place, order.Issuer, out Stronghold target) || entities.HasComponent<CombatOrderState>(unit) || begun && Superseded(context, unit, order))
+        {
+            // Without this the squad would go on to the door of a building that is gone.
+            if (begun && !Superseded(context, unit, order)) TacticalCommandUtilities.ClearMovementIntent(context, unit);
+            entities.RemoveComponent<GarrisonOrder>(unit);
+            return;
+        }
+        if (entities.TryGetComponent(unit, out Garrison already) && already.Place == order.Place) { entities.RemoveComponent<GarrisonOrder>(unit); return; }
+        Vector3 position = entities.GetComponent<WorldTransform>(unit).Position;
+        if (!begun)
+        {
+            Vector3 door = FindExit(target, target.Door + target.Outward * DoorMeters);
+            entities.AddComponent(unit, new MovementOrder(order.Issuer, door, order.SubmittedAtTick, context.Tick));
+            entities.SetComponent(unit, order with { Door = door, StartedAtTick = context.Tick });
+            return;
+        }
+        float distance = Vector2.Distance(new(position.X, position.Z), new(order.Door.X, order.Door.Z));
+        // Others who wait at the door may keep a squad from reaching it exactly.
+        bool travels = TacticalCommandUtilities.TryGetMovementIntent(context, unit, out _);
+        if (distance > ArrivalMeters && (travels || distance > CrowdedArrivalMeters))
+        {
+            if (!travels) entities.RemoveComponent<GarrisonOrder>(unit);
+            return;
+        }
+        TacticalCommandUtilities.ClearMovementIntent(context, unit);
+        entities.RemoveComponent<GarrisonOrder>(unit);
+        if (!_inside.TryGetValue(order.Place, out List<EntityId>? squads)) _inside.Add(order.Place, squads = []);
+        PlayerId owner = Owner(entities, unit);
+        if (squads.Count >= target.Capacity || squads.Exists(other => Owner(entities, other) != owner)) return;
+        int slot = 0;
+        while (squads.Exists(other => entities.GetComponent<Garrison>(other).Slot == slot)) slot++;
+        Enter(context, unit, order.Place, target, slot);
+        squads.Add(unit);
+    }
+
+    private static bool Superseded(SimulationContext context, EntityId unit, in GarrisonOrder order) =>
+        context.Entities.HasComponent<MovementGroupMember>(unit) ||
+        TacticalCommandUtilities.TryGetMovementIntent(context, unit, out MovementOrder travel) &&
+            (travel.AcceptedAtTick != order.StartedAtTick || travel.WorldTarget != order.Door);
+
+    private void Enter(SimulationContext context, EntityId unit, GarrisonPlace place, in Stronghold home, int slot)
+    {
+        EntityRegistry entities = context.Entities;
+        // The squads of one floor stand next to each other along the longer side.
+        int storey = home.StoreyOf(slot), row = slot / home.Storeys, rows = Math.Max(1, (home.Capacity + home.Storeys - 1) / home.Storeys);
+        bool wide = home.Walls.Half.X >= home.Walls.Half.Y;
+        float along = ((row + .5f) / rows * 2 - 1) * (wide ? home.Walls.Half.X : home.Walls.Half.Y) * .8f;
+        Vector2 spot = home.Walls.Middle + (wide ? home.Walls.Across : home.Walls.Ahead) * along;
+        WorldTransform pose = entities.GetComponent<WorldTransform>(unit);
+        float height = entities.GetComponent<GroundMovement>(unit).HeightOffset;
+        entities.SetComponent(unit, pose with { Position = new(spot.X, home.Walls.Bottom + FloorMeters + storey * Stronghold.StoreyMeters + height, spot.Y) });
+        float sight = 0;
+        if (storey > 0 && entities.TryGetComponent(unit, out VisualSensorState sensor))
+        {
+            sight = sensor.RangeMeters;
+            entities.SetComponent(unit, new VisualSensorState(sensor.Faction, sight * GarrisonRules.SightFactor, sensor.UpdateIntervalTicks));
+        }
+        entities.AddComponent(unit, new Garrison(place, slot, sight, context.Tick));
+        if (entities.HasComponent<CoverReaction>(unit)) entities.RemoveComponent<CoverReaction>(unit);
+        if (!_health.ContainsKey(place)) _health.Add(place, Health(entities, place));
+        StandFast(context, unit);
+    }
+
+    // A squad inside fires at what it sees but never runs after it. A queued order goes on by itself.
+    private static void StandFast(SimulationContext context, EntityId unit)
+    {
+        EntityRegistry entities = context.Entities;
+        if (entities.HasComponent<QueuedUnitOrders>(unit) || entities.HasComponent<ResupplyOrder>(unit) || entities.HasComponent<GarrisonOrder>(unit) ||
+            entities.TryGetComponent(unit, out CombatOrderState order) && order.Kind != CombatOrderKind.Stop) return;
+        Vector3 place = entities.GetComponent<WorldTransform>(unit).Position;
+        TacticalCommandUtilities.SetOrder(context, unit, new CombatOrderState(CombatOrderKind.HoldPosition, Owner(entities, unit), EntityId.Invalid,
+            place, hasDestination: false, place, pursuitLeashMeters: 0, FormationTemplate.Compact, context.Tick, context.Tick));
+    }
+
+    private void Leave(EntityRegistry entities, EntityId unit, in Garrison garrison, in Stronghold home)
+    {
+        MoveOut(entities, unit, garrison, FindExit(home, home.Door + home.Outward * DoorMeters));
+    }
+
+    // The walls are gone, so the squad lies in the rubble. It gets up next to it.
+    private void ThrowOut(SimulationContext context, EntityId unit, in Garrison garrison)
+    {
+        EntityRegistry entities = context.Entities;
+        SolidBox walls;
+        if (garrison.Place.IsHouse) walls = SolidObstacles.Of(_map.Settlement.Objects[garrison.Place.House]);
+        else
+        {
+            Vector3 position = entities.GetComponent<WorldTransform>(unit).Position;
+            walls = new(new(position.X, position.Z), Vector2.UnitX, new(4), position.Y - 4, position.Y + 4);
+        }
+        var ruin = new Stronghold(walls, walls.Middle + walls.Ahead * walls.Half.Y, walls.Ahead, 1, 1);
+        MoveOut(entities, unit, garrison, FindExit(ruin, ruin.Door + ruin.Outward * DoorMeters));
+        if (entities.TryGetComponent(unit, out HealthState health))
+            _combat.QueueDamage(EntityId.Invalid, unit, EntityId.Invalid, default, entities.GetComponent<WorldTransform>(unit).Position,
+                -Vector3.UnitY, new DamagePayload(health.Maximum * GarrisonRules.CollapseDamage));
+        if (entities.TryGetComponent(unit, out SuppressionState suppression) && suppression.Level != SuppressionLevel.Pinned)
+            entities.SetComponent(unit, new SuppressionState(1, SuppressionLevel.Pinned, context.Tick, context.Tick));
+        if (entities.TryGetComponent(unit, out CombatOrderState order) && order.Kind == CombatOrderKind.HoldPosition) entities.RemoveComponent<CombatOrderState>(unit);
+    }
+
+    private void MoveOut(EntityRegistry entities, EntityId unit, in Garrison garrison, Vector3 exit)
+    {
+        exit.Y += entities.GetComponent<GroundMovement>(unit).HeightOffset;
+        entities.SetComponent(unit, entities.GetComponent<WorldTransform>(unit) with { Position = exit });
+        if (garrison.SightMeters > 0 && entities.TryGetComponent(unit, out VisualSensorState sensor))
+            entities.SetComponent(unit, new VisualSensorState(sensor.Faction, garrison.SightMeters, sensor.UpdateIntervalTicks));
+        entities.RemoveComponent<Garrison>(unit);
+        _exits.Add(new(exit.X, exit.Z));
+    }
+
+    /// <summary>The place nearest to the door from which a squad can walk on. Several squads that leave at once spread out.</summary>
+    private Vector3 FindExit(in Stronghold home, Vector2 door)
+    {
+        NavigationGrid grid = _navigation.World.Grid;
+        NavigationCapabilities foot = NavigationCapabilities.For(NavigationMovementClass.Infantry);
+        Vector3? second = null;
+        for (int ring = 0; ring < 24; ring++)
+        {
+            float away = ring * 2;
+            for (int step = 0; step < (ring == 0 ? 1 : 16); step++)
+            {
+                // Turns to both sides, beginning in front of the door.
+                float turn = (step % 2 == 0 ? step / 2 : -(step + 1) / 2) * (MathF.Tau / 16);
+                (float sine, float cosine) = MathF.SinCos(turn);
+                Vector2 way = home.Outward * cosine + new Vector2(-home.Outward.Y, home.Outward.X) * sine, place = door + way * away;
+                if (home.Walls.Covers(place.X, place.Y) || !_terrain.TrySampleHeight(place.X, place.Y, out float height)) continue;
+                var spot = new Vector3(place.X, height, place.Y);
+                if (!grid.IsOpenGround(spot, foot) || !LeadsOn(grid, spot, foot)) continue;
+                if (_exits.TrueForAll(taken => Vector2.DistanceSquared(taken, place) > 9)) return spot;
+                second ??= spot;
+            }
+        }
+        _terrain.TrySampleHeight(door.X, door.Y, out float ground);
+        return second ?? new(door.X, ground, door.Y);
+    }
+
+    private static bool LeadsOn(NavigationGrid grid, Vector3 spot, in NavigationCapabilities foot)
+    {
+        if (!grid.TryWorldToCell(spot, out NavigationCellCoordinate cell)) return false;
+        for (int z = -1; z <= 1; z++)
+            for (int x = -1; x <= 1; x++)
+            {
+                var next = new NavigationCellCoordinate(cell.X + x, cell.Z + z);
+                if (grid.IsTraversable(next, foot) && grid.IsOpenLine(spot, grid.GetCellCenter(next))) return true;
+            }
+        return false;
+    }
+
+    private double Health(EntityRegistry entities, GarrisonPlace place) => place.IsHouse ? _houses.GetCondition(place.House).Health
+        : entities.TryGetComponent(place.Building, out HealthState health) ? health.Current : 0;
+
+    // What hits the walls also reaches the people behind them.
+    private void ShareDamage(EntityRegistry entities)
+    {
+        foreach ((GarrisonPlace place, List<EntityId> squads) in _inside)
+        {
+            double now = Health(entities, place), lost = _health.GetValueOrDefault(place, now) - now;
+            _health[place] = now;
+            if (lost <= 0) continue;
+            foreach (EntityId unit in squads)
+                _combat.QueueDamage(EntityId.Invalid, unit, EntityId.Invalid, default, entities.GetComponent<WorldTransform>(unit).Position,
+                    -Vector3.UnitY, new DamagePayload(lost * GarrisonRules.SharedDamage));
+        }
+    }
+}

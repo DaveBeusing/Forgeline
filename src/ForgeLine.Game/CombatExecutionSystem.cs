@@ -271,8 +271,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
             if (context.Entities.TryGetComponent(
                     target,
                     out Targetable targetable) &&
-                !definition.Effectiveness.CanEngage(
-                    targetable.Class))
+                !GarrisonRules.CanFight(context.Entities, definition.Effectiveness, target, targetable.Class))
             {
                 continue;
             }

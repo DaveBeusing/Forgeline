@@ -1374,8 +1374,7 @@ internal static partial class PlayerActionSnapshotFactory
                         weaponState.WeaponId,
                         out WeaponDefinition? weapon) ||
                     weapon is null ||
-                    !weapon.Effectiveness.CanEngage(
-                        targetable.Class))
+                    !GarrisonRules.CanFight(entities, weapon.Effectiveness, target, targetable.Class))
                 {
                     continue;
                 }
