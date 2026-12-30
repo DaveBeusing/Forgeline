@@ -26,6 +26,9 @@
 <data name="MatchType" xml:space="preserve"><value>MATCH TYPE</value></data>
 <data name="Annihilation" xml:space="preserve"><value>ANNIHILATION / DESTROY THE COMMAND CORE</value></data>
 <data name="FrontLine" xml:space="preserve"><value>FRONT LINE / {0} POINTS</value></data>
+<data name="HoldTheLineEasy" xml:space="preserve"><value>HOLD THE LINE / EASY</value></data>
+<data name="HoldTheLineStandard" xml:space="preserve"><value>HOLD THE LINE / STANDARD</value></data>
+<data name="HoldTheLineHard" xml:space="preserve"><value>HOLD THE LINE / HARD</value></data>
 <data name="Water" xml:space="preserve"><value>WATER</value></data>
 <data name="NoRiver" xml:space="preserve"><value>NO RIVER</value></data>
 <data name="OneRiver" xml:space="preserve"><value>ONE RIVER</value></data>

@@ -37,7 +37,9 @@ internal sealed partial class OperationsHudSurface
         }
         else b.Append(" / EVIDENCE UNAVAILABLE");
         DebriefLine(panel,34,b.Written);
-        DebriefLine(panel,62,string.IsNullOrEmpty(view.Feedback)?ReasonText(report?.Reason??MatchDebriefReason.Unknown):view.Feedback);
+        b=new(text);b.Append(string.IsNullOrEmpty(view.Feedback)?ReasonText(report?.Reason??MatchDebriefReason.Unknown):view.Feedback);
+        if(string.IsNullOrEmpty(view.Feedback) && report is {TownRating:>0}){b.Append(" / RATING ");b.Number(report.TownRating,"0");b.Append(" OF 5");}
+        DebriefLine(panel,62,b.Written);
         DebriefControl(context.Layout,view,2,CategoryText(view.Filter));
         b=new(text);b.Append("PAGE ");b.Number(Math.Max(0,view.Page)+1,"0");b.Append(" / NEXT");
         DebriefControl(context.Layout,view,3,b.Written,report is not null);
@@ -140,6 +142,8 @@ internal sealed partial class OperationsHudSurface
         MatchDebriefReason.CommandCoreDestroyed=>"RECORDED TERMINATION: COMMAND CORE DESTROYED",
         MatchDebriefReason.Surrender=>"RECORDED TERMINATION: SURRENDER",
         MatchDebriefReason.PointGoalReached=>"RECORDED TERMINATION: POINT GOAL REACHED",
+        MatchDebriefReason.TownLost=>"RECORDED TERMINATION: TOWN LOST",
+        MatchDebriefReason.TownHeld=>"RECORDED TERMINATION: TOWN HELD AGAINST ALL ATTACKS",
         MatchDebriefReason.MutualCommandCoreDestruction=>"RECORDED TERMINATION: BOTH COMMAND CORES DESTROYED",
         MatchDebriefReason.AllParticipantsEliminated=>"RECORDED TERMINATION: ALL PARTICIPANTS ELIMINATED",
         _=>"TERMINATION CAUSE UNAVAILABLE"

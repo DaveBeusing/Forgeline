@@ -244,12 +244,12 @@ internal sealed class NewGameSelectionController : IDisposable
         if (Busy) return null;
         if (_model.MapKind == SkirmishMapKind.Authored)
             return _model.CanStartSelectedScenario ? ClientSessionRequest.NewGame(_model.Configuration.Seed, _model.SelectedScenario.Key) with
-                { Daylight = _model.Configuration.Daylight, Commander = Commander(_model.Configuration.Seed), PointGoal = _model.Configuration.PointGoal } : null;
+                { Daylight = _model.Configuration.Daylight, Commander = Commander(_model.Configuration.Seed), PointGoal = _model.Configuration.PointGoal, HoldTheLine = _model.Configuration.HoldTheLine } : null;
         if (!_model.Generated.TryCreateRecipe(out var recipe)) { _model.Generated.Notify(SeededSkirmishText.Get("SeedError")); return null; }
         if (_model.Generated.Ready && _prepared is not null && _recipe == recipe)
             return ClientSessionRequest.NewGame(recipe!.Terrain.Generation.Seed, _prepared.CompositionKey) with
             { Identity = _prepared.CreateComposition().Identity, GeneratedManifestSha256 = _prepared.ManifestSha256,
-                Daylight = _model.Configuration.Daylight, Commander = Commander(recipe.Terrain.Generation.Seed), PointGoal = _model.Configuration.PointGoal };
+                Daylight = _model.Configuration.Daylight, Commander = Commander(recipe.Terrain.Generation.Seed), PointGoal = _model.Configuration.PointGoal, HoldTheLine = _model.Configuration.HoldTheLine };
         _recipe = recipe; _prepared = null;
         SaveSettings();
         _model.Generated.Begin();

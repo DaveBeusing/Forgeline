@@ -74,7 +74,7 @@ internal static class FrontendPresentationAdapter
     {
         string Text(string key) => SeededSkirmishText.Get(key);
         string Commander() => Text(model.Configuration.Commander is { } commander ? "Commander" + commander : "CommanderRandom");
-        string MatchType() => model.Configuration.PointGoal == 0 ? Text("Annihilation") :
+        string MatchType() => model.Configuration.HoldTheLine is { } attacks ? Text("HoldTheLine" + attacks) : model.Configuration.PointGoal == 0 ? Text("Annihilation") :
             string.Format(System.Globalization.CultureInfo.InvariantCulture, Text("FrontLine"), model.Configuration.PointGoal);
         var lines = new List<FrontendDetailLineView>();
         void Add(string label, string value, bool selectable = false, bool decrease = false, bool increase = false,

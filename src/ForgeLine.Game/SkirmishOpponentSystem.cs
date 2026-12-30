@@ -189,6 +189,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 controllerEntity);
         SkirmishOpponentConfiguration configuration =
             ResolveConfiguration(controller.Player);
+        if (TryLeadTownAttack(context, controllerEntity, controller, state, configuration)) return;
         _raids?.ExpireDue(context, controllerEntity, controller, configuration.Raids);
         bool decisionDue =
             IsDecisionDue(

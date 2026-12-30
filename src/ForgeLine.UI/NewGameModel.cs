@@ -8,6 +8,8 @@ public readonly record struct NewGameConfiguration(string MapName, string Factio
     public OpponentCommanderId? Commander { get; init; }
     /// <summary>The points that win a Front Line match. Zero means Annihilation.</summary>
     public int PointGoal { get; init; }
+    /// <summary>The size and timing of the attacks when a town is held. Nothing in every other match.</summary>
+    public OpponentDifficultyId? HoldTheLine { get; init; }
 }
 
 public sealed record NewGameScenarioOption(string Key, string DisplayName, bool Available, string? Error = null, string Description = "");
@@ -77,10 +79,12 @@ public sealed class NewGameModel
     public void AdjustMatchType(int direction)
     {
         if (Generated.Busy) return;
-        // Annihilation is the first choice, one Front Line match for each point goal follows.
-        int[] goals = [0, .. FrontLineRules.PointGoals];
-        int next = (Math.Max(0, Array.IndexOf(goals, Configuration.PointGoal)) + Math.Sign(direction) + goals.Length) % goals.Length;
-        Configuration = Configuration with { PointGoal = goals[next] };
+        // Annihilation is the first choice, one Front Line match for each point goal and one Hold the Line match for each difficulty follow.
+        (int Goal, OpponentDifficultyId? Attacks)[] choices = [(0, null), .. FrontLineRules.PointGoals.Select(goal => (goal, (OpponentDifficultyId?)null)),
+            .. HoldTheLineRules.Difficulties.Select(difficulty => (0, (OpponentDifficultyId?)difficulty))];
+        int now = Math.Max(0, Array.IndexOf(choices, (Configuration.PointGoal, Configuration.HoldTheLine)));
+        (int goal, OpponentDifficultyId? attacks) = choices[(now + Math.Sign(direction) + choices.Length) % choices.Length];
+        Configuration = Configuration with { PointGoal = goal, HoldTheLine = attacks };
     }
 
     public void RefreshScenarios(IReadOnlyList<NewGameScenarioOption> scenarios)
