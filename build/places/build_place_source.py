@@ -203,9 +203,15 @@ def join(windows, side):
 
 
 def heights(frame, windows):
-    """Samples the height windows on the terrain lattice, in whole centimeters above the lowest sample."""
+    """Heights on the terrain lattice, in whole centimeters above the lowest one. A 1 m model was already read on the lattice."""
     low, _, high, _ = frame.outer()
     count, coarse = (high - low) // SPACING + 1, 64
+    if isinstance(windows, dict):
+        samples = windows["centimeters"]
+        if windows["samplesPerSide"] != count or len(samples) != count * count:
+            raise ValueError("The recorded heights belong to another area.")
+        base = min(samples)
+        return count, base, array("H", (value - base for value in samples))
     # Latitude and longitude are practically linear over 64 m; the error stays far below a millimeter.
     corners = [[frame.geographic(low + i * coarse, low + j * coarse) for i in range((high - low) // coarse + 1)] for j in range((high - low) // coarse + 1)]
     window, *rest = join(list(join(windows, "x")), "y")

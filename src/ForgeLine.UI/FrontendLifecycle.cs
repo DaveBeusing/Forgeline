@@ -14,7 +14,7 @@ public sealed class CreditsModel
     [
         "© OpenStreetMap contributors (ODbL)",
         "Overture Maps Foundation",
-        "Copernicus WorldDEM-30 © DLR / Airbus"
+        "Geobasis NRW (dl-de/zero-2-0)"
     ];
     private static readonly CreditsSection[] s_sections =
     [

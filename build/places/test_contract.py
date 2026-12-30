@@ -102,6 +102,14 @@ class Import(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(builder.join([window(0, 9, 2, 2, 0), window(5, 9, 2, 2, 0)], "x"))
 
+    def test_heights_on_the_lattice_are_taken_as_they_are(self):
+        frame = geometry.Frame({**FRAME, "edgeMeters": 256, "marginMeters": 0})
+        heights = [4000 + i % 7 for i in range(65 * 65)]
+        count, base, samples = builder.heights(frame, {"samplesPerSide": 65, "centimeters": heights})
+        self.assertEqual((count, base, list(samples)), (65, 4000, [i % 7 for i in range(65 * 65)]))
+        with self.assertRaisesRegex(ValueError, "another area"):
+            builder.heights(frame, {"samplesPerSide": 64, "centimeters": heights})
+
 
 class PlaceSources(unittest.TestCase):
     def test_there_is_a_place(self):

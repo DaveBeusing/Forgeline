@@ -3,7 +3,14 @@
     python build/places/fetch_place_inputs.py cologne
 
 Vector data comes from an Overture Maps release, restricted to values whose source is OpenStreetMap.
-Heights come from the Copernicus 30 m model. Names and addresses are never read.
+Names and addresses are never read. Heights come from the source that the description names:
+
+- "nrw-dgm1-<year>": bare ground of North Rhine-Westphalia, one height every meter.
+- "copernicus": the whole world, one height every 30 m, with roofs and treetops.
+
+    python build/places/fetch_place_inputs.py cologne --only-heights --tiles folder
+
+keeps the other inputs and reads tiles that were downloaded before.
 """
 import argparse
 import datetime
@@ -22,11 +29,13 @@ import pyarrow
 import pyarrow.parquet
 import tifffile
 
+import build_place_source as builder
 import place_geometry as geometry
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "assets/source/maps"
 OVERTURE = "https://overturemaps-us-west-2.s3.amazonaws.com/"
 COPERNICUS = "https://copernicus-dem-30m.s3.amazonaws.com/"
+NRW = "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/"
 LAYERS = {
     "buildings": ("theme=buildings/type=building", ("subtype", "class", "height", "num_floors", "roof_shape", "is_underground")),
     "segments": ("theme=transportation/type=segment", ("subtype", "class", "subclass", "road_flags", "rail_flags", "level_rules", "width_rules", "road_surface")),
@@ -138,6 +147,37 @@ def write(path, value):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def ground_heights(frame, year, tiles, target):
+    """Takes the median of the 16 nearest 1 m samples at every lattice point, so single walls and gaps do not count."""
+    low, _, high, _ = frame.outer()
+    steps = numpy.arange(low, high + 1, builder.SPACING)
+    x, up = steps[None, :] - frame.edge / 2, frame.edge / 2 - steps[:, None]
+    # Sample centers lie half a meter inside their cells. ETRS89 and WGS84 differ by less than a meter here.
+    column = numpy.floor(frame.east + x * frame.cos + up * frame.sin - .5).astype(int)
+    row = numpy.floor(frame.north - x * frame.sin + up * frame.cos - .5).astype(int)
+    near = numpy.stack([numpy.zeros_like(column)] * 16)
+    used, columns, rows = [], [column + i for i in range(-1, 3)], [row + j for j in range(-1, 3)]
+    for north in range((row.min() - 1) // 1000, (row.max() + 2) // 1000 + 1):
+        for east in range((column.min() - 1) // 1000, (column.max() + 2) // 1000 + 1):
+            name = f"dgm1_{frame.zone}_{east}_{north}_1_nw_{year}.tif"
+            data = (tiles / name).read_bytes() if tiles else get(NRW + name)
+            used.append({"address": NRW + name, "sha256": hashlib.sha256(data).hexdigest()})
+            with tifffile.TiffFile(io.BytesIO(data)) as tiff:
+                page = tiff.pages[0]
+                corner = page.tags["ModelTiepointTag"].value[3:5]
+                samples = page.asarray()
+            if samples.shape != (1000, 1000) or corner != (east * 1000, north * 1000 + 1000) or samples.min() < -500:
+                raise ValueError(f"{name} is not a complete tile of 1 km.")
+            samples = numpy.floor(samples[::-1].astype(float) * 100 + .5).astype(int)
+            for index in range(16):
+                c, r = columns[index % 4] - east * 1000, rows[index // 4] - north * 1000
+                inside = (c >= 0) & (c < 1000) & (r >= 0) & (r < 1000)
+                near[index][inside] = samples[r[inside], c[inside]]
+    near.sort(axis=0)
+    middle = (near[7] + near[8] + 1) // 2
+    return write(target, {"samplesPerSide": len(steps), "centimeters": middle.ravel().tolist()}), used
+
+
 def heights(bounds, target):
     """Cuts the window of the area out of every 1-degree tile it touches."""
     west, south, east, north = bounds
@@ -160,18 +200,9 @@ def heights(bounds, target):
     return write(target, windows), used
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("place")
-    parser.add_argument("--workers", type=int, default=24)
-    arguments = parser.parse_args()
-    folder = ROOT / arguments.place
-    description = json.loads((folder / "description.json").read_text(encoding="utf-8"))
-    bounds = geometry.Frame(description).geographic_bounds()
-    inputs, today = folder / "inputs", datetime.date.today().isoformat()
-    inputs.mkdir(exist_ok=True)
-    release, record = description["overtureRelease"], []
-    with ThreadPoolExecutor(arguments.workers) as pool:
+def vectors(release, bounds, inputs, today, workers):
+    record = []
+    with ThreadPoolExecutor(workers) as pool:
         for layer, (prefix, columns) in LAYERS.items():
             files = objects(f"release/{release}/{prefix}/")
             parts = pool.map(lambda entry: matching_rows(*entry, columns, bounds), files)
@@ -183,9 +214,36 @@ def main():
             record.append({"layer": layer, "provider": "OpenStreetMap contributors, through Overture Maps", "licence": "ODbL-1.0",
                            "address": f"{OVERTURE}release/{release}/{prefix}/", "release": release, "retrieved": today, "sha256": digest})
             print(layer, len(rows), "features")
-    digest, tiles = heights(bounds, inputs / "heights.json.gz")
-    record.append({"layer": "heights", "provider": "Copernicus DEM GLO-30", "licence": "Copernicus DEM licence, see LICENCES.md",
-                   "address": tiles[0]["address"] if len(tiles) == 1 else COPERNICUS, "release": "2021", "retrieved": today, "sha256": digest, "tiles": tiles})
+    return record
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("place")
+    parser.add_argument("--workers", type=int, default=24)
+    parser.add_argument("--only-heights", action="store_true", help="keep the recorded vector data")
+    parser.add_argument("--tiles", type=pathlib.Path, help="folder with downloaded 1 m tiles, instead of the network")
+    arguments = parser.parse_args()
+    folder = ROOT / arguments.place
+    description = json.loads((folder / "description.json").read_text(encoding="utf-8"))
+    frame = geometry.Frame(description)
+    inputs, today = folder / "inputs", datetime.date.today().isoformat()
+    inputs.mkdir(exist_ok=True)
+    if arguments.only_heights:
+        record = [entry for entry in json.loads((inputs / "record.json").read_text(encoding="utf-8")) if entry["layer"] != "heights"]
+    else:
+        record = vectors(description["overtureRelease"], frame.geographic_bounds(), inputs, today, arguments.workers)
+    source, target = description.get("heights", "copernicus"), inputs / "heights.json.gz"
+    if source.startswith("nrw-dgm1-"):
+        year = source.removeprefix("nrw-dgm1-")
+        digest, tiles = ground_heights(frame, year, arguments.tiles, target)
+        about = {"provider": "Geobasis NRW, DGM1", "licence": "Data licence Germany - Zero 2.0", "address": NRW, "release": year}
+    elif source == "copernicus":
+        digest, tiles = heights(frame.geographic_bounds(), target)
+        about = {"provider": "Copernicus DEM GLO-30", "licence": "Copernicus DEM licence, see LICENCES.md", "address": COPERNICUS, "release": "2021"}
+    else:
+        raise ValueError(f"Unknown source of heights: {source}")
+    record.append({"layer": "heights", **about, "retrieved": today, "sha256": digest, "tiles": tiles})
     (inputs / "record.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 

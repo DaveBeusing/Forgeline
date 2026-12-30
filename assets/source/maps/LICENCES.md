@@ -10,9 +10,7 @@ The data was taken from releases of the Overture Maps Foundation, <https://overt
 
 ## Heights
 
-Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
-
-The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+Cologne: digital terrain model with one height every meter (DGM1), Geobasis NRW, <https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/>. Available under the [Data licence Germany – Zero – Version 2.0](https://www.govdata.de/dl-de/zero-2-0), which allows any use without conditions. The heights were reduced to one every 4 m.
 
 ## Origin of each file
 

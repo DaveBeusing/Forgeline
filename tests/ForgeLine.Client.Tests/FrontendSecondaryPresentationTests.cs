@@ -96,7 +96,7 @@ public sealed class FrontendSecondaryPresentationTests
         Assert.Equal("CREDITS", view.Title);
         Assert.Equal(FrontendSurfaceKind.Credits, view.Kind);
         Assert.Equal(new[] { "Undefined Behavior Studios", "Dave Beusing", ClientBuildIdentity.ProductVersion, "ForgeLine Engine",
-                "© OpenStreetMap contributors (ODbL)", "Overture Maps Foundation", "Copernicus WorldDEM-30 © DLR / Airbus" },
+                "© OpenStreetMap contributors (ODbL)", "Overture Maps Foundation", "Geobasis NRW (dl-de/zero-2-0)" },
             view.DetailLines.Select(line => line.Value));
         Assert.Empty(view.ProductVersion);
     }

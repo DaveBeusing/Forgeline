@@ -49,5 +49,5 @@ repository content. See `docs/UiMotionAndAudio.md` for their packaged resource c
 
 Maps of real places use open data: © OpenStreetMap contributors, available under
 the Open Database License, taken from releases of the Overture Maps Foundation,
-and heights produced using Copernicus WorldDEM-30. The complete notices are
+and heights of Geobasis NRW. The complete notices are
 shipped in `ThirdPartyNotices/MapData.md` and `ThirdPartyNotices/ODbL-1.0.txt`.

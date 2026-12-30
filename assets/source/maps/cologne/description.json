@@ -7,5 +7,6 @@
   "edgeMeters": 4096,
   "marginMeters": 512,
   "rotationDegrees": 0,
-  "overtureRelease": "2026-12-16.0"
+  "overtureRelease": "2026-12-16.0",
+  "heights": "nrw-dgm1-2022"
 }
