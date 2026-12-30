@@ -108,7 +108,7 @@ public static class RtsWorldMarkerVisualization
     public static void DrawInvalidFootprint(DebugDraw draw, in AxisAlignedBounds bounds, Vector4 color)
     {
         ArgumentNullException.ThrowIfNull(draw);
-        float y = bounds.Maximum.Y + 0.1f;
+        float y = bounds.Minimum.Y + 0.1f;
         draw.Line(new(bounds.Minimum.X, y, bounds.Minimum.Z), new(bounds.Maximum.X, y, bounds.Maximum.Z), color);
         draw.Line(new(bounds.Minimum.X, y, bounds.Maximum.Z), new(bounds.Maximum.X, y, bounds.Minimum.Z), color);
     }

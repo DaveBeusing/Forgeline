@@ -776,7 +776,7 @@
   <data name="UNLOAD UNDER SMOKE" xml:space="preserve"><value>Im Nebel absitzen</value></data>
   <data name="REINFORCE" xml:space="preserve"><value>Verluste ersetzen</value></data>
   <data name="Ring.ATTACK MOVE" xml:space="preserve"><value>An­griffs­marsch</value></data>
-  <data name="Ring.HOLD" xml:space="preserve"><value>Halten</value></data>
+  <data name="Ring.HOLD" xml:space="preserve"><value>Stellung halten</value></data>
   <data name="Ring.RETREAT" xml:space="preserve"><value>Rück­zug</value></data>
   <data name="Ring.FUEL THRESHOLD" xml:space="preserve"><value>Selbst tanken</value></data>
   <data name="Ring.AMMO THRESHOLD" xml:space="preserve"><value>Selbst laden</value></data>

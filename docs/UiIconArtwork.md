@@ -123,6 +123,8 @@ or private health. This source policy does not replace future consumer privacy t
 
 ## Raster, state and cursor contract
 
+The game takes its pointers and the signs of orders from the [map symbols](MilitaryInterface.md#map-symbols), drawn by `build/Author-MapSymbols.py`. The cursor artwork described here is no longer loaded.
+
 Vector shapes follow `ForgeLineUiPalette`. Normal icons have a quiet neutral
 foreground with dark contrast edges; semantic enemy/warning roles use established
 palette colors. Friendly square, enemy triangle and unknown circle remain

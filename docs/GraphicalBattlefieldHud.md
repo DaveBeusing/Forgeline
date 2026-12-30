@@ -105,7 +105,11 @@ Only selected units get marks, at most 24 targets and 24 results. Results stay f
 
 ## Action ring and hover card
 
-- **Ring**: every sector has the sign of its order, one or two words and its key. The sign is the same in the ring, at the pointer and in the hover card. The states are those of the [soft keys](MilitaryInterface.md#soft-keys-and-states); a blocked sector is hatched and gives its reason in the hover card.
+![Before on the left, now on the right](evidence/action-ring/before-after.png)
+
+German: [1280 × 720 at 200 %](evidence/action-ring/german-720p.jpg), [3840 × 2160 at 200 %](evidence/action-ring/german-4k.jpg). [Marks on snow and sand](evidence/action-ring/marks-winter-desert.jpg), [pointers](evidence/action-ring/pointers.png).
+
+- **Ring**: every sector has the sign of its order, one or two words and its key. The sign is the same in the ring, at the pointer and in the hover card. The states are those of the [soft keys](MilitaryInterface.md#soft-keys-and-states); a blocked sector is darker and names its reason in yellow, and the hover card says what helps.
 - **Short words**: `Ring.<label>` in `HudText.resx` holds a shorter word where the label does not fit. A soft hyphen marks where a long word may break. `RadialActionLayoutTests` fail if a word does not fit.
 - **Hover card**: a title with its sign, the values as caption and number, then the reason or the next step. A missing amount stands beside the needed one.
 - **Orders on the ground**: all lines have a dark edge, so they stay readable on snow, sand and grass. A target is a small square in four corners, and an open diamond shows where the way goes on after it. With more than 12 units the lines to the targets are faint and the targets stay strong.

@@ -65,7 +65,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         if (content is not { } resolved) return;
         _width = context.Graphics.Width;
         _height = context.Graphics.Height;
-        _scale = (view.SelectionStatus ? Math.Clamp(context.Layout.Scale, 1, 1.25f) : context.Layout.Scale) * view.TextScale;
+        _scale = context.Layout.Scale * view.TextScale;
         if (_width <= 0 || _height <= 0) return;
         _count = 0;
         _line = 0;
@@ -97,7 +97,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
             RadialActionLayout.ResolveObstacles(occupied,context.Layout,context.PreAlphaUx.Onboarding,context.Operations,
                 context.CombatGroups,notifications);
             float preferred=_scale;
-            for(int attempt=0;attempt<9;attempt++) {
+            for(int attempt=0;attempt<13;attempt++) { // from 200 % down to 50 %
                 _scale=MathF.Min(preferred,MathF.Max(.5f,preferred-attempt*.125f));
                 _bounds=HoverTooltipPlacement.BesideRing(context.ActionPanel.Ring,context.Layout,occupied,
                     330*_scale,(16+lines*Leading)*_scale);
