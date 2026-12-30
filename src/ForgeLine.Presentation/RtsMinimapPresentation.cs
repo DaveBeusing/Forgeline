@@ -133,11 +133,20 @@ public static class RtsMinimapModelBuilder
             fogCells, symbols);
     }
 
+    /// <summary>The town and the place from which the announced attack comes.</summary>
+    internal static void AddTown(List<RtsMinimapSymbol> symbols, HoldTheLineReadModel match)
+    {
+        symbols.Add(new(RtsMinimapSymbolKind.Objective, RtsUiIcon.MinimapObjective, match.Town, EntityId.Invalid, true, false));
+        if (match.Phase != HoldTheLinePhase.Over && match.Direction.Length > 0)
+            symbols.Add(new(RtsMinimapSymbolKind.AttackNotification, RtsUiIcon.MinimapAttackNotification, match.Arrival, EntityId.Invalid, true, false));
+    }
+
     internal static void Populate(PresentationSnapshot snapshot, HashSet<EntityId> selected,
         HashSet<EntityId> activeGroup, List<RtsMinimapSymbol> symbols, List<RtsFogCell> fogCells, PlayerId localPlayer)
     {
         symbols.Clear();
         fogCells.Clear();
+        if (snapshot.PlayerExperience?.HoldTheLine is { } town) AddTown(symbols, town);
 
         for (int index = 0;
              index < snapshot.InstanceCount;
