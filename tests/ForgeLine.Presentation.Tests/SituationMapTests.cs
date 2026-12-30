@@ -109,6 +109,8 @@ public sealed class SituationMapTests
         // Three guns fire at one place.
         SituationFireArea fire = Assert.Single(situation.FireAreas);
         Assert.True(fire.RadiusMeters > 0 && !fire.Smoke);
+        PresentationSnapshot open = scene.After(1);
+        Assert.Equal((6, 6), (open.Obstacles.Obstacles.Count(static o => o.IsMinefield), open.Obstacles.Obstacles.Count(static o => !o.IsMinefield)));
         scene.Interaction.SetMapOpen(false);
         Assert.Null(scene.After(2).Situation);
     }
@@ -300,6 +302,8 @@ public sealed class SituationMapTests
             Match.Simulation.SubmitCommand(new HoldPositionCommand(Blue, infantry, tick), tick.Next());
             Match.Simulation.SubmitCommand(new MoveEntitiesCommand(Blue, scouts, Ground(Vector3.Lerp(own, foe, .28f) + new Vector3(300, 0, 0)), tick), tick.Next());
             Match.Simulation.SubmitCommand(new FireMissionCommand(Blue, guns, Ground(Vector3.Lerp(own, foe, .42f)), 6, tick), tick.Next());
+            Obstacles(BuildingIds.Minefield, Vector3.Lerp(own, foe, .36f) + new Vector3(0, 0, 150));
+            Obstacles(BuildingIds.BarbedWire, Vector3.Lerp(own, foe, .36f) - new Vector3(0, 0, 150));
             Interaction.SetMapOpen(true);
             Interaction.SetStrategicOverlay(StrategicOverlayMode.All);
         }
@@ -321,6 +325,24 @@ public sealed class SituationMapTests
 
         private EntityId[] Group(UnitId kind, PlayerId owner, Vector3 middle, int count) =>
             [.. Enumerable.Range(0, count).Select(i => Match.UnitFactory.Create(Match.Services.UnitDefinitions[kind], Ground(middle + new Vector3(i % 3 * 14, 0, i / 3 * 14)), owner))];
+
+        /// <summary>Six finished parts in a row.</summary>
+        private void Obstacles(BuildingId kind, Vector3 middle)
+        {
+            BuildingDefinition definition = Match.Services.BuildingDefinitions[kind];
+            EntityRegistry entities = Match.Simulation.Entities;
+            var size = new Vector3(definition.Footprint.Width, definition.Footprint.Height, definition.Footprint.Depth);
+            for (int i = 0; i < 6; i++)
+            {
+                EntityId part = entities.CreateEntity();
+                entities.AddComponent(part, new WorldTransform(Ground(middle + new Vector3(0, 0, 20 * i - 50)), Quaternion.Identity, size));
+                entities.AddComponent(part, new VisualIdentity(definition.VisualId));
+                entities.AddComponent(part, new ControllableEntity(Blue, ControllableEntityCategory.Building));
+                entities.AddComponent(part, new SpatialPresence(size * .5f, new SpatialEntryMetadata(Blue.Value, (ulong)ControllableEntityCategory.Building, SpatialMobility.Static)));
+                entities.AddComponent(part, new Fortification(definition.Fortification));
+                entities.AddComponent(part, new CompletedBuilding(kind, Blue, Match.Simulation.CurrentTick));
+            }
+        }
 
         public void Dispose() => Match.Dispose();
     }

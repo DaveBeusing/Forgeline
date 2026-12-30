@@ -16,7 +16,19 @@ internal sealed class MapChartLayer(IGraphicsDevice graphics) : IDisposable
     private IGraphicsTexture? _detail, _small;
 
     /// <summary>The painting, which may still be in progress.</summary>
-    internal Task<MapChart>? Chart { get; set; }
+    internal Task<MapChart>? Chart
+    {
+        get;
+        set
+        {
+            if (field == value) return;
+            // Another map needs other sheets.
+            _detail?.Dispose();
+            _small?.Dispose();
+            _detail = _small = null;
+            field = value;
+        }
+    }
 
     internal bool Ready => Chart is { IsCompletedSuccessfully: true };
 

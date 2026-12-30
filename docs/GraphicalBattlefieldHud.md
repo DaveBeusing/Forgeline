@@ -22,6 +22,7 @@ remain world input. Central outside dismissal preserves the original world gestu
 - [Command station](#command-station)
 - [Crew display](#crew-display)
 - [Aiming](#aiming)
+- [Situation map](#situation-map)
 - [Selection and result information](#selection-and-result-information)
 - [Shared responsive layout](#shared-responsive-layout)
 - [Rendering and asset ownership](#rendering-and-asset-ownership)
@@ -45,7 +46,7 @@ Every kind of information has a fixed place, as at the crew station of a vehicle
 | Game speed, top centre | Four steps | As before |
 | Selection, bottom centre | See [crew display](#crew-display) | None, clicks there do not reach the world |
 | Groups, lower left | Assigned groups with condition, fuel and ammunition | As before |
-| Minimap, lower right | Map and layers | As before |
+| Minimap, lower right | Map with chart, grid and one layer | As before; F10 opens the [situation map](#situation-map) |
 
 - **Trends** compare the visible amounts over the last ten seconds. A resource gets the caution mark when it is empty or will be within 60 seconds.
 - **Goal** shows only what the own side knows about the enemy command core: not found, found, or its condition while it is in sight.
@@ -101,6 +102,42 @@ Marks in the world, each with its own shape:
 | cross in a ring, red | destroyed |
 
 Only selected units get marks, at most 24 targets and 24 results. Results stay for 1.2 seconds and only appear where the own side sees the ground. `AimCapture` reads nothing about an enemy that is not identified in this tick. A lost target keeps its place and its time whatever it does out of sight.
+
+## Situation map
+
+![Situation map with a town, an attack, a front and reports](evidence/situation-map/situation-map.jpg)
+
+F10 opens the map on the whole screen. The match goes on. [German at 1280 × 720](evidence/situation-map/german-720p.jpg), [German at 3840 × 2160](evidence/situation-map/german-4k.jpg).
+
+| Input | Effect |
+| :--- | :--- |
+| 1 to 9, or a click on a layer | Shows or hides the layer. The choice stays until the match ends. |
+| Up, Down or the mouse wheel | Selects a report |
+| Enter, or a click on a report | Moves the camera to its place and closes the map |
+| Click on the map | Moves the camera there and closes the map |
+| F10 or Escape | Closes the map |
+
+| Layer | Content |
+| :--- | :--- |
+| 1 Units | Own units and what is known of the enemy, combined where they are close. An old report has only an outline and shows its age. |
+| 2 Supply | Transport routes and the range of depots, a cross for units without supplies |
+| 3 Energy | Facilities in the network, a cross without power |
+| 4 Sight | Range of eyes and radar |
+| 5 Movement | An arrow for an attack, a dashed way for a march and a line with teeth for a defence. The time is the arrival of the last unit at full speed. |
+| 6 Front | [Sectors and front line](ActionableAlertsAndStrategicMap.md#front-line-and-sector-states) |
+| 7 Fire areas | Where own artillery and suppressing fire is ordered to hit, and smoke |
+| 8 Obstacles | Minefields and wire that the player knows |
+| 9 Objectives | Command cores, deposits and houses that can be held |
+
+All layers alone: [Central Divide](evidence/situation-map/layers-central-divide.jpg), [Split Basin](evidence/situation-map/layers-split-basin.jpg), [Central Divide with towns](evidence/situation-map/layers-central-divide-settled.jpg), in the order of the keys.
+
+- **Reports** list the warnings first, then what is seen now, then what was seen before with the latest at the top. Equal contacts in one square share a line. Old reports are grey, and a contact that is not identified is only called a movement.
+- **Balance of forces** counts own units and the enemy units that are known. The note below says so.
+- **Chart**: `MapChart` paints relief, contour lines, woods, water, roads, fields and houses once for each match, in the background and only from the public data of the map. It says nothing about the enemy. The minimap uses a smaller sheet with wider roads and without contour lines.
+- **Grid**: `MapGrid` names the squares on both maps, in the warnings, in the reports and in the fire mission panel. A1 is the north-west corner.
+- **Cost**: `SituationSnapshot` collects orders and fire only while the map is open, and only the data of the shown layers is requested.
+
+![Minimap before, now, and with all layers](evidence/situation-map/minimap-before-after.png)
 
 ## Selection and result information
 
