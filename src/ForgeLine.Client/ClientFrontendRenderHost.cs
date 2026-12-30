@@ -238,6 +238,7 @@ internal sealed class ClientFrontendRenderHost : IDisposable
         using var limiter = new FrameLimiter();
         var feedback = new UiInteractionFeedback();
         using var uiAudio = new WaveOutUiAudio();
+        FrontendSurfaceView? view = null;
         try
         {
             while (Volatile.Read(ref _stopping) == 0)
@@ -245,11 +246,10 @@ internal sealed class ClientFrontendRenderHost : IDisposable
                 _signal.WaitOne(TimeSpan.FromMilliseconds(16));
                 if (_framePresentation?.Invoke() is { } presentation)
                 {
-                    graphics.ConfigurePresentation(presentation.Graphics);
+                    graphics.ConfigurePresentation(ShownDisplay.Preview(presentation, view));
                     limiter.Wait(FrameLimiter.Resolve(presentation.FrameLimit, menu: true, active: true));
                     graphics.WaitForPresentation();
                 }
-                FrontendSurfaceView? view;
                 long sequence;
                 RuntimeAssetCatalog? menuAssets;
                 int requestedWidth, requestedHeight;
@@ -316,6 +316,8 @@ internal sealed class ClientFrontendRenderHost : IDisposable
                 }
                 TimeSpan uiNow = TimeSpan.FromSeconds((double)Stopwatch.GetTimestamp() / Stopwatch.Frequency);
                 view = feedback.Frontend(view.Value, uiNow, view.Value.FeedbackActive, graphics.Diagnostics.Device.IsSoftwareAdapter);
+                graphics.ShowHdrCalibration(ShownDisplay.Calibration(view, requestedWidth, requestedHeight));
+                ShownDisplay.Publish(graphics.Display);
                 graphics.RenderFrame(
                     view.Value.Kind == FrontendSurfaceKind.StudioSplash
                         ? new GraphicsColor(0, 0, 0, 1) : GraphicsColor.ForgeLineClear,

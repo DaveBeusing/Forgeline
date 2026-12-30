@@ -118,6 +118,10 @@ public static class PipelineCatalog
                     {
                         SceneCompositeShader.CreatePipeline(settings);
                         SceneFinishShaders.CreateOutput(settings);
+                        // A display with a wide brightness range can come at any time.
+                        SceneFinishShaders.CreateOutput(settings, wide: true);
+                        SceneFinishShaders.CreateWideOutput(settings, scene: true);
+                        SceneFinishShaders.CreateWideOutput(settings, scene: false);
                         SceneBackgroundShader.CreatePipeline(settings);
                     }
                     if (settings.AmbientOcclusion.Enabled)
