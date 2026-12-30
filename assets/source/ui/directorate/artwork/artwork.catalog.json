@@ -32221,7 +32221,7 @@
     },
     {
       "domain": "RtsUiIcon",
-      "member": "Icon",
+      "member": "UnitAssault",
       "role": "unit_role.assault_squad",
       "legacyAssetId": "ui.icon.unit_role.assault_squad",
       "availability": "runtime_required"
@@ -34104,6 +34104,11 @@
     {
       "domain": "UnitId",
       "member": "23",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "24",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
