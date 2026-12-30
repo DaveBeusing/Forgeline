@@ -9,6 +9,10 @@ internal static class FirePolicyRules
     public static TargetClass? ClassOf(EntityRegistry entities, EntityId target) =>
         entities.TryGetComponent(target, out Targetable targetable) ? targetable.Class : null;
 
+    /// <summary>The fire policy that counts for a unit. Squads inside a vehicle follow the vehicle, because nobody can give them orders.</summary>
+    public static FirePolicyState PolicyOf(EntityRegistry entities, EntityId unit) =>
+        entities.TryGetComponent(TransportRules.Outside(entities, unit), out FirePolicyState policy) ? policy : FirePolicyState.FireAtWill;
+
     /// <summary>Weapons that never hit air targets would fall silent for good with an air-defence policy.</summary>
     public static bool ReachesAir(WeaponCatalog weapons, WeaponId weapon) =>
         (weapons.GetRequired(weapon).Effectiveness.ValidTargets & TargetClassMask.Air) != 0;

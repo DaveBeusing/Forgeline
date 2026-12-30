@@ -136,12 +136,7 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
             WeaponDefinition weapon =
                 _weapons.GetRequired(
                     weaponState.WeaponId);
-            FirePolicyState firePolicy =
-                context.Entities.TryGetComponent(
-                    source,
-                    out FirePolicyState configuredPolicy)
-                    ? configuredPolicy
-                    : FirePolicyState.FireAtWill;
+            FirePolicyState firePolicy = FirePolicyRules.PolicyOf(context.Entities, source);
 
             if (firePolicy.Policy == FirePolicy.HoldFire)
             {
