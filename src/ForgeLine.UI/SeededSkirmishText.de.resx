@@ -26,9 +26,9 @@
 <data name="MatchType" xml:space="preserve"><value>SPIELART</value></data>
 <data name="Annihilation" xml:space="preserve"><value>VERNICHTUNG / ZENTRALE ZERSTOEREN</value></data>
 <data name="FrontLine" xml:space="preserve"><value>FRONTLINIE / {0} PUNKTE</value></data>
-<data name="HoldTheLineEasy" xml:space="preserve"><value>HALTET DIE LINIE / ZEHN ANGRIFFE, LEICHT</value></data>
-<data name="HoldTheLineStandard" xml:space="preserve"><value>HALTET DIE LINIE / ZEHN ANGRIFFE, STANDARD</value></data>
-<data name="HoldTheLineHard" xml:space="preserve"><value>HALTET DIE LINIE / ZEHN ANGRIFFE, SCHWER</value></data>
+<data name="HoldTheLineEasy" xml:space="preserve"><value>HALTET DIE LINIE / LEICHT</value></data>
+<data name="HoldTheLineStandard" xml:space="preserve"><value>HALTET DIE LINIE / STANDARD</value></data>
+<data name="HoldTheLineHard" xml:space="preserve"><value>HALTET DIE LINIE / SCHWER</value></data>
 <data name="Water" xml:space="preserve"><value>GEWAESSER</value></data>
 <data name="NoRiver" xml:space="preserve"><value>OHNE FLUSS</value></data>
 <data name="OneRiver" xml:space="preserve"><value>EIN FLUSS</value></data>
