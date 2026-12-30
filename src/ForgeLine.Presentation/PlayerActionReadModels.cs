@@ -28,9 +28,13 @@ public sealed class PlayerConstructionActionReadModel
         BuildingId buildingId,
         string displayName,
         IReadOnlyList<PlayerActionResourceAmount> costs,
-        bool requiresResourceDeposit)
+        bool requiresResourceDeposit,
+        TechnologyCapabilityId missingCapability = default,
+        string missingTechnology = "")
     {
         BuildingId = buildingId;
+        MissingCapability = missingCapability;
+        MissingTechnology = missingTechnology ?? string.Empty;
         DisplayName =
             displayName ??
             throw new ArgumentNullException(nameof(displayName));
@@ -53,6 +57,12 @@ public sealed class PlayerConstructionActionReadModel
     public bool RequiresResourceDeposit { get; }
 
     public bool HasRequiredResources { get; }
+
+    /// <summary>What the player has to research first, or nothing.</summary>
+    public TechnologyCapabilityId MissingCapability { get; }
+
+    /// <summary>The name of the research that is missing, or empty.</summary>
+    public string MissingTechnology { get; }
 }
 
 public sealed class PlayerProductionRecipeActionReadModel
@@ -602,6 +612,9 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected vehicles that follow the way of advancing too: with side doors once their squads are out, with a missile rack after they have fired.</summary>
     public int SelfActingVehicleCount { get; init; }
 
+    /// <summary>Selected vehicles that take the order to hunt.</summary>
+    public int HunterCount { get; init; }
+
     /// <summary>The same squads, or none while the player has no place that sends new soldiers.</summary>
     public int ReinforceableCount { get; init; }
 
@@ -629,6 +642,7 @@ public sealed class PlayerTacticalActionReadModel
         36 or 37 => FlyingCount,
         38 => JammerCount - JammerOnCount,
         39 => JammerOnCount,
+        40 => HunterCount,
         _ => CombatEligibleCount
     };
 
@@ -890,8 +904,12 @@ internal static partial class PlayerActionSnapshotFactory
         MatchRuntime scenario = extraction.Scenario;
         InventoryId constructionInventory = extraction.Side.StartingInventory;
         bool free = scenario.Services.CostPolicy.WaivesMaterials(extraction.Player);
-        (ulong, bool) key = (scenario.Inventories.Contains(constructionInventory)
-            ? scenario.Inventories.GetRevision(constructionInventory) : ulong.MaxValue, free);
+        EntityRegistry entities = scenario.Simulation.Entities;
+        int locked = 0;
+        foreach (BuildingDefinition definition in scenario.Services.BuildingDefinitions.Definitions)
+            if (IsMissing(definition.RequiredTechnologyCapability)) locked++;
+        (ulong, bool, int) key = (scenario.Inventories.Contains(constructionInventory)
+            ? scenario.Inventories.GetRevision(constructionInventory) : ulong.MaxValue, free, locked);
         if (extraction.ConstructionActions is { } known && extraction.ConstructionActionsFor == key) return known;
         var actions =
             new List<PlayerConstructionActionReadModel>();
@@ -915,7 +933,11 @@ internal static partial class PlayerActionSnapshotFactory
                     definition.Id,
                     definition.DisplayName,
                     costs,
-                    definition.RequiresResourceDeposit));
+                    definition.RequiresResourceDeposit,
+                    IsMissing(definition.RequiredTechnologyCapability) ? definition.RequiredTechnologyCapability : default,
+                    IsMissing(definition.RequiredTechnologyCapability)
+                        ? scenario.Services.TechnologyDefinitions.Definitions.FirstOrDefault(item => item.Unlocks.Contains(definition.RequiredTechnologyCapability))?.DisplayName ?? "RESEARCH"
+                        : string.Empty));
         }
 
         foreach (ConveyorModule module in Enum.GetValues<ConveyorModule>())
@@ -929,6 +951,9 @@ internal static partial class PlayerActionSnapshotFactory
                 "Template / " + PaidConstructionTemplates.Name((int)template), Array.Empty<PlayerActionResourceAmount>(), false));
         extraction.ConstructionActionsFor = key;
         return extraction.ConstructionActions = actions.ToArray();
+
+        bool IsMissing(TechnologyCapabilityId capability) =>
+            capability.IsSpecified && !TechnologyStateQueries.IsCapabilityUnlocked(entities, extraction.Player, capability);
     }
 
     private static PlayerProductionFacilityActionReadModel
@@ -1181,7 +1206,7 @@ internal static partial class PlayerActionSnapshotFactory
         int infantryUnits = 0;
         int smokeLaunchers = 0;
         int smokeReady = 0;
-        int carriers = 0, selfActing = 0;
+        int carriers = 0, selfActing = 0, hunters = 0;
         int hurtInfantry = 0;
         int airDefence = 0;
         int choosing = 0;
@@ -1261,6 +1286,7 @@ internal static partial class PlayerActionSnapshotFactory
                 if (airborne || startsDrone) dronesReady++;
                 if (FieldMedicineRules.IsHurtInfantry(entities, entity, out _)) hurtInfantry++;
                 if (entities.TryGetComponent(entity, out TroopCarrier doors) && doors.SideDoors || MissileCarrierSystem.Applies(entities, entity)) selfActing++;
+                if (HuntSystem.CanHunt(entities, entity)) hunters++;
                 if (entities.TryGetComponent(entity, out TroopCarrier carrier) && TransportRules.FreePlaces(entities, entity) < carrier.Capacity) carriers++;
                 if (entities.HasComponent<WeaponState>(entity) && entities.HasComponent<FirePolicyState>(entity) &&
                     (!entities.TryGetComponent(entity, out HealthState policyHealth) || !policyHealth.IsDepleted)) firePolicyEligible++;
@@ -1557,6 +1583,7 @@ internal static partial class PlayerActionSnapshotFactory
                 : TransportRules.Assign(entities, player, CollectionsMarshal.AsSpan(owned), null, vehicle => ShuttleRules.IsFree(entities, vehicle)).Count,
             CarrierCount = carriers,
             SelfActingVehicleCount = selfActing,
+            HunterCount = hunters,
             HurtInfantryCount = hurtInfantry,
             ReinforceableCount = hurtInfantry > 0 && FieldMedicineRules.CanReinforce(entities, player) ? hurtInfantry : 0
         };

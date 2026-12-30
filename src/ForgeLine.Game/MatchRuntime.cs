@@ -594,6 +594,7 @@ public sealed class MatchRuntime : IDisposable
         var transport = new TroopTransportSystem(navigation, terrain, combatRuntime, unitDefinitions, intelligence);
         var shuttles = new TroopShuttleSystem(battlefield, battlefieldRuntime, roads, navigation, terrain, intelligence, unitDefinitions, weapons);
         var missileCarriers = new MissileCarrierSystem(inventories, weapons, unitDefinitions, intelligence, navigation, terrain, terrainLineOfFire);
+        var hunts = new HuntSystem(weapons, armor, unitDefinitions, intelligence, navigation, terrain, terrainLineOfFire);
         var medicine = new FieldMedicineSystem(inventories, unitDefinitions, navigation, terrain, cover) { CostPolicy = costPolicy };
         var coverAdvance = new CoverAdvanceSystem(cover, navigation, terrain, weapons);
         var infantryCover = new InfantryCoverSystem(terrain, cover, navigation, spatialIndex);
@@ -709,6 +710,7 @@ public sealed class MatchRuntime : IDisposable
             new QueuedOrderSystem(intelligence, weapons, artilleryWeapons),
             new ProtectSystem(),
             new JammingSystem(inventories),
+            new HelipadSystem(inventories, combatRuntime, new LandingGround(terrain, spatialIndex, () => navigation.World.Grid)) { CostPolicy = costPolicy },
             new DroneSystem(unitFactory, unitDefinitions, intelligence, inventories, combatRuntime) { CostPolicy = costPolicy },
             tacticalPreparation,
             suppression,
@@ -720,6 +722,7 @@ public sealed class MatchRuntime : IDisposable
             transport,
             shuttles,
             missileCarriers,
+            hunts,
             infantryCover,
             coverAdvance,
             new MissileWarningSystem(intelligence),

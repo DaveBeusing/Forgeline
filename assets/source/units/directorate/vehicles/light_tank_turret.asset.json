@@ -1,0 +1,113 @@
+{
+  "id": "unit.directorate.light_tank.turret",
+  "type": "mesh",
+  "source": "../sources/combat_support/light_tank/turret.gltf",
+  "materialReferences": [
+    "material.directorate.unit.light_tank"
+  ],
+  "mechanicalParts": [
+    {
+      "name": "turret_body",
+      "firstIndex": 0,
+      "indexCount": 5112,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "cannon",
+      "firstIndex": 5112,
+      "indexCount": 1512,
+      "parent": 0,
+      "motion": "cannon",
+      "socket": "motion_cannon",
+      "rate": 1,
+      "travel": 0.022
+    },
+    {
+      "name": "commander_hatch",
+      "firstIndex": 6624,
+      "indexCount": 312,
+      "parent": 0,
+      "motion": "hatch",
+      "socket": "motion_commander_hatch",
+      "rate": 1,
+      "travel": -1.9
+    },
+    {
+      "name": "antenna_0",
+      "firstIndex": 6936,
+      "indexCount": 180,
+      "parent": 0,
+      "motion": "antenna",
+      "socket": "motion_antenna_0",
+      "rate": 1,
+      "travel": 0
+    },
+    {
+      "name": "antenna_1",
+      "firstIndex": 7116,
+      "indexCount": 180,
+      "parent": 0,
+      "motion": "antenna",
+      "socket": "motion_antenna_1",
+      "rate": 1,
+      "travel": 0
+    }
+  ],
+  "sockets": [
+    {
+      "name": "turret_pivot",
+      "x": 0.0,
+      "y": 0.08,
+      "z": -0.02586
+    },
+    {
+      "name": "gun_pivot",
+      "x": 0.0,
+      "y": 0.224,
+      "z": 0.14655
+    },
+    {
+      "name": "weapon_muzzle",
+      "x": 0.0,
+      "y": 0.224,
+      "z": 0.6069
+    },
+    {
+      "name": "recoil_anchor",
+      "x": 0.0,
+      "y": 0.224,
+      "z": 0.18966
+    },
+    {
+      "name": "sensor_origin",
+      "x": 0.16667,
+      "y": 0.36,
+      "z": 0.07241
+    },
+    {
+      "name": "motion_cannon",
+      "x": 0.0,
+      "y": 0.22400000000000003,
+      "z": 0.14655172413793102
+    },
+    {
+      "name": "motion_commander_hatch",
+      "x": -0.12,
+      "y": 0.348,
+      "z": -0.10689655172413794
+    },
+    {
+      "name": "motion_antenna_0",
+      "x": -0.19999999999999998,
+      "y": 0.304,
+      "z": -0.16379310344827586
+    },
+    {
+      "name": "motion_antenna_1",
+      "x": 0.19999999999999998,
+      "y": 0.304,
+      "z": -0.16379310344827586
+    }
+  ]
+}

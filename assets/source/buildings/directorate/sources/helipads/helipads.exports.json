@@ -1,0 +1,482 @@
+{
+  "helipad.lod0": {
+    "vertices": 9308,
+    "triangles": 4924,
+    "minimum": [
+      -0.4923076927661896,
+      -0.5,
+      -0.4923076927661896
+    ],
+    "maximum": [
+      0.4923076927661896,
+      0.5400000214576721,
+      0.4923076927661896
+    ],
+    "sha256": "f5b602dbc44a42298bf41de24e89b561f5800389acc1c11c4e24bf7b334904d2",
+    "groups": [
+      {
+        "name": "body",
+        "firstIndex": 0,
+        "indexCount": 14772,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "helipad.lod1": {
+    "vertices": 4306,
+    "triangles": 2224,
+    "minimum": [
+      -0.4923076927661896,
+      -0.5,
+      -0.4923076927661896
+    ],
+    "maximum": [
+      0.4923076927661896,
+      0.5400000214576721,
+      0.4923076927661896
+    ],
+    "sha256": "dcd823f8ff4acf3f0ae132610125260539c774bb69efc31b5fde4ee09da1c2ba",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 6672,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "helipad.lod2": {
+    "vertices": 1792,
+    "triangles": 912,
+    "minimum": [
+      -0.4923076927661896,
+      -0.5,
+      -0.4923076927661896
+    ],
+    "maximum": [
+      0.4923076927661896,
+      0.5400000214576721,
+      0.4923076927661896
+    ],
+    "sha256": "e59e84bde09a21ca4ab626cdc9be419a68e6d1730ffc1180a89f3a880f9a96e6",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 2736,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "helipad.foundation": {
+    "vertices": 1048,
+    "triangles": 536,
+    "minimum": [
+      -0.4923076927661896,
+      -0.5,
+      -0.4923076927661896
+    ],
+    "maximum": [
+      0.4923076927661896,
+      0.1599999964237213,
+      0.4923076927661896
+    ],
+    "sha256": "4457fc4147385889f5c3e4781be01b39f899b772ea07768e12e829f854f3d35c",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 1608,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "helipad.structural_frame": {
+    "vertices": 1528,
+    "triangles": 776,
+    "minimum": [
+      -0.4923076927661896,
+      -0.5,
+      -0.4923076927661896
+    ],
+    "maximum": [
+      0.4923076927661896,
+      0.1599999964237213,
+      0.4923076927661896
+    ],
+    "sha256": "df45d111990d2db371332513a88417b2557fcddde8ef45a0e1c481921bf34452",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 2328,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "helipad.partial_shell": {
+    "vertices": 2126,
+    "triangles": 1080,
+    "minimum": [
+      -0.4923076927661896,
+      -0.5,
+      -0.4923076927661896
+    ],
+    "maximum": [
+      0.4923076927661896,
+      0.4399999976158142,
+      0.4923076927661896
+    ],
+    "sha256": "d8e0cdf7e5b220d0772dd57e5649a41f5543231d76567707e8278798140c9e93",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 3240,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "helipad.unpowered": {
+    "vertices": 120,
+    "triangles": 60,
+    "minimum": [
+      -0.4669230878353119,
+      -0.3799999952316284,
+      -0.4669230878353119
+    ],
+    "maximum": [
+      0.0615384615957737,
+      0.00800000037997961,
+      0.35576921701431274
+    ],
+    "sha256": "4ef5efa4e454210d7e9bb3ee4fa98c707b14f41a063954d1324ed0d0dbf48124",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 180,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "helipad.damaged": {
+    "vertices": 144,
+    "triangles": 80,
+    "minimum": [
+      -0.24874639511108398,
+      -0.3799999952316284,
+      -0.20384615659713745
+    ],
+    "maximum": [
+      0.42307692766189575,
+      -0.019999999552965164,
+      0.446153849363327
+    ],
+    "sha256": "934e1ab4007d26d53030e699c0d98efaae17aa8e51122e5743e245161afc06d4",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 240,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "helipad.critical": {
+    "vertices": 240,
+    "triangles": 132,
+    "minimum": [
+      -0.48076921701431274,
+      -0.3799999952316284,
+      -0.48076921701431274
+    ],
+    "maximum": [
+      0.3358495533466339,
+      0.13199999928474426,
+      0.21099433302879333
+    ],
+    "sha256": "efd8dc5c389f88ebde38ca9c312b1a33a571c9e64e4f49cc9afc9bf8268ba261",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 396,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "helipad.destroyed": {
+    "vertices": 1628,
+    "triangles": 844,
+    "minimum": [
+      -0.4923076927661896,
+      -0.5,
+      -0.4923076927661896
+    ],
+    "maximum": [
+      0.4923076927661896,
+      -0.019999999552965164,
+      0.4923076927661896
+    ],
+    "sha256": "c938841b7b5a434a7ec1c2cb616d922f41127c4ce5fc643c9a8975feb6542e5f",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 2532,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "field_helipad.lod0": {
+    "vertices": 13020,
+    "triangles": 6212,
+    "minimum": [
+      -0.4923076927661896,
+      -0.5,
+      -0.4923076927661896
+    ],
+    "maximum": [
+      0.4942307770252228,
+      0.4833333194255829,
+      0.4923076927661896
+    ],
+    "sha256": "4640d8530e28c1ed13fc50c198f29071980877f59dc656fb29c7ecf19e55b8e8",
+    "groups": [
+      {
+        "name": "body",
+        "firstIndex": 0,
+        "indexCount": 18636,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "field_helipad.lod1": {
+    "vertices": 2586,
+    "triangles": 1316,
+    "minimum": [
+      -0.4923076927661896,
+      -0.5,
+      -0.4923076927661896
+    ],
+    "maximum": [
+      0.4942307770252228,
+      0.4833333194255829,
+      0.4923076927661896
+    ],
+    "sha256": "76f85d4a6f16305552018224bec8eea277787168aec0dd1b31ad961171c8e829",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 3948,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "field_helipad.lod2": {
+    "vertices": 702,
+    "triangles": 352,
+    "minimum": [
+      -0.4923076927661896,
+      -0.5,
+      -0.4923076927661896
+    ],
+    "maximum": [
+      0.4942307770252228,
+      0.4833333194255829,
+      0.4923076927661896
+    ],
+    "sha256": "2fca6e795adea55d8142533219b4879c8999c37bf7674ff7236b5e3f8f4bdf51",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 1056,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "field_helipad.foundation": {
+    "vertices": 600,
+    "triangles": 300,
+    "minimum": [
+      -0.4923076927661896,
+      -0.5,
+      -0.4923076927661896
+    ],
+    "maximum": [
+      0.4923076927661896,
+      0.1666666716337204,
+      0.4923076927661896
+    ],
+    "sha256": "b12933e75f38bc693cd2d5f5d05043a706ef2e9a7df9a38cc3540c23e7a6073b",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 900,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "field_helipad.structural_frame": {
+    "vertices": 600,
+    "triangles": 300,
+    "minimum": [
+      -0.4923076927661896,
+      -0.5,
+      -0.4923076927661896
+    ],
+    "maximum": [
+      0.4923076927661896,
+      0.1666666716337204,
+      0.4923076927661896
+    ],
+    "sha256": "00c88f032ab09e1097f5ddbe235c392cb307a0d418f4f284a57c188af078094e",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 900,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "field_helipad.partial_shell": {
+    "vertices": 984,
+    "triangles": 492,
+    "minimum": [
+      -0.4923076927661896,
+      -0.5,
+      -0.4923076927661896
+    ],
+    "maximum": [
+      0.4923076927661896,
+      0.2666666805744171,
+      0.4923076927661896
+    ],
+    "sha256": "cefcd3c7a78497850258e8d581f13d51dfecbc031203c97069b75b2e0d2ba6c1",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 1476,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "field_helipad.unpowered": {
+    "vertices": 96,
+    "triangles": 48,
+    "minimum": [
+      -0.057692307978868484,
+      -0.30000001192092896,
+      -0.3673076927661896
+    ],
+    "maximum": [
+      0.4061538577079773,
+      0.47333332896232605,
+      0.2788461446762085
+    ],
+    "sha256": "875fa3b643b5b22ab2a794db339d87629e0cd38c514164d155a5d0d7518f8ea2",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 144,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "field_helipad.damaged": {
+    "vertices": 114,
+    "triangles": 64,
+    "minimum": [
+      -0.22191974520683289,
+      -0.30000001192092896,
+      -0.17692308127880096
+    ],
+    "maximum": [
+      0.1846153885126114,
+      -0.23333333432674408,
+      0.18004471063613892
+    ],
+    "sha256": "b57132786dcd4b4c2d84313f4be0723d7dee74da46998238cd76d966cb5f20f0",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 192,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "field_helipad.critical": {
+    "vertices": 198,
+    "triangles": 108,
+    "minimum": [
+      -0.4692307710647583,
+      -0.30000001192092896,
+      -0.4769230782985687
+    ],
+    "maximum": [
+      0.42307692766189575,
+      0.23333333432674408,
+      0.446153849363327
+    ],
+    "sha256": "e1801eba8f2b89c0ed3794e8f6783d57223c2546e49a89a186f3dcae1a95ef81",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 324,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "field_helipad.destroyed": {
+    "vertices": 990,
+    "triangles": 508,
+    "minimum": [
+      -0.4923076927661896,
+      -0.5,
+      -0.4923076927661896
+    ],
+    "maximum": [
+      0.4923076927661896,
+      0.17489111423492432,
+      0.4923076927661896
+    ],
+    "sha256": "870ef0173732afb7190cc790d4311e8e98914d94be4dcea36d7e2796e715c882",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 1524,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  }
+}

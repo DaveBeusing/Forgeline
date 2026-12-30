@@ -125,6 +125,7 @@ public sealed class UnitFactory
             _entities.AddComponent(entity, flight);
             _entities.AddComponent(entity, AirMovementState.At(position));
             if (definition.Link is null) _entities.AddComponent(entity, new AirHome(position));
+            if (definition.IsHelicopter) _entities.AddComponent(entity, default(Helicopter));
         }
         else
         {
@@ -323,6 +324,9 @@ public sealed class UnitFactory
 
         if (definition.ChangesPosition)
             _entities.AddComponent(entity, default(MissileRack));
+
+        if (definition.DrivingFire > 0)
+            _entities.AddComponent(entity, new DrivingGun(definition.DrivingFire));
 
         if (definition.HasRadar)
         {

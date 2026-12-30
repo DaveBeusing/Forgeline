@@ -263,6 +263,11 @@
       "sha256": "3abe8389f3cb1ccf12212999d0eb090e13afb6c26a07cefa04e69e7409b9d4eb"
     },
     {
+      "id": "ui.symbol.directorate.sign_field_helipad.p64",
+      "source": "symbols/sign_field_helipad_64.png",
+      "sha256": "f8a2281ff3e6afb77de3eade6acb308fd0243820203fd58a834497e3fa0806fa"
+    },
+    {
       "id": "ui.symbol.directorate.sign_fortification.p64",
       "source": "symbols/sign_fortification_64.png",
       "sha256": "fac5a2e2bbfdab825fbe97db07b8296b10bbac2254bfd24ed50cf4e7b05734b3"
@@ -276,6 +281,11 @@
       "id": "ui.symbol.directorate.sign_helicopter.p64",
       "source": "symbols/sign_helicopter_64.png",
       "sha256": "a156b5ab97cc5ac80d645d12cbae67b048a315802bdab06da0b9e219067a5bd2"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helipad.p64",
+      "source": "symbols/sign_helipad_64.png",
+      "sha256": "d5ba370ac276e6b1b8a6748ab5f0c7c5ed3559d1c9c21d8ac2d83210bdb45b25"
     },
     {
       "id": "ui.symbol.directorate.sign_infantry.p64",
@@ -578,6 +588,11 @@
       "sha256": "3354848cd580661518804f3bff685e1da1e905e9b005f65f24cdc3dc92533d4d"
     },
     {
+      "id": "ui.symbol.directorate.sign_field_helipad.p48",
+      "source": "symbols/sign_field_helipad_48.png",
+      "sha256": "2fa68053beb3d2ff12f7a3e00f520844276387078d725d4a653abb25d02f432e"
+    },
+    {
       "id": "ui.symbol.directorate.sign_fortification.p48",
       "source": "symbols/sign_fortification_48.png",
       "sha256": "2e1c7bb8a458f555987adf3e7e7fb14d14fb79026be76797edb0c5a907a35bc6"
@@ -591,6 +606,11 @@
       "id": "ui.symbol.directorate.sign_helicopter.p48",
       "source": "symbols/sign_helicopter_48.png",
       "sha256": "b92002fd862da5c20c7d6b281db3e1ada201336ac29dde68420e4ad5bb7e2e24"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helipad.p48",
+      "source": "symbols/sign_helipad_48.png",
+      "sha256": "e59321903eded4de19017944f872c4293996718eefc3fe030712f03163acc7ac"
     },
     {
       "id": "ui.symbol.directorate.sign_infantry.p48",
@@ -868,6 +888,11 @@
       "sha256": "3e36a146b55c5199ab675a0835ff4ea2b3a9effd5f4fab64f80bfe95c5e68439"
     },
     {
+      "id": "ui.symbol.directorate.sign_field_helipad.p32",
+      "source": "symbols/sign_field_helipad_32.png",
+      "sha256": "6ab1e2a59bb23c0d9c49b14dd6c04753ecc32587ef8d140cae288f8849e70a7f"
+    },
+    {
       "id": "ui.symbol.directorate.sign_fortification.p32",
       "source": "symbols/sign_fortification_32.png",
       "sha256": "9e7ca4e25b5601e907751ba37a53b0e31cea3d4c2db4101becae5a36508109ec"
@@ -881,6 +906,11 @@
       "id": "ui.symbol.directorate.sign_helicopter.p32",
       "source": "symbols/sign_helicopter_32.png",
       "sha256": "871c1182cd73c25476a099ed94e27dc7e6f54efbc19df1d21b8dc353a60142be"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helipad.p32",
+      "source": "symbols/sign_helipad_32.png",
+      "sha256": "b56be2e85b0709e8832e1eef137e8499f5e9a6f6eec7b0c0e4e6e9c8e5acbadb"
     },
     {
       "id": "ui.symbol.directorate.sign_infantry.p32",
@@ -1163,6 +1193,11 @@
       "sha256": "66fa1690f07d68bea8e252e80900aad7bc3655467a607f8df15e8f90a39621ba"
     },
     {
+      "id": "ui.symbol.directorate.sign_field_helipad.p24",
+      "source": "symbols/sign_field_helipad_24.png",
+      "sha256": "cf9d1961bd14863477adbf3631e894567bda7c7661d5417bae2baebe91aa6831"
+    },
+    {
       "id": "ui.symbol.directorate.sign_fortification.p24",
       "source": "symbols/sign_fortification_24.png",
       "sha256": "4b5f857c79c5af10d3243f233e2529be33950a509c8f5d295fbf1f1f507f33c9"
@@ -1176,6 +1211,11 @@
       "id": "ui.symbol.directorate.sign_helicopter.p24",
       "source": "symbols/sign_helicopter_24.png",
       "sha256": "d4e0dcc35a70b2d514a947112fe9e8b808ff3b15a908660f3bde29586139c976"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helipad.p24",
+      "source": "symbols/sign_helipad_24.png",
+      "sha256": "b719b89a477a7c332c3aede893bca0dcc564887ad8fc9fa8e1ff43d52bb9bdad"
     },
     {
       "id": "ui.symbol.directorate.sign_infantry.p24",
@@ -1458,6 +1498,11 @@
       "sha256": "97e74260f01eeb0b3df5c9b54bf41755852b6eebdf05e13ddcb333029cea68fb"
     },
     {
+      "id": "ui.symbol.directorate.sign_field_helipad.p16",
+      "source": "symbols/sign_field_helipad_16.png",
+      "sha256": "53ac929fd2c4ce02dc3403554127b432bd904371f8135431bdf6ff0865916202"
+    },
+    {
       "id": "ui.symbol.directorate.sign_fortification.p16",
       "source": "symbols/sign_fortification_16.png",
       "sha256": "6eba248cd559f07c6a8b5610f23a8996938d3e5f15f2375d9e278703832fec71"
@@ -1471,6 +1516,11 @@
       "id": "ui.symbol.directorate.sign_helicopter.p16",
       "source": "symbols/sign_helicopter_16.png",
       "sha256": "23749ef1909e5a6a086789e771091dc52ba271e2c43027f4a285dbba357cc6a6"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helipad.p16",
+      "source": "symbols/sign_helipad_16.png",
+      "sha256": "df13aff5bfb1da3032e88256af171fb931007cc4e08411c18608b0a1fa0e8063"
     },
     {
       "id": "ui.symbol.directorate.sign_infantry.p16",
@@ -2096,6 +2146,11 @@
       "id": "ui.artwork.directorate.unit_role.jammer.p64",
       "source": "artwork/unit_role/jammer_64.png",
       "sha256": "4141f700ddf806f3b14ded625503c3f6f8a87ee5c99b44bf6c7bb219c2ea89aa"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.light_tank.p64",
+      "source": "artwork/unit_role/light_tank_64.png",
+      "sha256": "e1c28480579cfbba43f7ac3f95647c78551a2740d351dec0a9afd0f35651df9d"
     },
     {
       "id": "ui.artwork.directorate.unit_role.logistics.p64",
@@ -2898,6 +2953,11 @@
       "sha256": "114f9a5f5c7ff06e26e287c7a72ac3de06e2ec7f3989d1c7008e2919ecc4fd60"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.light_tank.p48",
+      "source": "artwork/unit_role/light_tank_48.png",
+      "sha256": "ec60821070c0891131567d1d74464be611a18413ae3473131495bf0dccb74565"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p48",
       "source": "artwork/unit_role/logistics_48.png",
       "sha256": "5a2337207b43fa46d38d3d2e661253fc12d417b096952c643b90d41a72733793"
@@ -3361,6 +3421,11 @@
       "id": "ui.symbol.directorate.order_hold_for_air.p48",
       "source": "symbols/order_hold_for_air_48.png",
       "sha256": "45671260a5da1a3cdec4c9497e80c60dddbc5878e4d688c2bc2210a5553614ba"
+    },
+    {
+      "id": "ui.symbol.directorate.order_hunt.p48",
+      "source": "symbols/order_hunt_48.png",
+      "sha256": "c062da15fbff1483c8125f56a374b136ce3ddf4c9cc7671f7ed22fa8fe21d678"
     },
     {
       "id": "ui.symbol.directorate.order_jam.p48",
@@ -4048,6 +4113,11 @@
       "sha256": "1596a683a1e688e5c05818a398601055423af59ecead409b653c48d028c44fb8"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.light_tank.p32",
+      "source": "artwork/unit_role/light_tank_32.png",
+      "sha256": "08910fa437dce0919497c3a07f5e83df1b21e6a194823005d0bd6d62e8e08231"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p32",
       "source": "artwork/unit_role/logistics_32.png",
       "sha256": "7e0050419256d8f2b3be34d9cbb776de165b1c83fd85a51b63d7e36215d60c55"
@@ -4511,6 +4581,11 @@
       "id": "ui.symbol.directorate.order_hold_for_air.p32",
       "source": "symbols/order_hold_for_air_32.png",
       "sha256": "ba7c3d641b5daa1e6c861922fccf4192d0d1184f6852b93f9055670daf9e538c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_hunt.p32",
+      "source": "symbols/order_hunt_32.png",
+      "sha256": "ca30d2ab8c81326f172e9938862d455e015231457bd2eff75f29c7f042cd2194"
     },
     {
       "id": "ui.symbol.directorate.order_jam.p32",
@@ -5198,6 +5273,11 @@
       "sha256": "2263270d698c6a73ecc923ec866a703a15cb1cc99570a57cbf3da0ce7631ddff"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.light_tank.p24",
+      "source": "artwork/unit_role/light_tank_24.png",
+      "sha256": "a780c1bb413b4ee43a0da5891928bbbcd6db755f2039e4d11d0ba898de6270a0"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p24",
       "source": "artwork/unit_role/logistics_24.png",
       "sha256": "00395c87a8cd1837740598730600c661a76ac93009e3fd8e17d598d7841a11ce"
@@ -5661,6 +5741,11 @@
       "id": "ui.symbol.directorate.order_hold_for_air.p24",
       "source": "symbols/order_hold_for_air_24.png",
       "sha256": "9196bab22c2b36e96f8eb35817aea62f2496c6f815d42b2b937923154b237786"
+    },
+    {
+      "id": "ui.symbol.directorate.order_hunt.p24",
+      "source": "symbols/order_hunt_24.png",
+      "sha256": "3ef1c296ce0423b08c9556036cf75caa0243d958484c1f781db55f27c48e3e9d"
     },
     {
       "id": "ui.symbol.directorate.order_jam.p24",
@@ -6348,6 +6433,11 @@
       "sha256": "a5a4e3db1420b663fa3dbaec7de616895b71c61fd6904e51623920ebd9d0d33f"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.light_tank.p16",
+      "source": "artwork/unit_role/light_tank_16.png",
+      "sha256": "b8e4b207dcb269dc21a80480bafb77c7a7abee30e2de8a9cfe2a2e6fae39e402"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p16",
       "source": "artwork/unit_role/logistics_16.png",
       "sha256": "02e68a33c8edd76c418e8bfa30d5bf05acfc23a12b75262f7128c3ca2c966592"
@@ -6746,6 +6836,16 @@
       "id": "ui.plan.directorate.unit.jamming_vehicle",
       "source": "plans/unit_jamming_vehicle.png",
       "sha256": "33ad29b0fea264aad8cad3698fb3bed02fb442883b7bfc1d4abe335a276f3549"
+    },
+    {
+      "id": "ui.plan.directorate.unit.light_tank",
+      "source": "plans/unit_light_tank.png",
+      "sha256": "3ea9c589619deeb1dbb6f8ebdcccfcec75f5502e160ec555852ad6e743acaaa6"
+    },
+    {
+      "id": "ui.plan.directorate.unit.light_tank.turret",
+      "source": "plans/unit_light_tank_turret.png",
+      "sha256": "89c9ecbff8fbc528677e3ffab4a97e58abaf83f2e5e2ec8786bdc79ab76b372d"
     },
     {
       "id": "ui.plan.directorate.unit.main_battle_tank",

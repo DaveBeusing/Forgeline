@@ -85,6 +85,7 @@ public sealed class CombatEntityLifecycleSystem : ISimulationSystem
                     context.Entities.SetComponent(destruction.Entity,power.WithEnabled(false));
                 continue;
             }
+            HelipadSystem.Collapse(context.Entities, _runtime, destruction.Entity);
             _buildings?.RemoveBeforeEntityDestruction(context, destruction.Entity);
             ReleaseUnitSupply(context, destruction.Entity);
             staticTopologyChanged |= context.Entities.TryGetComponent(

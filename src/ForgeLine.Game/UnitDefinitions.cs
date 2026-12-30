@@ -52,6 +52,7 @@ public static class UnitIds
     public static readonly UnitId TroopTruck = new(25);
     public static readonly UnitId ArmouredCarrier = new(26);
     public static readonly UnitId MissileCarrier = new(27);
+    public static readonly UnitId LightTank = new(28);
     public static readonly UnitId ReconDrone = new(40);
     public static readonly UnitId DroneTeam = new(41);
     public static readonly UnitId AttackDrone = new(42);
@@ -65,9 +66,11 @@ public enum UnitProductionCapability : byte
     Infantry = 1 << 0,
     Vehicle = 1 << 1,
     Logistics = 1 << 2,
+    /// <summary>Helicopters. They start from the deck of the building.</summary>
+    Air = 1 << 3,
     /// <summary>No building makes it. Another unit starts it in the field.</summary>
     Field = 1 << 7,
-    All = Infantry | Vehicle | Logistics
+    All = Infantry | Vehicle | Logistics | Air
 }
 
 public readonly record struct UnitResourceCost
@@ -230,6 +233,13 @@ public sealed record UnitDefinition
     public bool ChangesPosition { get; init; }
 
     /// <summary>
+    /// The vehicle fires while it drives, with this share of its rate of fire, and takes the order to hunt. Left out of the content
+    /// identity while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public float DrivingFire { get; init; }
+
+    /// <summary>
     /// Share of its speed that the unit loses beside the roads. Left out of the content identity while it is not set.
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -276,6 +286,10 @@ public sealed record UnitDefinition
 
     public bool IsCargoTransport => CargoCapacity > 0.0;
 
+    /// <summary>Hovers, burns fuel and needs a pad to fill up.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsHelicopter => Flight is { Hovers: true } && Link is null;
+
     public bool HasDirectWeapon => WeaponId.IsSpecified;
 
     public bool HasArtilleryWeapon => ArtilleryWeaponId.IsSpecified;
@@ -306,6 +320,9 @@ public sealed record UnitDefinition
                 $"Unit '{Key}' must have a link and hover if, and only if, another unit starts it.");
         }
 
+        if (Roles.Has(UnitRole.Helicopter) != IsHelicopter || RequiredProductionCapability == UnitProductionCapability.Air && !IsHelicopter)
+            throw new InvalidOperationException($"Unit '{Key}' must hover without a link if, and only if, it is a helicopter.");
+
         if (RequiredProductionCapability == UnitProductionCapability.None ||
             (RequiredProductionCapability & ~(UnitProductionCapability.All | UnitProductionCapability.Field)) != 0 ||
             (((byte)RequiredProductionCapability &
@@ -319,6 +336,8 @@ public sealed record UnitDefinition
         if (!(OffRoadSlowdown is >= 0 and < 1)) throw new InvalidOperationException($"Unit '{Key}' can lose only a part of its speed beside the roads.");
         if (!(PassengerFire is >= 0 and <= 1) || PassengerFire > 0 && PassengerCapacity == 0)
             throw new InvalidOperationException($"Unit '{Key}' lets passengers fire at an invalid speed, or has no room for them.");
+        if (!(DrivingFire is >= 0 and <= 1) || DrivingFire > 0 && !WeaponId.IsSpecified)
+            throw new InvalidOperationException($"Unit '{Key}' fires at an invalid speed while it drives, or has no gun for it.");
         if (SideDoors && PassengerCapacity == 0) throw new InvalidOperationException($"Unit '{Key}' has doors for squads, but no room for them.");
         ArgumentNullException.ThrowIfNull(ReplacementStock);
         if (ReplacementStock.Any(item => !Costs.Any(cost => cost.ResourceId == item.ResourceId && cost.Quantity >= item.Quantity)))

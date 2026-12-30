@@ -618,7 +618,7 @@ public sealed class RtsMinimapInteractionController
                     out _)
                     ? RtsCursorKind.Attack
                     : RtsCursorKind.Invalid,
-            TacticalTargetingMode.AttackMove =>
+            TacticalTargetingMode.AttackMove or TacticalTargetingMode.Hunt =>
                 RtsCursorKind.AttackMove,
             TacticalTargetingMode.Retreat or TacticalTargetingMode.Unload or TacticalTargetingMode.BringTo or TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle =>
                 RtsCursorKind.Move,
@@ -697,6 +697,10 @@ public sealed class RtsMinimapInteractionController
 
             case TacticalTargetingMode.BringTo:
                 request = PlayerActionRequest.Bring(tactical.SelectedEntities, worldTarget, formation);
+                return true;
+
+            case TacticalTargetingMode.Hunt:
+                request = PlayerActionRequest.Hunt(tactical.SelectedEntities, worldTarget, formation);
                 return true;
 
             case TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle:

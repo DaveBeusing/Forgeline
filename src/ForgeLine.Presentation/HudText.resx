@@ -550,7 +550,7 @@
   <data name="Mark.Load" xml:space="preserve"><value>load</value></data>
   <data name="Mark.Stock" xml:space="preserve"><value>in stock</value></data>
   <data name="Mark.Ordered" xml:space="preserve"><value>ordered</value></data>
-  <data name="Mark.Coming" xml:space="preserve"><value>on its way</value></data>
+  <data name="Mark.Coming" xml:space="preserve"><value>On the way there</value></data>
   <data name="Mark.Queue" xml:space="preserve"><value>place in the queue</value></data>
   <data name="Mark.Place" xml:space="preserve"><value>Facility</value></data>
   <data name="OPS" xml:space="preserve"><value>Facilities</value></data>
@@ -1675,6 +1675,18 @@
   <data name="Flak Tank" xml:space="preserve"><value>Flak Tank</value></data>
   <data name="Recon Drone" xml:space="preserve"><value>Recon Drone</value></data>
   <data name="Attack Drone" xml:space="preserve"><value>Attack Drone</value></data>
+  <data name="Light Tank" xml:space="preserve"><value>Light Tank</value></data>
+  <data name="Unlocks Combat Engineer, Flak Tank, Armoured Carrier and Light Tank production (Field Engineering)" xml:space="preserve"><value>Allows you to train combat engineers and to build flak tanks, armoured carriers and light tanks.</value></data>
+  <data name="LT" xml:space="preserve"><value>Light tanks</value></data>
+  <data name="HUNT" xml:space="preserve"><value>Hunt in an area</value></data>
+  <data name="Ring.HUNT" xml:space="preserve"><value>Hunt</value></data>
+  <data name="NO LIGHT TANK" xml:space="preserve"><value>No light tank</value></data>
+  <data name="Ring.NO LIGHT TANK" xml:space="preserve"><value>no light tank</value></data>
+  <data name="Ring.Light Tank" xml:space="preserve"><value>Light Tank</value></data>
+  <data name="ON ITS WAY" xml:space="preserve"><value>On the way there</value></data>
+  <data name="TARGET FOUND" xml:space="preserve"><value>Target found</value></data>
+  <data name="BREAKING OFF" xml:space="preserve"><value>Breaking off</value></data>
+  <data name="WATCHING" xml:space="preserve"><value>Watching</value></data>
   <data name="Jamming Vehicle" xml:space="preserve"><value>Jamming Vehicle</value></data>
   <data name="Troop Truck" xml:space="preserve"><value>Troop Truck</value></data>
   <data name="Unmanned Systems" xml:space="preserve"><value>Unmanned Systems</value></data>
@@ -1796,4 +1808,25 @@
   <data name="Ring.Unmanned Systems" xml:space="preserve"><value>Unmanned Systems</value></data>
   <data name="Ring.NO ACTIVE FIRE MISSION" xml:space="preserve"><value>none running</value></data>
   <data name="Ring.NO ACTIVE MISSION" xml:space="preserve"><value>none running</value></data>
+  <data name="Helipad" xml:space="preserve"><value>Helipad</value></data>
+  <data name="Field Helipad" xml:space="preserve"><value>Field Helipad</value></data>
+  <data name="Rotor Flight" xml:space="preserve"><value>Rotor Flight</value></data>
+  <data name="HELICOPTER INBOUND" xml:space="preserve"><value>helicopter on its way</value></data>
+  <data name="HELICOPTER LANDING" xml:space="preserve"><value>Helicopter landing</value></data>
+  <data name="HELICOPTER IN SERVICE" xml:space="preserve"><value>Helicopter in service</value></data>
+  <data name="HELICOPTER READY" xml:space="preserve"><value>Helicopter ready</value></data>
+  <data name="PAD FREE" xml:space="preserve"><value>Pad free</value></data>
+  <data name="WAITING FOR A PAD" xml:space="preserve"><value>waiting for a pad</value></data>
+  <data name="WAITS FOR A PAD" xml:space="preserve"><value>Waits for a pad</value></data>
+  <data name="TO THE PAD" xml:space="preserve"><value>On the way to the pad</value></data>
+  <data name="IN SERVICE" xml:space="preserve"><value>In service</value></data>
+  <data name="LANDS IN THE FIELD" xml:space="preserve"><value>Lands in the field</value></data>
+  <data name="PARKED" xml:space="preserve"><value>Parked</value></data>
+  <data name="PADS TAKEN" xml:space="preserve"><value>all pads taken</value></data>
+  <data name="NO HELIPAD" xml:space="preserve"><value>no helipad</value></data>
+  <data name="NO TAKE-OFF WITHOUT FUEL" xml:space="preserve"><value>no take-off without fuel</value></data>
+  <data name="PAD WITHOUT POWER" xml:space="preserve"><value>pad without power</value></data>
+  <data name="PAD WITHOUT AMMUNITION" xml:space="preserve"><value>pad without ammunition</value></data>
+  <data name="Unlocks the Helipad, the Field Helipad and all helicopters" xml:space="preserve"><value>Allows you to build helipads, field helipads and helicopters.</value></data>
+  <data name="RESERVED / HELICOPTER INBOUND" xml:space="preserve"><value>Helicopter on its way</value></data>
 </root>

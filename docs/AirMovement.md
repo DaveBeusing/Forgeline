@@ -49,13 +49,39 @@ Move, queue, patrol, stop, formation, facing and line work as on the ground. A g
 
 ## Fuel
 
-Flying uses fuel by time (`FuelPerSecond`), also while waiting. When the fuel is just enough for the way to `AirHome` plus a reserve, the unit drops its orders and returns. An order on the way back is replaced by the return again. The home is the place where the unit was created, until airfields and landing pads exist.
+Flying uses fuel by time (`FuelPerSecond`), also while waiting. When the fuel is just enough for the way to `AirHome` plus a reserve, the unit drops its orders and returns. An order on the way back is replaced by the return again. The home is the place where the unit was created. For a helicopter it is the nearest [landing pad](#helicopters-and-landing-pads) of its side.
 
 With a `LandingOrder` a hovering unit goes down at a place and stays there. Drones use it at the end of a flight.
 
 Without fuel a unit sinks to the ground and stays there. It starts again when it has fuel and an order.
 
 Flying units are not supplied by trucks and depots on the ground.
+
+## Helicopters and landing pads
+
+![A Helipad on the right, a Field Helipad on the left and a squad of engineers between them](evidence/helipad/pads.jpg)
+
+A **Helipad** produces helicopters and serves them. A **Field Helipad** only serves them, costs half and can stand near own troops. Both need the research `Rotor Flight`, and both have one landing place. The values are in [Landing pads](BuildingPlacementAndConstruction.md#landing-pads).
+
+A unit with the role `Helicopter` has a `Helicopter` component. `HelipadSystem` leads it through these steps:
+
+| Step | What happens |
+| --- | --- |
+| `Free` | It follows its orders. It turns back when the fuel is just enough for the way, or with less than 10% of its ammunition. |
+| `Queued` | All pads are taken. First come, first served. It hovers for 10 s and then lands on free ground next to the pads. |
+| `Inbound` | It has a pad and flies to it. Nobody keeps a pad from more than 400 m away. |
+| `Landing` | It goes down on the deck. |
+| `Service` | It takes fuel and ammunition from the stock of the pad, 15 s for an empty tank. |
+| `Ready` | It is full and stays until it gets an order or somebody else needs the pad. |
+| `Parking`, `Parked` | It lands or stands on free ground with the engine off. A Supply Truck can fill it there. |
+
+- **Fuel:** a helicopter with less than 35% fuel does not take off. The pumps of a pad need power. The status line and the tooltip name the reason: `NO TAKE-OFF WITHOUT FUEL`, `PAD WITHOUT POWER`, `PADS TAKEN` or `NO HELIPAD`.
+- **Orders:** an order during the service is kept. The helicopter fills up first and then follows it. Without ammunition in the stock it still leaves.
+- **Supply:** trucks fill the stock of a pad with Fuel, Ammunition and Steel, and conveyors reach the Helipad too.
+- **Loss:** a helicopter on a destroyed pad loses 60% of its full health. Everybody on the way there looks for another pad. Without any pad left, helicopters land before the tank is empty.
+- **Free ground:** `LandingGround` looks up to 220 m around for a level place without water, houses, buildings, units and loading lanes.
+
+There is no helicopter in the build list yet. The tests use one of their own.
 
 ## The rest of the game
 

@@ -1,0 +1,5 @@
+{
+  "id": "unit.directorate.light_tank.collision",
+  "type": "mesh",
+  "source": "../sources/collision_box.gltf"
+}

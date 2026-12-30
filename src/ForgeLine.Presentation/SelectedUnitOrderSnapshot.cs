@@ -9,7 +9,7 @@ namespace ForgeLine.Presentation;
 
 public enum SelectedUnitOrderKind : byte
 {
-    Idle, Move, Attack, AttackMove, Retreat, Hold, Cargo, Resupply, Patrol, SuppressArea, Protect
+    Idle, Move, Attack, AttackMove, Retreat, Hold, Cargo, Resupply, Patrol, SuppressArea, Protect, Hunt
 }
 
 public readonly record struct SelectedUnitOrderView(
@@ -108,6 +108,8 @@ internal static class SelectedUnitOrderSnapshotFactory
             SelectedUnitOrderView view = WithQueue(Resolve(context, extraction, id, world.Position), context, extraction);
             string drone = DroneView.StatusOf(entities, id, context.Tick);
             if (drone.Length == 0) drone = StrikeSnapshot.StatusOf(entities, id);
+            string flight = HelipadText.StatusOf(entities, id);
+            if (flight.Length != 0) drone = flight;
             string jamming = JammingSnapshot.StatusOf(entities, id, context.Tick);
             if (jamming.Length != 0) drone = drone.Length == 0 ? jamming : drone + " / " + jamming;
             views.Add(drone.Length == 0 ? view : view with { Status = view.Status + " / " + drone });
@@ -268,6 +270,11 @@ internal static class SelectedUnitOrderSnapshotFactory
                     return View(SelectedUnitOrderKind.Idle, "STOPPED");
             }
         }
+
+        if (entities.TryGetComponent(id, out HuntOrder hunt)) return View(SelectedUnitOrderKind.Hunt, "HUNT — " + (hunt.Status switch
+        {
+            HuntStatus.Driving => "ON ITS WAY", HuntStatus.Chasing => "TARGET FOUND", HuntStatus.Evading => "BREAKING OFF", HuntStatus.Returning => "RETURNING", _ => "WATCHING"
+        }), hunt.Area, true);
 
         if (entities.TryGetComponent(id, out ProtectOrder protect))
         {

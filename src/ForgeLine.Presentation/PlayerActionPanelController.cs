@@ -393,11 +393,14 @@ public sealed partial class PlayerActionPanelController
             Mode != PlayerActionPanelMode.Closed &&
             Pressed(input, _bindings.Key(GameplayAction.Activate));
 
-        if (activate && !requestPending && Mode == PlayerActionPanelMode.UnitProduction &&
-            actions?.UnitProduction is { } lockedProduction && SelectedIndex >= 0 &&
-            SelectedIndex < lockedProduction.Units.Count && !lockedProduction.Units[SelectedIndex].TechnologyUnlocked)
+        TechnologyCapabilityId capability = !activate || requestPending || SelectedIndex < 0 ? default
+            : Mode == PlayerActionPanelMode.UnitProduction && actions?.UnitProduction is { } lockedProduction &&
+                SelectedIndex < lockedProduction.Units.Count && !lockedProduction.Units[SelectedIndex].TechnologyUnlocked
+                ? lockedProduction.Units[SelectedIndex].RequiredTechnologyCapability
+            : Mode == PlayerActionPanelMode.Construction && SelectedIndex < actions?.Construction.Count
+                ? actions.Construction[SelectedIndex].MissingCapability : default;
+        if (capability.IsSpecified && actions is not null)
         {
-            TechnologyCapabilityId capability = lockedProduction.Units[SelectedIndex].RequiredTechnologyCapability;
             for (int index = 0; index < actions.Technology.Count; index++)
                 if (actions.Technology[index].Unlocks.Contains(capability))
                 {
@@ -952,6 +955,7 @@ public sealed partial class PlayerActionPanelController
                 37 => PlayerActionRequest.SetFlightHeight(tactical.SelectedEntities, FlightHeight.High),
                 38 => PlayerActionRequest.SwitchJammer(tactical.SelectedEntities, on: true),
                 39 => PlayerActionRequest.SwitchJammer(tactical.SelectedEntities, on: false),
+                40 => PlayerActionRequest.BeginHuntTargeting(tactical.SelectedEntities),
                 _ =>
                     default
             };

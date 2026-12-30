@@ -382,6 +382,48 @@
       "sha256": "08b244e71e554e7c008253fcda170032cca3a4ff536413661084d4b792f0db6c"
     },
     {
+      "id": "ui.plan.directorate.unit.light_tank",
+      "logicalRole": "plan",
+      "file": "unit_light_tank.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3ea9c589619deeb1dbb6f8ebdcccfcec75f5502e160ec555852ad6e743acaaa6"
+    },
+    {
+      "id": "ui.plan.directorate.unit.light_tank.turret",
+      "logicalRole": "plan",
+      "file": "unit_light_tank_turret.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "89c9ecbff8fbc528677e3ffab4a97e58abaf83f2e5e2ec8786bdc79ab76b372d"
+    },
+    {
       "id": "ui.plan.directorate.unit.self_propelled_artillery",
       "logicalRole": "plan",
       "file": "unit_self_propelled_artillery.png",
