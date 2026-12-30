@@ -20,7 +20,7 @@ public sealed class RtsInformationLayerTests
     public void CatalogContainsStableDistinctProductionIconFamilies()
     {
         Assert.Equal(
-            72,
+            73,
             RtsUiIconCatalog.All.Count);
 
         Assert.Equal(
