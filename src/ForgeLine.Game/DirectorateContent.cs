@@ -16,6 +16,7 @@ public static class DirectorateContent
         public static readonly WeaponId EngineerCarbine = new(20_002);
         public static readonly WeaponId ScoutAutocannon = new(20_003);
         public static readonly WeaponId MainBattleCannon = new(20_004);
+        public static readonly WeaponId TwinFlak = new(20_020);
         public static readonly WeaponId MobileArtillery = new(21_001);
         /// <summary>Not a weapon that fires. It names what a unit that falls from the sky destroys.</summary>
         public static readonly WeaponId FallingWreck = new(29_001);
@@ -28,6 +29,7 @@ public static class DirectorateContent
         public static readonly ArmorProfileId MainBattleTank = new(20_003);
         public static readonly ArmorProfileId MobileArtillery = new(20_004);
         public static readonly ArmorProfileId LogisticsVehicle = new(20_005);
+        public static readonly ArmorProfileId FlakTank = new(20_020);
     }
 
     public static FactionContentDefinition CreateFactionDefinition() =>
@@ -64,7 +66,8 @@ public static class DirectorateContent
                 new(UnitIds.CargoTruck, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.SupplyTruck, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.MainBattleTank, ContentAvailabilityTier.MechanizedWarfare),
-                new(UnitIds.MobileArtillery, ContentAvailabilityTier.MechanizedWarfare)
+                new(UnitIds.MobileArtillery, ContentAvailabilityTier.MechanizedWarfare),
+                new(UnitIds.FlakTank, ContentAvailabilityTier.IndustrialFoundation)
             ]
         };
 
@@ -80,7 +83,8 @@ public static class DirectorateContent
             CreateMainBattleTank(),
             CreateMobileArtillery(),
             CreateCargoTruck(),
-            CreateSupplyTruck()
+            CreateSupplyTruck(),
+            CreateFlakTank()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -160,6 +164,31 @@ public static class DirectorateContent
                         penetration: 185.0),
                 suppression: new WeaponSuppression(perShot: 0.4, radiusMeters: 12.0f)));
 
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.TwinFlak,
+                rangeMeters: 350.0f,
+                fireIntervalTicks: 1,
+                ammunitionPerShot: 0.5,
+                new DamagePayload(2.5),
+                WeaponDeliveryModel.Hitscan,
+                magazineSize: 28,
+                reloadTicks: 18,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry |
+                        TargetClassMask.LightVehicle |
+                        TargetClassMask.ArmoredVehicle |
+                        TargetClassMask.Air,
+                        penetration: 42.0),
+                suppression: new WeaponSuppression(perShot: 0.05, radiusMeters: 8.0f))
+            {
+                GroundRangeMeters = 200.0f,
+                TraverseRadiansPerSecond = 1.5f,
+                AirAccuracy = new AirAccuracy(hitChance: 0.7f, trackingRadiansPerSecond: 0.5f, droneFraction: 0.21f),
+                AirBurst = new AirBurst(radiusMeters: 7.0f, edgeFraction: 0.35f)
+            });
+
         return catalog;
     }
 
@@ -229,6 +258,13 @@ public static class DirectorateContent
                 side: 20.0,
                 rear: 16.0,
                 top: 12.0));
+        catalog.Add(
+            new ArmorProfileDefinition(
+                ArmorIds.FlakTank,
+                front: 60.0,
+                side: 42.0,
+                rear: 28.0,
+                top: 20.0));
 
         return catalog;
     }
@@ -370,6 +406,58 @@ public static class DirectorateContent
             InitialAmmunitionFraction = 0.5,
             SupplyPriority = BattlefieldSupplyPriority.High,
             TargetPriority = 55
+        };
+
+    private static UnitDefinition CreateFlakTank() =>
+        new()
+        {
+            Id = UnitIds.FlakTank,
+            Faction = FactionId,
+            Key = "directorate.unit.flak_tank",
+            DisplayName = "Flak Tank",
+            RequiredProductionCapability = UnitProductionCapability.Vehicle,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.FieldEngineering,
+            ProductionTicks = 170,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 132.0),
+                new UnitResourceCost(ResourceIds.Electronics, 48.0),
+                new UnitResourceCost(ResourceIds.Fuel, 84.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 80.0)
+            ],
+            MovementClass = NavigationMovementClass.Tracked,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 12.5f,
+                    acceleration: 5.5f,
+                    deceleration: 8.5f,
+                    turnRateRadiansPerSecond: 1.8f,
+                    radius: 2.3f,
+                    stopRadius: 1.1f,
+                    separationRadius: 6.0f,
+                    obstacleLookAhead: 10.0f,
+                    maximumSlopeDegrees: 34.0f,
+                    heightOffset: 1.45f),
+            VisualScale = new Vector3(3.6f, 3.2f, 6.8f),
+            VisualId = 220,
+            TargetClass = TargetClass.ArmoredVehicle,
+            MaximumHealth = 280.0,
+            ArmorProfileId = ArmorIds.FlakTank,
+            WeaponId = WeaponIds.TwinFlak,
+            HasGunMount = true,
+            VisualSensorRangeMeters = 220.0f,
+            RadarDetectionRangeMeters = 500.0f,
+            RadarIdentificationRangeMeters = 400.0f,
+            RadarUpdateIntervalTicks = 2,
+            RadarSeesOnlyAir = true,
+            FuelCapacity = 140.0,
+            AmmunitionCapacity = 240.0,
+            SmokeCharges = 2,
+            FuelConsumptionPerMeter = 0.08,
+            InitialFuelFraction = 0.6,
+            InitialAmmunitionFraction = 1.0 / 3.0,
+            SupplyPriority = BattlefieldSupplyPriority.High,
+            TargetPriority = 75
         };
 
     private static UnitDefinition CreateMainBattleTank() =>

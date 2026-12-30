@@ -34,6 +34,7 @@ public readonly record struct TargetRejectionDebugEntry(
 public sealed class TargetAcquisitionSystem : ISimulationSystem
 {
     private const int MaximumDebugRejections = 256;
+    private const int AirTargetPriority = 1_000;
 
     private readonly WeaponCatalog _weapons;
     private readonly SpatialGridIndex? _spatialIndex;
@@ -157,6 +158,7 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
                     out _,
                     out _))
             {
+                TurnToTheAir(context, source, sourceCombatant, sourceTransform, weapon, firePolicy, weaponState);
                 continue;
             }
 
@@ -224,6 +226,29 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
                 _totalReacquisitions++;
             }
         }
+    }
+
+    // Other weapons keep a valid target. One that is made for the air does not wait until it is destroyed.
+    private void TurnToTheAir(
+        SimulationContext context,
+        EntityId source,
+        in Combatant sourceCombatant,
+        in WorldTransform sourceTransform,
+        WeaponDefinition weapon,
+        in FirePolicyState firePolicy,
+        in WeaponState weaponState)
+    {
+        if (weapon.AirBurst is null || firePolicy.Policy == FirePolicy.ReturnFire ||
+            FirePolicyRules.ClassOf(context.Entities, weaponState.Target) is { } current && weapon.Prefers(current) ||
+            context.Entities.TryGetComponent(source, out AutoTargetState automatic) && !automatic.Enabled ||
+            context.Entities.GetComponentCount<AirMovementState>() == 0)
+        {
+            return;
+        }
+
+        EntityId best = AcquireBestTarget(context, source, sourceCombatant, sourceTransform, weapon, firePolicy);
+        if (best.IsValid && FirePolicyRules.ClassOf(context.Entities, best) is { } found && weapon.Prefers(found))
+            context.Entities.SetComponent(source, weaponState with { Target = best });
     }
 
     private EntityId AcquireRetaliationTarget(
@@ -488,9 +513,8 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
             sourceTransform.Position;
         distanceSquared =
             delta.LengthSquared();
-        float rangeSquared =
-            weapon.RangeMeters *
-            weapon.RangeMeters;
+        float range = weapon.RangeAgainst(hasTargetClass ? targetable.Class : null);
+        float rangeSquared = range * range;
 
         if (distanceSquared > rangeSquared)
         {
@@ -532,7 +556,7 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
         }
 
         // Whoever already fires goes on while the target is in range.
-        float openingRange = weapon.RangeMeters * firePolicy.OpeningRangeFraction;
+        float openingRange = range * firePolicy.OpeningRangeFraction;
         if (!firePolicy.Permits(candidate, hasTargetClass ? targetable.Class : null) ||
             requireTargetable && distanceSquared > openingRange * openingRange)
         {
@@ -552,6 +576,8 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
             priority =
                 targetPriority.Value;
         }
+
+        if (hasTargetClass && weapon.Prefers(targetable.Class)) priority += AirTargetPriority;
 
         return true;
     }

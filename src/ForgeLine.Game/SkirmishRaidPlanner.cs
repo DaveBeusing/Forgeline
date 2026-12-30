@@ -224,7 +224,7 @@ public sealed class SkirmishRaidPlanner
         // Direct attack lets each member close to its own weapon range. Waiting
         // for every member can freeze the shared approach behind a firing member.
         bool inRange = members.Any(e => TryWeapon(context.Entities, e, out var weapon) &&
-            Vector3.DistanceSquared(Position(context.Entities, e), position) <= weapon.RangeMeters * weapon.RangeMeters);
+            Vector3.DistanceSquared(Position(context.Entities, e), position) <= weapon.RangeAgainst(null) * weapon.RangeAgainst(null));
         if (inRange && state.Phase != SkirmishRaidPhase.Attacking)
         {
             var attack = new AttackCommand(controller.Player, members, state.Target, context.Tick, policy.PursuitLeashMeters);

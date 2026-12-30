@@ -249,6 +249,7 @@ public sealed class UnitFactory
                 new WeaponState(
                     definition.WeaponId,
                     EntityId.Invalid));
+            if (definition.HasGunMount) _entities.AddComponent(entity, new GunMount(0));
             _entities.AddComponent(
                 entity,
                 FirePolicyState.FireAtWill);
@@ -283,7 +284,7 @@ public sealed class UnitFactory
                     ownerFaction,
                     definition.RadarDetectionRangeMeters,
                     definition.RadarIdentificationRangeMeters,
-                    definition.RadarUpdateIntervalTicks));
+                    definition.RadarUpdateIntervalTicks) { AirOnly = definition.RadarSeesOnlyAir });
         }
 
         BattlefieldSupplyFactory.AttachUnitSupply(

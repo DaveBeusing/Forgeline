@@ -23,8 +23,8 @@ public sealed class AirCombatTests
         Assert.False(new WeaponEffectiveness(TargetClassMask.Ground, 10).CanEngage(target));
         Assert.True(new WeaponEffectiveness(TargetClassMask.Air, 10).CanEngage(target));
         Assert.False(new WeaponEffectiveness(TargetClassMask.Air, 10).CanEngage(TargetClass.Structure));
-        // No weapon of the game can do it yet, so its content is the same as before.
-        Assert.DoesNotContain(DirectorateContent.CreateWeaponCatalog().Definitions, weapon => weapon.Effectiveness.CanEngage(target));
+        Assert.Equal([DirectorateContent.WeaponIds.TwinFlak],
+            DirectorateContent.CreateWeaponCatalog().Definitions.Where(weapon => weapon.Effectiveness.CanEngage(target)).Select(static weapon => weapon.Id));
         Assert.DoesNotContain(DirectorateContent.CreateArtilleryWeaponCatalog().Definitions, weapon => weapon.Effectiveness.CanEngage(target));
     }
 

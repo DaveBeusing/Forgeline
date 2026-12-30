@@ -204,6 +204,10 @@ public readonly record struct RadarSensorState
     public float IdentificationRangeMeters { get; }
 
     public int UpdateIntervalTicks { get; }
+
+    /// <summary>Such a radar looks for targets in flight and ignores the ground. Left out of the checked state while it is not set.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AirOnly { get; init; }
 }
 
 public readonly record struct IntelligenceSignature

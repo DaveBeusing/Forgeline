@@ -39,6 +39,7 @@ public static class UnitIds
     public static readonly UnitId MobileArtillery = new(5);
     public static readonly UnitId CargoTruck = new(6);
     public static readonly UnitId SupplyTruck = new(7);
+    public static readonly UnitId FlakTank = new(20);
 }
 
 [Flags]
@@ -130,6 +131,14 @@ public sealed record UnitDefinition
     public float RadarIdentificationRangeMeters { get; init; }
 
     public int RadarUpdateIntervalTicks { get; init; } = 4;
+
+    /// <summary>The radar finds only targets in flight. Left out of the content identity while it is not set.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RadarSeesOnlyAir { get; init; }
+
+    /// <summary>The weapon sits on a mount that needs time to turn.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HasGunMount { get; init; }
 
     public double FuelCapacity { get; init; }
 
