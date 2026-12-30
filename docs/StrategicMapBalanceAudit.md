@@ -98,6 +98,9 @@ equivalent expansion/site choices. Combined crossing losses are deliberately
 reported even when the cut is expected. Their complete per-target loss matrix
 remains in Routes without generating a warning for every severed target.
 
+For maps with places the report also holds the values of the
+[battlefield arrangement](ProceduralSettlements.md#arrangement-of-the-battlefield).
+
 Verdicts are Invalid, ReviewRequired or NoThresholdViolation. None means
 balanced, fair, symmetric, an arrival-time advantage or a win-rate guarantee.
 Warnings do not fail the process; hard errors do. The fixed rules are recorded

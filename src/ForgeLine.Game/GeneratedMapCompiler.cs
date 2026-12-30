@@ -112,7 +112,7 @@ public static class GeneratedMapCompiler
         if (recipe.SettlementProfileId is not { } profile) return (map, Qualify(map, terrain, cancellationToken));
         for (int attempt = 0; ; attempt++)
         {
-            var plan = SettlementGenerator.Generate(map, terrain, recipe.Terrain.Generation, profile, attempt, recipe.SettlementDensityPermille ?? 1000, cancellationToken);
+            var plan = SettlementGenerator.Generate(map, terrain, recipe.Terrain.Generation, profile, attempt, recipe.SettlementDensityPermille ?? 1000, recipe.CompositionProfileId, cancellationToken);
             var settled = SettlementGenerator.Apply(map, plan, map.MapRevision);
             try { return (settled, Qualify(settled, terrain, cancellationToken)); }
             // Buildings can make one side's routes much longer. Other places usually do not.

@@ -31,6 +31,9 @@ public sealed record GeneratedMapRecipe
     /// <summary>How many villages, towns, factories and farms, compared with the usual 1,000. Null is the usual number and is not written.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? SettlementDensityPermille { get; init; }
+    /// <summary>How cover, open ground and landmarks are arranged around the places. Null leaves them as they fall and is not written.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CompositionProfileId { get; init; }
     public int ScatterDensityPermille { get; init; } = 650;
     public int MaximumScatterInstances { get; init; } = 1_000_000;
 
@@ -102,6 +105,7 @@ public sealed record GeneratedMapRecipe
             MaterialProfileId != "terrain.biome.v1" ||
             SettlementProfileId is not null && !SettlementGenerator.IsProfile(SettlementProfileId) ||
             SettlementDensityPermille is { } density && (SettlementProfileId is null || density is < SettlementGenerator.LowestDensityPermille or > SettlementGenerator.HighestDensityPermille or 1000) ||
+            !MapCompositionProfiles.IsKnown(CompositionProfileId) || CompositionProfileId is not null && SettlementProfileId is null ||
             // The desert settlement uses models that no other climate loads.
             SettlementGenerator.IsDesert(SettlementProfileId) && BiomeProfileId != BiomeProfiles.Desert ||
             !BiomeProfiles.IsValidChoice(BiomeProfileId))
