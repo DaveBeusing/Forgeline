@@ -37,7 +37,7 @@ public sealed partial class SimpleInstanceRenderer
                 // Stumps have no fourth view and retain their last real mesh.
                 meshes[level] = mesh >= 0 ? mesh : level > 0 ? meshes[level - 1] : -1;
             }
-            int leaves = FindMaterial(ForestCatalog.MaterialFor(decoration.Autumn, card: false)), pictures = FindMaterial(ForestCatalog.MaterialFor(decoration.Autumn, card: true));
+            int leaves = FindMaterial(ForestCatalog.MaterialFor(decoration.Season, card: false)), pictures = FindMaterial(ForestCatalog.MaterialFor(decoration.Season, card: true));
             // The last mesh of a stump stays one.
             if (meshes[^1] == meshes[^2]) pictures = leaves;
             if (_unresolved || meshes[0] < 0) return false;

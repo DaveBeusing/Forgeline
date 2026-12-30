@@ -121,11 +121,36 @@ TerrainGround NearGround(PixelInput input, float2 share, float2 worldXZ, float3 
     ApplyTerrainVariation(worldXZ, TerrainNatural(weights, paletteSlots), color);
     ApplyTerrainMicroDetail(input.WorldPosition, dx, dy, color, normal);
     ApplyTerrainRows(rows, weights, paletteSlots, color, normal, roughness);
-    ApplyTerrainWater(worldXZ, work.w, orm.b, rows.Ridge * rows.Strength, weights, paletteSlots, geometricNormal, color, normal, roughness);
+    float snow = SceneSnow(input.SceneGroundTone.x);
+    // The plough's furrows show their soil between the snowy ridges.
+    [branch] if (snow > 0) color = lerp(color, float3(.115, .088, .064), rows.Strength * smoothstep(-.05, -.75, rows.Ridge) * .7);
+    ApplyTerrainWater(worldXZ, work.w, orm.b, rows.Ridge * rows.Strength, weights, paletteSlots, geometricNormal, snow, color, normal, roughness);
     ground.Color = color;
     ground.Normal = normal;
     ground.Geometric = geometricNormal;
     ground.Occlusion = saturate(orm.r);
     ground.Roughness = roughness;
     return ground;
+}
+
+// Wheels and boots press the snow down until the dark ground comes through, see GroundTraces.cs.
+void ApplyTraces(uint picture, float2 share, float2 p, float2 dx, float2 dy, float footprint, inout TerrainGround ground)
+{
+    float depth = VARYING_TEXTURE(picture).SampleGrad(ClampSampler, share, dx, dy).r;
+    [branch] if (depth > .02)
+    {
+        const float texel = 1.0 / 512;
+        float2 slope = float2(VARYING_TEXTURE(picture).SampleGrad(ClampSampler, share + float2(texel, 0), dx, dy).r,
+            VARYING_TEXTURE(picture).SampleGrad(ClampSampler, share + float2(0, texel), dx, dy).r) - depth;
+#if TERRAIN_DETAIL
+        float near = 1 - smoothstep(.15, .6, footprint);
+        depth = saturate(depth * (1 + near * (TerrainNoise(p / .45).x * .35 + TerrainNoise(p / .17 + 3.7).y * .25)));
+#endif
+        // Pressed snow turns grey first.
+        ground.Color *= lerp(1, float3(.62, .65, .70), smoothstep(.02, .4, depth));
+        ground.Color = lerp(ground.Color, float3(.115, .088, .064), smoothstep(.32, .72, depth) * .86);
+        ground.Normal = normalize(ground.Normal + float3(slope.x, 0, slope.y) * 1.6);
+        ground.Roughness = lerp(ground.Roughness, .72, depth);
+        ground.Occlusion *= 1 - .25 * depth;
+    }
 }

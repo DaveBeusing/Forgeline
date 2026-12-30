@@ -577,7 +577,7 @@ The order of the targets is data of the weapon (`WeaponDefinition.PreferredTarge
 
 Four soldiers in heavy armour take what riflemen only hold: houses, trenches and fortified lines. The Barracks train them after Mechanized Systems for 42 Steel, 9 Electronics, 5 Fuel and 48 Ammunition, which is 1.6 times the raw materials of a rifle squad.
 
-![An assault squad with its charges in front of a field defence](evidence/assault-squad/charge.jpg)
+![Two assault squads throw grenades over a wall at the riflemen behind it](evidence/assault-squad/grenades.jpg)
 
 | | Value |
 | --- | --- |
