@@ -18,9 +18,11 @@ public readonly record struct UiMotionView(float Reveal, float Focus, float Resu
 /// <summary>Bounded decoration only. Callers supply monotonic presentation time, never simulation time.</summary>
 public sealed class UiMotionTimeline
 {
+    /// <summary>No motion of the interface takes longer, so it reacts like a device.</summary>
+    public static readonly TimeSpan Longest = TimeSpan.FromMilliseconds(150);
     public static readonly TimeSpan RevealDuration = TimeSpan.FromMilliseconds(140);
     public static readonly TimeSpan FocusDuration = TimeSpan.FromMilliseconds(80);
-    public static readonly TimeSpan ResultDuration = TimeSpan.FromMilliseconds(220);
+    public static readonly TimeSpan ResultDuration = Longest;
     private TimeSpan _last, _reveal, _focus, _result;
     private bool _initialized, _hasResult;
 

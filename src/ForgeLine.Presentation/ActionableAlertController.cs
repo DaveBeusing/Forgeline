@@ -62,8 +62,7 @@ public sealed class ActionableAlertController
     public NotificationExpansion Expansion => _expansion with
     {
         Unacknowledged = _unacknowledged,
-        Progress = UiMotionTimeline.SmoothStep(TimeSpan.FromMilliseconds(_expansionPosition * 200),
-            TimeSpan.FromMilliseconds(200))
+        Progress = UiMotionTimeline.SmoothStep(_expansionPosition * UiMotionTimeline.Longest, UiMotionTimeline.Longest)
     };
     /// <summary>An acknowledged warning that still holds asks for attention again after this time.</summary>
     public static readonly TimeSpan RepeatAfter = TimeSpan.FromSeconds(60);
@@ -116,7 +115,7 @@ public sealed class ActionableAlertController
         bool settleDetails = !animateDetails || changed || !double.IsFinite(seconds) ||
             seconds > .25;
         _expansionPosition = settleDetails ? requested : Math.Clamp(_expansionPosition +
-            (float)Math.Max(0, seconds) / .2f * (requested > _expansionPosition ? 1 : -1), 0, 1);
+            (float)(Math.Max(0, seconds) / UiMotionTimeline.Longest.TotalSeconds) * (requested > _expansionPosition ? 1 : -1), 0, 1);
         if (!_expansion.Open && _expansionPosition == 0) _expansion = default;
         var stack = _expansion.Open || _expansionPosition > 0
             ? ActionableAlertLayout.Resolve(snapshot, layout, dockExpanded, localFeedback, Expansion)

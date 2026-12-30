@@ -155,7 +155,8 @@ internal readonly record struct ClientRenderFrame(
     TacticalDisplaySettings TacticalDisplay = default,
     StatisticsOverlayPickerView StatisticsPicker = default,
     UnitHighlightView UnitHighlights = default,
-    SightPreviewSurface? SightPreview = null);
+    SightPreviewSurface? SightPreview = null,
+    EntityId AimedTarget = default);
 
 internal sealed partial class ClientRenderHost : IDisposable
 {
