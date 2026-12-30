@@ -68,7 +68,7 @@ internal sealed class ClientGeneratedMapStore(string root, string assetSha256, R
         try
         {
             return TerrainVisualProfileResolver.Resolve(map.TerrainVisual, world, environment,
-                TerrainInfrastructureMask.ForGeneratedMap(map), assets).WithBiome(BiomeLook.For(map.TerrainVisual.BiomeProfileId)).WithFields(map.Settlement);
+                TerrainInfrastructureMask.ForGeneratedMap(map), assets).WithBiome(BiomeLook.For(map.TerrainVisual.BiomeProfileId), assets).WithFields(map.Settlement);
         }
         catch (InvalidOperationException error)
         { throw new InvalidDataException("Generated map qualification failed: terrain material profile is unsupported for this map.", error); }
@@ -78,5 +78,5 @@ internal sealed class ClientGeneratedMapStore(string root, string assetSha256, R
         CreateDecorations(package, profile, package.CreateTerrain(), token);
 
     private static ChunkDecorationProvider CreateDecorations(GeneratedMapPackage package, TerrainPresentationProfile profile, TerrainWorld terrain, CancellationToken token) =>
-        new(new ChunkDecorationSnapshot([.. package.GenerateDecorations(token), .. profile.CreateSurroundingPlants(terrain, token)], package.Definition.Settlement, ground: terrain) { Autumn = profile.Biome.AutumnFoliage });
+        new(new ChunkDecorationSnapshot([.. package.GenerateDecorations(token), .. profile.CreateSurroundingPlants(terrain, token)], package.Definition.Settlement, ground: terrain) { Season = profile.Biome.Season });
 }

@@ -145,12 +145,16 @@ public sealed class PresentationSnapshot
     public LogisticsZoneSnapshot? DockingZones { get; init; }
 
     public SelectedUnitOrderSnapshot? SelectedOrders { get; init; }
+    /// <summary>Why the selected units do not fire.</summary>
+    public FireStatusSnapshot? FireStatus { get; init; }
 
     public SelectedSightSnapshot? SelectedSight { get; init; }
 
     /// <summary>Houses and rocks of the map that stop sight and shots. The same list until one of them changes.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public IReadOnlyList<SolidBox> MapObstacles { get; init; } = [];
+    /// <summary>Buildings that infantry can enter and the squads that are known to be inside.</summary>
+    public StrongholdSnapshot Strongholds { get; init; } = StrongholdSnapshot.Empty;
 
     public VfxPresentationMetrics VfxMetrics { get; }
 

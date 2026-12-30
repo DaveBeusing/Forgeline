@@ -34,6 +34,7 @@ def attic_windows(m, x0, z0, x1, z1, y, rise, style):
         face.block(a - .09, b + .09, low - .09, high + .09, 0, .06, f'{style}.trim')
         face.rect(a, b, low, high, .065, f'{style}.window', details.WIDE if details.is_wide(style) else details.NARROW)
         face.block(half - .03, half + .03, low, high, .065, .1, f'{style}.trim', 'flr')
+        details.note(face, a, b, low)
     return f'{style}.plain'
 
 
@@ -43,6 +44,7 @@ def dormer(m, x, y, z, style, cell):
     face = Facade(m, (x - .8, z), (x + .8, z))
     a, b, low, high = face.framed(0, 1.6, y, 1.3, f'{style}.window', (.2, .16, .8, .84))
     face.recess(a, b, low, high, .12, f'{style}.trim')
+    details.note(face, a, b, low)
     face.rect(a, b, low, high, -.12, f'{style}.window', details.WIDE if details.is_wide(style) else details.NARROW)
     face.block(a - .08, b + .08, low - .07, low, 0, .1, f'{style}.trim', 'flrt')
     for (s, t), at in ((((z, z - 1.8)), x + .8), (((z - 1.8, z)), x - .8)):
@@ -187,6 +189,7 @@ def glass_front(m, a, b, y, h, cell):
         face.block(s, s + .14, y, top, 0, .1, 'metal', 'flr')
         face.recess(s + .14, t, y + .02, top, .22, 'metal')
         face.rect(s + .14, t, y + .02, top, -.22, cell)
+        details.note(face, s + .14, t, y + .02)
         if cell == 'glass_wall':
             face.block(s + width / 2 + .03, s + width / 2 + .11, y, top, -.22, -.12, 'metal', 'flr')
             if m.extra.random() < .16:

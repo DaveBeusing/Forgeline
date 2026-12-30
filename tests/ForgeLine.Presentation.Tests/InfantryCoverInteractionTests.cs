@@ -46,6 +46,31 @@ public sealed class InfantryCoverInteractionTests
     }
 
     [Fact]
+    public void TheOrderLineOfAnAdvancingSquadShowsItsNextCover()
+    {
+        using MatchRuntime match = WorldHoverExtractionTests.CreateScenario();
+        EntityRegistry entities = match.Simulation.Entities;
+        // Two squads share a route from the start. A single one gets it when it meets an enemy.
+        EntityId squad = match.GetBase(new PlayerId(1)).StartingUnits.First(entities.HasComponent<SuppressionProfile>);
+        EntityId[] squads = [squad, match.UnitFactory.Create(match.Services.UnitDefinitions[UnitIds.RifleSquad], entities.GetComponent<WorldTransform>(squad).Position + new Vector3(0, 0, 6), new(1))];
+        var interaction = new PresentationInteractionState();
+        interaction.SetSelection([squad]);
+        PresentationSnapshotBuffer buffer = WorldHoverExtractionTests.Observe(match, interaction);
+        Vector3 start = entities.GetComponent<WorldTransform>(squad).Position, spot = start + new Vector3(8, 0, 0), end = start + new Vector3(60, 0, 0);
+        entities.AddComponent(squad, new AdvanceStyle(AdvanceBehaviour.Careful));
+        match.Simulation.SubmitCommand(new AttackMoveCommand(new(1), squads, end, match.Simulation.CurrentTick), match.Simulation.CurrentTick.Next());
+        match.Simulation.RunTicks(10, TestContext.Current.CancellationToken);
+        SimulationTick now = match.Simulation.CurrentTick;
+        entities.AddComponent(squad, new CoverAdvance(spot, start, CoverAdvanceStatus.Running, now, now, end, 0, now, now));
+        match.Simulation.AdvanceOneTick();
+        Assert.True(buffer.TryReadLatest(out PresentationSnapshot snapshot));
+        SelectedUnitOrderView order = Assert.Single(snapshot.SelectedOrders!.Orders.ToArray());
+        Assert.Equal(spot, order.Stage);
+        Assert.True(order.HasTarget);
+        Assert.Equal("ATTACK MOVE — RUNNING TO COVER / CAREFUL", order.Status);
+    }
+
+    [Fact]
     public void DrawnPostureFollowsCoverAndSuppression()
     {
         using MatchRuntime match = WorldHoverExtractionTests.CreateScenario();
@@ -80,6 +105,9 @@ public sealed class InfantryCoverInteractionTests
     [Theory]
     [InlineData(12, PlayerActionRequestKind.UseCover)]
     [InlineData(13, PlayerActionRequestKind.StayInPlace)]
+    [InlineData(17, PlayerActionRequestKind.AdvanceFast)]
+    [InlineData(18, PlayerActionRequestKind.AdvanceBalanced)]
+    [InlineData(19, PlayerActionRequestKind.AdvanceCareful)]
     public void OnlyInfantryOffersTheSetting(int item, PlayerActionRequestKind kind)
     {
         using MatchRuntime match = WorldHoverExtractionTests.CreateScenario();
@@ -100,7 +128,9 @@ public sealed class InfantryCoverInteractionTests
         PlayerActionSnapshot mixed = Select(squad, vehicle);
         Assert.Equal(1, mixed.Tactical!.EligibleCount(item));
         Assert.True(PlayerActionDockHudModel.ResolveItemState(PlayerActionPanelMode.Tactical, item, mixed).CanActivate);
-        Assert.Equal(kind, PlayerActionRequest.SetCoverUse([squad], kind == PlayerActionRequestKind.UseCover).Kind);
+        PlayerActionRequest request = item < 17 ? PlayerActionRequest.SetCoverUse([squad], kind == PlayerActionRequestKind.UseCover)
+            : PlayerActionRequest.SetAdvance([squad], item switch { 17 => AdvanceBehaviour.Fast, 18 => AdvanceBehaviour.Balanced, _ => AdvanceBehaviour.Careful });
+        Assert.Equal(kind, request.Kind);
 
         PlayerActionDockItemState state = PlayerActionDockHudModel.ResolveItemState(PlayerActionPanelMode.Tactical, item, Select(vehicle));
         Assert.False(state.CanActivate);

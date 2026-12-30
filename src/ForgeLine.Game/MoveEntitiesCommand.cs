@@ -119,8 +119,15 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
 
             ClearFormationMembership(context, entity);
             MoveShapeState.Clear(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<GarrisonOrder>(context, entity);
 
-            if (IsMovementCapable(context, entity))
+            if (Shape?.Enter is { } building && GarrisonRules.CanEnter(context.Entities, entity))
+            {
+                // GarrisonSystem knows the door and sends the squad there in this tick.
+                TacticalCommandUtilities.ClearMovementIntent(context, entity);
+                context.Entities.AddComponent(entity, new GarrisonOrder(building, Issuer, SubmittedAtTick, default, default) { Assault = Shape is { Assault: true } });
+            }
+            else if (IsMovementCapable(context, entity))
             {
                 if (formationTargetSet.Add(entity))
                 {
@@ -148,7 +155,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         if (formationTargets.Count >= 2)
         {
             CreatedMovementGroup =
-                CreateMovementGroup(context, formationTargets, destination);
+                CreateMovementGroup(context, formationTargets, destination, Issuer, Formation, SubmittedAtTick);
             if (facing is { } heading)
             {
                 float width = Shape!.Value.WidthMeters;
@@ -259,19 +266,22 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         }
     }
 
-    private EntityId CreateMovementGroup(
+    internal static EntityId CreateMovementGroup(
         SimulationContext context,
         List<EntityId> formationTargets,
-        Vector3 destination)
+        Vector3 destination,
+        PlayerId issuer,
+        FormationTemplate formation,
+        SimulationTick submittedAt)
     {
         EntityId group = context.Entities.CreateEntity();
         context.Entities.AddComponent(
             group,
             new MovementGroupOrder(
-                Issuer,
+                issuer,
                 destination,
-                Formation,
-                SubmittedAtTick,
+                formation,
+                submittedAt,
                 context.Tick));
         context.Entities.AddComponent(
             group,

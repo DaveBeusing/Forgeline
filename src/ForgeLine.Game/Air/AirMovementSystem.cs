@@ -24,6 +24,8 @@ public sealed class AirMovementSystem : ISimulationSystem
     private const float LayerMargin = 1.25f;
     private const float PushSeconds = 2.5f;
     private const float ArrivalMeters = 1.0f;
+    private const double DamagedHealth = 1.0 / 3.0;
+    private const float DamagedPace = 0.7f;
     private const float ReserveFactor = 1.3f;
     private const float ReserveSeconds = 15.0f;
     private const float GoldenAngle = 2.399963f;
@@ -86,7 +88,10 @@ public sealed class AirMovementSystem : ISimulationSystem
             return;
         }
 
-        bool returning = NeedsReturn(context, entity, movement, state, position, fuelSeconds, out Vector3 home);
+        float fastest = movement.MaximumSpeed;
+        if (context.Entities.TryGetComponent(entity, out HealthState health) && health.Fraction <= DamagedHealth)
+            fastest = MathF.Max(fastest * DamagedPace, movement.MinimumSpeed);
+        bool returning = NeedsReturn(context, entity, movement, state, position, fastest, fuelSeconds, out Vector3 home);
         if (returning && (!hasOrder || state.Status != FlightStatus.Returning || order.WorldTarget != home))
         {
             hasOrder = OrderHome(context, entity, movement, position, home, state.Status == FlightStatus.Returning, out order);
@@ -102,10 +107,10 @@ public sealed class AirMovementSystem : ISimulationSystem
         bool moves = hasOrder && mayMove;
         if (hasOrder && !mayMove && state.Status != FlightStatus.Holding) state = state with { HoldPoint = position };
         Vector3 target = KeepInside(moves ? order.WorldTarget : state.HoldPoint, movement);
-        float pace = movement.MaximumSpeed;
+        float pace = fastest;
         if (moves && !returning && context.Entities.TryGetComponent(entity, out FlightPace group))
         {
-            pace = Math.Clamp(group.MetersPerSecond, MathF.Max(movement.MinimumSpeed, 0.1f), movement.MaximumSpeed);
+            pace = Math.Clamp(group.MetersPerSecond, MathF.Max(movement.MinimumSpeed, 0.1f), fastest);
         }
 
         float heading = state.HeadingRadians;
@@ -197,14 +202,14 @@ public sealed class AirMovementSystem : ISimulationSystem
     }
 
     private bool NeedsReturn(SimulationContext context, EntityId entity, in AirMovement movement, in AirMovementState state,
-        Vector3 position, double fuelSeconds, out Vector3 home)
+        Vector3 position, float pace, double fuelSeconds, out Vector3 home)
     {
         home = default;
         if (!double.IsFinite(fuelSeconds) || !context.Entities.TryGetComponent(entity, out AirHome station)) return false;
         home = KeepInside(station.Position, movement);
         // The turn and the first acceleration cost time as well.
         float turn = MathF.PI / movement.TurnRateRadiansPerSecond + movement.MaximumSpeed / movement.Acceleration;
-        double needed = Vector2.Distance(Horizontal(position), Horizontal(home)) / movement.MaximumSpeed * ReserveFactor +
+        double needed = Vector2.Distance(Horizontal(position), Horizontal(home)) / pace * ReserveFactor +
             turn + ReserveSeconds;
         return fuelSeconds <= (state.Status == FlightStatus.Returning ? needed * 2.0 : needed);
     }

@@ -45,7 +45,10 @@ public enum PlayerActionRequestKind : byte
     SubmitSuppressArea = 35,
     UseCover = 36,
     StayInPlace = 37,
-    LaunchSmoke = 38
+    LaunchSmoke = 38,
+    AdvanceBalanced = 39,
+    AdvanceFast = 40,
+    AdvanceCareful = 41
 }
 
 public readonly record struct PlayerActionRequest(
@@ -371,6 +374,14 @@ public readonly record struct PlayerActionRequest(
 
     public static PlayerActionRequest SetCoverUse(IReadOnlyList<EntityId> entities, bool useCover) =>
         CreateTactical(useCover ? PlayerActionRequestKind.UseCover : PlayerActionRequestKind.StayInPlace, entities);
+
+    public static PlayerActionRequest SetAdvance(IReadOnlyList<EntityId> entities, AdvanceBehaviour behaviour) =>
+        CreateTactical(behaviour switch
+        {
+            AdvanceBehaviour.Fast => PlayerActionRequestKind.AdvanceFast,
+            AdvanceBehaviour.Careful => PlayerActionRequestKind.AdvanceCareful,
+            _ => PlayerActionRequestKind.AdvanceBalanced
+        }, entities);
 
     public static PlayerActionRequest BeginSuppressAreaTargeting(
         IReadOnlyList<EntityId> entities) =>

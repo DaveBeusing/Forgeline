@@ -133,6 +133,7 @@ public sealed class TacticalOrderPreparationSystem : ISimulationSystem
                         entity,
                         enabled: true);
                     bool attackMoveCanMove =
+                        CoverAdvanceSystem.KeepsMoving(context.Entities, entity) ||
                         !context.Entities.TryGetComponent(
                             entity,
                             out TacticalCombatState attackMoveState) ||
@@ -883,10 +884,12 @@ public sealed class TacticalCombatSystem : ISimulationSystem
             if (distanceFromAdvance <= leashSquared ||
                 order.PursuitLeashMeters <= 0.0f)
             {
+                // A squad on its way to the next cover does not stop in the open.
+                bool runs = CoverAdvanceSystem.KeepsMoving(context.Entities, entity);
                 SetMovementAllowed(
                     context,
                     entity,
-                    allowed: false);
+                    allowed: runs);
                 SetTacticalState(
                     context,
                     entity,
@@ -894,7 +897,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                     target,
                     targetPosition,
                     hasTargetPosition: true,
-                    movementPaused: true);
+                    movementPaused: !runs);
                 return;
             }
 
@@ -1319,7 +1322,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 !_targetAvailability.IsTargetAvailable(
                     member,
                     candidate.Entity) ||
-                !weapon.Effectiveness.CanEngage(
+                !GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, candidate.Entity,
                     candidate.TargetClass) ||
                 !firePolicy.Permits(
                     candidate.Entity) ||
@@ -1427,8 +1430,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 _weapons.GetRequired(
                     weaponState.WeaponId);
 
-            if (!weapon.Effectiveness.CanEngage(
-                    resolvedTargetable.Class))
+            if (!GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, target, resolvedTargetable.Class))
             {
                 return false;
             }
