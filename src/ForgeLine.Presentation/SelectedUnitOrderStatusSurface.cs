@@ -9,6 +9,7 @@ internal sealed class SelectedUnitOrderStatusSurface : IGameplayHudSurface
     private readonly UiTextBatch _text;
     public void ConfigureDisplay(TacticalDisplaySettings settings) => _text.HighContrast = settings.HighContrast;
     private bool _disposed;
+    private string _source = "", _summary = "";
     /// <summary>The longest reason of a large group fits in one line.</summary>
     internal const float ReasonWidth = 560;
 
@@ -56,12 +57,15 @@ internal sealed class SelectedUnitOrderStatusSurface : IGameplayHudSurface
             MathF.Max(context.Layout.TopStatusBar.Bottom + 4 * scale,
                 context.Layout.SafeArea.Bottom - 40 * scale));
 
+        // The read model joins the order and its state with a dash.
+        if (_source != orders.Summary) { _source = orders.Summary; _summary = HudText.Say(_source.Replace(" — ", " / ", StringComparison.Ordinal)); }
+        string summary = _summary;
         const float textSize = 13;
         float size = textSize * Math.Clamp(scale, 0.7f, 2.0f);
-        _text.Add(orders.Summary, x + scale, y + scale, size,
+        _text.Add(summary, x + scale, y + scale, size,
             new Vector4(0, 0, 0, 0.82f),
             context.Graphics.Width, context.Graphics.Height, width, bold: true);
-        _text.Add(orders.Summary, x, y, size,
+        _text.Add(summary, x, y, size,
             RtsSelectionVisualStyle.Selected with { W = 0.93f },
             context.Graphics.Width, context.Graphics.Height, width, bold: true);
         string obstacle = context.Snapshot.FireStatus is { } fire && fire.Tick == context.Snapshot.Tick ? fire.Summary : "";
