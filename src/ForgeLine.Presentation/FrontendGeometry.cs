@@ -29,6 +29,15 @@ public readonly record struct FrontendGeometry
     public FrontendRegion Feedback { get; init; }
     public FrontendRegion Decorative { get; init; }
     public FrontendRegion MenuArtwork { get; init; }
+    /// <summary>The square for the picture of a map beside the rows, with room for two lines of explanation below. Empty if the window is too narrow.</summary>
+    public FrontendRegion MapPreview
+    {
+        get
+        {
+            float side = MathF.Floor(MathF.Min(Decorative.Width, PrimaryAction.Bottom - Title.Y - 56 * Scale));
+            return side < 140 ? default : new(Decorative.X, Title.Y, side, side);
+        }
+    }
     public float MenuStride { get; init; }
     public float DetailStride { get; init; }
     public bool Controls { get; init; }
@@ -69,6 +78,16 @@ public readonly record struct FrontendGeometry
     }
     public FrontendRegion Decrease(int index) { var r = DetailRow(index); return r.Width > 0 ? Rect(r.Right - 106 * Scale, r.Y + (r.Height - 36 * Scale) * .5f, 46 * Scale, 36 * Scale, true) : default; }
     public FrontendRegion Increase(int index) { var r = DetailRow(index); return r.Width > 0 ? Rect(r.Right - 54 * Scale, r.Y + (r.Height - 36 * Scale) * .5f, 46 * Scale, 36 * Scale, true) : default; }
+
+    /// <summary>Square beside the logo and above the settings. Nothing else is drawn there in any layout.</summary>
+    public FrontendRegion HdrCalibration
+    {
+        get
+        {
+            float top = SafeArea.Y + 16 * Scale, size = MathF.Min(230 * Scale, Title.Y - 16 * Scale - top);
+            return IsEmpty || size <= 0 ? default : Rect(Details.Right - size, top, size, size);
+        }
+    }
 
     public static FrontendGeometry Resolve(float width, float height, float userScale = 1, float dpi = 96, bool controls = false)
     {

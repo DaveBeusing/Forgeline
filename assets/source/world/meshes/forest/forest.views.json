@@ -5,7 +5,9 @@
   "columns": 4,
   "materials": [
     "material.world.forest.summer",
-    "material.world.forest.autumn"
+    "material.world.forest.autumn",
+    "material.world.autumn.forest",
+    "material.world.winter.forest"
   ],
   "meshes": [
     "mesh.world.forest.oak_a_lod1",
@@ -31,6 +33,13 @@
     "mesh.world.forest.elder_lod1",
     "mesh.world.forest.juniper_lod1",
     "mesh.world.forest.dead_a_lod1",
-    "mesh.world.forest.dead_b_lod1"
+    "mesh.world.forest.dead_b_lod1",
+    "mesh.world.forest.palm_a_lod1",
+    "mesh.world.forest.palm_b_lod1",
+    "mesh.world.forest.palm_c_lod1",
+    "mesh.world.forest.acacia_a_lod1",
+    "mesh.world.forest.acacia_b_lod1",
+    "mesh.world.forest.thorn_a_lod1",
+    "mesh.world.forest.thorn_b_lod1"
   ]
 }

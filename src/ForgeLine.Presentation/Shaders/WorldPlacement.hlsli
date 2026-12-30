@@ -36,6 +36,13 @@ Placement Place(float3 position, float4 q, float3 scale)
     return result;
 }
 
+// The last four numbers of an instance. Marks hold team, damage and the share of the height above the foot, see
+// SimpleInstanceRenderer.PackedFoot. The height of the object is only told where that share is not zero.
+uint4 LightOf(uint marks, float height, uint unitLight)
+{
+    return uint4(asuint(float(marks)), 0, marks >= 512 ? asuint(height) : 0, unitLight);
+}
+
 Placement PlaceObject(uint slot)
 {
     uint address = slot * ObjectBytes;

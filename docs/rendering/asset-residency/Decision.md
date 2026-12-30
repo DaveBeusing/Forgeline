@@ -9,7 +9,7 @@ explicit development fallback remains available to legacy direct material caller
 
 CPU reads, integrity checks and typed payload decoding run in bounded startup steps (up to sixteen
 assets, 4 MiB and four milliseconds between assets), before the first rendered frame. One bounded
-asset may exceed a step; sealed containers above 16 MiB and total encoded payload above 320 MiB
+asset may exceed a step; sealed containers above 24 MiB and total encoded payload above 320 MiB
 are rejected. Startup drains required steps synchronously rather than blocking a frame on Task
 Wait/Result. There is no background GPU work or asynchronous result that can outlive its owner.
 Cancellation is checked at every publication boundary. No unsupported worker integration is claimed.
@@ -68,8 +68,8 @@ by the existing device implementation before CreateTexture returns; GPU consumpt
 its queue-ordered transfer and barrier. Required startup publication therefore does not issue one
 blocking fence wait per material texture. No backend queue, barrier or fence semantics are changed.
 
-The 224-MiB geometry/mip cap is per live device/catalog/profile store. With the explicit limit of
-two live generations, at most 448 MiB of that logical data can be pinned during reconstruction.
+The 256-MiB geometry/mip cap is per live device/catalog/profile store. With the explicit limit of
+two live generations, at most 512 MiB of that logical data can be pinned during reconstruction.
 Terrain chunks, transient frame buffers, render targets, native allocator padding and CPU decode
 storage are separately bounded/observed systems and are not silently included in that number.
 

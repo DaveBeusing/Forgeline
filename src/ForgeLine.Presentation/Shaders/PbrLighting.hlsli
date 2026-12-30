@@ -65,12 +65,49 @@ float3 LeafLight(float3 albedo,float3 n,float3 v,float3 l,float shadow) {
 }
 #endif
 
+#ifndef GROUND_SURFACE
+// Set by the material: uniforms stay free of snow and vehicles shake off a part of it.
+static float SnowShare = 1;
+static const float3 SnowColor = float3(.66,.70,.76);
+// Snow lies on what faces up. The relief of the material breaks its edge.
+void ApplySnow(float ground,float3 n,float ao,inout float3 albedo,inout float roughness,inout float metallic) {
+    float snow=SceneSnow(ground)*SnowShare*smoothstep(.42,.80,n.y-(1-ao)*.25);
+    albedo=lerp(albedo,SnowColor,snow);
+    roughness=lerp(roughness,.8,snow);
+    metallic*=1-snow;
+}
+// Only old houses and walls have moss. It starts in the joints and where the rain runs down.
+static float MossShare = 0;
+static const float3 MossColor = float3(.105,.130,.035);
+void ApplyMoss(float ground,float3 n,float ao,float3 p,inout float3 albedo,inout float roughness,inout float metallic) {
+    float moss=SceneMoss(ground)*MossShare;
+    [branch] if(moss<=0) return;
+    float2 side=float2(p.x+p.z,p.y*1.7), top=p.xz;
+    float2 at=n.y>.6?top:side;
+    float patches=.5+.25*(sin(at.x*.53+1.9*sin(at.y*.37+p.y*.2))+sin(at.y*.71+1.6*sin(at.x*.43+2)));
+    float cushions=.5+.25*(sin(at.x*5.3+1.7*sin(at.y*4.1))+sin(at.y*6.7+1.5*sin(at.x*5.9)));
+    float grown=smoothstep(.50,.86,patches+cushions*.22+(1-ao)*.55-(n.y>.25?.06:.24));
+    albedo=lerp(albedo*(1-.18*moss*smoothstep(.35,.7,patches)),MossColor*(.7+.6*cushions),grown*moss*.85);
+    roughness=lerp(roughness,.95,grown*moss);
+    metallic*=1-grown*moss;
+}
+#endif
+
 float3 ApplySceneLighting(float3 albedo,float3 worldNormal,float3 geometricNormal,float ao,float roughness,float metallic,
     float3 emissive,float4 light,float4 directionalAmbient,float4 ambientExposure,float2 groundTone,
     float3 worldPosition,float3 viewVector) {
     float3 n=PbrNormalize(worldNormal,float3(0,1,0));
     float3 v=PbrNormalize(viewVector,n), l=PbrNormalize(light.xyz,float3(0,1,0));
     albedo=saturate(albedo); metallic=saturate(metallic); roughness=saturate(roughness);
+#ifndef GROUND_SURFACE
+    [branch] if(groundTone.x>=2) {
+        ApplySnow(groundTone.x,n,saturate(ao),albedo,roughness,metallic);
+        ApplyMoss(groundTone.x,n,saturate(ao),worldPosition,albedo,roughness,metallic);
+    }
+#endif
+    float rain=SceneRain(groundTone.x)*saturate(n.y)*(1-metallic);
+    albedo*=1-.22*rain;
+    roughness=lerp(roughness,max(.22,roughness*.6),rain);
 #if WORLD_ENVIRONMENT
     float wet=WorldWetness*saturate(n.y)*(1-metallic);
     albedo*=1-.15*wet;

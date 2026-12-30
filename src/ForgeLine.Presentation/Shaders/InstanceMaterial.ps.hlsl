@@ -20,6 +20,11 @@ struct PixelInput
 #if !defined(FOLIAGE) && !defined(DECAL)
     nointerpolation float3 TeamColor : TEXCOORD9;
 #endif
+#ifdef FINE_SURFACES
+    float4 Local : TEXCOORD10;
+    float3 LocalNormal : TEXCOORD11;
+    nointerpolation float4 Dust : TEXCOORD12;
+#endif
 };
 
 float3 BuildFallbackTangent(float3 normal)
@@ -36,6 +41,9 @@ float3 BuildFallbackTangent(float3 normal)
 
 #include "FoliageCoverage.hlsli"
 #include "LevelFade.hlsli"
+#ifdef FINE_SURFACES
+#include "FineSurface.hlsli"
+#endif
 
 float4 PSMain(PixelInput input) : SV_Target0
 {
@@ -49,12 +57,13 @@ float4 PSMain(PixelInput input) : SV_Target0
             uv);
 #if !defined(FOLIAGE) && !defined(DECAL)
     // On uniforms the alpha is the share of the own color. The rest is cloth in the color of the team.
-    baseColor.rgb *= lerp(1, input.TeamColor, material.TeamColor * (1 - baseColor.a));
+    float team = TeamShare(material);
+    baseColor.rgb *= lerp(1, input.TeamColor, team * (1 - baseColor.a));
     // From far away an armband is less than a pixel wide, so the whole figure leans towards the color of the team.
     static const float TeamTintStart = 50, TeamTintEnd = 110, TeamTintShare = 0.12f;
     baseColor.rgb = lerp(baseColor.rgb, input.TeamColor * 0.7f,
-        material.TeamColor * TeamTintShare * smoothstep(TeamTintStart, TeamTintEnd, length(input.WorldView)));
-    baseColor.a = max(baseColor.a, material.TeamColor);
+        team * TeamTintShare * smoothstep(TeamTintStart, TeamTintEnd, length(input.WorldView)));
+    baseColor.a = max(baseColor.a, team);
 #endif
 #ifdef DECAL
     clip(baseColor.a * input.Color.a - 0.004f);
@@ -70,10 +79,12 @@ float4 PSMain(PixelInput input) : SV_Target0
     clip(baseColor.a * levelOpacity - coverageThreshold);
 #endif
 #endif
-    float3 tangentNormal =
+    float4 relief =
         VARYING_TEXTURE(material.Normal).Sample(
             WorldMaterialSampler,
-            uv).xyz *
+            uv);
+    float3 tangentNormal =
+        relief.xyz *
         2.0f -
         1.0f;
     float3 orm =
@@ -127,6 +138,7 @@ float4 PSMain(PixelInput input) : SV_Target0
         saturate(
             orm.g *
             material.Roughness);
+    roughness = PbrSpreadRoughness(roughness, relief.a);
     float metallic =
         saturate(
             orm.b *
@@ -136,18 +148,35 @@ float4 PSMain(PixelInput input) : SV_Target0
     LeafShare = orm.b;
     metallic = 0;
 #endif
+    float3 albedo = baseColor.rgb * input.Color.rgb;
+#ifdef FINE_SURFACES
+    FineSurface fine = { albedo, worldNormal, roughness, metallic };
+    fine = AddFineSurface(fine, material.Look & 0x7FFFFFFF, uv, input.Local.xyz, input.LocalNormal, input.Local.w, input.Dust,
+        ambientOcclusion, length(input.WorldView), input.WorldPosition);
+    albedo = fine.Color; worldNormal = fine.Normal; roughness = fine.Roughness; metallic = fine.Metallic;
+#endif
     // Extra sky light that sets units apart from the ground, strongest along their upper outline.
     // Slightly warm, because the sky at dusk and night colors the ground blue.
     // Zero for everything else, and for all when the player turns it off.
     float rim = 1.0f - saturate(dot(worldNormal, PbrNormalize(input.WorldView, worldNormal)));
+    // Things that belong to the map carry a trace of light that only marks them, see ScenerySelection.cs.hlsl.
+    bool old = input.UnitLight > 0 && input.UnitLight < .00075;
     float3 unitLight =
-        input.UnitLight * dot(input.SceneAmbientExposure.rgb, float3(0.2126f, 0.7152f, 0.0722f)) * float3(1.15f, 1.0f, 0.75f) *
+        (old ? 0 : input.UnitLight) * dot(input.SceneAmbientExposure.rgb, float3(0.2126f, 0.7152f, 0.0722f)) * float3(1.15f, 1.0f, 0.75f) *
         (0.2f * (0.25f + baseColor.rgb) * (0.35f + 0.65f * saturate(worldNormal.y)) +
             3.0f * rim * rim * rim * saturate(worldNormal.y + 0.5f));
+#ifdef DECAL
+    SnowShare = .35;
+#elif defined(FOLIAGE)
+    // The pictures of the plants show their snow already.
+    SnowShare = .35;
+#else
+    SnowShare = (1 - TeamShare(material)) * (input.UnitLight > 0 && !old ? .55 : 1);
+    MossShare = old ? 1 : 0;
+#endif
     float3 color =
         ApplySceneLighting(
-            baseColor.rgb *
-            input.Color.rgb,
+            albedo,
             worldNormal,
             normal,
             ambientOcclusion,

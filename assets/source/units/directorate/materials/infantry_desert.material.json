@@ -14,5 +14,23 @@
   "uvScale": [
     1,
     1
+  ],
+  "fineSurfaces": [
+    "fffffffffffff---",
+    "fffffffffffff---",
+    "fffffffffffff---",
+    "fffffffffffff---",
+    "fffffffffffff-ff",
+    "ffffffffffffffff",
+    "ffffffffffffffff",
+    "ffffffffffff----",
+    "ffffffffffffff--",
+    "ffffffffffmmmrrr",
+    "ffffffrrrrmmmrrr",
+    "ffffffrrrrpppppp",
+    "rrrmmmrrrrpppppp",
+    "wwwmmm----------",
+    "----------------",
+    "----------------"
   ]
 }

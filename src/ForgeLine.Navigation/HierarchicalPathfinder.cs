@@ -34,6 +34,17 @@ public sealed class HierarchicalPathfinder
         Vector3 start,
         Vector3 destination,
         in NavigationCapabilities capabilities,
+        bool projectBlockedEndpoints = false) =>
+        FindPath(Prepare(start, destination, capabilities, projectBlockedEndpoints));
+
+    /// <summary>
+    /// Does the part of a search that depends on the searches before it. A match prepares its searches one after the
+    /// other and only then hands them to workers, so that the result is the same with any number of workers.
+    /// </summary>
+    public NavigationPathPreparation Prepare(
+        Vector3 start,
+        Vector3 destination,
+        in NavigationCapabilities capabilities,
         bool projectBlockedEndpoints = false)
     {
         NavigationWorld world = World;
@@ -46,18 +57,14 @@ public sealed class HierarchicalPathfinder
                 start,
                 out NavigationCellCoordinate startCell))
         {
-            return Failure(
-                world.Version,
-                NavigationFailureReason.StartOutsideWorld);
+            return new(world.Version, NavigationFailureReason.StartOutsideWorld);
         }
 
         if (!grid.TryWorldToCell(
                 destination,
                 out NavigationCellCoordinate destinationCell))
         {
-            return Failure(
-                world.Version,
-                NavigationFailureReason.DestinationOutsideWorld);
+            return new(world.Version, NavigationFailureReason.DestinationOutsideWorld);
         }
 
         if (!grid.IsTraversable(startCell, capabilities))
@@ -65,7 +72,7 @@ public sealed class HierarchicalPathfinder
             if (!projectBlockedEndpoints ||
                 !TryProjectEndpoint(grid, start, capabilities, out startCell, out _))
             {
-                return Failure(world.Version, NavigationFailureReason.StartBlocked);
+                return new(world.Version, NavigationFailureReason.StartBlocked);
             }
 
             projectedStart = true;
@@ -76,7 +83,7 @@ public sealed class HierarchicalPathfinder
             if (!projectBlockedEndpoints ||
                 !TryProjectEndpoint(grid, destination, capabilities, out destinationCell, out openEnd))
             {
-                return Failure(world.Version, NavigationFailureReason.DestinationBlocked);
+                return new(world.Version, NavigationFailureReason.DestinationBlocked);
             }
 
             destination = grid.GetCellCenter(destinationCell);
@@ -94,13 +101,29 @@ public sealed class HierarchicalPathfinder
             world.Version,
             capabilities,
             startSector,
-            destinationSector);
+            destinationSector,
+            world.SectorSettings.SplitSectors ? world.GetRegionGraph(capabilities).RegionOf(grid, startCell) : -1,
+            world.SectorSettings.SplitSectors ? world.GetRegionGraph(capabilities).RegionOf(grid, destinationCell) : -1);
 
         bool cacheHit = true;
         if (!_highLevelCache.TryGetValue(cacheKey, out var cached))
         {
-            cached = GetOrCreateHighLevelRoute(graph, cacheKey, out cacheHit);
+            cached = GetOrCreateHighLevelRoute(world, graph, cacheKey, out cacheHit);
         }
+
+        return new(world, graph, capabilities, start, requestedDestination, destination, lastSteps,
+            startCell, destinationCell, projectedStart, cached, cacheHit);
+    }
+
+    /// <summary>Finishes a prepared search. Any thread may call this.</summary>
+    public NavigationSearchResult FindPath(in NavigationPathPreparation prepared)
+    {
+        if (prepared.Route is not { } cached) return Failure(prepared.Version, prepared.Failure);
+        NavigationWorld world = prepared.World!;
+        NavigationGrid grid = world.Grid;
+        NavigationSectorGraph graph = prepared.Graph!;
+        NavigationCapabilities capabilities = prepared.Capabilities;
+        NavigationCellCoordinate startCell = prepared.StartCell, destinationCell = prepared.DestinationCell;
 
         HighLevelRouteCacheEntry highLevel = cached.Value;
 
@@ -162,27 +185,27 @@ public sealed class HierarchicalPathfinder
             CreateWaypoints(
                 grid,
                 local.Cells,
-                destination);
-        if (projectedStart && waypoints[0] != grid.GetCellCenter(startCell))
+                prepared.Destination);
+        if (prepared.ProjectedStart && waypoints[0] != grid.GetCellCenter(startCell))
         {
             waypoints = [grid.GetCellCenter(startCell), .. waypoints];
         }
-        if (lastSteps is { } end)
-            waypoints = local.Cells.Length <= 1 && grid.IsOpenLine(start, end, capabilities.MovementClass != NavigationMovementClass.Infantry) ? [end] : [.. waypoints, end];
+        if (prepared.LastSteps is { } end)
+            waypoints = local.Cells.Length <= 1 && grid.IsOpenLine(prepared.Start, end, capabilities.MovementClass != NavigationMovementClass.Infantry) ? [end] : [.. waypoints, end];
         float length =
-            CalculateRouteLength(start, waypoints);
+            CalculateRouteLength(prepared.Start, waypoints);
 
         var diagnostics = new NavigationPathDiagnostics(
             highLevel.Route.ExpandedNodeCount,
             localExpanded,
             local.Cells.Length,
             length,
-            cacheHit);
+            prepared.RouteKnown);
 
         var path = new NavigationPath(
             world.Version,
             capabilities.MovementClass,
-            requestedDestination,
+            prepared.RequestedDestination,
             highLevel.Route.Sectors.ToArray(),
             highLevel.Route.Portals.ToArray(),
             local.Cells,
@@ -196,6 +219,7 @@ public sealed class HierarchicalPathfinder
     }
 
     private Lazy<HighLevelRouteCacheEntry> GetOrCreateHighLevelRoute(
+        NavigationWorld world,
         NavigationSectorGraph graph,
         HighLevelRouteCacheKey key,
         out bool cacheHit)
@@ -203,7 +227,7 @@ public sealed class HierarchicalPathfinder
         // Keep closure creation on the miss path. Concurrent misses still
         // publish one lazy entry and evaluate its graph search only once.
         var candidate = new Lazy<HighLevelRouteCacheEntry>(
-            () => CreateHighLevelRouteEntry(graph, key),
+            () => CreateHighLevelRouteEntry(world, graph, key),
             LazyThreadSafetyMode.ExecutionAndPublication);
         Lazy<HighLevelRouteCacheEntry> cached =
             _highLevelCache.GetOrAdd(key, candidate);
@@ -311,15 +335,17 @@ public sealed class HierarchicalPathfinder
     }
 
     private static HighLevelRouteCacheEntry CreateHighLevelRouteEntry(
+        NavigationWorld world,
         NavigationSectorGraph graph,
         HighLevelRouteCacheKey key)
     {
-        bool found =
-            HighLevelRouteSearch.TryFindRoute(
+        bool found = key.StartRegion >= 0
+            ? world.GetRegionGraph(key.Capabilities).TryFindRoute(world.Grid, key.StartRegion, key.DestinationRegion, out HighLevelRoute route)
+            : HighLevelRouteSearch.TryFindRoute(
                 graph,
                 key.Start,
                 key.Destination,
-                out HighLevelRoute route);
+                out route);
 
         return new HighLevelRouteCacheEntry(
             found,
@@ -340,9 +366,11 @@ public sealed class HierarchicalPathfinder
         NavigationVersion Version,
         NavigationCapabilities Capabilities,
         NavigationSectorCoordinate Start,
-        NavigationSectorCoordinate Destination);
+        NavigationSectorCoordinate Destination,
+        int StartRegion,
+        int DestinationRegion);
 
-    private readonly record struct HighLevelRouteCacheEntry(
+    internal readonly record struct HighLevelRouteCacheEntry(
         bool Found,
         HighLevelRoute? Route);
 }

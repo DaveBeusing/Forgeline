@@ -18,7 +18,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     private const int MatrixRootConstantCount = 16;
     private const int RootConstantCount =
         MatrixRootConstantCount +
-        SceneLightingSettings.ShaderConstantCount + 5;
+        SceneLightingSettings.ShaderConstantCount + 6;
     private const int FallbackVertexStride = 48;
     private const int InstanceStride = 112;
     private const int MinimumInstanceCapacity = 64;
@@ -40,6 +40,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     private readonly SceneLightingSettings _lighting;
     // The low sides of a flat road take the light of the ground. Lit by themselves they turn into a broken dark line.
     private const float GroundLit = -1;
+    /// <summary>Marks things of the map that moss may grow on. The shader never sees it as light.</summary>
+    private const float OldThing = .0005f;
     private readonly float _lodDiameterScale;
     private readonly bool _vegetationMotion;
     private readonly bool _clusterCulling;
@@ -89,7 +91,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
 
         _decorationCatalog = runtimeAssets;
         _decorationFactory = () => new SimpleInstanceRenderer(graphics, runtimeAssets, lighting, lodDiameterScale, textureDetail,
-            vegetationMotion, environment, vegetation, clusterCulling, workers: workers) { _decorationPass = true };
+            vegetationMotion, environment, vegetation, clusterCulling, workers: workers) { _decorationPass = true, Dust = Dust };
         _graphics = graphics;
         _workers = workers;
         _poses = new(graphics);
@@ -337,7 +339,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             TexturedRuntimeMeshInstances = LastShadowDiagnostics.TexturedRuntimeMeshInstances + LastDiagnostics.TexturedRuntimeMeshInstances,
             FallbackMeshInstances = LastShadowDiagnostics.FallbackMeshInstances + LastDiagnostics.FallbackMeshInstances
         };
-        if (world.CurrentSnapshot?.ChunkDecorations is not null && part != ShadowPart.Moving)
+        if (world.CurrentSnapshot?.ChunkDecorations is not null && part != ShadowPart.Moving && !(NearPlantShadows && frame.Cascade > 0))
             (_decorations ?? throw new InvalidOperationException("Prepare decoration before recording.")).RenderShadow(context, camera, world, frame,
                 Math.Max(0, maximumCasters - WorkMetrics.DrawnParts), Math.Max(0, maximumDraws - LastDiagnostics.DrawCalls), presentationSeconds);
         LastDiagnostics = prior;

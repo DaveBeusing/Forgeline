@@ -19,7 +19,8 @@ public enum PlayerAlertState : ushort
     CargoFleetShortage = 1 << 5,
     CommandCoreUnderAttack = 1 << 6,
     WorkCompleted = 1 << 7,
-    SectorEndangered = 1 << 8
+    SectorEndangered = 1 << 8,
+    AirAttack = 1 << 9
 }
 
 public enum PlayerCommandFeedbackKind : byte

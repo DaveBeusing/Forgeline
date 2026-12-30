@@ -93,7 +93,7 @@ public sealed class ClientRenderCompositionTests
         Assert.Equal(ReconfigurationCalls, device.Calls);
         Assert.False(device.ParticleDepthEnabled);
         Assert.False(device.SceneReflections);
-        Assert.Equal(1, device.SceneOutput.ResolutionScale);
+        Assert.Equal(RenderQualitySettings.LowResolutionScale, device.SceneOutput.ResolutionScale);
     }
 
     [Fact]

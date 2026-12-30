@@ -396,7 +396,7 @@ public sealed class RtsSelectionController
     {
         if (world.CurrentSnapshot?.FieldWork is not { Places.Count: > 0 } known) return null;
         bool engineer = false, builder = false, others = false;
-        foreach (EntityId entity in Selection.Entities)
+        foreach (EntityId entity in Selection.AsSpan())
         {
             if (!world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) || !MoveOrderPreview.IsMovable(instance)) continue;
             bool digs = instance.UnitFeature.Unit == UnitIds.CombatEngineer;
@@ -409,7 +409,7 @@ public sealed class RtsSelectionController
 
     private bool HasEngineer(RenderWorld world)
     {
-        foreach (EntityId entity in Selection.Entities)
+        foreach (EntityId entity in Selection.AsSpan())
             if (world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) && MoveOrderPreview.IsMovable(instance) &&
                 instance.UnitFeature.Unit == UnitIds.CombatEngineer) return true;
         return false;
@@ -417,7 +417,7 @@ public sealed class RtsSelectionController
 
     private bool HasInfantry(RenderWorld world)
     {
-        foreach (EntityId entity in Selection.Entities)
+        foreach (EntityId entity in Selection.AsSpan())
             if (world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) && MoveOrderPreview.IsMovable(instance) &&
                 instance.UnitFeature.Unit is { } unit && (UnitIds.IsInfantry(unit))) return true;
         return false;
@@ -426,7 +426,7 @@ public sealed class RtsSelectionController
     private int CountMovable(RenderWorld world)
     {
         int count = 0;
-        foreach (EntityId entity in Selection.Entities)
+        foreach (EntityId entity in Selection.AsSpan())
             if (world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) && MoveOrderPreview.IsMovable(instance)) count++;
         return count;
     }

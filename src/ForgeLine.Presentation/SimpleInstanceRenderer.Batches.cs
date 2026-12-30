@@ -354,8 +354,30 @@ public sealed partial class SimpleInstanceRenderer
         internal void Release() { Parts.Release(); Copies.Release(); CopyRoots.Release(); MotionParts.Release(); }
     }
 
-    private static InstanceRenderData CreateInstanceRenderData(in Matrix4x4 world, Vector4 color, int material, float unitLight, float team) =>
-        new(world, color, new(BitConverter.Int32BitsToSingle(material), 0, 0, 0), new(team, 0, 0, unitLight));
+    // One number names the team, the damage and how far the origin of a piece lies above the foot of its object, in shares of the
+    // height of the object. Every step is a whole number and the same for all objects with one look.
+    // LightOf in WorldPlacement.hlsli puts it together again and InstanceMaterial.vs.hlsl takes it apart.
+    private const float TeamSteps = 4, WearSteps = 127, FootUnit = 512, FootStep = 1 / 2048f, FootSteps = 8191;
+
+    private static float PackedFoot(float share) => FootUnit * Math.Clamp(MathF.Round(share / FootStep), 0, FootSteps);
+
+    // Units, buildings, roads and bridges lie around the middle of their height. Everything else stands on its own origin.
+    private static float HeightOf(in RenderInstance instance) =>
+        instance.UnitFeature.IsSpecified || instance.BuildingFeature.IsSpecified || instance.InfrastructureFeature.IsSpecified
+            ? MathF.Abs(instance.Transform.Scale.Y) : 0;
+
+    // Wrecks and ruins have burnt materials of their own.
+    private static float WearOf(in RenderInstance instance) => instance.UnitFeature.IsSpecified ? instance.UnitFeature.DamageState switch
+        {
+            UnitPresentationDamageState.Damaged => .35f, UnitPresentationDamageState.Critical => .7f, _ => 0
+        }
+        : instance.BuildingFeature.State switch
+        {
+            BuildingPresentationState.Damaged => .4f, BuildingPresentationState.Critical => .75f, _ => 0
+        };
+
+    private static InstanceRenderData CreateInstanceRenderData(in Matrix4x4 world, Vector4 color, int material, float unitLight, float team, float height = 0) =>
+        new(world, color, new(BitConverter.Int32BitsToSingle(material), 0, 0, 0), new(team, 0, height, unitLight));
 
     // The size is part of the recorded picture data. Highlights keep their placement where objects have the material.
     [StructLayout(LayoutKind.Sequential)]

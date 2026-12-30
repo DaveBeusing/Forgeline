@@ -56,7 +56,7 @@ internal sealed partial class D3D12GraphicsDevice
         if (_particleQueries is not null)
             _commandList.EndQuery(_particleQueries, QueryType.Timestamp, checked((uint)_frameIndex * 2));
         _commandList.OMSetRenderTargets(_sceneOutput.Enabled ? SceneRtv :
-            new CpuDescriptorHandle(_rtvHeap.GetCPUDescriptorHandleForHeapStart(), _frameIndex, _rtvDescriptorSize));
+            PictureRtv);
     }
 
     internal void EndParticlePass()
@@ -64,7 +64,7 @@ internal sealed partial class D3D12GraphicsDevice
         ValidateRecording();
         if (!_particleRecording) throw new InvalidOperationException("No particle submission is active.");
         _commandList.OMSetRenderTargets(_sceneOutput.Enabled ? SceneRtv :
-            new CpuDescriptorHandle(_rtvHeap.GetCPUDescriptorHandleForHeapStart(), _frameIndex, _rtvDescriptorSize), _dsvHeap.GetCPUDescriptorHandleForHeapStart());
+            PictureRtv, WorldDsv);
         if (_particleQueries is not null)
         {
             uint query = checked((uint)_frameIndex * 2);
@@ -84,7 +84,7 @@ internal sealed partial class D3D12GraphicsDevice
         if (!_particleRecording) return;
         _commandList.SetDescriptorHeaps(_shaderResourceHeap);
         _commandList.SetGraphicsRootDescriptorTable(checked((uint)(1 + pipeline.Description.PixelTextureCount)),
-            new GpuDescriptorHandle(_shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), _atmosphereDepthDescriptor, _shaderResourceDescriptorSize));
+            new GpuDescriptorHandle(_shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), DepthDescriptor, _shaderResourceDescriptorSize));
         if (!pipeline.Description.SceneColorReceiver) return;
         if (!_reflectionRecorded) throw new InvalidOperationException("Pipelines that mirror the scene require a submission with reflections.");
         _commandList.SetGraphicsRootDescriptorTable(checked((uint)(2 + pipeline.Description.PixelTextureCount)),

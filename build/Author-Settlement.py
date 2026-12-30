@@ -22,7 +22,7 @@ PREFIX = 'mesh.world.settlement.'
 MATERIAL = 'material.world.settlement'
 LARGE = 9           # houses of this size in meters end with a card that shows pictures of them
 SURFACE = dict(baseColorFactor=[1, 1, 1, 1], metallicFactor=1, roughnessFactor=1, baseColorTexture='texture.world.settlement.base',
-               normalTexture='texture.world.settlement.normal', ormTexture='texture.world.settlement.orm', uvScale=[1, 1])
+               normalTexture='texture.world.settlement.normal', ormTexture='texture.world.settlement.orm', uvScale=[1, 1], fineSurfaces=surfaces.fine_rows())
 
 
 def pin_bounds(mesh, lo, hi):
@@ -80,8 +80,8 @@ def windows(mesh, lo, hi):
 def write_textures():
     folder = WORLD / 'textures/settlement'
     surfaces.write(folder)
-    for name, usage, space, size, mips in (('base', 'baseColor', 'srgb', 2048, 5), ('normal', 'normal', 'linear', 1024, 4),
-                                           ('orm', 'orm', 'linear', 512, 3)):
+    for name, usage, space, size, mips in (('base', 'baseColor', 'srgb', 2048, 5), ('normal', 'normal', 'linear', 2048, 5),
+                                           ('orm', 'orm', 'linear', 1024, 4)):
         write_json(folder / f'settlement_{name}.asset.json', dict(
             id=f'texture.world.settlement.{name}', type='texture', source=f'settlement_{name}.png', textureUsage=usage,
             textureColorSpace=space, textureGenerateMipmaps=True, textureMaxDimension=size, textureFormat='bc7Unorm',

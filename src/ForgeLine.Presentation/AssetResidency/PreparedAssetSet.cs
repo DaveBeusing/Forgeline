@@ -12,9 +12,11 @@ internal readonly record struct AssetResidencyProgress(long Generation, AssetRes
 internal sealed class PreparedAssetSet
 {
     // The catalog with damaged buildings and view cards measured 255,689,939 serialized payload bytes; the units added since need a few more MiB.
+    // A climate with its own ground and plants adds about 12,000,000.
     // This bounds startup decoding; it is separate from pinned GPU residency and reference frame/memory budgets.
     internal const long MaximumPayloadBytes = 320 * 1024 * 1024;
-    internal const long MaximumContainerBytes = 16 * 1024 * 1024;
+    // The largest asset is the atlas of the buildings with 4096 texels on each side.
+    internal const long MaximumContainerBytes = 24 * 1024 * 1024;
     internal const long StepBytes = 4 * 1024 * 1024;
     internal static readonly TimeSpan StepTime = TimeSpan.FromMilliseconds(4);
     private readonly RuntimeAssetCatalog _catalog;
@@ -30,6 +32,7 @@ internal sealed class PreparedAssetSet
     /// <summary>The vertices of all meshes without a skin. A skin deforms its own copy of the vertices.</summary>
     internal readonly MeshVertexPools Vertices = new();
     private readonly Func<AssetId, bool>? _replaceable;
+    private readonly BiomeLook? _climate;
     private AssetId[]? _unpooled;
     private int _pooled;
     internal long ContainerReads { get; private set; }
@@ -39,14 +42,14 @@ internal sealed class PreparedAssetSet
     internal bool Successful => Complete && _failures.Count == 0;
     internal int AssetCount => _planned.Count;
     /// <param name="replaceable">With streaming: tells whether a coarser model can take the place of a mesh.</param>
-    internal PreparedAssetSet(RuntimeAssetCatalog catalog, long maximumBytes = MaximumPayloadBytes, Func<AssetId, bool>? replaceable = null)
+    internal PreparedAssetSet(RuntimeAssetCatalog catalog, long maximumBytes = MaximumPayloadBytes, Func<AssetId, bool>? replaceable = null, BiomeLook? climate = null)
     {
-        _catalog = catalog; _maximumBytes = maximumBytes; _replaceable = replaceable;
+        _catalog = catalog; _maximumBytes = maximumBytes; _replaceable = replaceable; _climate = climate;
         // A closed superset of every reachable visual state in this immutable catalog.
-        // UI/audio-only assets are not roots. LOD, skin, damage/attachment material and clip
+        // UI/audio-only assets and those of other climates are not roots. LOD, skin, damage/attachment material and clip
         // dependencies are followed, including payload references in legacy containers.
         foreach (var record in catalog.Manifest.Assets.OrderBy(static r => r.Id, StringComparer.Ordinal))
-            if (record.Type is RuntimeAssetType.Mesh or RuntimeAssetType.Material) Enqueue(AssetId.Parse(record.Id));
+            if (record.Type is RuntimeAssetType.Mesh or RuntimeAssetType.Material && climate?.Uses(record.Id) != false) Enqueue(AssetId.Parse(record.Id));
     }
     private void Enqueue(AssetId id)
     {
@@ -84,7 +87,9 @@ internal sealed class PreparedAssetSet
                     if (content.Payload.LongLength > MaximumContainerBytes || checked(PayloadBytes + content.Payload.LongLength) > _maximumBytes)
                         throw new InvalidDataException("Prepared visual payload exceeds the bounded startup policy.");
                     PayloadBytes += content.Payload.LongLength; stepBytes += content.Payload.LongLength;
-                    foreach (string dependency in record.Dependencies) Enqueue(AssetId.Parse(dependency));
+                    // A sheet of view cards names every model it was drawn from, also those of other climates.
+                    foreach (string dependency in record.Dependencies)
+                        if (_climate?.Uses(dependency) != false) Enqueue(AssetId.Parse(dependency));
                     foreach (var lod in record.Lods) Enqueue(AssetId.Parse(lod.AssetId));
                     switch (record.Type)
                     {
@@ -96,6 +101,7 @@ internal sealed class PreparedAssetSet
                             var materialData = RuntimeMaterialData.FromPayload(content.Payload); Materials.Add(id, materialData);
                             foreach (var texture in new[] { materialData.BaseColorTexture, materialData.NormalTexture, materialData.OrmTexture, materialData.EmissiveTexture })
                                 if (texture is { } textureId) Enqueue(textureId);
+                            foreach (AssetId fine in FineSurfaces.TexturesOf(materialData.Surfaces)) Enqueue(fine);
                             break;
                         case RuntimeAssetType.Texture: Textures.Add(id, RuntimeTextureData.FromPayload(content.Payload)); break;
                         case RuntimeAssetType.Skin: Skins.Add(id, RuntimeSkinData.FromPayload(content.Payload)); break;
@@ -145,6 +151,7 @@ internal sealed class PreparedAssetSet
             Check(material.NormalTexture, RuntimeTextureUsage.Normal, RuntimeTextureColorSpace.Linear);
             Check(material.OrmTexture, RuntimeTextureUsage.Orm, RuntimeTextureColorSpace.Linear);
             Check(material.EmissiveTexture, RuntimeTextureUsage.Emissive, RuntimeTextureColorSpace.Srgb);
+            foreach (AssetId fine in FineSurfaces.TexturesOf(material.Surfaces)) Check(fine, RuntimeTextureUsage.FineSurface, RuntimeTextureColorSpace.Linear);
         }
         foreach (var id in _planned)
             foreach (var lod in _catalog.Get(id).Lods)

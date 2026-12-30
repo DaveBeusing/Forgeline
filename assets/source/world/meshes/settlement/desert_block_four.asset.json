@@ -1,0 +1,25 @@
+{
+  "id": "mesh.world.settlement.desert_block_four",
+  "type": "mesh",
+  "source": "desert_block_four.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.desert_block_four_lod1",
+      "maxDistance": 320
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.desert_block_four_lod2",
+      "maxDistance": 960
+    },
+    {
+      "level": 3,
+      "assetId": "mesh.world.settlement.desert_block_four_lod3",
+      "maxDistance": 1920
+    }
+  ]
+}

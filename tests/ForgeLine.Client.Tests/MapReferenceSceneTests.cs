@@ -1,3 +1,4 @@
+using ForgeLine.Game;
 using ForgeLine.Presentation;
 using ForgeLine.World;
 using Xunit;
@@ -30,6 +31,19 @@ public sealed class MapReferenceSceneTests
         System.Numerics.Vector3 rows = scene.Map!.Profile.FieldRows.Sample(new(scene.Target.X, scene.Target.Z));
         Assert.Equal(1, new System.Numerics.Vector2(rows.X, rows.Y).Length(), .01f);
         Assert.Equal(1, rows.Z, .01f);
+    }
+
+    [Fact]
+    public void TheRiverSceneLooksAtABridge()
+    {
+        VisualReferenceScene scene = MapReferenceScene.Create(VisualReferenceSceneKind.MapRiver, assets: null, token: TestContext.Current.CancellationToken);
+        MapWater water = scene.Map!.Profile.Water!;
+        Assert.Same(water.Ground, scene.Map.Terrain);
+        water.Validate();
+        // The ground with the river bed is the one that is drawn, so its materials must belong to it.
+        foreach (TerrainChunk chunk in scene.Map.Terrain.Chunks) TerrainSplatMapBuilder.Build(chunk, scene.Map.Profile);
+        Assert.Contains(scene.Snapshot.Instances.ToArray(), instance => instance.InfrastructureFeature.Kind == InfrastructurePresentationKind.RoadBridge &&
+            System.Numerics.Vector3.Distance(instance.Transform.Position, scene.Target) < 10);
     }
 
     [Fact]
