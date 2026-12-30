@@ -48,6 +48,18 @@ These settings are stored under `framePresentation` in the settings file and app
 
 For a display with a variable refresh rate, switch vertical sync off and choose a limit just below its refresh rate: 141 for 144 Hz, 162 for 165 Hz, 237 for 240 Hz. Menus never use more than 60 frames per second and an inactive window never more than 30.
 
+### HDR output
+
+These settings are stored under `framePresentation` as `hdrOutput`, `hdrPeak` and `hdrInterface`, and apply at once.
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| HDR output | on, off | off |
+| HDR peak brightness | from the display, 300 to 4,000 nits | from the display |
+| HDR white level | 80 to 400 nits | 203 nits |
+
+Fire, sun and tracers become brighter than white. HDR has to be on in the Windows display settings for the monitor with the game; otherwise the setting shows **Not available** and the reason. While the peak brightness is selected, a picture appears at the top of the settings. Raise the value until the inner square just disappears in the bright one. The white level only changes the interface. The reasons are in [the decision record](adr/WideBrightnessOutput.md).
+
 ### Hold a frame rate
 
 | Setting | Values | Default |
@@ -63,6 +75,7 @@ When the graphics card needs too long for a picture, the world gets smaller and 
 | --- | --- |
 | UI scale | Frontend preview; Pause Settings applies to the current match on Apply |
 | Window size / windowed or borderless | Immediate unsaved trial, then explicit Keep |
+| Vertical sync, frame limit, low delay, HDR output | Immediate on Apply, including during a paused match; HDR brightness is already visible while it is chosen |
 | Graphics features / preset | Next session or match, after retiring the previous renderer resources |
 | Camera pan speed / edge scroll / zoom to cursor / smooth camera, guide, UI feedback | Immediate on Apply, including during a paused match |
 | Key bindings | Saved for the next match |

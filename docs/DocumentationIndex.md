@@ -517,6 +517,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Explicit Frame Passes and Scene Composition](adr/ExplicitFramePassesAndSceneComposition.md) | Decision | `docs/adr/ExplicitFramePassesAndSceneComposition.md` |
 | [Forest kit and woods](adr/ForestKitAndWoods.md) | Decision | `docs/adr/ForestKitAndWoods.md` |
 | [Sharp picture from smaller frames](adr/SharpPictureFromSmallerFrames.md) | Decision | `docs/adr/SharpPictureFromSmallerFrames.md` |
+| [Output with a wide brightness range](adr/WideBrightnessOutput.md) | Decision | `docs/adr/WideBrightnessOutput.md` |
 | [Speed of large battles](adr/LargeBattleSpeed.md) | Decision | `docs/adr/LargeBattleSpeed.md` |
 | [Light and reflections of the sky](adr/LightAndReflectionsOfTheSky.md) | Decision | `docs/adr/LightAndReflectionsOfTheSky.md` |
 | [Particles on the graphics card](adr/ParticlesOnTheGraphicsCard.md) | Decision | `docs/adr/ParticlesOnTheGraphicsCard.md` |

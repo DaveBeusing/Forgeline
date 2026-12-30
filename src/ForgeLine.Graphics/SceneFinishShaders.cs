@@ -9,12 +9,13 @@ public static class SceneFinishShaders
     public static void CreateAll(IGraphicsPipelineFactory graphics)
     {
         foreach (string step in (ReadOnlySpan<string>)["GlowStart", "GlowShrink", "GlowGrow", "BrightnessCount", "BrightnessAdapt", "LookTable"]) CreateStep(graphics, step);
+        foreach (bool wide in (ReadOnlySpan<bool>)[false, true])
         foreach (bool haze in (ReadOnlySpan<bool>)[false, true])
             foreach (bool occlusion in (ReadOnlySpan<bool>)[false, true])
             {
                 GraphicsAtmosphereSettings atmosphere = GraphicsAtmosphereSettings.Default with { Quality = haze ? AtmosphereQuality.Height : AtmosphereQuality.Disabled };
-                CreateColors(graphics, atmosphere, occlusion);
-                if (haze) CreateColors(graphics, atmosphere with { Air = AirLightQuality.Normal }, occlusion);
+                CreateColors(graphics, atmosphere, occlusion, wide);
+                if (haze) CreateColors(graphics, atmosphere with { Air = AirLightQuality.Normal }, occlusion, wide);
             }
     }
 
