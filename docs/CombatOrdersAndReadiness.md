@@ -33,6 +33,7 @@
   - [Infantry Fighting Vehicle](#infantry-fighting-vehicle)
   - [Patrol Vehicle](#patrol-vehicle)
   - [Troop Truck](#troop-truck)
+  - [Armoured Carrier](#armoured-carrier)
   - [Smoke](#smoke)
   - [Treatment and New Soldiers](#treatment-and-new-soldiers)
 - [Read Models and Diagnostics](#read-models-and-diagnostics)
@@ -631,7 +632,7 @@ A truck without weapon and armor takes four squads far across the map. The Vehic
 
 **`BRING TO`** in the command ring asks for a place on the ground or on the minimap and does the rest:
 
-1. Every selected squad walks to the nearest free truck within 120 m. If vehicles are selected too, the squads take those, and those can also be patrol or infantry fighting vehicles. Whoever finds no place walks to the goal.
+1. Every selected squad walks to the nearest free truck within 120 m. If vehicles are selected too, the squads take those, and those can also be other vehicles with room. Whoever finds no place walks to the goal.
 2. A truck sets out as soon as its squads are on board. It takes the road wherever that saves time, and never one over a broken bridge.
 3. At the goal the squads get out and take their places. The trucks stop behind them.
 4. The empty trucks drive back to where they waited. On the way back other groups can have them already.
@@ -644,6 +645,39 @@ A truck without weapon and armor takes four squads far across the map. The Vehic
 Forty squads with twenty trucks need 187 s for a way of 2.7 km over the northern bridge of Central Divide. On foot it takes 489 s, and their supplies do not last that long.
 
 `RoadMap` finds the fastest way over the roads of the map and the streets of its settlements. `TroopShuttleSystem` runs in the order phase and holds each trip in `ShuttleOrder` and `RideOrder`. `TroopTruckTests` drives the trips. The computer opponents do not build the truck yet.
+
+### Armoured Carrier
+
+An eight-wheeled vehicle that brings three squads through machine-gun fire over the last kilometre. The Vehicle Factory builds it after Industrial Standardization for 96 Steel, 18 Electronics, 55 Fuel and 40 Ammunition, which is 55% of the price of an infantry fighting vehicle.
+
+![An armoured carrier with open doors, and squads that gather behind its hull](evidence/armoured-carrier/doors.jpg)
+
+| | Value |
+| --- | --- |
+| Speed | 15 m/s on roads, 12.8 m/s beside them |
+| Health | 260 |
+| Armor | Rifles and machine guns cannot hurt it. One anti-tank missile destroys it |
+| Weapon | Heavy machine gun, 200 m, against infantry and light vehicles |
+| Room | Three squads, which cannot fire from inside |
+| Smoke | One charge |
+
+- **Doors on both sides and at the rear:** all three squads are out two seconds after the doors begin to open. They gather behind the side of the hull that looks away from the enemy. If the enemy is behind the vehicle, that is its front.
+- **Cover:** as long as it stands, its hull protects squads beside it like a wall, 45% less damage from the other side. That counts for every squad, also for hostile ones. Squads under fire run there by themselves. A moving hull protects nobody.
+- **After the squads are out**, it does what `ADVANCE` in the command ring says. The setting is the same as for infantry:
+
+| Setting | What the vehicle does |
+| --- | --- |
+| Balanced | Stays where it is, as cover |
+| Careful | Drives 110 m away from the enemy. Without a known enemy within 300 m it stays |
+| Fast | Follows its squads 22 m behind them, as with the [protect order](#protect), and supports them |
+
+- It never pushes its own squads. Before it leaves, it looks for a way past them, and when it follows, it waits until they are 12 m away. Every other order ends its behaviour.
+
+Getting in, getting out under smoke and the loss of the vehicle follow the rules of the infantry fighting vehicle below.
+
+Six squads with two carriers took a village with three machine-gun teams in all of 30 battles and lost 0.03 squads on average. On foot the same squads took it 7 times and lost 4.9 of 6.
+
+`UnitDefinition.SideDoors` switches on the doors, the cover and the behaviour, so other vehicles can get them too. `CarrierConduct` finds the sheltered side and the way back. `DerivedCoverSystem` keeps the cover. `ArmouredCarrierTests` plays the battles. The computer opponents do not build the vehicle yet.
 
 ### Infantry Fighting Vehicle
 

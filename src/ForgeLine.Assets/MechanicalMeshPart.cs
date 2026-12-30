@@ -17,7 +17,9 @@ public enum MechanicalMotionKind
     TrackWrap,
     Antenna,
     Hatch,
-    Spade
+    Spade,
+    /// <summary>A side door. It opens together with the spade, but around its upright edge.</summary>
+    Gate
 }
 
 /// <summary>A triangle range in the existing mesh, in mesh-local coordinates.</summary>
