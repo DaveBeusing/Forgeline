@@ -21,7 +21,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Navigation design and diagnostics](#navigation-design-and-diagnostics) | 13 |
 | [Rendering lanes and source-bound records](#rendering-lanes-and-source-bound-records) | 53 |
 | [Qualification archives and integration records](#qualification-archives-and-integration-records) | 23 |
-| [Architecture decisions](#architecture-decisions) | 76 |
+| [Architecture decisions](#architecture-decisions) | 78 |
 | [Implementation plans](#implementation-plans) | 9 |
 | [Asset-source instructions](#asset-source-instructions) | 13 |
 | [Tooling and build documentation](#tooling-and-build-documentation) | 6 |
@@ -508,6 +508,8 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Conservative snapshot culling and spatial reconstruction](adr/ConservativeSnapshotCullingAndSpatialReconstruction.md) | Decision | `docs/adr/ConservativeSnapshotCullingAndSpatialReconstruction.md` |
 | [Copied contextual information and local tooltip preferences](adr/CopiedContextualInformation.md) | Decision | `docs/adr/CopiedContextualInformation.md` |
 | [Dense smoke](adr/DenseSmoke.md) | Decision | `docs/adr/DenseSmoke.md` |
+| [Quality levels, relief and recommended settings](adr/QualityLevels.md) | Decision | `docs/adr/QualityLevels.md` |
+| [Fine surfaces, contact shadows and calm highlights](adr/FineSurfaces.md) | Decision | `docs/adr/FineSurfaces.md` |
 | [Finish of the picture](adr/FinishOfThePicture.md) | Decision | `docs/adr/FinishOfThePicture.md` |
 | [Light in the air](adr/LightInTheAir.md) | Decision | `docs/adr/LightInTheAir.md` |
 | [Clouds and wind](adr/CloudsAndWind.md) | Decision | `docs/adr/CloudsAndWind.md` |
@@ -520,6 +522,8 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Explicit Frame Passes and Scene Composition](adr/ExplicitFramePassesAndSceneComposition.md) | Decision | `docs/adr/ExplicitFramePassesAndSceneComposition.md` |
 | [Flight as its own movement layer](adr/FlightAsItsOwnMovementLayer.md) | Decision | `docs/adr/FlightAsItsOwnMovementLayer.md` |
 | [Forest kit and woods](adr/ForestKitAndWoods.md) | Decision | `docs/adr/ForestKitAndWoods.md` |
+| [Sharp picture from smaller frames](adr/SharpPictureFromSmallerFrames.md) | Decision | `docs/adr/SharpPictureFromSmallerFrames.md` |
+| [Output with a wide brightness range](adr/WideBrightnessOutput.md) | Decision | `docs/adr/WideBrightnessOutput.md` |
 | [Speed of large battles](adr/LargeBattleSpeed.md) | Decision | `docs/adr/LargeBattleSpeed.md` |
 | [Light and reflections of the sky](adr/LightAndReflectionsOfTheSky.md) | Decision | `docs/adr/LightAndReflectionsOfTheSky.md` |
 | [Particles on the graphics card](adr/ParticlesOnTheGraphicsCard.md) | Decision | `docs/adr/ParticlesOnTheGraphicsCard.md` |

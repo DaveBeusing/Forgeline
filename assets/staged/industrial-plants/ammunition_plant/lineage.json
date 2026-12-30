@@ -3,7 +3,7 @@
   "status": "staged-not-promoted",
   "sourceSha": "a1cfd0f89e4c047733520063073cbfe7b654f384",
   "sourceSignature": "f0e6565c033e5ad4077ed0f4f4191af1ce9758fce026b1d98f2fd298c780f064",
-  "portableSourceSignature": "9d68864af6e4ebe745ac734918adc446b68656d2c77fa2b940f286e745992a7a",
+  "portableSourceSignature": "ef9ec894ed34a3450a1abd41504955a17bab105008797efc4edd1bcfb36b1f64",
   "fixtureSha256": "bb90747ac87f1bcd931b70b57bdb411afc538187aba148b3800265545bc7736e",
   "blenderVersion": "5.2.2",
   "master": "ammunition_plant.blend",
