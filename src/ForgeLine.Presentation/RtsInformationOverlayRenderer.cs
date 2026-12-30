@@ -344,7 +344,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             }
         }
         if (!symbols)
-            foreach (RankView unit in snapshot.Ranks.Units)
+            foreach (RankView unit in snapshot.Ranks.Units.Each())
             {
                 var anchor = camera.WorldToScreen(unit.Top, width, height);
                 if (!anchor.IsVisible) continue;
@@ -947,7 +947,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         var text = new HudTextBuilder(buffer);
         text.Append(HudText.Get("Speed.Real"));
         text.Append(" ");
-        text.Append(speed.Achieved.GetValueOrDefault().ToString("0.0", HudText.Numbers));
+        Span<char> real = stackalloc char[8];
+        if (speed.Achieved.GetValueOrDefault().TryFormat(real, out int used, "0.0", HudText.Numbers)) text.Append(real[..used]);
         text.Append("x");
         EmitText(text.Written, layout.GameSpeedStepBounds(GameSpeed.Steps.Length - 1).Right + 8 * scale, row.Y + 6 * scale,
             row.Right, GameplayHudVisualStyle.Warning, scale, width, height);

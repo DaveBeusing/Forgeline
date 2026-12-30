@@ -40,6 +40,20 @@ public sealed class InterfaceTextTests
         Assert.Empty(problems);
     }
 
+    [Fact]
+    public void NoSurfaceTakesMemoryInEveryFrame()
+    {
+        var problems = new List<string>();
+        var lines = new List<string>();
+        Draw("de-DE", 2560, 1440, 1, static state => state != UiReferenceScenario.World, (state, _, _) => { }, (state, bytes, milliseconds, vertices) =>
+        {
+            lines.Add(string.Create(CultureInfo.InvariantCulture, $"{state},{bytes},{milliseconds:0.000},{vertices}"));
+            if (bytes > 0) problems.Add($"{state}: {bytes} bytes");
+        });
+        if (Environment.GetEnvironmentVariable("FORGELINE_INTERFACE_COST") is { Length: > 0 } report) File.WriteAllLines(report, lines);
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
     [Theory]
     [InlineData("en-US")] [InlineData("de-DE")]
     public void EveryWarningAndEveryLineOfTheMinimapFitsItsPlace(string language)
@@ -79,7 +93,8 @@ public sealed class InterfaceTextTests
     }
 
     internal static void Draw(string language, int width, int height, float scale, Func<UiReferenceScenario, bool> wanted,
-        Action<UiReferenceScenario, IReadOnlyList<UiTextSample>, Func<byte[]>> look)
+        Action<UiReferenceScenario, IReadOnlyList<UiTextSample>, Func<byte[]>> look,
+        Action<UiReferenceScenario, long, double, int>? cost = null)
     {
         CultureInfo before = CultureInfo.CurrentUICulture;
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
@@ -113,16 +128,32 @@ public sealed class InterfaceTextTests
                 if (hover.DockControl == 0 && panel.Ring is { Open: true, Resolved: true, Geometry.IsValid: true } ring)
                     hover = new(snapshot.SessionId, default, default, ring.Geometry.Center, true, width, height, layout.Scale, SelectionStatus: true, SelectionRevision: ring.SelectionRevision, MenuRevision: ring.Revision);
                 FrontendSurfaceView? page = UiReferenceStates.IsFrontend(state) ? UiReferenceStates.Frontend(state, width, height, Dpi, scale) : null;
+                long bytes = 0, ticks = 0;
                 void Record(IGraphicsCommandContext context)
                 {
                     context.BeginPass(GraphicsFramePass.Overlay);
+                    long allocated = GC.GetAllocatedBytesForCurrentThread(), started = System.Diagnostics.Stopwatch.GetTimestamp();
                     if (page is null || page.Value.Kind == FrontendSurfaceKind.PauseMenu || page.Value.PauseContext)
                         hud.Render(context, camera, snapshot, terrain.WorldBounds, information, panel, targeting, FormationTemplate.Compact, groups, ux, Dpi, scale,
                             hoverTooltip: hover, operations: operations);
                     if (page is { } view) frontend.Render(context, view);
+                    ticks = System.Diagnostics.Stopwatch.GetTimestamp() - started;
+                    bytes = GC.GetAllocatedBytesForCurrentThread() - allocated;
                 }
                 var clear = new GraphicsColor(.32f, .34f, .27f, 1);
                 graphics.RenderFrame(clear, Record);
+                if (cost is not null)
+                {
+                    // The least of several frames, because the runtime itself needs memory until it has optimized a method.
+                    long leastBytes = long.MaxValue, leastTicks = long.MaxValue;
+                    for (int frame = 0; frame < 200 && (leastBytes > 0 || frame < 6); frame++)
+                    {
+                        graphics.RenderFrame(clear, Record);
+                        leastBytes = Math.Min(leastBytes, bytes); leastTicks = Math.Min(leastTicks, ticks);
+                    }
+                    cost(state, leastBytes, leastTicks * 1000.0 / System.Diagnostics.Stopwatch.Frequency, hud.LastRenderedVertexCount);
+                    continue;
+                }
                 var samples = UiTextBatch.Samples = [];
                 try { graphics.RenderFrame(clear, Record); }
                 finally { UiTextBatch.Samples = null; }

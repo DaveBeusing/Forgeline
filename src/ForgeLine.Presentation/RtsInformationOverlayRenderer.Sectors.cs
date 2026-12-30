@@ -25,7 +25,7 @@ public sealed partial class RtsInformationOverlayRenderer
 
         if (!showStates) return;
         float size = 12 * scale;
-        foreach (SectorControlReadModel sector in sectors.Sectors)
+        foreach (SectorControlReadModel sector in sectors.Sectors.Each())
         {
             if (!showUnknown && sector.State == SectorState.Unknown) continue;
             Vector2 center = MapGrid.OnMap(sector.Position, map, bounds);

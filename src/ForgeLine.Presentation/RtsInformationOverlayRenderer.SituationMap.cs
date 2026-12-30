@@ -13,7 +13,8 @@ namespace ForgeLine.Presentation;
 public sealed partial class RtsInformationOverlayRenderer
 {
     private const int MaximumCircles = 200;
-    private static readonly string[] LayerNames = [.. Enum.GetNames<SituationLayers>().Skip(1).Select(static name => "Map." + name)];
+    private static readonly string[] LayerNames = [.. Enum.GetNames<SituationLayers>().Skip(1).Select(static name => "Map." + name)],
+        LayerHelp = [.. LayerNames.Select(static name => name + ".Help")], SideNames = [.. Enumerable.Range(0, 4).Select(static side => "Map.Side" + (MapSide)side), "Map.SideOld"];
     private readonly OverviewSymbols _mapSymbols = new();
     private readonly HashSet<(int, int, int)> _circles = [];
     private readonly List<HudRect> _mapLabels = [];
@@ -70,7 +71,7 @@ public sealed partial class RtsInformationOverlayRenderer
         {
             HudRect key = places.LayerKey(i);
             bool on = map.Layers.HasFlag((SituationLayers)(1 << i));
-            EmitPageKey(key, HudText.Get(LayerNames[i]), DigitLabel(i + 1), on, map, s, width, height, HudText.Get(LayerNames[i] + ".Help"));
+            EmitPageKey(key, HudText.Get(LayerNames[i]), DigitLabel(i + 1), on, map, s, width, height, HudText.Get(LayerHelp[i]));
         }
 
         float y = places.LayerKey(SituationMapLayout.Layers - 1).Bottom + 18 * s, x = places.LayerPanel.X + 14 * s, step = 28 * s;
@@ -82,7 +83,7 @@ public sealed partial class RtsInformationOverlayRenderer
             y += step;
             if (y + step > places.LayerPanel.Bottom) return;
             _skin.Symbol(x, y - 5 * s, 24 * s, side, RtsUiIcon.SymbolUnidentified, MapSymbolCatalog.Color(side, _displaySettings), reported: i == 4, sign: false);
-            _text.Add(HudText.Get(i < 4 ? "Map.Side" + side : "Map.SideOld"), x + 34 * s, y - 2 * s, 14 * s, ForgeLineUiPalette.TextPrimary, width, height, places.LayerPanel.Width - 60 * s);
+            _text.Add(HudText.Get(SideNames[i]), x + 34 * s, y - 2 * s, 14 * s, ForgeLineUiPalette.TextPrimary, width, height, places.LayerPanel.Width - 60 * s);
         }
     }
 
@@ -136,11 +137,11 @@ public sealed partial class RtsInformationOverlayRenderer
         _text.Clip = map;
         if (RtsStrategicOverlayHudModel.IsCurrent(snapshot, view.SituationMap.Mode) && snapshot.StrategicOverlay is { } data) EmitMapData(data, layers, map, world, s, width, height);
         if (layers.HasFlag(SituationLayers.Mines))
-            foreach (ObstacleView item in snapshot.Obstacles.Obstacles) EmitMapObstacle(item, map, world, s, width, height);
+            foreach (ObstacleView item in snapshot.Obstacles.Obstacles.Each()) EmitMapObstacle(item, map, world, s, width, height);
         if (layers.HasFlag(SituationLayers.Movement))
-            foreach (SituationArrow arrow in _situation.Arrows) EmitMapArrow(arrow, snapshot.StrategicOverlay?.Sectors, map, world, s, width, height);
+            foreach (SituationArrow arrow in _situation.Arrows.Each()) EmitMapArrow(arrow, snapshot.StrategicOverlay?.Sectors, map, world, s, width, height);
         if (layers.HasFlag(SituationLayers.FireAreas))
-            foreach (SituationFireArea area in snapshot.Situation?.FireAreas ?? [])
+            foreach (SituationFireArea area in (snapshot.Situation?.FireAreas).Each())
             {
                 Vector4 color = area.Smoke ? ForgeLineUiPalette.TextSecondary : ForgeLineUiPalette.Critical;
                 EmitMapCircle(area.Target, area.RadiusMeters, 9 * s, color, dashed: true, map, world, s, width, height, .22f);
@@ -169,7 +170,8 @@ public sealed partial class RtsInformationOverlayRenderer
         if (view.SituationMap.HasPointer && map.Contains(view.SituationMap.PointerPosition))
         {
             foot.Append("     "); foot.Append(HudText.Get("Map.Pointer")); foot.Append(" ");
-            foot.Append(MapGrid.Name(world, MapGrid.Place(view.SituationMap.PointerPosition, map, world)));
+            Span<char> square = stackalloc char[8];
+            foot.Append(square[..MapGrid.Square(square, world, MapGrid.Place(view.SituationMap.PointerPosition, map, world))]);
             if (float.IsFinite(view.SituationMap.PointerHeight))
             { foot.Append(", "); foot.Append(HudText.Get("Map.Height")); foot.Append(" "); foot.Append((int)MathF.Round(view.SituationMap.PointerHeight)); foot.Append(" m"); }
         }
@@ -181,17 +183,17 @@ public sealed partial class RtsInformationOverlayRenderer
     {
         _circles.Clear();
         if (layers.HasFlag(SituationLayers.Sight))
-            foreach (StrategicSensorReadModel sensor in data.Sensors)
+            foreach (StrategicSensorReadModel sensor in data.Sensors.Each())
             {
                 EmitRange(sensor.WorldPosition, sensor.VisualRangeMeters, ForgeLineUiPalette.Own with { W = .55f }, false, map, world, s, width, height);
                 EmitRange(sensor.WorldPosition, sensor.RadarRangeMeters, ForgeLineUiPalette.Unknown with { W = .6f }, true, map, world, s, width, height);
             }
         if (layers.HasFlag(SituationLayers.Supply))
         {
-            foreach (StrategicLogisticsLinkReadModel link in data.LogisticsLinks)
+            foreach (StrategicLogisticsLinkReadModel link in data.LogisticsLinks.Each())
                 EmitDashes(MapGrid.OnMap(link.SourcePosition, map, world), MapGrid.OnMap(link.DestinationPosition, map, world), 2 * s, 8 * s,
                     link.Enabled ? ForgeLineUiPalette.Own : ForgeLineUiPalette.Critical, width, height);
-            foreach (StrategicSupplyReadModel supply in data.Supply)
+            foreach (StrategicSupplyReadModel supply in data.Supply.Each())
             {
                 if (supply.IsProvider && supply.ProviderEnabled)
                     EmitRange(supply.WorldPosition, supply.ResupplyRangeMeters, ForgeLineUiPalette.Ready with { W = .7f }, false, map, world, s, width, height);
@@ -200,7 +202,7 @@ public sealed partial class RtsInformationOverlayRenderer
             }
         }
         if (layers.HasFlag(SituationLayers.Energy))
-            foreach (StrategicPowerEntityReadModel power in data.PowerEntities)
+            foreach (StrategicPowerEntityReadModel power in data.PowerEntities.Each())
             {
                 bool off = power.IsGenerator ? !power.GeneratorEnabled : power.ConsumerState == PowerOperationalState.Offline;
                 bool low = power is { IsGenerator: false, ConsumerState: PowerOperationalState.Brownout };
@@ -319,7 +321,7 @@ public sealed partial class RtsInformationOverlayRenderer
     {
         Vector2 found = -Vector2.UnitY;
         float nearest = float.PositiveInfinity;
-        foreach (FrontLineSegment segment in sectors?.Front ?? [])
+        foreach (FrontLineSegment segment in (sectors?.Front).Each())
         {
             Vector3 way = (segment.Start + segment.End) * .5f - place;
             float distance = way.X * way.X + way.Z * way.Z;
@@ -347,14 +349,15 @@ public sealed partial class RtsInformationOverlayRenderer
     /// <summary>Resources, command cores and the houses that somebody holds.</summary>
     private void EmitMapObjectives(in RtsMinimapFrame model, PresentationSnapshot snapshot, in HudRect map, in AxisAlignedBounds world, float s, int width, int height)
     {
-        foreach (RtsMinimapSymbol symbol in model.Symbols)
+        for (int i = 0; i < model.Symbols.Count; i++)
         {
+            RtsMinimapSymbol symbol = model.Symbols[i];
             Vector2 at = MapGrid.OnMap(symbol.WorldPosition, map, world);
             if (symbol.Kind == RtsMinimapSymbolKind.Resource) EmitIcon(symbol.Icon, at.X - 9 * s, at.Y - 9 * s, 18 * s, width, height);
             else if (symbol.Kind == RtsMinimapSymbolKind.Objective)
                 EmitFrame(new(at.X - 24 * s, at.Y - 24 * s, 48 * s, 48 * s), MathF.Max(1, 2 * s), ForgeLineUiPalette.Accent, width, height);
         }
-        foreach (StrongholdOccupants held in snapshot.Strongholds.Occupied)
+        foreach (StrongholdOccupants held in snapshot.Strongholds.Occupied.Each())
         {
             Vector4 color = held.IsContested ? ForgeLineUiPalette.Warning : MapSymbolCatalog.Color(held.Own > 0 ? MapSide.Own : MapSide.Enemy, _displaySettings);
             Vector2 place = held.View.Building.Walls.Middle, at = MapGrid.OnMap(new(place.X, 0, place.Y), map, world);

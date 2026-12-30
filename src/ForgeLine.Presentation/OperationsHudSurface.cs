@@ -328,6 +328,10 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
         return true;
     }
 
+    // The words of the keys only change with the page.
+    private readonly string[] _ruleKeys = new string[OperationsRulePanelLayout.ControlCount];
+    private (OperationsRulePanelView View, bool Compact, CultureInfo? Culture) _ruleKeysFor;
+
     private void RenderRules(in GameplayHudRenderContext context, in OperationsRulePanelView view)
     {
         Line(HudText.Get("RULES"), true);
@@ -335,6 +339,11 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
         _bounds = panel with { Y = panel.Y + 28 * _scale, Height = 24 * _scale };
         _line = 0;
         bool compact = panel.Width < 320 * MathF.Min(1, context.Layout.Scale);
+        if (_ruleKeysFor.View != view || _ruleKeysFor.Compact != compact || !ReferenceEquals(_ruleKeysFor.Culture, CultureInfo.CurrentUICulture))
+        {
+            _ruleKeysFor = (view, compact, CultureInfo.CurrentUICulture);
+            for (int i = 0; i < _ruleKeys.Length; i++) _ruleKeys[i] = RuleKey(i, view, compact);
+        }
         Line(HudText.Get(view.Data is null ? "Rule.SelectOne" : "Rule.Selected"));
         _bounds = panel;
         for (int i = 0; i < OperationsRulePanelLayout.ControlCount; i++)
@@ -346,22 +355,7 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
                 Quad(bounds, (focused ? GameplayHudVisualStyle.PanelSelected : GameplayHudVisualStyle.PanelRaised)
                     with { W = OperationsPanelVisuals.BackgroundOpacity * _panelOpacity });
             if (focused) FocusFrame(bounds);
-            string label = i switch
-            {
-                0 => "BACK",
-                1 => view.NewDraft && compact ? "NEW / NEXT RULE" : OperationsRulePanelController.SelectorLabel(view),
-                2 => view.Draft.Template == ForgeLine.Game.OperationsRuleTemplate.PauseUntilOutputAvailable ? compact ? "OUTPUT FULL" : "OUTPUT RECOVERY" : compact ? "INPUT STOCK" : "INPUT STOCK POLICY",
-                3 => ResourceLabel(view),
-                4 => OperationsRulePanelController.FieldLabel(view),
-                5 => compact ? "-" : "DECREASE",
-                6 => compact ? "+" : "INCREASE",
-                7 => view.Pending ? "PENDING" : "APPLY",
-                8 => view.NewDraft ? view.DraftEnabled ? compact ? "ON" : "DRAFT ENABLED" : compact ? "OFF" : "DRAFT DISABLED" : view.Observed is { Enabled: true } ? "DISABLE" : "ENABLE",
-                9 => "REMOVE",
-                10 => view.NewDraft ? "RESET" : "RELOAD",
-                _ => compact ? "DETAILS / NEXT" : "DETAILS / NEXT PAGE"
-            };
-            label = HudText.Say(label);
+            string label = _ruleKeys[i];
             if (!AddKey(label, bounds,
                 enabled ? GameplayHudVisualStyle.TextPrimary : GameplayHudVisualStyle.TextSecondary))
             { _bounds = bounds; _line = 0; Line(label, enabled); _bounds = panel; }
@@ -369,14 +363,29 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
         var detail = OperationsRulePanelLayout.Details(context.Layout);
         _ruleDetails.Update(view, MathF.Max(1, detail.Width - 16 * _scale), LastPanelTextSize);
         _bounds = detail; _line = 0;
-        foreach (string line in _ruleDetails.Lines) Line(line, true);
+        for (int i = 0; i < _ruleDetails.Lines.Count; i++) Line(_ruleDetails.Lines[i], true);
         _bounds = panel;
     }
+    private static string RuleKey(int i, in OperationsRulePanelView view, bool compact) => HudText.Say(i switch
+    {
+        0 => "BACK",
+        1 => view.NewDraft && compact ? "NEW / NEXT RULE" : OperationsRulePanelController.SelectorLabel(view),
+        2 => view.Draft.Template == ForgeLine.Game.OperationsRuleTemplate.PauseUntilOutputAvailable ? compact ? "OUTPUT FULL" : "OUTPUT RECOVERY" : compact ? "INPUT STOCK" : "INPUT STOCK POLICY",
+        3 => ResourceLabel(view),
+        4 => OperationsRulePanelController.FieldLabel(view),
+        5 => compact ? "-" : "DECREASE",
+        6 => compact ? "+" : "INCREASE",
+        7 => view.Pending ? "PENDING" : "APPLY",
+        8 => view.NewDraft ? view.DraftEnabled ? compact ? "ON" : "DRAFT ENABLED" : compact ? "OFF" : "DRAFT DISABLED" : view.Observed is { Enabled: true } ? "DISABLE" : "ENABLE",
+        9 => "REMOVE",
+        10 => view.NewDraft ? "RESET" : "RELOAD",
+        _ => compact ? "DETAILS / NEXT" : "DETAILS / NEXT PAGE"
+    });
     private static string ResourceLabel(in OperationsRulePanelView view)
     {
         if (view.Draft.Template == ForgeLine.Game.OperationsRuleTemplate.PauseUntilOutputAvailable) return "REAL OUTPUT CAPACITY";
         if (view.Data is not null)
-            foreach (var input in view.Data.Inputs) if (input.ResourceId == view.Draft.Resource) return HudText.Get(input.DisplayName);
+            foreach (var input in view.Data.Inputs.Each()) if (input.ResourceId == view.Draft.Resource) return HudText.Get(input.DisplayName);
         return "QUEUE AN INPUT RECIPE";
     }
 
