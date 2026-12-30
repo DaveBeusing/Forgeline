@@ -118,7 +118,7 @@ public static partial class UnitPresentationCatalog
             ["sensor_origin"])
             with
             {
-                Icon = RtsUiIcon.UnitDrone, ShortName = "DRONE", SelectionType = SelectionType.Scout,
+                Icon = RtsUiIcon.UnitDrone, ShortName = "DRONE", Group = UnitGroup.Drone,
                 ReadabilityScale = new Vector3(2.0f, 3.0f, 2.0f),
                 IdleSound = WorldAudioCue.VehiclesDroneLoop, MoveSound = WorldAudioCue.VehiclesDroneLoop
             };
@@ -126,7 +126,7 @@ public static partial class UnitPresentationCatalog
             ["sensor_origin"])
             with
             {
-                Icon = RtsUiIcon.UnitStrikeDrone, ShortName = "STRIKE", SelectionType = SelectionType.Scout,
+                Icon = RtsUiIcon.UnitStrikeDrone, ShortName = "STRIKE", Group = UnitGroup.Drone,
                 ReadabilityScale = new Vector3(2.2f, 3.0f, 2.2f),
                 IdleSound = WorldAudioCue.VehiclesDroneLoop, MoveSound = WorldAudioCue.VehiclesDroneLoop
             };
@@ -134,7 +134,7 @@ public static partial class UnitPresentationCatalog
             ["sensor_origin"])
             with
             {
-                Icon = RtsUiIcon.UnitJammer, ShortName = "JAMMER", SelectionType = SelectionType.Scout,
+                Icon = RtsUiIcon.UnitJammer, ShortName = "JAMMER", Group = UnitGroup.LightVehicle,
                 ReadabilityScale = new Vector3(1.15f, 1.25f, 1.15f),
                 IdleSound = WorldAudioCue.VehiclesTruckIdleLoop, MoveSound = WorldAudioCue.VehiclesScoutMoveLoop,
                 Vehicle = new(1.45f, .32f, .0065f, .0065f, .088f, 0, .16f, 1.15f)

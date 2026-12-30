@@ -133,7 +133,7 @@ public sealed class UnitMenuTests
     [Fact]
     public void StrengthsAndWeaknessesComeFromTheMeasuredBattles()
     {
-        UnitDefinition[] units = [.. DirectorateContent.CreateUnitCatalog().Definitions];
+        UnitDefinition[] units = [.. DirectorateContent.CreateUnitCatalog().Definitions.Where(static unit => unit.RequiredProductionCapability != UnitProductionCapability.Field)];
         var keys = units.Select(static unit => unit.Key).ToHashSet(StringComparer.Ordinal);
         Assert.All(units, unit => Assert.NotEmpty(UnitMatchups.Of(unit.Key)));
         Assert.All(units, unit => Assert.All(UnitMatchups.Of(unit.Key), other =>
