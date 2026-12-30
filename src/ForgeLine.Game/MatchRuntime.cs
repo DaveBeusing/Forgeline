@@ -260,7 +260,8 @@ public sealed class MatchRuntime : IDisposable
                     {
                         Enabled =
                             runtimeSettings.EnableDiagnostics,
-                        TrackPhaseTiming = runtimeSettings.EnablePhaseTiming
+                        TrackPhaseTiming = runtimeSettings.EnablePhaseTiming,
+                        SystemObserver = runtimeSettings.SystemObserver
                     });
 
         var spatialIndex =
@@ -354,7 +355,7 @@ public sealed class MatchRuntime : IDisposable
         NavigationWorld navigationWorld =
             NavigationWorld.Build(
                 terrain,
-                battlefield.StaticNavigationObstacles,
+                battlefield.StandingObstacles,
                 gridSettings,
                 sectorSettings);
         var pathfinder =
@@ -398,10 +399,14 @@ public sealed class MatchRuntime : IDisposable
                 {
                     CellSizeMeters = 32.0f
                 });
+        var settlementKnowledge = new SettlementBuildingKnowledge(settlementBuildings, battlefield.Settlement,
+            intelligence, matchConfiguration.Participants.Select(participant => participant.Faction));
         var tacticalAreas = battlefield.TacticalAreas;
         var cover = new CoverMap(tacticalAreas);
         var smokeScreens = new SmokeScreenSet();
-        var visualOcclusion = new VisualOcclusionPolicy(terrain, tacticalAreas, smokeScreens);
+        var obstacles = new SolidObstacleSet();
+        var solidObstacles = new SolidObstacleSystem(obstacles, battlefield, terrain, settlementBuildings);
+        var visualOcclusion = new VisualOcclusionPolicy(terrain, tacticalAreas, smokeScreens, obstacles);
         var battlefieldIntelligence =
             new BattlefieldIntelligenceSystem(
                 intelligence,
@@ -452,10 +457,10 @@ public sealed class MatchRuntime : IDisposable
                 simulation);
         var navigationObstacles =
             new List<AxisAlignedBounds>(
-                battlefield.StaticNavigationObstacles.Count +
+                battlefield.StandingObstacles.Count +
                 entityObstacles.Length);
         navigationObstacles.AddRange(
-            battlefield.StaticNavigationObstacles);
+            battlefield.StandingObstacles);
         navigationObstacles.AddRange(
             entityObstacles);
 
@@ -493,7 +498,7 @@ public sealed class MatchRuntime : IDisposable
                 logistics,
                 terrain,
                 navigation,
-                battlefield.StaticNavigationObstacles,
+                battlefield.StandingObstacles,
                 gridSettings,
                 sectorSettings) { CostPolicy = costPolicy, SettlementBuildings = settlementBuildings };
         strategicInfrastructure.BindBridgeRepairs(simulation, inventories, intelligence);
@@ -512,7 +517,9 @@ public sealed class MatchRuntime : IDisposable
             new CombatRuntime();
         var terrainLineOfFire =
             new TerrainLineOfFirePolicy(
-                terrain);
+                terrain,
+                solid: obstacles,
+                entities: simulation.Entities);
         var targetAcquisition =
             new TargetAcquisitionSystem(
                 weapons,
@@ -531,7 +538,10 @@ public sealed class MatchRuntime : IDisposable
                 spatialIndex,
                 intelligenceAvailability,
                 terrainLineOfFire,
-                terrain);
+                terrain)
+            {
+                Obstacles = obstacles
+            };
         var artillery =
             new ArtilleryFireMissionSystem(
                 artilleryWeapons,
@@ -541,6 +551,7 @@ public sealed class MatchRuntime : IDisposable
                 terrain,
                 spatialIndex)
             {
+                Obstacles = obstacles,
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture
             };
@@ -567,6 +578,7 @@ public sealed class MatchRuntime : IDisposable
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture
             };
+        var derivedCover = new DerivedCoverSystem(cover, battlefield, terrain, settlementBuildings, combatRuntime, artilleryWeapons, unitDefinitions);
         var infantryCover = new InfantryCoverSystem(terrain, cover, navigation, spatialIndex);
         var combatDebugSnapshots =
             new CombatDebugSnapshotSystem(
@@ -603,6 +615,7 @@ public sealed class MatchRuntime : IDisposable
                 intelligenceAvailability,
                 terrainLineOfFire)
             {
+                Obstacles = obstacles,
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture
             };
@@ -681,12 +694,15 @@ public sealed class MatchRuntime : IDisposable
             suppression,
             automaticResupply,
             new FieldCoverSystem(cover),
+            solidObstacles,
+            derivedCover,
             infantryCover,
             new SmokeSystem(smokeScreens),
             formationMovement,
             cargoConvoys,
             navigation,
             groundMovement,
+            new AirMovementSystem(terrain, inventories),
             new SpatialIndexSystem(
                 spatialSynchronizer),
             battlefieldIntelligence,
@@ -715,7 +731,8 @@ public sealed class MatchRuntime : IDisposable
             readiness,
             matchObjectives,
             combatDebugSnapshots,
-            new SettlementNavigationCommitSystem(strategicInfrastructure)
+            new SettlementNavigationCommitSystem(strategicInfrastructure),
+            settlementKnowledge
         ];
 
         systems = runtimeSettings.Composition.ConfigureSystems(systems).ToArray();
@@ -771,11 +788,14 @@ public sealed class MatchRuntime : IDisposable
 
         services.StrategicInfrastructure = strategicInfrastructure;
         services.SettlementBuildings = settlementBuildings;
+        services.SettlementKnowledge = settlementKnowledge;
         services.Conveyors = conveyors;
         services.CostPolicy = costPolicy;
         services.ConveyorFlow = conveyorFlow;
         services.InfantryCover = infantryCover;
         services.Cover = cover;
+        services.Obstacles = obstacles;
+        services.DerivedCover = derivedCover;
 
         var runtime = new MatchRuntime(
             runtimeSettings,

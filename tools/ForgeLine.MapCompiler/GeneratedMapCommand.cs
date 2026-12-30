@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using ForgeLine.Assets;
 using ForgeLine.Game;
+using ForgeLine.World;
 
 namespace ForgeLine.MapCompiler;
 
@@ -17,7 +18,7 @@ internal static class GeneratedMapCommand
         bool generate = args.Contains("--generate-map", StringComparer.Ordinal);
         var allowed = new HashSet<string>(["--load-generated-map", "--output", "--seed", "--width-chunks", "--height-chunks",
             "--recipe", "--asset-sha256", "--asset-root", "--expected-manifest-sha256", "--preview-output", "--qualification-output",
-            "--scatter-density", "--scatter-limit", "--material-profile", "--scatter-profile"], StringComparer.Ordinal);
+            "--scatter-density", "--scatter-limit", "--material-profile", "--scatter-profile", "--settlement-profile", "--biome-profile"], StringComparer.Ordinal);
         bool seenGenerate = false;
         for (int i = 0; i < args.Length; i++)
         {
@@ -56,7 +57,7 @@ internal static class GeneratedMapCommand
             var recipe = new GeneratedMapRecipe();
             if (values.TryGetValue("--recipe", out string? path))
             {
-                if (values.Keys.Any(k => k is "--seed" or "--width-chunks" or "--height-chunks" or "--scatter-density" or "--scatter-limit" or "--material-profile" or "--scatter-profile"))
+                if (values.Keys.Any(k => k is "--seed" or "--width-chunks" or "--height-chunks" or "--scatter-density" or "--scatter-limit" or "--material-profile" or "--scatter-profile" or "--settlement-profile" or "--biome-profile"))
                     throw new ArgumentException("Recipe input cannot be combined with recipe overrides.");
                 using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
                 if (stream.Length is < 1 or > GeneratedMapPackage.MaximumManifestBytes) throw new InvalidDataException("Recipe exceeds its input budget.");
@@ -67,16 +68,19 @@ internal static class GeneratedMapCommand
             else
             {
                 var grid = recipe.Terrain.Generation;
+                recipe = recipe.WithSize(Integer("--width-chunks", grid.WidthInChunks), Integer("--height-chunks", grid.HeightInChunks));
+                grid = recipe.Terrain.Generation;
                 recipe = recipe with
                 {
                     Terrain = recipe.Terrain with { Generation = grid with
                     {
-                        Seed = values.TryGetValue("--seed", out string? seed) ? ulong.Parse(seed, NumberStyles.None, CultureInfo.InvariantCulture) : grid.Seed,
-                        WidthInChunks = Integer("--width-chunks", grid.WidthInChunks), HeightInChunks = Integer("--height-chunks", grid.HeightInChunks)
+                        Seed = values.TryGetValue("--seed", out string? seed) ? ulong.Parse(seed, NumberStyles.None, CultureInfo.InvariantCulture) : grid.Seed
                     } },
                     ScatterDensityPermille = Integer("--scatter-density", recipe.ScatterDensityPermille),
                     MaximumScatterInstances = Integer("--scatter-limit", recipe.MaximumScatterInstances),
                     MaterialProfileId = values.GetValueOrDefault("--material-profile", recipe.MaterialProfileId),
+                    BiomeProfileId = BiomeProfiles.ToChoice(values.GetValueOrDefault("--biome-profile", BiomeProfiles.Resolve(recipe.BiomeProfileId))),
+                    SettlementProfileId = values.GetValueOrDefault("--settlement-profile", recipe.SettlementProfileId!),
                     ScatterProfileId = values.GetValueOrDefault("--scatter-profile", recipe.ScatterProfileId)
                 };
             }

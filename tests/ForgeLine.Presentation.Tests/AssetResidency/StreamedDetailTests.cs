@@ -90,7 +90,7 @@ public sealed class StreamedDetailTests
                 stage.Draw(renderer, Camera(new(match * 10, 0, 0), 40), battle);
                 renderer.SettleDetail(TimeSpan.FromSeconds(20));
                 stage.Draw(renderer, Camera(new(match * 10, 0, 0), 40), battle);
-                Assert.True(renderer.StreamingDiagnostics!.Value.Loaded > 0);
+                Assert.True(renderer.StreamingDiagnostics!.Value.Loaded > 0, renderer.StreamingDiagnostics.Value.ToString());
             }
             Assert.Equal(baseline, stage.Memory());
         }

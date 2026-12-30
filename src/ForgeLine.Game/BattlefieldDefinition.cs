@@ -25,8 +25,14 @@ public sealed record BattlefieldTerrainVisualDefinition(
     int ControlSamplesPerSide,
     string[] MaterialAssetIds)
 {
+    /// <summary>The climate of <see cref="BiomeProfiles"/>. Null is the temperate one and is not written, so older maps keep their form.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? BiomeProfileId { get; init; }
+
     public void Validate()
     {
+        if (!BiomeProfiles.IsValidChoice(BiomeProfileId))
+            throw new InvalidOperationException($"Unknown biome profile {BiomeProfileId}.");
         ArgumentException.ThrowIfNullOrWhiteSpace(
             ProfileId);
         ArgumentNullException.ThrowIfNull(
@@ -191,6 +197,19 @@ public sealed class BattlefieldDefinition
 
     public IReadOnlyList<AxisAlignedBounds> StaticNavigationObstacles =>
         _staticNavigationObstacles;
+
+    /// <summary>
+    /// The obstacles that really stand on the map. A generated map also stores one area for each deposit, which keeps
+    /// roads and houses off the ore. Nothing stands there, and trucks have to reach the extractor on it.
+    /// </summary>
+    public IReadOnlyList<AxisAlignedBounds> StandingObstacles => _standing ??=
+        [.. _staticNavigationObstacles.Where(obstacle => !Resources.Any(deposit => IsDepositArea(obstacle, deposit)))];
+
+    private AxisAlignedBounds[]? _standing;
+
+    private static bool IsDepositArea(in AxisAlignedBounds obstacle, in BattlefieldResourceDepositDefinition deposit) =>
+        obstacle.Center.X == deposit.Center.X && obstacle.Center.Z == deposit.Center.Z &&
+        obstacle.Extents.X >= deposit.HalfExtents.X && obstacle.Extents.Z >= deposit.HalfExtents.Z;
 
     public BattlefieldCrossingDefinition GetCrossing(string key)
     {

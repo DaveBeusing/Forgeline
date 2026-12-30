@@ -24,13 +24,14 @@ and smoke hardware. Existing shared paint, restrained wear, rubber, glass and
 heat-treated steel remain the only materials. Fine repeated cylinders give way
 to larger planes and silhouette breaks readable from RTS cameras.
 
-LOD0 is 5,528 chassis plus 1,736 turret triangles (7,264 total, previously 8,024).
-LOD1/2 remain 892/244 triangles and keep neutral combined weapon silhouettes.
+LOD0 is 9,248 chassis plus 2,004 turret triangles. LOD1/2 have 948/244 triangles and keep neutral combined weapon silhouettes.
 Damaged/critical/wreck geometry remains 88/180/300 triangles. No new texture,
-material slot or mechanical range is added; eight wheel bindings and the existing
-cannon binding retain their names, pivots, rates and recoil travel. Static treads
-and symmetric wheel shells remain static geometry. Rotating spokes use the existing
-wheel transform; physical suspension and circulating tread links are not supported.
+material slot is added. The cannon binding retains its name, pivot, rate and recoil
+travel. Each side has five road wheels and a track of six moving parts, and the turret
+has a hatch and two antennas. [Vehicle motion](VehicleMotion.md) describes how they move.
+
+The kit paints its skirts and cheeks with the plain armor of cell 0, so the finish
+migration in [Tank armor finish](TankSurfaceRefinement.md) has nothing left to change.
 
 ## Edit and export
 

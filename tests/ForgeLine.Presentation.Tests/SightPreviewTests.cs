@@ -1,5 +1,7 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
+using ForgeLine.Ecs;
 using ForgeLine.Game;
 using ForgeLine.Input;
 using ForgeLine.Intelligence;
@@ -62,6 +64,62 @@ public sealed class SightPreviewTests
         Assert.Equal(SightPreviewCell.FireOnly, preview.Evaluate(source, Terrain.At(-40, -40), SightRange, FireRange));
         // Behind the ridge neither rule is met.
         Assert.Equal(SightPreviewCell.Blocked, preview.Evaluate(source, Terrain.At(80, 0), SightRange, FireRange));
+    }
+
+    [Fact]
+    public void TheShadowOfAHouseLiesWhereTheSimulationBlocks()
+    {
+        using MatchRuntime match = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 2026,
+            composition: ScenarioRegistry.Default.Resolve(SettledBattlefields.CentralDivideKey)), TestContext.Current.CancellationToken);
+        var snapshots = new PresentationSnapshotBuffer();
+        match.Simulation.AttachTickObserver(new PresentationExtractor(snapshots, new PresentationExtractionContext(match, new PlayerId(1),
+            new PresentationInteractionState(), new PlayerCommandGateway(match.Simulation, match.Services.BuildingCommands, match.BattlefieldRuntime.MatchStateEntity))));
+        var preview = new SightPreview(match.Terrain, match.Battlefield.TacticalAreas);
+        SolidObstacleSet solid = match.Services.Obstacles;
+        var sight = new VisualOcclusionPolicy(match.Terrain, match.Battlefield.TacticalAreas, solid: solid);
+        var fire = new TerrainLineOfFirePolicy(match.Terrain, solid: solid);
+        Vector3 core = match.Simulation.Entities.GetComponent<WorldTransform>(match.GetBase(new PlayerId(1)).CommandCore).Position;
+        SolidBox walls = solid.Fixed[0];
+
+        int Compare(Vector2 middle)
+        {
+            match.Simulation.AdvanceOneTick();
+            Assert.True(snapshots.TryReadLatest(out PresentationSnapshot snapshot));
+            preview.SetObstacles(snapshot);
+            int hidden = 0;
+            for (int i = 0; i < 400; i++)
+            {
+                (float sine, float cosine) = MathF.SinCos(i * .37f);
+                Vector2 from = middle + new Vector2(cosine, sine) * (28 + i % 7 * 5), to = middle - new Vector2(sine, cosine) * (20 + i % 11 * 6);
+                if (!match.Terrain.TrySampleHeight(from.X, from.Y, out float low) || !match.Terrain.TrySampleHeight(to.X, to.Y, out float high)) continue;
+                Vector3 source = new(from.X, low + 1.2f, from.Y), ground = new(to.X, high, to.Y), target = ground + Vector3.UnitY * SightPreview.TargetHeightMeters;
+                float ducks = i % 3 == 0 ? InfantryEyes.LyingMeters : 0;
+                bool sees = sight.Evaluate(source, target, ducks) == VisualTraceResult.Clear, hits = fire.HasLineOfFire(source, target, ducks);
+                Assert.Equal((sees, hits) switch { (true, true) => SightPreviewCell.SightAndFire, (true, false) => SightPreviewCell.SightOnly,
+                    (false, true) => SightPreviewCell.FireOnly, _ => SightPreviewCell.Blocked }, preview.Evaluate(source, ground, 500, 500, ducks));
+                if (solid.Blocks(source + Vector3.UnitY, target + Vector3.UnitY)) hidden++;
+            }
+            return hidden;
+        }
+        Assert.InRange(Compare(walls.Middle), 20, 380);
+        Assert.InRange(Compare(new(core.X, core.Z)), 20, 380);
+
+        // The picture is drawn again once a house has fallen, and its shadow is gone.
+        Vector2 across = walls.Middle + walls.Across * (walls.Half.X + 12), beyond = walls.Middle - walls.Across * (walls.Half.X + 12);
+        Assert.True(match.Terrain.TrySampleHeight(across.X, across.Y, out float near));
+        Assert.True(match.Terrain.TrySampleHeight(beyond.X, beyond.Y, out float far));
+        SelectedSightSnapshot unit = Unit(new(across.X, near + 1.2f, across.Y));
+        Vector3 behind = new(beyond.X, far, beyond.Y);
+        Assert.NotEqual(SightPreviewCell.SightAndFire, preview.Evaluate(unit.Position, behind, SightRange, SightRange));
+        for (int i = 0; i < 6; i++) preview.Update(true, unit, null);
+        SightPreviewSurface? shaded = preview.Surface;
+        Assert.NotNull(shaded);
+        preview.Update(true, unit, null);
+        Assert.Same(shaded, preview.Surface);
+        preview.SetObstacles(new PresentationSnapshot(new(900), TimeSpan.FromMilliseconds(50), 0, default(ReadOnlySpan<RenderInstance>)) { MapObstacles = [.. solid.Fixed.Skip(1)] });
+        for (int i = 0; i < 6; i++) preview.Update(true, unit, null);
+        Assert.NotSame(shaded, preview.Surface);
+        Assert.Equal(SightPreviewCell.SightAndFire, preview.Evaluate(unit.Position, behind, SightRange, SightRange));
     }
 
     [Fact]
@@ -145,6 +203,46 @@ public sealed class SightPreviewTests
 
         // No unit is lower than the assumed target, so clear ground is clear for each of them.
         Assert.All(scenario.Services.UnitDefinitions.Definitions, unit => Assert.True(unit.Movement.HeightOffset >= SightPreview.TargetHeightMeters));
+    }
+
+    [Fact]
+    public void ASelectedSquadShowsThePlacesBesideCoverAndTheirOpenSide()
+    {
+        var player = new PlayerId(1);
+        using MatchRuntime scenario = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, seed: 9821) with
+        { Participants = CentralDivideScenario.CreateDefaultParticipants(westComputerControlled: false, eastComputerControlled: false) }, TestContext.Current.CancellationToken);
+        EntityRegistry entities = scenario.Simulation.Entities;
+        bool Walks(EntityId unit) => entities.TryGetComponent(unit, out Targetable target) && target.Class == TargetClass.Infantry;
+        EntityId squad = scenario.GetBase(player).StartingUnits.First(Walks), vehicle = scenario.GetBase(player).StartingUnits.First(unit =>
+            !Walks(unit) && entities.HasComponent<VisualSensorState>(unit));
+        Vector3 place = entities.GetComponent<WorldTransform>(squad).Position;
+        var interaction = new PresentationInteractionState();
+        var buffer = new PresentationSnapshotBuffer();
+        scenario.Simulation.RegisterTickObserver(new PresentationExtractor(buffer, new PresentationExtractionContext(scenario, player, interaction,
+            new PlayerCommandGateway(scenario.Simulation, scenario.Services.BuildingCommands, scenario.BattlefieldRuntime.MatchStateEntity))));
+        CoverSpot wall = new(place, Vector2.UnitX, CoverKind.Wall, 2), hedge = wall with { Kind = CoverKind.Hedge },
+            crater = new(place, Vector2.Zero, CoverKind.Crater, 1);
+        scenario.Services.Cover.SetSpots((9, 0), [wall, hedge, crater, wall with { Position = place + Vector3.UnitX * 60 }]);
+
+        interaction.SetSelection([vehicle]);
+        scenario.Simulation.AdvanceOneTick();
+        Assert.True(buffer.TryReadLatest(out PresentationSnapshot current));
+        Assert.Empty(current.SelectedSight!.CoverSpots);
+        interaction.SetSelection([vehicle, squad]);
+        scenario.Simulation.AdvanceOneTick();
+        Assert.True(buffer.TryReadLatest(out current));
+        Assert.InRange(current.SelectedSight!.CoverSpots.Count, 3, SelectedSightSnapshot.MaximumCoverSpots);
+        Assert.Contains(wall, current.SelectedSight.CoverSpots);
+        Assert.All(current.SelectedSight.CoverSpots, spot => Assert.InRange(Vector3.Distance(spot.Position, place), 0, SelectedSightSnapshot.CoverRadiusMeters + 5));
+
+        int Lines(CoverSpot spot)
+        {
+            var draw = new DebugDraw { Enabled = true };
+            RtsStrategicOverlayVisualization.DrawCoverSpots(draw, [spot]);
+            Assert.All(draw.Lines.ToArray(), line => Assert.True(spot.ProtectsAllAround || line.Start.X >= place.X - .01f && line.End.X >= place.X - .01f));
+            return draw.Lines.Length;
+        }
+        Assert.Equal((4, 3, 6), (Lines(wall), Lines(hedge), Lines(crater)));
     }
 
     [Fact]

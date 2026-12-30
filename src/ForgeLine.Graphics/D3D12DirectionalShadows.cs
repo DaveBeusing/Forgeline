@@ -172,9 +172,11 @@ internal sealed partial class D3D12GraphicsDevice
         _shadowStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         Span<float> data = stackalloc float[ShadowFrameWords];
         WriteShadowFrame(cascades, data);
+        data.CopyTo(_shadowFrame);
         _shadowConstants![_frameIndex].SetData<float>(data);
         RecordCaptureInput(MemoryMarshal.AsBytes(data));
         ClearLocalLights();
+        ClearClouds();
         EnterFramePass(GameFramePass.Shadows);
         _ = DeclaredTarget(GameFrameTarget.Shadows);
         if (_shadowQueries is not null)
@@ -235,7 +237,7 @@ internal sealed partial class D3D12GraphicsDevice
             _shadowSamples![_frameIndex] = true;
         }
         _commandList.OMSetRenderTargets(_sceneOutput.Enabled ? SceneRtv :
-            new CpuDescriptorHandle(_rtvHeap.GetCPUDescriptorHandleForHeapStart(), _frameIndex, _rtvDescriptorSize), _dsvHeap.GetCPUDescriptorHandleForHeapStart());
+            PictureRtv, _dsvHeap.GetCPUDescriptorHandleForHeapStart());
         SetWorldViewport();
         _commandList.RSSetScissorRect(Vortice.Mathematics.RectI.FromLTRB(0, 0, WorldWidth, WorldHeight));
         EnterFramePass(GameFramePass.World);

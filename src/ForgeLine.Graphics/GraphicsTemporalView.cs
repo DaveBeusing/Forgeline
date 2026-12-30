@@ -28,10 +28,13 @@ public readonly record struct GraphicsTemporalView(Matrix4x4 ViewProjection, Vec
 
     private Vector3 Forward => Vector3.Normalize(new(ViewProjection.M14, ViewProjection.M24, ViewProjection.M34));
 
-    /// <summary>Shift of a picture in pixels, between minus and plus one half. The eight shifts cover a pixel evenly.</summary>
-    public static Vector2 ShiftOf(int frame)
+    /// <summary>A smaller world needs more shifts, so that each pixel of the window gets as many as at full size.</summary>
+    public static int ShiftsFor(float scale) => (int)MathF.Ceiling(Shifts / (scale * scale));
+
+    /// <summary>Shift of a picture in pixels, between minus and plus one half. The shifts cover a pixel evenly.</summary>
+    public static Vector2 ShiftOf(int frame, int shifts = Shifts)
     {
-        int index = (frame & (Shifts - 1)) + 1;
+        int index = (int)((uint)frame % (uint)shifts) + 1;
         return new(Radical(index, 2) - 0.5f, Radical(index, 3) - 0.5f);
 
         static float Radical(int value, int digits)

@@ -71,6 +71,7 @@ public sealed partial class SimpleInstanceRenderer
         try
         {
             FollowScenery(snapshot.ChunkDecorations!, removals);
+            _scenery!.ObserveBuildings(snapshot.SettlementDamage);
             ReportScenery();
             _runtimeAssets.EndPrepare();
         }
@@ -130,6 +131,9 @@ public sealed partial class SimpleInstanceRenderer
             bool forest = ForestCatalog.Find(decoration.MeshAssetId) is not null;
             look.Traits = (sample.WorldFeature.Kind == Game.WorldPresentationKind.Vegetation ? SceneryTraits.Plant : 0) | (forest ? SceneryTraits.Forest : 0) |
                 (decoration.IsSettlement && !forest ? SceneryTraits.LimitsBySize : 0) | (decoration.IsCrop ? SceneryTraits.Crop : 0) | (forest ? SceneryTraits.CardsAtTheEnd : 0);
+            // Upper sixteen bits name the first derived building look plus one. Lower traits remain vegetation-owned.
+            if (field.BuildingDamageLooks[number] >= 0)
+                look.Traits |= (SceneryTraits)((uint)(field.BuildingDamageLooks[number] + 1) << 16);
             float meters = look.Size.Length();
             look.Limits = forest ? new(ForestLevelPixels[0], ForestLevelPixels[1], ForestLevelPixels[2]) :
                 decoration.IsSettlement ? new(meters * HouseLevelPixels[0], meters * HouseLevelPixels[1], meters * HouseLevelPixels[2]) : new(ObjectLevelPixels[0], 0, 0);
@@ -148,7 +152,8 @@ public sealed partial class SimpleInstanceRenderer
             }
             int first = levels[number, 0].Mesh;
             Vector4 color = ResolveColor(sample, first >= 0 && _sceneryMeshes[first].Kind != SurfaceKind.Plain ? _sceneryMeshes[first].Material.BaseColorFactor : null);
-            look.Color = new(color.X, color.Y, color.Z);
+            // Per-item tint is applied by WRITE; a derived look also carries its copied stage tint.
+            look.Color = new Vector3(color.X, color.Y, color.Z) * decoration.Tint;
         }
 
         // The first draw call is empty. It stands for everything that has no mesh.
@@ -336,14 +341,15 @@ public sealed partial class SimpleInstanceRenderer
             WriteMatrix(shadow?.ViewProjection ?? _sceneryMatrices.ViewProjection, constants);
             _lighting.WriteShaderConstants(constants[MatrixRootConstantCount..]);
             constants[30] = 0; constants[31] = 0;
-            constants[32] = _sceneryCamera.X; constants[33] = _sceneryCamera.Y; constants[34] = _sceneryCamera.Z;
+            constants[32] = _sceneryCamera.X; constants[33] = _sceneryCamera.Y; constants[34] = _sceneryCamera.Z; constants[35] = PackedDust();
             int list = shadow is { } frame ? SceneryList.FirstShadow + frame.Cascade : SceneryList.Main, draws = 0;
             foreach (SceneryRun run in _sceneryRuns)
             {
                 if (draws == maximumDraws) break;
                 context.SetPipeline(PipelineOf(InstanceBatchKind.World, shadow.HasValue, run.Kind));
                 context.SetVertexConstants(shadow.HasValue ? constants[..MatrixRootConstantCount] : constants);
-                if (shadow.HasValue && run.Material.CutsShadows && run.Kind != SurfaceKind.Plain) context.SetPixelTexture(0, run.Material.BaseColorTexture);
+                // The picture may have been exchanged for a finer one since the draw calls were sorted.
+                if (shadow.HasValue && run.Material.CutsShadows && run.Kind != SurfaceKind.Plain) context.SetPixelTexture(0, _runtimeAssets.ResolveMaterial(run.Material.MaterialId.Value).BaseColorTexture);
                 BindScenery(context, _scenery!.Rows, InstanceStride);
                 context.DrawIndexedIndirect(_scenery.Arguments, run.Count, _scenery.ArgumentOffset(list, run.First));
                 draws++;

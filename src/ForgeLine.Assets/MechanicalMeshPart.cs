@@ -10,7 +10,14 @@ public enum MechanicalMotionKind
     Radar,
     Door,
     Crane,
-    InfantryStride
+    InfantryStride,
+    /// <summary>A straight piece of a track. Its links go one length ahead and start again. Rate is the direction, 0 ahead and a quarter turn up.</summary>
+    TrackRun,
+    /// <summary>A track around a wheel. Travel is the angle of one link.</summary>
+    TrackWrap,
+    Antenna,
+    Hatch,
+    Spade
 }
 
 /// <summary>A triangle range in the existing mesh, in mesh-local coordinates.</summary>

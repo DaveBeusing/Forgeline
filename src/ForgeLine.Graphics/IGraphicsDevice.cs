@@ -15,6 +15,12 @@ public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
     long UploadBytesLeft => long.MaxValue;
     GraphicsPresentationSettings Presentation => new(VerticalSync: true, LowDelay: false);
     void ConfigurePresentation(GraphicsPresentationSettings settings) { }
+
+    /// <summary>The display with the window, as of the latest frame.</summary>
+    GraphicsDisplay Display => default;
+
+    /// <summary>Shows the picture for setting the brightest light, or removes it. Only a wide range shows it.</summary>
+    void ShowHdrCalibration(GraphicsHdrCalibration? place) { }
     /// <summary>Waits until the display is ready for another picture. Read input and camera after this call.</summary>
     void WaitForPresentation() { }
     /// <summary>Time spent in <see cref="WaitForPresentation"/> for the last presented frame.</summary>
@@ -31,8 +37,17 @@ public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
         settings.Validate();
         if (settings != GraphicsPostProcessingSettings.Neutral) throw new NotSupportedException("Postprocessing is unsupported.");
     }
+    /// <summary>
+    /// Sets the size of the world relative to the window for the next frames. It needs <see cref="GraphicsSceneOutputSettings.VariableScale"/>
+    /// and temporal antialiasing, creates nothing and keeps the earlier pictures.
+    /// </summary>
+    void SetWorldScale(float scale) => throw new NotSupportedException("The size of the world cannot change between frames.");
+    /// <summary>Size of the world in the next frame relative to the window.</summary>
+    float WorldScale => SceneOutput.ResolutionScale;
     bool SupportsParticleRendering => false;
     void ConfigureParticleDepth(bool enabled) { if (enabled) throw new NotSupportedException("Depth-aware particles are unsupported."); }
+    /// <summary>Needs linear scene output. Readers of the scene depth can then also read the colors of the scene behind them.</summary>
+    void ConfigureSceneReflections(bool enabled) { if (enabled) throw new NotSupportedException("Reflections of the scene are unsupported."); }
     void ConfigureAtmosphere(GraphicsAtmosphereSettings settings)
     {
         settings.Validate();

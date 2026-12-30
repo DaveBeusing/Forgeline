@@ -35,6 +35,7 @@ The optional [render-owner telemetry](rendering/render-engine-upgrade/Telemetry.
 - [Explicit passes and optional linear scene output](#explicit-passes-and-optional-linear-scene-output)
 - [Directional shadows and contact occlusion](#directional-shadows-and-contact-occlusion)
 - [Ambient occlusion](#ambient-occlusion)
+- [Fine surfaces](#fine-surfaces)
 - [Temporal antialiasing](#temporal-antialiasing)
 - [Ground cover](#ground-cover)
 - [Direction of scene depth](#direction-of-scene-depth)
@@ -138,6 +139,18 @@ Both change without a new device. Resizing keeps the flags and the waitable obje
 `FrameLimiter` in the client keeps an even distance between frames. It sleeps on a high-resolution timer and waits actively for the last millisecond. A slow frame is not made up for. Menus use at most 60 frames per second and an inactive window 30.
 
 Once per second the client writes `[render:pacing]` with the median interval, the p95 deviation from it and the p95 time from reading the input to the end of `Present`, over the last 512 frames. The time until the display shows the picture is not included.
+
+### HDR output
+
+`GraphicsPresentationSettings.Hdr` asks for a wide brightness range. `IGraphicsDevice.Display` tells what the monitor with the window offers, whether the range is in use, and the peak it reports.
+
+- The frame is drawn into a window picture with 8 bits as usual. `WideOutput.hlsl` then writes PQ with BT.2020 colors into a swap chain with 10 bits. Without HDR neither exists.
+- The finished scene holds in its alpha how much brighter than the ordinary picture a place is (`WideRange.hlsli`).
+- `GraphicsConfiguration.KeepsInterfaceShare` lets pipelines that blend into the window add up how much of a pixel they cover. HDR needs it.
+- `ShowHdrCalibration` draws the picture for choosing the peak into a part of the window.
+- Captures hold the ordinary picture.
+
+The reasons are in [the decision record](adr/WideBrightnessOutput.md).
 
 ## Frame Lifecycle
 
@@ -255,6 +268,7 @@ Central Divide and Split Basin have a river in the blocked divide. `AuthoredWate
 - **Check:** `MapWater.Validate` rejects water outside of blockers and crossings, deep water in a crossing, and blockers without water.
 - **Native checks:** water-light captures use the actual graphics surface dimensions for light projection, readback size and pixel locations. Win32 can enlarge narrow requested windows. The light-on/off check covers both GPU-built clusters and the CPU cluster path used by diagnostic captures at small and regular window sizes.
 - **Drawing:** `WaterRenderer` draws one mesh after everything solid, in the same submission as the particles. It reads the scene depth: thin water is clear, deep water is dark green, and the shore is where the depth reaches zero. The waves are computed and need no texture. They follow the flow in two pictures that take turns. The time counts as terrain.
+- **Reflections:** the water mirrors the sky of the time of day, and from High on also banks, bridges and vehicles that the picture shows.
 - **Sun:** the sun does not move during a match, so each point of the mesh stores how much sunlight reaches it past the walls of the gorge.
 - **Foam:** in rapids, beside the deck of a bridge, where a road runs through a ford, and along the shore.
 - **Traces:** vehicles leave rings behind them, and impacts throw up spray instead of soil. Craters do not stay in water.
@@ -363,7 +377,7 @@ The Windows graphics smoke path now compiles the terrain vertex/pixel shaders, c
 World presentation uses one explicit scene-lighting configuration composed by the client render host and consumed by both terrain and repeated-instance rendering. The baseline is deliberately stable for an RTS camera rather than camera-reactive:
 
 - one normalized directional light with an explicit color and intensity;
-- a hemisphere-style ambient contribution that keeps shadow-facing geometry readable;
+- light of the sky with a horizon and a glow around the sun, which materials also mirror, see [the decision](adr/LightAndReflectionsOfTheSky.md);
 - ambient occlusion as a bounded local visibility modifier rather than a substitute for lighting;
 - one manual exposure value;
 - an ACES-fitted tone-mapping curve;
@@ -393,7 +407,7 @@ Two groups of reference scenes check light and ground. `UnitContrast` puts the s
 
 The terrain shader already uses thirteen SRV descriptor tables. D3D12 root signatures are limited to 64 DWORDs, so terrain per-layer Base Color factors are packed as RGB10 values and roughness/metallic factors as paired UNorm16 values before scene-lighting constants are appended. The resulting terrain root-signature cost remains within the existing hardware limit without adding descriptors or draw calls.
 
-Terrain, textured objects and fallback objects share GGX/Smith/Schlick direct lighting with a camera-relative view vector and bounded hemispheric ambient approximation. AO affects ambient only; emissive remains linear. Screen-space normal variance broadens small specular lobes, with a 0.045 perceptual roughness floor. Terrain uses 51 direct constants plus thirteen texture tables (64 DWORDs); instances use 35 constants. No production texture allocation or asset format changes are introduced. See [material lighting qualification](PbrFoundationQualification.md) and its ADR for model limits and evidence.
+Terrain, textured objects and fallback objects share GGX/Smith/Schlick direct lighting with a camera-relative view vector and the same light of the sky, see [Light and reflections of the sky](adr/LightAndReflectionsOfTheSky.md). AO affects ambient only; emissive remains linear. Screen-space normal variance broadens small specular lobes, with a 0.045 perceptual roughness floor. Terrain uses 51 direct constants plus thirteen texture tables (64 DWORDs); instances use 35 constants. No production texture allocation or asset format changes are introduced. See [material lighting qualification](PbrFoundationQualification.md) and its ADR for model limits and evidence.
 
 The optional directional depth pass adds cast shadows and bounded local contact occlusion to this lighting path. Its coverage, quality budgets and qualification are described below.
 
@@ -571,6 +585,12 @@ Corners, trenches and the ground under vehicles get less light from the sky. `FO
 
 `GraphicsDiagnostics.AmbientOcclusion` reports quality and memory, and the pass timings have an entry `AmbientOcclusion`. The reasons are in [the decision record](adr/AmbientOcclusionOfTheSkyLight.md).
 
+With `ContactShadows` the smoothing pass also follows the sunlight back for up to 1.6 m and writes the lit share to a second channel (`SceneShade.hlsli` applies both). It is on in High and Ultra.
+
+## Fine surfaces
+
+Materials name what each cell of their texture is made of with `fineSurfaces` (see [the asset pipeline](AssetPipeline.md)). Up to 130 m from the camera `FineSurface.hlsli` adds relief, tone and roughness of paint, metal, concrete, brick, wood, cloth and rubber, the dust of the climate and bare spots on damaged objects. `build/Author-Surfaces.py` draws the textures. The reasons are in [the decision record](adr/FineSurfaces.md).
+
 ## Temporal antialiasing
 
 `FORGELINE_ANTIALIASING=Temporal` or the setting **Anti-aliasing** blends several pictures, which calms fences, grass and other thin objects. It needs linear scene composition.
@@ -580,10 +600,20 @@ Corners, trenches and the ground under vehicles get less light from the sky. `FO
 - A renderer writes the way back to the earlier position in shares of the picture. Everything it leaves out only moves with the camera.
 - `GraphicsDiagnostics.Temporal` reports the number of blended pictures, resets and memory, and the pass timings have an entry `TemporalAntialiasing`.
 
-- The composition sharpens the calm picture a little, because averaging makes it softer. The strength is `GraphicsPostProcessingSettings.Sharpening`.
+- The composition sharpens the calm picture a little, because averaging makes it softer. The strength follows the setting **Sharpness**.
 - Some graphics cards leave the outermost pixels empty while the picture is shifted. These pixels keep their earlier color, and haze and particles use the depth of the neighbor inside (`DepthInside` in `Depth.hlsli`).
 
 The reasons are in [the decision record](adr/TemporalAntialiasing.md).
+
+### Smaller world, full-size picture
+
+- With a resolution scale below one, or with `VariableScale` in `GraphicsSceneOutputSettings`, the blend also enlarges. `EnlargesOverTime` tells whether it does.
+- Everything after the blend, from water to the composition, works in the size of the window. `WorldScale` is the size of the world in this picture.
+- `SetWorldScale` changes the size between two pictures without creating anything. It needs `VariableScale`.
+- `ResolutionController` chooses the size from measured times. `HeldFrameRate` in the client gives it the time of each finished picture together with the size that picture had.
+- Another filter implements `ITemporalFilter`.
+
+The reasons are in [the decision record](adr/SharpPictureFromSmallerFrames.md).
 
 ## Ground cover
 
@@ -652,13 +682,37 @@ The persisted controls are `quality`, `colorRed/Green/Blue` (linear RGB, 0–4),
 | Distance | Exponential distance after the start threshold | 0 | 1 | 0 |
 | Height | Distance weighted by exponential height density | 0 | 1 | 0 |
 
-A pixel-center depth read reconstructs world position using the copied inverse view-projection. Height fog uses a bounded analytic segment average with a stable near-horizontal limit; deduction of start distance uses that mean density. Density is compensated toward a 420 m RTS reference using a clamped 0.35–2 multiplier. The opacity ceiling retains at least 35% of surface contribution. Fog color is mixed into linear lighting before the one existing exposure/ACES/sRGB transform. There is no temporal history, blur, neighborhood sampling or volumetric lighting.
+A pixel-center depth read reconstructs world position using the copied inverse view-projection. Height fog uses a bounded analytic segment average with a stable near-horizontal limit; deduction of start distance uses that mean density. Density is compensated toward a 420 m RTS reference using a clamped 0.35–2 multiplier. The opacity ceiling retains at least 35% of surface contribution. Fog color is mixed into linear lighting before the one existing exposure/ACES/sRGB transform. The plain fog has no temporal history, blur, neighborhood sampling or volumetric lighting; those belong to [light in the air](#light-in-the-air).
 
 The graphics-owned depth buffer uses typeless R32 storage with D32 write and R32 sample views when enabled. The surface-owned depth payload is reused; the composition only reads it, and the overlay gets it back for writing. Resolution changes retire/recreate the descriptor with the existing idle/fault policy. Clear-depth pixels, output-space clear/debug colors and a missing camera bypass fog. Missing camera data produces an explicit diagnostic reason; incomplete frame recording never publishes an applied submission.
 
 Enabling fog from direct output still requires the FP16 scene target: 7.0 MiB at 1280×720, 11.0 MiB at 1600×900 or 84.4 MiB at 5120×2160. There is no additional fog target beyond it. `GraphicsDiagnostics.Atmosphere` and client `metrics.atmosphere` distinguish zero additional depth-target bytes, required scene payload, one depth descriptor, effective density, successful CPU submission identity and completed-fence composition GPU time. The latter includes output transfer and fog; it is not a separate arithmetic-only fog timer. `Frame.Plan.DepthShaderReadable` declares the scene-depth contract.
 
 HUD, minimap, tactical icons, warnings, debug lines and intelligence markers stay in the later output-space Overlay pass. Fog consumes only depth/color already rendered from authorized immutable visuals; it does not read faction data, expose hidden entities or change targetability. Existing opaque VFX keep their normal world-depth ordering. General transparent volumetric smoke/soft particles remain outside the opaque scene-composition contract. See [Atmospheric Scene Depth Composition](adr/AtmosphericSceneDepthComposition.md) and [Battlefield Intelligence](BattlefieldIntelligence.md).
+
+### Light in the air
+
+From Medium on, a coarse volume in front of the camera holds the light of the air: shadows of houses and hills, fog on low ground, and dust and smoke that glow next to fires. The plain fog stays below it. The reasons are in [Light in the air](adr/LightInTheAir.md).
+
+- The setting **Light in the air**, or `FORGELINE_AIR_LIGHT`, is `Off`, `Normal` or `High`. It needs atmosphere, shadows and the finish in steps.
+- `AirLightRenderer` collects the clouds of the visible effects and hands a `GraphicsAirFrame` to `IGraphicsCommandContext.LightAir`, after the local lights and before the terrain.
+- `MatchDaylightPresets` sets the fog on low ground (`SceneLightingSettings.LowFog`). Clear day has none.
+- Shader files: `AirLight.cs.hlsl`, `AirSum.cs.hlsl` and `AirVolume.hlsli`. `SceneFinish.cs.hlsl` puts the result over the scene.
+- The time is part of the composition, the memory part of `GraphicsDiagnostics.PostProcessing.FinishBytes`.
+
+[A battle in a town](evidence/light-in-the-air/before-after.jpg) and [in a village](evidence/light-in-the-air/village.jpg) at dusk, above without and below with it. [Clear day, overcast and night](evidence/light-in-the-air/presets.jpg), left without and right with it.
+
+### Clouds and wind
+
+From Medium on, clouds move over the map. Their shadows cross the ground at every zoom, and from 1,100 m of camera distance on the clouds themselves show thinly. The reasons are in [Clouds and wind](adr/CloudsAndWind.md).
+
+- The setting **Moving clouds**, or `FORGELINE_MOVING_CLOUDS`, switches them.
+- `WindField` holds the one direction and speed of the wind. Plants, ground cover, smoke and clouds use it. A test compares its numbers with those in the shaders.
+- `CloudRenderer.Prepare` hands a `GraphicsCloudFrame` to `IGraphicsCommandContext.SetClouds` after the shadow pass. `CloudRenderer.Render` draws the clouds after the water and before the particles.
+- `Clouds.hlsli` holds the map. `SampleDirectionalShadow` includes the shade of the clouds, so every lit material has it.
+- `SceneLightingSettings.CloudShadow` sets the strength for each time of day.
+
+[The whole map](evidence/clouds-and-wind/overview.jpg), above without and below with clouds, and [fields from closer up](evidence/clouds-and-wind/fields.jpg).
 
 Reproducible pixel comparisons:
 
@@ -694,19 +748,19 @@ Production-client windowed/borderless qualification passed with Height fog, Medi
 
 ## Depth-aware GPU particles
 
-Graphics exposes an explicit bounded particle submission within World, after opaque terrain/instances and before scene composition/Overlay. `GpuParticleRenderer` owns fixed frame-indexed upload streams and an indexed quad. Its vertex shader evaluates seeded analytic motion and lifetime; no compute/UAV or indirect API is introduced. `ConfigureParticleDepth` recreates the existing depth surface as typeless at an idle boundary and adds/shares its SRV. No extra render target is allocated.
+Graphics exposes an explicit bounded particle submission within World, after opaque terrain/instances and before scene composition/Overlay. `GpuParticleRenderer` owns an indexed quad and upload streams for ground marks, and it draws particles that are already in a buffer. [A compute step creates them](adr/ParticlesOnTheGraphicsCard.md) right before. `ConfigureParticleDepth` recreates the existing depth surface as typeless at an idle boundary and adds/shares its SRV. Large smoke goes to a target of half the width and height, which lies in the memory of the shadow map, and is laid over the scene along the edges of its depth. [Dense smoke](adr/DenseSmoke.md) describes this pass and when it is used.
 
 The renderer can take a sheet of 256 pictures in three textures. A particle whose kind is a `ParticlePicture` plays a range of its frames; without a sheet, such particles stay invisible. The textures and the shading are described in [Layered explosions](BattlefieldEffectCatalog.md#the-picture-sheet).
 
 Particle pipelines require alpha blending, reserve t15 for scene depth and forbid depth writes. The procedural baseline needs 33 root DWORDs (32 vertex constants plus one depth table); the current three-texture sheet pipeline needs 36, including its three texture tables. Their submission unbinds the DSV, transitions DepthWrite→PixelShaderResource and restores the world depth state before output/overlay. Linear blending is supported only by this explicit depth-aware contract; unrelated opaque pipeline rules remain. FP16 blend alpha does not preserve the negative clear/debug sentinel.
 
-Two particle timestamps per synchronized frame measure the combined analytic update/render workload and publish only after the associated fence completes. Resize resets samples, and disposal/device-removal follows existing native lifetime rules. Presentation owns admission, visual policy and copied event identity; Graphics owns resources, barriers, recording order and retirement. See [Bounded analytic GPU particles](adr/BoundedAnalyticGpuParticles.md), [Combat and logistics VFX](CombatAndLogisticsVfx.md) and [qualification](GpuParticleQualification.md).
+Two particle timestamps per synchronized frame measure creating and drawing the particles together and publish only after the associated fence completes. Resize resets samples, and disposal/device-removal follows existing native lifetime rules. Presentation owns admission, visual policy and copied event identity; Graphics owns resources, barriers, recording order and retirement. See [Bounded analytic GPU particles](adr/BoundedAnalyticGpuParticles.md), [Combat and logistics VFX](CombatAndLogisticsVfx.md) and [qualification](GpuParticleQualification.md).
 
 ## Final image and quality profiles
 
 The shared scene composite has a 40-DWORD vertex constant block, one scene texture table and an additional shared depth table for atmosphere or scaled overlay-depth transfer (41/42 root DWORDs). Color decoding/lighting precede FP16 world and transparent particle drawing. Atmospheric extinction, exposure/relative white balance, ACES, bounded contrast/saturation and spatial filtering precede a single sRGB output transfer. Clear/debug sentinel centers and the subsequent full-resolution Overlay pass bypass those transforms.
 
-At native world resolution, spatial AA reads the center once plus four clamped neighbors, detects RGB contrast, chooses the direction with lower RGB difference and retains at least 70% of the original color. Isolated one-pixel details against similar opposite neighbors halve the blend, retaining at least 85% at High. Disabled AA reads one scene sample; enabled AA reads five, with at most five corresponding depth samples under fog. At reduced world resolution, four display-linear samples interpolate the final world image: four scene reads without AA, up to twenty with AA. World color/depth are scaled; output overlays and the additional overlay depth remain native. The spatial modes have no intermediate/history chains, temporal resources or sharpening. Existing completed-fence composite timing measures the entire final image, including fog/AA/scaling.
+At native world resolution, spatial AA reads the center once plus four clamped neighbors, detects RGB contrast, chooses the direction with lower RGB difference and retains at least 70% of the original color. Isolated one-pixel details against similar opposite neighbors halve the blend, retaining at least 85% at High. Disabled AA reads one scene sample; enabled AA reads five, with at most five corresponding depth samples under fog. At reduced world resolution, four display-linear samples interpolate the final world image: four scene reads without AA, up to twenty with AA. World color/depth are scaled; output overlays and the additional overlay depth remain native. In the single pass of the Low preset, the spatial modes have no intermediate/history chains, temporal resources or sharpening. Existing completed-fence composite timing measures the entire final image, including fog/AA/scaling.
 
 One presentation settings resolver owns Low/Medium/High/Ultra defaults, independent overrides and construction-time budget fallback. Software selects Low and caps optional feature overrides. Available local budget, if queryable, bounds scene/depth/overlay-depth/shadow/constant-arena/particle payload plus a conservative texture allowance. Insufficient or unsupported composition falls back to the direct image and existing mesh effects. The profile remains stable during the session; existing LOD hysteresis and zoom-dependent fog/particle behavior are retained. Graphics diagnostics report actual AA, world scale, scene payload/count, intermediate/history targets, sample ceiling and completed-fence GPU time. The client qualification snapshot reports original settings, requested/active profile, actual texture/vegetation settings and fallback reason. Full ranges, deferred application and measured costs are in [Graphics Quality Settings](GraphicsQualitySettings.md).
 
@@ -717,6 +771,18 @@ Explicit `IGraphicsDevice.CaptureFrame` qualification reads the native swap-chai
 Capture input fingerprints cover dynamic upload bytes and vertex, shadow-frame and composite constants while explicit readback is active. They exclude GPU addresses and are diagnostic evidence rather than a complete command-stream attestation. Optional `captureShadowDepth: true` reads the native shadow depth for investigation; ordinary captures leave this memory empty. Both resources remain fence-owned, and a skipped backbuffer copy rejects capture.
 
 Native reference investigation found a High shadow-edge variance across frame targets despite identical upload fingerprints. Diagnostic depth readback changed that observation; altered readable states, an extra receiver texture and fine derivatives did not establish repeatability under broader allocation reuse. Those speculative resource/copy changes are not part of the renderer. The cause remains unresolved and exact native frame qualification must report the failed cases. The original bounded shadow targets, payload and normal frame path remain in place; receiver derivatives are evaluated before varying coverage branches.
+
+### Glow, exposure and fine detail
+
+From Medium on, several steps replace the single composite: glow, a slowly adapting exposure, one color table per look, and a last pass with smooth edges, sharpening and fine noise against visible color steps. `GraphicsPostProcessingSettings.InSteps` turns them on. The reasons and limits are in [Finish of the picture](adr/FinishOfThePicture.md).
+
+- The settings **Glow** and **Sharpness**, or `FORGELINE_GLOW` and `FORGELINE_SHARPNESS`, take values from 0 to 1. The default is 0.5.
+- `GraphicsColorLook.Exposure` names the usual brightness of the scenes of a preset and how far the exposure may follow. When you change the light of a preset, measure that brightness again: `D3D12GraphicsDevice.BrightnessBuffer` holds it in its second value.
+- To add an operation on color, put it into `Grade` in `SceneColor.hlsli`. The single pass and the table both use it.
+- Shader files: `Glow*.cs.hlsl`, `Brightness*.cs.hlsl`, `LookTable.cs.hlsl`, `SceneFinish.cs.hlsl` and `FinishOutput.hlsl`.
+- `GraphicsDiagnostics.PostProcessing.FinishBytes` shows the memory. The time is part of the composition.
+
+[Part of a battle at night](evidence/bright-light/before-after.jpg), left with the single pass and right with the steps. [All presets](evidence/bright-light/presets.jpg): clear day, overcast, dusk and night.
 
 ## Mechanical rigid parts
 
@@ -735,7 +801,7 @@ static. No new GPU resources or per-entity render controllers are allocated.
 Smoke, dust, sparks, blast, fire and heavy muzzle visuals share the existing
 64-byte analytic particle stream and depth-fade path. Type-specific velocity,
 growth, heat decay and admission diagnostics retain the procedural baseline without
-additional render targets, UAV simulation or a scheduler. The explosion playback
+additional render targets or a scheduler. The explosion playback
 path additionally owns its three compiled sheet textures. See [effect contracts and qualification](BattlefieldEffectCatalog.md).
 
 ## World environment integration

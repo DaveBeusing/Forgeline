@@ -11,7 +11,8 @@ Run from the repository root with PowerShell 7:
 | Build and launch the Developer client | `pwsh ./build/Start-DevelopmentClient.ps1` |
 | Build and qualify runtime assets | `pwsh ./build/Build-RuntimeAssets.ps1 -Mode build` |
 | Validate project dependencies | `pwsh ./build/Validate-ProjectReferences.ps1` |
-| Prepare one PATCH increment | `pwsh ./build/Increment-PrVersion.ps1 -BaseRef origin/master` |
+| Show the version of the checkout | `pwsh -c '. ./build/Versioning.ps1; Get-ProductVersion'` |
+| Run the tests of one CI job | `pwsh ./build/Invoke-TestGroup.ps1 -Group Game` (or `Presentation`, `Rendering`, `Assets`) |
 | Package the Public client | `pwsh ./build/Publish-PreAlpha.ps1 -Configuration Release -VerifyReproducible` |
 | Package the Developer demo | `pwsh ./build/Publish-DeveloperDemo.ps1 -Configuration Release -VerifyReproducible` |
 

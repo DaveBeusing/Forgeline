@@ -15,6 +15,9 @@ cbuffer TerrainFrame : register(b0)
     float4 Levels;         // see TerrainPoint
     float2 MapEnd;
     float2 MaterialEnd;    // from here to there the color of the next level takes the place of the materials
+#if WET_REFLECTION
+    float2 DepthRange;     // see ViewDistance
+#endif
 };
 
 struct VertexInput
@@ -46,6 +49,12 @@ struct VertexOutput
     nointerpolation float4 SceneDirectionalAmbient : TEXCOORD11;
     nointerpolation float4 SceneAmbientExposure : TEXCOORD12;
     nointerpolation float2 SceneGroundTone : TEXCOORD13;
+#if WET_REFLECTION
+    nointerpolation float4 CameraX : TEXCOORD15;
+    nointerpolation float4 CameraY : TEXCOORD16;
+    nointerpolation float4 CameraW : TEXCOORD17;
+    nointerpolation float2 DepthRange : TEXCOORD18;
+#endif
 };
 
 // Coarse ground cuts off hollows and would hide a road in them. So its depth is that of the lowest ground it may stand for.
@@ -85,5 +94,11 @@ VertexOutput VSMain(VertexInput input)
     output.SceneDirectionalAmbient = SceneDirectionalColorAmbientIntensity;
     output.SceneAmbientExposure = SceneAmbientColorExposure;
     output.SceneGroundTone = SceneGroundAmbientToneMapping;
+#if WET_REFLECTION
+    output.CameraX = ViewProjection._11_21_31_41;
+    output.CameraY = ViewProjection._12_22_32_42;
+    output.CameraW = ViewProjection._14_24_34_44;
+    output.DepthRange = DepthRange;
+#endif
     return output;
 }

@@ -7,15 +7,15 @@ import math
 import numpy as np
 
 BONES = ('pelvis', 'spine', 'neck', 'head', 'upperarm_left', 'forearm_left', 'hand_left', 'upperarm_right', 'forearm_right', 'hand_right',
-         'thigh_left', 'shin_left', 'foot_left', 'thigh_right', 'shin_right', 'foot_right', 'weapon')
+         'thigh_left', 'shin_left', 'foot_left', 'thigh_right', 'shin_right', 'foot_right', 'weapon', 'launcher')
 PARENTS = dict(pelvis=None, spine='pelvis', neck='spine', head='neck', upperarm_left='spine', forearm_left='upperarm_left', hand_left='forearm_left',
                upperarm_right='spine', forearm_right='upperarm_right', hand_right='forearm_right', thigh_left='pelvis', shin_left='thigh_left',
-               foot_left='shin_left', thigh_right='pelvis', shin_right='thigh_right', foot_right='shin_right', weapon='spine')
+               foot_left='shin_left', thigh_right='pelvis', shin_right='thigh_right', foot_right='shin_right', weapon='spine', launcher='spine')
 # Joints of the modelled figure. The arms point down and a little outward.
 UPPER_ARM, FOREARM, THIGH, SHIN = .29, .265, .44, .42
 ARM = np.array((.26, -math.sqrt(1 - .26 ** 2), 0.))
 JOINTS = dict(pelvis=(0, .96, 0), spine=(0, 1.08, 0), neck=(0, 1.475, -.012), head=(0, 1.55, .0), thigh_left=(.095, .94, 0), shin_left=(.095, .50, 0),
-              foot_left=(.095, .08, 0), upperarm_left=(.19, 1.41, -.005), weapon=(0, 0, 0))
+              foot_left=(.095, .08, 0), upperarm_left=(.19, 1.41, -.005), weapon=(0, 0, 0), launcher=(.03, 1.27, -.30))
 JOINTS = {name: np.array(value, float) for name, value in JOINTS.items()}
 JOINTS['forearm_left'] = JOINTS['upperarm_left'] + ARM * UPPER_ARM
 JOINTS['hand_left'] = JOINTS['forearm_left'] + ARM * FOREARM
@@ -233,7 +233,9 @@ def arm_weights(p):
     return {'spine': 1 - shoulder, 'upperarm_left': shoulder * (1 - elbow), 'forearm_left': elbow * (1 - wrist), 'hand_left': wrist}
 
 
-SPINE, PELVIS, HEAD, HAND, FOOT, WEAPON = ({bone: 1.} for bone in ('spine', 'pelvis', 'head', 'hand_left', 'foot_left', 'weapon'))
+SPINE, PELVIS, HEAD, HAND, FOOT, WEAPON, LAUNCHER = ({bone: 1.} for bone in ('spine', 'pelvis', 'head', 'hand_left', 'foot_left', 'weapon', 'launcher'))
+# How the launcher hangs on the back.
+SLUNG = turn(Z, -.42) @ turn(X, -math.pi / 2 - .05)
 
 
 def body(detail):
@@ -395,7 +397,7 @@ def backpack(detail, kind):
         return mesh
     if kind == 'launcher':
         mesh = block((0, 1.18, -.205), (.25, .24, .11), 'pack', SPINE, .025 if not detail else 0)
-        return mesh.join(launcher(detail).moved(turn(Z, -.42) @ turn(X, -math.pi / 2 - .05), (.03, 1.27, -.30)).bound_to(SPINE))
+        return mesh.join(launcher(detail).moved(SLUNG, JOINTS['launcher']).bound_to(LAUNCHER))
     engineer = kind == 'engineer'; depth, high = (.19, .43) if engineer else (.155, .37)
     mesh = block((0, 1.235, -.15 - depth / 2), (.30, high, depth), 'pack', SPINE, .04 if not detail else 0)
     if detail < 2: mesh.join(tube((-.17, 1.475 if not engineer else 1.50, -.215), (.17, 1.475 if not engineer else 1.50, -.215), .058, (12, 6)[detail], 'roll', SPINE))

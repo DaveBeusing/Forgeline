@@ -17,9 +17,12 @@ internal static class SceneryDetail
     internal static float Shift(uint rank) => 1 + Spread * ((rank * 40503 & 0xFFFF) / 32768f - 1);
 
     /// <summary>The level, and how much of the next one is already visible. A limit of zero is never reached.</summary>
-    internal static (int Level, float NextShare) Choose(ReadOnlySpan<float> limits, float diameter, float diameterScale, ulong stableId)
+    internal static (int Level, float NextShare) Choose(ReadOnlySpan<float> limits, float diameter, float diameterScale, ulong stableId) =>
+        Choose(limits, diameter, diameterScale, Shift(stableId));
+
+    internal static (int Level, float NextShare) Choose(ReadOnlySpan<float> limits, float diameter, float diameterScale, float shift)
     {
-        double size = (double)diameter * diameterScale, shift = Shift(stableId);
+        double size = (double)diameter * diameterScale;
         for (int level = 0; level < limits.Length; level++)
         {
             double limit = limits[level] * shift, upper = limit * (1 + Band), lower = limit * (1 - Band);

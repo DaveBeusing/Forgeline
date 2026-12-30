@@ -90,6 +90,27 @@ public sealed class GroundMarkField
         else Replace(key, marks, weakest, mark);
     }
 
+    /// <summary>Collects craters that touch a circle on the ground plan (x, z).</summary>
+    internal int FindCraters(Vector2 middle, float radius, Span<GroundMark> found)
+    {
+        int count = 0;
+        if (_chunks.Count == 0) return 0;
+        Vector2 reach = new(radius + GroundMark.MaximumRadiusMeters), low = (middle - reach) / ChunkSizeMeters, high = (middle + reach) / ChunkSizeMeters;
+        for (int z = (int)MathF.Floor(low.Y); z <= (int)MathF.Floor(high.Y); z++)
+            for (int x = (int)MathF.Floor(low.X); x <= (int)MathF.Floor(high.X); x++)
+            {
+                if (!_chunks.TryGetValue((x, z), out GroundMarkChunk? chunk)) continue;
+                foreach (ref readonly GroundMark mark in chunk.Marks)
+                {
+                    float near = radius + mark.RadiusMeters;
+                    if (mark.Kind != GroundMarkKind.Crater || Vector2.DistanceSquared(middle, new(mark.Position.X, mark.Position.Z)) >= near * near) continue;
+                    if (count == found.Length) return count;
+                    found[count++] = mark;
+                }
+            }
+        return count;
+    }
+
     public GroundMarkSnapshot Capture() => _snapshot ??= new(
         _chunks.OrderBy(static x => x.Key.Z).ThenBy(static x => x.Key.X).Select(static x => x.Value).ToArray(),
         _chunks.Values.Sum(static x => x.Marks.Length));

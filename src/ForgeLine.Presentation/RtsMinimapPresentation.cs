@@ -157,7 +157,8 @@ public static class RtsMinimapModelBuilder
             {
                 PlayerId owner =
                     instance.Selectable.Owner;
-                if (!owner.IsSpecified)
+                // A fallen soldier is not a unit.
+                if (!owner.IsSpecified || instance.Motion?.IsDying == true)
                 {
                     continue;
                 }

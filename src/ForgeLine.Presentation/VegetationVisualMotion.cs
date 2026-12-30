@@ -12,13 +12,13 @@ internal static class VegetationVisualMotion
         instance.WorldFeature.Kind == WorldPresentationKind.Vegetation &&
         instance.WorldFeature.Visual is WorldVisualId.VegetationConifer or WorldVisualId.VegetationScrub or WorldVisualId.VegetationGrassClump or WorldVisualId.VegetationBroadleaf;
 
-    /// <summary>The wind repeats every eight seconds. Trees and ground cover share it.</summary>
-    internal static float Time(double presentationSeconds) => (float)(presentationSeconds % 8) * (MathF.Tau / 8);
+    /// <summary>The gusts repeat every eight seconds. Trees and ground cover share them.</summary>
+    internal static float Time(double presentationSeconds) => (float)(presentationSeconds % WindField.GustSeconds) * (MathF.Tau / WindField.GustSeconds);
 
     internal static AxisAlignedBounds CullingBounds(in RenderInstance instance)
     {
+        if (!Applies(instance)) return SkinPresentationBounds.Resolve(instance);
         AxisAlignedBounds bounds = PresentationBounds.ResolveAxisAlignedBounds(instance);
-        if (!Applies(instance)) return bounds;
         // Authored vegetation spans local Y=0..1, with its root at the origin.
         Vector3 center = Vector3.Transform(new Vector3(0, .5f, 0), instance.Transform.ToMatrix());
         Vector3 extents = PresentationBounds.ResolveWorldAxisAlignedHalfExtents(instance);
@@ -39,7 +39,7 @@ internal static class VegetationVisualMotion
         float phase = Phase(instance);
         float time = Time(presentationSeconds);
         float angle = Amplitude(instance) * fade * (MathF.Sin(time + phase) + .25f * MathF.Sin(2 * time + phase));
-        Matrix4x4 bend = Matrix4x4.CreateFromAxisAngle(Vector3.Normalize(new Vector3(1, 0, .6f)), angle);
+        Matrix4x4 bend = Matrix4x4.CreateFromAxisAngle(WindField.BendAxis, angle);
         return bend * instance.Transform.ToMatrix();
     }
 
@@ -69,6 +69,5 @@ internal static class VegetationVisualMotion
         _ => .02f
     };
 
-    private static float Phase(in RenderInstance instance) =>
-        MathF.Sin(instance.Transform.Position.X * .017f + instance.Transform.Position.Z * .023f) * MathF.PI;
+    private static float Phase(in RenderInstance instance) => WindField.Phase(instance.Transform.Position);
 }

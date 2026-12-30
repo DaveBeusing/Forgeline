@@ -12,6 +12,7 @@ public sealed record TerrainBiomePaletteDiagnostics(
 internal sealed class BiomeTerrainMaterialSource
 {
     private const int Side = TerrainChunkSplatData.ControlSamplesPerSide;
+    private const int MaximumChunks = 1024;
     private sealed class Entry(TerrainChunk chunk, int[] regions)
     {
         internal TerrainChunk Chunk { get; } = chunk;
@@ -30,10 +31,10 @@ internal sealed class BiomeTerrainMaterialSource
     internal BiomeTerrainMaterialSource(TerrainWorld world, IEnvironmentQuery environment, TerrainInfrastructureMask infrastructure)
     {
         _world = world; _environment = environment; _infrastructure = infrastructure;
-        if (world.Settings.ChunkSizeMeters != 256 || world.Chunks.Count > 256 ||
+        if (world.Settings.ChunkSizeMeters != 256 || world.Chunks.Count > MaximumChunks ||
             MathF.Abs(world.WorldBounds.Minimum.X) > 1_000_000 || MathF.Abs(world.WorldBounds.Maximum.X) > 1_000_000 ||
             MathF.Abs(world.WorldBounds.Minimum.Z) > 1_000_000 || MathF.Abs(world.WorldBounds.Maximum.Z) > 1_000_000)
-            throw new ArgumentException("Biome visual version 1 supports at most 256 complete 256m chunks within the environment extent.", nameof(world));
+            throw new ArgumentException("Biome visual version 1 supports at most 1024 complete 256m chunks within the environment extent.", nameof(world));
         _minX = world.Chunks.Min(c => c.Coordinate.X); _maxX = world.Chunks.Max(c => c.Coordinate.X);
         _minZ = world.Chunks.Min(c => c.Coordinate.Z); _maxZ = world.Chunks.Max(c => c.Coordinate.Z);
         if (((long)_maxX - _minX + 1) * ((long)_maxZ - _minZ + 1) != world.Chunks.Count)

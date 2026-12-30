@@ -349,6 +349,7 @@ Supported production usages are:
 - `Emissive`: explicit sRGB or linear color space.
 - `TerrainControl`: linear RGBA terrain/splat weights.
 - `GenericData`: linear arbitrary data.
+- `FineSurface`: linear slope, tone and roughness of a material from near, see [fine surfaces](adr/FineSurfaces.md).
 
 Base Color is required to use sRGB. Normal, ORM, Terrain Control, and Generic Data are required to use linear color space. Invalid combinations fail during compilation.
 
@@ -710,7 +711,7 @@ The Blender masters of the former flat textures stay as saved sources, see [Save
 
 ### Forest kit
 
-`build/Author-Forest.py` writes the trees, bushes, dead trunks and stumps with all their levels, and the shared leaf pictures for summer and autumn, from `assets/source/world/authoring/forest.kit.json`. It needs Python with NumPy and Pillow. The same recipe always gives the same files. After a change, copy the sizes from `exports.json` to `ForestCatalog.cs`; a test compares both. The leaf pictures compile to 1024 x 1024. Twice that size would exceed the 96 MiB for pinned models and textures.
+`build/Author-Forest.py` writes the trees, bushes, dead trunks and stumps with all their levels, and the shared leaf pictures for summer and autumn, from `assets/source/world/authoring/forest.kit.json`. It needs Python with NumPy and Pillow. The same recipe always gives the same files. After a change, copy the sizes from `exports.json` to `ForestCatalog.cs`; a test compares both. The leaf pictures compile to 1024 x 1024. Twice that size would leave little room in the limit for pinned models and textures.
 
 A material with `"foliage": true` in its source file is drawn from both sides and cut out by the alpha of its base color. The blue part of its ORM texture says how much of a pixel is leaf, so that light shines through leaves and not through bark. Shadows use the same cut.
 

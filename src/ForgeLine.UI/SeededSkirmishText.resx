@@ -13,6 +13,11 @@
 <data name="Industrial" xml:space="preserve"><value>INDUSTRY</value></data>
 <data name="Temperate" xml:space="preserve"><value>NATURE</value></data>
 <data name="Sparse" xml:space="preserve"><value>NATURE / SPARSE</value></data>
+<data name="Climate" xml:space="preserve"><value>CLIMATE</value></data>
+<data name="Summer" xml:space="preserve"><value>SUMMER</value></data>
+<data name="Winter" xml:space="preserve"><value>WINTER</value></data>
+<data name="Autumn" xml:space="preserve"><value>AUTUMN</value></data>
+<data name="Desert" xml:space="preserve"><value>DESERT</value></data>
 <data name="Daylight" xml:space="preserve"><value>TIME OF DAY</value></data>
 <data name="ClearDay" xml:space="preserve"><value>CLEAR DAY</value></data>
 <data name="Overcast" xml:space="preserve"><value>OVERCAST</value></data>
@@ -41,6 +46,7 @@
 <data name="Copied" xml:space="preserve"><value>SEED COPIED</value></data>
 <data name="ClipboardError" xml:space="preserve"><value>CLIPBOARD UNAVAILABLE OR SEED TOO LONG</value></data>
 <data name="Cancelled" xml:space="preserve"><value>GENERATION CANCELLED</value></data>
+<data name="SizeAdvice" xml:space="preserve"><value>THIS SIZE NEEDS ABOUT {0} GB OF MEMORY, THIS PC HAS {1} GB. PREPARATION: ABOUT {2} S.</value></data>
 <data name="GeneratedFooter" xml:space="preserve"><value>TAB / UP / DOWN  FOCUS   LEFT / RIGHT  CHANGE   ENTER  VALIDATE / START</value></data>
 <data name="SeedFooter" xml:space="preserve"><value>TAB NEXT   TYPE SEED   CTRL+A  REPLACE   CTRL+C / V  COPY / PASTE   BACKSPACE  ERASE</value></data>
 </root>

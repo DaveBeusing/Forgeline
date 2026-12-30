@@ -15,10 +15,11 @@ public sealed class InfantrySkinPipelineTests
     {
         using var fixture = new Workspace(family);
         var result = fixture.Compile(); Assert.True(result.Success, string.Join(";", result.Diagnostics.Select(d => d.Message)));
-        Assert.Equal(15, result.CompiledCount); Assert.Equal(15, fixture.Compile().SkippedCount);
+        Assert.Equal(40, result.CompiledCount); Assert.Equal(40, fixture.Compile().SkippedCount);
         var catalog = RuntimeAssetCatalog.LoadCancellable(fixture.Runtime, CancellationToken.None, true);
         var skin = RuntimeSkinData.FromPayload(catalog.Read(AssetId.Parse("skin.test.infantry")).Payload);
-        Assert.Equal(68, skin.Joints.Count); Assert.Equal(skin.ToPayload(), RuntimeSkinData.FromPayload(skin.ToPayload()).ToPayload());
+        // The soldier with the launcher has a joint for it.
+        Assert.Equal(family == "rifle_squad" ? 69 : 68, skin.Joints.Count); Assert.Equal(skin.ToPayload(), RuntimeSkinData.FromPayload(skin.ToPayload()).ToPayload());
         using var report = JsonDocument.Parse(File.ReadAllText(Path.Combine(fixture.Repo, "tools/fixtures/infantry-skin/samples.json")));
         var samples = report.RootElement.GetProperty("families").EnumerateArray().Single(f => f.GetProperty("family").GetString() == family).GetProperty("samples");
         var palette = new Matrix4x4[RuntimeSkinData.MaximumJoints]; var output = new RuntimeMeshVertex[skin.Mesh.Vertices.Count];
@@ -42,7 +43,7 @@ public sealed class InfantrySkinPipelineTests
         }
         Directory.Delete(fixture.Source, true);
         var qualification = RuntimeAssetQualification.Run(fixture.Runtime, true);
-        Assert.True(qualification.Success); Assert.Equal(1, qualification.SkinCount); Assert.Equal(13, qualification.AnimationCount);
+        Assert.True(qualification.Success); Assert.Equal(1, qualification.SkinCount); Assert.Equal(38, qualification.AnimationCount);
     }
 
     // The runtime sometimes counts bytes on the measuring thread that the measured code did not allocate, for example
@@ -141,7 +142,9 @@ public sealed class InfantrySkinPipelineTests
     private sealed class Workspace : IDisposable
     {
         internal static readonly string[] Materials=["material.test.infantry"];
-        internal static readonly string[] Actions=["idle","walk","run","aim","fire","reload","hit","suppression","death","cover","pinned","crouch_fire","crouch_walk"];
+        internal static readonly string[] Actions=["idle","walk","run","aim","fire","reload","hit","suppression","death","cover","pinned","crouch_fire","crouch_walk",
+            "sprint","crouch_run","crawl","step_left","step_right","step_back","turn_left","turn_right","idle_check","idle_radio","idle_kneel",
+            "prone_fire","launcher_aim","crouch_reload","prone_reload","signal","hit_ahead","hit_left","hit_right","fall_ahead","fall_back","fall_left","fall_right","blown_ahead","blown_back"];
         readonly string _root=Path.Combine(Path.GetTempPath(),"infantry-skin-"+Guid.NewGuid().ToString("N"));
         public string Repo {get;} public string Source=>Path.Combine(_root,"source");public string Runtime=>Path.Combine(_root,"runtime");
         public JsonObject Gltf {get;} public byte[] Binary {get;} public JsonNode Skin {get;}

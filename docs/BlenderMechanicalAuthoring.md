@@ -94,6 +94,11 @@ the normal content process.
 | door | Game +Y translation from copied normalized door progress times travel |
 | crane | Game +Y sinusoidal sweep from active seconds, rate and travel |
 | infantryStride | Game +X bounded oscillation from travel, rate and amplitude |
+| trackRun | Straight piece of a track. It slides by one link and starts again. Rate is its direction in radians around game +X, travel the length of one of its links in metres |
+| trackWrap | Piece of a track around a wheel. It turns by one tooth and starts again. Travel is the angle of one tooth |
+| antenna | Bends back and to the side, as far as the spring state of the vehicle says |
+| hatch | Turns around game +X by travel when the crew feels safe |
+| spade | Turns around game +X by travel when a gun is ready to fire |
 
 Rate is consumed by wheel, fan, radar, crane and stride. Cannon timing and door
 progress speed retain their existing runtime policy; changing their rate field

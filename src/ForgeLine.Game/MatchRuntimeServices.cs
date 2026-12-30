@@ -101,12 +101,17 @@ public sealed class MatchRuntimeServices
     public StrategicInfrastructureSystem StrategicInfrastructure { get; internal set; } = null!;
 
     public SettlementBuildingState SettlementBuildings { get; internal set; } = null!;
+    public SettlementBuildingKnowledge SettlementKnowledge { get; internal set; } = null!;
 
     public ConveyorSimulationSystem ConveyorFlow { get; internal set; } = null!;
 
     public InfantryCoverSystem InfantryCover { get; internal set; } = null!;
 
     public CoverMap Cover { get; internal set; } = null!;
+
+    public SolidObstacleSet Obstacles { get; internal set; } = null!;
+
+    public DerivedCoverSystem DerivedCover { get; internal set; } = null!;
 
     public ConveyorConstructionService Conveyors { get; internal set; } = null!;
 

@@ -138,6 +138,7 @@ internal sealed partial class D3D12GraphicsCommandContext
 
     public bool CanReadSceneDepth => _owner.CanReadSceneDepth;
     public (int Width, int Height) SceneDepthSize => _owner.SceneDepthSize;
+    public (int Width, int Height) LargestSceneDepthSize => _owner.LargestSceneDepthSize;
 
     public void BeginSceneDepthReading()
     {
@@ -158,6 +159,16 @@ internal sealed partial class D3D12GraphicsCommandContext
         CheckSlot(slot, pipeline.Description.TextureCount);
         _owner.ComputeBindings.Textures[slot] = _owner.SceneDepthForReading;
         _owner.ComputeBindings.TextureViews[slot] = _owner.ShaderViewHandle(_owner.SceneDepthDescriptor);
+        _owner.ComputeBindings.TextureMips[slot] = null;
+    }
+
+    /// <summary>Reads a target of the frame. The running pass has to declare it.</summary>
+    internal void SetComputeTarget(int slot, ID3D12Resource target, int descriptor)
+    {
+        D3D12ComputePipeline pipeline = RequireComputePipeline();
+        CheckSlot(slot, pipeline.Description.TextureCount);
+        _owner.ComputeBindings.Textures[slot] = target;
+        _owner.ComputeBindings.TextureViews[slot] = _owner.ShaderViewHandle(descriptor);
         _owner.ComputeBindings.TextureMips[slot] = null;
     }
 

@@ -9,6 +9,8 @@ public enum SkirmishMapKind { Authored, Generated }
 public enum SeededSkirmishState { Draft, Generating, Verifying, Cancelling, Ready, Failed }
 /// <summary>Landscape of a generated map. The last two are nature without settlements.</summary>
 public enum SeededSkirmishProfile { Countryside, Town, Industrial, Temperate, Sparse }
+/// <summary>Climate of a generated map. It only changes the picture.</summary>
+public enum SeededSkirmishClimate { Summer, Winter, Autumn, Desert }
 public readonly record struct SeededSkirmishIdentity(int GeneratorVersion, string GameplaySha256, string VisualSha256);
 
 public static class SeededSkirmishText
@@ -21,11 +23,18 @@ public static class SeededSkirmishText
 public sealed class SeededSkirmishModel
 {
     public const int MaximumSeedLength = 22;
-    private static readonly int[] Sizes = [8, 12, 16];
+    private static readonly int[] Sizes = [8, 12, 16, 24, 32];
+    private readonly SkirmishMachine _machine;
+    public SeededSkirmishModel(SkirmishMachine? machine = null) => _machine = machine ?? SkirmishMachine.Current;
     private bool _rejectedSeed;
     public string SeedText { get; private set; } = "17";
     public int SizeInChunks { get; private set; } = 12;
+    public bool CanShrink => SizeInChunks > Sizes[0];
+    public bool CanGrow => SizeInChunks < Sizes[^1];
+    /// <summary>What the selected size needs, if this computer has less than recommended. Otherwise null.</summary>
+    public string? SizeAdvice => _machine.AdviceFor(SizeInChunks);
     public SeededSkirmishProfile Profile { get; private set; }
+    public SeededSkirmishClimate Climate { get; private set; }
     public int Players { get; } = 2;
     public SeededSkirmishState State { get; private set; }
     public SeededSkirmishIdentity? Identity { get; private set; }
@@ -68,6 +77,13 @@ public sealed class SeededSkirmishModel
         Profile = (SeededSkirmishProfile)(((int)Profile + Math.Sign(direction) + count) % count);
         Invalidate();
     }
+    public void AdjustClimate(int direction)
+    {
+        if (Busy || direction == 0) return;
+        int count = Enum.GetValues<SeededSkirmishClimate>().Length;
+        Climate = (SeededSkirmishClimate)(((int)Climate + Math.Sign(direction) + count) % count);
+        Invalidate();
+    }
     public bool TryCreateRecipe(out GeneratedMapRecipe? recipe)
     {
         recipe = null;
@@ -75,10 +91,16 @@ public sealed class SeededSkirmishModel
         var defaults = new GeneratedMapRecipe();
         recipe = defaults with
         {
-            Terrain = defaults.Terrain with { Generation = defaults.Terrain.Generation with
-            { Seed = seed, WidthInChunks = SizeInChunks, HeightInChunks = SizeInChunks } },
+            Terrain = defaults.Terrain with { Generation = defaults.Terrain.Generation with { Seed = seed } },
             ScatterProfileId = EnvironmentScatterProfile.TemperateWoodsId,
             ScatterDensityPermille = Profile == SeededSkirmishProfile.Sparse ? 350 : 650,
+            BiomeProfileId = Climate switch
+            {
+                SeededSkirmishClimate.Winter => BiomeProfiles.Winter,
+                SeededSkirmishClimate.Autumn => BiomeProfiles.Autumn,
+                SeededSkirmishClimate.Desert => BiomeProfiles.Desert,
+                _ => null
+            },
             SettlementProfileId = Profile switch
             {
                 SeededSkirmishProfile.Countryside => SettlementGenerator.CountrysideProfile,
@@ -87,6 +109,7 @@ public sealed class SeededSkirmishModel
                 _ => null
             }
         };
+        recipe = recipe.WithSize(SizeInChunks, SizeInChunks);
         recipe.Validate();
         return true;
     }

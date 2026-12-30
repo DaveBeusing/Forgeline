@@ -18,7 +18,7 @@ public sealed class ChunkDecorationProvider(ChunkDecorationSnapshot snapshot) : 
 
 public sealed class ChunkDecorationSnapshot
 {
-    public const int MaximumChunks = 4096, MaximumInstances = 1_000_000, MaximumAssets = 192;
+    public const int MaximumChunks = 4096, MaximumInstances = 2_000_000, MaximumAssets = 192;
     internal readonly ChunkDecorationChunk[] Chunks;
     public int ChunkCount => Chunks.Length;
     public int InstanceCount { get; }
@@ -146,4 +146,7 @@ public readonly record struct DecorationRenderMetadata(ulong StableId, string? M
     /// <summary>A model of the settlement kit. It changes its form by the pixels that a meter covers.</summary>
     public bool IsSettlement { get; init; }
     public bool IsCrop { get; init; }
+    /// <summary>A bounded visual part whose copied transform changes between ticks, such as a falling wall section.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HasTransformMotion { get; init; }
 }

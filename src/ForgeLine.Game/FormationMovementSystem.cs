@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -16,7 +15,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
 
     private readonly HierarchicalPathfinder _pathfinder;
     private readonly FormationMovementSystemOptions _options;
-    private readonly ConcurrentQueue<NavigationPathResult> _completed = new();
+    private readonly CompletedPaths _completed = new();
     private readonly List<EntityId> _groups = new();
     private readonly List<EntityId> _invalidMembers = new();
     private readonly List<EntityId> _groupsToDestroy = new();
@@ -28,6 +27,9 @@ public sealed class FormationMovementSystem : ISimulationSystem
     private Vector2[] _localSlotBuffer = [];
     private Vector3[] _worldSlotBuffer = [];
     private bool[] _claimedSlotBuffer = [];
+
+    /// <summary>Five seconds. Searching a large map in vain costs as much as many other systems together.</summary>
+    private const ulong FailedRouteRetryTicks = 100;
 
     private ulong _nextRequestId = 1;
     private ulong _sharedPathRequestCount;
@@ -297,9 +299,21 @@ public sealed class FormationMovementSystem : ISimulationSystem
                 context,
                 members);
 
+            // The same search in the same world fails again, so the group waits a while. Members that were lost
+            // meanwhile can have moved its center to a place with a route.
+            bool failedRecently =
+                previousState.Status == MovementGroupStatus.Failed &&
+                context.Entities.TryGetComponent(
+                    group,
+                    out MovementGroupFailureState failure) &&
+                failure.NavigationVersion == World.Version &&
+                context.Tick.Value - failure.FailedAtTick.Value < FailedRouteRetryTicks;
+
             MovementGroupState waitingState = previousState with
             {
-                Status = MovementGroupStatus.AwaitingRoute,
+                Status = failedRecently
+                    ? MovementGroupStatus.Failed
+                    : MovementGroupStatus.AwaitingRoute,
                 Centroid = metrics.Centroid,
                 BoundsMinimum = metrics.BoundsMinimum,
                 BoundsMaximum = metrics.BoundsMaximum,
@@ -315,14 +329,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
             };
             context.Entities.SetComponent(group, waitingState);
 
-            bool failedForCurrentWorld =
-                previousState.Status == MovementGroupStatus.Failed &&
-                context.Entities.TryGetComponent(
-                    group,
-                    out MovementGroupFailureState failure) &&
-                failure.NavigationVersion == World.Version;
-
-            if (!hasPending && !failedForCurrentWorld)
+            if (!hasPending && !failedRecently)
             {
                 ScheduleSharedRoute(
                     context,
@@ -644,12 +651,15 @@ public sealed class FormationMovementSystem : ISimulationSystem
 
         if (context.Jobs.IsAvailable)
         {
+            ulong turn = _completed.Reserve();
+            NavigationPathPreparation prepared = Prepare(request);
             context.Jobs.Schedule(
                 cancellationToken =>
                 {
                     if (cancellationToken.IsCancellationRequested)
                     {
-                        _completed.Enqueue(
+                        _completed.Add(
+                            turn,
                             new NavigationPathResult(
                                 request,
                                 new NavigationSearchResult(
@@ -660,17 +670,21 @@ public sealed class FormationMovementSystem : ISimulationSystem
                         return;
                     }
 
-                    _completed.Enqueue(Compute(request));
+                    _completed.Add(turn, Compute(request, prepared));
                 });
         }
         else
         {
-            _completed.Enqueue(Compute(request));
+            _completed.Add(Compute(request, Prepare(request)));
         }
     }
 
+    private NavigationPathPreparation Prepare(in NavigationPathRequest request) =>
+        _pathfinder.Prepare(request.Start, request.Destination, request.Capabilities, projectBlockedEndpoints: true);
+
     private NavigationPathResult Compute(
-        in NavigationPathRequest request)
+        in NavigationPathRequest request,
+        in NavigationPathPreparation prepared)
     {
         long started = Stopwatch.GetTimestamp();
         NavigationSearchResult search;
@@ -684,11 +698,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
         }
         else
         {
-            search = _pathfinder.FindPath(
-                request.Start,
-                request.Destination,
-                request.Capabilities,
-                projectBlockedEndpoints: true);
+            search = _pathfinder.FindPath(prepared);
         }
 
         return new NavigationPathResult(
@@ -699,7 +709,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
 
     private void ApplyCompletedResults(SimulationContext context)
     {
-        while (_completed.TryDequeue(
+        while (_completed.TryTake(
                    out NavigationPathResult result))
         {
             EntityId group = result.Request.Requester;

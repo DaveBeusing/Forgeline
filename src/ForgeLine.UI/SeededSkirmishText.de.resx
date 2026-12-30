@@ -13,6 +13,11 @@
 <data name="Industrial" xml:space="preserve"><value>INDUSTRIE</value></data>
 <data name="Temperate" xml:space="preserve"><value>NATUR</value></data>
 <data name="Sparse" xml:space="preserve"><value>NATUR / LOCKER</value></data>
+<data name="Climate" xml:space="preserve"><value>KLIMA</value></data>
+<data name="Summer" xml:space="preserve"><value>SOMMER</value></data>
+<data name="Winter" xml:space="preserve"><value>WINTER</value></data>
+<data name="Autumn" xml:space="preserve"><value>HERBST</value></data>
+<data name="Desert" xml:space="preserve"><value>WUESTE</value></data>
 <data name="Daylight" xml:space="preserve"><value>TAGESZEIT</value></data>
 <data name="ClearDay" xml:space="preserve"><value>KLARER TAG</value></data>
 <data name="Overcast" xml:space="preserve"><value>BEWOELKT</value></data>
@@ -41,6 +46,7 @@
 <data name="Copied" xml:space="preserve"><value>SEED KOPIERT</value></data>
 <data name="ClipboardError" xml:space="preserve"><value>ZWISCHENABLAGE NICHT VERFUEGBAR ODER SEED ZU LANG</value></data>
 <data name="Cancelled" xml:space="preserve"><value>GENERIERUNG ABGEBROCHEN</value></data>
+<data name="SizeAdvice" xml:space="preserve"><value>DIESE GROESSE BRAUCHT ETWA {0} GB SPEICHER, DIESER PC HAT {1} GB. VORBEREITUNG: ETWA {2} S.</value></data>
 <data name="GeneratedFooter" xml:space="preserve"><value>TAB / HOCH / RUNTER  FOKUS   LINKS / RECHTS  AENDERN   ENTER  PRUEFEN / STARTEN</value></data>
 <data name="SeedFooter" xml:space="preserve"><value>TAB WEITER   SEED EINGEBEN   STRG+A  ERSETZEN   STRG+C / V  KOPIEREN / EINFUEGEN   RUECKTASTE  LOESCHEN</value></data>
 </root>

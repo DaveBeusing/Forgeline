@@ -1,5 +1,6 @@
 using System.Numerics;
 using ForgeLine.Assets;
+using ForgeLine.Presentation.Vehicles;
 
 namespace ForgeLine.Presentation;
 
@@ -15,6 +16,8 @@ public readonly record struct MechanicalPose(
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public InfantryAnimationPose Infantry { get; init; }
+    /// <summary>How a vehicle hangs on its springs. Reference scenes without it show a level vehicle.</summary>
+    internal VehiclePose Vehicle { get; init; }
 
     public static MechanicalPose Interpolate(MechanicalPose previous, MechanicalPose current, float alpha)
     {
@@ -27,7 +30,8 @@ public readonly record struct MechanicalPose(
             Seconds = previous.Seconds + (current.Seconds - previous.Seconds) * t,
             Elevation = previous.Elevation + (current.Elevation - previous.Elevation) * (float)t,
             Door = previous.Door + (current.Door - previous.Door) * (float)t,
-            Infantry = InfantryAnimationPose.Interpolate(previous.Infantry, current.Infantry, (float)t)
+            Infantry = InfantryAnimationPose.Interpolate(previous.Infantry, current.Infantry, (float)t),
+            Vehicle = VehiclePose.Interpolate(previous.Vehicle, current.Vehicle, (float)t)
         };
     }
 }
@@ -54,6 +58,38 @@ internal static class MechanicalGeometryBatching
             parts[i] = parts[i] with { GeometryPartIndex = canonical, GeometryOffset = offset };
         }
     }
+    internal static bool IsFitting(MechanicalPartBinding part) =>
+        part.Part is { Motion: MechanicalMotionKind.Hatch or MechanicalMotionKind.Antenna, Parent: <= 0 };
+
+    /// <summary>
+    /// Puts the hatches and antennas of a vehicle right behind its body, so that one draw can show all of them at rest.
+    /// Returns the number of indices of that draw, or zero when nothing can be joined.
+    /// </summary>
+    internal static int JoinFittings(ref uint[] indices, Span<MechanicalPartBinding> parts)
+    {
+        if (parts.Length < 2 || parts[0].Part is not { Motion: MechanicalMotionKind.Static, Parent: < 0 }) return 0;
+        List<int> joined = [0];
+        for (int i = 1; i < parts.Length; i++) if (IsFitting(parts[i])) joined.Add(i);
+        if (joined.Count == 1) return 0;
+        var order = new List<uint>(indices.Length);
+        var taken = new bool[indices.Length];
+        var starts = new int[parts.Length];
+        foreach (int i in joined)
+        {
+            starts[i] = order.Count;
+            order.AddRange(indices.AsSpan(parts[i].Part.FirstIndex, parts[i].Part.IndexCount));
+            taken.AsSpan(parts[i].Part.FirstIndex, parts[i].Part.IndexCount).Fill(true);
+        }
+        int fitted = order.Count;
+        var places = new int[indices.Length];
+        for (int i = 0; i < indices.Length; i++)
+            if (!taken[i]) { places[i] = order.Count; order.Add(indices[i]); }
+        for (int i = 0; i < parts.Length; i++)
+            parts[i] = parts[i] with { Part = parts[i].Part with { FirstIndex = joined.Contains(i) ? starts[i] : places[parts[i].Part.FirstIndex] } };
+        indices = [.. order];
+        return fitted;
+    }
+
     private static bool Equivalent(RuntimeMeshData data, in MechanicalPartBinding a, in MechanicalPartBinding b, out Vector3 offset)
     {
         offset = Vector3.Zero;
@@ -104,6 +140,9 @@ internal static class MechanicalTransforms
         MechanicalPose pose = instance.MechanicalPose;
         bool enabled = pose.IsSpecified && !instance.UnitFeature.IsWreck && !instance.BuildingFeature.IsDestroyed;
         if (!Matrix4x4.Decompose(world, out Vector3 scale, out _, out _)) scale = instance.Transform.Scale;
+        VehiclePose vehicle = pose.Vehicle;
+        // Wheels and tracks stay on the ground while the hull moves on its springs.
+        Matrix4x4 undercarriage = vehicle.IsSpecified ? vehicle.Undercarriage(scale) : Matrix4x4.Identity;
         float clipTime = clip?.LoopTime(pose.ActiveSeconds) ?? 0;
         for (int i = 0; i < parts.Length; i++)
         {
@@ -111,17 +150,24 @@ internal static class MechanicalTransforms
             MechanicalMeshPart part = binding.Part;
             Quaternion rotation = Quaternion.Identity;
             Vector3 translation = Vector3.Zero;
+            bool rolls = vehicle.IsSpecified && part.Motion is MechanicalMotionKind.Wheel or MechanicalMotionKind.TrackRun or MechanicalMotionKind.TrackWrap;
             if (enabled)
             {
+                // In a turn the outer side goes a longer way than the inner one.
+                double travel = vehicle.IsSpecified ? pose.TravelMeters - vehicle.Turned * binding.Pivot.X * scale.X : pose.TravelMeters;
                 float phase = (float)Math.IEEERemainder(pose.ActiveSeconds * part.Rate, Math.Tau);
                 rotation = part.Motion switch
                 {
                     MechanicalMotionKind.TurretYaw => Quaternion.CreateFromAxisAngle(Vector3.UnitY,
                         instance.UnitFeature.AimYawRadians + instance.BuildingFeature.AimYawRadians),
-                    MechanicalMotionKind.Cannon => Quaternion.CreateFromAxisAngle(Vector3.UnitX, -Math.Clamp(pose.Elevation, -0.15f, 0.55f)),
+                    MechanicalMotionKind.Cannon => Quaternion.CreateFromAxisAngle(Vector3.UnitX, -Math.Clamp(pose.Elevation + (vehicle.IsSpecified ? vehicle.GunCorrection(instance.UnitFeature.AimYawRadians) : 0), -0.15f, 0.55f)),
                     MechanicalMotionKind.InfantryStride => Quaternion.CreateFromAxisAngle(Vector3.UnitX,
                         MathF.Sin((float)Math.IEEERemainder(pose.TravelMeters * part.Rate, Math.Tau)) * part.Travel),
-                    MechanicalMotionKind.Wheel => Quaternion.CreateFromAxisAngle(Vector3.UnitX, (float)Math.IEEERemainder(pose.TravelMeters * part.Rate, Math.Tau)),
+                    MechanicalMotionKind.Wheel => Quaternion.CreateFromAxisAngle(Vector3.UnitX, (float)Math.IEEERemainder(travel * part.Rate, Math.Tau)),
+                    MechanicalMotionKind.TrackWrap => Quaternion.CreateFromAxisAngle(Vector3.UnitX, LinkShare(travel) * part.Travel),
+                    MechanicalMotionKind.Antenna when vehicle.IsSpecified => Bend(vehicle.Antenna * part.Rate),
+                    MechanicalMotionKind.Hatch when vehicle.IsSpecified => Quaternion.CreateFromAxisAngle(Vector3.UnitX, vehicle.Hatch * part.Travel),
+                    MechanicalMotionKind.Spade when vehicle.IsSpecified => Quaternion.CreateFromAxisAngle(Vector3.UnitX, vehicle.Spade * part.Travel),
                     MechanicalMotionKind.Fan or MechanicalMotionKind.Radar => Quaternion.CreateFromAxisAngle(Vector3.UnitY, phase),
                     MechanicalMotionKind.Crane => Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.Sin(phase) * part.Travel),
                     _ => Quaternion.Identity
@@ -130,6 +176,9 @@ internal static class MechanicalTransforms
                 {
                     MechanicalMotionKind.Cannon => new Vector3(0, 0, -Recoil(pose) * part.Travel),
                     MechanicalMotionKind.Door => new Vector3(0, pose.Door * part.Travel, 0),
+                    MechanicalMotionKind.Wheel when vehicle.IsSpecified => new Vector3(0, vehicle.WheelRise(binding.Pivot.X > 0, binding.Pivot.Z / VehiclePose.LastWheel) / scale.Y, 0),
+                    // The rate is the direction of this piece of the track: 0 goes ahead, a quarter turn goes up.
+                    MechanicalMotionKind.TrackRun => new Vector3(0, MathF.Sin(part.Rate) / scale.Y, MathF.Cos(part.Rate) / scale.Z) * (LinkShare(travel) * part.Travel),
                     _ => Vector3.Zero
                 };
             }
@@ -144,10 +193,21 @@ internal static class MechanicalTransforms
                 ? Matrix4x4.CreateTranslation(translation) * MechanicalMotionSpace.Rotation(scale, rotation)
                 : Matrix4x4.CreateFromQuaternion(rotation) * Matrix4x4.CreateTranslation(translation);
             Matrix4x4 local = Matrix4x4.CreateTranslation(-binding.Pivot) * motion * Matrix4x4.CreateTranslation(binding.Pivot);
-            transforms[i] = local * (part.Parent < 0 ? world : transforms[part.Parent]);
-            if (!places.IsEmpty) places[i] = local * (part.Parent < 0 ? place : places[part.Parent]);
+            if (rolls) local *= undercarriage;
+            bool root = part.Parent < 0 || rolls;
+            transforms[i] = local * (root ? world : transforms[part.Parent]);
+            if (!places.IsEmpty) places[i] = local * (root ? place : places[part.Parent]);
         }
     }
+
+    /// <summary>Way of a track since its links were last in the place of their neighbours, as a share of one link.</summary>
+    private static float LinkShare(double travel)
+    {
+        double links = travel / VehiclePose.LinkMeters;
+        return (float)(links - Math.Floor(links));
+    }
+
+    private static Quaternion Bend(Vector2 antenna) => Quaternion.CreateFromAxisAngle(Vector3.UnitX, -antenna.X) * Quaternion.CreateFromAxisAngle(Vector3.UnitZ, -antenna.Y);
 
     private static float Recoil(MechanicalPose pose)
     {

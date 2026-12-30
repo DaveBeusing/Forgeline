@@ -6,7 +6,7 @@
     {
       "canonicalDefinition": "units/directorate/vehicles/scout_vehicle.asset.json",
       "id": "unit.directorate.scout_vehicle",
-      "sha256": "6defb5bd91906fdc67b214786f13c512ecd5b67ccf8f6cc6f65f2185a4f27a58",
+      "sha256": "8b424e65f33fdb2b3538006279af33ab4534729a7300bfc20b4389e5acbafc79",
       "source": "unit.directorate.scout_vehicle.glb"
     },
     {
@@ -42,7 +42,7 @@
     {
       "canonicalDefinition": "units/directorate/vehicles/scout_vehicle_turret.asset.json",
       "id": "unit.directorate.scout_vehicle.turret",
-      "sha256": "0eb0a1c0b07289fe0d7bb8f59ed2bae277fe06eab6981079216e0ef68dceaeb9",
+      "sha256": "97c400ff6676ec0d4aa7026618e1fe7130611233018d92d28deb2b42dbe14d05",
       "source": "unit.directorate.scout_vehicle.turret.glb"
     },
     {
@@ -57,19 +57,19 @@
   "masters": [
     {
       "path": "scout.blend",
-      "sha256": "b70797a0e80b449a757703e925ef1969169485a8811297a4712097ac60dbf506"
+      "sha256": "08e722a1ea0c761af26f5b926e51b74f0b001a0d3ce47207fe1999f1c9b6cb7b"
     },
     {
       "path": "scout_inspection.blend",
-      "sha256": "7a6d06816fd3ba21d808e5e266dd966810876bc847c0a910c38f8684417cc162"
+      "sha256": "df1b99849cc2db4ef6ac5bb2c1e95e458511661554bf65c95fdad10a5ed94f06"
     }
   ],
-  "portableSourceKitSha256": "4afb0797208883ce31d48b0257ea23b729ba44151ee02a670e9636d931de0bbc",
-  "portableSourceSignature": "087481e8cdb1a2b8fd0a5c427868b76c8c5b567daf1a47d471f6d9dbba6c93fe",
+  "portableSourceKitSha256": "395b9987d1163f88a1e749eef8fd0d28227bdaf4437ff534ae6e477c8b56f22f",
+  "portableSourceSignature": "66c72b3404b9197400ced939d7cd1b072fd2061acae11db76326e30fdd3fcbaf",
   "schemaVersion": 1,
   "sourceAttributesExact": true,
   "sourceKit": "units/directorate/authoring/scout_vehicle.kit.json",
-  "sourceSha": "fa503a2b62b15fc26f08a7bbff9b472f117abed1",
-  "sourceSignature": "f3a92ee418e2a4214a8942a83e4445847e72719c9cd97d42cc5499c003abedf2",
+  "sourceSha": "2d85683cd079c69647e378e8928783a7bae1503a",
+  "sourceSignature": "11f9c431bf24d7fa4de06d270b63942ff0ce1903d628a0bdf4cd09d4475c6aae",
   "status": "staged-not-promoted"
 }

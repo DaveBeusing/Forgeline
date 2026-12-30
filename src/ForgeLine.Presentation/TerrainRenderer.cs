@@ -108,6 +108,7 @@ public sealed partial class TerrainRenderer : IDisposable
             _tiles = new(world, _profile, _profile.Surroundings?.Heights, _surfaceDetail.Enabled);
             _selector = new(_tiles);
             _pipeline = TerrainMaterialPipeline.CreateTerrainPipeline(graphics, _surfaceDetail, appearance);
+            if (graphics.SceneReflections && _surfaceDetail.Enabled) _reflectionPipeline = TerrainMaterialPipeline.CreateReflectionPipeline(graphics, _surfaceDetail);
             if (graphics.DirectionalShadows.Enabled) _shadowPipeline = TerrainMaterialPipeline.CreateShadowPipeline(graphics);
             _runtimeAssets = runtimeAssets is null ? null : new RuntimeWorldAssetResources(graphics, runtimeAssets, textureDetail);
             if (_runtimeAssets is null)
@@ -140,6 +141,7 @@ public sealed partial class TerrainRenderer : IDisposable
 
             LoadLandscape(appearance);
             _fineData = BuildFineTiles();
+            if (_reflectionPipeline is not null) _wet = Array.ConvertAll(_fineData, TerrainTiles.HoldsWater);
             _tileMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
             started = Stopwatch.GetTimestamp();
@@ -151,7 +153,7 @@ public sealed partial class TerrainRenderer : IDisposable
                 AssetPreparationScope.ThrowIfStopped();
                 TerrainLayerResource[] layers = LayersOf(tile.Splat.Palette);
                 _materials[index] = Describe(layers);
-                foreach (TerrainLayerResource layer in layers) colors[(int)layer.Slot] = layer.Material.MeanColor;
+                foreach (TerrainLayerResource layer in layers) colors[(int)layer.Slot] = layer.MeanColor;
             }
             _materialMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
@@ -207,8 +209,8 @@ public sealed partial class TerrainRenderer : IDisposable
         if (layers.Length != LayerCount) throw new InvalidOperationException($"Terrain rendering requires {LayerCount} active material layers.");
         return new((uint)layers[0].Material.TableIndex, (uint)layers[1].Material.TableIndex, (uint)layers[2].Material.TableIndex, (uint)layers[3].Material.TableIndex,
             layers[0].WorldUvScale, layers[1].WorldUvScale, layers[2].WorldUvScale, layers[3].WorldUvScale,
-            PackRgb10(layers[0].Material.BaseColorFactor), PackRgb10(layers[1].Material.BaseColorFactor),
-            PackRgb10(layers[2].Material.BaseColorFactor), PackRgb10(layers[3].Material.BaseColorFactor),
+            PackRgb10(layers[0].Color), PackRgb10(layers[1].Color),
+            PackRgb10(layers[2].Color), PackRgb10(layers[3].Color),
             (uint)layers[0].Slot | (uint)layers[1].Slot << 8 | (uint)layers[2].Slot << 16 | (uint)layers[3].Slot << 24);
     }
 
@@ -295,6 +297,7 @@ public sealed partial class TerrainRenderer : IDisposable
         (_tiles.Origin + _tiles.Size).CopyTo(constants[40..]);
         constants[42] = _materialEnd * .55f; constants[43] = _materialEnd * .97f;
 
+        constants.CopyTo(_constants);
         int draws = 0;
         context.SetIndexBuffer(_indices, GraphicsIndexFormat.ThirtyTwoBit);
         if (_nodes.Count > 0)
@@ -382,7 +385,7 @@ public sealed partial class TerrainRenderer : IDisposable
         ((x & 1) != 0 ? TerrainPatchFlags.NextRight : 0) | ((z & 1) != 0 ? TerrainPatchFlags.NextFront : 0);
 
     // Every use of a frame has its own memory, because an earlier draw of the frame still reads the other.
-    private const int MainUse = GraphicsShadowCascades.MaximumCount, LandscapeUse = MainUse + 1;
+    private const int MainUse = GraphicsShadowCascades.MaximumCount, LandscapeUse = MainUse + 1, ReflectionUse = MainUse + 2;
 
     private void DrawPatches(IGraphicsCommandContext context, int use, int count, ReadOnlySpan<TerrainPatch> patches)
     {
@@ -422,6 +425,7 @@ public sealed partial class TerrainRenderer : IDisposable
         _fallbackNormal?.Dispose();
         _fallbackBaseColor?.Dispose();
         _runtimeAssets?.Dispose();
+        _reflectionPipeline?.Dispose();
         _pipeline?.Dispose();
         _shadowPipeline?.Dispose();
     }
@@ -464,7 +468,9 @@ public sealed partial class TerrainRenderer : IDisposable
                 new TerrainLayerResource(
                     slot,
                     material,
-                    worldUvScale);
+                    worldUvScale,
+                    material.BaseColorFactor * new Vector4(definition.Tint, 1),
+                    material.MeanColor * definition.Tint);
         }
 
         return layers;
@@ -582,5 +588,7 @@ public sealed partial class TerrainRenderer : IDisposable
     private readonly record struct TerrainLayerResource(
         TerrainMaterialSlot Slot,
         RuntimeMaterialResources Material,
-        Vector2 WorldUvScale);
+        Vector2 WorldUvScale,
+        Vector4 Color,
+        Vector3 MeanColor);
 }

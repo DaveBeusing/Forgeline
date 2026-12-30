@@ -1,14 +1,21 @@
 #include "Water.hlsli"
 #include "Depth.hlsli"
+#include "SkyLight.hlsli"
 Texture2D<float> SceneDepth : register(t15);
+#if SCENE_REFLECTIONS
+SamplerState ClampSampler : register(s1);
+#include "SceneReflection.hlsli"
+#endif
 static const float WaterPi = 3.14159265;
 #if LOCAL_LIGHTS
 #include "LocalLightFrame.hlsli"
 cbuffer WaterLights : register(b1) {
     float4 ShadowFrame[10];
     LOCAL_LIGHT_FRAME
+    float4 CloudFrame;
 };
 #include "LocalLightLists.hlsli"
+#include "Clouds.hlsli"
 #endif
 
 float WaterHash(float2 cell) { return frac(sin(dot(cell, float2(127.1, 311.7))) * 43758.5453); }
@@ -91,6 +98,9 @@ float4 PSMain(WaterVertex input) : SV_Target0
 
     float3 light = normalize(input.Light.xyz);
     float3 sun = input.DirectionalAmbient.rgb * input.Light.w * input.World.w;
+#if LOCAL_LIGHTS
+    sun *= CloudSun(input.World.xyz, light, CloudFrame);
+#endif
     float3 sky = input.AmbientExposure.rgb * input.DirectionalAmbient.w;
     float3 daylight = sky + sun * saturate(light.y) / WaterPi;
 
@@ -100,8 +110,22 @@ float4 PSMain(WaterVertex input) : SV_Target0
     float facing = saturate(dot(normal, view));
     float fresnel = .02 + .98 * pow(1 - facing, 5);
     float3 mirrored = reflect(-view, normal);
-    // The sky is paler at the horizon. The walls of a gorge hide part of it.
-    float3 reflection = lerp(sky * 1.9 + sun * .05, sky * 1.15, saturate(mirrored.y)) * (.55 + .45 * input.World.w);
+    // Waves too small to see blur the sky. The walls of a gorge hide part of it.
+    SkyLight above = MakeSkyLight(light, input.DirectionalAmbient.rgb * input.Light.w, sky, input.GroundToneRange.x, input.GroundToneRange.y);
+    float3 reflection = SkyReflection(above, normalize(float3(mirrored.x, abs(mirrored.y), mirrored.z)), lerp(.1, .4, saturate(footprint * .3))) * (.55 + .45 * input.World.w);
+#if SCENE_REFLECTIONS
+    // Banks, trees and bridges stand in front of the sky. Far away they are too small to be seen in the waves.
+    [branch] if (footprint < .8)
+    {
+        ReflectionCamera camera = { input.CameraX, input.CameraY, input.CameraW, range };
+        // Rays fan out less than the waves do, otherwise the edges of a reflection fall apart into single pixels.
+        float3 calm = reflect(-view, normalize(float3(-waves.x * .4, 1, -waves.y * .4)));
+        float4 found = TraceReflection(input.World.xyz, normalize(float3(calm.x, max(calm.y, .02), calm.z)), camera);
+        found.a *= saturate(2 - footprint * 2.5);
+        reflection = lerp(reflection, found.rgb, found.a);
+        fresnel = max(fresnel, ReflectionLeast * found.a);
+    }
+#endif
     float3 middle = normalize(light + view);
     float sharp = lerp(420, 60, saturate(footprint * .6));
     float glint = pow(saturate(dot(normal, middle)), sharp) * (sharp + 8) / (8 * WaterPi) * (.02 + .98 * pow(1 - saturate(dot(middle, view)), 5));
@@ -148,7 +172,7 @@ float4 PSMain(WaterVertex input) : SV_Target0
     clip(cover - .003);
 #if !LINEAR_SCENE
     color *= input.AmbientExposure.w;
-    if (input.GroundToneRange.y >= .5) color = saturate(color * (2.51 * color + .03) / (color * (2.43 * color + .59) + .14));
+    if (SkyMapsTones(input.GroundToneRange.y)) color = saturate(color * (2.51 * color + .03) / (color * (2.43 * color + .59) + .14));
     color = saturate(color);
     color = lerp(1.055 * pow(max(color, .0031308), 1 / 2.4) - .055, color * 12.92, step(color, .0031308));
 #endif

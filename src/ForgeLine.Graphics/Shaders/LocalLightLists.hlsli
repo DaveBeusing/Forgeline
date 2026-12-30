@@ -1,5 +1,8 @@
 // Reads the lights that can reach a place. It follows the constants that hold LOCAL_LIGHT_FRAME, see LocalLightFrame.hlsli.
-ByteAddressBuffer LocalLightBuffer : register(t0, space3);
+#ifndef LOCAL_LIGHT_REGISTER
+#define LOCAL_LIGHT_REGISTER register(t0, space3)
+#endif
+ByteAddressBuffer LocalLightBuffer : LOCAL_LIGHT_REGISTER;
 struct LocalLightWalk { uint Address, Group, Groups, Bits; };
 
 LocalLightWalk FindLocalLights(float3 position) {

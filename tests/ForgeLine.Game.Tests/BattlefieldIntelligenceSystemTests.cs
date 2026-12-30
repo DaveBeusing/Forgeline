@@ -14,6 +14,41 @@ public sealed class BattlefieldIntelligenceSystemTests
     private static readonly FactionId RedFaction = new(2);
 
     [Fact]
+    public void SightCirclesCoverExactlyTheCellsTheyTouch()
+    {
+        var random = new Random(610);
+        var store = new FactionIntelligenceStore();
+        float size = store.Settings.CellSizeMeters;
+        var explored = new HashSet<VisibilityCellCoordinate>();
+        for (uint tick = 1; tick <= 40; tick++)
+        {
+            store.BeginTick(new SimulationTick(tick));
+            var visible = new HashSet<VisibilityCellCoordinate>();
+            for (int circle = 0; circle < 3; circle++)
+            {
+                var center = new Vector3(random.NextSingle() * 2400 - 1200, 0, random.NextSingle() * 2400 - 1200);
+                float radius = 1 + random.NextSingle() * 260;
+                var middle = store.WorldToCell(center);
+                int reach = (int)(radius / size) + 2, added = 0;
+                for (int z = middle.Z - reach; z <= middle.Z + reach; z++)
+                for (int x = middle.X - reach; x <= middle.X + reach; x++)
+                {
+                    float dx = center.X - Math.Clamp(center.X, x * size, x * size + size);
+                    float dz = center.Z - Math.Clamp(center.Z, z * size, z * size + size);
+                    if (dx * dx + dz * dz <= radius * radius && visible.Add(new(x, z))) added++;
+                }
+
+                Assert.Equal(added, store.MarkVisibleCircle(BlueFaction, center, radius));
+            }
+
+            explored.UnionWith(visible);
+            Assert.Equal((visible.Count, explored.Count), (store.GetVisibleCellCount(BlueFaction), store.GetExploredCellCount(BlueFaction)));
+            Assert.Equal(explored.Order().Select(cell => new VisibilityCellSnapshot(cell,
+                visible.Contains(cell) ? IntelligenceState.Visible : IntelligenceState.Explored)), store.Capture(BlueFaction).Cells);
+        }
+    }
+
+    [Fact]
     public void ExplorationPersistsAfterVisualVisibilityIsLost()
     {
         var simulation = new SimulationCoordinator();
@@ -418,6 +453,30 @@ public sealed class BattlefieldIntelligenceSystemTests
                     .CreateEntry(entity, simulation.Entities.GetComponent<WorldTransform>(entity)));
             }
             }
+    }
+
+    [Fact]
+    public void AnEnemyStaysInViewWhileManySensorsShareTheTraces()
+    {
+        var simulation = new SimulationCoordinator();
+        var store = new FactionIntelligenceStore();
+        simulation.RegisterSystem(new BattlefieldIntelligenceSystem(store,
+            visualOcclusion: new VisualOcclusionPolicy(new FlatTerrain(), ForgeLine.World.TacticalAreaSet.Empty)));
+        // Two hundred sensors without anything to see leave ten traces for each one.
+        for (int i = 0; i < 200; i++)
+            simulation.Entities.AddComponent(CreateSensorEntity(simulation, BlueFaction, new Vector3(5_000, 0, 5_000)), new VisualSensorState(BlueFaction, 100, updateIntervalTicks: 1));
+        simulation.Entities.AddComponent(CreateSensorEntity(simulation, BlueFaction, new Vector3(10, 0, 10)), new VisualSensorState(BlueFaction, 100, updateIntervalTicks: 1));
+        EntityId[] targets = [.. Enumerable.Range(0, 40).Select(i => CreateSignatureEntity(simulation, RedFaction, new Vector3(20 + i, 0, 10), (uint)i + 1))];
+        simulation.RunTicks(30, TestContext.Current.CancellationToken);
+        for (int tick = 0; tick < 20; tick++)
+        {
+            simulation.AdvanceOneTick();
+            Assert.All(targets, target => Assert.True(store.IsEntityCurrentlyIdentified(BlueFaction, target)));
+        }
+        // Out of range it is lost at once.
+        simulation.Entities.SetComponent(targets[0], simulation.Entities.GetComponent<WorldTransform>(targets[0]) with { Position = new(500, 0, 10) });
+        simulation.AdvanceOneTick();
+        Assert.False(store.IsEntityCurrentlyIdentified(BlueFaction, targets[0]));
     }
 
     private sealed class FlatTerrain : ForgeLine.World.ITerrainQuery

@@ -60,9 +60,9 @@ public sealed class PipelineCatalogTests
         // A new place needs an entry in PipelineCatalog. Otherwise its shaders are compiled while someone plays.
         string[] known =
         [
-            "AmbientOcclusionShaders.cs", "D3D12SceneBackground.cs", "DebugDrawRenderer.cs", "DecalMaterialPipeline.cs", "DirectionalShadowCasterPipeline.cs", "FlatColorPipeline.cs", "FoliageMaterialPipeline.cs",
+            "AmbientOcclusionShaders.cs", "CloudRenderer.cs", "D3D12SceneBackground.cs", "DebugDrawRenderer.cs", "DecalMaterialPipeline.cs", "DirectionalShadowCasterPipeline.cs", "FlatColorPipeline.cs", "FoliageMaterialPipeline.cs",
             "FrontendMenuBackground.cs", "GpuParticleRenderer.cs", "GroundCoverPipeline.cs", "InstanceMaterialPipeline.cs", "InstanceMotionPipeline.cs", "MaterialReferenceRenderer.cs",
-            "SceneCompositeShader.cs", "SightPreviewRenderer.cs", "StudioVideoPipeline.cs", "TemporalBlendShader.cs", "TerrainMaterialPipeline.cs",
+            "SceneCompositeShader.cs", "SceneFinishShaders.cs", "SceneReflectionShader.cs", "SightPreviewRenderer.cs", "SmokeLayerShader.cs", "StudioVideoPipeline.cs", "TemporalBlendShader.cs", "TerrainMaterialPipeline.cs",
             "UiSkinBatch.cs", "UiTextBatch.cs", "UnitHighlightPipeline.cs", "ViewCardPipeline.cs", "WaterRenderer.cs"
         ];
         string[] found = [.. SourceFiles().Where(static path => Regex.IsMatch(File.ReadAllText(path), @"\bgraphics\s*\.CreateGraphicsPipeline\(") &&
@@ -85,8 +85,10 @@ public sealed class PipelineCatalogTests
         RenderQualityProfile profile = new RenderQualitySettings { Quality = quality }.Resolve(true, false, 2560, 1440, 3);
         var device = new GraphicsPipelineRecorder(new(profile.LinearScene, 1.4f, true, profile.ResolutionScale),
             GraphicsAtmosphereSettings.Default with { Quality = profile.Atmosphere, Density = 0.002f }, profile.Shadows, profile.LocalLights,
-            profile.AmbientOcclusion);
+            profile.AmbientOcclusion, sceneReflections: profile.Reflections);
+        if (profile.Reflections) SceneReflectionShader.CreateCopy(device);
         SceneCompositeShader.CreatePipeline(device);
+        SceneFinishShaders.CreateOutput(device);
         if (profile.LinearScene) SceneBackgroundShader.CreatePipeline(device);
         if (profile.AmbientOcclusion.Enabled)
         {

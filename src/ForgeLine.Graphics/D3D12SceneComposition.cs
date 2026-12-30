@@ -55,7 +55,7 @@ internal sealed partial class D3D12GraphicsDevice
         ThrowIfDisposed(); ThrowIfRecording(); settings.Validate();
         if (!_sceneOutput.Enabled && settings != GraphicsPostProcessingSettings.Neutral)
             throw new InvalidOperationException("Postprocessing requires linear scene output.");
-        bool rebuild = settings.Temporal != _postProcessing.Temporal;
+        bool rebuild = settings.Temporal != _postProcessing.Temporal || settings.InSteps != _postProcessing.InSteps;
         if (!rebuild) { _postProcessing = settings; ResetFrameMeasurements(); return; }
         WaitForIdle();
         ReleaseRenderTargets();
@@ -79,13 +79,20 @@ internal sealed partial class D3D12GraphicsDevice
     // One copy is enough: frames run one after another on one queue.
     private ID3D12Resource? _sceneTarget;
     private ID3D12Resource? _overlayDepthTarget;
-    private bool ScaledScene => _sceneOutput.Enabled && _sceneOutput.ResolutionScale < 1;
+    private bool ScaledScene => _sceneOutput.Enabled && _sceneOutput.ResolutionScale < 1 && !TemporalAntialiasing;
+    private bool HasOverlayDepth => ScaledScene || EnlargesOverTime;
     internal bool IsWorldPass => _passState.Current == GraphicsFramePass.World;
-    internal int WorldWidth => GraphicsFramePlan.ScaledDimension(_surfaceLifecycle.Width, _sceneOutput.ResolutionScale);
-    internal int WorldHeight => GraphicsFramePlan.ScaledDimension(_surfaceLifecycle.Height, _sceneOutput.ResolutionScale);
-    private CpuDescriptorHandle OverlayDsv => ScaledScene ? new(_dsvHeap.GetCPUDescriptorHandleForHeapStart(), 1,
+    // What is drawn after the world was enlarged already has the size of the window.
+    internal int WorldWidth => _enlarged ? _surfaceLifecycle.Width : GraphicsFramePlan.ScaledDimension(_surfaceLifecycle.Width, WorldScale);
+    internal int WorldHeight => _enlarged ? _surfaceLifecycle.Height : GraphicsFramePlan.ScaledDimension(_surfaceLifecycle.Height, WorldScale);
+    // Size of the finished scene, before it goes to the window.
+    private int SceneWidth => EnlargesOverTime ? _surfaceLifecycle.Width : GraphicsFramePlan.ScaledDimension(_surfaceLifecycle.Width, _sceneOutput.ResolutionScale);
+    private int SceneHeight => EnlargesOverTime ? _surfaceLifecycle.Height : GraphicsFramePlan.ScaledDimension(_surfaceLifecycle.Height, _sceneOutput.ResolutionScale);
+    private CpuDescriptorHandle WorldDsv => _enlarged ? OverlayDsv : _dsvHeap.GetCPUDescriptorHandleForHeapStart();
+    private CpuDescriptorHandle OverlayDsv => HasOverlayDepth ? new(_dsvHeap.GetCPUDescriptorHandleForHeapStart(), 1,
         _device.GetDescriptorHandleIncrementSize(DescriptorHeapType.DepthStencilView)) : _dsvHeap.GetCPUDescriptorHandleForHeapStart();
     private int _sceneDescriptor = -1;
+    private int SceneDescriptor => _enlarged ? _enlargedDescriptor : _sceneDescriptor;
     private D3D12GraphicsPipeline? _sceneComposite;
     private double? _compositeCpuMilliseconds;
     private double? _recordedCompositeCpuMilliseconds;
@@ -101,11 +108,11 @@ internal sealed partial class D3D12GraphicsDevice
         ThrowIfRecording();
         settings.Validate();
         if (settings.Enabled && !SupportsPostProcessing) throw new NotSupportedException("Linear scene formats are unsupported.");
-        if ((_atmosphere.Enabled || _ambientOcclusion.Enabled || _postProcessing != GraphicsPostProcessingSettings.Neutral) && !settings.Enabled)
-            throw new InvalidOperationException("Disable atmosphere, ambient occlusion and postprocessing before disabling linear scene composition.");
+        if ((_atmosphere.Enabled || _ambientOcclusion.Enabled || _sceneReflections || _postProcessing != GraphicsPostProcessingSettings.Neutral) && !settings.Enabled)
+            throw new InvalidOperationException("Disable atmosphere, ambient occlusion, reflections and postprocessing before disabling linear scene composition.");
         if (settings == _sceneOutput)
             return;
-        if (settings.Enabled == _sceneOutput.Enabled && settings.ResolutionScale == _sceneOutput.ResolutionScale)
+        if (settings.Enabled == _sceneOutput.Enabled && settings.ResolutionScale == _sceneOutput.ResolutionScale && settings.VariableScale == _sceneOutput.VariableScale)
         {
             _sceneOutput = settings;
             ResetFrameMeasurements();
@@ -117,6 +124,7 @@ internal sealed partial class D3D12GraphicsDevice
         _sceneComposite?.Dispose();
         _sceneComposite = null;
         _sceneOutput = settings;
+        _worldScale = settings.ResolutionScale;
         ResetFrameMeasurements();
         try
         {
@@ -124,6 +132,7 @@ internal sealed partial class D3D12GraphicsDevice
             {
                 CreateRenderTargets(_surfaceLifecycle.Width, _surfaceLifecycle.Height);
                 _sceneComposite = CreateSceneComposite();
+                ReconfigureTemporal();
             }
             else CreateRenderTargets(_surfaceLifecycle.Width, _surfaceLifecycle.Height);
         }
@@ -131,10 +140,11 @@ internal sealed partial class D3D12GraphicsDevice
         {
             ReleaseRenderTargets();
             _sceneOutput = previous;
+            _worldScale = previous.ResolutionScale;
             try
             {
                 CreateRenderTargets(_surfaceLifecycle.Width, _surfaceLifecycle.Height);
-                if (previous.Enabled) _sceneComposite = CreateSceneComposite();
+                if (previous.Enabled) { _sceneComposite = CreateSceneComposite(); ReconfigureTemporal(); }
             }
             catch (Exception recovery)
             {
@@ -148,10 +158,10 @@ internal sealed partial class D3D12GraphicsDevice
 
     // Follows the views of the swap-chain buffers.
     private CpuDescriptorHandle SceneRtv => new(
-        _rtvHeap.GetCPUDescriptorHandleForHeapStart(), _configuration.BufferCount, _rtvDescriptorSize);
+        _rtvHeap.GetCPUDescriptorHandleForHeapStart(), _configuration.BufferCount + (_enlarged ? 8 : 0), _rtvDescriptorSize);
 
     private CpuDescriptorHandle PictureRtv => new(
-        _rtvHeap.GetCPUDescriptorHandleForHeapStart(), _frameIndex, _rtvDescriptorSize);
+        _rtvHeap.GetCPUDescriptorHandleForHeapStart(), _wide ? _configuration.BufferCount + 9 : _frameIndex, _rtvDescriptorSize);
 
     private void CreateSceneViews()
     {
@@ -177,10 +187,13 @@ internal sealed partial class D3D12GraphicsDevice
         _sceneDescriptor = -1;
     }
 
-    private D3D12GraphicsPipeline CreateSceneComposite() =>
-        (D3D12GraphicsPipeline)SceneCompositeShader.CreatePipeline(this);
+    private D3D12GraphicsPipeline CreateSceneComposite()
+    {
+        CreateFinishSteps();
+        return (D3D12GraphicsPipeline)SceneCompositeShader.CreatePipeline(this);
+    }
 
-    private void ComposeScene()
+    private void ComposeScene(D3D12GraphicsCommandContext context)
     {
         _recordedCompositeCpuMilliseconds = null;
         if (!_sceneOutput.Enabled)
@@ -189,6 +202,8 @@ internal sealed partial class D3D12GraphicsDevice
         RecordTemporalBlend();
         RecordPreCompositionCapture();
         if (!TemporalAntialiasing) RecordAmbientOcclusion();
+        bool inSteps = _finish is not null && !RecordsFrameEvidence;
+        if (inSteps) RecordFinishSteps(context);
         EnterFramePass(GameFramePass.Composition);
         if (ScaledScene)
         {
@@ -199,13 +214,22 @@ internal sealed partial class D3D12GraphicsDevice
         _commandList.OMSetRenderTargets(PictureRtv, ScaledScene ? OverlayDsv : null);
         _commandList.RSSetViewport(0, 0, _surfaceLifecycle.Width, _surfaceLifecycle.Height);
         _commandList.RSSetScissorRect(Vortice.Mathematics.RectI.FromLTRB(0, 0, _surfaceLifecycle.Width, _surfaceLifecycle.Height));
+        _wideScene = _wide && inSteps;
+        if (inSteps) DrawFinishedPicture();
+        else DrawSinglePass();
+        RecordPreOverlayCapture();
+        _recordedCompositeCpuMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+    }
+
+    private void DrawSinglePass()
+    {
         UseResource(_sceneComposite!.Lifetime);
         _commandList.SetGraphicsRootSignature(_sceneComposite.RootSignature);
         _commandList.SetPipelineState(_sceneComposite.PipelineState);
         _commandList.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
         _commandList.SetDescriptorHeaps(_shaderResourceHeap);
         _commandList.SetGraphicsRootDescriptorTable(1, new GpuDescriptorHandle(
-            _shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), _sceneDescriptor, _shaderResourceDescriptorSize));
+            _shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), SceneDescriptor, _shaderResourceDescriptorSize));
         bool occlusion = _ambientOcclusion.Enabled && !TemporalAntialiasing;
         if (occlusion)
             _commandList.SetGraphicsRootDescriptorTable(3, new GpuDescriptorHandle(
@@ -213,21 +237,17 @@ internal sealed partial class D3D12GraphicsDevice
         if (_atmosphere.Enabled || occlusion || ScaledScene)
         {
             _commandList.SetGraphicsRootDescriptorTable(2, new GpuDescriptorHandle(
-                _shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), _atmosphereDepthDescriptor, _shaderResourceDescriptorSize));
+                _shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), DepthDescriptor, _shaderResourceDescriptorSize));
         }
         Span<float> constants = stackalloc float[SceneCompositeShader.ConstantCount];
         WriteAtmosphereConstants(constants);
-        constants[32] = _postProcessing.WhiteBalance; constants[33] = _postProcessing.Tint;
-        constants[34] = _postProcessing.Contrast; constants[35] = _postProcessing.Saturation;
+        Span<float> look = stackalloc float[12];
+        WriteLookConstants(look);
+        look[..4].CopyTo(constants[32..]); look[4..].CopyTo(constants[40..]);
         constants[36] = _postProcessing.EdgeBlend;
         constants[37] = _surfaceLifecycle.Width; constants[38] = _surfaceLifecycle.Height; constants[39] = _postProcessing.Sharpening;
-        GraphicsColorLook look = _postProcessing.Look;
-        look.ShadowTint.CopyTo(constants[40..]); constants[43] = look.Contrast;
-        look.HighlightTint.CopyTo(constants[44..]); constants[47] = look.Saturation;
         RecordCaptureInput(System.Runtime.InteropServices.MemoryMarshal.AsBytes(constants));
         _commandList.SetGraphicsRoot32BitConstants(0, constants);
         _commandList.DrawInstanced(3, 1, 0, 0);
-        RecordPreOverlayCapture();
-        _recordedCompositeCpuMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
     }
 }

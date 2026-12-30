@@ -21,7 +21,7 @@ Use the guide for your task. The [complete catalog](DocumentationIndex.md) lists
 
 | Area | Guides |
 | --- | --- |
-| World and movement | [Terrain](WorldAndTerrain.md), [navigation](HierarchicalNavigation.md), [steering](GroundMovementAndSteering.md), [formations](FormationMovementAndGroupOrders.md) |
+| World and movement | [Terrain](WorldAndTerrain.md), [navigation](HierarchicalNavigation.md), [steering](GroundMovementAndSteering.md), [flight](AirMovement.md), [formations](FormationMovementAndGroupOrders.md) |
 | Industry and transport | [Construction](BuildingPlacementAndConstruction.md), [production](IndustrialProduction.md), [storage](InventoryAndStorage.md), [power](PowerNetworks.md), [conveyors](BaseConveyorLogistics.md), [cargo](CargoTransportOperations.md) |
 | Combat and intelligence | [Combat](CombatExecution.md), [armor](ArmorAndTargetAcquisition.md), [artillery](ArtilleryAndIndirectFire.md), [intelligence](BattlefieldIntelligence.md), [cover](CoverAndVisualOcclusion.md), [opponent](SkirmishOpponent.md) |
 | Commands and operations | [Action menus](WorldAnchoredActionMenus.md), [HUD](HudSurfaceConsolidation.md), [accessibility](GameplayInputAccessibilityAndQualification.md), [operations](ProductionAndLogisticsOperations.md), [alerts and map](ActionableAlertsAndStrategicMap.md) |
@@ -33,7 +33,7 @@ Use the guide for your task. The [complete catalog](DocumentationIndex.md) lists
 | Stage | Guide |
 | --- | --- |
 | Recipe, coordinates and seeded randomness | [Deterministic contracts](DeterministicWorldGeneration.md) |
-| Terrain and strategic layout | [Terrain generation](ProceduralTerrain.md), [biomes](BiomeAndEcologyFields.md), [geography](ProceduralStrategicGeography.md), [settlements](ProceduralSettlements.md) |
+| Terrain and strategic layout | [Terrain generation](ProceduralTerrain.md), [biomes](BiomeAndEcologyFields.md), [geography](ProceduralStrategicGeography.md), [climates](MapClimates.md), [settlements](ProceduralSettlements.md), [building damage](SettlementBuildingDestruction.md) |
 | Presentation | [Terrain materials](BiomeTerrainMaterials.md), [decoration](ChunkDecorationRendering.md) |
 | Real geography | [Maps of real places](RealPlaces.md) |
 | Package, cache and save identity | [Generated maps](GeneratedBattlefieldMaps.md), [frontend selection](SeededSkirmishSelection.md) |

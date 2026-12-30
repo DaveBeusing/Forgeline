@@ -36,7 +36,7 @@ internal static class InfantrySkinReferenceScene
         {
             var family = mixed ? (i % 2 == 0 ? UnitIds.RifleSquad : UnitIds.CombatEngineer) : engineer ? UnitIds.CombatEngineer : UnitIds.RifleSquad;
             Vector3 position = target + (count == 1 ? Vector3.Zero : repeated ? new Vector3((i % columns - (columns - 1) * .5f) * 3.2f, 0, (i / columns - (count / columns - 1) * .5f) * 3.2f)
-                : new Vector3((i % 4 - 1.5f) * 3.2f, 0, (i / 4 - 1.5f) * 4));
+                : new Vector3((i % 8 - 3.5f) * 3.2f, 0, (i / 8 - 2) * 4));
             if (!terrain.TrySampleHeight(position.X, position.Z, out float height)) throw new InvalidOperationException("Infantry reference lies outside terrain.");
             position.Y = height + .9f;
             InfantryAction action = repeated || load ? InfantryAction.Walk : (InfantryAction)i;
@@ -46,8 +46,8 @@ internal static class InfantrySkinReferenceScene
                 Selectable: new(i % 2 == 0 ? VisualReferenceScene.OwnSide : VisualReferenceScene.OtherSide, ControllableEntityCategory.None),
                 UnitFeature: new(family, UnitPresentationDamageState.Intact),
                 MechanicalPose: new MechanicalPose(true, 0, 0, 1.6, -1, 0, 0)
-                { Infantry = new(true, action, phase, action is InfantryAction.Idle or InfantryAction.Walk or InfantryAction.Run or InfantryAction.Aim or InfantryAction.Suppression or
-                    InfantryAction.Cover or InfantryAction.Pinned or InfantryAction.CrouchWalk) });
+                { Infantry = new(true, action, phase, action == InfantryAction.LauncherAim || !(action is InfantryAction.Fire or InfantryAction.CrouchFire or InfantryAction.Reload or InfantryAction.Hit or
+                    InfantryAction.Death or >= InfantryAction.IdleCheck)) });
         }
         var snapshot = new PresentationSnapshot(new SimulationTick(VisualReferenceScene.FixedTick), TimeSpan.FromMilliseconds(50), 0, instances);
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { kind, version = 1, phase, instances }, Options)));

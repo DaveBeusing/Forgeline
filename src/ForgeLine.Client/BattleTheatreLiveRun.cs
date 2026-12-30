@@ -113,9 +113,11 @@ internal static class BattleTheatreLiveRun
         int helpers = request.FrameHelpers ?? SimpleInstanceRenderer.HelpersFor(Environment.ProcessorCount);
         using var workers = new WorkerTeam(helpers, "ForgeLine Frame");
         using var objects = new SimpleInstanceRenderer(graphics, catalog, lighting: lighting, lodDiameterScale: profile.LodDiameterScale,
-            textureDetail: profile.Textures, vegetationMotion: profile.VegetationMotion, environment: profile.Environment, vegetation: profile.Vegetation, workers: workers);
+            textureDetail: profile.Textures, vegetationMotion: profile.VegetationMotion, environment: profile.Environment, vegetation: profile.Vegetation, workers: workers) { SoldierMotion = profile.SoldierMotion, MovingFittings = profile.MovingFittings };
         using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting, terrain, ground.PresentationProfile, profile.Textures);
         var lights = new LocalLightRenderer(graphics, lighting);
+        var air = new AirLightRenderer(lighting, terrain);
+        using var clouds = new CloudRenderer(graphics, lighting, profile.MovingClouds, profile.Environment.CloudCover);
         var world = new RenderWorld();
         var keptShadows = new KeptShadows { Enabled = request.KeepsShadows };
         RtsCameraSettings cameraSettings = BattleTheatreTour.CreateCameraSettings(theatre.Fronts[0], terrain.WorldBounds, RtsReferenceZoom.CloseTactical, wholeMap: false);
@@ -221,7 +223,7 @@ internal static class BattleTheatreLiveRun
             objects.Prepare(camera, world, new(width, height, alpha, shadow, profile.Shadows.MaximumCasters, visualSeconds, true) { KeepsShadows = keepsShadows }, particles);
             graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
             {
-                var passes = new ClientWorldPassRecorder(ground, objects, particles, lights, world, camera, alpha, visualSeconds, keptShadows: keptShadows);
+                var passes = new ClientWorldPassRecorder(ground, objects, particles, lights, world, camera, alpha, visualSeconds, keptShadows: keptShadows, air: air, clouds: clouds);
                 ClientWorldPassSequence.Record(context,
                     composition.Atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height) : null,
                     shadow, profile.Shadows, ref passes);

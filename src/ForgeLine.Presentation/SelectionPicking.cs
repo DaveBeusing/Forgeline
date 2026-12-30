@@ -1,11 +1,15 @@
 using System.Numerics;
 using ForgeLine.Core;
+using ForgeLine.Presentation.Squads;
+using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
 
 public static class SelectionPicking
 {
     private const float DirectionEpsilon = 1e-6f;
+    // A little wider than the body, so that a soldier is easy to click.
+    private const float SoldierHalfWidth = .5f, SoldierHeight = 1.8f;
 
     public static bool TryPick(
         RtsCamera camera,
@@ -45,15 +49,7 @@ public static class SelectionPicking
                 continue;
             }
 
-            var bounds =
-                PresentationBounds.ResolveAxisAlignedBounds(
-                    instance);
-
-            if (!TryIntersectBounds(
-                    ray,
-                    bounds.Minimum,
-                    bounds.Maximum,
-                    out float distance) ||
+            if (!TryIntersect(ray, instance, out float distance) ||
                 distance >= nearestDistance)
             {
                 continue;
@@ -172,10 +168,8 @@ public static class SelectionPicking
                 viewportHeight);
 
             Vector2 point = projection.Position;
-            if (point.X < minimum.X ||
-                point.X > maximum.X ||
-                point.Y < minimum.Y ||
-                point.Y > maximum.Y)
+            if (!Contains(minimum, maximum, point) &&
+                !AnySoldierIn(minimum, maximum, instance, camera, viewportWidth, viewportHeight))
             {
                 continue;
             }
@@ -226,6 +220,37 @@ public static class SelectionPicking
 
         return projection.IsVisible;
     }
+
+    /// <summary>A squad is hit through its middle or through any of its soldiers.</summary>
+    private static bool TryIntersect(in CameraRay ray, in RenderInstance instance, out float distance)
+    {
+        AxisAlignedBounds bounds = PresentationBounds.ResolveAxisAlignedBounds(instance);
+        bool hit = TryIntersectBounds(ray, bounds.Minimum, bounds.Maximum, out distance);
+        if (!hit) distance = float.PositiveInfinity;
+        if (instance.MechanicalPose.Infantry.Soldiers is null) return hit;
+        for (int i = 0; i < SquadSoldiers.Count; i++)
+        {
+            if (!SquadSoldiers.TryLocate(instance, i, out Vector3 feet)) continue;
+            if (TryIntersectBounds(ray, feet - new Vector3(SoldierHalfWidth, 0, SoldierHalfWidth), feet + new Vector3(SoldierHalfWidth, SoldierHeight, SoldierHalfWidth), out float near))
+            {
+                hit = true; distance = MathF.Min(distance, near);
+            }
+        }
+        return hit;
+    }
+
+    private static bool AnySoldierIn(Vector2 minimum, Vector2 maximum, in RenderInstance instance, RtsCamera camera, int viewportWidth, int viewportHeight)
+    {
+        if (instance.MechanicalPose.Infantry.Soldiers is null) return false;
+        for (int i = 0; i < SquadSoldiers.Count; i++)
+            if (SquadSoldiers.TryLocate(instance, i, out Vector3 feet) &&
+                camera.WorldToScreen(feet + new Vector3(0, SoldierHeight / 2, 0), viewportWidth, viewportHeight) is { IsVisible: true } place &&
+                Contains(minimum, maximum, place.Position)) return true;
+        return false;
+    }
+
+    private static bool Contains(Vector2 minimum, Vector2 maximum, Vector2 point) =>
+        point.X >= minimum.X && point.X <= maximum.X && point.Y >= minimum.Y && point.Y <= maximum.Y;
 
     internal static bool TryIntersectBounds(
         in CameraRay ray,

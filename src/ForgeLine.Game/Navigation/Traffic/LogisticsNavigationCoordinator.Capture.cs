@@ -13,14 +13,17 @@ internal sealed partial class LogisticsNavigationCoordinator
 {
     private readonly record struct Candidate(NavigationVehicleObservation Vehicle, NavigationOrderBinding Binding,
         NavigationRouteProposal Route, float MaximumSpeed, bool CanMove);
-    private sealed record PhysicalCapture(NavigationCollisionFrame Collision, float MaximumSpeed, int Work);
+    /// <summary>Bodies of the whole world in <see cref="_physicalBodies"/>, valid until the next capture.</summary>
+    private readonly record struct PhysicalCapture(AxisAlignedBounds Coverage, bool IsComplete, float MaximumSpeed, int Work);
 
     private LogisticsNavigationPlan PrepareCaptured(SimulationContext context)
     {
         var snapshot = _snapshot!;
         var physical = CapturePhysical(context, snapshot, Limits.WorkPerTick - _legacyWork);
         int consumed = _legacyWork + physical.Work;
-        if (!physical.Collision.IsComplete) return Unavailable(NavigationBlockReason.MissingGeometry, consumed);
+        if (!physical.IsComplete) return Unavailable(NavigationBlockReason.MissingGeometry, consumed);
+        var world = new NavigationCollisionFrame(snapshot, context.Tick.Value, physical.Coverage, true,
+            CollectionsMarshal.AsSpan(_physicalBodies), MaximumBodies);
         var candidates = new Candidate[_active.Count];
         var observations = new NavigationVehicleObservation[_active.Count];
         var intents = new NavigationTrafficIntent[_active.Count];
@@ -62,12 +65,10 @@ internal sealed partial class LogisticsNavigationCoordinator
                 probeRemaining -= distance;
                 probeStart = target;
             }
-            var local = CaptureNeighborhood(physical, vehicle, context.Tick, ref consumed);
-            if (local is null) return Unavailable(NavigationBlockReason.SearchWork, consumed);
             // Current-pose occupancy is the planning model; active participants have
             // separate copied kinematic predictions. Every actual move is later
             // checked against held source poses and all prior accepted swept bodies.
-            local = FreezePoses(local, ref consumed);
+            var local = CaptureNeighborhood(physical, vehicle, context.Tick, ref consumed);
             if (local is null) return Unavailable(NavigationBlockReason.SearchWork, consumed);
             neighborhoods.Add(entity, local);
         }
@@ -76,7 +77,7 @@ internal sealed partial class LogisticsNavigationCoordinator
         if (!passageCapture.Complete) return Unavailable(NavigationBlockReason.SearchWork, consumed);
         var reservations = CaptureServiceReservations(context, ref consumed, out bool reservationsComplete);
         if (!reservationsComplete) return Unavailable(NavigationBlockReason.MissingGeometry, consumed);
-        var frame = new NavigationTrafficFrame(context.Tick, physical.Collision, true, observations,
+        var frame = new NavigationTrafficFrame(context.Tick, world, true, observations,
             reservations, Limits, passageCapture.Passages.ToArray(), neighborhoods);
         var physicalWaits = new List<NavigationPhysicalWait>(_physicalWaits.Count);
         foreach (var observation in _physicalWaits.Values)
@@ -101,7 +102,8 @@ internal sealed partial class LogisticsNavigationCoordinator
 
     private PhysicalCapture CapturePhysical(SimulationContext context, NavigationWorldSnapshot snapshot, int allowance)
     {
-        var bodies = new List<NavigationCollisionBody>(Math.Min(MaximumBodies, 256));
+        var bodies = _physicalBodies;
+        bodies.Clear();
         bool complete = !_authoredOverflow && _legacyComplete;
         int consumed = 0;
         float maximumSpeed = 0;
@@ -115,7 +117,7 @@ internal sealed partial class LogisticsNavigationCoordinator
             { complete = false; break; }
             var transform = context.Entities.GetComponent<WorldTransform>(entity);
             var presence = context.Entities.GetComponent<SpatialPresence>(entity);
-            if (presence.Metadata.Mobility == SpatialMobility.Passable) continue;
+            if (presence.Metadata.Mobility is SpatialMobility.Passable or SpatialMobility.Airborne) continue;
             // Recapture from current components after legacy movement, never certify an old spatial entry.
             if (!NavigationMotionCapture.TryCaptureBody(context.Entities, presence.CreateEntry(entity, transform), out var body))
             { complete = false; continue; }
@@ -149,25 +151,30 @@ internal sealed partial class LogisticsNavigationCoordinator
             bodies.Add(envelope);
         }
         if (!float.IsFinite(maximumSpeed)) complete = false;
-        return new(new(snapshot, context.Tick.Value, coverage, complete, CollectionsMarshal.AsSpan(bodies), MaximumBodies),
-            maximumSpeed, consumed);
+        return new(coverage, complete, maximumSpeed, consumed);
     }
 
+    /// <summary>The bodies around a vehicle, standing where they are now. Null when the work of the step is used up.</summary>
     private NavigationCollisionFrame? CaptureNeighborhood(PhysicalCapture physical,
-        in NavigationVehicleObservation vehicle, SimulationTick tick, ref int consumed)
+        in NavigationVehicleObservation vehicle, SimulationTick tick, ref int consumed, bool onlyComplete = false)
     {
         float radius = MathF.Max(24, vehicle.Profile.MaximumSpeed * Limits.PlanningHorizonSeconds) + vehicle.Profile.HalfExtents.Length() + 2;
-        var whole = physical.Collision.Coverage;
+        var whole = physical.Coverage;
         var center = vehicle.Pose.Position;
         var coverage = new AxisAlignedBounds(new(MathF.Max(whole.Minimum.X, center.X - radius), whole.Minimum.Y,
                 MathF.Max(whole.Minimum.Z, center.Z - radius)),
             new(MathF.Min(whole.Maximum.X, center.X + radius), whole.Maximum.Y, MathF.Min(whole.Maximum.Z, center.Z + radius)));
-        var bodies = new List<NavigationCollisionBody>(MaximumLocalBodies);
+        var bodies = _localBodies;
+        bodies.Clear();
         float incoming = physical.MaximumSpeed * Limits.PlanningHorizonSeconds;
-        bool complete = physical.Collision.IsComplete;
-        foreach (var body in physical.Collision.Bodies)
+        bool complete = physical.IsComplete;
+        foreach (ref readonly var body in CollectionsMarshal.AsSpan(_physicalBodies))
         {
             if (!NavigationMotionCapture.Spend(Limits.WorkPerTick, ref consumed)) return null;
+            // Most bodies are far away. A body never reaches further than this, however it is turned.
+            float farthest = (body.HalfExtents.X + body.HalfExtents.Y + body.HalfExtents.Z) * 1.5f + incoming + .1f;
+            if (body.Pose.Position.X + farthest < coverage.Minimum.X || body.Pose.Position.X - farthest > coverage.Maximum.X ||
+                body.Pose.Position.Z + farthest < coverage.Minimum.Z || body.Pose.Position.Z - farthest > coverage.Maximum.Z) continue;
             Vector3 projected = Vector3.Abs(Vector3.Transform(Vector3.UnitX, body.Pose.Rotation)) * body.HalfExtents.X +
                 Vector3.Abs(Vector3.Transform(Vector3.UnitY, body.Pose.Rotation)) * body.HalfExtents.Y +
                 Vector3.Abs(Vector3.Transform(Vector3.UnitZ, body.Pose.Rotation)) * body.HalfExtents.Z;
@@ -179,7 +186,12 @@ internal sealed partial class LogisticsNavigationCoordinator
             if (bodies.Count == MaximumLocalBodies) { complete = false; break; }
             bodies.Add(body);
         }
-        return new(_snapshot!, tick.Value, coverage, complete, CollectionsMarshal.AsSpan(bodies), MaximumLocalBodies);
+        if (onlyComplete && !complete) return null;
+        if (bodies.Count > Limits.WorkPerTick - consumed) { consumed = Limits.WorkPerTick; return null; }
+        consumed += bodies.Count;
+        var local = CollectionsMarshal.AsSpan(bodies);
+        foreach (ref var body in local) body = body with { Velocity = Vector3.Zero };
+        return new(_snapshot!, tick.Value, coverage, complete, local, MaximumBodies, bodyPosesAreFixed: true);
     }
 
     private bool TryAdaptRoute(EntityId entity, in NavigationRouteState source, in NavigationVehicleProfile profile,

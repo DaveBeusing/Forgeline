@@ -32,6 +32,11 @@ internal sealed class PresentationFrame
     internal long CaptureTicks;
     internal FactionIntelligenceSnapshot? Intelligence;
     internal CoverMap? Cover;
+    /// <summary>Houses of the map that are only rubble. The same array until another one collapses.</summary>
+    internal int[] CollapsedHouses = [];
+    /// <summary>Houses and rocks that stop sight and shots. The same list until one of them changes.</summary>
+    internal IReadOnlyList<SolidBox> MapObstacles = [];
+    internal SettlementBuildingKnowledgeSnapshot? SettlementDamage;
     internal PlayerExperienceSnapshot? Experience;
     internal CargoFleetCapacityObservation? CargoFleet;
     internal PlayerActionSnapshot? Actions;
@@ -72,6 +77,7 @@ internal sealed class PresentationFrame
         Events.Clear();
         CombatFacts.Clear();
         Cargo.Clear();
+        SettlementDamage = null;
     }
 
     internal void AddStep(SimulationTick tick, IReadOnlyList<CombatEvent>? events, FactionIntelligenceSnapshot? intelligence)

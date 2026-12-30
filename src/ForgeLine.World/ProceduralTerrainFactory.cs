@@ -19,10 +19,8 @@ public static class ProceduralTerrainFactory
         var timer = Stopwatch.StartNew();
         var generation = recipe.Generation;
         var evaluator = new ProceduralTerrainEvaluator(recipe);
-        var chunks = new List<TerrainChunk>(generation.WidthInChunks * generation.HeightInChunks);
-        for (int z = 0; z < generation.HeightInChunks; z++)
-        for (int x = 0; x < generation.WidthInChunks; x++)
-            chunks.Add(CreateChunk(evaluator, new(generation.Origin.X + x, generation.Origin.Z + z)));
+        var chunks = ChunkWork.Run(generation.WidthInChunks * generation.HeightInChunks, index =>
+            CreateChunk(evaluator, new(generation.Origin.X + index % generation.WidthInChunks, generation.Origin.Z + index / generation.WidthInChunks)));
         var terrain = new TerrainWorld(new WorldGridSettings { RegionSizeInChunks = generation.RegionSizeInChunks }, chunks);
         var diagnostics = Analyze(recipe, terrain);
         timer.Stop();

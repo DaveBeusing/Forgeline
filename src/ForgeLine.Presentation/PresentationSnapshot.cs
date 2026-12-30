@@ -2,6 +2,8 @@ using ForgeLine.Game;
 using ForgeLine.Intelligence;
 using ForgeLine.Simulation;
 
+using ForgeLine.World;
+
 namespace ForgeLine.Presentation;
 
 public sealed class PresentationSnapshot
@@ -9,6 +11,8 @@ public sealed class PresentationSnapshot
 
     [System.Text.Json.Serialization.JsonIgnore]
     public ChunkDecorationSnapshot? ChunkDecorations { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public SettlementBuildingKnowledgeSnapshot? SettlementDamage { get; init; }
 
     public NavigationDiagnosticSnapshot? NavigationDiagnosis { get; init; }
     public MatchDebriefSummary? MatchDebrief { get; init; }
@@ -143,6 +147,10 @@ public sealed class PresentationSnapshot
     public SelectedUnitOrderSnapshot? SelectedOrders { get; init; }
 
     public SelectedSightSnapshot? SelectedSight { get; init; }
+
+    /// <summary>Houses and rocks of the map that stop sight and shots. The same list until one of them changes.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyList<SolidBox> MapObstacles { get; init; } = [];
 
     public VfxPresentationMetrics VfxMetrics { get; }
 

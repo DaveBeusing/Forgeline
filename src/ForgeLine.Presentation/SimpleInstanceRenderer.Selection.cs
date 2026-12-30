@@ -254,8 +254,12 @@ public sealed partial class SimpleInstanceRenderer
     private static readonly float[] HouseLevelPixels = [5, 1.6f, .9f], ObjectLevelPixels = [65];
 
     private (int Level, float NextShare) SelectDecorationLod(in RenderInstance instance, float diameter) => instance.Decoration.IsSettlement
-        ? SceneryDetail.Choose(HouseLevelPixels, diameter / instance.Transform.Scale.Length(), _lodDiameterScale, instance.Decoration.StableId)
+        ? SceneryDetail.Choose(HouseLevelPixels, diameter / instance.Transform.Scale.Length(), _lodDiameterScale, LimitShift(instance.Decoration.StableId))
         : SceneryDetail.Choose(ObjectLevelPixels, diameter, _lodDiameterScale, instance.Decoration.StableId);
+
+    // Buildings that can be damaged keep their number in the plan where other items keep their rank, see SceneryItem.
+    private float LimitShift(ulong stableId) => DecorationSource is { } source && SettlementDecoration.TryBuildingObjectIndex(source.Settlement, stableId, out int building)
+        ? SceneryDetail.Shift((uint)building + 1) : SceneryDetail.Shift(stableId);
     private sealed class SelectionWork(SimpleInstanceRenderer owner) : IBlockWork
     {
         public void Run(int block, int worker)
@@ -268,7 +272,9 @@ public sealed partial class SimpleInstanceRenderer
     {
         int mesh = source.Mesh, geometryPart = source.Key.Part;
         RuntimeMeshBuffers buffers = mesh >= 0 ? MeshOf(mesh) : default;
-        if (geometryPart >= 0)
+        if (geometryPart >= 0 && geometryPart == buffers.MechanicalParts!.Length)
+            buffers = buffers with { FirstIndex = buffers.MechanicalParts[0].Part.FirstIndex, IndexCount = buffers.FittedBody };
+        else if (geometryPart >= 0)
             buffers = buffers with { FirstIndex = buffers.MechanicalParts![geometryPart].Part.FirstIndex, IndexCount = buffers.MechanicalParts[geometryPart].Part.IndexCount };
         RuntimeMaterialResources material = source.Key.Material >= 0 ? MaterialOf(source.Key.Material) : default;
         return new()
@@ -428,7 +434,7 @@ public sealed partial class SimpleInstanceRenderer
         internal int Root, Material;
         internal byte Views;
         internal bool Foreground, Decal, Moves, FreePlace;
-        internal float Light, Team, Motion, SkinDetail, Diameter;
+        internal float Light, Team, Height, Motion, SkinDetail, Diameter;
         internal Vector4 Color;
     }
 

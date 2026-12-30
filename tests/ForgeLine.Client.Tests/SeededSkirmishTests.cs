@@ -4,6 +4,7 @@ using ForgeLine.Input;
 using ForgeLine.Platform;
 using ForgeLine.Presentation;
 using ForgeLine.UI;
+using ForgeLine.World;
 using Xunit;
 
 namespace ForgeLine.Client.Tests;
@@ -62,7 +63,12 @@ public sealed class SeededSkirmishTests
         draft.SetSeedText("0x11");
         draft.AdjustSize(-1); draft.AdjustSize(-1);
         Assert.Equal(8, draft.SizeInChunks);
+        draft.AdjustSize(1); draft.AdjustSize(1);
+        Assert.Equal(16, draft.SizeInChunks);
         draft.AdjustSize(1); draft.AdjustSize(1); draft.AdjustSize(1);
+        Assert.Equal(32, draft.SizeInChunks);
+        Assert.True(draft.TryCreateRecipe(out var large)); large!.Validate();
+        draft.AdjustSize(-1); draft.AdjustSize(-1);
         Assert.Equal(16, draft.SizeInChunks);
         // One step back from the first landscape is the last one.
         draft.AdjustProfile(-1);
@@ -70,6 +76,24 @@ public sealed class SeededSkirmishTests
         Assert.True(draft.TryCreateRecipe(out var recipe));
         recipe!.Validate(); Assert.Equal(350, recipe.ScatterDensityPermille); Assert.Equal(17UL, recipe.Terrain.Generation.Seed);
         Assert.Equal(2, draft.Players);
+    }
+
+    [Theory]
+    [InlineData(16, 4, 2, false)]
+    [InlineData(24, 16, 8, false)]
+    [InlineData(24, 8, 8, true)]
+    [InlineData(32, 16, 8, false)]
+    [InlineData(32, 16, 4, true)]
+    [InlineData(32, 12, 16, true)]
+    public void LargeSizesWarnAComputerThatIsTooSmallButStayAvailable(int side, int memoryGigabytes, int threads, bool warns)
+    {
+        // Windows reports a little less than the installed memory.
+        var draft = new SeededSkirmishModel(new SkirmishMachine((long)(memoryGigabytes * .95 * 1024 * 1024 * 1024), threads));
+        while (draft.SizeInChunks < side) draft.AdjustSize(1);
+
+        Assert.Equal(warns, draft.SizeAdvice is not null);
+        Assert.DoesNotContain("{", draft.SizeAdvice ?? "", StringComparison.Ordinal);
+        Assert.True(draft.TryCreateRecipe(out _));
     }
 
     [Theory]
@@ -84,6 +108,22 @@ public sealed class SeededSkirmishTests
         Assert.True(draft.TryCreateRecipe(out var recipe));
         Assert.Equal(expected, recipe!.SettlementProfileId);
         Assert.NotEqual(draft.Profile.ToString(), SeededSkirmishText.Get(draft.Profile.ToString()));
+    }
+
+    [Theory]
+    [InlineData(0, null, "biome.temperate.v1")]
+    [InlineData(1, "biome.winter.v1", "biome.winter.v1")]
+    [InlineData(2, "biome.autumn.v1", "biome.autumn.v1")]
+    [InlineData(3, "biome.desert.v1", "biome.desert.v1")]
+    [InlineData(4, null, "biome.temperate.v1")]
+    public void EachClimateHasATextAndSelectsItsBiome(int steps, string? expected, string resolved)
+    {
+        var draft = new SeededSkirmishModel();
+        for (int i = 0; i < steps; i++) draft.AdjustClimate(1);
+        Assert.True(draft.TryCreateRecipe(out var recipe));
+        Assert.Equal(expected, recipe!.BiomeProfileId);
+        Assert.Equal(resolved, BiomeProfiles.Resolve(recipe.BiomeProfileId));
+        Assert.NotEqual(draft.Climate.ToString(), SeededSkirmishText.Get(draft.Climate.ToString()));
     }
 
     [Theory]
@@ -138,12 +178,12 @@ public sealed class SeededSkirmishTests
         input.Apply(PlatformInputEvent.MouseButtonChanged(PlatformInputEventKind.MouseButtonDown, PlatformMouseButton.Left, (int)(mode.X + 20), (int)(mode.Y + 10)));
         Assert.Null(controller.Handle(input, layout, false, false, true)); Assert.Equal(SkirmishMapKind.Generated, model.MapKind);
         model.Generated.Complete(new(1, new string('a', 64), new string('b', 64)));
-        for (int row = 11; row < 19; row++)
+        for (int row = 12; row < 20; row++)
         {
             model.FocusRow(row); var view = FrontendPresentationAdapter.NewGame(model);
-            Assert.Equal(19, view.TotalDetailRows); Assert.InRange(view.DetailLines.Count, 1, layout.Geometry.VisibleDetailRows);
+            Assert.Equal(20, view.TotalDetailRows); Assert.InRange(view.DetailLines.Count, 1, layout.Geometry.VisibleDetailRows);
             var focused = Assert.Single(view.DetailLines, line => line.IsFocused);
-            Assert.Equal(new string(row < 15 ? 'a' : 'b', 16), focused.Value);
+            Assert.Equal(new string(row < 16 ? 'a' : 'b', 16), focused.Value);
             Assert.True(layout.Geometry.DetailRow(row - model.VisibleStart).Interactive);
         }
     }

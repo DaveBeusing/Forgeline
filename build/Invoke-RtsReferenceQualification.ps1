@@ -45,7 +45,7 @@ param(
     [ValidateSet('','Disabled','Low','High')][string]$AmbientOcclusion = '',
     [ValidateSet('','Off','Low','Medium','High')][string]$GroundCover = '',
     [ValidateSet('','Disabled','Distance','Height')][string]$AtmosphereQuality = '',
-    [ValidateSet('','Disabled','Low','Medium','High')][string]$ParticleQuality = '',
+    [ValidateSet('','Disabled','Low','Medium','High','Ultra')][string]$ParticleQuality = '',
     [string]$RuntimeAssetRoot,
     [string]$ClientPath,
     [string]$BaselineRoot

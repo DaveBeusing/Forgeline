@@ -11,9 +11,11 @@ internal readonly record struct AssetResidencyProgress(long Generation, AssetRes
 /// <summary>Bounded startup work. No device calls, tasks, or source-format decoding.</summary>
 internal sealed class PreparedAssetSet
 {
-    // The complete catalog takes 145 MiB. It is in the memory of the game, not on the graphics card.
-    internal const long MaximumPayloadBytes = 192 * 1024 * 1024;
-    internal const long MaximumContainerBytes = 16 * 1024 * 1024;
+    // The complete catalog with damaged buildings and view cards measures 255,689,939 serialized payload bytes.
+    // This bounds startup decoding; it is separate from pinned GPU residency and reference frame/memory budgets.
+    internal const long MaximumPayloadBytes = 320 * 1024 * 1024;
+    // The largest asset is the atlas of the buildings with 4096 texels on each side.
+    internal const long MaximumContainerBytes = 24 * 1024 * 1024;
     internal const long StepBytes = 4 * 1024 * 1024;
     internal static readonly TimeSpan StepTime = TimeSpan.FromMilliseconds(4);
     private readonly RuntimeAssetCatalog _catalog;
@@ -28,6 +30,7 @@ internal sealed class PreparedAssetSet
     internal readonly Dictionary<AssetId, RuntimeAnimationData> Animations = [];
     /// <summary>The vertices of all meshes without a skin. A skin deforms its own copy of the vertices.</summary>
     internal readonly MeshVertexPools Vertices = new();
+    private readonly Func<AssetId, bool>? _replaceable;
     private AssetId[]? _unpooled;
     private int _pooled;
     internal long ContainerReads { get; private set; }
@@ -36,9 +39,10 @@ internal sealed class PreparedAssetSet
     internal bool Complete => _pending.Count == 0 && (_failures.Count > 0 || _unpooled is not null && _pooled == _unpooled.Length);
     internal bool Successful => Complete && _failures.Count == 0;
     internal int AssetCount => _planned.Count;
-    internal PreparedAssetSet(RuntimeAssetCatalog catalog, long maximumBytes = MaximumPayloadBytes)
+    /// <param name="replaceable">With streaming: tells whether a coarser model can take the place of a mesh.</param>
+    internal PreparedAssetSet(RuntimeAssetCatalog catalog, long maximumBytes = MaximumPayloadBytes, Func<AssetId, bool>? replaceable = null)
     {
-        _catalog = catalog; _maximumBytes = maximumBytes;
+        _catalog = catalog; _maximumBytes = maximumBytes; _replaceable = replaceable;
         // A closed superset of every reachable visual state in this immutable catalog.
         // UI/audio-only assets are not roots. LOD, skin, damage/attachment material and clip
         // dependencies are followed, including payload references in legacy containers.
@@ -93,6 +97,7 @@ internal sealed class PreparedAssetSet
                             var materialData = RuntimeMaterialData.FromPayload(content.Payload); Materials.Add(id, materialData);
                             foreach (var texture in new[] { materialData.BaseColorTexture, materialData.NormalTexture, materialData.OrmTexture, materialData.EmissiveTexture })
                                 if (texture is { } textureId) Enqueue(textureId);
+                            foreach (AssetId fine in FineSurfaces.TexturesOf(materialData.Surfaces)) Enqueue(fine);
                             break;
                         case RuntimeAssetType.Texture: Textures.Add(id, RuntimeTextureData.FromPayload(content.Payload)); break;
                         case RuntimeAssetType.Skin: Skins.Add(id, RuntimeSkinData.FromPayload(content.Payload)); break;
@@ -118,7 +123,9 @@ internal sealed class PreparedAssetSet
             Vertices.Add(_unpooled[_pooled], Meshes[_unpooled[_pooled]]);
             _pooled++;
         }
-        if (_pooled == _unpooled.Length) Vertices.Freeze();
+        if (_pooled < _unpooled.Length || Vertices.Frozen) return;
+        if (_replaceable is not null) Vertices.Separate(_replaceable, id => Meshes[id].Vertices.Count);
+        Vertices.Freeze();
     }
     internal void RequireSuccess()
     {
@@ -140,6 +147,7 @@ internal sealed class PreparedAssetSet
             Check(material.NormalTexture, RuntimeTextureUsage.Normal, RuntimeTextureColorSpace.Linear);
             Check(material.OrmTexture, RuntimeTextureUsage.Orm, RuntimeTextureColorSpace.Linear);
             Check(material.EmissiveTexture, RuntimeTextureUsage.Emissive, RuntimeTextureColorSpace.Srgb);
+            foreach (AssetId fine in FineSurfaces.TexturesOf(material.Surfaces)) Check(fine, RuntimeTextureUsage.FineSurface, RuntimeTextureColorSpace.Linear);
         }
         foreach (var id in _planned)
             foreach (var lod in _catalog.Get(id).Lods)

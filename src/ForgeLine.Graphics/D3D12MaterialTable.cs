@@ -66,7 +66,7 @@ internal sealed partial class D3D12GraphicsDevice
         description.Validate();
         return new(Number(description.BaseColor), Number(description.Normal), Number(description.Orm), Number(description.Emissive),
             description.UvScale, description.Roughness, description.Metallic, description.EmissiveStrength, description.UvOffset,
-            description.TeamColor ? 1 : 0);
+            (description.TeamColor ? 1u << 31 : 0) | (description.FineSurfaces is { } fine ? Number(fine) + 1 : 0));
 
         uint Number(IGraphicsTexture texture)
         {
@@ -118,7 +118,7 @@ internal sealed partial class D3D12GraphicsDevice
 
     internal static int MaterialTableRoot(GraphicsPipelineDescription description) =>
         (description.VertexRootConstantCount > 0 ? 1 : 0) + description.PixelTextureCount +
-        (description.DirectionalShadowReceiver ? 2 : 0) + (description.SceneDepthReceiver ? 1 : 0) + (description.LocalLightReceiver ? description.SceneDepthReceiver ? 2 : 1 : 0);
+        (description.DirectionalShadowReceiver ? 2 : 0) + (description.SceneDepthReceiver ? 1 : 0) + (description.SceneColorReceiver ? 1 : 0) + (description.LocalLightReceiver ? description.SceneDepthReceiver ? 2 : 1 : 0);
 
     internal static int VertexShaderBufferRoot(GraphicsPipelineDescription description) => MaterialTableRoot(description) + (description.MaterialTable ? 2 : 0);
 

@@ -67,7 +67,7 @@ To write the files again after an intended change, run the [map compiler](Develo
 - Fences, cars, lamps, crops and trees are scenery without collision.
 - Heavy-weapon impacts damage nearby buildings; small arms do not. Each building keeps its existing object index in the settlement plan as its stable identity. Wood, brick, concrete and metal determine its initial strength. Only changed integer health is stored in a compact state table, without adding simulation entities.
 - Buildings progress through intact, damaged, ruined and rubble. Rubble opens the footprint to infantry and reduces vehicle speed to 55% for wheels and 70% for tracks. Buildings at least 18 m tall retain a smaller blocked core. Spawn search, placement and the current collision/navigation snapshots use the updated geometry. All civil collapses of one tick share a single topology publication; unchanged ticks do not rebuild it.
-- Buildings still do not block shots or sight. Visible damage and collapse animation are separate work; this simulation change does not replace the authored scenery models.
+- Buildings [stop sight and shots](CoverAndVisualOcclusion.md#houses-rocks-and-buildings) until they are rubble. Visible damage and collapse animation are separate work; this simulation change does not replace the authored scenery models.
 
 ## Drawing
 
@@ -83,7 +83,10 @@ To write the files again after an intended change, run the [map compiler](Develo
 | `build/settlement/details.py` | openings, doors, roof courses, gutters, balconies, stairs, railings |
 | `build/settlement/near.py` | the fittings of every kind of building in its near form |
 | `build/settlement/props.py` | the 26 things that stand in yards and on streets |
+| `build/settlement/damage.py` | derived damage stages, grounded rubble and clipped large-building collapse sections |
 | `build/settlement/surfaces.py` | the atlas: plaster, brick, concrete panel, metal sheet and wood with wear, panes, roofs, signs |
+
+Derived settlement damage uses a separate `damage` subfolder and `damage-exports.json`; it does not enter the procedural model-choice palette or the intact `exports.json`. `--damage-only` generates those variants without rewriting intact meshes or textures. Every derived LOD keeps its original normalization bounds and pivot. The four damage states, faction-owned knowledge and pending qualification are described in [settlement building damage](SettlementBuildingDestruction.md).
 
 ![Town, housing estate and factory before and after the second generation of buildings](evidence/settlements/buildings-before-after.jpg)
 

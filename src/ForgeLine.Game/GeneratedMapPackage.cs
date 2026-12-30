@@ -10,7 +10,7 @@ public sealed class GeneratedMapPackage
     public const string GeographyFileName = "geography.json";
     public const string TerrainFileName = "terrain.bin";
     public const int MaximumManifestBytes = 64 * 1024;
-    public const int MaximumTerrainBytes = 8 + 256 * (8 + 65 * 65 * 4);
+    public const int MaximumTerrainBytes = 8 + 1024 * (8 + 65 * 65 * 4);
     private readonly BattlefieldDefinition _map;
     private readonly TerrainWorld _terrain;
     private readonly BiomeField _biomes;
@@ -37,9 +37,19 @@ public sealed class GeneratedMapPackage
     public byte[] GetManifestBytes() => _manifestBytes.ToArray();
     public TerrainWorld CreateTerrain() => new(_terrain.Settings, _terrain.Chunks);
     public IEnvironmentQuery Environment => _biomes;
-    public EnvironmentScatterChunk GenerateDecoration(ChunkCoordinate coordinate) => new EnvironmentScatterGenerator(
+    public EnvironmentScatterChunk GenerateDecoration(ChunkCoordinate coordinate) => CreateScatter().GenerateChunk(coordinate);
+
+    /// <summary>The decoration of all chunks, in the order of the terrain.</summary>
+    public EnvironmentScatterChunk[] GenerateDecorations(CancellationToken cancellationToken = default)
+    {
+        var scatter = CreateScatter();
+        var chunks = _terrain.Chunks;
+        return ChunkWork.Run(chunks.Count, index => scatter.GenerateChunk(chunks[index].Coordinate), cancellationToken);
+    }
+
+    private EnvironmentScatterGenerator CreateScatter() => new(
         Manifest.Recipe.Terrain.Generation, EnvironmentScatterProfile.ForMap(Manifest.Recipe.ScatterProfileId,
-            Manifest.Recipe.ScatterDensityPermille, Manifest.Recipe.MaximumScatterInstances), _biomes, _clearance).GenerateChunk(coordinate);
+            Manifest.Recipe.ScatterDensityPermille, Manifest.Recipe.MaximumScatterInstances), _biomes, _clearance);
 
     public MatchComposition CreateComposition() => new(CompositionKey, Definition, CentralDivideScenario.CreateContent(),
         _ => CreateTerrain(),

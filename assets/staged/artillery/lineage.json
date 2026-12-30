@@ -5,7 +5,7 @@
     {
       "canonicalDefinition": "units/directorate/artillery/self_propelled_artillery.asset.json",
       "id": "unit.directorate.self_propelled_artillery",
-      "sha256": "474a73580f7115fbcf6eb71456bfcc182af6f273865775f45cbeb4b95a010294",
+      "sha256": "ae664c12ee29352219ebd9268f1fab1267aa8bf63c13866389bc4a2f909fcf50",
       "source": "unit.directorate.self_propelled_artillery.glb"
     },
     {
@@ -29,19 +29,19 @@
     {
       "canonicalDefinition": "units/directorate/artillery/self_propelled_artillery_lod1.asset.json",
       "id": "unit.directorate.self_propelled_artillery.lod1",
-      "sha256": "592d44103f8052df117394465f2f54f809188efb72870517de56b82eadde93f4",
+      "sha256": "3a4a4b7d1adb9bdd46340c815cd69a4d9f11d29a016a5ea48cb95c235677c33a",
       "source": "unit.directorate.self_propelled_artillery.lod1.glb"
     },
     {
       "canonicalDefinition": "units/directorate/artillery/self_propelled_artillery_lod2.asset.json",
       "id": "unit.directorate.self_propelled_artillery.lod2",
-      "sha256": "09e7954f85a81d986112d0289316d43b6a0ee7dfc3f8d0de84ed63e6fc56bf0d",
+      "sha256": "df9849898da1532dcf64a9f04025eb479c09422a42bf607fbfd862c59923696b",
       "source": "unit.directorate.self_propelled_artillery.lod2.glb"
     },
     {
       "canonicalDefinition": "units/directorate/artillery/self_propelled_artillery_turret.asset.json",
       "id": "unit.directorate.self_propelled_artillery.turret",
-      "sha256": "e23f2f215eace7d27915fbf7b2aaed286d80dfe0209eac2b59f7dda27f2e0e8b",
+      "sha256": "034c71f6ec594734270811a2bc46c76650328e6332c71d498784aea51af0521a",
       "source": "unit.directorate.self_propelled_artillery.turret.glb"
     },
     {
@@ -56,16 +56,16 @@
   "masters": [
     {
       "path": "artillery.blend",
-      "sha256": "ce1e12e029a757b20aa82dee02b623d5913b8b1758f9c5039196183451c5575e"
+      "sha256": "f48f7d4d9edb91fb95f02246825eb41cd1ffcbfe3581de5a6c91d97dce7523be"
     },
     {
       "path": "artillery_inspection.blend",
-      "sha256": "d5d0c8fe9a5e05dedb9ac907ab9b8ece5ce2b998a3279b1d3761f9c04bb70e21"
+      "sha256": "865161d548317d0f7e34637e6925530f502f52c1f7c2c0be268cf74795dc5ef5"
     }
   ],
-  "portableSourceSignature": "7f957b156366ffbe0cf1fbb96eddd0dc0c77fb735552bb16b45300bbc424c6b6",
+  "portableSourceSignature": "bf024ac636f07d9bab3e86140799d59d6a4eedf242dec4c700fda408b72c0fff",
   "schemaVersion": 1,
-  "sourceSha": "aeee2a3cf76e9f8565be6303f4802b0c6b601f35",
-  "sourceSignature": "9f1f474f3cf79acf78170d69ee327db722ac1047d4b93a268989b57a9291032d",
+  "sourceSha": "2d85683cd079c69647e378e8928783a7bae1503a",
+  "sourceSignature": "c511870762c75a2c11fffb6f725e3106f5103da16e6b0d202fa321fa372228b3",
   "status": "staged-not-promoted"
 }

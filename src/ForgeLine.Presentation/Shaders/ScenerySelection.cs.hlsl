@@ -16,6 +16,7 @@ ByteAddressBuffer Items : register(t1);
 ByteAddressBuffer Looks : register(t2);
 ByteAddressBuffer Clusters : register(t3);
 ByteAddressBuffer Removed : register(t4);
+ByteAddressBuffer BuildingStages : register(t5);
 RWByteAddressBuffer Choices : register(u0);
 RWByteAddressBuffer Totals : register(u1);
 #elif STEP == BUDGET
@@ -24,6 +25,7 @@ RWByteAddressBuffer Totals : register(u0);
 ByteAddressBuffer Items : register(t1);
 ByteAddressBuffer Looks : register(t2);
 ByteAddressBuffer Totals : register(t3);
+ByteAddressBuffer BuildingStages : register(t4);
 RWByteAddressBuffer Choices : register(u0);
 RWByteAddressBuffer Counts : register(u1);
 #elif STEP == ARGUMENTS
@@ -35,6 +37,7 @@ RWByteAddressBuffer Totals : register(u2);
 ByteAddressBuffer Items : register(t1);
 ByteAddressBuffer Looks : register(t2);
 ByteAddressBuffer Choices : register(t3);
+ByteAddressBuffer BuildingStages : register(t4);
 RWByteAddressBuffer Counts : register(u0);
 RWByteAddressBuffer Rows : register(u1);
 RWByteAddressBuffer MotionRows : register(u2);
@@ -53,6 +56,21 @@ static const uint ViewStart = 128, ViewBytes = 160;
 
 uint FrameWord(uint index) { return Frame.Load(index * 4); }
 float FrameValue(uint index) { return asfloat(Frame.Load(index * 4)); }
+
+#if STEP == CHOOSE || STEP == COUNT || STEP == WRITE
+// All passes resolve the same copied state before choosing/counting/writing main, shadow and motion rows.
+uint BuildingLook(uint number, uint encodedLook)
+{
+    if (encodedLook == 0) return 0;
+    uint packed = Items.Load(number * ItemBytes + 20);
+    // Only mapped plan buildings repurpose their unused thinning rank. Arbitrary authored scatter keeps its original rank.
+    if ((packed >> 24 & 4) == 0) return encodedLook;
+    uint first = Looks.Load((encodedLook - 1) * LookBytes + 28) >> 16;
+    uint objectIndex = (packed & 65535) - 1;
+    uint stage = BuildingStages.Load((objectIndex >> 4) * 4) >> ((objectIndex & 15) * 2) & 3;
+    return first != 0 && stage != 0 ? first + stage - 1 : encodedLook;
+}
+#endif
 
 #if STEP == CHOOSE || STEP == WRITE
 static float4 ViewDepth;
@@ -74,7 +92,7 @@ Item ReadItem(uint number)
     Item result;
     result.Position = asfloat(a.xyz);
     result.Turn = float2(int2(a.w << 16, a.w) >> 16) / 32767;
-    result.Size = (b.x & 0xFFFF) / 1000.0; result.Look = b.x >> 16;
+    result.Size = (b.x & 0xFFFF) / 1000.0; result.Look = BuildingLook(number, b.x >> 16);
     result.Rank = (b.y & 0xFFFF) / 65536.0; result.Tint = (b.y >> 16 & 0xFF) / 255.0; result.Marks = b.y >> 24;
     return result;
 }
@@ -287,7 +305,7 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
     if (choice != before) Choices.Store(id.x * 4, choice);
     if (choice == 0) return;
 
-    uint look = (Items.Load(id.x * ItemBytes + 16) >> 16) - 1, level = choice >> LevelShift & 3, groups = FrameWord(1), ignored;
+    uint look = BuildingLook(id.x, Items.Load(id.x * ItemBytes + 16) >> 16) - 1, level = choice >> LevelShift & 3, groups = FrameWord(1), ignored;
     uint near = GroupOf(look, level), shaded = GroupOf(look, max(level, Looks.Load(look * LookBytes + 52)));
     for (uint list = 0; list < Lists; list++)
     {
@@ -354,7 +372,7 @@ Placement PlaceItem(Item item, Shape shape, float scale, float height, float2 wi
     whole.Origin = item.Position;
     if (shape.Sway > 0 && FrameWord(20) != 0)
     {
-        float phase = sin(item.Position.x * .017 + item.Position.z * .023) * 3.14159274;
+        float phase = GustPhase(item.Position);
         whole = Sway(whole, float3(shape.Sway * cos(phase), shape.Sway * sin(phase), shape.Radius * item.Size), wind);
     }
     whole.X *= scale; whole.Y *= scale * height; whole.Z *= scale;

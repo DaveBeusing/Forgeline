@@ -1,4 +1,7 @@
 using System.Numerics;
+using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
+using System.Runtime.Intrinsics;
 using ForgeLine.World;
 
 namespace ForgeLine.Navigation;
@@ -55,10 +58,16 @@ public readonly record struct NavigationCellSample(
     bool StaticBlocked,
     bool HasTerrain);
 
+/// <summary>What the terrain alone says about a cell. Grids of the same terrain share it, because buildings only block cells.</summary>
+internal readonly record struct NavigationGroundSample(float Height, float SlopeDegrees, bool HasTerrain);
+
 public sealed class NavigationGrid
 {
-    private readonly NavigationCellSample[] _cells;
+    private readonly NavigationGroundSample[] _ground;
+    // Empty while nothing is blocked.
+    private readonly bool[] _blocked;
     private readonly NavigationPosts? _postLayout;
+    private readonly Vector128<float>[] _obstacleSides;
 
     internal NavigationGrid(
         Vector2 origin,
@@ -66,7 +75,8 @@ public sealed class NavigationGrid
         int height,
         NavigationGridSettings settings,
         float chunkSizeMeters,
-        NavigationCellSample[] cells,
+        NavigationGroundSample[] ground,
+        bool[] blocked,
         IReadOnlyList<AxisAlignedBounds>? staticObstacles = null,
         NavigationBarriers? barriers = null,
         NavigationPosts? postLayout = null,
@@ -80,9 +90,19 @@ public sealed class NavigationGrid
         Height = height;
         Settings = settings;
         ChunkSizeMeters = chunkSizeMeters;
-        _cells = cells;
+        _ground = ground;
+        _blocked = blocked;
         HasExactObstacleGeometry = staticObstacles is not null;
         StaticObstacles = Array.AsReadOnly(staticObstacles?.ToArray() ?? []);
+        float padding = settings.StaticObstacleClearanceMeters;
+        _obstacleSides = new Vector128<float>[StaticObstacles.Count];
+        for (int index = 0; index < _obstacleSides.Length; index++)
+        {
+            AxisAlignedBounds obstacle = StaticObstacles[index];
+            _obstacleSides[index] = Vector128.Create(
+                obstacle.Minimum.X - padding, obstacle.Minimum.Z - padding,
+                -(obstacle.Maximum.X + padding), -(obstacle.Maximum.Z + padding));
+        }
     }
 
     public bool HasExactObstacleGeometry { get; }
@@ -99,13 +119,16 @@ public sealed class NavigationGrid
 
     public IReadOnlyList<AxisAlignedBounds> StaticObstacles { get; }
 
+    /// <summary>The padded sides of each static obstacle: lowest X and Z, then the negated highest X and Z.</summary>
+    internal ReadOnlySpan<Vector128<float>> ObstacleSides => _obstacleSides;
+
     public Vector2 Origin { get; }
 
     public int Width { get; }
 
     public int Height { get; }
 
-    public int CellCount => _cells.Length;
+    public int CellCount => _ground.Length;
 
     public NavigationGridSettings Settings { get; }
 
@@ -122,7 +145,10 @@ public sealed class NavigationGrid
     public NavigationCellSample GetCell(
         NavigationCellCoordinate coordinate)
     {
-        return _cells[GetIndex(coordinate)];
+        int index = GetIndex(coordinate);
+        NavigationGroundSample ground = _ground[index];
+        return new NavigationCellSample(
+            ground.Height, ground.SlopeDegrees, _blocked.Length != 0 && _blocked[index], ground.HasTerrain);
     }
 
     public bool IsTraversable(
@@ -134,12 +160,42 @@ public sealed class NavigationGrid
             return false;
         }
 
-        NavigationCellSample cell =
-            _cells[coordinate.Z * Width + coordinate.X];
+        int index = coordinate.Z * Width + coordinate.X;
+        ref readonly NavigationGroundSample ground = ref _ground[index];
 
-        return cell.HasTerrain &&
-               !cell.StaticBlocked &&
-               cell.SlopeDegrees <= capabilities.MaximumSlopeDegrees;
+        return ground.HasTerrain &&
+               (_blocked.Length == 0 || !_blocked[index]) &&
+               ground.SlopeDegrees <= capabilities.MaximumSlopeDegrees;
+    }
+
+    /// <summary>True when a soldier can stand here, even if an obstacle elsewhere in the cell blocks it for vehicles.</summary>
+    public bool IsOpenGround(Vector3 position, in NavigationCapabilities capabilities)
+    {
+        if (!TryWorldToCell(position, out NavigationCellCoordinate coordinate)) return false;
+        NavigationCellSample cell = GetCell(coordinate);
+        return cell.HasTerrain && cell.SlopeDegrees <= capabilities.MaximumSlopeDegrees && IsOpenLine(position, position);
+    }
+
+    /// <summary>True when no obstacle stands on the straight line between two places.</summary>
+    public bool IsOpenLine(Vector3 start, Vector3 end)
+    {
+        float clearance = Settings.StaticObstacleClearanceMeters;
+        foreach (AxisAlignedBounds obstacle in StaticObstacles)
+        {
+            float enter = 0, leave = 1;
+            if (Clip(start.X, end.X - start.X, obstacle.Minimum.X - clearance, obstacle.Maximum.X + clearance, ref enter, ref leave) &&
+                Clip(start.Z, end.Z - start.Z, obstacle.Minimum.Z - clearance, obstacle.Maximum.Z + clearance, ref enter, ref leave)) return false;
+        }
+        return true;
+
+        static bool Clip(float from, float step, float low, float high, ref float enter, ref float leave)
+        {
+            if (MathF.Abs(step) < 1e-6f) return from > low && from < high;
+            float first = (low - from) / step, second = (high - from) / step;
+            enter = MathF.Max(enter, MathF.Min(first, second));
+            leave = MathF.Min(leave, MathF.Max(first, second));
+            return enter < leave;
+        }
     }
 
     public float GetTraversalCost(
@@ -260,7 +316,7 @@ public sealed class NavigationGrid
 
     public NavigationCellCoordinate GetCoordinate(int index)
     {
-        if ((uint)index >= (uint)_cells.Length)
+        if ((uint)index >= (uint)_ground.Length)
         {
             throw new ArgumentOutOfRangeException(nameof(index));
         }
@@ -343,23 +399,48 @@ public static class NavigationGridBuilder
                 resolvedSettings.CellSizeMeters, standing, staticBlocked);
         }
 
+        return new NavigationGrid(
+            new Vector2(
+                worldBounds.Minimum.X,
+                worldBounds.Minimum.Z),
+            width,
+            height,
+            resolvedSettings,
+            terrain.Settings.ChunkSizeMeters,
+            GetGround(terrain, resolvedSettings.CellSizeMeters, width, height),
+            staticBlocked, obstacles, barriers, postLayout, standing);
+    }
+
+    // The heights of a terrain never change, and sampling them takes nearly all the time of a build. Each new
+    // building needs a new grid, so the ground is kept as long as its terrain.
+    private static readonly ConditionalWeakTable<
+        TerrainWorld, ConcurrentDictionary<float, Lazy<NavigationGroundSample[]>>> s_ground = [];
+
+    private static NavigationGroundSample[] GetGround(TerrainWorld terrain, float cellSizeMeters, int width, int height) =>
+        s_ground.GetOrCreateValue(terrain).GetOrAdd(
+            cellSizeMeters,
+            size => new Lazy<NavigationGroundSample[]>(() => SampleGround(terrain, size, width, height))).Value;
+
+    private static NavigationGroundSample[] SampleGround(TerrainWorld terrain, float cellSizeMeters, int width, int height)
+    {
+        AxisAlignedBounds worldBounds = terrain.WorldBounds;
         var cells =
-            new NavigationCellSample[checked(width * height)];
+            new NavigationGroundSample[checked(width * height)];
         float halfCell =
-            resolvedSettings.CellSizeMeters * 0.5f;
+            cellSizeMeters * 0.5f;
 
         for (int z = 0; z < height; z++)
         {
             float worldZ =
                 worldBounds.Minimum.Z +
-                z * resolvedSettings.CellSizeMeters +
+                z * cellSizeMeters +
                 halfCell;
 
             for (int x = 0; x < width; x++)
             {
                 float worldX =
                     worldBounds.Minimum.X +
-                    x * resolvedSettings.CellSizeMeters +
+                    x * cellSizeMeters +
                     halfCell;
 
                 bool hasHeight =
@@ -380,26 +461,15 @@ public static class NavigationGridBuilder
                           (180.0f / MathF.PI)
                         : 90.0f;
 
-                bool blocked = staticBlocked.Length != 0 && staticBlocked[z * width + x];
-
                 cells[z * width + x] =
-                    new NavigationCellSample(
+                    new NavigationGroundSample(
                         hasHeight ? sampledHeight : 0.0f,
                         slopeDegrees,
-                        blocked,
                         hasHeight && hasNormal);
             }
         }
 
-        return new NavigationGrid(
-            new Vector2(
-                worldBounds.Minimum.X,
-                worldBounds.Minimum.Z),
-            width,
-            height,
-            resolvedSettings,
-            terrain.Settings.ChunkSizeMeters,
-            cells, obstacles, barriers, postLayout, standing);
+        return cells;
     }
 
     private static bool[] RasterizeStaticObstacles(

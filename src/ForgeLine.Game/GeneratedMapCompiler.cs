@@ -33,17 +33,13 @@ public static class GeneratedMapCompiler
         var terrain = output.Terrain;
         var grid = recipe.Terrain.Generation;
         var biomes = new BiomeField(grid, terrain);
-        using var biomeHash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        foreach (var chunk in terrain.Chunks)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            biomeHash.AppendData(Convert.FromHexString(BiomeFieldRaster.Create(biomes, chunk.Coordinate).ComputeFingerprint().Sha256));
-        }
-        string biomeSha = Convert.ToHexStringLower(biomeHash.GetHashAndReset());
+        var chunks = terrain.Chunks;
+        string biomeSha = HashAll(ChunkWork.Run(chunks.Count,
+            index => BiomeFieldRaster.Create(biomes, chunks[index].Coordinate).ComputeFingerprint().Sha256, cancellationToken));
         var result = ProceduralStrategicLayoutGenerator.Generate(terrain, grid, cancellationToken: cancellationToken);
         if (result.Layout is not { } layout)
             throw new InvalidDataException("Generated map qualification failed: " + string.Join("; ", result.Attempts.Select(a => a.Code + ": " + a.Message)));
-        var (map, qualified) = Settle(WithTacticalAreas(layout.Definition), terrain, recipe, cancellationToken);
+        var (map, qualified) = Settle(WithTacticalAreas(layout.Definition, recipe.BiomeProfileId), terrain, recipe, cancellationToken);
 
         byte[] geographyBytes = Serialize(new
         {
@@ -72,22 +68,20 @@ public static class GeneratedMapCompiler
         }
         var scatter = new EnvironmentScatterGenerator(grid,
             EnvironmentScatterProfile.ForMap(recipe.ScatterProfileId, recipe.ScatterDensityPermille, recipe.MaximumScatterInstances), biomes, clearance);
-        using var decorationHash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        long instances = 0;
-        foreach (var chunk in terrain.Chunks)
+        var decorations = ChunkWork.Run(chunks.Count, index =>
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            var decoration = scatter.GenerateChunk(chunk.Coordinate);
-            instances += decoration.Instances.Length;
-            decorationHash.AppendData(Convert.FromHexString(decoration.Sha256));
-        }
-        string decorationSha = Convert.ToHexStringLower(decorationHash.GetHashAndReset());
+            var decoration = scatter.GenerateChunk(chunks[index].Coordinate);
+            return (decoration.Sha256, Instances: (long)decoration.Instances.Length);
+        }, cancellationToken);
+        long instances = decorations.Sum(d => d.Instances);
+        string decorationSha = HashAll(decorations.Select(d => d.Sha256));
         string visual = Hash(Serialize(new
         {
             GameplaySha256 = gameplay, recipe.MaterialProfileId, recipe.ScatterProfileId,
             recipe.ScatterDensityPermille, recipe.MaximumScatterInstances,
             AssetSha256 = assetSha256, BiomeSha256 = biomeSha, DecorationSha256 = decorationSha
         }));
+        if (recipe.BiomeProfileId is not null) visual = Hash(Serialize(new { Base = visual, recipe.BiomeProfileId }));
         var manifest = new GeneratedMapManifest(1, recipe, assetSha256, contentSha, gameplay, visual,
             biomeSha, decorationSha, instances, geographyBlob, terrainBlob);
         return new(manifest, map, terrain, biomes, clearance, geographyBytes, terrainBytes, qualified.Geography, qualified.Audit);
@@ -121,21 +115,21 @@ public static class GeneratedMapCompiler
         }
     }
 
-    private static BattlefieldDefinition WithTacticalAreas(BattlefieldDefinition map)
+    private static BattlefieldDefinition WithTacticalAreas(BattlefieldDefinition map, string? biome)
     {
         // Cover belongs to explicit site geography; decoration has no gameplay meaning.
         var areas = map.Sites.Select(site => new TacticalAreaDefinition("cover." + site.Key,
             site.DisplayName + " cover", new AxisAlignedBounds(
                 new Vector3(site.BuildArea.Minimum.X, -128, site.BuildArea.Minimum.Z - 16),
                 new Vector3(site.BuildArea.Maximum.X, 256, site.BuildArea.Minimum.Z - 4)), .75, false));
-        return Copy(map, new TacticalAreaSet(areas));
+        return Copy(map, new TacticalAreaSet(areas), biome);
     }
 
-    internal static BattlefieldDefinition Copy(BattlefieldDefinition map, TacticalAreaSet? areas = null) => new(
+    internal static BattlefieldDefinition Copy(BattlefieldDefinition map, TacticalAreaSet? areas = null, string? biome = null) => new(
         map.Metadata, map.Starts.ToArray(), map.Resources.ToArray(), [], map.Sites.ToArray(),
         map.RoadNodes.ToArray(), map.RoadEdges.ToArray(), map.Crossings.ToArray(), map.Objectives.ToArray(),
         map.StaticNavigationObstacles.ToArray(), map.TerrainVisual with
-        { ProfileId = "terrain.biome.v1", MaterialAssetIds = CentralDivideBattlefield.Create().TerrainVisual.MaterialAssetIds.ToArray() })
+        { ProfileId = "terrain.biome.v1", BiomeProfileId = biome ?? map.TerrainVisual.BiomeProfileId, MaterialAssetIds = CentralDivideBattlefield.Create().TerrainVisual.MaterialAssetIds.ToArray() })
         { MapRevision = map.MapRevision, TacticalAreas = areas ?? map.TacticalAreas, Settlement = map.Settlement };
 
     private static byte[] EncodeTerrain(TerrainWorld terrain)
@@ -157,6 +151,13 @@ public static class GeneratedMapCompiler
             }
         }
         return bytes;
+    }
+
+    private static string HashAll(IEnumerable<string> hashes)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (string item in hashes) hash.AppendData(Convert.FromHexString(item));
+        return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 
     internal static byte[] Serialize<T>(T value) => JsonSerializer.SerializeToUtf8Bytes(value, JsonOptions);

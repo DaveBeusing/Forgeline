@@ -23,7 +23,7 @@ internal static class BattleReferenceScene
     private const ulong BurnTicks = 140;
     /// <summary>Long enough for both sides to find each other.</summary>
     private const ulong SightTicks = 20;
-    private const int MaximumWaitTicks = 40, MaximumMoves = 6;
+    private const int MaximumWaitTicks = 40, MaximumMoves = 12;
     private const float MinimumStartDistanceMeters = 350;
     private static readonly PlayerId Player = new(1), Opponent = new(2);
     private static readonly JsonSerializerOptions JsonOptions = new() { IncludeFields = true };
@@ -106,14 +106,16 @@ internal static class BattleReferenceScene
         PresentationSnapshot snapshot = Observe(SightTicks);
         // Sensors check only a few targets per tick, so in a crowd single opponents drop out for a moment.
         for (int wait = 0; wait < MaximumWaitTicks && Hidden().Length > 0; wait++) snapshot = Observe(1);
-        // A fold of the ground can hide an opponent for good. It gets another place.
+        // A house or a fold of the ground can hide an opponent for good. It gets another place, beside one that can be seen.
         for (int round = 0; round < MaximumMoves && Hidden() is { Length: > 0 } hidden; round++)
         {
-            foreach (var item in hidden)
+            Vector3[] seen = [.. opponents.Except(hidden).Select(item => entities.GetComponent<WorldTransform>(item.Entity).Position)];
+            for (int i = 0; i < hidden.Length; i++)
             {
+                (EntityId Entity, UnitId Unit) item = hidden[i];
                 opponents.Remove(item);
                 entities.DestroyEntity(item.Entity);
-                Unit(item.Unit, 1, 3.2f);
+                Unit(item.Unit, 1, 3.2f, seen.Length == 0 ? null : ground.Beside(seen[(i + round) % seen.Length], 3.2f));
             }
             snapshot = Observe(1);
             for (int wait = 0; wait < MaximumWaitTicks && Hidden().Length > 0; wait++) snapshot = Observe(1);
@@ -135,7 +137,8 @@ internal static class BattleReferenceScene
             snapshot.Intelligence, snapshot.SessionId, snapshot.PlayerExperience, playerActions: snapshot.PlayerActions,
             vfxMetrics: snapshot.VfxMetrics, strategicOverlay: snapshot.StrategicOverlay)
         {
-            ChunkDecorations = snapshot.ChunkDecorations, DecalMetrics = snapshot.DecalMetrics, GroundMarks = groundMarks
+            ChunkDecorations = snapshot.ChunkDecorations, SettlementDamage = snapshot.SettlementDamage,
+            DecalMetrics = snapshot.DecalMetrics, GroundMarks = groundMarks
         };
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {
@@ -150,11 +153,11 @@ internal static class BattleReferenceScene
             Overlay = new(new DebugDraw { Enabled = true }, default, StrategicOverlayMode.None)
         };
 
-        Vector3 Unit(UnitId id, int index, float clearance)
+        Vector3 Unit(UnitId id, int index, float clearance, Vector3? place = null)
         {
             UnitDefinition definition = match.Services.UnitDefinitions[id];
             bool own = index % 2 == 0;
-            Vector3 position = ground.Scatter(own, plan.Width, plan.Depth, clearance);
+            Vector3 position = place ?? ground.Scatter(own, plan.Width, plan.Depth, clearance);
             EntityId entity = match.UnitFactory.Create(definition, position, own ? Player : Opponent);
             entities.SetComponent(entity, entities.GetComponent<WorldTransform>(entity) with { Rotation = ground.Facing(own, .5f) });
             // Nobody falls while the picture is set up. The shots in it are effects.

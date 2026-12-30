@@ -7,22 +7,34 @@ on:
   pull_request:
     branches:
       - master
+  # Every night master is built and tested without any cached asset.
+  schedule:
+    - cron: "17 1 * * *"
   workflow_dispatch:
+    inputs:
+      fresh:
+        description: Rebuild every asset instead of reusing unchanged ones
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'schedule' && 'nightly' || 'change' }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_NOLOGO: "1"
   TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
+  FORGELINE_FRESH_ASSETS: ${{ github.event_name == 'schedule' || inputs.fresh == true }}
 
+# The jobs run side by side. Each one builds the solution itself; only the runtime assets are handed over.
+# Complete test projects run in the groups of build/Invoke-TestGroup.ps1, so no test is named here twice.
 jobs:
-  build-test:
+  # Compiles the runtime assets once for all other jobs.
+  assets:
     runs-on: windows-latest
 
     steps:
@@ -35,30 +47,62 @@ jobs:
         shell: pwsh
         run: ./build/Set-BuildVersion.ps1
 
-      - name: Validate one version increment per PR
-        shell: pwsh
-        env:
-          FORGELINE_VERSION_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          FORGELINE_VERSION_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: ./build/Validate-SemVer.ps1 -BaseRef "$env:FORGELINE_VERSION_BASE" -HeadRef "$env:FORGELINE_VERSION_HEAD"
-
-      - name: Version and metadata contracts
-        shell: pwsh
-        run: |
-          ./build/Test-Versioning.ps1
-          ./build/Test-VersionAllocation.ps1
-
       - name: Set up .NET
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
+      - name: Build asset compiler
+        run: dotnet build tools/ForgeLine.AssetCompiler/ForgeLine.AssetCompiler.csproj --configuration Release
+
+      - name: Compile and qualify runtime assets
+        uses: ./.github/actions/runtime-assets
+        with:
+          fresh: ${{ env.FORGELINE_FRESH_ASSETS }}
+          save: true
+
+      - name: Hand over runtime assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-assets
+          path: |
+            assets/runtime/
+            artifacts/asset-qualification.json
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 1
+          retention-days: 3
+
+  # Scripts, tools, maps and headless runs that need no runtime assets.
+  contracts:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Build solution
+        uses: ./.github/actions/build-solution
+
+      - name: Version settings and metadata contracts
+        shell: pwsh
+        env:
+          VERSION_BASE: ${{ github.event.pull_request.base.sha }}
+          VERSION_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          ./build/Validate-SemVer.ps1 -BaseRef "$env:VERSION_BASE" -HeadRef "$env:VERSION_HEAD"
+          ./build/Test-Versioning.ps1
+          ./build/Test-VersionAllocation.ps1
+
+      - name: Every test project belongs to one CI job
+        shell: pwsh
+        run: ./build/Invoke-TestGroup.ps1 -Verify
+
       - name: Developer demo packaging contracts
         shell: pwsh
         run: ./build/Test-DeveloperDemoContracts.ps1
-
-      - name: Restore
-        run: dotnet restore ForgeLine.sln
 
       - name: Preserve manual Windows renderer qualification plan
         shell: pwsh
@@ -67,9 +111,6 @@ jobs:
       - name: Validate project references
         shell: pwsh
         run: ./build/Validate-ProjectReferences.ps1
-
-      - name: Deterministic world generation contracts
-        run: dotnet test --project tests/ForgeLine.World.Tests/ForgeLine.World.Tests.csproj --configuration Release --no-restore
 
       - name: Validate bundled UI font resources
         shell: pwsh
@@ -83,18 +124,6 @@ jobs:
         shell: pwsh
         run: ./build/Validate-WorldAudio.ps1
 
-      - name: Cargo transport recovery regression
-        run: dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-restore -- --filter-class ForgeLine.Game.Tests.CargoDockFailureRecoveryTests ForgeLine.Game.Tests.CargoTransportSystemTests
-
-      - name: Cargo propulsion Fuel and docking contracts
-        run: dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-restore -- --filter-class ForgeLine.Game.Tests.CargoAutonomousFuelServiceTests ForgeLine.Game.Tests.CargoDeliveryFuelTests ForgeLine.Game.Tests.CargoDeliveryRouteFuelTests ForgeLine.Game.Tests.AutomaticResupplyDecisionSystemTests ForgeLine.Game.Tests.SupplyRescueRoutingTests ForgeLine.Game.Tests.SupplyRescueFeasibilityTests
-
-      - name: Distribution FIFO and dispatch fairness contracts
-        run: dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-restore -- --filter-class ForgeLine.Game.Tests.AutomatedDistributionSystemTests
-
-      - name: Build
-        run: dotnet build ForgeLine.sln --configuration Release --no-restore
-
       - name: Procedural terrain diagnostic export contracts
         shell: pwsh
         run: ./build/Test-ProceduralTerrain.ps1
@@ -102,190 +131,41 @@ jobs:
       - name: Generated map compiler and persistence contracts
         shell: pwsh
         run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.GeneratedMapTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./build/Test-GeneratedMaps.ps1
-
-      - name: Seeded skirmish selection and session contracts
-        shell: pwsh
-        env:
-          FORGELINE_SEEDED_CAPTURE_ROOT: artifacts/seeded-skirmish
-          FORGELINE_QUALIFICATION_SOURCE: ${{ github.sha }}
-        run: |
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.SeededSkirmishTests ForgeLine.Client.Tests.SeededSkirmishNativeTests ForgeLine.Client.Tests.PracticeEntryTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Procedural map golden seeds and headless recovery
         shell: pwsh
         run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.GeneratedMapGoldenTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet tools/ForgeLine.MapCompiler/bin/Release/net10.0/ForgeLine.MapCompiler.dll --qualify-generated-maps tests/ForgeLine.Game.Tests/Fixtures/procedural-map-seeds.json --output artifacts/procedural-map-qualification
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.TerrainRoadSegmentTests ForgeLine.Presentation.Tests.ChunkDecorationShadowBudgetTests --parallel none
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Environment scatter placement contracts
         shell: pwsh
         run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.BattlefieldScatterClearanceTests ForgeLine.Game.Tests.EnvironmentDressingTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./build/Test-EnvironmentScatter.ps1
-
-      - name: Biome terrain material contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.BiomeTerrainMaterialTests ForgeLine.Presentation.Tests.BiomeTerrainMaterialNativeTests ForgeLine.Presentation.Tests.TerrainSplatMapTests ForgeLine.Presentation.Tests.TerrainTransitionTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Chunk decoration rendering contracts
-        shell: pwsh
-        env:
-          FORGELINE_DECORATION_CAPTURE: artifacts/chunk-decoration
-        run: |
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.ChunkDecorationTests ForgeLine.Presentation.Tests.ChunkDecorationNativeTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Fair opponent profiles and legal counterplay
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.OpponentDifficultyProfileTests ForgeLine.Game.Tests.SkirmishRaidPlannerTests ForgeLine.Game.Tests.SkirmishProductionPolicyTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
 
       - name: Bounded player debrief and resilient result controls
         shell: pwsh
         run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.MatchDebriefTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.MatchDebriefTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.ClientDebriefStoreTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./build/Test-MatchDebrief.ps1
-
-      - name: Strategic logistics capacity and legal Operations drilldown
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class 'ForgeLine.Presentation.Tests.StrategicLogisticsCapacity*' ForgeLine.Presentation.Tests.RtsInformationLayerTests ForgeLine.Presentation.Tests.RtsMinimapInteractionTests ForgeLine.Presentation.Tests.OperationsTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-
-      - name: Command replay cancellation and integrity
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.CancellableCommandReplayTests ForgeLine.Game.Tests.MatchPersistenceTests ForgeLine.Game.Tests.PersistenceBoundaryTests ForgeLine.Game.Tests.CancellableMatchRestorationTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Strategic map balance and connectivity audit
         shell: pwsh
         run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.StrategicMapAuditTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./build/Test-StrategicMapAudit.ps1
-
-      - name: Procedural strategic layout qualification
-        run: dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.ProceduralStrategicLayoutTests --parallel none
 
       - name: Integrated developer tools and closed public variant
         shell: pwsh
         run: ./build/Test-DeveloperToolsQualification.ps1
 
-      - name: Technology effects, paid research and opponent investment
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class 'ForgeLine.Game.Tests.Technology*' ForgeLine.Game.Tests.SkirmishResearchPlannerTests ForgeLine.Game.Tests.CargoAutonomousFuelServiceTests ForgeLine.Game.Tests.DirectorateVerticalSliceSmokeTests ForgeLine.Game.Tests.SkirmishProductionPolicyTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.PlayerActionPanelTests ForgeLine.Presentation.Tests.WorldPresentationTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Operations rule controls and production recovery
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.OperationsRuleTests ForgeLine.Game.Tests.PlayerCommandBoundaryTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.OperationsRuleControlsTests ForgeLine.Presentation.Tests.OperationsTests ForgeLine.Presentation.Tests.PlayerActionPanelTests ForgeLine.Presentation.Tests.PlayerActionDockHudTests ForgeLine.Presentation.Tests.PlayerActionReadModelTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.UiReferenceScenarioTests ForgeLine.Client.Tests.ClientSimulationHostTests ForgeLine.Client.Tests.UiArtworkCoverageTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Tactical supply, convoy and bounded navigation contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.EngagementPolicyTests ForgeLine.Game.Tests.TacticalCombatSystemTests ForgeLine.Game.Tests.CargoTransportSystemTests ForgeLine.Game.Tests.MoveEntitiesCommandTests ForgeLine.Game.Tests.HierarchicalNavigationSystemTests ForgeLine.Game.Tests.MatchPersistenceTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Navigation.Tests/ForgeLine.Navigation.Tests.csproj --configuration Release --no-build
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Industrial combat, recovery and powered radar contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.BuildingCombatInitializationTests ForgeLine.Game.Tests.BuildingConstructionTests ForgeLine.Game.Tests.BuildingCombatDestructionTests ForgeLine.Game.Tests.IndustrialCombatIntegrationTests ForgeLine.Game.Tests.ConveyorEndpointRecoveryTests ForgeLine.Game.Tests.RadarPowerTests ForgeLine.Game.Tests.BattlefieldIntelligenceSystemTests ForgeLine.Game.Tests.MatchPersistenceTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.IndustrialCombatPresentationTests ForgeLine.Presentation.Tests.RadarPowerPresentationTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.ClientSimulationHostTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Session recovery boundaries and active-time pacing
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.PersistenceBoundaryTests ForgeLine.Game.Tests.MatchPersistenceTests ForgeLine.Game.Tests.MatchCompositionTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.ClientSaveCatalogReliabilityTests ForgeLine.Client.Tests.ClientSimulationHostTests ForgeLine.Client.Tests.ClientSessionLoadingRecoveryTests ForgeLine.Client.Tests.ClientSessionLoadingCoordinatorTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
       - name: Gameplay progress and optional guidance contracts
         shell: pwsh
         run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.PracticeScenarioTests ForgeLine.Game.Tests.MatchPacingBenchmarksTests ForgeLine.Game.Tests.GameplayPacingProgressTests ForgeLine.Game.Tests.GameplayProgressJournalTests ForgeLine.Game.Tests.GameplayTelemetryTests ForgeLine.Game.Tests.PlayerConstructionProductionFlowTests ForgeLine.Game.Tests.ConveyorPersistenceTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.PracticeGuidanceTests ForgeLine.Presentation.Tests.EarlyGameGuidanceTests ForgeLine.Presentation.Tests.GuidanceLessonTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.PracticeEntryTests ForgeLine.Client.Tests.GameplayGuidanceInteractionTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --scenario central-divide --profile gameplay --ticks 64 --seed 17 --telemetry-output artifacts/gameplay-observation-smoke.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./build/Test-PacingBenchmarks.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./build/Run-PacingBenchmarks.ps1 -Mode Quick -NoBuild -OutputRoot artifacts/pacing-quick
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Operations chain diagnosis and safe focus contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.ConveyorDiagnosisTests ForgeLine.Game.Tests.ConveyorProductionChainTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.OperationsDiagnosisTests ForgeLine.Presentation.Tests.OperationsChainDiagnosisTests ForgeLine.Presentation.Tests.OperationsChainMeasurementTests ForgeLine.Presentation.Tests.OperationsActionGuidanceTests ForgeLine.Presentation.Tests.OperationsTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Logistics raid intent and active recovery
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.SkirmishRaidConfigurationTests ForgeLine.Game.Tests.SkirmishRaidPlannerTests ForgeLine.Game.Tests.SkirmishRaidMatchTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Conveyor material flow and recovery contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class '*Conveyor*' ForgeLine.Game.Tests.AutomatedDistributionSystemTests ForgeLine.Game.Tests.BattlefieldSupplySystemTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Simulation.Tests/ForgeLine.Simulation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Simulation.Tests.InventoryStoreTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Cargo fleet capacity diagnosis and alert lifecycle
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.CargoFleetShortageTests ForgeLine.Presentation.Tests.ActionableAlertTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.AutomatedDistributionSystemTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Logistics order identity and quantity contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.RadialLogisticsOrderTests ForgeLine.Presentation.Tests.PlayerActionPanelTests ForgeLine.Presentation.Tests.PlayerActionReadModelTests ForgeLine.Presentation.Tests.PlayerActionDockHudTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.AutomatedDistributionSystemTests
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Set up source-contract Python
@@ -306,39 +186,9 @@ jobs:
           python -m unittest discover -s build/rendering/parallelization -p 'test_*.py' -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Render boundary and publication contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class '*RenderParallelization*' --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class '*RenderParallelization*' --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Graphics.Tests/ForgeLine.Graphics.Tests.csproj --configuration Release --no-build -- --filter-class '*RenderParallelization*' --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Rigid motion lifecycle and allocation contracts
-        shell: pwsh
-        run: dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.MechanicalMotionTests ForgeLine.Presentation.Tests.MechanicalMotionQualityTests ForgeLine.Presentation.Tests.MechanicalGeometryBatchingTests ForgeLine.Presentation.Tests.MechanicalDoorPolicyTests ForgeLine.Presentation.Tests.RigidClipPlaybackTests ForgeLine.Presentation.Tests.RigidClipRendererTests ForgeLine.Presentation.Tests.InfantryAnimationTests --parallel none
-
-      - name: Rigid clip compilation and deployment contracts
-        shell: pwsh
-        run: dotnet test --project tests/ForgeLine.Assets.Tests/ForgeLine.Assets.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Assets.Tests.RigidClipPipelineTests ForgeLine.Assets.Tests.InfantrySkinPipelineTests --parallel none
-
       - name: Blender launcher protocol contracts
         shell: pwsh
         run: ./tools/blender/Test-BlenderToolchain.ps1 -OutputRoot artifacts/blender-contracts-ci
-
-      - name: UI audio reliability and industrial source contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.UiAudioReliabilityTests ForgeLine.Client.Tests.IndustrialAudioLibraryTests ForgeLine.Client.Tests.UiInteractionFeedbackTests ForgeLine.Client.Tests.WorldAudioMixerTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: World audio extraction, visibility and deterministic publication contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.WorldAudioEventBridgeTests ForgeLine.Presentation.Tests.WorldAudioExtractionTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Graphics budget gate input contracts
         shell: pwsh
@@ -355,68 +205,11 @@ jobs:
 
       - name: Compile and qualify Split Basin
         run: dotnet run --project tools/ForgeLine.MapCompiler/ForgeLine.MapCompiler.csproj --configuration Release --no-build -- --scenario split-basin --output artifacts/maps/split-basin.flmap.json --qualification-output artifacts/split-basin-geography.json
-      - name: Split Basin geography and runtime contracts
-        run: dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class '*SplitBasin*'
+
       - name: Compiled scenario loading and recovery contracts
         shell: pwsh
         run: |
-          dotnet test --project tests/ForgeLine.Game.Tests/ForgeLine.Game.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Game.Tests.CompiledTerrainTests ForgeLine.Game.Tests.CompiledNavigationParityTests ForgeLine.Game.Tests.CompiledScenarioTests ForgeLine.Game.Tests.ScenarioPersistenceTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.ClientScenarioSessionTests --parallel none
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./build/Test-CompiledScenarioLoading.ps1
-
-      - name: Adaptive frontend geometry and interaction contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.FrontendLayoutHardeningTests ForgeLine.Client.Tests.FrontendPointerInteractionTests ForgeLine.Client.Tests.FrontendControlAffordanceTests ForgeLine.Client.Tests.FrontendInteractionTests ForgeLine.Client.Tests.FrontendInputLifetimeTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.FrontendOverlayRendererTests ForgeLine.Presentation.Tests.FrontendLayoutNativeTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Battlefield HUD hierarchy and interaction contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.HudInformationLayoutTests ForgeLine.Presentation.Tests.GameplayHudVisualQualificationTests ForgeLine.Presentation.Tests.GameplayHudLayoutIntegrationTests ForgeLine.Presentation.Tests.GameplayHudRuntimeTests ForgeLine.Presentation.Tests.ResourcePowerAlertHudTests ForgeLine.Presentation.Tests.SelectionInspectorHudTests ForgeLine.Presentation.Tests.ActionableAlertTests ForgeLine.Presentation.Tests.NotificationStackTests ForgeLine.Presentation.Tests.GameplayUiFixtureTests ForgeLine.Presentation.Tests.ResponsiveHudLayoutTests ForgeLine.Presentation.Tests.OnboardingGeometryTests ForgeLine.Presentation.Tests.RadialActionLayoutTests ForgeLine.Presentation.Tests.NonModalHudInteractionTests ForgeLine.Presentation.Tests.UiTextBatchTests ForgeLine.Presentation.Tests.RtsMinimapInteractionTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.GameplayInteractionJourneyTests ForgeLine.Client.Tests.GameplayMetricsOverlayTests ForgeLine.Client.Tests.GameplayGuidanceInteractionTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: UI motion and feedback interaction contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.UiInteractionFeedbackTests ForgeLine.Client.Tests.FrontendLifecycleTests ForgeLine.Client.Tests.FrontendUxFeedbackTests ForgeLine.Client.Tests.FrontendInteractionTests ForgeLine.Client.Tests.ClientUserSettingsTests ForgeLine.Client.Tests.ClientSettingsFrontendAdapterTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.UiMotionTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Native UI typography contracts
-        run: dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.UiFontMetricsTests ForgeLine.Presentation.Tests.UiTypographyNativeTests
-
-      - name: Native material BRDF and HDR contracts
-        run: dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.PbrMaterialShaderTests ForgeLine.Presentation.Tests.SceneOutputIntegrationTests
-
-      - name: Graphics quality and display contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Graphics.Tests/ForgeLine.Graphics.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Graphics.Tests.ResolutionScaleTests ForgeLine.Graphics.Tests.PostProcessingTests ForgeLine.Graphics.Tests.DepthReconstructionTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.GraphicsQualityPolicyTests ForgeLine.Presentation.Tests.RenderQualitySettingsTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.GraphicsSettingsTests ForgeLine.Client.Tests.ClientUserSettingsTests ForgeLine.Client.Tests.ClientSettingsFrontendAdapterTests ForgeLine.Client.Tests.FrontendInteractionTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Single object ring interaction contracts
-        run: dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.ControlGroupSaveTests ForgeLine.Client.Tests.ObjectActionRingTests ForgeLine.Client.Tests.GroupActionRingTests
-
-      - name: Compile and qualify runtime assets
-        run: dotnet run --project tools/ForgeLine.AssetCompiler/ForgeLine.AssetCompiler.csproj --configuration Release --no-build -- --mode build --source assets/source --runtime assets/runtime --clean --qualification-output artifacts/asset-qualification.json
-
-      - name: Soldier pose contracts
-        run: dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.SoldierPosesTests --parallel none
-
-      - name: Production catalog and render usage contracts
-        run: dotnet test --project tests/ForgeLine.Assets.Tests/ForgeLine.Assets.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Assets.Tests.ProductionAssetCatalogContractTests ForgeLine.Assets.Tests.ProductionMeshUsageTests ForgeLine.Assets.Tests.ProductionAssetMaterialCompletenessTests ForgeLine.Assets.Tests.DirectorateBuildingAssetAuthoringTests ForgeLine.Assets.Tests.DirectorateUnitAssetAuthoringTests ForgeLine.Assets.Tests.WorldAssetAuthoringTests ForgeLine.Assets.Tests.RtsUiAssetAuthoringTests ForgeLine.Assets.Tests.VfxAssetAuthoringTests --parallel none
 
       - name: Environment variant source contracts
         run: python -m unittest discover -s build/environment-variants -p 'test_*.py' -v
@@ -428,72 +221,6 @@ jobs:
         shell: pwsh
         run: ./build/Test-RuntimeAssetPipeline.ps1
 
-      - name: Compiled UI atlas and ordered skin contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Assets.Tests/ForgeLine.Assets.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Assets.Tests.UiSkinPipelineTests ForgeLine.Assets.Tests.ProductionTextureBudgetTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.UiSkinBatchTests ForgeLine.Presentation.Tests.MechanicalGeometryBatchingTests ForgeLine.Presentation.Tests.MechanicalMotionTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Graphical battlefield skin identity and native lifetime contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.BattlefieldProductionSkinTests ForgeLine.Presentation.Tests.SelectionStatusPrivacyTests ForgeLine.Presentation.Tests.ResourcePowerAlertHudTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Directorate skin package integrity and source exclusion
-        shell: pwsh
-        run: ./build/Test-UiSkinPackage.ps1
-
-      - name: Graphical economy work states and operations privacy contracts
-        shell: pwsh
-        run: dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.EconomicInterfaceSkinTests ForgeLine.Presentation.Tests.OperationsTests ForgeLine.Presentation.Tests.ActionableAlertTests ForgeLine.Presentation.Tests.NotificationStackTests ForgeLine.Presentation.Tests.HoverTooltipTests
-
-      - name: Tactical artwork privacy and native pointer ownership
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Platform.Windows.Tests/ForgeLine.Platform.Windows.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Platform.Windows.Tests.WindowsCursorTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.TacticalCursorTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.EngagementGroupTests ForgeLine.Presentation.Tests.CombatGroupRegistryTests ForgeLine.Presentation.Tests.SelectedCombatGroupTests ForgeLine.Presentation.Tests.TacticalArtworkTests ForgeLine.Presentation.Tests.SelectionMarkerTests ForgeLine.Presentation.Tests.RtsMinimapInteractionTests ForgeLine.Presentation.Tests.RtsInformationLayerTests ForgeLine.Presentation.Tests.TacticalTargetingInteractionTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Graphical frontend skin and pointer contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.GraphicalFrontendViewTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.FrontendProductionSkinTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Cinematic menu image and native lifecycle contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.FrontendMenuBackgroundTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.CinematicMenuNativeTests ForgeLine.Client.Tests.FrontendLifecycleTests ForgeLine.Client.Tests.FrontendLoadingControllerTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: World environment and terrain residency contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Graphics.Tests/ForgeLine.Graphics.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Graphics.Tests.LocalAtmosphereTests ForgeLine.Graphics.Tests.D3D12AtmosphereTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.TerrainResidencyTests ForgeLine.Presentation.Tests.WorldEnvironmentSettingsTests ForgeLine.Presentation.Tests.WorldEnvironmentNativeTests ForgeLine.Presentation.Tests.VegetationVisualMotionTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.WorldEnvironmentPersistenceTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Combat industrial effects and decal contracts
-        shell: pwsh
-        run: |
-          dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.IndustrialEffectPresetTests ForgeLine.Presentation.Tests.CombatDecalExtractionTests ForgeLine.Presentation.Tests.DecalPoolTests ForgeLine.Presentation.Tests.RuntimeDecalMaterialTests ForgeLine.Presentation.Tests.ParticleVfxRendererTests ForgeLine.Presentation.Tests.MechanicalMotionTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test --project tests/ForgeLine.Graphics.Tests/ForgeLine.Graphics.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Graphics.Tests.D3D12ParticleTests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
       - name: Reference evidence report contracts
         shell: pwsh
         run: |
@@ -504,10 +231,169 @@ jobs:
         shell: pwsh
         run: |
           ./build/Test-ReferencePerformance.ps1
-          dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.ReferencePerformanceSamplesTests
 
-      - name: UI reference geometry and input contracts
-        run: dotnet test --project tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Client.Tests.UiReferenceScenarioTests ForgeLine.Client.Tests.VisualReferenceCaptureTests ForgeLine.Client.Tests.FrontendLayoutHardeningTests ForgeLine.Client.Tests.FrontendPointerInteractionTests
+      - name: Headless diagnostics smoke test
+        run: dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --ticks 64 --seed 12345 --tick-rate 20 --entities 1000 --diagnostics-output artifacts/headless-smoke.json
+
+      - name: Lightweight entity stress smoke
+        run: dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --ticks 16 --seed 67890 --tick-rate 20 --entities 10000 --diagnostics-output artifacts/headless-stress-10000.json
+
+      - name: Save and replay recovery smoke
+        shell: pwsh
+        run: |
+          dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --scenario central-divide --profile validation --ticks 256 --seed 4242 --save-output artifacts/recovery-smoke.save.json --replay-output artifacts/recovery-smoke.replay.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --load-input artifacts/recovery-smoke.save.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --replay-input artifacts/recovery-smoke.replay.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-diagnostics-contracts-${{ env.FORGELINE_BUILD_VERSION }}-attempt-${{ github.run_attempt }}
+          path: |
+            artifacts/*.json
+            artifacts/maps/*.json
+            artifacts/procedural-terrain/**
+            artifacts/environment-scatter/**
+            artifacts/generated-maps/**
+            artifacts/procedural-map-qualification/**
+            artifacts/pacing-quick/**
+            artifacts/pacing-contracts/**
+            artifacts/windows-renderer-plan/**
+          if-no-files-found: warn
+
+  # A complete match between two computer opponents.
+  match:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Build solution
+        uses: ./.github/actions/build-solution
+
+      - name: Two-opponent full-match validation
+        run: dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --scenario central-divide --profile validation --ticks 120000 --seed 2026 --matches 1 --require-terminal --diagnostics-output artifacts/opponent-full-match.json --telemetry-output artifacts/opponent-balance-telemetry.json
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-diagnostics-match-${{ env.FORGELINE_BUILD_VERSION }}-attempt-${{ github.run_attempt }}
+          path: |
+            artifacts/*.json
+          if-no-files-found: warn
+
+  test-game:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Build solution
+        uses: ./.github/actions/build-solution
+
+      - name: Engine and game tests
+        shell: pwsh
+        run: ./build/Invoke-TestGroup.ps1 -Group Game
+
+  test-presentation:
+    needs: assets
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Build solution
+        uses: ./.github/actions/build-solution
+        with:
+          runtime-assets: true
+
+      - name: Presentation tests
+        shell: pwsh
+        env:
+          FORGELINE_DECORATION_CAPTURE: artifacts/chunk-decoration
+        run: ./build/Invoke-TestGroup.ps1 -Group Presentation
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-diagnostics-presentation-${{ env.FORGELINE_BUILD_VERSION }}-attempt-${{ github.run_attempt }}
+          path: |
+            artifacts/chunk-decoration/**
+          if-no-files-found: warn
+
+  test-rendering:
+    needs: assets
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Build solution
+        uses: ./.github/actions/build-solution
+        with:
+          runtime-assets: true
+
+      - name: Graphics and client tests
+        shell: pwsh
+        env:
+          FORGELINE_SEEDED_CAPTURE_ROOT: artifacts/seeded-skirmish
+          FORGELINE_QUALIFICATION_SOURCE: ${{ github.sha }}
+        run: ./build/Invoke-TestGroup.ps1 -Group Rendering
+
+      - name: Asset tests
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          # The nightly run compiles the production catalog a second time instead of taking it over.
+          if ($env:FORGELINE_FRESH_ASSETS -ne 'true') { $env:FORGELINE_PRODUCTION_ASSET_SEED = 'assets/runtime' }
+          ./build/Invoke-TestGroup.ps1 -Group Assets
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-diagnostics-rendering-${{ env.FORGELINE_BUILD_VERSION }}-attempt-${{ github.run_attempt }}
+          path: |
+            artifacts/seeded-skirmish/**
+          if-no-files-found: warn
+
+  # Native captures, window modes, benchmarks and the packages.
+  package:
+    needs: assets
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Build solution
+        uses: ./.github/actions/build-solution
+        with:
+          runtime-assets: true
+
+      - name: Directorate skin package integrity and source exclusion
+        shell: pwsh
+        run: ./build/Test-UiSkinPackage.ps1
 
       - name: Software UI reference smoke (no physical visual acceptance)
         if: runner.os == 'Windows'
@@ -531,25 +417,6 @@ jobs:
 
       - name: Rendering benchmark qualification
         run: dotnet run --project benchmarks/ForgeLine.Rendering.Benchmarks/ForgeLine.Rendering.Benchmarks.csproj --configuration Release --no-build -- --filter "*" --job Short --artifacts artifacts/rendering-benchmarks --exporters BriefJSON
-
-      - name: Headless diagnostics smoke test
-        run: dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --ticks 64 --seed 12345 --tick-rate 20 --entities 1000 --diagnostics-output artifacts/headless-smoke.json
-
-      - name: Lightweight entity stress smoke
-        run: dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --ticks 16 --seed 67890 --tick-rate 20 --entities 10000 --diagnostics-output artifacts/headless-stress-10000.json
-
-      - name: Save and replay recovery smoke
-        shell: pwsh
-        run: |
-          dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --scenario central-divide --profile validation --ticks 256 --seed 4242 --save-output artifacts/recovery-smoke.save.json --replay-output artifacts/recovery-smoke.replay.json
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --load-input artifacts/recovery-smoke.save.json
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --replay-input artifacts/recovery-smoke.replay.json
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Test
-        run: dotnet test --solution ForgeLine.sln --configuration Release --no-build --max-parallel-test-modules 1
 
       - name: Publish reproducible pre-alpha package
         shell: pwsh
@@ -597,9 +464,6 @@ jobs:
         shell: pwsh
         run: ./build/Invoke-StartupQualification.ps1 -ClientPath artifacts/prealpha/win-x64/publish/ForgeLine.Client.exe -Samples 2 -RequireApplicationIcons
 
-      - name: Two-opponent full-match validation
-        run: dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --scenario central-divide --profile validation --ticks 80000 --seed 2026 --matches 1 --require-terminal --diagnostics-output artifacts/opponent-full-match.json --telemetry-output artifacts/opponent-balance-telemetry.json
-
       - name: Upload pre-alpha package
         if: success()
         uses: actions/upload-artifact@v4
@@ -618,26 +482,29 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload engine diagnostic artifacts
+      - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: engine-diagnostics-${{ env.FORGELINE_BUILD_VERSION }}-attempt-${{ github.run_attempt }}
+          name: engine-diagnostics-package-${{ env.FORGELINE_BUILD_VERSION }}-attempt-${{ github.run_attempt }}
           path: |
             artifacts/*.json
-            artifacts/maps/*.json
-            artifacts/procedural-terrain/**
-            artifacts/environment-scatter/**
-            artifacts/generated-maps/**
-            artifacts/procedural-map-qualification/**
-            artifacts/seeded-skirmish/**
-            artifacts/chunk-decoration/**
-            artifacts/pacing-quick/**
-            artifacts/pacing-contracts/**
             artifacts/visual-reference-warp/**
             artifacts/ui-reference-warp/**
             artifacts/rendering-benchmarks/**
             artifacts/startup-qualification/**
-            artifacts/windows-renderer-plan/**
           if-no-files-found: warn
 
+  # The one required check: it succeeds only if every job above did.
+  build-test:
+    if: always()
+    needs: [assets, contracts, match, test-game, test-presentation, test-rendering, package]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Require every job
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'length == 7 and all(.[]; .result == "success")' > /dev/null

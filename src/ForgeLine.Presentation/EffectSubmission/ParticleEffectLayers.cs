@@ -47,11 +47,34 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
     /// <summary>Seconds between two particles of a trail.</summary>
     internal float TrailSeconds { get; init; }
 
-    /// <summary>The path that a particle takes. Particles of a trail share one.</summary>
-    internal int PathOf(int particle) => Trail > 0 ? particle / Trail : particle;
+    /// <summary>Share of the speed against the air that is lost per second.</summary>
+    internal float Drag { get; init; }
+
+    /// <summary>Share of the speed of the source that the particles take along.</summary>
+    internal float Inherited { get; init; }
+
+    internal Vector3 Drift => Wind * WindShare;
+
+    /// <summary>Clouds without sharp edges. Few large ones can stand for many of them.</summary>
+    internal bool IsSoft => Clip is { } clip ? !clip.Lies : FillsRadius || Descriptor.Visual is
+        ParticleVisualKind.Smoke or ParticleVisualKind.Dust or ParticleVisualKind.Explosion or ParticleVisualKind.Fire;
+
+    internal ParticleLaunch Launch => Rise >= 0 ? ParticleLaunch.Rise : Descriptor.Effect == VfxEffectKind.EjectedCasing ? ParticleLaunch.Casing
+        : Descriptor.Visual switch
+        {
+            ParticleVisualKind.Dust => ParticleLaunch.Dust,
+            ParticleVisualKind.Smoke or ParticleVisualKind.Fire => ParticleLaunch.Plume,
+            ParticleVisualKind.Muzzle => ParticleLaunch.Muzzle,
+            _ => ParticleLaunch.Burst
+        };
+
+    /// <summary>What is thrown up and solid enough to lie on the ground afterwards, and the dust that such a part draws behind it.</summary>
+    internal bool Lands => Clip is null && Descriptor.Gravity < 0 && Descriptor.Visual is
+        ParticleVisualKind.Debris or ParticleVisualKind.Casing or ParticleVisualKind.Spark or ParticleVisualKind.Ribbon;
 
     // A steady light breeze in meters per second. It is only visual and does not come from the simulation.
-    private static readonly Vector3 Wind = new(3.2f, 0, 1.4f);
+    // Smoke keeps close to its fire, so it drifts slower than the clouds.
+    private static readonly Vector3 Wind = WindField.Direction * 3.5f;
 
     /// <summary>First drawn radius of a puff against the radius of the cloud. It doubles until the puff fades.</summary>
     internal const float PuffShare = .38f;
@@ -80,33 +103,51 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
     internal float Reach(float seconds) => (Descriptor.SpeedMetersPerSecond + WindShare * Wind.Length()) * seconds +
         .5f * MathF.Abs(Descriptor.Gravity) * seconds * seconds;
 
-    internal Vector3 InitialVelocity(float angle, float spread, Quaternion rotation) => Wind * WindShare + (Rise < 0
-        ? Descriptor.InitialVelocity(angle, spread, rotation)
-        : Vector3.Normalize(new Vector3(MathF.Cos(angle), Rise * (.6f + spread * .6f), MathF.Sin(angle))) *
-            Descriptor.SpeedMetersPerSecond * (.12f + .88f * Math.Clamp((spread - .3f) / .7f, 0, 1)));
-
-    /// <summary>Age of one particle. Continuous sources spread their particles evenly over the lifetime.</summary>
-    internal float Age(int particle, int count, float elapsed, bool continuous) => continuous
-        ? (elapsed + particle * Descriptor.LifetimeSeconds / count) % Descriptor.LifetimeSeconds
-        : elapsed - DelaySeconds - particle * StaggerSeconds - (Trail > 0 ? particle % Trail * TrailSeconds : 0);
-
     /// <summary>A picture grows by itself, and its cloud covers less than half of it. The rest costs next to nothing.</summary>
     internal const float PictureShare = .65f;
 
-    /// <summary>Drawn radius against the initial one, matching the vertex shader.</summary>
-    internal float Growth(float fraction) => Clip is not null ? PictureShare : Growth(Descriptor.Visual, fraction);
-
-    internal static float Growth(ParticleVisualKind visual, float fraction) => visual switch
+    /// <summary>
+    /// Sum of the squared sizes of the particles from first to end, against a particle of the initial size. Their ages lie
+    /// at equal distances, so the sum needs no loop.
+    /// </summary>
+    internal float CoveredArea(int first, int end, int count, float elapsed, bool continuous)
     {
-        ParticleVisualKind.Smoke or ParticleVisualKind.Dust => 1 + fraction,
-        ParticleVisualKind.Explosion => .5f + 1.5f * fraction,
-        ParticleVisualKind.Debris or ParticleVisualKind.Casing or ParticleVisualKind.GroundShadow or ParticleVisualKind.SmokeBase => 1,
-        _ => 1 - fraction * .3f
+        int active = end - first;
+        if (FillsRadius) return active;
+        if (Clip is not null) return active * PictureShare * PictureShare;
+        (float initial, float growth) = Growth(Descriptor.Visual);
+        if (growth == 0) return active * initial * initial;
+        float life = Descriptor.LifetimeSeconds;
+        // The oldest particles come first, except for continuous sources.
+        if (continuous) return Sum(count, elapsed % (life / count) / life, 1f / count);
+        float age = elapsed - DelaySeconds;
+        if (Trail == 0) return Sum(active, (age - first * StaggerSeconds) / life, -StaggerSeconds / life);
+        float area = 0;
+        for (int i = 0; i < Trail; i++) area += Sum(1, Math.Clamp((age - i * TrailSeconds) / life, 0, 1), 0);
+        return area * active / Trail;
+
+        float Sum(int number, float share, float step)
+        {
+            float start = initial + growth * share, change = growth * step;
+            float sum = number * (number - 1) * .5f, squares = sum * (2 * number - 1) / 3;
+            return number * start * start + 2 * start * change * sum + change * change * squares;
+        }
+    }
+
+    /// <summary>Drawn radius at the start and what it gains until the end, matching the vertex shader.</summary>
+    private static (float Initial, float Growth) Growth(ParticleVisualKind visual) => visual switch
+    {
+        ParticleVisualKind.Smoke or ParticleVisualKind.Dust => (1, 1),
+        ParticleVisualKind.Explosion => (.5f, 1.5f),
+        ParticleVisualKind.Debris or ParticleVisualKind.Casing or ParticleVisualKind.GroundShadow or ParticleVisualKind.SmokeBase => (1, 0),
+        _ => (1, -.3f)
     };
 }
 
 internal static class ParticleEffectLayers
 {
+    // Glowing splinters are light and slow down soon. Clods keep most of their speed.
+    private const float SparkDrag = 1.2f, ClodDrag = .2f;
     private static readonly Vector4 FlashTint = new(5, 2.9f, 1.05f, .95f);
     private static readonly Vector4 DebrisTint = new(.05f, .045f, .04f, 1);
     private static readonly Vector4 EarthTint = new(.34f, .27f, .18f, .8f);
@@ -138,10 +179,10 @@ internal static class ParticleEffectLayers
                 return [new(Part(ParticleVisualKind.Dust, 8, .8f, .24f, 5, -9.8f), new(.65f, .8f, .95f, .85f)) { Rise = 3 },
                     Pictures(ExplosionSheet.Ring, Part(ParticleVisualKind.Dust, 1, .9f, 2.5f, 0, 0), new(.72f, .85f, 1, .45f))];
             case VfxEffectKind.ArmorRicochet:
-                return [new(Part(ParticleVisualKind.Spark, 12, .7f, .11f, 14, -9.8f), new(2.2f, 1.4f, .3f, 1))];
+                return [new(Part(ParticleVisualKind.Spark, 12, .7f, .11f, 14, -9.8f), new(2.2f, 1.4f, .3f, 1)) { Drag = SparkDrag }];
             case VfxEffectKind.ArmorPenetration:
                 return [new(Part(ParticleVisualKind.Flash, 1, .16f, 1.45f, 0, 0), new(5, 1.1f, .2f, 1)),
-                    new(Part(ParticleVisualKind.Spark, 4, .35f, .1f, 4, -9.8f), new(2, .55f, .12f, .9f)),
+                    new(Part(ParticleVisualKind.Spark, 4, .35f, .1f, 4, -9.8f), new(2, .55f, .12f, .9f)) { Drag = SparkDrag },
                     Smoke(2, .06f, .1f, 1.3f, .55f, 1, new(.08f, .065f, .05f, .6f))];
             // Tank gun: a short crack with a small kick of earth.
             case VfxEffectKind.ExplosionSmall:
@@ -226,14 +267,15 @@ internal static class ParticleEffectLayers
                 bool ground = kind is VfxEffectKind.ImpactDirt or VfxEffectKind.PersistentDust or
                     VfxEffectKind.DestructionDustCloud or VfxEffectKind.DestructionDebris;
                 return [new(descriptor, tint) { GroundGain = kind == VfxEffectKind.ImpactDirt ? .5f : ground ? 1.15f : 0,
-                    WindShare = descriptor.Visual is ParticleVisualKind.Smoke or ParticleVisualKind.Dust ? .25f : 0 }];
+                    WindShare = descriptor.Visual is ParticleVisualKind.Smoke or ParticleVisualKind.Dust ? .25f : 0,
+                    Inherited = kind == VfxEffectKind.EjectedCasing ? 1 : 0, Drag = descriptor.Visual == ParticleVisualKind.Spark ? SparkDrag : 0 }];
         }
 
         ParticleLayer[] Muzzle(int count, float life, float radius, float speed, Vector4 color, float smoke) =>
         [
-            new(Part(ParticleVisualKind.Muzzle, count, life, radius, speed, 0), color),
+            new(Part(ParticleVisualKind.Muzzle, count, life, radius, speed, 0), color) { Inherited = 1 },
             new(Part(ParticleVisualKind.Smoke, 2, .1f, smoke, 1, 0), new(.32f, .3f, .27f, .35f))
-                { DelaySeconds = .02f, Tier = 1, WindShare = .35f, Rise = 2 }
+                { DelaySeconds = .02f, Tier = 1, WindShare = .35f, Rise = 2, Inherited = .5f }
         ];
 
         ParticleLayer[] SurfaceDust(Vector4 color, float life, float radius, float speed, int chips, float chipRadius) =>
@@ -277,12 +319,12 @@ internal static class ParticleEffectLayers
             Part(ParticleVisualKind.Debris, count, life, radius, 0, 0), new(.12f, .11f, .1f, 1)) with { Tier = 2, StaggerSeconds = .1f };
 
         ParticleLayer Clods(int count, float life, float radius, float speed) =>
-            new(Part(ParticleVisualKind.Debris, count, life, radius, speed, -9.8f), DebrisTint) { Rise = 2, Tier = 2 };
+            new(Part(ParticleVisualKind.Debris, count, life, radius, speed, -9.8f), DebrisTint) { Rise = 2, Tier = 2, Drag = ClodDrag };
 
         // Same paths as the clods, a little later.
         ParticleLayer ClodTrails(int count, float life, float radius, float speed) =>
             new(Part(ParticleVisualKind.Ribbon, count * 4, life, radius, speed, -9.8f), EarthTint with { W = .5f })
-            { Rise = 2, Tier = 2, GroundGain = .7f, Trail = 4, TrailSeconds = .055f, DelaySeconds = .04f };
+            { Rise = 2, Tier = 2, GroundGain = .7f, Trail = 4, TrailSeconds = .055f, DelaySeconds = .04f, Drag = ClodDrag };
 
         static ParticleLayer Pictures(SheetClip clip, ParticleEmitterDescriptor part, Vector4 color) =>
             new(part, color) { Clip = clip, MaximumHeightShare = .22f };

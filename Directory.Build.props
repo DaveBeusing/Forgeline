@@ -2,10 +2,11 @@
   <PropertyGroup>
     <ForgeLineVersionMajor>0</ForgeLineVersionMajor>
     <ForgeLineVersionMinor>1</ForgeLineVersionMinor>
-    <ForgeLineVersionPatch>606</ForgeLineVersionPatch>
+    <ForgeLineVersionPatch>611</ForgeLineVersionPatch>
     <VersionPrefix>$(ForgeLineVersionMajor).$(ForgeLineVersionMinor).$(ForgeLineVersionPatch)</VersionPrefix>
     <Version Condition="'$(FORGELINE_BUILD_VERSION)' != ''">$(FORGELINE_BUILD_VERSION)</Version>
     <Version Condition="'$(Version)' == ''">$(VersionPrefix)-dev</Version>
+    <VersionPrefix Condition="'$(FORGELINE_BUILD_VERSION)' != ''">$([System.Text.RegularExpressions.Regex]::Match($(FORGELINE_BUILD_VERSION), '^[0-9]+\.[0-9]+\.[0-9]+'))</VersionPrefix>
     <PackageVersion>$(Version)</PackageVersion>
     <AssemblyVersion>$(ForgeLineVersionMajor).$(ForgeLineVersionMinor).0.0</AssemblyVersion>
     <FileVersion>$(VersionPrefix).0</FileVersion>
@@ -18,6 +19,9 @@
     <BaseIntermediateOutputPath Condition="'$(ForgeLineEnableDeveloperTools)' == 'true'">obj/Developer/</BaseIntermediateOutputPath>
     <MSBuildProjectExtensionsPath Condition="'$(ForgeLineEnableDeveloperTools)' == 'true'">$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
     <DefaultItemExcludes>$(DefaultItemExcludes);$(MSBuildProjectDirectory)/obj/**;$(MSBuildProjectDirectory)/bin/**</DefaultItemExcludes>
+    <!-- PATCH is the number of integrations on master plus this offset (docs/ReleaseVersioning.md).
+         ForgeLineVersionPatch above only stands in where the Git history is missing. -->
+    <ForgeLineVersionOffset>119</ForgeLineVersionOffset>
     <DefineConstants Condition="'$(ForgeLineEnableDeveloperTools)' == 'true'">$(DefineConstants);FORGELINE_DEVELOPER_TOOLS</DefineConstants>
     <LangVersion>14.0</LangVersion>
     <Nullable>enable</Nullable>

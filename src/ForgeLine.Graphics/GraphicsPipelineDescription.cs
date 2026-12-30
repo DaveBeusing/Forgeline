@@ -61,13 +61,23 @@ public sealed record GraphicsPipelineDescription(
     internal bool MarksSurface => AlphaBlendEnabled && DepthTest == GraphicsDepthTest.VisibleReadOnly;
 
     public bool SceneDepthReceiver { get; init; }
+    /// <summary>The pixel shader also reads the copy of the scene for reflections, at t14.</summary>
+    public bool SceneColorReceiver { get; init; }
     /// <summary>The pixel shader reads the small lights of the frame, see LocalLightLists.hlsli. Shadow receivers and readers of the scene depth can.</summary>
     public bool LocalLightReceiver { get; init; }
     /// <summary>With ambient occlusion, the alpha of the scene is the share of sky light. Particles cover that share.</summary>
     public bool FadesSurfaceAlpha { get; init; }
 
+    /// <summary>Lays a finished layer over the scene. Its color is added, its alpha is the share of the scene that stays visible.</summary>
+    public bool OverlaysLayer { get; init; }
+
     public bool VertexConstantsInBuffer { get; init; }
     public bool DirectionalShadowReceiver { get; init; }
+
+    /// <summary>Negative values choose finer texture levels. The device sets it when a smaller world becomes a picture of full size.</summary>
+    internal float TextureLevelBias { get; init; }
+    /// <summary>Blended interface also writes how much of each pixel it covers.</summary>
+    internal bool AddsShare { get; init; }
 
     public GraphicsFrameTargetFormat TargetFormat { get; init; } = GraphicsFrameTargetFormat.Rgba8Unorm;
 
@@ -84,8 +94,8 @@ public sealed record GraphicsPipelineDescription(
         if (!Enum.IsDefined(DepthTest)) throw new ArgumentOutOfRangeException(nameof(DepthTest));
         if (DepthTest != GraphicsDepthTest.Visible && (!DepthEnabled || DepthAlwaysPass || TargetFormat == GraphicsFrameTargetFormat.Depth32Float))
             throw new ArgumentException("Read-only depth tests require a color pipeline with depth enabled.");
-        if (TargetFormat is not (GraphicsFrameTargetFormat.Rgba8Unorm or GraphicsFrameTargetFormat.Rgba16Float or GraphicsFrameTargetFormat.Depth32Float or
-            GraphicsFrameTargetFormat.Rg16Float or GraphicsFrameTargetFormat.R8Unorm))
+        if (TargetFormat is not (GraphicsFrameTargetFormat.Rgba8Unorm or GraphicsFrameTargetFormat.Rgb10A2Unorm or GraphicsFrameTargetFormat.Rgba16Float or GraphicsFrameTargetFormat.Depth32Float or
+            GraphicsFrameTargetFormat.Rg16Float or GraphicsFrameTargetFormat.R8Unorm or GraphicsFrameTargetFormat.Rg8Unorm))
             throw new ArgumentOutOfRangeException(nameof(TargetFormat));
         if (TargetFormat == GraphicsFrameTargetFormat.Depth32Float && (!DepthEnabled || AlphaBlendEnabled || DirectionalShadowReceiver))
             throw new ArgumentException("Shadow depth pipelines require depth writes and cannot blend or sample themselves.");
@@ -93,9 +103,13 @@ public sealed record GraphicsPipelineDescription(
             throw new ArgumentException("Shadow receivers use buffered frame constants and reserve texture register t15.");
         if (SceneDepthReceiver && (DepthEnabled || DirectionalShadowReceiver || PixelTextureCount > 15 || !AlphaBlendEnabled || TargetFormat == GraphicsFrameTargetFormat.Depth32Float))
             throw new ArgumentException("Scene-depth receivers require a blended color pipeline without depth writes and reserve t15.");
-        if (FadesSurfaceAlpha && !SceneDepthReceiver) throw new ArgumentException("Only particles cover the sky light of a surface.");
+        if (SceneColorReceiver && (!SceneDepthReceiver || TargetFormat != GraphicsFrameTargetFormat.Rgba16Float || PixelTextureCount > 14))
+            throw new ArgumentException("Reflections of the scene require a reader of the scene depth in the linear scene and reserve t14.");
+        if (FadesSurfaceAlpha && !SceneDepthReceiver && !OverlaysLayer) throw new ArgumentException("Only particles cover the sky light of a surface.");
+        if (OverlaysLayer && (!AlphaBlendEnabled || DepthEnabled || SceneDepthReceiver || TargetFormat != GraphicsFrameTargetFormat.Rgba16Float))
+            throw new ArgumentException("A layer over the scene requires blending in the linear scene without a depth test.");
         if (LocalLightReceiver && !SceneDepthReceiver && !DirectionalShadowReceiver) throw new ArgumentException("Local lights require a shadow receiver or a reader of the scene depth.");
-        if (TargetFormat == GraphicsFrameTargetFormat.Rgba16Float && AlphaBlendEnabled && !SceneDepthReceiver && !MarksSurface)
+        if (TargetFormat == GraphicsFrameTargetFormat.Rgba16Float && AlphaBlendEnabled && !SceneDepthReceiver && !MarksSurface && !OverlaysLayer)
             throw new NotSupportedException("Linear blending requires the depth-aware particle path or a read-only surface mark.");
 
         if (VertexShader.Stage != GraphicsShaderStage.Vertex)
@@ -127,7 +141,7 @@ public sealed record GraphicsPipelineDescription(
         }
 
         if ((VertexConstantsInBuffer ? 2 : VertexRootConstantCount) +
-            PixelTextureCount + (DirectionalShadowReceiver ? 3 : 0) + (SceneDepthReceiver ? 1 : 0) + (LocalLightReceiver ? SceneDepthReceiver ? 4 : 2 : 0) + (MaterialTable ? D3D12GraphicsDevice.MaterialTableRootWords : 0) + (VertexShaderBuffer ? 2 : 0) >
+            PixelTextureCount + (DirectionalShadowReceiver ? 3 : 0) + (SceneDepthReceiver ? 1 : 0) + (SceneColorReceiver ? 1 : 0) + (LocalLightReceiver ? SceneDepthReceiver ? 4 : 2 : 0) + (MaterialTable ? D3D12GraphicsDevice.MaterialTableRootWords : 0) + (VertexShaderBuffer ? 2 : 0) >
             64)
         {
             throw new ArgumentException(

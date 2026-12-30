@@ -437,7 +437,9 @@ public sealed class BattlefieldSupplySystem : ISimulationSystem
             bool hasAmmunition =
                 context.Entities.HasComponent<AmmunitionState>(entity);
 
-            if (!hasFuel && !hasAmmunition)
+            // Nothing on the ground can fill a unit in flight.
+            if (!hasFuel && !hasAmmunition ||
+                context.Entities.TryGetComponent(entity, out AirMovementState flight) && flight.IsAirborne)
             {
                 continue;
             }
@@ -721,7 +723,10 @@ public sealed class BattlefieldSupplySystem : ISimulationSystem
 
                 SupplyMovementConstraint constraint =
                     BattlefieldSupplyFactory.CreateMovementConstraint(
-                        fuelFraction);
+                        fuelFraction,
+                        CargoDeliveryFuelPolicy.MayCrawl(
+                            context.Entities,
+                            recipient.Entity));
 
                 if (context.Entities.HasComponent<
                         SupplyMovementConstraint>(recipient.Entity))

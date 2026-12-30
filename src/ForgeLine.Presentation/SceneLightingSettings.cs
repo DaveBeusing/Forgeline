@@ -48,9 +48,25 @@ public readonly record struct SceneLightingSettings(
             0.40f,
             SceneToneMappingMode.AcesFitted);
 
+    /// <summary>Color of the sky at the horizon, up to 1. Without it the sky has the same light everywhere.</summary>
+    public Vector3? Horizon { get; init; }
+
+    /// <summary>Fog on low ground between hills, per meter. Only lit air shows it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public float LowFog { get; init; }
+
+    /// <summary>Share of the sun that the middle of a passing cloud takes away. Zero leaves the sky open.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public float CloudShadow { get; init; }
+
     public void Validate()
     {
+        if (Horizon is { } horizon)
+        {
+            ValidateColor(horizon, nameof(Horizon));
+            if (MathF.Max(horizon.X, MathF.Max(horizon.Y, horizon.Z)) > 1) throw new ArgumentOutOfRangeException(nameof(Horizon));
+        }
         ValidateNonNegative(UnitLight, nameof(UnitLight));
+        ValidateNonNegative(LowFog, nameof(LowFog));
+        ValidateNonNegative(CloudShadow, nameof(CloudShadow));
         Look.Validate();
 
         if (!IsFinite(
@@ -153,7 +169,7 @@ public readonly record struct SceneLightingSettings(
         destination[12] =
             GroundAmbientFactor;
         destination[13] =
-            (float)ToneMapping;
+            (float)ToneMapping + 2 * SkyLight.Pack(Horizon);
     }
 
     private static void ValidateColor(

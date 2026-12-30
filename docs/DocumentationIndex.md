@@ -21,7 +21,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Navigation design and diagnostics](#navigation-design-and-diagnostics) | 13 |
 | [Rendering lanes and source-bound records](#rendering-lanes-and-source-bound-records) | 53 |
 | [Qualification archives and integration records](#qualification-archives-and-integration-records) | 23 |
-| [Architecture decisions](#architecture-decisions) | 76 |
+| [Architecture decisions](#architecture-decisions) | 78 |
 | [Implementation plans](#implementation-plans) | 9 |
 | [Asset-source instructions](#asset-source-instructions) | 14 |
 | [Tooling and build documentation](#tooling-and-build-documentation) | 6 |
@@ -120,6 +120,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
 | [Actionable Alerts and Strategic Map](ActionableAlertsAndStrategicMap.md) | Guide / contract | `docs/ActionableAlertsAndStrategicMap.md` |
+| [Air movement](AirMovement.md) | Guide / contract | `docs/AirMovement.md` |
 | [Biome and ecology fields](BiomeAndEcologyFields.md) | Guide / contract | `docs/BiomeAndEcologyFields.md` |
 | [Biome terrain materials](BiomeTerrainMaterials.md) | Guide / contract | `docs/BiomeTerrainMaterials.md` |
 | [Prototype Battlefield: Central Divide](CentralDivideBattlefield.md) | Guide / contract | `docs/CentralDivideBattlefield.md` |
@@ -138,7 +139,9 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Central Divide modular environment kit](ModularEnvironmentKit.md) | Guide / contract | `docs/ModularEnvironmentKit.md` |
 | [Navigation and Movement Quality](NavigationMovementQuality.md) | Guide / contract | `docs/NavigationMovementQuality.md` |
 | [Procedural map qualification](ProceduralMapQualification.md) | Qualification / record | `docs/ProceduralMapQualification.md` |
+| [Map climates](MapClimates.md) | Guide / contract | `docs/MapClimates.md` |
 | [Procedural settlements](ProceduralSettlements.md) | Guide / contract | `docs/ProceduralSettlements.md` |
+| [Settlement building damage presentation](SettlementBuildingDestruction.md) | Guide / contract | `docs/SettlementBuildingDestruction.md` |
 | [Procedural strategic geography](ProceduralStrategicGeography.md) | Guide / contract | `docs/ProceduralStrategicGeography.md` |
 | [Seeded terrain landforms](ProceduralTerrain.md) | Guide / contract | `docs/ProceduralTerrain.md` |
 | [Seeded skirmish selection](SeededSkirmishSelection.md) | Guide / contract | `docs/SeededSkirmishSelection.md` |
@@ -340,6 +343,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Saved terrain PBR sources](TerrainPbrBlender.md) | Guide / contract | `docs/TerrainPbrBlender.md` |
 | [Terrain Blender material qualification](TerrainPbrBlenderQualification.md) | Qualification / record | `docs/TerrainPbrBlenderQualification.md` |
 | [Rooted vegetation Blender sources](VegetationBlenderMasters.md) | Guide / contract | `docs/VegetationBlenderMasters.md` |
+| [Vehicle motion](VehicleMotion.md) | Guide / contract | `docs/VehicleMotion.md` |
 | [World Asset Presentation](WorldAssetPresentation.md) | Guide / contract | `docs/WorldAssetPresentation.md` |
 | [World prop Blender masters](WorldPropBlenderMasters.md) | Guide / contract | `docs/WorldPropBlenderMasters.md` |
 
@@ -503,6 +507,12 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Compute work and minimum graphics hardware](adr/ComputeWorkAndMinimumGraphicsHardware.md) | Decision | `docs/adr/ComputeWorkAndMinimumGraphicsHardware.md` |
 | [Conservative snapshot culling and spatial reconstruction](adr/ConservativeSnapshotCullingAndSpatialReconstruction.md) | Decision | `docs/adr/ConservativeSnapshotCullingAndSpatialReconstruction.md` |
 | [Copied contextual information and local tooltip preferences](adr/CopiedContextualInformation.md) | Decision | `docs/adr/CopiedContextualInformation.md` |
+| [Dense smoke](adr/DenseSmoke.md) | Decision | `docs/adr/DenseSmoke.md` |
+| [Quality levels, relief and recommended settings](adr/QualityLevels.md) | Decision | `docs/adr/QualityLevels.md` |
+| [Fine surfaces, contact shadows and calm highlights](adr/FineSurfaces.md) | Decision | `docs/adr/FineSurfaces.md` |
+| [Finish of the picture](adr/FinishOfThePicture.md) | Decision | `docs/adr/FinishOfThePicture.md` |
+| [Light in the air](adr/LightInTheAir.md) | Decision | `docs/adr/LightInTheAir.md` |
+| [Clouds and wind](adr/CloudsAndWind.md) | Decision | `docs/adr/CloudsAndWind.md` |
 | [Detail of textures and models as needed](adr/DetailAsNeeded.md) | Decision | `docs/adr/DetailAsNeeded.md` |
 | [Developer visualization menu and function-key retirement](adr/DeveloperVisualizationMenu.md) | Decision | `docs/adr/DeveloperVisualizationMenu.md` |
 | [Directional shadow depth and contact occlusion](adr/DirectionalShadowDepthAndContactOcclusion.md) | Decision | `docs/adr/DirectionalShadowDepthAndContactOcclusion.md` |
@@ -510,7 +520,13 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Explicit cover and visual occlusion](adr/ExplicitCoverAndVisualOcclusion.md) | Decision | `docs/adr/ExplicitCoverAndVisualOcclusion.md` |
 | [Explicit engagement policies and saved control groups](adr/ExplicitEngagementPoliciesAndSavedControlGroups.md) | Decision | `docs/adr/ExplicitEngagementPoliciesAndSavedControlGroups.md` |
 | [Explicit Frame Passes and Scene Composition](adr/ExplicitFramePassesAndSceneComposition.md) | Decision | `docs/adr/ExplicitFramePassesAndSceneComposition.md` |
+| [Flight as its own movement layer](adr/FlightAsItsOwnMovementLayer.md) | Decision | `docs/adr/FlightAsItsOwnMovementLayer.md` |
 | [Forest kit and woods](adr/ForestKitAndWoods.md) | Decision | `docs/adr/ForestKitAndWoods.md` |
+| [Sharp picture from smaller frames](adr/SharpPictureFromSmallerFrames.md) | Decision | `docs/adr/SharpPictureFromSmallerFrames.md` |
+| [Output with a wide brightness range](adr/WideBrightnessOutput.md) | Decision | `docs/adr/WideBrightnessOutput.md` |
+| [Speed of large battles](adr/LargeBattleSpeed.md) | Decision | `docs/adr/LargeBattleSpeed.md` |
+| [Light and reflections of the sky](adr/LightAndReflectionsOfTheSky.md) | Decision | `docs/adr/LightAndReflectionsOfTheSky.md` |
+| [Particles on the graphics card](adr/ParticlesOnTheGraphicsCard.md) | Decision | `docs/adr/ParticlesOnTheGraphicsCard.md` |
 | [Passes declare their targets](adr/FrameGraph.md) | Decision | `docs/adr/FrameGraph.md` |
 | [Frames prepared by several threads](adr/FramesPreparedBySeveralThreads.md) | Decision | `docs/adr/FramesPreparedBySeveralThreads.md` |
 | [GPU Resource Retirement and Fault Shutdown](adr/GpuResourceRetirementAndFaultShutdown.md) | Decision | `docs/adr/GpuResourceRetirementAndFaultShutdown.md` |
@@ -520,6 +536,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Ground cover around the camera](adr/GroundCoverAroundTheCamera.md) | Decision | `docs/adr/GroundCoverAroundTheCamera.md` |
 | [Kept shadows](adr/KeptShadows.md) | Decision | `docs/adr/KeptShadows.md` |
 | [Landscape beyond the border](adr/LandscapeBeyondTheBorder.md) | Decision | `docs/adr/LandscapeBeyondTheBorder.md` |
+| [Large generated maps](adr/LargeGeneratedMaps.md) | Decision | `docs/adr/LargeGeneratedMaps.md` |
 | [Scene depth runs backwards](adr/ReversedDepth.md) | Decision | `docs/adr/ReversedDepth.md` |
 | [Rivers in the blocked divide](adr/RiversInTheBlockedDivide.md) | Decision | `docs/adr/RiversInTheBlockedDivide.md` |
 | [Match runtime and scenario composition](adr/MatchRuntimeAndScenarioComposition.md) | Decision | `docs/adr/MatchRuntimeAndScenarioComposition.md` |

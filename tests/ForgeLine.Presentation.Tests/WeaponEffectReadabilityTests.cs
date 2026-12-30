@@ -6,6 +6,7 @@ using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Intelligence;
 using ForgeLine.Presentation.EffectSubmission;
+using ForgeLine.Presentation.Tests.EffectSubmission;
 using ForgeLine.Simulation;
 using Xunit;
 
@@ -81,7 +82,7 @@ public sealed class WeaponEffectReadabilityTests
         Assert.True(VfxPresentationCatalog.ShouldRender(VfxEffectKind.EjectedCasing, 40));
         Assert.True(ParticleEmitterDescriptor.TryResolve(VfxEffectKind.EjectedCasing, out var casing));
         Assert.Equal(ParticleVisualKind.Casing, casing.Visual);
-        Assert.True(casing.InitialVelocity(0, .5f, Quaternion.Identity).X > 0);
+        Assert.True(ParticleEffectSubmissionTests.Velocity(new(casing, default), 0, .5f, Quaternion.Identity).X > 0);
         Assert.True(casing.Gravity < 0);
     }
 
@@ -261,7 +262,10 @@ public sealed class WeaponEffectReadabilityTests
         if (knownAtShot)
         {
             var muzzle = Assert.Single(muzzles);
-            Assert.Equal(shot.MuzzlePosition, muzzle.Transform.Position);
+            // The tank lies on uneven ground, which carries its muzzle a little. Both ways show it in the same place.
+            var immediateMuzzle = Assert.Single(immediate.Instances.ToArray(), x => x.VfxFeature.Kind == VfxEffectKind.MuzzleTankCannon);
+            Assert.Equal(immediateMuzzle.Transform, muzzle.Transform);
+            Assert.InRange(Vector3.Distance(shot.MuzzlePosition, muzzle.Transform.Position), 0, .05f);
             Assert.Equal(shot.MuzzleRotation, muzzle.Transform.Rotation);
             Assert.Contains(prepared.Instances.ToArray(), x => x.VfxFeature.Kind == VfxEffectKind.EjectedCasing);
         }

@@ -79,6 +79,15 @@ TerrainGround NearGround(PixelInput input, float2 share, float2 worldXZ, float3 
     weights = RoughenTerrainEdges(worldXZ, weights, paletteSlots);
     TerrainRows rows = FieldRows(worldXZ, work, footprint);
     weights = WorkTerrainSoil(worldXZ, weights, rows, work.w, paletteSlots);
+#if WET_REFLECTION
+    // Dry ground has no puddles, so the rest is not needed.
+    float4 kinds = float4(paletteSlots & 255, (paletteSlots >> 8) & 255, (paletteSlots >> 16) & 255, paletteSlots >> 24);
+    [branch] if (max(work.w, dot(weights, kinds == 2) * .45) < .1)
+    {
+        ground.Color = 0; ground.Normal = ground.Geometric = geometricNormal; ground.Occlusion = ground.Roughness = 1;
+        return ground;
+    }
+#endif
     // Most ground shows one or two materials. The others cost nothing.
     weights = select(weights > .008, weights, 0);
     weights /= max(dot(weights, 1), .00001);

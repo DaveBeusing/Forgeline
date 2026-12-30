@@ -23,7 +23,19 @@ internal static class ClientGraphicsOverrides
             SurfaceDetail = BooleanValue("FORGELINE_SURFACE_DETAIL") ?? saved.SurfaceDetail,
             VegetationMotion = BooleanValue("FORGELINE_VEGETATION_MOTION") ?? saved.VegetationMotion,
             GroundCover = EnumValue<GroundCoverDensity>("FORGELINE_GROUND_COVER") ?? saved.GroundCover,
-            UnitBrightening = BooleanValue("FORGELINE_UNIT_BRIGHTENING") ?? saved.UnitBrightening
+            UnitBrightening = BooleanValue("FORGELINE_UNIT_BRIGHTENING") ?? saved.UnitBrightening,
+            SoldierMotion = BooleanValue("FORGELINE_SOLDIER_MOTION") ?? saved.SoldierMotion,
+            MovingClouds = BooleanValue("FORGELINE_MOVING_CLOUDS") ?? saved.MovingClouds,
+            FallenSoldiers = BooleanValue("FORGELINE_FALLEN_SOLDIERS") ?? saved.FallenSoldiers,
+            AirLight = EnumValue<AirLightQuality>("FORGELINE_AIR_LIGHT") ?? saved.AirLight,
+            Glow = FloatValue("FORGELINE_GLOW") ?? saved.Glow,
+            Sharpness = FloatValue("FORGELINE_SHARPNESS") ?? saved.Sharpness
+        };
+        settings = settings with
+        {
+            OverloadRelief = BooleanValue("FORGELINE_OVERLOAD_RELIEF") ?? saved.OverloadRelief,
+            HeldFrameRate = FloatValue("FORGELINE_HELD_FRAME_RATE") is { } rate ? (int)rate : saved.HeldFrameRate,
+            SmallestResolutionScale = FloatValue("FORGELINE_SMALLEST_RENDER_SCALE") ?? saved.SmallestResolutionScale
         };
         string? scale = read("FORGELINE_RENDER_SCALE");
         if (!string.IsNullOrEmpty(scale))
