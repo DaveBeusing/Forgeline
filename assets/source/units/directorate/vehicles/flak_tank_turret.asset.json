@@ -1,0 +1,129 @@
+{
+  "id": "unit.directorate.flak_tank.turret",
+  "type": "mesh",
+  "source": "../sources/combat_support/flak_tank/turret.gltf",
+  "materialReferences": [
+    "material.directorate.unit.flak_tank"
+  ],
+  "mechanicalParts": [
+    {
+      "name": "turret_body",
+      "firstIndex": 0,
+      "indexCount": 4020,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "cannon",
+      "firstIndex": 4020,
+      "indexCount": 3564,
+      "parent": 0,
+      "motion": "cannon",
+      "socket": "motion_cannon",
+      "rate": 1,
+      "travel": 0.01
+    },
+    {
+      "name": "search_radar",
+      "firstIndex": 7584,
+      "indexCount": 948,
+      "parent": 0,
+      "motion": "radar",
+      "socket": "motion_search_radar",
+      "rate": 3.1,
+      "travel": 0
+    },
+    {
+      "name": "commander_hatch",
+      "firstIndex": 8532,
+      "indexCount": 312,
+      "parent": 0,
+      "motion": "hatch",
+      "socket": "motion_commander_hatch",
+      "rate": 1,
+      "travel": -1.9
+    },
+    {
+      "name": "antenna_0",
+      "firstIndex": 8844,
+      "indexCount": 180,
+      "parent": 0,
+      "motion": "antenna",
+      "socket": "motion_antenna_0",
+      "rate": 1,
+      "travel": 0
+    },
+    {
+      "name": "antenna_1",
+      "firstIndex": 9024,
+      "indexCount": 180,
+      "parent": 0,
+      "motion": "antenna",
+      "socket": "motion_antenna_1",
+      "rate": 1,
+      "travel": 0
+    }
+  ],
+  "sockets": [
+    {
+      "name": "turret_pivot",
+      "x": 0.0,
+      "y": 0.0125,
+      "z": 0.0
+    },
+    {
+      "name": "gun_pivot",
+      "x": 0.0,
+      "y": 0.16562,
+      "z": 0.0
+    },
+    {
+      "name": "weapon_muzzle",
+      "x": 0.34444,
+      "y": 0.16562,
+      "z": 0.49118
+    },
+    {
+      "name": "recoil_anchor",
+      "x": 0.0,
+      "y": 0.16562,
+      "z": 0.04412
+    },
+    {
+      "name": "sensor_origin",
+      "x": 0.0,
+      "y": 0.47187,
+      "z": -0.11765
+    },
+    {
+      "name": "motion_cannon",
+      "x": 0.0,
+      "y": 0.165625,
+      "z": 0.0
+    },
+    {
+      "name": "motion_search_radar",
+      "x": 0.0,
+      "y": 0.37812500000000004,
+      "z": -0.11764705882352942
+    },
+    {
+      "name": "motion_commander_hatch",
+      "x": -0.08888888888888889,
+      "y": 0.30000000000000004,
+      "z": -0.05588235294117647
+    },
+    {
+      "name": "motion_antenna_0",
+      "x": -0.1611111111111111,
+      "y": 0.23437500000000006,
+      "z": -0.18823529411764706
+    },
+    {
+      "name": "motion_antenna_1",
+      "x": 0.1611111111111111,
+      "y": 0.23437500000000006,
+      "z": -0.18823529411764706
+    }
+  ]
+}

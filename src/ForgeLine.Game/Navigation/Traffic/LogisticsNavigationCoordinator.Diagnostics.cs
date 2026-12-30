@@ -29,7 +29,7 @@ internal sealed partial class LogisticsNavigationCoordinator
         foreach (var entity in authorized.Order())
         {
             if (!entities.TryGetComponent(entity, out UnitIdentity unit) ||
-                unit.UnitId != UnitIds.CargoTruck && unit.UnitId != UnitIds.SupplyTruck ||
+                !unit.Roles.Has(UnitRole.Truck) ||
                 !NavigationMotionCapture.TryCaptureVehicle(entities, entity, _movementOptions, out var vehicle)) continue;
             if (observations.Count == 128) { coverageComplete = false; continue; }
             bool hasActor = _actors.TryGetValue(entity, out var actor) && actor.Active && actor.LastTick == _tick &&

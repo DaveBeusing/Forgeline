@@ -1,0 +1,59 @@
+{
+  "id": "unit.directorate.patrol_vehicle.turret",
+  "type": "mesh",
+  "source": "../sources/combat_support/patrol_vehicle/turret.gltf",
+  "materialReferences": [
+    "material.directorate.unit.patrol_vehicle"
+  ],
+  "mechanicalParts": [
+    {
+      "name": "turret_body",
+      "firstIndex": 0,
+      "indexCount": 720,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "weapon",
+      "firstIndex": 720,
+      "indexCount": 768,
+      "parent": 0,
+      "motion": "cannon",
+      "socket": "motion_weapon",
+      "rate": 1,
+      "travel": 0.006
+    }
+  ],
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.0,
+      "y": 0.4,
+      "z": 0.22826
+    },
+    {
+      "name": "gun_pivot",
+      "x": 0.0,
+      "y": 0.4,
+      "z": 0.03261
+    },
+    {
+      "name": "turret_pivot",
+      "x": 0.0,
+      "y": 0.4,
+      "z": -0.01087
+    },
+    {
+      "name": "ramp",
+      "x": 0.0,
+      "y": -0.12,
+      "z": -0.48913
+    },
+    {
+      "name": "motion_weapon",
+      "x": 0.0,
+      "y": 0.4,
+      "z": 0.03260869565217392
+    }
+  ]
+}

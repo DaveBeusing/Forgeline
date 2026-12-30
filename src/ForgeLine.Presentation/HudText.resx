@@ -1665,4 +1665,133 @@
   <data name="CAREFUL" xml:space="preserve"><value>Careful</value></data>
   <data name="Ring.Trench" xml:space="preserve"><value>Trench</value></data>
   <data name="Ring.Weapon Position" xml:space="preserve"><value>Weapon Position</value></data>
+  <data name="Recon Team" xml:space="preserve"><value>Recon Team</value></data>
+  <data name="Marksman Team" xml:space="preserve"><value>Marksman Team</value></data>
+  <data name="Assault Squad" xml:space="preserve"><value>Assault Squad</value></data>
+  <data name="Drone Team" xml:space="preserve"><value>Drone Team</value></data>
+  <data name="Patrol Vehicle" xml:space="preserve"><value>Patrol Vehicle</value></data>
+  <data name="Armoured Carrier" xml:space="preserve"><value>Armoured Carrier</value></data>
+  <data name="Missile Carrier" xml:space="preserve"><value>Missile Carrier</value></data>
+  <data name="Flak Tank" xml:space="preserve"><value>Flak Tank</value></data>
+  <data name="Recon Drone" xml:space="preserve"><value>Recon Drone</value></data>
+  <data name="Attack Drone" xml:space="preserve"><value>Attack Drone</value></data>
+  <data name="Jamming Vehicle" xml:space="preserve"><value>Jamming Vehicle</value></data>
+  <data name="Troop Truck" xml:space="preserve"><value>Troop Truck</value></data>
+  <data name="Unmanned Systems" xml:space="preserve"><value>Unmanned Systems</value></data>
+  <data name="RIFLE" xml:space="preserve"><value>Riflemen</value></data>
+  <data name="RECON" xml:space="preserve"><value>Scouts on foot</value></data>
+  <data name="SNIPER" xml:space="preserve"><value>Marksmen</value></data>
+  <data name="STORM" xml:space="preserve"><value>Assault troops</value></data>
+  <data name="MEDIC" xml:space="preserve"><value>Medics</value></data>
+  <data name="MORTAR" xml:space="preserve"><value>Mortars</value></data>
+  <data name="DRONES" xml:space="preserve"><value>Drone teams</value></data>
+  <data name="APC" xml:space="preserve"><value>Armoured carriers</value></data>
+  <data name="ATGM" xml:space="preserve"><value>Missile carriers</value></data>
+  <data name="MBT" xml:space="preserve"><value>Battle tanks</value></data>
+  <data name="IFV" xml:space="preserve"><value>Fighting vehicles</value></data>
+  <data name="FLAK" xml:space="preserve"><value>Air defence</value></data>
+  <data name="FLAK / LAST SEEN" xml:space="preserve"><value>Air defence, last seen here</value></data>
+  <data name="STRIKE" xml:space="preserve"><value>Attack drones</value></data>
+  <data name="JAMMER" xml:space="preserve"><value>Jamming vehicles</value></data>
+  <data name="TROOPS" xml:space="preserve"><value>Troop trucks</value></data>
+  <data name="PROTECT" xml:space="preserve"><value>Protect</value></data>
+  <data name="BRING TO" xml:space="preserve"><value>Bring by truck</value></data>
+  <data name="AIR TARGETS ONLY" xml:space="preserve"><value>Fire at air targets only</value></data>
+  <data name="HOLD FOR AIR TARGETS" xml:space="preserve"><value>Save the fire for air targets</value></data>
+  <data name="WEAPON CREWS FIRST" xml:space="preserve"><value>Weapon crews first</value></data>
+  <data name="SPECIALISTS FIRST" xml:space="preserve"><value>Specialists first</value></data>
+  <data name="NEAREST TARGET FIRST" xml:space="preserve"><value>Nearest target first</value></data>
+  <data name="FLY LOW" xml:space="preserve"><value>Fly low</value></data>
+  <data name="FLY HIGH" xml:space="preserve"><value>Fly high</value></data>
+  <data name="JAM RADIO LINKS" xml:space="preserve"><value>Jam radio links</value></data>
+  <data name="STOP JAMMING" xml:space="preserve"><value>Stop jamming</value></data>
+  <data name="ENGAGEMENT AIR ONLY" xml:space="preserve"><value>Fire at air targets only</value></data>
+  <data name="ENGAGEMENT HOLD FOR AIR" xml:space="preserve"><value>Save the fire for air targets</value></data>
+  <data name="ALREADY SET" xml:space="preserve"><value>Already set</value></data>
+  <data name="ALREADY ON" xml:space="preserve"><value>Already on</value></data>
+  <data name="ALREADY OFF" xml:space="preserve"><value>Already off</value></data>
+  <data name="NO MARKSMEN" xml:space="preserve"><value>No marksmen selected</value></data>
+  <data name="NO AIR DEFENCE WEAPON" xml:space="preserve"><value>No weapon against air targets</value></data>
+  <data name="NO FREE TRUCK NEARBY" xml:space="preserve"><value>No free truck nearby</value></data>
+  <data name="NO DRONE" xml:space="preserve"><value>No drone</value></data>
+  <data name="NO DRONE IN THE AIR" xml:space="preserve"><value>No drone in the air</value></data>
+  <data name="NO JAMMER" xml:space="preserve"><value>No jamming vehicle</value></data>
+  <data name="NOTHING FLIES" xml:space="preserve"><value>Nothing is flying</value></data>
+  <data name="DRONE NOT READY" xml:space="preserve"><value>The drone is not ready</value></data>
+  <data name="DRONE LOST / NEEDS SUPPLY" xml:space="preserve"><value>The drone is lost, a new one needs supply</value></data>
+  <data name="DRONE READY" xml:space="preserve"><value>Drone ready</value></data>
+  <data name="LINK LOST" xml:space="preserve"><value>Link lost</value></data>
+  <data name="LINK JAMMED" xml:space="preserve"><value>Link jammed</value></data>
+  <data name="LANDING" xml:space="preserve"><value>Landing</value></data>
+  <data name="RETURNING" xml:space="preserve"><value>On the way back</value></data>
+  <data name="TO TARGET" xml:space="preserve"><value>On the way to the target</value></data>
+  <data name="DIVING" xml:space="preserve"><value>Attacking</value></data>
+  <data name="TARGET LOST" xml:space="preserve"><value>Target lost</value></data>
+  <data name="JAMMER ACTIVE" xml:space="preserve"><value>Jammer on</value></data>
+  <data name="JAMMER OFF" xml:space="preserve"><value>Jammer off</value></data>
+  <data name="JAMMER WAITS FOR HALT" xml:space="preserve"><value>The jammer works when the vehicle stands</value></data>
+  <data name="JAMMER WITHOUT FUEL" xml:space="preserve"><value>The jammer has no fuel</value></data>
+  <data name="OBSERVING" xml:space="preserve"><value>Observing</value></data>
+  <data name="FOLLOW" xml:space="preserve"><value>Follow</value></data>
+  <data name="CIRCLE" xml:space="preserve"><value>Circle</value></data>
+  <data name="WATCH" xml:space="preserve"><value>Watch</value></data>
+  <data name="RADIO SIGNAL / POSITION ROUGH" xml:space="preserve"><value>Radio signal, rough position</value></data>
+  <data name="SHOT HEARD / POSITION ROUGH" xml:space="preserve"><value>Shot heard, rough position</value></data>
+  <data name="RANGES / RED FLAK / GREEN OWN" xml:space="preserve"><value>Ranges, enemy air defence red, own green</value></data>
+  <data name="Unlocks Drone Team production in the Barracks and Jamming Vehicle production in the Vehicle Factory" xml:space="preserve"><value>Allows you to train drone teams and to build jamming vehicles.</value></data>
+  <data name="Unlocks Mobile Artillery and Missile Carrier production" xml:space="preserve"><value>Allows you to build mobile artillery and missile carriers.</value></data>
+  <data name="Crew.InTheAir" xml:space="preserve"><value>In the air</value></data>
+  <data name="Crew.JammerStarts" xml:space="preserve"><value>Jammer starts</value></data>
+  <data name="Crew.DroneFlies" xml:space="preserve"><value>The drone is in the air</value></data>
+  <data name="Crew.DroneBattery" xml:space="preserve"><value>New battery</value></data>
+  <data name="Crew.Drones" xml:space="preserve"><value>Drones</value></data>
+  <data name="Crew.FlightTime" xml:space="preserve"><value>Flight time</value></data>
+  <data name="Crew.JammerRange" xml:space="preserve"><value>Jamming range</value></data>
+  <data name="Crew.Sight" xml:space="preserve"><value>Sight</value></data>
+  <data name="Crew.Speed" xml:space="preserve"><value>Speed</value></data>
+  <data name="DRONE: WATCH OR FOLLOW" xml:space="preserve"><value>Drone: watch or follow</value></data>
+  <data name="DRONE: CIRCLE AN AREA" xml:space="preserve"><value>Drone: circle an area</value></data>
+  <data name="DRONE: COME BACK" xml:space="preserve"><value>Drone: come back</value></data>
+  <data name="RETURNING # S" xml:space="preserve"><value>On the way back, # s</value></data>
+  <data name="# S LEFT" xml:space="preserve"><value># s left</value></data>
+  <data name="DRONE # S LEFT" xml:space="preserve"><value>Drone in the air, # s left</value></data>
+  <data name="DRONE RETURNING # S" xml:space="preserve"><value>Drone on the way back, # s</value></data>
+  <data name="DRONE LANDING" xml:space="preserve"><value>Drone landing</value></data>
+  <data name="DRONE LINK LOST" xml:space="preserve"><value>Link to the drone lost</value></data>
+  <data name="DRONE REPLACED #%" xml:space="preserve"><value>New drone #%</value></data>
+  <data name="DRONE BATTERY # S" xml:space="preserve"><value>New drone battery, # s</value></data>
+  <data name="DRONES #/#" xml:space="preserve"><value>Drones #/#</value></data>
+  <data name="DRONES #/#, # IN THE AIR" xml:space="preserve"><value>Drones #/#, # in the air</value></data>
+  <data name="JAMMER READY IN # S" xml:space="preserve"><value>Jammer ready in # s</value></data>
+  <data name="Ring.AIR TARGETS ONLY" xml:space="preserve"><value>Air only</value></data>
+  <data name="Ring.HOLD FOR AIR TARGETS" xml:space="preserve"><value>Save for air</value></data>
+  <data name="Ring.WEAPON CREWS FIRST" xml:space="preserve"><value>Crews first</value></data>
+  <data name="Ring.SPECIALISTS FIRST" xml:space="preserve"><value>Specialists first</value></data>
+  <data name="Ring.NEAREST TARGET FIRST" xml:space="preserve"><value>Nearest first</value></data>
+  <data name="Ring.BRING TO" xml:space="preserve"><value>Bring to</value></data>
+  <data name="Ring.DRONE: WATCH OR FOLLOW" xml:space="preserve"><value>Send drone</value></data>
+  <data name="Ring.DRONE: CIRCLE AN AREA" xml:space="preserve"><value>Circle area</value></data>
+  <data name="Ring.DRONE: COME BACK" xml:space="preserve"><value>Drone back</value></data>
+  <data name="Ring.JAM RADIO LINKS" xml:space="preserve"><value>Jam links</value></data>
+  <data name="Ring.STOP JAMMING" xml:space="preserve"><value>Stop jamming</value></data>
+  <data name="Ring.NO DRONE IN THE AIR" xml:space="preserve"><value>none in the air</value></data>
+  <data name="Ring.DRONE NOT READY" xml:space="preserve"><value>not ready</value></data>
+  <data name="Ring.DRONE LOST / NEEDS SUPPLY" xml:space="preserve"><value>needs supply</value></data>
+  <data name="Ring.NO FREE TRUCK NEARBY" xml:space="preserve"><value>no free truck</value></data>
+  <data name="Ring.NO AIR DEFENCE WEAPON" xml:space="preserve"><value>not possible</value></data>
+  <data name="Ring.NO MARKSMEN" xml:space="preserve"><value>no marksmen</value></data>
+  <data name="Ring.Machine Gun Team" xml:space="preserve"><value>MG Team</value></data>
+  <data name="Ring.Anti-Tank Team" xml:space="preserve"><value>Anti-Tank Team</value></data>
+  <data name="Ring.Marksman Team" xml:space="preserve"><value>Marksman Team</value></data>
+  <data name="Ring.Assault Squad" xml:space="preserve"><value>Assault Squad</value></data>
+  <data name="Ring.Drone Team" xml:space="preserve"><value>Drone Team</value></data>
+  <data name="Ring.Patrol Vehicle" xml:space="preserve"><value>Patrol Vehicle</value></data>
+  <data name="Ring.Armoured Carrier" xml:space="preserve"><value>Armoured Carrier</value></data>
+  <data name="Ring.Missile Carrier" xml:space="preserve"><value>Missile Carrier</value></data>
+  <data name="Ring.Flak Tank" xml:space="preserve"><value>Flak Tank</value></data>
+  <data name="Ring.Recon Drone" xml:space="preserve"><value>Recon Drone</value></data>
+  <data name="Ring.Attack Drone" xml:space="preserve"><value>Attack Drone</value></data>
+  <data name="Ring.Jamming Vehicle" xml:space="preserve"><value>Jamming Vehicle</value></data>
+  <data name="Ring.Troop Truck" xml:space="preserve"><value>Troop Truck</value></data>
+  <data name="Ring.Unmanned Systems" xml:space="preserve"><value>Unmanned Systems</value></data>
 </root>

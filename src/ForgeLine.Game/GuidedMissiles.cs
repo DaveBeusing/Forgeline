@@ -2,6 +2,7 @@ using System.Numerics;
 using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
+using ForgeLine.Intelligence;
 using ForgeLine.Simulation;
 using ForgeLine.World;
 
@@ -17,7 +18,9 @@ public enum MissileLoss : byte
     ShooterPinned = 3,
     ShooterMoved = 4,
     ShooterGone = 5,
-    TargetGone = 6
+    TargetGone = 6,
+    /// <summary>It flew through the signal of a jammer.</summary>
+    Jammed = 7
 }
 
 /// <summary>A missile in flight that its shooter steers.</summary>
@@ -44,6 +47,7 @@ internal static class MissileGuidance
         if (missile.Loss != MissileLoss.None) return missile;
         EntityRegistry entities = context.Entities;
         MissileLoss loss = Loss(entities, state.Source, missile.Target, lineOfFire, smoke, out Vector3 aim);
+        if (loss == MissileLoss.None && entities.HasComponent<Jammed>(projectile) && Jammer.Deflects(projectile, missile.Target)) loss = MissileLoss.Jammed;
         Vector3 way = aim - position;
         float speed = state.Velocity.Length();
         if (loss == MissileLoss.None)
@@ -78,8 +82,11 @@ internal static class MissileGuidance
     }
 }
 
-/// <summary>Vehicles with smoke charges put a wall of smoke between themselves and a missile that flies at them.</summary>
-public sealed class MissileWarningSystem : ISimulationSystem
+/// <summary>
+/// Vehicles with smoke charges put a wall of smoke between themselves and a missile that flies at them. Nobody notices the launch
+/// when the own side does not see the shooter, and then the missile is too fast for the smoke.
+/// </summary>
+public sealed class MissileWarningSystem(FactionIntelligenceStore intelligence) : ISimulationSystem
 {
     /// <summary>The crew needs this long to notice the launch. A missile from close by is faster.</summary>
     public const int ReactionTicks = FixedTickClock.DefaultTicksPerSecond;
@@ -96,7 +103,8 @@ public sealed class MissileWarningSystem : ISimulationSystem
         foreach (EntityId projectile in entities.Query<GuidedMissile, ProjectileState>(QueryIterationOrder.StableByEntityIndex))
         {
             GuidedMissile missile = entities.GetComponent<GuidedMissile>(projectile);
-            if (missile.Loss == MissileLoss.None && !missile.Warned && context.Tick.Value >= missile.LaunchedAt.Value + ReactionTicks) _seen.Add(projectile);
+            if (missile.Loss == MissileLoss.None && !missile.Warned && context.Tick.Value >= missile.LaunchedAt.Value + ReactionTicks &&
+                entities.TryGetComponent(missile.Target, out Combatant target) && intelligence.IsEntityCurrentlyIdentified(target.Faction, entities.GetComponent<ProjectileState>(projectile).Source)) _seen.Add(projectile);
         }
         foreach (EntityId projectile in _seen)
         {

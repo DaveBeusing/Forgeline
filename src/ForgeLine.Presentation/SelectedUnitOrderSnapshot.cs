@@ -9,7 +9,7 @@ namespace ForgeLine.Presentation;
 
 public enum SelectedUnitOrderKind : byte
 {
-    Idle, Move, Attack, AttackMove, Retreat, Hold, Cargo, Resupply, Patrol, SuppressArea
+    Idle, Move, Attack, AttackMove, Retreat, Hold, Cargo, Resupply, Patrol, SuppressArea, Protect
 }
 
 public readonly record struct SelectedUnitOrderView(
@@ -105,7 +105,12 @@ internal static class SelectedUnitOrderSnapshotFactory
                 (control.Category & (ControllableEntityCategory.Unit | ControllableEntityCategory.Logistics)) == 0 ||
                 !entities.TryGetComponent(id, out WorldTransform world))
                 continue;
-            views.Add(WithQueue(Resolve(context, extraction, id, world.Position), context, extraction));
+            SelectedUnitOrderView view = WithQueue(Resolve(context, extraction, id, world.Position), context, extraction);
+            string drone = DroneView.StatusOf(entities, id, context.Tick);
+            if (drone.Length == 0) drone = StrikeSnapshot.StatusOf(entities, id);
+            string jamming = JammingSnapshot.StatusOf(entities, id, context.Tick);
+            if (jamming.Length != 0) drone = drone.Length == 0 ? jamming : drone + " / " + jamming;
+            views.Add(drone.Length == 0 ? view : view with { Status = view.Status + " / " + drone });
         }
 
         return new SelectedUnitOrderSnapshot(
@@ -215,7 +220,7 @@ internal static class SelectedUnitOrderSnapshotFactory
             CombatOrderStatus phase = entities.TryGetComponent(id, out TacticalCombatState liveCombat)
                 ? liveCombat.Status : CombatOrderStatus.Pending;
             if (phase is CombatOrderStatus.Complete or CombatOrderStatus.Cancelled)
-                return View(SelectedUnitOrderKind.Idle, IdleStatus(entities, id));
+                return View(SelectedUnitOrderKind.Idle, IdleStatus(entities, id, context.Tick));
 
             string status = phase switch
             {
@@ -264,6 +269,14 @@ internal static class SelectedUnitOrderSnapshotFactory
             }
         }
 
+        if (entities.TryGetComponent(id, out ProtectOrder protect))
+        {
+            EntityId leader = protect.Company.FirstOrDefault(entities.IsAlive);
+            return entities.TryGetComponent(leader, out WorldTransform protectedPlace)
+                ? View(SelectedUnitOrderKind.Protect, "PROTECT", protectedPlace.Position, true, leader)
+                : View(SelectedUnitOrderKind.Protect, "PROTECT");
+        }
+
         if (entities.TryGetComponent(id, out MovementGroupMember member) &&
             entities.IsAlive(member.Group) &&
             entities.TryGetComponent(member.Group, out MovementGroupOrder groupOrder) &&
@@ -280,6 +293,14 @@ internal static class SelectedUnitOrderSnapshotFactory
             blocked.Status == MovementGroupStatus.Failed)
             return View(SelectedUnitOrderKind.Move, "MOVE — ROUTE BLOCKED", blockedOrder.Destination, true);
 
+        if (entities.TryGetComponent(id, out DroneLink link) && link.Phase == DronePhase.Working && link.Order != DroneOrderKind.None)
+            return link.Order switch
+            {
+                DroneOrderKind.Follow => View(SelectedUnitOrderKind.Protect, "FOLLOW", link.Place, true, link.Target),
+                DroneOrderKind.Circle => View(SelectedUnitOrderKind.Patrol, "CIRCLE", link.Place, true),
+                _ => View(SelectedUnitOrderKind.Move, "WATCH", link.Place, true)
+            };
+
         MovementOrder movement;
         if (entities.TryGetComponent(id, out NavigationPendingPath pending))
             movement = pending.OriginalOrder;
@@ -290,7 +311,7 @@ internal static class SelectedUnitOrderSnapshotFactory
                 failure.OriginalOrder.WorldTarget,
                 failure.OriginalOrder.Kind == MovementOrderKind.Strategic);
         else if (!entities.TryGetComponent(id, out movement))
-            return View(SelectedUnitOrderKind.Idle, IdleStatus(entities, id));
+            return View(SelectedUnitOrderKind.Idle, IdleStatus(entities, id, context.Tick));
 
         if (movement.Kind != MovementOrderKind.Strategic)
             return View(SelectedUnitOrderKind.Idle, "IDLE");
@@ -300,9 +321,10 @@ internal static class SelectedUnitOrderSnapshotFactory
     }
 
     // Says why a squad is not where the player left it, and that it will not move by itself.
-    private static string IdleStatus(EntityRegistry entities, EntityId id) =>
+    private static string IdleStatus(EntityRegistry entities, EntityId id, SimulationTick now) =>
         entities.HasComponent<StayInPlace>(id) ? "IDLE — HOLDS EXACT POSITION"
         : entities.TryGetComponent(id, out CoverReaction cover) && cover.Status == CoverReactionStatus.InCover ? "IDLE — TOOK COVER"
+        : entities.TryGetComponent(id, out ObservationPost post) && post.IsReady(now) ? "OBSERVING"
         : "IDLE";
 
     private static string Summary(List<SelectedUnitOrderView> orders)

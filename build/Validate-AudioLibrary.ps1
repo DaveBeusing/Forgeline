@@ -4,7 +4,7 @@ Set-StrictMode -Version Latest
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $audioRoot = [IO.Path]::GetFullPath((Join-Path $repositoryRoot 'assets/source/audio'))
 $library = Get-Content (Join-Path $audioRoot 'library.json') -Raw | ConvertFrom-Json
-if ($library.schema_version -ne 1 -or $library.runtime_manifest_supported_by_master -ne $false -or $library.assets.Count -ne 60) {
+if ($library.schema_version -ne 1 -or $library.runtime_manifest_supported_by_master -ne $false -or $library.assets.Count -ne 61) {
     throw 'Unexpected industrial audio authoring manifest contract.'
 }
 $ids = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -39,5 +39,5 @@ foreach ($asset in $library.assets) {
     } elseif ($null -ne $asset.loop_start_frame -or $null -ne $asset.loop_end_frame_exclusive) { throw 'One-shot has loop metadata.' }
     $pcmTotal += $pcmBytes
 }
-if ($loopCount -ne 15 -or $pcmTotal -ne 20852160) { throw 'Industrial audio content totals changed without qualification.' }
+if ($loopCount -ne 16 -or $pcmTotal -ne 21236160) { throw 'Industrial audio content totals changed without qualification.' }
 Write-Output "Industrial audio source library: $($ids.Count) unique clips; $loopCount loops; $pcmTotal PCM bytes; hashes and format passed. Gameplay binding remains separate."

@@ -1,0 +1,103 @@
+{
+  "id": "unit.directorate.attack_drone",
+  "type": "mesh",
+  "source": "../sources/combat_support/attack_drone/lod0.gltf",
+  "materialReferences": [
+    "material.directorate.unit.attack_drone"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.attack_drone.lod1",
+      "maxDistance": 90
+    },
+    {
+      "level": 2,
+      "assetId": "unit.directorate.attack_drone.lod2",
+      "maxDistance": 240
+    }
+  ],
+  "collisionRequired": true,
+  "collisionReference": "unit.directorate.attack_drone.collision",
+  "mechanicalParts": [
+    {
+      "name": "body",
+      "firstIndex": 0,
+      "indexCount": 2268,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "rotor_0",
+      "firstIndex": 2268,
+      "indexCount": 324,
+      "parent": 0,
+      "motion": "fan",
+      "socket": "motion_rotor_0",
+      "rate": 19,
+      "travel": 0
+    },
+    {
+      "name": "rotor_1",
+      "firstIndex": 2592,
+      "indexCount": 324,
+      "parent": 0,
+      "motion": "fan",
+      "socket": "motion_rotor_1",
+      "rate": -19,
+      "travel": 0
+    },
+    {
+      "name": "rotor_2",
+      "firstIndex": 2916,
+      "indexCount": 324,
+      "parent": 0,
+      "motion": "fan",
+      "socket": "motion_rotor_2",
+      "rate": -19,
+      "travel": 0
+    },
+    {
+      "name": "rotor_3",
+      "firstIndex": 3240,
+      "indexCount": 324,
+      "parent": 0,
+      "motion": "fan",
+      "socket": "motion_rotor_3",
+      "rate": 19,
+      "travel": 0
+    }
+  ],
+  "sockets": [
+    {
+      "name": "sensor_origin",
+      "x": 0.0,
+      "y": -0.13,
+      "z": 0.22
+    },
+    {
+      "name": "motion_rotor_0",
+      "x": -0.24,
+      "y": -0.010000000000000009,
+      "z": -0.24
+    },
+    {
+      "name": "motion_rotor_1",
+      "x": -0.24,
+      "y": -0.010000000000000009,
+      "z": 0.24
+    },
+    {
+      "name": "motion_rotor_2",
+      "x": 0.24,
+      "y": -0.010000000000000009,
+      "z": -0.24
+    },
+    {
+      "name": "motion_rotor_3",
+      "x": 0.24,
+      "y": -0.010000000000000009,
+      "z": 0.24
+    }
+  ]
+}

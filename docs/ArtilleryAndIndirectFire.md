@@ -252,7 +252,7 @@ This is the V1 indirect-fire travel model. It is deterministic-friendly and give
 
 Dispersion is applied once when a shell is spawned.
 
-The offset uses the simulation-owned deterministic random source and a uniform-disc distribution inside the configured dispersion radius. A weapon with an `ObservedDispersionRadiusMeters` uses that radius if the own side sees the target place at the moment of the shot. While the player aims, a circle shows the radius that applies, with its size, such as `Spread 6 m`.
+The offset uses the simulation-owned deterministic random source and a uniform-disc distribution inside the configured dispersion radius. A weapon with an `ObservedDispersionRadiusMeters` uses that radius if the own side sees the target place at the moment of the shot. A [recon team](CombatOrdersAndReadiness.md#recon-team) that marks an enemy within 40 m of the target place halves the radius. While the player aims, a circle shows the radius that applies, with its size, such as `Spread 6 m`.
 
 Beside the pointer a panel names the grid square, the guns in range, the rounds, the spread, the time of flight and how many own units and buildings are in the danger area. The danger area is the larger spread plus the area radius, because the sight on the place can get lost before a round is fired, and it counts everybody whom the area damage would hurt. The warning also appears when no gun reaches the place and when the HUD is hidden. Smoke hurts nobody and gets no warning. `FireMissionPlan` holds the numbers, for the battlefield and the small map alike.
 

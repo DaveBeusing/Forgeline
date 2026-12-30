@@ -9,7 +9,9 @@ public enum OrderSign : byte
     Attack, AttackMove, Move, Stop, Hold, Retreat, FireMission, CeaseFire, Recover, Repair, HoldFire, ReturnFire, FireAtWill, Suppress, Cover, Exact,
     Smoke, SmokeRetreat, SmokeRounds, SmokeAuto, SmokeOrder, AdvanceFast, AdvanceBalanced, AdvanceCareful, Board, Unload, UnloadSmoke, Reinforce,
     Combat, Build, Process, Units, Transport, Supply, Technology,
-    Back, Next, Previous, Close, Remove, Settings, More, Less, Priority, Repeat, Automatic, Limits, Apply, Pause, Resume, List, Split, Select, Formation, Lock, Time
+    Back, Next, Previous, Close, Remove, Settings, More, Less, Priority, Repeat, Automatic, Limits, Apply, Pause, Resume, List, Split, Select, Formation, Lock, Time,
+    Protect, AirOnly, HoldForAir, CrewsFirst, SpecialistsFirst, NearestFirst, BringTo,
+    Drone, DroneCircle, DroneBack, FlyLow, FlyHigh, Jam, JamOff
 }
 
 internal static class OrderSigns
@@ -40,7 +42,10 @@ internal static class OrderSigns
         6 => OrderSign.CeaseFire, 7 => OrderSign.Recover, 8 => OrderSign.HoldFire, 9 => OrderSign.ReturnFire, 10 => OrderSign.FireAtWill, 11 => OrderSign.Suppress,
         12 => OrderSign.Cover, 13 => OrderSign.Exact, 14 => OrderSign.Smoke, 15 => OrderSign.SmokeRetreat, 16 => OrderSign.SmokeRounds,
         17 => OrderSign.AdvanceFast, 18 => OrderSign.AdvanceBalanced, 19 => OrderSign.AdvanceCareful, 20 => OrderSign.SmokeAuto, 21 => OrderSign.SmokeOrder,
-        22 => OrderSign.Board, 23 => OrderSign.Unload, 24 => OrderSign.UnloadSmoke, 25 => OrderSign.Reinforce, _ => OrderSign.None
+        22 => OrderSign.Board, 23 => OrderSign.Unload, 24 => OrderSign.UnloadSmoke, 25 => OrderSign.Reinforce,
+        26 => OrderSign.Protect, 27 => OrderSign.AirOnly, 28 => OrderSign.HoldForAir, 29 => OrderSign.CrewsFirst, 30 => OrderSign.SpecialistsFirst,
+        31 => OrderSign.NearestFirst, 32 => OrderSign.BringTo, 33 => OrderSign.Drone, 34 => OrderSign.DroneCircle, 35 => OrderSign.DroneBack,
+        36 => OrderSign.FlyLow, 37 => OrderSign.FlyHigh, 38 => OrderSign.Jam, 39 => OrderSign.JamOff, _ => OrderSign.None
     };
 
     /// <summary>The sign of a menu entry, or none if the entry has a picture of its own, such as a building or a unit.</summary>

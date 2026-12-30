@@ -86,6 +86,8 @@ public readonly record struct FrontendSurfaceView(
     public int TotalDetailRows { get; init; }
     public int DetailRowOffset { get; init; }
     public bool PauseContext { get; init; }
+    /// <summary>The picture of a map beside the rows. Null leaves the place empty.</summary>
+    public MapPreviewView? MapPreview { get; init; }
     public bool IsError { get; init; }
     public FrontendLoadingVisualState LoadingState { get; init; } = FrontendLoadingVisualState.Running;
     public bool LoadingIsError => IsError || LoadingState is

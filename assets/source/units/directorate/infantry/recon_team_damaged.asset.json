@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.recon_team.damaged",
+  "type": "mesh",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "source": "../authoring/infantry/recon_team_damaged.glb"
+}

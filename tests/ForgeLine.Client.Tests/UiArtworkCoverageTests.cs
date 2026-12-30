@@ -71,7 +71,7 @@ public sealed class UiArtworkCoverageTests
             .Where(e => e.TryGetProperty("domain", out JsonElement domain) && domain.GetString() == kind)
             .Select(static e => e.GetProperty("member").GetString()!)];
         string[] waitingUnits = Waiting(nameof(UnitId));
-        Assert.Equal(["10", "11", "12", "8", "9"], waitingUnits);
+        Assert.Equal(["10", "11", "12", "20", "21", "22", "23", "24", "25", "26", "27", "40", "41", "42", "43", "8", "9"], waitingUnits);
         Assert.DoesNotContain(portraits, p => p.GetProperty("gameplayKind").GetString() == "unit" &&
             waitingUnits.Contains(p.GetProperty("gameplayId").GetUInt32().ToString(System.Globalization.CultureInfo.InvariantCulture)));
         foreach (UnitDefinition unit in DirectorateContent.CreateUnitCatalog().Definitions.Where(u =>

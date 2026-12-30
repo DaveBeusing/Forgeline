@@ -31,7 +31,7 @@ public sealed class CrewDisplayTests
             Assert.True(MapSymbolCatalog.IsSymbol(display.Symbol), display.Title);
             Assert.NotNull(display.Detail);
             Assert.InRange(display.Fields.Count, 4, CrewDisplay.MaximumFields);
-            bool foot = UnitIds.IsInfantry(type.Unit);
+            bool foot = UnitRoles.IsInfantry(type.Unit);
             Assert.Equal(!foot, UnitPlans.TryGet(type.Unit, out UnitPlans.Plan plan));
             Assert.Equal(foot, display.Detail.Soldiers is not null);
             if (!foot) Assert.Equal(type.TurretMeshAssetId is not null, plan.Turret is not null);
@@ -121,6 +121,27 @@ public sealed class CrewDisplayTests
         // The enemy stands in the direction of +X, which is on the left of a vehicle that looks to +Z.
         float direction = detail.TurretYaw * 180 / MathF.PI;
         Assert.InRange(Math.Abs(((180 - detail.Heading) + direction - 90 + 540) % 360 - 180), 0, 8);
+    });
+
+    [Fact]
+    public void DronesTheirTeamsAndJammersShowWhatTheyDo() => In("en", () =>
+    {
+        using var scene = new FireStatusTests.Scene();
+        EntityRegistry entities = scene.Match.Simulation.Entities;
+        CrewDisplay team = Select(scene, scene.Unit(UnitIds.ReconTeam, Blue, new(-45, 0, 0)));
+        Assert.Contains(team.Fields, static field => field is { Caption: "Drones", Value: "1 / 1" });
+        CrewDisplay strikes = Select(scene, scene.Unit(UnitIds.DroneTeam, Blue, new(-45, 0, 10)));
+        Assert.Contains(strikes.Fields, static field => field.Caption == "Drones");
+
+        EntityId vehicle = scene.Unit(UnitIds.JammingVehicle, Blue, new(-45, 0, 20));
+        CrewDisplay off = Select(scene, vehicle);
+        Assert.Equal("Jammer off", off.Status);
+        Assert.Contains(off.Fields, static field => field.Caption == "Jamming range");
+        entities.SetComponent(vehicle, entities.GetComponent<Jammer>(vehicle) with { Wanted = true, Status = JammerStatus.Active });
+        Assert.Matches("^Jammer (on|starts)", Select(scene, vehicle).Status);
+
+        EntityId drone = scene.Unit(UnitIds.AttackDrone, Blue, new(-45, 0, 30));
+        Assert.Contains(Select(scene, drone).Fields, static field => field is { Caption: "Speed", Value: "94 km/h" });
     });
 
     [Fact]

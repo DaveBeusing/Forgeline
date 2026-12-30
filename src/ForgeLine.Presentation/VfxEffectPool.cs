@@ -87,7 +87,7 @@ public sealed class VfxEffectPool
     public bool TrySpawn(
         VfxEffectKind kind,
         in RenderTransform transform,
-        SimulationTick tick, Vector3? visibilityStart = null, Vector3? visibilityEnd = null, Vector3 sourceVelocity = default)
+        SimulationTick tick, Vector3? visibilityStart = null, Vector3? visibilityEnd = null, Vector3 sourceVelocity = default, bool isKnown = false)
     {
         VfxPresentationDefinition definition =
             VfxPresentationCatalog.Get(
@@ -121,7 +121,7 @@ public sealed class VfxEffectPool
                 transform,
                 tick,
                 new SimulationTick(
-                    expiresAt)) { VisibilityStart = visibilityStart, VisibilityEnd = visibilityEnd, SourceVelocity = sourceVelocity };
+                    expiresAt)) { VisibilityStart = visibilityStart, VisibilityEnd = visibilityEnd, SourceVelocity = sourceVelocity, IsKnown = isKnown };
 
         _activeCount++;
         _totalSpawned++;
@@ -204,4 +204,7 @@ public readonly record struct VfxPooledEffect(
     public Vector3? VisibilityStart { get; init; }
     public Vector3? VisibilityEnd { get; init; }
     public Vector3 SourceVelocity { get; init; }
+
+    /// <summary>Own shells stay in view when they burst beyond the ground in sight.</summary>
+    public bool IsKnown { get; init; }
 }

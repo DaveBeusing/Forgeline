@@ -1,26 +1,46 @@
 {
   "schemaVersion": 1,
-  "packing": "ordinal ID shelves, icons and map symbols by size; group isolation; 1024 square RGBA; two-pixel extrusion; mipless",
+  "packing": "shelves by height, then ordinal ID; group isolation; 1024 square RGBA; two-pixel extrusion; mipless",
   "sources": [
+    {
+      "id": "ui.skin.directorate.panel.dialog",
+      "source": "panel_dialog.png",
+      "sha256": "069c37a51f17ba7d3fca23cb4a5684f38f89deccaf7c9d8006d750e8cdc302f2"
+    },
+    {
+      "id": "ui.skin.directorate.panel.minimap",
+      "source": "panel_minimap.png",
+      "sha256": "7af6e2f26d641a0ec060e182179bca3c393ae3b3430200b9fa2d6d94087b0916"
+    },
+    {
+      "id": "ui.skin.directorate.panel.portrait",
+      "source": "panel_portrait.png",
+      "sha256": "7af6e2f26d641a0ec060e182179bca3c393ae3b3430200b9fa2d6d94087b0916"
+    },
+    {
+      "id": "ui.skin.directorate.panel.primary",
+      "source": "panel_primary.png",
+      "sha256": "069c37a51f17ba7d3fca23cb4a5684f38f89deccaf7c9d8006d750e8cdc302f2"
+    },
+    {
+      "id": "ui.skin.directorate.panel.compact",
+      "source": "panel_compact.png",
+      "sha256": "ae814d70f23c8a3473beaec8ef9af46c5c143d8c40765ff9405b662aaf548472"
+    },
+    {
+      "id": "ui.skin.directorate.panel.raised",
+      "source": "panel_raised.png",
+      "sha256": "65de063f8d94d11bb42679ce140e9a4ef29052bd220ed40fc9ddd09ece3cebbf"
+    },
+    {
+      "id": "ui.skin.directorate.panel.tooltip",
+      "source": "panel_tooltip.png",
+      "sha256": "65de063f8d94d11bb42679ce140e9a4ef29052bd220ed40fc9ddd09ece3cebbf"
+    },
     {
       "id": "ui.skin.directorate.control.button",
       "source": "control_button.png",
       "sha256": "3ecb6db07c86a4412e46e1487e70cb107275378d7976bab380b0c651f35b5102"
-    },
-    {
-      "id": "ui.skin.directorate.control.button_compact",
-      "source": "control_button_compact.png",
-      "sha256": "c95f237c4771abe4be10cd0990e627f022060f849fb70629236d14fc949941ef"
-    },
-    {
-      "id": "ui.skin.directorate.control.checkbox",
-      "source": "control_checkbox.png",
-      "sha256": "aef7ad0d42c5ba009610c1f1da7db154b21b6973a64544c5481829e5570639c8"
-    },
-    {
-      "id": "ui.skin.directorate.control.checkmark",
-      "source": "control_checkmark.png",
-      "sha256": "c4d62d0199f0db863aacfe46d7fcf62a0694164adffbfbd1c93468528a38ab5c"
     },
     {
       "id": "ui.skin.directorate.control.dropdown",
@@ -31,56 +51,6 @@
       "id": "ui.skin.directorate.control.input",
       "source": "control_input.png",
       "sha256": "d82eb593acb57524f4acbfd9042955f3fd23a8dce0434b486a7e0ff2fc28f261"
-    },
-    {
-      "id": "ui.skin.directorate.control.row",
-      "source": "control_row.png",
-      "sha256": "716c5a1018466ba00fee94cc1ffcd357a80ccb58639d2ff1c07446a86576c98a"
-    },
-    {
-      "id": "ui.skin.directorate.control.row_compact",
-      "source": "control_row_compact.png",
-      "sha256": "08ebe04e26f0ed4bc12c6ad0d2df549e98bc39d945e30214ba0eb73479459c29"
-    },
-    {
-      "id": "ui.skin.directorate.control.scrollbar_thumb",
-      "source": "control_scrollbar_thumb.png",
-      "sha256": "892488237f156f6f19c39bd9ccf03aea09c532ab592ade92929f8baa783cac4f"
-    },
-    {
-      "id": "ui.skin.directorate.control.scrollbar_track",
-      "source": "control_scrollbar_track.png",
-      "sha256": "24f46f0730bd68d06e3bfaa10494b2ca9e440d73b00bb6ecb00c91547e311726"
-    },
-    {
-      "id": "ui.skin.directorate.control.separator",
-      "source": "control_separator.png",
-      "sha256": "eb261a9e4df0781d3d932323d2b4226de27cc7319d46445c3ef08098cca6312b"
-    },
-    {
-      "id": "ui.skin.directorate.control.slider_thumb",
-      "source": "control_slider_thumb.png",
-      "sha256": "8b574605a83b6c25009cfbb9bb2050b6bd9263287608da42807bbc7babeb8dab"
-    },
-    {
-      "id": "ui.skin.directorate.control.slider_track",
-      "source": "control_slider_track.png",
-      "sha256": "7051988dbe0e205b5e3e2d0bdc9d206642531eea92ec3653536f4490913184bf"
-    },
-    {
-      "id": "ui.skin.directorate.control.tab",
-      "source": "control_tab.png",
-      "sha256": "e314fff6ac216aaf54185248d1772f2be8eb2baad629c8320f86e71f9e7b4cb2"
-    },
-    {
-      "id": "ui.skin.directorate.control.toggle_thumb",
-      "source": "control_toggle_thumb.png",
-      "sha256": "14a2ccbb785225607c0fe32c8bc2ca1a86bee196a48ae37c4463bb8c998d2a8c"
-    },
-    {
-      "id": "ui.skin.directorate.control.toggle_track",
-      "source": "control_toggle_track.png",
-      "sha256": "751cbf0dabd616147076d148a1e5a53a4f91b008bfb9400d471b6c00cda64382"
     },
     {
       "id": "ui.skin.directorate.overlay.accepted",
@@ -133,39 +103,9 @@
       "sha256": "62e30eb45d6884d98c376e3327b240836a9e7c266b99ae46b4afe3e9bfb09c46"
     },
     {
-      "id": "ui.skin.directorate.panel.compact",
-      "source": "panel_compact.png",
-      "sha256": "ae814d70f23c8a3473beaec8ef9af46c5c143d8c40765ff9405b662aaf548472"
-    },
-    {
-      "id": "ui.skin.directorate.panel.dialog",
-      "source": "panel_dialog.png",
-      "sha256": "069c37a51f17ba7d3fca23cb4a5684f38f89deccaf7c9d8006d750e8cdc302f2"
-    },
-    {
       "id": "ui.skin.directorate.panel.inset",
       "source": "panel_inset.png",
       "sha256": "775e3045f895f1dd1e453af47f7416e635d7800e09d5b7fd312f72ec51e9c523"
-    },
-    {
-      "id": "ui.skin.directorate.panel.minimap",
-      "source": "panel_minimap.png",
-      "sha256": "7af6e2f26d641a0ec060e182179bca3c393ae3b3430200b9fa2d6d94087b0916"
-    },
-    {
-      "id": "ui.skin.directorate.panel.portrait",
-      "source": "panel_portrait.png",
-      "sha256": "7af6e2f26d641a0ec060e182179bca3c393ae3b3430200b9fa2d6d94087b0916"
-    },
-    {
-      "id": "ui.skin.directorate.panel.primary",
-      "source": "panel_primary.png",
-      "sha256": "069c37a51f17ba7d3fca23cb4a5684f38f89deccaf7c9d8006d750e8cdc302f2"
-    },
-    {
-      "id": "ui.skin.directorate.panel.raised",
-      "source": "panel_raised.png",
-      "sha256": "65de063f8d94d11bb42679ce140e9a4ef29052bd220ed40fc9ddd09ece3cebbf"
     },
     {
       "id": "ui.skin.directorate.panel.resource",
@@ -173,19 +113,24 @@
       "sha256": "2e46f401eda278890f8073497bf9d1d28697c5bee5acae88990c7475fafff60a"
     },
     {
-      "id": "ui.skin.directorate.panel.tooltip",
-      "source": "panel_tooltip.png",
-      "sha256": "65de063f8d94d11bb42679ce140e9a4ef29052bd220ed40fc9ddd09ece3cebbf"
+      "id": "ui.skin.directorate.control.row",
+      "source": "control_row.png",
+      "sha256": "716c5a1018466ba00fee94cc1ffcd357a80ccb58639d2ff1c07446a86576c98a"
     },
     {
-      "id": "ui.skin.directorate.progress.progress_fill",
-      "source": "progress_progress_fill.png",
-      "sha256": "24e1a2d16dd0187d0791b5d135ff28cbb946e1c51c2f6de1470c536c00fa8fd2"
+      "id": "ui.skin.directorate.control.scrollbar_thumb",
+      "source": "control_scrollbar_thumb.png",
+      "sha256": "892488237f156f6f19c39bd9ccf03aea09c532ab592ade92929f8baa783cac4f"
     },
     {
-      "id": "ui.skin.directorate.progress.progress_track",
-      "source": "progress_progress_track.png",
-      "sha256": "7051988dbe0e205b5e3e2d0bdc9d206642531eea92ec3653536f4490913184bf"
+      "id": "ui.skin.directorate.control.scrollbar_track",
+      "source": "control_scrollbar_track.png",
+      "sha256": "24f46f0730bd68d06e3bfaa10494b2ca9e440d73b00bb6ecb00c91547e311726"
+    },
+    {
+      "id": "ui.skin.directorate.control.tab",
+      "source": "control_tab.png",
+      "sha256": "e314fff6ac216aaf54185248d1772f2be8eb2baad629c8320f86e71f9e7b4cb2"
     },
     {
       "id": "ui.symbol.directorate.frame_enemy.p64",
@@ -263,6 +208,16 @@
       "sha256": "1078ccaa5fab7acc0a76abfd80a360d0846487b3c56afd9c3aa287b272246d21"
     },
     {
+      "id": "ui.symbol.directorate.sign_assault.p64",
+      "source": "symbols/sign_assault_64.png",
+      "sha256": "2977f527da9fadbaa1138e61b0dd47aeaa526e6adedbd3e410f07c6e9a38ada5"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_attack_drone.p64",
+      "source": "symbols/sign_attack_drone_64.png",
+      "sha256": "ef57cc43f797ff48880f18ba119b896cbb1d7e8eb2324553c8b1d68bf806ed57"
+    },
+    {
       "id": "ui.symbol.directorate.sign_barbed_wire.p64",
       "source": "symbols/sign_barbed_wire_64.png",
       "sha256": "c1d6b01f81fc6476fe963623a0f243cef314612a32e8d0d0a21af7f52b2cef50"
@@ -286,6 +241,11 @@
       "id": "ui.symbol.directorate.sign_drone.p64",
       "source": "symbols/sign_drone_64.png",
       "sha256": "50fee8a0b0a2b45c982dc3b09c34cb6a06c9a861448ef7f2b5fd63a9633f732a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone_team.p64",
+      "source": "symbols/sign_drone_team_64.png",
+      "sha256": "2813d6d66e86646f3339e676aa93eb26db1db6b03eee86b894b1e50fce5aa200"
     },
     {
       "id": "ui.symbol.directorate.sign_electronics.p64",
@@ -333,6 +293,11 @@
       "sha256": "ba904585877160a70395683d84d5089bca8a635ba8d677373d2177ea006efa9c"
     },
     {
+      "id": "ui.symbol.directorate.sign_jamming.p64",
+      "source": "symbols/sign_jamming_64.png",
+      "sha256": "9a157de7d00a06fda58bbc76d96ed19e789be4ad6d33c431527c9fa27182a482"
+    },
+    {
       "id": "ui.symbol.directorate.sign_light_armor.p64",
       "source": "symbols/sign_light_armor_64.png",
       "sha256": "6e3294c59ca32cdef1e5bef376a0a48e4591f3d21b11b19b57863d344b58dbd3"
@@ -363,9 +328,24 @@
       "sha256": "a60e670ac8b09ee394089810dc5cf6dfe2f5372709808a0539a7b762dde1149c"
     },
     {
+      "id": "ui.symbol.directorate.sign_missile_carrier.p64",
+      "source": "symbols/sign_missile_carrier_64.png",
+      "sha256": "f608a1159814843b6182f3427dd74ca5edc9c2b1cbc8f4938653aa8c91afef5a"
+    },
+    {
       "id": "ui.symbol.directorate.sign_mortar.p64",
       "source": "symbols/sign_mortar_64.png",
       "sha256": "4e75a2cb18af40e73f1f8602f64fb162f33898861404ca58204a0c295b8c7b7f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_observer.p64",
+      "source": "symbols/sign_observer_64.png",
+      "sha256": "21aaba9e675660dd429d0f2e3780afaeb476d2f8d203d10e615cd111e1f722bb"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_patrol_vehicle.p64",
+      "source": "symbols/sign_patrol_vehicle_64.png",
+      "sha256": "ba1c00a73a450fbe1a72945c80644ab753e91dca7f1050066197800019a7a33a"
     },
     {
       "id": "ui.symbol.directorate.sign_power.p64",
@@ -413,6 +393,16 @@
       "sha256": "e1fbec98401becc4760be2ff685cfea1dffddb722631becf8d572f4899a0a42a"
     },
     {
+      "id": "ui.symbol.directorate.sign_troop_carrier.p64",
+      "source": "symbols/sign_troop_carrier_64.png",
+      "sha256": "eed80d2274dc88c59ea5b854cb06d540f4a1cca07dcb784fe8f30d01ee2e0e80"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_truck.p64",
+      "source": "symbols/sign_troop_truck_64.png",
+      "sha256": "86652c1c5ca8d2a0d756634fac23be0b0d526e4b316bbb956831720157daf8ce"
+    },
+    {
       "id": "ui.symbol.directorate.sign_vehicle_production.p64",
       "source": "symbols/sign_vehicle_production_64.png",
       "sha256": "70c63ecaa6fffd6ab470130fd034865e6d57bf09e8f0d8edc3bee54a27d05d86"
@@ -426,6 +416,36 @@
       "id": "ui.symbol.directorate.structure.p64",
       "source": "symbols/structure_64.png",
       "sha256": "9f59c53d38553c43fa0b1c650cc12e59f650a94d4792dd4d8d94bec23b2120de"
+    },
+    {
+      "id": "ui.skin.directorate.control.button_compact",
+      "source": "control_button_compact.png",
+      "sha256": "c95f237c4771abe4be10cd0990e627f022060f849fb70629236d14fc949941ef"
+    },
+    {
+      "id": "ui.skin.directorate.control.slider_thumb",
+      "source": "control_slider_thumb.png",
+      "sha256": "8b574605a83b6c25009cfbb9bb2050b6bd9263287608da42807bbc7babeb8dab"
+    },
+    {
+      "id": "ui.skin.directorate.control.checkbox",
+      "source": "control_checkbox.png",
+      "sha256": "aef7ad0d42c5ba009610c1f1da7db154b21b6973a64544c5481829e5570639c8"
+    },
+    {
+      "id": "ui.skin.directorate.control.checkmark",
+      "source": "control_checkmark.png",
+      "sha256": "c4d62d0199f0db863aacfe46d7fcf62a0694164adffbfbd1c93468528a38ab5c"
+    },
+    {
+      "id": "ui.skin.directorate.control.row_compact",
+      "source": "control_row_compact.png",
+      "sha256": "08ebe04e26f0ed4bc12c6ad0d2df549e98bc39d945e30214ba0eb73479459c29"
+    },
+    {
+      "id": "ui.skin.directorate.control.toggle_track",
+      "source": "control_toggle_track.png",
+      "sha256": "751cbf0dabd616147076d148a1e5a53a4f91b008bfb9400d471b6c00cda64382"
     },
     {
       "id": "ui.symbol.directorate.frame_enemy.p48",
@@ -503,6 +523,16 @@
       "sha256": "1b775290bfbf7189c965224695617f575a386297a94c23990e0beaa24db2eb36"
     },
     {
+      "id": "ui.symbol.directorate.sign_assault.p48",
+      "source": "symbols/sign_assault_48.png",
+      "sha256": "ce3027fc3075b9e4cfabb6ee80f25c390ec694e63b763e782524e6315fc1fce9"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_attack_drone.p48",
+      "source": "symbols/sign_attack_drone_48.png",
+      "sha256": "dc7f59efb8661ea51009b14d2a7869a1908a807af8783a968609ee9c09623f05"
+    },
+    {
       "id": "ui.symbol.directorate.sign_barbed_wire.p48",
       "source": "symbols/sign_barbed_wire_48.png",
       "sha256": "8069adb35e06b49328a37b3824420c381ec5044597de0abe4ed62753ba84231f"
@@ -526,6 +556,11 @@
       "id": "ui.symbol.directorate.sign_drone.p48",
       "source": "symbols/sign_drone_48.png",
       "sha256": "433542aad95c52c22736cc365c08b16f2dd78e08dbef21ffad6f1a5eb935ff3a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone_team.p48",
+      "source": "symbols/sign_drone_team_48.png",
+      "sha256": "6928e24eada8da4eaeaef49dd3a64fba31b259eefb33e72cde527b845e06d2d2"
     },
     {
       "id": "ui.symbol.directorate.sign_electronics.p48",
@@ -573,6 +608,11 @@
       "sha256": "17c8cd71700185a7180d70ce6882407f4c962a529b8d01e72c3742b4a50053ee"
     },
     {
+      "id": "ui.symbol.directorate.sign_jamming.p48",
+      "source": "symbols/sign_jamming_48.png",
+      "sha256": "48bff23683ce6e5ef497d8ce02516bba4a724b8d2d8b56659fe5ad492a6f5db1"
+    },
+    {
       "id": "ui.symbol.directorate.sign_light_armor.p48",
       "source": "symbols/sign_light_armor_48.png",
       "sha256": "53c9b5b56f127f9fc76894fac208c6676df1f8e166aa56738d0ca6b0937187f0"
@@ -603,9 +643,24 @@
       "sha256": "f8b129f314dd53c6217185390c46ccf91492729f7ebf5fcb8062ee9f247bd325"
     },
     {
+      "id": "ui.symbol.directorate.sign_missile_carrier.p48",
+      "source": "symbols/sign_missile_carrier_48.png",
+      "sha256": "bcf37a17cc7b186e8505ebb4ab021c4d68eff44780c3635a05a43c6402dc2970"
+    },
+    {
       "id": "ui.symbol.directorate.sign_mortar.p48",
       "source": "symbols/sign_mortar_48.png",
       "sha256": "df293e6a1f7159b86d2987a893a35668d7c94acdf795924b347a489ff10a26ba"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_observer.p48",
+      "source": "symbols/sign_observer_48.png",
+      "sha256": "48a5b28477a8b64ddfb1b6f83e36c9710d6290476e725bb66e1eef9a154e21d0"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_patrol_vehicle.p48",
+      "source": "symbols/sign_patrol_vehicle_48.png",
+      "sha256": "bfe0bbd6f67ac0e6f11723303aa65b5b5f380d0c9aadd1f0486f98b3bfba71ab"
     },
     {
       "id": "ui.symbol.directorate.sign_power.p48",
@@ -653,6 +708,16 @@
       "sha256": "54d2108cccce80efe05ef8d86a7592b30c7ccc91583879898d914d044715467a"
     },
     {
+      "id": "ui.symbol.directorate.sign_troop_carrier.p48",
+      "source": "symbols/sign_troop_carrier_48.png",
+      "sha256": "39d2f9eb8258083440000b0d70e5962ff8c52fe454118192539dc50237f368e8"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_truck.p48",
+      "source": "symbols/sign_troop_truck_48.png",
+      "sha256": "9d4368df2e77404bbc56d5402ff343152acbcf9451448d3e8edbf160c1b1ac4f"
+    },
+    {
       "id": "ui.symbol.directorate.sign_vehicle_production.p48",
       "source": "symbols/sign_vehicle_production_48.png",
       "sha256": "a9453e6e84b94d36ebf99380962164448facbc47c69a7afdf89d6384bc72dc47"
@@ -666,6 +731,11 @@
       "id": "ui.symbol.directorate.structure.p48",
       "source": "symbols/structure_48.png",
       "sha256": "964e5510baa930c88101ba78c9bb6e58f688a98699a73a28560e9f32cf140a12"
+    },
+    {
+      "id": "ui.skin.directorate.control.toggle_thumb",
+      "source": "control_toggle_thumb.png",
+      "sha256": "14a2ccbb785225607c0fe32c8bc2ca1a86bee196a48ae37c4463bb8c998d2a8c"
     },
     {
       "id": "ui.symbol.directorate.frame_enemy.p32",
@@ -743,6 +813,16 @@
       "sha256": "338f8c8cf6be6e3a193e7da10c2d91ef8351528685b29753535802aef65cb0a7"
     },
     {
+      "id": "ui.symbol.directorate.sign_assault.p32",
+      "source": "symbols/sign_assault_32.png",
+      "sha256": "38ced2e68fe3b0d9f9333be7d53c4e58f33ed7ebb3ed105c9aef70ef456a9c09"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_attack_drone.p32",
+      "source": "symbols/sign_attack_drone_32.png",
+      "sha256": "7e38dd169d539dbf45f6d8a26ebd87fa093524d9eec73bb59a046dc84b314c88"
+    },
+    {
       "id": "ui.symbol.directorate.sign_barbed_wire.p32",
       "source": "symbols/sign_barbed_wire_32.png",
       "sha256": "a08f145c9c06d4fc5421398f93cd2f3a1f4fdf5df9a7c0b897d90f8ec9d125b0"
@@ -766,6 +846,11 @@
       "id": "ui.symbol.directorate.sign_drone.p32",
       "source": "symbols/sign_drone_32.png",
       "sha256": "71686c0dc694e7147eabd3b42e2061065fddbff37cfa40a90adfc975686b162f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone_team.p32",
+      "source": "symbols/sign_drone_team_32.png",
+      "sha256": "55840c21d13b2392dc8958a2a227763a9178d17a2413eba81da2f7dbf5d7ccac"
     },
     {
       "id": "ui.symbol.directorate.sign_electronics.p32",
@@ -813,6 +898,11 @@
       "sha256": "22c62ad2069d1e9cde14d6c593d9ade5abcace28dc0155910959f747d5a1ea3f"
     },
     {
+      "id": "ui.symbol.directorate.sign_jamming.p32",
+      "source": "symbols/sign_jamming_32.png",
+      "sha256": "8c10b0e4505a5f02c32ce8c4d50d8fc79a9bfd33ddff79c5eb6874357420e71a"
+    },
+    {
       "id": "ui.symbol.directorate.sign_light_armor.p32",
       "source": "symbols/sign_light_armor_32.png",
       "sha256": "2f5c36908c98f492a46685d4c183f0fe1fe5bedefade301396ce46e54b146354"
@@ -843,9 +933,24 @@
       "sha256": "1d459611db28b9ec8e74f156d540c9c647fc8254b7fc2bb544aea9e869e205c3"
     },
     {
+      "id": "ui.symbol.directorate.sign_missile_carrier.p32",
+      "source": "symbols/sign_missile_carrier_32.png",
+      "sha256": "6f5de41bf941781d87293d581a067cca609c743d0391f3b79473fddc7e7cb244"
+    },
+    {
       "id": "ui.symbol.directorate.sign_mortar.p32",
       "source": "symbols/sign_mortar_32.png",
       "sha256": "966404c1802b8ecc7f50fbd040425401dc3aa42282f1faca275606e9def7f4e3"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_observer.p32",
+      "source": "symbols/sign_observer_32.png",
+      "sha256": "d2688bb2e61bb8bf56f577e6e90b928b5fe092440fc0a6288108780eb12aae60"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_patrol_vehicle.p32",
+      "source": "symbols/sign_patrol_vehicle_32.png",
+      "sha256": "78dc6093b69179fb256a2182bf62852f5057270beecea5bc60d1012ee45fe467"
     },
     {
       "id": "ui.symbol.directorate.sign_power.p32",
@@ -893,6 +998,16 @@
       "sha256": "adaab60957778bb26adfab35feba05776495390cdf92c9f827a02a23b2f35794"
     },
     {
+      "id": "ui.symbol.directorate.sign_troop_carrier.p32",
+      "source": "symbols/sign_troop_carrier_32.png",
+      "sha256": "494ddcf25eec261b5de8f25bdecab2d3a1e8ea8fd4a0b60f6fb918b7dd2ecfcc"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_truck.p32",
+      "source": "symbols/sign_troop_truck_32.png",
+      "sha256": "85cebff3dcd0f8392834e324d2e9bc6df9fa07f7c03021db1e1e286268af73f3"
+    },
+    {
       "id": "ui.symbol.directorate.sign_vehicle_production.p32",
       "source": "symbols/sign_vehicle_production_32.png",
       "sha256": "610a4606713d52ef96a807c69462d02189173d9e14ac88e2b2d9f9959a03fde3"
@@ -906,6 +1021,16 @@
       "id": "ui.symbol.directorate.structure.p32",
       "source": "symbols/structure_32.png",
       "sha256": "43c801ef38cbcd02e594979d8fe2189f5dc301f052cd583c85b7a5cb41fe4303"
+    },
+    {
+      "id": "ui.skin.directorate.control.slider_track",
+      "source": "control_slider_track.png",
+      "sha256": "7051988dbe0e205b5e3e2d0bdc9d206642531eea92ec3653536f4490913184bf"
+    },
+    {
+      "id": "ui.skin.directorate.progress.progress_track",
+      "source": "progress_progress_track.png",
+      "sha256": "7051988dbe0e205b5e3e2d0bdc9d206642531eea92ec3653536f4490913184bf"
     },
     {
       "id": "ui.symbol.directorate.frame_enemy.p24",
@@ -983,6 +1108,16 @@
       "sha256": "b4662fd24daf2d571107c4b9cb0d9ffb94f8d05d13c1e2fbbd8b39f0cbf46ec4"
     },
     {
+      "id": "ui.symbol.directorate.sign_assault.p24",
+      "source": "symbols/sign_assault_24.png",
+      "sha256": "bd5b3c2919940aff4efe71f1e339a1501290d2faf3cd4b744863c88180d01bdc"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_attack_drone.p24",
+      "source": "symbols/sign_attack_drone_24.png",
+      "sha256": "719b68cec1e7c60592ca9ef4cdcbe1954f5a0442dd832afc05d0a11db01a822a"
+    },
+    {
       "id": "ui.symbol.directorate.sign_barbed_wire.p24",
       "source": "symbols/sign_barbed_wire_24.png",
       "sha256": "a9295c2d5d1a49fc4ecbb96e4836a53121828ffb83e764d7309506028d84dbfd"
@@ -1006,6 +1141,11 @@
       "id": "ui.symbol.directorate.sign_drone.p24",
       "source": "symbols/sign_drone_24.png",
       "sha256": "7b2e32344b2ae1b7f7c5d2376af2fd5886cea8bc34706c23e9308ad4b43dfb5a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone_team.p24",
+      "source": "symbols/sign_drone_team_24.png",
+      "sha256": "1dd9b1fa29827529a4b876d506d663baa7efb8d19de04fd5fa44061fc5c45e0c"
     },
     {
       "id": "ui.symbol.directorate.sign_electronics.p24",
@@ -1053,6 +1193,11 @@
       "sha256": "42dc4116a88f8f181cf797f5d08db7ef4152af3b59f652ff44c649f933e89574"
     },
     {
+      "id": "ui.symbol.directorate.sign_jamming.p24",
+      "source": "symbols/sign_jamming_24.png",
+      "sha256": "81391b6e272751dfdcabe8d43a55af04b0bdddbd64977eea710e3413b26b84ab"
+    },
+    {
       "id": "ui.symbol.directorate.sign_light_armor.p24",
       "source": "symbols/sign_light_armor_24.png",
       "sha256": "95642ddf80bc2f374496ef73a21b897b00071d00ca380b0d6c9bbd6beab500c5"
@@ -1083,9 +1228,24 @@
       "sha256": "56dcd0c5eded8fbf2dc31faa83a700a872166d17067c6c95d4122fedee6dc3ca"
     },
     {
+      "id": "ui.symbol.directorate.sign_missile_carrier.p24",
+      "source": "symbols/sign_missile_carrier_24.png",
+      "sha256": "274dc058f8cb94b0ce2856a556d0f7b998fab1b0b9904a2483589b51e0cf36f1"
+    },
+    {
       "id": "ui.symbol.directorate.sign_mortar.p24",
       "source": "symbols/sign_mortar_24.png",
       "sha256": "bf1c7c06f192799143912a234e896e34ac4c2398bf67a9c8e0fb923b33615403"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_observer.p24",
+      "source": "symbols/sign_observer_24.png",
+      "sha256": "e18c3c32a1ad545bcf0e82905f521464e562d0e82c513bfe7e35ca28bf894b82"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_patrol_vehicle.p24",
+      "source": "symbols/sign_patrol_vehicle_24.png",
+      "sha256": "bac4a62079d05f5787e71da58f5b4befd941954de9662c8a76d67ef387ce1bdd"
     },
     {
       "id": "ui.symbol.directorate.sign_power.p24",
@@ -1133,6 +1293,16 @@
       "sha256": "cda02fba0d5a7978389ec4cd083d1ab2d40f215273324f782bf1c9c11ab30b33"
     },
     {
+      "id": "ui.symbol.directorate.sign_troop_carrier.p24",
+      "source": "symbols/sign_troop_carrier_24.png",
+      "sha256": "f68e2953e32a5a43241dc14849c6770efdb29f8eab1a0c671f768c7e7adce729"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_truck.p24",
+      "source": "symbols/sign_troop_truck_24.png",
+      "sha256": "60c1eed698b4081b76580db45a8e4c8280a5add564839a42a35a1f42deddd128"
+    },
+    {
       "id": "ui.symbol.directorate.sign_vehicle_production.p24",
       "source": "symbols/sign_vehicle_production_24.png",
       "sha256": "266aa6fdcd1132c941394799593df8cc04af8c35444240b0de17a39108ee3e53"
@@ -1146,6 +1316,11 @@
       "id": "ui.symbol.directorate.structure.p24",
       "source": "symbols/structure_24.png",
       "sha256": "ac53ab7a18a74caf3b8232e8d36f228b52bfa1aa3954c5b74fc7aa43df126678"
+    },
+    {
+      "id": "ui.skin.directorate.progress.progress_fill",
+      "source": "progress_progress_fill.png",
+      "sha256": "24e1a2d16dd0187d0791b5d135ff28cbb946e1c51c2f6de1470c536c00fa8fd2"
     },
     {
       "id": "ui.symbol.directorate.frame_enemy.p16",
@@ -1228,6 +1403,16 @@
       "sha256": "f750f12c518f65ba2e3b07e3c7c7e3c2bd4dde92feeacd8defcfd4d078918696"
     },
     {
+      "id": "ui.symbol.directorate.sign_assault.p16",
+      "source": "symbols/sign_assault_16.png",
+      "sha256": "a89bd9fd3bbbcbf3fcf846aba37b729c37dedb9dc07f2e8941cf746c463c90e2"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_attack_drone.p16",
+      "source": "symbols/sign_attack_drone_16.png",
+      "sha256": "c3f786d819b5b363e44971c168866e86f81e2ff614f1ccbf9f3511c0b734ad33"
+    },
+    {
       "id": "ui.symbol.directorate.sign_barbed_wire.p16",
       "source": "symbols/sign_barbed_wire_16.png",
       "sha256": "ec377d1905ac9df9eba42b82780f9e7248e861417398cd0ef1df93b857eb9226"
@@ -1251,6 +1436,11 @@
       "id": "ui.symbol.directorate.sign_drone.p16",
       "source": "symbols/sign_drone_16.png",
       "sha256": "1a6d692bee7e9e09a81918b0c1f49fae7648b583aa1b07a5f8f067cc84f899d2"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone_team.p16",
+      "source": "symbols/sign_drone_team_16.png",
+      "sha256": "99ff40e627db0b79d07c64d0e7ea433ee8c37a8b6d53e4e05bf811b39abdc639"
     },
     {
       "id": "ui.symbol.directorate.sign_electronics.p16",
@@ -1298,6 +1488,11 @@
       "sha256": "5e2e76f7203a7e64d284695fd57958463c8b4ef9d735b3948a01b5121390a651"
     },
     {
+      "id": "ui.symbol.directorate.sign_jamming.p16",
+      "source": "symbols/sign_jamming_16.png",
+      "sha256": "8ca6cff136684dc15b27c2bb11855f937508bc997867ccac0728acbf18594a4d"
+    },
+    {
       "id": "ui.symbol.directorate.sign_light_armor.p16",
       "source": "symbols/sign_light_armor_16.png",
       "sha256": "fd63574d398a565112512d63182ee9896e467b30f95ce6e7e02fbcb36ac062cf"
@@ -1328,9 +1523,24 @@
       "sha256": "969cd69d6d7447362fd93ea0ec91137a5dc8dc8a7e054ef2d58c1aeab0844861"
     },
     {
+      "id": "ui.symbol.directorate.sign_missile_carrier.p16",
+      "source": "symbols/sign_missile_carrier_16.png",
+      "sha256": "dbe723e53ed1441e026292ed36bb165c753ded193be453f60c3c3ef327136322"
+    },
+    {
       "id": "ui.symbol.directorate.sign_mortar.p16",
       "source": "symbols/sign_mortar_16.png",
       "sha256": "61f8b58b6c029d26d99ccd25d8bb8afb7a740590f7e50c068ee2bffa2f56fe47"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_observer.p16",
+      "source": "symbols/sign_observer_16.png",
+      "sha256": "63f18e83d39d1796019ead97a66f28738a0f27cae9900c2eb3d7f481ba5f3d40"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_patrol_vehicle.p16",
+      "source": "symbols/sign_patrol_vehicle_16.png",
+      "sha256": "b042c06ae3dfd9c37c5b24e998c73ad071fd8e151ef7280852fcd7d050f115dd"
     },
     {
       "id": "ui.symbol.directorate.sign_power.p16",
@@ -1378,6 +1588,16 @@
       "sha256": "836ffae771be4772544144bacaf96a2384f5baea0eb6c3635457cc8abaca0556"
     },
     {
+      "id": "ui.symbol.directorate.sign_troop_carrier.p16",
+      "source": "symbols/sign_troop_carrier_16.png",
+      "sha256": "b1b345cc25145522420f753caed28c50f9519421297a99a17d572cf1c5a1b581"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_truck.p16",
+      "source": "symbols/sign_troop_truck_16.png",
+      "sha256": "100661c740842d0879504595b92d76affe228bb3d56bd2d5985b3f3a490f991e"
+    },
+    {
       "id": "ui.symbol.directorate.sign_vehicle_production.p16",
       "source": "symbols/sign_vehicle_production_16.png",
       "sha256": "5bb4cbfeee3cfe9fe4e7d552731bb3840e5ebb62e505f5758a15210e1d4de819"
@@ -1391,6 +1611,11 @@
       "id": "ui.symbol.directorate.structure.p16",
       "source": "symbols/structure_16.png",
       "sha256": "4fc11729a180c59fc3bc09a96381dc237d42459e805f8c2ec72ef49e86da37f3"
+    },
+    {
+      "id": "ui.skin.directorate.control.separator",
+      "source": "control_separator.png",
+      "sha256": "eb261a9e4df0781d3d932323d2b4226de27cc7319d46445c3ef08098cca6312b"
     },
     {
       "id": "ui.artwork.directorate.building_role.command.p64",
@@ -1823,6 +2048,11 @@
       "sha256": "cc496792bf5f7e9a579c5c49e0e4dac16e75f4410621c1d4737cf964b840fa86"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p64",
+      "source": "artwork/unit_role/air_defence_64.png",
+      "sha256": "455837cb0838452659b6770b0b891a6c50d8a17c2a06969489239eadb4d9166a"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.anti_tank.p64",
       "source": "artwork/unit_role/anti_tank_64.png",
       "sha256": "ced8e5edac15bf0be92fe390a9fca4e35121f84d0e0e9bf1352c87f7003faf74"
@@ -1833,9 +2063,24 @@
       "sha256": "cab6dafc65377e0511a014400f316b89b0e3e6508d95b96c9da82ce14770abe9"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p64",
+      "source": "artwork/unit_role/armoured_carrier_64.png",
+      "sha256": "76d9f67a7846747de3fc52b6137599141d5b9b64ced531ced524526a3188236f"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.artillery.p64",
       "source": "artwork/unit_role/artillery_64.png",
       "sha256": "d9396d8b1fbc1643aaa3634ed5c485012e5b92f8fd24b09047d95065edad49ae"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p64",
+      "source": "artwork/unit_role/assault_squad_64.png",
+      "sha256": "0df4aca4f128f0ccbfa264f3a5de8be89498db91afa65347dbaa5ea1fa73d07a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p64",
+      "source": "artwork/unit_role/drone_64.png",
+      "sha256": "8ad950135f9cee3bdc92020ae0e835591ce2e5147b1d9ef92b13e728c1ed15ed"
     },
     {
       "id": "ui.artwork.directorate.unit_role.infantry.p64",
@@ -1848,6 +2093,11 @@
       "sha256": "9a17e499751d2766ef98d8a1e22122da521d41a90a1621c50e60022a8bc0c57e"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.jammer.p64",
+      "source": "artwork/unit_role/jammer_64.png",
+      "sha256": "4141f700ddf806f3b14ded625503c3f6f8a87ee5c99b44bf6c7bb219c2ea89aa"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p64",
       "source": "artwork/unit_role/logistics_64.png",
       "sha256": "b8be035941b12e907746d0aceb82c6007f9e4d7a22f14470b9e2bd1945688809"
@@ -1858,14 +2108,34 @@
       "sha256": "172421df5778af4fd5d70466a89d84cd33f2c116997dcbe9dde3dd0369054216"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.marksman.p64",
+      "source": "artwork/unit_role/marksman_64.png",
+      "sha256": "a86572d98cc74f667f8054a51561984342f1edcc782d019dfbe576caa3714489"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.medic.p64",
       "source": "artwork/unit_role/medic_64.png",
       "sha256": "a11364265d7d9121335e79ef28fe50c1bd1a0a3cf78efcc5477f97630e361f8d"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p64",
+      "source": "artwork/unit_role/missile_carrier_64.png",
+      "sha256": "79d51c9049803ddcf828c7bc4cdfff702114a563d9fe2b39e076f7281dae59b1"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.mortar.p64",
       "source": "artwork/unit_role/mortar_64.png",
       "sha256": "1872048e89a410a1efd5afe7f3d83016028ae5223bbb63b608191046074100f6"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p64",
+      "source": "artwork/unit_role/observer_64.png",
+      "sha256": "e01f630fe79df12c8a8caf1cef8d1cefd4cc130cf555dfc0d84fca9d6d5e97d9"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p64",
+      "source": "artwork/unit_role/patrol_vehicle_64.png",
+      "sha256": "dc11268d6e8fe8602886e7a54eaefc80d0f2af9752256f24b98ff01d3e55bb11"
     },
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p64",
@@ -1876,6 +2146,16 @@
       "id": "ui.artwork.directorate.unit_role.repair.p64",
       "source": "artwork/unit_role/repair_64.png",
       "sha256": "74baa743c45d683a3f247fd689f9409212142b7ef24037d79283d0bf1f2943f8"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p64",
+      "source": "artwork/unit_role/strike_drone_64.png",
+      "sha256": "b0f5a4a04bf0cf5a8ccc86e01d01d4264092686b3bcda6aac2d7b0d38dc8ddd7"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p64",
+      "source": "artwork/unit_role/troop_truck_64.png",
+      "sha256": "04c0196e84a4dd2e36c88e1088a622cee220d43e2b81db9014135082eff03cb6"
     },
     {
       "id": "ui.artwork.directorate.utility.audio.p64",
@@ -2568,6 +2848,11 @@
       "sha256": "90c548fc710b9c0230256ce9280e066c89b175b31b29c81989ca48f4e8a1139b"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p48",
+      "source": "artwork/unit_role/air_defence_48.png",
+      "sha256": "49932825bc45f234effb419451d1958115b8a93ef72dd4ba7b72c71dc1b8a071"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.anti_tank.p48",
       "source": "artwork/unit_role/anti_tank_48.png",
       "sha256": "363b339ead4d82752c7d7435486bff7ffaf9a74e11933d4069ec691808dc3700"
@@ -2578,9 +2863,24 @@
       "sha256": "4c3b57eb30ecdd4577bebd48bdfe5443a286e9f715e6da85bfd9a09e058254ac"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p48",
+      "source": "artwork/unit_role/armoured_carrier_48.png",
+      "sha256": "5bfb387034db5fd5187dc5fdf7f289b450dec5d01413f9dd4617c144d5856f07"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.artillery.p48",
       "source": "artwork/unit_role/artillery_48.png",
       "sha256": "eadeb641c16000295953a1b052fc8b12d693a23917fc42cb9b3a9ee0834caea8"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p48",
+      "source": "artwork/unit_role/assault_squad_48.png",
+      "sha256": "a6636a5048d3b01e1e7a243ce06fa63c858441c1ad4e3021e62e6f0dbc925a74"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p48",
+      "source": "artwork/unit_role/drone_48.png",
+      "sha256": "a89bd9afb237473a8af2fd633ea3dfa1c168f357126f2d7b88a081681ad63cb3"
     },
     {
       "id": "ui.artwork.directorate.unit_role.infantry.p48",
@@ -2593,6 +2893,11 @@
       "sha256": "37e595f6658d1636b50f3d21dc7f2f6638baaad31b6059a5ef743895b94a40dc"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.jammer.p48",
+      "source": "artwork/unit_role/jammer_48.png",
+      "sha256": "114f9a5f5c7ff06e26e287c7a72ac3de06e2ec7f3989d1c7008e2919ecc4fd60"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p48",
       "source": "artwork/unit_role/logistics_48.png",
       "sha256": "5a2337207b43fa46d38d3d2e661253fc12d417b096952c643b90d41a72733793"
@@ -2603,14 +2908,34 @@
       "sha256": "774127b01e004d4478b4239959f385b6d8bbe46314e45118ccd1dcf8b924d4a9"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.marksman.p48",
+      "source": "artwork/unit_role/marksman_48.png",
+      "sha256": "76c65e77c8af106ce980353e5ebdc7c573f7039891d02f7c925c1a505d6418a9"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.medic.p48",
       "source": "artwork/unit_role/medic_48.png",
       "sha256": "c3283e9936b8df6d9f6e2b551c1210e7092df745961eb988abb631d9b958b86a"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p48",
+      "source": "artwork/unit_role/missile_carrier_48.png",
+      "sha256": "212a73d8643ec7c07d7effbc86de0be41fdacdc6f98282e02186ca23f464759e"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.mortar.p48",
       "source": "artwork/unit_role/mortar_48.png",
       "sha256": "c39a5e0cb8c8707edfd17768cc828d31569bbcbc4d014a2218ca165a0c0489d4"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p48",
+      "source": "artwork/unit_role/observer_48.png",
+      "sha256": "df34a28d5ba7033cabfc53faf86eb451bee8a06f925431381b845e1a1866d122"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p48",
+      "source": "artwork/unit_role/patrol_vehicle_48.png",
+      "sha256": "f374981303cd484618def8a2c6af62bb20fbd2227c6d5c5ffb7126900191a774"
     },
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p48",
@@ -2621,6 +2946,16 @@
       "id": "ui.artwork.directorate.unit_role.repair.p48",
       "source": "artwork/unit_role/repair_48.png",
       "sha256": "35a52a6366065554f3fa8735867f5e2559b09d320c7aeb8a26c430aee2826173"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p48",
+      "source": "artwork/unit_role/strike_drone_48.png",
+      "sha256": "cc8b6988c66432fe0b0ad77ef798b9fff30f8d70fc13eca7c251d8fff19e532c"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p48",
+      "source": "artwork/unit_role/troop_truck_48.png",
+      "sha256": "1306747e1be1ed84fe5fa0080564630ace24c04e4435a7f6fbeb1ebf99cb6174"
     },
     {
       "id": "ui.artwork.directorate.utility.audio.p48",
@@ -2898,6 +3233,11 @@
       "sha256": "e59dd989759ef60319d946086a5e8a53dc6ddc2aa8ae73123e70665876ae4d7e"
     },
     {
+      "id": "ui.symbol.directorate.order_air_only.p48",
+      "source": "symbols/order_air_only_48.png",
+      "sha256": "bebb3e4a142a7b82dbc038bf1447048af016351a37d9520cf18a7dca9c99e090"
+    },
+    {
       "id": "ui.symbol.directorate.order_apply.p48",
       "source": "symbols/order_apply_48.png",
       "sha256": "23865d566cd96f184e2b749f2cb5e76b9a346cf59ae9fd043ecaa8afb5a32022"
@@ -2928,6 +3268,11 @@
       "sha256": "868e469858afb8e82c0b886a9969a6ede2c745adcc5bc44f2ec619feb97d0c9c"
     },
     {
+      "id": "ui.symbol.directorate.order_bring_to.p48",
+      "source": "symbols/order_bring_to_48.png",
+      "sha256": "6e1a865b9b05268300b59610f607a015c59eb5410ff01654f84ae153ae4e6329"
+    },
+    {
       "id": "ui.symbol.directorate.order_build.p48",
       "source": "symbols/order_build_48.png",
       "sha256": "beca103aff19b426d1bd8f5737dd362b5d15a57cdbcbe76d89e94e6e2518c0ad"
@@ -2953,6 +3298,26 @@
       "sha256": "f88b760b8530068159f89202b02cda008f047323d50b1b22bbf304d38e7cf65e"
     },
     {
+      "id": "ui.symbol.directorate.order_crews_first.p48",
+      "source": "symbols/order_crews_first_48.png",
+      "sha256": "ff9224cd2df860339c408e9db03b7efabcc9cef1c3652db474500878bba342d9"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone.p48",
+      "source": "symbols/order_drone_48.png",
+      "sha256": "9d16241ea0b192d31099a4c904c8878f70b7a1f33d26cd6d885da20b256faa05"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone_back.p48",
+      "source": "symbols/order_drone_back_48.png",
+      "sha256": "4bc237d836a3c85f9a152ae2d4019bf8aa44368044576ed9f557dc049184ba0a"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone_circle.p48",
+      "source": "symbols/order_drone_circle_48.png",
+      "sha256": "b33f98f76cdc38ec97fff96c22bbc9078a390fd2576824f4497d82cc11be125e"
+    },
+    {
       "id": "ui.symbol.directorate.order_exact.p48",
       "source": "symbols/order_exact_48.png",
       "sha256": "d04c6c4fc43cec193741bb584a340913d01e02d5f7fd4f317a7e894c3f843403"
@@ -2968,6 +3333,16 @@
       "sha256": "b9c372aa0419a307c56831260b1db05a779fc1d4cd3e9b5fb0c59be2ca45650e"
     },
     {
+      "id": "ui.symbol.directorate.order_fly_high.p48",
+      "source": "symbols/order_fly_high_48.png",
+      "sha256": "41462cf6dc455236792f2f8bca90e0dec5a57d74076fecf85e6ae799bbc43866"
+    },
+    {
+      "id": "ui.symbol.directorate.order_fly_low.p48",
+      "source": "symbols/order_fly_low_48.png",
+      "sha256": "41b4aeda1ab10d6cc3f6dc123ba98828871f97a1850b74a72d4f9c86f8695eee"
+    },
+    {
       "id": "ui.symbol.directorate.order_formation.p48",
       "source": "symbols/order_formation_48.png",
       "sha256": "61a5b9b2f9c47698bd1f90b9d0cbd28a0ea010ba4778276279dde2e83bdad6ca"
@@ -2981,6 +3356,21 @@
       "id": "ui.symbol.directorate.order_hold_fire.p48",
       "source": "symbols/order_hold_fire_48.png",
       "sha256": "8bc2009783d25fffdf294b5012e0a7e096dc740a482f620943aa059f1799ec56"
+    },
+    {
+      "id": "ui.symbol.directorate.order_hold_for_air.p48",
+      "source": "symbols/order_hold_for_air_48.png",
+      "sha256": "45671260a5da1a3cdec4c9497e80c60dddbc5878e4d688c2bc2210a5553614ba"
+    },
+    {
+      "id": "ui.symbol.directorate.order_jam.p48",
+      "source": "symbols/order_jam_48.png",
+      "sha256": "6742460831c906fb1dec3b2a8676e429cd4cf6f57fa3fafeb54273e2ac7dc007"
+    },
+    {
+      "id": "ui.symbol.directorate.order_jam_off.p48",
+      "source": "symbols/order_jam_off_48.png",
+      "sha256": "74d231f662ce39a67ebfc1a4879f8971ada5079cfdfa64a687414622d16ffa00"
     },
     {
       "id": "ui.symbol.directorate.order_less.p48",
@@ -3013,6 +3403,11 @@
       "sha256": "ccfef48bdfa9ec8fec2f9a918ceaab1decfc9c5141719f154ba3b335fdef0371"
     },
     {
+      "id": "ui.symbol.directorate.order_nearest_first.p48",
+      "source": "symbols/order_nearest_first_48.png",
+      "sha256": "6e12897342778074d603d958df288d534f0f4b85e9d4e5982c3c4f5ce463addf"
+    },
+    {
       "id": "ui.symbol.directorate.order_next.p48",
       "source": "symbols/order_next_48.png",
       "sha256": "1d0632c6141387e9659e3a4fc8a54603c4582c88dfa19791fdd6b557ecc5df9d"
@@ -3036,6 +3431,11 @@
       "id": "ui.symbol.directorate.order_process.p48",
       "source": "symbols/order_process_48.png",
       "sha256": "f30843f9ff8981195ec9c4796bf6fc4d1bdaa96898efbca4065188a24cc4c2ae"
+    },
+    {
+      "id": "ui.symbol.directorate.order_protect.p48",
+      "source": "symbols/order_protect_48.png",
+      "sha256": "e738d34b58f00461816ca2f378ffbe16de79d10e449739af02554d4415522e1a"
     },
     {
       "id": "ui.symbol.directorate.order_recover.p48",
@@ -3111,6 +3511,11 @@
       "id": "ui.symbol.directorate.order_smoke_rounds.p48",
       "source": "symbols/order_smoke_rounds_48.png",
       "sha256": "be18d6f416906adabca26aa46f199374aaac9d4789f5978abb13538e6273b856"
+    },
+    {
+      "id": "ui.symbol.directorate.order_specialists_first.p48",
+      "source": "symbols/order_specialists_first_48.png",
+      "sha256": "2a046b8477fb5a5e6a74d9fd098f1f3d521d496fbb9ac21c7d3f6916c65af10a"
     },
     {
       "id": "ui.symbol.directorate.order_split.p48",
@@ -3593,6 +3998,11 @@
       "sha256": "71e8aa2c30293db1a76e3a89c949a9391ba6f08a9c02d701e4b2099e41eb3ea1"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p32",
+      "source": "artwork/unit_role/air_defence_32.png",
+      "sha256": "236edde85779981513972b5cb9f2eefdbe011c51ebd4f96882ee2ee02c8f23e1"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.anti_tank.p32",
       "source": "artwork/unit_role/anti_tank_32.png",
       "sha256": "912bff9b53aa0d2eea0fe75e2e5f784ca17a0f4b6103595962fef1857563262c"
@@ -3603,9 +4013,24 @@
       "sha256": "2843341fa17b5b5668279b3c82841016c1cd35f2224b9a4242267ab8497ea6d8"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p32",
+      "source": "artwork/unit_role/armoured_carrier_32.png",
+      "sha256": "1cdcd764748f0c9fcfe74809d17f01497d57165626cfdd12f2c6293073541300"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.artillery.p32",
       "source": "artwork/unit_role/artillery_32.png",
       "sha256": "742af1b4085573a2595a25efbca52d34ed6d613241783bdc0e62ee62538cb7eb"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p32",
+      "source": "artwork/unit_role/assault_squad_32.png",
+      "sha256": "0f5b71a2a514f4893159e64fae7019334fb57e0460bcb6126dd29532d4b2a016"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p32",
+      "source": "artwork/unit_role/drone_32.png",
+      "sha256": "2195a690ec7309ee7a2c3953fafea3d0506ff77fa3cf81ec3648468434e8c9e6"
     },
     {
       "id": "ui.artwork.directorate.unit_role.infantry.p32",
@@ -3618,6 +4043,11 @@
       "sha256": "fb16d0abc7a7656d87e3ba2591a028c292f60d22db47ce3d9e0523d1eb48ce11"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.jammer.p32",
+      "source": "artwork/unit_role/jammer_32.png",
+      "sha256": "1596a683a1e688e5c05818a398601055423af59ecead409b653c48d028c44fb8"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p32",
       "source": "artwork/unit_role/logistics_32.png",
       "sha256": "7e0050419256d8f2b3be34d9cbb776de165b1c83fd85a51b63d7e36215d60c55"
@@ -3628,14 +4058,34 @@
       "sha256": "c762e32e40b2c97522eecb2fd655dc8bbc516f3619c1d18610ffd272a3da84f4"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.marksman.p32",
+      "source": "artwork/unit_role/marksman_32.png",
+      "sha256": "4ee3d3cb251a9b0aea4b6ff192d38e26521ded8d27f7ec80fd52e5f45fb0f7b2"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.medic.p32",
       "source": "artwork/unit_role/medic_32.png",
       "sha256": "35327256de5c304551e1a3e6c53c2660405493f6ff7c845c77b422953a17f400"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p32",
+      "source": "artwork/unit_role/missile_carrier_32.png",
+      "sha256": "4413309b1c3eda59ed1f825ad7a02fb856a3855e0a9a1945f4dbaf9b29a6121a"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.mortar.p32",
       "source": "artwork/unit_role/mortar_32.png",
       "sha256": "b04fd51a8c92cb1a3fba330ac1fb58abcc4b2150e5c64c81f81f84492388918b"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p32",
+      "source": "artwork/unit_role/observer_32.png",
+      "sha256": "63c1ab4320257b51cf62b11f22e0920aa9f76e46cf04e682be81b104a9d91f56"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p32",
+      "source": "artwork/unit_role/patrol_vehicle_32.png",
+      "sha256": "0e8801621506ef6d2472c24ffd6a2196fa82708c8ecb0b34c6a8e3134191d20e"
     },
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p32",
@@ -3646,6 +4096,16 @@
       "id": "ui.artwork.directorate.unit_role.repair.p32",
       "source": "artwork/unit_role/repair_32.png",
       "sha256": "24579f5c7cf2d30263aaf5c572a079921810e5f8cf511eb1a7b021ecd647e474"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p32",
+      "source": "artwork/unit_role/strike_drone_32.png",
+      "sha256": "ceba9a829bcbe66e39b042ee4836def91f0489ed7a45840d21b8295252b98c7a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p32",
+      "source": "artwork/unit_role/troop_truck_32.png",
+      "sha256": "6402373e71f5c16f125473d86fad9a4566a1b58a4996377407036477fa84efed"
     },
     {
       "id": "ui.artwork.directorate.utility.audio.p32",
@@ -3923,6 +4383,11 @@
       "sha256": "051158eb1bca79c2e37d791113a160fa15341a170883c62f2e3199d431adddc2"
     },
     {
+      "id": "ui.symbol.directorate.order_air_only.p32",
+      "source": "symbols/order_air_only_32.png",
+      "sha256": "97732a3e94261efb409a31a3eed668d7622d06cb005218d119d584eed39e2c5b"
+    },
+    {
       "id": "ui.symbol.directorate.order_apply.p32",
       "source": "symbols/order_apply_32.png",
       "sha256": "252a10a6be60730e5b92272c5f0065fffcb765cc5708b59cdd08b785ed251b66"
@@ -3953,6 +4418,11 @@
       "sha256": "3f4369658218098ce93697e31c03e842cf4b00459841bbfab1d0208fd88d04f0"
     },
     {
+      "id": "ui.symbol.directorate.order_bring_to.p32",
+      "source": "symbols/order_bring_to_32.png",
+      "sha256": "0987d38618c50c4b83cd5b5a29cd48441760f11689428b3d97e007fbe953cf6b"
+    },
+    {
       "id": "ui.symbol.directorate.order_build.p32",
       "source": "symbols/order_build_32.png",
       "sha256": "5935b8077c79d1cb5be4988220f8ff2491041da2ac87e6da147bec2b9ec684c5"
@@ -3978,6 +4448,26 @@
       "sha256": "81da0adad30e30ec53b519cad9e4a32bac3df26a66d94f7b057c74e571a7acd0"
     },
     {
+      "id": "ui.symbol.directorate.order_crews_first.p32",
+      "source": "symbols/order_crews_first_32.png",
+      "sha256": "dc5277cb81d761be72ce11302f09b89c3aec8265554ca6c5d30be85dad58b09e"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone.p32",
+      "source": "symbols/order_drone_32.png",
+      "sha256": "f181e59a9d9391cea98f36dc460c8c7b975c8a5e384f8c3aa71cc4cf1eebeeef"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone_back.p32",
+      "source": "symbols/order_drone_back_32.png",
+      "sha256": "c1f4ec26cba32c2b2ecfcba086c284ad9dd8c35d4b5c1912e1cc26ea51bcaa5c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone_circle.p32",
+      "source": "symbols/order_drone_circle_32.png",
+      "sha256": "ea4f6be9a7dc13a62c4104ba03fa3d20553da7302c52ad0bfaae08ed580dcdea"
+    },
+    {
       "id": "ui.symbol.directorate.order_exact.p32",
       "source": "symbols/order_exact_32.png",
       "sha256": "b209d5dfd0ac13a00fa90598c69e77d0796a686346e7f0eff8b412abb7067d49"
@@ -3993,6 +4483,16 @@
       "sha256": "7ade1856c589f079d063da55a85de5cec5a841a8d0f7aa4e0b60b343b2aa004b"
     },
     {
+      "id": "ui.symbol.directorate.order_fly_high.p32",
+      "source": "symbols/order_fly_high_32.png",
+      "sha256": "f393c908d6ac393629287108036c74b46a2a3b56376ee7c26260011a325214ec"
+    },
+    {
+      "id": "ui.symbol.directorate.order_fly_low.p32",
+      "source": "symbols/order_fly_low_32.png",
+      "sha256": "7c5bc730e08ebb8376217d22e7a98f9d17f1496c2f39c05e97dd2e3c64b239e3"
+    },
+    {
       "id": "ui.symbol.directorate.order_formation.p32",
       "source": "symbols/order_formation_32.png",
       "sha256": "c27391fe41ca449d6bf423254927756413c7f84207069434e41aca094ddbd72c"
@@ -4006,6 +4506,21 @@
       "id": "ui.symbol.directorate.order_hold_fire.p32",
       "source": "symbols/order_hold_fire_32.png",
       "sha256": "0adb9fa037dff2cfec0211e7c2d3f3a5abaf3e482f2ff054cd5f6845ab038470"
+    },
+    {
+      "id": "ui.symbol.directorate.order_hold_for_air.p32",
+      "source": "symbols/order_hold_for_air_32.png",
+      "sha256": "ba7c3d641b5daa1e6c861922fccf4192d0d1184f6852b93f9055670daf9e538c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_jam.p32",
+      "source": "symbols/order_jam_32.png",
+      "sha256": "e130b519a6316747208885690865f087451d6201565963eb704df15127449280"
+    },
+    {
+      "id": "ui.symbol.directorate.order_jam_off.p32",
+      "source": "symbols/order_jam_off_32.png",
+      "sha256": "5c2510bb9ef32c829207d559a6865d7b2e86cbd8de40df7aa22c42e929ea5047"
     },
     {
       "id": "ui.symbol.directorate.order_less.p32",
@@ -4038,6 +4553,11 @@
       "sha256": "16877fa0bf3d2d494f19a0b6af3ae00fcb7f387c1e35cd75340ddefcb2186b0d"
     },
     {
+      "id": "ui.symbol.directorate.order_nearest_first.p32",
+      "source": "symbols/order_nearest_first_32.png",
+      "sha256": "64133ebfe42e32878dfc02604afc011e44373b919856c2dc749944228f090e45"
+    },
+    {
       "id": "ui.symbol.directorate.order_next.p32",
       "source": "symbols/order_next_32.png",
       "sha256": "437fe614d85ee2d7a4a06019972ce7514fe1a2fea88a0650a6bd547e0fe858d1"
@@ -4061,6 +4581,11 @@
       "id": "ui.symbol.directorate.order_process.p32",
       "source": "symbols/order_process_32.png",
       "sha256": "54a8a0b43ffb685fb421019a1abbfff4ae92e0bfb21d3fe34b2be506d777ef62"
+    },
+    {
+      "id": "ui.symbol.directorate.order_protect.p32",
+      "source": "symbols/order_protect_32.png",
+      "sha256": "fe52dcf4e059fe6f8376c6bab2b59189ec149aee3e783c53d903b4da8b9a5602"
     },
     {
       "id": "ui.symbol.directorate.order_recover.p32",
@@ -4136,6 +4661,11 @@
       "id": "ui.symbol.directorate.order_smoke_rounds.p32",
       "source": "symbols/order_smoke_rounds_32.png",
       "sha256": "8acfec5f8701b015307b0d0c7b657ce3b785649255924f9f1b6d549ba57e74d8"
+    },
+    {
+      "id": "ui.symbol.directorate.order_specialists_first.p32",
+      "source": "symbols/order_specialists_first_32.png",
+      "sha256": "dc304a3451cb30c828c2a3b9967e4a87db388448deb78734db450b31085b13ad"
     },
     {
       "id": "ui.symbol.directorate.order_split.p32",
@@ -4618,6 +5148,11 @@
       "sha256": "dbfa38df59c26b7b9734514f12b39be127a95d30cf1b8af9774bd7528e68b561"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p24",
+      "source": "artwork/unit_role/air_defence_24.png",
+      "sha256": "5b458c6fd46655763666306db4ef4270e25a89e2bd9453f91513e193997b3e80"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.anti_tank.p24",
       "source": "artwork/unit_role/anti_tank_24.png",
       "sha256": "d9a05989f47e7dc5a1cee540f073efaffec771d71c7197610718a5f0d1b8587e"
@@ -4628,9 +5163,24 @@
       "sha256": "43f1282b09f201ae8561d1696eb02534d75ff6a81a9c952c359b1993221bbe04"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p24",
+      "source": "artwork/unit_role/armoured_carrier_24.png",
+      "sha256": "315b2d86873fff88e45892a0560e7d032e836da7c9a7633c42342ff96a42ff8e"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.artillery.p24",
       "source": "artwork/unit_role/artillery_24.png",
       "sha256": "4881326b7a6e3d37c42d683534cc901d4555403c0c312658beb71c7e21daf861"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p24",
+      "source": "artwork/unit_role/assault_squad_24.png",
+      "sha256": "fc25f7466b98bf9f0017e9c2122c155225ff1d5c692fa1790a352038b9fa5f06"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p24",
+      "source": "artwork/unit_role/drone_24.png",
+      "sha256": "62ff66744ab27b1da2652ef6962e5f5d6719fa360ce43a7c767d183c3985cc55"
     },
     {
       "id": "ui.artwork.directorate.unit_role.infantry.p24",
@@ -4643,6 +5193,11 @@
       "sha256": "8b5dd58bdaab23fa1a075dbab23bec84aa9402e4911ef69292f4672e4fa18ad8"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.jammer.p24",
+      "source": "artwork/unit_role/jammer_24.png",
+      "sha256": "2263270d698c6a73ecc923ec866a703a15cb1cc99570a57cbf3da0ce7631ddff"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p24",
       "source": "artwork/unit_role/logistics_24.png",
       "sha256": "00395c87a8cd1837740598730600c661a76ac93009e3fd8e17d598d7841a11ce"
@@ -4653,14 +5208,34 @@
       "sha256": "e665a9ec75ca0c6ef212a4900ddd54b24c477ab807b705eb2263f45fa3f4ee0c"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.marksman.p24",
+      "source": "artwork/unit_role/marksman_24.png",
+      "sha256": "4649a4248b8be61386f97e66f13e8d731ee0c664d702f12e96738c9b2b106a4a"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.medic.p24",
       "source": "artwork/unit_role/medic_24.png",
       "sha256": "77f488e087824c9c29832a64348c71c62af1c6587a94e64f2f469674d38d96a8"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p24",
+      "source": "artwork/unit_role/missile_carrier_24.png",
+      "sha256": "5e803d631e63cd81182fb6b34107cf8493f6208bc1358cdce459146315334038"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.mortar.p24",
       "source": "artwork/unit_role/mortar_24.png",
       "sha256": "3c55a70eec66e955c199b9920cba7da39e53a95421a52b0c0bf26c6f0bc6573b"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p24",
+      "source": "artwork/unit_role/observer_24.png",
+      "sha256": "3a85c14224b655e8906dafb9b0da46a739733274117a933ea801e13027b1709d"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p24",
+      "source": "artwork/unit_role/patrol_vehicle_24.png",
+      "sha256": "d55fb7127a86930e483d0d688b186097b9f82eae716fc45a159f6bccb08500d1"
     },
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p24",
@@ -4671,6 +5246,16 @@
       "id": "ui.artwork.directorate.unit_role.repair.p24",
       "source": "artwork/unit_role/repair_24.png",
       "sha256": "f93d094c35fff41e2558017045f053a6d303dcb102ca12f55dabea5fe48ad0d6"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p24",
+      "source": "artwork/unit_role/strike_drone_24.png",
+      "sha256": "7d7ae4ef2a88754619cbcc8f0303c9a269b3ffe3a7d3ffe1d018a770b53c4698"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p24",
+      "source": "artwork/unit_role/troop_truck_24.png",
+      "sha256": "cdbb6f4d1012d70d917a5e6482f78b338d99b2f30614d873c4fddb9806e4f4b2"
     },
     {
       "id": "ui.artwork.directorate.utility.audio.p24",
@@ -4948,6 +5533,11 @@
       "sha256": "a47caa023eb785dda90408041e58fca9d5098ff4a748dcb1529356cdef5565ad"
     },
     {
+      "id": "ui.symbol.directorate.order_air_only.p24",
+      "source": "symbols/order_air_only_24.png",
+      "sha256": "902dceaf957c123debb43cc93e549e81f1c080c740072b2ca1b0edc49b3fd539"
+    },
+    {
       "id": "ui.symbol.directorate.order_apply.p24",
       "source": "symbols/order_apply_24.png",
       "sha256": "59c8e5ef8f2db43ea354d5cbf31e1a6705446b1981f30175890e6b4c50b20258"
@@ -4978,6 +5568,11 @@
       "sha256": "fa6ff7879be4605c4d5d3a45de47a1a76d3deff31473bc251869a2749fa4e84b"
     },
     {
+      "id": "ui.symbol.directorate.order_bring_to.p24",
+      "source": "symbols/order_bring_to_24.png",
+      "sha256": "303dbbaf950ed56f789ee53d773917babf0de519dc88b2771a8fcffd45277ba5"
+    },
+    {
       "id": "ui.symbol.directorate.order_build.p24",
       "source": "symbols/order_build_24.png",
       "sha256": "b5a709b722da5b2b31d8243a06a4ddcf3ff64fc6a84ea1e906f677d079e686ee"
@@ -5003,6 +5598,26 @@
       "sha256": "ed87e359351145c5c48e4e3492c04271657dbc9f5532128549c25816c88d877a"
     },
     {
+      "id": "ui.symbol.directorate.order_crews_first.p24",
+      "source": "symbols/order_crews_first_24.png",
+      "sha256": "0177bd7ea738e60fddfabd21c5e4132dc3865a1fa9cefdce0d4ba045a8774179"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone.p24",
+      "source": "symbols/order_drone_24.png",
+      "sha256": "6f865907f34d46ae75e8368dfa7c1056cd625533a1b9292e1ac5c093a211f81f"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone_back.p24",
+      "source": "symbols/order_drone_back_24.png",
+      "sha256": "f4e4feca12259da8f710ba4cfef444a70a74b20ced29ce120a90b4e9a3bc404c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone_circle.p24",
+      "source": "symbols/order_drone_circle_24.png",
+      "sha256": "897a1a5a44a881a9869f79e00e55751cfbe7e71612e69f0bea5d2a2e6b2d9e05"
+    },
+    {
       "id": "ui.symbol.directorate.order_exact.p24",
       "source": "symbols/order_exact_24.png",
       "sha256": "158e7063733f52e6dd13298655417038f6817a395540eb36f2588e3c5517c543"
@@ -5018,6 +5633,16 @@
       "sha256": "75d20a1bcc466eeaf40036b62b1153ad79e41688b3328fcef88dc2dc613439d9"
     },
     {
+      "id": "ui.symbol.directorate.order_fly_high.p24",
+      "source": "symbols/order_fly_high_24.png",
+      "sha256": "1e8e801b9fbf6e3a85c6840401633f06fe6fb8001944f8581fe06210cc109362"
+    },
+    {
+      "id": "ui.symbol.directorate.order_fly_low.p24",
+      "source": "symbols/order_fly_low_24.png",
+      "sha256": "43cfc0559fd4b0a36ac3d7b5d118291256caaa95fc21f3d2d0307b2d188280da"
+    },
+    {
       "id": "ui.symbol.directorate.order_formation.p24",
       "source": "symbols/order_formation_24.png",
       "sha256": "70f7e40dd8e826bf8ccadfceeb90d2cda8330c8565e84295c299281764236c46"
@@ -5031,6 +5656,21 @@
       "id": "ui.symbol.directorate.order_hold_fire.p24",
       "source": "symbols/order_hold_fire_24.png",
       "sha256": "691928df8b1098a19c7f33737ff26e955f278a7a30f422d2e99f4169a52c2a98"
+    },
+    {
+      "id": "ui.symbol.directorate.order_hold_for_air.p24",
+      "source": "symbols/order_hold_for_air_24.png",
+      "sha256": "9196bab22c2b36e96f8eb35817aea62f2496c6f815d42b2b937923154b237786"
+    },
+    {
+      "id": "ui.symbol.directorate.order_jam.p24",
+      "source": "symbols/order_jam_24.png",
+      "sha256": "67539fc9c5b9dbbd046db6ca5923f333d541c7dec4ae26644779cde745063d7a"
+    },
+    {
+      "id": "ui.symbol.directorate.order_jam_off.p24",
+      "source": "symbols/order_jam_off_24.png",
+      "sha256": "6907c7c25ca370adfd3b6ec55014d8adaef07a6a73c274123fd90ec00f9a06eb"
     },
     {
       "id": "ui.symbol.directorate.order_less.p24",
@@ -5063,6 +5703,11 @@
       "sha256": "3375966650653bd11fec4fed4fee119febac08aaa2118fad75a6bb1722382ca6"
     },
     {
+      "id": "ui.symbol.directorate.order_nearest_first.p24",
+      "source": "symbols/order_nearest_first_24.png",
+      "sha256": "f120a9a5e798ed7c1eed2968af44fcc41cd7d5100e3167eee31373308be6e51b"
+    },
+    {
       "id": "ui.symbol.directorate.order_next.p24",
       "source": "symbols/order_next_24.png",
       "sha256": "ebe0de58ee6f7f2f16549b6a6076f593940d02424509d84118dd785ca1e12872"
@@ -5086,6 +5731,11 @@
       "id": "ui.symbol.directorate.order_process.p24",
       "source": "symbols/order_process_24.png",
       "sha256": "c9bac245ccdb5af72f6b4fd54befb6e58b32ffa2d8937460254020d5857d4d33"
+    },
+    {
+      "id": "ui.symbol.directorate.order_protect.p24",
+      "source": "symbols/order_protect_24.png",
+      "sha256": "0c1ec3283b95260f1348d787c565357d9257b346a4e189c63ca5c55b39453d55"
     },
     {
       "id": "ui.symbol.directorate.order_recover.p24",
@@ -5161,6 +5811,11 @@
       "id": "ui.symbol.directorate.order_smoke_rounds.p24",
       "source": "symbols/order_smoke_rounds_24.png",
       "sha256": "8e80ad57dcb47f995c6cbc9a31147f6ad17372d5fc8ec377c55c0679f38b2a1d"
+    },
+    {
+      "id": "ui.symbol.directorate.order_specialists_first.p24",
+      "source": "symbols/order_specialists_first_24.png",
+      "sha256": "6f52169accbf73f3b537c2e7ba13b00cecc4dbe8f74b138f4b58c965e41ecc60"
     },
     {
       "id": "ui.symbol.directorate.order_split.p24",
@@ -5643,6 +6298,11 @@
       "sha256": "d9516cd358c3a70e5b07ffe5cce9296fde94dbb5c9d6be1d3f41718485ec5ee1"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p16",
+      "source": "artwork/unit_role/air_defence_16.png",
+      "sha256": "b7802928b8e815c881adba1c04d05fb7506f6f9ac27197423a5608d98aa56378"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.anti_tank.p16",
       "source": "artwork/unit_role/anti_tank_16.png",
       "sha256": "3eeadf1f99eec0e497b13a54d10b23f84f32a03da5b72ada973a8b70f4affc4d"
@@ -5653,9 +6313,24 @@
       "sha256": "01a44c56687b3258eca8acc72b9a3e101fc4107cfb0c408a52ddea2599c29e05"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p16",
+      "source": "artwork/unit_role/armoured_carrier_16.png",
+      "sha256": "f172768d61a58b8ca9841aeb87f543fc6c171066c6b482904e90adc2ede9b9ed"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.artillery.p16",
       "source": "artwork/unit_role/artillery_16.png",
       "sha256": "545140034041ec4dd98879cdddeee499485ccb1b0e324f146fde114efcaaff0a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p16",
+      "source": "artwork/unit_role/assault_squad_16.png",
+      "sha256": "5d9ff580107f982b07d6d12653cf2dcf796db2915de64f23793eb812bedc9311"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p16",
+      "source": "artwork/unit_role/drone_16.png",
+      "sha256": "836e827b105777cffbc98d5d1bd9d082c5881aa264438c21169b0c581a850e32"
     },
     {
       "id": "ui.artwork.directorate.unit_role.infantry.p16",
@@ -5668,6 +6343,11 @@
       "sha256": "f3fcfd6e2ae7aa28cc5d67d4b0c51a89bf01e308e6284a96537f0aabeb4da22f"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.jammer.p16",
+      "source": "artwork/unit_role/jammer_16.png",
+      "sha256": "a5a4e3db1420b663fa3dbaec7de616895b71c61fd6904e51623920ebd9d0d33f"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p16",
       "source": "artwork/unit_role/logistics_16.png",
       "sha256": "02e68a33c8edd76c418e8bfa30d5bf05acfc23a12b75262f7128c3ca2c966592"
@@ -5678,14 +6358,34 @@
       "sha256": "0a3c8caf270413477915796cfd0cdf070cdad0c24e0c1e7aeb99cb8c96fa958f"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.marksman.p16",
+      "source": "artwork/unit_role/marksman_16.png",
+      "sha256": "371298f0489642a412b070cee4e20d1991a7b7d0591d3a320f984ec08b718c22"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.medic.p16",
       "source": "artwork/unit_role/medic_16.png",
       "sha256": "7476d5cb5dc3d49e330cc601523a80563c288daa94a30f886ba969926acdcc9a"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p16",
+      "source": "artwork/unit_role/missile_carrier_16.png",
+      "sha256": "28726ed78ec3768068ca0218f1ed48a6328d076e72b6af328e8ef8253e2f79b2"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.mortar.p16",
       "source": "artwork/unit_role/mortar_16.png",
       "sha256": "3ca580d3f53b4c14f217d339e51796fd5d65d4f541c88349ccbfca645718cff0"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p16",
+      "source": "artwork/unit_role/observer_16.png",
+      "sha256": "f1c08d1b5863297ed80648efca4b083678c689d368325bbc250bf72ff5f37f1f"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p16",
+      "source": "artwork/unit_role/patrol_vehicle_16.png",
+      "sha256": "467d9799abf45f4679c98067fdd4cbdc9185a2dd91676fe5617b9761d89fbccf"
     },
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p16",
@@ -5696,6 +6396,16 @@
       "id": "ui.artwork.directorate.unit_role.repair.p16",
       "source": "artwork/unit_role/repair_16.png",
       "sha256": "f345ef4321e736320517b8b8121ec55c09d52c413195350a28f44911d72b89f8"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p16",
+      "source": "artwork/unit_role/strike_drone_16.png",
+      "sha256": "4790bc45a38dbdbfcf909ceca143491233ce651e90742f3f071aa061d896d41e"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p16",
+      "source": "artwork/unit_role/troop_truck_16.png",
+      "sha256": "035cda65c304d34c0d0d4356f0a52b62650737d7c6eb7cd5a7cec61be128a170"
     },
     {
       "id": "ui.artwork.directorate.utility.audio.p16",
@@ -5893,34 +6603,9 @@
       "sha256": "f1e77983e842577363773e85c79c3a56ca38d16ad9cc320201ce385902c45f18"
     },
     {
-      "id": "ui.artwork.directorate.portrait.building_1.p128",
-      "source": "artwork/portrait/building_1_128.png",
-      "sha256": "56069ac7847d9cd5485162ccae118950e71ecb7dbe93226a151d879a79401298"
-    },
-    {
       "id": "ui.artwork.directorate.portrait.building_1.p256",
       "source": "artwork/portrait/building_1_256.png",
       "sha256": "729511af7231b86666104e6776881d09cd9c5134ad577b2595f3a42f91c2c209"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_1.p48",
-      "source": "artwork/portrait/building_1_48.png",
-      "sha256": "ee0669de3fab1f938a029ee90ca9fa244fb71718c659961d9b508af41ea1edbf"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_1.p64",
-      "source": "artwork/portrait/building_1_64.png",
-      "sha256": "a9de343ce7b7df47a08b10b4aa3f57fcbf51d6b02f235cb130cb74ca644178ff"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_1.p96",
-      "source": "artwork/portrait/building_1_96.png",
-      "sha256": "f514c4acd7a8c5880ff7adfd9e655e1245360492f31a2d77e1b5e7cd4fa11715"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_10.p128",
-      "source": "artwork/portrait/building_10_128.png",
-      "sha256": "0a1bdd025b86ec2ee974de62f2b2b71f1ca3a3f2a0009be4c795b4d2226611d8"
     },
     {
       "id": "ui.artwork.directorate.portrait.building_10.p256",
@@ -5928,49 +6613,9 @@
       "sha256": "6265cb8fd5c5548a44df1c0b87849f8be8780d32580564d39e6583aa05237f9c"
     },
     {
-      "id": "ui.artwork.directorate.portrait.building_10.p48",
-      "source": "artwork/portrait/building_10_48.png",
-      "sha256": "370831e655b6940c1e48bb80e5e782656ecdca80abcffb81d93b5a9de4f36609"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_10.p64",
-      "source": "artwork/portrait/building_10_64.png",
-      "sha256": "66239fc3f44d15f8d591acab8d2620e19f500563c4eea9793db1da6c8ef87941"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_10.p96",
-      "source": "artwork/portrait/building_10_96.png",
-      "sha256": "2e031dc963c3c8999077d92c21d2fff37845040885a950d7c46fc32b44e44512"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_11.p128",
-      "source": "artwork/portrait/building_11_128.png",
-      "sha256": "7c8b99f93e16409bff25b20712c8dae1d2d0df776e61d538079d9fea87a708ab"
-    },
-    {
       "id": "ui.artwork.directorate.portrait.building_11.p256",
       "source": "artwork/portrait/building_11_256.png",
       "sha256": "b73ae4961172f6c2b81ee161f9d9a47ec070fc2de324e7a16d6c556f0acca5bd"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_11.p48",
-      "source": "artwork/portrait/building_11_48.png",
-      "sha256": "c657e79840d29c9301737bdfcedcf7aef9b4fefe79464f48d34cc8c741d79cb4"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_11.p64",
-      "source": "artwork/portrait/building_11_64.png",
-      "sha256": "89cf162f496abe86e733a12896ca37fb9f1a435e972fabaac3a39710c1aa91c5"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_11.p96",
-      "source": "artwork/portrait/building_11_96.png",
-      "sha256": "a4fe296bca913c0bc9a20418fcfebe3f80b77890bde598ce360ba8b27796d48e"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_12.p128",
-      "source": "artwork/portrait/building_12_128.png",
-      "sha256": "dbfbeb3c5b5d023b42318146213dee439e2e6c9440eaa13cb8495d5405532429"
     },
     {
       "id": "ui.artwork.directorate.portrait.building_12.p256",
@@ -5978,49 +6623,9 @@
       "sha256": "53be8696b53e1e3b2137dfae9aaaf738adb81fed97390c3b6fc465910831020e"
     },
     {
-      "id": "ui.artwork.directorate.portrait.building_12.p48",
-      "source": "artwork/portrait/building_12_48.png",
-      "sha256": "3d008a154d8962541f46bcbfc43e155cd4a13a36c16553bd79262a6bf6ad285d"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_12.p64",
-      "source": "artwork/portrait/building_12_64.png",
-      "sha256": "5af2740eb011ea86848bd868c9cc8683b4eabe77f9115ec82b282af591943f47"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_12.p96",
-      "source": "artwork/portrait/building_12_96.png",
-      "sha256": "f055a76f450336118230f7b2e096ffd0eae2e98d6e4848c590f57b30b3abf347"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_13.p128",
-      "source": "artwork/portrait/building_13_128.png",
-      "sha256": "c3697dfff536cdaec0bd7b9b1d896539a667f1cb4eccd53f1da6012d1c44ec04"
-    },
-    {
       "id": "ui.artwork.directorate.portrait.building_13.p256",
       "source": "artwork/portrait/building_13_256.png",
       "sha256": "514e9db9ec2b582460d3dde59bfa48db7443a315948f8f8c94908e81bfab4e82"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_13.p48",
-      "source": "artwork/portrait/building_13_48.png",
-      "sha256": "f7cef69756eef84c652d991642233f4b1986cfb6bd82daa132729c91cca0ce2c"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_13.p64",
-      "source": "artwork/portrait/building_13_64.png",
-      "sha256": "25be2e38668d432cf5b4dc82fe2008de8ba3e7f46fa02afc6272181c96b0881a"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_13.p96",
-      "source": "artwork/portrait/building_13_96.png",
-      "sha256": "fdf17a17c945bf2794bac9a735435e4d94fada5e9e5fc6af51060eaef7af7bf7"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_2.p128",
-      "source": "artwork/portrait/building_2_128.png",
-      "sha256": "8b34619ae89618e237ecf20244e4060c31371038773c1487a93069ca19635140"
     },
     {
       "id": "ui.artwork.directorate.portrait.building_2.p256",
@@ -6028,49 +6633,9 @@
       "sha256": "51fd3257ee862d40f530f821286c46176c6ed1f6effdd4f39a0d8dee33f55668"
     },
     {
-      "id": "ui.artwork.directorate.portrait.building_2.p48",
-      "source": "artwork/portrait/building_2_48.png",
-      "sha256": "0e49f81060b5c2ece0bfb233c8a9474aba14ed0bcbf16d75411222657e135f19"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_2.p64",
-      "source": "artwork/portrait/building_2_64.png",
-      "sha256": "8b3fcb60477d6ce39cc5f1a9a5fe1104dea37497d3a2f8ced078dd3ce47c0e31"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_2.p96",
-      "source": "artwork/portrait/building_2_96.png",
-      "sha256": "cc212402f385327dcac0e4ff3387b8e3ab8bbda211e2956843f6759086edd155"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_3.p128",
-      "source": "artwork/portrait/building_3_128.png",
-      "sha256": "d4f5f06064e6eb83c6ba8a23134e84aac471d1f58983074ffcf6ec1ad24ae168"
-    },
-    {
       "id": "ui.artwork.directorate.portrait.building_3.p256",
       "source": "artwork/portrait/building_3_256.png",
       "sha256": "d49f4ecd6f3adf0a18a38b36608f83deed66addfa9fe4988b5dcf067dc794b03"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_3.p48",
-      "source": "artwork/portrait/building_3_48.png",
-      "sha256": "d810ca9912fa8c4e9ae0c3133cfb4036b789c512ffbe163eae9d66724b1b8c2b"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_3.p64",
-      "source": "artwork/portrait/building_3_64.png",
-      "sha256": "53ed6eef1a32a063725b0b8c59cc846e48806dfb9e7abc8c98f83239efc7b192"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_3.p96",
-      "source": "artwork/portrait/building_3_96.png",
-      "sha256": "2021476bd18ef5ef881c528040101e315266f6da9e9791217a9699dc9f716f73"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_4.p128",
-      "source": "artwork/portrait/building_4_128.png",
-      "sha256": "86728165112d7995e643ef08d71f0baf6aa3976ff2864cbf81353a83ecfe25f1"
     },
     {
       "id": "ui.artwork.directorate.portrait.building_4.p256",
@@ -6078,49 +6643,9 @@
       "sha256": "e75d1e845145e081bf6620c6d1c304287a9fabdeaa8569a51321d881695db319"
     },
     {
-      "id": "ui.artwork.directorate.portrait.building_4.p48",
-      "source": "artwork/portrait/building_4_48.png",
-      "sha256": "148188236a46d8f33a4673c4d40a4910f3a6ff800b9c9020ee8e74ec3149a56a"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_4.p64",
-      "source": "artwork/portrait/building_4_64.png",
-      "sha256": "d2cb08d7101955c606c35a54cae203391135acfc5e62753df14f641d7a76457a"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_4.p96",
-      "source": "artwork/portrait/building_4_96.png",
-      "sha256": "a12ed1aa7316e21d8303dece23760be7081f67d226ab0f2d767bc47d2c47759b"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_5.p128",
-      "source": "artwork/portrait/building_5_128.png",
-      "sha256": "40eef5d9435e527b101e2cd6c54d5ad9eb6b9758ee94e42e337f603dd0f3f89e"
-    },
-    {
       "id": "ui.artwork.directorate.portrait.building_5.p256",
       "source": "artwork/portrait/building_5_256.png",
       "sha256": "8bcc140f714d6d6cee7fdc4540d99aeb763d3d31be82f11ddd0895685fad6c24"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_5.p48",
-      "source": "artwork/portrait/building_5_48.png",
-      "sha256": "07b6f2942d9d9a1cc34a944083026ef5c8a39d753f41c317e4d223f83cd89a77"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_5.p64",
-      "source": "artwork/portrait/building_5_64.png",
-      "sha256": "92f31ac2c917e64a83f4a01d2241836018abdcef9f8e60dd3142cf4d86048d60"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_5.p96",
-      "source": "artwork/portrait/building_5_96.png",
-      "sha256": "5851359bd106e7a0a226849b78016f1b71dc29115fe62b77a8ea17aff132bcb8"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_6.p128",
-      "source": "artwork/portrait/building_6_128.png",
-      "sha256": "10ab2dda9f798be7bf89b96f957039d7ec67b59f91f1c26fe971b8bf567f317a"
     },
     {
       "id": "ui.artwork.directorate.portrait.building_6.p256",
@@ -6128,49 +6653,9 @@
       "sha256": "a7d7308d095413475e5bade3bf224acd0ca02c3190b14f4cd36548ef88e172af"
     },
     {
-      "id": "ui.artwork.directorate.portrait.building_6.p48",
-      "source": "artwork/portrait/building_6_48.png",
-      "sha256": "7015a8e716bc88a818c8d6f023567f28be392d5581bce5fd5b78dfc3a6667d86"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_6.p64",
-      "source": "artwork/portrait/building_6_64.png",
-      "sha256": "f199d36ec80c76a6de08aff7407c2b407012f1edd67d767fcb938b2847d6696a"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_6.p96",
-      "source": "artwork/portrait/building_6_96.png",
-      "sha256": "9b5224413bda27a30bf46defea93554ac2fac97f39e49f3941907a62f19a2c4f"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_7.p128",
-      "source": "artwork/portrait/building_7_128.png",
-      "sha256": "528c5bb3734c38c889999fb7e51f51a128b3905ca0804abf63deb1714b6d77a0"
-    },
-    {
       "id": "ui.artwork.directorate.portrait.building_7.p256",
       "source": "artwork/portrait/building_7_256.png",
       "sha256": "83851ed869ea77b3de0723bad427703b94d32a3a82f4de24357dd703c8643069"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_7.p48",
-      "source": "artwork/portrait/building_7_48.png",
-      "sha256": "c268e5fd030b6d7bbad1e61cc79e2aee3d2204241e406325e707918e23aaf01e"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_7.p64",
-      "source": "artwork/portrait/building_7_64.png",
-      "sha256": "e77872dd86ecdc2ff67dcfac9c5b01d8b44b05e497fb3353c06033045728a893"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_7.p96",
-      "source": "artwork/portrait/building_7_96.png",
-      "sha256": "4e03c70f660e5cf1f344fbd767078c9a87b4595805b8d36aadbf99a571b19973"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_8.p128",
-      "source": "artwork/portrait/building_8_128.png",
-      "sha256": "da2e733868ae8d46b56d5936eaae24c162ba9b9cacd5241512fa74dc38b54da2"
     },
     {
       "id": "ui.artwork.directorate.portrait.building_8.p256",
@@ -6178,49 +6663,9 @@
       "sha256": "e596e51635e3923a534084ccd9d345b6f081601a99c5766138a70dca75485f76"
     },
     {
-      "id": "ui.artwork.directorate.portrait.building_8.p48",
-      "source": "artwork/portrait/building_8_48.png",
-      "sha256": "85101c450c135028d0857ebfef51e6158252ae9e96dcf36d15b8b20121f2ce54"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_8.p64",
-      "source": "artwork/portrait/building_8_64.png",
-      "sha256": "73f2e541f8a31859dcd9992db83d3f5394c36b16453be687ad3d0be593f63294"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_8.p96",
-      "source": "artwork/portrait/building_8_96.png",
-      "sha256": "a7512ce6eba7a996d1ba86fb68d62bee318999b582c9c38cec4d536ef3afc360"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_9.p128",
-      "source": "artwork/portrait/building_9_128.png",
-      "sha256": "2944dab5285aceed3aaf99d54fd7b0d41dcb642b6032519054b1000a8cb10d57"
-    },
-    {
       "id": "ui.artwork.directorate.portrait.building_9.p256",
       "source": "artwork/portrait/building_9_256.png",
       "sha256": "32c4973e252cebb2af70d74d5fa7327a7c2fb4f12468e093b44734a05a6dcb6a"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_9.p48",
-      "source": "artwork/portrait/building_9_48.png",
-      "sha256": "769ed0110d5e3390b43a5545e56e4ff475a4ede8fbd10da73e51356285a852c1"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_9.p64",
-      "source": "artwork/portrait/building_9_64.png",
-      "sha256": "e15c4a9c1264bb1e9b38f92df7858f948b8957230e005bb2489191a0cfb63c4b"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_9.p96",
-      "source": "artwork/portrait/building_9_96.png",
-      "sha256": "dcb5991dd81cc42ef328ada5ffd20acc6e425e86c545340b336ebd85b288b020"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_1.p128",
-      "source": "artwork/portrait/unit_1_128.png",
-      "sha256": "d8e32b9109c06a033ece741a6debe22c26850d20ee83599668e8ece7a2e40ea5"
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_1.p256",
@@ -6228,49 +6673,9 @@
       "sha256": "1926a15b7228b19dbc844bec08ea49cb7bfcdfe4a5a09525b503fa7491f60e6f"
     },
     {
-      "id": "ui.artwork.directorate.portrait.unit_1.p48",
-      "source": "artwork/portrait/unit_1_48.png",
-      "sha256": "ec024aeedae8381e6946a4ec03cdf99e91c474f7dc9aa15e39b4ad4fcae539fe"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_1.p64",
-      "source": "artwork/portrait/unit_1_64.png",
-      "sha256": "61d351fcabdd65934e9aa0012a4e9c69d5ca99358b7417e8f88f24e0df128da5"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_1.p96",
-      "source": "artwork/portrait/unit_1_96.png",
-      "sha256": "f4543222ee50ce2ed5a534a6b199156f0ccd70d38d593eee75a0d918a78aeeb4"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_2.p128",
-      "source": "artwork/portrait/unit_2_128.png",
-      "sha256": "74f707633c707d583d598d1e56a6d035872d0836a064d1f2fec1907b7e8f2e0a"
-    },
-    {
       "id": "ui.artwork.directorate.portrait.unit_2.p256",
       "source": "artwork/portrait/unit_2_256.png",
       "sha256": "16ba8692c717b8737b60781be6bc96682fa9c4a4c085a5d0f066fca0a19f0add"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_2.p48",
-      "source": "artwork/portrait/unit_2_48.png",
-      "sha256": "7f525a2c5ae0bf5d0eb7085e73bc4f42756a6f74022f85d79c6265557722e2fb"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_2.p64",
-      "source": "artwork/portrait/unit_2_64.png",
-      "sha256": "168c69819a1f077a6f90251ca5089c27e608f10e2af043ce56ad70c209f44f30"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_2.p96",
-      "source": "artwork/portrait/unit_2_96.png",
-      "sha256": "45efe9fbcf948463414299ed29d74b49bb2c6bab4a1152d92f2b5333a151b812"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_3.p128",
-      "source": "artwork/portrait/unit_3_128.png",
-      "sha256": "f8dc7a60a36f37d1019e46efd05d9a8a6ec86067befc40cee9e5eb0f8e241ea0"
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_3.p256",
@@ -6278,49 +6683,9 @@
       "sha256": "899c26f7cfdb9f8882c6db39a3c717bbc1262613f0642f507dd4efa7af07689a"
     },
     {
-      "id": "ui.artwork.directorate.portrait.unit_3.p48",
-      "source": "artwork/portrait/unit_3_48.png",
-      "sha256": "f52ee9b52fbccb97cffb262a2ffe186f76cb4f9d7862ff1e12b2d444a40a944d"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_3.p64",
-      "source": "artwork/portrait/unit_3_64.png",
-      "sha256": "480e2df7ad043d19b0660ea5a414a947a6d90957009467bd72c5ad5d00d6cd67"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_3.p96",
-      "source": "artwork/portrait/unit_3_96.png",
-      "sha256": "cbe7211e2d334c256579ed2ae857b124eecdba4c9d42b32ea300814129632e84"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_4.p128",
-      "source": "artwork/portrait/unit_4_128.png",
-      "sha256": "5aebece68904f9e95ec1e3c1078efb9f4074a46f6684189749426a3ba05d2a7b"
-    },
-    {
       "id": "ui.artwork.directorate.portrait.unit_4.p256",
       "source": "artwork/portrait/unit_4_256.png",
       "sha256": "56b78e5a7d7371ca3146d4252a17f54e55aeee98ac043646da761e2f950c8063"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_4.p48",
-      "source": "artwork/portrait/unit_4_48.png",
-      "sha256": "bee50259f7d0ec285ef26a437f601ebc387b2e1e67a3bf7605b1dee8f2ed020f"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_4.p64",
-      "source": "artwork/portrait/unit_4_64.png",
-      "sha256": "2957d1a67f946631a47955d97c3f6e95e426554ed6a287cc0dc0820eb2b63469"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_4.p96",
-      "source": "artwork/portrait/unit_4_96.png",
-      "sha256": "117d195f5877f462b251617aec64dfa2186149823eb544ffc8a4054c69d1d82a"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_5.p128",
-      "source": "artwork/portrait/unit_5_128.png",
-      "sha256": "0effe041446c72598b66de95ebb448d3be284f34213cf51d4c210aca8adb3355"
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_5.p256",
@@ -6328,49 +6693,9 @@
       "sha256": "9627210e12c49becf89a3fc99070c51997845bc98ec6166138b5e5eb1ae39b53"
     },
     {
-      "id": "ui.artwork.directorate.portrait.unit_5.p48",
-      "source": "artwork/portrait/unit_5_48.png",
-      "sha256": "4140cff649fde0d4981bce2569adf6da36be6176f6a4e40fbe7c7c9072a5cc3b"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_5.p64",
-      "source": "artwork/portrait/unit_5_64.png",
-      "sha256": "9b7919b03c3829c7a71b6819190660e5ff28807b849d741bd4d9ba61aed945fa"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_5.p96",
-      "source": "artwork/portrait/unit_5_96.png",
-      "sha256": "78a7dddbd2d39a73028e9233fb3af573b43da5515c52ee6c0e8e621cd8b6a0eb"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_6.p128",
-      "source": "artwork/portrait/unit_6_128.png",
-      "sha256": "d847059e5fe4beab12777e92654c411d388ff28e628415819b2d848e16ff24ec"
-    },
-    {
       "id": "ui.artwork.directorate.portrait.unit_6.p256",
       "source": "artwork/portrait/unit_6_256.png",
       "sha256": "0437e81d940ba9eb8b6d557ea54cd95802b3156b975d9abe99b53ce52b511d27"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_6.p48",
-      "source": "artwork/portrait/unit_6_48.png",
-      "sha256": "45ccb5a1a254854ddaef27bec2a85efd2c226340f6157af2edfd85404146cb60"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_6.p64",
-      "source": "artwork/portrait/unit_6_64.png",
-      "sha256": "5de679c76492f3679e8bb680ea7c76fdc79bb1d38e54739619d299047be0a09c"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_6.p96",
-      "source": "artwork/portrait/unit_6_96.png",
-      "sha256": "4c4096792296adfbcc9bb3960a8654a55e1afbcb42d500cda3ae1a654c14ae12"
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.unit_7.p128",
-      "source": "artwork/portrait/unit_7_128.png",
-      "sha256": "2c06a1bd8b644b3d9d40df9fd49ac5dedf58f3264897083ff6b34d583f1812c9"
     },
     {
       "id": "ui.artwork.directorate.portrait.unit_7.p256",
@@ -6378,19 +6703,214 @@
       "sha256": "a9b650265c43e4eb44906d9430ce59051ce54e6ae98f233842e9cea8bf56c59c"
     },
     {
-      "id": "ui.artwork.directorate.portrait.unit_7.p48",
-      "source": "artwork/portrait/unit_7_48.png",
-      "sha256": "d959d8eeb3dc4017a4c9f32143d19f9628ee4acfb86834f561cc0550c2bf8686"
+      "id": "ui.plan.directorate.unit.armoured_carrier",
+      "source": "plans/unit_armoured_carrier.png",
+      "sha256": "dc61e6f0f5cc397b39038f559dfc5d149623a8656408c465407b892dc501bc1e"
     },
     {
-      "id": "ui.artwork.directorate.portrait.unit_7.p64",
-      "source": "artwork/portrait/unit_7_64.png",
-      "sha256": "4d114ed6457922c0c4bca14047a02970b47ace68a9b3235e9ed4ae3cc1c08266"
+      "id": "ui.plan.directorate.unit.armoured_carrier.turret",
+      "source": "plans/unit_armoured_carrier_turret.png",
+      "sha256": "79013271f6c95c7d4d3a347a83dde744ea6527a715a7919542220e14aae74325"
     },
     {
-      "id": "ui.artwork.directorate.portrait.unit_7.p96",
-      "source": "artwork/portrait/unit_7_96.png",
-      "sha256": "fb33b708eee5c76c74a2bf2800e8e0d4da9196429eda1de3810aaa5261553115"
+      "id": "ui.plan.directorate.unit.attack_drone",
+      "source": "plans/unit_attack_drone.png",
+      "sha256": "bb35193efb0a42f7430b70c423bb413184e2b4e5f059ba902a05e96830230e7d"
+    },
+    {
+      "id": "ui.plan.directorate.unit.cargo_truck",
+      "source": "plans/unit_cargo_truck.png",
+      "sha256": "2e145023d8032e6ea97c94ec85cfdff0cece1eddd82cf7d1b0f41165f2db0a08"
+    },
+    {
+      "id": "ui.plan.directorate.unit.flak_tank",
+      "source": "plans/unit_flak_tank.png",
+      "sha256": "e6f6d705dca4980132d7fc8e0319ba0f92aa75e6bd113ae30bead437540b5431"
+    },
+    {
+      "id": "ui.plan.directorate.unit.flak_tank.turret",
+      "source": "plans/unit_flak_tank_turret.png",
+      "sha256": "d07cfc457f96df4c7f723bd965ec37a7962a2ffdce121f2875e6ed7447077aad"
+    },
+    {
+      "id": "ui.plan.directorate.unit.infantry_fighting_vehicle",
+      "source": "plans/unit_infantry_fighting_vehicle.png",
+      "sha256": "9fa3f981bdb31cdd14f6f3234ebf21e0770c623eb3bfb0a662ec356a49492986"
+    },
+    {
+      "id": "ui.plan.directorate.unit.infantry_fighting_vehicle.turret",
+      "source": "plans/unit_infantry_fighting_vehicle_turret.png",
+      "sha256": "678829c5368417524c006145f48dc68531978f532443e59a167e0349b378f104"
+    },
+    {
+      "id": "ui.plan.directorate.unit.jamming_vehicle",
+      "source": "plans/unit_jamming_vehicle.png",
+      "sha256": "33ad29b0fea264aad8cad3698fb3bed02fb442883b7bfc1d4abe335a276f3549"
+    },
+    {
+      "id": "ui.plan.directorate.unit.main_battle_tank",
+      "source": "plans/unit_main_battle_tank.png",
+      "sha256": "ff39d92fd6c2567ee98ce1fc0b7bb7a582b083f4a1e2e59770e05b3bd616356a"
+    },
+    {
+      "id": "ui.plan.directorate.unit.main_battle_tank.turret",
+      "source": "plans/unit_main_battle_tank_turret.png",
+      "sha256": "08b244e71e554e7c008253fcda170032cca3a4ff536413661084d4b792f0db6c"
+    },
+    {
+      "id": "ui.plan.directorate.unit.missile_carrier",
+      "source": "plans/unit_missile_carrier.png",
+      "sha256": "331e5c5dbbf3eeca19517803cabef394e2208a038ee0cf7c22acdd4aaa38fbd1"
+    },
+    {
+      "id": "ui.plan.directorate.unit.missile_carrier.turret",
+      "source": "plans/unit_missile_carrier_turret.png",
+      "sha256": "db5237c71fa262b52133714e3ebac45f158c1465dda0e94ee52ec2dcc50b5560"
+    },
+    {
+      "id": "ui.plan.directorate.unit.patrol_vehicle",
+      "source": "plans/unit_patrol_vehicle.png",
+      "sha256": "7870d20bd892695642ef016dab9668fc8c306b34e7a348f92be49a310d5f6017"
+    },
+    {
+      "id": "ui.plan.directorate.unit.patrol_vehicle.turret",
+      "source": "plans/unit_patrol_vehicle_turret.png",
+      "sha256": "80deecd5e6e67ccf0124e26f5b2465fe7b703915848abf42c6b8651cbafaaf8f"
+    },
+    {
+      "id": "ui.plan.directorate.unit.recon_drone",
+      "source": "plans/unit_recon_drone.png",
+      "sha256": "16bc0ed26b5d23d2d97b31f28ce4ad8d9a0a028bdec6db4d8984204aad7b34dd"
+    },
+    {
+      "id": "ui.plan.directorate.unit.scout_vehicle",
+      "source": "plans/unit_scout_vehicle.png",
+      "sha256": "973b24c048d4d6c9b3c064f65d389d96cdafc7c876d3deef1e57e324fbdf9a01"
+    },
+    {
+      "id": "ui.plan.directorate.unit.scout_vehicle.turret",
+      "source": "plans/unit_scout_vehicle_turret.png",
+      "sha256": "bf76414e56c3c7389da6bcdf19e5c0038baeddfa5c5c9f97fe782f1b50f2fe06"
+    },
+    {
+      "id": "ui.plan.directorate.unit.self_propelled_artillery",
+      "source": "plans/unit_self_propelled_artillery.png",
+      "sha256": "dae7c5a9000e55f351223a895f6cf28bafc411778361eb0e83f3cc50583fee3a"
+    },
+    {
+      "id": "ui.plan.directorate.unit.self_propelled_artillery.turret",
+      "source": "plans/unit_self_propelled_artillery_turret.png",
+      "sha256": "05aff99cdbdf7c0eaadca3de0e1fd05444bc2557dfed8922a7a03b94425e1fd2"
+    },
+    {
+      "id": "ui.plan.directorate.unit.supply_truck",
+      "source": "plans/unit_supply_truck.png",
+      "sha256": "47581641e2b6acea2eec7d8d9e47afbe7967a001dc89378d4d55fa2feebedad2"
+    },
+    {
+      "id": "ui.plan.directorate.unit.troop_truck",
+      "source": "plans/unit_troop_truck.png",
+      "sha256": "64c61ca28be5a30cea3929e3b30a38f00f0df92312d8d2ed7a6019393581621e"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_1.p128",
+      "source": "artwork/portrait/building_1_128.png",
+      "sha256": "56069ac7847d9cd5485162ccae118950e71ecb7dbe93226a151d879a79401298"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_10.p128",
+      "source": "artwork/portrait/building_10_128.png",
+      "sha256": "0a1bdd025b86ec2ee974de62f2b2b71f1ca3a3f2a0009be4c795b4d2226611d8"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_11.p128",
+      "source": "artwork/portrait/building_11_128.png",
+      "sha256": "7c8b99f93e16409bff25b20712c8dae1d2d0df776e61d538079d9fea87a708ab"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_12.p128",
+      "source": "artwork/portrait/building_12_128.png",
+      "sha256": "dbfbeb3c5b5d023b42318146213dee439e2e6c9440eaa13cb8495d5405532429"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_13.p128",
+      "source": "artwork/portrait/building_13_128.png",
+      "sha256": "c3697dfff536cdaec0bd7b9b1d896539a667f1cb4eccd53f1da6012d1c44ec04"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_2.p128",
+      "source": "artwork/portrait/building_2_128.png",
+      "sha256": "8b34619ae89618e237ecf20244e4060c31371038773c1487a93069ca19635140"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_3.p128",
+      "source": "artwork/portrait/building_3_128.png",
+      "sha256": "d4f5f06064e6eb83c6ba8a23134e84aac471d1f58983074ffcf6ec1ad24ae168"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_4.p128",
+      "source": "artwork/portrait/building_4_128.png",
+      "sha256": "86728165112d7995e643ef08d71f0baf6aa3976ff2864cbf81353a83ecfe25f1"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_5.p128",
+      "source": "artwork/portrait/building_5_128.png",
+      "sha256": "40eef5d9435e527b101e2cd6c54d5ad9eb6b9758ee94e42e337f603dd0f3f89e"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_6.p128",
+      "source": "artwork/portrait/building_6_128.png",
+      "sha256": "10ab2dda9f798be7bf89b96f957039d7ec67b59f91f1c26fe971b8bf567f317a"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_7.p128",
+      "source": "artwork/portrait/building_7_128.png",
+      "sha256": "528c5bb3734c38c889999fb7e51f51a128b3905ca0804abf63deb1714b6d77a0"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_8.p128",
+      "source": "artwork/portrait/building_8_128.png",
+      "sha256": "da2e733868ae8d46b56d5936eaae24c162ba9b9cacd5241512fa74dc38b54da2"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_9.p128",
+      "source": "artwork/portrait/building_9_128.png",
+      "sha256": "2944dab5285aceed3aaf99d54fd7b0d41dcb642b6032519054b1000a8cb10d57"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_1.p128",
+      "source": "artwork/portrait/unit_1_128.png",
+      "sha256": "d8e32b9109c06a033ece741a6debe22c26850d20ee83599668e8ece7a2e40ea5"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_2.p128",
+      "source": "artwork/portrait/unit_2_128.png",
+      "sha256": "74f707633c707d583d598d1e56a6d035872d0836a064d1f2fec1907b7e8f2e0a"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_3.p128",
+      "source": "artwork/portrait/unit_3_128.png",
+      "sha256": "f8dc7a60a36f37d1019e46efd05d9a8a6ec86067befc40cee9e5eb0f8e241ea0"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_4.p128",
+      "source": "artwork/portrait/unit_4_128.png",
+      "sha256": "5aebece68904f9e95ec1e3c1078efb9f4074a46f6684189749426a3ba05d2a7b"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_5.p128",
+      "source": "artwork/portrait/unit_5_128.png",
+      "sha256": "0effe041446c72598b66de95ebb448d3be284f34213cf51d4c210aca8adb3355"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_6.p128",
+      "source": "artwork/portrait/unit_6_128.png",
+      "sha256": "d847059e5fe4beab12777e92654c411d388ff28e628415819b2d848e16ff24ec"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_7.p128",
+      "source": "artwork/portrait/unit_7_128.png",
+      "sha256": "2c06a1bd8b644b3d9d40df9fd49ac5dedf58f3264897083ff6b34d583f1812c9"
     },
     {
       "id": "ui.plan.directorate.building.aid_station",
@@ -6498,54 +7018,304 @@
       "sha256": "ccc6ac04beb2ea97268797dbb20c2f2ab0b747cee29f004db9395c3455e64846"
     },
     {
-      "id": "ui.plan.directorate.unit.cargo_truck",
-      "source": "plans/unit_cargo_truck.png",
-      "sha256": "2e145023d8032e6ea97c94ec85cfdff0cece1eddd82cf7d1b0f41165f2db0a08"
+      "id": "ui.artwork.directorate.portrait.building_1.p96",
+      "source": "artwork/portrait/building_1_96.png",
+      "sha256": "f514c4acd7a8c5880ff7adfd9e655e1245360492f31a2d77e1b5e7cd4fa11715"
     },
     {
-      "id": "ui.plan.directorate.unit.infantry_fighting_vehicle",
-      "source": "plans/unit_infantry_fighting_vehicle.png",
-      "sha256": "9fa3f981bdb31cdd14f6f3234ebf21e0770c623eb3bfb0a662ec356a49492986"
+      "id": "ui.artwork.directorate.portrait.building_10.p96",
+      "source": "artwork/portrait/building_10_96.png",
+      "sha256": "2e031dc963c3c8999077d92c21d2fff37845040885a950d7c46fc32b44e44512"
     },
     {
-      "id": "ui.plan.directorate.unit.infantry_fighting_vehicle.turret",
-      "source": "plans/unit_infantry_fighting_vehicle_turret.png",
-      "sha256": "678829c5368417524c006145f48dc68531978f532443e59a167e0349b378f104"
+      "id": "ui.artwork.directorate.portrait.building_11.p96",
+      "source": "artwork/portrait/building_11_96.png",
+      "sha256": "a4fe296bca913c0bc9a20418fcfebe3f80b77890bde598ce360ba8b27796d48e"
     },
     {
-      "id": "ui.plan.directorate.unit.main_battle_tank",
-      "source": "plans/unit_main_battle_tank.png",
-      "sha256": "ff39d92fd6c2567ee98ce1fc0b7bb7a582b083f4a1e2e59770e05b3bd616356a"
+      "id": "ui.artwork.directorate.portrait.building_12.p96",
+      "source": "artwork/portrait/building_12_96.png",
+      "sha256": "f055a76f450336118230f7b2e096ffd0eae2e98d6e4848c590f57b30b3abf347"
     },
     {
-      "id": "ui.plan.directorate.unit.main_battle_tank.turret",
-      "source": "plans/unit_main_battle_tank_turret.png",
-      "sha256": "08b244e71e554e7c008253fcda170032cca3a4ff536413661084d4b792f0db6c"
+      "id": "ui.artwork.directorate.portrait.building_13.p96",
+      "source": "artwork/portrait/building_13_96.png",
+      "sha256": "fdf17a17c945bf2794bac9a735435e4d94fada5e9e5fc6af51060eaef7af7bf7"
     },
     {
-      "id": "ui.plan.directorate.unit.scout_vehicle",
-      "source": "plans/unit_scout_vehicle.png",
-      "sha256": "973b24c048d4d6c9b3c064f65d389d96cdafc7c876d3deef1e57e324fbdf9a01"
+      "id": "ui.artwork.directorate.portrait.building_2.p96",
+      "source": "artwork/portrait/building_2_96.png",
+      "sha256": "cc212402f385327dcac0e4ff3387b8e3ab8bbda211e2956843f6759086edd155"
     },
     {
-      "id": "ui.plan.directorate.unit.scout_vehicle.turret",
-      "source": "plans/unit_scout_vehicle_turret.png",
-      "sha256": "bf76414e56c3c7389da6bcdf19e5c0038baeddfa5c5c9f97fe782f1b50f2fe06"
+      "id": "ui.artwork.directorate.portrait.building_3.p96",
+      "source": "artwork/portrait/building_3_96.png",
+      "sha256": "2021476bd18ef5ef881c528040101e315266f6da9e9791217a9699dc9f716f73"
     },
     {
-      "id": "ui.plan.directorate.unit.self_propelled_artillery",
-      "source": "plans/unit_self_propelled_artillery.png",
-      "sha256": "dae7c5a9000e55f351223a895f6cf28bafc411778361eb0e83f3cc50583fee3a"
+      "id": "ui.artwork.directorate.portrait.building_4.p96",
+      "source": "artwork/portrait/building_4_96.png",
+      "sha256": "a12ed1aa7316e21d8303dece23760be7081f67d226ab0f2d767bc47d2c47759b"
     },
     {
-      "id": "ui.plan.directorate.unit.self_propelled_artillery.turret",
-      "source": "plans/unit_self_propelled_artillery_turret.png",
-      "sha256": "05aff99cdbdf7c0eaadca3de0e1fd05444bc2557dfed8922a7a03b94425e1fd2"
+      "id": "ui.artwork.directorate.portrait.building_5.p96",
+      "source": "artwork/portrait/building_5_96.png",
+      "sha256": "5851359bd106e7a0a226849b78016f1b71dc29115fe62b77a8ea17aff132bcb8"
     },
     {
-      "id": "ui.plan.directorate.unit.supply_truck",
-      "source": "plans/unit_supply_truck.png",
-      "sha256": "47581641e2b6acea2eec7d8d9e47afbe7967a001dc89378d4d55fa2feebedad2"
+      "id": "ui.artwork.directorate.portrait.building_6.p96",
+      "source": "artwork/portrait/building_6_96.png",
+      "sha256": "9b5224413bda27a30bf46defea93554ac2fac97f39e49f3941907a62f19a2c4f"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_7.p96",
+      "source": "artwork/portrait/building_7_96.png",
+      "sha256": "4e03c70f660e5cf1f344fbd767078c9a87b4595805b8d36aadbf99a571b19973"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_8.p96",
+      "source": "artwork/portrait/building_8_96.png",
+      "sha256": "a7512ce6eba7a996d1ba86fb68d62bee318999b582c9c38cec4d536ef3afc360"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_9.p96",
+      "source": "artwork/portrait/building_9_96.png",
+      "sha256": "dcb5991dd81cc42ef328ada5ffd20acc6e425e86c545340b336ebd85b288b020"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_1.p96",
+      "source": "artwork/portrait/unit_1_96.png",
+      "sha256": "f4543222ee50ce2ed5a534a6b199156f0ccd70d38d593eee75a0d918a78aeeb4"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_2.p96",
+      "source": "artwork/portrait/unit_2_96.png",
+      "sha256": "45efe9fbcf948463414299ed29d74b49bb2c6bab4a1152d92f2b5333a151b812"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_3.p96",
+      "source": "artwork/portrait/unit_3_96.png",
+      "sha256": "cbe7211e2d334c256579ed2ae857b124eecdba4c9d42b32ea300814129632e84"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_4.p96",
+      "source": "artwork/portrait/unit_4_96.png",
+      "sha256": "117d195f5877f462b251617aec64dfa2186149823eb544ffc8a4054c69d1d82a"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_5.p96",
+      "source": "artwork/portrait/unit_5_96.png",
+      "sha256": "78a7dddbd2d39a73028e9233fb3af573b43da5515c52ee6c0e8e621cd8b6a0eb"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_6.p96",
+      "source": "artwork/portrait/unit_6_96.png",
+      "sha256": "4c4096792296adfbcc9bb3960a8654a55e1afbcb42d500cda3ae1a654c14ae12"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_7.p96",
+      "source": "artwork/portrait/unit_7_96.png",
+      "sha256": "fb33b708eee5c76c74a2bf2800e8e0d4da9196429eda1de3810aaa5261553115"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_1.p64",
+      "source": "artwork/portrait/building_1_64.png",
+      "sha256": "a9de343ce7b7df47a08b10b4aa3f57fcbf51d6b02f235cb130cb74ca644178ff"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_10.p64",
+      "source": "artwork/portrait/building_10_64.png",
+      "sha256": "66239fc3f44d15f8d591acab8d2620e19f500563c4eea9793db1da6c8ef87941"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_11.p64",
+      "source": "artwork/portrait/building_11_64.png",
+      "sha256": "89cf162f496abe86e733a12896ca37fb9f1a435e972fabaac3a39710c1aa91c5"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_12.p64",
+      "source": "artwork/portrait/building_12_64.png",
+      "sha256": "5af2740eb011ea86848bd868c9cc8683b4eabe77f9115ec82b282af591943f47"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_13.p64",
+      "source": "artwork/portrait/building_13_64.png",
+      "sha256": "25be2e38668d432cf5b4dc82fe2008de8ba3e7f46fa02afc6272181c96b0881a"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_2.p64",
+      "source": "artwork/portrait/building_2_64.png",
+      "sha256": "8b3fcb60477d6ce39cc5f1a9a5fe1104dea37497d3a2f8ced078dd3ce47c0e31"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_3.p64",
+      "source": "artwork/portrait/building_3_64.png",
+      "sha256": "53ed6eef1a32a063725b0b8c59cc846e48806dfb9e7abc8c98f83239efc7b192"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_4.p64",
+      "source": "artwork/portrait/building_4_64.png",
+      "sha256": "d2cb08d7101955c606c35a54cae203391135acfc5e62753df14f641d7a76457a"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_5.p64",
+      "source": "artwork/portrait/building_5_64.png",
+      "sha256": "92f31ac2c917e64a83f4a01d2241836018abdcef9f8e60dd3142cf4d86048d60"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_6.p64",
+      "source": "artwork/portrait/building_6_64.png",
+      "sha256": "f199d36ec80c76a6de08aff7407c2b407012f1edd67d767fcb938b2847d6696a"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_7.p64",
+      "source": "artwork/portrait/building_7_64.png",
+      "sha256": "e77872dd86ecdc2ff67dcfac9c5b01d8b44b05e497fb3353c06033045728a893"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_8.p64",
+      "source": "artwork/portrait/building_8_64.png",
+      "sha256": "73f2e541f8a31859dcd9992db83d3f5394c36b16453be687ad3d0be593f63294"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_9.p64",
+      "source": "artwork/portrait/building_9_64.png",
+      "sha256": "e15c4a9c1264bb1e9b38f92df7858f948b8957230e005bb2489191a0cfb63c4b"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_1.p64",
+      "source": "artwork/portrait/unit_1_64.png",
+      "sha256": "61d351fcabdd65934e9aa0012a4e9c69d5ca99358b7417e8f88f24e0df128da5"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_2.p64",
+      "source": "artwork/portrait/unit_2_64.png",
+      "sha256": "168c69819a1f077a6f90251ca5089c27e608f10e2af043ce56ad70c209f44f30"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_3.p64",
+      "source": "artwork/portrait/unit_3_64.png",
+      "sha256": "480e2df7ad043d19b0660ea5a414a947a6d90957009467bd72c5ad5d00d6cd67"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_4.p64",
+      "source": "artwork/portrait/unit_4_64.png",
+      "sha256": "2957d1a67f946631a47955d97c3f6e95e426554ed6a287cc0dc0820eb2b63469"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_5.p64",
+      "source": "artwork/portrait/unit_5_64.png",
+      "sha256": "9b7919b03c3829c7a71b6819190660e5ff28807b849d741bd4d9ba61aed945fa"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_6.p64",
+      "source": "artwork/portrait/unit_6_64.png",
+      "sha256": "5de679c76492f3679e8bb680ea7c76fdc79bb1d38e54739619d299047be0a09c"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_7.p64",
+      "source": "artwork/portrait/unit_7_64.png",
+      "sha256": "4d114ed6457922c0c4bca14047a02970b47ace68a9b3235e9ed4ae3cc1c08266"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_1.p48",
+      "source": "artwork/portrait/building_1_48.png",
+      "sha256": "ee0669de3fab1f938a029ee90ca9fa244fb71718c659961d9b508af41ea1edbf"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_10.p48",
+      "source": "artwork/portrait/building_10_48.png",
+      "sha256": "370831e655b6940c1e48bb80e5e782656ecdca80abcffb81d93b5a9de4f36609"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_11.p48",
+      "source": "artwork/portrait/building_11_48.png",
+      "sha256": "c657e79840d29c9301737bdfcedcf7aef9b4fefe79464f48d34cc8c741d79cb4"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_12.p48",
+      "source": "artwork/portrait/building_12_48.png",
+      "sha256": "3d008a154d8962541f46bcbfc43e155cd4a13a36c16553bd79262a6bf6ad285d"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_13.p48",
+      "source": "artwork/portrait/building_13_48.png",
+      "sha256": "f7cef69756eef84c652d991642233f4b1986cfb6bd82daa132729c91cca0ce2c"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_2.p48",
+      "source": "artwork/portrait/building_2_48.png",
+      "sha256": "0e49f81060b5c2ece0bfb233c8a9474aba14ed0bcbf16d75411222657e135f19"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_3.p48",
+      "source": "artwork/portrait/building_3_48.png",
+      "sha256": "d810ca9912fa8c4e9ae0c3133cfb4036b789c512ffbe163eae9d66724b1b8c2b"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_4.p48",
+      "source": "artwork/portrait/building_4_48.png",
+      "sha256": "148188236a46d8f33a4673c4d40a4910f3a6ff800b9c9020ee8e74ec3149a56a"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_5.p48",
+      "source": "artwork/portrait/building_5_48.png",
+      "sha256": "07b6f2942d9d9a1cc34a944083026ef5c8a39d753f41c317e4d223f83cd89a77"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_6.p48",
+      "source": "artwork/portrait/building_6_48.png",
+      "sha256": "7015a8e716bc88a818c8d6f023567f28be392d5581bce5fd5b78dfc3a6667d86"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_7.p48",
+      "source": "artwork/portrait/building_7_48.png",
+      "sha256": "c268e5fd030b6d7bbad1e61cc79e2aee3d2204241e406325e707918e23aaf01e"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_8.p48",
+      "source": "artwork/portrait/building_8_48.png",
+      "sha256": "85101c450c135028d0857ebfef51e6158252ae9e96dcf36d15b8b20121f2ce54"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_9.p48",
+      "source": "artwork/portrait/building_9_48.png",
+      "sha256": "769ed0110d5e3390b43a5545e56e4ff475a4ede8fbd10da73e51356285a852c1"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_1.p48",
+      "source": "artwork/portrait/unit_1_48.png",
+      "sha256": "ec024aeedae8381e6946a4ec03cdf99e91c474f7dc9aa15e39b4ad4fcae539fe"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_2.p48",
+      "source": "artwork/portrait/unit_2_48.png",
+      "sha256": "7f525a2c5ae0bf5d0eb7085e73bc4f42756a6f74022f85d79c6265557722e2fb"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_3.p48",
+      "source": "artwork/portrait/unit_3_48.png",
+      "sha256": "f52ee9b52fbccb97cffb262a2ffe186f76cb4f9d7862ff1e12b2d444a40a944d"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_4.p48",
+      "source": "artwork/portrait/unit_4_48.png",
+      "sha256": "bee50259f7d0ec285ef26a437f601ebc387b2e1e67a3bf7605b1dee8f2ed020f"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_5.p48",
+      "source": "artwork/portrait/unit_5_48.png",
+      "sha256": "4140cff649fde0d4981bce2569adf6da36be6176f6a4e40fbe7c7c9072a5cc3b"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_6.p48",
+      "source": "artwork/portrait/unit_6_48.png",
+      "sha256": "45ccb5a1a254854ddaef27bec2a85efd2c226340f6157af2edfd85404146cb60"
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.unit_7.p48",
+      "source": "artwork/portrait/unit_7_48.png",
+      "sha256": "d959d8eeb3dc4017a4c9f32143d19f9628ee4acfb86834f561cc0550c2bf8686"
     }
   ]
 }

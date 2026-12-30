@@ -3106,6 +3106,996 @@
       "sha256": "50fee8a0b0a2b45c982dc3b09c34cb6a06c9a861448ef7f2b5fd63a9633f732a"
     },
     {
+      "id": "ui.symbol.directorate.sign_observer.p16",
+      "logicalRole": "symbol.sign_observer",
+      "file": "sign_observer_16.png",
+      "editableSource": "sign_observer.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "63f18e83d39d1796019ead97a66f28738a0f27cae9900c2eb3d7f481ba5f3d40"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_observer.p24",
+      "logicalRole": "symbol.sign_observer",
+      "file": "sign_observer_24.png",
+      "editableSource": "sign_observer.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e18c3c32a1ad545bcf0e82905f521464e562d0e82c513bfe7e35ca28bf894b82"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_observer.p32",
+      "logicalRole": "symbol.sign_observer",
+      "file": "sign_observer_32.png",
+      "editableSource": "sign_observer.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d2688bb2e61bb8bf56f577e6e90b928b5fe092440fc0a6288108780eb12aae60"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_observer.p48",
+      "logicalRole": "symbol.sign_observer",
+      "file": "sign_observer_48.png",
+      "editableSource": "sign_observer.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "48a5b28477a8b64ddfb1b6f83e36c9710d6290476e725bb66e1eef9a154e21d0"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_observer.p64",
+      "logicalRole": "symbol.sign_observer",
+      "file": "sign_observer_64.png",
+      "editableSource": "sign_observer.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "21aaba9e675660dd429d0f2e3780afaeb476d2f8d203d10e615cd111e1f722bb"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_assault.p16",
+      "logicalRole": "symbol.sign_assault",
+      "file": "sign_assault_16.png",
+      "editableSource": "sign_assault.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a89bd9fd3bbbcbf3fcf846aba37b729c37dedb9dc07f2e8941cf746c463c90e2"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_assault.p24",
+      "logicalRole": "symbol.sign_assault",
+      "file": "sign_assault_24.png",
+      "editableSource": "sign_assault.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "bd5b3c2919940aff4efe71f1e339a1501290d2faf3cd4b744863c88180d01bdc"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_assault.p32",
+      "logicalRole": "symbol.sign_assault",
+      "file": "sign_assault_32.png",
+      "editableSource": "sign_assault.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "38ced2e68fe3b0d9f9333be7d53c4e58f33ed7ebb3ed105c9aef70ef456a9c09"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_assault.p48",
+      "logicalRole": "symbol.sign_assault",
+      "file": "sign_assault_48.png",
+      "editableSource": "sign_assault.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ce3027fc3075b9e4cfabb6ee80f25c390ec694e63b763e782524e6315fc1fce9"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_assault.p64",
+      "logicalRole": "symbol.sign_assault",
+      "file": "sign_assault_64.png",
+      "editableSource": "sign_assault.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2977f527da9fadbaa1138e61b0dd47aeaa526e6adedbd3e410f07c6e9a38ada5"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_patrol_vehicle.p16",
+      "logicalRole": "symbol.sign_patrol_vehicle",
+      "file": "sign_patrol_vehicle_16.png",
+      "editableSource": "sign_patrol_vehicle.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b042c06ae3dfd9c37c5b24e998c73ad071fd8e151ef7280852fcd7d050f115dd"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_patrol_vehicle.p24",
+      "logicalRole": "symbol.sign_patrol_vehicle",
+      "file": "sign_patrol_vehicle_24.png",
+      "editableSource": "sign_patrol_vehicle.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "bac4a62079d05f5787e71da58f5b4befd941954de9662c8a76d67ef387ce1bdd"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_patrol_vehicle.p32",
+      "logicalRole": "symbol.sign_patrol_vehicle",
+      "file": "sign_patrol_vehicle_32.png",
+      "editableSource": "sign_patrol_vehicle.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "78dc6093b69179fb256a2182bf62852f5057270beecea5bc60d1012ee45fe467"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_patrol_vehicle.p48",
+      "logicalRole": "symbol.sign_patrol_vehicle",
+      "file": "sign_patrol_vehicle_48.png",
+      "editableSource": "sign_patrol_vehicle.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "bfe0bbd6f67ac0e6f11723303aa65b5b5f380d0c9aadd1f0486f98b3bfba71ab"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_patrol_vehicle.p64",
+      "logicalRole": "symbol.sign_patrol_vehicle",
+      "file": "sign_patrol_vehicle_64.png",
+      "editableSource": "sign_patrol_vehicle.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ba1c00a73a450fbe1a72945c80644ab753e91dca7f1050066197800019a7a33a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_truck.p16",
+      "logicalRole": "symbol.sign_troop_truck",
+      "file": "sign_troop_truck_16.png",
+      "editableSource": "sign_troop_truck.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "100661c740842d0879504595b92d76affe228bb3d56bd2d5985b3f3a490f991e"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_truck.p24",
+      "logicalRole": "symbol.sign_troop_truck",
+      "file": "sign_troop_truck_24.png",
+      "editableSource": "sign_troop_truck.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "60c1eed698b4081b76580db45a8e4c8280a5add564839a42a35a1f42deddd128"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_truck.p32",
+      "logicalRole": "symbol.sign_troop_truck",
+      "file": "sign_troop_truck_32.png",
+      "editableSource": "sign_troop_truck.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "85cebff3dcd0f8392834e324d2e9bc6df9fa07f7c03021db1e1e286268af73f3"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_truck.p48",
+      "logicalRole": "symbol.sign_troop_truck",
+      "file": "sign_troop_truck_48.png",
+      "editableSource": "sign_troop_truck.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "9d4368df2e77404bbc56d5402ff343152acbcf9451448d3e8edbf160c1b1ac4f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_truck.p64",
+      "logicalRole": "symbol.sign_troop_truck",
+      "file": "sign_troop_truck_64.png",
+      "editableSource": "sign_troop_truck.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "86652c1c5ca8d2a0d756634fac23be0b0d526e4b316bbb956831720157daf8ce"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_carrier.p16",
+      "logicalRole": "symbol.sign_troop_carrier",
+      "file": "sign_troop_carrier_16.png",
+      "editableSource": "sign_troop_carrier.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b1b345cc25145522420f753caed28c50f9519421297a99a17d572cf1c5a1b581"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_carrier.p24",
+      "logicalRole": "symbol.sign_troop_carrier",
+      "file": "sign_troop_carrier_24.png",
+      "editableSource": "sign_troop_carrier.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f68e2953e32a5a43241dc14849c6770efdb29f8eab1a0c671f768c7e7adce729"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_carrier.p32",
+      "logicalRole": "symbol.sign_troop_carrier",
+      "file": "sign_troop_carrier_32.png",
+      "editableSource": "sign_troop_carrier.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "494ddcf25eec261b5de8f25bdecab2d3a1e8ea8fd4a0b60f6fb918b7dd2ecfcc"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_carrier.p48",
+      "logicalRole": "symbol.sign_troop_carrier",
+      "file": "sign_troop_carrier_48.png",
+      "editableSource": "sign_troop_carrier.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "39d2f9eb8258083440000b0d70e5962ff8c52fe454118192539dc50237f368e8"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_carrier.p64",
+      "logicalRole": "symbol.sign_troop_carrier",
+      "file": "sign_troop_carrier_64.png",
+      "editableSource": "sign_troop_carrier.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "eed80d2274dc88c59ea5b854cb06d540f4a1cca07dcb784fe8f30d01ee2e0e80"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_missile_carrier.p16",
+      "logicalRole": "symbol.sign_missile_carrier",
+      "file": "sign_missile_carrier_16.png",
+      "editableSource": "sign_missile_carrier.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "dbe723e53ed1441e026292ed36bb165c753ded193be453f60c3c3ef327136322"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_missile_carrier.p24",
+      "logicalRole": "symbol.sign_missile_carrier",
+      "file": "sign_missile_carrier_24.png",
+      "editableSource": "sign_missile_carrier.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "274dc058f8cb94b0ce2856a556d0f7b998fab1b0b9904a2483589b51e0cf36f1"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_missile_carrier.p32",
+      "logicalRole": "symbol.sign_missile_carrier",
+      "file": "sign_missile_carrier_32.png",
+      "editableSource": "sign_missile_carrier.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6f5de41bf941781d87293d581a067cca609c743d0391f3b79473fddc7e7cb244"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_missile_carrier.p48",
+      "logicalRole": "symbol.sign_missile_carrier",
+      "file": "sign_missile_carrier_48.png",
+      "editableSource": "sign_missile_carrier.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "bcf37a17cc7b186e8505ebb4ab021c4d68eff44780c3635a05a43c6402dc2970"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_missile_carrier.p64",
+      "logicalRole": "symbol.sign_missile_carrier",
+      "file": "sign_missile_carrier_64.png",
+      "editableSource": "sign_missile_carrier.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f608a1159814843b6182f3427dd74ca5edc9c2b1cbc8f4938653aa8c91afef5a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone_team.p16",
+      "logicalRole": "symbol.sign_drone_team",
+      "file": "sign_drone_team_16.png",
+      "editableSource": "sign_drone_team.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "99ff40e627db0b79d07c64d0e7ea433ee8c37a8b6d53e4e05bf811b39abdc639"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone_team.p24",
+      "logicalRole": "symbol.sign_drone_team",
+      "file": "sign_drone_team_24.png",
+      "editableSource": "sign_drone_team.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1dd9b1fa29827529a4b876d506d663baa7efb8d19de04fd5fa44061fc5c45e0c"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone_team.p32",
+      "logicalRole": "symbol.sign_drone_team",
+      "file": "sign_drone_team_32.png",
+      "editableSource": "sign_drone_team.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "55840c21d13b2392dc8958a2a227763a9178d17a2413eba81da2f7dbf5d7ccac"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone_team.p48",
+      "logicalRole": "symbol.sign_drone_team",
+      "file": "sign_drone_team_48.png",
+      "editableSource": "sign_drone_team.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6928e24eada8da4eaeaef49dd3a64fba31b259eefb33e72cde527b845e06d2d2"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone_team.p64",
+      "logicalRole": "symbol.sign_drone_team",
+      "file": "sign_drone_team_64.png",
+      "editableSource": "sign_drone_team.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2813d6d66e86646f3339e676aa93eb26db1db6b03eee86b894b1e50fce5aa200"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_attack_drone.p16",
+      "logicalRole": "symbol.sign_attack_drone",
+      "file": "sign_attack_drone_16.png",
+      "editableSource": "sign_attack_drone.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c3f786d819b5b363e44971c168866e86f81e2ff614f1ccbf9f3511c0b734ad33"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_attack_drone.p24",
+      "logicalRole": "symbol.sign_attack_drone",
+      "file": "sign_attack_drone_24.png",
+      "editableSource": "sign_attack_drone.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "719b68cec1e7c60592ca9ef4cdcbe1954f5a0442dd832afc05d0a11db01a822a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_attack_drone.p32",
+      "logicalRole": "symbol.sign_attack_drone",
+      "file": "sign_attack_drone_32.png",
+      "editableSource": "sign_attack_drone.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "7e38dd169d539dbf45f6d8a26ebd87fa093524d9eec73bb59a046dc84b314c88"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_attack_drone.p48",
+      "logicalRole": "symbol.sign_attack_drone",
+      "file": "sign_attack_drone_48.png",
+      "editableSource": "sign_attack_drone.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "dc7f59efb8661ea51009b14d2a7869a1908a807af8783a968609ee9c09623f05"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_attack_drone.p64",
+      "logicalRole": "symbol.sign_attack_drone",
+      "file": "sign_attack_drone_64.png",
+      "editableSource": "sign_attack_drone.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ef57cc43f797ff48880f18ba119b896cbb1d7e8eb2324553c8b1d68bf806ed57"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_jamming.p16",
+      "logicalRole": "symbol.sign_jamming",
+      "file": "sign_jamming_16.png",
+      "editableSource": "sign_jamming.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "8ca6cff136684dc15b27c2bb11855f937508bc997867ccac0728acbf18594a4d"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_jamming.p24",
+      "logicalRole": "symbol.sign_jamming",
+      "file": "sign_jamming_24.png",
+      "editableSource": "sign_jamming.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "81391b6e272751dfdcabe8d43a55af04b0bdddbd64977eea710e3413b26b84ab"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_jamming.p32",
+      "logicalRole": "symbol.sign_jamming",
+      "file": "sign_jamming_32.png",
+      "editableSource": "sign_jamming.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "8c10b0e4505a5f02c32ce8c4d50d8fc79a9bfd33ddff79c5eb6874357420e71a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_jamming.p48",
+      "logicalRole": "symbol.sign_jamming",
+      "file": "sign_jamming_48.png",
+      "editableSource": "sign_jamming.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "48bff23683ce6e5ef497d8ce02516bba4a724b8d2d8b56659fe5ad492a6f5db1"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_jamming.p64",
+      "logicalRole": "symbol.sign_jamming",
+      "file": "sign_jamming_64.png",
+      "editableSource": "sign_jamming.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "9a157de7d00a06fda58bbc76d96ed19e789be4ad6d33c431527c9fa27182a482"
+    },
+    {
       "id": "ui.symbol.directorate.sign_command.p16",
       "logicalRole": "symbol.sign_command",
       "file": "sign_command_16.png",
@@ -9000,6 +9990,930 @@
       ],
       "scaling": "fixed",
       "sha256": "1057f58bc3726a9a6f63f013e41050251a864cb749dbef8ba9a25758f4748949"
+    },
+    {
+      "id": "ui.symbol.directorate.order_protect.p24",
+      "logicalRole": "symbol.order_protect",
+      "file": "order_protect_24.png",
+      "editableSource": "order_protect.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "0c1ec3283b95260f1348d787c565357d9257b346a4e189c63ca5c55b39453d55"
+    },
+    {
+      "id": "ui.symbol.directorate.order_protect.p32",
+      "logicalRole": "symbol.order_protect",
+      "file": "order_protect_32.png",
+      "editableSource": "order_protect.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "fe52dcf4e059fe6f8376c6bab2b59189ec149aee3e783c53d903b4da8b9a5602"
+    },
+    {
+      "id": "ui.symbol.directorate.order_protect.p48",
+      "logicalRole": "symbol.order_protect",
+      "file": "order_protect_48.png",
+      "editableSource": "order_protect.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e738d34b58f00461816ca2f378ffbe16de79d10e449739af02554d4415522e1a"
+    },
+    {
+      "id": "ui.symbol.directorate.order_air_only.p24",
+      "logicalRole": "symbol.order_air_only",
+      "file": "order_air_only_24.png",
+      "editableSource": "order_air_only.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "902dceaf957c123debb43cc93e549e81f1c080c740072b2ca1b0edc49b3fd539"
+    },
+    {
+      "id": "ui.symbol.directorate.order_air_only.p32",
+      "logicalRole": "symbol.order_air_only",
+      "file": "order_air_only_32.png",
+      "editableSource": "order_air_only.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "97732a3e94261efb409a31a3eed668d7622d06cb005218d119d584eed39e2c5b"
+    },
+    {
+      "id": "ui.symbol.directorate.order_air_only.p48",
+      "logicalRole": "symbol.order_air_only",
+      "file": "order_air_only_48.png",
+      "editableSource": "order_air_only.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "bebb3e4a142a7b82dbc038bf1447048af016351a37d9520cf18a7dca9c99e090"
+    },
+    {
+      "id": "ui.symbol.directorate.order_hold_for_air.p24",
+      "logicalRole": "symbol.order_hold_for_air",
+      "file": "order_hold_for_air_24.png",
+      "editableSource": "order_hold_for_air.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "9196bab22c2b36e96f8eb35817aea62f2496c6f815d42b2b937923154b237786"
+    },
+    {
+      "id": "ui.symbol.directorate.order_hold_for_air.p32",
+      "logicalRole": "symbol.order_hold_for_air",
+      "file": "order_hold_for_air_32.png",
+      "editableSource": "order_hold_for_air.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ba7c3d641b5daa1e6c861922fccf4192d0d1184f6852b93f9055670daf9e538c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_hold_for_air.p48",
+      "logicalRole": "symbol.order_hold_for_air",
+      "file": "order_hold_for_air_48.png",
+      "editableSource": "order_hold_for_air.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "45671260a5da1a3cdec4c9497e80c60dddbc5878e4d688c2bc2210a5553614ba"
+    },
+    {
+      "id": "ui.symbol.directorate.order_crews_first.p24",
+      "logicalRole": "symbol.order_crews_first",
+      "file": "order_crews_first_24.png",
+      "editableSource": "order_crews_first.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "0177bd7ea738e60fddfabd21c5e4132dc3865a1fa9cefdce0d4ba045a8774179"
+    },
+    {
+      "id": "ui.symbol.directorate.order_crews_first.p32",
+      "logicalRole": "symbol.order_crews_first",
+      "file": "order_crews_first_32.png",
+      "editableSource": "order_crews_first.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "dc5277cb81d761be72ce11302f09b89c3aec8265554ca6c5d30be85dad58b09e"
+    },
+    {
+      "id": "ui.symbol.directorate.order_crews_first.p48",
+      "logicalRole": "symbol.order_crews_first",
+      "file": "order_crews_first_48.png",
+      "editableSource": "order_crews_first.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ff9224cd2df860339c408e9db03b7efabcc9cef1c3652db474500878bba342d9"
+    },
+    {
+      "id": "ui.symbol.directorate.order_specialists_first.p24",
+      "logicalRole": "symbol.order_specialists_first",
+      "file": "order_specialists_first_24.png",
+      "editableSource": "order_specialists_first.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6f52169accbf73f3b537c2e7ba13b00cecc4dbe8f74b138f4b58c965e41ecc60"
+    },
+    {
+      "id": "ui.symbol.directorate.order_specialists_first.p32",
+      "logicalRole": "symbol.order_specialists_first",
+      "file": "order_specialists_first_32.png",
+      "editableSource": "order_specialists_first.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "dc304a3451cb30c828c2a3b9967e4a87db388448deb78734db450b31085b13ad"
+    },
+    {
+      "id": "ui.symbol.directorate.order_specialists_first.p48",
+      "logicalRole": "symbol.order_specialists_first",
+      "file": "order_specialists_first_48.png",
+      "editableSource": "order_specialists_first.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2a046b8477fb5a5e6a74d9fd098f1f3d521d496fbb9ac21c7d3f6916c65af10a"
+    },
+    {
+      "id": "ui.symbol.directorate.order_nearest_first.p24",
+      "logicalRole": "symbol.order_nearest_first",
+      "file": "order_nearest_first_24.png",
+      "editableSource": "order_nearest_first.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f120a9a5e798ed7c1eed2968af44fcc41cd7d5100e3167eee31373308be6e51b"
+    },
+    {
+      "id": "ui.symbol.directorate.order_nearest_first.p32",
+      "logicalRole": "symbol.order_nearest_first",
+      "file": "order_nearest_first_32.png",
+      "editableSource": "order_nearest_first.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "64133ebfe42e32878dfc02604afc011e44373b919856c2dc749944228f090e45"
+    },
+    {
+      "id": "ui.symbol.directorate.order_nearest_first.p48",
+      "logicalRole": "symbol.order_nearest_first",
+      "file": "order_nearest_first_48.png",
+      "editableSource": "order_nearest_first.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6e12897342778074d603d958df288d534f0f4b85e9d4e5982c3c4f5ce463addf"
+    },
+    {
+      "id": "ui.symbol.directorate.order_bring_to.p24",
+      "logicalRole": "symbol.order_bring_to",
+      "file": "order_bring_to_24.png",
+      "editableSource": "order_bring_to.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "303dbbaf950ed56f789ee53d773917babf0de519dc88b2771a8fcffd45277ba5"
+    },
+    {
+      "id": "ui.symbol.directorate.order_bring_to.p32",
+      "logicalRole": "symbol.order_bring_to",
+      "file": "order_bring_to_32.png",
+      "editableSource": "order_bring_to.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "0987d38618c50c4b83cd5b5a29cd48441760f11689428b3d97e007fbe953cf6b"
+    },
+    {
+      "id": "ui.symbol.directorate.order_bring_to.p48",
+      "logicalRole": "symbol.order_bring_to",
+      "file": "order_bring_to_48.png",
+      "editableSource": "order_bring_to.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6e1a865b9b05268300b59610f607a015c59eb5410ff01654f84ae153ae4e6329"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone.p24",
+      "logicalRole": "symbol.order_drone",
+      "file": "order_drone_24.png",
+      "editableSource": "order_drone.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6f865907f34d46ae75e8368dfa7c1056cd625533a1b9292e1ac5c093a211f81f"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone.p32",
+      "logicalRole": "symbol.order_drone",
+      "file": "order_drone_32.png",
+      "editableSource": "order_drone.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f181e59a9d9391cea98f36dc460c8c7b975c8a5e384f8c3aa71cc4cf1eebeeef"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone.p48",
+      "logicalRole": "symbol.order_drone",
+      "file": "order_drone_48.png",
+      "editableSource": "order_drone.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "9d16241ea0b192d31099a4c904c8878f70b7a1f33d26cd6d885da20b256faa05"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone_circle.p24",
+      "logicalRole": "symbol.order_drone_circle",
+      "file": "order_drone_circle_24.png",
+      "editableSource": "order_drone_circle.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "897a1a5a44a881a9869f79e00e55751cfbe7e71612e69f0bea5d2a2e6b2d9e05"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone_circle.p32",
+      "logicalRole": "symbol.order_drone_circle",
+      "file": "order_drone_circle_32.png",
+      "editableSource": "order_drone_circle.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ea4f6be9a7dc13a62c4104ba03fa3d20553da7302c52ad0bfaae08ed580dcdea"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone_circle.p48",
+      "logicalRole": "symbol.order_drone_circle",
+      "file": "order_drone_circle_48.png",
+      "editableSource": "order_drone_circle.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b33f98f76cdc38ec97fff96c22bbc9078a390fd2576824f4497d82cc11be125e"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone_back.p24",
+      "logicalRole": "symbol.order_drone_back",
+      "file": "order_drone_back_24.png",
+      "editableSource": "order_drone_back.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f4e4feca12259da8f710ba4cfef444a70a74b20ced29ce120a90b4e9a3bc404c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone_back.p32",
+      "logicalRole": "symbol.order_drone_back",
+      "file": "order_drone_back_32.png",
+      "editableSource": "order_drone_back.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c1f4ec26cba32c2b2ecfcba086c284ad9dd8c35d4b5c1912e1cc26ea51bcaa5c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_drone_back.p48",
+      "logicalRole": "symbol.order_drone_back",
+      "file": "order_drone_back_48.png",
+      "editableSource": "order_drone_back.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4bc237d836a3c85f9a152ae2d4019bf8aa44368044576ed9f557dc049184ba0a"
+    },
+    {
+      "id": "ui.symbol.directorate.order_fly_low.p24",
+      "logicalRole": "symbol.order_fly_low",
+      "file": "order_fly_low_24.png",
+      "editableSource": "order_fly_low.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "43cfc0559fd4b0a36ac3d7b5d118291256caaa95fc21f3d2d0307b2d188280da"
+    },
+    {
+      "id": "ui.symbol.directorate.order_fly_low.p32",
+      "logicalRole": "symbol.order_fly_low",
+      "file": "order_fly_low_32.png",
+      "editableSource": "order_fly_low.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "7c5bc730e08ebb8376217d22e7a98f9d17f1496c2f39c05e97dd2e3c64b239e3"
+    },
+    {
+      "id": "ui.symbol.directorate.order_fly_low.p48",
+      "logicalRole": "symbol.order_fly_low",
+      "file": "order_fly_low_48.png",
+      "editableSource": "order_fly_low.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "41b4aeda1ab10d6cc3f6dc123ba98828871f97a1850b74a72d4f9c86f8695eee"
+    },
+    {
+      "id": "ui.symbol.directorate.order_fly_high.p24",
+      "logicalRole": "symbol.order_fly_high",
+      "file": "order_fly_high_24.png",
+      "editableSource": "order_fly_high.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1e8e801b9fbf6e3a85c6840401633f06fe6fb8001944f8581fe06210cc109362"
+    },
+    {
+      "id": "ui.symbol.directorate.order_fly_high.p32",
+      "logicalRole": "symbol.order_fly_high",
+      "file": "order_fly_high_32.png",
+      "editableSource": "order_fly_high.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f393c908d6ac393629287108036c74b46a2a3b56376ee7c26260011a325214ec"
+    },
+    {
+      "id": "ui.symbol.directorate.order_fly_high.p48",
+      "logicalRole": "symbol.order_fly_high",
+      "file": "order_fly_high_48.png",
+      "editableSource": "order_fly_high.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "41462cf6dc455236792f2f8bca90e0dec5a57d74076fecf85e6ae799bbc43866"
+    },
+    {
+      "id": "ui.symbol.directorate.order_jam.p24",
+      "logicalRole": "symbol.order_jam",
+      "file": "order_jam_24.png",
+      "editableSource": "order_jam.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "67539fc9c5b9dbbd046db6ca5923f333d541c7dec4ae26644779cde745063d7a"
+    },
+    {
+      "id": "ui.symbol.directorate.order_jam.p32",
+      "logicalRole": "symbol.order_jam",
+      "file": "order_jam_32.png",
+      "editableSource": "order_jam.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e130b519a6316747208885690865f087451d6201565963eb704df15127449280"
+    },
+    {
+      "id": "ui.symbol.directorate.order_jam.p48",
+      "logicalRole": "symbol.order_jam",
+      "file": "order_jam_48.png",
+      "editableSource": "order_jam.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6742460831c906fb1dec3b2a8676e429cd4cf6f57fa3fafeb54273e2ac7dc007"
+    },
+    {
+      "id": "ui.symbol.directorate.order_jam_off.p24",
+      "logicalRole": "symbol.order_jam_off",
+      "file": "order_jam_off_24.png",
+      "editableSource": "order_jam_off.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6907c7c25ca370adfd3b6ec55014d8adaef07a6a73c274123fd90ec00f9a06eb"
+    },
+    {
+      "id": "ui.symbol.directorate.order_jam_off.p32",
+      "logicalRole": "symbol.order_jam_off",
+      "file": "order_jam_off_32.png",
+      "editableSource": "order_jam_off.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "5c2510bb9ef32c829207d559a6865d7b2e86cbd8de40df7aa22c42e929ea5047"
+    },
+    {
+      "id": "ui.symbol.directorate.order_jam_off.p48",
+      "logicalRole": "symbol.order_jam_off",
+      "file": "order_jam_off_48.png",
+      "editableSource": "order_jam_off.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "74d231f662ce39a67ebfc1a4879f8971ada5079cfdfa64a687414622d16ffa00"
     },
     {
       "id": "ui.symbol.directorate.cursor_default.p24",

@@ -1,0 +1,25 @@
+{
+  "id": "mesh.world.settlement.desert_market",
+  "type": "mesh",
+  "source": "desert_market.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.desert_market_lod1",
+      "maxDistance": 260
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.desert_market_lod2",
+      "maxDistance": 780
+    },
+    {
+      "level": 3,
+      "assetId": "mesh.world.settlement.desert_market_lod3",
+      "maxDistance": 1560
+    }
+  ]
+}

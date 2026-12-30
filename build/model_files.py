@@ -86,7 +86,8 @@ def write_views(world, name, picture, columns, sources, materials, texture, card
     half = max(columns * 8, -(-len(sources) // columns) * 4) * picture // 2
     shared = dict(type='texture', source=sheet, textureGenerateMipmaps=True, textureFormat='bc7Unorm', textureMaxMipLevels=5, textureCompressionQuality='fast')
     for source, target, definition in materials:
-        season = target.rsplit('.', 1)[1].removeprefix(f'{name}_')
+        climate, stem = target.split('.')[2:]
+        season = stem.removeprefix(f'{name}_') + ('' if climate == name else f'_of_{climate}')
         write_json(folder / f'{name}_{season}.asset.json', dict(
             id=target.replace('material.', 'texture.', 1), viewsOf=source, textureUsage='baseColor', textureColorSpace='srgb', **shared))
         write_json(folder / f'{name}_{season}_material.asset.json', dict(id=target, type='material', source=f'{name}_{season}.material.json'))

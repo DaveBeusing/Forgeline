@@ -199,9 +199,15 @@ internal sealed class ChunkDecorationResidency
         string asset = species.AssetId;
         float pivot = species.PivotHeightPermille / 1000f;
         if (ForestPalette.Replacement(asset, VegetationRenderSettings.Rank(item.StableId), out bool planted) is { } plant) { asset = plant; if (planted && season == ForestSeason.Summer) season = ForestSeason.Autumn; }
+        float height = transform.SizeMeters.Y;
+        if (season == ForestSeason.Dry)
+        {
+            (asset, float share) = ForestPalette.InDryLand(asset, VegetationRenderSettings.Rank(item.StableId));
+            height *= share;
+        }
         if (ForestCatalog.Find(asset) is { } model)
         {
-            transform = transform with { SizeMeters = ForestPalette.Size(model, transform.SizeMeters.Y) };
+            transform = transform with { SizeMeters = ForestPalette.Size(model, height) };
             pivot = ForestPalette.PivotHeight(model);
         }
         WorldVisualId visual = species.Classification switch
