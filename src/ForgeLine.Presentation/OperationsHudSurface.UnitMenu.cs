@@ -20,7 +20,7 @@ internal sealed partial class OperationsHudSurface
         Plate(places.Panel, "panel.primary", GameplayHudVisualStyle.PanelBackground);
         Vector4 normal = GameplayHudVisualStyle.TextPrimary, quiet = GameplayHudVisualStyle.TextSecondary, warning = GameplayHudVisualStyle.Warning;
         int chosen = Math.Clamp(context.ActionPanel.SelectedIndex, 0, facility.Units.Count - 1);
-        Cell(PlayerActionDockHudModel.ResolveModeLabel(PlayerActionPanelMode.UnitProduction),
+        Cell(UnitMenuText.Text("Title"),
             new(places.Panel.X + 6 * _scale, places.Panel.Y, places.Panel.Width * .3f, 24 * _scale), 14 * _scale, normal, true);
         Plate(places.Switch, "control.button_compact", GameplayHudVisualStyle.PanelRaised);
         Cell(UnitMenuText.Text(view.ShowsValues ? "Prices" : "Values"), places.Switch, places.RowTextSize, normal, centered: true);
@@ -37,7 +37,8 @@ internal sealed partial class OperationsHudSurface
             PlayerUnitProductionActionReadModel unit = facility.Units[index];
             HudRect row = places.Rows[index];
             bool repeats = facility.RepeatedUnit == unit.UnitId;
-            string price = UnitMenuText.Price(unit, out bool blocked);
+            string obstacle = UnitMenuText.Obstacle(unit);
+            bool blocked = obstacle.Length > 0;
             Vector4 color = blocked ? quiet : normal;
             Plate(row, "control.button_compact", index == chosen ? GameplayHudVisualStyle.PanelSelected : GameplayHudVisualStyle.PanelRaised);
             if (index == chosen) FocusFrame(row);
@@ -52,7 +53,14 @@ internal sealed partial class OperationsHudSurface
             }
             else
             {
-                Cell(price, UnitMenuLayout.Cell(row, UnitMenuLayout.ValuesAt, UnitMenuLayout.TimeAt), places.RowTextSize, blocked ? warning : normal);
+                if (blocked) Cell(obstacle, UnitMenuLayout.Cell(row, UnitMenuLayout.ValuesAt, UnitMenuLayout.TimeAt), places.RowTextSize, warning);
+                for (int item = 0; !blocked && item < Math.Min(4, unit.Costs.Count); item++)
+                {
+                    HudRect amount = UnitMenuLayout.Cost(row, item, out HudRect sign);
+                    _skin.Icon(ResourcePowerHudModel.GetResourceIcon(unit.Costs[item].ResourceId), sign.X, sign.Y, sign.Width);
+                    Cell(UnitMenuText.Amount(unit.Costs[item]), amount, places.RowTextSize, normal);
+                }
+
                 Cell(UnitMenuText.Time(unit), UnitMenuLayout.Cell(row, UnitMenuLayout.TimeAt, 1), places.RowTextSize, color);
             }
 

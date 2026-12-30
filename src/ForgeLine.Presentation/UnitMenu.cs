@@ -71,6 +71,17 @@ internal sealed class UnitMenuLayout
     /// <summary>Places inside a row, from the left edge as a share of its width.</summary>
     internal static HudRect Cell(in HudRect row, float from, float to) => new(row.X + row.Width * from, row.Y, row.Width * (to - from), row.Height);
 
+    /// <summary>The place of the symbol and the amount of one material in a price of up to four.</summary>
+    internal static HudRect Cost(in HudRect row, int index, out HudRect icon)
+    {
+        float step = (TimeAt - ValuesAt) / 4;
+        HudRect cell = Cell(row, ValuesAt + index * step, ValuesAt + (index + 1) * step);
+        float size = MathF.Min(cell.Height * .75f, cell.Width * .3f);
+        icon = new(cell.X, cell.Y + (cell.Height - size) / 2, size, size);
+        // The text keeps a margin of its own, so the places may touch.
+        return cell with { X = cell.X + size * .8f, Width = cell.Width * 1.08f - size * .8f };
+    }
+
     internal const float IconAt = .055f, NameAt = .115f, ValuesAt = .5f, TimeAt = .9f;
 
     internal int RowAt(Vector2 point, out bool repeat)
@@ -95,16 +106,16 @@ public static class UnitMenuText
 
     public static string ShortGroup(UnitGroup group) => Text("Short" + (int)group);
 
-    /// <summary>The price in the short form of the other lists, or what stands in the way of the order.</summary>
-    internal static string Price(PlayerUnitProductionActionReadModel unit, out bool blocked)
+    /// <summary>What stands in the way of an order, or nothing. The price then stands in its place.</summary>
+    internal static string Obstacle(PlayerUnitProductionActionReadModel unit)
     {
-        blocked = true;
         if (!unit.TechnologyUnlocked) return Text("Research");
         foreach (PlayerActionResourceAmount cost in unit.Costs)
             if (!cost.IsAvailable) return Text("Missing", Name(cost.DisplayName));
-        blocked = false;
-        return string.Join(" ", unit.Costs.Select(static cost => string.Create(CultureInfo.InvariantCulture, $"{Name(cost.DisplayName)[..2]}{cost.RequiredQuantity:0}")));
+        return "";
     }
+
+    internal static string Amount(PlayerActionResourceAmount cost) => Number(cost.RequiredQuantity);
 
     internal static string FullPrice(PlayerUnitProductionActionReadModel unit) =>
         string.Join("  ", unit.Costs.Select(static cost => string.Create(CultureInfo.InvariantCulture, $"{Name(cost.DisplayName)} {cost.RequiredQuantity:0}/{Stock(cost.AvailableQuantity)}")));
@@ -126,11 +137,11 @@ public static class UnitMenuText
         if (facts is { RangeMeters: <= 0 }) good = Text("Unarmed");
         else if (good.Length == 0 && weak.Length == 0) good = Text("Unmeasured");
         string name = Name(unit.DisplayName);
-        return [repeats ? Text("Repeats", name) : name, FullPrice(unit), good, weak, Text("Keys") + " / " + Text("RepeatKeys", valuesKey)];
+        return [repeats ? Text("Repeats", name) : name, FullPrice(unit), good, weak, Text("Keys") + ", " + Text("RepeatKeys", valuesKey)];
     }
 
-    /// <summary>The name of a unit or resource in the language of the player, in capitals.</summary>
-    internal static string Name(string displayName) => HudText.Get(displayName).ToUpper(CultureInfo.CurrentUICulture);
+    /// <summary>The name of a unit or resource in the language of the player.</summary>
+    internal static string Name(string displayName) => HudText.Get(displayName);
 
     internal static string Text(string name, params object[] values)
     {
@@ -206,7 +217,7 @@ public sealed partial class PlayerActionPanelController
             return false;
         }
 
-        if (!unit.HasInputs) { Tell(UnitMenuText.Price(unit, out _)); return false; }
+        if (!unit.HasInputs) { Tell(UnitMenuText.Obstacle(unit)); return false; }
         int count = control ? RepeatOrder.MaximumBatch : shift ? RepeatOrder.MaximumBatch / 2 : 1;
         _pendingRequest = PlayerActionRequest.QueueUnitProduction(facility.Entity, unit.UnitId, Priority, count);
         Tell(UnitMenuText.Text("Ordered", count, name));

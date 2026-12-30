@@ -47,7 +47,9 @@ public sealed class UnitMenuTests
                         PlayerUnitProductionActionReadModel unit = facility.Units[index];
                         HudRect row = places.Rows[index];
                         Fits(unit.DisplayName, UnitMenuLayout.Cell(row, UnitMenuLayout.NameAt, UnitMenuLayout.ValuesAt), size, true);
-                        Fits(UnitMenuText.Price(unit, out _), UnitMenuLayout.Cell(row, UnitMenuLayout.ValuesAt, UnitMenuLayout.TimeAt), size);
+                        Fits(UnitMenuText.Obstacle(unit), UnitMenuLayout.Cell(row, UnitMenuLayout.ValuesAt, UnitMenuLayout.TimeAt), size);
+                        Assert.InRange(unit.Costs.Count, 1, 4);
+                        for (int item = 0; item < unit.Costs.Count; item++) Fits(UnitMenuText.Amount(unit.Costs[item]), UnitMenuLayout.Cost(row, item, out _), size);
                         Fits(UnitMenuText.Time(unit), UnitMenuLayout.Cell(row, UnitMenuLayout.TimeAt, 1), size);
                         Fits(UnitMenuText.Text("Repeat"), places.Repeats[index], size * .85f, true);
                         string[] values = UnitMenuText.Values(unit.Facts), names = UnitMenuText.ValueNames;
@@ -127,7 +129,7 @@ public sealed class UnitMenuTests
     {
         var menu = new Menu(Facility(UnitProductionCapability.Infantry, 0));
         Assert.Equal(PlayerActionRequestKind.None, menu.Press(PlatformKey.D1).Kind);
-        Assert.Contains("STEEL", menu.Controller.Feedback, StringComparison.Ordinal);
+        Assert.Contains("Steel", menu.Controller.Feedback, StringComparison.Ordinal);
     }
 
     [Fact]
