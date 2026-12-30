@@ -1,0 +1,12 @@
+{
+  "id": "texture.world.winter.forest_views",
+  "viewsOf": "material.world.winter.forest",
+  "textureUsage": "baseColor",
+  "textureColorSpace": "srgb",
+  "type": "texture",
+  "source": "forest.views.json",
+  "textureGenerateMipmaps": true,
+  "textureFormat": "bc7Unorm",
+  "textureMaxMipLevels": 5,
+  "textureCompressionQuality": "fast"
+}
