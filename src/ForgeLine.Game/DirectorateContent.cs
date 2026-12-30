@@ -27,6 +27,8 @@ public static class DirectorateContent
         public static readonly WeaponId HeavyMachineGun = new(20_025);
         public static readonly WeaponId VehicleMissile = new(20_026);
         public static readonly WeaponId LightCannon = new(20_027);
+        public static readonly WeaponId HeavyCannon = new(20_028);
+        public static readonly WeaponId TurretMachineGun = new(20_029);
         public static readonly WeaponId MobileArtillery = new(21_001);
         public static readonly WeaponId Mortar = new(21_002);
         public static readonly WeaponId HandGrenade = new(21_020);
@@ -46,6 +48,7 @@ public static class DirectorateContent
         public static readonly ArmorProfileId FlakTank = new(20_020);
         public static readonly ArmorProfileId ArmouredCarrier = new(20_021);
         public static readonly ArmorProfileId LightTank = new(20_022);
+        public static readonly ArmorProfileId AssaultTank = new(20_023);
     }
 
     public static FactionContentDefinition CreateFactionDefinition() =>
@@ -101,7 +104,8 @@ public static class DirectorateContent
                 new(UnitIds.TroopTruck, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.ArmouredCarrier, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.MissileCarrier, ContentAvailabilityTier.MechanizedWarfare),
-                new(UnitIds.LightTank, ContentAvailabilityTier.IndustrialFoundation)
+                new(UnitIds.LightTank, ContentAvailabilityTier.IndustrialFoundation),
+                new(UnitIds.AssaultTank, ContentAvailabilityTier.MechanizedWarfare)
             ]
         };
 
@@ -131,7 +135,8 @@ public static class DirectorateContent
             CreateTroopTruck(),
             CreateArmouredCarrier(),
             CreateMissileCarrier(),
-            CreateLightTank()
+            CreateLightTank(),
+            CreateAssaultTank()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -380,6 +385,47 @@ public static class DirectorateContent
 
         catalog.Add(
             new WeaponDefinition(
+                WeaponIds.HeavyCannon,
+                rangeMeters: 260.0f,
+                fireIntervalTicks: 20,
+                ammunitionPerShot: 2.0,
+                new DamagePayload(420.0),
+                WeaponDeliveryModel.PhysicalProjectile,
+                magazineSize: 1,
+                reloadTicks: 180,
+                projectileSpeedMetersPerSecond: 170.0f,
+                projectileRadiusMeters: 0.25f,
+                projectileLifetimeTicks: 80,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.LightVehicle |
+                        TargetClassMask.ArmoredVehicle |
+                        TargetClassMask.Structure,
+                        penetration: 210.0),
+                suppression: new WeaponSuppression(perShot: 0.7, radiusMeters: 18.0f))
+            {
+                GroundBurst = new AirBurst(radiusMeters: 9.0f, edgeFraction: 0.25f),
+                TraverseRadiansPerSecond = 0.6f
+            });
+
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.TurretMachineGun,
+                rangeMeters: 160.0f,
+                fireIntervalTicks: 4,
+                ammunitionPerShot: 0.05,
+                new DamagePayload(4.5),
+                WeaponDeliveryModel.Hitscan,
+                magazineSize: 25,
+                reloadTicks: 50,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry,
+                        penetration: 25.0),
+                suppression: new WeaponSuppression(perShot: 0.12, radiusMeters: 8.0f)));
+
+        catalog.Add(
+            new WeaponDefinition(
                 WeaponIds.InfantryAutocannon,
                 rangeMeters: 200.0f,
                 fireIntervalTicks: 5,
@@ -571,6 +617,13 @@ public static class DirectorateContent
                 side: 45.0,
                 rear: 32.0,
                 top: 24.0));
+        catalog.Add(
+            new ArmorProfileDefinition(
+                ArmorIds.AssaultTank,
+                front: 380.0,
+                side: 140.0,
+                rear: 90.0,
+                top: 70.0));
 
         return catalog;
     }
@@ -1446,6 +1499,59 @@ public static class DirectorateContent
             InitialAmmunitionFraction = 0.5,
             SupplyPriority = BattlefieldSupplyPriority.High,
             TargetPriority = 65
+        };
+
+    private static UnitDefinition CreateAssaultTank() =>
+        new()
+        {
+            Id = UnitIds.AssaultTank,
+            Faction = FactionId,
+            Key = "directorate.unit.assault_tank",
+            DisplayName = "Assault Tank",
+            RequiredProductionCapability = UnitProductionCapability.Vehicle,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.HeavyArmour,
+            ProductionTicks = 560,
+            // 2.6 times the price of a Main Battle Tank.
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 546.0),
+                new UnitResourceCost(ResourceIds.Electronics, 169.0),
+                new UnitResourceCost(ResourceIds.Fuel, 281.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 52.0)
+            ],
+            MovementClass = NavigationMovementClass.Heavy,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 7.0f,
+                    acceleration: 2.5f,
+                    deceleration: 6.0f,
+                    turnRateRadiansPerSecond: 0.7f,
+                    radius: 3.0f,
+                    stopRadius: 1.6f,
+                    separationRadius: 8.0f,
+                    obstacleLookAhead: 12.0f,
+                    maximumSlopeDegrees: 30.0f,
+                    heightOffset: 1.7f),
+            VisualScale = new Vector3(4.6f, 3.4f, 9.0f),
+            VisualId = 229,
+            Roles = UnitRole.BattleTank,
+            TargetClass = TargetClass.ArmoredVehicle,
+            MaximumHealth = 1100.0,
+            ArmorProfileId = ArmorIds.AssaultTank,
+            WeaponId = WeaponIds.HeavyCannon,
+            HasGunMount = true,
+            SecondWeaponId = WeaponIds.TurretMachineGun,
+            HasMineRoller = true,
+            RepairFactor = 2.0f,
+            VisualSensorRangeMeters = 230.0f,
+            FuelCapacity = 260.0,
+            AmmunitionCapacity = 60.0,
+            SmokeCharges = 2,
+            FuelConsumptionPerMeter = 0.45,
+            InitialFuelFraction = 0.6,
+            InitialAmmunitionFraction = 0.5,
+            SupplyPriority = BattlefieldSupplyPriority.High,
+            TargetPriority = 90
         };
 
     private static UnitDefinition CreateMobileArtillery() =>

@@ -164,6 +164,10 @@ public sealed class WeaponDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public AirBurst? AirBurst { get; init; }
 
+    /// <summary>Shells also hurt enemies on the ground next to what they hit. Left out of the content identity while no weapon does it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AirBurst? GroundBurst { get; init; }
+
     /// <summary>Range against everything on the ground when it is shorter than the range in the air.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public float? GroundRangeMeters { get; init; }

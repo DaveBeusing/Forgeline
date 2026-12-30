@@ -246,6 +246,9 @@ public sealed partial class StrategicInfrastructureSystem
 
     public StrategicInfrastructureMetrics Metrics { get; private set; }
 
+    /// <summary>Passages that do not carry heavy vehicles.</summary>
+    public IReadOnlyCollection<AxisAlignedBounds> WeakBridges { get; init; } = [];
+
     public void Execute(SimulationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -547,7 +550,8 @@ public sealed partial class StrategicInfrastructureSystem
                 _liveWalls,
                 _livePosts,
                 _liveTraps,
-                _liveWire);
+                _liveWire,
+                WeakBridges);
         _navigation.UpdateWorld(world);
     }
 

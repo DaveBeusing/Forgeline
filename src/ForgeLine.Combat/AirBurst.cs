@@ -1,6 +1,6 @@
 namespace ForgeLine.Combat;
 
-/// <summary>What a shell does to enemies in flight around the place where it bursts.</summary>
+/// <summary>What a shell does to other enemies around the place where it bursts.</summary>
 public sealed record AirBurst
 {
     /// <param name="radiusMeters">Beyond this distance nothing happens.</param>
