@@ -33804,6 +33804,18 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "PlayerActionRequestKind",
+      "member": "BeginHuntTargeting",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SubmitHunt",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "MainMenuCommand",
       "member": "Continue",
       "role": "utility.play",
@@ -33998,6 +34010,12 @@
     {
       "domain": "TacticalTargetingMode",
       "member": "BringTo",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "Hunt",
       "role": "command.attack_move",
       "availability": "runtime_required"
     },
@@ -34910,6 +34928,11 @@
     {
       "domain": "UnitId",
       "member": "27",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "28",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
