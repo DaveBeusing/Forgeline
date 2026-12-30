@@ -43,7 +43,13 @@ public static class ReadoutFormat
     public static int Clock(Span<char> target, TimeSpan time)
     {
         long seconds = Math.Max(0, (long)time.TotalSeconds);
-        return target.TryWrite(CultureInfo.InvariantCulture, $"{seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}", out int written) ? written : 0;
+        // An interpolated string would box every number until the runtime has optimized it, and this runs in every frame.
+        if (!(seconds / 3600).TryFormat(target, out int hours, "00", CultureInfo.InvariantCulture) || target.Length < hours + 6) return 0;
+        Pair(target[hours..], seconds / 60 % 60);
+        Pair(target[(hours + 3)..], seconds % 60);
+        return hours + 6;
+
+        static void Pair(Span<char> part, long value) => (part[0], part[1], part[2]) = (':', (char)('0' + value / 10), (char)('0' + value % 10));
     }
 
     /// <summary>Minutes and seconds, and hours only if there are any.</summary>

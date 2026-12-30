@@ -7058,9 +7058,19 @@
       "sha256": "4c20c95d7542ed94e0143880714ce2a4305fd69549b61f35f51c9212310a1ce0"
     },
     {
+      "id": "ui.plan.directorate.building.field_helipad",
+      "source": "plans/building_field_helipad.png",
+      "sha256": "a3bad48ac0aa7ed231030fe70f6e42ad9f353eb1e9bb9de1a021119a0be38835"
+    },
+    {
       "id": "ui.plan.directorate.building.fuel_refinery",
       "source": "plans/building_fuel_refinery.png",
       "sha256": "3f49fdf4a40e73185ebb4c21925209cc78bec968583fd996d55c9fab58d782a5"
+    },
+    {
+      "id": "ui.plan.directorate.building.helipad",
+      "source": "plans/building_helipad.png",
+      "sha256": "044443573f3b1f08292440196eaec240d5918c7fa210eed075aae1af049d569c"
     },
     {
       "id": "ui.plan.directorate.building.logistics_hub",

@@ -40,9 +40,10 @@ internal sealed partial class ResidentAssetStore : IDisposable
     private readonly PreparedAssetSet _prepared;
     private long _residentTextureMipBytes;
     private readonly long _residentBudget;
-    // The desert is the climate with the most models of its own and pins 244,514,872 B of meshes and textures.
+    // The desert is the climate with the most models of its own and pins 301,310,612 B of meshes and textures.
+    // A new vehicle or building adds about 2 to 4 MiB.
     // This pinned-payload policy is separate from allocator/VRAM totals and streaming/frame budgets.
-    internal const long MaximumResidentBytes = 256 * 1024 * 1024;
+    internal const long MaximumResidentBytes = 384 * 1024 * 1024;
     internal bool RequiredReady { get; private set; }
     internal PreparedAssetSet Prepared => _prepared;
     internal long ResidentTextureMipBytes => _residentTextureMipBytes;
