@@ -21,6 +21,9 @@ public sealed class TroopTruckViewTests
         using MatchRuntime match = WorldHoverExtractionTests.CreateScenario();
         EntityRegistry entities = match.Simulation.Entities;
         Vector3 home = entities.GetComponent<WorldTransform>(match.GetBase(Blue).StartingUnits[0]).Position;
+        var gateway = new PlayerCommandGateway(match.Simulation, match.Services.BuildingCommands, match.BattlefieldRuntime.MatchStateEntity, 8,
+            intelligence: match.Intelligence, weapons: match.Services.Weapons, artilleryWeapons: match.Services.ArtilleryWeapons);
+        match.Simulation.RegisterTickObserver(gateway);
         EntityId squad = Unit(UnitIds.RifleSquad, new(0, 0, 30));
         var interaction = new PresentationInteractionState();
         interaction.SetSelection([squad]);
@@ -45,9 +48,6 @@ public sealed class TroopTruckViewTests
         Assert.Equal(PlayerActionRequestKind.SubmitBring, request.Kind);
         Assert.InRange(Vector3.Distance(goal, request.TacticalWorldTarget), 0, 3);
 
-        var gateway = new PlayerCommandGateway(match.Simulation, match.Services.BuildingCommands, match.BattlefieldRuntime.MatchStateEntity, 8,
-            intelligence: match.Intelligence, weapons: match.Services.Weapons, artilleryWeapons: match.Services.ArtilleryWeapons);
-        match.Simulation.RegisterTickObserver(gateway);
         Assert.True(PlayerActionRequestDispatcher.TryDispatch(request, Blue, gateway, match.Simulation.CurrentTick, out PlayerCommandSubmissionReceipt receipt));
         Assert.True(receipt.Accepted);
         match.Simulation.RunTicks(3, TestContext.Current.CancellationToken);

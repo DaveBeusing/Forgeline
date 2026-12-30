@@ -620,7 +620,7 @@ An open car with a machine gun on its roof brings one squad anywhere fast. The V
 
 A truck without weapon and armor takes four squads far across the map. The Vehicle Factory builds it without research for 50 Steel, 10 Electronics and 110 Fuel, about the price of a cargo truck.
 
-![Troop trucks on a road with squads getting in](evidence/troop-truck/loading.jpg)
+![Troop trucks beside a road with squads at the tailgate](evidence/troop-truck/loading.jpg)
 
 | | Value |
 | --- | --- |
