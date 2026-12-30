@@ -57,6 +57,7 @@ public static class BattlefieldOperationalGeographyValidator
             {
                 SectorSizeCells = 8
             };
+        if (definition.Rivers.Count > 0) resolvedSectors = resolvedSectors with { SplitSectors = true };
 
         var errors = new List<string>();
         int reachabilityChecks = 0;

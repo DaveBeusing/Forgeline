@@ -103,6 +103,7 @@ internal static class FrontendPresentationAdapter
             !busy && draft.CanShrink, !busy && draft.CanGrow, warning: draft.SizeAdvice is not null, kind: FrontendValueKind.Choice);
         Add(Text("Profile"), Text(draft.Profile.ToString()), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
         Add(Text("Climate"), Text(draft.Climate.ToString()), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
+        Add(Text("Water"), Text(draft.Water.ToString()), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
         Add(Text("Daylight"), Text(model.Configuration.Daylight.ToString()), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
         Add(Text("Players"), draft.Players.ToString(System.Globalization.CultureInfo.InvariantCulture));
         Add(Text("Randomize"), Text("Action"), !busy);

@@ -117,7 +117,7 @@ internal sealed class NewGameSelectionController : IDisposable
         {
             _model.FocusRow(row + _model.VisibleStart); SelectAll = true;
             int adjust = layout.Geometry.Decrease(row).Contains(input.PointerPosition.X, input.PointerPosition.Y) ? -1 : 1;
-            if (_model.FocusedRow == _model.MapKindRow || _model.FocusedRow == _model.DaylightRow || generated && _model.FocusedRow is >= 2 and <= NewGameModel.ClimateRow) Adjust(adjust);
+            if (_model.FocusedRow == _model.MapKindRow || _model.FocusedRow == _model.DaylightRow || generated && _model.FocusedRow is >= 2 and <= NewGameModel.WaterRow) Adjust(adjust);
             else if (!generated && _model.FocusedRow == 0) _model.MoveScenario(adjust);
             else if (!generated && _model.FocusedRow == _model.SeedRow &&
                 (layout.Geometry.Decrease(row).Contains(input.PointerPosition.X, input.PointerPosition.Y) ||
@@ -169,6 +169,7 @@ internal sealed class NewGameSelectionController : IDisposable
         else if (_model.FocusedRow == 2) _model.Generated.AdjustSize(direction);
         else if (_model.FocusedRow == NewGameModel.ProfileRow) _model.Generated.AdjustProfile(direction);
         else if (_model.FocusedRow == NewGameModel.ClimateRow) _model.Generated.AdjustClimate(direction);
+        else if (_model.FocusedRow == NewGameModel.WaterRow) _model.Generated.AdjustWater(direction);
     }
     private void Action(int row)
     {

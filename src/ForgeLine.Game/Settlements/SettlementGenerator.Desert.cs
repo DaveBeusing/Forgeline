@@ -176,12 +176,13 @@ internal sealed partial class SettlementBuilder
     {
         SettlementFrame? best = null;
         int bestScore = required - 1;
+        bool crossing = _bridgeRoads.Length > 0 && remote == 1 && (central || draw.Chance(65));
         for (int candidate = 0; candidate < 96 && (central || bestScore < 98); candidate++)
         {
-            var road = draw.Pick(_roadPoints);
+            var road = draw.Pick(crossing && candidate < 72 ? _bridgeRoads : _roadPoints);
             int step = (road.Step + (QuarterTurn / 2)) / QuarterTurn * QuarterTurn + (draw.Chance(50) ? HalfTurn : 0);
             var near = new SettlementFrame(road.X, road.Z, step);
-            var place = candidate % 5 < remote
+            var place = candidate % 5 < remote && !(crossing && candidate < 72)
                 ? new(draw.Range(0, _widthMeters) * (long)Meter, draw.Range(0, _heightMeters) * (long)Meter, step)
                 : near.At(0, halfV + (draw.Range(30, 130) * Meter));
             var (extentX, extentZ) = place.Extent(halfU, halfV);
@@ -190,6 +191,7 @@ internal sealed partial class SettlementBuilder
             int score = Score(frame, halfU, halfV, onRoad: false);
             if (score < required) continue;
             if (central) score += (int)(60 - (Length(frame.X - (_widthMeters * 500L), frame.Z - Front(frame.Z)) * 60 / (_widthMeters * 700L)));
+            if (central && crossing && candidate < 72) score += BridgeBonus;
             if (score > bestScore) (bestScore, best) = (score, frame);
         }
         return best;
