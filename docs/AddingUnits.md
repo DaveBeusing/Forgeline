@@ -75,6 +75,7 @@ Add one entry to `UnitPresentations.cs`. `Squad` and `Vehicle` derive the IDs of
 - the sounds of the engine and the tint while a model is loading
 - the distances for the simpler models and the size for clicks
 - the pivot of the turret, how high the gun rises, whether the vehicle leaves marks of tracks, and how its hull moves
+- for an aircraft, how heavy it hangs in the air and where its rotors sit
 - the weapon that a crew on foot carries
 
 The interface is in English only, so a unit has one name, its `DisplayName`.

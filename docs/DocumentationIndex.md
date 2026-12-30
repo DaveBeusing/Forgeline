@@ -347,6 +347,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Saved terrain PBR sources](TerrainPbrBlender.md) | Guide / contract | `docs/TerrainPbrBlender.md` |
 | [Terrain Blender material qualification](TerrainPbrBlenderQualification.md) | Qualification / record | `docs/TerrainPbrBlenderQualification.md` |
 | [Rooted vegetation Blender sources](VegetationBlenderMasters.md) | Guide / contract | `docs/VegetationBlenderMasters.md` |
+| [Helicopter motion](HelicopterMotion.md) | Guide / contract | `docs/HelicopterMotion.md` |
 | [Vehicle motion](VehicleMotion.md) | Guide / contract | `docs/VehicleMotion.md` |
 | [World Asset Presentation](WorldAssetPresentation.md) | Guide / contract | `docs/WorldAssetPresentation.md` |
 | [World prop Blender masters](WorldPropBlenderMasters.md) | Guide / contract | `docs/WorldPropBlenderMasters.md` |

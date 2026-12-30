@@ -99,7 +99,7 @@ The latter are rocket launch (no current rocket weapon event), incoming artiller
 (no authorized telegraph read model), and research completion (no completion event
 or counter). They stay unavailable rather than borrowing an unrelated trigger.
 
-All 15 loop definitions are represented. Existing low-power/critical-supply/core
+All loop definitions are represented. Existing low-power/critical-supply/core
 alerts are condition edges; core damage is not a per-hit alarm. Unit-ready feedback
 comes from the owned production counter, not discovery of an unknown unit.
 Wind is an active-match bed, industrial ambience requires owned operating sources,

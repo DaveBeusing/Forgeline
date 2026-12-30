@@ -121,7 +121,7 @@ public sealed class GroundCoverRenderer : IDisposable
         context.MarkTiming(GraphicsTimingPass.Vegetation);
         context.SetPipeline(_pipeline);
         bool downwash = GroundCoverPipeline.HasDownwash(_graphics);
-        if (downwash)
+        if (downwash && _windy)
         {
             ReadOnlySpan<Vehicles.DownwashSource> sources = _downwash.Update(snapshot, camera.Target, seconds);
             for (int i = 0; i < sources.Length; i++)

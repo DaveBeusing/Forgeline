@@ -16,6 +16,7 @@ copied, viewer-authorized instances, never combat or logistics state directly.
 | ProjectileState / IndirectFireProjectileState | existing projectile mesh | current authorized projectile only |
 | Newly observed wreck | blast, debris, dust; sustained smoke/fire from wreck state | full entity generation, once; no collision-bearing debris; a building that was visible also [collapses](CombatAndLogisticsVfx.md#building-collapse) |
 | Damaged / Critical | smoke, fire and restrained sparks | only current visible read model |
+| Fast rotor, low rotor | a soft disc; dust, snow or spray that runs outward | follows from the copied pose, see [Helicopter motion](HelicopterMotion.md) |
 | Actual vehicle displacement | low ground dust | contiguous visible extraction history; no dust from idle/teleport |
 | Cargo Loading / Unloading | existing transfer meshes at cargo socket | authoritative lifecycle, current visible entity |
 | Fuel / ammunition fraction increase | existing transfer/refuel/rearm meshes | completed transfer only; never initiates gameplay |
