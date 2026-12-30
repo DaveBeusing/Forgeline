@@ -73,7 +73,7 @@ Routes use lines with a cross for disabled links. Route capacity is configured t
 
 ## Front line and sector states
 
-The front layer (FRT, or F10 after Power) answers where the player is losing ground. It is an information view: sectors have no effect on income, supply or victory.
+The front layer (FRT, or F10 after Power) answers where the player is losing ground. It is an information view: sectors have no effect on income, supply or victory. Only in a [Front Line match](FrontLineMatches.md) do they have an owner and add points.
 
 ![The front layer with sector names, states and the front line](evidence/front-line/front-layer.jpg)
 
