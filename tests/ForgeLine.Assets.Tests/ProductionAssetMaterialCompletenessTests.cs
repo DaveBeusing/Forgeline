@@ -31,7 +31,9 @@ public sealed class ProductionAssetMaterialCompletenessTests
             int side = IsGround(source) ? root.GetProperty("textureMaxDimension").GetInt32() : 4096;
             Assert.Equal(side, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header[16..20]));
             Assert.Equal(side, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header[20..24]));
-            Assert.InRange(root.GetProperty("textureMaxDimension").GetInt32(), 512, 2048);
+            // Units and buildings share this one. From near, its cells need the full size of the master.
+            int most = Path.GetFileName(path) == "surface_atlas.asset.json" ? 4096 : 2048;
+            Assert.InRange(root.GetProperty("textureMaxDimension").GetInt32(), 512, most);
             Assert.True(root.GetProperty("textureGenerateMipmaps").GetBoolean());
             string usage = root.GetProperty("textureUsage").GetString()!;
             Assert.Equal(usage == "baseColor" ? "srgb" : "linear", root.GetProperty("textureColorSpace").GetString());
@@ -93,7 +95,7 @@ public sealed class ProductionAssetMaterialCompletenessTests
                 productionTextureCount++;
             }
             Assert.Equal(33, productionTextureCount);
-            Assert.Equal(28_295_968L, productionResidentBytes);
+            Assert.Equal(50_316_064L, productionResidentBytes);
 
             RuntimeAssetRecord[] productionMeshes =
                 catalog.Manifest.Assets

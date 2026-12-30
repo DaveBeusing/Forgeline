@@ -57,7 +57,8 @@ internal sealed class HiddenObjects(IGraphicsDevice graphics) : IDisposable
     /// <summary>Reads what the world has drawn. Another graphics pipeline has to be set before the next draw.</summary>
     internal void Read(IGraphicsCommandContext context)
     {
-        (int width, int height) = context.SceneDepthSize;
+        // The scene may become smaller and larger again from frame to frame, which must not create anything.
+        (int width, int height) = context.LargestSceneDepthSize;
         (width, height) = (Math.Max(1, width / 2), Math.Max(1, height / 2));
         if (_depth is null || _depth.Description.Width != width || _depth.Description.Height != height)
         {

@@ -209,7 +209,8 @@ internal sealed class CardSelector : IDisposable
     {
         (int width, int height) = context.SceneDepthSize;
         _frame.SetPhase(2);
-        _frame.SetDepthSize(width, height, depth.Description.MipCount);
+        // The scene may fill only a part of the depth, and its smallest levels are then not filled.
+        _frame.SetDepthSize(width, height, Math.Min(depth.Description.MipCount, GraphicsWritableTextureDescription.FullMipCount(Math.Max(1, width / 2), Math.Max(1, height / 2))));
         (IGraphicsBuffer values, int offset) = arena.Write(_frame.Content);
         int groups = WorldTableViews.Groups(tables.ObjectEnd);
 
