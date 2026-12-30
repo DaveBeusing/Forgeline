@@ -103,16 +103,16 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
                 ResolveDamage(
                     context,
                     request, out ArmorDamageResult? armorResult);
-            // First rule: occupied authored ground cover reduces direct infantry damage only.
-            // Artillery area damage, structures, vehicles and untyped developer damage are excluded.
+            // Cover reduces direct damage to infantry from its own side, and shell fragments only in trenches and craters.
+            // Structures, vehicles and untyped developer damage are excluded.
             if (request.Source.IsValid && request.DeveloperCorrelation == Guid.Empty &&
-                _weapons is not null && _weapons.TryGet(request.Weapon, out _) &&
-                (_artilleryWeapons is null || !_artilleryWeapons.TryGet(request.Weapon, out _)) &&
+                _weapons is not null && (_artilleryWeapons?.TryGet(request.Weapon, out _) == true || _weapons.TryGet(request.Weapon, out _)) &&
                 context.Entities.TryGetComponent(request.Target, out Targetable targetable) &&
                 targetable.Class == TargetClass.Infantry &&
                 context.Entities.TryGetComponent(request.Target, out WorldTransform pose))
             {
-                double multiplier = _cover.ProtectionAt(pose.Position).DamageMultiplier;
+                double multiplier = _artilleryWeapons?.TryGet(request.Weapon, out _) == true ? _cover.FragmentMultiplierAt(pose.Position)
+                    : _cover.ProtectionAt(pose.Position, request.IncomingDirection).DamageMultiplier;
                 if (multiplier < 1) resolvedDamage = new DamagePayload(resolvedDamage.Amount * multiplier);
             }
 
@@ -276,7 +276,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
             context.Entities.TryGetComponent(request.Target, out WorldTransform pose))
         {
             SuppressionState nearby = SuppressionRules.Raise(current, profile,
-                nearFire.PerShot * _cover.ProtectionAt(pose.Position).DamageMultiplier, context.Tick);
+                nearFire.PerShot * _cover.ProtectionAt(pose.Position, request.IncomingDirection).DamageMultiplier, context.Tick);
             if (nearby.Value > updated.Value) updated = nearby;
         }
 
@@ -331,7 +331,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
             double amount = nearFire.At(SuppressiveFire.DistanceToShot(pose.Position, impact, direction));
             if (amount <= 0) continue;
             StoreSuppression(context, candidate, SuppressionRules.Raise(current, profile,
-                amount * _cover.ProtectionAt(pose.Position).DamageMultiplier, context.Tick)
+                amount * _cover.ProtectionAt(pose.Position, direction).DamageMultiplier, context.Tick)
                 with { FireDirection = direction });
         }
     }

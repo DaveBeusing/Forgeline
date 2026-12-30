@@ -10,6 +10,10 @@
   <data name="LowDelayHelp" xml:space="preserve"><value>Maus und Kamera reagieren schneller. Grosse Schlachten koennen Bilder pro Sekunde verlieren.</value></data>
   <data name="Antialiasing" xml:space="preserve"><value>KANTENGLAETTUNG</value></data>
   <data name="AntialiasingHelp" xml:space="preserve"><value>Low und High glaetten Kanten in einem Bild. Temporal verbindet mehrere Bilder und beruhigt Zaeune und Gras. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="HeldFrameRate" xml:space="preserve"><value>BILDRATE HALTEN</value></data>
+  <data name="HeldFrameRateHelp" xml:space="preserve"><value>Verkleinert die Welt, sobald die Grafikkarte zu lange braucht, und vergroessert sie danach wieder. Nutzt die zeitliche Kantenglaettung. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="SmallestResolutionScale" xml:space="preserve"><value>KLEINSTE WELTAUFLOESUNG</value></data>
+  <data name="SmallestResolutionScaleHelp" xml:space="preserve"><value>So weit darf die gehaltene Bildrate die Weltaufloesung senken. Die Weltaufloesung ist die obere Grenze. Gilt ab dem naechsten Gefecht.</value></data>
   <data name="MovingClouds" xml:space="preserve"><value>ZIEHENDE WOLKEN</value></data>
   <data name="MovingCloudsHelp" xml:space="preserve"><value>Wolken und ihre Schatten ziehen mit dem Wind ueber die Karte. Braucht Schatten. Gilt ab dem naechsten Gefecht.</value></data>
   <data name="AirLight" xml:space="preserve"><value>LICHT IN DER LUFT</value></data>

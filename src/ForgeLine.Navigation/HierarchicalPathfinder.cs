@@ -34,37 +34,45 @@ public sealed class HierarchicalPathfinder
         Vector3 start,
         Vector3 destination,
         in NavigationCapabilities capabilities,
+        bool projectBlockedEndpoints = false) =>
+        FindPath(Prepare(start, destination, capabilities, projectBlockedEndpoints));
+
+    /// <summary>
+    /// Does the part of a search that depends on the searches before it. A match prepares its searches one after the
+    /// other and only then hands them to workers, so that the result is the same with any number of workers.
+    /// </summary>
+    public NavigationPathPreparation Prepare(
+        Vector3 start,
+        Vector3 destination,
+        in NavigationCapabilities capabilities,
         bool projectBlockedEndpoints = false)
     {
         NavigationWorld world = World;
         NavigationGrid grid = world.Grid;
         Vector3 requestedDestination = destination;
-        bool projectedStart = false;
+        bool projectedStart = false, openEnd = false;
+        Vector3? lastSteps = null;
 
         if (!grid.TryWorldToCell(
                 start,
                 out NavigationCellCoordinate startCell))
         {
-            return Failure(
-                world.Version,
-                NavigationFailureReason.StartOutsideWorld);
+            return new(world.Version, NavigationFailureReason.StartOutsideWorld);
         }
 
         if (!grid.TryWorldToCell(
                 destination,
                 out NavigationCellCoordinate destinationCell))
         {
-            return Failure(
-                world.Version,
-                NavigationFailureReason.DestinationOutsideWorld);
+            return new(world.Version, NavigationFailureReason.DestinationOutsideWorld);
         }
 
         if (!grid.IsTraversable(startCell, capabilities))
         {
             if (!projectBlockedEndpoints ||
-                !TryProjectEndpoint(grid, start, capabilities, out startCell))
+                !TryProjectEndpoint(grid, start, capabilities, out startCell, out _))
             {
-                return Failure(world.Version, NavigationFailureReason.StartBlocked);
+                return new(world.Version, NavigationFailureReason.StartBlocked);
             }
 
             projectedStart = true;
@@ -73,12 +81,13 @@ public sealed class HierarchicalPathfinder
         if (!grid.IsTraversable(destinationCell, capabilities))
         {
             if (!projectBlockedEndpoints ||
-                !TryProjectEndpoint(grid, destination, capabilities, out destinationCell))
+                !TryProjectEndpoint(grid, destination, capabilities, out destinationCell, out openEnd))
             {
-                return Failure(world.Version, NavigationFailureReason.DestinationBlocked);
+                return new(world.Version, NavigationFailureReason.DestinationBlocked);
             }
 
             destination = grid.GetCellCenter(destinationCell);
+            if (openEnd) lastSteps = requestedDestination;
         }
 
         NavigationSectorGraph graph =
@@ -99,6 +108,20 @@ public sealed class HierarchicalPathfinder
         {
             cached = GetOrCreateHighLevelRoute(graph, cacheKey, out cacheHit);
         }
+
+        return new(world, graph, capabilities, start, requestedDestination, destination,
+            startCell, destinationCell, projectedStart, cached, cacheHit);
+    }
+
+    /// <summary>Finishes a prepared search. Any thread may call this.</summary>
+    public NavigationSearchResult FindPath(in NavigationPathPreparation prepared)
+    {
+        if (prepared.Route is not { } cached) return Failure(prepared.Version, prepared.Failure);
+        NavigationWorld world = prepared.World!;
+        NavigationGrid grid = world.Grid;
+        NavigationSectorGraph graph = prepared.Graph!;
+        NavigationCapabilities capabilities = prepared.Capabilities;
+        NavigationCellCoordinate startCell = prepared.StartCell, destinationCell = prepared.DestinationCell;
 
         HighLevelRouteCacheEntry highLevel = cached.Value;
 
@@ -160,25 +183,27 @@ public sealed class HierarchicalPathfinder
             CreateWaypoints(
                 grid,
                 local.Cells,
-                destination);
-        if (projectedStart && waypoints[0] != grid.GetCellCenter(startCell))
+                prepared.Destination);
+        if (prepared.ProjectedStart && waypoints[0] != grid.GetCellCenter(startCell))
         {
             waypoints = [grid.GetCellCenter(startCell), .. waypoints];
         }
+        if (lastSteps is { } end)
+            waypoints = local.Cells.Length <= 1 && grid.IsOpenLine(start, end) ? [end] : [.. waypoints, end];
         float length =
-            CalculateRouteLength(start, waypoints);
+            CalculateRouteLength(prepared.Start, waypoints);
 
         var diagnostics = new NavigationPathDiagnostics(
             highLevel.Route.ExpandedNodeCount,
             localExpanded,
             local.Cells.Length,
             length,
-            cacheHit);
+            prepared.RouteKnown);
 
         var path = new NavigationPath(
             world.Version,
             capabilities.MovementClass,
-            requestedDestination,
+            prepared.RequestedDestination,
             highLevel.Route.Sectors.ToArray(),
             highLevel.Route.Portals.ToArray(),
             local.Cells,
@@ -211,15 +236,35 @@ public sealed class HierarchicalPathfinder
         NavigationGrid grid,
         Vector3 position,
         in NavigationCapabilities capabilities,
-        out NavigationCellCoordinate projected)
+        out NavigationCellCoordinate projected,
+        out bool open)
     {
         projected = default;
+        // A house blocks whole cells. Soldiers still find room between its wall and the middle of the next free cell.
+        bool onFoot = open = capabilities.MovementClass == NavigationMovementClass.Infantry && grid.IsOpenGround(position, capabilities);
         if (!grid.TryWorldToCell(position, out NavigationCellCoordinate origin))
         {
             return false;
         }
 
         float bestDistance = float.PositiveInfinity;
+        if (onFoot)
+        {
+            for (int z = origin.Z - 2; z <= origin.Z + 2; z++)
+                for (int x = origin.X - 2; x <= origin.X + 2; x++)
+                {
+                    var candidate = new NavigationCellCoordinate(x, z);
+                    if (!grid.IsTraversable(candidate, capabilities)) continue;
+                    Vector3 center = grid.GetCellCenter(candidate), delta = center - position;
+                    float distance = delta.X * delta.X + delta.Z * delta.Z;
+                    if (distance >= bestDistance || !grid.IsOpenLine(position, center)) continue;
+                    bestDistance = distance;
+                    projected = candidate;
+                }
+            if (float.IsFinite(bestDistance)) return true;
+            open = false;
+        }
+
         for (int z = origin.Z - 2; z <= origin.Z + 2; z++)
         {
             for (int x = origin.X - 2; x <= origin.X + 2; x++)
@@ -318,7 +363,7 @@ public sealed class HierarchicalPathfinder
         NavigationSectorCoordinate Start,
         NavigationSectorCoordinate Destination);
 
-    private readonly record struct HighLevelRouteCacheEntry(
+    internal readonly record struct HighLevelRouteCacheEntry(
         bool Found,
         HighLevelRoute? Route);
 }

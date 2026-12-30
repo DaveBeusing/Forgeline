@@ -168,6 +168,36 @@ public sealed class NavigationGrid
                ground.SlopeDegrees <= capabilities.MaximumSlopeDegrees;
     }
 
+    /// <summary>True when a soldier can stand here, even if an obstacle elsewhere in the cell blocks it for vehicles.</summary>
+    public bool IsOpenGround(Vector3 position, in NavigationCapabilities capabilities)
+    {
+        if (!TryWorldToCell(position, out NavigationCellCoordinate coordinate)) return false;
+        NavigationCellSample cell = GetCell(coordinate);
+        return cell.HasTerrain && cell.SlopeDegrees <= capabilities.MaximumSlopeDegrees && IsOpenLine(position, position);
+    }
+
+    /// <summary>True when no obstacle stands on the straight line between two places.</summary>
+    public bool IsOpenLine(Vector3 start, Vector3 end)
+    {
+        float clearance = Settings.StaticObstacleClearanceMeters;
+        foreach (AxisAlignedBounds obstacle in StaticObstacles)
+        {
+            float enter = 0, leave = 1;
+            if (Clip(start.X, end.X - start.X, obstacle.Minimum.X - clearance, obstacle.Maximum.X + clearance, ref enter, ref leave) &&
+                Clip(start.Z, end.Z - start.Z, obstacle.Minimum.Z - clearance, obstacle.Maximum.Z + clearance, ref enter, ref leave)) return false;
+        }
+        return true;
+
+        static bool Clip(float from, float step, float low, float high, ref float enter, ref float leave)
+        {
+            if (MathF.Abs(step) < 1e-6f) return from > low && from < high;
+            float first = (low - from) / step, second = (high - from) / step;
+            enter = MathF.Max(enter, MathF.Min(first, second));
+            leave = MathF.Min(leave, MathF.Max(first, second));
+            return enter < leave;
+        }
+    }
+
     public float GetTraversalCost(
         NavigationCellCoordinate coordinate,
         in NavigationCapabilities capabilities)

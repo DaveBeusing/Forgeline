@@ -74,19 +74,22 @@ internal sealed partial class D3D12GraphicsDevice
             constants[4] = view.Radius; constants[5] = view.Radius * view.Focal.Y * WorldHeight / 2;
             constants[6] = WorldWidth; constants[7] = WorldHeight;
             RecordCaptureInput(MemoryMarshal.AsBytes(constants));
-            DrawFullscreen(_occlusionSearch!, OcclusionRtv(0), HalfOf(WorldWidth), HalfOf(WorldHeight), constants, _atmosphereDepthDescriptor);
+            DrawFullscreen(_occlusionSearch!, OcclusionRtv(0), HalfOf(WorldWidth), HalfOf(WorldHeight), constants, DepthDescriptor);
             _recordedOcclusion = true;
         }
         EnterFramePass(GameFramePass.OcclusionSmoothing);
         _ = DeclaredTarget(GameFrameTarget.Occlusion);
         _commandList.ClearRenderTargetView(OcclusionRtv(1), OcclusionClear);
         if (_recordedOcclusion)
-            DrawFullscreen(_occlusionSmoothing!, OcclusionRtv(1), WorldWidth, WorldHeight, constants, _atmosphereDepthDescriptor, _occlusionSearchDescriptor);
+            DrawFullscreen(_occlusionSmoothing!, OcclusionRtv(1), WorldWidth, WorldHeight, constants, DepthDescriptor, _occlusionSearchDescriptor);
     }
 
-    private void DrawFullscreen(D3D12GraphicsPipeline pipeline, CpuDescriptorHandle target, int width, int height, ReadOnlySpan<float> constants, params ReadOnlySpan<int> textures)
+    private void DrawFullscreen(D3D12GraphicsPipeline pipeline, CpuDescriptorHandle target, int width, int height, ReadOnlySpan<float> constants, params ReadOnlySpan<int> textures) =>
+        DrawFullscreen(pipeline, target, null, width, height, constants, textures);
+
+    private void DrawFullscreen(D3D12GraphicsPipeline pipeline, CpuDescriptorHandle target, CpuDescriptorHandle? depth, int width, int height, ReadOnlySpan<float> constants, params ReadOnlySpan<int> textures)
     {
-        _commandList.OMSetRenderTargets(target);
+        _commandList.OMSetRenderTargets(target, depth);
         _commandList.RSSetViewport(0, 0, width, height);
         _commandList.RSSetScissorRect(Vortice.Mathematics.RectI.FromLTRB(0, 0, width, height));
         UseResource(pipeline.Lifetime);

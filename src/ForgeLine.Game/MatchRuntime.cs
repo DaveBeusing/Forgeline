@@ -578,6 +578,7 @@ public sealed class MatchRuntime : IDisposable
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture
             };
+        var derivedCover = new DerivedCoverSystem(cover, battlefield, terrain, settlementBuildings, combatRuntime, artilleryWeapons, unitDefinitions);
         var infantryCover = new InfantryCoverSystem(terrain, cover, navigation, spatialIndex);
         var combatDebugSnapshots =
             new CombatDebugSnapshotSystem(
@@ -694,6 +695,7 @@ public sealed class MatchRuntime : IDisposable
             automaticResupply,
             new FieldCoverSystem(cover),
             solidObstacles,
+            derivedCover,
             infantryCover,
             new SmokeSystem(smokeScreens),
             formationMovement,
@@ -794,6 +796,7 @@ public sealed class MatchRuntime : IDisposable
         services.InfantryCover = infantryCover;
         services.Cover = cover;
         services.Obstacles = obstacles;
+        services.DerivedCover = derivedCover;
 
         var runtime = new MatchRuntime(
             runtimeSettings,

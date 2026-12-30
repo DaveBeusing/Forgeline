@@ -282,6 +282,8 @@ internal static class FrontendPresentationAdapter
                 new(GraphicsSettingsText.Get("Sharpness"), Share(graphics.Sharpness, effective.PostProcessing.Sharpness), IsFocused: focused == FrontendSettingsField.Sharpness, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("AirLight"), Choice(graphics.AirLight, effective.AirLight), IsFocused: focused == FrontendSettingsField.AirLight, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("MovingClouds"), Toggle(graphics.MovingClouds, effective.MovingClouds), IsFocused: focused == FrontendSettingsField.MovingClouds, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("HeldFrameRate"), graphics.HeldFrameRate is > 0 and int held ? $"{held}" : "OFF", IsFocused: focused == FrontendSettingsField.HeldFrameRate, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("SmallestResolutionScale"), graphics.HeldFrameRate > 0 ? $"{effective.SmallestResolutionScale * 100:0}%" : "-", IsFocused: focused == FrontendSettingsField.SmallestResolutionScale, CanDecrease: true, CanIncrease: true),
             };
         interaction ??= new SettingsInteractionModel();
         foreach (var settingField in Enum.GetValues<FrontendSettingsField>())
@@ -294,7 +296,7 @@ internal static class FrontendPresentationAdapter
                 FrontendSettingsField.VerticalSync or FrontendSettingsField.LowDelay or
                 FrontendSettingsField.VegetationMotion or FrontendSettingsField.UnitBrightening or FrontendSettingsField.SoldierMotion or FrontendSettingsField.FallenSoldiers or FrontendSettingsField.MovingClouds or FrontendSettingsField.InformationalAlerts => FrontendValueKind.Toggle,
                 FrontendSettingsField.TooltipDelay or FrontendSettingsField.UiScale or FrontendSettingsField.CameraSpeed or FrontendSettingsField.UiSoundVolume or
-                FrontendSettingsField.MasterSoundVolume or FrontendSettingsField.WorldSoundVolume or FrontendSettingsField.AlertSoundVolume or FrontendSettingsField.AmbienceSoundVolume or FrontendSettingsField.ResolutionScale or
+                FrontendSettingsField.MasterSoundVolume or FrontendSettingsField.WorldSoundVolume or FrontendSettingsField.AlertSoundVolume or FrontendSettingsField.AmbienceSoundVolume or FrontendSettingsField.ResolutionScale or FrontendSettingsField.SmallestResolutionScale or
                 FrontendSettingsField.Glow or FrontendSettingsField.Sharpness => FrontendValueKind.Slider,
                 FrontendSettingsField.BindingKey => FrontendValueKind.Binding,
                 _ => FrontendValueKind.Choice
@@ -332,6 +334,7 @@ internal static class FrontendPresentationAdapter
                 FrontendSettingsField.AlertSoundVolume => settings.WorldAudio.Alerts,
                 FrontendSettingsField.AmbienceSoundVolume => settings.WorldAudio.Ambience,
                 FrontendSettingsField.ResolutionScale => ((graphics.ResolutionScale ?? 1) - .5f) * 2,
+                FrontendSettingsField.SmallestResolutionScale => (effective.SmallestResolutionScale - .5f) * 2,
                 FrontendSettingsField.Glow => graphics.Glow ?? effective.PostProcessing.Glow,
                 FrontendSettingsField.Sharpness => graphics.Sharpness ?? effective.PostProcessing.Sharpness,
                 _ => 0

@@ -586,6 +586,16 @@ Corners, trenches and the ground under vehicles get less light from the sky. `FO
 
 The reasons are in [the decision record](adr/TemporalAntialiasing.md).
 
+### Smaller world, full-size picture
+
+- With a resolution scale below one, or with `VariableScale` in `GraphicsSceneOutputSettings`, the blend also enlarges. `EnlargesOverTime` tells whether it does.
+- Everything after the blend, from water to the composition, works in the size of the window. `WorldScale` is the size of the world in this picture.
+- `SetWorldScale` changes the size between two pictures without creating anything. It needs `VariableScale`.
+- `ResolutionController` chooses the size from measured times. `HeldFrameRate` in the client gives it the time of each finished picture together with the size that picture had.
+- Another filter implements `ITemporalFilter`.
+
+The reasons are in [the decision record](adr/SharpPictureFromSmallerFrames.md).
+
 ## Ground cover
 
 Dense grass and crops stand around the camera. The setting **Grass and crops** or `FORGELINE_GROUND_COVER` chooses `Off`, `Low`, `Medium` or `High`. The cover is only a picture: it has no entities and no effect on sight, cover, movement or construction.
