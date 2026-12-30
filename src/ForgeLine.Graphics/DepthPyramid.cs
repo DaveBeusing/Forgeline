@@ -24,16 +24,24 @@ public sealed class DepthPyramid : IDisposable
     /// <param name="farthestIsSmallest">True for reversed depth, where zero is the farthest.</param>
     public void Build(IGraphicsCommandContext context, IGraphicsWritableTexture depth, bool farthestIsSmallest)
     {
+        ArgumentNullException.ThrowIfNull(depth);
+        Build(context, depth, depth.Description.Width, depth.Description.Height, farthestIsSmallest);
+    }
+
+    private void Build(IGraphicsCommandContext context, IGraphicsWritableTexture depth, int width, int height, bool farthestIsSmallest)
+    {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(depth);
         GraphicsWritableTextureDescription description = depth.Description;
         if (description.Format != GraphicsWritableTextureFormat.R32Float) throw new ArgumentException("A depth pyramid needs R32Float.", nameof(depth));
-        if (description.MipCount == 1) return;
+        int mips = Math.Min(description.MipCount, GraphicsWritableTextureDescription.FullMipCount(width, height));
+        if (mips == 1) return;
         context.SetComputePipeline(_pipeline);
-        for (int mip = 1; mip < description.MipCount; mip++)
+        for (int mip = 1; mip < mips; mip++)
         {
-            int width = description.MipWidth(mip), height = description.MipHeight(mip);
-            context.SetComputeConstants([(uint)description.MipWidth(mip - 1), (uint)description.MipHeight(mip - 1), (uint)width, (uint)height,
+            (int sourceWidth, int sourceHeight) = (width, height);
+            (width, height) = (Math.Max(1, width / 2), Math.Max(1, height / 2));
+            context.SetComputeConstants([(uint)sourceWidth, (uint)sourceHeight, (uint)width, (uint)height,
                 farthestIsSmallest ? 1u : 0u]);
             context.SetComputeTexture(0, depth, mip - 1);
             context.SetComputeWritableTexture(0, depth, mip);
@@ -41,23 +49,24 @@ public sealed class DepthPyramid : IDisposable
         }
     }
 
-    /// <summary>Fills all mips from the depth that the world has drawn so far. The first mip has half its size.</summary>
+    /// <summary>Fills all mips from the depth that the world has drawn so far. The first mip has half its size and may be larger; then only a part is filled.</summary>
     public void BuildFromScene(IGraphicsCommandContext context, IGraphicsWritableTexture depth)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(depth);
         (int width, int height) = context.SceneDepthSize;
         GraphicsWritableTextureDescription description = depth.Description;
-        if (description.Width != Math.Max(1, width / 2) || description.Height != Math.Max(1, height / 2))
+        (int filledWidth, int filledHeight) = (Math.Max(1, width / 2), Math.Max(1, height / 2));
+        if (description.Width < filledWidth || description.Height < filledHeight)
             throw new ArgumentException("The first mip needs half the size of the scene.", nameof(depth));
         context.BeginSceneDepthReading();
         context.SetComputePipeline(_pipeline);
-        context.SetComputeConstants([(uint)width, (uint)height, (uint)description.Width, (uint)description.Height, 1u]);
+        context.SetComputeConstants([(uint)width, (uint)height, (uint)filledWidth, (uint)filledHeight, 1u]);
         context.SetComputeSceneDepth(0);
         context.SetComputeWritableTexture(0, depth);
-        context.Dispatch((description.Width + GroupSize - 1) / GroupSize, (description.Height + GroupSize - 1) / GroupSize);
+        context.Dispatch((filledWidth + GroupSize - 1) / GroupSize, (filledHeight + GroupSize - 1) / GroupSize);
         context.EndSceneDepthReading();
-        Build(context, depth, farthestIsSmallest: true);
+        Build(context, depth, filledWidth, filledHeight, farthestIsSmallest: true);
     }
 
     public void Dispose() => _pipeline.Dispose();

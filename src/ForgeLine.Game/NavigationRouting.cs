@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Numerics;
 using ForgeLine.Core;
@@ -54,7 +53,7 @@ public readonly record struct HierarchicalNavigationDiagnosticsSnapshot(
 public sealed partial class HierarchicalNavigationSystem : ISimulationSystem, IDisposable
 {
     private readonly HierarchicalPathfinder _pathfinder;
-    private readonly ConcurrentQueue<NavigationPathResult> _completed = new();
+    private readonly CompletedPaths _completed = new();
     private readonly List<EntityId> _agents = new();
     private ulong _nextRequestId = 1;
     private ulong _queuedPathCount;
@@ -342,12 +341,15 @@ public sealed partial class HierarchicalNavigationSystem : ISimulationSystem, ID
 
         if (context.Jobs.IsAvailable)
         {
+            ulong turn = _completed.Reserve();
+            NavigationPathPreparation prepared = Prepare(request);
             context.Jobs.Schedule(
                 cancellationToken =>
                 {
                     if (cancellationToken.IsCancellationRequested)
                     {
-                        _completed.Enqueue(
+                        _completed.Add(
+                            turn,
                             new NavigationPathResult(
                                 request,
                                 new NavigationSearchResult(
@@ -358,17 +360,21 @@ public sealed partial class HierarchicalNavigationSystem : ISimulationSystem, ID
                         return;
                     }
 
-                    _completed.Enqueue(Compute(request));
+                    _completed.Add(turn, Compute(request, prepared));
                 });
         }
         else
         {
-            _completed.Enqueue(Compute(request));
+            _completed.Add(Compute(request, Prepare(request)));
         }
     }
 
+    private NavigationPathPreparation Prepare(in NavigationPathRequest request) =>
+        _pathfinder.Prepare(request.Start, request.Destination, request.Capabilities, projectBlockedEndpoints: true);
+
     private NavigationPathResult Compute(
-        in NavigationPathRequest request)
+        in NavigationPathRequest request,
+        in NavigationPathPreparation prepared)
     {
         long started = Stopwatch.GetTimestamp();
 
@@ -383,11 +389,7 @@ public sealed partial class HierarchicalNavigationSystem : ISimulationSystem, ID
         }
         else
         {
-            search = _pathfinder.FindPath(
-                request.Start,
-                request.Destination,
-                request.Capabilities,
-                projectBlockedEndpoints: true);
+            search = _pathfinder.FindPath(prepared);
         }
 
         TimeSpan latency = Stopwatch.GetElapsedTime(started);
@@ -400,7 +402,7 @@ public sealed partial class HierarchicalNavigationSystem : ISimulationSystem, ID
     private void ApplyCompletedResults(
         SimulationContext context)
     {
-        while (_completed.TryDequeue(
+        while (_completed.TryTake(
                    out NavigationPathResult result))
         {
             _lastLatency = result.Latency;

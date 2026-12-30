@@ -70,6 +70,8 @@ internal readonly record struct RuntimeMaterialResources(
     public bool Foliage { get; init; }
     public bool TeamColor { get; init; }
     public bool Views { get; init; }
+    /// <summary>Names the fine texture of each cell. The store owns it.</summary>
+    public IGraphicsTexture? FineSurfaces { get; init; }
 
     internal SurfaceKind Kind => Views ? Foliage ? SurfaceKind.FoliageCard : SurfaceKind.Card : Foliage ? SurfaceKind.Foliage : SurfaceKind.Textured;
     /// <summary>The shadow has the shape of the picture and not that of the mesh.</summary>
@@ -88,7 +90,7 @@ internal readonly record struct RuntimeMaterialResources(
     internal GraphicsMaterialDescription Describe() => new(BaseColorTexture, NormalTexture, OrmTexture, EmissiveTexture)
     {
         UvScale = UvScale, UvOffset = UvOffset, Roughness = RoughnessFactor, Metallic = MetallicFactor, EmissiveStrength = EmissiveMultiplier,
-        TeamColor = TeamColor
+        TeamColor = TeamColor, FineSurfaces = FineSurfaces
     };
 }
 
@@ -116,6 +118,8 @@ internal readonly record struct RuntimeMeshBuffers(
     /// <summary>The joints of every vertex of a mesh with a skin.</summary>
     public IGraphicsBuffer? Influences { get; init; }
     public MechanicalPartBinding[]? MechanicalParts { get; init; }
+    /// <summary>How many indices draw the body with its hatches and antennas in one go. Zero without such fittings.</summary>
+    public int FittedBody { get; init; }
 
     public bool IsValid =>
         VertexBuffer is not null &&

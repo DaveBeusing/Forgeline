@@ -112,8 +112,8 @@ public sealed class MaterialNumericsTests
         using var terrainPlain=TerrainMaterialPipeline.CreateTerrainPipeline(graphics,TerrainSurfaceDetailSettings.Disabled,world);
         using var caster=DirectionalShadowCasterPipeline.Create(graphics);
         using var terrainCaster=TerrainMaterialPipeline.CreateShadowPipeline(graphics);
-        Assert.Equal(35,plain.Description.VertexRootConstantCount);
-        Assert.Equal(35,textured.Description.VertexRootConstantCount);
+        Assert.Equal(36,plain.Description.VertexRootConstantCount);
+        Assert.Equal(36,textured.Description.VertexRootConstantCount);
         Assert.Equal(44,terrain.Description.VertexRootConstantCount);
         Assert.True(terrain.Description.VertexTextures && terrainCaster.Description.VertexTextures);
         Assert.Equal(24,terrainCaster.Description.VertexRootConstantCount);
