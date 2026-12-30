@@ -152,6 +152,13 @@ public sealed class WeaponDefinition
 
     /// <summary>Without it, the weapon suppresses only through the damage it does.</summary>
     public WeaponSuppression? Suppression { get; }
+
+    /// <summary>
+    /// How well bullets hit something in flight. Without it they never miss, as on the ground. Left out of the
+    /// content identity while no weapon has it.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AirAccuracy? AirAccuracy { get; init; }
 }
 
 public sealed class WeaponCatalog
