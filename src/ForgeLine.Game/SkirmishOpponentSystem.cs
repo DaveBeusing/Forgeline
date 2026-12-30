@@ -3926,13 +3926,15 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         }
         return Math.Max(configuration.MinimumCargoTrucks, Math.Clamp(demand, 2, maximum));
     }
-    // Factories without material build nothing at all, so trucks for waiting ore come before every other unit.
-    // Only one of them comes before the first supply truck, because research and every attack wait for that one.
+    // Factories without material build nothing at all, so one more truck for waiting ore comes before other units. The first supply
+    // truck comes before it, because research and every attack wait for that one, and a second one would only delay the first tank.
     // With the full force, ResolveCargoFleetTarget decides, and waiting ore must not hold up the expansion.
-    private static int ResolveEssentialCargoFleetTarget(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
-        Math.Max(configuration.MinimumCargoTrucks,
-            Math.Clamp(Math.Max(owned.SupplyDepots.Count, GetUnitCount(owned, UnitIds.CargoTruck) + (owned.FullExtractors > 0 && !HasLiveCoreAssaultForce(owned, configuration) ? 1 : 0)), 2,
-                GetUnitCount(owned, UnitIds.SupplyTruck) < configuration.MinimumSupplyTrucks ? Math.Clamp(owned.SupplyDepots.Count, 3, 4) : 4));
+    private static int ResolveEssentialCargoFleetTarget(OwnedState owned, SkirmishOpponentConfiguration configuration)
+    {
+        bool oreWaits = owned.FullExtractors > 0 && !HasLiveCoreAssaultForce(owned, configuration) &&
+            GetUnitCount(owned, UnitIds.SupplyTruck) >= configuration.MinimumSupplyTrucks;
+        return Math.Max(configuration.MinimumCargoTrucks, Math.Clamp(owned.SupplyDepots.Count, oreWaits ? 3 : 2, 4));
+    }
 
     private static bool RequiresCargoReplacementReserve(
         OwnedState owned,
@@ -6160,7 +6162,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         if (away.LengthSquared() < 0.001f) return position;
         // Recovery uses the provider's real range on the side opposite cargo service.
         // Routing and formation clearance remain responsible for physical movement.
-        return position + Vector3.Normalize(away) * (provider.ResupplyRangeMeters * 0.65f);
+        return RetreatRecoveryPlanner.ClearOfLoadingLanes(context.Entities, position, position + Vector3.Normalize(away) * (provider.ResupplyRangeMeters * 0.65f));
     }
 
     private void CaptureDebug(
