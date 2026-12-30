@@ -21,7 +21,7 @@ public enum VisualReferenceSceneKind { DaylightTerrain, IndustrialBase, Formatio
 public sealed record ReferenceOverlay(DebugDraw Draw, PlacementContextFeedbackView Placement, StrategicOverlayMode Mode);
 
 /// <summary>Ground of a scene that does not stand on the Central Divide review terrain.</summary>
-public sealed record ReferenceMap(TerrainWorld Terrain, TerrainPresentationProfile Profile);
+public sealed record ReferenceMap(TerrainWorld Terrain, TerrainPresentationProfile Profile, BattlefieldDefinition Battlefield);
 
 // Authored presentation acceptance states, not economic/combat simulations or gameplay presets.
 public sealed record VisualReferenceScene(VisualReferenceSceneKind Kind, Vector3 Target,

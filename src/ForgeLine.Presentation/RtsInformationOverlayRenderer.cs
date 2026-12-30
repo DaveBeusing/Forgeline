@@ -54,8 +54,9 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 : new RuntimeUiIconPalette(
                     runtimeAssets);
         _text = new UiTextBatch(graphics);
+        _chart = new(graphics);
         try { _skin = new(graphics, runtimeAssets, icons: true, portraits: false, maximumIcons: 4096, mapSymbols: true); }
-        catch { _text.Dispose(); _pipeline.Dispose(); throw; }
+        catch { _chart.Dispose(); _text.Dispose(); _pipeline.Dispose(); throw; }
     }
 
     public UiTextDiagnostics TextDiagnostics => _text.Diagnostics;
@@ -103,6 +104,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         LastLogisticsCapacityItems = LastLogisticsCapacityOmitted = 0;
 
         LastBattlefieldStatusMarkers = 0;
+        _chartMap = default;
         LastOverviewSymbols = 0;
 
         if (context.Width <= 0 ||
@@ -121,6 +123,12 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 dpi,
                 uiScale).For(view.View);
         _skin.Begin(context, layout.Scale);
+        if (view.SituationMap.Open)
+        {
+            EmitSituationMap(camera, snapshot, worldBounds, view, combatGroups, layout, context.Width, context.Height);
+            Flush(context);
+            return;
+        }
         if (view.MinimapEnabled && !view.MinimapBounds.IsEmpty &&
             view.MinimapBounds.X >= layout.SafeArea.X &&
             view.MinimapBounds.Y >= layout.SafeArea.Y &&
@@ -215,6 +223,11 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 context.Height);
         }
 
+        Flush(context);
+    }
+
+    private void Flush(IGraphicsCommandContext context)
+    {
         if (_vertexCount == 0 && _skin.Vertices == 0 && _text.VertexCount == 0)
         {
             LastRenderedVertexCount = 0;
@@ -222,6 +235,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         }
 
         _skin.FlushPanels(context);
+        if (!_chartMap.IsEmpty) _chart.Draw(context, _chartMap);
         if (_vertexCount > 0)
         {
             IGraphicsBuffer vertexBuffer =
@@ -264,6 +278,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         _vertexBuffers.Clear();
         _skin.Dispose();
         _text.Dispose();
+        _chart.Dispose();
         _pipeline.Dispose();
         _disposed = true;
     }
@@ -464,113 +479,11 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         float mapHeight =
             map.Height;
 
-        EmitQuad(
-            left,
-            top,
-            mapWidth,
-            mapHeight,
-            new Vector4(.115f, .125f, .118f, 1),
-            width,
-            height);
+        _chartMap = map;
+        if (!_chart.Ready) EmitQuad(left, top, mapWidth, mapHeight, new Vector4(.115f, .125f, .118f, 1), width, height);
 
-        float cellSize =
-            model.IntelligenceCellSizeMeters;
-
-        for (int index = 0;
-             index < model.FogCells.Count;
-             index++)
-        {
-            RtsFogCell fog =
-                model.FogCells[index];
-
-            if (fog.Presentation.Pattern ==
-                RtsFogPattern.Clear)
-            {
-                continue;
-            }
-
-            Vector3 worldMin =
-                new(
-                    fog.Cell.X *
-                        cellSize,
-                    0.0f,
-                    fog.Cell.Z *
-                        cellSize);
-            Vector3 worldMax =
-                worldMin +
-                new Vector3(
-                    cellSize,
-                    0.0f,
-                    cellSize);
-            Vector2 first =
-                RtsMinimapModelBuilder.NormalizeWorldPosition(
-                    worldMin,
-                    model.WorldBounds);
-            Vector2 second =
-                RtsMinimapModelBuilder.NormalizeWorldPosition(
-                    worldMax,
-                    model.WorldBounds);
-
-            float cellLeft =
-                left +
-                first.X *
-                mapWidth;
-            float cellRight =
-                left +
-                second.X *
-                mapWidth;
-            float cellTop =
-                top +
-                (1.0f -
-                 second.Y) *
-                mapHeight;
-            float cellBottom =
-                top +
-                (1.0f -
-                 first.Y) *
-                mapHeight;
-
-            Vector4 fogColor =
-                fog.Presentation.Pattern ==
-                    RtsFogPattern.Solid
-                    ? new Vector4(.034f, .037f, .041f, 1)
-                    : new Vector4(.078f, .084f, .084f, 1);
-
-            EmitQuad(
-                cellLeft,
-                cellTop,
-                Math.Max(
-                    1.0f,
-                    cellRight -
-                    cellLeft),
-                Math.Max(
-                    1.0f,
-                    cellBottom -
-                    cellTop),
-                fogColor,
-                width,
-                height);
-
-            if (fog.Presentation.Pattern ==
-                RtsFogPattern.Hatch)
-            {
-                EmitQuad(
-                    cellLeft,
-                    (cellTop +
-                     cellBottom) *
-                    0.5f,
-                    Math.Max(
-                        1.0f,
-                        cellRight -
-                        cellLeft),
-                    1.0f,
-                    new Vector4(.150f, .160f, .156f, 1),
-                    width,
-                    height);
-            }
-        }
-
-        foreach (WaterPoint[] reach in River) EmitRiver(reach, map, model.WorldBounds, scale, width, height);
+        EmitFog(model, map, width, height);
+        EmitMapGrid(map, model.WorldBounds, scale, width, height);
         if (overlay?.Sectors is { } sectors) EmitSectors(sectors, view.OverlayMode == StrategicOverlayMode.Front, map, model.WorldBounds, scale, width, height);
 
         _skin.IconClip(map);
@@ -800,6 +713,73 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         }
     }
 
+    private void EmitFog(in RtsMinimapFrame model, in HudRect map, int width, int height)
+    {
+        float left = map.X, top = map.Y, mapWidth = map.Width, mapHeight = map.Height;
+        float cellSize =
+            model.IntelligenceCellSizeMeters;
+
+        for (int index = 0;
+             index < model.FogCells.Count;
+             index++)
+        {
+            RtsFogCell fog =
+                model.FogCells[index];
+
+            if (fog.Presentation.Pattern ==
+                RtsFogPattern.Clear)
+            {
+                continue;
+            }
+
+            Vector3 worldMin =
+                new(
+                    fog.Cell.X *
+                        cellSize,
+                    0.0f,
+                    fog.Cell.Z *
+                        cellSize);
+            Vector3 worldMax =
+                worldMin +
+                new Vector3(
+                    cellSize,
+                    0.0f,
+                    cellSize);
+            Vector2 first =
+                RtsMinimapModelBuilder.NormalizeWorldPosition(
+                    worldMin,
+                    model.WorldBounds);
+            Vector2 second =
+                RtsMinimapModelBuilder.NormalizeWorldPosition(
+                    worldMax,
+                    model.WorldBounds);
+
+            float cellLeft =
+                left +
+                first.X *
+                mapWidth;
+            float cellRight =
+                left +
+                second.X *
+                mapWidth;
+            float cellTop =
+                top +
+                (1.0f -
+                 second.Y) *
+                mapHeight;
+            float cellBottom =
+                top +
+                (1.0f -
+                 first.Y) *
+                mapHeight;
+
+            // The land is known. The veil is lighter where the own troops have been before.
+            bool solid = fog.Presentation.Pattern == RtsFogPattern.Solid;
+            EmitQuad(cellLeft, cellTop, cellRight - cellLeft, cellBottom - cellTop,
+                solid ? new Vector4(.020f, .024f, .028f, .46f) : new Vector4(.030f, .036f, .038f, .24f), width, height);
+        }
+    }
+
     private void EmitOverlaySelector(
         StrategicOverlayMode selectedMode,
         in HudRect selector,
@@ -825,7 +805,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             EmitIcon(RtsStrategicOverlayHudModel.ResolveIcon(mode),
                 _skin.Ready ? rect.X + (rect.Width - iconSize) * .5f : rect.X + 2 * scale,
                 rect.Y + (_skin.Ready ? 1 : 3) * scale, iconSize, width, height, selected ? 1 : .72f);
-            string label = RtsStrategicOverlayHudModel.ResolveShortLabel(mode);
+            string label = HudText.Get(RtsStrategicOverlayHudModel.ResolveShortLabel(mode));
             Vector4 color = selected ? GameplayHudVisualStyle.TextPrimary : GameplayHudVisualStyle.TextSecondary;
             var caption = new HudRect(rect.X, rect.Y + 11 * scale, rect.Width, 11 * scale);
             if (!_text.AddCentered(label, caption, 9.5f * scale, color, width, height, selected))

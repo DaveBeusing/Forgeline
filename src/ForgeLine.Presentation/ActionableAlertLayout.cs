@@ -201,6 +201,7 @@ internal static class NotificationText
         }
         b.Append(Level(Severity(experience, item)));
         if (item.Local) return b.Written;
+        if (Source(alerts, item.Kind) is { Square.Length: > 0 } placed) { b.Append(", "); b.Append(placed.Square); }
         if (item.Kind == PlayerAlertState.SupplyCritical) Count(ref b, experience.CriticalSupplyUnits, "Alert.Unit", "Alert.Units");
         else if (item.Kind == PlayerAlertState.ProductionBlocked) Count(ref b, experience.BlockedProductionFacilities, "Alert.Facility", "Alert.Facilities");
         else if (item.Kind == PlayerAlertState.CargoFleetShortage && Source(alerts, item.Kind)?.Fleet is { } fleet)
@@ -209,6 +210,15 @@ internal static class NotificationText
             Count(ref b, fleet.ActiveTrucks, "Alert.Trucks", "Alert.Trucks");
         }
         return b.Written;
+    }
+
+    /// <summary>How long the condition lasts, for the end of the detail line. It is not part of the detail, because a card closes when its words change.</summary>
+    public static int Age(Span<char> buffer, PresentationSnapshot? snapshot, in AlertNotification item)
+    {
+        if (snapshot is null || item.Hidden > 0 || item.Feedback || item.Local ||
+            Source(ActionableAlertSnapshot.Resolve(snapshot), item.Kind) is not { } alert || alert.Identity.Started.Value > snapshot.Tick.Value) return 0;
+        ", ".CopyTo(buffer);
+        return 2 + ReadoutFormat.ShortClock(buffer[2..], TimeSpan.FromTicks((long)(snapshot.Tick.Value - alert.Identity.Started.Value) * snapshot.TickDuration.Ticks));
     }
 
     /// <summary>The title without the limit of a row on the screen.</summary>

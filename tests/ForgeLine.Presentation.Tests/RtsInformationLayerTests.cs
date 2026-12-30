@@ -576,7 +576,7 @@ public sealed class RtsInformationLayerTests
     }
 
     [Fact]
-    public void OverlayControllerCyclesOnlyPresentationModes()
+    public void OverlayControllerTakesEveryModeOfTheMinimapKeys()
     {
         var controller =
             new RtsInformationLayerController();
@@ -587,39 +587,11 @@ public sealed class RtsInformationLayerTests
             StrategicOverlayMode.None,
             controller.OverlayMode);
 
-        controller.CycleOverlay();
-        Assert.Equal(
-            StrategicOverlayMode.Logistics,
-            controller.OverlayMode);
-        controller.CycleOverlay(); Assert.Equal(StrategicOverlayMode.Conveyors, controller.OverlayMode);
-        controller.CycleOverlay(); Assert.Equal(StrategicOverlayMode.Cargo, controller.OverlayMode);
-        controller.CycleOverlay(); Assert.Equal(StrategicOverlayMode.FieldLogistics, controller.OverlayMode);
-        controller.CycleOverlay();
-        Assert.Equal(
-            StrategicOverlayMode.Supply,
-            controller.OverlayMode);
-        controller.CycleOverlay();
-        Assert.Equal(
-            StrategicOverlayMode.Sensors,
-            controller.OverlayMode);
-        controller.CycleOverlay();
-        Assert.Equal(
-            StrategicOverlayMode.Navigation,
-            controller.OverlayMode);
-        controller.CycleOverlay();
-        Assert.Equal(
-            StrategicOverlayMode.Power,
-            controller.OverlayMode);
-        controller.CycleOverlay();
-        Assert.Equal(StrategicOverlayMode.Front, controller.OverlayMode);
-        controller.CycleOverlay();
-        Assert.Equal(
-            StrategicOverlayMode.All,
-            controller.OverlayMode);
-        controller.CycleOverlay();
-        Assert.Equal(
-            StrategicOverlayMode.None,
-            controller.OverlayMode);
+        for (int key = RtsStrategicOverlayHudModel.SelectorButtonCount - 1; key >= 0; key--)
+        {
+            controller.SetOverlay(RtsStrategicOverlayHudModel.ModeForButton(key));
+            Assert.Equal(RtsStrategicOverlayHudModel.ModeForButton(key), controller.OverlayMode);
+        }
 
         controller.ToggleMinimap();
         Assert.False(

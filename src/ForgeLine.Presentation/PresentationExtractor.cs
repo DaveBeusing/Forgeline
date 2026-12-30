@@ -283,6 +283,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             ? scenario.Inventories.GetAvailableQuantity(storage.InventoryId, ResourceIds.Steel) : 0;
         frame.SelectedOrders = interaction.SelectedEntities.Count == 0 ? null
             : SelectedUnitOrderSnapshotFactory.Capture(context, extraction, interaction.SelectedEntities);
+        frame.Situation = interaction.MapOpen ? SituationSnapshot.Capture(context, extraction) : null;
         frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Care = CareSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Ranks = RankSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
@@ -373,7 +374,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 experience.IsMatchComplete ? null : _sectorControl.Alert,
                 experience.IsMatchComplete || intelligenceSnapshot is null ? null : _airAttacks.Update(session, experience.Player, intelligenceSnapshot,
                     context.Entities.TryGetComponent(_extraction.Side.CommandCore, out WorldTransform core) ? core.Position : null,
-                    _extraction.Scenario.Simulation.Clock.TicksPerSecond)).WithCauses(frame.Causes);
+                    _extraction.Scenario.Simulation.Clock.TicksPerSecond)).WithCauses(frame.Causes)
+                .WithPlaces(context.Entities, _extraction.Scenario.Terrain.WorldBounds);
             PlayerAlertState currentAlerts = PlayerAlertState.None;
             foreach (var alert in actionableAlerts.Alerts) currentAlerts |= alert.Identity.Kind;
             playerExperience = experience with { Alerts = currentAlerts };
@@ -391,6 +393,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             ChunkDecorations = _decorations?.Capture(),
             SettlementDamage = frame.SettlementDamage,
             Diagnosis = frame.Diagnosis,
+            Situation = frame.Situation,
             OperationsCauses = frame.Causes,
             MatchDebrief = frame.Debrief,
             Goal = _extraction is null ? default : MatchGoalReadModel.Capture(context.Entities, _extraction, intelligenceSnapshot),

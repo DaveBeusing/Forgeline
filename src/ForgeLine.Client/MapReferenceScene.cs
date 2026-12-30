@@ -123,6 +123,6 @@ internal static class MapReferenceScene
         {
             kind, version = 1, composition.Key, composition.Identity, target, instances = snapshot.Instances.ToArray()
         }, JsonOptions)));
-        return new(kind, target, snapshot, default, fingerprint) { Map = new(profile.Water?.Ground ?? match.Terrain, profile) };
+        return new(kind, target, snapshot, default, fingerprint) { Map = new(profile.Water?.Ground ?? match.Terrain, profile, match.Battlefield) };
     }
 }

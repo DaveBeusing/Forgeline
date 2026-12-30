@@ -431,6 +431,7 @@ public readonly record struct RtsInformationLayerView(
 {
     public HudRect MinimapBounds { get; init; }
     public HudViewMode View { get; init; }
+    public SituationMapView SituationMap { get; init; }
     public RtsCommandMarkerView MovementFeedback { get; init; }
     public RtsCommandMarkerView TacticalFeedback { get; init; }
 
@@ -480,35 +481,5 @@ public sealed class RtsInformationLayerController
 
         OverlayMode =
             mode;
-    }
-
-    public void CycleOverlay()
-    {
-        OverlayMode =
-            OverlayMode switch
-            {
-                StrategicOverlayMode.None =>
-                    StrategicOverlayMode.Logistics,
-                StrategicOverlayMode.Logistics =>
-                    StrategicOverlayMode.Conveyors,
-                StrategicOverlayMode.Conveyors =>
-                    StrategicOverlayMode.Cargo,
-                StrategicOverlayMode.Cargo =>
-                    StrategicOverlayMode.FieldLogistics,
-                StrategicOverlayMode.FieldLogistics =>
-                    StrategicOverlayMode.Supply,
-                StrategicOverlayMode.Supply =>
-                    StrategicOverlayMode.Sensors,
-                StrategicOverlayMode.Sensors =>
-                    StrategicOverlayMode.Navigation,
-                StrategicOverlayMode.Navigation =>
-                    StrategicOverlayMode.Power,
-                StrategicOverlayMode.Power =>
-                    StrategicOverlayMode.Front,
-                StrategicOverlayMode.Front =>
-                    StrategicOverlayMode.All,
-                _ =>
-                    StrategicOverlayMode.None
-            };
     }
 }

@@ -251,9 +251,9 @@ public sealed class AimTests
     {
         var world = new AxisAlignedBounds(new(-2048, 0, -2048), new(2048, 50, 2048));
         Assert.Equal(200, MapGrid.SquareMeters(world));
-        Assert.Equal("A1", Name(world, new(-2048, 0, -2048)));
-        Assert.Equal("U21", Name(world, new(2048, 0, 2048)));
-        Assert.Equal("B3", Name(world, new(-1801, 0, -1601)));
+        Assert.Equal("A1", Name(world, new(-2048, 0, 2048)));
+        Assert.Equal("U21", Name(world, new(2048, 0, -2048)));
+        Assert.Equal("B3", Name(world, new(-1801, 0, 1601)));
         Assert.Equal("", Name(world, new(3000, 0, 0)));
         Assert.Equal(100, MapGrid.SquareMeters(new(Vector3.Zero, new(2000, 1, 900))));
 

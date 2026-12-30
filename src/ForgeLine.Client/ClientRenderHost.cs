@@ -203,6 +203,7 @@ internal sealed partial class ClientRenderHost : IDisposable
 
     private readonly TerrainWorld? _terrain;
     private readonly TerrainPresentationProfile? _terrainProfile;
+    private readonly Task<MapChart>? _mapChart;
     private readonly PresentationSnapshotBuffer? _snapshots;
     private readonly RtsCameraSettings? _cameraSettings;
     private readonly RuntimeAssetCatalog? _runtimeAssets;
@@ -249,8 +250,9 @@ internal sealed partial class ClientRenderHost : IDisposable
         TerrainPresentationProfile? terrainProfile = null,
         ReferenceFixtureRecipe? referenceFixture = null, LiveSessionOrigin? sessionOrigin = null,
         int ownerObservationVersion = 0,int ownerCycleCapacity = 8192,Func<PlatformWorkloadTelemetry>? platformWorkload = null,
-        Func<FramePresentationSettings>? framePresentation = null)
+        Func<FramePresentationSettings>? framePresentation = null, Task<MapChart>? mapChart = null)
     {
+        _mapChart = mapChart;
         _framePresentation = framePresentation;
         _startup = startup ?? StartupDiagnostics.Disabled;
         _asynchronousStartup = asynchronousStartup;
@@ -692,7 +694,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             using var gameplayHudRenderer =
                 new GameplayHudRenderer(
                     graphics,
-                    _runtimeAssets) { River = _terrainProfile?.Water?.Reaches ?? [] };
+                    _runtimeAssets) { Chart = _mapChart };
             using var developmentOverlayRenderer =
                 new DevelopmentOverlayRenderer(
                     graphics);

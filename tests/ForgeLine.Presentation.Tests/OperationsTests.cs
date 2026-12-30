@@ -737,7 +737,7 @@ public sealed class OperationsTests
     {
         var overlays = new RtsInformationLayerController();
         Assert.True(overlays.MinimapEnabled);
-        overlays.CycleOverlay();
+        overlays.SetOverlay(StrategicOverlayMode.Logistics);
         Assert.Equal(StrategicOverlayMode.Logistics, overlays.OverlayMode);
         Assert.False(string.IsNullOrWhiteSpace(RtsStrategicOverlayHudModel.Legend(overlays.OverlayMode)));
         overlays.ToggleMinimap();
