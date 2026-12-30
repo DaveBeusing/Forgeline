@@ -32,8 +32,8 @@ public static class HoldTheLineRules
     public const double BeatenShare = .1;
     /// <summary>The attackers never arrive closer to the base or the town than this.</summary>
     public const float MinimumArrivalMeters = 500;
-    /// <summary>A full tank takes every unit so far, and soldiers need about four minutes.</summary>
-    public const float LongestWayMeters = 1100;
+    /// <summary>Tanks get 1,000 m out of a full tank, and soldiers need about three minutes for this way.</summary>
+    public const float LongestWayMeters = 850;
     public const int Attacks = 10;
     /// <summary>Everything the town has when the match starts.</summary>
     public static IReadOnlyList<(UnitId Unit, int Count)> Garrison { get; } =

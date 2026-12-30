@@ -46,8 +46,8 @@ public sealed class HoldTheLineTests
         using var match = Create();
         EntityRegistry entities = match.Simulation.Entities;
         HoldTheLineSystem system = match.HoldTheLine!;
-        Assert.DoesNotContain(entities.Query<ControllableEntity, WorldTransform>().ToArray(), entity => entities.GetComponent<ControllableEntity>(entity).Owner == Attacker);
-        int garrison = entities.Query<ControllableEntity, GroundMovement>().ToArray().Count(entity => entities.GetComponent<ControllableEntity>(entity).Owner == Defender &&
+        Assert.DoesNotContain(Collect(entities.Query<ControllableEntity, WorldTransform>()), entity => entities.GetComponent<ControllableEntity>(entity).Owner == Attacker);
+        int garrison = Collect(entities.Query<ControllableEntity, GroundMovement>()).Count(entity => entities.GetComponent<ControllableEntity>(entity).Owner == Defender &&
             Vector3.Distance(entities.GetComponent<WorldTransform>(entity).Position, system.Town) < 160);
         Assert.Equal(HoldTheLineRules.Garrison.Sum(group => group.Count), garrison);
         Assert.Equal(new HoldTheLineReadModel(HoldTheLinePhase.Preparation, 0, HoldTheLineRules.Attacks, HoldTheLineRules.PreparationSeconds, "", default, system.Town, 0, false, 0), system.Capture());
@@ -74,9 +74,13 @@ public sealed class HoldTheLineTests
         Assert.Equal((HoldTheLinePhase.Attack, 1), (match.HoldTheLine.Capture().Phase, match.HoldTheLine.Capture().Attack));
         Assert.All(attackers, unit => Assert.InRange(Vector2.Distance(Flat(entities, unit), new(match.HoldTheLine.Arrival.X, match.HoldTheLine.Arrival.Z)), 0, 120));
 
-        // The way itself takes minutes, so the test puts one squad into the town.
-        WorldTransform place = entities.GetComponent<WorldTransform>(attackers[0]);
-        entities.SetComponent(attackers[0], place with { Position = new(match.HoldTheLine.Town.X, place.Position.Y, match.HoldTheLine.Town.Z) });
+        // The way itself takes minutes, so the test puts the squads into the town.
+        for (int i = 0; i < attackers.Length; i++)
+        {
+            WorldTransform place = entities.GetComponent<WorldTransform>(attackers[i]);
+            entities.SetComponent(attackers[i], place with { Position = new(match.HoldTheLine.Town.X + i * 3, place.Position.Y, match.HoldTheLine.Town.Z) });
+        }
+
         match.Simulation.RunTicks((ulong)(HoldTheLineRules.CaptureSeconds - 2) * FixedTickClock.DefaultTicksPerSecond, Token);
         Assert.False(match.GetMatchState().HasResult);
         Assert.True(match.HoldTheLine.Capture().CaptureSeconds > 0);
@@ -117,7 +121,7 @@ public sealed class HoldTheLineTests
         using var match = Create();
         match.Simulation.RunTicks(20, Token);
         EntityRegistry entities = match.Simulation.Entities;
-        foreach (EntityId core in entities.Query<CommandFacility, ControllableEntity>().ToArray()) entities.DestroyEntity(core);
+        foreach (EntityId core in Collect(entities.Query<CommandFacility, ControllableEntity>())) entities.DestroyEntity(core);
         match.Simulation.RunTicks(40, Token);
         MatchState state = match.GetMatchState();
         Assert.Equal((MatchTerminationReason.CommandCoreDestroyed, Attacker), (state.TerminationReason, state.Winner));
@@ -154,13 +158,20 @@ public sealed class HoldTheLineTests
         }, Token);
     }
 
+    private static List<EntityId> Collect<TFirst, TSecond>(EntityQuery<TFirst, TSecond> query) where TFirst : struct where TSecond : struct
+    {
+        var found = new List<EntityId>();
+        foreach (EntityId entity in query) found.Add(entity);
+        return found;
+    }
+
     private static Vector2 Flat(EntityRegistry entities, EntityId unit)
     {
         Vector3 position = entities.GetComponent<WorldTransform>(unit).Position;
         return new(position.X, position.Z);
     }
 
-    private static EntityId[] UnitsOf(MatchRuntime match, PlayerId owner) => [.. match.Simulation.Entities.Query<ControllableEntity, GroundMovement>().ToArray()
+    private static EntityId[] UnitsOf(MatchRuntime match, PlayerId owner) => [.. Collect(match.Simulation.Entities.Query<ControllableEntity, GroundMovement>())
         .Where(unit => match.Simulation.Entities.GetComponent<ControllableEntity>(unit).Owner == owner)];
 
     private static void RemoveUnits(MatchRuntime match, PlayerId owner)
