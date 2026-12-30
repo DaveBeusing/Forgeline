@@ -16,7 +16,7 @@ internal sealed class RotorDiscs(ParticleQuality quality, ParticleGround? ground
     internal const int MostDiscs = 128;
     // Between the kinds of ParticleVisualKind: a round line from a place to the end of its velocity.
     internal const float RopeVisual = 14.5f;
-    private const float RopeRadius = .035f, ThinnestPixels = .75f;
+    private const float RopeRadius = .05f, ThinnestPixels = 1;
     private const float SmallestPixels = 1.5f, Opacity = .72f, BrightestBlade = .03f;
     // The eye sees slow streaks in a rotor that is much faster.
     private const float StreakTurns = .55f;
@@ -73,7 +73,7 @@ internal sealed class RotorDiscs(ParticleQuality quality, ParticleGround? ground
             float depth = MathF.Max(1, -Vector3.Transform(top, matrices.View).Z), pixels = height * matrices.Projection.M22 / depth * .5f * RopeRadius;
             // A rope far away stays a faint line instead of a row of dots.
             float thicker = MathF.Max(1, ThinnestPixels / MathF.Max(.01f, pixels));
-            _particles[_count++] = new(new(top, 0), new(0, -length, 0, 1), new(.09f, .08f, .06f, MathF.Max(.35f, 1 / thicker)), new(RopeRadius * thicker, 0, RopeVisual, 0));
+            _particles[_count++] = new(new(top, 0), new(0, -length, 0, 1), new(.03f, .027f, .022f, MathF.Max(.5f, 1 / thicker)), new(RopeRadius * thicker, 0, RopeVisual, 0));
         }
     }
 }

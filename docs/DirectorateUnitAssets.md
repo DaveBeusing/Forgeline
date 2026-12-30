@@ -50,6 +50,7 @@ Simulation remains authoritative for movement, combat, health, supply, ownership
 | Recon Drone | `unit.directorate.recon_drone` | flat body with four arms and turning rotors, battery on top, camera under the nose, landing skids |
 | Attack Drone | `unit.directorate.attack_drone` | slim body with four short arms, battery on top, long pointed charge below the body |
 | Jamming Vehicle | `unit.directorate.jamming_vehicle` | hull of the scout vehicle with a tall cabin behind, telescopic mast with guy wires, two long antennas across each other and a drum on top |
+| Transport Helicopter | `unit.directorate.transport_helicopter` | long round hull with a glass nose, a wide sliding door on each side, a four-bladed rotor and a tail rotor on the right |
 | Mobile Artillery | `unit.directorate.self_propelled_artillery` | tracked chassis with rear weapon mass and dominant long artillery barrel |
 | Cargo Truck | `unit.directorate.cargo_truck` | heavy logistics chassis with general cargo module |
 | Troop Truck | `unit.directorate.troop_truck` | the logistics chassis with a curved canvas cover, two rows of benches and an open rear |
@@ -141,6 +142,7 @@ The LOD0 assets expose the anchors currently required by gameplay or near-term V
 | Recon Drone | `sensor_origin` |
 | Attack Drone | `sensor_origin` |
 | Jamming Vehicle | `sensor_origin` |
+| Transport Helicopter | `sensor_origin`, `weapon_muzzle` |
 | Mobile Artillery | `gun_pivot`, `weapon_muzzle`, `recoil_anchor` |
 | Cargo Truck | `cargo_load` |
 | Supply Truck | `cargo_load`, `supply_transfer` |
