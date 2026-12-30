@@ -1,0 +1,12 @@
+{
+  "id": "texture.world.desert.desert_rock",
+  "textureColorSpace": "srgb",
+  "textureEvenPatches": 12,
+  "textureCompressionQuality": "balanced",
+  "textureFormat": "bc7Unorm",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 1024,
+  "textureUsage": "baseColor",
+  "type": "texture",
+  "source": "ground/desert_rock_base.png"
+}

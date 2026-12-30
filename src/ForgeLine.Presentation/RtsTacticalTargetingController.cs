@@ -23,7 +23,11 @@ public enum TacticalTargetingMode : byte
     Protect = 8,
     /// <summary>Picks the place where trucks bring the selected squads.</summary>
     BringTo = 9,
-    Hunt = 10
+    Hunt = 10,
+    /// <summary>A place to watch, or a unit to follow.</summary>
+    Drone = 20,
+    /// <summary>A place to fly around.</summary>
+    DroneCircle = 21
 }
 
 public readonly record struct TacticalTargetingView(
@@ -111,6 +115,8 @@ public sealed class RtsTacticalTargetingController
                     TacticalTargetingMode.BringTo,
                 PlayerActionRequestKind.BeginHuntTargeting =>
                     TacticalTargetingMode.Hunt,
+                PlayerActionRequestKind.BeginDroneTargeting =>
+                    request.Drone == DroneOrderKind.Circle ? TacticalTargetingMode.DroneCircle : TacticalTargetingMode.Drone,
                 _ =>
                     TacticalTargetingMode.None
             };
@@ -346,6 +352,8 @@ public sealed class RtsTacticalTargetingController
                 TacticalTargetingMode.Unload or
                 TacticalTargetingMode.BringTo or
                 TacticalTargetingMode.Hunt or
+                TacticalTargetingMode.Drone or
+                TacticalTargetingMode.DroneCircle or
                 TacticalTargetingMode.Retreat =>
                     _hasPointerTarget,
                 TacticalTargetingMode.FireMission =>
@@ -491,6 +499,27 @@ public sealed class RtsTacticalTargetingController
 
                 break;
 
+            case TacticalTargetingMode.Drone:
+                // An enemy next to an own unit is the more likely choice.
+                if (TryPickAttackTarget(camera, snapshot, pointer, viewportWidth, viewportHeight, out EntityId quarry, unarmed: true) ||
+                    (quarry = TryPickOwnUnit(camera, snapshot, pointer, viewportWidth, viewportHeight, out RenderInstance escorted) ? escorted.Entity : default).IsValid)
+                {
+                    _pendingRequest = PlayerActionRequest.SendDrone(_entities, DroneOrderKind.Follow, _pointerWorldTarget, quarry);
+                    Complete();
+                    break;
+                }
+
+                goto case TacticalTargetingMode.DroneCircle;
+
+            case TacticalTargetingMode.DroneCircle:
+                if (TryResolveTerrainTarget(camera, terrain, pointer, viewportWidth, viewportHeight, out Vector3 watched))
+                {
+                    _pendingRequest = PlayerActionRequest.SendDrone(_entities, Mode == TacticalTargetingMode.Drone ? DroneOrderKind.Watch : DroneOrderKind.Circle, watched);
+                    Complete();
+                }
+
+                break;
+
             case TacticalTargetingMode.FireMission:
                 // Smoke goes to a place, not onto a unit.
                 if (!_smoke && TryPickContact(
@@ -536,7 +565,8 @@ public sealed class RtsTacticalTargetingController
         Vector2 pointer,
         int viewportWidth,
         int viewportHeight,
-        out EntityId target)
+        out EntityId target,
+        bool unarmed = false)
     {
         target = EntityId.Invalid;
 
@@ -568,7 +598,7 @@ public sealed class RtsTacticalTargetingController
             PlayerTacticalTargetReadModel candidate =
                 tactical.Targets[index];
 
-            if (candidate.CompatibleUnitCount <= 0 ||
+            if (!unarmed && candidate.CompatibleUnitCount <= 0 ||
                 candidate.State !=
                     IntelligenceState.Identified ||
                 symbol >= 0 && !_symbols.Contains(symbol, candidate.Entity))

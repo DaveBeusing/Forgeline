@@ -7,6 +7,7 @@ hard to see.
 """
 import math
 import numpy as np
+import desert
 import details
 import near
 import props
@@ -891,12 +892,13 @@ def tree(m, r, rng, fine):
 
 BUILDERS = {f.__name__: f for f in (house, apartment, shop, office, hall, barn, shed, shell, church, silo, water_tower,
                                    smokestack, tank, vehicle, container, power_pole, street_lamp, fence, strip, hedge,
-                                   hay_bale, tree)} | props.BUILDERS
+                                   hay_bale, tree)} | props.BUILDERS | desert.BUILDERS
 
 
 # Buildings stand level on sloping ground. Their foundation continues this far below the entrance.
 FOUNDATION = 1.5
-FOUNDED = ('house', 'apartment', 'shop', 'office', 'hall', 'barn', 'shed', 'shell', 'church', 'silo', 'water_tower', 'smokestack', 'tank')
+FOUNDED = ('house', 'apartment', 'shop', 'office', 'hall', 'barn', 'shed', 'shell', 'church', 'silo', 'water_tower', 'smokestack', 'tank',
+           'adobe', 'landmark', 'cistern', 'yard_wall')
 
 
 def foundation(mesh):

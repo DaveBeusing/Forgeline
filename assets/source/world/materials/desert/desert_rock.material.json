@@ -1,0 +1,13 @@
+{
+  "baseColorTexture": "texture.world.desert.desert_rock",
+  "baseColorFactor": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 1,
+  "normalTexture": "texture.world.desert.desert_rock_normal",
+  "ormTexture": "texture.world.desert.desert_rock_orm"
+}

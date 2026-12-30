@@ -19,12 +19,13 @@ public sealed class WaterRenderer : IDisposable
     private readonly SceneLightingSettings _lighting;
     private readonly bool _moves;
     private readonly MapWater? _water;
-    private readonly WaterSurfaceMesh? _mesh;
+    private readonly River[] _rivers = [];
     private readonly WaterRipples? _ripples;
     private readonly IGraphicsPipeline? _pipeline;
-    private readonly IGraphicsBuffer? _vertices, _indices;
     private readonly IGraphicsBuffer[] _frames = [];
     private bool _disposed;
+
+    private sealed record River(WaterSurfaceMesh Mesh, IGraphicsBuffer Vertices, IGraphicsBuffer Indices);
 
     /// <summary>Create it after the particles, because both share the readable scene depth.</summary>
     /// <summary>The color that the climate gives the water, or null for the one of the river.</summary>
@@ -38,13 +39,17 @@ public sealed class WaterRenderer : IDisposable
         (_water, _lighting, _moves) = (water, lighting, moves);
         if (water is null || !graphics.SupportsParticleRendering) return;
         graphics.ConfigureParticleDepth(true);
-        _mesh = new(water, lighting.DirectionToLight, belt);
         _ripples = new(water);
         try
         {
             _pipeline = CreatePipeline(graphics, detail);
-            _vertices = Static<WaterSurfaceMesh.Vertex>(_mesh.Vertices, StaticGraphicsBufferUsage.Vertex);
-            _indices = Static<ushort>(_mesh.Indices, StaticGraphicsBufferUsage.Index);
+            foreach (MapWater river in water.Rivers)
+            {
+                var mesh = new WaterSurfaceMesh(river, lighting.DirectionToLight, belt);
+                IGraphicsBuffer vertices = Static<WaterSurfaceMesh.Vertex>(mesh.Vertices, StaticGraphicsBufferUsage.Vertex);
+                try { _rivers = [.. _rivers, new(mesh, vertices, Static<ushort>(mesh.Indices, StaticGraphicsBufferUsage.Index))]; }
+                catch { vertices.Dispose(); throw; }
+            }
             _frames = new IGraphicsBuffer[graphics.Diagnostics.Surface.BufferCount];
             for (int i = 0; i < _frames.Length; i++) _frames[i] = graphics.CreateBuffer(new(RippleStride, GraphicsBufferMemory.Upload));
         }
@@ -92,12 +97,12 @@ public sealed class WaterRenderer : IDisposable
         ArgumentNullException.ThrowIfNull(camera);
         ArgumentNullException.ThrowIfNull(world);
         Diagnostics = default;
-        if (_pipeline is null || _mesh is null || _ripples is null) return false;
+        if (_pipeline is null || _ripples is null) return false;
         long started = Stopwatch.GetTimestamp();
         if (world.CurrentSnapshot is { } snapshot) _ripples.Observe(snapshot, seconds);
         CameraMatrices matrices = camera.GetMatrices(context.Width, context.Height);
         ViewFrustum frustum = ViewFrustum.FromViewProjection(matrices.ViewProjection);
-        if (!Array.Exists(_mesh.Parts, part => frustum.Intersects(part.Bounds))) return false;
+        if (!Array.Exists(_rivers, river => Array.Exists(river.Mesh.Parts, part => frustum.Intersects(part.Bounds)))) return false;
 
         Span<Vector4> ripples = stackalloc Vector4[WaterRipples.Maximum];
         _ripples.Write(ripples, seconds);
@@ -118,20 +123,25 @@ public sealed class WaterRenderer : IDisposable
         context.MarkTiming(GraphicsTimingPass.Terrain);
         context.SetPipeline(_pipeline);
         context.SetVertexConstants(constants);
-        context.SetVertexBuffer(_vertices!, WaterSurfaceMesh.Vertex.Stride);
         context.SetVertexBuffer(frame, RippleStride, 0, inputSlot: 1);
-        context.SetIndexBuffer(_indices!, GraphicsIndexFormat.SixteenBit);
         int draws = 0, triangles = 0;
-        for (int i = 0; i < _mesh.Parts.Length; i++)
+        foreach (River river in _rivers)
         {
-            if (!frustum.Intersects(_mesh.Parts[i].Bounds)) continue;
-            WaterSurfaceMesh.Part part = _mesh.Parts[i];
-            int count = part.IndexCount;
-            // Neighboring parts share one draw call.
-            while (i + 1 < _mesh.Parts.Length && frustum.Intersects(_mesh.Parts[i + 1].Bounds)) count += _mesh.Parts[++i].IndexCount;
-            context.DrawIndexedInstanced(count, 1, part.FirstIndex);
-            draws++;
-            triangles += count / 3;
+            WaterSurfaceMesh.Part[] parts = river.Mesh.Parts;
+            if (!Array.Exists(parts, part => frustum.Intersects(part.Bounds))) continue;
+            context.SetVertexBuffer(river.Vertices, WaterSurfaceMesh.Vertex.Stride);
+            context.SetIndexBuffer(river.Indices, GraphicsIndexFormat.SixteenBit);
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (!frustum.Intersects(parts[i].Bounds)) continue;
+                WaterSurfaceMesh.Part part = parts[i];
+                int count = part.IndexCount;
+                // Neighboring parts share one draw call.
+                while (i + 1 < parts.Length && frustum.Intersects(parts[i + 1].Bounds)) count += parts[++i].IndexCount;
+                context.DrawIndexedInstanced(count, 1, part.FirstIndex);
+                draws++;
+                triangles += count / 3;
+            }
         }
         context.MarkTiming(GraphicsTimingPass.Particles);
         Diagnostics = new(draws, triangles, _ripples.Count, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
@@ -155,8 +165,7 @@ public sealed class WaterRenderer : IDisposable
         if (_disposed) return;
         _disposed = true;
         foreach (IGraphicsBuffer? frame in _frames) frame?.Dispose();
-        _vertices?.Dispose();
-        _indices?.Dispose();
+        foreach (River river in _rivers) { river.Vertices.Dispose(); river.Indices.Dispose(); }
         _pipeline?.Dispose();
     }
 }

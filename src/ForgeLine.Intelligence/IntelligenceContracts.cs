@@ -241,7 +241,8 @@ public readonly record struct IntelligenceSignature
 }
 
 /// <param name="IsAir">Known to be in the air. That is known even without an identification.</param>
-/// <param name="IsHeard">Known only by its sound, so its position is rough.</param>
+/// <param name="IsHeard">Known only by its sound or its radio signal, so its position is rough.</param>
+/// <param name="IsSignal">It is a sender, and not a sound.</param>
 public readonly record struct IntelligenceContact(
     IntelligenceContactKey ContactKey,
     Vector3 LastKnownPosition,
@@ -250,7 +251,8 @@ public readonly record struct IntelligenceContact(
     uint IdentityKey,
     bool IsCurrent,
     bool IsAir = false,
-    bool IsHeard = false)
+    bool IsHeard = false,
+    bool IsSignal = false)
 {
     public bool IsIdentified =>
         State == IntelligenceState.Identified;

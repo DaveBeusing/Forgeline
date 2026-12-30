@@ -289,6 +289,14 @@ public static class GameContentValidator
                 errors);
         }
 
+        foreach (UnitDefinition unit in units.Definitions)
+        {
+            if (unit.LaunchedDrone.IsSpecified && (!units.TryGet(unit.LaunchedDrone, out UnitDefinition? drone) || drone.Link is null))
+                errors.Add($"Unit '{unit.Key}' starts unit ID '{unit.LaunchedDrone}', which is no drone.");
+            else if (unit.Link is not null && !units.Definitions.Any(team => team.LaunchedDrone == unit.Id))
+                errors.Add($"No unit starts the drone '{unit.Key}'.");
+        }
+
         foreach (UnitAvailability entry in faction.Units)
         {
             if (!units.TryGet(entry.UnitId, out _))
@@ -333,6 +341,18 @@ public static class GameContentValidator
         }
 
         bool guided = weapons.TryGet(definition.WeaponId, out WeaponDefinition? weapon) && weapon!.DeliveryModel == WeaponDeliveryModel.GuidedMissile;
+        if (definition.AttackDrones > 0 != (weapon?.DeliveryModel == WeaponDeliveryModel.AttackDrone) || definition.AttackDrones > 0 && !definition.LaunchedDrone.IsSpecified)
+        {
+            errors.Add(
+                $"Unit '{definition.Key}' must carry attack drones exactly if they are its weapon.");
+        }
+
+        if (definition.Jammer is { IsValid: false } || definition.Jammer is not null != definition.Roles.Has(UnitRole.Jammer))
+        {
+            errors.Add(
+                $"Unit '{definition.Key}' needs a valid jammer exactly if that is its role.");
+        }
+
         if (definition.SteersMissiles != guided)
         {
             errors.Add(
@@ -419,6 +439,9 @@ public static class GameContentValidator
         UnitDefinition unit,
         List<string> errors)
     {
+        // Another unit starts it, so no building has to make it.
+        if (unit.Link is not null) return;
+
         UnitAvailability availability =
             faction.Units.First(entry => entry.UnitId == unit.Id);
 

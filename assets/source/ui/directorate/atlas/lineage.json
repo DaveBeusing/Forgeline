@@ -2733,6 +2733,31 @@
       "sha256": "5721ed617bcec461c41ba3cb4ed51c3a2ce241fd2285d2a499f34dad2cf51388"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.drone.p16",
+      "source": "artwork/unit_role/drone_16.png",
+      "sha256": "836e827b105777cffbc98d5d1bd9d082c5881aa264438c21169b0c581a850e32"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p24",
+      "source": "artwork/unit_role/drone_24.png",
+      "sha256": "62ff66744ab27b1da2652ef6962e5f5d6719fa360ce43a7c767d183c3985cc55"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p32",
+      "source": "artwork/unit_role/drone_32.png",
+      "sha256": "2195a690ec7309ee7a2c3953fafea3d0506ff77fa3cf81ec3648468434e8c9e6"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p48",
+      "source": "artwork/unit_role/drone_48.png",
+      "sha256": "a89bd9afb237473a8af2fd633ea3dfa1c168f357126f2d7b88a081681ad63cb3"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p64",
+      "source": "artwork/unit_role/drone_64.png",
+      "sha256": "8ad950135f9cee3bdc92020ae0e835591ce2e5147b1d9ef92b13e728c1ed15ed"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.infantry.p16",
       "source": "artwork/unit_role/infantry_16.png",
       "sha256": "17f73fa15574935df0b61e669d035d407886f97c015dbce2d62dea5df1e7d3aa"
@@ -2781,6 +2806,31 @@
       "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p64",
       "source": "artwork/unit_role/infantry_vehicle_64.png",
       "sha256": "9a17e499751d2766ef98d8a1e22122da521d41a90a1621c50e60022a8bc0c57e"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p16",
+      "source": "artwork/unit_role/jammer_16.png",
+      "sha256": "a5a4e3db1420b663fa3dbaec7de616895b71c61fd6904e51623920ebd9d0d33f"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p24",
+      "source": "artwork/unit_role/jammer_24.png",
+      "sha256": "2263270d698c6a73ecc923ec866a703a15cb1cc99570a57cbf3da0ce7631ddff"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p32",
+      "source": "artwork/unit_role/jammer_32.png",
+      "sha256": "1596a683a1e688e5c05818a398601055423af59ecead409b653c48d028c44fb8"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p48",
+      "source": "artwork/unit_role/jammer_48.png",
+      "sha256": "114f9a5f5c7ff06e26e287c7a72ac3de06e2ec7f3989d1c7008e2919ecc4fd60"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p64",
+      "source": "artwork/unit_role/jammer_64.png",
+      "sha256": "4141f700ddf806f3b14ded625503c3f6f8a87ee5c99b44bf6c7bb219c2ea89aa"
     },
     {
       "id": "ui.artwork.directorate.unit_role.light_tank.p16",
@@ -3056,6 +3106,31 @@
       "id": "ui.artwork.directorate.unit_role.repair.p64",
       "source": "artwork/unit_role/repair_64.png",
       "sha256": "74baa743c45d683a3f247fd689f9409212142b7ef24037d79283d0bf1f2943f8"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p16",
+      "source": "artwork/unit_role/strike_drone_16.png",
+      "sha256": "4790bc45a38dbdbfcf909ceca143491233ce651e90742f3f071aa061d896d41e"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p24",
+      "source": "artwork/unit_role/strike_drone_24.png",
+      "sha256": "7d7ae4ef2a88754619cbcc8f0303c9a269b3ffe3a7d3ffe1d018a770b53c4698"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p32",
+      "source": "artwork/unit_role/strike_drone_32.png",
+      "sha256": "ceba9a829bcbe66e39b042ee4836def91f0489ed7a45840d21b8295252b98c7a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p48",
+      "source": "artwork/unit_role/strike_drone_48.png",
+      "sha256": "cc8b6988c66432fe0b0ad77ef798b9fff30f8d70fc13eca7c251d8fff19e532c"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p64",
+      "source": "artwork/unit_role/strike_drone_64.png",
+      "sha256": "b0f5a4a04bf0cf5a8ccc86e01d01d4264092686b3bcda6aac2d7b0d38dc8ddd7"
     },
     {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p16",

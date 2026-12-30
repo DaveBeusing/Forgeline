@@ -8,6 +8,7 @@ using ForgeLine.Assets;
 using ForgeLine.Game;
 using ForgeLine.Graphics;
 using ForgeLine.Presentation.Tests.WorldSelection;
+using ForgeLine.World;
 using Xunit;
 
 namespace ForgeLine.Presentation.Tests;
@@ -21,7 +22,7 @@ public sealed class SettlementDamageRuntimeReadinessTests
     private static readonly int[] LodLevels = [1, 2];
 
     [Fact]
-    public void All798DamageMeshesReachNativeReadinessWithOriginalBoundsMaterialsAndUploadedCorners()
+    public void EveryDamageMeshReachesNativeReadinessWithOriginalBoundsMaterialsAndUploadedCorners()
     {
         string root = RepositoryRoot();
         string? evidence = Environment.GetEnvironmentVariable("FORGELINE_SETTLEMENT_READINESS_OUTPUT");
@@ -34,13 +35,17 @@ public sealed class SettlementDamageRuntimeReadinessTests
         }
         RuntimeAssetCatalog catalog = RuntimeAssetCatalog.Load(Path.Combine(root, "assets/runtime"));
         Derivation[] expected = ExpectedAssets();
-        Assert.Equal(798, expected.Length);
-        Assert.Equal(798, expected.Select(value => value.Derived).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(1005, expected.Length);
+        Assert.Equal(1005, expected.Select(value => value.Derived).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(expected.Select(value => value.Derived).Order(StringComparer.Ordinal).ToArray(),
             catalog.Manifest.Assets.Where(record => record.Type == RuntimeAssetType.Mesh && record.Id.StartsWith(DamagePrefix, StringComparison.Ordinal))
                 .Select(record => record.Id).Order(StringComparer.Ordinal).ToArray());
 
         using var stage = new SelectionStage(DirectionalShadowQuality.Disabled);
+        // The desert loads the houses that all climates share and its own.
+        BiomeLook desert = BiomeLook.For(BiomeProfiles.ToChoice(BiomeProfiles.Desert));
+        Assert.All(expected, value => Assert.True(desert.Uses(value.Derived), value.Derived));
+        stage.Use(desert);
         var copies = new Dictionary<IGraphicsBuffer, byte[]>(ReferenceEqualityComparer.Instance);
         int checkedMeshes = 0;
         long checkedCorners = 0;
@@ -55,7 +60,7 @@ public sealed class SettlementDamageRuntimeReadinessTests
             // Existing complete-catalog roots and strict bindings; the documented startup allowance is separate from residency.
             resources.PrepareRequiredAssets(CancellationToken.None);
             Assert.Equal(AssetResidencyState.Ready, resources.Residency.State);
-            Assert.Equal(catalog.Manifest.Assets.Count(record => record.Type == RuntimeAssetType.Mesh), resources.MaterialDiagnostics.LoadedMeshCount);
+            Assert.Equal(catalog.Manifest.Assets.Count(record => record.Type == RuntimeAssetType.Mesh && desert.Uses(record.Id)), resources.MaterialDiagnostics.LoadedMeshCount);
             Report("all-catalog-required-assets-ready-before-validation-readbacks", resources);
 
             RuntimeMaterialResources material = resources.ResolveMaterial(Material);
@@ -113,7 +118,7 @@ public sealed class SettlementDamageRuntimeReadinessTests
                 checkedCorners += mesh.IndexCount;
                 checkedMeshes++;
             }
-            Assert.Equal(798, checkedMeshes);
+            Assert.Equal(1005, checkedMeshes);
             Assert.Equal(0, resources.MaterialDiagnostics.BindingFailureCount);
             Assert.Equal(0, stage.Graphics.Diagnostics.Resources.TextureBindingFailureCount);
             Assert.Equal(0, stage.Graphics.Diagnostics.Health.SubmissionFaultCount);
@@ -189,9 +194,9 @@ public sealed class SettlementDamageRuntimeReadinessTests
 
     private static Derivation[] ExpectedAssets()
     {
-        var result = new List<Derivation>(798);
+        var result = new List<Derivation>(1005);
         SettlementModel[] buildings = SettlementCatalog.Models.Where(model => model.Role == SettlementRole.Building).ToArray();
-        Assert.Equal(58, buildings.Length);
+        Assert.Equal(77, buildings.Length);
         int large = 0;
         foreach (SettlementModel model in buildings)
         {
@@ -214,7 +219,7 @@ public sealed class SettlementDamageRuntimeReadinessTests
                 }
             }
         }
-        Assert.Equal(23, large);
+        Assert.Equal(26, large);
         return [.. result];
     }
 

@@ -1,0 +1,12 @@
+{
+  "id": "texture.world.autumn.golden_grass",
+  "textureColorSpace": "srgb",
+  "textureEvenPatches": 12,
+  "textureCompressionQuality": "balanced",
+  "textureFormat": "bc7Unorm",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 1024,
+  "textureUsage": "baseColor",
+  "type": "texture",
+  "source": "ground/golden_grass_base.png"
+}

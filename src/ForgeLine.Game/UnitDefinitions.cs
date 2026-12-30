@@ -54,6 +54,10 @@ public static class UnitIds
     public static readonly UnitId MissileCarrier = new(27);
     public static readonly UnitId LightTank = new(28);
     public static readonly UnitId AssaultTank = new(29);
+    public static readonly UnitId ReconDrone = new(40);
+    public static readonly UnitId DroneTeam = new(41);
+    public static readonly UnitId AttackDrone = new(42);
+    public static readonly UnitId JammingVehicle = new(43);
 }
 
 [Flags]
@@ -63,6 +67,8 @@ public enum UnitProductionCapability : byte
     Infantry = 1 << 0,
     Vehicle = 1 << 1,
     Logistics = 1 << 2,
+    /// <summary>No building makes it. Another unit starts it in the field.</summary>
+    Field = 1 << 7,
     All = Infantry | Vehicle | Logistics
 }
 
@@ -121,6 +127,22 @@ public sealed record UnitDefinition
     /// <summary>Only for units that fly. Left out of the content identity while no unit does.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public AirMovement? Flight { get; init; }
+
+    /// <summary>Only for drones that need a team nearby. They carry no fuel or ammunition, because their time is limited.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DroneLinkSetup? Link { get; init; }
+
+    /// <summary>The drone that this unit carries. Its costs include the first one.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public UnitId LaunchedDrone { get; init; }
+
+    /// <summary>How many drones it carries as its weapon. Zero for a team with one drone for reconnaissance.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int AttackDrones { get; init; }
+
+    /// <summary>Breaks the links of drones around it. Null for units without a jammer.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public JammerSetup? Jammer { get; init; }
 
     public required Vector3 VisualScale { get; init; }
 
@@ -304,8 +326,15 @@ public sealed record UnitDefinition
         ArgumentException.ThrowIfNullOrWhiteSpace(Key);
         ArgumentException.ThrowIfNullOrWhiteSpace(DisplayName);
 
+        if (Link is not null != (RequiredProductionCapability == UnitProductionCapability.Field) ||
+            Link is { } link && (!link.IsValid || Flight is not { MinimumSpeed: 0.0f }))
+        {
+            throw new InvalidOperationException(
+                $"Unit '{Key}' must have a link and hover if, and only if, another unit starts it.");
+        }
+
         if (RequiredProductionCapability == UnitProductionCapability.None ||
-            (RequiredProductionCapability & ~UnitProductionCapability.All) != 0 ||
+            (RequiredProductionCapability & ~(UnitProductionCapability.All | UnitProductionCapability.Field)) != 0 ||
             (((byte)RequiredProductionCapability &
               ((byte)RequiredProductionCapability - 1)) != 0))
         {
@@ -446,8 +475,11 @@ public sealed record UnitDefinition
                 $"Unit '{Key}' has an invalid radar update interval.");
         }
 
-        ValidatePositiveFinite(FuelCapacity, nameof(FuelCapacity));
-        ValidatePositiveFinite(AmmunitionCapacity, nameof(AmmunitionCapacity));
+        if (Link is null)
+        {
+            ValidatePositiveFinite(FuelCapacity, nameof(FuelCapacity));
+            ValidatePositiveFinite(AmmunitionCapacity, nameof(AmmunitionCapacity));
+        }
 
         if (!double.IsFinite(FuelConsumptionPerMeter) ||
             FuelConsumptionPerMeter < 0.0)

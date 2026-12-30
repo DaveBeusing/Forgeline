@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.recon_drone.wreck",
+  "type": "mesh",
+  "source": "../sources/combat_support/recon_drone/wreck.gltf",
+  "materialReferences": [
+    "material.directorate.unit.recon_drone"
+  ]
+}

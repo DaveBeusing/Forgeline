@@ -14248,9 +14248,139 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.unit_role.infantry.p16",
+      "id": "ui.artwork.directorate.unit_role.drone.p16",
       "page": 2,
       "x": 682,
+      "y": 342,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p24",
+      "page": 2,
+      "x": 702,
+      "y": 342,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p32",
+      "page": 2,
+      "x": 730,
+      "y": 342,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p48",
+      "page": 2,
+      "x": 766,
+      "y": 342,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p64",
+      "page": 2,
+      "x": 818,
+      "y": 342,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry.p16",
+      "page": 2,
+      "x": 886,
       "y": 342,
       "width": 16,
       "height": 16,
@@ -14276,7 +14406,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.infantry.p24",
       "page": 2,
-      "x": 702,
+      "x": 906,
       "y": 342,
       "width": 24,
       "height": 24,
@@ -14302,7 +14432,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.infantry.p32",
       "page": 2,
-      "x": 730,
+      "x": 934,
       "y": 342,
       "width": 32,
       "height": 32,
@@ -14328,7 +14458,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.infantry.p48",
       "page": 2,
-      "x": 766,
+      "x": 970,
       "y": 342,
       "width": 48,
       "height": 48,
@@ -14354,8 +14484,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.infantry.p64",
       "page": 2,
-      "x": 818,
-      "y": 342,
+      "x": 2,
+      "y": 410,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -14380,8 +14510,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p16",
       "page": 2,
-      "x": 886,
-      "y": 342,
+      "x": 70,
+      "y": 410,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -14406,8 +14536,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p24",
       "page": 2,
-      "x": 906,
-      "y": 342,
+      "x": 90,
+      "y": 410,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -14432,8 +14562,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p32",
       "page": 2,
-      "x": 934,
-      "y": 342,
+      "x": 118,
+      "y": 410,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -14458,8 +14588,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p48",
       "page": 2,
-      "x": 970,
-      "y": 342,
+      "x": 154,
+      "y": 410,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -14484,7 +14614,137 @@
     {
       "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p64",
       "page": 2,
-      "x": 2,
+      "x": 206,
+      "y": 410,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p16",
+      "page": 2,
+      "x": 274,
+      "y": 410,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p24",
+      "page": 2,
+      "x": 294,
+      "y": 410,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p32",
+      "page": 2,
+      "x": 322,
+      "y": 410,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p48",
+      "page": 2,
+      "x": 358,
+      "y": 410,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p64",
+      "page": 2,
+      "x": 410,
       "y": 410,
       "width": 64,
       "height": 64,
@@ -14510,7 +14770,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.light_tank.p16",
       "page": 2,
-      "x": 70,
+      "x": 478,
       "y": 410,
       "width": 16,
       "height": 16,
@@ -14536,7 +14796,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.light_tank.p24",
       "page": 2,
-      "x": 90,
+      "x": 498,
       "y": 410,
       "width": 24,
       "height": 24,
@@ -14562,7 +14822,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.light_tank.p32",
       "page": 2,
-      "x": 118,
+      "x": 526,
       "y": 410,
       "width": 32,
       "height": 32,
@@ -14588,7 +14848,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.light_tank.p48",
       "page": 2,
-      "x": 154,
+      "x": 562,
       "y": 410,
       "width": 48,
       "height": 48,
@@ -14614,7 +14874,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.light_tank.p64",
       "page": 2,
-      "x": 206,
+      "x": 614,
       "y": 410,
       "width": 64,
       "height": 64,
@@ -14640,7 +14900,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.logistics.p16",
       "page": 2,
-      "x": 274,
+      "x": 682,
       "y": 410,
       "width": 16,
       "height": 16,
@@ -14666,7 +14926,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.logistics.p24",
       "page": 2,
-      "x": 294,
+      "x": 702,
       "y": 410,
       "width": 24,
       "height": 24,
@@ -14692,7 +14952,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.logistics.p32",
       "page": 2,
-      "x": 322,
+      "x": 730,
       "y": 410,
       "width": 32,
       "height": 32,
@@ -14718,7 +14978,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.logistics.p48",
       "page": 2,
-      "x": 358,
+      "x": 766,
       "y": 410,
       "width": 48,
       "height": 48,
@@ -14744,7 +15004,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.logistics.p64",
       "page": 2,
-      "x": 410,
+      "x": 818,
       "y": 410,
       "width": 64,
       "height": 64,
@@ -14770,7 +15030,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.machine_gun.p16",
       "page": 2,
-      "x": 478,
+      "x": 886,
       "y": 410,
       "width": 16,
       "height": 16,
@@ -14796,7 +15056,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.machine_gun.p24",
       "page": 2,
-      "x": 498,
+      "x": 906,
       "y": 410,
       "width": 24,
       "height": 24,
@@ -14822,7 +15082,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.machine_gun.p32",
       "page": 2,
-      "x": 526,
+      "x": 934,
       "y": 410,
       "width": 32,
       "height": 32,
@@ -14848,7 +15108,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.machine_gun.p48",
       "page": 2,
-      "x": 562,
+      "x": 970,
       "y": 410,
       "width": 48,
       "height": 48,
@@ -14874,8 +15134,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.machine_gun.p64",
       "page": 2,
-      "x": 614,
-      "y": 410,
+      "x": 2,
+      "y": 478,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -14900,8 +15160,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.marksman.p16",
       "page": 2,
-      "x": 682,
-      "y": 410,
+      "x": 70,
+      "y": 478,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -14926,8 +15186,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.marksman.p24",
       "page": 2,
-      "x": 702,
-      "y": 410,
+      "x": 90,
+      "y": 478,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -14952,8 +15212,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.marksman.p32",
       "page": 2,
-      "x": 730,
-      "y": 410,
+      "x": 118,
+      "y": 478,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -14978,8 +15238,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.marksman.p48",
       "page": 2,
-      "x": 766,
-      "y": 410,
+      "x": 154,
+      "y": 478,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -15004,8 +15264,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.marksman.p64",
       "page": 2,
-      "x": 818,
-      "y": 410,
+      "x": 206,
+      "y": 478,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -15030,8 +15290,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.medic.p16",
       "page": 2,
-      "x": 886,
-      "y": 410,
+      "x": 274,
+      "y": 478,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -15056,8 +15316,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.medic.p24",
       "page": 2,
-      "x": 906,
-      "y": 410,
+      "x": 294,
+      "y": 478,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -15082,8 +15342,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.medic.p32",
       "page": 2,
-      "x": 934,
-      "y": 410,
+      "x": 322,
+      "y": 478,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -15108,8 +15368,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.medic.p48",
       "page": 2,
-      "x": 970,
-      "y": 410,
+      "x": 358,
+      "y": 478,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -15134,7 +15394,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.medic.p64",
       "page": 2,
-      "x": 2,
+      "x": 410,
       "y": 478,
       "width": 64,
       "height": 64,
@@ -15160,7 +15420,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.missile_carrier.p16",
       "page": 2,
-      "x": 70,
+      "x": 478,
       "y": 478,
       "width": 16,
       "height": 16,
@@ -15186,7 +15446,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.missile_carrier.p24",
       "page": 2,
-      "x": 90,
+      "x": 498,
       "y": 478,
       "width": 24,
       "height": 24,
@@ -15212,7 +15472,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.missile_carrier.p32",
       "page": 2,
-      "x": 118,
+      "x": 526,
       "y": 478,
       "width": 32,
       "height": 32,
@@ -15238,7 +15498,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.missile_carrier.p48",
       "page": 2,
-      "x": 154,
+      "x": 562,
       "y": 478,
       "width": 48,
       "height": 48,
@@ -15264,7 +15524,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.missile_carrier.p64",
       "page": 2,
-      "x": 206,
+      "x": 614,
       "y": 478,
       "width": 64,
       "height": 64,
@@ -15290,7 +15550,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.mortar.p16",
       "page": 2,
-      "x": 274,
+      "x": 682,
       "y": 478,
       "width": 16,
       "height": 16,
@@ -15316,7 +15576,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.mortar.p24",
       "page": 2,
-      "x": 294,
+      "x": 702,
       "y": 478,
       "width": 24,
       "height": 24,
@@ -15342,7 +15602,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.mortar.p32",
       "page": 2,
-      "x": 322,
+      "x": 730,
       "y": 478,
       "width": 32,
       "height": 32,
@@ -15368,7 +15628,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.mortar.p48",
       "page": 2,
-      "x": 358,
+      "x": 766,
       "y": 478,
       "width": 48,
       "height": 48,
@@ -15394,7 +15654,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.mortar.p64",
       "page": 2,
-      "x": 410,
+      "x": 818,
       "y": 478,
       "width": 64,
       "height": 64,
@@ -15420,7 +15680,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.observer.p16",
       "page": 2,
-      "x": 478,
+      "x": 886,
       "y": 478,
       "width": 16,
       "height": 16,
@@ -15446,7 +15706,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.observer.p24",
       "page": 2,
-      "x": 498,
+      "x": 906,
       "y": 478,
       "width": 24,
       "height": 24,
@@ -15472,7 +15732,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.observer.p32",
       "page": 2,
-      "x": 526,
+      "x": 934,
       "y": 478,
       "width": 32,
       "height": 32,
@@ -15498,7 +15758,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.observer.p48",
       "page": 2,
-      "x": 562,
+      "x": 970,
       "y": 478,
       "width": 48,
       "height": 48,
@@ -15524,8 +15784,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.observer.p64",
       "page": 2,
-      "x": 614,
-      "y": 478,
+      "x": 2,
+      "y": 546,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -15550,8 +15810,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p16",
       "page": 2,
-      "x": 682,
-      "y": 478,
+      "x": 70,
+      "y": 546,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -15576,8 +15836,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p24",
       "page": 2,
-      "x": 702,
-      "y": 478,
+      "x": 90,
+      "y": 546,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -15602,8 +15862,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p32",
       "page": 2,
-      "x": 730,
-      "y": 478,
+      "x": 118,
+      "y": 546,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -15628,8 +15888,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p48",
       "page": 2,
-      "x": 766,
-      "y": 478,
+      "x": 154,
+      "y": 546,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -15654,8 +15914,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p64",
       "page": 2,
-      "x": 818,
-      "y": 478,
+      "x": 206,
+      "y": 546,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -15680,8 +15940,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p16",
       "page": 2,
-      "x": 886,
-      "y": 478,
+      "x": 274,
+      "y": 546,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -15706,8 +15966,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p24",
       "page": 2,
-      "x": 906,
-      "y": 478,
+      "x": 294,
+      "y": 546,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -15732,8 +15992,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p32",
       "page": 2,
-      "x": 934,
-      "y": 478,
+      "x": 322,
+      "y": 546,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -15758,8 +16018,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p48",
       "page": 2,
-      "x": 970,
-      "y": 478,
+      "x": 358,
+      "y": 546,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -15784,7 +16044,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p64",
       "page": 2,
-      "x": 2,
+      "x": 410,
       "y": 546,
       "width": 64,
       "height": 64,
@@ -15810,7 +16070,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.repair.p16",
       "page": 2,
-      "x": 70,
+      "x": 478,
       "y": 546,
       "width": 16,
       "height": 16,
@@ -15836,7 +16096,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.repair.p24",
       "page": 2,
-      "x": 90,
+      "x": 498,
       "y": 546,
       "width": 24,
       "height": 24,
@@ -15862,7 +16122,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.repair.p32",
       "page": 2,
-      "x": 118,
+      "x": 526,
       "y": 546,
       "width": 32,
       "height": 32,
@@ -15888,7 +16148,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.repair.p48",
       "page": 2,
-      "x": 154,
+      "x": 562,
       "y": 546,
       "width": 48,
       "height": 48,
@@ -15914,7 +16174,137 @@
     {
       "id": "ui.artwork.directorate.unit_role.repair.p64",
       "page": 2,
-      "x": 206,
+      "x": 614,
+      "y": 546,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p16",
+      "page": 2,
+      "x": 682,
+      "y": 546,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p24",
+      "page": 2,
+      "x": 702,
+      "y": 546,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p32",
+      "page": 2,
+      "x": 730,
+      "y": 546,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p48",
+      "page": 2,
+      "x": 766,
+      "y": 546,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p64",
+      "page": 2,
+      "x": 818,
       "y": 546,
       "width": 64,
       "height": 64,
@@ -15940,7 +16330,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p16",
       "page": 2,
-      "x": 274,
+      "x": 886,
       "y": 546,
       "width": 16,
       "height": 16,
@@ -15966,7 +16356,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p24",
       "page": 2,
-      "x": 294,
+      "x": 906,
       "y": 546,
       "width": 24,
       "height": 24,
@@ -15992,7 +16382,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p32",
       "page": 2,
-      "x": 322,
+      "x": 934,
       "y": 546,
       "width": 32,
       "height": 32,
@@ -16018,7 +16408,7 @@
     {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p48",
       "page": 2,
-      "x": 358,
+      "x": 970,
       "y": 546,
       "width": 48,
       "height": 48,
@@ -16044,8 +16434,8 @@
     {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p64",
       "page": 2,
-      "x": 410,
-      "y": 546,
+      "x": 2,
+      "y": 614,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -16070,8 +16460,8 @@
     {
       "id": "ui.artwork.directorate.utility.audio.p16",
       "page": 2,
-      "x": 478,
-      "y": 546,
+      "x": 70,
+      "y": 614,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -16096,8 +16486,8 @@
     {
       "id": "ui.artwork.directorate.utility.audio.p24",
       "page": 2,
-      "x": 498,
-      "y": 546,
+      "x": 90,
+      "y": 614,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -16122,8 +16512,8 @@
     {
       "id": "ui.artwork.directorate.utility.audio.p32",
       "page": 2,
-      "x": 526,
-      "y": 546,
+      "x": 118,
+      "y": 614,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -16148,8 +16538,8 @@
     {
       "id": "ui.artwork.directorate.utility.audio.p48",
       "page": 2,
-      "x": 562,
-      "y": 546,
+      "x": 154,
+      "y": 614,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -16174,8 +16564,8 @@
     {
       "id": "ui.artwork.directorate.utility.audio.p64",
       "page": 2,
-      "x": 614,
-      "y": 546,
+      "x": 206,
+      "y": 614,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -16200,8 +16590,8 @@
     {
       "id": "ui.artwork.directorate.utility.back.p16",
       "page": 2,
-      "x": 682,
-      "y": 546,
+      "x": 274,
+      "y": 614,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -16226,8 +16616,8 @@
     {
       "id": "ui.artwork.directorate.utility.back.p24",
       "page": 2,
-      "x": 702,
-      "y": 546,
+      "x": 294,
+      "y": 614,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -16252,8 +16642,8 @@
     {
       "id": "ui.artwork.directorate.utility.back.p32",
       "page": 2,
-      "x": 730,
-      "y": 546,
+      "x": 322,
+      "y": 614,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -16278,8 +16668,8 @@
     {
       "id": "ui.artwork.directorate.utility.back.p48",
       "page": 2,
-      "x": 766,
-      "y": 546,
+      "x": 358,
+      "y": 614,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -16304,8 +16694,8 @@
     {
       "id": "ui.artwork.directorate.utility.back.p64",
       "page": 2,
-      "x": 818,
-      "y": 546,
+      "x": 410,
+      "y": 614,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -16330,8 +16720,8 @@
     {
       "id": "ui.artwork.directorate.utility.bindings.p16",
       "page": 2,
-      "x": 886,
-      "y": 546,
+      "x": 478,
+      "y": 614,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -16356,8 +16746,8 @@
     {
       "id": "ui.artwork.directorate.utility.bindings.p24",
       "page": 2,
-      "x": 906,
-      "y": 546,
+      "x": 498,
+      "y": 614,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -16382,8 +16772,8 @@
     {
       "id": "ui.artwork.directorate.utility.bindings.p32",
       "page": 2,
-      "x": 934,
-      "y": 546,
+      "x": 526,
+      "y": 614,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -16408,8 +16798,8 @@
     {
       "id": "ui.artwork.directorate.utility.bindings.p48",
       "page": 2,
-      "x": 970,
-      "y": 546,
+      "x": 562,
+      "y": 614,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -16434,7 +16824,7 @@
     {
       "id": "ui.artwork.directorate.utility.bindings.p64",
       "page": 2,
-      "x": 2,
+      "x": 614,
       "y": 614,
       "width": 64,
       "height": 64,
@@ -16460,7 +16850,7 @@
     {
       "id": "ui.artwork.directorate.utility.collapse.p16",
       "page": 2,
-      "x": 70,
+      "x": 682,
       "y": 614,
       "width": 16,
       "height": 16,
@@ -16486,7 +16876,7 @@
     {
       "id": "ui.artwork.directorate.utility.collapse.p24",
       "page": 2,
-      "x": 90,
+      "x": 702,
       "y": 614,
       "width": 24,
       "height": 24,
@@ -16512,7 +16902,7 @@
     {
       "id": "ui.artwork.directorate.utility.collapse.p32",
       "page": 2,
-      "x": 118,
+      "x": 730,
       "y": 614,
       "width": 32,
       "height": 32,
@@ -16538,7 +16928,7 @@
     {
       "id": "ui.artwork.directorate.utility.collapse.p48",
       "page": 2,
-      "x": 154,
+      "x": 766,
       "y": 614,
       "width": 48,
       "height": 48,
@@ -16564,7 +16954,7 @@
     {
       "id": "ui.artwork.directorate.utility.collapse.p64",
       "page": 2,
-      "x": 206,
+      "x": 818,
       "y": 614,
       "width": 64,
       "height": 64,
@@ -16590,7 +16980,7 @@
     {
       "id": "ui.artwork.directorate.utility.controls.p16",
       "page": 2,
-      "x": 274,
+      "x": 886,
       "y": 614,
       "width": 16,
       "height": 16,
@@ -16616,7 +17006,7 @@
     {
       "id": "ui.artwork.directorate.utility.controls.p24",
       "page": 2,
-      "x": 294,
+      "x": 906,
       "y": 614,
       "width": 24,
       "height": 24,
@@ -16642,7 +17032,7 @@
     {
       "id": "ui.artwork.directorate.utility.controls.p32",
       "page": 2,
-      "x": 322,
+      "x": 934,
       "y": 614,
       "width": 32,
       "height": 32,
@@ -16668,7 +17058,7 @@
     {
       "id": "ui.artwork.directorate.utility.controls.p48",
       "page": 2,
-      "x": 358,
+      "x": 970,
       "y": 614,
       "width": 48,
       "height": 48,
@@ -16694,8 +17084,8 @@
     {
       "id": "ui.artwork.directorate.utility.controls.p64",
       "page": 2,
-      "x": 410,
-      "y": 614,
+      "x": 2,
+      "y": 682,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -16720,8 +17110,8 @@
     {
       "id": "ui.artwork.directorate.utility.credits.p16",
       "page": 2,
-      "x": 478,
-      "y": 614,
+      "x": 70,
+      "y": 682,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -16746,8 +17136,8 @@
     {
       "id": "ui.artwork.directorate.utility.credits.p24",
       "page": 2,
-      "x": 498,
-      "y": 614,
+      "x": 90,
+      "y": 682,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -16772,8 +17162,8 @@
     {
       "id": "ui.artwork.directorate.utility.credits.p32",
       "page": 2,
-      "x": 526,
-      "y": 614,
+      "x": 118,
+      "y": 682,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -16798,8 +17188,8 @@
     {
       "id": "ui.artwork.directorate.utility.credits.p48",
       "page": 2,
-      "x": 562,
-      "y": 614,
+      "x": 154,
+      "y": 682,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -16824,8 +17214,8 @@
     {
       "id": "ui.artwork.directorate.utility.credits.p64",
       "page": 2,
-      "x": 614,
-      "y": 614,
+      "x": 206,
+      "y": 682,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -16850,8 +17240,8 @@
     {
       "id": "ui.artwork.directorate.utility.decrease.p16",
       "page": 2,
-      "x": 682,
-      "y": 614,
+      "x": 274,
+      "y": 682,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -16876,8 +17266,8 @@
     {
       "id": "ui.artwork.directorate.utility.decrease.p24",
       "page": 2,
-      "x": 702,
-      "y": 614,
+      "x": 294,
+      "y": 682,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -16902,8 +17292,8 @@
     {
       "id": "ui.artwork.directorate.utility.decrease.p32",
       "page": 2,
-      "x": 730,
-      "y": 614,
+      "x": 322,
+      "y": 682,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -16928,8 +17318,8 @@
     {
       "id": "ui.artwork.directorate.utility.decrease.p48",
       "page": 2,
-      "x": 766,
-      "y": 614,
+      "x": 358,
+      "y": 682,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -16954,8 +17344,8 @@
     {
       "id": "ui.artwork.directorate.utility.decrease.p64",
       "page": 2,
-      "x": 818,
-      "y": 614,
+      "x": 410,
+      "y": 682,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -16980,8 +17370,8 @@
     {
       "id": "ui.artwork.directorate.utility.display.p16",
       "page": 2,
-      "x": 886,
-      "y": 614,
+      "x": 478,
+      "y": 682,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -17006,8 +17396,8 @@
     {
       "id": "ui.artwork.directorate.utility.display.p24",
       "page": 2,
-      "x": 906,
-      "y": 614,
+      "x": 498,
+      "y": 682,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -17032,8 +17422,8 @@
     {
       "id": "ui.artwork.directorate.utility.display.p32",
       "page": 2,
-      "x": 934,
-      "y": 614,
+      "x": 526,
+      "y": 682,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -17058,8 +17448,8 @@
     {
       "id": "ui.artwork.directorate.utility.display.p48",
       "page": 2,
-      "x": 970,
-      "y": 614,
+      "x": 562,
+      "y": 682,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -17084,7 +17474,7 @@
     {
       "id": "ui.artwork.directorate.utility.display.p64",
       "page": 2,
-      "x": 2,
+      "x": 614,
       "y": 682,
       "width": 64,
       "height": 64,
@@ -17110,7 +17500,7 @@
     {
       "id": "ui.artwork.directorate.utility.exit.p16",
       "page": 2,
-      "x": 70,
+      "x": 682,
       "y": 682,
       "width": 16,
       "height": 16,
@@ -17136,7 +17526,7 @@
     {
       "id": "ui.artwork.directorate.utility.exit.p24",
       "page": 2,
-      "x": 90,
+      "x": 702,
       "y": 682,
       "width": 24,
       "height": 24,
@@ -17162,7 +17552,7 @@
     {
       "id": "ui.artwork.directorate.utility.exit.p32",
       "page": 2,
-      "x": 118,
+      "x": 730,
       "y": 682,
       "width": 32,
       "height": 32,
@@ -17188,7 +17578,7 @@
     {
       "id": "ui.artwork.directorate.utility.exit.p48",
       "page": 2,
-      "x": 154,
+      "x": 766,
       "y": 682,
       "width": 48,
       "height": 48,
@@ -17214,7 +17604,7 @@
     {
       "id": "ui.artwork.directorate.utility.exit.p64",
       "page": 2,
-      "x": 206,
+      "x": 818,
       "y": 682,
       "width": 64,
       "height": 64,
@@ -17240,7 +17630,7 @@
     {
       "id": "ui.artwork.directorate.utility.expand.p16",
       "page": 2,
-      "x": 274,
+      "x": 886,
       "y": 682,
       "width": 16,
       "height": 16,
@@ -17266,7 +17656,7 @@
     {
       "id": "ui.artwork.directorate.utility.expand.p24",
       "page": 2,
-      "x": 294,
+      "x": 906,
       "y": 682,
       "width": 24,
       "height": 24,
@@ -17292,7 +17682,7 @@
     {
       "id": "ui.artwork.directorate.utility.expand.p32",
       "page": 2,
-      "x": 322,
+      "x": 934,
       "y": 682,
       "width": 32,
       "height": 32,
@@ -17318,7 +17708,7 @@
     {
       "id": "ui.artwork.directorate.utility.expand.p48",
       "page": 2,
-      "x": 358,
+      "x": 970,
       "y": 682,
       "width": 48,
       "height": 48,
@@ -17344,8 +17734,8 @@
     {
       "id": "ui.artwork.directorate.utility.expand.p64",
       "page": 2,
-      "x": 410,
-      "y": 682,
+      "x": 2,
+      "y": 750,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -17370,8 +17760,8 @@
     {
       "id": "ui.artwork.directorate.utility.formation.p16",
       "page": 2,
-      "x": 478,
-      "y": 682,
+      "x": 70,
+      "y": 750,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -17396,8 +17786,8 @@
     {
       "id": "ui.artwork.directorate.utility.formation.p24",
       "page": 2,
-      "x": 498,
-      "y": 682,
+      "x": 90,
+      "y": 750,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -17422,8 +17812,8 @@
     {
       "id": "ui.artwork.directorate.utility.formation.p32",
       "page": 2,
-      "x": 526,
-      "y": 682,
+      "x": 118,
+      "y": 750,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -17448,8 +17838,8 @@
     {
       "id": "ui.artwork.directorate.utility.formation.p48",
       "page": 2,
-      "x": 562,
-      "y": 682,
+      "x": 154,
+      "y": 750,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -17474,8 +17864,8 @@
     {
       "id": "ui.artwork.directorate.utility.formation.p64",
       "page": 2,
-      "x": 614,
-      "y": 682,
+      "x": 206,
+      "y": 750,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -17500,8 +17890,8 @@
     {
       "id": "ui.artwork.directorate.utility.forward.p16",
       "page": 2,
-      "x": 682,
-      "y": 682,
+      "x": 274,
+      "y": 750,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -17526,8 +17916,8 @@
     {
       "id": "ui.artwork.directorate.utility.forward.p24",
       "page": 2,
-      "x": 702,
-      "y": 682,
+      "x": 294,
+      "y": 750,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -17552,8 +17942,8 @@
     {
       "id": "ui.artwork.directorate.utility.forward.p32",
       "page": 2,
-      "x": 730,
-      "y": 682,
+      "x": 322,
+      "y": 750,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -17578,8 +17968,8 @@
     {
       "id": "ui.artwork.directorate.utility.forward.p48",
       "page": 2,
-      "x": 766,
-      "y": 682,
+      "x": 358,
+      "y": 750,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -17604,8 +17994,8 @@
     {
       "id": "ui.artwork.directorate.utility.forward.p64",
       "page": 2,
-      "x": 818,
-      "y": 682,
+      "x": 410,
+      "y": 750,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -17630,8 +18020,8 @@
     {
       "id": "ui.artwork.directorate.utility.general.p16",
       "page": 2,
-      "x": 886,
-      "y": 682,
+      "x": 478,
+      "y": 750,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -17656,8 +18046,8 @@
     {
       "id": "ui.artwork.directorate.utility.general.p24",
       "page": 2,
-      "x": 906,
-      "y": 682,
+      "x": 498,
+      "y": 750,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -17682,8 +18072,8 @@
     {
       "id": "ui.artwork.directorate.utility.general.p32",
       "page": 2,
-      "x": 934,
-      "y": 682,
+      "x": 526,
+      "y": 750,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -17708,8 +18098,8 @@
     {
       "id": "ui.artwork.directorate.utility.general.p48",
       "page": 2,
-      "x": 970,
-      "y": 682,
+      "x": 562,
+      "y": 750,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -17734,7 +18124,7 @@
     {
       "id": "ui.artwork.directorate.utility.general.p64",
       "page": 2,
-      "x": 2,
+      "x": 614,
       "y": 750,
       "width": 64,
       "height": 64,
@@ -17760,7 +18150,7 @@
     {
       "id": "ui.artwork.directorate.utility.group.p16",
       "page": 2,
-      "x": 70,
+      "x": 682,
       "y": 750,
       "width": 16,
       "height": 16,
@@ -17786,7 +18176,7 @@
     {
       "id": "ui.artwork.directorate.utility.group.p24",
       "page": 2,
-      "x": 90,
+      "x": 702,
       "y": 750,
       "width": 24,
       "height": 24,
@@ -17812,7 +18202,7 @@
     {
       "id": "ui.artwork.directorate.utility.group.p32",
       "page": 2,
-      "x": 118,
+      "x": 730,
       "y": 750,
       "width": 32,
       "height": 32,
@@ -17838,7 +18228,7 @@
     {
       "id": "ui.artwork.directorate.utility.group.p48",
       "page": 2,
-      "x": 154,
+      "x": 766,
       "y": 750,
       "width": 48,
       "height": 48,
@@ -17864,7 +18254,7 @@
     {
       "id": "ui.artwork.directorate.utility.group.p64",
       "page": 2,
-      "x": 206,
+      "x": 818,
       "y": 750,
       "width": 64,
       "height": 64,
@@ -17890,7 +18280,7 @@
     {
       "id": "ui.artwork.directorate.utility.increase.p16",
       "page": 2,
-      "x": 274,
+      "x": 886,
       "y": 750,
       "width": 16,
       "height": 16,
@@ -17916,7 +18306,7 @@
     {
       "id": "ui.artwork.directorate.utility.increase.p24",
       "page": 2,
-      "x": 294,
+      "x": 906,
       "y": 750,
       "width": 24,
       "height": 24,
@@ -17942,7 +18332,7 @@
     {
       "id": "ui.artwork.directorate.utility.increase.p32",
       "page": 2,
-      "x": 322,
+      "x": 934,
       "y": 750,
       "width": 32,
       "height": 32,
@@ -17968,7 +18358,7 @@
     {
       "id": "ui.artwork.directorate.utility.increase.p48",
       "page": 2,
-      "x": 358,
+      "x": 970,
       "y": 750,
       "width": 48,
       "height": 48,
@@ -17994,8 +18384,8 @@
     {
       "id": "ui.artwork.directorate.utility.increase.p64",
       "page": 2,
-      "x": 410,
-      "y": 750,
+      "x": 2,
+      "y": 818,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -18020,8 +18410,8 @@
     {
       "id": "ui.artwork.directorate.utility.info.p16",
       "page": 2,
-      "x": 478,
-      "y": 750,
+      "x": 70,
+      "y": 818,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -18046,8 +18436,8 @@
     {
       "id": "ui.artwork.directorate.utility.info.p24",
       "page": 2,
-      "x": 498,
-      "y": 750,
+      "x": 90,
+      "y": 818,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -18072,8 +18462,8 @@
     {
       "id": "ui.artwork.directorate.utility.info.p32",
       "page": 2,
-      "x": 526,
-      "y": 750,
+      "x": 118,
+      "y": 818,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -18098,8 +18488,8 @@
     {
       "id": "ui.artwork.directorate.utility.info.p48",
       "page": 2,
-      "x": 562,
-      "y": 750,
+      "x": 154,
+      "y": 818,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -18124,8 +18514,8 @@
     {
       "id": "ui.artwork.directorate.utility.info.p64",
       "page": 2,
-      "x": 614,
-      "y": 750,
+      "x": 206,
+      "y": 818,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -18150,8 +18540,8 @@
     {
       "id": "ui.artwork.directorate.utility.load.p16",
       "page": 2,
-      "x": 682,
-      "y": 750,
+      "x": 274,
+      "y": 818,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -18176,8 +18566,8 @@
     {
       "id": "ui.artwork.directorate.utility.load.p24",
       "page": 2,
-      "x": 702,
-      "y": 750,
+      "x": 294,
+      "y": 818,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -18202,8 +18592,8 @@
     {
       "id": "ui.artwork.directorate.utility.load.p32",
       "page": 2,
-      "x": 730,
-      "y": 750,
+      "x": 322,
+      "y": 818,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -18228,8 +18618,8 @@
     {
       "id": "ui.artwork.directorate.utility.load.p48",
       "page": 2,
-      "x": 766,
-      "y": 750,
+      "x": 358,
+      "y": 818,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -18254,8 +18644,8 @@
     {
       "id": "ui.artwork.directorate.utility.load.p64",
       "page": 2,
-      "x": 818,
-      "y": 750,
+      "x": 410,
+      "y": 818,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -18280,8 +18670,8 @@
     {
       "id": "ui.artwork.directorate.utility.minimap.p16",
       "page": 2,
-      "x": 886,
-      "y": 750,
+      "x": 478,
+      "y": 818,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -18306,8 +18696,8 @@
     {
       "id": "ui.artwork.directorate.utility.minimap.p24",
       "page": 2,
-      "x": 906,
-      "y": 750,
+      "x": 498,
+      "y": 818,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -18332,8 +18722,8 @@
     {
       "id": "ui.artwork.directorate.utility.minimap.p32",
       "page": 2,
-      "x": 934,
-      "y": 750,
+      "x": 526,
+      "y": 818,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -18358,8 +18748,8 @@
     {
       "id": "ui.artwork.directorate.utility.minimap.p48",
       "page": 2,
-      "x": 970,
-      "y": 750,
+      "x": 562,
+      "y": 818,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -18384,7 +18774,7 @@
     {
       "id": "ui.artwork.directorate.utility.minimap.p64",
       "page": 2,
-      "x": 2,
+      "x": 614,
       "y": 818,
       "width": 64,
       "height": 64,
@@ -18410,7 +18800,7 @@
     {
       "id": "ui.artwork.directorate.utility.muted.p16",
       "page": 2,
-      "x": 70,
+      "x": 682,
       "y": 818,
       "width": 16,
       "height": 16,
@@ -18436,7 +18826,7 @@
     {
       "id": "ui.artwork.directorate.utility.muted.p24",
       "page": 2,
-      "x": 90,
+      "x": 702,
       "y": 818,
       "width": 24,
       "height": 24,
@@ -18462,7 +18852,7 @@
     {
       "id": "ui.artwork.directorate.utility.muted.p32",
       "page": 2,
-      "x": 118,
+      "x": 730,
       "y": 818,
       "width": 32,
       "height": 32,
@@ -18488,7 +18878,7 @@
     {
       "id": "ui.artwork.directorate.utility.muted.p48",
       "page": 2,
-      "x": 154,
+      "x": 766,
       "y": 818,
       "width": 48,
       "height": 48,
@@ -18514,7 +18904,7 @@
     {
       "id": "ui.artwork.directorate.utility.muted.p64",
       "page": 2,
-      "x": 206,
+      "x": 818,
       "y": 818,
       "width": 64,
       "height": 64,
@@ -18540,7 +18930,7 @@
     {
       "id": "ui.artwork.directorate.utility.new_game.p16",
       "page": 2,
-      "x": 274,
+      "x": 886,
       "y": 818,
       "width": 16,
       "height": 16,
@@ -18566,7 +18956,7 @@
     {
       "id": "ui.artwork.directorate.utility.new_game.p24",
       "page": 2,
-      "x": 294,
+      "x": 906,
       "y": 818,
       "width": 24,
       "height": 24,
@@ -18592,7 +18982,7 @@
     {
       "id": "ui.artwork.directorate.utility.new_game.p32",
       "page": 2,
-      "x": 322,
+      "x": 934,
       "y": 818,
       "width": 32,
       "height": 32,
@@ -18618,7 +19008,7 @@
     {
       "id": "ui.artwork.directorate.utility.new_game.p48",
       "page": 2,
-      "x": 358,
+      "x": 970,
       "y": 818,
       "width": 48,
       "height": 48,
@@ -18644,8 +19034,8 @@
     {
       "id": "ui.artwork.directorate.utility.new_game.p64",
       "page": 2,
-      "x": 410,
-      "y": 818,
+      "x": 2,
+      "y": 886,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -18670,8 +19060,8 @@
     {
       "id": "ui.artwork.directorate.utility.next_item.p16",
       "page": 2,
-      "x": 478,
-      "y": 818,
+      "x": 70,
+      "y": 886,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -18696,8 +19086,8 @@
     {
       "id": "ui.artwork.directorate.utility.next_item.p24",
       "page": 2,
-      "x": 498,
-      "y": 818,
+      "x": 90,
+      "y": 886,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -18722,8 +19112,8 @@
     {
       "id": "ui.artwork.directorate.utility.next_item.p32",
       "page": 2,
-      "x": 526,
-      "y": 818,
+      "x": 118,
+      "y": 886,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -18748,8 +19138,8 @@
     {
       "id": "ui.artwork.directorate.utility.next_item.p48",
       "page": 2,
-      "x": 562,
-      "y": 818,
+      "x": 154,
+      "y": 886,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -18774,8 +19164,8 @@
     {
       "id": "ui.artwork.directorate.utility.next_item.p64",
       "page": 2,
-      "x": 614,
-      "y": 818,
+      "x": 206,
+      "y": 886,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -18800,8 +19190,8 @@
     {
       "id": "ui.artwork.directorate.utility.overlay.p16",
       "page": 2,
-      "x": 682,
-      "y": 818,
+      "x": 274,
+      "y": 886,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -18826,8 +19216,8 @@
     {
       "id": "ui.artwork.directorate.utility.overlay.p24",
       "page": 2,
-      "x": 702,
-      "y": 818,
+      "x": 294,
+      "y": 886,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -18852,8 +19242,8 @@
     {
       "id": "ui.artwork.directorate.utility.overlay.p32",
       "page": 2,
-      "x": 730,
-      "y": 818,
+      "x": 322,
+      "y": 886,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -18878,8 +19268,8 @@
     {
       "id": "ui.artwork.directorate.utility.overlay.p48",
       "page": 2,
-      "x": 766,
-      "y": 818,
+      "x": 358,
+      "y": 886,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -18904,8 +19294,8 @@
     {
       "id": "ui.artwork.directorate.utility.overlay.p64",
       "page": 2,
-      "x": 818,
-      "y": 818,
+      "x": 410,
+      "y": 886,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -18930,8 +19320,8 @@
     {
       "id": "ui.artwork.directorate.utility.pause.p16",
       "page": 2,
-      "x": 886,
-      "y": 818,
+      "x": 478,
+      "y": 886,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -18956,8 +19346,8 @@
     {
       "id": "ui.artwork.directorate.utility.pause.p24",
       "page": 2,
-      "x": 906,
-      "y": 818,
+      "x": 498,
+      "y": 886,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -18982,8 +19372,8 @@
     {
       "id": "ui.artwork.directorate.utility.pause.p32",
       "page": 2,
-      "x": 934,
-      "y": 818,
+      "x": 526,
+      "y": 886,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -19008,8 +19398,8 @@
     {
       "id": "ui.artwork.directorate.utility.pause.p48",
       "page": 2,
-      "x": 970,
-      "y": 818,
+      "x": 562,
+      "y": 886,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -19034,7 +19424,7 @@
     {
       "id": "ui.artwork.directorate.utility.pause.p64",
       "page": 2,
-      "x": 2,
+      "x": 614,
       "y": 886,
       "width": 64,
       "height": 64,
@@ -19060,7 +19450,7 @@
     {
       "id": "ui.artwork.directorate.utility.play.p16",
       "page": 2,
-      "x": 70,
+      "x": 682,
       "y": 886,
       "width": 16,
       "height": 16,
@@ -19086,7 +19476,7 @@
     {
       "id": "ui.artwork.directorate.utility.play.p24",
       "page": 2,
-      "x": 90,
+      "x": 702,
       "y": 886,
       "width": 24,
       "height": 24,
@@ -19112,7 +19502,7 @@
     {
       "id": "ui.artwork.directorate.utility.play.p32",
       "page": 2,
-      "x": 118,
+      "x": 730,
       "y": 886,
       "width": 32,
       "height": 32,
@@ -19138,7 +19528,7 @@
     {
       "id": "ui.artwork.directorate.utility.play.p48",
       "page": 2,
-      "x": 154,
+      "x": 766,
       "y": 886,
       "width": 48,
       "height": 48,
@@ -19164,7 +19554,7 @@
     {
       "id": "ui.artwork.directorate.utility.play.p64",
       "page": 2,
-      "x": 206,
+      "x": 818,
       "y": 886,
       "width": 64,
       "height": 64,
@@ -19190,7 +19580,7 @@
     {
       "id": "ui.artwork.directorate.utility.primary_setting.p16",
       "page": 2,
-      "x": 274,
+      "x": 886,
       "y": 886,
       "width": 16,
       "height": 16,
@@ -19216,7 +19606,7 @@
     {
       "id": "ui.artwork.directorate.utility.primary_setting.p24",
       "page": 2,
-      "x": 294,
+      "x": 906,
       "y": 886,
       "width": 24,
       "height": 24,
@@ -19242,7 +19632,7 @@
     {
       "id": "ui.artwork.directorate.utility.primary_setting.p32",
       "page": 2,
-      "x": 322,
+      "x": 934,
       "y": 886,
       "width": 32,
       "height": 32,
@@ -19268,7 +19658,7 @@
     {
       "id": "ui.artwork.directorate.utility.primary_setting.p48",
       "page": 2,
-      "x": 358,
+      "x": 970,
       "y": 886,
       "width": 48,
       "height": 48,
@@ -19294,8 +19684,8 @@
     {
       "id": "ui.artwork.directorate.utility.primary_setting.p64",
       "page": 2,
-      "x": 410,
-      "y": 886,
+      "x": 2,
+      "y": 954,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -19320,8 +19710,8 @@
     {
       "id": "ui.artwork.directorate.utility.research.p16",
       "page": 2,
-      "x": 478,
-      "y": 886,
+      "x": 70,
+      "y": 954,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -19346,8 +19736,8 @@
     {
       "id": "ui.artwork.directorate.utility.research.p24",
       "page": 2,
-      "x": 498,
-      "y": 886,
+      "x": 90,
+      "y": 954,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -19372,8 +19762,8 @@
     {
       "id": "ui.artwork.directorate.utility.research.p32",
       "page": 2,
-      "x": 526,
-      "y": 886,
+      "x": 118,
+      "y": 954,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -19398,8 +19788,8 @@
     {
       "id": "ui.artwork.directorate.utility.research.p48",
       "page": 2,
-      "x": 562,
-      "y": 886,
+      "x": 154,
+      "y": 954,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -19424,8 +19814,8 @@
     {
       "id": "ui.artwork.directorate.utility.research.p64",
       "page": 2,
-      "x": 614,
-      "y": 886,
+      "x": 206,
+      "y": 954,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -19450,8 +19840,8 @@
     {
       "id": "ui.artwork.directorate.utility.return_menu.p16",
       "page": 2,
-      "x": 682,
-      "y": 886,
+      "x": 274,
+      "y": 954,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -19476,8 +19866,8 @@
     {
       "id": "ui.artwork.directorate.utility.return_menu.p24",
       "page": 2,
-      "x": 702,
-      "y": 886,
+      "x": 294,
+      "y": 954,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -19502,8 +19892,8 @@
     {
       "id": "ui.artwork.directorate.utility.return_menu.p32",
       "page": 2,
-      "x": 730,
-      "y": 886,
+      "x": 322,
+      "y": 954,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -19528,8 +19918,8 @@
     {
       "id": "ui.artwork.directorate.utility.return_menu.p48",
       "page": 2,
-      "x": 766,
-      "y": 886,
+      "x": 358,
+      "y": 954,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -19554,8 +19944,8 @@
     {
       "id": "ui.artwork.directorate.utility.return_menu.p64",
       "page": 2,
-      "x": 818,
-      "y": 886,
+      "x": 410,
+      "y": 954,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -19580,8 +19970,8 @@
     {
       "id": "ui.artwork.directorate.utility.rotate.p16",
       "page": 2,
-      "x": 886,
-      "y": 886,
+      "x": 478,
+      "y": 954,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -19606,8 +19996,8 @@
     {
       "id": "ui.artwork.directorate.utility.rotate.p24",
       "page": 2,
-      "x": 906,
-      "y": 886,
+      "x": 498,
+      "y": 954,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -19632,8 +20022,8 @@
     {
       "id": "ui.artwork.directorate.utility.rotate.p32",
       "page": 2,
-      "x": 934,
-      "y": 886,
+      "x": 526,
+      "y": 954,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -19658,8 +20048,8 @@
     {
       "id": "ui.artwork.directorate.utility.rotate.p48",
       "page": 2,
-      "x": 970,
-      "y": 886,
+      "x": 562,
+      "y": 954,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -19684,7 +20074,7 @@
     {
       "id": "ui.artwork.directorate.utility.rotate.p64",
       "page": 2,
-      "x": 2,
+      "x": 614,
       "y": 954,
       "width": 64,
       "height": 64,
@@ -19710,7 +20100,7 @@
     {
       "id": "ui.artwork.directorate.utility.save.p16",
       "page": 2,
-      "x": 70,
+      "x": 682,
       "y": 954,
       "width": 16,
       "height": 16,
@@ -19736,7 +20126,7 @@
     {
       "id": "ui.artwork.directorate.utility.save.p24",
       "page": 2,
-      "x": 90,
+      "x": 702,
       "y": 954,
       "width": 24,
       "height": 24,
@@ -19762,7 +20152,7 @@
     {
       "id": "ui.artwork.directorate.utility.save.p32",
       "page": 2,
-      "x": 118,
+      "x": 730,
       "y": 954,
       "width": 32,
       "height": 32,
@@ -19788,7 +20178,7 @@
     {
       "id": "ui.artwork.directorate.utility.save.p48",
       "page": 2,
-      "x": 154,
+      "x": 766,
       "y": 954,
       "width": 48,
       "height": 48,
@@ -19814,7 +20204,7 @@
     {
       "id": "ui.artwork.directorate.utility.save.p64",
       "page": 2,
-      "x": 206,
+      "x": 818,
       "y": 954,
       "width": 64,
       "height": 64,
@@ -19840,7 +20230,7 @@
     {
       "id": "ui.artwork.directorate.utility.save_return.p16",
       "page": 2,
-      "x": 274,
+      "x": 886,
       "y": 954,
       "width": 16,
       "height": 16,
@@ -19866,7 +20256,7 @@
     {
       "id": "ui.artwork.directorate.utility.save_return.p24",
       "page": 2,
-      "x": 294,
+      "x": 906,
       "y": 954,
       "width": 24,
       "height": 24,
@@ -19892,7 +20282,7 @@
     {
       "id": "ui.artwork.directorate.utility.save_return.p32",
       "page": 2,
-      "x": 322,
+      "x": 934,
       "y": 954,
       "width": 32,
       "height": 32,
@@ -19918,396 +20308,6 @@
     {
       "id": "ui.artwork.directorate.utility.save_return.p48",
       "page": 2,
-      "x": 358,
-      "y": 954,
-      "width": 48,
-      "height": 48,
-      "logicalWidth": 48,
-      "logicalHeight": 48,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.utility.save_return.p64",
-      "page": 2,
-      "x": 410,
-      "y": 954,
-      "width": 64,
-      "height": 64,
-      "logicalWidth": 64,
-      "logicalHeight": 64,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.utility.scroll_down.p16",
-      "page": 2,
-      "x": 478,
-      "y": 954,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.utility.scroll_down.p24",
-      "page": 2,
-      "x": 498,
-      "y": 954,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.utility.scroll_down.p32",
-      "page": 2,
-      "x": 526,
-      "y": 954,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.utility.scroll_down.p48",
-      "page": 2,
-      "x": 562,
-      "y": 954,
-      "width": 48,
-      "height": 48,
-      "logicalWidth": 48,
-      "logicalHeight": 48,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.utility.scroll_down.p64",
-      "page": 2,
-      "x": 614,
-      "y": 954,
-      "width": 64,
-      "height": 64,
-      "logicalWidth": 64,
-      "logicalHeight": 64,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.utility.scroll_up.p16",
-      "page": 2,
-      "x": 682,
-      "y": 954,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.utility.scroll_up.p24",
-      "page": 2,
-      "x": 702,
-      "y": 954,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.utility.scroll_up.p32",
-      "page": 2,
-      "x": 730,
-      "y": 954,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.utility.scroll_up.p48",
-      "page": 2,
-      "x": 766,
-      "y": 954,
-      "width": 48,
-      "height": 48,
-      "logicalWidth": 48,
-      "logicalHeight": 48,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.utility.scroll_up.p64",
-      "page": 2,
-      "x": 818,
-      "y": 954,
-      "width": 64,
-      "height": 64,
-      "logicalWidth": 64,
-      "logicalHeight": 64,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.utility.secondary_setting.p16",
-      "page": 2,
-      "x": 886,
-      "y": 954,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.utility.secondary_setting.p24",
-      "page": 2,
-      "x": 906,
-      "y": 954,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.utility.secondary_setting.p32",
-      "page": 2,
-      "x": 934,
-      "y": 954,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.utility.secondary_setting.p48",
-      "page": 2,
       "x": 970,
       "y": 954,
       "width": 48,
@@ -20332,7 +20332,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.utility.secondary_setting.p64",
+      "id": "ui.artwork.directorate.utility.save_return.p64",
       "page": 3,
       "x": 2,
       "y": 2,
@@ -20358,7 +20358,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.utility.settings.p16",
+      "id": "ui.artwork.directorate.utility.scroll_down.p16",
       "page": 3,
       "x": 70,
       "y": 2,
@@ -20384,7 +20384,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.utility.settings.p24",
+      "id": "ui.artwork.directorate.utility.scroll_down.p24",
       "page": 3,
       "x": 90,
       "y": 2,
@@ -20410,7 +20410,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.utility.settings.p32",
+      "id": "ui.artwork.directorate.utility.scroll_down.p32",
       "page": 3,
       "x": 118,
       "y": 2,
@@ -20436,7 +20436,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.utility.settings.p48",
+      "id": "ui.artwork.directorate.utility.scroll_down.p48",
       "page": 3,
       "x": 154,
       "y": 2,
@@ -20462,7 +20462,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.utility.settings.p64",
+      "id": "ui.artwork.directorate.utility.scroll_down.p64",
       "page": 3,
       "x": 206,
       "y": 2,
@@ -20488,7 +20488,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.attack_move.p16",
+      "id": "ui.artwork.directorate.utility.scroll_up.p16",
       "page": 3,
       "x": 274,
       "y": 2,
@@ -20514,7 +20514,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.attack_move.p24",
+      "id": "ui.artwork.directorate.utility.scroll_up.p24",
       "page": 3,
       "x": 294,
       "y": 2,
@@ -20540,7 +20540,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.attack_move.p32",
+      "id": "ui.artwork.directorate.utility.scroll_up.p32",
       "page": 3,
       "x": 322,
       "y": 2,
@@ -20566,7 +20566,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.attack_move.p48",
+      "id": "ui.artwork.directorate.utility.scroll_up.p48",
       "page": 3,
       "x": 358,
       "y": 2,
@@ -20592,7 +20592,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.attack_move.p64",
+      "id": "ui.artwork.directorate.utility.scroll_up.p64",
       "page": 3,
       "x": 410,
       "y": 2,
@@ -20618,7 +20618,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.move.p16",
+      "id": "ui.artwork.directorate.utility.secondary_setting.p16",
       "page": 3,
       "x": 478,
       "y": 2,
@@ -20644,7 +20644,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.move.p24",
+      "id": "ui.artwork.directorate.utility.secondary_setting.p24",
       "page": 3,
       "x": 498,
       "y": 2,
@@ -20670,7 +20670,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.move.p32",
+      "id": "ui.artwork.directorate.utility.secondary_setting.p32",
       "page": 3,
       "x": 526,
       "y": 2,
@@ -20696,7 +20696,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.move.p48",
+      "id": "ui.artwork.directorate.utility.secondary_setting.p48",
       "page": 3,
       "x": 562,
       "y": 2,
@@ -20722,7 +20722,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.move.p64",
+      "id": "ui.artwork.directorate.utility.secondary_setting.p64",
       "page": 3,
       "x": 614,
       "y": 2,
@@ -20748,7 +20748,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.ring_segment.p16",
+      "id": "ui.artwork.directorate.utility.settings.p16",
       "page": 3,
       "x": 682,
       "y": 2,
@@ -20774,7 +20774,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.ring_segment.p24",
+      "id": "ui.artwork.directorate.utility.settings.p24",
       "page": 3,
       "x": 702,
       "y": 2,
@@ -20800,7 +20800,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.ring_segment.p32",
+      "id": "ui.artwork.directorate.utility.settings.p32",
       "page": 3,
       "x": 730,
       "y": 2,
@@ -20826,7 +20826,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.ring_segment.p48",
+      "id": "ui.artwork.directorate.utility.settings.p48",
       "page": 3,
       "x": 766,
       "y": 2,
@@ -20852,7 +20852,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.ring_segment.p64",
+      "id": "ui.artwork.directorate.utility.settings.p64",
       "page": 3,
       "x": 818,
       "y": 2,
@@ -20878,7 +20878,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.selection_corner.p16",
+      "id": "ui.artwork.directorate.world.attack_move.p16",
       "page": 3,
       "x": 886,
       "y": 2,
@@ -20904,7 +20904,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.selection_corner.p24",
+      "id": "ui.artwork.directorate.world.attack_move.p24",
       "page": 3,
       "x": 906,
       "y": 2,
@@ -20930,7 +20930,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.selection_corner.p32",
+      "id": "ui.artwork.directorate.world.attack_move.p32",
       "page": 3,
       "x": 934,
       "y": 2,
@@ -20956,7 +20956,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.selection_corner.p48",
+      "id": "ui.artwork.directorate.world.attack_move.p48",
       "page": 3,
       "x": 970,
       "y": 2,
@@ -20982,7 +20982,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.selection_corner.p64",
+      "id": "ui.artwork.directorate.world.attack_move.p64",
       "page": 3,
       "x": 2,
       "y": 70,
@@ -21008,7 +21008,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.target.p16",
+      "id": "ui.artwork.directorate.world.move.p16",
       "page": 3,
       "x": 70,
       "y": 70,
@@ -21034,7 +21034,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.target.p24",
+      "id": "ui.artwork.directorate.world.move.p24",
       "page": 3,
       "x": 90,
       "y": 70,
@@ -21060,7 +21060,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.target.p32",
+      "id": "ui.artwork.directorate.world.move.p32",
       "page": 3,
       "x": 118,
       "y": 70,
@@ -21086,7 +21086,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.target.p48",
+      "id": "ui.artwork.directorate.world.move.p48",
       "page": 3,
       "x": 154,
       "y": 70,
@@ -21112,9 +21112,399 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.world.target.p64",
+      "id": "ui.artwork.directorate.world.move.p64",
       "page": 3,
       "x": 206,
+      "y": 70,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.ring_segment.p16",
+      "page": 3,
+      "x": 274,
+      "y": 70,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.ring_segment.p24",
+      "page": 3,
+      "x": 294,
+      "y": 70,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.ring_segment.p32",
+      "page": 3,
+      "x": 322,
+      "y": 70,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.ring_segment.p48",
+      "page": 3,
+      "x": 358,
+      "y": 70,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.ring_segment.p64",
+      "page": 3,
+      "x": 410,
+      "y": 70,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.selection_corner.p16",
+      "page": 3,
+      "x": 478,
+      "y": 70,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.selection_corner.p24",
+      "page": 3,
+      "x": 498,
+      "y": 70,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.selection_corner.p32",
+      "page": 3,
+      "x": 526,
+      "y": 70,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.selection_corner.p48",
+      "page": 3,
+      "x": 562,
+      "y": 70,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.selection_corner.p64",
+      "page": 3,
+      "x": 614,
+      "y": 70,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.target.p16",
+      "page": 3,
+      "x": 682,
+      "y": 70,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.target.p24",
+      "page": 3,
+      "x": 702,
+      "y": 70,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.target.p32",
+      "page": 3,
+      "x": 730,
+      "y": 70,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.target.p48",
+      "page": 3,
+      "x": 766,
+      "y": 70,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.world.target.p64",
+      "page": 3,
+      "x": 818,
       "y": 70,
       "width": 64,
       "height": 64,

@@ -24,9 +24,11 @@ public sealed partial class BattlefieldIntelligenceSystem
             if (!entities.GetComponent<AirMovementState>(entity).IsAirborne ||
                 !entities.TryGetComponent(entity, out IntelligenceSignature signature)) continue;
             Vector3 position = entities.GetComponent<WorldTransform>(entity).Position;
-            float noise = entities.TryGetComponent(entity, out AirMovement movement) ? movement.NoiseRangeMeters : 0.0f;
+            bool known = entities.TryGetComponent(entity, out AirMovement movement);
+            float noise = known ? movement.NoiseRangeMeters : 0.0f;
+            float sighting = known && movement.SightingRangeMeters > 0.0f ? movement.SightingRangeMeters : float.PositiveInfinity;
             bool high = _visualOcclusion is null || _visualOcclusion.HeightAboveGround(position) >= HighTargetMeters;
-            _airTargets.Add(new AirTarget(entity, signature, position, noise, high));
+            _airTargets.Add(new AirTarget(entity, signature, position, noise, sighting, high));
         }
     }
 
@@ -41,7 +43,7 @@ public sealed partial class BattlefieldIntelligenceSystem
         {
             AirTarget target = _airTargets[(first + index) % _airTargets.Count];
             if (target.Signature.Faction == sensor.Faction || !target.Signature.VisualDetectable ||
-                sight.RangeTo(target.Position) is var range && VehicleDockPose.HorizontalDistanceSquared(position, target.Position) > range * range) continue;
+                MathF.Min(sight.RangeTo(target.Position), target.SightingRangeMeters) is var range && VehicleDockPose.HorizontalDistanceSquared(position, target.Position) > range * range) continue;
             CountCandidate();
             if (!VisualClear(context, sensor.Faction, sensorEntity, target.Entity, position, target.Position, ref budget)) continue;
             Observe(context, sensor.Faction, target, IntelligenceState.Identified);
@@ -101,6 +103,27 @@ public sealed partial class BattlefieldIntelligenceSystem
         }
     }
 
+    // A strong sender tells everybody where it is, but only roughly. Hills and woods do not hide it.
+    private void LocateJammers(SimulationContext context)
+    {
+        EntityRegistry entities = context.Entities;
+        if (entities.GetComponentCount<Jammer>() == 0) return;
+        foreach (EntityId unit in entities.Query<Jammer, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+        {
+            Jammer jammer = entities.GetComponent<Jammer>(unit);
+            if (!jammer.IsActive || !entities.TryGetComponent(unit, out IntelligenceSignature signature)) continue;
+            Vector3 place = entities.GetComponent<WorldTransform>(unit).Position;
+            float range = jammer.Setup.LocatedFromMeters * jammer.Setup.LocatedFromMeters;
+            foreach (EntityId listener in entities.Query<VisualSensorState, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+            {
+                VisualSensorState sensor = entities.GetComponent<VisualSensorState>(listener);
+                if (sensor.Faction == signature.Faction || !IsSensorDue(context.Tick, listener, sensor.UpdateIntervalTicks) ||
+                    VehicleDockPose.HorizontalDistanceSquared(entities.GetComponent<WorldTransform>(listener).Position, place) > range) continue;
+                _intelligence.Hear(sensor.Faction, unit, place, context.Tick, isAir: false, Jammer.LocatedCellMeters);
+            }
+        }
+    }
+
     // The same rotation as on the ground, so that a small budget reaches every target in turn.
     private int FirstAirTarget(SimulationTick tick, EntityId sensor, int intervalTicks) => _airTargets.Count == 0
         ? 0
@@ -137,5 +160,5 @@ public sealed partial class BattlefieldIntelligenceSystem
     }
 
     private readonly record struct AirTarget(EntityId Entity, IntelligenceSignature Signature, Vector3 Position,
-        float NoiseRangeMeters, bool IsHigh);
+        float NoiseRangeMeters, float SightingRangeMeters, bool IsHigh);
 }

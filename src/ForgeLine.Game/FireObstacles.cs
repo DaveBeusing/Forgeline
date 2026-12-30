@@ -27,7 +27,14 @@ public enum FireObstacle : byte
     /// <summary>The crew carries the weapon or is still setting it up.</summary>
     NotSetUp = 12,
     OutsideArc = 13,
-    TooClose = 14
+    TooClose = 14,
+    /// <summary>The team has used all attack drones that it carried.</summary>
+    NoDrones = 15,
+    DronesInAir = 16,
+    /// <summary>The whole side has as many attack drones in the air as a match allows.</summary>
+    DroneLimit = 17,
+    /// <summary>A jammer reaches the team.</summary>
+    Jammed = 18
 }
 
 /// <param name="Meters">How much closer the unit must come, or how far it must move away from a target that is too close.</param>
@@ -63,7 +70,9 @@ public sealed class FireObstacleFinder(WeaponCatalog weapons, InventoryStore inv
         if (distance > range) return new(FireObstacle.OutOfRange, distance - range);
         if (distance < definition.MinimumRangeMeters) return new(FireObstacle.TooClose, definition.MinimumRangeMeters - distance);
         if (!availability.IsTargetAvailable(unit, target)) return new(FireObstacle.NotIdentified);
-        if (!lineOfFire.HasLineOfFire(unit, target, from.Position, to.Position)) return new(FireObstacle.NoLineOfFire);
+        if (entities.TryGetComponent(unit, out StrikeLauncher drones) && drones.Hold != StrikeHold.None)
+            return new(drones.Hold switch { StrikeHold.NoDrones => FireObstacle.NoDrones, StrikeHold.AllInAir => FireObstacle.DronesInAir, StrikeHold.Jammed => FireObstacle.Jammed, _ => FireObstacle.DroneLimit });
+        if (definition.NeedsLineOfFire && !lineOfFire.HasLineOfFire(unit, target, from.Position, to.Position)) return new(FireObstacle.NoLineOfFire);
         if (!WeaponSetupSystem.CanFire(entities, unit, from.Position, to.Position))
             return new(WeaponSetupSystem.Covers(entities, unit, from.Position, to.Position) ? FireObstacle.NotSetUp : FireObstacle.OutsideArc);
         return weapon.ReloadUntilTick > tick || entities.TryGetComponent(unit, out MissileRack rack) && rack.Ready == 0 && weapon.MagazineInitialized ? new(FireObstacle.Reloading) : default;
