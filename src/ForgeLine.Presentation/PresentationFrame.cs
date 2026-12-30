@@ -41,6 +41,7 @@ internal sealed class PresentationFrame
     internal CargoFleetCapacityObservation? CargoFleet;
     internal PlayerActionSnapshot? Actions;
     internal StrategicOverlaySnapshot? StrategicOverlay;
+    internal SituationSnapshot? Situation;
     internal BuildingPlacementPreviewReadModel? PlacementPreview;
     internal BuildingConstructionDebugSnapshot? Construction;
     internal PresentationDebugSnapshot? Debug;
@@ -65,6 +66,8 @@ internal sealed class PresentationFrame
     internal StrikeSnapshot Strikes = StrikeSnapshot.Empty;
     internal JammingSnapshot Jamming = JammingSnapshot.Empty;
     internal RankSnapshot Ranks = RankSnapshot.Empty;
+    internal CrewDetail? Crew;
+    internal AimSnapshot? Aim;
 
     /// <summary>Starts to collect the completed tick. <paramref name="merge"/> keeps the ticks that nobody prepared.</summary>
     internal void Begin(SimulationContext live, bool copy, bool merge)

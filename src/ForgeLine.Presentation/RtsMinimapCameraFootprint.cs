@@ -36,7 +36,7 @@ internal static class RtsMinimapCameraFootprint
             cut[..cutCount].CopyTo(corners);
             count = cutCount;
         }
-        for (int i=0;i<count;i++) output[i] = new(map.X+corners[i].X*map.Width,map.Y+(1-corners[i].Y)*map.Height);
+        for (int i=0;i<count;i++) output[i] = new(map.X+corners[i].X*map.Width,map.Y+corners[i].Y*map.Height);
         return count;
     }
 

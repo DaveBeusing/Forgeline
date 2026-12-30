@@ -35,13 +35,14 @@ class Drawing:
     """Emits one shape list twice: as editable SVG and as an antialiased PNG. Shapes use logical units."""
     OVERSAMPLE = 6
 
-    def __init__(self, width, height):
-        self.size = (width * DENSITY, height * DENSITY)
+    def __init__(self, width, height, density=DENSITY):
+        self.density = density
+        self.size = (width * density, height * density)
         self.image = Image.new("RGBA", self.size)
         self.svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.size[0]}" height="{self.size[1]}" viewBox="0 0 {width} {height}">']
 
     def _paint(self, draw_shapes, color):
-        k = DENSITY * self.OVERSAMPLE
+        k = self.density * self.OVERSAMPLE
         mask = Image.new("L", tuple(edge * self.OVERSAMPLE for edge in self.size))
         draw_shapes(ImageDraw.Draw(mask), k)
         coverage = mask.resize(self.size, Image.Resampling.BOX)

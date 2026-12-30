@@ -488,13 +488,13 @@ public sealed class DevelopmentOverlayRenderer : IDisposable
             builder.NewLine();
             builder.Append(_bindings.Text("L LOGISTICS  Y SUPPLY  K COMBAT"));
             builder.NewLine();
-            builder.Append(_bindings.Text("ESC CONTROLS / B BUILD / F10 LAYERS / F11 MINIMAP"));
+            builder.Append(_bindings.Text("ESC CONTROLS / B BUILD / F10 SITUATION MAP / F11 MINIMAP"));
             builder.NewLine();
             builder.Append(_bindings.Text("B BUILD / CHOOSE COMMAND CORE, POWER OR EXTRACTOR"));
             builder.NewLine();
             builder.Append(_bindings.Text("B BUILD / CHOOSE STORAGE OR SMELTER / Q E ROTATE"));
             builder.NewLine();
-            builder.Append(_bindings.Text("F10 STRATEGIC OVERLAY  F11 MINIMAP  ESC PAUSE / CONTROLS"));
+            builder.Append(_bindings.Text("F10 SITUATION MAP  F11 MINIMAP  ESC PAUSE / CONTROLS"));
             builder.NewLine();
             builder.Append(_bindings.Text("ESC OR SPACE PAUSE MENU"));
             builder.NewLine();

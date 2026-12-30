@@ -137,7 +137,7 @@ internal static class PlayerActionDockHudModel
             case PlayerActionPanelMode.Construction:
                 return index <
                     actions.Construction.Count
-                    ? RtsUiIconCatalog.ResolveBuildingRole(
+                    ? RtsUiIconCatalog.ResolveBuildingSymbol(
                         actions.Construction[index].BuildingId)
                     : RtsUiIcon.CursorInvalid;
 
@@ -162,7 +162,7 @@ internal static class PlayerActionDockHudModel
 
                 if (index < units.Units.Count)
                 {
-                    return RtsUiIconCatalog.ResolveUnitRole(
+                    return RtsUiIconCatalog.ResolveUnitSymbol(
                         units.Units[index].UnitId);
                 }
 

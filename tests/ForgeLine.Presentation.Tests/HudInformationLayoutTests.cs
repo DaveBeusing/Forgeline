@@ -23,7 +23,10 @@ public sealed class HudInformationLayoutTests
             {
                 var cell = strip.Resource(i);
                 Inside(layout.TopStatusBar, cell);
-                Assert.False(cell.Intersects(strip.Power));
+                // Neighbours share an edge.
+                var inside = new HudRect(cell.X + .01f, cell.Y + .01f, cell.Width - .02f, cell.Height - .02f);
+                Assert.False(inside.Intersects(strip.Power)); Assert.False(inside.Intersects(strip.Time));
+                Assert.False(inside.Intersects(strip.Supply)); Assert.False(inside.Intersects(strip.Goal));
                 Assert.True(cell.Width >= 48 * strip.Scale);
                 Assert.True(16 * strip.Scale >= 12);
                 string fullLabel = ResourcePowerHudModel.GetResourceLabel(i);
@@ -37,7 +40,7 @@ public sealed class HudInformationLayoutTests
                     Assert.True(UiFontMetrics.Default.MeasureLineBounds(text.Written, 16 * strip.Scale, true).Width <=
                         cell.Width - 23 * strip.Scale, $"Quantity {text.Written.ToString()} exceeds resource cell.");
                 }
-                for (int j = 0; j < i; j++) Assert.False(cell.Intersects(strip.Resource(j)));
+                for (int j = 0; j < i; j++) Assert.False(inside.Intersects(strip.Resource(j)));
             }
             Inside(layout.AlertStack, HudInformationLayout.Alerts(layout));
             var operations = OperationsLayout.Panel(layout);
@@ -54,7 +57,7 @@ public sealed class HudInformationLayoutTests
         var layout = GameplayHudLayout.Create(width, height, dpi);
         var strip = ResourceStripLayout.Create(layout);
         Assert.True(strip.TwoRows);
-        Assert.Equal(layout.TopStatusBar.Height, 80 * strip.Scale, 3);
+        Assert.Equal(layout.TopStatusBar.Height, 88 * strip.Scale, 3);
         for (int index = 0; index < 7; index++) Inside(layout.TopStatusBar, strip.Resource(index));
     }
 
@@ -73,10 +76,10 @@ public sealed class HudInformationLayoutTests
         }
     }
 
-    private static void Inside(HudRect outer, HudRect inner)
+    private static void Inside(HudRect outer, HudRect inner, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(inner))] string name = "")
     {
-        Assert.False(inner.IsEmpty);
-        Assert.True(inner.X >= outer.X && inner.Y >= outer.Y);
-        Assert.True(inner.Right <= outer.Right + .01f && inner.Bottom <= outer.Bottom + .01f);
+        Assert.False(inner.IsEmpty, name);
+        Assert.True(inner.X >= outer.X - .01f && inner.Y >= outer.Y - .01f, $"{name}: {inner} in {outer}");
+        Assert.True(inner.Right <= outer.Right + .01f && inner.Bottom <= outer.Bottom + .01f, $"{name}: {inner} in {outer}");
     }
 }

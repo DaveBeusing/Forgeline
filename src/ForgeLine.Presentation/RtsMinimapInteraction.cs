@@ -197,7 +197,6 @@ internal static class RtsMinimapInteractionLayout
                 1.0f);
         float normalizedZ =
             Math.Clamp(
-                1.0f -
                 (pointer.Y -
                  map.Y) /
                 map.Height,
@@ -234,8 +233,7 @@ internal static class RtsMinimapInteractionLayout
                 normalized.X *
                 map.Width,
             map.Y +
-                (1.0f -
-                 normalized.Y) *
+                normalized.Y *
                 map.Height);
     }
 }
@@ -832,7 +830,7 @@ public sealed class RtsMinimapInteractionController
         return target.IsValid;
     }
 
-    private static bool TryPickContact(
+    internal static bool TryPickContact(
         FactionIntelligenceSnapshot? intelligence,
         Vector3 worldTarget,
         in AxisAlignedBounds worldBounds,

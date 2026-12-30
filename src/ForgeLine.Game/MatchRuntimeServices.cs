@@ -109,6 +109,9 @@ public sealed class MatchRuntimeServices
     /// <summary>Tells why a unit does not fire. Reads only and changes nothing.</summary>
     public FireObstacleFinder FireObstacles { get; internal set; } = null!;
 
+    /// <summary>Tells what a shot would do. Reads only and changes nothing.</summary>
+    public ShotForecaster Shots { get; internal set; } = null!;
+
     public InfantryCoverSystem InfantryCover { get; internal set; } = null!;
 
     public CoverMap Cover { get; internal set; } = null!;

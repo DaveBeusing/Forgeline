@@ -44,7 +44,7 @@ internal readonly record struct PresentationInteractionRequestSnapshot(
     EntityId HoveredEntity,
     SimulationSessionId HoverSessionId,
     bool OperationsOpen = false, bool NavigationDiagnosticsOpen = false, NotificationPreferences? Notifications = null,
-    ulong Revision = 0);
+    ulong Revision = 0, bool MapOpen = false);
 
 public sealed class PresentationInteractionState
 {
@@ -79,6 +79,9 @@ public sealed class PresentationInteractionState
     private EntityId _hoveredEntity;
     private SimulationSessionId _hoverSessionId;
     private bool _operationsOpen;
+    private bool _mapOpen;
+    public void SetMapOpen(bool open)
+    { lock (_gate) Assign(ref _mapOpen, open); }
     private bool _navigationDiagnosticsOpen;
     public void SetNavigationDiagnosticsOpen(bool open)
     { lock (_gate) Assign(ref _navigationDiagnosticsOpen, open); }
@@ -252,7 +255,7 @@ public sealed class PresentationInteractionState
                 _strategicOverlay,
                 _hoveredEntity,
                 _hoverSessionId,
-                _operationsOpen, _navigationDiagnosticsOpen, _notifications, _revision);
+                _operationsOpen, _navigationDiagnosticsOpen, _notifications, _revision, _mapOpen);
         }
     }
 }

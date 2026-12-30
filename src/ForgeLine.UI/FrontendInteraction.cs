@@ -23,7 +23,7 @@ public enum FrontendSettingsField : byte
     ZoomToPointer = 34, CameraSmoothing = 35, NormalSpeedOnAlert = 36, UnitHighlights = 37,
     VerticalSync = 38, FrameLimit = 39, LowDelay = 40, AmbientOcclusion = 41, UnitBrightening = 42, GroundCover = 43, SoldierMotion = 44, FallenSoldiers = 45,
     Glow = 46, Sharpness = 47, AirLight = 48, MovingClouds = 49, HeldFrameRate = 50, SmallestResolutionScale = 51,
-    HdrOutput = 52, HdrPeak = 53, HdrInterface = 54, OverloadRelief = 55, Advice = 56
+    HdrOutput = 52, HdrPeak = 53, HdrInterface = 54, OverloadRelief = 55, Advice = 56, MapSymbols = 57
 }
 
 public enum FrontendSettingsSection : byte { General, Graphics, Audio, Bindings }
@@ -36,7 +36,7 @@ public sealed class SettingsInteractionModel
          FrontendSettingsField.EdgeScroll, FrontendSettingsField.CameraSpeed, FrontendSettingsField.ZoomToPointer, FrontendSettingsField.CameraSmoothing,
          FrontendSettingsField.Onboarding, FrontendSettingsField.ReducedUiMotion,
          FrontendSettingsField.TooltipDelay, FrontendSettingsField.TooltipTextSize,
-         FrontendSettingsField.DisplayPreset, FrontendSettingsField.HighContrast, FrontendSettingsField.TeamPalette, FrontendSettingsField.UnitHighlights, FrontendSettingsField.ResetAccessibility,
+         FrontendSettingsField.DisplayPreset, FrontendSettingsField.HighContrast, FrontendSettingsField.TeamPalette, FrontendSettingsField.UnitHighlights, FrontendSettingsField.MapSymbols, FrontendSettingsField.ResetAccessibility,
          FrontendSettingsField.NormalSpeedOnAlert, FrontendSettingsField.NotificationMode, FrontendSettingsField.InformationalAlerts],
         [FrontendSettingsField.RenderQuality, FrontendSettingsField.Advice, FrontendSettingsField.VerticalSync, FrontendSettingsField.FrameLimit, FrontendSettingsField.LowDelay, FrontendSettingsField.HdrOutput, FrontendSettingsField.HdrPeak, FrontendSettingsField.HdrInterface, FrontendSettingsField.ResolutionScale, FrontendSettingsField.HeldFrameRate, FrontendSettingsField.SmallestResolutionScale, FrontendSettingsField.OverloadRelief, FrontendSettingsField.Antialiasing, FrontendSettingsField.Sharpness, FrontendSettingsField.Glow,
          FrontendSettingsField.Shadows, FrontendSettingsField.AmbientOcclusion, FrontendSettingsField.Textures, FrontendSettingsField.ObjectDetail,
@@ -283,6 +283,8 @@ public sealed class SettingsInteractionModel
                 model.SetTacticalDisplay(settings.TacticalDisplay with { TeamPalette = (TacticalTeamPalette)(((int)settings.TacticalDisplay.TeamPalette + Math.Sign(direction) + 3) % 3) }); break;
             case FrontendSettingsField.UnitHighlights:
                 model.SetTacticalDisplay(settings.TacticalDisplay with { UnitHighlights = (UnitHighlightMode)(((int)settings.TacticalDisplay.UnitHighlights + Math.Sign(direction) + 3) % 3) }); break;
+            case FrontendSettingsField.MapSymbols:
+                model.SetTacticalDisplay(settings.TacticalDisplay with { MapSymbols = (MapSymbolMode)(((int)settings.TacticalDisplay.MapSymbols + Math.Sign(direction) + 3) % 3) }); break;
             case FrontendSettingsField.VerticalSync:
                 model.SetFramePresentation(settings.FramePresentation with { VerticalSync = !settings.FramePresentation.VerticalSync }); break;
             case FrontendSettingsField.FrameLimit:

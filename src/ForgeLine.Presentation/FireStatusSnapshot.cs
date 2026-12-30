@@ -11,7 +11,7 @@ public sealed class FireStatusSnapshot
 {
     private readonly Dictionary<EntityId, FireObstacle> _units;
 
-    internal FireStatusSnapshot(SimulationTick tick, int armed, Dictionary<EntityId, FireObstacle> units, string summary, EntityId hoverTarget, string hover)
+    internal FireStatusSnapshot(SimulationTick tick, int armed, Dictionary<EntityId, FireObstacle> units, string summary, EntityId hoverTarget, string hover, FireObstacle hoverObstacle = FireObstacle.None, bool hoverSettled = true)
     {
         Tick = tick;
         Armed = armed;
@@ -19,6 +19,8 @@ public sealed class FireStatusSnapshot
         Summary = summary;
         HoverTarget = hoverTarget;
         Hover = hover;
+        HoverObstacle = hoverObstacle;
+        HoverSettled = hoverSettled;
     }
 
     public SimulationTick Tick { get; }
@@ -30,6 +32,10 @@ public sealed class FireStatusSnapshot
     public EntityId HoverTarget { get; }
     /// <summary>What would keep the selection from firing at the enemy under the pointer.</summary>
     public string Hover { get; }
+    /// <summary>The kind of that reason.</summary>
+    public FireObstacle HoverObstacle { get; }
+    /// <summary>False while a reason has not lasted long enough to be told.</summary>
+    public bool HoverSettled { get; }
 
     /// <summary>The reason for one unit. Reloading is part of every fight and gets no mark.</summary>
     public FireObstacle Find(EntityId unit) => _units.GetValueOrDefault(unit);
@@ -81,6 +87,7 @@ internal sealed class FireStatusCapture
         Span<float> orderMeters = stackalloc float[orderCounts.Length], hoverMeters = stackalloc float[orderCounts.Length];
         orderCounts.Clear(); hoverCounts.Clear(); orderMeters.Clear(); hoverMeters.Clear();
         int armed = 0, closing = 0;
+        bool settled = true;
         MissileReport lost = default;
         ulong readable = (ulong)Math.Ceiling(MissileLossSeconds / context.TickDuration.TotalSeconds);
         for (int i = 0; i < selected.Count; i++)
@@ -111,12 +118,14 @@ internal sealed class FireStatusCapture
                 before = before.With(finder.Find(entities, context.Tick, unit, hover), false, tick);
             before.Seen = tick;
             _hovers[unit] = before;
-            if (before.Report.Obstacle != FireObstacle.None && tick - before.Since >= settle) Count(before.Report, hoverCounts, hoverMeters);
+            if (before.Report.Obstacle == FireObstacle.None) continue;
+            if (tick - before.Since >= settle) Count(before.Report, hoverCounts, hoverMeters);
+            else settled &= before.Report.Obstacle == FireObstacle.Reloading;
         }
         Forget(_orders, tick);
         Forget(_hovers, tick);
         string summary = FireObstacleText.Of(lost.Loss);
-        return new(context.Tick, armed, units, summary.Length > 0 ? summary : Sum(orderCounts, orderMeters, armed, closing), hover, Sum(hoverCounts, hoverMeters, armed, 0));
+        return new(context.Tick, armed, units, summary.Length > 0 ? summary : Sum(orderCounts, orderMeters, armed, closing), hover, Sum(hoverCounts, hoverMeters, armed, 0), Most(hoverCounts), settled);
     }
 
     private void Forget(Dictionary<EntityId, Memory> all, ulong tick)
@@ -133,13 +142,19 @@ internal sealed class FireStatusCapture
         meters[index] = MathF.Max(meters[index], report.Meters);
     }
 
-    /// <summary>The reason of most units. Among equals the one that comes first in <see cref="FireObstacle"/>.</summary>
-    private static string Sum(ReadOnlySpan<int> counts, ReadOnlySpan<float> meters, int armed, int closing)
+    private static FireObstacle Most(ReadOnlySpan<int> counts)
     {
         int best = 0;
         for (int i = 1; i < counts.Length; i++)
             // A group is never told that some of it reload while something else is wrong.
             if (counts[i] > 0 && (best == 0 || counts[i] > counts[best] && i != (int)FireObstacle.Reloading)) best = i;
+        return (FireObstacle)best;
+    }
+
+    /// <summary>The reason of most units. Among equals the one that comes first in <see cref="FireObstacle"/>.</summary>
+    private static string Sum(ReadOnlySpan<int> counts, ReadOnlySpan<float> meters, int armed, int closing)
+    {
+        int best = (int)Most(counts);
         if (best == 0 || best == (int)FireObstacle.Reloading && armed > 1) return "";
         return FireObstacleText.Get(new((FireObstacle)best, meters[best]), counts[best], armed, closing >= counts[best]);
     }
