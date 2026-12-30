@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<data name="TargetGone" xml:space="preserve"><value>ZIEL IST WEG</value></data>
+<data name="TargetGoneHint" xml:space="preserve"><value>ANDERES ZIEL WAEHLEN</value></data>
+<data name="Friendly" xml:space="preserve"><value>EIGENE SEITE</value></data>
+<data name="FriendlyHint" xml:space="preserve"><value>EINEN GEGNER WAEHLEN</value></data>
+<data name="NotATarget" xml:space="preserve"><value>NICHT ANGREIFBAR</value></data>
+<data name="NotATargetHint" xml:space="preserve"><value>ANDERES ZIEL WAEHLEN</value></data>
+<data name="NotIdentified" xml:space="preserve"><value>ZIEL NICHT ERKANNT</value></data>
+<data name="NotIdentifiedHint" xml:space="preserve"><value>ERST AUFKLAEREN</value></data>
+<data name="CannotHurt" xml:space="preserve"><value>WAFFE WIRKT HIER NICHT</value></data>
+<data name="CannotHurtHint" xml:space="preserve"><value>ANDERE WAFFEN SCHICKEN</value></data>
+<data name="HoldsFire" xml:space="preserve"><value>FEUER AUF BEFEHL EINGESTELLT</value></data>
+<data name="HoldsFireHint" xml:space="preserve"><value>FEUERREGEL AENDERN</value></data>
+<data name="NoAmmunition" xml:space="preserve"><value>KEINE MUNITION</value></data>
+<data name="NoAmmunitionHint" xml:space="preserve"><value>NACHSCHUB HOLEN</value></data>
+<data name="Pinned" xml:space="preserve"><value>NIEDERGEHALTEN</value></data>
+<data name="PinnedHint" xml:space="preserve"><value>FEINDFEUER STOPPEN</value></data>
+<data name="OutOfRange" xml:space="preserve"><value>AUSSER REICHWEITE</value></data>
+<data name="OutOfRangeHint" xml:space="preserve"><value>{0} M NAEHER HERAN</value></data>
+<data name="NoLineOfFire" xml:space="preserve"><value>KEINE SCHUSSLINIE</value></data>
+<data name="NoLineOfFireHint" xml:space="preserve"><value>HINDERNIS UMGEHEN</value></data>
+<data name="Reloading" xml:space="preserve"><value>LAEDT NACH</value></data>
+<data name="ReloadingHint" xml:space="preserve"><value>WARTEN</value></data>
+<data name="NotSetUp" xml:space="preserve"><value>NICHT AUFGEBAUT</value></data>
+<data name="NotSetUpHint" xml:space="preserve"><value>STEHEN LASSEN</value></data>
+<data name="OutsideArc" xml:space="preserve"><value>AUSSERHALB DES FEUERWINKELS</value></data>
+<data name="OutsideArcHint" xml:space="preserve"><value>ANGRIFF BEFEHLEN</value></data>
+<data name="TooClose" xml:space="preserve"><value>ZU NAH</value></data>
+<data name="TooCloseHint" xml:space="preserve"><value>{0} M ZURUECK</value></data>
+<data name="MissileLost" xml:space="preserve"><value>RAKETE VERLOREN</value></data>
+<data name="MissileSmoke" xml:space="preserve"><value>NEBEL DAZWISCHEN</value></data>
+<data name="MissileObstacle" xml:space="preserve"><value>ZIEL AUSSER SICHT</value></data>
+<data name="MissileShooterPinned" xml:space="preserve"><value>SCHUETZE NIEDERGEHALTEN</value></data>
+<data name="MissileShooterMoved" xml:space="preserve"><value>SCHUETZE BEWEGT</value></data>
+<data name="MissileTargetGone" xml:space="preserve"><value>ZIEL SCHON ZERSTOERT</value></data>
+<data name="Closing" xml:space="preserve"><value>RUECKT SCHON HERAN</value></data>
+<data name="Group" xml:space="preserve"><value>{0} VON {1}: {2}</value></data>
+</root>

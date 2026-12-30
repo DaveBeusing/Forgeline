@@ -30,7 +30,9 @@ public readonly record struct WeaponId(uint Value) : IComparable<WeaponId>
 public enum WeaponDeliveryModel : byte
 {
     Hitscan = 0,
-    PhysicalProjectile = 1
+    PhysicalProjectile = 1,
+    /// <summary>A projectile that its shooter steers until it hits.</summary>
+    GuidedMissile = 2
 }
 
 public sealed class WeaponDefinition
@@ -48,7 +50,8 @@ public sealed class WeaponDefinition
         float projectileRadiusMeters = 0.0f,
         int projectileLifetimeTicks = 0,
         WeaponEffectiveness? effectiveness = null,
-        WeaponSuppression? suppression = null)
+        WeaponSuppression? suppression = null,
+        float minimumRangeMeters = 0.0f)
     {
         if (!id.IsSpecified)
         {
@@ -60,6 +63,11 @@ public sealed class WeaponDefinition
         if (!float.IsFinite(rangeMeters) || rangeMeters <= 0.0f)
         {
             throw new ArgumentOutOfRangeException(nameof(rangeMeters));
+        }
+
+        if (!float.IsFinite(minimumRangeMeters) || minimumRangeMeters < 0.0f || minimumRangeMeters >= rangeMeters)
+        {
+            throw new ArgumentOutOfRangeException(nameof(minimumRangeMeters));
         }
 
         ArgumentOutOfRangeException.ThrowIfLessThan(fireIntervalTicks, 1);
@@ -78,7 +86,7 @@ public sealed class WeaponDefinition
         ArgumentOutOfRangeException.ThrowIfLessThan(magazineSize, 1);
         ArgumentOutOfRangeException.ThrowIfNegative(reloadTicks);
 
-        if (deliveryModel == WeaponDeliveryModel.PhysicalProjectile)
+        if (deliveryModel != WeaponDeliveryModel.Hitscan)
         {
             if (!float.IsFinite(projectileSpeedMetersPerSecond) ||
                 projectileSpeedMetersPerSecond <= 0.0f)
@@ -101,6 +109,7 @@ public sealed class WeaponDefinition
 
         Id = id;
         RangeMeters = rangeMeters;
+        MinimumRangeMeters = minimumRangeMeters;
         FireIntervalTicks = fireIntervalTicks;
         AmmunitionPerShot = ammunitionPerShot;
         Damage = damage;
@@ -117,6 +126,9 @@ public sealed class WeaponDefinition
     public WeaponId Id { get; }
 
     public float RangeMeters { get; }
+
+    /// <summary>Closer targets cannot be hit.</summary>
+    public float MinimumRangeMeters { get; }
 
     public int FireIntervalTicks { get; }
 
@@ -140,6 +152,13 @@ public sealed class WeaponDefinition
 
     /// <summary>Without it, the weapon suppresses only through the damage it does.</summary>
     public WeaponSuppression? Suppression { get; }
+
+    /// <summary>
+    /// How well bullets hit something in flight. Without it they never miss, as on the ground. Left out of the
+    /// content identity while no weapon has it.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AirAccuracy? AirAccuracy { get; init; }
 }
 
 public sealed class WeaponCatalog

@@ -1,0 +1,17 @@
+{
+  "id": "unit.directorate.anti_tank_team.lod1",
+  "type": "mesh",
+  "source": "../authoring/infantry/anti_tank_team_lod1.glb",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "skinReference": "skin.directorate.anti_tank_team.lod1",
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.263279,
+      "y": 0.527538,
+      "z": 0.122029
+    }
+  ]
+}

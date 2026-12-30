@@ -27,7 +27,7 @@ internal readonly record struct SquadHit(HitForce Force, Vector2 Where = default
     {
         Vector2 place = new(item.Position.X, item.Position.Z);
         // Artillery comes down where it was aimed at, so its explosion says nothing about the gun.
-        if (item.Weapon == DirectorateContent.WeaponIds.MobileArtillery) return observed.PositionVisible ? new(HitForce.Blast, place) : new(HitForce.Unknown);
+        if (item.Weapon == DirectorateContent.WeaponIds.MobileArtillery || item.Weapon == DirectorateContent.WeaponIds.Mortar) return observed.PositionVisible ? new(HitForce.Blast, place) : new(HitForce.Unknown);
         bool explodes = VfxPresentationCatalog.ResolveImpactExplosion(item.Weapon) is not null;
         if (!observed.SourceVisible) return new(explodes ? HitForce.Around : HitForce.Unknown);
         if (explodes) return new(HitForce.Blast, place);

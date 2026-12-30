@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<data name="ClearMines" xml:space="preserve"><value>MINEN RAEUMEN</value></data>
+<data name="CutWire" xml:space="preserve"><value>DRAHT SCHNEIDEN</value></data>
+<data name="OnTheWay" xml:space="preserve"><value>GEHT ZUM RAEUMEN</value></data>
+<data name="Clearing" xml:space="preserve"><value>RAEUMT {0} %</value></data>
+<data name="Mines" xml:space="preserve"><value>MINEN {0}/{1}; EIGENE EINHEITEN KENNEN DEN WEG</value></data>
+<data name="Wire" xml:space="preserve"><value>BREMST INFANTERIE UND RAEDER; KETTEN WALZEN IHN NIEDER</value></data>
+</root>

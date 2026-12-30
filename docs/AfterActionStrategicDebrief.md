@@ -22,14 +22,18 @@ The existing journal retains first/latest observations per player and event/reso
 | Supply | cargo pickup/delivery, completed loading visits, physical fuel/ammunition transfers, supply truck completions | shortage duration, resilience score, forecasts |
 | Recon | completed Scout production | first contact times and enemy discovery history |
 | Infrastructure | committed conveyor handoffs | territory/objective change history and historical network disruptions |
-| Force preservation | no supported journal events | casualty and battle history |
+| Force preservation | [best units](#best-units) of each side | casualty and battle history |
 | Result | public local win/loss/draw, result tick and recorded termination reason | strategic causal attribution |
+
+### Best units
+
+The category Force Preservation lists up to three units of the player and up to three of every other side. The units with the most [experience](CombatOrdersAndReadiness.md#experience-and-ranks) come first, also if they were lost. Each row names the unit type, its rank, what it destroyed, its damage and the damage that it survived. The start page shows the best own unit. A report without a result only contains own units, so it never gives away anything about the enemy. After the result the other side is public. `CombatRuntime.LostUnits` keeps the three best lost units of each side for this list.
 
 Work resumption is a recorded transition after an observed block, without a recorded trigger. Temporal ordering does not prove that power, ammunition, economy or combat caused the result. Starting units/stock and configured policies are not completed production. Safe historical coordinates are absent from this producer, so the view offers no map jumps. It never queries hidden enemy ECS, offline opponent metrics or spectator state.
 
 ## Durable contract
 
-MatchDebriefSummary schema 1 is independent of authoritative saves, command replays and debug logs. Maximums are 128 events, 64 KiB UTF-8, JSON depth 8, 128 scenario characters and 48 subject characters. Enums have explicit numeric values. Times are logical ticks plus TickRate; StartedAtTick, ObservedThroughTick and nullable ResultAtTick distinguish an incomplete observation from a finished result. Unknown termination reason remains Unknown.
+MatchDebriefSummary schema 2 is independent of authoritative saves, command replays and debug logs. Schema 2 adds `BestUnits`. Files with schema 1 can still be read and have none. Maximums are 128 events, 24 units, 64 KiB UTF-8, JSON depth 8, 128 scenario characters and 48 subject characters. Enums have explicit numeric values. Times are logical ticks plus TickRate; StartedAtTick, ObservedThroughTick and nullable ResultAtTick distinguish an incomplete observation from a finished result. Unknown termination reason remains Unknown.
 
 Each immutable row contains Tick, Kind, report-local SubjectId, bounded display Subject, optional positive finite Quantity and First/Latest/PublicResult evidence flags. Dense subject tokens identify owned targets only within this report. Global event identities, entity indices/generations, source/actor identities, order identities, positions, seeds, opponent economy and raw diagnostic metrics are excluded. Session/player identify the observation scope. A saved file is local historical data, not authenticated match authority or a world-action target.
 

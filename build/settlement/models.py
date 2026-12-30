@@ -22,6 +22,8 @@ class Mesh:
     def __init__(self, seed=0, wear=0.):
         self.positions, self.normals, self.uvs, self.indices = [], [], [], []
         self.part, self.parts = PARTS[0], []
+        # Windows of the near form, and the edge (x0, z0, x1, z1) and height of a flat roof.
+        self.openings, self.flat = [], None
         # Wear repeats in every form. The near form draws its own details from a second stream.
         self.wear, self.wear_share = np.random.default_rng(seed + 7000), wear
         self.extra = np.random.default_rng(seed + 9000)
@@ -264,6 +266,8 @@ def gable_roof(m, x0, z0, x1, z1, y, rise, cell, gable, fine, over=.5, hip=0., g
 def flat_roof(m, x0, z0, x1, z1, y, cell, wall_cell, fine, parapet=.6):
     t = .3
     m.part = 'roof'
+    if m.flat is None or (x1 - x0) * (z1 - z0) > (m.flat[2] - m.flat[0]) * (m.flat[3] - m.flat[1]):
+        m.flat = (x0 + t, z0 + t, x1 - t, z1 - t, y)
     m.sheet((x0 + t, y, z1 - t), (x1 - t, y, z1 - t), (x1 - t, y, z0 + t), (x0 + t, y, z0 + t), cell)
     for lo, hi in (((x0, y, z1 - t), (x1, y + parapet, z1)), ((x0, y, z0), (x1, y + parapet, z0 + t)),
                    ((x0, y, z0 + t), (x0 + t, y + parapet, z1 - t)), ((x1 - t, y, z0 + t), (x1, y + parapet, z1 - t))):

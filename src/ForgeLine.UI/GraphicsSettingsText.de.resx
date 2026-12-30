@@ -9,23 +9,69 @@
   <data name="LowDelay" xml:space="preserve"><value>NIEDRIGE VERZOEGERUNG</value></data>
   <data name="LowDelayHelp" xml:space="preserve"><value>Maus und Kamera reagieren schneller. Grosse Schlachten koennen Bilder pro Sekunde verlieren.</value></data>
   <data name="Antialiasing" xml:space="preserve"><value>KANTENGLAETTUNG</value></data>
-  <data name="AntialiasingHelp" xml:space="preserve"><value>Low und High glaetten Kanten in einem Bild. Temporal verbindet mehrere Bilder und beruhigt Zaeune und Gras. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="AntialiasingHelp" xml:space="preserve"><value>Low und High glaetten Kanten in einem Bild. Temporal verbindet mehrere Bilder und beruhigt Zaeune und Gras.</value></data>
+  <data name="HeldFrameRate" xml:space="preserve"><value>BILDRATE HALTEN</value></data>
+  <data name="HeldFrameRateHelp" xml:space="preserve"><value>Verkleinert die Welt, sobald die Grafikkarte zu lange braucht, und vergroessert sie danach wieder. Nutzt die zeitliche Kantenglaettung.</value></data>
+  <data name="SmallestResolutionScale" xml:space="preserve"><value>KLEINSTE WELTAUFLOESUNG</value></data>
+  <data name="SmallestResolutionScaleHelp" xml:space="preserve"><value>So weit darf die gehaltene Bildrate die Weltaufloesung senken. Die Weltaufloesung ist die obere Grenze.</value></data>
   <data name="MovingClouds" xml:space="preserve"><value>ZIEHENDE WOLKEN</value></data>
-  <data name="MovingCloudsHelp" xml:space="preserve"><value>Wolken und ihre Schatten ziehen mit dem Wind ueber die Karte. Braucht Schatten. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="MovingCloudsHelp" xml:space="preserve"><value>Wolken und ihre Schatten ziehen mit dem Wind ueber die Karte. Braucht Schatten.</value></data>
   <data name="AirLight" xml:space="preserve"><value>LICHT IN DER LUFT</value></data>
-  <data name="AirLightHelp" xml:space="preserve"><value>Lichtstrahlen zwischen Haeusern, leuchtender Rauch und Nebel in Taelern. Braucht Atmosphaere und Schatten. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="AirLightHelp" xml:space="preserve"><value>Lichtstrahlen zwischen Haeusern, leuchtender Rauch und Nebel in Taelern. Braucht Atmosphaere und Schatten.</value></data>
   <data name="Glow" xml:space="preserve"><value>LEUCHTEN</value></data>
-  <data name="GlowHelp" xml:space="preserve"><value>Explosionen, Muendungsfeuer und Sonne strahlen in ihre Umgebung. Markierungen bleiben unveraendert. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="GlowHelp" xml:space="preserve"><value>Explosionen, Muendungsfeuer und Sonne strahlen in ihre Umgebung. Markierungen bleiben unveraendert.</value></data>
   <data name="Sharpness" xml:space="preserve"><value>BILDSCHAERFE</value></data>
-  <data name="SharpnessHelp" xml:space="preserve"><value>Hebt feine Einzelheiten hervor. Hohe Werte koennen Gras und Zaeune unruhig machen. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="SharpnessHelp" xml:space="preserve"><value>Hebt feine Einzelheiten hervor. Hohe Werte koennen Gras und Zaeune unruhig machen.</value></data>
   <data name="GroundCover" xml:space="preserve"><value>GRAS UND GETREIDE</value></data>
-  <data name="GroundCoverHelp" xml:space="preserve"><value>Dichtes Gras, Weizen und Feldpflanzen rund um die Kamera. Kein Einfluss auf Sicht und Deckung. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="GroundCoverHelp" xml:space="preserve"><value>Dichtes Gras, Weizen und Feldpflanzen rund um die Kamera. Kein Einfluss auf Sicht und Deckung.</value></data>
   <data name="SoldierMotion" xml:space="preserve"><value>SOLDATENBEWEGUNG</value></data>
-  <data name="SoldierMotionHelp" xml:space="preserve"><value>Fliessende Schritte beim Wechsel der Haltung, Neigen beim Laufen und kleine Gesten beim Warten. Aus spart Rechenzeit. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="SoldierMotionHelp" xml:space="preserve"><value>Fliessende Schritte beim Wechsel der Haltung, Neigen beim Laufen und kleine Gesten beim Warten. Aus spart Rechenzeit.</value></data>
   <data name="FallenSoldiers" xml:space="preserve"><value>GEFALLENE SOLDATEN</value></data>
-  <data name="FallenSoldiersHelp" xml:space="preserve"><value>Gefallene bleiben eine Weile liegen, hoechstens 200. Aus verschwinden sie sofort. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="FallenSoldiersHelp" xml:space="preserve"><value>Gefallene bleiben eine Weile liegen, hoechstens 200. Aus verschwinden sie sofort.</value></data>
   <data name="UnitBrightening" xml:space="preserve"><value>EINHEITEN AUFHELLEN</value></data>
-  <data name="UnitBrighteningHelp" xml:space="preserve"><value>Etwas mehr Licht und ein heller Rand heben Einheiten vom Boden ab. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="UnitBrighteningHelp" xml:space="preserve"><value>Etwas mehr Licht und ein heller Rand heben Einheiten vom Boden ab.</value></data>
   <data name="AmbientOcclusion" xml:space="preserve"><value>UMGEBUNGSVERDECKUNG</value></data>
-  <data name="AmbientOcclusionHelp" xml:space="preserve"><value>Weiche Abdunklung in Ecken, Graeben und unter Fahrzeugen. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="AmbientOcclusionHelp" xml:space="preserve"><value>Weiche Abdunklung in Ecken, Graeben und unter Fahrzeugen.</value></data>
+  <data name="HdrOutput" xml:space="preserve"><value>HDR-AUSGABE</value></data>
+  <data name="HdrOutputHelp" xml:space="preserve"><value>Feuer, Sonne und Leuchtspuren strahlen heller als Weiss. Gilt sofort.</value></data>
+  <data name="HdrPeak" xml:space="preserve"><value>HDR-SPITZENHELLIGKEIT</value></data>
+  <data name="HdrPeakHelp" xml:space="preserve"><value>Wert erhoehen, bis das innere Quadrat oben gerade im hellen verschwindet.</value></data>
+  <data name="HdrInterface" xml:space="preserve"><value>HDR-WEISSWERT</value></data>
+  <data name="HdrInterfaceHelp" xml:space="preserve"><value>Helligkeit der Bedienoberflaeche. Das Licht der Welt bleibt gleich.</value></data>
+  <data name="HdrFromDisplay" xml:space="preserve"><value>VOM BILDSCHIRM</value></data>
+  <data name="HdrNotAvailable" xml:space="preserve"><value>NICHT VERFUEGBAR</value></data>
+  <data name="HdrFirstHelp" xml:space="preserve"><value>Zuerst die HDR-Ausgabe einschalten.</value></data>
+  <data name="HdrOffInWindowsHelp" xml:space="preserve"><value>Der Bildschirm mit dem Spiel zeigt kein HDR, oder HDR ist in den Windows-Anzeigeeinstellungen aus.</value></data>
+  <data name="HdrNotSupportedHelp" xml:space="preserve"><value>Die Grafikkarte oder ihr Treiber kann in diesem Fenster kein HDR zeigen.</value></data>
+<data name="OverloadRelief" xml:space="preserve"><value>ENTLASTUNG BEI UEBERLAST</value></data>
+<data name="OverloadReliefHelp" xml:space="preserve"><value>Bleibt die Grafikkarte sekundenlang zu langsam, entfallen nacheinander Lichtstrahlen, Spiegelungen in Pfuetzen, weiche Schatten und fernes Gras. Einheiten und Markierungen bleiben.</value></data>
+<data name="Advice" xml:space="preserve"><value>PASST ZU DIESEM RECHNER</value></data>
+<data name="AdviceHelp" xml:space="preserve"><value>Qualitaet, Weltaufloesung und Bildgrenze fuer diese Grafikkarte und diesen Bildschirm. Links oder rechts uebernimmt sie.</value></data>
+<data name="AdviceMissing" xml:space="preserve"><value>NICHT GEMESSEN</value></data>
+<data name="AdviceMissingHelp" xml:space="preserve"><value>Das Tempo der Grafikkarte wird einmal im Hauptmenue gemessen.</value></data>
+<data name="EffectOnSpeed" xml:space="preserve"><value>WIRKUNG AUF DAS TEMPO</value></data>
+<data name="EffectOnMemory" xml:space="preserve"><value>GRAFIKSPEICHER</value></data>
+<data name="EffectNone" xml:space="preserve"><value>KEINE</value></data>
+<data name="EffectSmall" xml:space="preserve"><value>KLEIN</value></data>
+<data name="EffectMedium" xml:space="preserve"><value>MITTEL</value></data>
+<data name="EffectLarge" xml:space="preserve"><value>GROSS</value></data>
+<data name="EffectOfLevel" xml:space="preserve"><value>BIS ZU {0}% DER ZEIT VON MEDIUM</value></data>
+<data name="RenderQuality" xml:space="preserve"><value>GRAFIKQUALITAET</value></data>
+<data name="RenderQualityHelp" xml:space="preserve"><value>Eine Stufe setzt alle einzelnen Einstellungen darunter zurueck.</value></data>
+<data name="ResolutionScale" xml:space="preserve"><value>WELTAUFLOESUNG</value></data>
+<data name="ResolutionScaleHelp" xml:space="preserve"><value>Aufloesung der Welt. Anzeigen und Markierungen bleiben scharf.</value></data>
+<data name="Shadows" xml:space="preserve"><value>SCHATTEN</value></data>
+<data name="ShadowsHelp" xml:space="preserve"><value>Feinheit und Reichweite der Schatten.</value></data>
+<data name="Textures" xml:space="preserve"><value>TEXTUREN</value></data>
+<data name="TexturesHelp" xml:space="preserve"><value>Feinheit der Oberflaechen in der Welt. Die Bedienoberflaeche behaelt alle Einzelheiten.</value></data>
+<data name="ObjectDetail" xml:space="preserve"><value>OBJEKTDETAILS</value></data>
+<data name="ObjectDetailHelp" xml:space="preserve"><value>Wie weit entfernt Modelle ihre Einzelheiten behalten.</value></data>
+<data name="SurfaceDetail" xml:space="preserve"><value>BODENDETAILS</value></data>
+<data name="SurfaceDetailHelp" xml:space="preserve"><value>Bodenrelief, Ackerreihen, nasser Boden, Wellen und feine Oberflaechen von Einheiten.</value></data>
+<data name="VegetationMotion" xml:space="preserve"><value>WIND IN PFLANZEN</value></data>
+<data name="VegetationMotionHelp" xml:space="preserve"><value>Pflanzen bewegen sich im Wind.</value></data>
+<data name="Atmosphere" xml:space="preserve"><value>DUNST</value></data>
+<data name="AtmosphereHelp" xml:space="preserve"><value>Dunst in der Ferne oder am Boden.</value></data>
+<data name="Particles" xml:space="preserve"><value>PARTIKEL</value></data>
+<data name="ParticlesHelp" xml:space="preserve"><value>Menge an Rauch, Staub und Funken.</value></data>
 </root>

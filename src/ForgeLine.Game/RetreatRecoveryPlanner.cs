@@ -44,8 +44,44 @@ public static class RetreatRecoveryPlanner
             entities,
             units,
             out bool needsRepair,
+            out bool needsCare,
             out bool needsSupply);
 
+        // Few places offer everything. Healing comes first, and among damaged units the larger part decides.
+        return Find(entities, owner, centroid, needsRepair, needsCare, needsSupply, out provider, out destination, out reason) ||
+            needsCare && (needsRepair && Find(entities, owner, centroid, needsRepair, needsCare, false, out provider, out destination, out reason) ||
+                Find(entities, owner, centroid, needsRepair && !CareComesFirst(entities, units), CareComesFirst(entities, units), false, out provider, out destination, out reason) ||
+                Find(entities, owner, centroid, false, false, true, out provider, out destination, out reason));
+    }
+
+    private static bool CareComesFirst(EntityRegistry entities, IReadOnlyList<EntityId> units)
+    {
+        int infantry = 0, vehicles = 0;
+        foreach (EntityId unit in units)
+        {
+            if (!entities.TryGetComponent(unit, out HealthState health) || health.IsDepleted || health.Current >= health.Maximum) continue;
+            if (IsInfantry(entities, unit)) infantry++; else vehicles++;
+        }
+        return infantry >= vehicles;
+    }
+
+    private static bool IsInfantry(EntityRegistry entities, EntityId unit) =>
+        entities.TryGetComponent(unit, out UnitIdentity identity) && UnitIds.IsInfantry(identity.UnitId);
+
+    private static bool Find(
+        EntityRegistry entities,
+        PlayerId owner,
+        Vector3 centroid,
+        bool needsRepair,
+        bool needsCare,
+        bool needsSupply,
+        out EntityId provider,
+        out Vector3 destination,
+        out RetreatRecoveryReason reason)
+    {
+        provider = EntityId.Invalid;
+        destination = default;
+        reason = RetreatRecoveryReason.NoProvider;
         float bestDistanceSquared =
             float.PositiveInfinity;
         float bestRange = 0.0f;
@@ -68,8 +104,19 @@ public static class RetreatRecoveryPlanner
                     owner,
                     out float supplyRange);
 
+            bool hasCare = false;
+            if (needsCare)
+            {
+                // Vehicles with replacements stand at the front, which is no place to retreat to.
+                if (!entities.HasComponent<CompletedBuilding>(candidate) ||
+                    !(entities.TryGetComponent(candidate, out ReinforcementProvider soldiers) && soldiers.Owner == owner))
+                    continue;
+                hasCare = true;
+            }
+
             if (!hasRepair &&
-                !hasSupply)
+                !hasSupply &&
+                !hasCare)
             {
                 continue;
             }
@@ -105,6 +152,7 @@ public static class RetreatRecoveryPlanner
             provider = candidate;
             bestDistanceSquared = distanceSquared;
             bestReason =
+                needsCare ? RetreatRecoveryReason.Care :
                 hasRepair && hasSupply
                     ? RetreatRecoveryReason.RepairAndSupply
                     : hasRepair
@@ -123,6 +171,8 @@ public static class RetreatRecoveryPlanner
                 MathF.Min(
                     repairRange,
                     resolvedSupplyRange);
+
+            if (needsCare) bestRange = FieldMedicineRules.BuildingRangeMeters;
 
             if (!float.IsFinite(bestRange))
             {
@@ -158,9 +208,11 @@ public static class RetreatRecoveryPlanner
         EntityRegistry entities,
         IReadOnlyList<EntityId> units,
         out bool needsRepair,
+        out bool needsCare,
         out bool needsSupply)
     {
         needsRepair = false;
+        needsCare = false;
         needsSupply = false;
 
         for (int index = 0;
@@ -176,7 +228,8 @@ public static class RetreatRecoveryPlanner
                 !health.IsDepleted &&
                 health.Current < health.Maximum)
             {
-                needsRepair = true;
+                if (IsInfantry(entities, unit)) needsCare = true;
+                else needsRepair = true;
             }
 
             if (entities.TryGetComponent(
@@ -188,6 +241,7 @@ public static class RetreatRecoveryPlanner
             }
 
             if (needsRepair &&
+                needsCare &&
                 needsSupply)
             {
                 return;

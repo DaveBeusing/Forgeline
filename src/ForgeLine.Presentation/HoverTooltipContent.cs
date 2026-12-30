@@ -20,7 +20,8 @@ internal readonly record struct HoverTooltipContent(
     string ActionTitle = "", string ActionStatus = "",
     ProductionInputInformation? ProductionInput = null,
     ProductionOutputStock? ProductionOutput = null,
-    BuildingConveyorConnectionSnapshot? BuildingConveyors = null);
+    BuildingConveyorConnectionSnapshot? BuildingConveyors = null,
+    string FireStatus = "");
 
 internal static class HoverTooltipResolver
 {
@@ -45,6 +46,7 @@ internal static class HoverTooltipResolver
                 WrapDetails: true, Selection: experience.Selection,
                 Group: ring.Group is not null && group?.Tick == snapshot.Tick && group.TotalCount == experience.Selection.Count ? group : null,
                 Formation: formation, Feedback: experience.Feedback,
+                FireStatus: snapshot.FireStatus is { } fire && fire.Tick == snapshot.Tick ? fire.Summary : "",
                 BuildingConveyors: SelectionInspectorHudModel.ResolveConveyors(snapshot, experience.Selection),
                 OwnedActions: experience.Selection.Count == 1 &&
                     snapshot.PlayerActions is { } actions &&
@@ -77,7 +79,12 @@ internal static class HoverTooltipResolver
             {
                 var contact = intelligence.Contacts[i];
                 if (contact.ContactKey == view.Contact && contact.IsCurrent && contact.State == IntelligenceState.Detected)
-                    return new("UNKNOWN CONTACT", "DETECTED", "IDENTITY UNAVAILABLE", "");
+                {
+                    string fire = snapshot.FireStatus is { Armed: > 0 } ? FireObstacleText.Get(new(FireObstacle.NotIdentified)) : "";
+                    return contact.IsAir
+                        ? new("AIR CONTACT", contact.IsHeard ? "HEARD / POSITION ROUGH" : "DETECTED", "IDENTITY UNAVAILABLE", "", FireStatus: fire, WrapDetails: true)
+                        : new("UNKNOWN CONTACT", "DETECTED", "IDENTITY UNAVAILABLE", "", FireStatus: fire, WrapDetails: true);
+                }
             }
             return null;
         }
@@ -92,7 +99,9 @@ internal static class HoverTooltipResolver
         string role = world.Category switch
         {
             PlayerHoverCategory.Building when building == BuildingIds.Trench || building == BuildingIds.BarrierWall ||
-                building == BuildingIds.WeaponPosition => "FIELD DEFENCE",
+                building == BuildingIds.WeaponPosition || building == BuildingIds.BarbedWire || building == BuildingIds.TankTraps ||
+                building == BuildingIds.Minefield || building == BuildingIds.Bunker => "FIELD DEFENCE",
+            PlayerHoverCategory.Building when building == BuildingIds.AidStation => "FIELD MEDICINE",
             PlayerHoverCategory.Conveyor => "CONVEYOR INFRASTRUCTURE",
             PlayerHoverCategory.Deposit => "RESOURCE DEPOSIT",
             PlayerHoverCategory.Construction => "CONSTRUCTION",
@@ -109,8 +118,13 @@ internal static class HoverTooltipResolver
                 explanation = supply.IsFixedGun ? LogisticsStatusCatalog.FieldSupply(supply)
                     : $"{LogisticsStatusCatalog.FieldSupply(supply)}. {LogisticsStatusCatalog.ServiceDetails(supply.Service)}";
         }
+        foreach (CarrierView carrier in snapshot.Transports.Carriers)
+            if (carrier.Vehicle == world.Entity) explanation = TransportText.Places(carrier.Inside, carrier.Expected, carrier.Capacity) + (explanation.Length > 0 ? ". " + explanation : "");
+        foreach (ObstacleView obstacle in snapshot.Obstacles.Obstacles)
+            if (obstacle.Entity == world.Entity) explanation = ObstacleText.Remaining(obstacle);
         if(world.Category==PlayerHoverCategory.Conveyor) explanation=world.Requirement;
         return new(world.DisplayName, role, world.ExtractionState, hint, world, Explanation: explanation,
+            FireStatus: snapshot.FireStatus is { } status && status.Tick == snapshot.Tick && status.HoverTarget == world.Entity ? status.Hover : "",
             WrapDetails: true, ProductionInput: world.ProductionInput, ProductionOutput: world.ProductionOutput);
     }
 

@@ -57,6 +57,7 @@ No new material, texture, descriptor family or shader is required.
 | --- | --- | --- | --- |
 | Scout Vehicle | 3.0 × 2.4 × 5.2 m | 1.2 m | 8076 / 736 / 284 |
 | Self-Propelled Artillery | 3.8 × 3.2 × 7.5 m | 1.4 m | 12112 / 1196 / 508 |
+| Infantry Fighting Vehicle | 3.6 × 2.9 × 6.8 m | 1.45 m | 13704 / 1412 / 652 |
 | Cargo Truck | 3.2 × 2.4 × 6.4 m | 1.1 m | 9516 / 1010 / 376 |
 | Supply Truck | 3.4 × 2.5 × 6.8 m | 1.1 m | 9816 / 1178 / 392 |
 
@@ -65,7 +66,9 @@ At LOD0 every vehicle now has them, together with tools, lamps, mirrors, handles
 
 Scout is a six-wheel reconnaissance hull with elevated rotating sensor and a
 separate small weapon. Artillery has tracks with real links, 10 road wheels, a recoil spade,
-rear weapon mass, trunnions, recoil cylinders and a long hollow cannon. Cargo
+rear weapon mass, trunnions, recoil cylinders and a long hollow cannon. The infantry
+fighting vehicle has 12 road wheels, a small turret and a troop compartment with benches, which
+shows when its rear ramp is down. Cargo
 and Supply share physical chassis/cab templates and eight wheels: Cargo exposes
 two pallet modules/straps and a loading platform; Supply separates a cylindrical
 fuel vessel, ammunition locker, maintenance cabinet and transfer connector.

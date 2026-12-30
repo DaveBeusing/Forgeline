@@ -110,7 +110,9 @@ def author(recipe,output,update):
     kit=json.loads(recipe.read_text(encoding='utf-8-sig'));report={}
     for name,family in kit['families'].items():
         motions={group:motion_of(family,group) for group in family['motion']}
-        for state,lod in [('intact',i) for i in range(3)]+[(s,1) for s in STATES]:
+        # Pieces of a building, such as the joints of a trench, have levels of detail but no states of their own.
+        states=[('intact',i) for i in range(family['pieces'])] if 'pieces' in family else [('intact',i) for i in range(3)]+[(s,1) for s in STATES]
+        for state,lod in states:
             mesh,hierarchy,groups=assemble(family,lod,state);validate(mesh)
             suffix=f'lod{lod}' if state=='intact' else state
             path=output/f'{name}_{suffix}.gltf';entry=mesh.export(path)

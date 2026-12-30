@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.machine_gun_team.prone_fire",
+  "type": "animation",
+  "source": "../authoring/infantry/machine_gun_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "prone_fire"
+}

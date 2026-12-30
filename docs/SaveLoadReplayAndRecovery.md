@@ -136,13 +136,35 @@ The low and high flight command is command kind 19 (`FlightHeight`). It needs no
 
 See [settlement building damage](SettlementBuildingDestruction.md) for copied visual conditions, bounded transitions and qualification status.
 
+Authoritative schema 27 adds [cover beside walls, wrecks, trees and in craters](CoverAndVisualOcclusion.md#cover-beside-walls-wrecks-trees-and-in-craters) on all maps. Squads take less damage there and choose other places, so saves and replays with schema 26 or earlier are rejected as incompatible. The `world.craters.v1` domain holds the positions of the craters in the order in which they were made and is absent without any. Recorded commands reconstruct it.
+
+Authoritative schema 28 adds [infantry in buildings](CombatOrdersAndReadiness.md#infantry-in-buildings). `GarrisonOrder` and `Garrison` are entity components, and a move command can carry the building to enter. Tanks now also fire at identified squads inside a building. Saves and replays with schema 27 or earlier are rejected as incompatible.
+
+Authoritative schema 29 adds [assaults on buildings](CombatOrdersAndReadiness.md#storming-a-building). `CloseCombat` is a component of every squad that fights inside, `GarrisonOrder` also keeps the door and the time of the breach, and a move command can ask for an assault. A fight takes its luck from the random numbers of the match. Saves and replays with schema 28 or earlier are rejected as incompatible.
+
+Payload 17 adds the commands that set [how infantry advances](CombatOrdersAndReadiness.md#advancing-under-fire). Authoritative schema 30 adds the `AdvanceStyle` and `CoverAdvance` components, and a single squad on an attack move follows a shared route like a group as soon as it meets an enemy. Saves and replays with schema 29 or earlier are rejected as incompatible.
+
+Payload 18 belongs to the [machine gun team](CombatOrdersAndReadiness.md#machine-gun-team): its recorded commands have the same layout as before. Authoritative schema 31 adds the `WeaponSetupState` component. Saves and replays with schema 30 or earlier are rejected as incompatible.
+
+Payload 19 adds the commands that turn [automatic smoke](CombatOrdersAndReadiness.md#anti-tank-team) on and off. Authoritative schema 32 adds the `GuidedMissile`, `MissileReport` and `KeepsSmoke` components. Saves and replays with schema 31 or earlier are rejected as incompatible.
+
+Payload 20 adds the orders to [board and leave vehicles](CombatOrdersAndReadiness.md#infantry-fighting-vehicle). Authoritative schema 33 adds the `TroopCarrier`, `BoardOrder`, `AwaitsPassengers`, `UnloadOrder` and `Passenger` components. Saves and replays with schema 32 or earlier are rejected as incompatible.
+
+Payload 21 adds the order to [reinforce squads](CombatOrdersAndReadiness.md#treatment-and-new-soldiers). Authoritative schema 34 adds the `TreatmentProvider`, `ReinforcementProvider`, `ReinforceOrder` and `MedicState` components. Saves and replays with schema 33 or earlier are rejected as incompatible.
+
+Payload 22 adds the order to [clear obstacles](CombatOrdersAndReadiness.md#clearing-obstacles). Authoritative schema 35 adds the `Minefield` and `ClearObstacleOrder` components. Saves and replays with schema 34 or earlier are rejected as incompatible.
+
+Payload 23 adds the order to [work on a field defence](BuildingPlacementAndConstruction.md#builders-repairs-and-nets). Authoritative schema 36 adds the `FieldWorkOrder`, `SiteCrew` and `CamouflageNets` components. Saves and replays with schema 35 or earlier are rejected as incompatible.
+
+Authoritative schema 37 adds the `UnitExperience` component ([experience and ranks](CombatOrdersAndReadiness.md#experience-and-ranks)). The payload stays at 23. Saves and replays with schema 36 or earlier are rejected as incompatible.
+
 | Boundary | Current version | Contract |
 | --- | ---: | --- |
 | Document envelope | 1 | Header, document kind, serialized payload, and payload checksum |
-| Save/replay payload | 16 | Configuration, recorded command history, and checkpoint/replay metadata |
-| Authoritative simulation state | 26 | Deterministic reconstruction and checkpoint comparison |
+| Save/replay payload | 23 | Configuration, recorded command history, and checkpoint/replay metadata |
+| Authoritative simulation state | 37 | Deterministic reconstruction and checkpoint comparison |
 
-New captures before developer action persistence use payload schema 7 and authoritative schema 9. The reader accepts supported payload schemas 1 through 16, but discovery, loading and replaying now require authoritative schema 26. An older payload layout being readable does not establish simulation compatibility. The schema-1 composition migration still runs only after the envelope checksum is validated and does not upgrade an old authoritative checkpoint.
+New captures before developer action persistence use payload schema 7 and authoritative schema 9. The reader accepts supported payload schemas 1 through 23, but discovery, loading and replaying now require authoritative schema 37. An older payload layout being readable does not establish simulation compatibility. The schema-1 composition migration still runs only after the envelope checksum is validated and does not upgrade an old authoritative checkpoint.
 
 Payload schema 8 adds typed developer simulation commands, an optional initial developer parameter profile and the ordered parameter audit. Developer action payload schema 1 records the operation, complete target identity, correlation, expected revision, typed finite values and whether execution was activated at its recorded tick. Commands remain in their original full sequence even when their later result is Rejected; replay therefore preserves rejected and pending command ordering. Developer initial parameters are separate from later command-driven changes, and recovery verifies the ordered audit and authoritative `developer.state.v1` contribution. Developer Save/Replay requires a compiled Developer host and explicit `RestoreDeveloper` or `PlayDeveloperReplay` capability. Public recovery rejects these payloads before handler execution; diagnostic flags and persisted markers do not create access. Developer persistence originally retained authoritative schema 9; later compatibility changes are listed below. See [Developer simulation actions](DeveloperSimulationActions.md) for the operation and host-binding contract.
 

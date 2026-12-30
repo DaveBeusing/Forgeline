@@ -27,7 +27,7 @@ public sealed record BiomeLook
         Temperate,
         new()
         {
-            Id = BiomeProfiles.Winter, Camouflage = UnitCamouflage.Winter, Season = ForestSeason.Winter,
+            Id = BiomeProfiles.Winter, Camouflage = UnitCamouflage.Winter, Season = ForestSeason.Winter, Dust = new(.60f, .64f, .68f),
             Ground =
             [
                 new(TerrainMaterialSlot.GrassGround, TerrainMaterialSlot.Concrete, Vector3.One) { Own = "material.world.winter.fresh_snow" },
@@ -40,7 +40,7 @@ public sealed record BiomeLook
         },
         new()
         {
-            Id = BiomeProfiles.Autumn, Season = ForestSeason.Golden,
+            Id = BiomeProfiles.Autumn, Season = ForestSeason.Golden, Dust = new(.200f, .140f, .085f),
             Ground =
             [
                 new(TerrainMaterialSlot.GrassGround, TerrainMaterialSlot.GrassGround, Vector3.One) { Own = "material.world.autumn.golden_grass" },
@@ -53,7 +53,7 @@ public sealed record BiomeLook
         },
         new()
         {
-            Id = BiomeProfiles.Desert, Camouflage = UnitCamouflage.Desert, Season = ForestSeason.Dry,
+            Id = BiomeProfiles.Desert, Camouflage = UnitCamouflage.Desert, Season = ForestSeason.Dry, Dust = new(.46f, .34f, .20f),
             Ground =
             [
                 new(TerrainMaterialSlot.GrassGround, TerrainMaterialSlot.Dirt, Vector3.One) { Own = "material.world.desert.fine_sand" },
@@ -63,7 +63,7 @@ public sealed record BiomeLook
                 new(TerrainMaterialSlot.Rock, TerrainMaterialSlot.Rock, Vector3.One) { Own = "material.world.desert.desert_rock" }
             ],
             // Single dry tufts. The sun is warm and the open sky fills the shadows with blue.
-            Meadow = new(0, .05f), Dust = 1.6f,
+            Meadow = new(0, .05f), RisingDust = 1.6f,
             SunColor = new(1, .92f, .76f), SkyColor = new(.80f, .92f, 1), HazeColor = new(1, .92f, .78f), Water = new(.050f, .090f, .070f)
         }
     ];
@@ -83,7 +83,7 @@ public sealed record BiomeLook
     /// <summary>How much moss grows on houses and walls, from 0 to 1.</summary>
     public float Moss { get; init; }
     /// <summary>How large the dust behind vehicles grows, against the temperate climate.</summary>
-    internal float Dust { get; init; } = 1;
+    internal float RisingDust { get; init; } = 1;
     /// <summary>Leaves drift through the air.</summary>
     public bool Leaves { get; init; }
     /// <summary>Pumpkins ripen on the fields, wood is stacked for the winter and camps stand on the harvested land.</summary>
@@ -95,6 +95,8 @@ public sealed record BiomeLook
     internal float FogAtDusk { get; init; } = 1;
     /// <summary>The uniforms of all squads.</summary>
     public UnitCamouflage Camouflage { get; init; }
+    /// <summary>The color of the dust that vehicles and buildings take from the ground, linear.</summary>
+    public Vector3 Dust { get; init; } = new(.205f, .160f, .108f);
     /// <summary>The color of rivers, or null for the one that the map brings.</summary>
     public Vector3? Water { get; init; }
     /// <summary>Colors of sunlight, sky light and haze against the same time of day in the temperate climate, up to 1.</summary>

@@ -17,6 +17,9 @@ public readonly record struct WorldEnvironmentSettings
     public float CloudCover { get; init; }
     public float Wetness { get; init; }
 
+    /// <summary>Objects show what they are made of from near, with dust and damage. See <see cref="ForgeLine.Assets.FineSurfaces"/>.</summary>
+    public bool FineSurfaces { get; init; }
+
     /// <summary>Set by the renderers when the device provides local lights; compiles them into the material shaders.</summary>
     internal bool ReceivesLocalLights { get; init; }
 

@@ -1,0 +1,9 @@
+{
+  "id": "ui.artwork.directorate.unit_role.medic.p32",
+  "type": "texture",
+  "source": "medic_32.png",
+  "textureUsage": "displayImage",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": false,
+  "textureFormat": "rgba8Unorm"
+}

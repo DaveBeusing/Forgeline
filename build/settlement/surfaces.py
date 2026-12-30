@@ -54,6 +54,21 @@ ADDITIONS = (
     'cloth_white', 'cloth_red', 'cloth_blue', 'firewood', 'soil', 'sand', 'greenhouse', 'mesh_wire', 'clock', 'louvre',
     'pumpkin', 'canvas', *(f'{wall}.{part}' for wall in DRY_WALLS for part in (*WALL_PARTS, 'trim', 'worn')), 'roof_clay', 'dome')
 CELLS |= {name: len(CELLS) + index for index, name in enumerate(ADDITIONS)}
+# Which fine surface covers a cell: paint, metal, concrete, brick, wood, fabric and rubber. Glass, leaves, crops and loose ground have none.
+FINE = dict(plaster='c', panel='c', concrete='c', stone='c', interior='c', rubble='c', brick='b', roof_tile='b', roof_slate='b', wood='w', timber='w',
+            floorboards='w', shutter='w', door='w', firewood='w', bark='w', pane_boarded='w', sheet='p', roof_sheet='p', container='p', paint='p', shopfront='p',
+            roller='p', sign='p', louvre='p', door_steel='p', gutter='m', metal='m', grille='m', awning='f', cloth='f', roof_bitumen='r', rubber='r')
+
+
+def fine_rows():
+    """The fine surface of every cell for the material, one row of the atlas per text."""
+    rows = [['-'] * GRID for _ in range(GRID)]
+    for name, index in CELLS.items():
+        found = [prefix for prefix in FINE if name.startswith(prefix)]
+        if found: rows[index // GRID][index % GRID] = FINE[max(found, key=len)]
+    return [''.join(row) for row in rows]
+
+
 if len(CELLS) > GRID * GRID:
     raise ValueError('Settlement atlas is full')
 

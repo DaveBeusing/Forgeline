@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -16,7 +15,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
 
     private readonly HierarchicalPathfinder _pathfinder;
     private readonly FormationMovementSystemOptions _options;
-    private readonly ConcurrentQueue<NavigationPathResult> _completed = new();
+    private readonly CompletedPaths _completed = new();
     private readonly List<EntityId> _groups = new();
     private readonly List<EntityId> _invalidMembers = new();
     private readonly List<EntityId> _groupsToDestroy = new();
@@ -237,7 +236,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
         {
             EntityId entity = members[index].Entity;
             if (!context.Entities.TryGetComponent(entity, out GroundMovementState movementState) ||
-                movementState.Status != GroundMovementStatus.Stuck ||
+                movementState.Status != GroundMovementStatus.Stuck || IsLed(context, entity) ||
                 !context.Entities.TryGetComponent(entity, out MovementOrder localOrder) ||
                 localOrder.Kind != MovementOrderKind.FormationLocal)
             {
@@ -373,7 +372,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
                     MathF.Max(_options.ArrivalToleranceMeters, member.Movement.StopRadius + 0.25f)
                 : context.Entities.TryGetComponent(member.Entity, out GroundMovementState localState) &&
                   localState.Status == GroundMovementStatus.Arrived;
-            if (!reached)
+            if (!reached || IsLed(context, member.Entity))
             {
                 localSlotsReached = false;
                 break;
@@ -548,6 +547,14 @@ public sealed class FormationMovementSystem : ISimulationSystem
             }
 
             Vector3 slotTarget = _worldSlotBuffer[slotIndex];
+            float speed = effectiveSpeed;
+            if (context.Entities.TryGetComponent(member.Entity, out CoverAdvance advance) && advance.Leads)
+            {
+                // It runs from cover to cover on its own and takes its place again later.
+                slotTarget = advance.Spot;
+                speed = member.MaximumSpeed;
+                allArrived = false;
+            }
             float distance =
                 HorizontalDistance(
                     member.Position,
@@ -564,7 +571,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
             SetFormationConstraint(
                 context,
                 member.Entity,
-                effectiveSpeed);
+                speed);
             SetFormationLocalOrder(
                 context,
                 member.Entity,
@@ -617,6 +624,9 @@ public sealed class FormationMovementSystem : ISimulationSystem
         }
     }
 
+    private static bool IsLed(SimulationContext context, EntityId unit) =>
+        context.Entities.TryGetComponent(unit, out CoverAdvance advance) && advance.Leads;
+
     private void ScheduleSharedRoute(
         SimulationContext context,
         EntityId group,
@@ -652,12 +662,15 @@ public sealed class FormationMovementSystem : ISimulationSystem
 
         if (context.Jobs.IsAvailable)
         {
+            ulong turn = _completed.Reserve();
+            NavigationPathPreparation prepared = Prepare(request);
             context.Jobs.Schedule(
                 cancellationToken =>
                 {
                     if (cancellationToken.IsCancellationRequested)
                     {
-                        _completed.Enqueue(
+                        _completed.Add(
+                            turn,
                             new NavigationPathResult(
                                 request,
                                 new NavigationSearchResult(
@@ -668,17 +681,21 @@ public sealed class FormationMovementSystem : ISimulationSystem
                         return;
                     }
 
-                    _completed.Enqueue(Compute(request));
+                    _completed.Add(turn, Compute(request, prepared));
                 });
         }
         else
         {
-            _completed.Enqueue(Compute(request));
+            _completed.Add(Compute(request, Prepare(request)));
         }
     }
 
+    private NavigationPathPreparation Prepare(in NavigationPathRequest request) =>
+        _pathfinder.Prepare(request.Start, request.Destination, request.Capabilities, projectBlockedEndpoints: true);
+
     private NavigationPathResult Compute(
-        in NavigationPathRequest request)
+        in NavigationPathRequest request,
+        in NavigationPathPreparation prepared)
     {
         long started = Stopwatch.GetTimestamp();
         NavigationSearchResult search;
@@ -692,11 +709,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
         }
         else
         {
-            search = _pathfinder.FindPath(
-                request.Start,
-                request.Destination,
-                request.Capabilities,
-                projectBlockedEndpoints: true);
+            search = _pathfinder.FindPath(prepared);
         }
 
         return new NavigationPathResult(
@@ -707,7 +720,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
 
     private void ApplyCompletedResults(SimulationContext context)
     {
-        while (_completed.TryDequeue(
+        while (_completed.TryTake(
                    out NavigationPathResult result))
         {
             EntityId group = result.Request.Requester;

@@ -54,6 +54,9 @@ public readonly record struct UnitFeaturePresentationMetadata(
 {
     public static UnitFeaturePresentationMetadata None => default;
 
+    /// <summary>In the air right now. A unit that has landed or fallen is not.</summary>
+    public bool IsAirborne { get; init; }
+
     public bool IsSpecified =>
         Unit.IsSpecified;
 
@@ -116,6 +119,9 @@ public static class UnitPresentationCatalog
                 1.35f);
         }
 
+        if (unit == UnitIds.InfantryFightingVehicle)
+            return new Vector3(1.15f, 1.20f, 1.25f);
+
         if (unit == UnitIds.MobileArtillery)
         {
             return new Vector3(
@@ -148,8 +154,7 @@ public static class UnitPresentationCatalog
                 1.12f);
         }
 
-        if (unit == UnitIds.RifleSquad ||
-            unit == UnitIds.CombatEngineer)
+        if (UnitIds.IsInfantry(unit))
         {
             return new Vector3(
                 1.15f,
@@ -169,7 +174,7 @@ public static class UnitPresentationCatalog
     private sealed record StateAssets(string Damaged, string Critical, string Wreck);
 
     private static readonly Dictionary<UnitId, StateAssets> ProductionStates =
-        new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MainBattleTank, UnitIds.ScoutVehicle, UnitIds.MobileArtillery, UnitIds.CargoTruck, UnitIds.SupplyTruck }
+        new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.FieldMedic, UnitIds.MainBattleTank, UnitIds.ScoutVehicle, UnitIds.MobileArtillery, UnitIds.InfantryFightingVehicle, UnitIds.CargoTruck, UnitIds.SupplyTruck }
         .ToDictionary(unit => unit, unit =>
         {
             string prefix = Get(unit).MeshAssetId;
@@ -181,7 +186,7 @@ public static class UnitPresentationCatalog
             ? states.Wreck : Get(feature.Unit).Lod2AssetId;
 
     public static string? ResolveStateAttachmentAssetId(in UnitFeaturePresentationMetadata feature, UnitAssetLod lod) =>
-        lod == UnitAssetLod.Lod2 && feature.Unit != UnitIds.RifleSquad && feature.Unit != UnitIds.CombatEngineer
+        lod == UnitAssetLod.Lod2 && !UnitIds.IsInfantry(feature.Unit)
             ? null : ResolveStateAttachmentAssetId(feature);
 
     public static string? ResolveStateAttachmentAssetId(in UnitFeaturePresentationMetadata feature) =>
@@ -236,6 +241,18 @@ public static class UnitPresentationCatalog
             StrategicSymbolAssetId = result[UnitIds.RifleSquad].StrategicSymbolAssetId
         };
 
+        foreach (var (team, name) in new[] { (UnitIds.MachineGunTeam, "machine_gun_team"), (UnitIds.AntiTankTeam, "anti_tank_team"), (UnitIds.MortarTeam, "mortar_team"), (UnitIds.FieldMedic, "field_medic") })
+        {
+            Add(team, name, new Vector4(0.31f, 0.34f, 0.29f, 1.0f),
+                80, 220, ["weapon_muzzle"]);
+            result[team] = result[team] with
+            {
+                MaterialAssetId = result[UnitIds.RifleSquad].MaterialAssetId,
+                CollisionAssetId = result[UnitIds.RifleSquad].CollisionAssetId,
+                StrategicSymbolAssetId = result[UnitIds.RifleSquad].StrategicSymbolAssetId
+            };
+        }
+
         Add(
             UnitIds.ScoutVehicle,
             "scout_vehicle",
@@ -277,6 +294,13 @@ public static class UnitPresentationCatalog
         {
             TurretMeshAssetId = "unit.directorate.self_propelled_artillery.turret",
             TurretPivot = new Vector3(0.0f, 0.24f, -0.04f)
+        };
+        Add(UnitIds.InfantryFightingVehicle, "infantry_fighting_vehicle", new Vector4(0.29f, 0.32f, 0.27f, 1.0f),
+            140, 380, ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor", "ramp"]);
+        result[UnitIds.InfantryFightingVehicle] = result[UnitIds.InfantryFightingVehicle] with
+        {
+            TurretMeshAssetId = "unit.directorate.infantry_fighting_vehicle.turret",
+            TurretPivot = new Vector3(0.0f, 0.19655f, 0.01471f)
         };
         Add(
             UnitIds.CargoTruck,

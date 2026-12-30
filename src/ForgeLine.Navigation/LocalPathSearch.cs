@@ -91,7 +91,7 @@ internal static class LocalPathSearch
                     NavigationCellCoordinate next = new(current.X + offsetX, current.Z + offsetZ);
                     if (!grid.Contains(next) ||
                         !grid.IsTraversable(next, capabilities) ||
-                        !grid.CanCross(current, next) ||
+                        !grid.CanCross(current, next, capabilities) ||
                         (corridor is not null && !corridor.Contains(graph.GetSector(next))))
                     {
                         continue;
@@ -106,7 +106,7 @@ internal static class LocalPathSearch
                     int nextIndex = grid.GetIndex(next);
                     float traversal = 0.5f *
                         (currentTraversal + grid.GetTraversalCost(next, capabilities));
-                    float candidate = currentCost + moveCost * traversal;
+                    float candidate = currentCost + moveCost * traversal + grid.CrossingCost(current, next, capabilities);
                     if (bestCost.TryGetValue(nextIndex, out float known) && candidate >= known)
                     {
                         continue;

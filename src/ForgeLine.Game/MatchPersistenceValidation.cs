@@ -77,6 +77,10 @@ internal static class MatchPersistenceValidation
                     Require(payloadSchema >= 15, "Cover settings need a newer payload version.");
                 if (command.TacticalOperation is >= PlayerTacticalActionOperation.RetreatWithSmoke and <= PlayerTacticalActionOperation.FireSmokeMission)
                     Require(payloadSchema >= 16, "Smoke orders need a newer payload version.");
+                if (command.TacticalOperation is >= PlayerTacticalActionOperation.AdvanceBalanced and <= PlayerTacticalActionOperation.AdvanceCareful)
+                    Require(payloadSchema >= 17, "Settings for the advance need a newer payload version.");
+                if (command.TacticalOperation is PlayerTacticalActionOperation.SmokeWhenAimedAt or PlayerTacticalActionOperation.SmokeOnOrder)
+                    Require(payloadSchema >= 19, "Settings for smoke need a newer payload version.");
             }
             if (command.Kind == ReplayCommandKind.FlightHeight)
                 Require(command.Entities.Length > 0 && command.IntValue is >= 0 and <= (int)FlightHeight.High, "Invalid flight height command.");
@@ -85,6 +89,10 @@ internal static class MatchPersistenceValidation
                     Enum.IsDefined(command.QueueEdit) && Enum.IsDefined(command.QueueKind) && Enum.IsDefined(command.Formation) &&
                     (!command.Patrol || command.QueueKind == QueuedOrderKind.Move) &&
                     (command.QueueKind != QueuedOrderKind.Attack || command.TargetEntity.IsValid), "Invalid queued order command.");
+            Require(command.Shape is not { Transport: not TransportOrder.None } || payloadSchema >= 20, "Orders for squads in vehicles need a newer payload version.");
+            Require(command.Shape is not { Reinforce: true } || payloadSchema >= 21, "Orders to reinforce squads need a newer payload version.");
+            Require(command.Shape is not { Clear: not null } || payloadSchema >= 22, "Orders to clear obstacles need a newer payload version.");
+            Require(command.Shape is not { Work: not null } || payloadSchema >= 23, "Orders to work on field defences need a newer payload version.");
             if (command.Shape is { } shape)
                 Require(payloadSchema >= 13 && shape.IsValid && (command.Kind == ReplayCommandKind.Movement ||
                     command.Kind == ReplayCommandKind.QueuedOrders && command.QueueKind == QueuedOrderKind.Move && !command.Patrol),

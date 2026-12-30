@@ -98,7 +98,9 @@ public enum RetreatRecoveryReason : byte
     RepairAndSupply = 1,
     Repair = 2,
     Supply = 3,
-    NoProvider = 4
+    NoProvider = 4,
+    /// <summary>Treatment or new soldiers for infantry.</summary>
+    Care = 5
 }
 
 public readonly record struct RetreatRecoveryState(

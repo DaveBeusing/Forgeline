@@ -56,7 +56,7 @@ public sealed partial class GroundMovementSystem
         foreach (EntityId obstacle in _obstacleBuffer.Results)
         {
             if (obstacle == entity || !_spatialIndex.TryGetEntry(obstacle, out SpatialEntry entry) ||
-                HasConveyorClearance(entities, obstacle, entry.Bounds, vehicleTop)) continue;
+                LetsPass(entities, entity, obstacle, entry.Bounds, vehicleTop)) continue;
             if (GroundMovementStep.TrySweepCircle(position, candidate, entry.Bounds, clearance, out float fraction))
             {
                 earliest = MathF.Min(earliest, fraction);
