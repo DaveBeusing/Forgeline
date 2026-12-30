@@ -5,7 +5,7 @@
 <data name="MapKind" xml:space="preserve"><value>MAP SOURCE</value></data>
 <data name="Authored" xml:space="preserve"><value>AUTHORED MAP</value></data>
 <data name="Generated" xml:space="preserve"><value>GENERATED MAP</value></data>
-<data name="Seed" xml:space="preserve"><value>SEED (DECIMAL / 0x HEX)</value></data>
+<data name="Seed" xml:space="preserve"><value>SEED</value></data>
 <data name="Size" xml:space="preserve"><value>MAP SIZE</value></data>
 <data name="Profile" xml:space="preserve"><value>PROFILE</value></data>
 <data name="Countryside" xml:space="preserve"><value>COUNTRYSIDE</value></data>
@@ -63,7 +63,7 @@
 <data name="Cancelled" xml:space="preserve"><value>GENERATION CANCELLED</value></data>
 <data name="SizeAdvice" xml:space="preserve"><value>THIS SIZE NEEDS ABOUT {0} GB OF MEMORY, THIS PC HAS {1} GB. PREPARATION: ABOUT {2} S.</value></data>
 <data name="GeneratedFooter" xml:space="preserve"><value>TAB / UP / DOWN  FOCUS   LEFT / RIGHT  CHANGE   ENTER  VALIDATE / START</value></data>
-<data name="SeedFooter" xml:space="preserve"><value>TAB NEXT   TYPE SEED   CTRL+A  REPLACE   CTRL+C / V  COPY / PASTE   BACKSPACE  ERASE</value></data>
+<data name="SeedFooter" xml:space="preserve"><value>TAB NEXT   TYPE SEED (DECIMAL / 0x HEX)   CTRL+A  REPLACE   CTRL+C / V  COPY / PASTE   BACKSPACE  ERASE</value></data>
 <data name="Preset" xml:space="preserve"><value>PRESET</value></data>
 <data name="PresetNone" xml:space="preserve"><value>OWN CHOICES</value></data>
 <data name="PresetOpenLand" xml:space="preserve"><value>OPEN LAND</value></data>

@@ -100,6 +100,18 @@ public sealed class SituationMapTests
     }
 
     [Fact]
+    public void EveryFightingUnitTypeIsCountedInItsBranch()
+    {
+        string[] Names(int row) => [.. DirectorateContent.CreateUnitCatalog().Definitions.Where(d => SituationBalance.Row(d.Id) == row).Select(d => d.Key.Split('.')[^1])];
+        Assert.Superset(new HashSet<string> { "patrol_vehicle", "troop_truck", "armoured_carrier", "missile_carrier", "jamming_vehicle", "light_tank" }, Names(0).ToHashSet());
+        Assert.Superset(new HashSet<string> { "assault_squad", "recon_team", "drone_team", "field_medic" }, Names(1).ToHashSet());
+        Assert.Superset(new HashSet<string> { "mobile_artillery", "mortar_team", "flak_tank" }, Names(2).ToHashSet());
+        // Only supply, cargo and aircraft stay out of the comparison.
+        Assert.All(DirectorateContent.CreateUnitCatalog().Definitions.Where(static d => SituationBalance.Row(d.Id) < 0),
+            static d => Assert.True(d.IsSupplyTruck || d.CargoCapacity > 0 || d.Flight is not null, d.Key));
+    }
+
+    [Fact]
     public void OrdersAndFireAreCollectedOnlyWhileTheMapIsOpen()
     {
         using var scene = new Scene(CentralDivideScenario.CompositionKey);

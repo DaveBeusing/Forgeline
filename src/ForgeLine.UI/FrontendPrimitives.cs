@@ -18,9 +18,9 @@ public static class FrontendDesign
     public static FrontendLayout ResolveLayout(
         float viewportWidth,
         float viewportHeight,
-        float userScale = 1f, float dpi = 96f, bool controls = false)
+        float userScale = 1f, float dpi = 96f, bool controls = false, bool order = false)
     {
-        var geometry = FrontendGeometry.Resolve(viewportWidth, viewportHeight, userScale, dpi, controls);
+        var geometry = FrontendGeometry.Resolve(viewportWidth, viewportHeight, userScale, dpi, controls, order);
         return new FrontendLayout(geometry.Scale, 0, 0, viewportWidth, viewportHeight) { Geometry = geometry };
     }
 

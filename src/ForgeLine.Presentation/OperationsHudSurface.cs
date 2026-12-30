@@ -48,7 +48,7 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
         _width = context.Graphics.Width; _height = context.Graphics.Height;
         if (_width <= 0 || _height <= 0) return;
         _skin.Begin(context.Graphics, context.Layout.Scale);
-        _count = 0; _line = 0;
+        _count = 0; _line = 0; _chartPlace = default; _aboveChart = 0;
         _scale = OperationsLayout.Scale(context.Layout);
         _bounds = OperationsLayout.Panel(context.Layout);
         if (context.PreAlphaUx.Debrief is { } debrief && debrief.IsCurrent(context.Snapshot))
@@ -290,7 +290,12 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
          }
         _skin.Flush(context.Graphics);
         if (frameBuffer is not null && _count > 0)
-        { context.Graphics.SetPipeline(_pipeline); context.Graphics.SetVertexBuffer(frameBuffer, 24); context.Graphics.Draw(_count); }
+        { context.Graphics.SetPipeline(_pipeline); context.Graphics.SetVertexBuffer(frameBuffer, 24); context.Graphics.Draw(_chartPlace.IsEmpty ? _count : _aboveChart); }
+        if (!_chartPlace.IsEmpty)
+        {
+            _chart!.Draw(context.Graphics, _chartPlace);
+            if (_count > _aboveChart) { context.Graphics.SetPipeline(_pipeline); context.Graphics.SetVertexBuffer(frameBuffer!, 24); context.Graphics.Draw(_count - _aboveChart, _aboveChart); }
+        }
         _text.Render(context.Graphics);
         LastRenderedVertexCount = _count + _text.VertexCount + _skin.Vertices;
     }
@@ -518,6 +523,7 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
         if (_disposed) return;
         foreach (var buffer in _buffers.Values) buffer.Dispose();
         _buffers.Clear();
+        _chart?.Dispose();
         _text.Dispose();
         _skin.Dispose();
         _pipeline.Dispose();

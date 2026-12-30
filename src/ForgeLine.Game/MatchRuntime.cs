@@ -41,7 +41,7 @@ public sealed class MatchRuntime : IDisposable
         FactionIntelligenceStore intelligence,
         SkirmishOpponentSystem opponents,
         UnitFactory unitFactory,
-        SkirmishMatchInitialization initialization, GameplayProgressJournal progress)
+        SkirmishMatchInitialization initialization, GameplayProgressJournal progress, MatchHistoryRecorder history)
     {
         RuntimeSettings = runtimeSettings;
         PersistenceBaseSettings = runtimeSettings;
@@ -75,9 +75,13 @@ public sealed class MatchRuntime : IDisposable
         Replay = new MatchReplayRecorder(simulation);
         Initialization = initialization;
         Progress = progress;
+        History = history;
     }
 
     public GameplayProgressJournal Progress { get; }
+
+    /// <summary>The course of the match for the report at its end.</summary>
+    public MatchHistoryRecorder History { get; }
     public PracticeSession? Practice { get; private set; }
 
     public MatchRuntimeSettings RuntimeSettings { get; }
@@ -329,7 +333,10 @@ public sealed class MatchRuntime : IDisposable
                 inventories,
                 automaticProcessing: true);
         var progress = new GameplayProgressJournal(simulation.Entities, simulation.SessionId);
+        var history = new MatchHistoryRecorder(simulation.Entities, matchConfiguration.Participants.Select(static participant => participant.Player));
+        progress.History = history;
         simulation.RegisterTickObserver(progress);
+        simulation.RegisterTickObserver(history);
         var extraction =
             new ResourceExtractionSystem(
                 sink: progress, inventories: inventories);
@@ -536,7 +543,7 @@ public sealed class MatchRuntime : IDisposable
             conveyors);
 
         var combatRuntime =
-            new CombatRuntime();
+            new CombatRuntime { History = history };
         var terrainLineOfFire =
             new TerrainLineOfFirePolicy(
                 terrain,
@@ -903,7 +910,7 @@ public sealed class MatchRuntime : IDisposable
             intelligence,
             opponents,
             unitFactory,
-            initialization, progress) { FrontLine = frontLine, HoldTheLine = holdTheLine };
+            initialization, progress, history) { FrontLine = frontLine, HoldTheLine = holdTheLine };
         if(PracticeLessons.TryGet(runtimeSettings.Composition.Key,out var practice))
         {
             runtime.Practice=new PracticeSession(runtime,practice!);
