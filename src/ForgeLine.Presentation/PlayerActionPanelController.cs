@@ -941,11 +941,15 @@ public sealed partial class PlayerActionPanelController
                 26 => PlayerActionRequest.BeginProtectTargeting(tactical.SelectedEntities),
                 27 => PlayerActionRequest.SetFirePolicy(tactical.SelectedEntities, ForgeLine.Combat.FirePolicy.AirOnly),
                 28 => PlayerActionRequest.SetFirePolicy(tactical.SelectedEntities, ForgeLine.Combat.FirePolicy.HoldForAir),
-                29 => PlayerActionRequest.BeginDroneTargeting(tactical.SelectedEntities, DroneOrderKind.Watch),
-                30 => PlayerActionRequest.BeginDroneTargeting(tactical.SelectedEntities, DroneOrderKind.Circle),
-                31 => PlayerActionRequest.SendDrone(tactical.SelectedEntities, DroneOrderKind.Return),
-                32 => PlayerActionRequest.SetFlightHeight(tactical.SelectedEntities, FlightHeight.Low),
-                33 => PlayerActionRequest.SetFlightHeight(tactical.SelectedEntities, FlightHeight.High),
+                29 => PlayerActionRequest.SetTargetChoice(tactical.SelectedEntities, TargetChoice.CrewsFirst),
+                30 => PlayerActionRequest.SetTargetChoice(tactical.SelectedEntities, TargetChoice.SpecialistsFirst),
+                31 => PlayerActionRequest.SetTargetChoice(tactical.SelectedEntities, TargetChoice.Nearest),
+                32 => PlayerActionRequest.BeginBringTargeting(tactical.SelectedEntities),
+                33 => PlayerActionRequest.BeginDroneTargeting(tactical.SelectedEntities, DroneOrderKind.Watch),
+                34 => PlayerActionRequest.BeginDroneTargeting(tactical.SelectedEntities, DroneOrderKind.Circle),
+                35 => PlayerActionRequest.SendDrone(tactical.SelectedEntities, DroneOrderKind.Return),
+                36 => PlayerActionRequest.SetFlightHeight(tactical.SelectedEntities, FlightHeight.Low),
+                37 => PlayerActionRequest.SetFlightHeight(tactical.SelectedEntities, FlightHeight.High),
                 _ =>
                     default
             };

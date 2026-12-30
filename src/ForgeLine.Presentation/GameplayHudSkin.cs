@@ -74,12 +74,14 @@ internal sealed class GameplayHudSkin : IDisposable
             throw; // Never advertise a partially prepared production HUD as ready.
         }
     }
-    internal void Begin(IGraphicsCommandContext context)
+    /// <summary>Frames never get thinner than at 1080p, where one line is one pixel.</summary>
+    internal void Begin(IGraphicsCommandContext context, float scale = 1)
     {
-        _panels?.Begin(context.Width, context.Height, context.FrameIndex);
+        _panels?.Begin(context.Width, context.Height, context.FrameIndex, FrameScale(scale));
         _symbols?.Begin(context.Width, context.Height, context.FrameIndex);
         _images?.Begin(context.Width, context.Height, context.FrameIndex);
     }
+    internal static float FrameScale(float scale) => float.IsFinite(scale) ? Math.Clamp(scale, 1, 4) : 1;
     internal bool Panel(HudRect r, string role = "panel.primary", float alpha = 1)
     {
         if (_panels is null) return false;
@@ -105,7 +107,7 @@ internal sealed class GameplayHudSkin : IDisposable
         _panels.Draw("ui.skin.directorate.control.slider_thumb", Rect(r), color, true);
         return true;
     }
-    internal void State(HudRect r, UiSkinState state) => _panels?.Overlay(state, Rect(r), Vector4.One);
+    internal void State(HudRect r, UiSkinState state, float alpha = 1) => _panels?.Overlay(state, Rect(r), new Vector4(1, 1, 1, Math.Clamp(alpha, 0, 1)));
     internal void PanelClip(HudRect r) => _panels?.SetClip(Rect(r));
     internal void IconClip(HudRect r) => _symbols?.SetClip(Rect(r));
     internal bool Icon(RtsUiIcon icon, float x, float y, float size, Vector4? tint = null)

@@ -142,6 +142,11 @@ def draw(g, name):
         g.polygon([(5, 40), (18, 26), (57, 26), (57, 44), (5, 44)]); g.rect(25, 15, 17, 11); g.line([(27, 20), (7, 17)], width=4)
         for x in (12, 23, 34, 45, 54): g.circle(x, 49, 5)
         g.line([(44, 26), (44, 44)], EDGE, 3)
+    elif n == "patrol_vehicle":
+        # Open car with a roll bar and a machine gun above it.
+        g.polygon([(5, 30), (30, 30), (36, 34), (57, 36), (59, 47), (5, 47)]); g.line([(12, 30), (16, 18), (36, 18), (41, 33)], width=4)
+        for x in (17, 47): g.circle(x, 49, 8)
+        g.rect(20, 9, 12, 7); g.line([(32, 12), (54, 12)], width=4)
     elif n == "medic":
         g.rect(8, 20, 48, 34); g.line([(24, 20), (24, 11), (40, 11), (40, 20)], width=5)
         g.line([(32, 27), (32, 47)], EDGE, 8); g.line([(22, 37), (42, 37)], EDGE, 8)
@@ -163,6 +168,29 @@ def draw(g, name):
         # Binoculars.
         g.polygon([(16, 13), (28, 13), (30, 36), (8, 36)]); g.polygon([(36, 13), (48, 13), (56, 36), (34, 36)]); g.rect(27, 20, 10, 10)
         g.circle(18, 41, 13); g.circle(46, 41, 13); g.circle(18, 41, 6, EDGE); g.circle(46, 41, 6, EDGE)
+    elif n == "assault_squad":
+        # A block of explosive with a fuse, and a burst beside it.
+        g.rect(8, 28, 26, 26); g.line([(8, 41), (34, 41)], EDGE, 3); g.line([(21, 27), (21, 18), (31, 11)], width=4)
+        g.polygon([(45, 6), (48, 19), (60, 14), (53, 25), (62, 33), (50, 34), (51, 47), (42, 37), (37, 30), (40, 20)])
+    elif n == "marksman":
+        # Long rifle with a telescope and two legs.
+        g.polygon([(4, 34), (20, 30), (20, 40), (6, 48)]); g.rect(19, 30, 21, 8); g.line([(39, 33), (61, 33)], width=5); g.rect(15, 16, 22, 8); g.rect(36, 13, 7, 14)
+        g.line([(26, 23), (26, 31)], width=4); g.line([(25, 38), (22, 50)], width=6); g.line([(46, 34), (40, 52)], width=4); g.line([(47, 34), (54, 52)], width=4)
+    elif n == "armoured_carrier":
+        # Long sloped hull on four axles with a door in the middle and a small gun on top.
+        g.polygon([(3, 42), (3, 24), (40, 24), (57, 34), (61, 42)]); g.rect(24, 28, 9, 14, EDGE)
+        for x in (10, 23, 38, 51): g.circle(x, 47, 6)
+        g.rect(20, 16, 11, 7); g.line([(31, 19), (50, 19)], width=4)
+    elif n == "missile_carrier":
+        # Short vehicle on two axles with four missiles on a raised launcher.
+        g.polygon([(6, 43), (6, 30), (40, 30), (54, 36), (58, 43)]); g.rect(22, 24, 8, 7)
+        for x in (17, 46): g.circle(x, 47, 7)
+        for y in (9, 17): g.polygon([(6, y), (44, y), (52, y + 3), (44, y + 6), (6, y + 6)])
+    elif n == "troop_truck":
+        # Truck with a curved cover and three heads below it.
+        g.polygon([(4, 45), (4, 19), (10, 11), (30, 11), (37, 19), (37, 45)]); g.polygon([(38, 28), (48, 28), (59, 38), (59, 47), (38, 47)])
+        for x in (12, 21, 30): g.circle(x, 28, 4, EDGE); g.line([(x, 34), (x, 42)], EDGE, 6)
+        g.circle(16, 50, 7); g.circle(48, 50, 7)
     elif n in ("logistics", "truck"):
         g.rect(8, 22, 29, 23); g.polygon([(38, 28), (47, 28), (57, 38), (57, 45), (38, 45)]); g.circle(19, 48, 6); g.circle(47, 48, 6)
     elif n in ("repair", "maintenance"):
@@ -318,7 +346,8 @@ REQUESTS["SetFirePolicy"] = "command.hold"
 REQUESTS.update({"BeginSuppressAreaTargeting":"command.fire_mission","SubmitSuppressArea":"command.fire_mission","UseCover":"command.hold","StayInPlace":"command.hold","LaunchSmoke":"command.retreat","BeginProtectTargeting":"command.hold","SubmitProtect":"command.hold"})
 REQUESTS.update({x:"command.attack_move" for x in ("AdvanceBalanced","AdvanceFast","AdvanceCareful")})
 REQUESTS.update({"SmokeWhenAimedAt":"command.retreat","SmokeOnOrder":"command.hold"})
-REQUESTS.update({"BoardVehicles":"command.attack_move","BeginUnloadTargeting":"command.attack_move","SubmitUnload":"command.attack_move"})
+REQUESTS.update({x:"command.attack" for x in ("CrewsFirst","SpecialistsFirst","NearestFirst")})
+REQUESTS.update({"BoardVehicles":"command.attack_move","BeginUnloadTargeting":"command.attack_move","SubmitUnload":"command.attack_move","BeginBringTargeting":"command.attack_move","SubmitBring":"command.attack_move"})
 REQUESTS["SetConveyorRouting"] = "command.priority"
 UTILITY = "settings controls audio muted pause play new_game load save save_return exit return_menu credits display general bindings group rotate research next_item primary_setting secondary_setting decrease increase expand collapse scroll_up scroll_down back forward info formation overlay minimap".split()
 STATUS = "health fuel ammunition power alert damaged maintenance warning critical pending accepted rejected invalid unavailable supplied low unsupplied activate operational construction idle unpowered destroyed partial".split()

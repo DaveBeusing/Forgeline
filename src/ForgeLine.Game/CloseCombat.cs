@@ -14,6 +14,8 @@ public readonly record struct CloseCombat(bool Attacks, int Side, double Readine
 /// <param name="Skill">Share of the strength of a rifle squad with the same health.</param>
 public record struct CloseCombatant(double Health, double Maximum, double Skill, double Readiness)
 {
+    /// <summary>Health that its grenades cost the defenders in total when it comes in.</summary>
+    public double Grenades { get; init; } = CloseCombatRules.GrenadeDamage;
     public readonly bool Fights => Health > Maximum * CloseCombatRules.BreakingPoint;
     internal readonly double Power => Fights ? Health * Skill * Readiness : 0;
 }
@@ -30,7 +32,7 @@ public static class CloseCombatRules
     public const int BreachSeconds = 2;
     /// <summary>Below this share of its full health a squad gives up.</summary>
     public const double BreakingPoint = .25;
-    /// <summary>Health that the grenades of each attacking squad cost the defenders in total.</summary>
+    /// <summary>Health that the grenades of each attacking squad cost the defenders in total, unless it carries more of them.</summary>
     public const double GrenadeDamage = 10;
     private const double DamagePerSecond = .06, DefenderBonus = 1.3, EngineerSkill = .7;
     // A side lands a burst in one of so many seconds. That gives the smaller side a chance.
@@ -97,7 +99,9 @@ public static class CloseCombatRules
             if (stayed == 0) second = 1;
             inside = Math.Min(room, able);
             Span<CloseCombatant> fighting = attackers[..inside];
-            Hurt(defenders, GrenadeDamage * (inside - stayed) / defending);
+            double grenades = 0;
+            foreach (ref readonly CloseCombatant squad in fighting[stayed..]) grenades += squad.Grenades;
+            Hurt(defenders, grenades / defending);
             if (second > Rounds)
             {
                 if (AttackersAreStronger(fighting, defenders)) return true;

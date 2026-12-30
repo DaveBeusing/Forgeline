@@ -1024,6 +1024,14 @@ public static class ReplayCommandCodec
                         _ => AdvanceBehaviour.Balanced
                     },
                     submittedAtTick, scenario.Intelligence, scenario.Services.Weapons, scenario.Services.ArtilleryWeapons),
+            PlayerTacticalActionOperation.CrewsFirst or PlayerTacticalActionOperation.SpecialistsFirst or PlayerTacticalActionOperation.NearestFirst =>
+                PlayerTacticalActionCommand.SetTargetChoice(command.Issuer, command.Entities, command.TacticalOperation switch
+                    {
+                        PlayerTacticalActionOperation.SpecialistsFirst => TargetChoice.SpecialistsFirst,
+                        PlayerTacticalActionOperation.NearestFirst => TargetChoice.Nearest,
+                        _ => TargetChoice.CrewsFirst
+                    },
+                    submittedAtTick, scenario.Intelligence, scenario.Services.Weapons, scenario.Services.ArtilleryWeapons),
             PlayerTacticalActionOperation.SuppressArea =>
                 PlayerTacticalActionCommand.SuppressArea(
                     command.Issuer,

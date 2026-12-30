@@ -23,7 +23,7 @@ unchanged in `assets/reference/ui/directorate/`. Their recorded source hashes
 remain authoritative; the original import was completed in the preceding change.
 
 Production sources are in `assets/source/ui/directorate/`. Each sprite has an
-editable SVG, a native-size RGBA PNG and an ordinary texture `.asset.json`.
+editable SVG, an RGBA PNG with two source pixels per logical unit and an ordinary texture `.asset.json`.
 `skin.catalog.json` is an **authoring contract**, not a new runtime format or
 loader. The existing compiler alone creates the runtime textures. The [compiled atlas renderer](UiAtlasRendering.md) now consumes these sources
 through validated compiled mapping and never reads this source JSON in the player.
@@ -33,8 +33,9 @@ through validated compiled mapping and never reads this source JSON in the playe
 `ForgeLineUiPalette` remains the color authority. The authoring script reads its
 normalized linear RGBA tokens, including alpha; the PNGs declare linear display
 image usage. Do not interpret these numeric bytes as an sRGB color palette.
-Production sprites use flat charcoal interiors, corner radii of 4 to 6 pixels,
-one hairline and a slightly lit top edge. Corner accents and bevels are not used.
+Production sprites follow the [military interface](MilitaryInterface.md): flat dark
+interiors, one thin line, two cut and two marked corners on panels, and a tick on
+the edge of soft keys.
 The center remains uniform behind text. No reference pixels, marks, labels,
 prices, illustrative units or population limits were copied. Canonical marks and
 `Build. Supply. Conquer.` remain owned by their existing renderers.
@@ -45,7 +46,7 @@ Reproduce with Python and Pillow (authoring only):
 python build/Author-DirectorateUiSkin.py --preview artifacts/directorate-ui-skin/contact-sheet.png
 ```
 
-The PNG/SVG pairs are emitted from the same integer-coordinate primitives.
+The PNG/SVG pairs are emitted from the same shapes in logical units.
 Editable SVGs use canonical LF with scoped Git attributes; editable SHA-256
 values match the actual Git blob bytes independently of Windows text conversion.
 Rasterization is directly at declared dimensions, with no image enlargement or
@@ -65,9 +66,10 @@ The catalog is the exhaustive filename, dimension, hash and inset table.
 | progress | progress_track, progress_fill |
 | overlay | hover, pressed, focus, selected, disabled, warning, error, pending, accepted |
 
-Insets and content padding are **left, top, right, bottom**, in source pixels.
-Minimum sizes are width/height at scale 1. Nine-slice corners retain physical
-pixel size after DPI/user-scale conversion; stretch edge strips along their
+Insets, content padding (**left, top, right, bottom**) and minimum sizes are source
+pixels; `density` says how many of them make one logical unit. Nine-slice corners
+grow with the interface scale, so a frame keeps its look at 4K and 200 %. They
+never get smaller than at scale 1 unless the control itself is smaller. Stretch edge strips along their
 length and stretch the quiet center. There is no tiled scratch pattern. Reject
 negative/overlapping slices; choose compact artwork or relayout below minimum
 size. Glyph-sized components are fixed-size. Portrait/minimap centers are truly
@@ -97,10 +99,12 @@ focus and a retained error may coexist. Warning/error/pending/accepted are
 mutually exclusive per status region; rejection reuses the error layer. Never
 reinterpret an accepted command as completed work.
 
-Focus uses a closed amber outline; selection an amber underline; warning a single
-rail; error/rejection a double rail; pending a broken rail. Keep the corresponding
-live status/reason text. Disabled adds a dim layer and
-retains a readable disabled reason. These patterns preserve meaning beyond color.
+Focus is a closed light frame of two units. The state pictures sit in the upper right
+corner: a triangle for selected, a clock for pending, a caution sign for warning, a
+cross for error/rejection, a disc for accepted and a barred ring for disabled. Keep the
+corresponding live status/reason text. Disabled adds a dim layer and retains a readable
+disabled reason. Single-line keys are inverted by the renderer instead of using the
+selected layer. These patterns preserve meaning beyond color.
 
 Checkbox checkmarks and toggle thumbs are independent fixed sprites. Slider and
 scrollbar position are live geometry. Dropdown chevrons belong to semantic icon

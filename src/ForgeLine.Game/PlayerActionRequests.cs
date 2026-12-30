@@ -58,6 +58,11 @@ public enum PlayerActionRequestKind : byte
     ReinforceSquads = 47,
     BeginProtectTargeting = 60,
     SubmitProtect = 61,
+    CrewsFirst = 62,
+    SpecialistsFirst = 63,
+    NearestFirst = 64,
+    BeginBringTargeting = 65,
+    SubmitBring = 66,
     BeginDroneTargeting = 70,
     SubmitDrone = 71,
     SetFlightHeight = 72
@@ -403,6 +408,13 @@ public readonly record struct PlayerActionRequest(
     public static PlayerActionRequest Unload(IReadOnlyList<EntityId> entities, Vector3 place, FormationTemplate formation, bool underSmoke) =>
         CreateTactical(PlayerActionRequestKind.SubmitUnload, entities, tacticalWorldTarget: place, tacticalFormation: formation) with { Smoke = underSmoke };
 
+    public static PlayerActionRequest BeginBringTargeting(IReadOnlyList<EntityId> entities) =>
+        CreateTactical(PlayerActionRequestKind.BeginBringTargeting, entities);
+
+    /// <summary>Trucks bring the squads to the place.</summary>
+    public static PlayerActionRequest Bring(IReadOnlyList<EntityId> entities, Vector3 place, FormationTemplate formation) =>
+        CreateTactical(PlayerActionRequestKind.SubmitBring, entities, tacticalWorldTarget: place, tacticalFormation: formation);
+
     public static PlayerActionRequest SetCoverUse(IReadOnlyList<EntityId> entities, bool useCover) =>
         CreateTactical(useCover ? PlayerActionRequestKind.UseCover : PlayerActionRequestKind.StayInPlace, entities);
 
@@ -415,6 +427,15 @@ public readonly record struct PlayerActionRequest(
             AdvanceBehaviour.Fast => PlayerActionRequestKind.AdvanceFast,
             AdvanceBehaviour.Careful => PlayerActionRequestKind.AdvanceCareful,
             _ => PlayerActionRequestKind.AdvanceBalanced
+        }, entities);
+
+    /// <summary>Whom units with a choice between several groups of targets take first.</summary>
+    public static PlayerActionRequest SetTargetChoice(IReadOnlyList<EntityId> entities, TargetChoice choice) =>
+        CreateTactical(choice switch
+        {
+            TargetChoice.SpecialistsFirst => PlayerActionRequestKind.SpecialistsFirst,
+            TargetChoice.Nearest => PlayerActionRequestKind.NearestFirst,
+            _ => PlayerActionRequestKind.CrewsFirst
         }, entities);
 
     public static PlayerActionRequest BeginProtectTargeting(IReadOnlyList<EntityId> entities) =>

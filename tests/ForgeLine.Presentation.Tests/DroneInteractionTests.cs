@@ -13,7 +13,7 @@ namespace ForgeLine.Presentation.Tests;
 
 public sealed class DroneInteractionTests
 {
-    private const int Drone = 29, Circle = 30, Return = 31, Low = 32, High = 33;
+    private const int Drone = 33, Circle = 34, Return = 35, Low = 36, High = 37;
     private static readonly PlayerId Player = new(1);
 
     [Fact]

@@ -61,8 +61,9 @@ internal static class PlayerActionDockHudModel
             22 => "Board", 23 => compact ? "Unl" : "Unload here", 24 => compact ? "Unl smk" : "Unload in smoke",
             25 => compact ? "Reinf" : "Reinforce",
             26 => "Protect", 27 => "Air only", 28 => compact ? "Hold air" : "Hold for air",
-            29 => "Drone", 30 => compact ? "Dr circ" : "Drone circle", 31 => compact ? "Dr back" : "Drone back",
-            32 => "Fly low", 33 => "Fly high", _ => ""
+            29 => compact ? "Aim crew" : "Crews first", 30 => compact ? "Aim spec" : "Specialists first", 31 => compact ? "Aim near" : "Nearest first", 32 => "Bring to",
+            33 => "Drone", 34 => compact ? "Dr circ" : "Drone circle", 35 => compact ? "Dr back" : "Drone back",
+            36 => "Fly low", 37 => "Fly high", _ => ""
         };
     }
 
@@ -226,8 +227,8 @@ internal static class PlayerActionDockHudModel
                         RtsUiIcon.CommandCancel,
                     7 =>
                         RtsUiIcon.CommandSupply,
-                    29 or 30 or 31 => RtsUiIcon.UnitDrone,
-                    32 or 33 => RtsUiIcon.CommandMove,
+                    33 or 34 or 35 => RtsUiIcon.UnitDrone,
+                    36 or 37 => RtsUiIcon.CommandMove,
                     _ =>
                         RtsUiIcon.CursorInvalid
                 };
@@ -377,11 +378,15 @@ internal static class PlayerActionDockHudModel
                     26 => "PROTECT",
                     27 => "AIR TARGETS ONLY",
                     28 => "HOLD FOR AIR TARGETS",
-                    29 => "DRONE: WATCH OR FOLLOW",
-                    30 => "DRONE: CIRCLE AN AREA",
-                    31 => "DRONE: COME BACK",
-                    32 => "FLY LOW",
-                    33 => "FLY HIGH",
+                    29 => "WEAPON CREWS FIRST",
+                    30 => "SPECIALISTS FIRST",
+                    31 => "NEAREST TARGET FIRST",
+                    32 => "BRING TO",
+                    33 => "DRONE: WATCH OR FOLLOW",
+                    34 => "DRONE: CIRCLE AN AREA",
+                    35 => "DRONE: COME BACK",
+                    36 => "FLY LOW",
+                    37 => "FLY HIGH",
                     _ =>
                         string.Empty
                 };
@@ -1364,11 +1369,17 @@ internal static class PlayerActionDockHudModel
                 "NO ELIGIBLE UNITS");
         }
 
-        if (index is 8 or 9 or 10 or 12 or 13 or 17 or 18 or 19 or 20 or 21 or 27 or 28 && tactical.RequestedSelectionCount > 1024)
+        if (index is 8 or 9 or 10 or 12 or 13 or 17 or 18 or 19 or 20 or 21 or 27 or 28 or 29 or 30 or 31 && tactical.RequestedSelectionCount > 1024)
             return PlayerActionDockItemState.Disabled("SELECTION LIMIT 1024");
 
         if (index is 8 or 9 or 10 && tactical.FirePolicyEligibleCount == 0)
             return PlayerActionDockItemState.Disabled("NO ARMED UNITS");
+
+        if (index is 29 or 30 or 31)
+        {
+            if (tactical.TargetChoiceCount == 0) return PlayerActionDockItemState.Disabled("NO MARKSMEN");
+            if (tactical.CommonTargetChoice == (TargetChoice)(index - 29)) return PlayerActionDockItemState.Disabled("ALREADY SET");
+        }
 
         if (index is 27 or 28 && tactical.AirDefenceCount == 0)
             return PlayerActionDockItemState.Disabled("NO AIR DEFENCE WEAPON");
@@ -1376,11 +1387,14 @@ internal static class PlayerActionDockHudModel
         if (index == 11 && tactical.SuppressiveCount == 0)
             return PlayerActionDockItemState.Disabled("NO SUPPRESSIVE WEAPON");
 
-        if (index is 12 or 13 or 17 or 18 or 19 && tactical.CoverEligibleCount == 0)
+        if (index is 12 or 13 && tactical.CoverEligibleCount == 0 || index is 17 or 18 or 19 && tactical.CoverEligibleCount + tactical.SelfActingVehicleCount == 0)
             return PlayerActionDockItemState.Disabled("NO INFANTRY");
 
         if (index == 22 && tactical.BoardingCount == 0)
             return PlayerActionDockItemState.Disabled(tactical.CoverEligibleCount == 0 ? "NO INFANTRY" : "NO FREE PLACE NEARBY");
+
+        if (index == 32 && tactical.RidingCount == 0)
+            return PlayerActionDockItemState.Disabled(tactical.CoverEligibleCount == 0 ? "NO INFANTRY" : "NO FREE TRUCK NEARBY");
 
         if (index is 23 or 24 && tactical.CarrierCount == 0)
             return PlayerActionDockItemState.Disabled("NOBODY INSIDE");
@@ -1391,16 +1405,16 @@ internal static class PlayerActionDockHudModel
         if (index == 25 && tactical.ReinforceableCount == 0)
             return PlayerActionDockItemState.Disabled(tactical.CoverEligibleCount == 0 ? "NO INFANTRY" : tactical.HurtInfantryCount == 0 ? "NO LOSSES" : "NEEDS AID STATION, BARRACKS OR IFV");
 
-        if (index is >= 29 and <= 31 && tactical.DroneCount == 0)
+        if (index is >= 33 and <= 35 && tactical.DroneCount == 0)
             return PlayerActionDockItemState.Disabled("NO DRONE");
 
-        if (index is 29 or 30 && tactical.DroneReadyCount == 0)
+        if (index is 33 or 34 && tactical.DroneReadyCount == 0)
             return PlayerActionDockItemState.Disabled(tactical.DroneWaitsForReplacement ? "DRONE LOST / NEEDS SUPPLY" : "DRONE NOT READY");
 
-        if (index == 31 && tactical.DroneAirborneCount == 0)
+        if (index == 35 && tactical.DroneAirborneCount == 0)
             return PlayerActionDockItemState.Disabled("NO DRONE IN THE AIR");
 
-        if (index is 32 or 33 && tactical.FlyingCount == 0)
+        if (index is 36 or 37 && tactical.FlyingCount == 0)
             return PlayerActionDockItemState.Disabled("NOTHING FLIES");
 
         if (index is 20 or 21 && tactical.SmokeLauncherCount == 0)

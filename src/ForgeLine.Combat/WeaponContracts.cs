@@ -174,6 +174,24 @@ public sealed class WeaponDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public float? TraverseRadiansPerSecond { get; init; }
 
+    /// <summary>
+    /// Whom the weapon is for, the most valuable group first. Everybody else comes after them. Left out of the content
+    /// identity while no weapon has it.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<UnitRole>? PreferredTargets { get; init; }
+
+    /// <summary>
+    /// The magazine is a rack that is loaded one round after the other, each in this time, while the rest stays ready to fire.
+    /// Without it the whole magazine is changed when it is empty.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? RoundReloadTicks { get; init; }
+
+    /// <summary>How far away enemies hear where a single shot came from. Without it nobody takes notice of it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public float? HeardMeters { get; init; }
+
     /// <summary>A gun that is made for the air leaves targets on the ground as soon as something flies in range.</summary>
     public bool Prefers(TargetClass target) => AirBurst is not null && TargetClassRules.IsAir(target);
 

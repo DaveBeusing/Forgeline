@@ -97,7 +97,7 @@ internal sealed class MechanicalPoseHistory
         if (input.Wreck) return VehicleBody.Wreck(last, ground, input.Traits.Lift);
         double turned = before is { } earlier ? Math.IEEERemainder(yaw - SquadMovement.YawOf(earlier.Rotation), Math.Tau) : 0;
         return VehicleBody.Advance(last, input.Traits, new(ground, travel, turned, _step, input.Traits.Lift, shot, input.AimYaw)
-            { Deployed = input.Deployed, Alert = input.Alert });
+            { Deployed = input.Deployed, Alert = input.Alert, Missiles = input.Missiles });
     }
 
     private SquadSoldiers? Soldiers(EntityId entity, Vector3 position, Quaternion rotation, in MechanicalPose pose, in InfantryActionInput input, in SquadInput squad, Entry? before)
