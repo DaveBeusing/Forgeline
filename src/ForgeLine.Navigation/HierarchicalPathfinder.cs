@@ -109,7 +109,7 @@ public sealed class HierarchicalPathfinder
             cached = GetOrCreateHighLevelRoute(graph, cacheKey, out cacheHit);
         }
 
-        return new(world, graph, capabilities, start, requestedDestination, destination,
+        return new(world, graph, capabilities, start, requestedDestination, destination, lastSteps,
             startCell, destinationCell, projectedStart, cached, cacheHit);
     }
 
@@ -188,8 +188,8 @@ public sealed class HierarchicalPathfinder
         {
             waypoints = [grid.GetCellCenter(startCell), .. waypoints];
         }
-        if (lastSteps is { } end)
-            waypoints = local.Cells.Length <= 1 && grid.IsOpenLine(start, end) ? [end] : [.. waypoints, end];
+        if (prepared.LastSteps is { } end)
+            waypoints = local.Cells.Length <= 1 && grid.IsOpenLine(prepared.Start, end) ? [end] : [.. waypoints, end];
         float length =
             CalculateRouteLength(prepared.Start, waypoints);
 
