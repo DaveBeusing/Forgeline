@@ -13,10 +13,11 @@ internal sealed class PausedSettingsController : IDisposable
     private readonly ClientDisplayPreview _display;
     private ClientUserSettings _current;
     private ulong _presentedBeforeTrial;
-    private string _feedback = "UI, CAMERA AND SOUND APPLY NOW. GRAPHICS AND BINDINGS APPLY NEXT MATCH.";
+    private string _feedback = "SETTINGS APPLY NOW. KEY BINDINGS APPLY NEXT MATCH.";
     internal SettingsModel Model { get; private set; }
     internal SettingsInteractionModel Interaction { get; private set; } = new();
     internal bool Visible { get; private set; }
+    internal GraphicsAdvice? Advice { get; init; }
     internal FrontendSurfaceView Surface => FrontendPresentationAdapter.Settings(Model, Interaction,
         _display.Active ? $"KEEP DISPLAY / {_display.RemainingSeconds}s" : _feedback, _display.Active)
         with { SecondaryAction = "BACK TO PAUSE" };
@@ -49,6 +50,8 @@ internal sealed class PausedSettingsController : IDisposable
     {
         if (!Visible) return null;
         Interaction.VisibleCapacity = layout.Geometry.VisibleDetailRows;
+        Interaction.HdrOffered = ShownDisplay.OffersHdr;
+        Interaction.Advice = Advice;
         if (_display.Expire() || (!_window.IsFocused && _display.Active))
         {
             _display.Cancel();
@@ -103,7 +106,7 @@ internal sealed class PausedSettingsController : IDisposable
             var saved = _adapter.Apply(Model);
             _display.Keep();
             _current = LiveSettings(_current, saved);
-            _feedback = "SAVED. GRAPHICS AND BINDINGS APPLY NEXT MATCH.";
+            _feedback = "SAVED. KEY BINDINGS APPLY NEXT MATCH.";
             input.SuppressHeldInput();
             return saved;
         }
@@ -120,9 +123,9 @@ internal sealed class PausedSettingsController : IDisposable
     private void RestoreDisplay() => Model.SetDisplay(_current.WindowWidth, _current.WindowHeight,
         _current.BorderlessFullscreen, Model.Settings.UiScale);
 
+    /// <summary>What the running match uses. Changed key bindings wait for the next one.</summary>
     internal static ClientUserSettings LiveSettings(ClientUserSettings current, ClientUserSettings saved) => saved with
     {
-        RenderQuality = current.RenderQuality, SceneAtmosphere = current.SceneAtmosphere, Particles = current.Particles,
         CameraBindings = current.CameraBindings, GameplayBindings = current.GameplayBindings
     };
 
