@@ -23,6 +23,8 @@ public enum UnitRole : ushort
     /// <summary>Brings fuel and ammunition to units.</summary>
     SupplyTruck = 1 << 10,
     AirDefence = 1 << 11,
+    /// <summary>Belongs to a team. It is no unit of its own in the statistics.</summary>
+    Drone = 1 << 12,
     /// <summary>Carries squads far behind the front and is offered to every group nearby.</summary>
     TroopTruck = 1 << 13,
     /// <summary>A light vehicle that destroys armour from far away and then leaves.</summary>

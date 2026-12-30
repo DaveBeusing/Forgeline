@@ -27,6 +27,8 @@ public sealed class SetFlightHeightCommand : ISimulationCommand
 
     public SimulationTick SubmittedAtTick { get; }
 
+    public SimulationTick ExecutedAtTick { get; private set; } = SimulationTick.Zero;
+
     public int AcceptedTargetCount { get; private set; }
 
     public int RejectedTargetCount { get; private set; }
@@ -34,6 +36,7 @@ public sealed class SetFlightHeightCommand : ISimulationCommand
     public void Execute(SimulationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
+        ExecutedAtTick = context.Tick;
         AcceptedTargetCount = RejectedTargetCount = 0;
         foreach (EntityId unit in _units)
         {

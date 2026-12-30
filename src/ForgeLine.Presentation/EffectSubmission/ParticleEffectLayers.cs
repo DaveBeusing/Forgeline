@@ -344,7 +344,7 @@ internal static class ParticleEffectLayers
 
         ParticleLayer[] Column(int count, float life, float radius, float speed, Vector4 color, float shadow, float height, float opacity) =>
         [
-            new(Part(ParticleVisualKind.Smoke, count, life, radius, speed, -.1f), color) { Clip = ExplosionSheet.Smoke, Rise = 6, WindShare = 1, MaximumHeightShare = .06f },
+            new(Part(ParticleVisualKind.Smoke, count, life, radius, speed, -.1f), color) { Clip = ExplosionSheet.Smoke, Rise = 6, WindShare = 1, MaximumHeightShare = .06f, Inherited = .6f },
             // Two overlapping shadows keep the darkness steady while each one fades in and out.
             new(Part(ParticleVisualKind.GroundShadow, 2, life, shadow, 0, 0), new(0, 0, 0, opacity))
             { Tier = 1, MaximumHeightShare = .2f, CloudHeightMeters = height }

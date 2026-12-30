@@ -227,6 +227,15 @@ public static class PlayerActionRequestDispatcher
                     request.TacticalFormation, new MoveShape { Protect = request.TacticalTarget });
                 return true;
 
+            case PlayerActionRequestKind.SubmitDrone:
+                receipt = gateway.SubmitMovement(player, request.TacticalEntities ?? [], request.TacticalWorldTarget, observedTick,
+                    request.TacticalFormation, new MoveShape { Drone = request.Drone, DroneTarget = request.TacticalTarget.IsValid ? request.TacticalTarget : null });
+                return true;
+
+            case PlayerActionRequestKind.SetFlightHeight:
+                receipt = gateway.SubmitFlightHeight(player, request.TacticalEntities ?? [], request.FlightHeight, observedTick);
+                return true;
+
             case PlayerActionRequestKind.SetFirePolicy:
                 receipt = gateway.SubmitFirePolicy(player, request.TacticalEntities ?? [], request.FirePolicy, observedTick);
                 return true;

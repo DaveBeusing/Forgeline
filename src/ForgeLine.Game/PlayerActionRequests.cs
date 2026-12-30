@@ -62,7 +62,10 @@ public enum PlayerActionRequestKind : byte
     SpecialistsFirst = 63,
     NearestFirst = 64,
     BeginBringTargeting = 65,
-    SubmitBring = 66
+    SubmitBring = 66,
+    BeginDroneTargeting = 70,
+    SubmitDrone = 71,
+    SetFlightHeight = 72
 }
 
 public readonly record struct PlayerActionRequest(
@@ -106,6 +109,11 @@ public readonly record struct PlayerActionRequest(
         new(PlayerActionRequestKind.SetFirePolicy, BuildingId.None, default, RecipeId.None, UnitId.None,
             default, false, ProductionPriority.Normal, ProductionRequestMode.OneShot, ResourceId.None, 0,
             TacticalEntities: units.ToArray()) { FirePolicy = policy };
+
+    /// <summary>What a drone does at the target, also while the player still looks for one.</summary>
+    public DroneOrderKind Drone { get; init; }
+
+    public FlightHeight FlightHeight { get; init; }
 
     public bool AppendOrders { get; init; }
     public uint ExpectedInfrastructureRevision { get; init; }
@@ -434,6 +442,16 @@ public readonly record struct PlayerActionRequest(
         CreateTactical(PlayerActionRequestKind.BeginProtectTargeting, entities);
 
     /// <summary>The units stay with an own unit and everybody who travels with it.</summary>
+    public static PlayerActionRequest BeginDroneTargeting(IReadOnlyList<EntityId> entities, DroneOrderKind order) =>
+        CreateTactical(PlayerActionRequestKind.BeginDroneTargeting, entities) with { Drone = order };
+
+    /// <summary>Starts the drones of the selected teams, or gives a new task to those in the air.</summary>
+    public static PlayerActionRequest SendDrone(IReadOnlyList<EntityId> entities, DroneOrderKind order, Vector3 place = default, EntityId target = default) =>
+        CreateTactical(PlayerActionRequestKind.SubmitDrone, entities, tacticalWorldTarget: place) with { Drone = order, TacticalTarget = target };
+
+    public static PlayerActionRequest SetFlightHeight(IReadOnlyList<EntityId> entities, FlightHeight height) =>
+        CreateTactical(PlayerActionRequestKind.SetFlightHeight, entities) with { FlightHeight = height };
+
     public static PlayerActionRequest Protect(IReadOnlyList<EntityId> entities, EntityId target, Vector3 place) =>
         CreateTactical(PlayerActionRequestKind.SubmitProtect, entities, tacticalWorldTarget: place) with { TacticalTarget = target };
 

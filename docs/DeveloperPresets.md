@@ -30,7 +30,7 @@ next match starts; it does not mutate a running match.
     "mapSha256": "2f2b21f21697c665a8ab3ac607e7cebc6f82d1b9cf06f2838a02444f179f1f1f",
     "terrainVersion": 1,
     "contentKey": "directorate.v1",
-    "contentSha256": "4fed04521a74e3cc2946a6f18dacbe7a06a108e36c8fc48a8e06208d3168af31",
+    "contentSha256": "23722b8421f165ae0553cce3f548bb1d54b65a4460f91b409dc3fbf21107989e",
     "startRule": "directorate.starting-base.v1",
     "objectiveRule": "command-core-elimination.v1"
   },

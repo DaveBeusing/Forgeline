@@ -289,6 +289,14 @@ public static class GameContentValidator
                 errors);
         }
 
+        foreach (UnitDefinition unit in units.Definitions)
+        {
+            if (unit.LaunchedDrone.IsSpecified && (!units.TryGet(unit.LaunchedDrone, out UnitDefinition? drone) || drone.Link is null))
+                errors.Add($"Unit '{unit.Key}' starts unit ID '{unit.LaunchedDrone}', which is no drone.");
+            else if (unit.Link is not null && !units.Definitions.Any(team => team.LaunchedDrone == unit.Id))
+                errors.Add($"No unit starts the drone '{unit.Key}'.");
+        }
+
         foreach (UnitAvailability entry in faction.Units)
         {
             if (!units.TryGet(entry.UnitId, out _))
@@ -419,6 +427,9 @@ public static class GameContentValidator
         UnitDefinition unit,
         List<string> errors)
     {
+        // Another unit starts it, so no building has to make it.
+        if (unit.Link is not null) return;
+
         UnitAvailability availability =
             faction.Units.First(entry => entry.UnitId == unit.Id);
 

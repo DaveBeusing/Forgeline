@@ -41,7 +41,8 @@ public sealed class UnitDuelTests
     [Fact]
     public void GroupsCostNearlyTheSame()
     {
-        UnitDefinition[] units = [.. Map.Content.Units.Definitions];
+        // Drones belong to a team and never fight alone.
+        UnitDefinition[] units = [.. Map.Content.Units.Definitions.Where(static unit => unit.Link is null)];
         foreach (UnitDefinition first in units)
             foreach (UnitDefinition second in units)
             {

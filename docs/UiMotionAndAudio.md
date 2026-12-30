@@ -148,7 +148,7 @@ replacement files. Earlier interface files and their CC0 notice remain in histor
 60-file source import, independent signal checks, exact hashes and remaining world
 integration gates. `assets/source/audio/library.json` is authoring metadata, not a
 player runtime manifest. Only the four UI files are copied into the player. The
-other 56 clips have a separate `WorldPcmClip` mono/stereo/frame-loop contract and
+other 57 clips have a separate `WorldPcmClip` mono/stereo/frame-loop contract and
 are not yet connected to gameplay. `build/audio/RenderIndustrialAudio.py` (also
 reachable through the historical `Generate-UiAudio.py` entry point) is offline only.
 Use an explicit empty `--output` directory to reproduce and compare source hashes.

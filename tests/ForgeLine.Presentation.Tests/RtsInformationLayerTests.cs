@@ -20,7 +20,7 @@ public sealed class RtsInformationLayerTests
     public void CatalogContainsStableDistinctProductionIconFamilies()
     {
         Assert.Equal(
-            74,
+            75,
             RtsUiIconCatalog.All.Count);
 
         Assert.Equal(
@@ -52,6 +52,7 @@ public sealed class RtsInformationLayerTests
         Assert.Equal(RtsUiIcon.UnitTroopTruck, RtsUiIconCatalog.ResolveUnitRole(UnitIds.TroopTruck));
         Assert.Equal(RtsUiIcon.UnitArmouredCarrier, RtsUiIconCatalog.ResolveUnitRole(UnitIds.ArmouredCarrier));
         Assert.Equal(RtsUiIcon.UnitMissileCarrier, RtsUiIconCatalog.ResolveUnitRole(UnitIds.MissileCarrier));
+        Assert.Equal(RtsUiIcon.UnitDrone, RtsUiIconCatalog.ResolveUnitRole(UnitIds.ReconDrone));
         Assert.Equal(
             RtsUiIcon.UnitAirDefence,
             RtsUiIconCatalog.ResolveUnitRole(

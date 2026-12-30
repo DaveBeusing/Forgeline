@@ -2708,6 +2708,31 @@
       "sha256": "0df4aca4f128f0ccbfa264f3a5de8be89498db91afa65347dbaa5ea1fa73d07a"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.drone.p16",
+      "source": "artwork/unit_role/drone_16.png",
+      "sha256": "836e827b105777cffbc98d5d1bd9d082c5881aa264438c21169b0c581a850e32"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p24",
+      "source": "artwork/unit_role/drone_24.png",
+      "sha256": "62ff66744ab27b1da2652ef6962e5f5d6719fa360ce43a7c767d183c3985cc55"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p32",
+      "source": "artwork/unit_role/drone_32.png",
+      "sha256": "2195a690ec7309ee7a2c3953fafea3d0506ff77fa3cf81ec3648468434e8c9e6"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p48",
+      "source": "artwork/unit_role/drone_48.png",
+      "sha256": "a89bd9afb237473a8af2fd633ea3dfa1c168f357126f2d7b88a081681ad63cb3"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p64",
+      "source": "artwork/unit_role/drone_64.png",
+      "sha256": "8ad950135f9cee3bdc92020ae0e835591ce2e5147b1d9ef92b13e728c1ed15ed"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.infantry.p16",
       "source": "artwork/unit_role/infantry_16.png",
       "sha256": "17f73fa15574935df0b61e669d035d407886f97c015dbce2d62dea5df1e7d3aa"

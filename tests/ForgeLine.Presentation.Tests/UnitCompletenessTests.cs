@@ -26,7 +26,8 @@ public sealed class UnitCompletenessTests
         Assert.NotEqual("UNIT", look.ShortName);
 
         bool infantry = unit.Roles.HasFlag(UnitRole.Infantry);
-        Assert.Equal(!infantry, look.Vehicle.HasValue);
+        // Something that flies does not hang on springs.
+        Assert.Equal(!infantry && unit.Flight is null, look.Vehicle.HasValue);
         Assert.Equal(!infantry, look.IdleSound != WorldAudioCue.None);
         Assert.Equal(!infantry, look.MoveSound != WorldAudioCue.None);
         Assert.Equal(unit.MovementClass == NavigationMovementClass.Tracked, look.IsTracked);

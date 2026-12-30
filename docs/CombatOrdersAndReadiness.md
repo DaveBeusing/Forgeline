@@ -532,7 +532,7 @@ The team cannot defend itself, cannot fire at a place that its side has never se
 
 ### Recon Team
 
-Two soldiers with 50 health find the enemy without being seen and point out targets for the guns. The Barracks train them without research for 22 Steel, 24 Electronics, 5 Fuel and 27 Ammunition.
+Two soldiers with 50 health find the enemy without being seen and point out targets for the guns. The Barracks train them without research for 28 Steel, 38 Electronics, 5 Fuel and 27 Ammunition. That includes their [drone](#recon-drone).
 
 ![A recon team in its observation post, with its far sector and a marked enemy](evidence/recon-team/post.jpg)
 
@@ -711,6 +711,34 @@ A light vehicle with four ready missiles that destroys tanks from far away and d
 Two carriers cost as much as one battle tank. From an ambush 330 m beside its way they destroyed it in all of 12 battles without a loss, with a recon team as their eyes. In the open at 150 m the tank won all of 12 battles.
 
 `UnitDefinition.ChangesPosition` switches on the behaviour and `WeaponDefinition.RoundReloadTicks` the loading one by one. `MissileCarrierSystem` runs in the order phase and keeps both in `MissileRack`. `MissileCarrierTests` plays the battles. The computer opponents do not build the vehicle yet.
+
+### Recon Drone
+
+Every recon team carries a drone for a look over the next hill. It is quiet, sees everything within 200 m from above and marks targets like its team.
+
+![A drone hovers over an enemy battery and marks it, a second one flies back](evidence/recon-drone/watch.jpg)
+
+![The drone from close by](evidence/recon-drone/close.jpg)
+
+| | Value |
+| --- | --- |
+| Link | 700 m around the team |
+| Flight | 90 seconds, then 15 seconds for a new battery |
+| Speed and height | 18 m/s, 60 m low or 110 m high |
+| Seen by | eyes within 120 m, radar as usual, nobody hears it |
+| Health | 8 |
+| Replacement | 6 Steel and 14 Electronics, 20 seconds next to a place that sends new soldiers |
+
+- **`DRONE`** in the combat ring (`K`, ninth page) starts it. A click on the ground lets it watch that place, a click on a unit lets it follow the unit. An enemy that nobody sees any more ends that, and the drone watches the last known place.
+- **`DRONE CIRCLE`** flies around a place with a radius of 90 m, **`DRONE BACK`** brings it home. The team or the drone can be selected for all orders. The drone also takes normal move orders.
+- While one of the two is selected, a large circle shows the link, a small one under the drone the remaining time, and the lines below it the ground that it sees. All turn amber near the end.
+- The drone never leaves its link by itself. It flies back in time, also from a task. When the team moves away, it follows.
+- If the team is destroyed or gets too far away, for example in a vehicle, the drone lands where it is and is lost.
+- `FLY LOW` and `FLY HIGH` on the tenth page change the height. High up it is safer from rifles but sees a smaller part of the ground.
+
+**Shooting it down:** rifles need about three seconds on average, machine guns as well, a flak tank one burst of 1.4 seconds. The numbers come from 24 fights each with fixed seeds in `ReconDroneTests`.
+
+The drone is a tool of the team. It does not appear in the production menu, does not count for the army in the statistics and earns no experience. The computer opponents do not use it.
 
 ### Infantry Fighting Vehicle
 
