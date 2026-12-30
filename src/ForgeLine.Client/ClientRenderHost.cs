@@ -192,6 +192,15 @@ internal sealed partial class ClientRenderHost : IDisposable
     private readonly object _disposeGate = new();
     private readonly object _faultWaitGate = new();
     private readonly GraphicsWindowTarget? _initialTarget;
+    private MatchInputs? _match;
+
+    /// <summary>What stays the same when a match gets other graphics settings, and the latest size of the window.</summary>
+    private sealed record MatchInputs(TerrainWorld Terrain, PresentationSnapshotBuffer Snapshots, RtsCameraSettings Camera, LiveRenderTelemetry? LiveTelemetry)
+    {
+        public GraphicsWindowTarget Target { get; set; }
+        public bool Resize { get; set; }
+    }
+
     private readonly TerrainWorld? _terrain;
     private readonly TerrainPresentationProfile? _terrainProfile;
     private readonly PresentationSnapshotBuffer? _snapshots;
@@ -288,7 +297,7 @@ internal sealed partial class ClientRenderHost : IDisposable
         _renderQuality.Validate();
 
         _thread = transitionHost?.ExecutionThread ?? CreateThread();
-        if (transitionHost is not null) transitionHost.ContinueWith(device => RenderLoop(device));
+        if (transitionHost is not null) transitionHost.ContinueWith(device => Render(device));
         else if (asynchronousStartup) _thread.Start();
         else StartAndWait();
     }
@@ -363,7 +372,7 @@ internal sealed partial class ClientRenderHost : IDisposable
     }
 
     private Thread CreateThread() =>
-        new(RenderLoop)
+        new(Render)
         {
             IsBackground = true,
             Name = "ForgeLine Render"
@@ -461,9 +470,9 @@ internal sealed partial class ClientRenderHost : IDisposable
         }
     }
 
-    private void RenderLoop() => RenderLoop(null);
+    private void Render() => Render(null);
 
-    private void RenderLoop(IGraphicsDevice? existingDevice)
+    private void Render(IGraphicsDevice? existingDevice)
     {
         try
         {
@@ -517,7 +526,8 @@ internal sealed partial class ClientRenderHost : IDisposable
             if (_referenceFixture is { } adapterFixture)
                 _fixtureAdapterBinding = ReferenceAdapterCheckpoint.PublishAndWait(adapterFixture.AdapterBindingDirectory, graphics, adapterFixture.RuntimeFingerprint, initialTarget.NativeHandle.ToInt64(), () => Volatile.Read(ref _stopping) == 0)?.Evidence;
             // New graphics settings build everything anew except the device.
-            while (RenderMatch(graphics, ref initialTarget, terrain, snapshots, cameraSettings, liveTelemetry, resize: existingDevice is not null)) existingDevice = graphics;
+            _match = new(terrain, snapshots, cameraSettings, liveTelemetry) { Target = initialTarget, Resize = existingDevice is not null };
+            while (RenderLoop(graphics)) _match.Resize = true;
 
             graphics.WaitForIdle();
             if (_referenceFixture is not null && liveTelemetry is not null) liveTelemetry.ValidateFixtureCorrespondence(_fixtureFrames!);
@@ -577,9 +587,15 @@ internal sealed partial class ClientRenderHost : IDisposable
     }
 
     /// <summary>Builds the renderers for the current settings and draws until the match ends or other settings are chosen. True in the second case.</summary>
-    private bool RenderMatch(IGraphicsDevice graphics, ref GraphicsWindowTarget initialTarget, TerrainWorld terrain, PresentationSnapshotBuffer snapshots,
-        RtsCameraSettings cameraSettings, LiveRenderTelemetry? liveTelemetry, bool resize)
+    private bool RenderLoop(IGraphicsDevice graphics)
     {
+        MatchInputs match = _match!;
+        GraphicsWindowTarget initialTarget = match.Target;
+        TerrainWorld terrain = match.Terrain;
+        PresentationSnapshotBuffer snapshots = match.Snapshots;
+        RtsCameraSettings cameraSettings = match.Camera;
+        LiveRenderTelemetry? liveTelemetry = match.LiveTelemetry;
+        bool resize = match.Resize;
         bool first = QualityChanges == 0;
         try
         {
@@ -772,7 +788,7 @@ internal sealed partial class ClientRenderHost : IDisposable
 
                 if (TakeRequestedQuality())
                 {
-                    initialTarget = initialTarget with { Width = surface.Width, Height = surface.Height, Suspended = surface.Suspended };
+                    initialTarget = match.Target = initialTarget with { Width = surface.Width, Height = surface.Height, Suspended = surface.Suspended };
                     rebuild = true;
                     break;
                 }
