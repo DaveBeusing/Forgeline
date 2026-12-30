@@ -19,6 +19,7 @@ public static partial class UnitPresentationCatalog
         yield return Squad(UnitIds.MortarTeam, "mortar_team", RtsUiIcon.UnitMortar, "MORTAR") with { CrewWeapon = CrewWeapon.Mortar };
         yield return Squad(UnitIds.FieldMedic, "field_medic", RtsUiIcon.UnitMedic, "MEDIC");
         yield return Squad(UnitIds.ReconTeam, "recon_team", RtsUiIcon.UnitObserver, "RECON");
+        yield return Squad(UnitIds.MarksmanTeam, "marksman_team", RtsUiIcon.UnitMarksman, "SNIPER");
         yield return Vehicle(UnitIds.ScoutVehicle, "scout_vehicle", new Vector4(0.30f, 0.34f, 0.29f, 1.0f), 120, 340,
             ["weapon_muzzle", "sensor_origin"], turretPivot: new Vector3(0.0f, 0.2f, 0.22f))
             with

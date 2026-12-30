@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Game;
 
@@ -21,6 +22,7 @@ public enum RtsUiIcon : byte
     UnitArtillery,
     UnitAirDefence,
     UnitObserver,
+    UnitMarksman,
     UnitLogistics,
     UnitRepair,
     UnitMachineGun,
@@ -425,6 +427,7 @@ public static class RtsUiIconCatalog
         Add(RtsUiIcon.UnitArtillery, "ui.icon.unit_role.artillery", RtsUiGlyph.Artillery, friendly, "ARTY");
         Add(RtsUiIcon.UnitAirDefence, "ui.icon.unit_role.air_defence", RtsUiGlyph.Artillery, friendly, "FLAK");
         Add(RtsUiIcon.UnitObserver, "ui.icon.unit_role.observer", RtsUiGlyph.Infantry, friendly, "RC");
+        Add(RtsUiIcon.UnitMarksman, "ui.icon.unit_role.marksman", RtsUiGlyph.Infantry, friendly, "MK");
         Add(RtsUiIcon.UnitLogistics, "ui.icon.unit_role.logistics", RtsUiGlyph.Truck, supply, "LOG");
         Add(RtsUiIcon.UnitRepair, "ui.icon.unit_role.repair", RtsUiGlyph.Repair, supply, "ENG");
         Add(RtsUiIcon.UnitMachineGun, "ui.icon.unit_role.machine_gun", RtsUiGlyph.Infantry, friendly, "MG");

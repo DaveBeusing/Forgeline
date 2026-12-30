@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ForgeLine.Combat;
 using ForgeLine.Game;
 using ForgeLine.Navigation;
 using Xunit;

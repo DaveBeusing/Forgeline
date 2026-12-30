@@ -154,6 +154,10 @@ def draw(g, name):
         # Binoculars.
         g.polygon([(16, 13), (28, 13), (30, 36), (8, 36)]); g.polygon([(36, 13), (48, 13), (56, 36), (34, 36)]); g.rect(27, 20, 10, 10)
         g.circle(18, 41, 13); g.circle(46, 41, 13); g.circle(18, 41, 6, EDGE); g.circle(46, 41, 6, EDGE)
+    elif n == "marksman":
+        # Long rifle with a telescope and two legs.
+        g.polygon([(4, 34), (20, 30), (20, 40), (6, 48)]); g.rect(19, 30, 21, 8); g.line([(39, 33), (61, 33)], width=5); g.rect(15, 16, 22, 8); g.rect(36, 13, 7, 14)
+        g.line([(26, 23), (26, 31)], width=4); g.line([(25, 38), (22, 50)], width=6); g.line([(46, 34), (40, 52)], width=4); g.line([(47, 34), (54, 52)], width=4)
     elif n in ("logistics", "truck"):
         g.rect(8, 22, 29, 23); g.polygon([(38, 28), (47, 28), (57, 38), (57, 45), (38, 45)]); g.circle(19, 48, 6); g.circle(47, 48, 6)
     elif n in ("repair", "maintenance"):
@@ -309,6 +313,7 @@ REQUESTS["SetFirePolicy"] = "command.hold"
 REQUESTS.update({"BeginSuppressAreaTargeting":"command.fire_mission","SubmitSuppressArea":"command.fire_mission","UseCover":"command.hold","StayInPlace":"command.hold","LaunchSmoke":"command.retreat","BeginProtectTargeting":"command.hold","SubmitProtect":"command.hold"})
 REQUESTS.update({x:"command.attack_move" for x in ("AdvanceBalanced","AdvanceFast","AdvanceCareful")})
 REQUESTS.update({"SmokeWhenAimedAt":"command.retreat","SmokeOnOrder":"command.hold"})
+REQUESTS.update({x:"command.attack" for x in ("CrewsFirst","SpecialistsFirst","NearestFirst")})
 REQUESTS.update({"BoardVehicles":"command.attack_move","BeginUnloadTargeting":"command.attack_move","SubmitUnload":"command.attack_move"})
 REQUESTS["SetConveyorRouting"] = "command.priority"
 UTILITY = "settings controls audio muted pause play new_game load save save_return exit return_menu credits display general bindings group rotate research next_item primary_setting secondary_setting decrease increase expand collapse scroll_up scroll_down back forward info formation overlay minimap".split()

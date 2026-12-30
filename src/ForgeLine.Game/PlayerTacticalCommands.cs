@@ -32,7 +32,10 @@ public enum PlayerTacticalActionOperation : byte
     SmokeWhenAimedAt = 22,
     SmokeOnOrder = 23,
     AirOnly = 40,
-    HoldForAir = 41
+    HoldForAir = 41,
+    CrewsFirst = 42,
+    SpecialistsFirst = 43,
+    NearestFirst = 44
 }
 
 public enum PlayerTacticalActionFailureReason : byte
@@ -474,6 +477,32 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
             issuer, units, default, default, default, FormationTemplate.Compact, 0, tick,
             intelligence, weapons, artilleryWeapons);
 
+    public static PlayerTacticalActionCommand SetTargetChoice(PlayerId issuer, ReadOnlySpan<EntityId> units,
+        TargetChoice choice, SimulationTick tick, FactionIntelligenceStore intelligence,
+        WeaponCatalog weapons, ArtilleryWeaponCatalog artilleryWeapons) =>
+        new(choice switch
+            {
+                TargetChoice.SpecialistsFirst => PlayerTacticalActionOperation.SpecialistsFirst,
+                TargetChoice.Nearest => PlayerTacticalActionOperation.NearestFirst,
+                _ => PlayerTacticalActionOperation.CrewsFirst
+            },
+            issuer, units, default, default, default, FormationTemplate.Compact, 0, tick,
+            intelligence, weapons, artilleryWeapons);
+
+    private void ExecuteTargetChoice(SimulationContext context, TargetChoice choice)
+    {
+        foreach (EntityId unit in TacticalCommandUtilities.FilterOwnedCombatUnits(context, Issuer, _units, out _))
+        {
+            if (!context.Entities.TryGetComponent(unit, out WeaponState weapon) ||
+                _weapons.GetRequired(weapon.WeaponId).PreferredTargets is not { Count: > 0 }) continue;
+            TacticalCommandUtilities.RemoveIfPresent<TargetChoiceState>(context, unit);
+            if (choice != TargetChoice.CrewsFirst) context.Entities.AddComponent(unit, new TargetChoiceState(choice));
+            AcceptedTargetCount++;
+        }
+        RejectedTargetCount = _units.Length - AcceptedTargetCount;
+        if (AcceptedTargetCount == 0) FailureReason = PlayerTacticalActionFailureReason.NoEligibleUnits;
+    }
+
     private void ExecuteAutomaticSmoke(SimulationContext context)
     {
         foreach (EntityId unit in TacticalCommandUtilities.FilterOwnedCombatUnits(context, Issuer, _units, out _))
@@ -570,6 +599,15 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
             case PlayerTacticalActionOperation.SmokeWhenAimedAt:
             case PlayerTacticalActionOperation.SmokeOnOrder:
                 ExecuteAutomaticSmoke(context);
+                break;
+            case PlayerTacticalActionOperation.CrewsFirst:
+                ExecuteTargetChoice(context, TargetChoice.CrewsFirst);
+                break;
+            case PlayerTacticalActionOperation.SpecialistsFirst:
+                ExecuteTargetChoice(context, TargetChoice.SpecialistsFirst);
+                break;
+            case PlayerTacticalActionOperation.NearestFirst:
+                ExecuteTargetChoice(context, TargetChoice.Nearest);
                 break;
             case PlayerTacticalActionOperation.AdvanceBalanced:
                 ExecuteAdvance(context, AdvanceBehaviour.Balanced);

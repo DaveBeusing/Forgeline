@@ -649,7 +649,9 @@ public sealed class TacticalCombatSystem : ISimulationSystem
             order.PursuitLeashMeters *
             order.PursuitLeashMeters;
 
-        if (leashDistanceSquared > leashSquared)
+        // The leash limits how far a unit drives. Whoever reaches farther with its weapon still fires from where it stands.
+        bool beyondLeash = leashDistanceSquared > leashSquared;
+        if (beyondLeash && !Reaches(context, entity, target, transform.Position, targetTransform.Position))
         {
             ClearWeaponTarget(
                 context,
@@ -773,6 +775,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
             entity);
 
         if (targetAvailable &&
+            !beyondLeash &&
             CanNavigate(context, entity))
         {
             SetMovementAllowed(
@@ -807,6 +810,13 @@ public sealed class TacticalCombatSystem : ISimulationSystem
             targetTransform.Position,
             hasTargetPosition: true,
             movementPaused: true);
+    }
+
+    private bool Reaches(SimulationContext context, EntityId entity, EntityId target, Vector3 from, Vector3 to)
+    {
+        if (!context.Entities.TryGetComponent(entity, out WeaponState weapon)) return false;
+        float range = _weapons.GetRequired(weapon.WeaponId).RangeAgainst(FirePolicyRules.ClassOf(context.Entities, target));
+        return Vector3.DistanceSquared(from, to) <= range * range;
     }
 
     // A house in between hides the target. The unit drives to its last known place until it sees it again.
@@ -1277,7 +1287,9 @@ public sealed class TacticalCombatSystem : ISimulationSystem
             int.MinValue;
         float bestDistanceSquared =
             float.PositiveInfinity;
-        bool bestPreferred = false;
+        int bestRank = 0;
+        TargetChoice choice = weapon.PreferredTargets is null ? default : TargetPreference.ChoiceOf(context.Entities, member);
+        bool nearest = TargetPreference.TakesNearest(weapon, choice);
 
         for (int index = 0;
              index < _candidates.Count;
@@ -1308,13 +1320,13 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                     out int count)
                     ? count
                     : 0;
-            bool preferred = weapon.Prefers(candidate.TargetClass);
-            bool better = preferred != bestPreferred
-                ? preferred
+            int rank = weapon.Prefers(candidate.TargetClass) ? 1 : TargetPreference.RankOf(context.Entities, weapon, choice, candidate.Entity);
+            bool better = rank != bestRank
+                ? rank > bestRank
                 : assignments < bestAssignments ||
                 (assignments == bestAssignments &&
-                 (candidate.Priority > bestPriority ||
-                  (candidate.Priority == bestPriority &&
+                 (!nearest && candidate.Priority > bestPriority ||
+                  ((nearest || candidate.Priority == bestPriority) &&
                    (distanceSquared < bestDistanceSquared ||
                     (distanceSquared == bestDistanceSquared &&
                      (!best.IsValid ||
@@ -1344,7 +1356,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
 
             best =
                 candidate.Entity;
-            bestPreferred = preferred;
+            bestRank = rank;
             bestAssignments =
                 assignments;
             bestPriority =

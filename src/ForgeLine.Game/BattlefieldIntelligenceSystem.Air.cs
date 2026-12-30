@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
 using ForgeLine.Intelligence;
@@ -69,7 +70,8 @@ public sealed partial class BattlefieldIntelligenceSystem
     // Everyone on the ground who can see can also hear. Hills and woods do not stop the sound.
     private void ProcessSounds(SimulationContext context)
     {
-        if (!_airTargets.Exists(static target => target.NoiseRangeMeters > 0.0f)) return;
+        CollectLoudShots(context);
+        if (_loudShots.Count == 0 && !_airTargets.Exists(static target => target.NoiseRangeMeters > 0.0f)) return;
         foreach (EntityId listener in context.Entities.Query<VisualSensorState, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
         {
             VisualSensorState sensor = context.Entities.GetComponent<VisualSensorState>(listener);
@@ -81,6 +83,21 @@ public sealed partial class BattlefieldIntelligenceSystem
                     target.NoiseRangeMeters * target.NoiseRangeMeters) continue;
                 _intelligence.Hear(sensor.Faction, target.Entity, target.Position, context.Tick);
             }
+
+            foreach ((EntityId shooter, FactionId side, LoudShot shot) in _loudShots)
+                if (side != sensor.Faction && VehicleDockPose.HorizontalDistanceSquared(position, shot.From) <= shot.HeardMeters * shot.HeardMeters)
+                    _intelligence.Hear(sensor.Faction, shooter, shot.From, context.Tick, isAir: false);
+        }
+    }
+
+    private void CollectLoudShots(SimulationContext context)
+    {
+        _loudShots.Clear();
+        if (context.Entities.GetComponentCount<LoudShot>() == 0) return;
+        foreach (EntityId shooter in context.Entities.Query<LoudShot, Combatant>(QueryIterationOrder.StableByEntityIndex))
+        {
+            LoudShot shot = context.Entities.GetComponent<LoudShot>(shooter);
+            if (shot.IsNoticed(context.Tick)) _loudShots.Add((shooter, context.Entities.GetComponent<Combatant>(shooter).Faction, shot));
         }
     }
 

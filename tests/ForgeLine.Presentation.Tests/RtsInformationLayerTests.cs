@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Intelligence;
@@ -19,7 +20,7 @@ public sealed class RtsInformationLayerTests
     public void CatalogContainsStableDistinctProductionIconFamilies()
     {
         Assert.Equal(
-            68,
+            69,
             RtsUiIconCatalog.All.Count);
 
         Assert.Equal(
@@ -45,6 +46,7 @@ public sealed class RtsInformationLayerTests
         Assert.Equal(RtsUiIcon.UnitInfantryVehicle, RtsUiIconCatalog.ResolveUnitRole(UnitIds.InfantryFightingVehicle));
         Assert.Equal(RtsUiIcon.UnitMedic, RtsUiIconCatalog.ResolveUnitRole(UnitIds.FieldMedic));
         Assert.Equal(RtsUiIcon.UnitObserver, RtsUiIconCatalog.ResolveUnitRole(UnitIds.ReconTeam));
+        Assert.Equal(RtsUiIcon.UnitMarksman, RtsUiIconCatalog.ResolveUnitRole(UnitIds.MarksmanTeam));
         Assert.Equal(
             RtsUiIcon.UnitAirDefence,
             RtsUiIconCatalog.ResolveUnitRole(

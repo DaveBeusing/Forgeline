@@ -941,6 +941,9 @@ public sealed partial class PlayerActionPanelController
                 26 => PlayerActionRequest.BeginProtectTargeting(tactical.SelectedEntities),
                 27 => PlayerActionRequest.SetFirePolicy(tactical.SelectedEntities, ForgeLine.Combat.FirePolicy.AirOnly),
                 28 => PlayerActionRequest.SetFirePolicy(tactical.SelectedEntities, ForgeLine.Combat.FirePolicy.HoldForAir),
+                29 => PlayerActionRequest.SetTargetChoice(tactical.SelectedEntities, TargetChoice.CrewsFirst),
+                30 => PlayerActionRequest.SetTargetChoice(tactical.SelectedEntities, TargetChoice.SpecialistsFirst),
+                31 => PlayerActionRequest.SetTargetChoice(tactical.SelectedEntities, TargetChoice.Nearest),
                 _ =>
                     default
             };

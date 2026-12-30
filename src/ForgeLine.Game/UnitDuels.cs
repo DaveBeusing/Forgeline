@@ -29,6 +29,9 @@ public sealed record UnitDuelOptions
 public sealed record DuelRow(UnitId First, UnitId Second, DuelPlace Place, int Distance, int FirstCount, int SecondCount,
     int Battles, int FirstWins, int SecondWins, double FirstLeft, double SecondLeft, double Seconds, double FirstAmmunition, double SecondAmmunition);
 
+/// <summary>One battle of <see cref="UnitDuels.Attack"/>. The shares say how much of each group is left.</summary>
+public readonly record struct DuelBattle(double AttackerLeft, double DefenderLeft, double Seconds);
+
 /// <summary>
 /// Lets groups of equal cost fight each other under the normal rules and writes down who wins. Every battle is a match of its own,
 /// so its result depends on nothing but its seed.
@@ -144,6 +147,26 @@ public static class UnitDuels
         return new DuelTable(units, rows, options.Seeds);
     }
 
+    /// <summary>One group attacks another in every battle. For questions about a certain situation, so the groups may cost anything.</summary>
+    public static IReadOnlyList<DuelBattle> Attack(MatchComposition composition, UnitId attacker, int attackers, UnitId defender, int defenders,
+        DuelPlace place, int distance, int seeds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(composition);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(attackers);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(defenders);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(distance);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(seeds);
+        UnitDefinitionCatalog catalog = composition.Content.Units;
+        Arena arena = Arena.Find(composition);
+        var battles = new DuelBattle[seeds];
+        Parallel.For(0, seeds, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount, CancellationToken = cancellationToken }, seed =>
+        {
+            Outcome outcome = Fight(arena, place, distance, seed, catalog[attacker], attackers, catalog[defender], defenders, cancellationToken);
+            battles[seed] = new(outcome.Left, outcome.OtherLeft, outcome.Seconds);
+        });
+        return battles;
+    }
+
     private readonly record struct Outcome(double Left, double OtherLeft, double Seconds, double Ammunition, double OtherAmmunition)
     {
         /// <summary>1 when the first side won, -1 when the other one did, 0 for a draw.</summary>
@@ -217,6 +240,8 @@ public static class UnitDuels
                 Vector2 spot = place + across * ((i % columns - (columns - 1) / 2f) * SpacingMeters) - ahead * (i / columns * SpacingMeters);
                 EntityId id = Units[i] = match.UnitFactory.Create(unit, Free(spot, unit), owner);
                 entities.SetComponent(id, entities.GetComponent<WorldTransform>(id) with { Rotation = heading });
+                // Crews set up in the direction in which they stand.
+                entities.SetComponent(id, entities.GetComponent<GroundMovementState>(id) with { HeadingRadians = MathF.Atan2(ahead.X, ahead.Y) });
                 // Some units hold their fire until someone orders them to shoot. Here everybody fights.
                 if (entities.HasComponent<FirePolicyState>(id)) entities.SetComponent(id, new FirePolicyState(FirePolicy.FireAtWill));
                 // Nobody leaves the battle to fetch supplies.

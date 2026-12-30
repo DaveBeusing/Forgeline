@@ -83,7 +83,7 @@ internal static class HoverTooltipResolver
                     string fire = snapshot.FireStatus is { Armed: > 0 } ? FireObstacleText.Get(new(FireObstacle.NotIdentified)) : "";
                     return contact.IsAir
                         ? new("AIR CONTACT", contact.IsHeard ? "HEARD / POSITION ROUGH" : "DETECTED", "IDENTITY UNAVAILABLE", "", FireStatus: fire, WrapDetails: true)
-                        : new("UNKNOWN CONTACT", "DETECTED", "IDENTITY UNAVAILABLE", "", FireStatus: fire, WrapDetails: true);
+                        : new("UNKNOWN CONTACT", contact.IsHeard ? "SHOT HEARD / POSITION ROUGH" : "DETECTED", "IDENTITY UNAVAILABLE", "", FireStatus: fire, WrapDetails: true);
                 }
             }
             return null;

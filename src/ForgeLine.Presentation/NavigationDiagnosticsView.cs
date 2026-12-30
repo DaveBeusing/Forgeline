@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Navigation;

@@ -354,6 +354,19 @@ def camouflage_cape(detail):
     return mesh
 
 
+def camouflage_hood(detail):
+    """Hood of the same ragged cloth, open at the face. A patch on top has the colour of the team."""
+    sides = (16, 9, 6)[detail]; rows = [(1.50, .150, .140, -.040), (1.58, .128, .140, -.034), (1.69, .130, .150, -.026), (1.775, .100, .118, -.022), (1.815, .045, .055, -.022)]
+    back = (math.pi * -.78, math.pi * .78)
+    mesh = loft([ring(y, x, z, c) for y, x, z, c in (rows if detail < 2 else (rows[0], rows[2], rows[4]))], sides, 'pack', HEAD, closed=False, arc=back)
+    mesh.join(loft([ring(1.795, .078, .092, -.022), ring(1.824, .040, .050, -.022)], sides, 'team', HEAD, caps=(False, True)))
+    for index in range((14, 5, 0)[detail]):
+        angle = -2.1 + 4.2 * ((index * .618) % 1); height = 1.54 + .22 * ((index * .381 + .1) % 1)
+        x, z = math.sin(angle) * .135, -.03 - math.cos(angle) * .148
+        mesh.join(block((x, height, z), (.04 + .015 * (index % 3), .12 + .03 * (index % 3), .012), ('roll', 'pouch', 'pack')[index % 3], HEAD, 0, turn(Y, -angle) @ turn(X, .15) @ turn(Z, .5 * ((index * .73) % 1) - .25)))
+    return mesh
+
+
 def goggles(detail, raised):
     if detail == 2: return Mesh()
     y, z, tilt = (1.705, .135, -.35) if raised else (1.637, .096, 0)
@@ -409,7 +422,7 @@ def pouches(detail, kind):
         mesh.join(pouch((.085, 1.15, .188), (.13, .14, .075), SPINE, 0, detail), pouch((-.085, 1.15, .188), (.13, .14, .075), SPINE, 0, detail))
     else:
         for x in (-.092, 0, .092): mesh.join(pouch((x, 1.155, .18), (.078, .135, .042), SPINE, 0, detail))
-        if not detail and kind in ('leader', 'observer', 'signaller'): mesh.join(block((-.07, 1.315, .176), (.07, .08, .03), 'polymer', SPINE, .008), block((.07, 1.31, .172), (.10, .09, .02), 'lens', SPINE, .006))
+        if not detail and kind in ('leader', 'observer', 'signaller', 'spotter'): mesh.join(block((-.07, 1.315, .176), (.07, .08, .03), 'polymer', SPINE, .008), block((.07, 1.31, .172), (.10, .09, .02), 'lens', SPINE, .006))
     if detail: return mesh.join(pouch((.185, 1.0, .02), (.07, .12, .12), PELVIS, 0, detail), pouch((-.185, 1.0, .02), (.07, .12, .12), PELVIS, 0, detail))
     mesh.join(pouch((.178, 1.0, .045), (.085, .12, .055), PELVIS, 1.35, 0), pouch((.165, 1.0, -.06), (.08, .10, .06), PELVIS, 2.0, 0),
               pouch((-.165, 1.0, -.06), (.08, .10, .06), PELVIS, -2.0, 0))
@@ -446,7 +459,7 @@ def cross(centre, arm, across, up, joints, detail):
 
 
 def backpack(detail, kind):
-    if kind == 'observer':
+    if kind in ('observer', 'marksman'):
         # Under the cape there is room for a flat pouch only.
         return camouflage_cape(detail)
     if kind == 'signaller':
@@ -457,6 +470,13 @@ def backpack(detail, kind):
         if not detail:
             mesh.join(block((0, 1.30, -.302), (.20, .08, .012), 'steel', SPINE), *(tube((x, 1.30, -.305), (x, 1.30, -.325), .014, 8, 'metal', SPINE) for x in (-.06, 0, .06)),
                       tube((-.13, 1.02, -.27), (-.13, 1.40, -.27), .010, 6, 'paint', SPINE), pouch((.175, 1.16, -.21), (.055, .2, .11), SPINE))
+        return mesh
+    if kind == 'spotter':
+        # A telescope on three legs, folded across the back above a low pack.
+        mesh = block((0, 1.14, -.205), (.28, .24, .12), 'pack', SPINE, .03 if not detail else 0)
+        mesh.join(tube((-.20, 1.30, -.25), (.10, 1.44, -.25), .040, (10, 6, 4)[detail], 'polymer', SPINE), tube((.10, 1.44, -.25), (.20, 1.487, -.25), .054, (10, 6, 4)[detail], 'polymer', SPINE))
+        if detail < 2: mesh.join(*(tube((-.12, 1.32 + d, -.31), (.26, 1.02 + d, -.29), .010, (5, 3)[detail], 'metal', SPINE) for d in (0, .035, .07)))
+        if not detail: mesh.join(tube((.201, 1.4875, -.25), (.204, 1.489, -.25), .044, 10, 'lens', SPINE), pouch((.15, 1.10, -.20), (.05, .16, .10), SPINE))
         return mesh
     if kind == 'medic':
         # A tall pack that opens at the back. The cross is on top too, because the squad is seen from above.
@@ -538,6 +558,22 @@ def scoped_carbine(detail):
     mesh.join(tube((0, .068, .40), (0, .068, .60), .024, sides, 'polymer', w), tube((0, .165, -.09), (0, .165, .17), .021, sides, 'polymer', w), tube((0, .165, .16), (0, .165, .25), .031, sides, 'polymer', w))
     if detail < 2: mesh.join(*(block((0, .125, z), (.026, .05, .03), 'metal', w) for z in (-.02, .10)))
     if not detail: mesh.join(block((0, .165, .2505), (.042, .042, .002), 'lens', w), *(block((0, .068, z), (.056, .054, .035), cell, w, .006, turn(Z, z * 9)) for z, cell in ((.30, 'roll'), (.44, 'pouch'), (.53, 'roll'))))
+    return mesh
+
+
+def marksman_rifle(detail):
+    """Long rifle with a heavy barrel, a muzzle brake, a large telescope and a folded bipod."""
+    w = WEAPON; mesh = Mesh(); bevel = .006 if not detail else 0; sides = (9, 5, 4)[detail]
+    mesh.join(block((0, .045, .06), (.048, .066, .34), 'metal', w, bevel), block((0, .040, .30), (.050, .050, .22), 'polymer', w, bevel), block((0, .035, -.235), (.042, .125, .15), 'polymer', w, bevel * 1.5),
+              block((0, .050, -.13), (.032, .045, .12), 'polymer', w, bevel), tube((0, .066, .38), (0, .066, .86), .0145, sides, 'metal', w), tube((0, .066, .85), (0, .066, .94), .024, sides, 'metal', w),
+              tube((0, .165, -.10), (0, .165, .20 if detail < 2 else .30), .023 if detail < 2 else .030, sides, 'polymer', w), block((0, -.045, -.012), (.034, .105, .046), 'polymer', w, bevel, turn(X, .3)))
+    if detail < 2:
+        mesh.join(tube((0, .165, .19), (0, .165, .30), .034, sides, 'polymer', w))
+        mesh.join(block((0, -.03, .11), (.030, .10, .085), 'metal', w, bevel), *(block((0, .115, z), (.028, .06, .03), 'metal', w) for z in (-.01, .13)),
+                  *(tube((.022 * s, .035, .42), (.036 * s, .018, .20), .008, (6, 3)[detail], 'metal', w) for s in (-1, 1)))
+    if not detail:
+        mesh.join(block((0, .165, .3005), (.046, .046, .002), 'lens', w), block((0, .100, -.235), (.034, .022, .11), 'pouch', w, .006), block((.036, .062, -.03), (.05, .014, .014), 'steel', w), block((0, .20, .05), (.022, .03, .022), 'metal', w),
+                  *(block((0, .066, z), (.044, .046, .04), cell, w, .006, turn(Z, z * 9)) for z, cell in ((.46, 'roll'), (.58, 'pouch'), (.71, 'roll'))))
     return mesh
 
 
@@ -627,10 +663,11 @@ def medical_case(detail, w=WEAPON):
 
 
 WEAPONS = dict(rifle=rifle, carbine=carbine, machine_gun=machine_gun, launcher=launcher, mortar=mortar, missile_launcher=missile_launcher, medical_case=medical_case,
-               scoped_carbine=scoped_carbine)
+               scoped_carbine=scoped_carbine, marksman_rifle=marksman_rifle)
 # Grip of the left hand and the end of the barrel, in the frame of the weapon.
 GRIPS = dict(rifle=((0, .012, .255), (0, .068, .52)), carbine=((0, .012, .235), (0, .068, .40)), machine_gun=((0, .01, .30), (0, .072, .76)), launcher=((0, -.09, .22), (0, 0, .53)),
-             missile_launcher=((0, -.105, .22), (0, 0, .66)), medical_case=((0, -.035, .07), (0, 0, .18)), scoped_carbine=((0, .012, .235), (0, .068, .60)))
+             missile_launcher=((0, -.105, .22), (0, 0, .66)), medical_case=((0, -.035, .07), (0, 0, .18)), scoped_carbine=((0, .012, .235), (0, .068, .60)),
+             marksman_rifle=((0, .012, .275), (0, .066, .94)))
 # The figures of each squad: role, weapon.
 SQUADS = dict(rifle_squad=(('leader', 'carbine'), ('gunner', 'machine_gun'), ('rifleman', 'rifle'), ('launcher', 'rifle')),
               combat_engineer=(('leader', 'carbine'), ('engineer', 'carbine'), ('engineer', 'rifle'), ('engineer', 'carbine')),
@@ -639,13 +676,14 @@ SQUADS = dict(rifle_squad=(('leader', 'carbine'), ('gunner', 'machine_gun'), ('r
               mortar_team=(('mortar_gunner', 'carbine'), ('mortar_loader', 'carbine'), ('leader', 'carbine')),
               # The second figure is the soldier whom the medic pulls away and treats.
               field_medic=(('medic', 'medical_case'), ('wounded', 'rifle')),
-              recon_team=(('observer', 'scoped_carbine'), ('signaller', 'carbine')))
+              recon_team=(('observer', 'scoped_carbine'), ('signaller', 'carbine')),
+              marksman_team=(('marksman', 'marksman_rifle'), ('spotter', 'carbine')))
 
 
 def figure(role, weapon, detail, engineers=False):
     """One soldier with the equipment of a role. The weapon stays in its own frame; the pose puts it into the hands."""
     engineer = engineers or role == 'engineer'
-    head = field_hat(detail) if role in ('observer', 'signaller') else helmet(detail).join(goggles(detail, not engineer))
+    head = field_hat(detail) if role in ('observer', 'signaller') else camouflage_hood(detail) if role == 'marksman' else helmet(detail).join(goggles(detail, not engineer))
     parts = dict(body=body(detail), helmet=head, vest=vest(detail), team=team_marks(detail),
                  pouches=pouches(detail, role), backpack=backpack(detail, 'engineer' if engineer and role != 'leader' else role), weapon=WEAPONS[weapon](detail))
     return parts
