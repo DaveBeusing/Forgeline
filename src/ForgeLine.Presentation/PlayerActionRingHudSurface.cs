@@ -103,7 +103,7 @@ internal sealed partial class PlayerActionRingHudRenderer : IDisposable
         ThrowIfDisposed();
         _text.Begin();
         ArgumentNullException.ThrowIfNull(graphics);
-        if (graphics.Width > 0 && graphics.Height > 0) _skin.Begin(graphics);
+        if (graphics.Width > 0 && graphics.Height > 0) _skin.Begin(graphics, layout.Scale);
         ArgumentNullException.ThrowIfNull(snapshot);
 
         if (graphics.Width <= 0 ||

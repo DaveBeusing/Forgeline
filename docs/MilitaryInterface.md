@@ -88,7 +88,7 @@ A soft key belongs to an edge. A short tick on that side shows it: left in the p
 | Ready | none on keys, green disc in lists | raised |
 | Active | triangle | inverted |
 | Waiting | yellow clock | raised |
-| Blocked | barred ring | hatched, with the reason in the tooltip |
+| Blocked | barred ring | darkened, hatched where the size of the key is fixed, with the reason in the tooltip |
 | Failed | red cross | raised |
 
 Pointer contact lightens the frame, keyboard focus adds a light frame of 2 pixels.
