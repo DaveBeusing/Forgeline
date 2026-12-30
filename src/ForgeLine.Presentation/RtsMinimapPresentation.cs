@@ -54,6 +54,9 @@ public readonly record struct RtsMinimapSymbol(
 {
     /// <summary>Lines of trenches and walls stay readable as small marks instead of a row of building icons.</summary>
     public bool IsFieldWork { get; init; }
+
+    /// <summary>An own observer points at this enemy.</summary>
+    public bool IsMarked { get; init; }
 }
 
 public sealed class RtsMinimapModel
@@ -295,6 +298,12 @@ public static class RtsMinimapModelBuilder
                         true,
                         false));
             }
+        }
+
+        foreach (TargetMarkView mark in snapshot.Marks.Targets)
+        {
+            int index = symbols.FindIndex(symbol => symbol.Entity == mark.Target);
+            if (index >= 0) symbols[index] = symbols[index] with { IsMarked = true };
         }
 
         FactionIntelligenceSnapshot? intelligence =

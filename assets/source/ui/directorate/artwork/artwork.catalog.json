@@ -20332,6 +20332,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.observer.p16",
+      "logicalRole": "unit_role.observer",
+      "file": "unit_role/observer_16.png",
+      "editableSource": "unit_role/observer.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "f1c08d1b5863297ed80648efca4b083678c689d368325bbc250bf72ff5f37f1f",
+      "editableSha256": "0e3437443b33435dffa05e0fe3ffa6d722eac4b3169f078a1c176038677a4f02",
+      "visibleBounds": [
+        1,
+        3,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p24",
+      "logicalRole": "unit_role.observer",
+      "file": "unit_role/observer_24.png",
+      "editableSource": "unit_role/observer.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "3a85c14224b655e8906dafb9b0da46a739733274117a933ea801e13027b1709d",
+      "editableSha256": "0e3437443b33435dffa05e0fe3ffa6d722eac4b3169f078a1c176038677a4f02",
+      "visibleBounds": [
+        1,
+        4,
+        23,
+        22
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p32",
+      "logicalRole": "unit_role.observer",
+      "file": "unit_role/observer_32.png",
+      "editableSource": "unit_role/observer.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "63c1ab4320257b51cf62b11f22e0920aa9f76e46cf04e682be81b104a9d91f56",
+      "editableSha256": "0e3437443b33435dffa05e0fe3ffa6d722eac4b3169f078a1c176038677a4f02",
+      "visibleBounds": [
+        1,
+        6,
+        31,
+        31
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p48",
+      "logicalRole": "unit_role.observer",
+      "file": "unit_role/observer_48.png",
+      "editableSource": "unit_role/observer.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "df34a28d5ba7033cabfc53faf86eb451bee8a06f925431381b845e1a1866d122",
+      "editableSha256": "0e3437443b33435dffa05e0fe3ffa6d722eac4b3169f078a1c176038677a4f02",
+      "visibleBounds": [
+        1,
+        9,
+        47,
+        45
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p64",
+      "logicalRole": "unit_role.observer",
+      "file": "unit_role/observer_64.png",
+      "editableSource": "unit_role/observer.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "e01f630fe79df12c8a8caf1cef8d1cefd4cc130cf555dfc0d84fca9d6d5e97d9",
+      "editableSha256": "0e3437443b33435dffa05e0fe3ffa6d722eac4b3169f078a1c176038677a4f02",
+      "visibleBounds": [
+        1,
+        12,
+        63,
+        59
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p16",
       "logicalRole": "unit_role.reconnaissance",
       "file": "unit_role/reconnaissance_16.png",
@@ -31460,6 +31645,13 @@
     },
     {
       "domain": "RtsUiIcon",
+      "member": "UnitObserver",
+      "role": "unit_role.observer",
+      "legacyAssetId": "ui.icon.unit_role.observer",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
       "member": "BuildingCommand",
       "role": "building_role.command",
       "legacyAssetId": "ui.icon.building_role.command",
@@ -33239,6 +33431,11 @@
     {
       "domain": "UnitId",
       "member": "20",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "21",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {

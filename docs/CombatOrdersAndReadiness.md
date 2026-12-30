@@ -27,6 +27,7 @@
   - [Machine Gun Team](#machine-gun-team)
   - [Anti-Tank Team](#anti-tank-team)
   - [Mortar Team](#mortar-team)
+  - [Recon Team](#recon-team)
   - [Infantry Fighting Vehicle](#infantry-fighting-vehicle)
   - [Smoke](#smoke)
   - [Treatment and New Soldiers](#treatment-and-new-soldiers)
@@ -521,6 +522,27 @@ Order it like [artillery](ArtilleryAndIndirectFire.md): select the team, choose 
 **Against a trench:** the bombs pin a squad in a trench within three rounds, but 85% of their damage stays outside. In 50 shellings with all 24 rounds and fixed seeds the mortar never destroyed the squad, which kept 36% of its health on average. In the open nobody survived. To take the trench, send a rifle squad while the bombs fall. `MortarTeamTests` plays all of them.
 
 The team cannot defend itself, cannot fire at a place that its side has never seen, and cannot enter a house. The computer opponents do not build it yet.
+
+### Recon Team
+
+Two soldiers with 50 health find the enemy without being seen and point out targets for the guns. The Barracks train them without research for 22 Steel, 24 Electronics, 5 Fuel and 27 Ammunition.
+
+![A recon team in its observation post, with its far sector and a marked enemy](evidence/recon-team/post.jpg)
+
+| | Value |
+| --- | --- |
+| Sight | 220 m all around |
+| Observation post | 360 m within a sector of 120°, after 4 seconds without movement |
+| Hidden | Enemies detect the team only from half their range, 3 seconds after it last moved or fired. A rifle squad sees it from 75 m instead of 150 m |
+| Mark | Own mortars and artillery scatter half as much within 40 m of the marked enemy |
+| Weapon | Two carbines, 100 m. The team starts with `RETURN FIRE`, so that it does not give itself away |
+
+- **Observe:** move the team to its place and drag the order to choose the direction. While it is selected, the sector and the time that is left show on the ground. The team loses the far view as soon as it moves or turns.
+- **Mark:** the team always marks one enemy that it sees itself. What own guns fire at comes first, then what is worth most. Two teams mark two enemies. An orange cross-hair shows the mark on the ground and on the minimap.
+- The mark ends in the tick in which the team loses sight of the enemy, even when others still see it. The enemy never learns about it.
+- Woods that block the view still hide everybody beyond 32 m. Nets and standing still do not add up.
+
+The computer opponents do not build it yet.
 
 ### Infantry Fighting Vehicle
 

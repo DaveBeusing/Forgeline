@@ -613,6 +613,16 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 EmitAirMark(new(x, y - symbolSize * .5f - scale), symbolSize, MathF.Max(1, scale), airColor, width, height);
             }
 
+            if (symbol.IsMarked)
+            {
+                // The same cross-hair as on the ground.
+                float thick = MathF.Max(1, 1.5f * scale), part = 4 * scale, gap = symbolSize * .5f + scale;
+                EmitQuad(x - gap - part, y - thick * .5f, part, thick, TargetMarkSnapshot.Color, width, height);
+                EmitQuad(x + gap, y - thick * .5f, part, thick, TargetMarkSnapshot.Color, width, height);
+                EmitQuad(x - thick * .5f, y - gap - part, thick, part, TargetMarkSnapshot.Color, width, height);
+                EmitQuad(x - thick * .5f, y + gap, thick, part, TargetMarkSnapshot.Color, width, height);
+            }
+
             if (symbol.Kind ==
                     RtsMinimapSymbolKind.SelectedGroup &&
                 symbol.IsActiveGroup)

@@ -113,7 +113,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
                 if (state == ".wreck") Assert.True(mesh.Vertices.Max(v => v.Y) < tankLods[1].Vertices.Max(v => v.Y));
             }
 
-            foreach (string family in new[] { "rifle_squad", "combat_engineer", "machine_gun_team", "anti_tank_team", "mortar_team", "field_medic" })
+            foreach (string family in new[] { "rifle_squad", "combat_engineer", "machine_gun_team", "anti_tank_team", "mortar_team", "field_medic", "recon_team" })
             {
                 string id = "unit.directorate." + family;
                 var primary = catalog.Get(AssetId.Parse(id));
@@ -122,7 +122,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
                 Assert.Equal("skin.directorate." + family, primary.SkinReference);
                 var skinRecord = catalog.Get(AssetId.Parse(primary.SkinReference!));
                 var skin = RuntimeSkinData.FromPayload(catalog.Read(AssetId.Parse(skinRecord.Id)).Payload);
-                int joints = family switch { "rifle_squad" => 69, "combat_engineer" => 68, "machine_gun_team" => 51, "mortar_team" => 52, "field_medic" => 34, _ => 35 };
+                int joints = family switch { "rifle_squad" => 69, "combat_engineer" => 68, "machine_gun_team" => 51, "mortar_team" => 52, "field_medic" or "recon_team" => 34, _ => 35 };
                 Assert.Equal(joints, skin.Joints.Count); Assert.Equal(38, skinRecord.AnimationReferences.Count);
                 // Every detail level moves with the same clips.
                 foreach (string suffix in InfantryLodSuffixes)

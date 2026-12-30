@@ -94,6 +94,7 @@ Unit-production facilities expose real input inventories and register as logisti
 | Machine Gun Team | Barracks | 32 Steel, 8 Electronics, 5 Fuel, 120 Ammunition | 115 | [sets up](CombatOrdersAndReadiness.md#machine-gun-team), then suppresses infantry in one direction |
 | Anti-Tank Team | Barracks, after Mechanized Systems | 40 Steel, 24 Electronics, 5 Fuel, 40 Ammunition | 130 | [guided missiles](CombatOrdersAndReadiness.md#anti-tank-team) against vehicles, useless against infantry |
 | Mortar Team | Barracks, after Field Engineering | 38 Steel, 14 Electronics, 5 Fuel, 48 Ammunition | 130 | [indirect fire](CombatOrdersAndReadiness.md#mortar-team) on infantry behind cover, over houses and hills |
+| Recon Team | Barracks | 22 Steel, 24 Electronics, 5 Fuel, 27 Ammunition | 110 | [hides, sees far ahead and marks targets](CombatOrdersAndReadiness.md#recon-team) for the guns |
 | Field Medic | Barracks, after Field Engineering | 10 Steel, 12 Electronics, 5 Fuel | 80 | unarmed; [treats squads](CombatOrdersAndReadiness.md#treatment-and-new-soldiers) at the front |
 | Scout Vehicle | Vehicle Factory | 70 Steel, 24 Electronics, 60 Fuel, 40 Ammunition | 120 | fast reconnaissance, autocannon, visual/radar sensing |
 | Infantry Fighting Vehicle | Vehicle Factory, after Mechanized Systems | 154 Steel, 46 Electronics, 90 Fuel, 90 Ammunition | 180 | [carries two squads](CombatOrdersAndReadiness.md#infantry-fighting-vehicle), supports them with an autocannon and has material for one new squad on board |
