@@ -20,7 +20,9 @@ public enum MissileLoss : byte
     ShooterGone = 5,
     TargetGone = 6,
     /// <summary>It flew through the signal of a jammer.</summary>
-    Jammed = 7
+    Jammed = 7,
+    /// <summary>It followed the flares of an aircraft.</summary>
+    Flares = 8
 }
 
 /// <summary>A missile in flight that its shooter steers.</summary>
@@ -48,6 +50,7 @@ internal static class MissileGuidance
         EntityRegistry entities = context.Entities;
         MissileLoss loss = Loss(entities, state.Source, missile.Target, lineOfFire, smoke, out Vector3 aim);
         if (loss == MissileLoss.None && entities.HasComponent<Jammed>(projectile) && Jammer.Deflects(projectile, missile.Target)) loss = MissileLoss.Jammed;
+        if (loss == MissileLoss.None && FlareLauncher.Deceives(entities, missile.Target, position, context.Tick)) loss = MissileLoss.Flares;
         Vector3 way = aim - position;
         float speed = state.Velocity.Length();
         if (loss == MissileLoss.None)

@@ -29,6 +29,7 @@ public static class DirectorateContent
         public static readonly WeaponId VehicleMissile = new(20_026);
         public static readonly WeaponId LightCannon = new(20_027);
         public static readonly WeaponId AttackDrone = new(20_060);
+        public static readonly WeaponId DoorGuns = new(20_061);
         public static readonly WeaponId MobileArtillery = new(21_001);
         public static readonly WeaponId Mortar = new(21_002);
         public static readonly WeaponId HandGrenade = new(21_020);
@@ -49,6 +50,7 @@ public static class DirectorateContent
         public static readonly ArmorProfileId ArmouredCarrier = new(20_021);
         public static readonly ArmorProfileId LightTank = new(20_022);
         public static readonly ArmorProfileId Drone = new(20_040);
+        public static readonly ArmorProfileId TransportHelicopter = new(20_041);
     }
 
     public static FactionContentDefinition CreateFactionDefinition() =>
@@ -110,6 +112,7 @@ public static class DirectorateContent
                 new(UnitIds.DroneTeam, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.AttackDrone, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.JammingVehicle, ContentAvailabilityTier.MechanizedWarfare),
+                new(UnitIds.TransportHelicopter, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.LightTank, ContentAvailabilityTier.IndustrialFoundation)
             ]
         };
@@ -144,6 +147,7 @@ public static class DirectorateContent
             CreateDroneTeam(),
             CreateAttackDrone(),
             CreateJammingVehicle(),
+            CreateTransportHelicopter(),
             CreateLightTank()
         ]);
 
@@ -228,6 +232,24 @@ public static class DirectorateContent
                         TargetClassMask.LightVehicle,
                         penetration: 22.0),
                 suppression: new WeaponSuppression(perShot: 0.1, radiusMeters: 9.0f)));
+
+        catalog.Add(
+            // Two machine guns, one in each door.
+            new WeaponDefinition(
+                WeaponIds.DoorGuns,
+                rangeMeters: 170.0f,
+                fireIntervalTicks: 2,
+                ammunitionPerShot: 0.25,
+                new DamagePayload(4.5),
+                WeaponDeliveryModel.Hitscan,
+                magazineSize: 40,
+                reloadTicks: 60,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry |
+                        TargetClassMask.LightVehicle,
+                        penetration: 22.0),
+                suppression: new WeaponSuppression(perShot: 0.08, radiusMeters: 9.0f)));
 
         catalog.Add(
             new WeaponDefinition(
@@ -620,6 +642,13 @@ public static class DirectorateContent
                 side: 2.0,
                 rear: 2.0,
                 top: 2.0));
+        catalog.Add(
+            new ArmorProfileDefinition(
+                ArmorIds.TransportHelicopter,
+                front: 12.0,
+                side: 12.0,
+                rear: 10.0,
+                top: 8.0));
 
         return catalog;
     }
@@ -1205,6 +1234,68 @@ public static class DirectorateContent
             ArmorProfileId = ArmorIds.Drone,
             VisualSensorRangeMeters = 120.0f,
             TargetPriority = 55
+        };
+
+    private static UnitDefinition CreateTransportHelicopter() =>
+        new()
+        {
+            Id = UnitIds.TransportHelicopter,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.RotorFlight,
+            Faction = FactionId,
+            Key = "directorate.unit.transport_helicopter",
+            DisplayName = "Transport Helicopter",
+            RequiredProductionCapability = UnitProductionCapability.Air,
+            ProductionTicks = 280,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 220.0),
+                new UnitResourceCost(ResourceIds.Electronics, 135.0),
+                new UnitResourceCost(ResourceIds.Fuel, 160.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 50.0)
+            ],
+            MovementClass = NavigationMovementClass.Tracked,
+            // It never moves on the ground. The size still counts for clicks and hits.
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 1.0f,
+                    acceleration: 1.0f,
+                    deceleration: 1.0f,
+                    turnRateRadiansPerSecond: MathF.PI,
+                    radius: 3.0f,
+                    stopRadius: 1.0f,
+                    separationRadius: 7.0f,
+                    obstacleLookAhead: 4.0f,
+                    maximumSlopeDegrees: 20.0f,
+                    heightOffset: 2.4f),
+            Flight =
+                new AirMovement(
+                    maximumSpeed: 32.0f,
+                    minimumSpeed: 0.0f,
+                    acceleration: 7.0f,
+                    turnRateRadiansPerSecond: 1.4f,
+                    climbRate: 12.0f,
+                    radius: 6.0f,
+                    separationMeters: 20.0f,
+                    lowHeightMeters: 45.0f,
+                    highHeightMeters: 110.0f,
+                    fuelPerSecond: 0.5)
+                { NoiseRangeMeters = 420.0f },
+            VisualScale = new Vector3(14.6f, 4.8f, 17.0f),
+            VisualId = 244,
+            Roles = UnitRole.Helicopter,
+            TargetClass = TargetClass.Helicopter,
+            MaximumHealth = 300.0,
+            ArmorProfileId = ArmorIds.TransportHelicopter,
+            WeaponId = WeaponIds.DoorGuns,
+            PassengerCapacity = 4,
+            Flares = 6,
+            VisualSensorRangeMeters = 200.0f,
+            FuelCapacity = 220.0,
+            AmmunitionCapacity = 90.0,
+            FuelConsumptionPerMeter = 0.0,
+            InitialFuelFraction = 0.5,
+            InitialAmmunitionFraction = 0.5,
+            TargetPriority = 80
         };
 
     private static UnitDefinition CreateJammingVehicle() =>

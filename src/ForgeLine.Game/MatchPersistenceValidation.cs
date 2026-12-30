@@ -84,6 +84,8 @@ internal static class MatchPersistenceValidation
             }
             if (command.Kind == ReplayCommandKind.FlightHeight)
                 Require(command.Entities.Length > 0 && command.IntValue is >= 0 and <= (int)FlightHeight.High, "Invalid flight height command.");
+            if (command.Kind == ReplayCommandKind.LiftRisk)
+                Require(command.Entities.Length > 0 && command.IntValue is 0 or 1, "Invalid command for transport helicopters.");
             if (command.Kind == ReplayCommandKind.SwitchJammer)
                 Require(command.Entities.Length > 0 && command.IntValue is 0 or 1, "Invalid jammer command.");
             if (command.Kind == ReplayCommandKind.QueuedOrders)

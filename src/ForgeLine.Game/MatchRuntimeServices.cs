@@ -118,6 +118,7 @@ public sealed class MatchRuntimeServices
 
     public SolidObstacleSet Obstacles { get; internal set; } = null!;
 
+    public LiftPlaces LiftPlaces { get; internal set; } = null!;
     public DerivedCoverSystem DerivedCover { get; internal set; } = null!;
 
     public GarrisonSystem Garrisons { get; internal set; } = null!;

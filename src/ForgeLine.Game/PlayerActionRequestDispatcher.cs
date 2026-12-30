@@ -22,7 +22,7 @@ public static class PlayerActionRequestDispatcher
                 QueuedOrderEdit.Append, false, observedTick, request.TacticalFormation);
             return true;
         }
-        if (request.Kind is PlayerActionRequestKind.BoardVehicles or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitHunt or PlayerActionRequestKind.ReinforceSquads)
+        if (request.Kind is PlayerActionRequestKind.BoardVehicles or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitLift or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitHunt or PlayerActionRequestKind.ReinforceSquads)
         {
             var shape = new MoveShape
             {
@@ -30,6 +30,7 @@ public static class PlayerActionRequestDispatcher
                 Hunt = request.Kind == PlayerActionRequestKind.SubmitHunt,
                 Transport = request.Kind is PlayerActionRequestKind.ReinforceSquads or PlayerActionRequestKind.SubmitHunt ? TransportOrder.None
                     : request.Kind == PlayerActionRequestKind.BoardVehicles ? TransportOrder.Board
+                    : request.Kind == PlayerActionRequestKind.SubmitLift ? AirLiftRules.OrderOf(request.Lift)
                     : request.Kind == PlayerActionRequestKind.SubmitBring ? TransportOrder.BringTo
                     : request.Smoke ? TransportOrder.UnloadUnderSmoke : TransportOrder.Unload
             };
@@ -239,6 +240,10 @@ public static class PlayerActionRequestDispatcher
 
             case PlayerActionRequestKind.SwitchJammer:
                 receipt = gateway.SubmitJammer(player, request.TacticalEntities ?? [], request.JammerOn, observedTick);
+                return true;
+
+            case PlayerActionRequestKind.SetLiftRisk:
+                receipt = gateway.SubmitLiftRisk(player, request.TacticalEntities ?? [], request.PressesOn, observedTick);
                 return true;
 
             case PlayerActionRequestKind.SetFirePolicy:

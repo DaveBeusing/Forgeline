@@ -300,6 +300,7 @@ public sealed class UnitFactory
                     definition.ArmorProfileId));
         }
 
+        if (definition.Flares > 0) _entities.AddComponent(entity, new FlareLauncher(definition.Flares, definition.Flares, default));
         if (definition.SmokeCharges > 0)
             _entities.AddComponent(entity, new SmokeLauncher(definition.SmokeCharges, definition.SmokeCharges, default));
 
@@ -342,6 +343,7 @@ public sealed class UnitFactory
         AttachCombatPresence(_entities, entity, definition, ownerFaction);
         if (definition.PassengerCapacity > 0)
             _entities.AddComponent(entity, new TroopCarrier(definition.PassengerCapacity, false, default, default, definition.PassengerFire, definition.SideDoors));
+        if (definition.IsHelicopter && definition.PassengerCapacity > 0) _entities.AddComponent(entity, default(AirLifter));
         if (definition.OffRoadSlowdown > 0) _entities.AddComponent(entity, new RoadVehicle(1 - definition.OffRoadSlowdown));
         if (definition.ReplacementStock.Count > 0)
         {
