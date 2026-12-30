@@ -13,7 +13,7 @@ namespace ForgeLine.Client;
 
 internal sealed record ClientUserSettings
 {
-    internal const int CurrentSchemaVersion = 4;
+    internal const int CurrentSchemaVersion = 5;
     // Defaults before version 0.1.558. Settings files store them even if the player never chose them.
     private const float LegacyDefaultSceneExposure = 1.15f;
     private const float LegacyDefaultAtmosphereDensity = 0.0012f;
@@ -77,6 +77,29 @@ internal sealed record ClientUserSettings
     public FramePresentationSettings FramePresentation { get; init; } = FramePresentationSettings.Default;
 
     public GameplayBindings GameplayBindings { get; init; } = new();
+
+    /// <summary>What was measured for the graphics card, so that it is measured only once.</summary>
+    public MachineMeasurement? Machine { get; init; }
+    /// <summary>The player has not chosen anything yet, so the advice for this machine is taken over as soon as it is known.</summary>
+    public bool FollowsAdvice { get; init; }
+
+    /// <summary>
+    /// Low and Ultra mean something else since version 5. Players keep the picture they know until they choose a level again.
+    /// </summary>
+    internal static RenderQualitySettings KeepEarlierLook(RenderQualitySettings settings) => settings.Quality switch
+    {
+        ForgeLine.Presentation.RenderQuality.Low when settings.ResolutionScale is null => settings with
+        {
+            ResolutionScale = 1, Antialiasing = settings.Antialiasing ?? (settings.HeldFrameRate > 0 ? null : AntialiasingMode.Disabled)
+        },
+        ForgeLine.Presentation.RenderQuality.Ultra => settings with
+        {
+            Shadows = settings.Shadows ?? DirectionalShadowQuality.High, AmbientOcclusion = settings.AmbientOcclusion ?? AmbientOcclusionQuality.High,
+            GroundCover = settings.GroundCover ?? GroundCoverDensity.High,
+            Antialiasing = settings.Antialiasing ?? (settings.HeldFrameRate > 0 || settings.ResolutionScale < 1 ? null : AntialiasingMode.High)
+        },
+        _ => settings
+    };
 
     [JsonIgnore]
     public RtsReferenceZoom ReferenceZoom { get; init; } = RtsReferenceZoom.CloseTactical;
@@ -147,6 +170,7 @@ internal sealed record ClientUserSettings
         SceneAtmosphere.Validate();
         Particles.Validate();
         RenderQuality.Validate();
+        Machine?.Validate();
         if (FramePresentation is null) throw new InvalidDataException("Presentation settings are missing.");
         FramePresentation.Validate();
         ValidateBindings(CameraBindings);
@@ -304,7 +328,7 @@ internal sealed class ClientSettingsStore
         if (!File.Exists(_path))
         {
             var defaults =
-                new ClientUserSettings();
+                new ClientUserSettings { FollowsAdvice = true };
             defaults.Validate();
             cancellationToken.ThrowIfCancellationRequested();
             Save(defaults);
@@ -346,7 +370,8 @@ internal sealed class ClientSettingsStore
                     "Settings file did not contain a settings object.");
 
             bool legacyGraphics = settings.SchemaVersion is 1 or 2;
-            bool migrated = settings.SchemaVersion is 1 or 2 or 3;
+            bool earlierLevels = settings.SchemaVersion is 1 or 2 or 3 or 4;
+            bool migrated = earlierLevels;
             if (migrated) settings = settings with { SchemaVersion = ClientUserSettings.CurrentSchemaVersion };
             ArgumentNullException.ThrowIfNull(settings.CameraBindings);
             var normalizedCamera = settings.CameraBindings.WithoutRetiredFunctionKeys();
@@ -382,6 +407,7 @@ internal sealed class ClientSettingsStore
                     Particles = ParticleSettings.Default
                 };
             }
+            if (earlierLevels && graphicsRecovery is null) settings = settings with { RenderQuality = ClientUserSettings.KeepEarlierLook(settings.RenderQuality) };
             string? tooltipRecovery = null;
             if (tooltipProperty is not null)
             {

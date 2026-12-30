@@ -172,7 +172,7 @@ public sealed class ForestRuntimeIntegrationTests
             return graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
             {
                 context.BeginPass(GraphicsFramePass.World);
-                Span<float> constants = stackalloc float[35];
+                Span<float> constants = stackalloc float[36];
                 for (int component = 0; component < 16; component++) constants[component] = Matrix4x4.Identity[component / 4, component % 4];
                 SceneLightingSettings.Default.WriteShaderConstants(constants[16..]);
                 constants[34] = 2;

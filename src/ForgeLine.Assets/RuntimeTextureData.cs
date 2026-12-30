@@ -22,6 +22,8 @@ public enum RuntimeTextureUsage
     GenericData = 5,
     TerrainControl = 6,
     DisplayImage = 7,
+    /// <summary>Slope, tone and roughness of a material from near, see <see cref="FineSurfaces"/>. One half changes nothing.</summary>
+    FineSurface = 8,
 }
 
 public readonly record struct RuntimeTextureMipLevel(
@@ -528,6 +530,7 @@ public sealed partial class RuntimeTextureData
         if (Usage is RuntimeTextureUsage.Normal or
             RuntimeTextureUsage.Orm or
             RuntimeTextureUsage.GenericData or
+            RuntimeTextureUsage.FineSurface or
             RuntimeTextureUsage.TerrainControl or
             RuntimeTextureUsage.DisplayImage &&
             ColorSpace != RuntimeTextureColorSpace.Linear)
