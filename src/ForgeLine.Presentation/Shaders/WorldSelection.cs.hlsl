@@ -506,6 +506,7 @@ void CSMain(uint3 id : SV_DispatchThreadID)
     Selection record = ReadRecord(slot);
     Placement whole = PlaceObject(slot);
     float shrink = Shrink(record);
+    float height = length(whole.Y);
     whole.X *= shrink; whole.Y *= shrink; whole.Z *= shrink;
     Placement before = whole;
     if (choice & 1u << MotionView)
@@ -519,8 +520,8 @@ void CSMain(uint3 id : SV_DispatchThreadID)
 
     // Colors of friends, then of enemies: hidden, marked and pointed at.
     uint colors = 192 + 1024 + (choice & EnemyBit ? 48 : 0);
-    // All owners share a look, so the team comes from the object.
-    uint team = asuint(record.Owner == 0 ? 0.0f : record.Owner == FrameWord(21) ? 1.0f : 2.0f);
+    // All owners share a look, so the team comes from the object. Damage and the place above the ground come from the look.
+    uint team = record.Owner == 0 ? 0 : record.Owner == FrameWord(21) ? 1 : 2;
     uint level = choice >> LevelShift & 3, from;
     bool fades = choice & InMainView && Fades(slot, level, from);
     float share = fades ? saturate(((FrameWord(31) - (Levels.Load(slot * 8) >> StartShift)) & ClockBits) / FadeTime) : 1;
@@ -532,7 +533,8 @@ void CSMain(uint3 id : SV_DispatchThreadID)
         uint address = part * PartBytes;
         float4 a = asfloat(Parts.Load4(address)), b = asfloat(Parts.Load4(address + 16)), c = asfloat(Parts.Load4(address + 32));
         uint4 color = Parts.Load4(address + 48);
-        uint3 rest = Parts.Load3(address + 64);
+        uint4 rest = Parts.Load4(address + 64);
+        uint4 light = LightOf(team | (uint(asfloat(rest.w)) & ~3u), height, rest.y);
         Placement local;
         local.X = a.xyz;
         local.Y = float3(a.w, b.xy);
@@ -544,15 +546,15 @@ void CSMain(uint3 id : SV_DispatchThreadID)
         if (fades) blended.w = asuint(goes ? -share : 2 + share);
         if (goes)
         {
-            WriteRow(choice & 1 ? 0 : LateView, rest.z, placement, blended, uint4(rest.x, 0, 0, 0), uint4(team, 0, 0, rest.y));
+            WriteRow(choice & 1 ? 0 : LateView, rest.z, placement, blended, uint4(rest.x, 0, 0, 0), light);
             continue;
         }
         for (uint view = 0; view < RealViews; view++)
         {
             // The second list of the main view, or the kept part of a shadow.
             uint second = view + StillLists;
-            if (choice & 1u << view) WriteRow(view, rest.z, placement, view == 0 ? blended : color, uint4(rest.x, 0, 0, 0), uint4(team, 0, 0, rest.y));
-            if (choice & 1u << second) WriteRow(second, rest.z, placement, view == 0 ? blended : color, uint4(rest.x, 0, 0, 0), uint4(team, 0, 0, rest.y));
+            if (choice & 1u << view) WriteRow(view, rest.z, placement, view == 0 ? blended : color, uint4(rest.x, 0, 0, 0), light);
+            if (choice & 1u << second) WriteRow(second, rest.z, placement, view == 0 ? blended : color, uint4(rest.x, 0, 0, 0), light);
         }
         if (choice & 1u << SilhouetteView)
             WriteRow(ListOf(SilhouetteView, choice), rest.z, placement, Frame.Load4(colors), uint4(0, 0, FrameWord(29), 0), 0);

@@ -112,7 +112,11 @@ public sealed partial class ClientSimulationHostTests
     }
 
     private static readonly TimeSpan TestTimeout =
-        TimeSpan.FromSeconds(5);
+        TimeSpan.FromSeconds(30);
+
+    // Other tests keep the threads of the pool busy, so a task could wait there for longer than the time limit.
+    private static Task OnItsOwnThread(Action work) => Task.Factory.StartNew(
+        work, TestContext.Current.CancellationToken, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
     [Fact]
     public async Task ConcurrentRenderDisposersWaitForTheActiveFrame()
@@ -126,8 +130,8 @@ public sealed partial class ClientSimulationHostTests
         });
         host.Publish(CreateRenderFrame(800));
         Assert.True(entered.Wait(TestTimeout, TestContext.Current.CancellationToken));
-        Task first = Task.Run(host.Dispose, TestContext.Current.CancellationToken);
-        Task second = Task.Run(host.Dispose, TestContext.Current.CancellationToken);
+        Task first = OnItsOwnThread(host.Dispose);
+        Task second = OnItsOwnThread(host.Dispose);
         try
         {
             Assert.True(SpinWait.SpinUntil(() => host.IsStopping, TestTimeout));
@@ -150,8 +154,8 @@ public sealed partial class ClientSimulationHostTests
         using var slowSystem = new ControlledSlowSystem(new SimulationTick(2), TestContext.Current.CancellationToken);
         using ClientHostFixture fixture = ClientHostFixture.Create(additionalSystem: slowSystem);
         Assert.True(slowSystem.Entered.Wait(TestTimeout, TestContext.Current.CancellationToken));
-        Task first = Task.Run(fixture.Host.Dispose, TestContext.Current.CancellationToken);
-        Task second = Task.Run(fixture.Host.Dispose, TestContext.Current.CancellationToken);
+        Task first = OnItsOwnThread(fixture.Host.Dispose);
+        Task second = OnItsOwnThread(fixture.Host.Dispose);
         try
         {
             Assert.True(SpinWait.SpinUntil(() => fixture.Host.IsStopping, TestTimeout));
@@ -650,11 +654,14 @@ public sealed partial class ClientSimulationHostTests
     [Fact]
     public void SimulationOwnerFailurePropagatesToHost()
     {
+        // The simulation starts with the host. It may only fail when the test holds the host.
+        using var hostReady = new ManualResetEventSlim();
         using ClientHostFixture fixture =
             ClientHostFixture.Create(
                 additionalSystem:
                     new FaultingSystem(
-                        new SimulationTick(2)));
+                        new SimulationTick(2), hostReady, TestContext.Current.CancellationToken));
+        hostReady.Set();
 
         Assert.True(
             fixture.Host.WaitForFault(
@@ -975,18 +982,12 @@ public sealed partial class ClientSimulationHostTests
         }
     }
 
-    private sealed class FaultingSystem :
+    private sealed class FaultingSystem(
+        SimulationTick faultAtTick,
+        ManualResetEventSlim? hostReady = null,
+        CancellationToken cancellationToken = default) :
         ISimulationSystem
     {
-        private readonly SimulationTick _faultAtTick;
-
-        public FaultingSystem(
-            SimulationTick faultAtTick)
-        {
-            _faultAtTick =
-                faultAtTick;
-        }
-
         public SimulationPhase Phase =>
             SimulationPhase.AiDecisions;
 
@@ -994,8 +995,9 @@ public sealed partial class ClientSimulationHostTests
             SimulationContext context)
         {
             if (context.Tick ==
-                _faultAtTick)
+                faultAtTick)
             {
+                hostReady?.Wait(cancellationToken);
                 throw new InvalidOperationException(
                     "controlled simulation failure");
             }
