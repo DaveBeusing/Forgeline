@@ -14,7 +14,8 @@ internal sealed class PreparedAssetSet
     // The catalog with damaged buildings and view cards measured 255,689,939 serialized payload bytes; the units added since need a few more MiB.
     // This bounds startup decoding; it is separate from pinned GPU residency and reference frame/memory budgets.
     internal const long MaximumPayloadBytes = 320 * 1024 * 1024;
-    internal const long MaximumContainerBytes = 16 * 1024 * 1024;
+    // The largest asset is the atlas of the buildings with 4096 texels on each side.
+    internal const long MaximumContainerBytes = 24 * 1024 * 1024;
     internal const long StepBytes = 4 * 1024 * 1024;
     internal static readonly TimeSpan StepTime = TimeSpan.FromMilliseconds(4);
     private readonly RuntimeAssetCatalog _catalog;
@@ -96,6 +97,7 @@ internal sealed class PreparedAssetSet
                             var materialData = RuntimeMaterialData.FromPayload(content.Payload); Materials.Add(id, materialData);
                             foreach (var texture in new[] { materialData.BaseColorTexture, materialData.NormalTexture, materialData.OrmTexture, materialData.EmissiveTexture })
                                 if (texture is { } textureId) Enqueue(textureId);
+                            foreach (AssetId fine in FineSurfaces.TexturesOf(materialData.Surfaces)) Enqueue(fine);
                             break;
                         case RuntimeAssetType.Texture: Textures.Add(id, RuntimeTextureData.FromPayload(content.Payload)); break;
                         case RuntimeAssetType.Skin: Skins.Add(id, RuntimeSkinData.FromPayload(content.Payload)); break;
@@ -145,6 +147,7 @@ internal sealed class PreparedAssetSet
             Check(material.NormalTexture, RuntimeTextureUsage.Normal, RuntimeTextureColorSpace.Linear);
             Check(material.OrmTexture, RuntimeTextureUsage.Orm, RuntimeTextureColorSpace.Linear);
             Check(material.EmissiveTexture, RuntimeTextureUsage.Emissive, RuntimeTextureColorSpace.Srgb);
+            foreach (AssetId fine in FineSurfaces.TexturesOf(material.Surfaces)) Check(fine, RuntimeTextureUsage.FineSurface, RuntimeTextureColorSpace.Linear);
         }
         foreach (var id in _planned)
             foreach (var lod in _catalog.Get(id).Lods)
