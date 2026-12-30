@@ -163,6 +163,7 @@ public readonly record struct RenderQualitySettings
                 VegetationMotion = !limited || selected != RenderQuality.Low ? input.VegetationMotion ?? selected != RenderQuality.Low : false,
                 GroundCover = new(cover),
                 UnitBrightening = input.UnitBrightening ?? true,
+                MovingFittings = detail != RenderQuality.Low,
                 MovingClouds = input.MovingClouds ?? selected != RenderQuality.Low,
                 FallenSoldiers = input.FallenSoldiers ?? selected != RenderQuality.Low,
                 SoldierMotion = (input.SoldierMotion ?? selected != RenderQuality.Low) && (!limited || selected != RenderQuality.Low),
@@ -191,6 +192,8 @@ public readonly record struct RenderQualityProfile(RenderQuality Requested, Rend
     public AirLightQuality AirLight { get; init; }
     /// <summary>Water and puddles mirror what the picture shows around them, not only the sky.</summary>
     public bool Reflections { get; init; }
+    /// <summary>Hatches open and antennas sway. Without it they are drawn together with the vehicle.</summary>
+    public bool MovingFittings { get; init; } = true;
     public float ResolutionScale { get; init; } = 1;
     public TextureDetailQuality Textures { get; init; } = TextureDetailQuality.Full;
     public bool VegetationMotion { get; init; } = true;
