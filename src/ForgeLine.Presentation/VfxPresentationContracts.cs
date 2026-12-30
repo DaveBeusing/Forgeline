@@ -196,6 +196,8 @@ public static class VfxPresentationCatalog
         weapon == DirectorateContent.WeaponIds.ReconCarbine || weapon == DirectorateContent.WeaponIds.MarksmanRifle ||
         weapon == DirectorateContent.WeaponIds.SubmachineGun;
 
+    public static bool IsMissile(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.AntiTankMissile || weapon == DirectorateContent.WeaponIds.VehicleMissile;
+
     /// <summary>Whether somebody throws it. A throw has no flash, no smoke and no bang.</summary>
     public static bool IsThrown(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.HandGrenade;
 
@@ -211,7 +213,7 @@ public static class VfxPresentationCatalog
                 VfxEffectKind.MuzzleMachineGun,
             var id when id ==
                 DirectorateContent.WeaponIds.MainBattleCannon ||
-                id == DirectorateContent.WeaponIds.AntiTankMissile =>
+                IsMissile(id) =>
                 VfxEffectKind.MuzzleTankCannon,
             var id when id ==
                 DirectorateContent.WeaponIds.MobileArtillery =>
@@ -230,7 +232,7 @@ public static class VfxPresentationCatalog
             var id when id ==
                 DirectorateContent.WeaponIds.MainBattleCannon =>
                 VfxEffectKind.ProjectileCannonShell,
-            var id when id == DirectorateContent.WeaponIds.AntiTankMissile || id == DirectorateContent.WeaponIds.Mortar || IsThrown(id) => VfxEffectKind.ProjectileCannonShell,
+            var id when IsMissile(id) || id == DirectorateContent.WeaponIds.Mortar || IsThrown(id) => VfxEffectKind.ProjectileCannonShell,
             var id when id ==
                 DirectorateContent.WeaponIds.MobileArtillery =>
                 VfxEffectKind.ProjectileArtilleryShell,
@@ -281,7 +283,7 @@ public static class VfxPresentationCatalog
                 VfxEffectKind.ExplosionMedium,
             var id when id ==
                 DirectorateContent.WeaponIds.MainBattleCannon ||
-                id == DirectorateContent.WeaponIds.AntiTankMissile || id == DirectorateContent.WeaponIds.Mortar || IsThrown(id) =>
+                IsMissile(id) || id == DirectorateContent.WeaponIds.Mortar || IsThrown(id) =>
                 VfxEffectKind.ExplosionSmall,
             _ =>
                 null
