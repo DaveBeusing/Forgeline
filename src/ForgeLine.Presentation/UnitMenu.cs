@@ -40,7 +40,7 @@ internal sealed class UnitMenuLayout
         int groups = units.Select(static unit => unit.Group).Distinct().Count();
         float free = OperationsLayout.DesignHeight - Header - groups * Heading - Details * Line - 3 * Gap;
         float row = Math.Clamp(free / Math.Max(1, units.Count), SmallestRow, Row) * scale;
-        float x = area.X + 6 * scale, width = MathF.Max(0, area.Width - 12 * scale), y = area.Y + Header * scale, repeat = 52 * MathF.Min(scale, area.Width / 450);
+        float x = area.X + 6 * scale, width = MathF.Max(0, area.Width - 12 * scale), y = area.Y + Header * scale, repeat = 47 * MathF.Min(scale, area.Width / 450);
         var rows = new HudRect[units.Count];
         var repeats = new HudRect[units.Count];
         var headings = new List<GroupHeading>();
@@ -71,7 +71,7 @@ internal sealed class UnitMenuLayout
     /// <summary>Places inside a row, from the left edge as a share of its width.</summary>
     internal static HudRect Cell(in HudRect row, float from, float to) => new(row.X + row.Width * from, row.Y, row.Width * (to - from), row.Height);
 
-    internal const float IconAt = .055f, NameAt = .115f, ValuesAt = .5f, TimeAt = .885f;
+    internal const float IconAt = .055f, NameAt = .115f, ValuesAt = .5f, TimeAt = .9f;
 
     internal int RowAt(Vector2 point, out bool repeat)
     {
