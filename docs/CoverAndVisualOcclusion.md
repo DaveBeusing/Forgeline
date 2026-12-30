@@ -4,7 +4,7 @@
 
 ## Player operation
 
-Open the Sensors strategic layer (cycle layers with F10) to find authored ground gameplay areas. Green outlines mark infantry cover; amber outlines mark visual screens. The labels describe public map data, not enemy occupancy. Sensor rings remain maximum ranges rather than guarantees of identification.
+Open the Sensors strategic layer (Sight in the selector of the minimap) to find authored ground gameplay areas. Green outlines mark infantry cover; amber outlines mark visual screens. The labels describe public map data, not enemy occupancy. Sensor rings remain maximum ranges rather than guarantees of identification.
 
 Hold G to see what the selected unit can see and hit, and Shift+G to see the same from the ground under the pointer before ordering the move. The key can be changed like any other gameplay key.
 

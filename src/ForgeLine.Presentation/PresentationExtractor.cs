@@ -87,6 +87,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly Dictionary<(GarrisonPlace Place, int Slot), SquadPost[]> _posts = [];
     private Vehicles.VehicleGround? _vehicleGround;
     private readonly FireStatusCapture _fireStatus = new();
+    private readonly AimCapture _aim = new();
     private int[] _collapsedHouses = [];
     private ulong _houseGeometry;
 
@@ -290,6 +291,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             ? scenario.Inventories.GetAvailableQuantity(storage.InventoryId, ResourceIds.Steel) : 0;
         frame.SelectedOrders = interaction.SelectedEntities.Count == 0 ? null
             : SelectedUnitOrderSnapshotFactory.Capture(context, extraction, interaction.SelectedEntities);
+        frame.Situation = interaction.MapOpen ? SituationSnapshot.Capture(context, extraction) : null;
         frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Racks = MissileRackSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
         frame.Marks = TargetMarkSnapshot.Capture(extraction.Scenario.Intelligence, extraction.Player);
@@ -297,8 +299,10 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.Jamming = JammingSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities, entity => IsVisibleToViewer(context.Entities, entity));
         frame.Care = CareSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Ranks = RankSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
-        frame.FireStatus = _fireStatus.Capture(context, extraction, interaction.SelectedEntities,
-            frame.Hover is { Category: PlayerHoverCategory.IdentifiedContact } enemy ? enemy.Entity : default);
+        frame.Crew = CrewDetail.Capture(context, extraction, interaction.SelectedEntities, entity => ResolveAimYaw(context.Entities, entity));
+        EntityId aimed = frame.Hover is { Category: PlayerHoverCategory.IdentifiedContact } enemy ? enemy.Entity : default;
+        frame.FireStatus = _fireStatus.Capture(context, extraction, interaction.SelectedEntities, aimed);
+        frame.Aim = _aim.Capture(context, extraction, interaction.SelectedEntities, aimed, frame.Events, frame.CombatFacts);
     }
 
     /// <summary>
@@ -382,7 +386,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 experience.IsMatchComplete ? null : _sectorControl.Alert,
                 experience.IsMatchComplete || intelligenceSnapshot is null ? null : _airAttacks.Update(session, experience.Player, intelligenceSnapshot,
                     context.Entities.TryGetComponent(_extraction.Side.CommandCore, out WorldTransform core) ? core.Position : null,
-                    _extraction.Scenario.Simulation.Clock.TicksPerSecond)).WithCauses(frame.Causes);
+                    _extraction.Scenario.Simulation.Clock.TicksPerSecond)).WithCauses(frame.Causes)
+                .WithPlaces(context.Entities, _extraction.Scenario.Terrain.WorldBounds);
             PlayerAlertState currentAlerts = PlayerAlertState.None;
             foreach (var alert in actionableAlerts.Alerts) currentAlerts |= alert.Identity.Kind;
             playerExperience = experience with { Alerts = currentAlerts };
@@ -400,8 +405,10 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             ChunkDecorations = _decorations?.Capture(),
             SettlementDamage = frame.SettlementDamage,
             Diagnosis = frame.Diagnosis,
+            Situation = frame.Situation,
             OperationsCauses = frame.Causes,
             MatchDebrief = frame.Debrief,
+            Goal = _extraction is null ? default : MatchGoalReadModel.Capture(context.Entities, _extraction, intelligenceSnapshot),
             NavigationDiagnosis = frame.Navigation,
             ConstructionTemplate = frame.ConstructionTemplate,
             Conveyors = CaptureConveyors(frame, playerExperience?.Selection),
@@ -417,6 +424,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Strikes = frame.Strikes,
             Jamming = frame.Jamming,
             Ranks = frame.Ranks,
+            Crew = frame.Crew,
+            Aim = frame.Aim,
             Obstacles = _extraction is null ? ObstacleSnapshot.Empty
                 : ObstacleSnapshot.Capture(context.Entities, _extraction.Player, context.Tick.Value, entity => IsVisibleToViewer(context.Entities, entity)),
             FieldWork = _extraction is null ? FieldWorkSnapshot.Empty : FieldWorkSnapshot.Capture(context.Entities, _extraction.Player),

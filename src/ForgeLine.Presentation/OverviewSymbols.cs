@@ -4,6 +4,7 @@ using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Intelligence;
 using ForgeLine.Simulation;
+using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
 
@@ -23,6 +24,15 @@ internal readonly record struct OverviewSymbol(
     bool Current)
 {
     internal bool Enemy => Kind >= OverviewSymbolKind.EnemyUnit;
+    /// <summary>A contact without a known type may be anything.</summary>
+    internal MapSide Side => !Enemy ? MapSide.Own : IsContact && !MapSymbolCatalog.IsType(Icon) ? MapSide.Unknown : MapSide.Enemy;
+    /// <summary>Lowest values of the own members, or <see cref="Unknown"/>.</summary>
+    internal float Readiness { get; init; } = Unknown;
+    internal float Ammunition { get; init; } = Unknown;
+    /// <summary>The order that all members share.</summary>
+    internal RtsUiIcon Order { get; init; }
+    /// <summary>Latest report of a contact.</summary>
+    internal SimulationTick LastSeen { get; init; }
     internal bool IsContact => Kind >= OverviewSymbolKind.Contact;
     internal bool IsAir => Kind is OverviewSymbolKind.AirUnit or OverviewSymbolKind.EnemyAirUnit or OverviewSymbolKind.AirContact;
     internal const float Unknown = 2;
@@ -43,20 +53,22 @@ internal sealed class OverviewSymbols
     private const int KindShift = 56;
     private const int SeparationPasses = 4;
     private const int TableSize = MaximumSymbols * 4;
-    private const int RoleCount = RtsUiIcon.BuildingPower - RtsUiIcon.UnitInfantry + 1;
+    private const int RoleCount = RtsUiIcon.SymbolBunker - RtsUiIcon.SymbolUnidentified + 1;
 
-    private struct Group
+    private struct Cluster
     {
         internal ulong Key;
         internal OverviewSymbolKind Kind;
         internal Vector3 Sum, FirstPosition;
         internal int Count, First, Last;
-        internal float Health;
+        internal float Health, Readiness, Ammunition;
+        internal RtsUiIcon Order;
+        internal SimulationTick LastSeen;
         internal BattlefieldSupplyStatus Supply;
         internal bool Current;
     }
 
-    private readonly Group[] _groups = new Group[MaximumSymbols];
+    private readonly Cluster[] _groups = new Cluster[MaximumSymbols];
     private readonly OverviewSymbol[] _symbols = new OverviewSymbol[MaximumSymbols];
     private readonly int[] _table = new int[TableSize];
     private readonly int[] _roles = new int[MaximumSymbols * RoleCount];
@@ -66,6 +78,8 @@ internal sealed class OverviewSymbols
     private PlayerId _player;
     private int _width, _height;
     private float _scale;
+    private HudRect _map;
+    private AxisAlignedBounds _bounds;
 
     internal ReadOnlySpan<OverviewSymbol> Symbols => _symbols.AsSpan(0, Count);
     internal int Count { get; private set; }
@@ -80,10 +94,25 @@ internal sealed class OverviewSymbols
             width == _width && height == _height && scale == _scale) return;
         Clear();
         if (!player.IsSpecified || width <= 0 || height <= 0 || !float.IsFinite(scale) || scale <= 0) return;
-        _snapshot = snapshot; _camera = state; _player = player; _width = width; _height = height; _scale = scale;
-
-        if (_next.Length < snapshot.InstanceCount) _next = new int[Math.Max(snapshot.InstanceCount, _next.Length * 2)];
+        _camera = state;
         float metersPerPixel = 2 * camera.Distance * MathF.Tan(camera.Settings.VerticalFieldOfViewRadians * .5f) / height;
+        Group(snapshot, camera, player, width, height, scale, metersPerPixel);
+    }
+
+    /// <summary>The same groups on a flat map.</summary>
+    internal void Update(PresentationSnapshot snapshot, PlayerId player, HudRect map, in AxisAlignedBounds bounds, float scale)
+    {
+        if (ReferenceEquals(snapshot, _snapshot) && map == _map && player == _player && scale == _scale) return;
+        Clear();
+        if (!player.IsSpecified || map.IsEmpty) return;
+        (_map, _bounds) = (map, bounds);
+        Group(snapshot, null, player, (int)map.Width, (int)map.Height, scale, (bounds.Maximum.X - bounds.Minimum.X) / map.Width);
+    }
+
+    private void Group(PresentationSnapshot snapshot, RtsCamera? camera, PlayerId player, int width, int height, float scale, float metersPerPixel)
+    {
+        _snapshot = snapshot; _player = player; _width = width; _height = height; _scale = scale;
+        if (_next.Length < snapshot.InstanceCount) _next = new int[Math.Max(snapshot.InstanceCount, _next.Length * 2)];
         float cell = SmallestCellMeters;
         while (cell < SpacingPixels * scale * metersPerPixel) cell *= 2;
         int groups;
@@ -98,7 +127,8 @@ internal sealed class OverviewSymbols
     // Groups of different kinds can meet at a cell border. Contacts keep their exact position.
     private void Separate()
     {
-        float size = (SizePixels + 2) * _scale;
+        // Beside a symbol stands its number, and above it the mark for the size.
+        float sizeX = (SizePixels + 14) * _scale, sizeY = (SizePixels + 6) * _scale;
         for (int pass = 0; pass < SeparationPasses; pass++)
         {
             bool moved = false;
@@ -108,7 +138,7 @@ internal sealed class OverviewSymbols
                 for (int j = i + 1; j < Count; j++)
                 {
                     Vector2 offset = _symbols[j].Screen - _symbols[i].Screen;
-                    float overlapX = size - MathF.Abs(offset.X), overlapY = size - MathF.Abs(offset.Y);
+                    float overlapX = sizeX - MathF.Abs(offset.X), overlapY = sizeY - MathF.Abs(offset.Y);
                     if (overlapX <= 0 || overlapY <= 0 || !_symbols[j].OnScreen) continue;
                     bool pinnedI = _symbols[i].IsContact, pinnedJ = _symbols[j].IsContact;
                     if (pinnedI && pinnedJ) continue;
@@ -179,15 +209,19 @@ internal sealed class OverviewSymbols
             if (!TryClassify(instance, player, out OverviewSymbolKind kind, out RtsUiIcon icon)) continue;
             int index = Find(kind, instance.Transform.Position, cell, ref count);
             if (index < 0) return -1;
-            ref Group group = ref _groups[index];
+            ref Cluster group = ref _groups[index];
             _next[i] = -1;
             if (group.First < 0) group.First = i; else _next[group.Last] = i;
             group.Last = i;
             group.Count++; group.Sum += instance.Transform.Position;
-            _roles[index * RoleCount + (icon - RtsUiIcon.UnitInfantry)]++;
+            _roles[index * RoleCount + (icon - RtsUiIcon.SymbolUnidentified)]++;
             if (kind >= OverviewSymbolKind.EnemyUnit || units is null || !units.TryGet(instance.Entity, out var unit)) continue;
             if (unit.HasHealth) group.Health = MathF.Min(group.Health, (float)unit.HealthFraction);
             if (unit.HasSupply && unit.SupplyStatus > group.Supply) group.Supply = unit.SupplyStatus;
+            if (unit.HasSupply) group.Ammunition = MathF.Min(group.Ammunition, (float)unit.AmmunitionFraction);
+            if (unit.HasReadiness) group.Readiness = MathF.Min(group.Readiness, (float)unit.Readiness);
+            RtsUiIcon order = Order(unit);
+            group.Order = group.Count == 1 || group.Order == order ? order : RtsUiIcon.None;
         }
 
         if (snapshot.Intelligence is not { } intelligence) return count;
@@ -198,11 +232,23 @@ internal sealed class OverviewSymbols
             if (contact.State != IntelligenceState.Detected && contact.IsCurrent || AirGroundMarks.IsOld(contact, intelligence)) continue;
             int index = Find(contact.IsAir ? OverviewSymbolKind.AirContact : OverviewSymbolKind.Contact, contact.LastKnownPosition, cell, ref count);
             if (index < 0) return -1;
-            ref Group group = ref _groups[index];
+            ref Cluster group = ref _groups[index];
             group.Count++; group.Current |= contact.IsCurrent;
+            if (contact.LastSeenTick.Value > group.LastSeen.Value) group.LastSeen = contact.LastSeenTick;
+            _roles[index * RoleCount + (MapSymbolCatalog.Report(contact.IdentityKey) - RtsUiIcon.SymbolUnidentified)]++;
         }
         return count;
     }
+
+    private static RtsUiIcon Order(in CombatGroupMemberReadModel unit) =>
+        unit.HasOrder && (!unit.HasOrderStatus || unit.OrderStatus < CombatOrderStatus.Complete) ? unit.Order switch
+        {
+            CombatOrderKind.Attack or CombatOrderKind.SuppressArea => RtsUiIcon.CommandAttack,
+            CombatOrderKind.AttackMove => RtsUiIcon.CommandAttackMove,
+            CombatOrderKind.Stop => RtsUiIcon.CommandStop,
+            CombatOrderKind.HoldPosition => RtsUiIcon.CommandHold,
+            _ => RtsUiIcon.CommandMove
+        } : unit.HasMovementIntent ? RtsUiIcon.CommandMove : RtsUiIcon.None;
 
     private static bool TryClassify(in InstanceCore instance, PlayerId player, out OverviewSymbolKind kind, out RtsUiIcon icon)
     {
@@ -213,18 +259,18 @@ internal sealed class OverviewSymbols
         if (instance.UnitFeature.IsSpecified)
         {
             if (instance.UnitFeature.IsWreck || instance.Motion?.IsDying == true) return false;
-            icon = RtsUiIconCatalog.ResolveUnitRole(instance.UnitFeature.Unit);
+            icon = MapSymbolCatalog.Unit(instance.UnitFeature.Unit);
             kind = instance.UnitFeature.IsAirborne ? enemy ? OverviewSymbolKind.EnemyAirUnit : OverviewSymbolKind.AirUnit :
                 enemy ? OverviewSymbolKind.EnemyUnit :
-                icon == RtsUiIcon.UnitLogistics ? OverviewSymbolKind.Convoy : OverviewSymbolKind.Unit;
+                icon is RtsUiIcon.SymbolCargo or RtsUiIcon.SymbolSupply ? OverviewSymbolKind.Convoy : OverviewSymbolKind.Unit;
             return true;
         }
 
         if (!instance.BuildingFeature.IsSpecified || instance.BuildingFeature.IsDestroyed) return false;
-        icon = RtsUiIconCatalog.ResolveBuildingRole(instance.BuildingFeature.Building);
+        icon = MapSymbolCatalog.Building(instance.BuildingFeature.Building);
         kind = enemy ? OverviewSymbolKind.EnemyBuilding : OverviewSymbolKind.Building;
-        // Conveyor pieces are infrastructure without a role of their own.
-        return icon is >= RtsUiIcon.BuildingCommand and <= RtsUiIcon.BuildingPower;
+        // Conveyor pieces have no type of their own, and lines of trenches and walls would fill the map.
+        return icon is not (RtsUiIcon.SymbolUnidentified or RtsUiIcon.SymbolFortification);
     }
 
     private int Find(OverviewSymbolKind kind, Vector3 position, float cell, ref int count)
@@ -235,7 +281,7 @@ internal sealed class OverviewSymbols
         if (index >= 0) return index;
         if (count == MaximumSymbols) return -1;
         _table[slot] = count;
-        _groups[count] = new() { Key = key, Kind = kind, First = -1, FirstPosition = position, Health = OverviewSymbol.Unknown };
+        _groups[count] = new() { Key = key, Kind = kind, First = -1, FirstPosition = position, Health = OverviewSymbol.Unknown, Readiness = OverviewSymbol.Unknown, Ammunition = OverviewSymbol.Unknown };
         Array.Clear(_roles, count * RoleCount, RoleCount);
         return count++;
     }
@@ -248,7 +294,7 @@ internal sealed class OverviewSymbols
     }
 
     // Kinds in one cell share an anchor, so that their symbols sit side by side.
-    private ref readonly Group Anchor(int index)
+    private ref readonly Cluster Anchor(int index)
     {
         ReadOnlySpan<OverviewSymbolKind> order = _groups[index].Kind switch
         {
@@ -262,12 +308,12 @@ internal sealed class OverviewSymbols
         return ref _groups[index];
     }
 
-    private OverviewSymbol Resolve(PresentationSnapshot snapshot, RtsCamera camera, int index, float cell)
+    private OverviewSymbol Resolve(PresentationSnapshot snapshot, RtsCamera? camera, int index, float cell)
     {
-        ref readonly Group group = ref _groups[index];
+        ref readonly Cluster group = ref _groups[index];
         // Contacts stay exactly at a last known position.
         bool contact = group.Kind >= OverviewSymbolKind.Contact;
-        ref readonly Group anchor = ref Anchor(index);
+        ref readonly Cluster anchor = ref Anchor(index);
         Vector3 world = contact ? group.FirstPosition : anchor.Sum / anchor.Count;
         if (!contact && anchor.Count > 1)
         {
@@ -278,17 +324,14 @@ internal sealed class OverviewSymbols
             world.Z = Math.Clamp(world.Z, z + quarter, z + 3 * quarter);
         }
 
-        RtsUiIcon icon = RtsUiIcon.MinimapDetectedContact;
-        if (!contact)
-        {
-            ReadOnlySpan<int> roles = _roles.AsSpan(index * RoleCount, RoleCount);
-            int role = 0;
-            for (int i = 1; i < RoleCount; i++) if (roles[i] > roles[role]) role = i;
-            if (roles[RtsUiIcon.BuildingCommand - RtsUiIcon.UnitInfantry] > 0) role = RtsUiIcon.BuildingCommand - RtsUiIcon.UnitInfantry;
-            icon = (RtsUiIcon)((int)RtsUiIcon.UnitInfantry + role);
-        }
+        ReadOnlySpan<int> roles = _roles.AsSpan(index * RoleCount, RoleCount);
+        int role = 0;
+        for (int i = 1; i < RoleCount; i++) if (roles[i] > roles[role]) role = i;
+        if (roles[RtsUiIcon.SymbolCommand - RtsUiIcon.SymbolUnidentified] > 0) role = RtsUiIcon.SymbolCommand - RtsUiIcon.SymbolUnidentified;
+        RtsUiIcon icon = (RtsUiIcon)((int)RtsUiIcon.SymbolUnidentified + role);
 
-        ScreenProjection projection = camera.WorldToScreen(world, _width, _height);
+        ScreenProjection? projection = camera?.WorldToScreen(world, _width, _height);
+        Vector2 place = projection?.Position ?? MapGrid.OnMap(world, _map, _bounds);
         Vector2 offset = group.Kind switch
         {
             OverviewSymbolKind.Unit or OverviewSymbolKind.EnemyUnit => new(0, -.55f),
@@ -297,7 +340,8 @@ internal sealed class OverviewSymbols
             OverviewSymbolKind.Building or OverviewSymbolKind.EnemyBuilding => new(0, .55f),
             _ => default
         };
-        return new(group.Kind, icon, world, projection.Position + offset * SizePixels * _scale, projection.IsVisible, group.Count,
-            contact ? EntityId.Invalid : snapshot.GetCore(group.First).Entity, group.Health, group.Supply, !contact || group.Current);
+        return new(group.Kind, icon, world, place + offset * SizePixels * _scale, projection?.IsVisible ?? true, group.Count,
+            contact ? EntityId.Invalid : snapshot.GetCore(group.First).Entity, group.Health, group.Supply, !contact || group.Current)
+        { Readiness = group.Readiness, Ammunition = group.Ammunition, Order = group.Order, LastSeen = group.LastSeen };
     }
 }

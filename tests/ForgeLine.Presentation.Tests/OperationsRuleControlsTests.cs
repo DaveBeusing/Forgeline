@@ -240,9 +240,9 @@ public sealed class OperationsRuleControlsTests
                 all.Append(line).Append(' ');
             }
         }
-        Assert.Contains("reservation, loading or delivery", all.ToString(), StringComparison.Ordinal);
-        Assert.Contains("manually disabled", all.ToString(), StringComparison.Ordinal);
-        Assert.Contains("automatically recreated", all.ToString(), StringComparison.Ordinal);
+        Assert.Contains("itself moves no material", all.ToString(), StringComparison.Ordinal);
+        Assert.Contains("switched off yourself stay as they are", all.ToString(), StringComparison.Ordinal);
+        Assert.Contains("does not come back", all.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]

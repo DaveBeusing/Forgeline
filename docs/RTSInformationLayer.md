@@ -248,6 +248,8 @@ Supported strategic symbol classes include:
 
 Detected contacts use opaque intelligence data. An unidentified contact is not promoted to a live simulation entity ID or hidden transform.
 
+Under the symbols lies a printed chart with relief, woods, water, roads and towns, see [situation map](GraphicalBattlefieldHud.md#situation-map). North, the direction of the larger Z, is at the top.
+
 Minimap coordinates are derived from canonical world bounds. The model never owns movement, objective, resource, or intelligence state.
 
 ## Minimap interaction
@@ -260,7 +262,7 @@ When a tactical targeting mode is active, primary minimap clicks reuse the exist
 
 The minimap captures pointer interaction before world selection, placement, movement, or targeting handlers can consume the same gesture. Cursor state communicates pan, move, attack/attack-move, and invalid tactical targets explicitly. Session replacement clears pending minimap interaction state, and terminal match state disables gameplay interaction.
 
-The player-facing selector above the map provides direct access to None, Logistics, Supply, Sensors, Navigation, Power, and All. Repeated LOG selection cycles its Conveyor, Cargo and Field Logistics filters; the keyboard overlay cycle includes those filters.
+The player-facing selector above the map provides direct access to None, Logistics, Supply, Sensors, Navigation, Power, and All. Repeated LOG selection cycles its Conveyor, Cargo and Field Logistics filters. F10 opens the [situation map](GraphicalBattlefieldHud.md#situation-map).
 
 ## Fog of war
 

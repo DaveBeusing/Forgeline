@@ -233,7 +233,7 @@ internal sealed class ResourcePowerHudSurface : IGameplayHudSurface
         _renderer.Dispose();
 }
 
-internal sealed class ResourcePowerHudRenderer : IDisposable
+internal sealed partial class ResourcePowerHudRenderer : IDisposable
 {
     private const int MaxVertices = 131_072;
     private const int VertexStride = 24;
@@ -315,22 +315,22 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
         _vertexCount = 0;
         _scale = layout.Scale;
 
-        if (!layout.TopStatusBar.IsEmpty)
+        if (layout.View != HudViewMode.Hidden)
         {
             if (snapshot?.PlayerExperience is PlayerExperienceSnapshot experience)
             {
-                EmitTopStatusBar(experience, layout.TopStatusBar, graphics.Width, graphics.Height);
+                EmitStatusStrip(snapshot, experience, layout, graphics.Width, graphics.Height);
                 if (!hideNotifications)
                 {
                     EmitNotificationStack(snapshot, experience, layout, dockExpanded, graphics.Width, graphics.Height, localFeedback,
                         presentationTime, animateNotifications, expansion);
                 }
             }
-            else
+            else if (!layout.TopStatusBar.IsEmpty)
             {
                 HudRect bar = layout.TopStatusBar;
                 if (!_skin.Panel(bar, "panel.resource")) EmitQuad(bar.X, bar.Y, bar.Width, bar.Height, PanelColor, graphics.Width, graphics.Height);
-                ReadOnlySpan<char> label = snapshot is null ? "WAITING FOR MATCH" : "WAITING FOR PLAYER DATA";
+                ReadOnlySpan<char> label = HudText.Get(snapshot is null ? "Strip.WaitingMatch" : "Strip.WaitingPlayer");
                 if (!_text.AddCentered(label, bar, 14 * MathF.Min(_scale, 1.5f), MutedTextColor,
                     graphics.Width, graphics.Height))
                     EmitText(label, bar.X + 8 * _scale, bar.Y + 12 * _scale,
@@ -391,145 +391,6 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
         _disposed = true;
     }
 
-    private void EmitTopStatusBar(
-        in PlayerExperienceSnapshot experience, in HudRect bar, int width, int height)
-    {
-        var density = ResourceStripLayout.Create(GameplayHudLayout.Create(width, height, 96) with
-        { Scale = _scale, TopStatusBar = bar });
-        float previousScale = _scale;
-        _scale = density.Scale;
-        if (_scale <= 0) return;
-        if (!_skin.Panel(bar, "panel.resource")) EmitQuad(bar.X, bar.Y, bar.Width, bar.Height, PanelColor, width, height);
-        Span<char> buffer = stackalloc char[32];
-        for (int index = 0; index < ResourcePowerHudModel.AuthoritativeResourceCount; index++)
-        {
-            var icon = ResourcePowerHudModel.GetResourceIcon(index);
-            var value = new HudTextBuilder(buffer);
-            AppendQuantity(ref value, ResourcePowerHudModel.GetResourceQuantity(experience.Resources, index));
-            EmitStatusValue(density.Resource(index), icon, GameplayHudVisualStyle.ResourceTile(icon),
-                ResourcePowerHudModel.GetResourceLabel(index), MutedTextColor, value.Written, width, height);
-        }
-        var power = density.Power;
-        bool constrained = experience.Power.IsConstrained;
-        Vector4 state = constrained ? GameplayHudVisualStyle.Warning : MutedTextColor;
-        EmitQuad(power.X - 4 * _scale, power.Y + 10 * _scale, MathF.Max(1, _scale), power.Height - 20 * _scale,
-            GameplayHudVisualStyle.QuietBorder, width, height);
-        Span<char> powerBuffer = stackalloc char[80];
-        var text = new HudTextBuilder(powerBuffer);
-        text.Append("POWER / ");
-        text.Append(ResourcePowerHudModel.ResolvePowerStateLabel(experience.Power));
-        var load = new HudTextBuilder(buffer);
-        AppendQuantity(ref load, experience.Power.Generation); load.Append(" / ");
-        AppendQuantity(ref load, experience.Power.Demand);
-        EmitStatusValue(power with { X = power.X + 5 * _scale, Width = power.Width - 5 * _scale }, RtsUiIcon.StatusPower,
-            constrained ? GameplayHudVisualStyle.Warning with { X = .72f, Y = .36f, Z = .10f } : new(.255f, .430f, .235f, 1),
-            text.Written, state, load.Written, width, height);
-        _scale = previousScale;
-    }
-
-    /// <summary>One status reading: colored symbol tile, strong value and a quiet caption below it.</summary>
-    private void EmitStatusValue(in HudRect cell, RtsUiIcon icon, Vector4 tile, ReadOnlySpan<char> label, Vector4 labelColor,
-        ReadOnlySpan<char> value, int width, int height)
-    {
-        // Narrow cells keep the smallest tile, because the full resource name has priority.
-        float tileUnits = Math.Clamp(cell.Width / _scale - 90, 18, 28);
-        bool compact = tileUnits < 24;
-        float tileSize = tileUnits * _scale, gap = (compact ? 5 : 8) * _scale;
-        float iconSize = tileSize * (compact ? .78f : .64f);
-        float labelSize = MathF.Max(11, 12 * _scale), valueSize = 16 * _scale;
-        float lineHeight = UiFontMetrics.Default.Description.LineHeight / UiFontMetrics.Default.Description.PixelSize;
-        float top = cell.Y + (cell.Height - (labelSize + valueSize) * lineHeight) * .5f;
-        var symbol = new HudRect(cell.X + (compact ? 0 : 5) * _scale, cell.Y + (cell.Height - tileSize) * .5f, tileSize, tileSize);
-        if (!_skin.Tile(symbol, tile)) EmitQuad(symbol.X, symbol.Y, symbol.Width, symbol.Height, tile, width, height);
-        float iconX = symbol.X + (tileSize - iconSize) * .5f, iconY = symbol.Y + (tileSize - iconSize) * .5f;
-        if (!_skin.Icon(icon, iconX, iconY, iconSize)) EmitIcon(icon, iconX, iconY, iconSize, width, height);
-        float x = symbol.Right + gap, available = MathF.Max(1, cell.Right - x);
-        if (!_text.Add(value, x, top, valueSize, TextColor, width, height, available, bold: true))
-            EmitText(value, x, top, TextColor, width, height);
-        if (!_text.Add(label, x, top + valueSize * lineHeight, labelSize, labelColor, width, height, available))
-            EmitText(label, x, top + valueSize * lineHeight, labelColor, width, height);
-    }
-
-    private void EmitNotificationStack(PresentationSnapshot? snapshot, in PlayerExperienceSnapshot experience,
-        in GameplayHudLayout layout, bool expanded, int width, int height, string localFeedback,
-        TimeSpan presentationTime, bool animateNotifications, NotificationExpansion expansion)
-    {
-        var alerts = ActionableAlertSnapshot.Resolve(snapshot);
-        var stack = ActionableAlertLayout.Resolve(snapshot, layout, expanded, localFeedback, expansion);
-        _notificationMotion.Update(stack, snapshot?.SessionId ?? default, layout, presentationTime, animateNotifications);
-        Span<char> buffer = stackalloc char[2048];
-        Span<char> ellipsis = stackalloc char[2052];
-        _scale = stack.FontSize / 12;
-        for (int i = 0; i < stack.Count; i++)
-        {
-            var card = stack.Card(i);
-            var item = card.Item;
-            float visibility = _notificationMotion.Opacity(i);
-            HudRect incoming = _notificationMotion.EnteringBounds(card.Bounds, i);
-            var color = NotificationText.Severity(experience, item);
-            if (!incoming.IsEmpty)
-            {
-                if (!_skin.Panel(incoming, "panel.raised", NotificationSurfaceVisuals.BackgroundOpacity * visibility))
-                    EmitQuad(incoming.X, incoming.Y, incoming.Width, incoming.Height,
-                        GameplayHudVisualStyle.PanelRaised with { W = NotificationSurfaceVisuals.BackgroundOpacity * visibility }, width, height);
-                float inset = MathF.Min(4 * ActionableAlertLayout.Scale(layout), incoming.Height * .25f);
-                EmitQuad(incoming.X + 2, incoming.Y + inset, MathF.Min(incoming.Width, color == HudAlertSeverity.Critical ? 4 : 2),
-                    incoming.Height - inset * 2, SeverityColor(color) with { W = visibility }, width, height);
-            }
-            // Foreground geometry advances with the row and becomes visible only
-            // once its complete clip-safe bounds have entered from the right.
-            float shift = incoming.X - card.Bounds.X;
-            float iconSize = stack.FontSize;
-            float iconX = card.Bounds.X + (5 + 4) * ActionableAlertLayout.Scale(layout) + shift;
-            if (iconX + iconSize <= layout.SafeArea.Right)
-                EmitIcon(item.Hidden > 0 ? RtsUiIcon.StatusAlert :
-                    item.Feedback ? CommandIcon(experience.Feedback.Kind) : item.Local ? RtsUiIcon.StatusAlert : AlertIcon(item.Kind),
-                    iconX, card.Bounds.Y + (card.Bounds.Height - iconSize) * .5f,
-                    iconSize, width, height, visibility);
-            var message = NotificationText.Format(experience, alerts, item, buffer, localFeedback);
-            var visible = NotificationText.Ellipsized(message, card.Text.Width, stack.FontSize, ellipsis);
-            HudRect movingText = card.Text with { X = card.Text.X + shift };
-            if (movingText.Right <= layout.SafeArea.Right)
-            {
-                if (!AddRow(visible, movingText, stack.FontSize, TextColor with { W = visibility }, width, height))
-                    EmitText(visible, movingText.X, movingText.Y, TextColor with { W = visibility }, width, height);
-            }
-            if (!card.Action.IsEmpty && item.Hidden == 0)
-            {
-                bool collapsedMore = card.Truncated && card.Action == card.Details;
-                string label = collapsedMore || item.Feedback || item.Local ? "MORE" : "OPS";
-                if (!collapsedMore && alerts is not null)
-                    for (int a = 0; a < alerts.Alerts.Count; a++)
-                        if (alerts.Alerts[a].Identity.Kind == item.Kind && alerts.Alerts[a].CanFocus) label = "FOCUS";
-                HudRect movingAction = card.Action with { X = card.Action.X + shift };
-                if (movingAction.Right <= layout.SafeArea.Right)
-                    EmitNotificationAction(label, movingAction, stack.FontSize, width, height, visibility);
-            }
-            if (card.Truncated && !card.Details.IsEmpty && card.Details != card.Action && item.Hidden == 0)
-            {
-                HudRect movingDetails = card.Details with { X = card.Details.X + shift };
-                if (movingDetails.Right <= layout.SafeArea.Right)
-                    EmitNotificationAction("MORE", movingDetails, stack.FontSize, width, height, visibility);
-            }
-            if (visibility >= .999f && expansion.Matches(card) && !card.ExpansionBounds.IsEmpty)
-                EmitExpandedNotification(card.ExpansionBounds, expansion, stack.FontSize, width, height);
-        }
-        // Retired cards paint only a short-lived, noninteractive background. Their old
-        // text and targets never cross a resolved/session boundary.
-        for (int i = 0; i < _notificationMotion.RetiredCount; i++)
-        {
-            var (bounds, alpha) = _notificationMotion.Retired(i);
-            bool overlaps = false;
-            for (int active = 0; active < stack.Count; active++)
-                if (bounds.Intersects(stack.Card(active).Bounds)) { overlaps = true; break; }
-            if (!overlaps && alpha > 0)
-                EmitQuad(bounds.X, bounds.Y, bounds.Width, bounds.Height,
-                    GameplayHudVisualStyle.PanelRaised with { W = NotificationSurfaceVisuals.BackgroundOpacity * alpha },
-                    width, height);
-        }
-        _scale = layout.Scale;
-    }
-
     /// <summary>Left-aligned sentence on the vertical midline of its row.</summary>
     private bool AddRow(ReadOnlySpan<char> text, in HudRect row, float size, Vector4 color, int width, int height) =>
         _text.Add(text, row.X, row.Y + (row.Height - UiFontMetrics.Default.Description.LineHeight * size /
@@ -573,9 +434,10 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
             }
             offset += Math.Max(1, consumed);
         }
-        Span<char> pageBuffer = stackalloc char[48];
+        Span<char> pageBuffer = stackalloc char[96];
         var label = new HudTextBuilder(pageBuffer);
-        label.Append("PAGE "); label.Append(page + 1); label.Append("/"); label.Append(pages); label.Append("  NEXT: CLICK");
+        label.Append(HudText.Get("Alert.Page")); label.Append(" "); label.Append(page + 1); label.Append(" / "); label.Append(pages);
+        if (pages > 1) { label.Append("   "); label.Append(HudText.Get("Alert.PageHint")); }
         var footer = new HudRect(bounds.X + padding, bounds.Bottom - padding - heightPerLine, textWidth, heightPerLine);
         if (!_text.AddCentered(label.Written, footer, size, MutedTextColor, width, height))
             EmitText(label.Written, footer.X, footer.Y, MutedTextColor, width, height);
@@ -591,62 +453,6 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
             EmitText(label.AsSpan(0, count), bounds.X, bounds.Y, TextColor with { W = visibility }, width, height);
         }
     }
-
-    private static Vector4 SeverityColor(
-        HudAlertSeverity severity) =>
-        severity switch
-        {
-            HudAlertSeverity.Critical =>
-                GameplayHudVisualStyle.Critical,
-            HudAlertSeverity.Warning =>
-                GameplayHudVisualStyle.Warning,
-            _ =>
-                GameplayHudVisualStyle.TextPrimary
-        };
-
-    private static RtsUiIcon AlertIcon(
-        PlayerAlertState alert) =>
-        alert switch
-        {
-            PlayerAlertState.LowPower =>
-                RtsUiIcon.StatusPower,
-            PlayerAlertState.ProductionBlocked =>
-                RtsUiIcon.BuildingFactory,
-            PlayerAlertState.CargoFleetShortage =>
-                RtsUiIcon.UnitLogistics,
-            PlayerAlertState.SupplyCritical =>
-                RtsUiIcon.SupplyCritical,
-            PlayerAlertState.CommandCoreDamaged =>
-                RtsUiIcon.StatusHealth,
-            PlayerAlertState.CommandCoreDestroyed =>
-                RtsUiIcon.BuildingCommand,
-            _ =>
-                RtsUiIcon.StatusAlert
-        };
-
-    private static RtsUiIcon CommandIcon(
-        PlayerCommandFeedbackKind kind) =>
-        kind switch
-        {
-            PlayerCommandFeedbackKind.Movement or PlayerCommandFeedbackKind.QueuedOrders =>
-                RtsUiIcon.CommandMove,
-            PlayerCommandFeedbackKind.Construction =>
-                RtsUiIcon.CommandBuild,
-            PlayerCommandFeedbackKind.Production =>
-                RtsUiIcon.BuildingProcessing,
-            PlayerCommandFeedbackKind.UnitProduction =>
-                RtsUiIcon.BuildingFactory,
-            PlayerCommandFeedbackKind.Logistics or
-            PlayerCommandFeedbackKind.Supply =>
-                RtsUiIcon.CommandSupply,
-            PlayerCommandFeedbackKind.Tactical or
-            PlayerCommandFeedbackKind.Artillery =>
-                RtsUiIcon.CommandAttack,
-            PlayerCommandFeedbackKind.Surrender =>
-                RtsUiIcon.StatusAlert,
-            _ =>
-                RtsUiIcon.StatusAlert
-        };
 
     internal static string CommandLabel(
         PlayerCommandFeedbackKind kind) =>
@@ -674,18 +480,6 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
                 "SURRENDER",
             _ =>
                 "COMMAND"
-        };
-
-    private static string SeverityLabel(
-        HudAlertSeverity severity) =>
-        severity switch
-        {
-            HudAlertSeverity.Critical =>
-                "CRIT",
-            HudAlertSeverity.Warning =>
-                "WARN",
-            _ =>
-                "INFO"
         };
 
     internal static string ResolveFailureLabel(

@@ -42,15 +42,15 @@ public sealed class SelectionInspectorHudTests : IDisposable
                 count: 3);
 
         Assert.Equal(
-            RtsUiIcon.UnitArmor,
+            RtsUiIcon.SymbolArmor,
             SelectionInspectorHudModel.ResolveRoleIcon(
                 unit));
         Assert.Equal(
-            RtsUiIcon.BuildingPower,
+            RtsUiIcon.SymbolPower,
             SelectionInspectorHudModel.ResolveRoleIcon(
                 building));
         Assert.Equal(
-            RtsUiIcon.BuildingFactory,
+            RtsUiIcon.SymbolVehicleProduction,
             SelectionInspectorHudModel.ResolveRoleIcon(
                 construction));
         Assert.Equal(
