@@ -28,7 +28,9 @@ public enum MatchTerminationReason : byte
     Surrender = 2,
     MutualCommandCoreDestruction = 3,
     AllParticipantsEliminated = 4,
-    PointGoalReached = 5
+    PointGoalReached = 5,
+    TownLost = 6,
+    TownHeld = 7
 }
 
 public enum MatchStatus : byte
@@ -458,6 +460,8 @@ public static class MatchLifecycle
             MatchTerminationReason.None or
             MatchTerminationReason.CommandCoreDestroyed or
             MatchTerminationReason.PointGoalReached or
+            MatchTerminationReason.TownLost or
+            MatchTerminationReason.TownHeld or
             MatchTerminationReason.Surrender)
         {
             throw new ArgumentOutOfRangeException(

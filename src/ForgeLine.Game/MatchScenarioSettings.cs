@@ -36,6 +36,13 @@ public sealed record MatchScenarioSettings
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int PointGoal { get; init; }
 
+    /// <summary>Size and timing of the attacks when a town is held. Standard is not written.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public OpponentDifficultyId AttackDifficulty => HoldTheLineDifficulty ?? OpponentDifficultyId.Standard;
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public OpponentDifficultyId? HoldTheLineDifficulty { get; init; }
+
     public void Validate()
     {
         if (!Enum.IsDefined(Daylight))
@@ -49,6 +56,10 @@ public sealed record MatchScenarioSettings
         if (MatchType == SkirmishMatchType.FrontLine ? PointGoal is < FrontLineRules.MinimumPointGoal or > FrontLineRules.MaximumPointGoal : PointGoal != 0)
         {
             throw new InvalidOperationException("The point goal does not fit the match type.");
+        }
+        if (HoldTheLineDifficulty is { } difficulty && (MatchType != SkirmishMatchType.HoldTheLine || !Enum.IsDefined(difficulty)))
+        {
+            throw new InvalidOperationException("The difficulty of the attacks does not fit the match type.");
         }
         if (!Enum.IsDefined(Profile))
         {

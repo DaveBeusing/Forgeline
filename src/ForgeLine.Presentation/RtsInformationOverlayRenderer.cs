@@ -153,7 +153,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 camera,
                 view,
                 RtsStrategicOverlayHudModel.IsCurrent(snapshot, view.OverlayMode) ? snapshot.StrategicOverlay : null,
-                snapshot.PlayerExperience is { } experience ? FrontLineScore.Create(experience.FrontLine, experience.Player) : null,
+                snapshot.PlayerExperience is { } experience ? MatchGoalText.Create(experience) : null,
                 layout,
                 context.Width,
                 context.Height);
@@ -400,7 +400,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         RtsCamera camera,
         in RtsInformationLayerView view,
         StrategicOverlaySnapshot? overlay,
-        FrontLineScore? score,
+        string? goal,
         in GameplayHudLayout layout,
         int width,
         int height)
@@ -443,7 +443,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         EmitOverlayLegend(
             view.OverlayMode,
             overlay,
-            score,
+            goal,
             legend,
             scale,
             width,
@@ -823,7 +823,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
     private void EmitOverlayLegend(
         StrategicOverlayMode mode,
         StrategicOverlaySnapshot? overlay,
-        FrontLineScore? score,
+        string? goal,
         in HudRect legend,
         float scale,
         int width,
@@ -840,10 +840,10 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
 
         Span<char> buffer = stackalloc char[96];
         var text = new HudTextBuilder(buffer);
-        // The points matter more than the name of the layer.
-        if (score is { } points && mode is StrategicOverlayMode.None or StrategicOverlayMode.Front) text.Append(points.Text);
+        // The goal matters more than the name of the layer.
+        if (goal is not null && mode is StrategicOverlayMode.None or StrategicOverlayMode.Front) text.Append(goal);
         else text.Append(RtsStrategicOverlayHudModel.Label(mode));
-        if (mode != StrategicOverlayMode.None && (score is null || mode != StrategicOverlayMode.Front))
+        if (mode != StrategicOverlayMode.None && (goal is null || mode != StrategicOverlayMode.Front))
         {
             if (overlay is null) text.Append(" N/A - UPDATING");
             else

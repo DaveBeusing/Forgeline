@@ -338,6 +338,15 @@ public sealed class SeededSkirmishTests
         Assert.Equal(FrontLineRules.DefaultPointGoal, restarted.Runtime.FrontLine!.PointGoal);
         model.AdjustMatchType(1); model.AdjustMatchType(1);
         Assert.Equal(0, model.Configuration.PointGoal);
+        foreach (OpponentDifficultyId attacks in HoldTheLineRules.Difficulties)
+        {
+            Assert.Equal(attacks, model.Configuration.HoldTheLine);
+            Assert.Contains(SeededSkirmishText.Get("HoldTheLine" + attacks), FrontendPresentationAdapter.NewGame(model).DetailLines.Select(line => line.Value));
+            using var town = ClientSessionFactory.CreateOwned(controller.Primary()!.Value, _ => { }, Token);
+            Assert.Equal(attacks, town.Runtime.HoldTheLine!.Difficulty.Id);
+            model.AdjustMatchType(1);
+        }
+        Assert.Equal((0, null), (model.Configuration.PointGoal, model.Configuration.HoldTheLine));
     }
 
     [Fact]

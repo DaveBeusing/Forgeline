@@ -45,6 +45,27 @@ public readonly record struct FrontLineScore(int Own, int Enemy, int Goal)
     }
 }
 
+/// <summary>The line of the minimap that says how a match with a goal of its own stands.</summary>
+public static class MatchGoalText
+{
+    internal static string? Create(in PlayerExperienceSnapshot experience) =>
+        experience.HoldTheLine is { } town ? HoldTheLine(town) : FrontLineScore.Create(experience.FrontLine, experience.Player)?.Text;
+
+    public static string HoldTheLine(HoldTheLineReadModel match)
+    {
+        ArgumentNullException.ThrowIfNull(match);
+        string time = FormattableString.Invariant($"{match.SecondsLeft / 60}:{match.SecondsLeft % 60:00}");
+        if (match.CaptureSeconds > 0) return FormattableString.Invariant($"TOWN FALLS IN {HoldTheLineRules.CaptureSeconds - match.CaptureSeconds} S");
+        return match.Phase switch
+        {
+            HoldTheLinePhase.Attack when match.Attack >= match.Attacks => FormattableString.Invariant($"LAST ATTACK {match.Direction} / {time}"),
+            HoldTheLinePhase.Attack => FormattableString.Invariant($"ATTACK {match.Attack}/{match.Attacks} {match.Direction}"),
+            HoldTheLinePhase.Over => match.Held ? "TOWN HELD" : "TOWN LOST",
+            _ => FormattableString.Invariant($"ATTACK {match.Attack + 1}/{match.Attacks} {match.Direction} IN {time}")
+        };
+    }
+}
+
 /// <summary><paramref name="Held"/> is true after the sector was secure with own units or buildings in it.</summary>
 public readonly record struct SectorControlReadModel(string Name, Vector3 Position, SectorState State, bool Held,
     SectorObservation Observation)

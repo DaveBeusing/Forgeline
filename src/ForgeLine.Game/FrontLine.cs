@@ -13,7 +13,9 @@ public enum SkirmishMatchType : byte
     /// <summary>Only a destroyed Command Core or a surrender decides.</summary>
     Annihilation = 0,
     /// <summary>Held sectors add points as well.</summary>
-    FrontLine = 1
+    FrontLine = 1,
+    /// <summary>One side holds a town against ten attacks. See <see cref="HoldTheLineSystem"/>.</summary>
+    HoldTheLine = 2
 }
 
 /// <summary>The rules for ownership and points. Everything is counted in whole evaluations, so it never drifts.</summary>

@@ -30,6 +30,9 @@ internal readonly record struct ClientSessionRequest(
     /// <summary>The points that win a new Front Line match. Zero means Annihilation, and practice always ends in its own way.</summary>
     internal int PointGoal { get; init; }
 
+    /// <summary>The attacks of a new match in which a town is held. Nothing means another match type.</summary>
+    internal OpponentDifficultyId? HoldTheLine { get; init; }
+
     internal static ClientSessionRequest Restart(MatchRuntimeSettings settings) =>
         NewGame(settings with { Scheduler = null, SchedulerOwnership = MatchSchedulerOwnership.None }) with { ReloadScenario = true };
 
@@ -151,6 +154,8 @@ internal static class ClientSessionFactory
                     .ToDictionary(p => p.Player.Value, _ => request.Commander));
             if (request.PointGoal > 0 && !PracticeLessons.TryGet(composition.Key, out _))
                 scenario = scenario with { MatchType = SkirmishMatchType.FrontLine, PointGoal = request.PointGoal };
+            if (request.HoldTheLine is { } attacks && !PracticeLessons.TryGet(composition.Key, out _))
+                scenario = scenario with { MatchType = SkirmishMatchType.HoldTheLine, PointGoal = 0, HoldTheLineDifficulty = attacks };
             settings = settings with { Scenario = scenario };
         }
 #if FORGELINE_DEVELOPER_TOOLS

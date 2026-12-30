@@ -27,6 +27,9 @@
 <data name="MatchType" xml:space="preserve"><value>SPIELART</value></data>
 <data name="Annihilation" xml:space="preserve"><value>VERNICHTUNG / KOMMANDOZENTRALE ZERSTOEREN</value></data>
 <data name="FrontLine" xml:space="preserve"><value>FRONTLINIE / {0} PUNKTE</value></data>
+<data name="HoldTheLineEasy" xml:space="preserve"><value>HALTET DIE LINIE / ZEHN ANGRIFFE, LEICHT</value></data>
+<data name="HoldTheLineStandard" xml:space="preserve"><value>HALTET DIE LINIE / ZEHN ANGRIFFE, STANDARD</value></data>
+<data name="HoldTheLineHard" xml:space="preserve"><value>HALTET DIE LINIE / ZEHN ANGRIFFE, SCHWER</value></data>
 <data name="Daylight" xml:space="preserve"><value>TAGESZEIT</value></data>
 <data name="ClearDay" xml:space="preserve"><value>KLARER TAG</value></data>
 <data name="Overcast" xml:space="preserve"><value>BEWOELKT</value></data>

@@ -27,6 +27,9 @@
 <data name="MatchType" xml:space="preserve"><value>MATCH TYPE</value></data>
 <data name="Annihilation" xml:space="preserve"><value>ANNIHILATION / DESTROY THE COMMAND CORE</value></data>
 <data name="FrontLine" xml:space="preserve"><value>FRONT LINE / {0} POINTS</value></data>
+<data name="HoldTheLineEasy" xml:space="preserve"><value>HOLD THE LINE / TEN ATTACKS, EASY</value></data>
+<data name="HoldTheLineStandard" xml:space="preserve"><value>HOLD THE LINE / TEN ATTACKS, STANDARD</value></data>
+<data name="HoldTheLineHard" xml:space="preserve"><value>HOLD THE LINE / TEN ATTACKS, HARD</value></data>
 <data name="Daylight" xml:space="preserve"><value>TIME OF DAY</value></data>
 <data name="ClearDay" xml:space="preserve"><value>CLEAR DAY</value></data>
 <data name="Overcast" xml:space="preserve"><value>OVERCAST</value></data>
