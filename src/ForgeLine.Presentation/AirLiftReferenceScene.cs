@@ -33,7 +33,7 @@ internal static class AirLiftReferenceScene
         var helicopters = new List<EntityId>();
         for (int index = 0; index < (shows ? 3 : 2); index++)
         {
-            Vector3 place = shows ? new((index - 1) * 26, 0, -34) : Start + new Vector3(index * 30, 0, 0);
+            Vector3 place = shows ? new((index - 1) * 26, 0, -14) : Start + new Vector3(index * 30, 0, 0);
             helicopters.Add(Unit(UnitIds.TransportHelicopter, place));
             if (shows) continue;
             for (int squad = 0; squad < SquadsEach; squad++) units.Add(Unit(squad == 3 ? UnitIds.MachineGunTeam : UnitIds.RifleSquad, place + new Vector3(squad * 5 - 8, 0, -14)));
@@ -62,7 +62,7 @@ internal static class AirLiftReferenceScene
         PresentationSnapshot snapshot = session.Capture();
         Vector3 middle = Vector3.Zero;
         foreach (EntityId unit in helicopters) middle += entities.GetComponent<WorldTransform>(unit).Position / helicopters.Count;
-        Vector3 target = shows ? session.Ground(Target) : session.Ground(middle) + Vector3.UnitY * (task == LiftTask.Rope ? 12 : 1);
+        Vector3 target = shows ? session.Ground(Target + new Vector3(0, 0, 22)) : session.Ground(middle) + Vector3.UnitY * (task == LiftTask.Rope ? 12 : 1);
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {
             kind, version = 1, target, instances = snapshot.Instances.ToArray()
