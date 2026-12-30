@@ -330,6 +330,7 @@ public sealed class UnitFactory
         AttachCombatPresence(_entities, entity, definition, ownerFaction);
         if (definition.PassengerCapacity > 0)
             _entities.AddComponent(entity, new TroopCarrier(definition.PassengerCapacity, false, default, default, definition.PassengerFire));
+        if (definition.OffRoadSlowdown > 0) _entities.AddComponent(entity, new RoadVehicle(1 - definition.OffRoadSlowdown));
         if (definition.ReplacementStock.Count > 0)
         {
             InventoryId stock = _inventories.CreateInventory(new InventorySpecification(definition.ReplacementStock.Sum(static item => item.Quantity),

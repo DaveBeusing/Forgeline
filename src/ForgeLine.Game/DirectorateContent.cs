@@ -92,7 +92,8 @@ public static class DirectorateContent
                 new(UnitIds.ReconTeam, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.MarksmanTeam, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.PatrolVehicle, ContentAvailabilityTier.IndustrialFoundation),
-                new(UnitIds.AssaultSquad, ContentAvailabilityTier.MechanizedWarfare)
+                new(UnitIds.AssaultSquad, ContentAvailabilityTier.MechanizedWarfare),
+                new(UnitIds.TroopTruck, ContentAvailabilityTier.IndustrialFoundation)
             ]
         };
 
@@ -118,7 +119,8 @@ public static class DirectorateContent
             CreateReconTeam(),
             CreateMarksmanTeam(),
             CreatePatrolVehicle(),
-            CreateAssaultSquad()
+            CreateAssaultSquad(),
+            CreateTroopTruck()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -1012,6 +1014,51 @@ public static class DirectorateContent
             InitialFuelFraction = 0.5,
             InitialAmmunitionFraction = 0.5,
             TargetPriority = 50
+        };
+
+    private static UnitDefinition CreateTroopTruck() =>
+        new()
+        {
+            Id = UnitIds.TroopTruck,
+            Faction = FactionId,
+            Key = "directorate.unit.troop_truck",
+            DisplayName = "Troop Truck",
+            RequiredProductionCapability = UnitProductionCapability.Logistics,
+            ProductionTicks = 90,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 50.0),
+                new UnitResourceCost(ResourceIds.Electronics, 10.0),
+                new UnitResourceCost(ResourceIds.Fuel, 110.0)
+            ],
+            MovementClass = NavigationMovementClass.Wheeled,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 20.0f,
+                    acceleration: 7.0f,
+                    deceleration: 10.0f,
+                    turnRateRadiansPerSecond: 2.5f,
+                    radius: 1.9f,
+                    stopRadius: 1.0f,
+                    separationRadius: 5.5f,
+                    obstacleLookAhead: 8.0f,
+                    maximumSlopeDegrees: 24.0f,
+                    heightOffset: 1.1f),
+            OffRoadSlowdown = 0.35f,
+            VisualScale = new Vector3(3.2f, 2.4f, 6.4f),
+            VisualId = 225,
+            Roles = UnitRole.TroopCarrier | UnitRole.TroopTruck,
+            TargetClass = TargetClass.LightVehicle,
+            MaximumHealth = 140.0,
+            ArmorProfileId = ArmorIds.LogisticsVehicle,
+            PassengerCapacity = 4,
+            VisualSensorRangeMeters = 170.0f,
+            FuelCapacity = 120.0,
+            AmmunitionCapacity = 1.0,
+            FuelConsumptionPerMeter = 0.01,
+            InitialFuelFraction = 0.9,
+            InitialAmmunitionFraction = 0.0,
+            TargetPriority = 45
         };
 
     private static UnitDefinition CreateInfantryFightingVehicle() =>

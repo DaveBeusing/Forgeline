@@ -167,6 +167,11 @@ def draw(g, name):
         # Long rifle with a telescope and two legs.
         g.polygon([(4, 34), (20, 30), (20, 40), (6, 48)]); g.rect(19, 30, 21, 8); g.line([(39, 33), (61, 33)], width=5); g.rect(15, 16, 22, 8); g.rect(36, 13, 7, 14)
         g.line([(26, 23), (26, 31)], width=4); g.line([(25, 38), (22, 50)], width=6); g.line([(46, 34), (40, 52)], width=4); g.line([(47, 34), (54, 52)], width=4)
+    elif n == "troop_truck":
+        # Truck with a curved cover and three heads below it.
+        g.polygon([(4, 45), (4, 19), (10, 11), (30, 11), (37, 19), (37, 45)]); g.polygon([(38, 28), (48, 28), (59, 38), (59, 47), (38, 47)])
+        for x in (12, 21, 30): g.circle(x, 28, 4, EDGE); g.line([(x, 34), (x, 42)], EDGE, 6)
+        g.circle(16, 50, 7); g.circle(48, 50, 7)
     elif n in ("logistics", "truck"):
         g.rect(8, 22, 29, 23); g.polygon([(38, 28), (47, 28), (57, 38), (57, 45), (38, 45)]); g.circle(19, 48, 6); g.circle(47, 48, 6)
     elif n in ("repair", "maintenance"):
@@ -323,7 +328,7 @@ REQUESTS.update({"BeginSuppressAreaTargeting":"command.fire_mission","SubmitSupp
 REQUESTS.update({x:"command.attack_move" for x in ("AdvanceBalanced","AdvanceFast","AdvanceCareful")})
 REQUESTS.update({"SmokeWhenAimedAt":"command.retreat","SmokeOnOrder":"command.hold"})
 REQUESTS.update({x:"command.attack" for x in ("CrewsFirst","SpecialistsFirst","NearestFirst")})
-REQUESTS.update({"BoardVehicles":"command.attack_move","BeginUnloadTargeting":"command.attack_move","SubmitUnload":"command.attack_move"})
+REQUESTS.update({"BoardVehicles":"command.attack_move","BeginUnloadTargeting":"command.attack_move","SubmitUnload":"command.attack_move","BeginBringTargeting":"command.attack_move","SubmitBring":"command.attack_move"})
 REQUESTS["SetConveyorRouting"] = "command.priority"
 UTILITY = "settings controls audio muted pause play new_game load save save_return exit return_menu credits display general bindings group rotate research next_item primary_setting secondary_setting decrease increase expand collapse scroll_up scroll_down back forward info formation overlay minimap".split()
 STATUS = "health fuel ammunition power alert damaged maintenance warning critical pending accepted rejected invalid unavailable supplied low unsupplied activate operational construction idle unpowered destroyed partial".split()
@@ -428,7 +433,7 @@ def main():
         ('PauseMenuCommand','src/ForgeLine.UI/PauseMenuModel.cs',{'Resume':'utility.play','SaveGame':'utility.save','SaveAndReturnToMenu':'utility.save_return','ReturnToMenu':'utility.return_menu','Controls':'utility.controls','Settings':'utility.settings','RetryPractice':'utility.play'}),
         ('StrategicOverlayMode','src/ForgeLine.Presentation/RtsInformationLayer.cs',{'Conveyors':'unit_role.logistics','Cargo':'unit_role.logistics','FieldLogistics':'command.supply','Logistics':'unit_role.logistics','Supply':'command.supply','Sensors':'unit_role.reconnaissance','Navigation':'utility.overlay','Power':'building_role.power','All':'utility.overlay','Front':'command.attack'}),
         ('FrontendSettingsSection','src/ForgeLine.UI/FrontendInteraction.cs',{'General':'utility.general','Graphics':'utility.display','Audio':'utility.audio','Bindings':'utility.bindings'}),
-        ('TacticalTargetingMode','src/ForgeLine.Presentation/RtsTacticalTargetingController.cs',{'Attack':'command.attack','AttackMove':'command.attack_move','Retreat':'command.retreat','FireMission':'command.fire_mission','Rally':'command.move','SuppressArea':'command.fire_mission','Unload':'command.attack_move'}),
+        ('TacticalTargetingMode','src/ForgeLine.Presentation/RtsTacticalTargetingController.cs',{'Attack':'command.attack','AttackMove':'command.attack_move','Retreat':'command.retreat','FireMission':'command.fire_mission','Rally':'command.move','SuppressArea':'command.fire_mission','Unload':'command.attack_move','BringTo':'command.attack_move'}),
         ('BattlefieldSupplyStatus','src/ForgeLine.Game/BattlefieldSupplyContracts.cs',{'Supplied':'status.supplied','LowSupply':'status.low','Critical':'status.critical','Unsupplied':'status.unsupplied'}),
         ('PlayerCommandFeedbackState','src/ForgeLine.Game/PlayerExperienceSnapshot.cs',{'Accepted':'status.accepted','Partial':'status.partial','Rejected':'status.rejected'}),
         ('UnitPresentationDamageState','src/ForgeLine.Presentation/UnitPresentationCatalog.cs',{'Intact':'status.operational','Damaged':'status.damaged','Critical':'status.critical','Wreck':'status.destroyed'}),

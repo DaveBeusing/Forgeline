@@ -48,6 +48,7 @@ Simulation remains authoritative for movement, combat, health, supply, ownership
 | Flak Tank | `unit.directorate.flak_tank` | tracked chassis, wide turret with a thin gun on each side, tracking radar in front and a flat search radar behind |
 | Mobile Artillery | `unit.directorate.self_propelled_artillery` | tracked chassis with rear weapon mass and dominant long artillery barrel |
 | Cargo Truck | `unit.directorate.cargo_truck` | heavy logistics chassis with general cargo module |
+| Troop Truck | `unit.directorate.troop_truck` | the logistics chassis with a curved canvas cover, two rows of benches and an open rear |
 | Supply Truck | `unit.directorate.supply_truck` | shared heavy logistics chassis with visible supply containers |
 
 Combat Engineer now resolves its dedicated editable infantry family and three
@@ -131,6 +132,7 @@ The LOD0 assets expose the anchors currently required by gameplay or near-term V
 | Mobile Artillery | `gun_pivot`, `weapon_muzzle`, `recoil_anchor` |
 | Cargo Truck | `cargo_load` |
 | Supply Truck | `cargo_load`, `supply_transfer` |
+| Troop Truck | `ramp` |
 
 The Asset Compiler stores these sockets in the runtime manifest. The weapon/VFX layer can resolve them later without introducing a second unit-asset naming scheme.
 

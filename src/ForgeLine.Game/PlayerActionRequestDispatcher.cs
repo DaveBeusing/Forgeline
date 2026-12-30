@@ -22,13 +22,14 @@ public static class PlayerActionRequestDispatcher
                 QueuedOrderEdit.Append, false, observedTick, request.TacticalFormation);
             return true;
         }
-        if (request.Kind is PlayerActionRequestKind.BoardVehicles or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.ReinforceSquads)
+        if (request.Kind is PlayerActionRequestKind.BoardVehicles or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.ReinforceSquads)
         {
             var shape = new MoveShape
             {
                 Reinforce = request.Kind == PlayerActionRequestKind.ReinforceSquads,
                 Transport = request.Kind == PlayerActionRequestKind.ReinforceSquads ? TransportOrder.None
                     : request.Kind == PlayerActionRequestKind.BoardVehicles ? TransportOrder.Board
+                    : request.Kind == PlayerActionRequestKind.SubmitBring ? TransportOrder.BringTo
                     : request.Smoke ? TransportOrder.UnloadUnderSmoke : TransportOrder.Unload
             };
             receipt = request.AppendOrders

@@ -49,6 +49,7 @@ public static class UnitIds
     public static readonly UnitId MarksmanTeam = new(22);
     public static readonly UnitId PatrolVehicle = new(23);
     public static readonly UnitId AssaultSquad = new(24);
+    public static readonly UnitId TroopTruck = new(25);
 }
 
 [Flags]
@@ -190,6 +191,12 @@ public sealed record UnitDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public float PassengerFire { get; init; }
 
+    /// <summary>
+    /// Share of its speed that the unit loses beside the roads. Left out of the content identity while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public float OffRoadSlowdown { get; init; }
+
     /// <summary>Material for new soldiers that the vehicle carries from the start. Its costs include it.</summary>
     public IReadOnlyList<UnitResourceCost> ReplacementStock { get; init; } = [];
 
@@ -264,6 +271,7 @@ public sealed record UnitDefinition
         }
 
         ArgumentOutOfRangeException.ThrowIfNegative(PassengerCapacity);
+        if (!(OffRoadSlowdown is >= 0 and < 1)) throw new InvalidOperationException($"Unit '{Key}' can lose only a part of its speed beside the roads.");
         if (!(PassengerFire is >= 0 and <= 1) || PassengerFire > 0 && PassengerCapacity == 0)
             throw new InvalidOperationException($"Unit '{Key}' lets passengers fire at an invalid speed, or has no room for them.");
         ArgumentNullException.ThrowIfNull(ReplacementStock);

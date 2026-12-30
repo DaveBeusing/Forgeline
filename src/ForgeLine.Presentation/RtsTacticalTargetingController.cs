@@ -20,7 +20,9 @@ public enum TacticalTargetingMode : byte
     SuppressArea = 6,
     Unload = 7,
     /// <summary>Picks an own unit that the selection stays with.</summary>
-    Protect = 8
+    Protect = 8,
+    /// <summary>Picks the place where trucks bring the selected squads.</summary>
+    BringTo = 9
 }
 
 public readonly record struct TacticalTargetingView(
@@ -104,6 +106,8 @@ public sealed class RtsTacticalTargetingController
                     TacticalTargetingMode.Unload,
                 PlayerActionRequestKind.BeginProtectTargeting =>
                     TacticalTargetingMode.Protect,
+                PlayerActionRequestKind.BeginBringTargeting =>
+                    TacticalTargetingMode.BringTo,
                 _ =>
                     TacticalTargetingMode.None
             };
@@ -247,7 +251,7 @@ public sealed class RtsTacticalTargetingController
                 viewportWidth,
                 viewportHeight,
                 formation);
-            if (_pendingRequest is { Kind: PlayerActionRequestKind.SubmitAttack or PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitUnload } queued &&
+            if (_pendingRequest is { Kind: PlayerActionRequestKind.SubmitAttack or PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring } queued &&
                 input.WasMousePressedWithShift(PlatformMouseButton.Left))
                 _pendingRequest = queued with { AppendOrders = true };
         }
@@ -337,6 +341,7 @@ public sealed class RtsTacticalTargetingController
                 TacticalTargetingMode.AttackMove or
                 TacticalTargetingMode.SuppressArea or
                 TacticalTargetingMode.Unload or
+                TacticalTargetingMode.BringTo or
                 TacticalTargetingMode.Retreat =>
                     _hasPointerTarget,
                 TacticalTargetingMode.FireMission =>
@@ -441,6 +446,15 @@ public sealed class RtsTacticalTargetingController
                 if (TryResolveTerrainTarget(camera, terrain, pointer, viewportWidth, viewportHeight, out Vector3 place))
                 {
                     _pendingRequest = PlayerActionRequest.Unload(_entities, place, formation, _smoke);
+                    Complete();
+                }
+
+                break;
+
+            case TacticalTargetingMode.BringTo:
+                if (TryResolveTerrainTarget(camera, terrain, pointer, viewportWidth, viewportHeight, out Vector3 goal))
+                {
+                    _pendingRequest = PlayerActionRequest.Bring(_entities, goal, formation);
                     Complete();
                 }
 

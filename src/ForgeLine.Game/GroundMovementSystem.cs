@@ -53,6 +53,9 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
     /// <summary>The wire that slows down whoever walks through it.</summary>
     public FieldObstacleMap? Wire { get; set; }
 
+    /// <summary>Trucks are only fast here.</summary>
+    public RoadMap? Roads { get; set; }
+
     public GroundMovementDebugSnapshot CaptureDebugSnapshot()
     {
         return _lastDebugSnapshot;
@@ -448,6 +451,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
             ? MathF.Min(2, movement.MaximumSpeed) : movement.MaximumSpeed;
         if (SettlementBuildings is { } civil && entities.TryGetComponent(entity, out NavigationAgent navigationAgent))
             maximumSpeed *= civil.MaximumSpeedScale(transform.Position, navigationAgent.MovementClass);
+        if (Roads is { } roads && entities.TryGetComponent(entity, out RoadVehicle wheels) && !roads.IsOnRoad(position)) maximumSpeed *= wheels.OffRoadSpeed;
         if (Wire is { IsEmpty: false } wire && wire.Contains(position) && !FieldObstacleMap.Flattens(entities, entity))
         {
             // Whoever runs into the wire is caught at once.

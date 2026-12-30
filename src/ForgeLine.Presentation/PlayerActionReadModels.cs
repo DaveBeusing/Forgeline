@@ -564,6 +564,9 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected squads for which a vehicle has a free place.</summary>
     public int BoardingCount { get; init; }
 
+    /// <summary>Selected squads that a selected vehicle or a free truck nearby can bring somewhere.</summary>
+    public int RidingCount { get; init; }
+
     /// <summary>Selected vehicles with squads inside or on their way.</summary>
     public int CarrierCount { get; init; }
 
@@ -590,6 +593,7 @@ public sealed class PlayerTacticalActionReadModel
         25 => ReinforceableCount,
         27 or 28 => AirDefenceCount,
         29 or 30 or 31 => TargetChoiceCount,
+        32 => RidingCount,
         _ => CombatEligibleCount
     };
 
@@ -1476,6 +1480,8 @@ internal static partial class PlayerActionSnapshotFactory
             CommonTargetChoice = targetChoice,
             BoardingCount = infantryUnits == 0 || entities.GetComponentCount<TroopCarrier>() == 0 ? 0
                 : TransportRules.Assign(entities, player, CollectionsMarshal.AsSpan(owned), null).Count,
+            RidingCount = infantryUnits == 0 || entities.GetComponentCount<TroopCarrier>() == 0 ? 0
+                : TransportRules.Assign(entities, player, CollectionsMarshal.AsSpan(owned), null, vehicle => ShuttleRules.IsFree(entities, vehicle)).Count,
             CarrierCount = carriers,
             HurtInfantryCount = hurtInfantry,
             ReinforceableCount = hurtInfantry > 0 && FieldMedicineRules.CanReinforce(entities, player) ? hurtInfantry : 0

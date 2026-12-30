@@ -10,7 +10,7 @@ using ForgeLine.World;
 namespace ForgeLine.Game;
 
 /// <summary>What a move does with squads and the vehicles that carry them.</summary>
-public enum TransportOrder : byte { None, Board, Unload, UnloadUnderSmoke }
+public enum TransportOrder : byte { None, Board, Unload, UnloadUnderSmoke, BringTo }
 
 /// <summary>A vehicle with room for squads. It opens its ramp whenever somebody comes or goes.</summary>
 /// <param name="RampSince">When the ramp began to open or to close.</param>
@@ -85,8 +85,9 @@ public static class TransportRules
     /// Gives every squad the nearest vehicle that still has a place. Squads and vehicles take their turns in a fixed order. Without a
     /// vehicle among the units, the own ones nearby count.
     /// </summary>
+    /// <param name="nearby">Which of the own vehicles nearby count. All of them without it.</param>
     /// <returns>The squads that found a place.</returns>
-    public static IReadOnlyList<(EntityId Squad, EntityId Vehicle)> Assign(EntityRegistry entities, PlayerId owner, ReadOnlySpan<EntityId> units, EntityId? only)
+    public static IReadOnlyList<(EntityId Squad, EntityId Vehicle)> Assign(EntityRegistry entities, PlayerId owner, ReadOnlySpan<EntityId> units, EntityId? only, Func<EntityId, bool>? nearby = null)
     {
         ArgumentNullException.ThrowIfNull(entities);
         var squads = new SortedSet<EntityId>(ByIndex);
@@ -96,7 +97,7 @@ public static class TransportRules
         if (only is { } vehicle) Add(vehicle);
         else foreach (EntityId unit in units) Add(unit);
         bool chosen = vehicles.Count > 0 || only.HasValue;
-        if (!chosen) foreach (EntityId unit in entities.Query<TroopCarrier>(QueryIterationOrder.StableByEntityIndex)) Add(unit);
+        if (!chosen) foreach (EntityId unit in entities.Query<TroopCarrier>(QueryIterationOrder.StableByEntityIndex)) if (nearby?.Invoke(unit) != false) Add(unit);
         var pairs = new List<(EntityId, EntityId)>();
         foreach (EntityId squad in squads)
         {
@@ -123,11 +124,14 @@ public static class TransportRules
         left.Index != right.Index ? left.Index.CompareTo(right.Index) : left.Generation.CompareTo(right.Generation));
 
     /// <summary>Sends the squads to their vehicles, which stop for them.</summary>
-    internal static HashSet<EntityId> Board(SimulationContext context, PlayerId owner, ReadOnlySpan<EntityId> units, EntityId? only, SimulationTick submittedAt)
+    internal static HashSet<EntityId> Board(SimulationContext context, PlayerId owner, ReadOnlySpan<EntityId> units, EntityId? only, SimulationTick submittedAt) =>
+        Board(context, owner, Assign(context.Entities, owner, units, only), submittedAt);
+
+    internal static HashSet<EntityId> Board(SimulationContext context, PlayerId owner, IReadOnlyList<(EntityId Squad, EntityId Vehicle)> pairs, SimulationTick submittedAt)
     {
         EntityRegistry entities = context.Entities;
         var taken = new HashSet<EntityId>();
-        foreach ((EntityId squad, EntityId vehicle) in Assign(entities, owner, units, only))
+        foreach ((EntityId squad, EntityId vehicle) in pairs)
         {
             TacticalCommandUtilities.ClearMovementIntent(context, squad);
             VehicleDockingService.Put(entities, squad, new BoardOrder(vehicle, owner, submittedAt, default, default, default));

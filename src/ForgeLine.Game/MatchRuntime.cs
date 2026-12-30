@@ -496,6 +496,8 @@ public sealed class MatchRuntime : IDisposable
         groundMovement.SettlementBuildings = settlementBuildings;
         var fieldObstacles = new FieldObstacleMap();
         groundMovement.Wire = fieldObstacles;
+        var roads = new RoadMap(battlefield);
+        groundMovement.Roads = roads;
         groundMovement.ConnectNavigation(navigation, terrain, settlementBuildings.StaticNavigationObstacles);
         var strategicInfrastructure =
             new StrategicInfrastructureSystem(
@@ -589,6 +591,7 @@ public sealed class MatchRuntime : IDisposable
         var derivedCover = new DerivedCoverSystem(cover, battlefield, terrain, settlementBuildings, combatRuntime, artilleryWeapons, unitDefinitions);
         var garrisons = new GarrisonSystem(battlefield, settlementBuildings, navigation, terrain, combatRuntime);
         var transport = new TroopTransportSystem(navigation, terrain, combatRuntime, unitDefinitions);
+        var shuttles = new TroopShuttleSystem(battlefield, battlefieldRuntime, roads, navigation, terrain, intelligence, unitDefinitions, weapons);
         var medicine = new FieldMedicineSystem(inventories, unitDefinitions, navigation, terrain, cover) { CostPolicy = costPolicy };
         var coverAdvance = new CoverAdvanceSystem(cover, navigation, terrain, weapons);
         var infantryCover = new InfantryCoverSystem(terrain, cover, navigation, spatialIndex);
@@ -711,6 +714,7 @@ public sealed class MatchRuntime : IDisposable
             derivedCover,
             garrisons,
             transport,
+            shuttles,
             infantryCover,
             coverAdvance,
             new MissileWarningSystem(),
