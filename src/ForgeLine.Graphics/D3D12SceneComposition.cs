@@ -79,13 +79,20 @@ internal sealed partial class D3D12GraphicsDevice
     // One copy is enough: frames run one after another on one queue.
     private ID3D12Resource? _sceneTarget;
     private ID3D12Resource? _overlayDepthTarget;
-    private bool ScaledScene => _sceneOutput.Enabled && _sceneOutput.ResolutionScale < 1;
+    private bool ScaledScene => _sceneOutput.Enabled && _sceneOutput.ResolutionScale < 1 && !TemporalAntialiasing;
+    private bool HasOverlayDepth => ScaledScene || EnlargesOverTime;
     internal bool IsWorldPass => _passState.Current == GraphicsFramePass.World;
-    internal int WorldWidth => GraphicsFramePlan.ScaledDimension(_surfaceLifecycle.Width, _sceneOutput.ResolutionScale);
-    internal int WorldHeight => GraphicsFramePlan.ScaledDimension(_surfaceLifecycle.Height, _sceneOutput.ResolutionScale);
-    private CpuDescriptorHandle OverlayDsv => ScaledScene ? new(_dsvHeap.GetCPUDescriptorHandleForHeapStart(), 1,
+    // What is drawn after the world was enlarged already has the size of the window.
+    internal int WorldWidth => _enlarged ? _surfaceLifecycle.Width : GraphicsFramePlan.ScaledDimension(_surfaceLifecycle.Width, WorldScale);
+    internal int WorldHeight => _enlarged ? _surfaceLifecycle.Height : GraphicsFramePlan.ScaledDimension(_surfaceLifecycle.Height, WorldScale);
+    // Size of the finished scene, before it goes to the window.
+    private int SceneWidth => EnlargesOverTime ? _surfaceLifecycle.Width : GraphicsFramePlan.ScaledDimension(_surfaceLifecycle.Width, _sceneOutput.ResolutionScale);
+    private int SceneHeight => EnlargesOverTime ? _surfaceLifecycle.Height : GraphicsFramePlan.ScaledDimension(_surfaceLifecycle.Height, _sceneOutput.ResolutionScale);
+    private CpuDescriptorHandle WorldDsv => _enlarged ? OverlayDsv : _dsvHeap.GetCPUDescriptorHandleForHeapStart();
+    private CpuDescriptorHandle OverlayDsv => HasOverlayDepth ? new(_dsvHeap.GetCPUDescriptorHandleForHeapStart(), 1,
         _device.GetDescriptorHandleIncrementSize(DescriptorHeapType.DepthStencilView)) : _dsvHeap.GetCPUDescriptorHandleForHeapStart();
     private int _sceneDescriptor = -1;
+    private int SceneDescriptor => _enlarged ? _enlargedDescriptor : _sceneDescriptor;
     private D3D12GraphicsPipeline? _sceneComposite;
     private double? _compositeCpuMilliseconds;
     private double? _recordedCompositeCpuMilliseconds;
@@ -105,7 +112,7 @@ internal sealed partial class D3D12GraphicsDevice
             throw new InvalidOperationException("Disable atmosphere, ambient occlusion, reflections and postprocessing before disabling linear scene composition.");
         if (settings == _sceneOutput)
             return;
-        if (settings.Enabled == _sceneOutput.Enabled && settings.ResolutionScale == _sceneOutput.ResolutionScale)
+        if (settings.Enabled == _sceneOutput.Enabled && settings.ResolutionScale == _sceneOutput.ResolutionScale && settings.VariableScale == _sceneOutput.VariableScale)
         {
             _sceneOutput = settings;
             ResetFrameMeasurements();
@@ -117,6 +124,7 @@ internal sealed partial class D3D12GraphicsDevice
         _sceneComposite?.Dispose();
         _sceneComposite = null;
         _sceneOutput = settings;
+        _worldScale = settings.ResolutionScale;
         ResetFrameMeasurements();
         try
         {
@@ -124,6 +132,7 @@ internal sealed partial class D3D12GraphicsDevice
             {
                 CreateRenderTargets(_surfaceLifecycle.Width, _surfaceLifecycle.Height);
                 _sceneComposite = CreateSceneComposite();
+                ReconfigureTemporal();
             }
             else CreateRenderTargets(_surfaceLifecycle.Width, _surfaceLifecycle.Height);
         }
@@ -131,10 +140,11 @@ internal sealed partial class D3D12GraphicsDevice
         {
             ReleaseRenderTargets();
             _sceneOutput = previous;
+            _worldScale = previous.ResolutionScale;
             try
             {
                 CreateRenderTargets(_surfaceLifecycle.Width, _surfaceLifecycle.Height);
-                if (previous.Enabled) _sceneComposite = CreateSceneComposite();
+                if (previous.Enabled) { _sceneComposite = CreateSceneComposite(); ReconfigureTemporal(); }
             }
             catch (Exception recovery)
             {
@@ -148,7 +158,7 @@ internal sealed partial class D3D12GraphicsDevice
 
     // Follows the views of the swap-chain buffers.
     private CpuDescriptorHandle SceneRtv => new(
-        _rtvHeap.GetCPUDescriptorHandleForHeapStart(), _configuration.BufferCount, _rtvDescriptorSize);
+        _rtvHeap.GetCPUDescriptorHandleForHeapStart(), _configuration.BufferCount + (_enlarged ? 8 : 0), _rtvDescriptorSize);
 
     private CpuDescriptorHandle PictureRtv => new(
         _rtvHeap.GetCPUDescriptorHandleForHeapStart(), _frameIndex, _rtvDescriptorSize);
@@ -218,7 +228,7 @@ internal sealed partial class D3D12GraphicsDevice
         _commandList.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
         _commandList.SetDescriptorHeaps(_shaderResourceHeap);
         _commandList.SetGraphicsRootDescriptorTable(1, new GpuDescriptorHandle(
-            _shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), _sceneDescriptor, _shaderResourceDescriptorSize));
+            _shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), SceneDescriptor, _shaderResourceDescriptorSize));
         bool occlusion = _ambientOcclusion.Enabled && !TemporalAntialiasing;
         if (occlusion)
             _commandList.SetGraphicsRootDescriptorTable(3, new GpuDescriptorHandle(
@@ -226,7 +236,7 @@ internal sealed partial class D3D12GraphicsDevice
         if (_atmosphere.Enabled || occlusion || ScaledScene)
         {
             _commandList.SetGraphicsRootDescriptorTable(2, new GpuDescriptorHandle(
-                _shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), _atmosphereDepthDescriptor, _shaderResourceDescriptorSize));
+                _shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), DepthDescriptor, _shaderResourceDescriptorSize));
         }
         Span<float> constants = stackalloc float[SceneCompositeShader.ConstantCount];
         WriteAtmosphereConstants(constants);

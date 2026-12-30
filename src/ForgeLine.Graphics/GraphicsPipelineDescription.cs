@@ -74,6 +74,9 @@ public sealed record GraphicsPipelineDescription(
     public bool VertexConstantsInBuffer { get; init; }
     public bool DirectionalShadowReceiver { get; init; }
 
+    /// <summary>Negative values choose finer texture levels. The device sets it when a smaller world becomes a picture of full size.</summary>
+    internal float TextureLevelBias { get; init; }
+
     public GraphicsFrameTargetFormat TargetFormat { get; init; } = GraphicsFrameTargetFormat.Rgba8Unorm;
 
     internal void Validate()

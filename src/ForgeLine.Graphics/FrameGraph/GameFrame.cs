@@ -27,11 +27,11 @@ internal enum GameFramePass
     Present
 }
 
-internal enum GameFrameTarget { Picture, Scene, Depth, OverlayDepth, Shadows, OcclusionSearch, Occlusion, Motion, Reflection, Smoke }
+internal enum GameFrameTarget { Picture, Scene, Depth, OverlayDepth, Shadows, OcclusionSearch, Occlusion, Motion, Reflection, Smoke, Enlarged }
 
 /// <summary>Everything the order of a frame depends on. Two equal keys give the same graph.</summary>
 internal readonly record struct GameFrameKey(int Width, int Height, int BufferCount, bool LinearScene, float ResolutionScale,
-    bool Atmosphere, bool ParticleDepth, int ShadowResolution, bool KeepTargets, int ShadowCascades = 1, bool AmbientOcclusion = false, bool Temporal = false, bool Reflections = false, bool Finish = false, bool Air = false);
+    bool Atmosphere, bool ParticleDepth, int ShadowResolution, bool KeepTargets, int ShadowCascades = 1, bool AmbientOcclusion = false, bool Temporal = false, bool Reflections = false, bool Finish = false, bool Air = false, bool Enlarges = false);
 
 /// <summary>
 /// Declares the frame of the game. Passes that copy targets for diagnostics are always declared, so they never change
@@ -47,7 +47,7 @@ internal sealed class GameFrame
         Key = key;
         Array.Fill(_passes, -1); Array.Fill(_targets, -1);
         var plan = new GraphicsFramePlan(key.Width, key.Height, key.BufferCount, key.LinearScene, key.ShadowResolution,
-            key.Atmosphere || key.ParticleDepth, key.ResolutionScale, key.ShadowCascades, key.AmbientOcclusion, key.Temporal, key.Reflections && key.ParticleDepth, key.LinearScene && key.ParticleDepth);
+            key.Atmosphere || key.ParticleDepth, key.ResolutionScale, key.ShadowCascades, key.AmbientOcclusion, key.Temporal, key.Reflections && key.ParticleDepth, key.LinearScene && key.ParticleDepth, key.Enlarges);
         OcclusionBytes = (plan.OcclusionSearch?.PayloadBytes ?? 0) + (plan.Occlusion?.PayloadBytes ?? 0);
         TemporalBytes = (plan.Motion?.PayloadBytes ?? 0) + (plan.History?.PayloadBytes ?? 0);
         var graph = new FrameGraphBuilder();
@@ -79,8 +79,19 @@ internal sealed class GameFrame
                 .Reads(depth, FrameTargetUse.PixelShaderRead).Reads(motion, FrameTargetUse.PixelShaderRead).UsedOutsideTheFrame();
             if (occlusion is { } blended) blend.Reads(blended, FrameTargetUse.PixelShaderRead);
             // Particles are drawn on top of the calm picture. They never enter the history, so they leave no trails.
-            Pass(GameFramePass.CopyTemporalPicture, GraphicsTimingPass.TemporalAntialiasing).Writes(color.Next, FrameTargetUse.RenderTarget);
-            color = color.Next;
+            var copy = Pass(GameFramePass.CopyTemporalPicture, GraphicsTimingPass.TemporalAntialiasing);
+            if (plan.Enlarged is { } enlarged)
+            {
+                // From here on everything has the size of the window, so particles, water and glow do not have to know about the smaller world.
+                color = Target(GameFrameTarget.Enlarged, enlarged);
+                copy.Reads(depth, FrameTargetUse.PixelShaderRead).Writes(color, FrameTargetUse.RenderTarget).Writes(overlayDepth!.Value, FrameTargetUse.DepthWrite);
+                depth = overlayDepth.Value;
+            }
+            else
+            {
+                copy.Writes(color.Next, FrameTargetUse.RenderTarget);
+                color = color.Next;
+            }
         }
         if (key.ParticleDepth)
         {
@@ -119,8 +130,8 @@ internal sealed class GameFrame
             var composition = Pass(GameFramePass.Composition, GraphicsTimingPass.Composition)
                 .Reads(color, FrameTargetUse.PixelShaderRead).Writes(picture, FrameTargetUse.RenderTarget);
             if (!key.Temporal && occlusion is { } darkening) composition.Reads(darkening, FrameTargetUse.PixelShaderRead);
-            if (key.Atmosphere || overlayDepth.HasValue || !key.Temporal && occlusion.HasValue) composition.Reads(depth, FrameTargetUse.PixelShaderRead);
-            if (overlayDepth is { } upscaled) composition.Writes(upscaled, FrameTargetUse.DepthWrite);
+            if (key.Atmosphere || overlayDepth.HasValue && !key.Enlarges || !key.Temporal && occlusion.HasValue) composition.Reads(depth, FrameTargetUse.PixelShaderRead);
+            if (!key.Enlarges && overlayDepth is { } upscaled) composition.Writes(upscaled, FrameTargetUse.DepthWrite);
             Pass(GameFramePass.CopyComposedPicture).Reads(picture, FrameTargetUse.CopySource).UsedOutsideTheFrame();
         }
         else picture = color;
