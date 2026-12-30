@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.assault_tank.lod1",
+  "type": "mesh",
+  "source": "../sources/combat_support/assault_tank/lod1.gltf",
+  "materialReferences": [
+    "material.directorate.unit.assault_tank"
+  ]
+}

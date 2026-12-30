@@ -17,6 +17,7 @@
   <data name="SymbolReconnaissance" xml:space="preserve"><value>RECONNAISSANCE</value></data>
   <data name="SymbolArmor" xml:space="preserve"><value>TANK</value></data>
   <data name="SymbolLightArmor" xml:space="preserve"><value>LIGHT TANK</value></data>
+  <data name="SymbolHeavyArmor" xml:space="preserve"><value>ASSAULT TANK</value></data>
   <data name="SymbolInfantryCarrier" xml:space="preserve"><value>INFANTRY CARRIER</value></data>
   <data name="SymbolArtillery" xml:space="preserve"><value>ARTILLERY</value></data>
   <data name="SymbolAirDefence" xml:space="preserve"><value>AIR DEFENCE</value></data>

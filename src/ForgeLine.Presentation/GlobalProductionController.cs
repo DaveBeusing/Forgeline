@@ -159,7 +159,7 @@ internal sealed class GlobalProductionController
         if (control == 3) { View = View with { Collapsed = !View.Collapsed, Focus = 3 }; return default; }
         if (data is null) return default;
         if (control == 1)
-        { View = View with { Filter = (GlobalProductionFilter)(((int)View.Filter+1)%6), Page=0, Factory=default, Request=default, Feedback="" }; return default; }
+        { View = View with { Filter = data.Next(View.Filter), Page=0, Factory=default, Request=default, Feedback="" }; return default; }
         if (control == 2)
         {
             int next = View.Page == int.MaxValue ? 0 : View.Page + 1;

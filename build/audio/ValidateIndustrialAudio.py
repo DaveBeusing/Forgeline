@@ -8,7 +8,7 @@ from scipy.signal import resample_poly
 
 def validate(root: Path, output: Path) -> dict:
     manifest=json.loads((root/'assets/source/audio/library.json').read_text())
-    expected={'navigation':6720,'intent':10560,'accepted':18240,'rejected':21120}
+    expected={'navigation':6720,'intent':10560,'accepted':18240,'rejected':21120,'acquired':13440}
     rows=[];failures=[];seen=set();hashes=set()
     for item in manifest['assets']:
         path=root/item['path'];raw=path.read_bytes()

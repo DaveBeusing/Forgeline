@@ -79,7 +79,8 @@ public sealed class NavigationWorld
         IReadOnlyCollection<AxisAlignedBounds>? walls = null,
         IReadOnlyCollection<AxisAlignedBounds>? posts = null,
         IReadOnlyCollection<AxisAlignedBounds>? traps = null,
-        IReadOnlyCollection<AxisAlignedBounds>? wire = null)
+        IReadOnlyCollection<AxisAlignedBounds>? wire = null,
+        IReadOnlyCollection<AxisAlignedBounds>? weakBridges = null)
     {
         return new NavigationWorld(
             NavigationGridBuilder.Build(
@@ -89,7 +90,8 @@ public sealed class NavigationWorld
                 walls,
                 posts,
                 traps,
-                wire),
+                wire,
+                weakBridges),
             sectorSettings,
             version);
     }

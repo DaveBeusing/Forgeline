@@ -201,6 +201,11 @@ public sealed class PlayerUnitProductionActionReadModel
 
     public UnitId UnitId { get; }
 
+    /// <summary>What it can do, for the comparison in the menu.</summary>
+    public UnitFacts? Facts { get; init; }
+
+    public UnitGroup Group => Facts?.Group ?? UnitGroup.Infantry;
+
     public string DisplayName { get; }
 
     public IReadOnlyList<PlayerActionResourceAmount> Costs => _costs;
@@ -268,6 +273,9 @@ public sealed class PlayerUnitProductionFacilityActionReadModel
     public double Progress { get; }
 
     public System.Numerics.Vector3? RallyPoint { get; }
+
+    /// <summary>The unit that the factory builds again and again, or none.</summary>
+    public UnitId RepeatedUnit { get; init; }
 
     public IReadOnlyList<PlayerUnitProductionActionReadModel> Units =>
         _units;
@@ -1108,9 +1116,11 @@ internal static partial class PlayerActionSnapshotFactory
                     costs,
                     definition.ProductionTicks,
                     technologyUnlocked,
-                    definition.RequiredTechnologyCapability));
+                    definition.RequiredTechnologyCapability) { Facts = UnitFacts.Of(scenario.Services, definition) });
         }
 
+        // Units for the same task stand together. Within a group the order of the content stays.
+        units = [.. units.OrderBy(static unit => unit.Group)];
         var requests =
             new List<PlayerUnitProductionRequestReadModel>();
 
@@ -1174,7 +1184,7 @@ internal static partial class PlayerActionSnapshotFactory
             progress,
             units,
             requests,
-            rallyPoint);
+            rallyPoint) { RepeatedUnit = RepeatOrder.Of(entities, entity) };
     }
 
     private static PlayerTacticalActionReadModel? CaptureTactical(

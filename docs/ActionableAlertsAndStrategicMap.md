@@ -51,8 +51,8 @@ the existing right safe-area notification allocation. Long content uses click-to
 advance pages, never world overflow or inferred event history. MORE continues
 to open the full Operations Notifications panel independently.
 
-New live rows advance from the right safe-area edge over 180 ms; the separate
-200-ms detail expansion uses an eased vertical track. The body and outgoing
+New live rows advance from the right safe-area edge over 150 ms; the separate
+150-ms detail expansion uses an eased vertical track. The body and outgoing
 decoration are never treated as newly authoritative. Input, render and ring
 obstacle geometry derive from the same copied expansion identity and current
 layout. Reduced Motion, Low quality, resize, focus loss and interrupted clocks
@@ -67,7 +67,7 @@ The alert stack keeps the existing critical/warning/information text, icons and 
 
 The right-hand notification stack owns authoritative alert cards and local command feedback. The separate left-hand placement hint is rendered as one status row when the authorized placement preview is current; onboarding remains unchanged. Cards have one horizontal, vertically centered icon/text/action flow with measured typography and a one-line ellipsis. A truncated alert exposes MORE alongside the existing FOCUS/OPS navigation when space permits; authorized full content remains available through Operations Notifications. Local contextual messages also use the same bounded row and full-detail path.
 
-The background material uses 0.94 alpha independently from full-opacity severity rails, icons, text and compact action buttons. A bounded 180 ms SmoothStep runs on monotone presentation time for changed/current visual identities. Resolved cards relinquish capture immediately; any outgoing decoration contains only a noninteractive panel, never stale alert text or target details. Reduced Motion, Low mode, focus/pause suppression, clock discontinuity and display/session change settle immediately. Alert prioritization, lifecycle identities and simulation requests are unchanged. Real D3D12 capture and human readability acceptance for this revision must be recorded separately from historical evidence.
+The background material uses 0.94 alpha independently from full-opacity severity rails, icons, text and compact action buttons. A bounded 150 ms SmoothStep runs on monotone presentation time for changed/current visual identities. Resolved cards relinquish capture immediately; any outgoing decoration contains only a noninteractive panel, never stale alert text or target details. Reduced Motion, Low mode, focus/pause suppression, clock discontinuity and display/session change settle immediately. Alert prioritization, lifecycle identities and simulation requests are unchanged. Real D3D12 capture and human readability acceptance for this revision must be recorded separately from historical evidence.
 
  Navigation and relevance
 
@@ -158,7 +158,7 @@ See [production/operations contracts](GraphicalProductionAndOperations.md) and [
 
 ## Minimap hover and alert coexistence
 
-The minimap grows only within free safe-area space, preserving the right-aligned resource/notification stack and the lower-left secondary region. The currently resolved action ring also limits expansion, while action-ring placement reserves the published map bounds. The map responds to pointer hover with 180 ms reversible motion (up to 1.50 times baseline where space permits); the same published map geometry drives selector clicks and map input. Alert cards keep their existing precise hit regions and priority, and no new intelligence or gameplay command channel is introduced.
+The minimap grows only within free safe-area space, preserving the right-aligned resource/notification stack and the lower-left secondary region. The currently resolved action ring also limits expansion, while action-ring placement reserves the published map bounds. The map responds to pointer hover with 150 ms reversible motion (up to 1.50 times baseline where space permits); the same published map geometry drives selector clicks and map input. Alert cards keep their existing precise hit regions and priority, and no new intelligence or gameplay command channel is introduced.
 
 The hover controller exposes the computed maximum scale for geometry diagnostics; development diagnostics report a changed HUD occupancy cap instead of forcing the requested enlargement. Existing alert, ring and safe-area constraints always override the decorative target, and no additional map texture is created by hover alone.
 

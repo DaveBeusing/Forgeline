@@ -44,7 +44,7 @@ internal sealed record ClientUserSettings
 
     public bool ReducedUiMotion { get; init; }
     public TacticalDisplaySettings TacticalDisplay { get; init; } = new();
-    public bool UiSoundEnabled { get; init; }
+    public bool UiSoundEnabled { get; init; } = true;
     public float UiSoundVolume { get; init; } = .35f;
     public UiFeedbackSettings CreateUiFeedbackSettings() => new(ReducedUiMotion, UiSoundEnabled, UiSoundVolume);
 

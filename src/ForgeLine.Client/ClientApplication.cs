@@ -445,6 +445,7 @@ internal sealed class ClientApplication
             new DebugOverlayController();
         var statisticsPicker = new StatisticsOverlayPicker();
         var navigationDiagnostics = new NavigationDiagnosticsController(DeveloperTools.Capability.IsCompiled && DeveloperSessionToolsEnabled);
+        var targetLock = new TargetLock();
         var gameplayDraw =
             new DebugDraw();
         var debugDraw =
@@ -632,7 +633,7 @@ internal sealed class ClientApplication
         var plannedOrders = new RtsPlannedOrders();
         var sightPreview = new SightPreview(terrainWorld, prototypeBattlefield.TacticalAreas);
         var movePreview = new MoveOrderPreview(terrainWorld, prototypeBattlefield.StandingObstacles,
-            scenario.RuntimeSettings.Scenario.NavigationCellSizeMeters);
+            scenario.RuntimeSettings.Scenario.NavigationCellSizeMeters) { WeakBridges = prototypeBattlefield.WeakCrossings };
         StrategicTacticalAreaReadModel[] coverAreas = StrategicTacticalAreaReadModel.CaptureCover(terrainWorld, prototypeBattlefield.TacticalAreas);
         var gameSpeedControl = new GameSpeedControl();
         var gameSpeedMonitor = new GameSpeedMonitor();
@@ -1978,7 +1979,10 @@ internal sealed class ClientApplication
             bool moveChanged = movePreview.Update(selectionController.Selection.ToArray(), renderWorld, renderAlpha, moveTarget, moveShape, activeFormation);
 
             RtsCameraState publicationCamera = camera.CaptureState();
-            bool publishVisualFrame = renderHost.NeedsFramePublication || receivedInput || sightChanged || moveChanged ||
+            EntityId aimedTarget = AimedTarget(renderWorld, selectionController, tacticalTargetingView, RtsOverviewDetail.ShowsSymbols(camera));
+            targetLock.Update(aimedTarget, _platform.Clock.GetElapsedTime(startedAt, now), _settings.CreateUiFeedbackSettings().Animate(
+                renderHost.LatestQualification?.QualityProfile.Active ?? RenderQuality.Low));
+            bool publishVisualFrame = renderHost.NeedsFramePublication || targetLock.IsMoving || receivedInput || sightChanged || moveChanged ||
                 publicationCamera != lastPublishedCamera || currentDisplay != lastPublishedDisplay ||
                 selectionController.Selection.Revision != lastPublishedSelection ||
                 !ReferenceEquals(currentSnapshot, lastPublishedSnapshot);
@@ -2000,7 +2004,7 @@ internal sealed class ClientApplication
                     informationLayer.OverlayMode,
                     RtsStrategicOverlayHudModel.IsCurrent(currentSnapshot, informationLayer.OverlayMode) ? currentSnapshot?.StrategicOverlay : null,
                     camera.GetMatrices(Math.Max(1,window.ClientSize.Width),Math.Max(1,window.ClientSize.Height)).ViewProjection,
-                    RtsOverviewDetail.ShowsSymbols(camera), prototypeBattlefield);
+                    RtsOverviewDetail.ShowsSymbols(camera), prototypeBattlefield, aimedTarget, targetLock.Spread);
                 if (sightPreview.IsVisible) sightPreview.DrawRanges(gameplayDraw);
                 movePreview.Draw(gameplayDraw);
                 if (!RtsOverviewDetail.ShowsSymbols(camera))
@@ -2164,7 +2168,7 @@ internal sealed class ClientApplication
                     NotificationExpansion: alertController.Expansion, NavigationDiagnostics: navigationView,
                     StatisticsPicker: statisticsPicker.Capture(developerSessionActive, overlayEnabled, debugOverlay.View),
                     UnitHighlights: new(LocalPlayer, Selected: selectionController.Selection.Entities.ToArray(), HoveredGroup: hoveredGroup),
-                    SightPreview: sightPreview.Surface),
+                    SightPreview: sightPreview.Surface, AimedTarget: aimedTarget),
                     gameplayDraw, debugDraw, selectionController.Selection.Entities);
                 lastPublishedCamera = publicationCamera;
                 lastPublishedSnapshot = currentSnapshot;
@@ -2641,6 +2645,15 @@ internal sealed class ClientApplication
         }
     }
 
+    /// <summary>The enemy that the selection would attack with the next click.</summary>
+    private static EntityId AimedTarget(RenderWorld world, RtsSelectionController selection, in TacticalTargetingView targeting, bool overviewSymbols)
+    {
+        if (overviewSymbols || world.CurrentSnapshot?.Aim is not { } aim) return EntityId.Invalid;
+        if (targeting.AttackTarget.IsValid) return targeting.AttackTarget;
+        EntityId pointed = selection.HoveredEntity;
+        return aim.Forecast?.Target == pointed ? pointed : EntityId.Invalid;
+    }
+
     private static void BuildGameplayWorldOverlay(
         DebugDraw gameplayDraw,
         RenderWorld renderWorld,
@@ -2657,7 +2670,9 @@ internal sealed class ClientApplication
         StrategicOverlaySnapshot? strategicOverlaySnapshot,
         Matrix4x4 viewProjection,
         bool overviewSymbols,
-        BattlefieldDefinition battlefield)
+        BattlefieldDefinition battlefield,
+        EntityId aimed,
+        float aimSpread)
     {
         gameplayDraw.Clear();
 
@@ -2763,9 +2778,7 @@ internal sealed class ClientApplication
             TargetMarks.DrawRanges(gameplayDraw, terrain, renderWorld.CurrentSnapshot, minimumMarkerRadius);
         if (!overviewSymbols)
         {
-            EntityId pointed = selectionController.HoveredEntity;
-            TargetMarks.Draw(gameplayDraw, renderWorld, alpha, camera, tacticalTargeting.AttackTarget.IsValid ? tacticalTargeting.AttackTarget
-                : renderWorld.CurrentSnapshot?.Aim?.Forecast?.Target == pointed ? pointed : EntityId.Invalid, minimumMarkerRadius);
+            TargetMarks.Draw(gameplayDraw, renderWorld, alpha, camera, aimed, minimumMarkerRadius, aimSpread);
         }
         SmokeScreenOverlay.Draw(gameplayDraw, terrain, renderWorld.CurrentSnapshot);
         SuppressedAreaOverlay.DrawOrders(gameplayDraw, terrain, renderWorld.CurrentSnapshot,

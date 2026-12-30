@@ -191,6 +191,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                     impactPosition,
                     Vector3.Normalize(state.Velocity),
                     state.Damage);
+                BurstOnGround(context, state, target, impactPosition);
                 if (guided) MissileGuidance.End(context.Entities, state.Source, projectile, missile.Target, MissileLoss.None, context.Tick);
                 _runtime.QueueProjectileRemoval(projectile);
                 continue;
@@ -489,6 +490,22 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 combatant.Faction == faction || !context.Entities.TryGetComponent(near, out HealthState health) || health.IsDepleted) continue;
             _runtime.QueueDamage(source, near, EntityId.Invalid, definition.Id, position,
                 CreateProjectileDirection(direction, Quaternion.Identity), burst.At(definition.Damage, distance));
+        }
+    }
+
+    /// <summary>Hurts all other enemies on the ground around the place that a shell hits.</summary>
+    private void BurstOnGround(SimulationContext context, in ProjectileState shell, EntityId target, Vector3 place)
+    {
+        if (_spatialIndex is null || !_weapons.TryGet(shell.Weapon, out WeaponDefinition? definition) || definition!.GroundBurst is not { } burst) return;
+        _spatialIndex.QueryRadius(place, burst.RadiusMeters, _projectileQueryBuffer, new SpatialQueryFilter(Mobility: SpatialMobility.Mobile), SpatialQueryOrder.StableEntityId);
+        foreach (EntityId near in _projectileQueryBuffer.Results)
+        {
+            if (near == target || !context.Entities.IsAlive(near) || !context.Entities.TryGetComponent(near, out Combatant combatant) || combatant.Faction == shell.Faction ||
+                context.Entities.HasComponent<Passenger>(near) || !context.Entities.TryGetComponent(near, out HealthState health) || health.IsDepleted ||
+                !context.Entities.TryGetComponent(near, out WorldTransform pose)) continue;
+            Vector3 way = pose.Position - place;
+            if (way.Length() > burst.RadiusMeters) continue;
+            _runtime.QueueDamage(shell.Source, near, EntityId.Invalid, shell.Weapon, pose.Position, CreateProjectileDirection(way, Quaternion.Identity), burst.At(shell.Damage, way.Length()));
         }
     }
 

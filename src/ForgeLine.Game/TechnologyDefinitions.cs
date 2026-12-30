@@ -408,6 +408,7 @@ public static class TechnologyIds
     public static readonly TechnologyId LogisticsCoordination = new(2);
     public static readonly TechnologyId MechanizedSystems = new(3);
     public static readonly TechnologyId SensorFusion = new(4);
+    public static readonly TechnologyId HeavyArmour = new(7);
     public static readonly TechnologyId UnmannedSystems = new(5);
     public static readonly TechnologyId RotorFlight = new(6);
 }
@@ -418,6 +419,7 @@ public static class TechnologyCapabilityIds
     public static readonly TechnologyCapabilityId LogisticsCoordination = new(2);
     public static readonly TechnologyCapabilityId MechanizedSystems = new(3);
     public static readonly TechnologyCapabilityId SensorFusion = new(4);
+    public static readonly TechnologyCapabilityId HeavyArmour = new(7);
     public static readonly TechnologyCapabilityId UnmannedSystems = new(5);
     public static readonly TechnologyCapabilityId RotorFlight = new(6);
 }
@@ -564,6 +566,41 @@ public static class DirectorateTechnologyDefinitions
                     Unlocks =
                     [
                         TechnologyCapabilityIds.SensorFusion
+                    ]
+                },
+                new TechnologyDefinition
+                {
+                    Id =
+                        TechnologyIds.HeavyArmour,
+                    EffectDescription = "Unlocks Assault Tank production.",
+                    Key =
+                        "directorate.technology.heavy_armour",
+                    DisplayName =
+                        "Heavy Armour",
+                    Domain =
+                        TechnologyDomain.Warfare,
+                    Phase =
+                        TechnologyPhase.MechanizedWarfare,
+                    ResearchTicks = 400,
+                    Costs =
+                    [
+                        new TechnologyResourceCost(
+                            ResourceIds.Steel,
+                            260.0),
+                        new TechnologyResourceCost(
+                            ResourceIds.Electronics,
+                            110.0)
+                    ],
+                    Prerequisites =
+                    [
+                        TechnologyIds.MechanizedSystems
+                    ],
+                    RequiredFacility =
+                        BuildingIds.VehicleFactory,
+                    RequiredPowerFraction = 1.0,
+                    Unlocks =
+                    [
+                        TechnologyCapabilityIds.HeavyArmour
                     ]
                 },
                 new TechnologyDefinition

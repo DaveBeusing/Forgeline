@@ -1,0 +1,5 @@
+{
+  "id": "unit.directorate.assault_tank.collision",
+  "type": "mesh",
+  "source": "../sources/collision_box.gltf"
+}

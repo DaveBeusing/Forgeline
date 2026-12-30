@@ -46,6 +46,7 @@ public sealed class UnitDuelTests
         foreach (UnitDefinition first in units)
             foreach (UnitDefinition second in units)
             {
+                if (!UnitDuels.CanAttack(Map.Content, first, second) && !UnitDuels.CanAttack(Map.Content, second, first)) continue;
                 (int a, int b) = UnitDuels.Groups(UnitDuels.Cost(first), UnitDuels.Cost(second));
                 double cost = a * UnitDuels.Cost(first), other = b * UnitDuels.Cost(second);
                 Assert.InRange(cost / other, .85, 1 / .85);

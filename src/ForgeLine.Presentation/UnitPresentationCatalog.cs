@@ -54,7 +54,7 @@ public sealed record UnitPresentationDefinition(
     public required string ShortName { get; init; }
 
     /// <summary>The place in the bar that counts the selected units.</summary>
-    public required SelectionType SelectionType { get; init; }
+    public required UnitGroup Group { get; init; }
 
     /// <summary>How much larger than its body the unit is for clicks and markers.</summary>
     public required Vector3 ReadabilityScale { get; init; }
@@ -72,6 +72,9 @@ public sealed record UnitPresentationDefinition(
 
     /// <summary>How far the gun can rise, in radians.</summary>
     public float HighestGunRadians { get; init; } = 0.55f;
+
+    /// <summary>Where the second gun fires from, measured in metres from the pivot of the turret.</summary>
+    public Vector3 SecondMuzzle { get; init; }
 
     /// <summary>How heavy the vehicle looks, or nothing for soldiers.</summary>
     internal Vehicles.VehicleTraits? Vehicle { get; init; }

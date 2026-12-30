@@ -2,7 +2,7 @@ param([string]$PublishRoot)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $audioRoot = Join-Path (Split-Path -Parent $PSScriptRoot) 'assets/source/audio/ui'
-$expected = @{ navigation = 6720; intent = 10560; accepted = 18240; rejected = 21120 }
+$expected = @{ navigation = 6720; intent = 10560; accepted = 18240; rejected = 21120; acquired = 13440 }
 foreach ($name in $expected.Keys) {
     $source = Join-Path $audioRoot "$name.wav"
     $bytes = [IO.File]::ReadAllBytes($source)
@@ -31,4 +31,4 @@ if ($PublishRoot) {
     if (-not (Test-Path $publishedNotice) -or (Get-FileHash $notice).Hash -ne (Get-FileHash $publishedNotice).Hash) { throw 'Packaged UI sound notice differs.' }
 }
 & (Join-Path $PSScriptRoot 'Validate-AudioLibrary.ps1')
-Write-Output 'Four bounded original PCM cues, provenance and package identity passed.'
+Write-Output 'Five bounded original PCM cues, provenance and package identity passed.'

@@ -133,10 +133,12 @@ public sealed class RepairRecoverySystem : ISimulationSystem
             double missingHealth =
                 health.Maximum -
                 health.Current;
+            double effort = context.Entities.TryGetComponent(entity, out HeavyRepair heavy) ? heavy.Factor : 1;
+            double resourcePerHealth = provider.ResourcePerHealth * effort;
             double desiredHealth =
                 Math.Min(
                     missingHealth,
-                    provider.HealthPerTick);
+                    provider.HealthPerTick / effort);
             bool free =
                 CostPolicy.WaivesMaterials(controllable.Owner);
             double availableResource =
@@ -147,7 +149,7 @@ public sealed class RepairRecoverySystem : ISimulationSystem
                 free
                     ? desiredHealth
                     : availableResource /
-                      provider.ResourcePerHealth;
+                      resourcePerHealth;
             double restored =
                 Math.Min(
                     desiredHealth,
@@ -178,7 +180,7 @@ public sealed class RepairRecoverySystem : ISimulationSystem
                 free
                     ? 0.0
                     : restored *
-                      provider.ResourcePerHealth;
+                      resourcePerHealth;
             InventoryOperationResult removal =
                 free
                     ? InventoryOperationResult.Success

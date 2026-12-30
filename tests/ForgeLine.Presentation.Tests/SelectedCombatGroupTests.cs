@@ -44,8 +44,8 @@ public sealed class SelectedCombatGroupTests
         Assert.Equal(0.2, group.Health, 6);
         Assert.Equal(count, group.DamagedCount);
         Assert.Equal(count, group.UnsuppliedCount);
-        Assert.Equal(count / 2, group.Composition(3));
-        Assert.Equal(count - count / 2, group.Composition(6));
+        Assert.Equal(count / 2, group.Composition((int)UnitGroup.Tank));
+        Assert.Equal(count - count / 2, group.Composition((int)UnitGroup.Transport));
         if (count > 1) Assert.Equal(0.8, group.Readiness, 6);
     }
 
@@ -59,7 +59,7 @@ public sealed class SelectedCombatGroupTests
         var group = SelectedCombatGroup.Create(operational, selected);
         Assert.Equal(3, group.TotalCount);
         Assert.Equal(1, group.LiveCount);
-        Assert.Equal(1, group.Composition(7));
+        Assert.Equal(1, group.Composition((int)UnitGroup.LightVehicle));
         Assert.Equal(new EntityId(2, 1), group.DamagedMember);
     }
 
@@ -146,13 +146,13 @@ public sealed class SelectedCombatGroupTests
         var input = new InputState();
         var controller = new CombatGroupCardController();
         var layout = GameplayHudLayout.Create(1600, 900, 96);
-        var result = controller.Activate(3, snapshot, selection);
+        var result = controller.Activate((int)UnitGroup.Tank, snapshot, selection);
         Assert.True(result.Captured);
         Assert.True(result.SelectionChanged);
         Assert.Equal(1, selection.Count);
         Assert.True(selection.Contains(new EntityId(1, 1)));
         Assert.Equal(2, registry.GetSlot(1).Members.Length);
-        Assert.False(controller.Activate(3, snapshot, selection).SelectionChanged);
+        Assert.False(controller.Activate((int)UnitGroup.Tank, snapshot, selection).SelectionChanged);
     }
 
     [Theory]

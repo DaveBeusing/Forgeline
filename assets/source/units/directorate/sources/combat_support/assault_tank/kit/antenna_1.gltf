@@ -1,0 +1,131 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "ForgeLine combat and support unit component exporter"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 4176,
+      "uri": "data:application/octet-stream;base64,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"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 1296,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1296,
+      "byteLength": 1296,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2592,
+      "byteLength": 864,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 3456,
+      "byteLength": 720,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 108,
+      "type": "VEC3",
+      "min": [
+        0.20652173459529877,
+        0.3764705955982208,
+        -0.1944444477558136
+      ],
+      "max": [
+        0.22826087474822998,
+        0.8970588445663452,
+        -0.18333333730697632
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 108,
+      "type": "VEC3",
+      "min": [
+        -0.8439103364944458,
+        -1.0,
+        -0.9783158898353577
+      ],
+      "max": [
+        0.8439103364944458,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 108,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 180,
+      "type": "SCALAR"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "antenna_1",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "extras": {
+    "coordinates": "Vehicle-local metres; Y above sampled ground, +Z forward; normalized runtime root retains existing movement height offset",
+    "componentHierarchy": [
+      {
+        "name": "antenna_1",
+        "parent": null,
+        "sharedModule": null,
+        "firstIndex": 0,
+        "indexCount": 180
+      }
+    ],
+    "gameScaleMeters": [
+      4.6,
+      3.4,
+      9.0
+    ],
+    "heightOffsetMeters": 1.7
+  }
+}
