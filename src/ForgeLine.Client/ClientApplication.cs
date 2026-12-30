@@ -1978,6 +1978,8 @@ internal sealed class ClientApplication
                 if (sightPreview.IsVisible) sightPreview.DrawRanges(gameplayDraw);
                 movePreview.Draw(gameplayDraw);
                 if (selectedSight is not null) WeaponArc.Draw(gameplayDraw, selectedSight.WeaponArcs, terrainWorld);
+                if (!RtsOverviewDetail.ShowsSymbols(camera))
+                    AirGroundMarks.Draw(gameplayDraw, renderWorld, renderAlpha, terrainWorld, LocalPlayer, _settings.TacticalDisplay);
                 if (selectedSight is { SelectionHasInfantry: true })
                 {
                     RtsStrategicOverlayVisualization.DrawCoverSpots(gameplayDraw, selectedSight.CoverSpots);

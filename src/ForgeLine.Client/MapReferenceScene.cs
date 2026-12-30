@@ -51,6 +51,20 @@ internal static class MapReferenceScene
         return new((best.X + .5f) * Cell, 0, best.Z * Cell);
     }
 
+    /// <summary>A picture shows one moment. These are the moments before it, in which every unit came along a soft bend, so that its tracks are there.</summary>
+    internal static IEnumerable<PresentationSnapshot> Approach(PresentationSnapshot last)
+    {
+        const int Steps = 80;
+        RenderInstance[] units = [.. last.Instances.ToArray().Where(item => item.UnitFeature.IsSpecified)];
+        for (int step = Steps; step > 0; step--)
+            yield return new(last.Tick, last.TickDuration, units.Length, [.. units.Select(unit =>
+            {
+                float turn = step / (float)Steps * .9f;
+                Vector3 way = Vector3.Transform(new(MathF.Cos(turn) * 60 - 60, 0, -step), unit.Transform.Rotation);
+                return unit with { Transform = unit.Transform with { Position = unit.Transform.Position + way, Rotation = unit.Transform.Rotation * Quaternion.CreateFromAxisAngle(Vector3.UnitY, turn) } };
+            })], sessionId: last.SessionId);
+    }
+
     internal static VisualReferenceScene Create(VisualReferenceSceneKind kind, RuntimeAssetCatalog? assets, string? biomeProfileId = null, CancellationToken token = default)
     {
         TerrainPresentationProfile? profile = null;
