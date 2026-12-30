@@ -16,6 +16,7 @@ public static class DirectorateContent
         public static readonly WeaponId EngineerCarbine = new(20_002);
         public static readonly WeaponId ScoutAutocannon = new(20_003);
         public static readonly WeaponId MainBattleCannon = new(20_004);
+        public static readonly WeaponId MachineGun = new(20_005);
         public static readonly WeaponId MobileArtillery = new(21_001);
         /// <summary>Not a weapon that fires. It names what a unit that falls from the sky destroys.</summary>
         public static readonly WeaponId FallingWreck = new(29_001);
@@ -60,6 +61,7 @@ public static class DirectorateContent
             [
                 new(UnitIds.RifleSquad, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.CombatEngineer, ContentAvailabilityTier.IndustrialFoundation),
+                new(UnitIds.MachineGunTeam, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.ScoutVehicle, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.CargoTruck, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.SupplyTruck, ContentAvailabilityTier.IndustrialFoundation),
@@ -80,7 +82,8 @@ public static class DirectorateContent
             CreateMainBattleTank(),
             CreateMobileArtillery(),
             CreateCargoTruck(),
-            CreateSupplyTruck()
+            CreateSupplyTruck(),
+            CreateMachineGunTeam()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -103,6 +106,23 @@ public static class DirectorateContent
                         TargetClassMask.LightVehicle,
                         penetration: 20.0),
                 suppression: new WeaponSuppression(perShot: 0.18, radiusMeters: 8.0f)));
+
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.MachineGun,
+                rangeMeters: 220.0f,
+                fireIntervalTicks: 3,
+                ammunitionPerShot: 1.0,
+                new DamagePayload(4.5),
+                WeaponDeliveryModel.Hitscan,
+                magazineSize: 40,
+                reloadTicks: 60,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry |
+                        TargetClassMask.LightVehicle,
+                        penetration: 22.0),
+                suppression: new WeaponSuppression(perShot: 0.12, radiusMeters: 12.0f)));
 
         catalog.Add(
             new WeaponDefinition(
@@ -321,6 +341,51 @@ public static class DirectorateContent
             InitialFuelFraction = 0.5,
             InitialAmmunitionFraction = 0.5,
             TargetPriority = 35
+        };
+
+    private static UnitDefinition CreateMachineGunTeam() =>
+        new()
+        {
+            Id = UnitIds.MachineGunTeam,
+            Faction = FactionId,
+            Key = "directorate.unit.machine_gun_team",
+            DisplayName = "Machine Gun Team",
+            RequiredProductionCapability = UnitProductionCapability.Infantry,
+            ProductionTicks = 115,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 32.0),
+                new UnitResourceCost(ResourceIds.Electronics, 8.0),
+                new UnitResourceCost(ResourceIds.Fuel, 5.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 120.0)
+            ],
+            MovementClass = NavigationMovementClass.Infantry,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 6.0f,
+                    acceleration: 7.0f,
+                    deceleration: 10.0f,
+                    turnRateRadiansPerSecond: MathF.PI * 1.5f,
+                    radius: 0.9f,
+                    stopRadius: 0.6f,
+                    separationRadius: 2.4f,
+                    obstacleLookAhead: 4.0f,
+                    maximumSlopeDegrees: 45.0f,
+                    heightOffset: 0.9f),
+            VisualScale = new Vector3(1.8f, 1.8f, 1.8f),
+            VisualId = 208,
+            TargetClass = TargetClass.Infantry,
+            MaximumHealth = 80.0,
+            ArmorProfileId = ArmorIds.Infantry,
+            WeaponId = WeaponIds.MachineGun,
+            Setup = new WeaponSetup(ticks: 60, arcDegrees: 90.0f),
+            VisualSensorRangeMeters = 165.0f,
+            FuelCapacity = 8.0,
+            AmmunitionCapacity = 240.0,
+            FuelConsumptionPerMeter = 0.004,
+            InitialFuelFraction = 0.5,
+            InitialAmmunitionFraction = 0.5,
+            TargetPriority = 45
         };
 
     private static UnitDefinition CreateScoutVehicle() =>

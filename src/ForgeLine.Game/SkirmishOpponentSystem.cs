@@ -271,6 +271,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             _raids is not null && configuration.Raids.Enabled);
         ClearIdleDockObstruction(context, controller, owned);
         ClearParkedGuard(context, controller, owned);
+        PlaceMachineGunTeams(context, controller, owned, configuration);
         EnsureEconomyPolicies(
             context,
             controller,
@@ -2938,7 +2939,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                             : combatResupplyPolicy;
             if (owned.FinishingUnits.Contains(unit))
                 resupplyPolicy = finishingResupplyPolicy;
-            else if (hasIdentity && unitId == UnitIds.RifleSquad && IsEscorted(context, owned, unit))
+            else if (hasIdentity && (unitId == UnitIds.RifleSquad || unitId == UnitIds.MachineGunTeam) && IsEscorted(context, owned, unit))
                 resupplyPolicy = escortedResupplyPolicy;
             else if (hasIdentity && unitId == UnitIds.MobileArtillery && IsEscorted(context, owned, unit))
                 resupplyPolicy = escortedGunResupplyPolicy;
@@ -4820,6 +4821,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             UnitIds.ScoutVehicle,
             UnitIds.MainBattleTank,
             UnitIds.MobileArtillery,
+            UnitIds.MachineGunTeam,
             UnitIds.CombatEngineer
         ];
 
@@ -4829,6 +4831,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 [UnitIds.RifleSquad] = HasLiveCoreAssaultForce(owned, configuration)
                     ? Math.Max(6, ResolveOffensiveInfantryTarget(owned, configuration))
                     : ResolveOffensiveInfantryTarget(owned, configuration),
+                [UnitIds.MachineGunTeam] = HasLiveCoreAssaultForce(owned, configuration) ? MachineGunTeams : 0,
                 [UnitIds.CombatEngineer] = 1,
                 [UnitIds.ScoutVehicle] = HasLiveCoreAssaultForce(owned, configuration) ? 2 : 1,
                 [UnitIds.CargoTruck] = HasLiveCoreAssaultForce(owned, configuration)

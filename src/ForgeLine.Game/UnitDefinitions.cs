@@ -39,6 +39,10 @@ public static class UnitIds
     public static readonly UnitId MobileArtillery = new(5);
     public static readonly UnitId CargoTruck = new(6);
     public static readonly UnitId SupplyTruck = new(7);
+    public static readonly UnitId MachineGunTeam = new(8);
+
+    /// <summary>Soldiers on foot. They are drawn and hidden differently from vehicles.</summary>
+    public static bool IsInfantry(UnitId unit) => unit == RifleSquad || unit == CombatEngineer || unit == MachineGunTeam;
 }
 
 [Flags]
@@ -139,6 +143,9 @@ public sealed record UnitDefinition
 
     /// <summary>Smoke charges of the vehicle's launcher. 0 means that it has none.</summary>
     public int SmokeCharges { get; init; }
+
+    /// <summary>Only for weapons that must be set up before they fire.</summary>
+    public WeaponSetup? Setup { get; init; }
 
     public double InitialFuelFraction { get; init; } = 1.0;
 
@@ -294,6 +301,12 @@ public sealed record UnitDefinition
         ValidateFraction(
             InitialAmmunitionFraction,
             nameof(InitialAmmunitionFraction));
+
+        if (Setup is { } setup && (!HasDirectWeapon || setup.Ticks <= 0))
+        {
+            throw new InvalidOperationException(
+                $"Unit '{Key}' sets up a direct weapon that it does not have, or in no time.");
+        }
 
         if (!Enum.IsDefined(SupplyPriority))
         {

@@ -220,7 +220,7 @@ public static class VfxPresentationCatalog
                 id ==
                 DirectorateContent.WeaponIds.EngineerCarbine =>
                 VfxEffectKind.ProjectileBulletTracer,
-            var id when id == DirectorateContent.WeaponIds.ScoutAutocannon => VfxEffectKind.ProjectileMachineGunTracer,
+            var id when id == DirectorateContent.WeaponIds.ScoutAutocannon || id == DirectorateContent.WeaponIds.MachineGun => VfxEffectKind.ProjectileMachineGunTracer,
             var id when id ==
                 DirectorateContent.WeaponIds.MainBattleCannon =>
                 VfxEffectKind.ProjectileCannonShell,

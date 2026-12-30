@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-Rifle squads and combat engineers consist of four modelled soldiers each. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 38 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, collision and all gameplay values are the same as before.
+Rifle squads and combat engineers consist of four modelled soldiers each, machine gun teams of three. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 38 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, collision and all gameplay values are the same as before.
 
 ## The soldiers
 
@@ -13,6 +13,7 @@ Rifle squads and combat engineers consist of four modelled soldiers each. Their 
 | Rifleman | Assault rifle | Magazine pouches, light pack with bedroll |
 | Rifleman with launcher | Assault rifle | Launcher tube across the back |
 | Combat engineer | Carbine or rifle | Goggles over the eyes, tool pack with shovel and bolt cutter |
+| Loader of the machine gun team | Carbine | Two ammunition boxes across the back |
 
 The masters also contain a mortar. No unit uses it yet.
 
@@ -20,6 +21,7 @@ The masters also contain a mortar. No unit uses it yet.
 | --- | ---: | ---: | ---: |
 | Rifle squad, triangles | 17,120 | 4,272 | 1,310 |
 | Combat engineers, triangles | 17,384 | 4,480 | 1,340 |
+| Machine gun team, triangles | 12,640 | 3,180 | 978 |
 
 `infantry_shapes.py` builds the bodies, the equipment and the weapons, `infantry_poses.py` the actions, `infantry_textures.py` the painted atlas, and `infantry_models.py` turns them into Blender files. Everything is original. There are no real insignia.
 
@@ -69,7 +71,7 @@ The graphics card moves the vertices. For every picture the processor only works
 
 The same formation [at 120 m](evidence/infantry-skinning/before-after-120m.jpg), enlarged three times, and [at 420 m](evidence/infantry-skinning/before-after-420m.jpg), enlarged six times.
 
-`Posing.hlsli` is the only place in the shaders that moves soldiers. The five pipelines that draw them are the usual ones, compiled with `POSED`. The mesh keeps its vertices, and a second stream adds joints and weights with 8 bytes per vertex. Weights have 8 bits and add up to 255. Skins on the processor stay within the limits of eight assets and 32 MiB, clips within 128 clips and 16 MiB. The shot-socket reader still caches at most eight skins and fire clips. Diagnostics report posed squads, squads that stand still because of the limit, and the bytes of the joints.
+`Posing.hlsli` is the only place in the shaders that moves soldiers. The five pipelines that draw them are the usual ones, compiled with `POSED`. The mesh keeps its vertices, and a second stream adds joints and weights with 8 bytes per vertex. Weights have 8 bits and add up to 255. Skins on the processor stay within the limits of sixteen assets and 32 MiB, clips within 256 clips and 32 MiB. One kind of squad has three skins and 38 clips with about 5 MiB. The shot-socket reader still caches at most eight skins and fire clips. Diagnostics report posed squads, squads that stand still because of the limit, and the bytes of the joints.
 
 The detail levels change at 90 and 28 pixels on screen with hysteresis. All of them have the same joints and play the same clips, so what a squad does stays readable at every playing distance. The far level uses 12 poses per second. Squads move down to 3 pixels, which is further away than the normal camera ever gets, and fade into the standing figures just before that. The `weapon_muzzle` socket sits at the tip of the first soldier's barrel and follows the weapon joint at the completed-tick fire pose, so the flash leaves the visible barrel. Authoritative hit trajectories remain independent. The clips keep the hands on the weapon and the feet on the ground when they are authored. At runtime only [changes of posture](#movement) place feet anew. Where each soldier stands follows from the [formation](#formation-and-losses). There is no ragdoll.
 

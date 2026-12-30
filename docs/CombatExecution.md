@@ -91,7 +91,8 @@ Directional armor, logical penetration, target classes, and automatic acquisitio
 6. both source and target have simulation `WorldTransform` state;
 7. the target is within weapon range;
 8. the source has an existing `AmmunitionState`;
-9. the authoritative inventory can consume the configured Ammunition quantity.
+9. the authoritative inventory can consume the configured Ammunition quantity;
+10. a weapon that has to be [set up](CombatOrdersAndReadiness.md#machine-gun-team) is ready and covers the direction of the target.
 
 Failed range, target, or Ammunition checks do not consume Ammunition.
 

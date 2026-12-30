@@ -48,6 +48,7 @@ public static class GameContentValidator
     [
         UnitIds.RifleSquad,
         UnitIds.CombatEngineer,
+        UnitIds.MachineGunTeam,
         UnitIds.ScoutVehicle,
         UnitIds.MainBattleTank,
         UnitIds.MobileArtillery,

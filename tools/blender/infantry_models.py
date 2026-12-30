@@ -23,7 +23,7 @@ def bones(family, member):
     return tuple(bone for bone in shapes.BONES if bone != 'launcher' or shapes.SQUADS[family][member][0] == 'launcher')
 
 
-def joints_of(family): return tuple(f'member_{member}_{bone}' for member in range(4) for bone in bones(family, member))
+def joints_of(family): return tuple(f'member_{member}_{bone}' for member in range(len(shapes.SQUADS[family])) for bone in bones(family, member))
 
 
 KEY_STEP, FRAMES, RATE = 1, 24, 24
@@ -46,7 +46,7 @@ def bone_transform(pose, bone): return homogeneous(*pose[bone]) @ homogeneous(np
 
 
 def squad_geometry(family, detail):
-    """All four figures in their bind pose, in game space, with weights for every joint of the squad."""
+    """All figures in their bind pose, in game space, with weights for every joint of the squad."""
     parts = []; first = 0; names = joints_of(family)
     for member, (role, weapon) in enumerate(shapes.SQUADS[family]):
         whole = shapes.Mesh().join(*shapes.figure(role, weapon, detail, family == 'combat_engineer').values())
@@ -155,6 +155,8 @@ def equipment(family, state, material):
             x, z = poses.PLACES[member]; place(shapes.WEAPONS[weapon](detail), x + .18, z, .8 + 1.9 * member, .03 if weapon != 'machine_gun' else .07, flat)
             place(helmet(), x - .25, z + .22, 2. * member); place(pack(), x - .10, z - .28, 1.3 * member + .4)
         if engineers: place(shapes.tube((0, .02, -.4), (0, .02, .4), .014, 6, 'wood', shapes.PELVIS).join(shapes.block((0, .02, .48), (.17, .02, .2), 'steel', shapes.PELVIS)), .10, .95, 1.2)
+        elif family == 'machine_gun_team':
+            for x, z, yaw in ((-.20, -.95, .4), (.05, -1.02, 1.5), (.95, .55, 2.2)): place(shapes.ammunition_box(detail, shapes.PELVIS), x, z, yaw, .095)
         else: place(shapes.launcher(detail), -.05, -1.0, 1.3, .06)
     positions, normals, uv, _, indices = mesh.finish()
     positions[:, 1] -= positions[:, 1].min()

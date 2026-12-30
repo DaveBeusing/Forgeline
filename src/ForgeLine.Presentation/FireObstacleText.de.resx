@@ -24,6 +24,10 @@
 <data name="NoLineOfFireHint" xml:space="preserve"><value>HINDERNIS UMGEHEN</value></data>
 <data name="Reloading" xml:space="preserve"><value>LAEDT NACH</value></data>
 <data name="ReloadingHint" xml:space="preserve"><value>WARTEN</value></data>
+<data name="NotSetUp" xml:space="preserve"><value>NICHT AUFGEBAUT</value></data>
+<data name="NotSetUpHint" xml:space="preserve"><value>STEHEN LASSEN</value></data>
+<data name="OutsideArc" xml:space="preserve"><value>AUSSERHALB DES FEUERWINKELS</value></data>
+<data name="OutsideArcHint" xml:space="preserve"><value>ANGRIFF BEFEHLEN</value></data>
 <data name="Closing" xml:space="preserve"><value>RUECKT SCHON HERAN</value></data>
 <data name="Group" xml:space="preserve"><value>{0} VON {1}: {2}</value></data>
 </root>

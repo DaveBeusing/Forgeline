@@ -24,6 +24,10 @@
 <data name="NoLineOfFireHint" xml:space="preserve"><value>GO AROUND THE OBSTACLE</value></data>
 <data name="Reloading" xml:space="preserve"><value>RELOADING</value></data>
 <data name="ReloadingHint" xml:space="preserve"><value>WAIT</value></data>
+<data name="NotSetUp" xml:space="preserve"><value>NOT SET UP</value></data>
+<data name="NotSetUpHint" xml:space="preserve"><value>LET IT STAND STILL</value></data>
+<data name="OutsideArc" xml:space="preserve"><value>OUTSIDE ITS ARC</value></data>
+<data name="OutsideArcHint" xml:space="preserve"><value>ORDER IT TO ATTACK</value></data>
 <data name="Closing" xml:space="preserve"><value>IS MOVING CLOSER</value></data>
 <data name="Group" xml:space="preserve"><value>{0} OF {1}: {2}</value></data>
 </root>

@@ -26,6 +26,9 @@ public sealed record SelectedSightSnapshot(SimulationSessionId Session, EntityId
     /// <summary>The nearest places beside walls, wrecks, trees and in craters that the first selected squad can use.</summary>
     public IReadOnlyList<CoverSpot> CoverSpots { get; init; } = [];
 
+    /// <summary>What the selected crews cover with weapons that are set up or on the way to it.</summary>
+    public IReadOnlyList<WeaponArc> WeaponArcs { get; init; } = [];
+
     private static CoverSpot[] FindCover(MatchRuntime scenario, Vector3 position)
     {
         var grid = scenario.Services.Navigation.World.Grid;
@@ -73,7 +76,8 @@ public sealed record SelectedSightSnapshot(SimulationSessionId Session, EntityId
         return result is null ? null : result with
         {
             SelectionHasInfantry = infantry,
-            CoverSpots = infantry ? FindCover(scenario, squad) : []
+            CoverSpots = infantry ? FindCover(scenario, squad) : [],
+            WeaponArcs = WeaponArc.Capture(context, extraction, selected)
         };
     }
 }

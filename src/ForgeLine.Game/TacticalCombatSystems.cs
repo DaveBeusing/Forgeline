@@ -881,8 +881,10 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                     transform.Position,
                     targetPosition);
 
+            // A crew that has to set up its weapon stops as soon as it can reach an enemy.
             if (distanceFromAdvance <= leashSquared ||
-                order.PursuitLeashMeters <= 0.0f)
+                order.PursuitLeashMeters <= 0.0f ||
+                context.Entities.HasComponent<WeaponSetupState>(entity))
             {
                 // A squad on its way to the next cover does not stop in the open.
                 bool runs = CoverAdvanceSystem.KeepsMoving(context.Entities, entity);
@@ -1294,7 +1296,8 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 weapon.RangeMeters *
                 weapon.RangeMeters;
 
-            if (distanceSquared > rangeSquared)
+            if (distanceSquared > rangeSquared ||
+                !WeaponSetupSystem.Covers(context.Entities, member, memberPosition, candidate.Position))
             {
                 continue;
             }

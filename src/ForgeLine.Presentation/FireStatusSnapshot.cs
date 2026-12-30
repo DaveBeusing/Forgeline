@@ -41,6 +41,7 @@ internal sealed class FireStatusCapture
     /// <summary>Larger selections are examined over several ticks.</summary>
     internal const int UnitsPerTick = 32;
     internal const double SettleSeconds = .5;
+    private static readonly int Reasons = Enum.GetValues<FireObstacle>().Length;
 
     private struct Memory
     {
@@ -74,7 +75,7 @@ internal sealed class FireStatusCapture
         FireObstacleFinder finder = extraction.Scenario.Services.FireObstacles;
         ulong settle = (ulong)Math.Ceiling(SettleSeconds / context.TickDuration.TotalSeconds), stride = 1 + (ulong)(selected.Count / UnitsPerTick);
         var units = new Dictionary<EntityId, FireObstacle>();
-        Span<int> orderCounts = stackalloc int[(int)FireObstacle.Reloading + 1], hoverCounts = stackalloc int[(int)FireObstacle.Reloading + 1];
+        Span<int> orderCounts = stackalloc int[Reasons], hoverCounts = stackalloc int[Reasons];
         Span<float> orderMeters = stackalloc float[orderCounts.Length], hoverMeters = stackalloc float[orderCounts.Length];
         orderCounts.Clear(); hoverCounts.Clear(); orderMeters.Clear(); hoverMeters.Clear();
         int armed = 0, closing = 0;

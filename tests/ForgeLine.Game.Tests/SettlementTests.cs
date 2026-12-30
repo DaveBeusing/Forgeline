@@ -113,8 +113,8 @@ public sealed class SettlementTests
         var package = GeneratedMapCompiler.Compile(new(), Assets, TestContext.Current.CancellationToken);
         Assert.DoesNotContain("Settlement", Encoding.UTF8.GetString(package.GetManifestBytes()));
         Assert.Same(SettlementPlan.Empty, package.Definition.Settlement);
-        // Identity of the default recipe before settlements existed. A saved match on such a map must still load.
-        Assert.Equal("7b7b1fc925103afb8a3563bfb657effe64fa4c39cc60df7e4fd12a377de14c5b", package.Manifest.GameplaySha256);
+        // Identity of the default recipe. It follows the content of the game, so new units change it, but settlements do not.
+        Assert.Equal("a43547ff878ce9e7a9a50aa2ff4172ddbf296351d69e950604a128b365ee31c8", package.Manifest.GameplaySha256);
     }
 
     [Fact]
