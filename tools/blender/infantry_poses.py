@@ -373,6 +373,10 @@ def figure_pose(action, member, weapon, time, role=None):
         beside = turn(Y, 1.087) @ turn(Z, math.pi / 2); place = pose.pelvis * (1, 0, 1) + (-.62 if action == 'fall_left' else .62, .20, -.33) + beside @ MORTAR_MIDDLE; turned = beside @ MORTAR_CARRIED.T @ SLUNG
         free = smooth(.1, .5, time) if action not in ('pinned', 'crawl', 'prone_fire', 'prone_reload') else 1.; spine = pose.pelvis + pose.pelvis_turn @ (JOINTS['spine'] - JOINTS['pelvis']); u, _, v = np.linalg.svd(mix(pose.chest @ SLUNG, turned, free))
         pose.tube = (mix(spine + pose.chest @ (JOINTS['launcher'] - JOINTS['spine']), place, free), u @ v)
+    if weapon == 'marksman_rifle':
+        # The long barrel stays above the ground, and the far hand still reaches it.
+        if action == 'suppression': pose.gun = turn(X, -.38) @ pose.gun
+        elif action == 'crawl': pose.grip = pose.grip - (0, 0, .04)
     if role == 'medic': carry(pose, action, time)
     elif role in ('engineer', 'rifleman', 'breacher', 'assault') and action == 'launcher_aim': build(pose, (time + offset) % 1)
     elif role == 'wounded' and action == 'launcher_aim': wounded(pose, time)

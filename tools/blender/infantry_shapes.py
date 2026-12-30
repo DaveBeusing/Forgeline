@@ -452,7 +452,7 @@ def pouches(detail, kind):
     if kind == 'gunner':
         mesh.join(pouch((.085, 1.15, .188), (.13, .14, .075), SPINE, 0, detail), pouch((-.085, 1.15, .188), (.13, .14, .075), SPINE, 0, detail))
     else:
-        forward = .035 if kind in ASSAULT else 0
+        forward = .030 if kind in ASSAULT else 0
         for x in (-.092, 0, .092): mesh.join(pouch((x, 1.155, .18 + forward), (.078, .135, .042), SPINE, 0, detail))
         # Hand grenades in a row across the chest.
         if not detail and kind in ASSAULT: mesh.join(*(tube((x, 1.275, .212), (x, 1.335, .206), .026, 8, 'paint', SPINE) for x in (-.105, -.035, .035, .105)))
@@ -508,7 +508,7 @@ def backpack(detail, kind):
     if kind in ('assault', 'breacher'):
         # A flat pack with a charge. The breacher has it on a pole, so that it stands out above the helmet.
         mesh = block((0, 1.20, -.200), (.30, .34, .11), 'pack', SPINE, .03 if not detail else 0)
-        if kind == 'breacher': mesh.join(pole_charge(detail, SPINE).moved(turn(Z, -.22), (.10, 1.21, -.295)))
+        if kind == 'breacher': mesh.join(pole_charge(detail, SPINE).moved(turn(Z, -.22), (.10, 1.21, -.268)))
         else: mesh.join(block((0, 1.25, -.290), (.25, .22, .08), 'pouch', SPINE, .014 if not detail else 0))
         if detail < 2 and kind == 'assault': mesh.join(*(block((0, 1.25 + y, -.290), (.258, .026, .088), 'light', SPINE) for y in (-.055, .055)))
         if not detail: mesh.join(pouch((.180, 1.12, -.19), (.055, .16, .10), SPINE), pouch((-.180, 1.12, -.19), (.055, .16, .10), SPINE), tube((-.13, 1.0, -.22), (.13, 1.0, -.22), .045, 10, 'strap', SPINE))
@@ -622,8 +622,9 @@ def marksman_rifle(detail):
     w = WEAPON; mesh = Mesh(); bevel = .006 if not detail else 0; sides = (9, 5, 4)[detail]
     mesh.join(block((0, .045, .06), (.048, .066, .34), 'metal', w, bevel), block((0, .040, .30), (.050, .050, .22), 'polymer', w, bevel), block((0, .035, -.235), (.042, .125, .15), 'polymer', w, bevel * 1.5),
               block((0, .050, -.13), (.032, .045, .12), 'polymer', w, bevel), tube((0, .066, .38), (0, .066, .86), .0145, sides, 'metal', w), tube((0, .066, .85), (0, .066, .94), .024, sides, 'metal', w),
-              tube((0, .165, -.10), (0, .165, .20), .023, sides, 'polymer', w), tube((0, .165, .19), (0, .165, .30), .034, sides, 'polymer', w), block((0, -.045, -.012), (.034, .105, .046), 'polymer', w, bevel, turn(X, .3)))
+              tube((0, .165, -.10), (0, .165, .20 if detail < 2 else .30), .023 if detail < 2 else .030, sides, 'polymer', w), block((0, -.045, -.012), (.034, .105, .046), 'polymer', w, bevel, turn(X, .3)))
     if detail < 2:
+        mesh.join(tube((0, .165, .19), (0, .165, .30), .034, sides, 'polymer', w))
         mesh.join(block((0, -.03, .11), (.030, .10, .085), 'metal', w, bevel), *(block((0, .115, z), (.028, .06, .03), 'metal', w) for z in (-.01, .13)),
                   *(tube((.022 * s, .035, .42), (.036 * s, .018, .20), .008, (6, 3)[detail], 'metal', w) for s in (-1, 1)))
     if not detail:
