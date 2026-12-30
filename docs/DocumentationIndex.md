@@ -151,6 +151,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Strategic Map and Operational Geography](StrategicMapAndOperationalGeography.md) | Guide / contract | `docs/StrategicMapAndOperationalGeography.md` |
 | [Strategic map audit qualification](StrategicMapAuditQualification.md) | Qualification / record | `docs/StrategicMapAuditQualification.md` |
 | [Strategic map balance audit](StrategicMapBalanceAudit.md) | Guide / contract | `docs/StrategicMapBalanceAudit.md` |
+| [Unit duels](UnitDuels.md) | Guide / contract | `docs/UnitDuels.md` |
 | [World and Terrain](WorldAndTerrain.md) | Guide / contract | `docs/WorldAndTerrain.md` |
 | [World environment rendering](WorldEnvironmentRendering.md) | Guide / contract | `docs/WorldEnvironmentRendering.md` |
 
@@ -449,6 +450,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Action-bar notification evidence](evidence/action-bar-notifications/README.md) | Qualification / record | `docs/evidence/action-bar-notifications/README.md` |
 | [Collapsible onboarding evidence](evidence/collapsible-onboarding/README.md) | Qualification / record | `docs/evidence/collapsible-onboarding/README.md` |
 | [Tactical display inspection](evidence/tactical-display/README.md) | Qualification / record | `docs/evidence/tactical-display/README.md` |
+| [Unit duel table](evidence/unit-duels/unit-duels.md) | Qualification / record | `docs/evidence/unit-duels/unit-duels.md` |
 | [Automatic refill CPU investigation (#402)](performance/refill/README.md) | Guide / contract | `docs/performance/refill/README.md` |
 | [Battlefield status qualification](qualification/battlefield-status/README.md) | Qualification / record | `docs/qualification/battlefield-status/README.md` |
 | [Guided practice qualification](qualification/guided-practice/README.md) | Qualification / record | `docs/qualification/guided-practice/README.md` |
