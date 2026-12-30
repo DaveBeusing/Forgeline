@@ -281,7 +281,7 @@ internal static class VisualReferenceCapture
                     using var water = new WaterRenderer(graphics, ground.PresentationProfile.Water, lighting, profile.TerrainDetail, profile.VegetationMotion, ground.PresentationProfile.Surroundings) { Color = biome.Water };
                     try
                     {
-                    using var hud = new GameplayHudRenderer(graphics, catalog) 
+                    using var hud = new GameplayHudRenderer(graphics, catalog)
                     {
                         Chart = uiScenario == UiReferenceScenario.World ? null : Task.FromResult(MapChart.Create(fixture.Map?.Battlefield ?? CentralDivideBattlefield.Create(),
                             terrain, ground.PresentationProfile.Water?.Reaches ?? [], fixture.Snapshot.ChunkDecorations))
