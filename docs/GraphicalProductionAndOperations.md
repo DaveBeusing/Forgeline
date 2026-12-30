@@ -78,7 +78,7 @@ Stock, demand/allocation, configured generation capacity and measured utilizatio
 
 ## Bounded resources and qualification
 
-The composed HUD shares seven atlas pages (28 MiB): one Core, two Icons and four Portraits. Twelve bounded batches prepare 48 upload buffers, reserving 5,603,328 bytes: six Core batches at 1,024 quads, four icon batches at 256, and two portrait batches at 64. Pages are shared across surfaces; per-frame recording performs no texture preparation. Operations retains its legacy geometry upload buffer only for fallback primitives and foreground rails; no opaque underlay is uploaded.
+The composed HUD shares eight atlas pages (32 MiB): one Core, three Icons and four Portraits. Twelve bounded batches prepare 48 upload buffers, reserving 5,603,328 bytes: six Core batches at 1,024 quads, four icon batches at 256, and two portrait batches at 64. Pages are shared across surfaces; per-frame recording performs no texture preparation. Operations retains its legacy geometry upload buffer only for fallback primitives and foreground rails; no opaque underlay is uploaded.
 
 `EconomicInterfaceSkinTests` covers work/availability independence, shortages, output/power/inventory blocking, queued versus active units, cancel-only controls, technology completion/identity, missing routes/providers, stale tooltips, current Operations selection, zero warm allocation, native thin/selected progress visibility and input ownership independent of decorative background opacity. Existing Operations, alert, tooltip, strict bitmap geometry and client tests remain in place. The complete CI job remains required.
 

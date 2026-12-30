@@ -19,6 +19,7 @@ public static partial class UnitPresentationCatalog
         yield return Squad(UnitIds.MortarTeam, "mortar_team", RtsUiIcon.UnitMortar, "MORTAR") with { CrewWeapon = CrewWeapon.Mortar };
         yield return Squad(UnitIds.FieldMedic, "field_medic", RtsUiIcon.UnitMedic, "MEDIC");
         yield return Squad(UnitIds.ReconTeam, "recon_team", RtsUiIcon.UnitObserver, "RECON");
+        yield return Squad(UnitIds.DroneTeam, "drone_team", RtsUiIcon.UnitStrikeDrone, "DRONES") with { CrewWeapon = CrewWeapon.AttackDrones };
         yield return Vehicle(UnitIds.ScoutVehicle, "scout_vehicle", new Vector4(0.30f, 0.34f, 0.29f, 1.0f), 120, 340,
             ["weapon_muzzle", "sensor_origin"], turretPivot: new Vector3(0.0f, 0.2f, 0.22f))
             with
@@ -71,6 +72,14 @@ public static partial class UnitPresentationCatalog
             {
                 Icon = RtsUiIcon.UnitDrone, ShortName = "DRONE", SelectionType = SelectionType.Scout,
                 ReadabilityScale = new Vector3(2.0f, 3.0f, 2.0f),
+                IdleSound = WorldAudioCue.VehiclesDroneLoop, MoveSound = WorldAudioCue.VehiclesDroneLoop
+            };
+        yield return Vehicle(UnitIds.AttackDrone, "attack_drone", new Vector4(0.30f, 0.33f, 0.29f, 1.0f), 90, 240,
+            ["sensor_origin"])
+            with
+            {
+                Icon = RtsUiIcon.UnitStrikeDrone, ShortName = "STRIKE", SelectionType = SelectionType.Scout,
+                ReadabilityScale = new Vector3(2.2f, 3.0f, 2.2f),
                 IdleSound = WorldAudioCue.VehiclesDroneLoop, MoveSound = WorldAudioCue.VehiclesDroneLoop
             };
         yield return Vehicle(UnitIds.CargoTruck, "cargo_truck", new Vector4(0.33f, 0.35f, 0.30f, 1.0f), 130, 360,

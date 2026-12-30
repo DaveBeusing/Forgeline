@@ -1979,6 +1979,7 @@ internal sealed class ClientApplication
                 movePreview.Draw(gameplayDraw);
                 if (!RtsOverviewDetail.ShowsSymbols(camera))
                     AirGroundMarks.Draw(gameplayDraw, renderWorld, renderAlpha, terrainWorld, LocalPlayer, _settings.TacticalDisplay);
+                renderWorld.CurrentSnapshot?.Strikes.Draw(gameplayDraw, renderWorld, renderAlpha);
                 if (selectedSight is not null)
                 {
                     WeaponArc.Draw(gameplayDraw, selectedSight.WeaponArcs, terrainWorld);
@@ -2638,6 +2639,7 @@ internal sealed class ClientApplication
             renderWorld.CurrentSnapshot?.Transports.Carriers.Count > 0 ||
             renderWorld.CurrentSnapshot?.Care.Squads.Count > 0 ||
             renderWorld.CurrentSnapshot?.Marks.Targets.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Strikes.Strikes.Count > 0 ||
             renderWorld.CurrentSnapshot?.FieldWork.Work.Count > 0 ||
             renderWorld.CurrentSnapshot?.Obstacles is { } known && known.Obstacles.Count + known.Clearing.Count > 0 ||
             strategicOverlayMode !=

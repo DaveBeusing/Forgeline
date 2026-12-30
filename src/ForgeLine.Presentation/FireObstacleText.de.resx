@@ -30,6 +30,12 @@
 <data name="OutsideArcHint" xml:space="preserve"><value>ANGRIFF BEFEHLEN</value></data>
 <data name="TooClose" xml:space="preserve"><value>ZU NAH</value></data>
 <data name="TooCloseHint" xml:space="preserve"><value>{0} M ZURUECK</value></data>
+<data name="NoDrones" xml:space="preserve"><value>KEINE DROHNEN MEHR</value></data>
+<data name="NoDronesHint" xml:space="preserve"><value>TRUPP AUFFUELLEN</value></data>
+<data name="DronesInAir" xml:space="preserve"><value>ALLE DROHNEN IN DER LUFT</value></data>
+<data name="DronesInAirHint" xml:space="preserve"><value>WARTEN</value></data>
+<data name="DroneLimit" xml:space="preserve"><value>ZU VIELE DROHNEN IN DER LUFT</value></data>
+<data name="DroneLimitHint" xml:space="preserve"><value>WARTEN</value></data>
 <data name="MissileLost" xml:space="preserve"><value>RAKETE VERLOREN</value></data>
 <data name="MissileSmoke" xml:space="preserve"><value>NEBEL DAZWISCHEN</value></data>
 <data name="MissileObstacle" xml:space="preserve"><value>ZIEL AUSSER SICHT</value></data>

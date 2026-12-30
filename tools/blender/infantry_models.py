@@ -166,6 +166,9 @@ def equipment(family, state, material):
             for x, z, yaw in ((.55, -.85, .5), (.70, -.72, .9), (.42, -.66, 1.7)): place(shapes.mortar_bomb(detail, shapes.PELVIS), x, z, yaw, .04)
         elif family == 'recon_team':
             place(shapes.block((0, .08, 0), (.30, .16, .34), 'polymer', shapes.PELVIS, .02).join(shapes.tube((.1, .14, .17), (.2, .05, 1.0), .008, 4, 'polymer', shapes.PELVIS)), -.05, -1.0, 1.3)
+        elif family == 'drone_team':
+            for x, z, yaw, height in ((-.05, -1.0, 1.3, .09), (.55, -.80, .4, .09), (-.75, .45, 2.2, .09)): place(shapes.packed_drone(detail, shapes.PELVIS), x, z, yaw, height)
+            place(shapes.block((0, .06, 0), (.27, .12, .12), 'paint', shapes.PELVIS, .012), .30, -1.15, .7)
         elif family == 'field_medic':
             place(shapes.medical_case(detail), .30, -.55, .9, .08, flat); place(pouch(), .62, -.30, 2.2)
         else: place(shapes.launcher(detail), -.05, -1.0, 1.3, .06)

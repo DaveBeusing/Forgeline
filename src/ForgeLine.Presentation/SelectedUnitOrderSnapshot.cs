@@ -107,6 +107,7 @@ internal static class SelectedUnitOrderSnapshotFactory
                 continue;
             SelectedUnitOrderView view = WithQueue(Resolve(context, extraction, id, world.Position), context, extraction);
             string drone = DroneView.StatusOf(entities, id, context.Tick);
+            if (drone.Length == 0) drone = StrikeSnapshot.StatusOf(entities, id);
             views.Add(drone.Length == 0 ? view : view with { Status = view.Status + " / " + drone });
         }
 

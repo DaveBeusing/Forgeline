@@ -21072,6 +21072,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p16",
+      "logicalRole": "unit_role.strike_drone",
+      "file": "unit_role/strike_drone_16.png",
+      "editableSource": "unit_role/strike_drone.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "4790bc45a38dbdbfcf909ceca143491233ce651e90742f3f071aa061d896d41e",
+      "editableSha256": "29ee774bf2677317f69cdab7d94bbc2b74f7c3710fc433a84f943ca4e9502908",
+      "visibleBounds": [
+        1,
+        1,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p24",
+      "logicalRole": "unit_role.strike_drone",
+      "file": "unit_role/strike_drone_24.png",
+      "editableSource": "unit_role/strike_drone.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "7d7ae4ef2a88754619cbcc8f0303c9a269b3ffe3a7d3ffe1d018a770b53c4698",
+      "editableSha256": "29ee774bf2677317f69cdab7d94bbc2b74f7c3710fc433a84f943ca4e9502908",
+      "visibleBounds": [
+        1,
+        2,
+        23,
+        23
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p32",
+      "logicalRole": "unit_role.strike_drone",
+      "file": "unit_role/strike_drone_32.png",
+      "editableSource": "unit_role/strike_drone.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "ceba9a829bcbe66e39b042ee4836def91f0489ed7a45840d21b8295252b98c7a",
+      "editableSha256": "29ee774bf2677317f69cdab7d94bbc2b74f7c3710fc433a84f943ca4e9502908",
+      "visibleBounds": [
+        1,
+        2,
+        31,
+        30
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p48",
+      "logicalRole": "unit_role.strike_drone",
+      "file": "unit_role/strike_drone_48.png",
+      "editableSource": "unit_role/strike_drone.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "cc8b6988c66432fe0b0ad77ef798b9fff30f8d70fc13eca7c251d8fff19e532c",
+      "editableSha256": "29ee774bf2677317f69cdab7d94bbc2b74f7c3710fc433a84f943ca4e9502908",
+      "visibleBounds": [
+        1,
+        4,
+        47,
+        44
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p64",
+      "logicalRole": "unit_role.strike_drone",
+      "file": "unit_role/strike_drone_64.png",
+      "editableSource": "unit_role/strike_drone.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "b0f5a4a04bf0cf5a8ccc86e01d01d4264092686b3bcda6aac2d7b0d38dc8ddd7",
+      "editableSha256": "29ee774bf2677317f69cdab7d94bbc2b74f7c3710fc433a84f943ca4e9502908",
+      "visibleBounds": [
+        1,
+        5,
+        63,
+        59
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.utility.audio.p16",
       "logicalRole": "utility.audio",
       "file": "utility/audio_16.png",
@@ -31840,6 +32025,13 @@
       "member": "UnitDrone",
       "role": "unit_role.drone",
       "legacyAssetId": "ui.icon.unit_role.drone",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
+      "member": "UnitStrikeDrone",
+      "role": "unit_role.strike_drone",
+      "legacyAssetId": "ui.icon.unit_role.strike_drone",
       "availability": "runtime_required"
     },
     {

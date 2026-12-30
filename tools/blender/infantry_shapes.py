@@ -364,6 +364,14 @@ def goggles(detail, raised):
     return mesh
 
 
+def viewer(detail):
+    """A box with two screens before the eyes. The pilot sees through the camera of the drone."""
+    mesh = block((0, 1.638, .140), (.178, .098, .085), 'polymer', HEAD, .014 if not detail else 0)
+    if detail < 2: mesh.join(block((0, 1.638, .184), (.140, .060, .004), 'lens', HEAD))
+    if not detail: mesh.join(*(tube((x, 1.685, .135), (x * 1.35, 1.80, .125), .006, 5, 'polymer', HEAD) for x in (-.07, .07)))
+    return mesh
+
+
 def vest(detail):
     """Plate carrier with webbing, collar and belt."""
     mesh = Mesh(); sides = (14, 9, 5)[detail]
@@ -410,6 +418,8 @@ def pouches(detail, kind):
     else:
         for x in (-.092, 0, .092): mesh.join(pouch((x, 1.155, .18), (.078, .135, .042), SPINE, 0, detail))
         if not detail and kind in ('leader', 'observer', 'signaller'): mesh.join(block((-.07, 1.315, .176), (.07, .08, .03), 'polymer', SPINE, .008), block((.07, 1.31, .172), (.10, .09, .02), 'lens', SPINE, .006))
+    # The controls hang before the chest.
+    if kind == 'drone_pilot': mesh.join(block((0, 1.265, .205), (.23, .035, .13), 'polymer', SPINE, .01 if not detail else 0, turn(X, .35)), *([] if detail else [tube((x, 1.28, .20), (x, 1.325, .19), .008, 6, 'metal', SPINE) for x in (-.075, .075)]), block((0, 1.288, .212), (.10, .004, .075), 'lens', SPINE, 0, turn(X, .35)))
     if detail: return mesh.join(pouch((.185, 1.0, .02), (.07, .12, .12), PELVIS, 0, detail), pouch((-.185, 1.0, .02), (.07, .12, .12), PELVIS, 0, detail))
     mesh.join(pouch((.178, 1.0, .045), (.085, .12, .055), PELVIS, 1.35, 0), pouch((.165, 1.0, -.06), (.08, .10, .06), PELVIS, 2.0, 0),
               pouch((-.165, 1.0, -.06), (.08, .10, .06), PELVIS, -2.0, 0))
@@ -439,6 +449,18 @@ def mortar_bomb(detail, joints):
     return loft([((0, 0, z), X * r, Y * r) for z, r in rings], (6, 4, 3)[detail], 'paint', joints, caps=(True, True), crease=40)
 
 
+def packed_drone(detail, joints):
+    """An attack drone lying in the plane of X and Z: a slim body with its charge, four arms and the four motors."""
+    mesh = block((0, 0, 0), (.10, .07, .30), 'polymer', joints, .012 if not detail else 0)
+    for x in (-1, 1):
+        for z in (-1, 1):
+            if detail < 2: mesh.join(tube((x * .04, .01, z * .06), (x * .165, .02, z * .175), .012, (6, 4)[detail], 'metal', joints))
+            mesh.join(tube((x * .165, -.005, z * .175), (x * .165, .045, z * .175), (.030, .032, .055)[detail], (9, 5, 4)[detail], 'polymer', joints))
+            if not detail: mesh.join(block((x * .165, .05, z * .175), (.20, .006, .022), 'steel', joints, 0, turn(Y, .9 * x * z)))
+    if detail < 2: mesh.join(tube((0, -.05, -.10), (0, -.05, .20), .034, (10, 6)[detail], 'paint', joints))
+    return mesh
+
+
 def cross(centre, arm, across, up, joints, detail):
     """A pale cross, two flat bars on a surface that `across` and `up` span."""
     axes = np.column_stack((across, up, np.cross(across, up)))
@@ -457,6 +479,19 @@ def backpack(detail, kind):
         if not detail:
             mesh.join(block((0, 1.30, -.302), (.20, .08, .012), 'steel', SPINE), *(tube((x, 1.30, -.305), (x, 1.30, -.325), .014, 8, 'metal', SPINE) for x in (-.06, 0, .06)),
                       tube((-.13, 1.02, -.27), (-.13, 1.40, -.27), .010, 6, 'paint', SPINE), pouch((.175, 1.16, -.21), (.055, .2, .11), SPINE))
+        return mesh
+    if kind == 'drone_pilot':
+        # A flat radio with a square antenna on a short mast and two rods.
+        mesh = block((0, 1.22, -.205), (.29, .36, .11), 'polymer', SPINE, .02 if not detail else 0)
+        mesh.join(block((-.08, 1.63, -.245), (.19, .19, .022), 'light', SPINE, .008 if not detail else 0, turn(X, -.5)))
+        if detail < 2: mesh.join(tube((-.08, 1.36, -.225), (-.08, 1.60, -.25), .011, (6, 4)[detail], 'metal', SPINE), *(tube((x, 1.38, -.22), (x + .04, 1.86, -.28), .007, (5, 3)[detail], 'polymer', SPINE, .004) for x in (.05, .12)))
+        if not detail: mesh.join(pouch((.17, 1.18, -.19), (.055, .2, .10), SPINE), pouch((-.17, 1.18, -.19), (.055, .2, .10), SPINE))
+        return mesh
+    if kind == 'drone_carrier':
+        # A carrying frame with two drones, one above the other, and the case with their batteries below.
+        mesh = block((0, 1.24, -.175), (.33, .56, .03), 'strap', SPINE, .008 if not detail else 0)
+        mesh.join(*(packed_drone(detail, SPINE).moved(turn(X, -math.pi / 2) @ turn(Y, math.pi / 2), (0, y, -.25)) for y in (1.14, 1.50)))
+        if detail < 2: mesh.join(block((0, .955, -.225), (.27, .10, .12), 'paint', SPINE, .012 if not detail else 0))
         return mesh
     if kind == 'medic':
         # A tall pack that opens at the back. The cross is on top too, because the squad is seen from above.
@@ -639,13 +674,14 @@ SQUADS = dict(rifle_squad=(('leader', 'carbine'), ('gunner', 'machine_gun'), ('r
               mortar_team=(('mortar_gunner', 'carbine'), ('mortar_loader', 'carbine'), ('leader', 'carbine')),
               # The second figure is the soldier whom the medic pulls away and treats.
               field_medic=(('medic', 'medical_case'), ('wounded', 'rifle')),
-              recon_team=(('observer', 'scoped_carbine'), ('signaller', 'carbine')))
+              recon_team=(('observer', 'scoped_carbine'), ('signaller', 'carbine')),
+              drone_team=(('drone_pilot', 'carbine'), ('drone_carrier', 'carbine'), ('drone_carrier', 'carbine')))
 
 
 def figure(role, weapon, detail, engineers=False):
     """One soldier with the equipment of a role. The weapon stays in its own frame; the pose puts it into the hands."""
     engineer = engineers or role == 'engineer'
-    head = field_hat(detail) if role in ('observer', 'signaller') else helmet(detail).join(goggles(detail, not engineer))
+    head = field_hat(detail) if role in ('observer', 'signaller') else helmet(detail).join(viewer(detail) if role == 'drone_pilot' else goggles(detail, not engineer))
     parts = dict(body=body(detail), helmet=head, vest=vest(detail), team=team_marks(detail),
                  pouches=pouches(detail, role), backpack=backpack(detail, 'engineer' if engineer and role != 'leader' else role), weapon=WEAPONS[weapon](detail))
     return parts

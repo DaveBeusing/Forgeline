@@ -570,6 +570,34 @@ Every recon team carries a drone for a look over the next hill. It is quiet, see
 
 The drone is a tool of the team. It does not appear in the production menu, does not count for the army in the statistics and earns no experience. The computer opponents do not use it.
 
+### Drone Team and Attack Drones
+
+Three soldiers carry four small drones with a charge. Each drone flies into a vehicle and is gone afterwards. The team comes from the barracks after the research `Unmanned Systems` at the Radar Installation (50 Steel, 80 Electronics).
+
+![An attack drone dives onto a tank while its team kneels behind a rise](evidence/drone-team/strike.jpg)
+
+| | Value |
+| --- | --- |
+| Team | 34 Steel, 58 Electronics, 5 Fuel and 48 Ammunition, 65 health |
+| Range | 60 to 900 m. Somebody of the own side has to see the target, the team itself does not |
+| Launch | one drone every 10 seconds, at most two in the air, 12 ammunition each |
+| Speed and height | 26 m/s, 40 m above the ground, dives at 34 m/s |
+| Hit | 290 damage from above, less where the armor is thicker. A battle tank dies after two hits, from behind after three |
+| Targets | vehicles only |
+| Health of a drone | 5 |
+| Limit | 24 attack drones of one side in the air |
+
+- **Attack** as with any other weapon: right-click a vehicle, or let the team choose. A dashed amber line shows each own drone and its target. The status of the team counts the drones that are left.
+- **Approach:** a drone normally comes down steeply onto the roof. From behind it flies flat into the engine.
+- **Lost sight:** when nobody sees the target for 3 seconds before the dive, the drone turns back and can be used again. If the target disappears during the dive, behind smoke for example, the drone hits the ground.
+- **Woods** stop every second drone. Houses in the way stop all of them.
+- Without its team a drone goes down where it is.
+- **New drones** come where new soldiers come from: next to a Barracks, a Field Depot or an infantry fighting vehicle. The ammunition comes with the supply trucks.
+
+**What helps against them:** a red triangle appears around an own vehicle as soon as its crew notices a drone, which is at 130 m. A vehicle with a smoke launcher then covers itself, if it has a charge left. Everything that reaches the air shoots at the drones. In `StrikeDroneTests`, ten drones attack a column of five vehicles that have used their smoke. They destroy vehicles worth 313 resources and cost 280. When a flak tank replaces one of the vehicles, they destroy nothing.
+
+The computer opponents do not build the team yet.
+
 ### Infantry Fighting Vehicle
 
 The Vehicle Factory builds the `Infantry Fighting Vehicle` after Mechanized Systems. It carries two squads of any infantry

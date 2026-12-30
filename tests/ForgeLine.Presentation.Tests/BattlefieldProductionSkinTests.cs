@@ -23,7 +23,7 @@ public sealed class BattlefieldProductionSkinTests
         foreach (string id in GameplayHudArtwork.RequiredIcons.Concat(GameplayHudArtwork.RequiredPortraits))
             Assert.Contains(packed.Sprites, sprite => sprite.Id == id);
         // These units and buildings still wait for a portrait capture and show their role icon.
-        var waitingUnits = new[] { UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.InfantryFightingVehicle, UnitIds.FieldMedic, UnitIds.FlakTank, UnitIds.ReconTeam, UnitIds.ReconDrone };
+        var waitingUnits = new[] { UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.InfantryFightingVehicle, UnitIds.FieldMedic, UnitIds.FlakTank, UnitIds.ReconTeam, UnitIds.ReconDrone, UnitIds.DroneTeam, UnitIds.AttackDrone };
         foreach (var id in waitingUnits)
             Assert.Null(GameplayHudArtwork.Portrait(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Unit, CommonUnitId = id }, 96));
         foreach (var definition in DirectorateContent.CreateUnitCatalog().Definitions.Where(d => !waitingUnits.Contains(d.Id)))
@@ -67,7 +67,7 @@ public sealed class BattlefieldProductionSkinTests
         using var device = GraphicsDeviceFactory.CreateForWindow(window, new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = true });
         var catalog = RuntimeAssetCatalog.Load(RuntimeRoot());
         var logicalSkin = RuntimeUiSkinData.FromPayload(catalog.Read(AssetId.Parse(UiSkinResources.AssetName)).Payload);
-        Assert.Equal(28 * 1024 * 1024, logicalSkin.PageBytes); // unchanged seven 1024-pixel pages
+        Assert.Equal(32 * 1024 * 1024, logicalSkin.PageBytes); // eight 1024-pixel pages
         for (int session = 0; session < 2; session++)
         {
             using (var hud = new GameplayHudRenderer(device, catalog))

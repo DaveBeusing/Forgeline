@@ -39,11 +39,13 @@ Simulation remains authoritative for movement, combat, health, supply, ownership
 | Mortar Team | `unit.directorate.mortar_team` | three-person crew: gunner kneels behind a tube on a base plate, loader beside it with bombs across the back |
 | Field Medic | `unit.directorate.field_medic` | one soldier with a tall pack, a case in the hand and pale crosses, and a wounded soldier whom only the game shows |
 | Recon Team | `unit.directorate.recon_team` | two soldiers with soft wide hats: an observer with a ragged cape and a telescope on the carbine, a signaller with a radio and a long antenna |
+| Drone Team | `unit.directorate.drone_team` | three soldiers: a pilot with a screen before the eyes, controls at the chest and a square antenna, two carriers with two drones each on the back |
 | Scout Vehicle | `unit.directorate.scout_vehicle` | light 6×6-style reconnaissance silhouette with dominant sensor mast |
 | Infantry Fighting Vehicle | `unit.directorate.infantry_fighting_vehicle` | high tracked hull with a sloped bow, small turret with a thin gun and a launcher box, rear ramp with a troop compartment behind it |
 | Main Battle Tank | `unit.directorate.main_battle_tank` | wide tracked chassis, angular turret, long cannon |
 | Flak Tank | `unit.directorate.flak_tank` | tracked chassis, wide turret with a thin gun on each side, tracking radar in front and a flat search radar behind |
 | Recon Drone | `unit.directorate.recon_drone` | flat body with four arms and turning rotors, battery on top, camera under the nose, landing skids |
+| Attack Drone | `unit.directorate.attack_drone` | slim body with four short arms, battery on top, long pointed charge below the body |
 | Mobile Artillery | `unit.directorate.self_propelled_artillery` | tracked chassis with rear weapon mass and dominant long artillery barrel |
 | Cargo Truck | `unit.directorate.cargo_truck` | heavy logistics chassis with general cargo module |
 | Supply Truck | `unit.directorate.supply_truck` | shared heavy logistics chassis with visible supply containers |
@@ -119,11 +121,13 @@ The LOD0 assets expose the anchors currently required by gameplay or near-term V
 | Mortar Team | `weapon_muzzle`, at the mouth of the tube |
 | Field Medic | `weapon_muzzle`, at the case |
 | Recon Team | `weapon_muzzle` |
+| Drone Team | `weapon_muzzle` |
 | Scout Vehicle | `weapon_muzzle`, `sensor_origin` |
 | Infantry Fighting Vehicle | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor`, `ramp` |
 | Main Battle Tank | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor` |
 | Flak Tank | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor`, `sensor_origin` |
 | Recon Drone | `sensor_origin` |
+| Attack Drone | `sensor_origin` |
 | Mobile Artillery | `gun_pivot`, `weapon_muzzle`, `recoil_anchor` |
 | Cargo Truck | `cargo_load` |
 | Supply Truck | `cargo_load`, `supply_transfer` |

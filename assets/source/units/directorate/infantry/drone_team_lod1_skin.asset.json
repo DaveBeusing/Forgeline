@@ -1,0 +1,62 @@
+{
+  "id": "skin.directorate.drone_team.lod1",
+  "type": "skin",
+  "source": "../authoring/infantry/drone_team_lod1.glb",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "animationReferences": [
+    "animation.directorate.drone_team.idle",
+    "animation.directorate.drone_team.walk",
+    "animation.directorate.drone_team.run",
+    "animation.directorate.drone_team.aim",
+    "animation.directorate.drone_team.fire",
+    "animation.directorate.drone_team.reload",
+    "animation.directorate.drone_team.hit",
+    "animation.directorate.drone_team.suppression",
+    "animation.directorate.drone_team.death",
+    "animation.directorate.drone_team.cover",
+    "animation.directorate.drone_team.pinned",
+    "animation.directorate.drone_team.crouch_fire",
+    "animation.directorate.drone_team.crouch_walk",
+    "animation.directorate.drone_team.sprint",
+    "animation.directorate.drone_team.crouch_run",
+    "animation.directorate.drone_team.crawl",
+    "animation.directorate.drone_team.step_left",
+    "animation.directorate.drone_team.step_right",
+    "animation.directorate.drone_team.step_back",
+    "animation.directorate.drone_team.turn_left",
+    "animation.directorate.drone_team.turn_right",
+    "animation.directorate.drone_team.idle_check",
+    "animation.directorate.drone_team.idle_radio",
+    "animation.directorate.drone_team.idle_kneel",
+    "animation.directorate.drone_team.prone_fire",
+    "animation.directorate.drone_team.launcher_aim",
+    "animation.directorate.drone_team.crouch_reload",
+    "animation.directorate.drone_team.prone_reload",
+    "animation.directorate.drone_team.signal",
+    "animation.directorate.drone_team.hit_ahead",
+    "animation.directorate.drone_team.hit_left",
+    "animation.directorate.drone_team.hit_right",
+    "animation.directorate.drone_team.fall_ahead",
+    "animation.directorate.drone_team.fall_back",
+    "animation.directorate.drone_team.fall_left",
+    "animation.directorate.drone_team.fall_right",
+    "animation.directorate.drone_team.blown_ahead",
+    "animation.directorate.drone_team.blown_back"
+  ],
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.058565,
+      "y": -0.008353,
+      "z": 0.67517
+    }
+  ],
+  "skinSockets": [
+    {
+      "name": "weapon_muzzle",
+      "joint": "member_0_weapon"
+    }
+  ]
+}

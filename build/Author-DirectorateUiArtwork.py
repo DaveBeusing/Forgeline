@@ -154,6 +154,11 @@ def draw(g, name):
         # Seen from above: four rotors around a small body.
         for x, y in ((14, 14), (50, 14), (14, 50), (50, 50)): g.line([(32, 32), (x, y)], width=5); g.circle(x, y, 10); g.circle(x, y, 4, EDGE)
         g.rect(23, 21, 18, 22)
+    elif n == "strike_drone":
+        # The drone from the side, with its charge pointing down at the target.
+        g.rect(23, 16, 18, 9); g.line([(9, 17), (55, 17)], width=5); g.line([(9, 17), (9, 10)], width=4); g.line([(55, 17), (55, 10)], width=4)
+        g.line([(2, 9), (18, 9)], width=4); g.line([(46, 9), (62, 9)], width=4)
+        g.rect(27, 25, 10, 14); g.polygon([(20, 39), (44, 39), (32, 58)])
     elif n == "observer":
         # Binoculars.
         g.polygon([(16, 13), (28, 13), (30, 36), (8, 36)]); g.polygon([(36, 13), (48, 13), (56, 36), (34, 36)]); g.rect(27, 20, 10, 10)
