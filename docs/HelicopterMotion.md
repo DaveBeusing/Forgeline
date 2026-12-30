@@ -42,7 +42,12 @@ Blades and hull are equal in all three detail levels, and the rotor turns in eac
 
 ## Cost
 
-COST
+| Work for twelve helicopters on the processor | Time |
+| --- | ---: |
+| Movement, per simulation tick | 0.012 ms |
+| Discs and dust, per picture | 0.20 ms |
+
+These values come from `HelicopterMotionBenchmarks` in a Linux container with four cores. A helicopter has 3,968, 1,692 and 616 triangles in its three levels. On a software adapter twelve of them close to the camera take about 1.4 times as long to draw as twelve battle tanks in the same places. Discs and dust made no difference that could be measured there. The goal of 0.5 ms graphics time at Medium still has to be checked on the reference machine with the scene `HelicopterFlight`.
 
 ```powershell
 dotnet run -c Release --project benchmarks/ForgeLine.Rendering.Benchmarks -- --filter '*HelicopterMotion*'

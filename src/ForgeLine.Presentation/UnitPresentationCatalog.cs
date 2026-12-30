@@ -76,6 +76,9 @@ public sealed record UnitPresentationDefinition(
     /// <summary>How heavy the vehicle looks, or nothing for soldiers.</summary>
     internal Vehicles.VehicleTraits? Vehicle { get; init; }
 
+    /// <summary>Only reference scenes show it. No player can own one yet.</summary>
+    internal bool IsOnlyModel { get; init; }
+
     /// <summary>How it hangs in the air, or nothing for everything that has no rotor.</summary>
     internal Vehicles.AircraftTraits? Aircraft { get; init; }
 
@@ -169,7 +172,11 @@ public static partial class UnitPresentationCatalog
     }
 
     /// <summary>All units that can be drawn, in the order of their IDs.</summary>
-    public static IEnumerable<UnitPresentationDefinition> All => Definitions.Values.OrderBy(static item => item.Unit);
+    /// <summary>The model of the transport helicopter. The unit itself is not in the game yet, so its number is not among the others.</summary>
+    internal static UnitId TransportHelicopter => new(44);
+
+    /// <summary>The looks of all units that are in the game.</summary>
+    public static IEnumerable<UnitPresentationDefinition> All => Definitions.Values.Where(static item => !item.IsOnlyModel).OrderBy(static item => item.Unit);
 
     public static Vector3 ResolveReadabilityBoundsScale(
         UnitId unit) =>

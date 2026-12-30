@@ -92,7 +92,7 @@ internal static class HelicopterReferenceScene
         private readonly MechanicalPoseHistory _history = new();
         private readonly VehicleGround _ground = new(terrain, null, null);
         private readonly EntityId _entity = new(number, 1);
-        private readonly AircraftTraits _traits = UnitPresentationCatalog.Get(UnitIds.TransportHelicopter).Aircraft!.Value;
+        private readonly AircraftTraits _traits = UnitPresentationCatalog.Get(UnitPresentationCatalog.TransportHelicopter).Aircraft!.Value;
         private Vector3 _middle;
         private Quaternion _rotation;
         private MechanicalPose _pose;
@@ -110,7 +110,7 @@ internal static class HelicopterReferenceScene
 
         internal RenderInstance Show(PlayerId owner) => new(_entity, new(_middle, _rotation, Size), new(1), RenderMaterialHandle.Default, RenderVisibilityMask.World,
             Selectable: new(owner, ControllableEntityCategory.None),
-            UnitFeature: new UnitFeaturePresentationMetadata(UnitIds.TransportHelicopter, _condition switch
+            UnitFeature: new UnitFeaturePresentationMetadata(UnitPresentationCatalog.TransportHelicopter, _condition switch
             {
                 AircraftCondition.Falling or AircraftCondition.Wreck => UnitPresentationDamageState.Wreck,
                 AircraftCondition.Shaky => UnitPresentationDamageState.Critical,

@@ -16,7 +16,7 @@ public sealed class AircraftMotionTests
 {
     private const double Tick = .05;
     private static readonly string[] Levels = ["", "_lod1", "_lod2"];
-    private static readonly AircraftTraits Lift = Traits(UnitIds.TransportHelicopter);
+    private static readonly AircraftTraits Lift = Traits(UnitPresentationCatalog.TransportHelicopter);
 
     [Fact]
     public void ItLeansWhereItSpeedsUpAndAgainstItsWayWhenItBrakes()

@@ -57,8 +57,6 @@ public static class UnitIds
     public static readonly UnitId DroneTeam = new(41);
     public static readonly UnitId AttackDrone = new(42);
     public static readonly UnitId JammingVehicle = new(43);
-    /// <summary>Its look exists. Players can build it as soon as it can carry soldiers.</summary>
-    public static readonly UnitId TransportHelicopter = new(44);
 }
 
 [Flags]
