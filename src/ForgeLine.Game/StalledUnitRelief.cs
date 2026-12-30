@@ -26,7 +26,7 @@ public sealed partial class VehicleDockingService
     private const int DetourCandidates = DetourDirections * 2;
     private const float ParkingRingMeters = 12;
     private readonly List<EntityId> _relieved = new();
-    private readonly List<VehicleDockSlot> _blockedLanes = new();
+    private readonly List<(VehicleDockSlot Slot, EntityId Building)> _blockedLanes = new();
 
     // Moves a stalled unit to free ground nearby for a moment, then continues its journey.
     // Every movement still passes the ordinary collision sweeps.
@@ -44,7 +44,7 @@ public sealed partial class VehicleDockingService
             var waiting = entities.GetComponent<VehicleDockVisit>(truck);
             if (waiting.Status == VehicleDockStatus.Blocked && waiting.Reason == VehicleDockBlockReason.Obstructed &&
                 entities.TryGetComponent(truck, out ControllableEntity controlled))
-                _blockedLanes.Add(new(truck, waiting.Generation, waiting.Pose, controlled.Owner));
+                _blockedLanes.Add((new(truck, waiting.Generation, waiting.Pose, controlled.Owner), waiting.Building));
         }
         foreach (EntityId unit in _relieved)
         {
@@ -57,10 +57,10 @@ public sealed partial class VehicleDockingService
             // Trucks leaving a dock bumper to bumper can also hold each other in place.
             bool departing = docking && visit.Generation == 0 && visit.Status == VehicleDockStatus.Exiting;
             bool intends = TacticalCommandUtilities.TryGetMovementIntent(context, unit, out MovementOrder order);
-            bool blocksLane = StandsInBlockedLane(entities, unit, out PlayerId laneOwner);
+            bool blocksLane = StandsInBlockedLane(entities, unit, out var lane);
             if (blocksLane && !intends)
             {
-                order = new MovementOrder(laneOwner, entities.GetComponent<WorldTransform>(unit).Position, context.Tick, context.Tick);
+                order = new MovementOrder(lane.Slot.Owner, entities.GetComponent<WorldTransform>(unit).Position, context.Tick, context.Tick);
                 intends = true;
             }
             // A place in the queue is a good reason to stand still, being stopped on the way there is none.
@@ -82,7 +82,11 @@ public sealed partial class VehicleDockingService
                 Put(entities, unit, new StalledUnit(position, context.Tick, known &&
                     VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) < 32 * 32 ? stalled.Attempts : 0));
             else if (context.Tick.Value - stalled.Since.Value >= (blocksLane || IsTruck(entities, unit) ? (ulong)StallTicks : TroopStallTicks))
+            {
                 BeginDetour(context, unit, order, stalled);
+                // Right beside the building there is no room to turn. A truck that lost its job in the bay leaves like all others.
+                if (blocksLane && !entities.HasComponent<StalledUnitDetour>(unit)) LeaveLaneAhead(context, unit, lane.Slot, lane.Building);
+            }
         }
     }
 
@@ -91,18 +95,43 @@ public sealed partial class VehicleDockingService
 
     // The next truck for a bay waits until its lane is free. Whoever stands there must leave, even if it waits
     // for that same bay behind the truck or has nothing to do. Otherwise both wait for good.
-    private bool StandsInBlockedLane(EntityRegistry entities, EntityId unit, out PlayerId owner)
+    private bool StandsInBlockedLane(EntityRegistry entities, EntityId unit, out (VehicleDockSlot Slot, EntityId Building) lane)
     {
-        owner = default;
+        lane = default;
         if (_blockedLanes.Count == 0 || !entities.TryGetComponent(unit, out ControllableEntity controlled)) return false;
         var bounds = VehicleBounds(entities.GetComponent<WorldTransform>(unit));
-        foreach (VehicleDockSlot slot in _blockedLanes)
+        foreach (var blocked in _blockedLanes)
         {
+            VehicleDockSlot slot = blocked.Slot;
             if (slot.Truck == unit || slot.Owner != controlled.Owner || !slot.Pose.IntersectsLane(bounds)) continue;
-            owner = slot.Owner;
+            lane = blocked;
             return true;
         }
         return false;
+    }
+
+    private void LeaveLaneAhead(SimulationContext context, EntityId unit, in VehicleDockSlot slot, EntityId building)
+    {
+        var entities = context.Entities;
+        var transform = entities.GetComponent<WorldTransform>(unit);
+        var movement = entities.GetComponent<GroundMovement>(unit);
+        Vector3 forward = new(MathF.Sin(slot.Pose.Heading), 0, MathF.Cos(slot.Pose.Heading));
+        float gap = transform.Scale.Z + movement.SeparationRadius + 1;
+        for (int step = 1; step <= 3; step++)
+        {
+            // Only straight ahead, from where the unit stands. The lane is as wide as one truck.
+            Vector3 target = transform.Position + forward * (MathF.Max(0, Vector3.Dot(slot.Pose.Exit - transform.Position, forward)) + gap * step);
+            if (!QueuePlaceClear(entities, building, unit, target, transform, slot.Pose.Heading) ||
+                !StaticQueueConnectionClear(entities, building, unit, transform.Position, target, transform, preserveRoad: false) ||
+                !DetourClearOfVehicles(entities, unit, transform, target, gap)) continue;
+            if (_terrain is not null && _terrain.TrySampleHeight(target.X, target.Z, out float height)) target.Y = height + movement.HeightOffset;
+            var detour = new MovementOrder(slot.Owner, target, context.Tick, context.Tick, MovementOrderKind.LocalApproach, slot.Pose.Heading);
+            StopDockMotion(entities, unit);
+            Put(entities, unit, detour);
+            Put(entities, unit, new StalledUnitDetour(detour, new MovementOrder(slot.Owner, target, context.Tick, context.Tick),
+                new(context.Tick.Value + DetourTicks)));
+            return;
+        }
     }
 
     private void BeginDetour(SimulationContext context, EntityId unit, in MovementOrder order, in StalledUnit stalled)

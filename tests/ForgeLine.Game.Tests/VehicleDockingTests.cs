@@ -508,6 +508,30 @@ public sealed class VehicleDockingTests
         Assert.True(entities.HasComponent<StalledUnitDetour>(fixture.Truck));
     }
 
+    [Fact]
+    public void ATruckThatLostItsJobInTheBayLeavesItAhead()
+    {
+        var spatial = new SpatialGridIndex();
+        var fixture = new Fixture(new VehicleDockingService(spatial: spatial));
+        var entities = fixture.Simulation.Entities;
+        entities.AddComponent(fixture.Building, new SpatialPresence(new(12, 6, 12), new SpatialEntryMetadata(1, 1, SpatialMobility.Static)));
+        spatial.Upsert(entities.GetComponent<SpatialPresence>(fixture.Building).CreateEntry(fixture.Building, WorldTransform.Identity));
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        entities.AddComponent(fixture.Truck, new ControllableEntity(new(1), ControllableEntityCategory.Unit));
+        entities.AddComponent(fixture.Truck, new SupplyTruck(new InventoryId(1), new(1), 10, 10, 100, 100));
+        entities.AddComponent(fixture.OtherTruck, new ControllableEntity(new(1), ControllableEntityCategory.Unit));
+        Assert.True(VehicleDockPose.TryCreate(entities.GetComponent<BuildingLoadingDock>(fixture.Building), WorldTransform.Identity,
+            entities.GetComponent<WorldTransform>(fixture.Truck), out VehicleDockPose pose));
+        entities.AddComponent(fixture.OtherTruck, new VehicleDockVisit(fixture.Building, 0, VehicleDockStatus.Blocked, VehicleDockBlockReason.Obstructed, pose));
+
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks; tick++) fixture.Step(fixture.Docks.RelieveStalledUnits);
+
+        var order = entities.GetComponent<MovementOrder>(fixture.Truck);
+        Assert.Equal(MathF.PI / 2, order.TargetHeadingRadians!.Value, 3);
+        Assert.Equal(14, order.WorldTarget.Z, 3);
+        Assert.True(order.WorldTarget.X > pose.Exit.X);
+    }
+
     [Theory]
     [InlineData(GroundMovementStatus.TacticallyPaused, true)]
     [InlineData(GroundMovementStatus.Arrived, false)]
