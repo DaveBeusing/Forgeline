@@ -103,9 +103,9 @@ public sealed class SituationMapTests
     public void EveryFightingUnitTypeIsCountedInItsBranch()
     {
         string[] Names(int row) => [.. DirectorateContent.CreateUnitCatalog().Definitions.Where(d => SituationBalance.Row(d.Id) == row).Select(d => d.Key.Split('.')[^1])];
-        Assert.Superset(new HashSet<string> { "patrol_vehicle", "troop_truck", "armoured_carrier", "missile_carrier", "jamming_vehicle", "light_tank" }, [.. Names(0)]);
-        Assert.Superset(new HashSet<string> { "assault_squad", "recon_team", "drone_team", "field_medic" }, [.. Names(1)]);
-        Assert.Superset(new HashSet<string> { "mobile_artillery", "mortar_team", "flak_tank" }, [.. Names(2)]);
+        Assert.Superset(new HashSet<string> { "patrol_vehicle", "troop_truck", "armoured_carrier", "missile_carrier", "jamming_vehicle", "light_tank" }, Names(0).ToHashSet());
+        Assert.Superset(new HashSet<string> { "assault_squad", "recon_team", "drone_team", "field_medic" }, Names(1).ToHashSet());
+        Assert.Superset(new HashSet<string> { "mobile_artillery", "mortar_team", "flak_tank" }, Names(2).ToHashSet());
         // Only supply, cargo and aircraft stay out of the comparison.
         Assert.Equal(["attack_drone", "cargo_truck", "recon_drone", "supply_truck"], Names(-1).Order(StringComparer.Ordinal));
     }
