@@ -34,9 +34,9 @@ public sealed class PracticeSession : ISimulationTickObserver, ISimulationSystem
     {
         _runtime=runtime;_lesson=lesson;_completed=new ulong?[lesson.Objectives.Count];
         var own=runtime.GetBase(_player).StartingUnits;
-        _scout=own.FirstOrDefault(e=>runtime.Simulation.Entities.GetComponent<UnitIdentity>(e).UnitId==UnitIds.ScoutVehicle);
-        _squad=own.FirstOrDefault(e=>runtime.Simulation.Entities.GetComponent<UnitIdentity>(e).UnitId==UnitIds.RifleSquad);
-        _truck=own.FirstOrDefault(e=>runtime.Simulation.Entities.GetComponent<UnitIdentity>(e).UnitId==UnitIds.SupplyTruck);
+        _scout=own.FirstOrDefault(e=>runtime.Simulation.Entities.GetComponent<UnitIdentity>(e).Roles.Has(UnitRole.Scout));
+        _squad=own.FirstOrDefault(e=>runtime.Simulation.Entities.GetComponent<UnitIdentity>(e).Roles.Has(UnitRole.LineInfantry));
+        _truck=own.FirstOrDefault(e=>runtime.Simulation.Entities.GetComponent<UnitIdentity>(e).Roles.Has(UnitRole.SupplyTruck));
         if(_scout.IsValid)_scoutStart=runtime.Simulation.Entities.GetComponent<WorldTransform>(_scout).Position;
         if(lesson.Key==PracticeLessons.ReconKey)_target=runtime.GetBase(new(2)).StartingUnits[^1];
         runtime.Progress.Recorded+=ObserveAction;

@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.attack_drone.lod1",
+  "type": "mesh",
+  "source": "../sources/combat_support/attack_drone/lod1.gltf",
+  "materialReferences": [
+    "material.directorate.unit.attack_drone"
+  ]
+}

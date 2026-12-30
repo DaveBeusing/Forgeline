@@ -299,6 +299,7 @@ internal sealed class LocalLightSubmission
             VfxEffectKind.MuzzleTankCannon => (22f, 10f, .16f, Flash),
             VfxEffectKind.MuzzleArtillery => (30f, 14f, .22f, Flash),
             VfxEffectKind.ImpactExplosive or VfxEffectKind.ExplosionSmall => (20f, 11f, .4f, Flash),
+            VfxEffectKind.ExplosionAirburst => (14f, 6f, .16f, Flash),
             VfxEffectKind.ExplosionMedium => (32f, 17f, .55f, Flash),
             VfxEffectKind.ExplosionVehicle => (38f, 18f, 1.7f, Fire),
             VfxEffectKind.ExplosionAmmunitionSecondary => (42f, 22f, 1.6f, Flash),

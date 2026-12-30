@@ -1,0 +1,199 @@
+{
+  "collisionReference": "unit.directorate.troop_truck.collision",
+  "collisionRequired": true,
+  "id": "unit.directorate.troop_truck",
+  "lods": [
+    {
+      "assetId": "unit.directorate.troop_truck.lod1",
+      "level": 1,
+      "maxDistance": 130
+    },
+    {
+      "assetId": "unit.directorate.troop_truck.lod2",
+      "level": 2,
+      "maxDistance": 360
+    }
+  ],
+  "materialReferences": [
+    "material.directorate.unit.troop_truck"
+  ],
+  "mechanicalParts": [
+    {
+      "name": "body",
+      "firstIndex": 0,
+      "indexCount": 16698,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "wheel_n1_n2_4",
+      "firstIndex": 16698,
+      "indexCount": 2040,
+      "parent": 0,
+      "motion": "wheel",
+      "socket": "motion_wheel_n1_n2_4",
+      "rate": 2.3255813953488373,
+      "travel": 0
+    },
+    {
+      "name": "wheel_1_n2_4",
+      "firstIndex": 18738,
+      "indexCount": 2040,
+      "parent": 0,
+      "motion": "wheel",
+      "socket": "motion_wheel_1_n2_4",
+      "rate": 2.3255813953488373,
+      "travel": 0
+    },
+    {
+      "name": "wheel_n1_n1_25",
+      "firstIndex": 20778,
+      "indexCount": 2040,
+      "parent": 0,
+      "motion": "wheel",
+      "socket": "motion_wheel_n1_n1_25",
+      "rate": 2.3255813953488373,
+      "travel": 0
+    },
+    {
+      "name": "wheel_1_n1_25",
+      "firstIndex": 22818,
+      "indexCount": 2040,
+      "parent": 0,
+      "motion": "wheel",
+      "socket": "motion_wheel_1_n1_25",
+      "rate": 2.3255813953488373,
+      "travel": 0
+    },
+    {
+      "name": "wheel_n1_1_35",
+      "firstIndex": 24858,
+      "indexCount": 2040,
+      "parent": 0,
+      "motion": "wheel",
+      "socket": "motion_wheel_n1_1_35",
+      "rate": 2.3255813953488373,
+      "travel": 0
+    },
+    {
+      "name": "wheel_1_1_35",
+      "firstIndex": 26898,
+      "indexCount": 2040,
+      "parent": 0,
+      "motion": "wheel",
+      "socket": "motion_wheel_1_1_35",
+      "rate": 2.3255813953488373,
+      "travel": 0
+    },
+    {
+      "name": "wheel_n1_2_38",
+      "firstIndex": 28938,
+      "indexCount": 2040,
+      "parent": 0,
+      "motion": "wheel",
+      "socket": "motion_wheel_n1_2_38",
+      "rate": 2.3255813953488373,
+      "travel": 0
+    },
+    {
+      "name": "wheel_1_2_38",
+      "firstIndex": 30978,
+      "indexCount": 2040,
+      "parent": 0,
+      "motion": "wheel",
+      "socket": "motion_wheel_1_2_38",
+      "rate": 2.3255813953488373,
+      "travel": 0
+    },
+    {
+      "name": "commander_hatch",
+      "firstIndex": 33018,
+      "indexCount": 312,
+      "parent": 0,
+      "motion": "hatch",
+      "socket": "motion_commander_hatch",
+      "rate": 1,
+      "travel": -1.9
+    },
+    {
+      "name": "antenna_0",
+      "firstIndex": 33330,
+      "indexCount": 180,
+      "parent": 0,
+      "motion": "antenna",
+      "socket": "motion_antenna_0",
+      "rate": 1,
+      "travel": 0
+    }
+  ],
+  "sockets": [
+    {
+      "name": "ramp",
+      "x": 0.0,
+      "y": 0.0,
+      "z": -0.46875
+    },
+    {
+      "name": "motion_wheel_n1_n2_4",
+      "x": -0.4125,
+      "y": -0.27916666666666673,
+      "z": -0.37499999999999994
+    },
+    {
+      "name": "motion_wheel_1_n2_4",
+      "x": 0.4125,
+      "y": -0.27916666666666673,
+      "z": -0.37499999999999994
+    },
+    {
+      "name": "motion_wheel_n1_n1_25",
+      "x": -0.4125,
+      "y": -0.27916666666666673,
+      "z": -0.1953125
+    },
+    {
+      "name": "motion_wheel_1_n1_25",
+      "x": 0.4125,
+      "y": -0.27916666666666673,
+      "z": -0.1953125
+    },
+    {
+      "name": "motion_wheel_n1_1_35",
+      "x": -0.4125,
+      "y": -0.27916666666666673,
+      "z": 0.2109375
+    },
+    {
+      "name": "motion_wheel_1_1_35",
+      "x": 0.4125,
+      "y": -0.27916666666666673,
+      "z": 0.2109375
+    },
+    {
+      "name": "motion_wheel_n1_2_38",
+      "x": -0.4125,
+      "y": -0.27916666666666673,
+      "z": 0.37187499999999996
+    },
+    {
+      "name": "motion_wheel_1_2_38",
+      "x": 0.4125,
+      "y": -0.27916666666666673,
+      "z": 0.37187499999999996
+    },
+    {
+      "name": "motion_commander_hatch",
+      "x": -0.13124999999999998,
+      "y": 0.4833333333333332,
+      "z": 0.2359375
+    },
+    {
+      "name": "motion_antenna_0",
+      "x": 0.30624999999999997,
+      "y": 0.47916666666666663,
+      "z": 0.16875
+    }
+  ],
+  "source": "../sources/combat_support/troop_truck/lod0.gltf",
+  "type": "mesh"
+}

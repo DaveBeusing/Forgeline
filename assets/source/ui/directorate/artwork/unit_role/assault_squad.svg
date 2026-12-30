@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<polygon points="8,28 34,28 34,54 8,54" fill="rgb(237, 245, 242)" fill-opacity="1.00000000"/>
+<polyline points="8,28 34,28 34,54 8,54 8,28" fill="none" stroke="rgb(4, 6, 8)" stroke-opacity="1.00000000" stroke-width="2" stroke-linecap="square"/>
+<polyline points="8,41 34,41" fill="none" stroke="rgb(4, 6, 8)" stroke-opacity="1.00000000" stroke-width="6" stroke-linecap="square"/>
+<polyline points="8,41 34,41" fill="none" stroke="rgb(4, 6, 8)" stroke-opacity="1.00000000" stroke-width="3" stroke-linecap="square"/>
+<polyline points="21,27 21,18 31,11" fill="none" stroke="rgb(4, 6, 8)" stroke-opacity="1.00000000" stroke-width="7" stroke-linecap="square"/>
+<polyline points="21,27 21,18 31,11" fill="none" stroke="rgb(237, 245, 242)" stroke-opacity="1.00000000" stroke-width="4" stroke-linecap="square"/>
+<polygon points="45,6 48,19 60,14 53,25 62,33 50,34 51,47 42,37 37,30 40,20" fill="rgb(237, 245, 242)" fill-opacity="1.00000000"/>
+<polyline points="45,6 48,19 60,14 53,25 62,33 50,34 51,47 42,37 37,30 40,20 45,6" fill="none" stroke="rgb(4, 6, 8)" stroke-opacity="1.00000000" stroke-width="2" stroke-linecap="square"/>
+</svg>

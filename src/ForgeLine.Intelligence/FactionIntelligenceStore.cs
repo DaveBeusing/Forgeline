@@ -5,11 +5,15 @@ using ForgeLine.World;
 
 namespace ForgeLine.Intelligence;
 
+/// <summary>An enemy at which an observer of the side points.</summary>
+public readonly record struct TargetMark(FactionId Faction, EntityId Target, Vector3 Position);
+
 public sealed class FactionIntelligenceStore
 {
     private readonly IntelligenceGridSettings _settings;
     private readonly Dictionary<FactionId, FactionState> _factions =
         new();
+    private readonly List<TargetMark> _marks = [];
 
     public FactionIntelligenceStore(
         IntelligenceGridSettings? settings = null)
@@ -28,6 +32,7 @@ public sealed class FactionIntelligenceStore
     public void BeginTick(SimulationTick tick)
     {
         CurrentTick = tick;
+        _marks.Clear();
 
         foreach (FactionState state in _factions.Values)
         {
@@ -142,6 +147,57 @@ public sealed class FactionIntelligenceStore
         return added;
     }
 
+    /// <summary>Marks every cell that the sector reaches. The direction is level and has the length 1.</summary>
+    public void MarkVisibleSector(FactionId faction, Vector3 center, float radiusMeters, Vector2 ahead, float arcCosine)
+    {
+        RequireFaction(faction);
+        ValidatePosition(center);
+        if (!float.IsFinite(radiusMeters) || radiusMeters <= 0.0f) throw new ArgumentOutOfRangeException(nameof(radiusMeters));
+
+        FactionState state = GetOrCreate(faction);
+        float size = _settings.CellSizeMeters;
+        VisibilityCellCoordinate first = WorldToCell(center - new Vector3(radiusMeters, 0.0f, radiusMeters));
+        VisibilityCellCoordinate last = WorldToCell(center + new Vector3(radiusMeters, 0.0f, radiusMeters));
+        for (int z = first.Z; z <= last.Z; z++)
+        {
+            for (int x = first.X; x <= last.X; x++)
+            {
+                // The middle and the corners stand for the cell.
+                if (!Reaches(0.5f, 0.5f) && !Reaches(0.0f, 0.0f) && !Reaches(1.0f, 0.0f) && !Reaches(0.0f, 1.0f) && !Reaches(1.0f, 1.0f)) continue;
+                state.Visible.AddRow(z, x, x);
+                state.Explored.AddRow(z, x, x);
+
+                bool Reaches(float right, float up)
+                {
+                    var way = new Vector2((x + right) * size - center.X, (z + up) * size - center.Z);
+                    float distance = way.Length();
+                    return distance <= radiusMeters && Vector2.Dot(way, ahead) >= distance * arcCosine;
+                }
+            }
+        }
+    }
+
+    /// <summary>An observer of this side points at the target. Marks last for the current tick.</summary>
+    public void Mark(FactionId faction, EntityId target, Vector3 position)
+    {
+        RequireFaction(faction);
+        ValidatePosition(position);
+        _marks.Add(new(faction, target, position));
+    }
+
+    public IReadOnlyList<TargetMark> Marks => _marks;
+
+    /// <summary>Whether an observer of this side marks a target close to the place.</summary>
+    public bool IsMarked(FactionId faction, Vector3 place, float radiusMeters)
+    {
+        foreach (TargetMark mark in _marks)
+        {
+            if (mark.Faction == faction && new Vector2(mark.Position.X - place.X, mark.Position.Z - place.Z).LengthSquared() <= radiusMeters * radiusMeters) return true;
+        }
+
+        return false;
+    }
+
     public void Observe(
         FactionId observingFaction,
         EntityId entity,
@@ -202,11 +258,15 @@ public sealed class FactionIntelligenceStore
     /// <summary>Cell of the rough place of a unit that is only heard.</summary>
     public const float HeardCellMeters = 128.0f;
 
+    /// <summary>The same for a shot on the ground.</summary>
+    public const float HeardShotCellMeters = 32.0f;
+
     /// <summary>A sound never replaces something better that is not older than this.</summary>
     public const int HeardDelayTicks = 20;
 
-    /// <summary>Notes that a unit in the air is heard. The contact is rough and says nothing about its type.</summary>
-    public void Hear(FactionId observingFaction, EntityId entity, Vector3 position, SimulationTick tick)
+    /// <summary>Notes a unit that is heard, or a sender whose signal is located. The contact is rough and says nothing about its type.</summary>
+    /// <param name="signalCellMeters">Cell of the rough place of a sender, or null for a sound.</param>
+    public void Hear(FactionId observingFaction, EntityId entity, Vector3 position, SimulationTick tick, bool isAir = true, float? signalCellMeters = null)
     {
         RequireFaction(observingFaction);
         if (!entity.IsValid) throw new ArgumentException("Heard contacts require a valid entity.", nameof(entity));
@@ -215,7 +275,8 @@ public sealed class FactionIntelligenceStore
         if (faction.Contacts.TryGetValue(entity, out ContactRecord existing) && !existing.IsHeard &&
             tick.Value - existing.LastSeenTick.Value < HeardDelayTicks) return;
         faction.Contacts[entity] = new ContactRecord(IntelligenceContactKey.FromEntity(entity),
-            CoarsePosition(position, HeardCellMeters), IntelligenceState.Detected, tick, 0, IsAir: true, IsHeard: true);
+            CoarsePosition(position, signalCellMeters ?? (isAir ? HeardCellMeters : HeardShotCellMeters)), IntelligenceState.Detected, tick, 0, IsAir: isAir, IsHeard: true,
+            IsSignal: signalCellMeters is not null);
     }
 
     private Vector3 CoarsePosition(Vector3 position) => CoarsePosition(position, _settings.CellSizeMeters);
@@ -557,7 +618,8 @@ public sealed class FactionIntelligenceStore
             record.IdentityKey,
             record.LastSeenTick == CurrentTick,
             record.IsAir,
-            record.IsHeard);
+            record.IsHeard,
+            record.IsSignal);
 
     private bool CircleIntersectsCell(
         Vector3 center,
@@ -642,5 +704,6 @@ public sealed class FactionIntelligenceStore
         SimulationTick LastSeenTick,
         uint IdentityKey,
         bool IsAir,
-        bool IsHeard);
+        bool IsHeard,
+        bool IsSignal = false);
 }

@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.troop_truck.lod2",
+  "materialReferences": [
+    "material.directorate.unit.troop_truck"
+  ],
+  "source": "../sources/combat_support/troop_truck/lod2.gltf",
+  "type": "mesh"
+}

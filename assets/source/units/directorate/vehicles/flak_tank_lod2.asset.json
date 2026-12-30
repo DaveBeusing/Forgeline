@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.flak_tank.lod2",
+  "type": "mesh",
+  "source": "../sources/combat_support/flak_tank/lod2.gltf",
+  "materialReferences": [
+    "material.directorate.unit.flak_tank"
+  ]
+}

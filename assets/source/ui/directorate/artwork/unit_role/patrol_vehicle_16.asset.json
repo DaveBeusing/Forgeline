@@ -1,0 +1,9 @@
+{
+  "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p16",
+  "type": "texture",
+  "source": "patrol_vehicle_16.png",
+  "textureUsage": "displayImage",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": false,
+  "textureFormat": "rgba8Unorm"
+}
