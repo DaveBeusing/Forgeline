@@ -19,7 +19,7 @@
 
 ## Current state
 
-The Scout now has 7,616 triangles at LOD0 plus 460 on its weapon, with a hatch and two antennas that move. The masters and exports in `assets/staged/scout` still show the first master, and so do the numbers and records below. They have to be qualified again with `build/scout/Qualify-Master.ps1` and `retained.py --refresh`; until then `retained.py` reports a changed canonical source. [Vehicle motion](VehicleMotion.md) explains the moving parts.
+The Scout now has 7,616 triangles at LOD0 plus 460 on its weapon, with a hatch and two antennas that move. The masters and exports in `assets/staged/scout` were built from these models with `build/scout/Qualify-Master.ps1`, twice with the same bytes, and `retained.py` checks them. The numbers and records below describe the first master. [Vehicle motion](VehicleMotion.md) explains the moving parts.
 
 ## Current synchronization (0.1.436)
 

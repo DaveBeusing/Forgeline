@@ -25,8 +25,14 @@ public sealed record BattlefieldTerrainVisualDefinition(
     int ControlSamplesPerSide,
     string[] MaterialAssetIds)
 {
+    /// <summary>The climate of <see cref="BiomeProfiles"/>. Null is the temperate one and is not written, so older maps keep their form.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? BiomeProfileId { get; init; }
+
     public void Validate()
     {
+        if (!BiomeProfiles.IsValidChoice(BiomeProfileId))
+            throw new InvalidOperationException($"Unknown biome profile {BiomeProfileId}.");
         ArgumentException.ThrowIfNullOrWhiteSpace(
             ProfileId);
         ArgumentNullException.ThrowIfNull(

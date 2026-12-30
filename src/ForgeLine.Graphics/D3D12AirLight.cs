@@ -5,7 +5,7 @@ namespace ForgeLine.Graphics;
 
 internal sealed partial class D3D12GraphicsDevice
 {
-    private const int AirFrameValues = 30, AirWords = (AirFrameValues + GraphicsAirFrame.MaximumClouds * 2) * 4;
+    private const int AirFrameValues = 31, AirWords = (AirFrameValues + GraphicsAirFrame.MaximumClouds * 2) * 4;
     // The slices reach from a part of the camera distance to a multiple of it. Between the camera and the first one is only empty air.
     private const float AirNearest = .15f, AirFarthest = 8, AirFarthestMeters = 6000;
     private const float KeptAir = .92f;
@@ -125,6 +125,7 @@ internal sealed partial class D3D12GraphicsDevice
         Put(values, 2, up * -2, earlier.HasValue ? 1 : FirstSamples);
         Put(values, 3, frame.CameraPosition, frame.Seconds % 3600);
         Put(values, 4, Vector3.Normalize(frame.DirectionToSun), frame.SmallLights);
+        _clouds.CopyTo(values[120..]);
         Put(values, 5, frame.SunColor, frame.HazeContrast);
         Put(values, 6, frame.SkyColor, earlier.HasValue ? KeptAir : 0);
         Put(values, 7, new(_atmosphere.Density * strength, _atmosphere.BaseHeight, _atmosphere.Quality == AtmosphereQuality.Height ? _atmosphere.HeightFalloff : 0), 0);

@@ -712,6 +712,7 @@ public sealed class MatchRuntime : IDisposable
             navigation,
             groundMovement,
             new WeaponSetupSystem(),
+            new AirMovementSystem(terrain, inventories),
             new SpatialIndexSystem(
                 spatialSynchronizer),
             battlefieldIntelligence,
