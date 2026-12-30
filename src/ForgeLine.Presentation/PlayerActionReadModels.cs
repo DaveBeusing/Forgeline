@@ -1201,7 +1201,7 @@ internal static partial class PlayerActionSnapshotFactory
                     if (smoke.Charges > 0) smokeReady++;
                 }
                 if (FieldMedicineRules.IsHurtInfantry(entities, entity, out _)) hurtInfantry++;
-                if (CarrierConduct.Applies(entities, entity)) sideDoors++;
+                if (entities.TryGetComponent(entity, out TroopCarrier doors) && doors.SideDoors) sideDoors++;
                 if (entities.TryGetComponent(entity, out TroopCarrier carrier) && TransportRules.FreePlaces(entities, entity) < carrier.Capacity) carriers++;
                 if (entities.HasComponent<WeaponState>(entity) && entities.HasComponent<FirePolicyState>(entity) &&
                     (!entities.TryGetComponent(entity, out HealthState policyHealth) || !policyHealth.IsDepleted)) firePolicyEligible++;
