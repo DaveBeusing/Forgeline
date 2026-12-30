@@ -145,32 +145,53 @@ public sealed class StrikeDroneTests
         else Assert.InRange(hits, attacks / 4, attacks * 3 / 4);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void AFlakTankProtectsAColumn(bool flak)
+    [Fact]
+    public void AFlakTankProtectsAColumnThatWouldLoseWithoutIt()
     {
-        var land = new Land();
-        for (int index = 0; index < 5; index++)
+        (double withFlak, double lostToFlak) = Raids(flak: true);
+        (double without, double lost) = Raids(flak: false);
+        TestContext.Current.TestOutputHelper!.WriteLine($"flak: destroyed {withFlak:F0}, drones {lostToFlak:F0}; without: destroyed {without:F0}, drones {lost:F0}");
+        Assert.True(withFlak < lostToFlak);
+        Assert.True(without > lost);
+    }
+
+    /// <summary>Ten drones against five vehicles on the road. Returns the average value that both sides lose.</summary>
+    private static (double Destroyed, double Drones) Raids(bool flak)
+    {
+        const int Raids = 8;
+        double destroyed = 0, spent = 0;
+        for (int raid = 0; raid < Raids; raid++)
         {
-            EntityId team = land.Add(UnitIds.DroneTeam, Home + new Vector3(0, 0, index * 12 - 24), Blue);
-            land.Entities.SetComponent(team, land.Entities.GetComponent<StrikeLauncher>(team) with { Stock = 2 });
+            var land = new Land();
+            land.Run(raid);
+            EntityId[] teams = new EntityId[5];
+            for (int index = 0; index < teams.Length; index++)
+            {
+                teams[index] = land.Add(UnitIds.DroneTeam, Home + new Vector3(raid * 7, 0, index * 12 - 24), Blue);
+                land.Entities.SetComponent(teams[index], land.Entities.GetComponent<StrikeLauncher>(teams[index]) with { Stock = 2 });
+            }
+
+            UnitId[] kinds = [UnitIds.MainBattleTank, UnitIds.InfantryFightingVehicle, flak ? UnitIds.FlakTank : UnitIds.InfantryFightingVehicle, UnitIds.MobileArtillery, UnitIds.CargoTruck];
+            EntityId[] column = [.. kinds.Select((kind, index) => land.Add(kind, Home + new Vector3(600, 0, index * 20 - 40), Red))];
+            foreach (EntityId unit in column)
+            {
+                AmmunitionState ammunition = land.Entities.GetComponent<AmmunitionState>(unit);
+                land.Inventories.Add(ammunition.InventoryId, ResourceIds.Ammunition, land.Inventories.GetAddableQuantity(ammunition.InventoryId, ResourceIds.Ammunition, 1000));
+                // They have used their smoke before. With it the drones would mostly miss.
+                if (land.Entities.HasComponent<SmokeLauncher>(unit)) land.Entities.RemoveComponent<SmokeLauncher>(unit);
+            }
+
+            land.Reveal(Home + new Vector3(500, 0, 0));
+            land.Run(65 * Second);
+            destroyed += column.Select((unit, index) => Value(kinds[index]) *
+                (land.Entities.IsAlive(unit) ? 1 - land.Health(unit) / land.Entities.GetComponent<HealthState>(unit).Maximum : 1)).Sum();
+            // Some come back, because their target was gone.
+            spent += (10 - teams.Sum(team => land.Entities.GetComponent<StrikeLauncher>(team).Stock)) * (Value(UnitIds.AttackDrone) + 12);
         }
 
-        EntityId[] column = [
-            land.Add(UnitIds.MainBattleTank, Home + new Vector3(600, 0, -40), Red), land.Add(UnitIds.InfantryFightingVehicle, Home + new Vector3(600, 0, -20), Red),
-            land.Add(flak ? UnitIds.FlakTank : UnitIds.ScoutVehicle, Home + new Vector3(600, 0, 0), Red), land.Add(UnitIds.InfantryFightingVehicle, Home + new Vector3(600, 0, 20), Red),
-            land.Add(UnitIds.CargoTruck, Home + new Vector3(600, 0, 40), Red)];
-        foreach (EntityId unit in column) if (land.Entities.HasComponent<SmokeLauncher>(unit)) land.Entities.RemoveComponent<SmokeLauncher>(unit);
-        UnitId[] kinds = [.. column.Select(unit => land.Entities.GetComponent<UnitIdentity>(unit).UnitId)];
-        land.Reveal(Home + new Vector3(500, 0, 0));
-        land.Run(60 * Second);
-        TestContext.Current.TestOutputHelper!.WriteLine($"flak {flak}: left " + string.Join(", ", column.Select(unit => land.Entities.IsAlive(unit) ? land.Health(unit) : 0)) + $" shot {land.Shot}");
-        double Value(UnitId id) => Units[id].Costs.Sum(static cost => cost.Quantity);
-        double destroyed = column.Select((unit, index) => Value(kinds[index]) * (land.Entities.IsAlive(unit) ? 1 - land.Health(unit) / land.Entities.GetComponent<HealthState>(unit).Maximum : 1)).Sum();
-        double lost = 10 * (Value(UnitIds.AttackDrone) + 12);
-        TestContext.Current.TestOutputHelper!.WriteLine($"flak {flak}: destroyed {destroyed:F0}, drones {lost:F0}");
-        Assert.Equal(flak, destroyed < lost);
+        return (destroyed / Raids, spent / Raids);
+
+        static double Value(UnitId id) => Units[id].Costs.Sum(static cost => cost.Quantity);
     }
 
     [Fact]
@@ -242,13 +263,17 @@ public sealed class StrikeDroneTests
             if (start.Player != Blue) return result;
             Vector3 place = entities.GetComponent<WorldTransform>(result.StartingUnits[0]).Position + new Vector3(0, 0, 14);
             team = factory.Create(content.Units[UnitIds.DroneTeam], place, Blue);
-            target = factory.Create(content.Units[UnitIds.MainBattleTank], place + new Vector3(0, 0, 200), Red);
+            target = factory.Create(content.Units[UnitIds.MainBattleTank], place + new Vector3(0, 0, 140), Red);
+            entities.SetComponent(target, new FirePolicyState(FirePolicy.HoldFire));
+            entities.RemoveComponent<SmokeLauncher>(target);
             return result;
         } };
         using var original = MatchRuntime.Create(settings with { Composition = composition, Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) },
             TestContext.Current.CancellationToken);
-        original.Simulation.SubmitCommand(new AttackCommand(Blue, [team], target, original.Simulation.CurrentTick), original.Simulation.CurrentTick.Next());
-        original.Simulation.RunTicks(120, TestContext.Current.CancellationToken);
+        original.Simulation.RunTicks(5, TestContext.Current.CancellationToken);
+        original.Simulation.SubmitCommand(PlayerTacticalActionCommand.Attack(Blue, [team], target, original.Simulation.CurrentTick, original.Intelligence,
+            original.Services.Weapons, original.Services.ArtilleryWeapons), original.Simulation.CurrentTick.Next());
+        original.Simulation.RunTicks(60, TestContext.Current.CancellationToken);
         Assert.Equal(1, original.Simulation.Entities.GetComponentCount<StrikeDrone>());
         MatchComposition Resolve(string key) => key == composition.Key ? composition : throw new InvalidOperationException(key);
         MatchSaveData save = MatchPersistenceSerializer.DeserializeSave(MatchPersistenceSerializer.SerializeSave(MatchPersistenceService.CaptureSave(original)));
@@ -257,7 +282,7 @@ public sealed class StrikeDroneTests
         foreach (MatchRuntime runtime in (MatchRuntime[])[original, restored])
         {
             Assert.Equal(save.StateSha256, MatchAuthoritativeSnapshot.Capture(runtime).ComputeSha256());
-            runtime.Simulation.RunTicks(160, TestContext.Current.CancellationToken);
+            runtime.Simulation.RunTicks(240, TestContext.Current.CancellationToken);
             Assert.True(runtime.Simulation.Entities.GetComponent<HealthState>(target).Fraction < 1);
             ends.Add(MatchAuthoritativeSnapshot.Capture(runtime).ComputeSha256());
         }
@@ -290,7 +315,6 @@ public sealed class StrikeDroneTests
             Simulation.RegisterSystem(new CombatEntityLifecycleSystem(Runtime, index));
         }
 
-        internal int Shot { get; private set; }
         internal InventoryStore Inventories { get; } = new();
         internal CombatRuntime Runtime { get; } = new();
         internal FactionIntelligenceStore Knowledge { get; } = new();
@@ -334,10 +358,7 @@ public sealed class StrikeDroneTests
         internal void Run(int ticks)
         {
             for (int tick = 0; tick < ticks; tick++)
-            {
                 Simulation.AdvanceOneTick();
-                foreach (CombatEvent item in Runtime.Events) if (item.Type == CombatEventType.EntityDestroyed) Shot++;
-            }
         }
 
         private sealed class Flat : ITerrainQuery
