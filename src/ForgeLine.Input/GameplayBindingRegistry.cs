@@ -123,7 +123,7 @@ public sealed class GameplayBindingRegistry
         for (int i = 0; i < _keys.Length; i++)
         {
             for (int j = 0; j < i; j++)
-                if (_keys[i] != PlatformKey.Unknown && _keys[i] == _keys[j]) throw new InvalidDataException($"{DefinitionsArray[i].Label} conflicts with {DefinitionsArray[j].Label}.");
+                if (_keys[i] != PlatformKey.Unknown && _keys[i] == _keys[j]) throw new InvalidDataException($"{DefinitionsArray[i].Label} / conflicts with / {DefinitionsArray[j].Label}");
             // Legacy camera mappings win over conflicting default global shortcuts without rewriting the saved camera.
             bool blocked = DefinitionsArray[i].Scope == GameplayBindingScope.Global && UsesCamera(camera, _keys[i]);
             _prompts[i] = blocked ? "CAMERA KEY" : KeyLabel(_keys[i]);

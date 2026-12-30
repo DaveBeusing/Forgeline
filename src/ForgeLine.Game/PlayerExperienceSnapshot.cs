@@ -238,6 +238,12 @@ public readonly record struct PlayerExperienceSnapshot(
     SimulationTick MatchCompletedAtTick = default,
     SimulationTick MatchFinalizedAtTick = default)
 {
+    /// <summary>Owners and points of a Front Line match, otherwise nothing.</summary>
+    public FrontLineReadModel? FrontLine { get; init; }
+
+    /// <summary>How the town stands and what comes next, otherwise nothing.</summary>
+    public HoldTheLineReadModel? HoldTheLine { get; init; }
+
     public bool IsMatchComplete =>
         MatchStatus is
             PlayerMatchStatus.Victory or

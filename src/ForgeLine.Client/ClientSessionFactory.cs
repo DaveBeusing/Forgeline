@@ -24,6 +24,15 @@ internal readonly record struct ClientSessionRequest(
     /// <summary>Choice for a new match. A restart or a save brings its own.</summary>
     internal MatchDaylight Daylight { get; init; }
 
+    /// <summary>Commander of all computer opponents in a new match. A restart or a save brings its own.</summary>
+    internal OpponentCommanderId Commander { get; init; }
+
+    /// <summary>The points that win a new Front Line match. Zero means Annihilation, and practice always ends in its own way.</summary>
+    internal int PointGoal { get; init; }
+
+    /// <summary>The attacks of a new match in which a town is held. Nothing means another match type.</summary>
+    internal OpponentDifficultyId? HoldTheLine { get; init; }
+
     internal static ClientSessionRequest Restart(MatchRuntimeSettings settings) =>
         NewGame(settings with { Scheduler = null, SchedulerOwnership = MatchSchedulerOwnership.None }) with { ReloadScenario = true };
 
@@ -137,7 +146,18 @@ internal static class ClientSessionFactory
         if (composition.Key != request.ScenarioKey || (request.Identity is not null && composition.Identity != request.Identity))
             throw new InvalidOperationException("Resolved scenario differs from the requested session identity.");
         MatchRuntimeSettings settings = request.RuntimeSettings ?? CentralDivideScenario.CreateClient(scheduler, request.Seed, composition: composition);
-        if (request.RuntimeSettings is null) settings = settings with { Scenario = settings.Scenario with { Daylight = request.Daylight } };
+        if (request.RuntimeSettings is null)
+        {
+            MatchScenarioSettings scenario = settings.Scenario with { Daylight = request.Daylight };
+            if (request.Commander != OpponentCommanderId.None)
+                scenario = OpponentCommanders.Apply(scenario, settings.Participants.Where(p => p.IsComputerControlled && scenario.OpponentConfigurations.ContainsKey(p.Player.Value))
+                    .ToDictionary(p => p.Player.Value, _ => request.Commander));
+            if (request.PointGoal > 0 && !PracticeLessons.TryGet(composition.Key, out _))
+                scenario = scenario with { MatchType = SkirmishMatchType.FrontLine, PointGoal = request.PointGoal };
+            if (request.HoldTheLine is { } attacks && !PracticeLessons.TryGet(composition.Key, out _))
+                scenario = scenario with { MatchType = SkirmishMatchType.HoldTheLine, PointGoal = 0, HoldTheLineDifficulty = attacks };
+            settings = settings with { Scenario = scenario };
+        }
 #if FORGELINE_DEVELOPER_TOOLS
         if (settings.InitialDeveloperProfile is { } initial)
         {

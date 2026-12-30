@@ -30,6 +30,8 @@ public sealed class DirectorateBuildingAssetAuthoringTests
         "tank_traps",
         "minefield",
         "bunker",
+        "helipad",
+        "field_helipad",
         "air_defence_position"
     ];
 
@@ -95,7 +97,7 @@ public sealed class DirectorateBuildingAssetAuthoringTests
             RuntimeMeshData ReadCommandMesh(string suffix) => RuntimeMeshData.FromPayload(
                 catalog.Read(AssetId.Parse("building.directorate.command_core" + suffix)).Payload);
 
-            foreach (string family in new[] { "vehicle_factory", "power_plant", "barracks", "radar", "trench", "barrier_wall", "weapon_position", "aid_station", "barbed_wire", "tank_traps", "minefield", "bunker", "air_defence_position" })
+            foreach (string family in new[] { "vehicle_factory", "power_plant", "barracks", "radar", "trench", "barrier_wall", "weapon_position", "aid_station", "barbed_wire", "tank_traps", "minefield", "bunker", "helipad", "field_helipad", "air_defence_position" })
             {
                 string id = "building.directorate." + family;
                 RuntimeMeshData Read(string suffix) => RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse(id + suffix)).Payload);

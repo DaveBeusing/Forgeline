@@ -171,6 +171,9 @@ public sealed class PresentationSnapshot
     /// <summary>Own attack drones and those that come for own units.</summary>
     public StrikeSnapshot Strikes { get; init; } = StrikeSnapshot.Empty;
 
+    /// <summary>Own helipads and what happens on them.</summary>
+    public IReadOnlyList<HelipadView> Helipads { get; init; } = [];
+
     /// <summary>Own jammers and the links that are broken.</summary>
     public JammingSnapshot Jamming { get; init; } = JammingSnapshot.Empty;
 

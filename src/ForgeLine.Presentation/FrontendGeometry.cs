@@ -29,13 +29,34 @@ public readonly record struct FrontendGeometry
     public FrontendRegion Feedback { get; init; }
     public FrontendRegion Decorative { get; init; }
     public FrontendRegion MenuArtwork { get; init; }
-    /// <summary>The square for the picture of a map beside the rows, with room for two lines of explanation below. Empty if the window is too narrow.</summary>
+    /// <summary>True for the page of a new match, which has the map in the middle and the situation on the right.</summary>
+    public bool Order { get; init; }
+    /// <summary>The place for the picture of a map beside the rows, with room for two lines of explanation below. Empty if the window is too narrow.</summary>
     public FrontendRegion MapPreview
     {
         get
         {
-            float side = MathF.Floor(MathF.Min(Decorative.Width, PrimaryAction.Bottom - Title.Y - 56 * Scale));
+            float side = MathF.Floor(MathF.Min(Order ? (Decorative.Width - 28 * Scale) * .55f : Decorative.Width, PrimaryAction.Bottom - Title.Y - 56 * Scale));
             return side < 140 ? default : new(Decorative.X, Title.Y, side, side);
+        }
+    }
+    /// <summary>The panel that explains a page. Empty if the window is too narrow.</summary>
+    public FrontendRegion Info
+    {
+        get
+        {
+            float left = Order && MapPreview.Width > 0 ? MapPreview.Right + 28 * Scale : Decorative.X;
+            float width = MathF.Floor(MathF.Min(Decorative.Right - left, 640 * Scale));
+            return width < 240 * Scale ? default : new(left, Title.Y, width, PrimaryAction.Bottom - Title.Y);
+        }
+    }
+    /// <summary>The panel in the lower right corner of the main menu.</summary>
+    public FrontendRegion MenuInfo
+    {
+        get
+        {
+            float width = MathF.Min(MenuArtwork.Width, 460 * Scale), height = MathF.Min(MenuArtwork.Height, 236 * Scale);
+            return width < 300 * Scale || height < 200 * Scale ? default : Rect(MenuArtwork.Right - width, Navigation.Bottom - height, width, height);
         }
     }
     public float MenuStride { get; init; }
@@ -89,7 +110,7 @@ public readonly record struct FrontendGeometry
         }
     }
 
-    public static FrontendGeometry Resolve(float width, float height, float userScale = 1, float dpi = 96, bool controls = false)
+    public static FrontendGeometry Resolve(float width, float height, float userScale = 1, float dpi = 96, bool controls = false, bool order = false)
     {
         if (!float.IsFinite(width) || !float.IsFinite(height) || width <= 0 || height <= 0) return default;
         if (!float.IsFinite(userScale) || userScale <= 0) throw new ArgumentOutOfRangeException(nameof(userScale));
@@ -106,6 +127,9 @@ public readonly record struct FrontendGeometry
         float detailY = MathF.Min(377 * scale, height * .35f);
         float actionY = height - 242 * scale;
         float detailWidth = controls ? right - left - 10 * scale : MathF.Min(right - left - 10 * scale, MathF.Max(980 * viewport, 950 * scale));
+        // Without room for a readable map beside them the rows keep their usual width.
+        if (order && right - left >= 1250 * scale) detailWidth = MathF.Min(680 * scale, (right - left) * .47f);
+        else order = false;
         float stride = controls ? 52 : 58;
         int rows = Math.Clamp((int)((actionY - detailY - 6 * scale) / (stride * scale)), 1, 7);
         var result = new FrontendGeometry { Width = width, Height = height, Scale = scale, Dpi = dpi, UserScale = userScale };
@@ -123,7 +147,7 @@ public readonly record struct FrontendGeometry
             Decorative = Rect(left + detailWidth + 50 * scale, detailY, MathF.Max(0, right - left - detailWidth - 50 * scale), actionY - detailY),
             MenuArtwork = Rect(left + MathF.Min(560 * scale, right - left) + 40 * scale, MathF.Max(190 * scale, menuY - 90 * scale),
                 MathF.Max(0, right - left - MathF.Min(560 * scale, right - left) - 40 * scale), height - 210 * scale - MathF.Max(190 * scale, menuY - 90 * scale)),
-            MenuStride = menuStride, DetailStride = stride, Controls = controls, VisibleDetailRows = rows
+            MenuStride = menuStride, DetailStride = stride, Controls = controls, Order = order, VisibleDetailRows = rows
         };
     }
 }

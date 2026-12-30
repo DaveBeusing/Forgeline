@@ -107,6 +107,7 @@ internal static class HoverTooltipResolver
                 building == BuildingIds.WeaponPosition || building == BuildingIds.AirDefencePosition || building == BuildingIds.BarbedWire || building == BuildingIds.TankTraps ||
                 building == BuildingIds.Minefield || building == BuildingIds.Bunker => "FIELD DEFENCE",
             PlayerHoverCategory.Building when building == BuildingIds.AidStation => "FIELD MEDICINE",
+            PlayerHoverCategory.Building when building == BuildingIds.Helipad || building == BuildingIds.FieldHelipad => "HELICOPTER BASE",
             PlayerHoverCategory.Conveyor => "CONVEYOR INFRASTRUCTURE",
             PlayerHoverCategory.Deposit => "RESOURCE DEPOSIT",
             PlayerHoverCategory.Construction => "CONSTRUCTION",
@@ -134,6 +135,8 @@ internal static class HoverTooltipResolver
             if (carrier.Vehicle == world.Entity) explanation = TransportText.Places(carrier.Inside, carrier.Expected, carrier.Capacity) + (explanation.Length > 0 ? ". " + explanation : "");
         foreach (MissileRackView rack in snapshot.Racks.Vehicles)
             if (rack.Vehicle == world.Entity) explanation = MissileRackText.Of(rack) + (explanation.Length > 0 ? ". " + explanation : "");
+        foreach (HelipadView pad in snapshot.Helipads)
+            if (pad.Pad == world.Entity) explanation = HelipadText.Describe(pad) + (explanation.Length > 0 ? ". " + explanation : "");
         foreach (ObstacleView obstacle in snapshot.Obstacles.Obstacles)
             if (obstacle.Entity == world.Entity) explanation = ObstacleText.Remaining(obstacle);
         if(world.Category==PlayerHoverCategory.Conveyor) explanation=world.Requirement;

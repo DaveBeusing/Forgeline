@@ -1222,6 +1222,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                     candidate,
                     out Combatant combatant) ||
                 combatant.Faction == faction ||
+                context.Entities.HasComponent<BridgeCombat>(candidate) ||
                 context.Entities.TryGetComponent(candidate, out Fortification fortification) && fortification.IsTargetedOnlyByOrder ||
                 !_intelligence.IsEntityCurrentlyIdentified(
                     faction,

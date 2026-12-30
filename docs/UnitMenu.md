@@ -4,6 +4,10 @@
 
 Select a factory and press `U`, or click Units in its ring. The list opens at the edge of the screen in the place of the operations panel, and shows every unit that this factory can build. The world stays visible and usable next to it.
 
+![The list with prices and with values](evidence/unit-menu/list.jpg)
+
+[The same list in German](evidence/unit-menu/german.jpg)
+
 ## What the list shows
 
 Units stand in groups by task: infantry, light vehicles, tanks and guns, transport and supply, air defence, drones, helicopters, aircraft. A group follows from the target class and the roles of the unit in `UnitGroups.Of`, so a new unit joins its group without an entry of its own. A group without units takes no room.

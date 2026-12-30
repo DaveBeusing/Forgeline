@@ -88,6 +88,8 @@ public static class DirectorateContent
                 new(BuildingIds.TankTraps, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.Minefield, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.Bunker, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.Helipad, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.FieldHelipad, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.AirDefencePosition, ContentAvailabilityTier.IndustrialFoundation)
             ],
             Units =

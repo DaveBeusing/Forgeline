@@ -54,6 +54,8 @@ public static class BuildingIds
     public static readonly BuildingId Minefield = new(20);
     public static readonly BuildingId Bunker = new(21);
     public static readonly BuildingId AirDefencePosition = new(24);
+    public static readonly BuildingId Helipad = new(22);
+    public static readonly BuildingId FieldHelipad = new(23);
 }
 
 public enum BuildingOrientation : byte
@@ -77,7 +79,10 @@ public enum BuildingCapability : uint
     Distribution = 1 << 6,
     Supply = 1 << 7,
     UnitProduction = 1 << 8,
-    Radar = 1 << 9
+    Radar = 1 << 9,
+
+    /// <summary>Helicopters land here.</summary>
+    Helipad = 1 << 10
 }
 
 public readonly record struct BuildingFootprint
@@ -424,6 +429,15 @@ public sealed record BuildingDefinition
         {
             throw new InvalidOperationException(
                 $"Building '{Key}' defines unit-production values without the capability.");
+        }
+
+        bool makesHelicopters = UnitProductionCapabilities.HasFlag(UnitProductionCapability.Air);
+        if (Capabilities.HasFlag(BuildingCapability.Helipad)
+                ? !makesHelicopters && !Capabilities.HasFlag(BuildingCapability.Storage)
+                : makesHelicopters)
+        {
+            throw new InvalidOperationException(
+                $"Building '{Key}' needs a landing place to make helicopters, and a stock to serve them.");
         }
 
         bool radarEnabled =
@@ -976,6 +990,56 @@ public static class InitialBuildingDefinitions
                     StandsInField = true,
                     Capabilities = BuildingCapability.Storage,
                     StorageCapacity = 200.0
+                },
+                new BuildingDefinition
+                {
+                    Id = BuildingIds.Helipad,
+                    MaximumHealth = 800.0,
+                    Key = "building.helipad",
+                    DisplayName = "Helipad",
+                    VisualId = 122,
+                    Footprint = new BuildingFootprint(26.0f, 26.0f, 5.0f),
+                    LoadingDock = new(new Vector3(0, -5.0f * 0.5f, 26.0f * 0.5f + 4.5f), Vector3.UnitX, 12),
+                    ConstructionTicks = 200,
+                    Costs =
+                    [
+                        new BuildingResourceCost(ResourceIds.Steel, 260.0),
+                        new BuildingResourceCost(ResourceIds.Electronics, 110.0)
+                    ],
+                    MaximumSlopeDegrees = 6.0f,
+                    RequiredTechnologyCapability = TechnologyCapabilityIds.RotorFlight,
+                    Capabilities =
+                        BuildingCapability.UnitProduction |
+                        BuildingCapability.PowerConsumption |
+                        BuildingCapability.Helipad,
+                    PowerDemand = 25.0,
+                    UnitProductionCapabilities = UnitProductionCapability.Air,
+                    UnitProductionInputCapacity = 4_000.0
+                },
+                new BuildingDefinition
+                {
+                    Id = BuildingIds.FieldHelipad,
+                    MaximumHealth = 450.0,
+                    Key = "building.field_helipad",
+                    DisplayName = "Field Helipad",
+                    VisualId = 123,
+                    Footprint = new BuildingFootprint(26.0f, 26.0f, 3.0f),
+                    LoadingDock = new(new Vector3(0, -3.0f * 0.5f, 26.0f * 0.5f + 4.5f), Vector3.UnitX, 12),
+                    ConstructionTicks = 140,
+                    Costs =
+                    [
+                        new BuildingResourceCost(ResourceIds.Steel, 130.0),
+                        new BuildingResourceCost(ResourceIds.Electronics, 55.0)
+                    ],
+                    MaximumSlopeDegrees = 6.0f,
+                    StandsInField = true,
+                    RequiredTechnologyCapability = TechnologyCapabilityIds.RotorFlight,
+                    Capabilities =
+                        BuildingCapability.Storage |
+                        BuildingCapability.PowerConsumption |
+                        BuildingCapability.Helipad,
+                    PowerDemand = 10.0,
+                    StorageCapacity = 1_500.0
                 }
             ]);
     }

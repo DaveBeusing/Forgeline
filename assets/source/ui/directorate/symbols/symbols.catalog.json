@@ -6516,6 +6516,226 @@
       "sha256": "5912f13c68f4285419d9963dbc7b688b96f5f0e6b945290e52c4be209bbd904d"
     },
     {
+      "id": "ui.symbol.directorate.sign_helipad.p16",
+      "logicalRole": "symbol.sign_helipad",
+      "file": "sign_helipad_16.png",
+      "editableSource": "sign_helipad.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "df13aff5bfb1da3032e88256af171fb931007cc4e08411c18608b0a1fa0e8063"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helipad.p24",
+      "logicalRole": "symbol.sign_helipad",
+      "file": "sign_helipad_24.png",
+      "editableSource": "sign_helipad.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b719b89a477a7c332c3aede893bca0dcc564887ad8fc9fa8e1ff43d52bb9bdad"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helipad.p32",
+      "logicalRole": "symbol.sign_helipad",
+      "file": "sign_helipad_32.png",
+      "editableSource": "sign_helipad.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b56be2e85b0709e8832e1eef137e8499f5e9a6f6eec7b0c0e4e6e9c8e5acbadb"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helipad.p48",
+      "logicalRole": "symbol.sign_helipad",
+      "file": "sign_helipad_48.png",
+      "editableSource": "sign_helipad.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e59321903eded4de19017944f872c4293996718eefc3fe030712f03163acc7ac"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helipad.p64",
+      "logicalRole": "symbol.sign_helipad",
+      "file": "sign_helipad_64.png",
+      "editableSource": "sign_helipad.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d5ba370ac276e6b1b8a6748ab5f0c7c5ed3559d1c9c21d8ac2d83210bdb45b25"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_field_helipad.p16",
+      "logicalRole": "symbol.sign_field_helipad",
+      "file": "sign_field_helipad_16.png",
+      "editableSource": "sign_field_helipad.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "53ac929fd2c4ce02dc3403554127b432bd904371f8135431bdf6ff0865916202"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_field_helipad.p24",
+      "logicalRole": "symbol.sign_field_helipad",
+      "file": "sign_field_helipad_24.png",
+      "editableSource": "sign_field_helipad.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "cf9d1961bd14863477adbf3631e894567bda7c7661d5417bae2baebe91aa6831"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_field_helipad.p32",
+      "logicalRole": "symbol.sign_field_helipad",
+      "file": "sign_field_helipad_32.png",
+      "editableSource": "sign_field_helipad.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6ab1e2a59bb23c0d9c49b14dd6c04753ecc32587ef8d140cae288f8849e70a7f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_field_helipad.p48",
+      "logicalRole": "symbol.sign_field_helipad",
+      "file": "sign_field_helipad_48.png",
+      "editableSource": "sign_field_helipad.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2fa68053beb3d2ff12f7a3e00f520844276387078d725d4a653abb25d02f432e"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_field_helipad.p64",
+      "logicalRole": "symbol.sign_field_helipad",
+      "file": "sign_field_helipad_64.png",
+      "editableSource": "sign_field_helipad.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f8a2281ff3e6afb77de3eade6acb308fd0243820203fd58a834497e3fa0806fa"
+    },
+    {
       "id": "ui.symbol.directorate.order_attack.p24",
       "logicalRole": "symbol.order_attack",
       "file": "order_attack_24.png",

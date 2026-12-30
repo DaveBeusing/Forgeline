@@ -15,6 +15,8 @@
 - [Reconnaissance and Intelligence](#reconnaissance-and-intelligence)
 - [Combat Groups and Formations](#combat-groups-and-formations)
 - [Defense, Offense, Resupply, and Retreat](#defense-offense-resupply-and-retreat)
+  - [Tools of the opponent](#tools-of-the-opponent)
+  - [Commanders](#commanders)
   - [Field defences in the way](#field-defences-in-the-way)
 - [Configuration](#configuration)
 - [Diagnostics](#diagnostics)
@@ -101,6 +103,10 @@ The opening plan establishes the minimum industrial chain with real construction
 
 Economy evaluation observes real inventory quantities, power generation/demand, offline consumers, active construction, and production capability. A power shortage raises power construction priority. Recovery is based on actual generating capacity rather than treating four completed plants as a permanent ceiling: when demand still exceeds generation or consumers remain offline, the controller may add bounded reserve capacity up to six plants through normal construction. Raw-resource shortages prioritize missing extractors before discretionary expansion.
 
+An ammunition plant that stands still for lack of material gets Steel and Electronics before research, buildings and tanks if less than 40 Ammunition is stored and a Supply Truck exists. Without this rule the plant came last for good, and no assault could start without a loaded Supply Truck. A Supply Depot with less than 40 Ammunition is supplied first as well once it has 100 Fuel, and so is a barracks that waits for material once the first tanks stand.
+
+Until its assault force stands, the opponent buys a third Cargo Truck while extractors are full, right after the first Supply Truck and before other vehicles. The Command Core keeps large stocks of raw materials only while a building is planned or Cargo Trucks are missing. Otherwise they go straight to the plants.
+
 Production facilities receive desired-stock programs through the existing production system. Logistics stock targets are applied through the existing stock-policy command so physical distribution remains responsible for moving material. Unit-production refill minima account for the active unit's material costs; stock above a generic minimum is not necessarily sufficient to start that unit. When a logistics-capable factory is below its essential live Cargo Truck fleet target, its Fuel policy reserves two Cargo Truck fuel costs while transports still exist. This prevents the physical logistics fleet from consuming its last recovery path without granting material or bypassing Cargo Truck delivery. The Command Core keeps a protected Steel minimum for construction, but its desired retained target remains below the full strategic reserve so Critical Vehicle Factory demand can draw real surplus when an objective-pressure unit is blocked on Steel.
 
 Faction-wide inventory totals are an assessment, not a substitute for the consuming facility's inputs. Diagnosing NoInput requires comparing each recipe or unit cost with available stock in that facility. A full extractor output and nonempty deposit alongside an empty refinery input indicate a material-flow problem, not proof of deposit exhaustion. Power state is independently authoritative: recorded input shortages do not supersede an active NoPower block reason.
@@ -115,11 +121,23 @@ Economic buildings are connected to the canonical prototype road corridor throug
 
 ## Production and Force Composition
 
-Unit production uses the existing Directorate unit catalog and normal unit-production queues. The current vertical-slice composition can request infantry, Combat Engineers, Machine Gun Teams, Scout Vehicles, Main Battle Tanks, Mobile Artillery, Cargo Trucks, and Supply Trucks.
+Unit production uses the existing Directorate unit catalog and normal unit-production queues. The current vertical-slice composition can request infantry, Combat Engineers, Machine Gun Teams, Anti-Tank Teams, Mortar Teams, Field Medics, Scout Vehicles, Infantry Fighting Vehicles, Main Battle Tanks, Mobile Artillery, Cargo Trucks, and Supply Trucks.
 
 Desired counts are intentionally simple. Configuration limits queue depth so the controller cannot monopolize a production facility with an unbounded plan. Critical logistics recovery owns the next vehicle-production slot only until the configured minimum Cargo Truck and Supply Truck fleet is restored. Once that floor is satisfied, the vehicle plan first establishes one reconnaissance Scout, then the configured minimum objective-pressure Main Battle Tanks, then one Mobile Artillery unit before optional roster growth. Mature mobile Supply Truck capacity follows physical Supply Depot growth up to three providers after the reconnaissance Scout, configured objective-pressure Main Battle Tanks, and first Mobile Artillery requirement are satisfied. This mobile-support growth is selected before optional Cargo Truck expansion so a mature frontline can recover multiple stranded combat units without changing the critical early Cargo/Supply fleet floors. If later network growth or vehicle loss leaves that mature support target unmet, recovery may reclaim a material-blocked Normal-priority optional vehicle slot through the same unit-production cancellation, priority, and queue commands; the core assault prerequisites and critical Cargo Truck floor still remain ahead of this recovery. Optional Cargo Truck capacity still scales from the physical Supply Depot count afterward. Only factories serving an essential live Cargo deficit retain the additional ordinary input stock for one Cargo Truck replacement before routine non-logistics production is admitted, preventing loss of the final transport fleet from stranding replacement production without granting materials or bypassing transport. Both rules add real produced vehicles only; they do not create transport capacity or Fuel implicitly. If the last reconnaissance Scout is destroyed, reconnaissance reconstitution may cancel a material-blocked Normal-priority vehicle request and enqueue the replacement Scout at High priority through the normal unit-production command path; an already critical logistics recovery still outranks that replacement. Once the configured objective-pressure Main Battle Tank floor is already present, the replacement Scout's physical factory-material stock policies are promoted to Critical until the reconnaissance unit can be produced, preventing a mature force from remaining blind behind routine material demand. When a Main Battle Tank is the active or planned vehicle, its unit-production material policies use Critical logistics priority; routine unit-production refill remains High. This preserves both reconnaissance continuity and the structure-capable assault path under cargo contention without granting resources or bypassing normal production.
 
-Two Machine Gun Teams join a live assault force. They do not belong to the attacking group. Each one follows a different group of advancing squads, sets up 40 m behind it, and moves on when the squads are more than 40 m further. Without an advance they stand 80 m in front of the base, facing the enemy. Raids do not take them along.
+Specialists answer what scouts and troops have identified so far, never what merely exists:
+
+| Unit | Number |
+|---|---|
+| Machine Gun Team | 2, or 3 from six identified infantry units on |
+| Anti-Tank Team | one for every two identified armored vehicles, at most 3 |
+| Mortar Team | 1 from three identified infantry units or one weapon position or bunker on, 2 from eight or three on |
+| Field Medic | 1 |
+| Infantry Fighting Vehicle | 2 |
+
+They come once the assault force stands. Before that, they would only take the Steel and Ammunition that the tanks need.
+
+Machine Gun Teams and Anti-Tank Teams do not belong to the attacking group. Each one follows a different group of advancing squads, sets up 40 m behind it, and moves on when the squads are more than 40 m further. Without an advance they stand 80 m in front of the base, facing the enemy. Raids do not take them along.
 
 Before the core assault roster is live, optional growth is deferred: one Scout,
 the configured minimum objective-pressure Tanks and one Artillery are established
@@ -172,9 +190,52 @@ An available loaded Supply Truck follows the current offensive centroid as mobil
 
 Mobile Artillery receives fire missions only from current detected or identified contacts and respects a configurable firing-decision cadence.
 
+### Tools of the opponent
+
+The opponent may use what the player can use, at the same costs. `OpponentTools` has one switch per tool, and every tool has its own limit per decision:
+
+| Tool | When | Limit |
+|---|---|---|
+| `SupportTeams` | Machine Gun and Anti-Tank Teams set up 40 m behind the line | a new post only after 40 m |
+| `HoldHouses` | a squad under fire has a house, bunker or own building within 55 m and the enemy is more than 45 m from it | two orders, four squads inside |
+| `AssaultHouses` | an identified enemy sits in a house and three fit squads are within 110 m | one house at a time |
+| `SuppressiveFire` | a contact without a name, or infantry that went out of sight less than 10 s ago | two teams |
+| `Mortars` | a current contact in range that is not known to be a vehicle or building | three rounds per target |
+| `Smoke` | a squad is suppressed on open ground 70 to 260 m from the enemy | one place, 60 m apart |
+| `FieldDefences` | the assault force stands, and for everything that costs Steel two Mobile Artillery exist and 300 Steel is left over | two unfinished pieces |
+| `Transports` | squads have a long way ahead ([fighting vehicles](CombatOrdersAndReadiness.md#infantry-fighting-vehicle)) | two vehicles |
+| `Care` | a decimated squad is near a place with material, and a medic follows the troops | |
+| `SaveVeterans` | a unit with the rank of a veteran is damaged | leaves the fight earlier |
+| `HuntGuns` | an identified Mobile Artillery was seen less than a minute ago within 900 m of the base | the three nearest vehicles |
+
+Shells, smoke and suppressive fire stay 35 m away from the opponent's own troops. A squad stays in a house for at least 10 s, and steps out toward the base when it is calm.
+
+Field defences form one line 90 to 210 m in front of the base on the side of the enemy: four trenches, wire in front of them, a weapon position and a bunker. Contacts on another side get a second line. The opponent does not build an Air-Defence Position yet, but it attacks and shells one that it has identified. Nothing is built on roads or in front of loading docks. Engineers build. Squads that have not left yet only dig themselves when a known enemy is within 700 m of the base, otherwise they would be missing in the attack.
+
+Artillery decides more matches than anything else. So Machine Gun and Anti-Tank Teams, mortars and medics are only trained once two Mobile Artillery exist or are in production.
+
+Every decision reads faction knowledge only. `CaptureToolUses` counts how often a tool was used and gives the reason of the last time. The reason never names an enemy or a place. The counts are for reports, no decision reads them, and they are not part of a save.
+
+### Commanders
+
+A commander is a style on top of the difficulty. `OpponentCommanders` holds one validated `SkirmishCommanderPolicy` for each of them. The reaction time, the production queue and the tools stay those of the difficulty.
+
+| Commander | Style | Differences |
+|---|---|---|
+| `Hammer` | gathers a large armored force | three more tanks, waits for 12 fit units, few raids |
+| `Fox` | raids and flanks | two more squads, the largest supporting group, raids twice as often and further away |
+| `Wall` | fortifies and wears down | digs in before the full force and its artillery stand, with less Steel and with all squads at home, one more artillery and support team, few raids |
+| `Foreman` | economy first, strong late | one more Cargo Truck, expands earlier, two more tanks, waits for 14 fit units, no raids |
+
+`New Game` offers all four and `RANDOM`, which is the default. Random draws from the seed, so the same seed always sends the same commander. The choice belongs to the match settings, so saves, replays and restarts keep it. The report after the match names the enemy commander, not before.
+
+A commander with a larger force gathers near the base, out of sight of the enemy. After `OffensivePatienceTicks` the usual number is enough, so that heavy losses cannot stop the attacks for good.
+
+Every commander attacks from two directions once enough units leave together. The supporting group passes a known site at least 260 m beside the direct way, then goes for the enemy base like the others. Tanks and artillery always stay with the main group, which is also the larger one. `CaptureAttackDirections` gives the number of directions for reports.
+
 ### Field defences in the way
 
-The opponent does not build field defences, but it can deal with them. Its route search leads around walls and weapon positions, and trenches do not stop it. Only when no route is left does the attack force open one:
+The opponent can also deal with field defences of others. Its route search leads around walls and weapon positions, and trenches do not stop it. Only when no route is left does the attack force open one:
 
 1. `FortificationBreachPlanner` looks for the way to the objective that has to break through the fewest field defences of other players. A detour of up to 64 cells is preferred to one more obstacle.
 2. The force moves to the last place it can still reach. Main Battle Tanks attack the obstacle once it is identified and in range. The other units cover them.
@@ -229,7 +290,7 @@ The normal gameplay profile keeps the product-facing starting stock, default str
 
 ## Current Limitations
 
-The first opponent deliberately does not include build-order search or economic optimization, opponent modeling, personalities, diplomacy, doctrine variants, learned behavior, dynamic difficulty, deception planning, advanced multi-front force allocation, persistent named task forces across strategic replans, predictive artillery against stale contacts, or campaign scripting.
+The first opponent deliberately does not include build-order search or economic optimization, opponent modeling, diplomacy, doctrine variants, learned behavior, dynamic difficulty, deception planning, advanced multi-front force allocation, persistent named task forces across strategic replans, predictive artillery against stale contacts, or campaign scripting.
 
 These are future strategy-layer capabilities and must preserve the same knowledge and authority boundaries if added.
 

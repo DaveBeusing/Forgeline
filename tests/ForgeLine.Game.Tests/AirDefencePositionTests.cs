@@ -27,8 +27,8 @@ public sealed class AirDefencePositionTests
         // Without own troops nearby nobody builds it out there.
         field.Entities.DestroyEntity(field.Guard);
         Assert.Equal(BuildingPlacementFailureReason.TroopsRequired, field.Preview(BuildingIds.AirDefencePosition, field.Center, field.Center)[0].Failure);
-        // Other buildings do not ask for research.
-        Assert.All(DirectorateContent.CreateBuildingCatalog().Definitions.Where(static building => building.Id != BuildingIds.AirDefencePosition),
+        // The other field defences do not ask for research.
+        Assert.All(DirectorateContent.CreateBuildingCatalog().Definitions.Where(static building => building.Fortification is not (FortificationKind.None or FortificationKind.AirDefencePosition)),
             static building => Assert.False(building.RequiredTechnologyCapability.IsSpecified));
     }
 

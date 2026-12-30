@@ -171,6 +171,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             if (Shape is { Hunt: true })
                 context.Entities.AddComponent(entity, new HuntOrder(Issuer, WorldTarget, HuntSystem.PostOf(WorldTarget, accepted - 1)));
             DroneRules.Interrupt(context, entity);
+            HelicopterRules.Interrupt(context, entity);
 
             if (company is not null)
             {
@@ -499,6 +500,7 @@ public sealed class StopMovementCommand : ISimulationCommand
             TacticalCommandUtilities.RemoveIfPresent<HuntOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<WithdrawOrder>(context, entity);
             DroneRules.Interrupt(context, entity);
+            HelicopterRules.Interrupt(context, entity);
             TacticalCommandUtilities.ClearMovementIntent(
                 context,
                 entity);

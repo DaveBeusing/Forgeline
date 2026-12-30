@@ -5,69 +5,69 @@
   <data name="VerticalSync" xml:space="preserve"><value>VERTIKALE SYNCHRONISATION</value></data>
   <data name="VerticalSyncHelp" xml:space="preserve"><value>An: Jedes Bild wartet auf den Bildschirm, ohne Risse. Aus: Bilder erscheinen sofort. Bildschirme mit variabler Bildrate folgen dann dem Spiel.</value></data>
   <data name="FrameLimit" xml:space="preserve"><value>BILDBEGRENZUNG</value></data>
-  <data name="FrameLimitHelp" xml:space="preserve"><value>Hoechste Zahl der Bilder pro Sekunde. 141, 162 und 237 passen zu Bildschirmen mit 144, 165 und 240 Hz und variabler Bildrate. Menues nutzen hoechstens 60, ein inaktives Fenster 30.</value></data>
-  <data name="LowDelay" xml:space="preserve"><value>NIEDRIGE VERZOEGERUNG</value></data>
-  <data name="LowDelayHelp" xml:space="preserve"><value>Maus und Kamera reagieren schneller. Grosse Schlachten koennen Bilder pro Sekunde verlieren.</value></data>
-  <data name="Antialiasing" xml:space="preserve"><value>KANTENGLAETTUNG</value></data>
-  <data name="AntialiasingHelp" xml:space="preserve"><value>Low und High glaetten Kanten in einem Bild. Temporal verbindet mehrere Bilder und beruhigt Zaeune und Gras.</value></data>
+  <data name="FrameLimitHelp" xml:space="preserve"><value>Höchste Zahl der Bilder pro Sekunde. 141, 162 und 237 passen zu Bildschirmen mit 144, 165 und 240 Hz und variabler Bildrate. Menüs nutzen höchstens 60, ein inaktives Fenster 30.</value></data>
+  <data name="LowDelay" xml:space="preserve"><value>NIEDRIGE VERZÖGERUNG</value></data>
+  <data name="LowDelayHelp" xml:space="preserve"><value>Maus und Kamera reagieren schneller. Große Schlachten können Bilder pro Sekunde verlieren.</value></data>
+  <data name="Antialiasing" xml:space="preserve"><value>KANTENGLÄTTUNG</value></data>
+  <data name="AntialiasingHelp" xml:space="preserve"><value>Niedrig und Hoch glätten Kanten in einem Bild. Zeitlich verbindet mehrere Bilder und beruhigt Zäune und Gras.</value></data>
   <data name="HeldFrameRate" xml:space="preserve"><value>BILDRATE HALTEN</value></data>
-  <data name="HeldFrameRateHelp" xml:space="preserve"><value>Verkleinert die Welt, sobald die Grafikkarte zu lange braucht, und vergroessert sie danach wieder. Nutzt die zeitliche Kantenglaettung.</value></data>
-  <data name="SmallestResolutionScale" xml:space="preserve"><value>KLEINSTE WELTAUFLOESUNG</value></data>
-  <data name="SmallestResolutionScaleHelp" xml:space="preserve"><value>So weit darf die gehaltene Bildrate die Weltaufloesung senken. Die Weltaufloesung ist die obere Grenze.</value></data>
+  <data name="HeldFrameRateHelp" xml:space="preserve"><value>Verkleinert die Welt, sobald die Grafikkarte zu lange braucht, und vergrößert sie danach wieder. Nutzt die zeitliche Kantenglättung.</value></data>
+  <data name="SmallestResolutionScale" xml:space="preserve"><value>KLEINSTE WELTAUFLÖSUNG</value></data>
+  <data name="SmallestResolutionScaleHelp" xml:space="preserve"><value>So weit darf die gehaltene Bildrate die Weltauflösung senken. Die Weltauflösung ist die obere Grenze.</value></data>
   <data name="MovingClouds" xml:space="preserve"><value>ZIEHENDE WOLKEN</value></data>
-  <data name="MovingCloudsHelp" xml:space="preserve"><value>Wolken und ihre Schatten ziehen mit dem Wind ueber die Karte. Braucht Schatten.</value></data>
+  <data name="MovingCloudsHelp" xml:space="preserve"><value>Wolken und ihre Schatten ziehen mit dem Wind über die Karte. Braucht Schatten.</value></data>
   <data name="AirLight" xml:space="preserve"><value>LICHT IN DER LUFT</value></data>
-  <data name="AirLightHelp" xml:space="preserve"><value>Lichtstrahlen zwischen Haeusern, leuchtender Rauch und Nebel in Taelern. Braucht Atmosphaere und Schatten.</value></data>
+  <data name="AirLightHelp" xml:space="preserve"><value>Lichtstrahlen zwischen Häusern, leuchtender Rauch und Nebel in Tälern. Braucht Atmosphäre und Schatten.</value></data>
   <data name="Glow" xml:space="preserve"><value>LEUCHTEN</value></data>
-  <data name="GlowHelp" xml:space="preserve"><value>Explosionen, Muendungsfeuer und Sonne strahlen in ihre Umgebung. Markierungen bleiben unveraendert.</value></data>
-  <data name="Sharpness" xml:space="preserve"><value>BILDSCHAERFE</value></data>
-  <data name="SharpnessHelp" xml:space="preserve"><value>Hebt feine Einzelheiten hervor. Hohe Werte koennen Gras und Zaeune unruhig machen.</value></data>
+  <data name="GlowHelp" xml:space="preserve"><value>Explosionen, Mündungsfeuer und Sonne strahlen in ihre Umgebung. Markierungen bleiben unverändert.</value></data>
+  <data name="Sharpness" xml:space="preserve"><value>BILDSCHÄRFE</value></data>
+  <data name="SharpnessHelp" xml:space="preserve"><value>Hebt feine Einzelheiten hervor. Hohe Werte können Gras und Zäune unruhig machen.</value></data>
   <data name="GroundCover" xml:space="preserve"><value>GRAS UND GETREIDE</value></data>
   <data name="GroundCoverHelp" xml:space="preserve"><value>Dichtes Gras, Weizen und Feldpflanzen rund um die Kamera. Kein Einfluss auf Sicht und Deckung.</value></data>
   <data name="SoldierMotion" xml:space="preserve"><value>SOLDATENBEWEGUNG</value></data>
-  <data name="SoldierMotionHelp" xml:space="preserve"><value>Fliessende Schritte beim Wechsel der Haltung, Neigen beim Laufen und kleine Gesten beim Warten. Aus spart Rechenzeit.</value></data>
+  <data name="SoldierMotionHelp" xml:space="preserve"><value>Fließende Schritte beim Wechsel der Haltung, Neigen beim Laufen und kleine Gesten beim Warten. Aus spart Rechenzeit.</value></data>
   <data name="FallenSoldiers" xml:space="preserve"><value>GEFALLENE SOLDATEN</value></data>
-  <data name="FallenSoldiersHelp" xml:space="preserve"><value>Gefallene bleiben eine Weile liegen, hoechstens 200. Aus verschwinden sie sofort.</value></data>
+  <data name="FallenSoldiersHelp" xml:space="preserve"><value>Gefallene bleiben eine Weile liegen, höchstens 200. Aus verschwinden sie sofort.</value></data>
   <data name="UnitBrightening" xml:space="preserve"><value>EINHEITEN AUFHELLEN</value></data>
   <data name="UnitBrighteningHelp" xml:space="preserve"><value>Etwas mehr Licht und ein heller Rand heben Einheiten vom Boden ab.</value></data>
   <data name="AmbientOcclusion" xml:space="preserve"><value>UMGEBUNGSVERDECKUNG</value></data>
-  <data name="AmbientOcclusionHelp" xml:space="preserve"><value>Weiche Abdunklung in Ecken, Graeben und unter Fahrzeugen.</value></data>
+  <data name="AmbientOcclusionHelp" xml:space="preserve"><value>Weiche Abdunklung in Ecken, Gräben und unter Fahrzeugen.</value></data>
   <data name="HdrOutput" xml:space="preserve"><value>HDR-AUSGABE</value></data>
-  <data name="HdrOutputHelp" xml:space="preserve"><value>Feuer, Sonne und Leuchtspuren strahlen heller als Weiss. Gilt sofort.</value></data>
+  <data name="HdrOutputHelp" xml:space="preserve"><value>Feuer, Sonne und Leuchtspuren strahlen heller als Weiß. Gilt sofort.</value></data>
   <data name="HdrPeak" xml:space="preserve"><value>HDR-SPITZENHELLIGKEIT</value></data>
-  <data name="HdrPeakHelp" xml:space="preserve"><value>Wert erhoehen, bis das innere Quadrat oben gerade im hellen verschwindet.</value></data>
+  <data name="HdrPeakHelp" xml:space="preserve"><value>Wert erhöhen, bis das innere Quadrat oben gerade im Hellen verschwindet.</value></data>
   <data name="HdrInterface" xml:space="preserve"><value>HDR-WEISSWERT</value></data>
-  <data name="HdrInterfaceHelp" xml:space="preserve"><value>Helligkeit der Bedienoberflaeche. Das Licht der Welt bleibt gleich.</value></data>
+  <data name="HdrInterfaceHelp" xml:space="preserve"><value>Helligkeit der Bedienoberfläche. Das Licht der Welt bleibt gleich.</value></data>
   <data name="HdrFromDisplay" xml:space="preserve"><value>VOM BILDSCHIRM</value></data>
-  <data name="HdrNotAvailable" xml:space="preserve"><value>NICHT VERFUEGBAR</value></data>
+  <data name="HdrNotAvailable" xml:space="preserve"><value>NICHT VERFÜGBAR</value></data>
   <data name="HdrFirstHelp" xml:space="preserve"><value>Zuerst die HDR-Ausgabe einschalten.</value></data>
   <data name="HdrOffInWindowsHelp" xml:space="preserve"><value>Der Bildschirm mit dem Spiel zeigt kein HDR, oder HDR ist in den Windows-Anzeigeeinstellungen aus.</value></data>
   <data name="HdrNotSupportedHelp" xml:space="preserve"><value>Die Grafikkarte oder ihr Treiber kann in diesem Fenster kein HDR zeigen.</value></data>
-<data name="OverloadRelief" xml:space="preserve"><value>ENTLASTUNG BEI UEBERLAST</value></data>
-<data name="OverloadReliefHelp" xml:space="preserve"><value>Bleibt die Grafikkarte sekundenlang zu langsam, entfallen nacheinander Lichtstrahlen, Spiegelungen in Pfuetzen, weiche Schatten und fernes Gras. Einheiten und Markierungen bleiben.</value></data>
+<data name="OverloadRelief" xml:space="preserve"><value>ENTLASTUNG BEI ÜBERLAST</value></data>
+<data name="OverloadReliefHelp" xml:space="preserve"><value>Bleibt die Grafikkarte sekundenlang zu langsam, entfallen nacheinander Lichtstrahlen, Spiegelungen in Pfützen, weiche Schatten und fernes Gras. Einheiten und Markierungen bleiben.</value></data>
 <data name="Advice" xml:space="preserve"><value>PASST ZU DIESEM RECHNER</value></data>
-<data name="AdviceHelp" xml:space="preserve"><value>Qualitaet, Weltaufloesung und Bildgrenze fuer diese Grafikkarte und diesen Bildschirm. Links oder rechts uebernimmt sie.</value></data>
+<data name="AdviceHelp" xml:space="preserve"><value>Qualität, Weltauflösung und Bildgrenze für diese Grafikkarte und diesen Bildschirm. Links oder rechts übernimmt sie.</value></data>
 <data name="AdviceMissing" xml:space="preserve"><value>NICHT GEMESSEN</value></data>
-<data name="AdviceMissingHelp" xml:space="preserve"><value>Das Tempo der Grafikkarte wird einmal im Hauptmenue gemessen.</value></data>
+<data name="AdviceMissingHelp" xml:space="preserve"><value>Das Tempo der Grafikkarte wird einmal im Hauptmenü gemessen.</value></data>
 <data name="EffectOnSpeed" xml:space="preserve"><value>WIRKUNG AUF DAS TEMPO</value></data>
 <data name="EffectOnMemory" xml:space="preserve"><value>GRAFIKSPEICHER</value></data>
 <data name="EffectNone" xml:space="preserve"><value>KEINE</value></data>
 <data name="EffectSmall" xml:space="preserve"><value>KLEIN</value></data>
 <data name="EffectMedium" xml:space="preserve"><value>MITTEL</value></data>
 <data name="EffectLarge" xml:space="preserve"><value>GROSS</value></data>
-<data name="EffectOfLevel" xml:space="preserve"><value>BIS ZU {0}% DER ZEIT VON MEDIUM</value></data>
-<data name="RenderQuality" xml:space="preserve"><value>GRAFIKQUALITAET</value></data>
-<data name="RenderQualityHelp" xml:space="preserve"><value>Eine Stufe setzt alle einzelnen Einstellungen darunter zurueck.</value></data>
-<data name="ResolutionScale" xml:space="preserve"><value>WELTAUFLOESUNG</value></data>
-<data name="ResolutionScaleHelp" xml:space="preserve"><value>Aufloesung der Welt. Anzeigen und Markierungen bleiben scharf.</value></data>
+<data name="EffectOfLevel" xml:space="preserve"><value>BIS ZU {0}% DER ZEIT VON MITTEL</value></data>
+<data name="RenderQuality" xml:space="preserve"><value>GRAFIKQUALITÄT</value></data>
+<data name="RenderQualityHelp" xml:space="preserve"><value>Eine Stufe setzt alle einzelnen Einstellungen darunter zurück.</value></data>
+<data name="ResolutionScale" xml:space="preserve"><value>WELTAUFLÖSUNG</value></data>
+<data name="ResolutionScaleHelp" xml:space="preserve"><value>Auflösung der Welt. Anzeigen und Markierungen bleiben scharf.</value></data>
 <data name="Shadows" xml:space="preserve"><value>SCHATTEN</value></data>
 <data name="ShadowsHelp" xml:space="preserve"><value>Feinheit und Reichweite der Schatten.</value></data>
 <data name="Textures" xml:space="preserve"><value>TEXTUREN</value></data>
-<data name="TexturesHelp" xml:space="preserve"><value>Feinheit der Oberflaechen in der Welt. Die Bedienoberflaeche behaelt alle Einzelheiten.</value></data>
+<data name="TexturesHelp" xml:space="preserve"><value>Feinheit der Oberflächen in der Welt. Die Bedienoberfläche behält alle Einzelheiten.</value></data>
 <data name="ObjectDetail" xml:space="preserve"><value>OBJEKTDETAILS</value></data>
 <data name="ObjectDetailHelp" xml:space="preserve"><value>Wie weit entfernt Modelle ihre Einzelheiten behalten.</value></data>
 <data name="SurfaceDetail" xml:space="preserve"><value>BODENDETAILS</value></data>
-<data name="SurfaceDetailHelp" xml:space="preserve"><value>Bodenrelief, Ackerreihen, nasser Boden, Wellen und feine Oberflaechen von Einheiten.</value></data>
+<data name="SurfaceDetailHelp" xml:space="preserve"><value>Bodenrelief, Ackerreihen, nasser Boden, Wellen und feine Oberflächen von Einheiten.</value></data>
 <data name="VegetationMotion" xml:space="preserve"><value>WIND IN PFLANZEN</value></data>
 <data name="VegetationMotionHelp" xml:space="preserve"><value>Pflanzen bewegen sich im Wind.</value></data>
 <data name="Atmosphere" xml:space="preserve"><value>DUNST</value></data>
@@ -79,4 +79,74 @@
   <data name="MilitaryMapSymbols" xml:space="preserve"><value>MILITÄRISCH</value></data>
   <data name="PicturesMapSymbols" xml:space="preserve"><value>BILDER</value></data>
   <data name="BothMapSymbols" xml:space="preserve"><value>BEIDES</value></data>
+<data name="OutputResolution" xml:space="preserve"><value>FENSTERGRÖSSE</value></data>
+<data name="BorderlessFullscreen" xml:space="preserve"><value>VOLLBILD OHNE RAHMEN</value></data>
+<data name="UiScale" xml:space="preserve"><value>GRÖSSE DER OBERFLÄCHE</value></data>
+<data name="EdgeScroll" xml:space="preserve"><value>KAMERA AM BILDRAND</value></data>
+<data name="CameraSpeed" xml:space="preserve"><value>KAMERATEMPO</value></data>
+<data name="NormalSpeedOnAlert" xml:space="preserve"><value>BEI ALARM AUF 1X</value></data>
+<data name="NormalSpeedOnAlertHelp" xml:space="preserve"><value>Ein schnelleres Spiel läuft wieder normal, sobald ein schwerer Alarm beginnt.</value></data>
+<data name="ZoomToPointer" xml:space="preserve"><value>ZUM MAUSZEIGER ZOOMEN</value></data>
+<data name="ZoomToPointerHelp" xml:space="preserve"><value>Zoomt auf den Boden unter dem Mauszeiger. Aus zoomt auf die Bildmitte.</value></data>
+<data name="CameraSmoothing" xml:space="preserve"><value>WEICHE KAMERA</value></data>
+<data name="CameraSmoothingHelp" xml:space="preserve"><value>Kamera und Sprünge laufen weich an und aus. Weniger Bewegung schaltet auch das aus.</value></data>
+<data name="Onboarding" xml:space="preserve"><value>EINFÜHRUNG</value></data>
+<data name="BindingAction" xml:space="preserve"><value>BEFEHL</value></data>
+<data name="BindingKey" xml:space="preserve"><value>TASTE</value></data>
+<data name="Profile" xml:space="preserve"><value>PROFIL</value></data>
+<data name="On" xml:space="preserve"><value>EIN</value></data>
+<data name="Off" xml:space="preserve"><value>AUS</value></data>
+<data name="Controls" xml:space="preserve"><value>HOCH/RUNTER WÄHLEN   LINKS/RECHTS ÄNDERN   ENTER ANWENDEN   ESC ZURÜCK</value></data>
+<data name="NextMatch" xml:space="preserve"><value>DIE GRAFIK GILT AB DER NÄCHSTEN PARTIE</value></data>
+<data name="DisplayPreview" xml:space="preserve"><value>ENTER ANZEIGE BEHALTEN   ESC ZURÜCKSETZEN</value></data>
+<data name="OutputResolutionHelp" xml:space="preserve"><value>Größe des Fensters. Ohne Rahmen gilt der ganze Bildschirm. Die Anzeige wird erst zur Probe geändert.</value></data>
+<data name="KeepDisplay" xml:space="preserve"><value>BEHALTEN</value></data>
+<data name="ApplyFailure" xml:space="preserve"><value>DIE EINSTELLUNGEN LIESSEN SICH NICHT ANWENDEN. DIE ALTE ANZEIGE IST WIEDER DA.</value></data>
+<data name="ReducedUiMotion" xml:space="preserve"><value>WENIGER BEWEGUNG</value></data>
+<data name="ReducedUiMotionHelp" xml:space="preserve"><value>Zeigt Wechsel in der Oberfläche sofort. Texte und Bedienung bleiben gleich.</value></data>
+<data name="UiSoundEnabled" xml:space="preserve"><value>TÖNE DER OBERFLÄCHE</value></data>
+<data name="UiSoundEnabledHelp" xml:space="preserve"><value>Töne beim Bewegen in Menüs, bei Befehlen und Ergebnissen. Der Ton im Vorspann ist davon unabhängig.</value></data>
+<data name="UiSoundVolume" xml:space="preserve"><value>LAUTSTÄRKE OBERFLÄCHE</value></data>
+<data name="UiSoundVolumeHelp" xml:space="preserve"><value>Nur für die Töne der Oberfläche. Null schaltet sie stumm.</value></data>
+<data name="WorldSoundEnabled" xml:space="preserve"><value>SPIELTON</value></data>
+<data name="WorldSoundEnabledHelp" xml:space="preserve"><value>Gefechtslärm, Warnungen und Umgebung. Die Töne der Oberfläche haben einen eigenen Schalter.</value></data>
+<data name="MasterSoundVolume" xml:space="preserve"><value>GESAMTLAUTSTÄRKE</value></data>
+<data name="MasterSoundVolumeHelp" xml:space="preserve"><value>Gilt für Gefechtslärm, Warnungen und Umgebung zusammen.</value></data>
+<data name="WorldSoundVolume" xml:space="preserve"><value>LAUTSTÄRKE GEFECHT</value></data>
+<data name="WorldSoundVolumeHelp" xml:space="preserve"><value>Kampf, Fahrzeuge, Bau und Industrie.</value></data>
+<data name="AlertSoundVolume" xml:space="preserve"><value>LAUTSTÄRKE WARNUNGEN</value></data>
+<data name="AlertSoundVolumeHelp" xml:space="preserve"><value>Warnungen zum Nachschub, fertige Einheiten und das Ergebnis der Partie.</value></data>
+<data name="AmbienceSoundVolume" xml:space="preserve"><value>LAUTSTÄRKE UMGEBUNG</value></data>
+<data name="AmbienceSoundVolumeHelp" xml:space="preserve"><value>Wind und fernes Dröhnen von Industrie und Gefecht.</value></data>
+<data name="TooltipDelay" xml:space="preserve"><value>HINWEISE NACH</value></data>
+<data name="TooltipDelayHelp" xml:space="preserve"><value>0 bis 1000 ms in Schritten von 25 ms, für Hinweise zu Befehlen. Der Zustand eines Objekts steht immer sofort da.</value></data>
+<data name="TooltipTextSize" xml:space="preserve"><value>SCHRIFT DER HINWEISE</value></data>
+<data name="TooltipTextSizeHelp" xml:space="preserve"><value>Normal, groß oder sehr groß, so weit der Platz reicht. Klicks in die Welt bleiben unverändert.</value></data>
+<data name="StandardTooltipText" xml:space="preserve"><value>NORMAL</value></data>
+<data name="LargeTooltipText" xml:space="preserve"><value>GROSS</value></data>
+<data name="ExtraLargeTooltipText" xml:space="preserve"><value>SEHR GROSS</value></data>
+<data name="DisplayPreset" xml:space="preserve"><value>LESBARKEIT</value></data>
+<data name="DisplayPresetHelp" xml:space="preserve"><value>Normal: 100 %. Gut lesbar: 125 % und weniger Bewegung. Hoher Kontrast gibt außerdem Schrift mit Rand und die Farben Blau und Orange. Gilt nach dem Anwenden.</value></data>
+<data name="HighContrast" xml:space="preserve"><value>SCHRIFT MIT HOHEM KONTRAST</value></data>
+<data name="HighContrastHelp" xml:space="preserve"><value>Weiße Schrift mit schwarzem Rand und deckende Flächen am Aktionsring. Texte und Formen bleiben gleich.</value></data>
+<data name="TeamPalette" xml:space="preserve"><value>FARBEN DER SEITEN</value></data>
+<data name="UnitHighlights" xml:space="preserve"><value>EINHEITEN HERVORHEBEN</value></data>
+<data name="UnitHighlightsHelp" xml:space="preserve"><value>Alle: Jede sichtbare Einheit zeigt ihre Form hinter Bäumen und Häusern. Nur gewählte: gewählte und die unter dem Mauszeiger. Aus entfernt auch die Umrisse.</value></data>
+<data name="AllUnitHighlight" xml:space="preserve"><value>ALLE</value></data>
+<data name="SelectedOnlyUnitHighlight" xml:space="preserve"><value>NUR GEWÄHLTE</value></data>
+<data name="OffUnitHighlight" xml:space="preserve"><value>AUS</value></data>
+<data name="TeamPaletteHelp" xml:space="preserve"><value>Für Karte und Umrisse: normal, Blau und Orange oder Graustufen. Eigene, Gegner und Meldungen behalten verschiedene Formen.</value></data>
+<data name="ResetAccessibility" xml:space="preserve"><value>LESBARKEIT ZURÜCKSETZEN</value></data>
+<data name="ResetAccessibilityHelp" xml:space="preserve"><value>Setzt Größe, Kontrast, Farben der Seiten, Bewegung und Hinweise zurück. Alles andere bleibt. Gilt nach dem Anwenden.</value></data>
+<data name="StandardPreset" xml:space="preserve"><value>NORMAL</value></data>
+<data name="ReadablePreset" xml:space="preserve"><value>GUT LESBAR</value></data>
+<data name="HighContrastPreset" xml:space="preserve"><value>HOHER KONTRAST</value></data>
+<data name="CustomPreset" xml:space="preserve"><value>EIGENE</value></data>
+<data name="StandardPalette" xml:space="preserve"><value>NORMAL</value></data>
+<data name="BlueOrangePalette" xml:space="preserve"><value>BLAU / ORANGE</value></data>
+<data name="GrayscalePalette" xml:space="preserve"><value>GRAUSTUFEN</value></data>
+<data name="NotificationMode" xml:space="preserve"><value>MELDUNGEN</value></data>
+<data name="InformationalAlerts" xml:space="preserve"><value>HINWEISE OHNE WARNUNG</value></data>
+<data name="NotificationModeHelp" xml:space="preserve"><value>Alle: jede Meldung sofort. Gebündelt: fertige Einheiten und Gebäude alle fünf Sekunden zusammen. Nur wichtige: Warnungen zur Kommandozentrale und zum Nachschub.</value></data>
+<data name="InformationalAlertsHelp" xml:space="preserve"><value>Zeigt auch Meldungen, auf die du nicht reagieren musst, etwa ein fertiges Gebäude.</value></data>
 </root>

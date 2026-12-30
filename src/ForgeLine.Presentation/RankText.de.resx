@@ -7,11 +7,15 @@
 <data name="Veteran" xml:space="preserve"><value>VETERAN</value></data>
 <data name="Elite" xml:space="preserve"><value>ELITE</value></data>
 <data name="Rank" xml:space="preserve"><value>RANG: {0}</value></data>
-<data name="Results" xml:space="preserve"><value>RANG: {0} / ZERSTOERT {1} / SCHADEN {2:0}</value></data>
+<data name="Results" xml:space="preserve"><value>RANG: {0} / ZERSTÖRT {1} / SCHADEN {2:0}</value></data>
 <data name="Next" xml:space="preserve"><value> / {0:0}% BIS {1}</value></data>
 <data name="Bonuses" xml:space="preserve"><value>NACHLADEN -{0:0}% / ERHOLUNG +{1:0}% / SICHT +{2:0}%</value></data>
-<data name="Report" xml:space="preserve"><value>{0}: {1} / {2} / ZERSTOERT {3} / SCHADEN {4:0} / UEBERSTANDEN {5:0}</value></data>
+<data name="Report" xml:space="preserve"><value>{0}: {1} / {2} / ZERSTÖRT {3} / SCHADEN {4:0} / ÜBERSTANDEN {5:0}</value></data>
 <data name="Own" xml:space="preserve"><value>EIGENE</value></data>
+<data name="CommanderHammer" xml:space="preserve"><value>GEGNER: HAMMER</value></data>
+<data name="CommanderFox" xml:space="preserve"><value>GEGNER: FUCHS</value></data>
+<data name="CommanderWall" xml:space="preserve"><value>GEGNER: MAUER</value></data>
+<data name="CommanderForeman" xml:space="preserve"><value>GEGNER: VORARBEITER</value></data>
 <data name="Enemy" xml:space="preserve"><value>GEGNER</value></data>
 <data name="Lost" xml:space="preserve"><value> / VERLOREN</value></data>
 </root>

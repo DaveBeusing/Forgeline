@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using ForgeLine.Combat;
 using ForgeLine.Core;
@@ -172,6 +173,53 @@ public sealed class FortificationLineTests
         Assert.True(supply.IsFixedGun);
         Assert.InRange(supply.AmmunitionFraction, .01, .99);
         Assert.DoesNotContain("TANK", LogisticsStatusCatalog.FieldSupply(supply), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("en-US", "NO POWER / HALF RANGE", "NO AMMUNITION")]
+    [InlineData("de-DE", "KEIN STROM / HALBE REICHWEITE", "KEINE MUNITION")]
+    public void AnAirDefencePositionSaysThatPowerOrAmmunitionIsMissing(string culture, string power, string ammunition)
+    {
+        CultureInfo before = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        try
+        {
+            using var field = new Field();
+            EntityRegistry entities = field.Match.Simulation.Entities;
+            entities.AddComponent(entities.CreateEntity(), new TechnologyCapabilityUnlock(Field.Player, TechnologyCapabilityIds.FieldEngineering,
+                TechnologyIds.IndustrialStandardization, field.Match.Simulation.CurrentTick));
+            field.Controller.SelectBuilding(BuildingIds.AirDefencePosition);
+            field.PointAt(field.Start);
+            field.Press();
+            field.Release();
+            Assert.Equal(1, field.SubmitRequests());
+            field.Match.Simulation.RunTicks(2, TestContext.Current.CancellationToken);
+            foreach (EntityId site in entities.Query<ConstructionSite, Fortification>().ToArray())
+                entities.SetComponent(site, entities.GetComponent<ConstructionSite>(site).Advance(finish: true));
+            field.Match.Simulation.RunTicks(4, TestContext.Current.CancellationToken);
+            EntityId gun = default;
+            foreach (EntityId building in entities.Query<CompletedBuilding>())
+                if (entities.GetComponent<CompletedBuilding>(building).BuildingId == BuildingIds.AirDefencePosition) gun = building;
+
+            // The base has no spare power for it.
+            PowerConsumer consumer = entities.GetComponent<PowerConsumer>(gun);
+            entities.SetComponent(gun, new PowerConsumer(consumer.Demand, consumer.Priority, false, 0, consumer.State));
+            field.Tick();
+            Assert.Contains(field.Snapshot.FieldWork.Work, work => FieldWorkText.Status(work) == power);
+
+            // Without ammunition the gun is silent, and that matters more.
+            InventoryId magazine = entities.GetComponent<AmmunitionState>(gun).InventoryId, stock = entities.GetComponent<InventoryStorage>(field.Core).InventoryId;
+            foreach (InventoryId store in new[] { stock, magazine })
+                field.Match.Inventories.Remove(store, ResourceIds.Ammunition, field.Match.Inventories.GetQuantity(store, ResourceIds.Ammunition));
+            field.Tick();
+            field.Tick();
+            Assert.Contains(field.Snapshot.FieldWork.Work, work => FieldWorkText.Status(work) == ammunition);
+            Assert.DoesNotContain(field.Snapshot.FieldWork.Work, work => FieldWorkText.Status(work) == power);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
     }
 
     [Fact]

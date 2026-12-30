@@ -2,40 +2,41 @@
 <root>
 <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
 <resheader name="version"><value>2.0</value></resheader>
-<data name="Group0" xml:space="preserve"><value>INFANTERIE</value></data>
-<data name="Group1" xml:space="preserve"><value>LEICHTE FAHRZEUGE</value></data>
-<data name="Group2" xml:space="preserve"><value>PANZER UND GESCHÜTZE</value></data>
-<data name="Group3" xml:space="preserve"><value>TRANSPORT UND NACHSCHUB</value></data>
-<data name="Group4" xml:space="preserve"><value>FLUGABWEHR</value></data>
-<data name="Group5" xml:space="preserve"><value>DROHNEN</value></data>
-<data name="Group6" xml:space="preserve"><value>HUBSCHRAUBER</value></data>
-<data name="Group7" xml:space="preserve"><value>FLUGZEUGE</value></data>
-<data name="Short0" xml:space="preserve"><value>INF</value></data>
-<data name="Short1" xml:space="preserve"><value>LEICHT</value></data>
-<data name="Short2" xml:space="preserve"><value>PANZER</value></data>
-<data name="Short3" xml:space="preserve"><value>TRANS</value></data>
-<data name="Short4" xml:space="preserve"><value>FLAK</value></data>
-<data name="Short5" xml:space="preserve"><value>DROHNE</value></data>
-<data name="Short6" xml:space="preserve"><value>HELI</value></data>
-<data name="Short7" xml:space="preserve"><value>FLUG</value></data>
-<data name="Prices" xml:space="preserve"><value>PREIS</value></data>
-<data name="Values" xml:space="preserve"><value>WERTE</value></data>
-<data name="Repeat" xml:space="preserve"><value>SERIE</value></data>
-<data name="Research" xml:space="preserve"><value>FORSCHUNG FEHLT</value></data>
-<data name="Missing" xml:space="preserve"><value>{0} FEHLT</value></data>
-<data name="Seconds" xml:space="preserve"><value>{0} S</value></data>
-<data name="Range" xml:space="preserve"><value>WEITE M</value></data>
-<data name="Armour" xml:space="preserve"><value>PANZER</value></data>
-<data name="Speed" xml:space="preserve"><value>KM/H</value></data>
-<data name="Health" xml:space="preserve"><value>LEBEN</value></data>
-<data name="Good" xml:space="preserve"><value>STARK: {0}</value></data>
-<data name="Weak" xml:space="preserve"><value>SCHWACH: {0}</value></data>
-<data name="Unmeasured" xml:space="preserve"><value>KEINE KLARE STÄRKE ODER SCHWÄCHE</value></data>
-<data name="Unarmed" xml:space="preserve"><value>UNBEWAFFNET</value></data>
-<data name="Keys" xml:space="preserve"><value>1-0 BAUEN / UMSCHALT 5 / STRG 10</value></data>
-<data name="RepeatKeys" xml:space="preserve"><value>STRG+UMSCHALT+1-0 SERIE / {0} WERTE</value></data>
-<data name="Repeats" xml:space="preserve"><value>SERIE {0}</value></data>
-<data name="Ordered" xml:space="preserve"><value>{0} X {1} BESTELLT</value></data>
-<data name="RepeatOn" xml:space="preserve"><value>SERIE {0}</value></data>
-<data name="RepeatOff" xml:space="preserve"><value>SERIE BEENDET</value></data>
+<data name="Title" xml:space="preserve"><value>Einheiten</value></data>
+<data name="Group0" xml:space="preserve"><value>Infanterie</value></data>
+<data name="Group1" xml:space="preserve"><value>Leichte Fahrzeuge</value></data>
+<data name="Group2" xml:space="preserve"><value>Panzer und Geschütze</value></data>
+<data name="Group3" xml:space="preserve"><value>Transport und Nachschub</value></data>
+<data name="Group4" xml:space="preserve"><value>Flugabwehr</value></data>
+<data name="Group5" xml:space="preserve"><value>Drohnen</value></data>
+<data name="Group6" xml:space="preserve"><value>Hubschrauber</value></data>
+<data name="Group7" xml:space="preserve"><value>Flugzeuge</value></data>
+<data name="Short0" xml:space="preserve"><value>Inf</value></data>
+<data name="Short1" xml:space="preserve"><value>Leicht</value></data>
+<data name="Short2" xml:space="preserve"><value>Panzer</value></data>
+<data name="Short3" xml:space="preserve"><value>Trans</value></data>
+<data name="Short4" xml:space="preserve"><value>Flak</value></data>
+<data name="Short5" xml:space="preserve"><value>Drohne</value></data>
+<data name="Short6" xml:space="preserve"><value>Heli</value></data>
+<data name="Short7" xml:space="preserve"><value>Flug</value></data>
+<data name="Prices" xml:space="preserve"><value>Preise</value></data>
+<data name="Values" xml:space="preserve"><value>Werte</value></data>
+<data name="Repeat" xml:space="preserve"><value>Serie</value></data>
+<data name="Research" xml:space="preserve"><value>Forschung fehlt</value></data>
+<data name="Missing" xml:space="preserve"><value>{0} fehlt</value></data>
+<data name="Seconds" xml:space="preserve"><value>{0} s</value></data>
+<data name="Range" xml:space="preserve"><value>Weite m</value></data>
+<data name="Armour" xml:space="preserve"><value>Panzerung</value></data>
+<data name="Speed" xml:space="preserve"><value>km/h</value></data>
+<data name="Health" xml:space="preserve"><value>Leben</value></data>
+<data name="Good" xml:space="preserve"><value>Stark gegen: {0}</value></data>
+<data name="Weak" xml:space="preserve"><value>Schwach gegen: {0}</value></data>
+<data name="Unmeasured" xml:space="preserve"><value>Keine klare Stärke oder Schwäche</value></data>
+<data name="Unarmed" xml:space="preserve"><value>Unbewaffnet</value></data>
+<data name="Keys" xml:space="preserve"><value>1-0 bauen, Umschalt 5, Strg 10</value></data>
+<data name="RepeatKeys" xml:space="preserve"><value>Strg+Umschalt+1-0 Serie, {0} Werte</value></data>
+<data name="Repeats" xml:space="preserve"><value>Serie {0}</value></data>
+<data name="Ordered" xml:space="preserve"><value>{0} x {1} bestellt</value></data>
+<data name="RepeatOn" xml:space="preserve"><value>Serie {0}</value></data>
+<data name="RepeatOff" xml:space="preserve"><value>Serie beendet</value></data>
 </root>

@@ -412,7 +412,7 @@ public sealed class BuildingPlacementService
             EntityId entity = obstructingEntities[index];
             if (!ignoredEntity.IsValid || entity != ignoredEntity)
             {
-                if (entities.HasComponent<AirMovement>(entity)) continue;
+                if (entities.TryGetComponent(entity, out AirMovementState flight) && flight.IsAirborne) continue;
                 if (IsDisconnectedAdapterAtPort(entities, entity, issuer, definition,
                         groundPosition, orientation, bounds))
                     continue;
@@ -581,7 +581,7 @@ public sealed class BuildingPlacementService
             return false;
         bool input = piece.Placement.Module == ConveyorModule.OutputAdapter;
         if (input && definition.Id == BuildingIds.Extractor ||
-            !input && (definition.Id == BuildingIds.Barracks || definition.Id == BuildingIds.VehicleFactory))
+            !input && (definition.Id == BuildingIds.Barracks || definition.Id == BuildingIds.VehicleFactory || definition.Id == BuildingIds.Helipad))
             return false;
 
         Quaternion rotation = BuildingFootprint.GetRotation(orientation);

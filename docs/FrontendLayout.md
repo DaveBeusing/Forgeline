@@ -58,6 +58,16 @@ credits use Up/Down or wheel to scroll. Settings retain the same 18 fields; no n
 persistent setting is added. Long save labels and values use measured ellipsis. Footer
 feedback wraps to two bounded lines. Wrapped text is cached with a 64-entry bound.
 
+### Side panels
+
+| Region | Meaning |
+| --- | --- |
+| MapPreview | The map sheet between the rows and the situation on the New Game page (`Order`) |
+| Info | The panel at the right side |
+| MenuInfo | The panel of the main menu |
+
+`Resolve(..., order: true)` narrows the rows of the New Game page to make room for both. If a window has no room for them, `Order` is false, the panels are empty and the rows keep their full width. None of the three regions takes input.
+
 ## Old-to-new mapping
 
 | Superseded literal | Shared replacement |

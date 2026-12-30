@@ -240,6 +240,7 @@ The Vehicle Factory builds the `Flak Tank` after Industrial Standardization. It 
 - As soon as something flies in range, the guns leave a target on the ground.
 - One flak tank stops six attack drones that come from one direction, but not twelve. The same number from two sides keeps the guns turning, so many more of them get through.
 - Against infantry and light vehicles the guns are useful. At equal cost battle tanks win clearly.
+- The fixed [Air-Defence Position](BuildingPlacementAndConstruction.md#air-defence-position) protects what does not move.
 - The Sensors overlay shows [how far known air defence reaches](RTSInformationLayer.md): the own one in green and the enemy's in red.
 
 ![The Sensors overlay with a red circle around an enemy flak tank and green ones around two own](evidence/flak-tank/reach.jpg)
@@ -350,7 +351,7 @@ Each impact searches the spatial index and checks at most 128 entities in stable
 - The unit does not pick other targets while it has the order. Any other order ends it. Hold Fire and Return Fire keep it from firing, as with every other order.
 - Pinned units pause their fire.
 
-The order is in the combat ring (`K`, third page) and can get a key in the settings. While aiming, a circle with short inward marks shows the area. It stays visible for selected units with the order, and their status reads `SUPPRESS AREA`. The minimap accepts the target as well. The computer opponents do not use the order yet, but their normal shots suppress nearby infantry under the same rules.
+The order is in the combat ring (`K`, third page) and can get a key in the settings. While aiming, a circle with short inward marks shows the area. It stays visible for selected units with the order, and their status reads `SUPPRESS AREA`. The minimap accepts the target as well. The computer opponents use the order against contacts without a name and against infantry that has just gone out of sight ([tools of the opponent](SkirmishOpponent.md#tools-of-the-opponent)).
 
 ![Aiming the area and the order after the click](evidence/suppressive-fire/aim-and-order.jpg)
 
@@ -506,7 +507,7 @@ The team steers the missile until it hits, so it has to stand still and see its 
 
 In 50 battles with fixed seeds the team stands 110 to 260 m away from a single tank that uses its smoke. After 90 seconds it has destroyed the tank 31 times from the side and 3 times from the front. A tank that drives at the team from the front always gets through, because its smoke stops the first missiles. A rifle squad that attacks the team wins all 50 fights without a loss. `GuidedMissileTests` plays all of them.
 
-The computer opponents do not build the team yet.
+The computer opponents build one team for every two armored vehicles that they have identified, at most three.
 
 ### Jamming Vehicle
 
@@ -557,7 +558,7 @@ Order it like [artillery](ArtilleryAndIndirectFire.md): select the team, choose 
 
 **Against a trench:** the bombs pin a squad in a trench within three rounds, but 85% of their damage stays outside. In 50 shellings with all 24 rounds and fixed seeds the mortar never destroyed the squad, which kept 36% of its health on average. In the open nobody survived. To take the trench, send a rifle squad while the bombs fall. `MortarTeamTests` plays all of them.
 
-The team cannot defend itself, cannot fire at a place that its side has never seen, and cannot enter a house. The computer opponents do not build it yet.
+The team cannot defend itself, cannot fire at a place that its side has never seen, and cannot enter a house. The computer opponents build one or two against identified infantry, weapon positions and bunkers.
 
 ### Recon Team
 
@@ -907,7 +908,7 @@ The combat ring has three orders for it (`K`, fourth and fifth page):
 
 A vehicle carries 2 charges. Vehicles closer than 10 m to a wall of the same tick share it and keep their charge. A [supply provider](BattlefieldSupply.md#smoke-charges) refills them. At most 64 clouds exist at once; a new one then replaces the cloud that would end first.
 
-The computer opponents only use the smoke that their vehicles launch by themselves [against missiles](#anti-tank-team).
+The computer opponents cover squads that are pinned down on open ground, with mortars or with the launchers of vehicles next to them. Their vehicles also launch smoke by themselves [against missiles](#anti-tank-team).
 
 ### Treatment and New Soldiers
 
