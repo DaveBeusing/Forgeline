@@ -66,7 +66,7 @@ public sealed class GlobalProductionSnapshot
     {
         GlobalProductionFilter.Selected => selection?.Contains(factory.Entity) == true,
         GlobalProductionFilter.Infantry => (factory.Capabilities & UnitProductionCapability.Infantry) != 0,
-        GlobalProductionFilter.Vehicles => (factory.Capabilities & UnitProductionCapability.Vehicle) != 0,
+        GlobalProductionFilter.Vehicles => (factory.Capabilities & (UnitProductionCapability.Vehicle | UnitProductionCapability.Air)) != 0,
         GlobalProductionFilter.Logistics => (factory.Capabilities & UnitProductionCapability.Logistics) != 0,
         GlobalProductionFilter.Blocked => factory.BlockReason != UnitProductionBlockReason.None,
         _ => true

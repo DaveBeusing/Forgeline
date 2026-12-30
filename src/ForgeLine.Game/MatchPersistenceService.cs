@@ -649,6 +649,7 @@ public static class MatchPersistenceService
         PlayerControlGroupSaveData.Validate(save.ControlGroups, save.Configuration, save.SchemaVersion);
         MatchPersistenceValidation.Commands(save.Commands, save.SchemaVersion);
         MatchPersistenceValidation.Require(save.State is not null, "Missing authoritative checkpoint.");
+        MatchPersistenceValidation.Require(save.Summary is null or { IsValid: true }, "Invalid save summary.");
 
         ValidateCommandHistory(
             save.Commands,

@@ -21,7 +21,8 @@ public enum BuildingPlacementFailureReason
     GridAlignmentRequired = 9,
     ServiceLaneUnavailable = 10,
     FortificationLimitReached = 11,
-    TroopsRequired = 12
+    TroopsRequired = 12,
+    TechnologyRequired = 13
 }
 
 public readonly record struct BuildingPlacementResult(
@@ -278,6 +279,10 @@ public sealed class BuildingPlacementService
             return BuildingPlacementResult.Invalid(
                 BuildingPlacementFailureReason.GridAlignmentRequired, buildingId, requestedPosition, orientation);
 
+        if (definition.RequiredTechnologyCapability.IsSpecified &&
+            !TechnologyStateQueries.IsCapabilityUnlocked(entities, issuer, definition.RequiredTechnologyCapability))
+            return BuildingPlacementResult.Invalid(BuildingPlacementFailureReason.TechnologyRequired, buildingId, requestedPosition, orientation);
+
         Vector3 halfExtents =
             definition.Footprint.GetHalfExtents(orientation);
         Span<Vector2> samples = stackalloc Vector2[5];
@@ -407,7 +412,7 @@ public sealed class BuildingPlacementService
             EntityId entity = obstructingEntities[index];
             if (!ignoredEntity.IsValid || entity != ignoredEntity)
             {
-                if (entities.HasComponent<AirMovement>(entity)) continue;
+                if (entities.TryGetComponent(entity, out AirMovementState flight) && flight.IsAirborne) continue;
                 if (IsDisconnectedAdapterAtPort(entities, entity, issuer, definition,
                         groundPosition, orientation, bounds))
                     continue;
@@ -576,7 +581,7 @@ public sealed class BuildingPlacementService
             return false;
         bool input = piece.Placement.Module == ConveyorModule.OutputAdapter;
         if (input && definition.Id == BuildingIds.Extractor ||
-            !input && (definition.Id == BuildingIds.Barracks || definition.Id == BuildingIds.VehicleFactory))
+            !input && (definition.Id == BuildingIds.Barracks || definition.Id == BuildingIds.VehicleFactory || definition.Id == BuildingIds.Helipad))
             return false;
 
         Quaternion rotation = BuildingFootprint.GetRotation(orientation);

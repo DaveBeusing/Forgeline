@@ -54,7 +54,12 @@ public sealed class GameplayHudRenderer : IDisposable
     public GameplayHudState State { get; private set; }
 
     /// <summary>The printed part of the map. It may still be painted in the background.</summary>
-    public Task<MapChart>? Chart { get => _information?.Chart; set { if (_information is not null) _information.Chart = value; } }
+    public Task<MapChart>? Chart { get => _information?.Chart; set
+        {
+            if (_information is not null) _information.Chart = value;
+            foreach (IGameplayHudSurface surface in _surfaces) if (surface is OperationsHudSurface operations) operations.Chart = value;
+        }
+    }
 
     public int LastRenderedVertexCount { get; private set; }
 

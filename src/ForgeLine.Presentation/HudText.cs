@@ -31,6 +31,30 @@ internal static class HudText
     internal static string Short(string label) => Current.Short.GetValueOrDefault(label) ?? Get(label);
 
     /// <summary>
+    /// The words of a label in the menus. The menus keep their own list, because the same label can mean something else in a match.
+    /// Numbers stand as # and the parts between " / " are looked up on their own. What has no words stays as it is.
+    /// </summary>
+    internal static string Menu(string label)
+    {
+        if (label.Length is 0 or > 400) return label;
+        // Progress and typed text make new labels all the time.
+        if (Current.Menu.Count > 512) Current.Menu.Clear();
+        return Current.Menu.GetOrAdd(label, static label => MenuWords(label, Current));
+    }
+
+    private static string MenuWords(string label, Table table)
+    {
+        return Piece(label) ?? string.Join(Separator, label.Split(Separator).Select(part => Piece(part) ?? part));
+
+        string? Piece(string part)
+        {
+            if (table.Words.TryGetValue("Menu." + part, out string? whole)) return whole;
+            Span<char> buffer = stackalloc char[512];
+            return part.Length + 5 <= MaximumPart && Fill(table.Lookup, "Menu." + part, buffer) is { IsEmpty: false } filled ? filled.ToString() : null;
+        }
+    }
+
+    /// <summary>
     /// Writes a label and returns the used part of the buffer. A label without words of its own is read part by part:
     /// the first part, a colon, then the others with commas. A part can start with a number, and a part with empty words is left out.
     /// Numbers inside a part stand as # in the word list, so "HAVE 5/20" uses the words of "HAVE #/#".
@@ -137,6 +161,7 @@ internal static class HudText
 
     private sealed record Table(Dictionary<string, string> Words, Dictionary<string, string>.AlternateLookup<ReadOnlySpan<char>> Lookup, Dictionary<string, string> Short)
     {
+        public ConcurrentDictionary<string, string> Menu { get; } = new(StringComparer.Ordinal);
         public Dictionary<string, string>.AlternateLookup<ReadOnlySpan<char>> ShortLookup { get; } = Short.GetAlternateLookup<ReadOnlySpan<char>>();
     }
 }

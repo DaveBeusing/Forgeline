@@ -138,6 +138,15 @@ public sealed record MatchSaveData(
     public PlayerControlGroupSaveData? ControlGroups { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DeveloperParameterAuditData[]? ParameterChanges { get; init; }
+    /// <summary>For the list of saves only. Loading ignores it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public MatchSaveSummary? Summary { get; init; }
+}
+
+/// <summary>What the player had when the match was saved: units without drones, buildings, and how many of both were lost until then.</summary>
+public sealed record MatchSaveSummary(int Units, int Buildings, int Lost)
+{
+    internal bool IsValid => Units >= 0 && Buildings >= 0 && Lost >= 0;
 }
 
 public sealed record MatchReplayData(

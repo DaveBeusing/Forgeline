@@ -26,13 +26,15 @@ The same choices and the same seed always give the same map. With the usual choi
 
 **Random Combination** sets every row and a new seed. It leaves out the two large sizes and sizes that the computer is too small for.
 
-**Preview:** after the validation, a picture of the map stands beside the rows. `GeneratedMapPreview` draws it from the compiled package: ground, fields and forest as a raster of 80 x 80 cells, then rivers, roads, buildings, deposits and both bases. It lies like the minimap, with north at the top. Every new choice removes the picture until the next validation.
+**Preview:** after the validation, a picture of the map stands beside the rows. `GeneratedMapPreview` paints it from the compiled package with the same `MapChart` as the situation map: relief, water, forest, roads and buildings, then the deposits and both bases with their numbers. North is at the top. Every new choice removes the picture until the next validation.
 
 **Saved maps:** up to ten maps with a name of at most 24 characters. The Saved Map row steps through them and takes over seed and choices. Without a typed name, the preset or profile and the seed become the name. Saving under a known name replaces that map. The saved maps and the last validated choices lie in `map-choices.json` beside the saves. A damaged file or entry is left out and never blocks the menu.
 
 **When no valid map results,** the message names the choice that most likely stands in the way: fewer settlements, lower hills, fewer rivers, other start positions, or another seed or size.
 
 Both map kinds have a Time of Day row: clear day, overcast, dusk or night. On generated maps it follows the choices above; on authored maps it stands above the map-source choice. It changes only the [picture](Graphics.md#match-daylight), can be changed after validation, and is kept by saves, replays and Restart.
+
+**Groups:** the rows of a generated map stand under the tabs Place, Conditions, Templates and Check. A click on a tab goes to the first row of its group. Tab, Up and Down pass through all rows as before, and the tab follows. The list moves only when the focus reaches its edge.
 
 Validate Map performs preparation without constructing a match. Generating, Verifying, Cancelling, Ready and failure states are distinct; progress is indeterminate rather than a fabricated percentage. The seed and the choices cannot change while preparation owns a worker. Escape or Cancel requests cooperative cancellation and keeps pumping the frontend until the worker completes. Failure preserves the editable configuration and allows a retry. Completing validation never starts gameplay automatically: a new Start action is required.
 

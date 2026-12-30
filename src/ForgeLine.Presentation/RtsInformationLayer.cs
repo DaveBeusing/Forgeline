@@ -136,7 +136,9 @@ public enum RtsUiIcon : byte
     SymbolBarbedWire,
     SymbolTankTraps,
     SymbolMinefield,
-    SymbolBunker
+    SymbolBunker,
+    SymbolHelipad,
+    SymbolFieldHelipad
 }
 
 public enum RtsUiGlyph : byte

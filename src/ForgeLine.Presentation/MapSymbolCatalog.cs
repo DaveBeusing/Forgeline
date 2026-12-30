@@ -42,6 +42,8 @@ internal static class MapSymbolCatalog
     internal static string Soldier(float pixels) => Soldiers[Step(pixels)];
     internal static string Structure(float pixels) => Structures[Step(pixels)];
 
+    internal static UnitDefinition? Definition(UnitId unit) => UnitDefinitions.TryGet(unit, out UnitDefinition? definition) ? definition : null;
+
     internal static RtsUiIcon Unit(UnitId unit) =>
         UnitPresentationCatalog.TryGet(unit, out var look) && look.Symbol is { } symbol ? symbol :
         UnitDefinitions.TryGet(unit, out UnitDefinition? definition) ? Branch(definition) : RtsUiIcon.SymbolUnidentified;
@@ -77,6 +79,8 @@ internal static class MapSymbolCatalog
         var id when id == BuildingIds.TankTraps => RtsUiIcon.SymbolTankTraps,
         var id when id == BuildingIds.Minefield => RtsUiIcon.SymbolMinefield,
         var id when id == BuildingIds.Bunker => RtsUiIcon.SymbolBunker,
+        var id when id == BuildingIds.Helipad => RtsUiIcon.SymbolHelipad,
+        var id when id == BuildingIds.FieldHelipad => RtsUiIcon.SymbolFieldHelipad,
         _ => BuildingDefinitions.TryGet(building, out BuildingDefinition? definition) ? Purpose(definition) : RtsUiIcon.SymbolUnidentified
     };
 
@@ -135,9 +139,9 @@ internal static class MapSymbolCatalog
         RtsUiIcon.SymbolCommand or RtsUiIcon.SymbolRadar => RtsUiIcon.BuildingCommand,
         RtsUiIcon.SymbolExtraction => RtsUiIcon.BuildingExtraction,
         RtsUiIcon.SymbolSmelter or RtsUiIcon.SymbolRefinery or RtsUiIcon.SymbolElectronics or RtsUiIcon.SymbolAmmunition => RtsUiIcon.BuildingProcessing,
-        RtsUiIcon.SymbolVehicleProduction or RtsUiIcon.SymbolInfantryProduction => RtsUiIcon.BuildingFactory,
+        RtsUiIcon.SymbolVehicleProduction or RtsUiIcon.SymbolInfantryProduction or RtsUiIcon.SymbolHelipad => RtsUiIcon.BuildingFactory,
         RtsUiIcon.SymbolStorage => RtsUiIcon.BuildingStorage,
-        RtsUiIcon.SymbolSupplyDepot or RtsUiIcon.SymbolLogisticsHub or RtsUiIcon.SymbolAidStation => RtsUiIcon.BuildingSupply,
+        RtsUiIcon.SymbolSupplyDepot or RtsUiIcon.SymbolLogisticsHub or RtsUiIcon.SymbolAidStation or RtsUiIcon.SymbolFieldHelipad => RtsUiIcon.BuildingSupply,
         RtsUiIcon.SymbolPower => RtsUiIcon.BuildingPower,
         RtsUiIcon.SymbolFortification or RtsUiIcon.SymbolBarbedWire or RtsUiIcon.SymbolTankTraps or RtsUiIcon.SymbolMinefield or RtsUiIcon.SymbolBunker => RtsUiIcon.CommandHold,
         _ => symbol

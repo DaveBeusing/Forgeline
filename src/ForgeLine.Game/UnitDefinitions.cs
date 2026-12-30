@@ -67,9 +67,11 @@ public enum UnitProductionCapability : byte
     Infantry = 1 << 0,
     Vehicle = 1 << 1,
     Logistics = 1 << 2,
+    /// <summary>Helicopters. They start from the deck of the building.</summary>
+    Air = 1 << 3,
     /// <summary>No building makes it. Another unit starts it in the field.</summary>
     Field = 1 << 7,
-    All = Infantry | Vehicle | Logistics
+    All = Infantry | Vehicle | Logistics | Air
 }
 
 public readonly record struct UnitResourceCost
@@ -303,6 +305,10 @@ public sealed record UnitDefinition
 
     public bool IsCargoTransport => CargoCapacity > 0.0;
 
+    /// <summary>Hovers, burns fuel and needs a pad to fill up.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsHelicopter => Flight is { Hovers: true } && Link is null;
+
     public bool HasDirectWeapon => WeaponId.IsSpecified;
 
     public bool HasArtilleryWeapon => ArtilleryWeaponId.IsSpecified;
@@ -332,6 +338,9 @@ public sealed record UnitDefinition
             throw new InvalidOperationException(
                 $"Unit '{Key}' must have a link and hover if, and only if, another unit starts it.");
         }
+
+        if (Roles.Has(UnitRole.Helicopter) != IsHelicopter || RequiredProductionCapability == UnitProductionCapability.Air && !IsHelicopter)
+            throw new InvalidOperationException($"Unit '{Key}' must hover without a link if, and only if, it is a helicopter.");
 
         if (RequiredProductionCapability == UnitProductionCapability.None ||
             (RequiredProductionCapability & ~(UnitProductionCapability.All | UnitProductionCapability.Field)) != 0 ||
