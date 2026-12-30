@@ -67,7 +67,7 @@ internal static class ParticleDepthOrdering
         depth -= .5f * particle.Shape.Y * age * age * view.M23;
         if (particle.Shape.Z < 1.5f || particle.Shape.Z == (float)ParticleVisualKind.SmokeScreen)
         {
-            Vector2 wind = Vector2.Normalize(new(3.2f, 1.4f)) * MathF.Min(age, 3) * .1f;
+            Vector2 wind = new Vector2(WindField.Direction.X, WindField.Direction.Z) * MathF.Min(age, 3) * .1f;
             depth -= wind.X * view.M13 + wind.Y * view.M33;
         }
         return float.IsFinite(depth) ? depth : float.NegativeInfinity;
