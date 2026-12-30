@@ -88,6 +88,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         var formationTargets = new List<EntityId>(_targets.Length);
         var formationTargetSet = new HashSet<EntityId>();
         var individualTargets = new List<EntityId>();
+        var flyingTargets = new List<EntityId>();
 
         // Whoever finds no place, and vehicles that nobody needs, keep their orders.
         HashSet<EntityId>? selfGuided = Shape is { Transport: TransportOrder.Board } board
@@ -155,11 +156,20 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
                     formationTargets.Add(entity);
                 }
             }
+            else if (context.Entities.HasComponent<AirMovement>(entity) && context.Entities.HasComponent<WorldTransform>(entity))
+            {
+                if (formationTargetSet.Add(entity))
+                {
+                    flyingTargets.Add(entity);
+                }
+            }
             else
             {
                 individualTargets.Add(entity);
             }
         }
+
+        SetFlightOrders(context, flyingTargets);
 
         // The order may shorten a reverse move, so both paths below use the resolved destination.
         Vector3 destination = ApplyShape(context, formationTargets, out float? facing, out bool reversing);
@@ -243,6 +253,39 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         reversing = true;
         facing ??= MoveShape.Heading(front);
         return ReverseMovement.Limit(origin / backing, WorldTarget);
+    }
+
+    // Flying units need no route. Each one gets its place in the formation, and all keep the speed of the slowest.
+    private void SetFlightOrders(SimulationContext context, List<EntityId> units)
+    {
+        if (units.Count == 0) return;
+        if (units.Count == 1)
+        {
+            SetIndividualOrder(context, units[0], WorldTarget);
+            return;
+        }
+
+        var positions = new Vector3[units.Count];
+        Vector3 center = Vector3.Zero;
+        float separation = 0.0f;
+        float pace = float.PositiveInfinity;
+        for (int index = 0; index < positions.Length; index++)
+        {
+            AirMovement movement = context.Entities.GetComponent<AirMovement>(units[index]);
+            positions[index] = context.Entities.GetComponent<WorldTransform>(units[index]).Position;
+            center += positions[index] / positions.Length;
+            separation = MathF.Max(separation, movement.SeparationMeters);
+            pace = MathF.Min(pace, movement.MaximumSpeed);
+        }
+
+        float heading = Shape?.HeadingRadians ?? MoveShape.Heading(WorldTarget - center);
+        Vector3[] places = FormationLayout.Places(positions, Formation, separation * 0.5f, separation * 0.5f,
+            WorldTarget, heading, Shape?.WidthMeters ?? 0.0f);
+        for (int index = 0; index < places.Length; index++)
+        {
+            SetIndividualOrder(context, units[index], places[index]);
+            context.Entities.AddComponent(units[index], new FlightPace(pace));
+        }
     }
 
     internal static EntityId CreateMovementGroup(

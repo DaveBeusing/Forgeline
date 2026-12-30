@@ -44,7 +44,7 @@ public static class AuthoredGroundDetail
         };
         var generator = new EnvironmentScatterGenerator(recipe, Profile,
             new GroundMaterials(ground, profile), new ScatterClearanceIndex(Clearance(map, profile.Water is not null)));
-        return new(Chunks(), map.Settlement, keepSettlementTrees: true, ground) { FadeStartMeters = FadeStartMeters, FadeEndMeters = FadeEndMeters };
+        return new(Chunks(), map.Settlement, keepSettlementTrees: true, ground) { FadeStartMeters = FadeStartMeters, FadeEndMeters = FadeEndMeters, Autumn = profile.Biome.AutumnFoliage };
 
         IEnumerable<EnvironmentScatterChunk> Chunks()
         {
@@ -66,9 +66,9 @@ public static class AuthoredGroundDetail
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(terrain);
         MapWater? water = MapWater.Create(map, terrain);
-        var profile = TerrainPresentationProfile.CreateCentralDivide(assets);
+        var profile = TerrainPresentationProfile.CreateCentralDivide(assets).WithBiome(BiomeLook.For(map.TerrainVisual.BiomeProfileId));
         if (map.TerrainVisual.ProfileId != CentralDivideProfileId)
-            return new TerrainPresentationProfile(profile.Materials, TerrainInfrastructureMask.ForAuthoredMap(map)).WithFields(map.Settlement).WithWater(water);
+            return profile.WithOnlyRegions(TerrainInfrastructureMask.ForAuthoredMap(map)).WithFields(map.Settlement).WithWater(water);
         return profile.WithRegions(TerrainInfrastructureMask.SettledGround(map.Settlement))
             .WithRegionsBelow([.. TerrainInfrastructureMask.BaseGround(map), .. TerrainInfrastructureMask.CrossingGround(map)])
             .WithFields(map.Settlement).WithWater(water);

@@ -25,6 +25,9 @@ public sealed record GeneratedMapRecipe
     /// <summary>Villages, towns and fields. Null leaves them out and is not written, so older packages keep their identity.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? SettlementProfileId { get; init; }
+    /// <summary>The climate, which only changes the picture. Null is the temperate one and is not written.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? BiomeProfileId { get; init; }
     public int ScatterDensityPermille { get; init; } = 650;
     public int MaximumScatterInstances { get; init; } = 1_000_000;
 
@@ -60,7 +63,8 @@ public sealed record GeneratedMapRecipe
             grid.RulesProfileId != ProceduralStrategicLayoutGenerator.RulesProfile ||
             TacticalProfileId != "tactical.site-cover.v1" || !EnvironmentScatterProfile.IsKnown(ScatterProfileId) ||
             MaterialProfileId != "terrain.biome.v1" ||
-            SettlementProfileId is not null && !SettlementGenerator.IsProfile(SettlementProfileId))
+            SettlementProfileId is not null && !SettlementGenerator.IsProfile(SettlementProfileId) ||
+            !BiomeProfiles.IsValidChoice(BiomeProfileId))
             throw new InvalidDataException("Unsupported generated map size or profile; geography version 1 requires 8..16 and version 2 requires 17..32 zero-origin chunks per axis.");
         _ = EnvironmentScatterProfile.ForMap(ScatterProfileId, ScatterDensityPermille, MaximumScatterInstances);
     }

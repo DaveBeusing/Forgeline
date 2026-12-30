@@ -110,6 +110,7 @@ internal static class MoveShapeState
     {
         TacticalCommandUtilities.RemoveIfPresent<ArrivalFacing>(context, entity);
         TacticalCommandUtilities.RemoveIfPresent<FormationPlace>(context, entity);
+        TacticalCommandUtilities.RemoveIfPresent<FlightPace>(context, entity);
         EndReverse(context, entity);
     }
 

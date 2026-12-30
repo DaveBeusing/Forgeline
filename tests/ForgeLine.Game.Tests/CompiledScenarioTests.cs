@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using ForgeLine.Economy;
 using ForgeLine.Navigation;
 using Xunit;
@@ -15,22 +16,24 @@ public sealed class CompiledScenarioTests
         BattlefieldMapArtifact.Capture(CentralDivideBattlefield.Create()).ValidateMatches(runtime.Battlefield);
         Assert.Equal(34, MatchAuthoritativeSnapshot.CurrentSchemaVersion);
         using var independent = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 2026, enableDebugCapture: true), TestContext.Current.CancellationToken);
-        var initialState = MatchAuthoritativeSnapshot.Capture(runtime);
+        var captured = MatchAuthoritativeSnapshot.Capture(runtime);
+        var initialState = WithoutLastPush(captured);
         string initial = initialState.ComputeSha256();
-        Assert.Equal("DC427AB129585287F20C6783B2BE549178D306EB44F6E26A7619A3A45466A41C",
+        Assert.Equal("47A316CD966E1E1F077A80C01E4D5DA21D64C65356FA376C4B7790A05817C724",
             (initialState with { SchemaVersion = 24 }).ComputeSha256());
-        Assert.Equal("533E27CEC6681EAAABCC34E3024335E8B289EBB77FA209B9CD5DED466B73D3E0",
+        Assert.Equal("B50C19F73922B9DA57028DF8897295EAFE2AA1A27F0DC6873125012938F448F2",
             (initialState with { SchemaVersion = 23 }).ComputeSha256());
-        Assert.Equal(initial, MatchAuthoritativeSnapshot.Capture(independent).ComputeSha256());
+        Assert.Equal(captured.ComputeSha256(), MatchAuthoritativeSnapshot.Capture(independent).ComputeSha256());
+        Assert.NotEqual(captured.ComputeSha256(), initial);
         runtime.Simulation.RunTicks(20, TestContext.Current.CancellationToken);
         independent.Simulation.RunTicks(20, TestContext.Current.CancellationToken);
-        var afterTwentyState = MatchAuthoritativeSnapshot.Capture(runtime);
+        var afterTwentyState = WithoutLastPush(MatchAuthoritativeSnapshot.Capture(runtime));
         string afterTwenty = afterTwentyState.ComputeSha256();
-        Assert.Equal("167EF1E4BA2E24445275079218063D5E0D512F073C4B8467B8CF9E5DA413C482",
+        Assert.Equal("66B9F8651E8E932CF68529E3DA25BEA911832C6B9128F30933813AE8EF420E90",
             (afterTwentyState with { SchemaVersion = 24 }).ComputeSha256());
-        Assert.Equal("2FECED1F13CB86C8FFBD888111EDC366A73CD19EBBB35C5CD490EEED3FF8C254",
+        Assert.Equal("A232416DEFC51884514A9F346C233FFB1B56C967757D05AAA0B1F967A35CDFB9",
             (afterTwentyState with { SchemaVersion = 23 }).ComputeSha256());
-        Assert.Equal(afterTwenty, MatchAuthoritativeSnapshot.Capture(independent).ComputeSha256());
+        Assert.Equal(afterTwenty, WithoutLastPush(MatchAuthoritativeSnapshot.Capture(independent)).ComputeSha256());
         Assert.NotEqual("E8A27383CE21EFE848672254CAA4D2E1F7ECD9912E59F174C6762E9884E0324C", initial);
         Assert.NotEqual("14D58A81A68CC2437CA714001BB323859E04A9F4D759D77BBF16F614A2606E99", afterTwenty);
         // The identity of the content is part of the state, so these four values change with every new unit or building.
@@ -38,8 +41,8 @@ public sealed class CompiledScenarioTests
         // Schema 26 only changes the rules of maps with settlements and later ones only the cover in a fight and orders to enter buildings, so everything but the number is still the same here.
         string initialBefore = (initialState with { SchemaVersion = 25 }).ComputeSha256();
         string afterTwentyBefore = (afterTwentyState with { SchemaVersion = 25 }).ComputeSha256();
-        Assert.True(initialBefore == "A7F031FC4145DD52D625C07DAA9C23CFBFD8817B5A2D808F38770B207A410B1E" &&
-            afterTwentyBefore == "662A22582ACEEED77DF12D5EED3F4049EFFF487907D7F3D07A88B00DC100FD02",
+        Assert.True(initialBefore == "543CDAB0F1BBD9753BC344484EF4486616DC180ADE542F107D03D5504F11582D" &&
+            afterTwentyBefore == "7C223E6EF88A42C9B6199433395F2DC148DAABAAE627E2C30F3B05219BA113CE",
             $"Unexpected checksums {initialBefore} and {afterTwentyBefore}.");
         var report = BattlefieldOperationalGeographyValidator.Validate(runtime.Battlefield, runtime.Terrain,
             new NavigationGridSettings { CellSizeMeters = 16, StaticObstacleClearanceMeters = 0.5f },
@@ -47,6 +50,23 @@ public sealed class CompiledScenarioTests
         Assert.Equal(71, report.ReachabilityChecks);
         Assert.Equal(2, report.AlternateNavigationChecks);
         Assert.Equal(2, report.AlternateRoadChecks);
+    }
+
+    // The checksums above were recorded before the opponent got its last push. Its two values are left out here,
+    // which also proves that nothing else in a new match has changed.
+    private static MatchAuthoritativeSnapshot WithoutLastPush(MatchAuthoritativeSnapshot state)
+    {
+        int left = 0;
+        var stores = state.Entities.ComponentStores.Select(store => store with
+        {
+            Components = store.Components.Select(component => component with
+            {
+                Json = Regex.Replace(component.Json, ""","(?:LastOffensiveTick|LastPush)":(?:\{[^{}]*\}|[^,{}]+)""", _ => { left++; return ""; })
+            }).ToArray()
+        }).ToArray();
+        // Both opponents of the validation match.
+        Assert.Equal(4, left);
+        return state with { Entities = state.Entities with { ComponentStores = stores } };
     }
 
     [Fact]

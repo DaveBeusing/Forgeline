@@ -1529,7 +1529,8 @@ public sealed class TacticalCombatSystem : ISimulationSystem
         EntityId entity) =>
         context.Entities.HasComponent<GroundMovement>(entity) &&
         context.Entities.HasComponent<GroundMovementState>(entity) &&
-        context.Entities.HasComponent<NavigationAgent>(entity);
+        context.Entities.HasComponent<NavigationAgent>(entity) ||
+        context.Entities.HasComponent<AirMovementState>(entity);
 
     private static void EnsureMovementTowardDestination(
         SimulationContext context,

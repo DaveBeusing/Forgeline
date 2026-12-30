@@ -407,6 +407,7 @@ public sealed class BuildingPlacementService
             EntityId entity = obstructingEntities[index];
             if (!ignoredEntity.IsValid || entity != ignoredEntity)
             {
+                if (entities.HasComponent<AirMovement>(entity)) continue;
                 if (IsDisconnectedAdapterAtPort(entities, entity, issuer, definition,
                         groundPosition, orientation, bounds))
                     continue;
