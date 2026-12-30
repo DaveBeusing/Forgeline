@@ -111,6 +111,41 @@ public sealed class ObstacleInteractionTests
         Assert.Equal(clears ? new MoveShape { Clear = mines } : null, request.Shape);
     }
 
+    [Theory]
+    [InlineData(24u, false, true)]
+    [InlineData(24u, true, false)]
+    [InlineData(2u, false, false)]
+    [InlineData(1u, false, false)]
+    public void OnlySquadsWithChargesAreOfferedAForeignWall(uint unitId, bool own, bool offered)
+    {
+        Assert.Equal((new UnitId(24), new UnitId(2), new UnitId(1)), (UnitIds.AssaultSquad, UnitIds.CombatEngineer, UnitIds.RifleSquad));
+        using MatchRuntime match = WorldHoverExtractionTests.CreateScenario();
+        EntityRegistry entities = match.Simulation.Entities;
+        Vector3 place = entities.GetComponent<WorldTransform>(match.GetBase(Blue).StartingUnits[0]).Position + new Vector3(20, 0, 0);
+        BuildingDefinition definition = match.Services.BuildingDefinitions[BuildingIds.BarrierWall];
+        EntityId wall = entities.CreateEntity();
+        Vector3 size = new(definition.Footprint.Width, definition.Footprint.Height, definition.Footprint.Depth);
+        PlayerId owner = own ? Blue : Red;
+        entities.AddComponent(wall, new WorldTransform(place + Vector3.UnitY * (size.Y / 2), Quaternion.Identity, size));
+        entities.AddComponent(wall, new SpatialPresence(size / 2, new(owner.Value, (ulong)ControllableEntityCategory.Building, SpatialMobility.Passable)));
+        entities.AddComponent(wall, new ControllableEntity(owner, ControllableEntityCategory.Building));
+        entities.AddComponent(wall, new Fortification(FortificationKind.Wall));
+        entities.AddComponent(wall, new CompletedBuilding(BuildingIds.BarrierWall, owner, default));
+
+        ObstacleSnapshot seen = ObstacleSnapshot.Capture(entities, Blue, 0, _ => true);
+        Assert.Equal(offered, seen.Pick(place, UnitRoles.HasCharges(new(unitId))) is { IsSolid: true });
+        Assert.Empty(ObstacleSnapshot.Capture(entities, Blue, 0, entity => entity != wall).Obstacles);
+    }
+
+    [Fact]
+    public void AThrownGrenadeIsQuietAndBurstsLikeAShell()
+    {
+        WeaponId grenade = DirectorateContent.WeaponIds.HandGrenade;
+        Assert.True(VfxPresentationCatalog.IsThrown(grenade));
+        Assert.Equal((VfxEffectKind.ImpactExplosive, VfxEffectKind.ExplosionSmall), (VfxPresentationCatalog.ResolveImpact(grenade, null), VfxPresentationCatalog.ResolveImpactExplosion(grenade)));
+        Assert.Equal(VfxEffectKind.MuzzleInfantry, VfxPresentationCatalog.ResolveMuzzle(DirectorateContent.WeaponIds.SubmachineGun));
+    }
+
     [Fact]
     public void TheTextsExistInBothLanguages()
     {
@@ -120,8 +155,12 @@ public sealed class ObstacleInteractionTests
             var mines = new ObstacleView(default, default, false, true, 3);
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
             Assert.Equal(("CLEAR MINES", "CLEARING 50 %", "CUT WIRE"), (ObstacleText.Offer(mines), ObstacleText.Work(new(default, default, 1, .5f)), ObstacleText.Offer(mines with { IsMinefield = false })));
+            var wall = new ObstacleView(default, default, false, false, 0, true);
+            Assert.Equal(("SET CHARGE", "SET CHARGE", "SETTING CHARGE 50 %"), (ObstacleText.Offer(wall), ObstacleText.Offer(mines, true), ObstacleText.Work(new(default, default, 1, .5f, true))));
+            Assert.StartsWith("ONLY A CHARGE", ObstacleText.Remaining(wall), StringComparison.Ordinal);
             Assert.StartsWith("MINES 3/4", ObstacleText.Remaining(mines), StringComparison.Ordinal);
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-DE");
+            Assert.Equal(("SPRENGLADUNG LEGEN", "GEHT MIT DER LADUNG VOR"), (ObstacleText.Offer(wall), ObstacleText.Work(new(default, default, 1, -1, true))));
             Assert.Equal(("MINEN RAEUMEN", "GEHT ZUM RAEUMEN", "DRAHT SCHNEIDEN"), (ObstacleText.Offer(mines), ObstacleText.Work(new(default, default, 1, -1)), ObstacleText.Offer(mines with { IsMinefield = false })));
         }
         finally { CultureInfo.CurrentUICulture = before; }

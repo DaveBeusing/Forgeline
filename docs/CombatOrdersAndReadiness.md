@@ -29,6 +29,7 @@
   - [Mortar Team](#mortar-team)
   - [Recon Team](#recon-team)
   - [Marksman Team](#marksman-team)
+  - [Assault Squad](#assault-squad)
   - [Infantry Fighting Vehicle](#infantry-fighting-vehicle)
   - [Patrol Vehicle](#patrol-vehicle)
   - [Smoke](#smoke)
@@ -571,6 +572,27 @@ In 50 battles with fixed seeds, one team in cover stopped a machine gun team tha
 
 The order of the targets is data of the weapon (`WeaponDefinition.PreferredTargets`), and so is the distance at which a shot is heard (`HeardMeters`). Other units can use both. The computer opponents do not build the team yet.
 
+### Assault Squad
+
+Four soldiers in heavy armour take what riflemen only hold: houses, trenches and fortified lines. The Barracks train them after Mechanized Systems for 42 Steel, 9 Electronics, 5 Fuel and 48 Ammunition, which is 1.6 times the raw materials of a rifle squad.
+
+![An assault squad with its charges in front of a field defence](evidence/assault-squad/charge.jpg)
+
+| | Value |
+| --- | --- |
+| Health | 130 |
+| Speed | 7.5 m/s, a little faster than riflemen |
+| Weapon | Submachine guns, 90 m |
+| Hand grenades | 10 to 30 m, 40 damage within 5 m, one every 10 seconds, 4 ammunition |
+| Charge | 5 seconds of work, 900 damage to a solid obstacle, 10 ammunition |
+
+- **Inside a house** the squad counts 1.75 times as strong as riflemen with the same health, and its grenades cost the defenders 30 health instead of 10. At equal cost it wins at least two of three assaults on ready riflemen. Riflemen win less than half of theirs. [Storming a building](#storming-a-building) explains the fight, and the badge with the odds knows the squad.
+- **Grenades** fly on their own at identified enemy infantry in cover, for example in a trench or behind a wall. Cover does not protect against them. Nobody throws where an own squad stands or could run to in time, nor with a [fire policy](#fire-policy) other than fire at will.
+- **Charges:** right-click an enemy wall, tank trap, weapon position, bunker, wire or minefield. The squad walks there, sets the charge and opens the obstacle at once. One order is one charge. A strong bunker may need a second one. Every other order ends the work. An engineer takes longer for wire and mines, needs no ammunition and goes on with the next segment.
+- **Weakness:** open ground. Riflemen of the same cost who see it coming from 150 m win. Use smoke, vehicles or the cover of houses to get close.
+
+`UnitDefinition.Assault` (`AssaultKit`) holds the grenade, the skill inside and the charge, so other units can get them too. `ArtilleryWeaponDefinition.ReachesBehindCover` is what makes a grenade ignore cover. `AssaultSquadTests` plays the fights. The computer opponents do not build the squad yet.
+
 ### Patrol Vehicle
 
 An open car with a machine gun on its roof brings one squad anywhere fast. The Vehicle Factory builds it without research for 50 Steel, 16 Electronics, 42 Fuel and 28 Ammunition, which is 70% of the price of a scout vehicle.
@@ -707,7 +729,7 @@ figure of the picture. In the simulation the squad stays one unit and only its h
 
 ### Clearing Obstacles
 
-Combat Engineers remove [barbed wire and mines](BuildingPlacementAndConstruction.md#wire-tank-traps-and-mines) of an enemy with a right click.
+Combat Engineers remove [barbed wire and mines](BuildingPlacementAndConstruction.md#wire-tank-traps-and-mines) of an enemy with a right click. An [assault squad](#assault-squad) blows up one of them, or a wall, tank trap, weapon position or bunker.
 
 ### Experience and Ranks
 

@@ -2658,6 +2658,31 @@
       "sha256": "d9396d8b1fbc1643aaa3634ed5c485012e5b92f8fd24b09047d95065edad49ae"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p16",
+      "source": "artwork/unit_role/assault_squad_16.png",
+      "sha256": "5d9ff580107f982b07d6d12653cf2dcf796db2915de64f23793eb812bedc9311"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p24",
+      "source": "artwork/unit_role/assault_squad_24.png",
+      "sha256": "fc25f7466b98bf9f0017e9c2122c155225ff1d5c692fa1790a352038b9fa5f06"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p32",
+      "source": "artwork/unit_role/assault_squad_32.png",
+      "sha256": "0f5b71a2a514f4893159e64fae7019334fb57e0460bcb6126dd29532d4b2a016"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p48",
+      "source": "artwork/unit_role/assault_squad_48.png",
+      "sha256": "a6636a5048d3b01e1e7a243ce06fa63c858441c1ad4e3021e62e6f0dbc925a74"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p64",
+      "source": "artwork/unit_role/assault_squad_64.png",
+      "sha256": "0df4aca4f128f0ccbfa264f3a5de8be89498db91afa65347dbaa5ea1fa73d07a"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.infantry.p16",
       "source": "artwork/unit_role/infantry_16.png",
       "sha256": "17f73fa15574935df0b61e669d035d407886f97c015dbce2d62dea5df1e7d3aa"

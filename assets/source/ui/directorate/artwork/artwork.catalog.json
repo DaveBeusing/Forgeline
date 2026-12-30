@@ -19222,6 +19222,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p16",
+      "logicalRole": "unit_role.assault_squad",
+      "file": "unit_role/assault_squad_16.png",
+      "editableSource": "unit_role/assault_squad.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "5d9ff580107f982b07d6d12653cf2dcf796db2915de64f23793eb812bedc9311",
+      "editableSha256": "44fbc4d9d733b76baefd72a841a8ef8423d4d2fd2f22284edb68f3684c6ef1be",
+      "visibleBounds": [
+        1,
+        1,
+        15,
+        14
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p24",
+      "logicalRole": "unit_role.assault_squad",
+      "file": "unit_role/assault_squad_24.png",
+      "editableSource": "unit_role/assault_squad.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "fc25f7466b98bf9f0017e9c2122c155225ff1d5c692fa1790a352038b9fa5f06",
+      "editableSha256": "44fbc4d9d733b76baefd72a841a8ef8423d4d2fd2f22284edb68f3684c6ef1be",
+      "visibleBounds": [
+        2,
+        2,
+        23,
+        21
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p32",
+      "logicalRole": "unit_role.assault_squad",
+      "file": "unit_role/assault_squad_32.png",
+      "editableSource": "unit_role/assault_squad.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "0f5b71a2a514f4893159e64fae7019334fb57e0460bcb6126dd29532d4b2a016",
+      "editableSha256": "44fbc4d9d733b76baefd72a841a8ef8423d4d2fd2f22284edb68f3684c6ef1be",
+      "visibleBounds": [
+        1,
+        2,
+        31,
+        30
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p48",
+      "logicalRole": "unit_role.assault_squad",
+      "file": "unit_role/assault_squad_48.png",
+      "editableSource": "unit_role/assault_squad.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "a6636a5048d3b01e1e7a243ce06fa63c858441c1ad4e3021e62e6f0dbc925a74",
+      "editableSha256": "44fbc4d9d733b76baefd72a841a8ef8423d4d2fd2f22284edb68f3684c6ef1be",
+      "visibleBounds": [
+        5,
+        2,
+        47,
+        42
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p64",
+      "logicalRole": "unit_role.assault_squad",
+      "file": "unit_role/assault_squad_64.png",
+      "editableSource": "unit_role/assault_squad.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "0df4aca4f128f0ccbfa264f3a5de8be89498db91afa65347dbaa5ea1fa73d07a",
+      "editableSha256": "44fbc4d9d733b76baefd72a841a8ef8423d4d2fd2f22284edb68f3684c6ef1be",
+      "visibleBounds": [
+        6,
+        5,
+        63,
+        56
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.infantry.p16",
       "logicalRole": "unit_role.infantry",
       "file": "unit_role/infantry_16.png",
@@ -32032,6 +32217,13 @@
       "member": "UnitPatrol",
       "role": "unit_role.patrol_vehicle",
       "legacyAssetId": "ui.icon.unit_role.patrol_vehicle",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
+      "member": "Icon",
+      "role": "unit_role.assault_squad",
+      "legacyAssetId": "ui.icon.unit_role.assault_squad",
       "availability": "runtime_required"
     },
     {
