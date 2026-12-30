@@ -251,6 +251,9 @@
       "{ /* implementation */ }"
     ],
     "Terrain.ps.hlsl": [
+      "// The ground has its own materials for snow.",
+      "#define GROUND_SURFACE 1",
+      "",
       "struct PixelInput",
       "{",
       "    float4 Position : SV_Position;",
