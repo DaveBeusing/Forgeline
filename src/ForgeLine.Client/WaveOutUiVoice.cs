@@ -6,7 +6,7 @@ namespace ForgeLine.Client;
 /// <summary>One audio-owner-thread-owned, nonlooping voice. The studio stream is independent.</summary>
 internal sealed class WaveOutUiVoice : IUiAudioOutput
 {
-    private readonly UiPcmClip?[] _clips = new UiPcmClip?[5];
+    private readonly UiPcmClip?[] _clips = new UiPcmClip?[(int)UiAudioCue.TargetAcquired + 1];
     private readonly byte[] _scaled = new byte[UiPcmClip.MaximumBytes];
     private readonly string? _assetRoot;
     private readonly IWaveOutApi _api;
@@ -28,7 +28,7 @@ internal sealed class WaveOutUiVoice : IUiAudioOutput
     {
         if (_attempted || _disposed) return;
         _attempted = true;
-        string[] names = ["navigation", "intent", "accepted", "rejected"];
+        string[] names = ["navigation", "intent", "accepted", "rejected", "acquired"];
         string root = _assetRoot ?? Path.Combine(AppContext.BaseDirectory, "assets", "runtime", "audio", "ui");
         for (int i = 0; i < names.Length; i++)
         {
@@ -49,7 +49,7 @@ internal sealed class WaveOutUiVoice : IUiAudioOutput
 
     public bool TryPlay(UiAudioCue cue, float volume)
     {
-        if (_disposed || _failed || cue is <= UiAudioCue.None or > UiAudioCue.Rejected ||
+        if (_disposed || _failed || cue is <= UiAudioCue.None or > UiAudioCue.TargetAcquired ||
             !float.IsFinite(volume) || volume is <= 0 or > 1) return false;
         PrepareClips();
         if (_clips[(int)cue] is not { } clip) return false;

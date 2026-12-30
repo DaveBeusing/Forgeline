@@ -108,9 +108,9 @@ internal static class UiReferenceStates
 
     internal static float OnboardingCollapse(UiReferenceScenario state) => state switch
     {
-        UiReferenceScenario.OnboardingClosing25 or UiReferenceScenario.OnboardingOpening75 => UiMotionTimeline.SmoothStep(TimeSpan.FromMilliseconds(55), OnboardingPresentation.Duration),
+        UiReferenceScenario.OnboardingClosing25 or UiReferenceScenario.OnboardingOpening75 => UiMotionTimeline.SmoothStep(OnboardingPresentation.Duration * .25, OnboardingPresentation.Duration),
         UiReferenceScenario.OnboardingClosing50 or UiReferenceScenario.OnboardingOpening50 => .5f,
-        UiReferenceScenario.OnboardingClosing75 or UiReferenceScenario.OnboardingOpening25 => UiMotionTimeline.SmoothStep(TimeSpan.FromMilliseconds(165), OnboardingPresentation.Duration),
+        UiReferenceScenario.OnboardingClosing75 or UiReferenceScenario.OnboardingOpening25 => UiMotionTimeline.SmoothStep(OnboardingPresentation.Duration * .75, OnboardingPresentation.Duration),
         UiReferenceScenario.OnboardingCollapsed => 1,
         _ => 0
     };

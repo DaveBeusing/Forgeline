@@ -1,6 +1,6 @@
 namespace ForgeLine.Audio;
 
-public enum UiAudioCue : byte { None, Navigation, Intent, Accepted, Rejected }
+public enum UiAudioCue : byte { None, Navigation, Intent, Accepted, Rejected, TargetAcquired }
 
 /// <summary>Optional single-voice output. Busy/unavailable devices return false; queueing belongs to the owner.</summary>
 public interface IUiAudioOutput : IDisposable

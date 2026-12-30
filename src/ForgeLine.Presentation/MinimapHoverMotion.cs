@@ -15,7 +15,7 @@ internal enum MinimapHoverPhase : byte
 internal sealed class MinimapHoverMotion
 {
     internal const float DesiredScale = 1.50f;
-    internal static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(180);
+    internal static readonly TimeSpan Duration = UiMotionTimeline.Longest;
     private static readonly TimeSpan ClockStall = TimeSpan.FromMilliseconds(250);
 
     private HudRect _base;

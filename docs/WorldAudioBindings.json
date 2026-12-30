@@ -371,7 +371,7 @@
       "bus": "alerts",
       "bound": true,
       "unavailableReason": "",
-      "source": "Rising authoritative CommandCoreDamaged condition, not a fabricated per-hit alarm."
+      "source": "Owned coherent CommandCoreUnderAttack or CommandCoreDamaged edge."
     },
     {
       "clipAssetId": "audio.alerts.research_complete",
@@ -393,9 +393,9 @@
       "clipAssetId": "audio.alerts.invalid_order",
       "loop": false,
       "bus": "alerts",
-      "bound": true,
-      "unavailableReason": "",
-      "source": "Latest distinct coherent rejected/partial command feedback; future feedback is ignored."
+      "bound": false,
+      "unavailableReason": "A refused order is played by the interface cue.",
+      "source": "None; UiAudioCue.Rejected covers it."
     },
     {
       "clipAssetId": "audio.ambience.wind_loop",
@@ -460,6 +460,14 @@
       "bound": true,
       "unavailableReason": "",
       "source": "Complete owned loop set; every visible drone, in flight and while it hovers."
+    },
+    {
+      "clipAssetId": "audio.alerts.warning",
+      "loop": false,
+      "bus": "alerts",
+      "bound": true,
+      "unavailableReason": "",
+      "source": "Owned coherent ProductionBlocked, CargoFleetShortage, SectorEndangered or AirAttack edge."
     }
   ]
 }

@@ -114,7 +114,9 @@ public sealed class GroupActionRingTests
             Click(controller,input,snapshot,selection,control%4);
             var result=controller.TakeGroupResult();
             Assert.True(result.Captured);
-            Assert.Equal(control<8,result.SelectionChanged);
+            // No helicopter and no aircraft is selected, so these two filters leave the selection as it is.
+            Assert.Equal(control<6,result.SelectionChanged);
+            if(control<6) Assert.Equal((UnitGroup)control,(UnitGroup)SelectedCombatGroup.TypeIndex(Kinds[control]));
             Assert.Equal(control==10,result.CycleFormation);
             Assert.Equal(control==11,result.FocusSelection);
             Assert.Equal(control is 8 or 9,result.FocusMember.IsValid);
@@ -333,6 +335,8 @@ public sealed class GroupActionRingTests
         controller.Update(input,snapshot,1920,1080,currentSelection:selection);
         return (controller,input,snapshot,selection,world);
     }
+    /// <summary>One unit of each group in the order of the groups, then one more squad and one that nobody knows.</summary>
+    private static readonly UnitId[] Kinds=[UnitIds.RifleSquad,UnitIds.ScoutVehicle,UnitIds.MainBattleTank,UnitIds.SupplyTruck,UnitIds.FlakTank,UnitIds.ReconDrone,UnitIds.CombatEngineer,new(99)];
     private static PlayerActionPanelView View(PlayerActionPanelController c,PresentationSnapshot s)=>c.CreateView(1920,1080,s.PlayerActions);
     private static void Present(PlayerActionPanelController c,PresentationSnapshot s)=>c.AdoptPresentedRing(View(c,s).Ring with{Geometry=Geometry,Resolved=true,GroupFactsCurrent=true});
     private static void Mouse(InputState i,PlatformInputEventKind kind,int slot){var p=Geometry.LabelCenter(slot);i.Apply(PlatformInputEvent.MouseButtonChanged(kind,PlatformMouseButton.Left,(int)p.X,(int)p.Y));}
@@ -350,7 +354,7 @@ public sealed class GroupActionRingTests
         var tactical=new PlayerTacticalActionReadModel(entities,count,count/2+count%2,0,0,0,false,false,default,default,hasTarget ? [new(new EntityId(9999,1),default,new Vector3(10,0,10),IntelligenceState.Identified,new(tick),1)] : [],[]);
         var actions=new PlayerActionSnapshot(new(session),new(tick),[],0,null,null,tactical:tactical);
         var members=entities.Select((e,i)=>new CombatGroupMemberReadModel(e,ControllableEntityCategory.Unit,true,.2,true,BattlefieldSupplyStatus.Critical,.2,.3,
-            false,0,0,false,default,false,default,false,default,new UnitId(i%8==7?99u:(uint)(i%8+1)),i%2==0)).ToArray();
+            false,0,0,false,default,false,default,false,default,Kinds[i%8],i%2==0)).ToArray();
         return new(new(tick),TimeSpan.FromMilliseconds(50),count,instances,sessionId:new(session),
             playerExperience:default(PlayerExperienceSnapshot) with{Player=new(1),Tick=new(tick),Selection=PlayerSelectionSummary.Empty with{Count=count,Kind=PlayerSelectionKind.Mixed}},
             playerActions:actions,combatGroups:new(new(tick),members,new(session)));
