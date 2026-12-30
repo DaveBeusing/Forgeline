@@ -11,7 +11,7 @@ public readonly record struct AssetStreamingSettings(long BudgetBytes)
 {
     /// <summary>
     /// The least that a quality level gets. A coarse level of everything always stays, so that nothing is ever missing.
-    /// It needs about 135 MB for the content of today, even if the budget is smaller.
+    /// It needs about 160 MB for the content of today, even if the budget is smaller.
     /// </summary>
     public const long SmallestBudget = 128L * 1024 * 1024;
     private const long Megabyte = 1024 * 1024;
