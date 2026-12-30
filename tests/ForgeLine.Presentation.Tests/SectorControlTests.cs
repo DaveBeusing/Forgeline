@@ -326,8 +326,8 @@ public sealed class SectorControlTests
         for (ulong tick = 40; tick <= 200; tick += 20) { course.See(1, new(300, 0, 512)); sectors = course.At(tick); }
         Assert.Equal("WEST / OURS / CONTESTED", sectors[0].Caption);
 
-        Assert.Equal("POINTS 120 : 90 / 500", FrontLineScore.Create(course.FrontLine, own)!.Value.Text);
-        Assert.Equal("POINTS 90 : 120 / 500", FrontLineScore.Create(course.FrontLine, enemy)!.Value.Text);
+        Assert.Equal("Points 120 : 90 / 500", FrontLineScore.Create(course.FrontLine, own)!.Value.Text);
+        Assert.Equal("Points 90 : 120 / 500", FrontLineScore.Create(course.FrontLine, enemy)!.Value.Text);
         Assert.Null(FrontLineScore.Create(null, own));
     }
 

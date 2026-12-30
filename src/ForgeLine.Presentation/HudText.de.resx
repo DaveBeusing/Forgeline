@@ -556,6 +556,7 @@
   <data name="READY" xml:space="preserve"><value>Bereit</value></data>
   <data name="ORDER ATTACK MOVE" xml:space="preserve"><value>Angriffsbewegung</value></data>
   <data name="View.Reduced" xml:space="preserve"><value>Reduzierte Ansicht</value></data>
+  <data name="Goal.Points" xml:space="preserve"><value>Punkte {0:N0} : {1:N0} / {2:N0}</value></data>
   <data name="Layer.Updating" xml:space="preserve"><value>wird aktualisiert</value></data>
   <data name="Layer.Sectors" xml:space="preserve"><value>Gebiete</value></data>
   <data name="Layer.Marks" xml:space="preserve"><value>Zeichen</value></data>

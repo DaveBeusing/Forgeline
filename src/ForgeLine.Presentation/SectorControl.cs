@@ -32,7 +32,7 @@ public enum SectorHolder : byte { Nobody, Own, Enemy }
 /// <summary>The points of a Front Line match from the view of one player.</summary>
 public readonly record struct FrontLineScore(int Own, int Enemy, int Goal)
 {
-    public string Text => FormattableString.Invariant($"POINTS {Own} : {Enemy} / {Goal}");
+    public string Text => HudText.Format("Goal.Points", Own, Enemy, Goal);
 
     internal static FrontLineScore? Create(FrontLineReadModel? match, PlayerId player)
     {

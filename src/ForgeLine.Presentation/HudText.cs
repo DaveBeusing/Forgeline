@@ -21,6 +21,9 @@ internal static class HudText
     /// <summary>The words for a label, or the label itself if it has none.</summary>
     internal static string Get(string label) => Current.Words.GetValueOrDefault(label, label);
 
+    /// <summary>Fills the words for a label. Numbers follow the language of the words.</summary>
+    internal static string Format(string label, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.GetCultureInfo(German ? "de-DE" : "en-US"), Get(label), values);
+
     /// <summary>
     /// Writes a label and returns the used part of the buffer. A label without words of its own is read part by part:
     /// the first part, a colon, then the others with commas. A part can start with a number, and a part with empty words is left out.
