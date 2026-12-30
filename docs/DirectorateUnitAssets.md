@@ -38,11 +38,23 @@ Simulation remains authoritative for movement, combat, health, supply, ownership
 | Anti-Tank Team | `unit.directorate.anti_tank_team` | two-person crew: gunner with a thick launch tube, loader with two missiles across the back |
 | Mortar Team | `unit.directorate.mortar_team` | three-person crew: gunner kneels behind a tube on a base plate, loader beside it with bombs across the back |
 | Field Medic | `unit.directorate.field_medic` | one soldier with a tall pack, a case in the hand and pale crosses, and a wounded soldier whom only the game shows |
+| Recon Team | `unit.directorate.recon_team` | two soldiers with soft wide hats: an observer with a ragged cape and a telescope on the carbine, a signaller with a radio and a long antenna |
+| Marksman Team | `unit.directorate.marksman_team` | two soldiers: a marksman with a ragged hood and cape and a very long rifle, a spotter with a telescope on folded legs across the back |
+| Assault Squad | `unit.directorate.assault_squad` | four soldiers with visors, thick plates and submachine guns; two carry a charge on a pole that stands out above the helmet |
+| Drone Team | `unit.directorate.drone_team` | three soldiers: a pilot with a screen before the eyes, controls at the chest and a square antenna, two carriers with two drones each on the back |
 | Scout Vehicle | `unit.directorate.scout_vehicle` | light 6×6-style reconnaissance silhouette with dominant sensor mast |
+| Patrol Vehicle | `unit.directorate.patrol_vehicle` | small open four-wheeled car with a windscreen, roll bars, benches and a machine gun with a shield on a ring above the cabin |
 | Infantry Fighting Vehicle | `unit.directorate.infantry_fighting_vehicle` | high tracked hull with a sloped bow, small turret with a thin gun and a launcher box, rear ramp with a troop compartment behind it |
 | Main Battle Tank | `unit.directorate.main_battle_tank` | wide tracked chassis, angular turret, long cannon |
+| Flak Tank | `unit.directorate.flak_tank` | tracked chassis, wide turret with a thin gun on each side, tracking radar in front and a flat search radar behind |
+| Recon Drone | `unit.directorate.recon_drone` | flat body with four arms and turning rotors, battery on top, camera under the nose, landing skids |
+| Attack Drone | `unit.directorate.attack_drone` | slim body with four short arms, battery on top, long pointed charge below the body |
+| Jamming Vehicle | `unit.directorate.jamming_vehicle` | hull of the scout vehicle with a tall cabin behind, telescopic mast with guy wires, two long antennas across each other and a drum on top |
 | Mobile Artillery | `unit.directorate.self_propelled_artillery` | tracked chassis with rear weapon mass and dominant long artillery barrel |
 | Cargo Truck | `unit.directorate.cargo_truck` | heavy logistics chassis with general cargo module |
+| Troop Truck | `unit.directorate.troop_truck` | the logistics chassis with a curved canvas cover, two rows of benches and an open rear |
+| Armoured Carrier | `unit.directorate.armoured_carrier` | long sloped hull on eight wheels with a door on each side, a rear ramp and a remote heavy machine gun |
+| Missile Carrier | `unit.directorate.missile_carrier` | low four-wheeled vehicle with a sloped cabin in front and four open missiles on a launcher that turns. Missiles that are fired are missing on the rails |
 | Supply Truck | `unit.directorate.supply_truck` | shared heavy logistics chassis with visible supply containers |
 
 Combat Engineer now resolves its dedicated editable infantry family and three
@@ -115,12 +127,24 @@ The LOD0 assets expose the anchors currently required by gameplay or near-term V
 | Anti-Tank Team | `weapon_muzzle`, at the end of the launch tube |
 | Mortar Team | `weapon_muzzle`, at the mouth of the tube |
 | Field Medic | `weapon_muzzle`, at the case |
+| Recon Team | `weapon_muzzle` |
+| Marksman Team | `weapon_muzzle` |
+| Assault Squad | `weapon_muzzle` |
+| Drone Team | `weapon_muzzle` |
 | Scout Vehicle | `weapon_muzzle`, `sensor_origin` |
+| Patrol Vehicle | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `ramp` |
 | Infantry Fighting Vehicle | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor`, `ramp` |
 | Main Battle Tank | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor` |
+| Flak Tank | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor`, `sensor_origin` |
+| Recon Drone | `sensor_origin` |
+| Attack Drone | `sensor_origin` |
+| Jamming Vehicle | `sensor_origin` |
 | Mobile Artillery | `gun_pivot`, `weapon_muzzle`, `recoil_anchor` |
 | Cargo Truck | `cargo_load` |
 | Supply Truck | `cargo_load`, `supply_transfer` |
+| Troop Truck | `ramp` |
+| Armoured Carrier | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `ramp` |
+| Missile Carrier | `turret_pivot`, `gun_pivot`, `weapon_muzzle` |
 
 The Asset Compiler stores these sockets in the runtime manifest. The weapon/VFX layer can resolve them later without introducing a second unit-asset naming scheme.
 

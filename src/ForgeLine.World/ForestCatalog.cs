@@ -1,7 +1,9 @@
 namespace ForgeLine.World;
 
-/// <summary>The clothes of the forest kit. In winter leafy trees are bare and conifers carry snow.</summary>
-public enum ForestSeason : byte { Summer, Autumn, Winter }
+/// <summary>The clothes of the forest kit. In winter leafy trees are bare and conifers carry snow.
+/// Golden is the autumn of the autumn climate, with a color for every kind of tree. Older maps keep the first one.
+/// In a dry country palms, thorn trees and thorn bushes grow in place of all other plants.</summary>
+public enum ForestSeason : byte { Summer, Autumn, Winter, Golden, Dry }
 
 public enum ForestPlant : byte { Tree = 1, Shrub = 2, DeadTree = 3, Stump = 4 }
 
@@ -17,18 +19,18 @@ public sealed record ForestModel(string Name, ForestPlant Plant, int Width, int 
 public static class ForestCatalog
 {
     public const string AssetPrefix = "mesh.world.forest.";
-    public const string SummerMaterialId = "material.world.forest.summer", AutumnMaterialId = "material.world.forest.autumn", WinterMaterialId = "material.world.winter.forest";
+    public const string SummerMaterialId = "material.world.forest.summer", AutumnMaterialId = "material.world.forest.autumn", WinterMaterialId = "material.world.winter.forest", GoldenMaterialId = "material.world.autumn.forest";
     /// <summary>The last level is a card with pictures of the plant, which has materials of its own.</summary>
     public const int CardLevel = Levels - 1;
-    public const string SummerCardMaterialId = "material.world.forest.views_summer", AutumnCardMaterialId = "material.world.forest.views_autumn", WinterCardMaterialId = "material.world.winter.forest_views";
+    public const string SummerCardMaterialId = "material.world.forest.views_summer", AutumnCardMaterialId = "material.world.forest.views_autumn", WinterCardMaterialId = "material.world.winter.forest_views", GoldenCardMaterialId = "material.world.autumn.forest_views";
 
     public static string MaterialFor(ForestSeason season, bool card) => season switch
     {
         ForestSeason.Autumn => card ? AutumnCardMaterialId : AutumnMaterialId,
+        ForestSeason.Golden => card ? GoldenCardMaterialId : GoldenMaterialId,
         ForestSeason.Winter => card ? WinterCardMaterialId : WinterMaterialId,
         _ => card ? SummerCardMaterialId : SummerMaterialId
     };
-
 
     /// <summary>Detail levels of a tree, from near to the flat distant view. Stumps have no flat view.</summary>
     public const int Levels = 4;
@@ -61,6 +63,13 @@ public static class ForestCatalog
         new("dead_b", ForestPlant.DeadTree, 9334, 8643, 290),
         new("stump_a", ForestPlant.Stump, 1825, 809, 150),
         new("stump_b", ForestPlant.Stump, 1303, 609, 150),
+        new("palm_a", ForestPlant.Tree, 7194, 11052, 260),
+        new("palm_b", ForestPlant.Tree, 6925, 8802, 259),
+        new("palm_c", ForestPlant.Tree, 8395, 13560, 262),
+        new("acacia_a", ForestPlant.Tree, 11285, 6612, 261),
+        new("acacia_b", ForestPlant.Tree, 8509, 5494, 265),
+        new("thorn_a", ForestPlant.Shrub, 4056, 2184, 353),
+        new("thorn_b", ForestPlant.Shrub, 2984, 2082, 555),
     ];
 
     private static readonly Dictionary<string, ForestModel> ByAsset = Models.ToDictionary(static m => m.AssetId, StringComparer.Ordinal);

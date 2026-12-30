@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Input;
@@ -80,6 +81,9 @@ public sealed class RtsSelectionController
 
     /// <summary>The wire or mines that a click would let the selected engineers clear.</summary>
     public ObstacleView? HoveredObstacle { get; private set; }
+
+    /// <summary>Squads with charges are selected and no engineers, so a charge opens wire and mines too.</summary>
+    public bool ObstaclesNeedCharge { get; private set; }
     /// <summary>The own field defence under the pointer and what the selected units would do there.</summary>
     public (FieldWorkPlace Place, FieldWorkKind Kind)? HoveredWork { get; private set; }
     private (StrongholdSnapshot? Snapshot, StrongholdView? View, ulong Selection) _expected;
@@ -319,7 +323,7 @@ public sealed class RtsSelectionController
                 out Vector3 worldTarget);
         PointerMovementTarget = worldTarget;
         HoveredCarrier = PointerMovementTargetValid && HasInfantry(world) ? PickCarrier(world, PointerMovementTarget) : null;
-        HoveredObstacle = PointerMovementTargetValid && HoveredCarrier is null && HasEngineer(world) ? world.CurrentSnapshot?.Obstacles.Pick(PointerMovementTarget) : null;
+        HoveredObstacle = PointerMovementTargetValid && HoveredCarrier is null ? PickObstacle(world, PointerMovementTarget) : null;
         HoveredWork = PointerMovementTargetValid && HoveredCarrier is null && HoveredObstacle is null ? PickWork(world, PointerMovementTarget) : null;
         HoveredStronghold = PointerMovementTargetValid && HoveredCarrier is null && HoveredObstacle is null && HoveredWork is null && HasInfantry(world)
             ? world.CurrentSnapshot?.Strongholds.Pick(camera, pointer, viewportWidth, viewportHeight, PointerMovementTarget) : null;
@@ -349,7 +353,7 @@ public sealed class RtsSelectionController
             _moveGestureActive = TryResolveMovementTarget(camera, terrain, _moveStart, viewportWidth, viewportHeight, out _moveStartWorld);
             _moveCurrentWorld = _moveStartWorld;
             if (_moveGestureActive && HasInfantry(world) && (_moveAboard = PickCarrier(world, _moveStartWorld)) is null &&
-                (_moveClear = HasEngineer(world) ? world.CurrentSnapshot?.Obstacles.Pick(_moveStartWorld) : null) is null &&
+                (_moveClear = PickObstacle(world, _moveStartWorld)) is null &&
                 (_moveWork = PickWork(world, _moveStartWorld)) is null)
                 _moveInto = world.CurrentSnapshot?.Strongholds.Pick(camera, _moveStart, viewportWidth, viewportHeight, _moveStartWorld);
             if (!_moveGestureActive && camera.TryScreenPointToWorldOnHorizontalPlane(_moveStart, camera.GroundHeight,
@@ -399,27 +403,33 @@ public sealed class RtsSelectionController
         foreach (EntityId entity in Selection.AsSpan())
         {
             if (!world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) || !MoveOrderPreview.IsMovable(instance)) continue;
-            bool digs = instance.UnitFeature.Unit == UnitIds.CombatEngineer;
+            bool digs = UnitRoles.Of(instance.UnitFeature.Unit).Has(UnitRole.Engineer);
             engineer |= digs;
             others |= !digs;
-            builder |= digs || instance.UnitFeature.Unit == UnitIds.RifleSquad;
+            builder |= digs || UnitRoles.Of(instance.UnitFeature.Unit).Has(UnitRole.LineInfantry);
         }
         return builder && known.Pick(ground) is { } place && place.Offer(engineer, builder, engineer && !others) is { } kind ? (place, kind) : null;
     }
 
-    private bool HasEngineer(RenderWorld world)
+    // Engineers clear wire and mines, squads with charges open every obstacle.
+    private ObstacleView? PickObstacle(RenderWorld world, Vector3 ground)
     {
+        bool engineer = false, charges = false;
         foreach (EntityId entity in Selection.AsSpan())
-            if (world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) && MoveOrderPreview.IsMovable(instance) &&
-                instance.UnitFeature.Unit == UnitIds.CombatEngineer) return true;
-        return false;
+        {
+            if (!world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) || !MoveOrderPreview.IsMovable(instance)) continue;
+            engineer |= UnitRoles.Of(instance.UnitFeature.Unit).Has(UnitRole.Engineer);
+            charges |= UnitRoles.HasCharges(instance.UnitFeature.Unit);
+        }
+        ObstaclesNeedCharge = charges && !engineer;
+        return engineer || charges ? world.CurrentSnapshot?.Obstacles.Pick(ground, charges) : null;
     }
 
     private bool HasInfantry(RenderWorld world)
     {
         foreach (EntityId entity in Selection.AsSpan())
             if (world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) && MoveOrderPreview.IsMovable(instance) &&
-                instance.UnitFeature.Unit is { } unit && (UnitIds.IsInfantry(unit))) return true;
+                UnitRoles.IsInfantry(instance.UnitFeature.Unit)) return true;
         return false;
     }
 

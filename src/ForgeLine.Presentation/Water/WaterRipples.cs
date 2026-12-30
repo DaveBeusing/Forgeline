@@ -41,7 +41,7 @@ internal sealed class WaterRipples(MapWater water)
                 impacts.Add(key);
                 if (!_impacts.Contains(key)) Add(new(place.X, place.Z), seconds, 1);
             }
-            else if (instance.UnitFeature.IsSpecified && !instance.UnitFeature.IsWreck && !UnitIds.IsInfantry(instance.UnitFeature.Unit))
+            else if (instance.UnitFeature.IsSpecified && !instance.UnitFeature.IsWreck && !UnitRoles.IsInfantry(instance.UnitFeature.Unit))
             {
                 _visibleVehicles.Add(instance.Entity);
                 Vector2 position = new(place.X, place.Z);

@@ -146,13 +146,19 @@ public sealed class LandscapeBelt
     internal RiverPlace? River(float x, float z)
     {
         if (Water is null || z >= _bounds.Minimum.Z && z <= _bounds.Maximum.Z) return null;
-        WaterPoint middle = RiverMiddle(z);
-        return new(MathF.Abs(x - middle.Position.X), middle.WidthMeters, middle.DepthMeters, RiverLevel(z));
+        RiverPlace? nearest = null;
+        for (MapWater? river = Water; river is not null; river = river.Before)
+        {
+            WaterPoint middle = RiverMiddle(river, z);
+            float across = MathF.Abs(x - middle.Position.X);
+            if (nearest is null || across < nearest.Value.Across) nearest = new(across, middle.WidthMeters, middle.DepthMeters, RiverLevel(river, z));
+        }
+        return nearest;
     }
 
-    internal WaterPoint RiverMiddle(float z)
+    internal WaterPoint RiverMiddle(MapWater river, float z)
     {
-        WaterPoint middle = Water!.Course.At(z);
+        WaterPoint middle = river.Course.At(z);
         float outside = MathF.Max(_bounds.Minimum.Z - z, z - _bounds.Maximum.Z);
         if (outside <= 0) return middle;
         // It leaves the map straight and then swings from side to side.
@@ -160,7 +166,7 @@ public sealed class LandscapeBelt
         return middle with { Position = middle.Position with { X = middle.Position.X + swing } };
     }
 
-    internal float RiverLevel(float z) => Water!.Level(z) - .002f * MathF.Max(0, MathF.Max(_bounds.Minimum.Z - z, z - _bounds.Maximum.Z));
+    internal float RiverLevel(MapWater river, float z) => river.Level(z) - .002f * MathF.Max(0, MathF.Max(_bounds.Minimum.Z - z, z - _bounds.Maximum.Z));
 
     /// <summary>Shares of the ground materials.</summary>
     internal void Weights(Vector3 position, Vector3 normal, Span<float> weights)

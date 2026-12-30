@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.drone_team.fall_left",
+  "type": "animation",
+  "source": "../authoring/infantry/drone_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "fall_left"
+}

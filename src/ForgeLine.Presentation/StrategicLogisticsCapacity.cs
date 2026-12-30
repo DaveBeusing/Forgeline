@@ -76,9 +76,9 @@ internal static class StrategicLogisticsCapacityCapture
             var p = pose.Position;
             // The marker stands on the truck as it is drawn, which is on the deck of a bridge.
             if (crossings is not null && entities.TryGetComponent(entity, out UnitIdentity unit) &&
-                (unit.UnitId == UnitIds.CargoTruck || unit.UnitId == UnitIds.SupplyTruck))
+                unit.Roles.Has(UnitRole.Truck))
                 p = crossings.GroundTruck(new RenderTransform(pose.Position, pose.Rotation, pose.Scale),
-                    unit.UnitId == UnitIds.CargoTruck, bridge, ford).Position;
+                    unit.Roles.Has(UnitRole.CargoTruck), bridge, ford).Position;
             if (!float.IsFinite(p.X) || !float.IsFinite(p.Y) || !float.IsFinite(p.Z)) continue;
             if (positions.Count == StrategicLogisticsCapacitySnapshot.MaximumScanned) { limited = true; break; }
             // The line runs along the belt, not through its feet.

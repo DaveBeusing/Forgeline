@@ -1,0 +1,12 @@
+{
+  "id": "texture.world.autumn.mossy_concrete",
+  "textureColorSpace": "srgb",
+  "textureEvenPatches": 12,
+  "textureCompressionQuality": "balanced",
+  "textureFormat": "bc7Unorm",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 1024,
+  "textureUsage": "baseColor",
+  "type": "texture",
+  "source": "ground/mossy_concrete_base.png"
+}

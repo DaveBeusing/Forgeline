@@ -374,7 +374,7 @@ public sealed partial class SimpleInstanceRenderer
                 Team = owner._highlights.TeamOf(instance) + TeamSteps * MathF.Round(WearOf(instance) * WearSteps), Height = HeightOf(instance),
                 // On snow the shader has to know the units, even without a light for them.
                 Light = unit && !instance.UnitFeature.IsWreck ? MathF.Max(owner._lighting.UnitLight, owner._lighting.Snow > 0 ? .001f : 0) :
-                    infrastructure && !instance.InfrastructureFeature.CastsShadow ? GroundLit : 0,
+                    infrastructure && !instance.InfrastructureFeature.CastsShadow ? GroundLit : instance.Decoration.StableId != 0 ? OldThing : 0,
                 SkinDetail = skinDetail
             };
             if (look.Forest) AddForest(transform, place, look, part, frame.MainViews);

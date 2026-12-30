@@ -57,6 +57,9 @@ public readonly record struct RtsMinimapSymbol(
     public MapSide Side { get; init; }
     /// <summary>Type as far as the player's side knows it.</summary>
     public RtsUiIcon Type { get; init; }
+
+    /// <summary>An own observer points at this enemy.</summary>
+    public bool IsMarked { get; init; }
 }
 
 public sealed class RtsMinimapModel
@@ -301,6 +304,12 @@ public static class RtsMinimapModelBuilder
             }
         }
 
+        foreach (TargetMarkView mark in snapshot.Marks.Targets)
+        {
+            int index = symbols.FindIndex(symbol => symbol.Entity == mark.Target);
+            if (index >= 0) symbols[index] = symbols[index] with { IsMarked = true };
+        }
+
         FactionIntelligenceSnapshot? intelligence =
             snapshot.Intelligence;
         if (intelligence is not null)
@@ -318,7 +327,7 @@ public static class RtsMinimapModelBuilder
                     intelligence.Contacts[index];
 
                 if (contact.State != IntelligenceState.Detected &&
-                    contact.IsCurrent)
+                    contact.IsCurrent || AirGroundMarks.IsOld(contact, intelligence))
                 {
                     continue;
                 }

@@ -452,6 +452,14 @@
       "bound": true,
       "unavailableReason": "",
       "source": "Coherent Victory/Defeat transition after initial baseline; no forced outcome, no draw-to-defeat conversion."
+    },
+    {
+      "clipAssetId": "audio.vehicles.drone_loop",
+      "loop": true,
+      "bus": "world",
+      "bound": true,
+      "unavailableReason": "",
+      "source": "Complete owned loop set; every visible drone, in flight and while it hovers."
     }
   ]
 }

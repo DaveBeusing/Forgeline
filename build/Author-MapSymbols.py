@@ -152,6 +152,29 @@ def sign(s, name):
         s.arc(24, 32, 6, width=5); s.arc(40, 32, 6, width=5)
     elif name == "drone":
         s.area((16, 24), (32, 33), (48, 24), (32, 43))
+    elif name == "observer":
+        s.arc(32, 45, 19, 222, 318, width=4.5); s.arc(32, 19, 19, 42, 138, width=4.5); s.dot(32, 32, 4.5)
+    elif name == "assault":
+        s.line((19, 32), (32, 20), (45, 32)); s.line((19, 45), (32, 33), (45, 45))
+    elif name in ("patrol_vehicle", "troop_truck", "missile_carrier"):
+        # Two wheels, as on the cargo truck, under the sign of the troops.
+        s.dot(24, 43, 3.6); s.dot(40, 43, 3.6)
+        if name != "missile_carrier": s.line((21, 35), (43, 19), width=5.5)
+        if name == "troop_truck": s.line((43, 35), (21, 19), width=5.5)
+        if name == "missile_carrier": s.line((20, 35), (32, 18), (44, 35), width=5)
+    elif name == "troop_carrier":
+        sign(s, "hull")
+        for x in (25, 32, 39): s.dot(x, 32, 2.9)
+    elif name == "hull":
+        points = [(37 + math.cos(math.radians(a)) * 11, 32 + math.sin(math.radians(a)) * 11) for a in range(-90, 91, 10)] + \
+                 [(27 + math.cos(math.radians(a)) * 11, 32 + math.sin(math.radians(a)) * 11) for a in range(90, 271, 10)]
+        s.line(*points, points[0], width=4)
+    elif name == "drone_team":
+        s.area((17, 17), (32, 24), (47, 17), (32, 32)); s.line((25, 34), (39, 46), width=4.5); s.line((39, 34), (25, 46), width=4.5)
+    elif name == "attack_drone":
+        s.area((17, 18), (32, 25), (47, 18), (32, 33)); s.line((32, 33), (32, 44), width=4.5); s.area((25, 38), (39, 38), (32, 47))
+    elif name == "jamming":
+        s.line((18, 34), (24, 20), (31, 35), (37, 20), (45, 34), width=4.5); s.line((22, 44), (42, 44), width=5)
     elif name == "command":
         s.line((23, 19), (23, 45), width=4.5); s.box(23, 18, 45, 33)
     elif name == "radar":
@@ -198,7 +221,7 @@ def sign(s, name):
 
 
 UNITS = ("infantry machine_gun anti_tank mortar marksman medic engineer reconnaissance armor light_armor infantry_carrier artillery air_defence "
-         "cargo supply helicopter aircraft drone").split()
+         "cargo supply helicopter aircraft drone observer assault patrol_vehicle troop_truck troop_carrier missile_carrier drone_team attack_drone jamming").split()
 BUILDINGS = ("command radar extraction smelter refinery electronics ammunition vehicle_production infantry_production storage logistics_hub supply_depot power "
              "fortification gun_position aid_station barbed_wire tank_traps minefield bunker").split()
 SHAPES = {**{f"frame_{side}{suffix}": (lambda s, side=side, suffix=suffix: frame(s, side, bool(suffix))) for side in FRAMES for suffix in ("", "_reported")},

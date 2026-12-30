@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-Rifle squads and combat engineers consist of four modelled soldiers each, machine gun teams and mortar teams of three and anti-tank teams of two. A field medic is alone. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 38 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, collision and all gameplay values are the same as before.
+Rifle squads, combat engineers and assault squads consist of four modelled soldiers each, machine gun teams, mortar teams and drone teams of three, anti-tank, recon and marksman teams of two. A field medic is alone. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 38 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, collision and all gameplay values are the same as before.
 
 ## The soldiers
 
@@ -18,6 +18,15 @@ Rifle squads and combat engineers consist of four modelled soldiers each, machin
 | Loader of the anti-tank team | Carbine | Two sealed missiles across the back |
 | Gunner of the mortar team | Carbine, slung while the mortar is set up | Mortar with base plate and two legs, on the back or on the ground before him |
 | Loader of the mortar team | Carbine | Three mortar bombs across the back |
+| Observer of the recon team | Carbine with a telescope and a silencer | Soft wide hat, ragged cape over the back |
+| Signaller of the recon team | Carbine | Soft wide hat, radio with a long antenna |
+| Marksman | Long rifle with a large telescope and a folded bipod | Ragged hood with a patch in the colour of the team, ragged cape over the back |
+| Spotter of the marksman team | Carbine | Telescope on three folded legs across the back, low pack |
+| Leader of the assault squad | Submachine gun | Visor over the face, thick plates, radio with antenna |
+| Assault soldier | Submachine gun | Visor, thick plates, grenades across the chest, charge on a flat pack |
+| Assault soldier with a pole charge | Submachine gun | The same armour, a charge on a pole above the helmet |
+| Pilot of the drone team | Carbine | Screen before the eyes, controls at the chest, radio with a square antenna |
+| Carrier of the drone team, twice | Carbine | Two attack drones and a battery case on a carrying frame |
 | Field medic | Case with a handle, no weapon | Tall pack with a pale cross on its back and top |
 | Wounded soldier | Assault rifle on the chest | Lies on the back. Belongs to the mesh of the medic and is only shown while the medic works |
 
@@ -28,6 +37,10 @@ Rifle squads and combat engineers consist of four modelled soldiers each, machin
 | Machine gun team, triangles | 12,640 | 3,180 | 978 |
 | Anti-tank team, triangles | 8,752 | 2,348 | 712 |
 | Mortar team, triangles | 13,184 | 3,438 | 1,092 |
+| Recon team, triangles | 8,368 | 2,312 | 754 |
+| Marksman team, triangles | 8,564 | 2,384 | 749 |
+| Assault squad, triangles | 17,816 | 4,500 | 1,488 |
+| Drone team, triangles | 13,764 | 3,892 | 1,270 |
 | Field medic with the wounded soldier, triangles | 8,088 | 2,080 | 640 |
 
 `infantry_shapes.py` builds the bodies, the equipment and the weapons, `infantry_poses.py` the actions, `infantry_textures.py` the painted atlas, and `infantry_models.py` turns them into Blender files. Everything is original. There are no real insignia.

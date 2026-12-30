@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.marksman_team.idle_radio",
+  "type": "animation",
+  "source": "../authoring/infantry/marksman_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "idle_radio"
+}

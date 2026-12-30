@@ -25,6 +25,15 @@
   <data name="SymbolHelicopter" xml:space="preserve"><value>HUBSCHRAUBER</value></data>
   <data name="SymbolAircraft" xml:space="preserve"><value>FLUGZEUG</value></data>
   <data name="SymbolDrone" xml:space="preserve"><value>DROHNE</value></data>
+  <data name="SymbolObserver" xml:space="preserve"><value>BEOBACHTER</value></data>
+  <data name="SymbolAssault" xml:space="preserve"><value>STURMTRUPP</value></data>
+  <data name="SymbolPatrolVehicle" xml:space="preserve"><value>PATROUILLENWAGEN</value></data>
+  <data name="SymbolTroopTruck" xml:space="preserve"><value>MANNSCHAFTSWAGEN</value></data>
+  <data name="SymbolTroopCarrier" xml:space="preserve"><value>TRANSPORTPANZER</value></data>
+  <data name="SymbolMissileCarrier" xml:space="preserve"><value>RAKETENJAGDPANZER</value></data>
+  <data name="SymbolDroneTeam" xml:space="preserve"><value>DROHNENTRUPP</value></data>
+  <data name="SymbolAttackDrone" xml:space="preserve"><value>ANGRIFFSDROHNE</value></data>
+  <data name="SymbolJamming" xml:space="preserve"><value>STÖRFAHRZEUG</value></data>
   <data name="SymbolCommand" xml:space="preserve"><value>FÜHRUNG</value></data>
   <data name="SymbolRadar" xml:space="preserve"><value>RADAR</value></data>
   <data name="SymbolExtraction" xml:space="preserve"><value>FÖRDERUNG</value></data>

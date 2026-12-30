@@ -197,6 +197,15 @@ internal static class ParticleEffectLayers
                     Clods(6, 1.2f, .14f, 11),
                     Sparks(1, .5f, 4.5f)
                 ];
+            // A shell that bursts in the sky: a short flash and a dark puff that hangs in the wind.
+            case VfxEffectKind.ExplosionAirburst:
+                return
+                [
+                    Flash(2.4f, .1f),
+                    Fire(1, .3f, 1.8f, 0) with { Rise = 0 },
+                    Smoke(2, .08f, .1f, 2.4f, 2.1f, .5f, new(.07f, .068f, .066f, .75f)) with { Rise = 0 },
+                    Sparks(1, .35f, 3.2f)
+                ];
             // Artillery: little fire, a tall fountain of earth and a wide dust ring.
             case VfxEffectKind.ExplosionMedium:
                 return
@@ -335,7 +344,7 @@ internal static class ParticleEffectLayers
 
         ParticleLayer[] Column(int count, float life, float radius, float speed, Vector4 color, float shadow, float height, float opacity) =>
         [
-            new(Part(ParticleVisualKind.Smoke, count, life, radius, speed, -.1f), color) { Clip = ExplosionSheet.Smoke, Rise = 6, WindShare = 1, MaximumHeightShare = .06f },
+            new(Part(ParticleVisualKind.Smoke, count, life, radius, speed, -.1f), color) { Clip = ExplosionSheet.Smoke, Rise = 6, WindShare = 1, MaximumHeightShare = .06f, Inherited = .6f },
             // Two overlapping shadows keep the darkness steady while each one fades in and out.
             new(Part(ParticleVisualKind.GroundShadow, 2, life, shadow, 0, 0), new(0, 0, 0, opacity))
             { Tier = 1, MaximumHeightShare = .2f, CloudHeightMeters = height }
