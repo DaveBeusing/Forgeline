@@ -499,6 +499,31 @@ In 50 battles with fixed seeds the team stands 110 to 260 m away from a single t
 
 The computer opponents do not build the team yet.
 
+### Jamming Vehicle
+
+A light vehicle without a weapon that breaks the radio links of drones. It needs no ammunition, but it gives itself away. The Vehicle Factory builds it after the research `Unmanned Systems` (60 Steel, 70 Electronics, 60 Fuel, 8 Ammunition for its one smoke charge).
+
+![A jamming vehicle between two trucks. A drone of each side has lost its link](evidence/jamming-vehicle/active.jpg)
+
+| | Value |
+| --- | --- |
+| Reach | 220 m around the vehicle |
+| Start | 2 seconds after it stands and is switched on |
+| Health | 140, armor of a light vehicle |
+| Fuel | 0.15 each second while it works. Without fuel it stops |
+| Located from | 600 m, within a square of 40 m |
+
+- **Switch it** with `JAM RADIO LINKS` and `STOP JAMMING` in the combat ring. While it drives it does not work. After the next halt it starts again by itself.
+- **All drones** inside the circle lose their link, the own ones as well. Recon drones drift and land, attack drones miss their target. A team inside the circle starts no drone.
+- **Guided missiles** that fly through the circle lose their way in 45 of 100 cases.
+- **More than one** jammer in the same place changes nothing.
+- **The other side** sees a broken link above its own drones and teams. From 600 m it also gets a contact without an identity, `RADIO SIGNAL / POSITION ROUGH`. A right-click with artillery on this contact fires at the area, which is small enough for the shells to hit.
+- **The own side** sees the circle around a selected jammer. It has gaps while the jammer does not work.
+
+In `JammingTests`, ten attack drones attack a column of five vehicles. They destroy vehicles worth 313 resources without a jammer and nothing with one. The team can still drive around the circle, wait until the column moves on, or call the artillery.
+
+The computer opponents do not build the vehicle yet.
+
 ![A missile on its way to a tank](evidence/anti-tank-team/missile.jpg)
 
 ### Mortar Team

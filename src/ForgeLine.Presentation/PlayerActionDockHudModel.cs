@@ -62,7 +62,7 @@ internal static class PlayerActionDockHudModel
             25 => compact ? "Reinf" : "Reinforce",
             26 => "Protect", 27 => "Air only", 28 => compact ? "Hold air" : "Hold for air",
             29 => "Drone", 30 => compact ? "Dr circ" : "Drone circle", 31 => compact ? "Dr back" : "Drone back",
-            32 => "Fly low", 33 => "Fly high", _ => ""
+            32 => "Fly low", 33 => "Fly high", 34 => compact ? "Jam" : "Jam links", 35 => compact ? "Jam off" : "Stop jamming", _ => ""
         };
     }
 
@@ -228,6 +228,7 @@ internal static class PlayerActionDockHudModel
                         RtsUiIcon.CommandSupply,
                     29 or 30 or 31 => RtsUiIcon.UnitDrone,
                     32 or 33 => RtsUiIcon.CommandMove,
+                    34 or 35 => RtsUiIcon.UnitJammer,
                     _ =>
                         RtsUiIcon.CursorInvalid
                 };
@@ -382,6 +383,8 @@ internal static class PlayerActionDockHudModel
                     31 => "DRONE: COME BACK",
                     32 => "FLY LOW",
                     33 => "FLY HIGH",
+                    34 => "JAM RADIO LINKS",
+                    35 => "STOP JAMMING",
                     _ =>
                         string.Empty
                 };
@@ -1402,6 +1405,15 @@ internal static class PlayerActionDockHudModel
 
         if (index is 32 or 33 && tactical.FlyingCount == 0)
             return PlayerActionDockItemState.Disabled("NOTHING FLIES");
+
+        if (index is 34 or 35 && tactical.JammerCount == 0)
+            return PlayerActionDockItemState.Disabled("NO JAMMER");
+
+        if (index == 34 && tactical.JammerOnCount == tactical.JammerCount)
+            return PlayerActionDockItemState.Disabled("ALREADY ON");
+
+        if (index == 35 && tactical.JammerOnCount == 0)
+            return PlayerActionDockItemState.Disabled("ALREADY OFF");
 
         if (index is 20 or 21 && tactical.SmokeLauncherCount == 0)
             return PlayerActionDockItemState.Disabled("NO SMOKE LAUNCHER");

@@ -567,6 +567,12 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected units in the air.</summary>
     public int FlyingCount { get; init; }
 
+    /// <summary>Selected units that can break radio links.</summary>
+    public int JammerCount { get; init; }
+
+    /// <summary>The same, if they are switched on.</summary>
+    public int JammerOnCount { get; init; }
+
     public int SmokeLauncherCount { get; }
 
     /// <summary>Selected squads for which a vehicle has a free place.</summary>
@@ -600,6 +606,8 @@ public sealed class PlayerTacticalActionReadModel
         29 or 30 => DroneReadyCount,
         31 => DroneAirborneCount,
         32 or 33 => FlyingCount,
+        34 => JammerCount - JammerOnCount,
+        35 => JammerOnCount,
         _ => CombatEligibleCount
     };
 
@@ -1159,6 +1167,8 @@ internal static partial class PlayerActionSnapshotFactory
         int dronesReady = 0;
         int dronesAirborne = 0;
         int flying = 0;
+        int jammers = 0;
+        int jammersOn = 0;
         bool droneMissing = false;
         bool observedRetreatRecovery = false;
         bool mixedRetreatRecovery = false;
@@ -1206,6 +1216,12 @@ internal static partial class PlayerActionSnapshotFactory
                     if (smoke.Charges > 0) smokeReady++;
                 }
                 if (entities.HasComponent<AirMovementState>(entity) && !entities.HasComponent<StrikeDrone>(entity)) flying++;
+                if (entities.TryGetComponent(entity, out Jammer jammer))
+                {
+                    jammers++;
+                    if (jammer.Wanted) jammersOn++;
+                }
+
                 EntityId drone = entity;
                 bool startsDrone = false;
                 if (entities.TryGetComponent(entity, out DroneLauncher launcher))
@@ -1500,6 +1516,8 @@ internal static partial class PlayerActionSnapshotFactory
             DroneAirborneCount = dronesAirborne,
             DroneWaitsForReplacement = droneMissing,
             FlyingCount = flying,
+            JammerCount = jammers,
+            JammerOnCount = jammersOn,
             BoardingCount = infantryUnits == 0 || entities.GetComponentCount<TroopCarrier>() == 0 ? 0
                 : TransportRules.Assign(entities, player, CollectionsMarshal.AsSpan(owned), null).Count,
             CarrierCount = carriers,

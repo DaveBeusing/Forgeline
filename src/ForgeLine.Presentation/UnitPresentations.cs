@@ -82,6 +82,15 @@ public static partial class UnitPresentationCatalog
                 ReadabilityScale = new Vector3(2.2f, 3.0f, 2.2f),
                 IdleSound = WorldAudioCue.VehiclesDroneLoop, MoveSound = WorldAudioCue.VehiclesDroneLoop
             };
+        yield return Vehicle(UnitIds.JammingVehicle, "jamming_vehicle", new Vector4(0.30f, 0.34f, 0.29f, 1.0f), 120, 340,
+            ["sensor_origin"])
+            with
+            {
+                Icon = RtsUiIcon.UnitJammer, ShortName = "JAMMER", SelectionType = SelectionType.Scout,
+                ReadabilityScale = new Vector3(1.15f, 1.25f, 1.15f),
+                IdleSound = WorldAudioCue.VehiclesTruckIdleLoop, MoveSound = WorldAudioCue.VehiclesScoutMoveLoop,
+                Vehicle = new(1.45f, .32f, .0065f, .0065f, .088f, 0, .16f, 1.15f)
+            };
         yield return Vehicle(UnitIds.CargoTruck, "cargo_truck", new Vector4(0.33f, 0.35f, 0.30f, 1.0f), 130, 360,
             ["cargo_load"])
             with

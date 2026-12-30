@@ -2733,6 +2733,31 @@
       "sha256": "9a17e499751d2766ef98d8a1e22122da521d41a90a1621c50e60022a8bc0c57e"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.jammer.p16",
+      "source": "artwork/unit_role/jammer_16.png",
+      "sha256": "a5a4e3db1420b663fa3dbaec7de616895b71c61fd6904e51623920ebd9d0d33f"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p24",
+      "source": "artwork/unit_role/jammer_24.png",
+      "sha256": "2263270d698c6a73ecc923ec866a703a15cb1cc99570a57cbf3da0ce7631ddff"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p32",
+      "source": "artwork/unit_role/jammer_32.png",
+      "sha256": "1596a683a1e688e5c05818a398601055423af59ecead409b653c48d028c44fb8"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p48",
+      "source": "artwork/unit_role/jammer_48.png",
+      "sha256": "114f9a5f5c7ff06e26e287c7a72ac3de06e2ec7f3989d1c7008e2919ecc4fd60"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p64",
+      "source": "artwork/unit_role/jammer_64.png",
+      "sha256": "4141f700ddf806f3b14ded625503c3f6f8a87ee5c99b44bf6c7bb219c2ea89aa"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p16",
       "source": "artwork/unit_role/logistics_16.png",
       "sha256": "02e68a33c8edd76c418e8bfa30d5bf05acfc23a12b75262f7128c3ca2c966592"

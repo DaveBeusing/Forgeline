@@ -19777,6 +19777,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.jammer.p16",
+      "logicalRole": "unit_role.jammer",
+      "file": "unit_role/jammer_16.png",
+      "editableSource": "unit_role/jammer.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "a5a4e3db1420b663fa3dbaec7de616895b71c61fd6904e51623920ebd9d0d33f",
+      "editableSha256": "1ca42a91f236968301ae882a09a180a376e1c20183561a7305bd86d38316c5d2",
+      "visibleBounds": [
+        1,
+        1,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p24",
+      "logicalRole": "unit_role.jammer",
+      "file": "unit_role/jammer_24.png",
+      "editableSource": "unit_role/jammer.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "2263270d698c6a73ecc923ec866a703a15cb1cc99570a57cbf3da0ce7631ddff",
+      "editableSha256": "1ca42a91f236968301ae882a09a180a376e1c20183561a7305bd86d38316c5d2",
+      "visibleBounds": [
+        1,
+        1,
+        23,
+        23
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p32",
+      "logicalRole": "unit_role.jammer",
+      "file": "unit_role/jammer_32.png",
+      "editableSource": "unit_role/jammer.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "1596a683a1e688e5c05818a398601055423af59ecead409b653c48d028c44fb8",
+      "editableSha256": "1ca42a91f236968301ae882a09a180a376e1c20183561a7305bd86d38316c5d2",
+      "visibleBounds": [
+        2,
+        1,
+        31,
+        31
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p48",
+      "logicalRole": "unit_role.jammer",
+      "file": "unit_role/jammer_48.png",
+      "editableSource": "unit_role/jammer.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "114f9a5f5c7ff06e26e287c7a72ac3de06e2ec7f3989d1c7008e2919ecc4fd60",
+      "editableSha256": "1ca42a91f236968301ae882a09a180a376e1c20183561a7305bd86d38316c5d2",
+      "visibleBounds": [
+        1,
+        1,
+        47,
+        47
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p64",
+      "logicalRole": "unit_role.jammer",
+      "file": "unit_role/jammer_64.png",
+      "editableSource": "unit_role/jammer.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "4141f700ddf806f3b14ded625503c3f6f8a87ee5c99b44bf6c7bb219c2ea89aa",
+      "editableSha256": "1ca42a91f236968301ae882a09a180a376e1c20183561a7305bd86d38316c5d2",
+      "visibleBounds": [
+        3,
+        1,
+        62,
+        62
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p16",
       "logicalRole": "unit_role.logistics",
       "file": "unit_role/logistics_16.png",
@@ -32032,6 +32217,13 @@
       "member": "UnitStrikeDrone",
       "role": "unit_role.strike_drone",
       "legacyAssetId": "ui.icon.unit_role.strike_drone",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
+      "member": "UnitJammer",
+      "role": "unit_role.jammer",
+      "legacyAssetId": "ui.icon.unit_role.jammer",
       "availability": "runtime_required"
     },
     {

@@ -7,7 +7,7 @@ namespace ForgeLine.Presentation;
 
 /// <summary>
 /// Shows above which place something flies: a line down to the ground and a circle where it ends.
-/// Contacts only get the circle. Nothing is drawn that the snapshot of the player does not contain.
+/// Contacts only get the circle, and so does the signal of a jammer on the ground. Nothing is drawn that the snapshot of the player does not contain.
 /// </summary>
 public static class AirGroundMarks
 {
@@ -19,6 +19,9 @@ public static class AirGroundMarks
 
     /// <summary>Radius of the area in which a contact is that was only heard.</summary>
     private const float HeardRadiusMeters = FactionIntelligenceStore.HeardCellMeters * .5f;
+
+    /// <summary>The same for a jammer, whose signal gives it away.</summary>
+    private const float SignalRadiusMeters = Jammer.LocatedCellMeters * .7f;
 
     public static void Draw(DebugDraw draw, RenderWorld world, float interpolationAlpha, ITerrainQuery terrain, PlayerId player,
         TacticalDisplaySettings display)
@@ -45,13 +48,13 @@ public static class AirGroundMarks
         for (int index = 0; index < intelligence.Contacts.Count; index++)
         {
             IntelligenceContact contact = intelligence.Contacts[index];
-            if (!contact.IsAir || contact.IsCurrent && contact.State != IntelligenceState.Detected) continue;
+            if (!contact.IsAir && !contact.IsHeard || contact.IsCurrent && contact.State != IntelligenceState.Detected) continue;
             ulong age = Age(contact, intelligence);
             if (age >= FadeTicks) continue;
             draw.Enabled = true;
             Vector4 color = contact.IsCurrent ? enemy : enemy with { W = enemy.W * .5f * (1 - age / (float)FadeTicks) };
             // A contact has a rough place and no known height, so there is no line that would claim more.
-            draw.Circle(OnGround(terrain, contact.LastKnownPosition), contact.IsHeard ? HeardRadiusMeters : MarkRadiusMeters, color);
+            draw.Circle(OnGround(terrain, contact.LastKnownPosition), !contact.IsAir ? SignalRadiusMeters : contact.IsHeard ? HeardRadiusMeters : MarkRadiusMeters, color);
         }
     }
 

@@ -946,6 +946,8 @@ public sealed partial class PlayerActionPanelController
                 31 => PlayerActionRequest.SendDrone(tactical.SelectedEntities, DroneOrderKind.Return),
                 32 => PlayerActionRequest.SetFlightHeight(tactical.SelectedEntities, FlightHeight.Low),
                 33 => PlayerActionRequest.SetFlightHeight(tactical.SelectedEntities, FlightHeight.High),
+                34 => PlayerActionRequest.SwitchJammer(tactical.SelectedEntities, on: true),
+                35 => PlayerActionRequest.SwitchJammer(tactical.SelectedEntities, on: false),
                 _ =>
                     default
             };

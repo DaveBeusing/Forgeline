@@ -46,6 +46,7 @@ Simulation remains authoritative for movement, combat, health, supply, ownership
 | Flak Tank | `unit.directorate.flak_tank` | tracked chassis, wide turret with a thin gun on each side, tracking radar in front and a flat search radar behind |
 | Recon Drone | `unit.directorate.recon_drone` | flat body with four arms and turning rotors, battery on top, camera under the nose, landing skids |
 | Attack Drone | `unit.directorate.attack_drone` | slim body with four short arms, battery on top, long pointed charge below the body |
+| Jamming Vehicle | `unit.directorate.jamming_vehicle` | hull of the scout vehicle with a tall cabin behind, telescopic mast with guy wires, two long antennas across each other and a drum on top |
 | Mobile Artillery | `unit.directorate.self_propelled_artillery` | tracked chassis with rear weapon mass and dominant long artillery barrel |
 | Cargo Truck | `unit.directorate.cargo_truck` | heavy logistics chassis with general cargo module |
 | Supply Truck | `unit.directorate.supply_truck` | shared heavy logistics chassis with visible supply containers |
@@ -128,6 +129,7 @@ The LOD0 assets expose the anchors currently required by gameplay or near-term V
 | Flak Tank | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor`, `sensor_origin` |
 | Recon Drone | `sensor_origin` |
 | Attack Drone | `sensor_origin` |
+| Jamming Vehicle | `sensor_origin` |
 | Mobile Artillery | `gun_pivot`, `weapon_muzzle`, `recoil_anchor` |
 | Cargo Truck | `cargo_load` |
 | Supply Truck | `cargo_load`, `supply_transfer` |
