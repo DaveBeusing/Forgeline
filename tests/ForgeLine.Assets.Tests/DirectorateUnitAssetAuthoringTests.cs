@@ -28,6 +28,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
         new("flak_tank", ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor"]),
         new("recon_drone", ["sensor_origin"]),
         new("attack_drone", ["sensor_origin"]),
+        new("jamming_vehicle", ["sensor_origin"]),
         new(
             "cargo_truck",
             ["cargo_load"]),
@@ -164,7 +165,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
                     if (state == ".wreck") Assert.True(mesh.Vertices.Max(vertex => vertex.Y) < -.35f);
                 }
             }
-            foreach (string family in new[] { "scout_vehicle", "patrol_vehicle", "self_propelled_artillery", "infantry_fighting_vehicle", "flak_tank", "cargo_truck", "supply_truck", "troop_truck", "armoured_carrier", "missile_carrier", "recon_drone", "attack_drone" })
+            foreach (string family in new[] { "scout_vehicle", "patrol_vehicle", "self_propelled_artillery", "infantry_fighting_vehicle", "flak_tank", "cargo_truck", "supply_truck", "troop_truck", "armoured_carrier", "missile_carrier", "recon_drone", "attack_drone", "jamming_vehicle" })
             {
                 var wreck = RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse("unit.directorate." + family + ".wreck")).Payload);
                 Assert.True(wreck.HasNormals && wreck.HasUv0 && wreck.HasTangents);
@@ -175,7 +176,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
             RuntimeMeshData ReadTank(string suffix) => RuntimeMeshData.FromPayload(
                 catalog.Read(AssetId.Parse("unit.directorate.main_battle_tank" + suffix)).Payload);
 
-            foreach (var (family, wheels) in new[] { ("scout_vehicle", 6), ("patrol_vehicle", 4), ("self_propelled_artillery", 10), ("infantry_fighting_vehicle", 12), ("flak_tank", 10), ("cargo_truck", 8), ("supply_truck", 8), ("troop_truck", 8), ("armoured_carrier", 8), ("missile_carrier", 4), ("recon_drone", 0), ("attack_drone", 0) })
+            foreach (var (family, wheels) in new[] { ("scout_vehicle", 6), ("patrol_vehicle", 4), ("self_propelled_artillery", 10), ("infantry_fighting_vehicle", 12), ("flak_tank", 10), ("cargo_truck", 8), ("supply_truck", 8), ("troop_truck", 8), ("armoured_carrier", 8), ("missile_carrier", 4), ("recon_drone", 0), ("attack_drone", 0), ("jamming_vehicle", 6) })
             {
                 string id = "unit.directorate." + family;
                 RuntimeMeshData Read(string suffix) => RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse(id + suffix)).Payload);

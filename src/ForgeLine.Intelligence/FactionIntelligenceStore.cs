@@ -264,8 +264,9 @@ public sealed class FactionIntelligenceStore
     /// <summary>A sound never replaces something better that is not older than this.</summary>
     public const int HeardDelayTicks = 20;
 
-    /// <summary>Notes that a unit in the air is heard. The contact is rough and says nothing about its type.</summary>
-    public void Hear(FactionId observingFaction, EntityId entity, Vector3 position, SimulationTick tick, bool isAir = true)
+    /// <summary>Notes a unit that is heard, or a sender whose signal is located. The contact is rough and says nothing about its type.</summary>
+    /// <param name="signalCellMeters">Cell of the rough place of a sender, or null for a sound.</param>
+    public void Hear(FactionId observingFaction, EntityId entity, Vector3 position, SimulationTick tick, bool isAir = true, float? signalCellMeters = null)
     {
         RequireFaction(observingFaction);
         if (!entity.IsValid) throw new ArgumentException("Heard contacts require a valid entity.", nameof(entity));
@@ -274,7 +275,8 @@ public sealed class FactionIntelligenceStore
         if (faction.Contacts.TryGetValue(entity, out ContactRecord existing) && !existing.IsHeard &&
             tick.Value - existing.LastSeenTick.Value < HeardDelayTicks) return;
         faction.Contacts[entity] = new ContactRecord(IntelligenceContactKey.FromEntity(entity),
-            CoarsePosition(position, isAir ? HeardCellMeters : HeardShotCellMeters), IntelligenceState.Detected, tick, 0, IsAir: isAir, IsHeard: true);
+            CoarsePosition(position, signalCellMeters ?? (isAir ? HeardCellMeters : HeardShotCellMeters)), IntelligenceState.Detected, tick, 0, IsAir: isAir, IsHeard: true,
+            IsSignal: signalCellMeters is not null);
     }
 
     private Vector3 CoarsePosition(Vector3 position) => CoarsePosition(position, _settings.CellSizeMeters);
@@ -616,7 +618,8 @@ public sealed class FactionIntelligenceStore
             record.IdentityKey,
             record.LastSeenTick == CurrentTick,
             record.IsAir,
-            record.IsHeard);
+            record.IsHeard,
+            record.IsSignal);
 
     private bool CircleIntersectsCell(
         Vector3 center,
@@ -701,5 +704,6 @@ public sealed class FactionIntelligenceStore
         SimulationTick LastSeenTick,
         uint IdentityKey,
         bool IsAir,
-        bool IsHeard);
+        bool IsHeard,
+        bool IsSignal = false);
 }

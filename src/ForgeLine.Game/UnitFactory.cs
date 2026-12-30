@@ -317,6 +317,7 @@ public sealed class UnitFactory
             if (post.MarksTargets) _entities.AddComponent(entity, default(TargetMarker));
         }
 
+        if (definition.Jammer is { } jammer) _entities.AddComponent(entity, new Jammer(jammer, false, JammerStatus.Off, default));
         if (definition.SteersMissiles)
             _entities.AddComponent(entity, default(MissileReport));
 

@@ -63,7 +63,7 @@ internal static class PlayerActionDockHudModel
             26 => "Protect", 27 => "Air only", 28 => compact ? "Hold air" : "Hold for air",
             29 => compact ? "Aim crew" : "Crews first", 30 => compact ? "Aim spec" : "Specialists first", 31 => compact ? "Aim near" : "Nearest first", 32 => "Bring to",
             33 => "Drone", 34 => compact ? "Dr circ" : "Drone circle", 35 => compact ? "Dr back" : "Drone back",
-            36 => "Fly low", 37 => "Fly high", _ => ""
+            36 => "Fly low", 37 => "Fly high", 38 => compact ? "Jam" : "Jam links", 39 => compact ? "Jam off" : "Stop jamming", _ => ""
         };
     }
 
@@ -229,6 +229,7 @@ internal static class PlayerActionDockHudModel
                         RtsUiIcon.CommandSupply,
                     33 or 34 or 35 => RtsUiIcon.UnitDrone,
                     36 or 37 => RtsUiIcon.CommandMove,
+                    38 or 39 => RtsUiIcon.UnitJammer,
                     _ =>
                         RtsUiIcon.CursorInvalid
                 };
@@ -387,6 +388,8 @@ internal static class PlayerActionDockHudModel
                     35 => "DRONE: COME BACK",
                     36 => "FLY LOW",
                     37 => "FLY HIGH",
+                    38 => "JAM RADIO LINKS",
+                    39 => "STOP JAMMING",
                     _ =>
                         string.Empty
                 };
@@ -1416,6 +1419,15 @@ internal static class PlayerActionDockHudModel
 
         if (index is 36 or 37 && tactical.FlyingCount == 0)
             return PlayerActionDockItemState.Disabled("NOTHING FLIES");
+
+        if (index is 38 or 39 && tactical.JammerCount == 0)
+            return PlayerActionDockItemState.Disabled("NO JAMMER");
+
+        if (index == 38 && tactical.JammerOnCount == tactical.JammerCount)
+            return PlayerActionDockItemState.Disabled("ALREADY ON");
+
+        if (index == 39 && tactical.JammerOnCount == 0)
+            return PlayerActionDockItemState.Disabled("ALREADY OFF");
 
         if (index is 20 or 21 && tactical.SmokeLauncherCount == 0)
             return PlayerActionDockItemState.Disabled("NO SMOKE LAUNCHER");

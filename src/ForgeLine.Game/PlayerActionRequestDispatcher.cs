@@ -236,6 +236,10 @@ public static class PlayerActionRequestDispatcher
                 receipt = gateway.SubmitFlightHeight(player, request.TacticalEntities ?? [], request.FlightHeight, observedTick);
                 return true;
 
+            case PlayerActionRequestKind.SwitchJammer:
+                receipt = gateway.SubmitJammer(player, request.TacticalEntities ?? [], request.JammerOn, observedTick);
+                return true;
+
             case PlayerActionRequestKind.SetFirePolicy:
                 receipt = gateway.SubmitFirePolicy(player, request.TacticalEntities ?? [], request.FirePolicy, observedTick);
                 return true;

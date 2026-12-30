@@ -156,7 +156,8 @@ public sealed class StrikeDroneTests
     }
 
     /// <summary>Ten drones against five vehicles on the road. Returns the average value that both sides lose.</summary>
-    private static (double Destroyed, double Drones) Raids(bool flak)
+    /// <param name="jamming">Whether a jammer that drives with the column works, or null without one.</param>
+    internal static (double Destroyed, double Drones) Raids(bool flak, bool? jamming = null)
     {
         const int Raids = 8;
         double destroyed = 0, spent = 0;
@@ -171,7 +172,8 @@ public sealed class StrikeDroneTests
                 land.Entities.SetComponent(teams[index], land.Entities.GetComponent<StrikeLauncher>(teams[index]) with { Stock = 2 });
             }
 
-            UnitId[] kinds = [UnitIds.MainBattleTank, UnitIds.InfantryFightingVehicle, flak ? UnitIds.FlakTank : UnitIds.InfantryFightingVehicle, UnitIds.MobileArtillery, UnitIds.CargoTruck];
+            UnitId[] kinds = [UnitIds.MainBattleTank, UnitIds.InfantryFightingVehicle, flak ? UnitIds.FlakTank : UnitIds.InfantryFightingVehicle, UnitIds.MobileArtillery, UnitIds.CargoTruck,
+                .. jamming is null ? Array.Empty<UnitId>() : [UnitIds.JammingVehicle]];
             EntityId[] column = [.. kinds.Select((kind, index) => land.Add(kind, Home + new Vector3(600, 0, index * 20 - 40), Red))];
             foreach (EntityId unit in column)
             {
@@ -181,6 +183,7 @@ public sealed class StrikeDroneTests
                 if (land.Entities.HasComponent<SmokeLauncher>(unit)) land.Entities.RemoveComponent<SmokeLauncher>(unit);
             }
 
+            if (jamming == true) land.Jam(column[^1]);
             land.Reveal(Home + new Vector3(500, 0, 0));
             land.Run(65 * Second);
             destroyed += column.Select((unit, index) => Value(kinds[index]) *
@@ -297,7 +300,7 @@ public sealed class StrikeDroneTests
     }
 
     /// <summary>Open ground, with trees around the targets on request.</summary>
-    private sealed class Land
+    internal sealed class Land
     {
         private readonly UnitFactory _factory;
 
@@ -309,6 +312,7 @@ public sealed class StrikeDroneTests
             var areas = new TacticalAreaSet(woods ? [new("woods", "Woods", new(Home + new Vector3(260, -10, -60), Home + new Vector3(340, 40, 60)), 1, true)] : []);
             _factory = new UnitFactory(Entities, Inventories, new CargoTransportSystem(new LogisticsNetwork(), Inventories), ground);
             WeaponCatalog weapons = DirectorateContent.CreateWeaponCatalog();
+            Simulation.RegisterSystem(new JammingSystem(Inventories));
             Simulation.RegisterSystem(new DroneSystem(_factory, Units, Knowledge, Inventories, Runtime));
             Simulation.RegisterSystem(new SmokeSystem(smoke));
             Simulation.RegisterSystem(new AirMovementSystem(ground, Inventories));
@@ -331,6 +335,7 @@ public sealed class StrikeDroneTests
         internal Vector3 Position(EntityId unit) => Entities.GetComponent<WorldTransform>(unit).Position;
         internal double Health(EntityId unit) => Entities.GetComponent<HealthState>(unit).Current;
         internal void HoldFire(EntityId unit) => Entities.SetComponent(unit, new FirePolicyState(FirePolicy.HoldFire));
+        internal void Jam(EntityId unit, bool on = true) => Entities.SetComponent(unit, Entities.GetComponent<Jammer>(unit) with { Wanted = on });
         internal void Turn(EntityId unit, float heading) =>
             Entities.SetComponent(unit, Entities.GetComponent<WorldTransform>(unit) with { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, heading) });
 

@@ -138,7 +138,7 @@ public static class DroneRules
             {
                 if (launcher.CanStart(context.Tick))
                 {
-                    if (order == DroneOrderKind.Return || !entities.HasComponent<WorldTransform>(unit) || entities.HasComponent<Passenger>(unit)) continue;
+                    if (order == DroneOrderKind.Return || entities.HasComponent<Jammed>(unit) || !entities.HasComponent<WorldTransform>(unit) || entities.HasComponent<Passenger>(unit)) continue;
                     entities.SetComponent(unit, launcher with { Order = order, Place = place, Target = target });
                     accepted++;
                     continue;
@@ -185,6 +185,7 @@ public sealed class DroneSystem : ISimulationSystem
     private const float LandingMeters = 10.0f;
     private const float RecoveryMeters = 30.0f;
     private const float ReserveSeconds = 5.0f;
+    private const float DriftSeconds = 1.5f;
     private const float CircleStepRadians = 0.45f;
     private const float StartHeightMeters = 1.5f;
 
@@ -244,7 +245,7 @@ public sealed class DroneSystem : ISimulationSystem
         if (launcher.Active.IsValid && !entities.IsAlive(launcher.Active)) launcher = launcher with { Active = EntityId.Invalid };
         if (launcher.Order != DroneOrderKind.None)
         {
-            if (launcher.CanStart(context.Tick) && !entities.HasComponent<Passenger>(team)) launcher = launcher with { Active = Start(context, team, launcher), Stock = 0.0 };
+            if (launcher.CanStart(context.Tick) && !entities.HasComponent<Passenger>(team) && !entities.HasComponent<Jammed>(team)) launcher = launcher with { Active = Start(context, team, launcher), Stock = 0.0 };
             launcher = launcher with { Order = DroneOrderKind.None, Target = EntityId.Invalid };
         }
         else if (!launcher.Active.IsValid && launcher.Stock < 1.0)
@@ -314,13 +315,15 @@ public sealed class DroneSystem : ISimulationSystem
         }
 
         float left = link.SecondsLeft(context.Tick);
-        if (link.Phase != DronePhase.Lost && (!linked || left <= 0.0f && link.Phase != DronePhase.Landing))
+        bool jammed = entities.HasComponent<Jammed>(drone);
+        if (link.Phase != DronePhase.Lost && (!linked || jammed && link.Phase != DronePhase.Landing || left <= 0.0f && link.Phase != DronePhase.Landing))
         {
             link = link with { Phase = DronePhase.Lost, Order = DroneOrderKind.None };
             TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, drone);
             TacticalCommandUtilities.RemoveIfPresent<ProtectOrder>(context, drone);
             TacticalCommandUtilities.ClearMovementIntent(context, drone);
-            Put(entities, drone, new LandingOrder(position));
+            // Without a hand on the controls it drifts on for a moment.
+            Put(entities, drone, new LandingOrder(jammed ? position + (state.Velocity with { Y = 0.0f }) * DriftSeconds : position));
         }
         else if (link.Phase == DronePhase.Working && left <= SecondsHome(entities, drone, movement, position, team))
         {

@@ -347,6 +347,12 @@ public static class GameContentValidator
                 $"Unit '{definition.Key}' must carry attack drones exactly if they are its weapon.");
         }
 
+        if (definition.Jammer is { IsValid: false } || definition.Jammer is not null != definition.Roles.Has(UnitRole.Jammer))
+        {
+            errors.Add(
+                $"Unit '{definition.Key}' needs a valid jammer exactly if that is its role.");
+        }
+
         if (definition.SteersMissiles != guided)
         {
             errors.Add(

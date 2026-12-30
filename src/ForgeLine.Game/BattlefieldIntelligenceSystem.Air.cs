@@ -103,6 +103,27 @@ public sealed partial class BattlefieldIntelligenceSystem
         }
     }
 
+    // A strong sender tells everybody where it is, but only roughly. Hills and woods do not hide it.
+    private void LocateJammers(SimulationContext context)
+    {
+        EntityRegistry entities = context.Entities;
+        if (entities.GetComponentCount<Jammer>() == 0) return;
+        foreach (EntityId unit in entities.Query<Jammer, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+        {
+            Jammer jammer = entities.GetComponent<Jammer>(unit);
+            if (!jammer.IsActive || !entities.TryGetComponent(unit, out IntelligenceSignature signature)) continue;
+            Vector3 place = entities.GetComponent<WorldTransform>(unit).Position;
+            float range = jammer.Setup.LocatedFromMeters * jammer.Setup.LocatedFromMeters;
+            foreach (EntityId listener in entities.Query<VisualSensorState, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+            {
+                VisualSensorState sensor = entities.GetComponent<VisualSensorState>(listener);
+                if (sensor.Faction == signature.Faction || !IsSensorDue(context.Tick, listener, sensor.UpdateIntervalTicks) ||
+                    VehicleDockPose.HorizontalDistanceSquared(entities.GetComponent<WorldTransform>(listener).Position, place) > range) continue;
+                _intelligence.Hear(sensor.Faction, unit, place, context.Tick, isAir: false, Jammer.LocatedCellMeters);
+            }
+        }
+    }
+
     // The same rotation as on the ground, so that a small budget reaches every target in turn.
     private int FirstAirTarget(SimulationTick tick, EntityId sensor, int intervalTicks) => _airTargets.Count == 0
         ? 0

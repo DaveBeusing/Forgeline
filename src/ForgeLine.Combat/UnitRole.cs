@@ -27,6 +27,8 @@ public enum UnitRole : ushort
     Drone = 1 << 12,
     /// <summary>Carries squads far behind the front and is offered to every group nearby.</summary>
     TroopTruck = 1 << 13,
+    /// <summary>Breaks the radio links of drones.</summary>
+    Jammer = 1 << 14,
     /// <summary>A light vehicle that destroys armour from far away and then leaves.</summary>
     TankHunter = 1 << 15,
 

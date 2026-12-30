@@ -164,6 +164,13 @@ def draw(g, name):
         g.rect(23, 16, 18, 9); g.line([(9, 17), (55, 17)], width=5); g.line([(9, 17), (9, 10)], width=4); g.line([(55, 17), (55, 10)], width=4)
         g.line([(2, 9), (18, 9)], width=4); g.line([(46, 9), (62, 9)], width=4)
         g.rect(27, 25, 10, 14); g.polygon([(20, 39), (44, 39), (32, 58)])
+    elif n == "jammer":
+        # A mast that sends to both sides, and a stroke through the signal.
+        g.line([(32, 26), (32, 56)], width=6); g.line([(20, 57), (44, 57)], width=5); g.circle(32, 22, 6)
+        for radius in (15, 24):
+            for side in (0, 180):
+                g.line([(32 + math.cos(math.radians(side + a)) * radius, 22 + math.sin(math.radians(side + a)) * radius) for a in range(-42, 43, 12)], width=4)
+        g.line([(10, 46), (54, 4)], EDGE, 9); g.line([(10, 46), (54, 4)], width=4)
     elif n == "observer":
         # Binoculars.
         g.polygon([(16, 13), (28, 13), (30, 36), (8, 36)]); g.polygon([(36, 13), (48, 13), (56, 36), (34, 36)]); g.rect(27, 20, 10, 10)
@@ -495,6 +502,7 @@ def main():
                                       {'domain':'UnitId','member':'40','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'41','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'42','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'UnitId','member':'43','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'role':'cursor.*.p16','reason':'Inspection-only: action badge is too small; intended cursor sizes begin at 24 pixels; no runtime definitions.'},
                                       {'role':'command.patrol','reason':'Legacy icon role exists; no implemented patrol submission; source-only, no texture registration.'}],
              'privacy':'Detected contacts use only generic contact geometry; portraits require permitted identification. Markers never infer an enemy class.',

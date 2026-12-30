@@ -36,6 +36,9 @@
 <data name="DronesInAirHint" xml:space="preserve"><value>WARTEN</value></data>
 <data name="DroneLimit" xml:space="preserve"><value>ZU VIELE DROHNEN IN DER LUFT</value></data>
 <data name="DroneLimitHint" xml:space="preserve"><value>WARTEN</value></data>
+<data name="Jammed" xml:space="preserve"><value>FUNK GESTOERT</value></data>
+<data name="JammedHint" xml:space="preserve"><value>STOERER ZERSTOEREN</value></data>
+<data name="MissileJammed" xml:space="preserve"><value>GESTOERT</value></data>
 <data name="MissileLost" xml:space="preserve"><value>RAKETE VERLOREN</value></data>
 <data name="MissileSmoke" xml:space="preserve"><value>NEBEL DAZWISCHEN</value></data>
 <data name="MissileObstacle" xml:space="preserve"><value>ZIEL AUSSER SICHT</value></data>
