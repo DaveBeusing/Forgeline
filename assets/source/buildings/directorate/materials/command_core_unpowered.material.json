@@ -13,5 +13,11 @@
   "uvScale": [
     1,
     1
+  ],
+  "fineSurfaces": [
+    "pmrf",
+    "-pcm",
+    "pmwc",
+    "---p"
   ]
 }

@@ -34,7 +34,7 @@ class ProceduralPbrContractTests(unittest.TestCase):
             self.assertEqual(expected,digest(path))
 
     def test_recipe_rejects_unknown_fields_and_unsupported_resolution(self):
-        for key,value in [('unknown',1),('masterSize',2048),('seed',True),('schemaVersion',2),('runtimeCaps',{'base':4096,'normal':1024,'orm':512})]:
+        for key,value in [('unknown',1),('masterSize',2048),('seed',True),('schemaVersion',2),('runtimeCaps',{'base':4096,'normal':4096,'orm':512})]:
             with self.subTest(key=key):
                 c=copy.deepcopy(self.config);c[key]=value
                 with self.assertRaises(ValueError):validate(c)

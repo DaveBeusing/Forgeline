@@ -96,6 +96,7 @@ internal sealed class PreparedAssetSet
                             var materialData = RuntimeMaterialData.FromPayload(content.Payload); Materials.Add(id, materialData);
                             foreach (var texture in new[] { materialData.BaseColorTexture, materialData.NormalTexture, materialData.OrmTexture, materialData.EmissiveTexture })
                                 if (texture is { } textureId) Enqueue(textureId);
+                            foreach (AssetId fine in FineSurfaces.TexturesOf(materialData.Surfaces)) Enqueue(fine);
                             break;
                         case RuntimeAssetType.Texture: Textures.Add(id, RuntimeTextureData.FromPayload(content.Payload)); break;
                         case RuntimeAssetType.Skin: Skins.Add(id, RuntimeSkinData.FromPayload(content.Payload)); break;
@@ -145,6 +146,7 @@ internal sealed class PreparedAssetSet
             Check(material.NormalTexture, RuntimeTextureUsage.Normal, RuntimeTextureColorSpace.Linear);
             Check(material.OrmTexture, RuntimeTextureUsage.Orm, RuntimeTextureColorSpace.Linear);
             Check(material.EmissiveTexture, RuntimeTextureUsage.Emissive, RuntimeTextureColorSpace.Srgb);
+            foreach (AssetId fine in FineSurfaces.TexturesOf(material.Surfaces)) Check(fine, RuntimeTextureUsage.GenericData, RuntimeTextureColorSpace.Linear);
         }
         foreach (var id in _planned)
             foreach (var lod in _catalog.Get(id).Lods)
