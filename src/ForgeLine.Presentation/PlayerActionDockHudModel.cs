@@ -55,7 +55,8 @@ internal static class PlayerActionDockHudModel
             8 => "Hold fire", 9 => "Retaliate",
             10 => "Free fire", 11 => compact ? "Supp" : "Suppress",
             12 => "Cover", 13 => "Stay put",
-            14 => "Smoke", 15 => compact ? "Smk ret" : "Smoke retreat", 16 => compact ? "Smk fire" : "Smoke rounds", _ => ""
+            14 => "Smoke", 15 => compact ? "Smk ret" : "Smoke retreat", 16 => compact ? "Smk fire" : "Smoke rounds",
+            17 => compact ? "Adv fast" : "Advance fast", 18 => compact ? "Adv bal" : "Advance balanced", 19 => compact ? "Adv care" : "Advance careful", _ => ""
         };
     }
 
@@ -356,6 +357,9 @@ internal static class PlayerActionDockHudModel
                     14 => "LAUNCH SMOKE",
                     15 => "RETREAT WITH SMOKE",
                     16 => "SMOKE FIRE MISSION",
+                    17 => "ADVANCE FAST",
+                    18 => "ADVANCE BALANCED",
+                    19 => "ADVANCE CAREFUL",
                     _ =>
                         string.Empty
                 };
@@ -1338,7 +1342,7 @@ internal static class PlayerActionDockHudModel
                 "NO ELIGIBLE UNITS");
         }
 
-        if (index is 8 or 9 or 10 or 12 or 13 && tactical.RequestedSelectionCount > 1024)
+        if (index is 8 or 9 or 10 or 12 or 13 or 17 or 18 or 19 && tactical.RequestedSelectionCount > 1024)
             return PlayerActionDockItemState.Disabled("SELECTION LIMIT 1024");
 
         if (index is 8 or 9 or 10 && tactical.FirePolicyEligibleCount == 0)
@@ -1347,7 +1351,7 @@ internal static class PlayerActionDockHudModel
         if (index == 11 && tactical.SuppressiveCount == 0)
             return PlayerActionDockItemState.Disabled("NO SUPPRESSIVE WEAPON");
 
-        if (index is 12 or 13 && tactical.CoverEligibleCount == 0)
+        if (index is 12 or 13 or 17 or 18 or 19 && tactical.CoverEligibleCount == 0)
             return PlayerActionDockItemState.Disabled("NO INFANTRY");
 
         if (index is 14 or 15 && tactical.SmokeReadyCount == 0)

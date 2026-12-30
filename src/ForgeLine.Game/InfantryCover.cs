@@ -219,7 +219,7 @@ public sealed class InfantryCoverSystem(
         foreach ((float distance, Vector3 candidate) in _spots)
         {
             spot = candidate;
-            if (!terrain.TrySampleHeight(spot.X, spot.Z, out spot.Y) || !IsDirect(position, spot, distance, capabilities) ||
+            if (!terrain.TrySampleHeight(spot.X, spot.Z, out spot.Y) || !IsDirect(navigation.World.Grid, position, spot, distance, capabilities) ||
                 IsOccupied(entities, unit, spot, movement.SeparationRadius)) continue;
             return true;
         }
@@ -260,9 +260,8 @@ public sealed class InfantryCoverSystem(
     }
 
     // A detour would leave the squad in the open for longer than cover is worth.
-    private bool IsDirect(Vector3 start, Vector3 end, float distance, in NavigationCapabilities capabilities)
+    internal static bool IsDirect(NavigationGrid grid, Vector3 start, Vector3 end, float distance, in NavigationCapabilities capabilities)
     {
-        NavigationGrid grid = navigation.World.Grid;
         if (!grid.TryWorldToCell(start, out NavigationCellCoordinate previous)) return false;
         // Beside a house the cells are blocked, but there is room on foot.
         bool open = grid.IsOpenGround(end, capabilities) && grid.IsOpenLine(start, end);

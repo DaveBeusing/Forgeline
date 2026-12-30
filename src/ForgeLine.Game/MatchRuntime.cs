@@ -580,6 +580,7 @@ public sealed class MatchRuntime : IDisposable
             };
         var derivedCover = new DerivedCoverSystem(cover, battlefield, terrain, settlementBuildings, combatRuntime, artilleryWeapons, unitDefinitions);
         var garrisons = new GarrisonSystem(battlefield, settlementBuildings, navigation, terrain, combatRuntime);
+        var coverAdvance = new CoverAdvanceSystem(cover, navigation, terrain, weapons);
         var infantryCover = new InfantryCoverSystem(terrain, cover, navigation, spatialIndex);
         var combatDebugSnapshots =
             new CombatDebugSnapshotSystem(
@@ -699,6 +700,7 @@ public sealed class MatchRuntime : IDisposable
             derivedCover,
             garrisons,
             infantryCover,
+            coverAdvance,
             new SmokeSystem(smokeScreens),
             formationMovement,
             cargoConvoys,
@@ -794,6 +796,7 @@ public sealed class MatchRuntime : IDisposable
         services.Conveyors = conveyors;
         services.CostPolicy = costPolicy;
         services.ConveyorFlow = conveyorFlow;
+        services.CoverAdvance = coverAdvance;
         services.InfantryCover = infantryCover;
         services.Cover = cover;
         services.Obstacles = obstacles;
