@@ -57,7 +57,7 @@ A won match gets a rating from one to five by the share of own units that were l
 
 ![The first attack arrives from the southeast](evidence/game-modes/first-attack.jpg)
 
-The minimap shows the number of the next attack, its direction and the time, for example `ATTACK 4/10 WEST IN 1:12`. Two marks show the town and the place from which the announced attack comes. While attackers hold the center alone it counts down to the end. The direction is public, the units and their positions are not.
+The minimap shows the number of the next attack, its direction and the time, for example `Attack 4/10 from the west in 1:12`. Two marks show the town and the place from which the announced attack comes. While attackers hold the center alone it counts down to the end. The direction is public, the units and their positions are not.
 
 ## Saves
 
