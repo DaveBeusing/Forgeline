@@ -1512,8 +1512,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     CombatEventType.Impact ||
                 candidate.Source !=
                     combatEvent.Source ||
-                candidate.Target !=
-                    combatEvent.Target ||
+                // A shot past something in the air has no target.
+                candidate.Target.IsValid && candidate.Target != combatEvent.Target ||
                 candidate.Weapon !=
                     combatEvent.Weapon || candidate.Tick != combatEvent.Tick ||
                 !facts[index].Visible || !facts[index].PositionVisible)
@@ -1529,6 +1529,11 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private void CaptureImpactVfx(
         in CombatEvent combatEvent, in CombatPresentationFacts observed)
     {
+        // A miss in the air hits nothing.
+        if (!combatEvent.Target.IsValid && _extraction is not null &&
+            _extraction.Scenario.Terrain.TrySampleHeight(combatEvent.Position.X, combatEvent.Position.Z, out float ground) &&
+            combatEvent.Position.Y > ground + AirMovement.MinimumClearanceMeters * .5f) return;
+
         VfxEffectKind impact = ImpactSurfaces.Effect(observed.ImpactSurface);
 
         QueueImpactDecal(combatEvent, observed);
@@ -1634,6 +1639,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                      WorldTransform>(
                          QueryIterationOrder.StableByEntityIndex))
         {
+            // It burns and bursts where it comes down.
+            if (entities.HasComponent<FallingWreck>(entity)) continue;
             if (!_seenWrecks.TryAdd(
                     entity, context.Tick.Value) ||
                 !IsVisibleToViewer(
