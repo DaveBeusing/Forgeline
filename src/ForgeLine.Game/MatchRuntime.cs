@@ -738,6 +738,7 @@ public sealed class MatchRuntime : IDisposable
 
         var landingGround = new LandingGround(terrain, spatialIndex, () => navigation.World.Grid);
         var liftPlaces = new LiftPlaces(landingGround, terrain, () => navigation.World.Grid, obstacles);
+        var airLift = new AirLiftSystem(liftPlaces, terrain, inventories, intelligence, unitDefinitions, weapons);
         ISimulationSystem[] systems =
         [
             buildingCommands,
@@ -759,7 +760,7 @@ public sealed class MatchRuntime : IDisposable
             solidObstacles,
             derivedCover,
             garrisons,
-            new AirLiftSystem(liftPlaces, terrain, inventories, intelligence, unitDefinitions, weapons),
+            airLift,
             transport,
             shuttles,
             missileCarriers,
@@ -885,6 +886,7 @@ public sealed class MatchRuntime : IDisposable
         services.Cover = cover;
         services.Obstacles = obstacles;
         services.LiftPlaces = liftPlaces;
+        services.AirLift = airLift;
         services.DerivedCover = derivedCover;
         services.Garrisons = garrisons;
 

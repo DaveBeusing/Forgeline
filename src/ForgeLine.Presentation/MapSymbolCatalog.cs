@@ -134,6 +134,7 @@ internal static class MapSymbolCatalog
         RtsUiIcon.SymbolDroneTeam => RtsUiIcon.UnitStrikeDrone,
         RtsUiIcon.SymbolAttackDrone => RtsUiIcon.UnitStrikeDrone,
         RtsUiIcon.SymbolJamming => RtsUiIcon.UnitJammer,
+        RtsUiIcon.SymbolTransportHelicopter => RtsUiIcon.UnitTransportHelicopter,
         RtsUiIcon.SymbolDrone => RtsUiIcon.UnitDrone,
         RtsUiIcon.SymbolCommand or RtsUiIcon.SymbolRadar => RtsUiIcon.BuildingCommand,
         RtsUiIcon.SymbolExtraction => RtsUiIcon.BuildingExtraction,

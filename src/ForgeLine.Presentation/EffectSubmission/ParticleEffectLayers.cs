@@ -206,6 +206,14 @@ internal static class ParticleEffectLayers
                     Smoke(2, .08f, .1f, 2.4f, 2.1f, .5f, new(.07f, .068f, .066f, .75f)) with { Rise = 0 },
                     Sparks(1, .35f, 3.2f)
                 ];
+            // Burning lures fall to both sides of the aircraft and draw white smoke behind them.
+            case VfxEffectKind.Flares:
+                return
+                [
+                    new(Part(ParticleVisualKind.Flash, 8, 2.6f, .75f, 15, -5), new(7, 5.2f, 3, 1)) { Rise = .15f, StaggerSeconds = .1f, Drag = .5f, MaximumHeightShare = .03f },
+                    new(Part(ParticleVisualKind.Ribbon, 32, 2.8f, .4f, 15, -5), new(.85f, .85f, .84f, .5f))
+                        { Rise = .15f, StaggerSeconds = .1f, Trail = 4, TrailSeconds = .09f, DelaySeconds = .05f, Drag = .5f, Tier = 1 }
+                ];
             // Artillery: little fire, a tall fountain of earth and a wide dust ring.
             case VfxEffectKind.ExplosionMedium:
                 return

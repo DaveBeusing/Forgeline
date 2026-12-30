@@ -258,6 +258,12 @@ public sealed class LiftPlaces
     }
 }
 
+/// <summary>The place that a helicopter would take for an order.</summary>
+/// <param name="Place">Nothing without a free place near the goal.</param>
+/// <param name="HoverHeight">The height at which it would stay above the place, or nothing where it lands.</param>
+/// <param name="IsDangerous">Known enemies could shoot it down there.</param>
+public readonly record struct LiftChoice(EntityId Unit, Vector3? Place, float? HoverHeight, float Room, bool IsDangerous);
+
 /// <summary>Leads transport helicopters through their orders.</summary>
 public sealed class AirLiftSystem : ISimulationSystem
 {
@@ -512,20 +518,41 @@ public sealed class AirLiftSystem : ISimulationSystem
         return _places.IsFree(entities, task, place, room, _taken, unit);
     }
 
-    private void CollectTaken(EntityRegistry entities, EntityId except) => CollectTaken(entities, except, _taken);
+    private void CollectTaken(EntityRegistry entities, EntityId except) => CollectTaken(entities, [except], _taken);
 
     /// <summary>Places that other helicopters use or fly to.</summary>
-    public static void CollectTaken(EntityRegistry entities, EntityId except, List<Vector3> taken)
+    private static void CollectTaken(EntityRegistry entities, ReadOnlySpan<EntityId> except, List<Vector3> taken)
     {
-        ArgumentNullException.ThrowIfNull(entities);
-        ArgumentNullException.ThrowIfNull(taken);
         taken.Clear();
         foreach (EntityId other in entities.Query<Helicopter>(QueryIterationOrder.StableByEntityIndex))
         {
-            if (other == except) continue;
+            if (except.Contains(other)) continue;
             if (entities.TryGetComponent(other, out LiftOrder lift)) { if (lift.Place is { } place) taken.Add(place); }
             else if (entities.GetComponent<Helicopter>(other) is { Step: HelicopterStep.Parking or HelicopterStep.Parked } parked) taken.Add(parked.Place);
         }
+    }
+
+    /// <summary>Where the helicopters among the units would go. It changes nothing in the match.</summary>
+    public LiftChoice[] Preview(EntityRegistry entities, IReadOnlyList<EntityId> units, LiftTask task, Vector3 goal)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        ArgumentNullException.ThrowIfNull(units);
+        EntityId[] flyers = [.. units.Where(unit => entities.IsAlive(unit) && entities.HasComponent<AirLifter>(unit)).Distinct().OrderBy(unit => unit.Index)];
+        if (flyers.Length == 0) return [];
+        // The new order frees the places of the earlier ones.
+        var taken = new List<Vector3>();
+        CollectTaken(entities, flyers, taken);
+        var choices = new LiftChoice[flyers.Length];
+        for (int index = 0; index < flyers.Length; index++)
+        {
+            EntityId unit = flyers[index];
+            float room = HelipadSystem.Room(entities, unit);
+            if (!_places.TryFind(entities, task, goal, room, taken, unit, out Vector3 place)) { choices[index] = new(unit, null, null, room, false); continue; }
+            taken.Add(place);
+            choices[index] = new(unit, place, _places.HoverHeight(task, place), room, IsUnderHeavyFire(entities, unit, place));
+        }
+
+        return choices;
     }
 
     private bool IsUnderHeavyFire(EntityRegistry entities, EntityId unit, Vector3 place)

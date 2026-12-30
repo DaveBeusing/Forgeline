@@ -2266,4 +2266,29 @@
   <data name="PAD WITHOUT AMMUNITION" xml:space="preserve"><value>Platz ohne Munition</value></data>
   <data name="Unlocks the Helipad, the Field Helipad and all helicopters" xml:space="preserve"><value>Erlaubt den Bau von Landeplätzen, Feldlandeplätzen und Hubschraubern.</value></data>
   <data name="RESERVED / HELICOPTER INBOUND" xml:space="preserve"><value>Hubschrauber im Anflug</value></data>
+  <data name="LAND HERE" xml:space="preserve"><value>Dort landen</value></data>
+  <data name="Ring.LAND HERE" xml:space="preserve"><value>Landen</value></data>
+  <data name="ROPE DOWN HERE" xml:space="preserve"><value>Dort abseilen</value></data>
+  <data name="Ring.ROPE DOWN HERE" xml:space="preserve"><value>Ab­seilen</value></data>
+  <data name="PICK UP HERE" xml:space="preserve"><value>Trupps dort abholen</value></data>
+  <data name="Ring.PICK UP HERE" xml:space="preserve"><value>Ab­holen</value></data>
+  <data name="LAND UNDER FIRE" xml:space="preserve"><value>Auch unter Feuer landen</value></data>
+  <data name="Ring.LAND UNDER FIRE" xml:space="preserve"><value>Durch­fliegen</value></data>
+  <data name="BREAK OFF UNDER FIRE" xml:space="preserve"><value>Unter Feuer umkehren</value></data>
+  <data name="Ring.BREAK OFF UNDER FIRE" xml:space="preserve"><value>Um­kehren</value></data>
+  <data name="NO TRANSPORT HELICOPTER" xml:space="preserve"><value>Kein Transporthubschrauber</value></data>
+  <data name="ALL PLACES TAKEN" xml:space="preserve"><value>Alle Plätze sind belegt</value></data>
+  <data name="NO PLACE FOR ALL HERE" xml:space="preserve"><value>Hier ist kein ebener, freier Platz</value></data>
+  <data name="UNDER ENEMY FIRE" xml:space="preserve"><value>Bekannte Gegner beschießen diesen Platz</value></data>
+  <data name="ROPE DOWN" xml:space="preserve"><value>Abseilen</value></data>
+  <data name="PICK UP" xml:space="preserve"><value>Abholen</value></data>
+  <data name="LAND" xml:space="preserve"><value>Landung</value></data>
+  <data name="FETCHES SQUADS" xml:space="preserve"><value>holt Trupps ab</value></data>
+  <data name="SQUADS GET IN" xml:space="preserve"><value>Trupps steigen ein</value></data>
+  <data name="GOES DOWN" xml:space="preserve"><value>geht herunter</value></data>
+  <data name="SQUADS GET OUT" xml:space="preserve"><value>Trupps steigen aus</value></data>
+  <data name="TURNED BACK UNDER FIRE" xml:space="preserve"><value>unter Feuer umgekehrt</value></data>
+  <data name="NO PLACE TO LAND" xml:space="preserve"><value>kein Landeplatz gefunden</value></data>
+  <data name="NOT ENOUGH FUEL" xml:space="preserve"><value>zu wenig Treibstoff</value></data>
+  <data name="NOBODY TO CARRY" xml:space="preserve"><value>niemand zum Mitnehmen</value></data>
 </root>

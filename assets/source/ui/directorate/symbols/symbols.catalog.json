@@ -4096,6 +4096,116 @@
       "sha256": "9a157de7d00a06fda58bbc76d96ed19e789be4ad6d33c431527c9fa27182a482"
     },
     {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p16",
+      "logicalRole": "symbol.sign_transport_helicopter",
+      "file": "sign_transport_helicopter_16.png",
+      "editableSource": "sign_transport_helicopter.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "399f140c908419fe583f1f59e4507d27027e7539991f47393f6e7b0044e441a7"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p24",
+      "logicalRole": "symbol.sign_transport_helicopter",
+      "file": "sign_transport_helicopter_24.png",
+      "editableSource": "sign_transport_helicopter.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6c695c2aa11cd380fec964892ab57ed26a821f8019d4c1cfc479ca0d102d0f62"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p32",
+      "logicalRole": "symbol.sign_transport_helicopter",
+      "file": "sign_transport_helicopter_32.png",
+      "editableSource": "sign_transport_helicopter.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1e2de5ebcc3da28487bd6fdd856b63482ec28e974dedebd522d909bc846a1e76"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p48",
+      "logicalRole": "symbol.sign_transport_helicopter",
+      "file": "sign_transport_helicopter_48.png",
+      "editableSource": "sign_transport_helicopter.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "69516ae5ba80fc749173648b04578c4492aa4a463746b617cdc7b08c1ec0ce25"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p64",
+      "logicalRole": "symbol.sign_transport_helicopter",
+      "file": "sign_transport_helicopter_64.png",
+      "editableSource": "sign_transport_helicopter.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c210dc363b346cd2f17e4a3907aa7b1a291b34df0073981c01b6761c45388baa"
+    },
+    {
       "id": "ui.symbol.directorate.sign_command.p16",
       "logicalRole": "symbol.sign_command",
       "file": "sign_command_16.png",
@@ -11200,6 +11310,336 @@
       ],
       "scaling": "fixed",
       "sha256": "c062da15fbff1483c8125f56a374b136ce3ddf4c9cc7671f7ed22fa8fe21d678"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_land.p24",
+      "logicalRole": "symbol.order_lift_land",
+      "file": "order_lift_land_24.png",
+      "editableSource": "order_lift_land.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f1f455f6769138a58404616c0709793f99b171e661a9a644590c01d24a8166cd"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_land.p32",
+      "logicalRole": "symbol.order_lift_land",
+      "file": "order_lift_land_32.png",
+      "editableSource": "order_lift_land.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d0633c229b607ec6b4bfa92096a595ae5227bcf47813ebd2d9035596337f8e89"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_land.p48",
+      "logicalRole": "symbol.order_lift_land",
+      "file": "order_lift_land_48.png",
+      "editableSource": "order_lift_land.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "87f5be7d4174dad07d388b05c5cce8cb1b92eb37c93ebc9b96a8c027d8149a89"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_rope.p24",
+      "logicalRole": "symbol.order_lift_rope",
+      "file": "order_lift_rope_24.png",
+      "editableSource": "order_lift_rope.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "33a1565d2eaf80863ae735620aa84be6fa1ace311bb8d6124dec03b3687f07f7"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_rope.p32",
+      "logicalRole": "symbol.order_lift_rope",
+      "file": "order_lift_rope_32.png",
+      "editableSource": "order_lift_rope.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b16ba0205c2ea983ca8396cf42a96d52ae6bc0a0d4d8606175eadd3663ddfb38"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_rope.p48",
+      "logicalRole": "symbol.order_lift_rope",
+      "file": "order_lift_rope_48.png",
+      "editableSource": "order_lift_rope.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e4af2afa4f4253e635d5399ef144d73fa2c22cb378ce6f1103272aaa8cf87f48"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_pick_up.p24",
+      "logicalRole": "symbol.order_lift_pick_up",
+      "file": "order_lift_pick_up_24.png",
+      "editableSource": "order_lift_pick_up.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d38b2dc641a72ed5533f80ec20994773204f003185a3ec126eb49dbeadd5c82c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_pick_up.p32",
+      "logicalRole": "symbol.order_lift_pick_up",
+      "file": "order_lift_pick_up_32.png",
+      "editableSource": "order_lift_pick_up.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2b68a3e73625e8843edc13cf0dca585b1059b9e41e35ca8400f59c2a7edacb4c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_pick_up.p48",
+      "logicalRole": "symbol.order_lift_pick_up",
+      "file": "order_lift_pick_up_48.png",
+      "editableSource": "order_lift_pick_up.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f38237fdf159a0ef1fe9235cd6d7d8467760bebae9075eb2ff862804305bbcff"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_press_on.p24",
+      "logicalRole": "symbol.order_lift_press_on",
+      "file": "order_lift_press_on_24.png",
+      "editableSource": "order_lift_press_on.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b64ca5249c1df65fd51c65640320647ae0ce188a795c7ec6d973f0b31ef7750a"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_press_on.p32",
+      "logicalRole": "symbol.order_lift_press_on",
+      "file": "order_lift_press_on_32.png",
+      "editableSource": "order_lift_press_on.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3b0a438d4b0355ab197be55f1535ae951cfc61b04f2eae0d868a11655bdec259"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_press_on.p48",
+      "logicalRole": "symbol.order_lift_press_on",
+      "file": "order_lift_press_on_48.png",
+      "editableSource": "order_lift_press_on.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "5668ba45b8d9dbd6fd0c1acee5c6fbbc77f25a72ba886b79a23daa6d2bdaba1a"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_break_off.p24",
+      "logicalRole": "symbol.order_lift_break_off",
+      "file": "order_lift_break_off_24.png",
+      "editableSource": "order_lift_break_off.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b1e696d7b48583ea0902373eda6f24a2d3ba35b8b3ce7a6dbdffd65b18e8cbbe"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_break_off.p32",
+      "logicalRole": "symbol.order_lift_break_off",
+      "file": "order_lift_break_off_32.png",
+      "editableSource": "order_lift_break_off.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e295e53ade0ff5bcfc10aff61c5d2b72270b7b5c78e7828a1e52023699e81980"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_break_off.p48",
+      "logicalRole": "symbol.order_lift_break_off",
+      "file": "order_lift_break_off_48.png",
+      "editableSource": "order_lift_break_off.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f3216ad86611ebd841167e3cb69dfeba93bf07a2928accf5e08a83014fe0d947"
     },
     {
       "id": "ui.symbol.directorate.cursor_default.p24",

@@ -294,6 +294,8 @@ public sealed class TroopTransportSystem : ISimulationSystem
         // Where a wall is behind the vehicle, the meeting place next to it counts as the ramp.
         bool near = Vector3.Distance(order.VehicleAt, vehicleAt) <= FollowMeters;
         float distance = Math.Min(Vector2.Distance(from, ramp), near ? Vector2.Distance(from, new(order.Meeting.X, order.Meeting.Z)) : float.MaxValue);
+        // A helicopter comes down right beside its squads. Who is already below the rotor stands at the door.
+        if (entities.HasComponent<AirMovementState>(order.Vehicle) && Vector2.Distance(from, new(vehicleAt.X, vehicleAt.Z)) <= Vector2.Distance(ramp, new(vehicleAt.X, vehicleAt.Z))) distance = 0;
         bool travels = TacticalCommandUtilities.TryGetMovementIntent(context, unit, out _), stands = Stands(entities, order.Vehicle);
         bool down = distance <= OpenRampMeters && stands && OpenRamp(context, order.Vehicle);
         // Others who wait at the ramp may keep a squad from reaching it exactly.

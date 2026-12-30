@@ -615,6 +615,18 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected vehicles that take the order to hunt.</summary>
     public int HunterCount { get; init; }
 
+    /// <summary>Selected transport helicopters.</summary>
+    public int LifterCount { get; init; }
+
+    /// <summary>The same, with squads inside or on their way.</summary>
+    public int LoadedLifterCount { get; init; }
+
+    /// <summary>The same, with a free place.</summary>
+    public int RoomyLifterCount { get; init; }
+
+    /// <summary>The same, if they land under heavy fire too.</summary>
+    public int PressingLifterCount { get; init; }
+
     /// <summary>The same squads, or none while the player has no place that sends new soldiers.</summary>
     public int ReinforceableCount { get; init; }
 
@@ -643,6 +655,11 @@ public sealed class PlayerTacticalActionReadModel
         38 => JammerCount - JammerOnCount,
         39 => JammerOnCount,
         40 => HunterCount,
+        41 => LifterCount,
+        42 => LoadedLifterCount,
+        43 => RoomyLifterCount,
+        44 => LifterCount - PressingLifterCount,
+        45 => PressingLifterCount,
         _ => CombatEligibleCount
     };
 
@@ -1207,6 +1224,7 @@ internal static partial class PlayerActionSnapshotFactory
         int smokeLaunchers = 0;
         int smokeReady = 0;
         int carriers = 0, selfActing = 0, hunters = 0;
+        int lifters = 0, loadedLifters = 0, roomyLifters = 0, pressingLifters = 0;
         int hurtInfantry = 0;
         int airDefence = 0;
         int choosing = 0;
@@ -1287,7 +1305,18 @@ internal static partial class PlayerActionSnapshotFactory
                 if (FieldMedicineRules.IsHurtInfantry(entities, entity, out _)) hurtInfantry++;
                 if (entities.TryGetComponent(entity, out TroopCarrier doors) && doors.SideDoors || MissileCarrierSystem.Applies(entities, entity)) selfActing++;
                 if (HuntSystem.CanHunt(entities, entity)) hunters++;
-                if (entities.TryGetComponent(entity, out TroopCarrier carrier) && TransportRules.FreePlaces(entities, entity) < carrier.Capacity) carriers++;
+                if (entities.TryGetComponent(entity, out TroopCarrier carrier))
+                {
+                    int free = TransportRules.FreePlaces(entities, entity);
+                    if (entities.TryGetComponent(entity, out AirLifter lifter))
+                    {
+                        lifters++;
+                        if (free < carrier.Capacity) loadedLifters++;
+                        if (free > 0) roomyLifters++;
+                        if (lifter.PressesOn) pressingLifters++;
+                    }
+                    else if (free < carrier.Capacity) carriers++;
+                }
                 if (entities.HasComponent<WeaponState>(entity) && entities.HasComponent<FirePolicyState>(entity) &&
                     (!entities.TryGetComponent(entity, out HealthState policyHealth) || !policyHealth.IsDepleted)) firePolicyEligible++;
                 if (entities.TryGetComponent(entity, out WeaponState armed) &&
@@ -1584,6 +1613,10 @@ internal static partial class PlayerActionSnapshotFactory
             CarrierCount = carriers,
             SelfActingVehicleCount = selfActing,
             HunterCount = hunters,
+            LifterCount = lifters,
+            LoadedLifterCount = loadedLifters,
+            RoomyLifterCount = roomyLifters,
+            PressingLifterCount = pressingLifters,
             HurtInfantryCount = hurtInfantry,
             ReinforceableCount = hurtInfantry > 0 && FieldMedicineRules.CanReinforce(entities, player) ? hurtInfantry : 0
         };

@@ -154,7 +154,8 @@ float4 PSMain(Output input) : SV_Target0 {
 #endif
     // The pieces of a trail join to one band without round ends.
     bool trail = input.Shape.z == 11 && input.Shape.y == 0;
-    if (trail) input.Uv.x = 0;
+    bool rope = input.Shape.z == 14.5;
+    if (trail || rope) input.Uv.x = 0;
     float radius = dot(input.Uv,input.Uv);
     float depth = DepthBehind(input);
     float sceneZ = ViewDistance(depth, input.DepthSettings.xy);
@@ -208,6 +209,11 @@ float4 PSMain(Output input) : SV_Target0 {
         float lump = Billow(input.Uv * 1.5 + input.Shape.w * float2(5.3, 2.9) + 7);
         coverage = saturate((1 - radius * (1 + 2.2 * lump)) * 3);
         value *= 1.2 + .8 * input.Uv.y;
+    }
+    if (rope) {
+        coverage = saturate((1 - radius) * 3);
+        value *= .7 + .6 * sqrt(saturate(1 - radius));
+        fade = 1;
     }
     if (input.Shape.z == 15) {
         // Blades cover less of the way the further out they are. Four soft streaks follow them, and the tips draw a thin ring.

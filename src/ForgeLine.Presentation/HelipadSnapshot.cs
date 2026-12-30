@@ -58,8 +58,10 @@ public static class HelipadText
             HelicopterStep.Ready => "READY",
             HelicopterStep.Parking => "LANDS IN THE FIELD",
             HelicopterStep.Parked => "PARKED",
+            HelicopterStep.Lifting => LiftText.StageOf(entities, unit),
             _ => string.Empty
         };
+        if (text.Length == 0) text = LiftText.ReasonOf(entities, unit);
         string need = Needs(state.Wait);
         return need.Length == 0 ? text : text.Length == 0 ? need : $"{text} / {need}";
     }
