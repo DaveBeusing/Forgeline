@@ -25,7 +25,8 @@ internal struct TerrainPatch
     internal TerrainPatchMaterials Materials;
     /// <summary>Meters by which this level and the next one lie above the real ground at most, see <see cref="TerrainHeightBlocks.Rise"/>.</summary>
     internal float Rise, NextRise;
-    private readonly uint _padding;
+    /// <summary>One more than the texture with the traces of the chunk, or zero.</summary>
+    internal uint Traces;
 }
 
 [StructLayout(LayoutKind.Sequential)]

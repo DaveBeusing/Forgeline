@@ -14,12 +14,15 @@ struct SkyLight
 static const float SkyGlowSharpness = 12, SkyGlowMean = 2 / SkyGlowSharpness, SkyGlowOfSun = .2;
 static const float SkyHorizonMean = .1;    // the same for the horizon
 
+// Snow on everything that faces up, from 0 to 1. It shares its number with the light from the ground.
+float SceneSnow(float ground) { return floor(ground * .5) / 15; }
+
 bool SkyMapsTones(float packed) { return fmod(packed, 2) >= .5; }
 
 SkyLight MakeSkyLight(float3 toSun, float3 sun, float3 mean, float ground, float packed)
 {
     SkyLight sky;
-    sky.Mean = mean; sky.Below = mean * ground; sky.ToSun = toSun;
+    sky.Mean = mean; sky.Below = mean * fmod(ground, 2); sky.ToSun = toSun;
     uint code = (uint)(packed * .5);
     // A scene without a horizon has the same light from everywhere above.
     sky.Horizon = sky.Zenith = mean; sky.Glow = 0;

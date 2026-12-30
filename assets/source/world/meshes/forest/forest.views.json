@@ -5,7 +5,8 @@
   "columns": 4,
   "materials": [
     "material.world.forest.summer",
-    "material.world.forest.autumn"
+    "material.world.forest.autumn",
+    "material.world.winter.forest"
   ],
   "meshes": [
     "mesh.world.forest.oak_a_lod1",

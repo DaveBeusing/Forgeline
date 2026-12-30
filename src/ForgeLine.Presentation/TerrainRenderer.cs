@@ -54,6 +54,7 @@ public sealed partial class TerrainRenderer : IDisposable
     private readonly Dictionary<(int Frame, int Use), FramePatches> _patchBuffers = [];
 
     private readonly int _owner = Environment.CurrentManagedThreadId;
+    private GroundTraces? _traces;
     private TerrainView? _view;
     private ViewFrustum _frustum;
     private long _surfaceBytes, _materialBytes, _surfaceUploadBytes, _materialUploadBytes, _surfaceEvictionBytes, _materialEvictionBytes;
@@ -110,6 +111,7 @@ public sealed partial class TerrainRenderer : IDisposable
             _pipeline = TerrainMaterialPipeline.CreateTerrainPipeline(graphics, _surfaceDetail, appearance);
             if (graphics.SceneReflections && _surfaceDetail.Enabled) _reflectionPipeline = TerrainMaterialPipeline.CreateReflectionPipeline(graphics, _surfaceDetail);
             if (graphics.DirectionalShadows.Enabled) _shadowPipeline = TerrainMaterialPipeline.CreateShadowPipeline(graphics);
+            _profile.Biome.Configure(graphics);
             _runtimeAssets = runtimeAssets is null ? null : new RuntimeWorldAssetResources(graphics, runtimeAssets, textureDetail);
             if (_runtimeAssets is null)
             {
@@ -139,6 +141,8 @@ public sealed partial class TerrainRenderer : IDisposable
                         GraphicsTextureColorSpace.Linear);
             }
 
+            // Without detail on the ground there are no traces either.
+            if (_profile.Biome.Traces && _surfaceDetail.Enabled) _traces = new(graphics, world, _profile);
             LoadLandscape(appearance);
             _fineData = BuildFineTiles();
             if (_reflectionPipeline is not null) _wet = Array.ConvertAll(_fineData, TerrainTiles.HoldsWater);
@@ -227,6 +231,23 @@ public sealed partial class TerrainRenderer : IDisposable
         UploadMilliseconds = _uploadMilliseconds, MaterialMilliseconds = _materialMilliseconds, PrepareMilliseconds = _prepareMilliseconds
     };
 
+    /// <summary>Shows the way of everything that moves on soft ground, if the climate has such ground.</summary>
+    public void Observe(PresentationSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        _traces?.Observe(snapshot);
+    }
+
+    /// <summary>For a picture of one moment: the moments before it, with all of their traces at once.</summary>
+    public void ObserveAll(IEnumerable<PresentationSnapshot> snapshots)
+    {
+        if (_traces is null) return;
+        foreach (PresentationSnapshot snapshot in snapshots) _traces.Observe(snapshot);
+        _traces.Prepare(all: true);
+    }
+
+    internal GroundTraces? Traces => _traces;
+
     public bool IsPrepared => !_disposed && _view is not null;
 
     public bool DebugChunksEnabled { get; set; } = true;
@@ -260,6 +281,7 @@ public sealed partial class TerrainRenderer : IDisposable
         long started = Stopwatch.GetTimestamp();
         _preparationSteps++;
         PrepareLandscapeHaze();
+        _traces?.Prepare(all: maximumNewChunks == int.MaxValue);
         See(camera, width, height);
         FollowCamera(maximumNewChunks);
         _prepareMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
@@ -358,6 +380,7 @@ public sealed partial class TerrainRenderer : IDisposable
                 patch.Control = (uint)fine.Control.TableIndex;
                 patch.Work = (uint)(fine.Work?.TableIndex ?? 0);
                 patch.Materials = _materials[chunk];
+                patch.Traces = _traces?.Find(x + (int)MathF.Round(_tiles.Origin.X / _tiles.ChunkMeters), z + (int)MathF.Round(_tiles.Origin.Y / _tiles.ChunkMeters)) is { } traces ? (uint)traces.TableIndex + 1 : 0;
             }
             else
             {
@@ -413,6 +436,7 @@ public sealed partial class TerrainRenderer : IDisposable
     private void ReleaseResources()
     {
         ReleaseFineTiles();
+        _traces?.Dispose();
         foreach (CoarseTile[] level in _coarse)
         foreach (CoarseTile tile in level) { tile.Surface?.Dispose(); tile.Color?.Dispose(); }
         _indices?.Dispose();
