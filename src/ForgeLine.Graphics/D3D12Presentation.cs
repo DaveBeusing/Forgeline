@@ -28,9 +28,11 @@ internal sealed partial class D3D12GraphicsDevice
         ThrowIfDisposed();
         ThrowIfRecording();
         if (settings == _presentation) return;
+        settings.Hdr.Validate();
+        if (settings.Hdr.Enabled != _presentation.Hdr.Enabled) _displayAsked = 0;
         _presentation = settings;
         if (_presentationSignal is not null) _swapChain.MaximumFrameLatency = (uint)settings.MaximumLatency;
-        Console.WriteLine($"[graphics:presentation] present={PresentMode} latency={settings.MaximumLatency}");
+        Console.WriteLine($"[graphics:presentation] present={PresentMode} latency={settings.MaximumLatency} hdr={settings.Hdr.Enabled}");
     }
 
     public void WaitForPresentation()
