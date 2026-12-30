@@ -54,7 +54,16 @@ Flying units are not supplied by trucks and depots on the ground.
 - Flying units have `SpatialMobility.Airborne`. Placement, exits, traffic and ground collision skip them.
 - Shells that burst on the ground do not hit units in the air.
 - Radar, sight and sound have their own rules for units in the air. See [Detection in the air](BattlefieldIntelligence.md#detection-in-the-air).
-- Weapons still treat them like any other unit. That changes with combat in the air.
+- Only weapons with a target class for the air reach them. See [Combat](#combat).
+
+## Combat
+
+- `TargetClass` has `Drone`, `Helicopter` and `Aircraft`. No weapon of the game has one of them yet. They come with the first units that fly.
+- The range counts in space, so height costs range.
+- `AirAccuracy` gives bullets a chance to hit a target in flight. It falls with the angle that the target covers each second. A target that crosses is therefore harder to hit than one that comes closer. The result depends only on shooter, target and tick, so a replay gives the same one.
+- Shells are aimed at the place where the target will be if it keeps its speed. Targets on the ground are aimed at as before.
+- At a third of its health or less, a unit flies at 70% of its speed, but never below its minimum speed. The fuel reserve for the way back takes this into account.
+- A unit that is shot down falls in the direction of its flight (`FallingWreckSystem`). It cannot leave the map. Where it comes down it damages both sides within twice its radius, with half of its full health in the middle and an eighth at the edge. The wreck stays there and burns.
 
 ## On the screen
 

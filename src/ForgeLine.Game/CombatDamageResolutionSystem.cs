@@ -224,6 +224,8 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
 
     private WeaponEffectiveness ResolveEffectiveness(WeaponId weapon)
     {
+        if (weapon == DirectorateContent.WeaponIds.FallingWreck) return FallingWreckSystem.Effectiveness;
+
         if (_weapons is not null &&
             _weapons.TryGet(
                 weapon,
