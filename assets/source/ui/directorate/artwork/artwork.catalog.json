@@ -31837,7 +31837,7 @@
     },
     {
       "domain": "RtsUiIcon",
-      "member": "Marksman",
+      "member": "UnitMarksman",
       "role": "unit_role.marksman",
       "legacyAssetId": "ui.icon.unit_role.marksman",
       "availability": "runtime_required"
@@ -33710,6 +33710,11 @@
     {
       "domain": "UnitId",
       "member": "21",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "22",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
