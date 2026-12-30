@@ -408,6 +408,7 @@ public static class TechnologyIds
     public static readonly TechnologyId LogisticsCoordination = new(2);
     public static readonly TechnologyId MechanizedSystems = new(3);
     public static readonly TechnologyId SensorFusion = new(4);
+    public static readonly TechnologyId UnmannedSystems = new(5);
 }
 
 public static class TechnologyCapabilityIds
@@ -416,6 +417,7 @@ public static class TechnologyCapabilityIds
     public static readonly TechnologyCapabilityId LogisticsCoordination = new(2);
     public static readonly TechnologyCapabilityId MechanizedSystems = new(3);
     public static readonly TechnologyCapabilityId SensorFusion = new(4);
+    public static readonly TechnologyCapabilityId UnmannedSystems = new(5);
 }
 
 public static class DirectorateTechnologyDefinitions
@@ -561,6 +563,25 @@ public static class DirectorateTechnologyDefinitions
                     [
                         TechnologyCapabilityIds.SensorFusion
                     ]
+                },
+                new TechnologyDefinition
+                {
+                    Id = TechnologyIds.UnmannedSystems,
+                    EffectDescription = "Unlocks Drone Team production in the Barracks.",
+                    Key = "directorate.technology.unmanned_systems",
+                    DisplayName = "Unmanned Systems",
+                    Domain = TechnologyDomain.Warfare,
+                    Phase = TechnologyPhase.MechanizedWarfare,
+                    ResearchTicks = 150,
+                    Costs =
+                    [
+                        new TechnologyResourceCost(ResourceIds.Steel, 50.0),
+                        new TechnologyResourceCost(ResourceIds.Electronics, 80.0)
+                    ],
+                    Prerequisites = [TechnologyIds.IndustrialStandardization],
+                    RequiredFacility = BuildingIds.Radar,
+                    RequiredPowerFraction = 1.0,
+                    Unlocks = [TechnologyCapabilityIds.UnmannedSystems]
                 }
             ]);
 }

@@ -159,6 +159,11 @@ def draw(g, name):
         # Seen from above: four rotors around a small body.
         for x, y in ((14, 14), (50, 14), (14, 50), (50, 50)): g.line([(32, 32), (x, y)], width=5); g.circle(x, y, 10); g.circle(x, y, 4, EDGE)
         g.rect(23, 21, 18, 22)
+    elif n == "strike_drone":
+        # The drone from the side, with its charge pointing down at the target.
+        g.rect(23, 16, 18, 9); g.line([(9, 17), (55, 17)], width=5); g.line([(9, 17), (9, 10)], width=4); g.line([(55, 17), (55, 10)], width=4)
+        g.line([(2, 9), (18, 9)], width=4); g.line([(46, 9), (62, 9)], width=4)
+        g.rect(27, 25, 10, 14); g.polygon([(20, 39), (44, 39), (32, 58)])
     elif n == "observer":
         # Binoculars.
         g.polygon([(16, 13), (28, 13), (30, 36), (8, 36)]); g.polygon([(36, 13), (48, 13), (56, 36), (34, 36)]); g.rect(27, 20, 10, 10)
@@ -459,7 +464,7 @@ def main():
     for member in enum_members('src/ForgeLine.UI/FrontendInteraction.cs','FrontendSettingsField'):
         role='utility.audio' if member.startswith(('UiSound', 'WorldSound', 'MasterSound', 'AlertSound', 'AmbienceSound')) else 'utility.bindings' if member.startswith('Binding') else 'utility.info' if member=='Onboarding' else 'utility.general' if member in ('CameraSpeed','ZoomToPointer','CameraSmoothing','NormalSpeedOnAlert','EdgeScroll','ReducedUiMotion','TooltipDelay') else 'utility.display'
         bindings.append({'domain':'FrontendSettingsField','member':member,'role':role,'availability':'runtime_required','dynamicLabelRequired':True})
-    for identity,role in [(1,'building_role.processing'),(2,'unit_role.logistics'),(3,'unit_role.armor'),(4,'unit_role.reconnaissance')]:
+    for identity,role in [(1,'building_role.processing'),(2,'unit_role.logistics'),(3,'unit_role.armor'),(4,'unit_role.reconnaissance'),(5,'unit_role.drone')]:
         bindings.append({'domain':'TechnologyId','member':str(identity),'role':role,'availability':'runtime_required','dynamicLabelRequired':True})
     catalog={'schemaVersion':1,'purpose':'ui-artwork-authoring-contract','baseSkinCatalog':'../skin.catalog.json',
              'runtimeLoader':'none; ordinary texture compiler definitions only','reviewStatus':'pending_human_review',
@@ -488,6 +493,8 @@ def main():
                                       {'domain':'UnitId','member':'10','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'20','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'40','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'UnitId','member':'41','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'UnitId','member':'42','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'role':'cursor.*.p16','reason':'Inspection-only: action badge is too small; intended cursor sizes begin at 24 pixels; no runtime definitions.'},
                                       {'role':'command.patrol','reason':'Legacy icon role exists; no implemented patrol submission; source-only, no texture registration.'}],
              'privacy':'Detected contacts use only generic contact geometry; portraits require permitted identification. Markers never infer an enemy class.',

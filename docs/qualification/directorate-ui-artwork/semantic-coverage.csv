@@ -25,6 +25,7 @@ RtsUiIcon,UnitPatrol,unit_role.patrol_vehicle,runtime_required
 RtsUiIcon,UnitAssault,unit_role.assault_squad,runtime_required
 RtsUiIcon,UnitTroopTruck,unit_role.troop_truck,runtime_required
 RtsUiIcon,UnitDrone,unit_role.drone,runtime_required
+RtsUiIcon,UnitStrikeDrone,unit_role.strike_drone,runtime_required
 RtsUiIcon,BuildingCommand,building_role.command,runtime_required
 RtsUiIcon,BuildingExtraction,building_role.extraction,runtime_required
 RtsUiIcon,BuildingProcessing,building_role.processing,runtime_required

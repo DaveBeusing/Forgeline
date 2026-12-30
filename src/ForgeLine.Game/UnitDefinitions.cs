@@ -53,6 +53,8 @@ public static class UnitIds
     public static readonly UnitId ArmouredCarrier = new(26);
     public static readonly UnitId MissileCarrier = new(27);
     public static readonly UnitId ReconDrone = new(40);
+    public static readonly UnitId DroneTeam = new(41);
+    public static readonly UnitId AttackDrone = new(42);
 }
 
 [Flags]
@@ -130,6 +132,10 @@ public sealed record UnitDefinition
     /// <summary>The drone that this unit carries. Its costs include the first one.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public UnitId LaunchedDrone { get; init; }
+
+    /// <summary>How many drones it carries as its weapon. Zero for a team with one drone for reconnaissance.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int AttackDrones { get; init; }
 
     public required Vector3 VisualScale { get; init; }
 

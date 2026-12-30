@@ -1222,7 +1222,7 @@ internal static partial class PlayerActionSnapshotFactory
                     smokeLaunchers++;
                     if (smoke.Charges > 0) smokeReady++;
                 }
-                if (entities.HasComponent<AirMovementState>(entity)) flying++;
+                if (entities.HasComponent<AirMovementState>(entity) && !entities.HasComponent<StrikeDrone>(entity)) flying++;
                 EntityId drone = entity;
                 bool startsDrone = false;
                 if (entities.TryGetComponent(entity, out DroneLauncher launcher))

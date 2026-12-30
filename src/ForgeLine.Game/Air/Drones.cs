@@ -213,10 +213,20 @@ public sealed class DroneSystem : ISimulationSystem
     {
         ArgumentNullException.ThrowIfNull(context);
         EntityRegistry entities = context.Entities;
-        if (entities.GetComponentCount<DroneLauncher>() + entities.GetComponentCount<DroneLink>() == 0) return;
+        if (entities.GetComponentCount<DroneLauncher>() + entities.GetComponentCount<DroneLink>() + entities.GetComponentCount<StrikeLauncher>() == 0) return;
 
         Collect<DroneLauncher>(entities);
         foreach (EntityId team in _units) Prepare(context, team, entities.GetComponent<DroneLauncher>(team));
+        Collect<StrikeLauncher>(entities);
+        foreach (EntityId team in _units)
+        {
+            StrikeLauncher launcher = entities.GetComponent<StrikeLauncher>(team);
+            // The ones in the air may come back.
+            if (launcher.Stock + launcher.InAir >= launcher.Capacity) continue;
+            double stock = Replace(entities, team, launcher.Drone, launcher.Stock);
+            if (stock != launcher.Stock) entities.SetComponent(team, launcher with { Stock = stock });
+        }
+
         Collect<DroneLink>(entities);
         foreach (EntityId drone in _units) Steer(context, drone, entities.GetComponent<DroneLink>(drone));
     }
@@ -239,7 +249,7 @@ public sealed class DroneSystem : ISimulationSystem
         }
         else if (!launcher.Active.IsValid && launcher.Stock < 1.0)
         {
-            launcher = launcher with { Stock = Replace(entities, team, launcher) };
+            launcher = launcher with { Stock = Replace(entities, team, launcher.Drone, launcher.Stock) };
         }
 
         if (launcher != before) entities.SetComponent(team, launcher);
@@ -262,11 +272,11 @@ public sealed class DroneSystem : ISimulationSystem
     }
 
     // The same places that send new soldiers also have drones.
-    private double Replace(EntityRegistry entities, EntityId team, in DroneLauncher launcher)
+    private double Replace(EntityRegistry entities, EntityId team, UnitId drone, double present)
     {
-        if (!entities.TryGetComponent(team, out WorldTransform transform) || entities.HasComponent<Passenger>(team) || !FieldMedicineRules.IsCalm(entities, team)) return launcher.Stock;
+        if (!entities.TryGetComponent(team, out WorldTransform transform) || entities.HasComponent<Passenger>(team) || !FieldMedicineRules.IsCalm(entities, team)) return present;
         PlayerId owner = entities.GetComponent<ControllableEntity>(team).Owner;
-        double share = Math.Min(1.0 / DroneLauncher.ReplacementTicks, 1.0 - launcher.Stock);
+        double share = Math.Min(1.0 / DroneLauncher.ReplacementTicks, Math.Floor(present) + 1.0 - present);
         foreach (EntityId provider in entities.Query<ReinforcementProvider, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
         {
             ReinforcementProvider offer = entities.GetComponent<ReinforcementProvider>(provider);
@@ -274,17 +284,17 @@ public sealed class DroneSystem : ISimulationSystem
                 Distance(transform.Position, entities.GetComponent<WorldTransform>(provider).Position) > offer.RangeMeters) continue;
             if (!CostPolicy.WaivesMaterials(owner))
             {
-                IReadOnlyList<UnitResourceCost> costs = _definitions[launcher.Drone].Costs;
+                IReadOnlyList<UnitResourceCost> costs = _definitions[drone].Costs;
                 InventoryId stock = offer.InventoryId;
                 if (!costs.All(cost => _inventories.GetAvailableQuantity(stock, cost.ResourceId) >= cost.Quantity * share)) continue;
                 foreach (UnitResourceCost cost in costs) _inventories.Remove(stock, cost.ResourceId, cost.Quantity * share);
             }
 
-            double arrived = launcher.Stock + share;
-            return arrived > 1.0 - 1e-6 ? 1.0 : arrived;
+            double arrived = present + share, whole = Math.Floor(present) + 1.0;
+            return arrived > whole - 1e-6 ? whole : arrived;
         }
 
-        return launcher.Stock;
+        return present;
     }
 
     private void Steer(SimulationContext context, EntityId drone, DroneLink link)

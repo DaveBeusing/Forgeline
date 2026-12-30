@@ -32,7 +32,9 @@ public enum WeaponDeliveryModel : byte
     Hitscan = 0,
     PhysicalProjectile = 1,
     /// <summary>A projectile that its shooter steers until it hits.</summary>
-    GuidedMissile = 2
+    GuidedMissile = 2,
+    /// <summary>Starts a drone that flies to the target by itself. The drone is a unit and can be shot down.</summary>
+    AttackDrone = 3
 }
 
 public sealed class WeaponDefinition
@@ -192,6 +194,10 @@ public sealed class WeaponDefinition
 
     /// <summary>A gun that is made for the air leaves targets on the ground as soon as something flies in range.</summary>
     public bool Prefers(TargetClass target) => AirBurst is not null && TargetClassRules.IsAir(target);
+
+    /// <summary>A drone flies over everything that stops a shot.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool NeedsLineOfFire => DeliveryModel != WeaponDeliveryModel.AttackDrone;
 
     public float RangeAgainst(TargetClass? target) =>
         GroundRangeMeters is { } ground && !(target is { } known && TargetClassRules.IsAir(known)) ? ground : RangeMeters;

@@ -27,6 +27,7 @@ public static class DirectorateContent
         public static readonly WeaponId SubmachineGun = new(20_024);
         public static readonly WeaponId HeavyMachineGun = new(20_025);
         public static readonly WeaponId VehicleMissile = new(20_026);
+        public static readonly WeaponId AttackDrone = new(20_060);
         public static readonly WeaponId MobileArtillery = new(21_001);
         public static readonly WeaponId Mortar = new(21_002);
         public static readonly WeaponId HandGrenade = new(21_020);
@@ -101,7 +102,9 @@ public static class DirectorateContent
                 new(UnitIds.TroopTruck, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.ArmouredCarrier, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.MissileCarrier, ContentAvailabilityTier.MechanizedWarfare),
-                new(UnitIds.ReconDrone, ContentAvailabilityTier.IndustrialFoundation)
+                new(UnitIds.ReconDrone, ContentAvailabilityTier.IndustrialFoundation),
+                new(UnitIds.DroneTeam, ContentAvailabilityTier.MechanizedWarfare),
+                new(UnitIds.AttackDrone, ContentAvailabilityTier.MechanizedWarfare)
             ]
         };
 
@@ -131,7 +134,9 @@ public static class DirectorateContent
             CreateTroopTruck(),
             CreateArmouredCarrier(),
             CreateMissileCarrier(),
-            CreateReconDrone()
+            CreateReconDrone(),
+            CreateDroneTeam(),
+            CreateAttackDrone()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -343,6 +348,25 @@ public static class DirectorateContent
                         TargetClassMask.ArmoredVehicle,
                         penetration: 150.0),
                 minimumRangeMeters: 40.0f));
+
+        // Two hits through the roof destroy a battle tank, from behind it takes three.
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.AttackDrone,
+                rangeMeters: 900.0f,
+                fireIntervalTicks: 200,
+                ammunitionPerShot: 12.0,
+                new DamagePayload(290.0),
+                WeaponDeliveryModel.AttackDrone,
+                projectileSpeedMetersPerSecond: 26.0f,
+                projectileRadiusMeters: 0.5f,
+                projectileLifetimeTicks: 1000,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.LightVehicle |
+                        TargetClassMask.ArmoredVehicle,
+                        penetration: 50.0),
+                minimumRangeMeters: 60.0f));
 
         catalog.Add(
             new WeaponDefinition(
@@ -1045,6 +1069,107 @@ public static class DirectorateContent
             ArmorProfileId = ArmorIds.Drone,
             VisualSensorRangeMeters = 200.0f,
             TargetPriority = 15
+        };
+
+    private static UnitDefinition CreateDroneTeam() =>
+        new()
+        {
+            Id = UnitIds.DroneTeam,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.UnmannedSystems,
+            Faction = FactionId,
+            Key = "directorate.unit.drone_team",
+            DisplayName = "Drone Team",
+            RequiredProductionCapability = UnitProductionCapability.Infantry,
+            ProductionTicks = 150,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 34.0),
+                new UnitResourceCost(ResourceIds.Electronics, 58.0),
+                new UnitResourceCost(ResourceIds.Fuel, 5.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 48.0)
+            ],
+            MovementClass = NavigationMovementClass.Infantry,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 6.6f,
+                    acceleration: 7.0f,
+                    deceleration: 10.0f,
+                    turnRateRadiansPerSecond: MathF.PI * 1.5f,
+                    radius: 0.9f,
+                    stopRadius: 0.6f,
+                    separationRadius: 2.4f,
+                    obstacleLookAhead: 4.0f,
+                    maximumSlopeDegrees: 45.0f,
+                    heightOffset: 0.9f),
+            VisualScale = new Vector3(1.8f, 1.8f, 1.8f),
+            VisualId = 241,
+            Roles = UnitRole.Infantry | UnitRole.SupportWeapon,
+            Soldiers = 3,
+            TargetClass = TargetClass.Infantry,
+            MaximumHealth = 65.0,
+            ArmorProfileId = ArmorIds.Infantry,
+            WeaponId = WeaponIds.AttackDrone,
+            LaunchedDrone = UnitIds.AttackDrone,
+            AttackDrones = 4,
+            VisualSensorRangeMeters = 180.0f,
+            FuelCapacity = 9.0,
+            AmmunitionCapacity = 48.0,
+            FuelConsumptionPerMeter = 0.004,
+            InitialFuelFraction = 0.5,
+            InitialAmmunitionFraction = 1.0,
+            TargetPriority = 60
+        };
+
+    private static UnitDefinition CreateAttackDrone() =>
+        new()
+        {
+            Id = UnitIds.AttackDrone,
+            Faction = FactionId,
+            Key = "directorate.unit.attack_drone",
+            DisplayName = "Attack Drone",
+            RequiredProductionCapability = UnitProductionCapability.Field,
+            ProductionTicks = (uint)DroneLauncher.ReplacementTicks,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 4.0),
+                new UnitResourceCost(ResourceIds.Electronics, 12.0)
+            ],
+            Link = new DroneLinkSetup(RangeMeters: 900.0f, FlightTicks: 60 * FixedTickClock.DefaultTicksPerSecond, MarksTargets: false),
+            MovementClass = NavigationMovementClass.Infantry,
+            // It never moves on the ground. The size still counts for clicks and hits.
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 1.0f,
+                    acceleration: 1.0f,
+                    deceleration: 1.0f,
+                    turnRateRadiansPerSecond: MathF.PI,
+                    radius: 0.6f,
+                    stopRadius: 0.5f,
+                    separationRadius: 1.2f,
+                    obstacleLookAhead: 1.0f,
+                    maximumSlopeDegrees: 45.0f,
+                    heightOffset: 0.4f),
+            Flight =
+                new AirMovement(
+                    maximumSpeed: 26.0f,
+                    minimumSpeed: 0.0f,
+                    acceleration: 12.0f,
+                    turnRateRadiansPerSecond: 3.0f,
+                    climbRate: 10.0f,
+                    radius: 0.6f,
+                    separationMeters: 5.0f,
+                    lowHeightMeters: 40.0f,
+                    highHeightMeters: 80.0f,
+                    fuelPerSecond: 0.0)
+                { SightingRangeMeters = 130.0f, NoiseRangeMeters = StrikeDroneSystem.NoticeMeters },
+            VisualScale = new Vector3(1.5f, 0.5f, 1.5f),
+            VisualId = 242,
+            Roles = UnitRole.Drone,
+            TargetClass = TargetClass.Drone,
+            MaximumHealth = 5.0,
+            ArmorProfileId = ArmorIds.Drone,
+            VisualSensorRangeMeters = 120.0f,
+            TargetPriority = 55
         };
 
     private static UnitDefinition CreateScoutVehicle() =>

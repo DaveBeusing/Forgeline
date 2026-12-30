@@ -341,6 +341,12 @@ public static class GameContentValidator
         }
 
         bool guided = weapons.TryGet(definition.WeaponId, out WeaponDefinition? weapon) && weapon!.DeliveryModel == WeaponDeliveryModel.GuidedMissile;
+        if (definition.AttackDrones > 0 != (weapon?.DeliveryModel == WeaponDeliveryModel.AttackDrone) || definition.AttackDrones > 0 && !definition.LaunchedDrone.IsSpecified)
+        {
+            errors.Add(
+                $"Unit '{definition.Key}' must carry attack drones exactly if they are its weapon.");
+        }
+
         if (definition.SteersMissiles != guided)
         {
             errors.Add(

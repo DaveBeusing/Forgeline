@@ -164,6 +164,9 @@ public sealed class PresentationSnapshot
     /// <summary>Enemies at which own observers point.</summary>
     public TargetMarkSnapshot Marks { get; init; } = TargetMarkSnapshot.Empty;
 
+    /// <summary>Own attack drones and those that come for own units.</summary>
+    public StrikeSnapshot Strikes { get; init; } = StrikeSnapshot.Empty;
+
     /// <summary>The selected own units that have a rank.</summary>
     public RankSnapshot Ranks { get; init; } = RankSnapshot.Empty;
 

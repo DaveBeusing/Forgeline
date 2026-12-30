@@ -578,7 +578,7 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
             return false;
         }
 
-        if (!_lineOfFire.HasLineOfFire(
+        if (weapon.NeedsLineOfFire && !_lineOfFire.HasLineOfFire(
                 source,
                 candidate,
                 sourceTransform.Position,

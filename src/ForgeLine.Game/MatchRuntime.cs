@@ -738,6 +738,12 @@ public sealed class MatchRuntime : IDisposable
             new GrenadeSystem(artilleryWeapons, artillery, inventories, intelligence, spatialIndex, cover, obstacles),
             artillery,
             combatExecution,
+            new StrikeDroneSystem(unitFactory, unitDefinitions, weapons, intelligence, inventories, combatRuntime, terrain)
+            {
+                Obstacles = obstacles,
+                Smoke = smokeScreens,
+                Areas = tacticalAreas
+            },
             new FallingWreckSystem(combatRuntime, terrain, spatialIndex),
             damage,
             new SettlementBuildingDamageSystem(settlementBuildings, combatRuntime, weapons, artilleryWeapons),

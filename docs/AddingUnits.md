@@ -33,6 +33,8 @@ Rules ask for a role and never for a fixed ID. A new unit takes part in every ru
 | Marksman Team | Infantry | None. What it prefers to shoot at belongs to its weapon |
 | Assault Squad | Infantry, line infantry | Holds ground, enters buildings and builds like riflemen |
 | Recon Drone | Drone, scout | A recon team starts it. It does not count as a combat unit |
+| Drone Team | Infantry, support weapon | Its crew stays at one weapon |
+| Attack Drone | Drone | A drone team starts it. It does not count as a combat unit |
 | Scout Vehicle | Scout | Counts for the first reconnaissance |
 | Patrol Vehicle | Troop carrier | |
 | Main Battle Tank | Battle tank | Counts for the first tank |

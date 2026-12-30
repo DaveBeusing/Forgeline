@@ -293,6 +293,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Racks = MissileRackSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
         frame.Marks = TargetMarkSnapshot.Capture(extraction.Scenario.Intelligence, extraction.Player);
+        frame.Strikes = StrikeSnapshot.Capture(context.Entities, extraction.Player, entity => IsVisibleToViewer(context.Entities, entity));
         frame.Care = CareSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Ranks = RankSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.FireStatus = _fireStatus.Capture(context, extraction, interaction.SelectedEntities,
@@ -412,6 +413,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Racks = frame.Racks,
             Care = frame.Care,
             Marks = frame.Marks,
+            Strikes = frame.Strikes,
             Ranks = frame.Ranks,
             Obstacles = _extraction is null ? ObstacleSnapshot.Empty
                 : ObstacleSnapshot.Capture(context.Entities, _extraction.Player, context.Tick.Value, entity => IsVisibleToViewer(context.Entities, entity)),
@@ -1406,12 +1408,14 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Crew = crew,
             SteersMissiles = weapon == CrewWeapon.GuidedMissile,
             HasMortar = weapon == CrewWeapon.Mortar,
+            SteersDrones = weapon == CrewWeapon.AttackDrones,
             MissileFlies = weapon == CrewWeapon.GuidedMissile && SteersNow(entities, entity),
             Care = entities.TryGetComponent(entity, out MedicState medic) ? medic.Phase : MedicPhase.None,
             Work = WorkOf(entities, entity),
             // Observers lie down behind their telescope like a crew behind its weapon.
             WeaponIsDown = entities.TryGetComponent(entity, out WeaponSetupState setup) && setup.Status != WeaponSetupStatus.Packed ||
-                entities.TryGetComponent(entity, out ObservationPost post) && post.Still,
+                entities.TryGetComponent(entity, out ObservationPost post) && post.Still ||
+                entities.TryGetComponent(entity, out StrikeLauncher drones) && drones.InAir > 0,
             AimsAtArmor = entities.TryGetComponent(entity, out WeaponState aim) && aim.Target.IsValid &&
                 entities.TryGetComponent(aim.Target, out Targetable target) && target.Class != TargetClass.Infantry,
             Sunk = feature.IsWreck ? _fallen.SunkOf(entity, seconds) ?? 0 : 0

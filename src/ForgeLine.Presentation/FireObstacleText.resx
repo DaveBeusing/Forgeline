@@ -30,6 +30,12 @@
 <data name="OutsideArcHint" xml:space="preserve"><value>ORDER IT TO ATTACK</value></data>
 <data name="TooClose" xml:space="preserve"><value>TOO CLOSE</value></data>
 <data name="TooCloseHint" xml:space="preserve"><value>MOVE {0} M AWAY</value></data>
+<data name="NoDrones" xml:space="preserve"><value>NO DRONES LEFT</value></data>
+<data name="NoDronesHint" xml:space="preserve"><value>REINFORCE THE TEAM</value></data>
+<data name="DronesInAir" xml:space="preserve"><value>ALL DRONES IN THE AIR</value></data>
+<data name="DronesInAirHint" xml:space="preserve"><value>WAIT</value></data>
+<data name="DroneLimit" xml:space="preserve"><value>TOO MANY DRONES IN THE AIR</value></data>
+<data name="DroneLimitHint" xml:space="preserve"><value>WAIT</value></data>
 <data name="MissileLost" xml:space="preserve"><value>MISSILE LOST</value></data>
 <data name="MissileSmoke" xml:space="preserve"><value>SMOKE IN BETWEEN</value></data>
 <data name="MissileObstacle" xml:space="preserve"><value>TARGET OUT OF SIGHT</value></data>
