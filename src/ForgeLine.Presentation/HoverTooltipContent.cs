@@ -102,6 +102,7 @@ internal static class HoverTooltipResolver
                 building == BuildingIds.WeaponPosition || building == BuildingIds.BarbedWire || building == BuildingIds.TankTraps ||
                 building == BuildingIds.Minefield || building == BuildingIds.Bunker => "FIELD DEFENCE",
             PlayerHoverCategory.Building when building == BuildingIds.AidStation => "FIELD MEDICINE",
+            PlayerHoverCategory.Building when building == BuildingIds.Helipad || building == BuildingIds.FieldHelipad => "HELICOPTER BASE",
             PlayerHoverCategory.Conveyor => "CONVEYOR INFRASTRUCTURE",
             PlayerHoverCategory.Deposit => "RESOURCE DEPOSIT",
             PlayerHoverCategory.Construction => "CONSTRUCTION",
@@ -120,6 +121,8 @@ internal static class HoverTooltipResolver
         }
         foreach (CarrierView carrier in snapshot.Transports.Carriers)
             if (carrier.Vehicle == world.Entity) explanation = TransportText.Places(carrier.Inside, carrier.Expected, carrier.Capacity) + (explanation.Length > 0 ? ". " + explanation : "");
+        foreach (HelipadView pad in snapshot.Helipads)
+            if (pad.Pad == world.Entity) explanation = HelipadText.Describe(pad) + (explanation.Length > 0 ? ". " + explanation : "");
         foreach (ObstacleView obstacle in snapshot.Obstacles.Obstacles)
             if (obstacle.Entity == world.Entity) explanation = ObstacleText.Remaining(obstacle);
         if(world.Category==PlayerHoverCategory.Conveyor) explanation=world.Requirement;
@@ -190,7 +193,8 @@ internal static class HoverTooltipResolver
             {
                 case PlayerActionPanelMode.Construction:
                     costs = actions.Construction[index].Costs;
-                    requirement = actions.Construction[index].RequiresResourceDeposit ? "REQUIRES RESOURCE DEPOSIT" : string.Empty;
+                    requirement = actions.Construction[index].MissingTechnology is { Length: > 0 } research ? "REQUIRES " + research.ToUpperInvariant()
+                        : actions.Construction[index].RequiresResourceDeposit ? "REQUIRES RESOURCE DEPOSIT" : string.Empty;
                     break;
                 case PlayerActionPanelMode.Production when actions.Production is { } production && index < production.QueueRecipes.Count:
                     costs = production.QueueRecipes[index].Inputs;

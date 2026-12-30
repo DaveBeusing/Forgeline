@@ -367,10 +367,10 @@ public static class RtsUiIconCatalog
                         id == BuildingIds.ElectronicsPlant ||
                         id == BuildingIds.AmmunitionPlant =>
                 RtsUiIcon.BuildingProcessing,
-            var id when id == BuildingIds.VehicleFactory || id == BuildingIds.Barracks =>
+            var id when id == BuildingIds.VehicleFactory || id == BuildingIds.Barracks || id == BuildingIds.Helipad =>
                 RtsUiIcon.BuildingFactory,
             var id when id == BuildingIds.StorageDepot => RtsUiIcon.BuildingStorage,
-            var id when id == BuildingIds.SupplyDepot || id == BuildingIds.LogisticsHub || id == BuildingIds.AidStation =>
+            var id when id == BuildingIds.SupplyDepot || id == BuildingIds.LogisticsHub || id == BuildingIds.AidStation || id == BuildingIds.FieldHelipad =>
                 RtsUiIcon.BuildingSupply,
             var id when id == BuildingIds.PowerPlant => RtsUiIcon.BuildingPower,
             var id when id == BuildingIds.Trench || id == BuildingIds.BarrierWall || id == BuildingIds.BarbedWire || id == BuildingIds.TankTraps || id == BuildingIds.Minefield || id == BuildingIds.Bunker => RtsUiIcon.CommandHold,

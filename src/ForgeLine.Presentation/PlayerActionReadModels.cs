@@ -28,9 +28,13 @@ public sealed class PlayerConstructionActionReadModel
         BuildingId buildingId,
         string displayName,
         IReadOnlyList<PlayerActionResourceAmount> costs,
-        bool requiresResourceDeposit)
+        bool requiresResourceDeposit,
+        TechnologyCapabilityId missingCapability = default,
+        string missingTechnology = "")
     {
         BuildingId = buildingId;
+        MissingCapability = missingCapability;
+        MissingTechnology = missingTechnology ?? string.Empty;
         DisplayName =
             displayName ??
             throw new ArgumentNullException(nameof(displayName));
@@ -53,6 +57,12 @@ public sealed class PlayerConstructionActionReadModel
     public bool RequiresResourceDeposit { get; }
 
     public bool HasRequiredResources { get; }
+
+    /// <summary>What the player has to research first, or nothing.</summary>
+    public TechnologyCapabilityId MissingCapability { get; }
+
+    /// <summary>The name of the research that is missing, or empty.</summary>
+    public string MissingTechnology { get; }
 }
 
 public sealed class PlayerProductionRecipeActionReadModel
@@ -869,8 +879,12 @@ internal static partial class PlayerActionSnapshotFactory
         MatchRuntime scenario = extraction.Scenario;
         InventoryId constructionInventory = extraction.Side.StartingInventory;
         bool free = scenario.Services.CostPolicy.WaivesMaterials(extraction.Player);
-        (ulong, bool) key = (scenario.Inventories.Contains(constructionInventory)
-            ? scenario.Inventories.GetRevision(constructionInventory) : ulong.MaxValue, free);
+        EntityRegistry entities = scenario.Simulation.Entities;
+        int locked = 0;
+        foreach (BuildingDefinition definition in scenario.Services.BuildingDefinitions.Definitions)
+            if (IsMissing(definition.RequiredTechnologyCapability)) locked++;
+        (ulong, bool, int) key = (scenario.Inventories.Contains(constructionInventory)
+            ? scenario.Inventories.GetRevision(constructionInventory) : ulong.MaxValue, free, locked);
         if (extraction.ConstructionActions is { } known && extraction.ConstructionActionsFor == key) return known;
         var actions =
             new List<PlayerConstructionActionReadModel>();
@@ -894,7 +908,11 @@ internal static partial class PlayerActionSnapshotFactory
                     definition.Id,
                     definition.DisplayName,
                     costs,
-                    definition.RequiresResourceDeposit));
+                    definition.RequiresResourceDeposit,
+                    IsMissing(definition.RequiredTechnologyCapability) ? definition.RequiredTechnologyCapability : default,
+                    IsMissing(definition.RequiredTechnologyCapability)
+                        ? scenario.Services.TechnologyDefinitions.Definitions.FirstOrDefault(item => item.Unlocks.Contains(definition.RequiredTechnologyCapability))?.DisplayName ?? "RESEARCH"
+                        : string.Empty));
         }
 
         foreach (ConveyorModule module in Enum.GetValues<ConveyorModule>())
@@ -908,6 +926,9 @@ internal static partial class PlayerActionSnapshotFactory
                 "Template / " + PaidConstructionTemplates.Name((int)template), Array.Empty<PlayerActionResourceAmount>(), false));
         extraction.ConstructionActionsFor = key;
         return extraction.ConstructionActions = actions.ToArray();
+
+        bool IsMissing(TechnologyCapabilityId capability) =>
+            capability.IsSpecified && !TechnologyStateQueries.IsCapabilityUnlocked(entities, extraction.Player, capability);
     }
 
     private static PlayerProductionFacilityActionReadModel

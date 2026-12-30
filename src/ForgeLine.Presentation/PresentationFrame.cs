@@ -63,6 +63,7 @@ internal sealed class PresentationFrame
     internal TargetMarkSnapshot Marks = TargetMarkSnapshot.Empty;
     internal StrikeSnapshot Strikes = StrikeSnapshot.Empty;
     internal JammingSnapshot Jamming = JammingSnapshot.Empty;
+    internal HelipadView[] Helipads = [];
     internal RankSnapshot Ranks = RankSnapshot.Empty;
 
     /// <summary>Starts to collect the completed tick. <paramref name="merge"/> keeps the ticks that nobody prepared.</summary>

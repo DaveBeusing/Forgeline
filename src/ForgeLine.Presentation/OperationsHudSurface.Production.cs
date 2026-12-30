@@ -101,7 +101,7 @@ internal sealed partial class OperationsHudSurface
     { GlobalProductionFilter.Selected=>"SELECTED", GlobalProductionFilter.Infantry=>"INFANTRY", GlobalProductionFilter.Vehicles=>"VEHICLES", GlobalProductionFilter.Logistics=>"LOGISTICS", GlobalProductionFilter.Blocked=>"BLOCKED", _=>"ALL" };
     private static string ShortUnit(UnitId unit) => UnitPresentationCatalog.TryGet(unit, out UnitPresentationDefinition? definition) ? definition.ShortName : "UNIT";
     private static string RoleLabel(UnitProductionCapability capability) => capability switch
-    { UnitProductionCapability.Infantry=>"INF", UnitProductionCapability.Vehicle=>"VEH", UnitProductionCapability.Logistics=>"LOG", _=>"MIXED" };
+    { UnitProductionCapability.Infantry=>"INF", UnitProductionCapability.Vehicle=>"VEH", UnitProductionCapability.Logistics=>"LOG", UnitProductionCapability.Air=>"AIR", _=>"MIXED" };
     private static string StatusLabel(UnitProductionStatus status) => status switch
     { UnitProductionStatus.Running=>"RUNNING", UnitProductionStatus.NoInput=>"NO INPUT", UnitProductionStatus.NoPower=>"NO POWER", UnitProductionStatus.Paused=>"PAUSED", UnitProductionStatus.OutputBlocked=>"OUTPUT BLOCKED", _=>"IDLE" };
     private static string BlockLabel(UnitProductionBlockReason reason) => reason switch

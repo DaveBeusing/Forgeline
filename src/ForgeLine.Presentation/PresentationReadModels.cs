@@ -432,7 +432,7 @@ public sealed class PresentationExtractionContext
     // What can be built changes only with the stock of the command core. Used only inside the tick.
     internal PlayerConstructionActionReadModel[]? ConstructionActions { get; set; }
 
-    internal (ulong Stock, bool Free) ConstructionActionsFor { get; set; }
+    internal (ulong Stock, bool Free, int Locked) ConstructionActionsFor { get; set; }
 
     public PlayerCommandGateway Commands { get; }
 }

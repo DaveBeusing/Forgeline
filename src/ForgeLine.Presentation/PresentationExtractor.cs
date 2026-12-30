@@ -288,6 +288,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Marks = TargetMarkSnapshot.Capture(extraction.Scenario.Intelligence, extraction.Player);
         frame.Strikes = StrikeSnapshot.Capture(context.Entities, extraction.Player, entity => IsVisibleToViewer(context.Entities, entity));
+        frame.Helipads = HelipadText.Capture(context.Entities, extraction.Player);
         frame.Jamming = JammingSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities, entity => IsVisibleToViewer(context.Entities, entity));
         frame.Care = CareSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Ranks = RankSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
@@ -409,6 +410,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Marks = frame.Marks,
             Strikes = frame.Strikes,
             Jamming = frame.Jamming,
+            Helipads = frame.Helipads,
             Ranks = frame.Ranks,
             Obstacles = _extraction is null ? ObstacleSnapshot.Empty
                 : ObstacleSnapshot.Capture(context.Entities, _extraction.Player, context.Tick.Value, entity => IsVisibleToViewer(context.Entities, entity)),
