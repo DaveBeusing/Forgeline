@@ -300,6 +300,28 @@ public sealed class RepairRecoverySystemTests
             30.0f);
     }
 
+    [Theory]
+    [InlineData(22, 0)]
+    [InlineData(-22, 0)]
+    [InlineData(0, 22)]
+    [InlineData(0, -22)]
+    public void UnitsDoNotRecoverInFrontOfALoadingBay(float x, float z)
+    {
+        var entities = new ForgeLine.Ecs.EntityRegistry();
+        EntityId core = entities.CreateEntity();
+        var dock = new BuildingLoadingDock(new(0, 0, 14.5f), Vector3.UnitX, 12);
+        entities.AddComponent(core, new WorldTransform(Vector3.Zero, Quaternion.Identity, new(20, 12, 20)));
+        entities.AddComponent(core, new CompletedBuilding(BuildingIds.CommandCore, Owner, default));
+        entities.AddComponent(core, dock);
+        var wanted = new Vector3(x, 0, z);
+
+        Vector3 place = RetreatRecoveryPlanner.ClearOfLoadingLanes(entities, Vector3.Zero, wanted);
+
+        Assert.Equal(22, place.Length(), 3);
+        Assert.True(place.Z <= dock.ServicePosition.Z - 10);
+        Assert.Equal(z <= 0, place == wanted);
+    }
+
     private static EntityId CreateProvider(
         SimulationCoordinator simulation,
         InventoryId inventory,

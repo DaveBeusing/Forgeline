@@ -688,6 +688,8 @@ public sealed class MatchRuntime : IDisposable
                 battlefield,
                 configurations, navigation, weapons, technologyDefinitions, artilleryWeapons, docking)
             {
+                Garrisons = garrisons,
+                Roads = logistics,
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture
             };

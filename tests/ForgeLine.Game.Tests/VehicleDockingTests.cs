@@ -429,7 +429,7 @@ public sealed class VehicleDockingTests
         entities.AddComponent(fixture.OtherTruck, GroundMovement.CreateDefault());
 
         // Replanning alternates between a waypoint and a pending path without moving the truck.
-        for (int tick = 0; tick < 1200; tick++)
+        for (int tick = 0; tick < VehicleDockingService.StallTicks; tick++)
             fixture.Step(context =>
             {
                 var journey = new MovementOrder(new(1), goal, SimulationTick.Zero, SimulationTick.Zero);
@@ -479,12 +479,109 @@ public sealed class VehicleDockingTests
         entities.AddComponent(fixture.Truck, new MovementOrder(new(1), start + Vector3.UnitX * slotDistance,
             SimulationTick.Zero, SimulationTick.Zero, MovementOrderKind.FormationLocal));
 
-        for (int tick = 0; tick <= 1200; tick++) fixture.Step(fixture.Docks.RelieveStalledUnits);
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks; tick++) fixture.Step(fixture.Docks.RelieveStalledUnits);
 
         var order = entities.GetComponent<MovementOrder>(fixture.Truck);
         Assert.Equal(staysInFormation, entities.HasComponent<MovementGroupMember>(fixture.Truck));
         Assert.Equal(staysInFormation ? MovementOrderKind.FormationLocal : MovementOrderKind.Strategic, order.Kind);
         if (!staysInFormation) Assert.Equal(goal, order.WorldTarget);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TroopsAreAskedAsideLaterThanTrucks(bool truck)
+    {
+        var fixture = new Fixture();
+        var entities = fixture.Simulation.Entities;
+        var start = new Vector3(200, 0, 200);
+        fixture.SetTruck(start, 0, 0);
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        if (truck) entities.AddComponent(fixture.Truck, new SupplyTruck(new InventoryId(1), new(1), 10, 10, 100, 100));
+        else if (entities.HasComponent<CargoTransport>(fixture.Truck)) entities.RemoveComponent<CargoTransport>(fixture.Truck);
+        VehicleDockingService.Put(entities, fixture.Truck, new MovementOrder(new(1), start + Vector3.UnitX * 300, SimulationTick.Zero, SimulationTick.Zero));
+
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks; tick++) fixture.Step(fixture.Docks.RelieveStalledUnits);
+        Assert.Equal(truck, entities.HasComponent<StalledUnitDetour>(fixture.Truck));
+        if (truck) return;
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks * 2; tick++) fixture.Step(fixture.Docks.RelieveStalledUnits);
+        Assert.True(entities.HasComponent<StalledUnitDetour>(fixture.Truck));
+    }
+
+    [Fact]
+    public void ATruckThatLostItsJobInTheBayLeavesItAhead()
+    {
+        var spatial = new SpatialGridIndex();
+        var fixture = new Fixture(new VehicleDockingService(spatial: spatial));
+        var entities = fixture.Simulation.Entities;
+        entities.AddComponent(fixture.Building, new SpatialPresence(new(12, 6, 12), new SpatialEntryMetadata(1, 1, SpatialMobility.Static)));
+        spatial.Upsert(entities.GetComponent<SpatialPresence>(fixture.Building).CreateEntry(fixture.Building, WorldTransform.Identity));
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        entities.AddComponent(fixture.Truck, new ControllableEntity(new(1), ControllableEntityCategory.Unit));
+        entities.AddComponent(fixture.Truck, new SupplyTruck(new InventoryId(1), new(1), 10, 10, 100, 100));
+        entities.AddComponent(fixture.OtherTruck, new ControllableEntity(new(1), ControllableEntityCategory.Unit));
+        Assert.True(VehicleDockPose.TryCreate(entities.GetComponent<BuildingLoadingDock>(fixture.Building), WorldTransform.Identity,
+            entities.GetComponent<WorldTransform>(fixture.Truck), out VehicleDockPose pose));
+        entities.AddComponent(fixture.OtherTruck, new VehicleDockVisit(fixture.Building, 0, VehicleDockStatus.Blocked, VehicleDockBlockReason.Obstructed, pose));
+
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks; tick++) fixture.Step(fixture.Docks.RelieveStalledUnits);
+
+        var order = entities.GetComponent<MovementOrder>(fixture.Truck);
+        Assert.Equal(MathF.PI / 2, order.TargetHeadingRadians!.Value, 3);
+        Assert.Equal(14, order.WorldTarget.Z, 3);
+        Assert.True(order.WorldTarget.X > pose.Exit.X);
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void AnEngineerWithoutAJobLeavesTheLaneForGood(bool working, bool leaves)
+    {
+        var fixture = new Fixture();
+        var entities = fixture.Simulation.Entities;
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        entities.AddComponent(fixture.Truck, new ControllableEntity(new(1), ControllableEntityCategory.Unit));
+        entities.AddComponent(fixture.Truck, new UnitIdentity(UnitIds.CombatEngineer, new(1)));
+        if (working) entities.AddComponent(fixture.Truck, new FieldWorkOrder());
+        entities.AddComponent(fixture.OtherTruck, new ControllableEntity(new(1), ControllableEntityCategory.Unit));
+        WorldTransform start = entities.GetComponent<WorldTransform>(fixture.Truck);
+        Assert.True(VehicleDockPose.TryCreate(entities.GetComponent<BuildingLoadingDock>(fixture.Building), WorldTransform.Identity, start, out VehicleDockPose pose));
+        entities.AddComponent(fixture.OtherTruck, new VehicleDockVisit(fixture.Building, 0, VehicleDockStatus.Blocked, VehicleDockBlockReason.Obstructed, pose));
+
+        // Its last attack move ended here and renews its final step again and again.
+        entities.AddComponent(fixture.Truck, new CombatOrderState(CombatOrderKind.AttackMove, new(1), EntityId.Invalid, start.Position, true,
+            start.Position, 80, FormationTemplate.Compact, SimulationTick.Zero, SimulationTick.Zero));
+        VehicleDockingService.Put(entities, fixture.Truck, new MovementOrder(new(1), start.Position, SimulationTick.Zero, SimulationTick.Zero));
+
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks; tick++) fixture.Step(fixture.Docks.RelieveStalledUnits);
+
+        Assert.Equal(leaves, entities.TryGetComponent(fixture.Truck, out StalledUnitDetour detour));
+        if (!leaves) return;
+        Assert.Equal(detour.Detour.WorldTarget, detour.Resume.WorldTarget);
+        Assert.Equal(detour.Detour.WorldTarget, entities.GetComponent<CombatOrderState>(fixture.Truck).Destination);
+    }
+
+    [Theory]
+    [InlineData(GroundMovementStatus.TacticallyPaused, true)]
+    [InlineData(GroundMovementStatus.Arrived, false)]
+    public void ATruckStoppedOnTheWayToItsQueuePlaceStepsAside(GroundMovementStatus status, bool stepsAside)
+    {
+        var fixture = new Fixture();
+        var entities = fixture.Simulation.Entities;
+        var start = new Vector3(200, 0, 200);
+        fixture.SetTruck(start, 0, 0);
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        entities.AddComponent(fixture.Truck, new SupplyTruck(new InventoryId(1), new(1), 10, 10, 100, 100));
+        VehicleDockingService.Put(entities, fixture.Truck, new VehicleQueueMotion(start, start, 0, EntityId.Invalid, 10, 1));
+        VehicleDockingService.Put(entities, fixture.Truck, new MovementOrder(new(1), start + Vector3.UnitX * 20,
+            SimulationTick.Zero, SimulationTick.Zero, MovementOrderKind.LocalApproach));
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks; tick++)
+            fixture.Step(context =>
+            {
+                VehicleDockingService.Put(entities, fixture.Truck, GroundMovementState.Stationary() with { Status = status });
+                fixture.Docks.RelieveStalledUnits(context);
+            });
+        Assert.Equal(stepsAside, entities.HasComponent<StalledUnitDetour>(fixture.Truck));
     }
 
     [Fact]

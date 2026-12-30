@@ -115,7 +115,7 @@ public sealed partial class VehicleDockingService
             Vector3 proposed = lane.Front - forward * distance;
             EntityId replacement = _queues.SameTickReplacement(entities, truck, building, context.Tick, lane.Capacity);
             if (replacement.IsValid) proposed = entities.GetComponent<VehicleQueueEntry>(replacement).Target;
-            bool place = (members.Count < lane.Capacity || replacement.IsValid) && QueuePlaceClear(entities, building, truck, proposed, transform, lane.Heading);
+            bool place = (members.Count < lane.Capacity || replacement.IsValid) && QueuePlaceClear(entities, building, truck, proposed, transform, lane.Heading, preserveRoad: proposed != lane.Front);
             if (!localArrival || !place || !_queues.TryRegister(entities, truck, building, owner, context.Tick, service, lane.Capacity))
             {
                 HoldOutsideQueue(context, truck, building, owner, pose, lane, transform, movement,
@@ -174,11 +174,13 @@ public sealed partial class VehicleDockingService
         return true;
     }
 
-    /// <summary>Whether something was built so close to the queue that no route leads to its front any more.</summary>
-    private bool IsLaneCutOff(SimulationContext context, EntityId truck, EntityId building, in VehicleQueueLane lane) =>
+    /// <summary>Whether something was built so close to the queue that no route leads to its front any more, or that no truck
+    /// may wait there. A new factory keeps the ground in front of its gate free, for example.</summary>
+    private bool IsLaneCutOff(SimulationContext context, EntityId truck, EntityId building, in VehicleQueueLane lane, in WorldTransform vehicle) =>
         (context.Tick.Value + building.Index) % LaneCheckTicks == 0 && _navigation is not null &&
         context.Entities.TryGetComponent(truck, out NavigationAgent agent) &&
-        !(_navigation.World.Grid.TryWorldToCell(lane.Front, out var cell) && _navigation.World.Grid.IsTraversable(cell, agent.Capabilities));
+        (!_navigation.World.Grid.TryWorldToCell(lane.Front, out var cell) || !_navigation.World.Grid.IsTraversable(cell, agent.Capabilities) ||
+         !StaticQueueConnectionClear(context.Entities, building, truck, lane.Front, lane.Front, vehicle, preserveRoad: false));
 
     private bool TryQueueLane(SimulationContext context, EntityId truck, EntityId building, in VehicleDockPose pose,
         in WorldTransform transform, in GroundMovement movement, out VehicleQueueLane lane)
@@ -186,20 +188,23 @@ public sealed partial class VehicleDockingService
         var entities = context.Entities;
         bool known = entities.TryGetComponent(building, out VehicleQueueLane current);
         lane = current;
-        if (known && !IsLaneCutOff(context, truck, building, current)) return true;
+        if (known && !IsLaneCutOff(context, truck, building, current, transform)) return true;
         Vector3 forward = new(MathF.Sin(pose.Heading), 0, MathF.Cos(pose.Heading));
         Vector3 outward = new(-forward.Z, 0, forward.X);
         if (entities.TryGetComponent(building, out WorldTransform origin) &&
             Vector3.Dot(outward, pose.Service - origin.Position) < 0) outward = -outward;
         float margin = transform.Scale.Z + movement.SeparationRadius + movement.StopRadius + 2.5f;
         float stepLength = _navigation?.World.Grid.Settings.CellSizeMeters ?? margin;
-        for (int step = 0; step <= 6; step++)
+        // A queue stays off the roads. But one truck that waits on a road close to the bay is better than a queue so far away
+        // that other buildings stand in between, because then no truck gets into the bay at all.
+        for (int attempt = 0; attempt < 3; attempt++)
+        for (int step = attempt == 2 ? 3 : 0; step <= (attempt == 2 ? 6 : 2); step++)
         {
             for (int candidate = 0; candidate < (step == 0 ? 1 : 3); candidate++)
             {
                 Vector3 offset = candidate switch { 0 => -forward, 1 => outward, _ => outward - forward };
                 Vector3 front = pose.Entry + offset * (step * stepLength) - forward * margin;
-                if (!QueuePlaceClear(entities, building, truck, front, transform, pose.Heading)) continue;
+                if (!QueuePlaceClear(entities, building, truck, front, transform, pose.Heading, preserveRoad: attempt != 1)) continue;
                 var extended = pose with { ApproachStart = front };
                 if (_terrain is not null && !extended.HasDrivableTerrain(_terrain) ||
                     !StaticQueueConnectionClear(entities, building, truck, front, pose.Entry, transform, preserveRoad: false)) continue;
@@ -248,8 +253,8 @@ public sealed partial class VehicleDockingService
                 target.Y = height + movement.HeightOffset;
             bool changed = entry.Position != index + 1 || entry.Target != target || entry.Predecessor != predecessor;
             bool valid = !changed && entry.WaitReason != VehicleQueueWaitReason.GeometryBlocked ||
-                QueuePlaceClear(entities, building, member, target, transform, lane.Heading) &&
-                StaticQueueConnectionClear(entities, building, member, previous, target, transform);
+                QueuePlaceClear(entities, building, member, target, transform, lane.Heading, preserveRoad: index > 0) &&
+                StaticQueueConnectionClear(entities, building, member, previous, target, transform, preserveRoad: index > 0);
             VehicleQueueWaitReason reason = !valid ? VehicleQueueWaitReason.GeometryBlocked : index > 0 ? VehicleQueueWaitReason.Predecessor :
                 entities.HasComponent<VehicleDockSlot>(building) ? VehicleQueueWaitReason.OccupiedExit : VehicleQueueWaitReason.None;
             if (entities.TryGetComponent(member, out GroundMovementState state) && state.Status == GroundMovementStatus.OutOfFuel)
@@ -330,7 +335,7 @@ public sealed partial class VehicleDockingService
     }
 
     private bool QueuePlaceClear(EntityRegistry entities, EntityId building, EntityId truck, Vector3 point,
-        in WorldTransform vehicle, float heading)
+        in WorldTransform vehicle, float heading, bool preserveRoad = true)
     {
         var transform = vehicle with { Position = point, Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, heading) };
         var bounds = VehicleBounds(transform);
@@ -352,7 +357,7 @@ public sealed partial class VehicleDockingService
         }
         if (_navigation is not null && entities.TryGetComponent(truck, out NavigationAgent agent) &&
             (!_navigation.World.Grid.TryWorldToCell(point, out var cell) || !_navigation.World.Grid.IsTraversable(cell, agent.Capabilities))) return false;
-        if (!StaticQueueConnectionClear(entities, building, truck, point, point, vehicle)) return false;
+        if (!StaticQueueConnectionClear(entities, building, truck, point, point, vehicle, preserveRoad)) return false;
         foreach (EntityId other in entities.Query<VehicleQueueHolding, WorldTransform>())
         {
             if (other == truck) continue;
