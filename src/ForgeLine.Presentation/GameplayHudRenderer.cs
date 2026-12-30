@@ -33,10 +33,13 @@ public sealed class GameplayHudRenderer : IDisposable
             _statusSurface = new ResourcePowerHudSurface(graphics, runtimeAssets);
             prepared.Add(_statusSurface);
             prepared.Add(new PlayerActionRingHudSurface(graphics, runtimeAssets));
+            // The enlarged map covers the crew display.
+            prepared.Add(new CrewDisplaySurface(graphics, runtimeAssets));
             _information = new RtsInformationHudSurface(graphics, runtimeAssets);
             prepared.Add(_information);
             prepared.Add(new SelectedUnitOrderStatusSurface(graphics));
             prepared.Add(new WorldHoverTooltipSurface(graphics, runtimeAssets));
+            prepared.Add(new AimReadoutSurface(graphics, runtimeAssets));
             prepared.Add(new OperationsHudSurface(graphics, runtimeAssets));
             prepared.Add(new NavigationDiagnosticsHudSurface(graphics));
             _surfaces = prepared.ToArray();
@@ -50,8 +53,8 @@ public sealed class GameplayHudRenderer : IDisposable
 
     public GameplayHudState State { get; private set; }
 
-    /// <summary>The river that the minimap shows.</summary>
-    public IReadOnlyList<WaterPoint[]> River { get => _information?.River ?? []; set { if (_information is not null) _information.River = value; } }
+    /// <summary>The printed part of the map. It may still be painted in the background.</summary>
+    public Task<MapChart>? Chart { get => _information?.Chart; set { if (_information is not null) _information.Chart = value; } }
 
     public int LastRenderedVertexCount { get; private set; }
 
@@ -142,7 +145,11 @@ public sealed class GameplayHudRenderer : IDisposable
                 context.Width,
                 context.Height,
                 dpi,
-                uiScale);
+                uiScale).For(snapshot is null ? HudViewMode.Full : informationLayer.View);
+        bool mapOpen = snapshot is not null && informationLayer.SituationMap.Open;
+        // Its report list has the warnings.
+        if (mapOpen) layout = layout with { AlertStack = default, SecondaryView = default, Minimap = default };
+        else if (preAlphaUx.Mode == PreAlphaUxMode.None) layout = layout.WithCrew(snapshot, informationLayer.SelectedEntities, operations);
         _frameSkin = default;
         State = ResolveState(snapshot);
         LastRenderedVertexCount = 0;
@@ -183,6 +190,8 @@ public sealed class GameplayHudRenderer : IDisposable
 
         foreach (IGameplayHudSurface surface in _surfaces)
         {
+            // The situation map needs the screen for itself. Only the status strip stays.
+            if (mapOpen && surface is not (ResourcePowerHudSurface or RtsInformationHudSurface)) continue;
             surface.Render(
                 renderContext);
             _frameSkin = _frameSkin.Combine(surface.SkinDiagnostics);

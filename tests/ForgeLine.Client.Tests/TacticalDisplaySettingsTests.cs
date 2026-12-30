@@ -1,3 +1,4 @@
+using System.Globalization;
 using ForgeLine.Input;
 using ForgeLine.Platform;
 using ForgeLine.Presentation;
@@ -97,10 +98,42 @@ public sealed class TacticalDisplaySettingsTests
     }
 
     [Theory]
+    [InlineData("en-US", "PICTURES", "BOTH", "MILITARY")]
+    [InlineData("de-DE", "BILDER", "BEIDES", "MILITÄRISCH")]
+    public void MapSymbolsStartMilitaryAndTheChoicePersists(string culture, params string[] names)
+    {
+        CultureInfo before = CultureInfo.CurrentUICulture;
+        string root = Path.Combine(Path.GetTempPath(), "forgeline-symbols-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            CultureInfo.CurrentUICulture = new(culture);
+            var store = new ClientSettingsStore(root);
+            var adapter = new ClientSettingsFrontendAdapter(store);
+            SettingsModel model = adapter.Load();
+            Assert.Equal(MapSymbolMode.Military, model.Settings.TacticalDisplay.MapSymbols);
+            var interaction = new SettingsInteractionModel();
+            interaction.Focus(FrontendSettingsField.MapSymbols);
+            foreach (string name in names)
+            {
+                interaction.Adjust(model, 1);
+                adapter.Apply(model);
+                Assert.Equal(model.Settings.TacticalDisplay.MapSymbols, store.Load().Settings.TacticalDisplay.MapSymbols);
+                Assert.Equal(name, FrontendPresentationAdapter.Settings(model, interaction).DetailLines!.Single(line => line.IsFocused).Value);
+            }
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+        }
+    }
+
+    [Theory]
     [InlineData(FrontendSettingsField.DisplayPreset)]
     [InlineData(FrontendSettingsField.HighContrast)]
     [InlineData(FrontendSettingsField.TeamPalette)]
     [InlineData(FrontendSettingsField.UnitHighlights)]
+    [InlineData(FrontendSettingsField.MapSymbols)]
     [InlineData(FrontendSettingsField.ResetAccessibility)]
     public void NewRowsRemainFocusableAndVisibleInCompactSettings(FrontendSettingsField field)
     {

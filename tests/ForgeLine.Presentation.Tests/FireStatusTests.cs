@@ -211,7 +211,7 @@ public sealed class FireStatusTests
     }
 
     /// <summary>One house on open ground with space for units on both sides.</summary>
-    private sealed class Scene : IDisposable
+    internal sealed class Scene : IDisposable
     {
         private readonly PresentationSnapshotBuffer _buffer;
         private readonly Vector3 _middle;
@@ -248,6 +248,24 @@ public sealed class FireStatusTests
             EntityId unit = Match.UnitFactory.Create(Match.Services.UnitDefinitions[kind], Ground(_middle + offset), owner);
             if (owner == Red) Match.Simulation.Entities.SetComponent(unit, new FirePolicyState(FirePolicy.HoldFire));
             return unit;
+        }
+
+        /// <summary>A finished building with everything that the simulation gives it.</summary>
+        internal EntityId Building(BuildingId kind, Vector3 offset, uint progress = 100)
+        {
+            EntityRegistry entities = Match.Simulation.Entities;
+            BuildingDefinition definition = Match.Services.BuildingDefinitions[kind];
+            EntityId deposit = default;
+            foreach (EntityId found in entities.Query<ResourceDeposit>()) deposit = found;
+            var size = new Vector3(definition.Footprint.Width, definition.Footprint.Height, definition.Footprint.Depth);
+            EntityId site = entities.CreateEntity();
+            entities.AddComponent(site, new WorldTransform(Ground(_middle + offset), Quaternion.Identity, size));
+            entities.AddComponent(site, new VisualIdentity(definition.VisualId));
+            entities.AddComponent(site, new ControllableEntity(Blue, ControllableEntityCategory.Building));
+            entities.AddComponent(site, new SpatialPresence(size * .5f, new SpatialEntryMetadata(Blue.Value, (ulong)ControllableEntityCategory.Building, SpatialMobility.Static)));
+            if (definition.LoadingDock is { } dock) entities.AddComponent(site, dock);
+            entities.AddComponent(site, new ConstructionSite(kind, Blue, Match.GetBase(Blue).StartingInventory, Match.Simulation.CurrentTick, 100, progress, ResourceIds.FerrousOre, deposit) { MaterialsWaived = true });
+            return site;
         }
 
         internal void Attack(EntityId unit, EntityId target) =>

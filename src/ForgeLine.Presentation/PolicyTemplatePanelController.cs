@@ -305,16 +305,16 @@ internal sealed class PolicyTemplatePanelController
     internal static string FieldLabel(PolicyTemplatePanelView view) => view.Draft.Kind == PolicyTemplateKind.Stock
         ? view.Field switch
         {
-            0 => FormattableString.Invariant($"MIN {view.Draft.Minimum}"),
-            1 => FormattableString.Invariant($"TARGET {view.Draft.Target}"),
-            2 => FormattableString.Invariant($"MAX {view.Draft.Maximum}"),
-            3 => "PRIORITY " + view.Draft.StockPriority,
+            0 => FormattableString.Invariant($"{HudText.Get("MIN")} {view.Draft.Minimum}"),
+            1 => FormattableString.Invariant($"{HudText.Get("TARGET")} {view.Draft.Target}"),
+            2 => FormattableString.Invariant($"{HudText.Get("MAX")} {view.Draft.Maximum}"),
+            3 => HudText.Get("PRIORITY") + " " + view.Draft.StockPriority,
             _ => view.Draft.Enabled ? "POLICY ENABLED" : "POLICY DISABLED"
         }
         : view.Field switch
         {
-            0 => "MODE " + view.Draft.Mode, 1 => "PRIORITY " + view.Draft.ProductionPriority,
-            2 => FormattableString.Invariant($"OUTPUT TARGET {view.Draft.OutputTarget}"),
-            _ => "OUTPUT " + view.Draft.Output
+            0 => HudText.Get("MODE") + " " + view.Draft.Mode, 1 => HudText.Get("PRIORITY") + " " + view.Draft.ProductionPriority,
+            2 => FormattableString.Invariant($"{HudText.Get("OUTPUT TARGET")} {view.Draft.OutputTarget}"),
+            _ => HudText.Get("OUTPUT") + " " + view.Draft.Output
         };
 }

@@ -35,7 +35,7 @@ public sealed class UiArtworkCoverageTests
         foreach (Type domain in domains)
         {
             JsonElement[] actual = bindings.Where(b => b.GetProperty("domain").GetString() == domain.Name).ToArray();
-            string[] expected = Enum.GetNames(domain).Where(static n => n != "None").Order(StringComparer.Ordinal).ToArray();
+            string[] expected = Enum.GetNames(domain).Where(n => n != "None" && !(domain == typeof(RtsUiIcon) && MapSymbolCatalog.IsSymbol(Enum.Parse<RtsUiIcon>(n)))).Order(StringComparer.Ordinal).ToArray();
             Assert.Equal(expected, actual.Select(static b => b.GetProperty("member").GetString()).Order(StringComparer.Ordinal).ToArray());
             foreach (JsonElement binding in actual) Assert.Contains(binding.GetProperty("role").GetString()!, roles);
         }
@@ -44,6 +44,14 @@ public sealed class UiArtworkCoverageTests
             JsonElement binding = Assert.Single(bindings, b => b.GetProperty("domain").GetString() == nameof(RtsUiIcon) && b.GetProperty("member").GetString() == definition.Icon.ToString());
             Assert.Equal(definition.AssetId, binding.GetProperty("legacyAssetId").GetString());
         }
+    }
+
+    [Fact]
+    public void EveryMapSymbolComesFromItsOwnCatalog()
+    {
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "assets/source/ui/directorate/symbols/symbols.catalog.json")));
+        Assert.Equal(MapSymbolCatalog.RequiredSprites.Order(StringComparer.Ordinal),
+            document.RootElement.GetProperty("sprites").EnumerateArray().Select(static s => s.GetProperty("id").GetString()).Order(StringComparer.Ordinal));
     }
 
     [Fact]

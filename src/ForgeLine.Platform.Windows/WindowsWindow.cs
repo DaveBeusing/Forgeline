@@ -503,6 +503,8 @@ internal sealed class WindowsWindow : IWindow
                 if (_isFocused) EnqueueObservedInput(PlatformInputEvent.Text((char)wParam));
                 return 0;
 
+            // Windows reports F10 as a system key, because it opens the menu of a window. Combinations with Alt stay with Windows.
+            case WindowsNative.WmSysKeyDown when wParam == WindowsNative.VkF10:
             case WindowsNative.WmKeyDown:
                 if (TryMapKey(wParam, lParam, out PlatformKey keyDown))
                 {
@@ -513,6 +515,7 @@ internal sealed class WindowsWindow : IWindow
 
                 break;
 
+            case WindowsNative.WmSysKeyUp when wParam == WindowsNative.VkF10:
             case WindowsNative.WmKeyUp:
                 if (TryMapKey(wParam, lParam, out PlatformKey keyUp))
                 {
