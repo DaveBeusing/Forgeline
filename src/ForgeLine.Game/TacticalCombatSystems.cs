@@ -890,10 +890,12 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                     transform.Position,
                     targetPosition);
 
-            // A crew that has to set up its weapon stops as soon as it can reach an enemy.
+            // A crew that has to set up its weapon stops as soon as it can reach an enemy. A gun that fires in motion
+            // never costs time on the way.
             if (distanceFromAdvance <= leashSquared ||
                 order.PursuitLeashMeters <= 0.0f ||
-                context.Entities.HasComponent<WeaponSetupState>(entity))
+                context.Entities.HasComponent<WeaponSetupState>(entity) ||
+                context.Entities.HasComponent<DrivingGun>(entity))
             {
                 // A squad on its way to the next cover does not stop in the open.
                 bool runs = CoverAdvanceSystem.KeepsMoving(context.Entities, entity);

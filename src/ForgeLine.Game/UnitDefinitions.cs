@@ -52,6 +52,7 @@ public static class UnitIds
     public static readonly UnitId TroopTruck = new(25);
     public static readonly UnitId ArmouredCarrier = new(26);
     public static readonly UnitId MissileCarrier = new(27);
+    public static readonly UnitId LightTank = new(28);
     public static readonly UnitId ReconDrone = new(40);
     public static readonly UnitId DroneTeam = new(41);
     public static readonly UnitId AttackDrone = new(42);
@@ -230,6 +231,13 @@ public sealed record UnitDefinition
     public bool ChangesPosition { get; init; }
 
     /// <summary>
+    /// The vehicle fires while it drives, with this share of its rate of fire, and takes the order to hunt. Left out of the content
+    /// identity while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public float DrivingFire { get; init; }
+
+    /// <summary>
     /// Share of its speed that the unit loses beside the roads. Left out of the content identity while it is not set.
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -319,6 +327,8 @@ public sealed record UnitDefinition
         if (!(OffRoadSlowdown is >= 0 and < 1)) throw new InvalidOperationException($"Unit '{Key}' can lose only a part of its speed beside the roads.");
         if (!(PassengerFire is >= 0 and <= 1) || PassengerFire > 0 && PassengerCapacity == 0)
             throw new InvalidOperationException($"Unit '{Key}' lets passengers fire at an invalid speed, or has no room for them.");
+        if (!(DrivingFire is >= 0 and <= 1) || DrivingFire > 0 && !WeaponId.IsSpecified)
+            throw new InvalidOperationException($"Unit '{Key}' fires at an invalid speed while it drives, or has no gun for it.");
         if (SideDoors && PassengerCapacity == 0) throw new InvalidOperationException($"Unit '{Key}' has doors for squads, but no room for them.");
         ArgumentNullException.ThrowIfNull(ReplacementStock);
         if (ReplacementStock.Any(item => !Costs.Any(cost => cost.ResourceId == item.ResourceId && cost.Quantity >= item.Quantity)))

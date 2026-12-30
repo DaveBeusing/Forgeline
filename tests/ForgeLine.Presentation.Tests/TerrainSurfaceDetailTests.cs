@@ -95,12 +95,15 @@ public sealed class TerrainSurfaceDetailTests
             MicroColorStrength = settings.MicroColorStrength / 2, MicroNormalStrength = settings.MicroNormalStrength / 2
         }) { DebugChunksEnabled = false };
         for (int place = 0; place < 48; place++)
-            Assert.InRange(LargestStep(1000 + place * 9, place), 0, 1);
+        {
+            int step = LargestStep(1000 + place * 9, place);
+            Assert.True(step <= 1, $"Place {place} differs by {step} steps, and two pictures with the same detail by {LargestStep(1000 + place * 9, place, detailed)}.");
+        }
         Assert.True(LargestStep(20, 0) > 1);
 
-        int LargestStep(float distance, int place)
+        int LargestStep(float distance, int place, TerrainRenderer? other = null)
         {
-            byte[] first = Capture(weaker, distance, place), second = Capture(detailed, distance, place);
+            byte[] first = Capture(other ?? weaker, distance, place), second = Capture(detailed, distance, place);
             Assert.Equal(first.Length, second.Length);
             return first.Zip(second, static (a, b) => Math.Abs(a - b)).Max();
         }
