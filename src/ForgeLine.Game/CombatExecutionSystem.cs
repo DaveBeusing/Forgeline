@@ -330,11 +330,12 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 sourceTransform.Position,
                 definition.AmmunitionPerShot);
 
-            Vector3 flight = context.Entities.TryGetComponent(target, out AirMovementState air) && air.IsAirborne
+            bool inFlight = context.Entities.TryGetComponent(target, out AirMovementState air) && air.IsAirborne;
+            Vector3 flight = inFlight
                 ? air.Velocity
                 : Vector3.Zero;
 
-            if (definition.DeliveryModel == WeaponDeliveryModel.Hitscan && air.IsAirborne &&
+            if (definition.DeliveryModel == WeaponDeliveryModel.Hitscan && inFlight &&
                 definition.AirAccuracy is { } accuracy && !accuracy.Hits(entity, target, context.Tick, delta, flight))
             {
                 // It passes behind the target, which has moved on.
