@@ -25,6 +25,7 @@ public enum UnitRole : ushort
     AirDefence = 1 << 11,
     /// <summary>Belongs to a team. It is no unit of its own in the statistics.</summary>
     Drone = 1 << 12,
+    Jammer = 1 << 14,
 
     /// <summary>Trucks follow the routes of the logistics network.</summary>
     Truck = CargoTruck | SupplyTruck

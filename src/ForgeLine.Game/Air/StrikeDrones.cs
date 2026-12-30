@@ -21,7 +21,10 @@ public enum StrikeHold : byte
     AllInAir = 2,
 
     /// <summary>The whole side has as many attack drones in the air as a match allows.</summary>
-    SideLimit = 3
+    SideLimit = 3,
+
+    /// <summary>A jammer reaches the team, so it could not steer anything.</summary>
+    Jammed = 4
 }
 
 /// <summary>Belongs to a team whose weapon is an attack drone.</summary>
@@ -210,6 +213,7 @@ public sealed class StrikeDroneSystem : ISimulationSystem
             PlayerId owner = entities.GetComponent<ControllableEntity>(team).Owner;
             int flying = _perTeam.GetValueOrDefault(team);
             StrikeHold hold = launcher.Stock < 1.0 ? StrikeHold.NoDrones
+                : entities.HasComponent<Jammed>(team) ? StrikeHold.Jammed
                 : flying >= StrikeLauncher.MaximumInAir ? StrikeHold.AllInAir
                 : _perSide.GetValueOrDefault(owner) >= StrikeLauncher.MaximumPerSide ? StrikeHold.SideLimit : StrikeHold.None;
             StrikeLauncher updated = launcher with { InAir = flying, Hold = hold };
@@ -242,7 +246,8 @@ public sealed class StrikeDroneSystem : ISimulationSystem
         bool seen = alive && DroneRules.Knows(entities, _intelligence, owner, strike.Target);
         if (seen) strike = strike with { Place = entities.GetComponent<WorldTransform>(strike.Target).Position, SeenAt = context.Tick };
 
-        if (strike.Phase is StrikePhase.Approach or StrikePhase.Returning && (!linked || context.Tick >= strike.EndsAt))
+        bool jammed = entities.HasComponent<Jammed>(drone);
+        if (strike.Phase is StrikePhase.Approach or StrikePhase.Returning && (!linked || jammed || context.Tick >= strike.EndsAt))
         {
             strike = strike with { Phase = StrikePhase.Lost };
             TacticalCommandUtilities.ClearMovementIntent(context, drone);
@@ -314,7 +319,7 @@ public sealed class StrikeDroneSystem : ISimulationSystem
         float step = DiveMetersPerSecond * (float)context.TickDuration.TotalSeconds;
         Vector3 aim = strike.Place + Vector3.UnitY * HitHeightMeters;
         // The camera needs a free view to the end. A cloud around the target hides it.
-        if (strike.Phase == StrikePhase.Dive && (!seen || Smoke?.Contains(strike.Place) == true)) strike = strike with { Phase = StrikePhase.Missed };
+        if (strike.Phase == StrikePhase.Dive && (!seen || entities.HasComponent<Jammed>(drone) || Smoke?.Contains(strike.Place) == true)) strike = strike with { Phase = StrikePhase.Missed };
         bool locked = strike.Phase == StrikePhase.Dive;
         Vector3 direction = locked || state.Status != FlightStatus.Diving ? aim - position : state.Velocity;
         // Without its target it flies past.

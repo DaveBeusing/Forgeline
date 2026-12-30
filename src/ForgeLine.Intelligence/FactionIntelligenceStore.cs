@@ -261,8 +261,8 @@ public sealed class FactionIntelligenceStore
     /// <summary>A sound never replaces something better that is not older than this.</summary>
     public const int HeardDelayTicks = 20;
 
-    /// <summary>Notes that a unit in the air is heard. The contact is rough and says nothing about its type.</summary>
-    public void Hear(FactionId observingFaction, EntityId entity, Vector3 position, SimulationTick tick)
+    /// <summary>Notes a unit in the air that is heard, or a sender on the ground. The contact is rough and says nothing about its type.</summary>
+    public void Hear(FactionId observingFaction, EntityId entity, Vector3 position, SimulationTick tick, bool isAir = true, float cellMeters = HeardCellMeters)
     {
         RequireFaction(observingFaction);
         if (!entity.IsValid) throw new ArgumentException("Heard contacts require a valid entity.", nameof(entity));
@@ -271,7 +271,7 @@ public sealed class FactionIntelligenceStore
         if (faction.Contacts.TryGetValue(entity, out ContactRecord existing) && !existing.IsHeard &&
             tick.Value - existing.LastSeenTick.Value < HeardDelayTicks) return;
         faction.Contacts[entity] = new ContactRecord(IntelligenceContactKey.FromEntity(entity),
-            CoarsePosition(position, HeardCellMeters), IntelligenceState.Detected, tick, 0, IsAir: true, IsHeard: true);
+            CoarsePosition(position, cellMeters), IntelligenceState.Detected, tick, 0, IsAir: isAir, IsHeard: true);
     }
 
     private Vector3 CoarsePosition(Vector3 position) => CoarsePosition(position, _settings.CellSizeMeters);

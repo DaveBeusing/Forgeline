@@ -91,7 +91,8 @@ public static class DirectorateContent
                 new(UnitIds.ReconTeam, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.ReconDrone, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.DroneTeam, ContentAvailabilityTier.MechanizedWarfare),
-                new(UnitIds.AttackDrone, ContentAvailabilityTier.MechanizedWarfare)
+                new(UnitIds.AttackDrone, ContentAvailabilityTier.MechanizedWarfare),
+                new(UnitIds.JammingVehicle, ContentAvailabilityTier.MechanizedWarfare)
             ]
         };
 
@@ -117,7 +118,8 @@ public static class DirectorateContent
             CreateReconTeam(),
             CreateReconDrone(),
             CreateDroneTeam(),
-            CreateAttackDrone()
+            CreateAttackDrone(),
+            CreateJammingVehicle()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -932,6 +934,54 @@ public static class DirectorateContent
             ArmorProfileId = ArmorIds.Drone,
             VisualSensorRangeMeters = 120.0f,
             TargetPriority = 55
+        };
+
+    private static UnitDefinition CreateJammingVehicle() =>
+        new()
+        {
+            Id = UnitIds.JammingVehicle,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.UnmannedSystems,
+            Faction = FactionId,
+            Key = "directorate.unit.jamming_vehicle",
+            DisplayName = "Jamming Vehicle",
+            RequiredProductionCapability = UnitProductionCapability.Vehicle,
+            ProductionTicks = 160,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 60.0),
+                new UnitResourceCost(ResourceIds.Electronics, 70.0),
+                new UnitResourceCost(ResourceIds.Fuel, 60.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 8.0)
+            ],
+            Jammer = new JammerSetup(RadiusMeters: 220.0f, SwitchTicks: 2 * FixedTickClock.DefaultTicksPerSecond, LocatedFromMeters: 600.0f, FuelPerSecond: 0.15),
+            MovementClass = NavigationMovementClass.Wheeled,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 14.0f,
+                    acceleration: 7.0f,
+                    deceleration: 11.0f,
+                    turnRateRadiansPerSecond: 2.4f,
+                    radius: 1.8f,
+                    stopRadius: 0.9f,
+                    separationRadius: 5.0f,
+                    obstacleLookAhead: 9.0f,
+                    maximumSlopeDegrees: 24.0f,
+                    heightOffset: 1.2f),
+            VisualScale = new Vector3(3.0f, 2.4f, 5.2f),
+            VisualId = 243,
+            Roles = UnitRole.Jammer,
+            TargetClass = TargetClass.LightVehicle,
+            MaximumHealth = 140.0,
+            ArmorProfileId = ArmorIds.LightVehicle,
+            VisualSensorRangeMeters = 200.0f,
+            FuelCapacity = 100.0,
+            // Only for the smoke.
+            AmmunitionCapacity = 8.0,
+            SmokeCharges = 1,
+            FuelConsumptionPerMeter = 0.075,
+            InitialFuelFraction = 0.6,
+            SupplyPriority = BattlefieldSupplyPriority.High,
+            TargetPriority = 60
         };
 
     private static UnitDefinition CreateScoutVehicle() =>

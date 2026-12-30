@@ -125,7 +125,7 @@ public sealed class ReconnaissanceSystem : ISimulationSystem
         if (entities.TryGetComponent(unit, out Concealment concealment)) entities.SetComponent(unit, concealment with { LastSeenBusy = now });
     }
 
-    private static bool IsMoving(EntityRegistry entities, EntityId unit) =>
+    internal static bool IsMoving(EntityRegistry entities, EntityId unit) =>
         entities.TryGetComponent(unit, out GroundMovementState movement) &&
         (new Vector2(movement.Velocity.X, movement.Velocity.Z).LengthSquared() > MovingMetersPerSecond * MovingMetersPerSecond ||
             movement.Status == GroundMovementStatus.Moving &&

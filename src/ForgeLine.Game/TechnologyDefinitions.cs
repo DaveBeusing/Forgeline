@@ -567,7 +567,7 @@ public static class DirectorateTechnologyDefinitions
                 new TechnologyDefinition
                 {
                     Id = TechnologyIds.UnmannedSystems,
-                    EffectDescription = "Unlocks Drone Team production in the Barracks.",
+                    EffectDescription = "Unlocks Drone Team production in the Barracks and Jamming Vehicle production in the Vehicle Factory.",
                     Key = "directorate.technology.unmanned_systems",
                     DisplayName = "Unmanned Systems",
                     Domain = TechnologyDomain.Warfare,

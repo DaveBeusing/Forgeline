@@ -49,6 +49,7 @@ public static class UnitIds
     public static readonly UnitId ReconDrone = new(40);
     public static readonly UnitId DroneTeam = new(41);
     public static readonly UnitId AttackDrone = new(42);
+    public static readonly UnitId JammingVehicle = new(43);
 }
 
 [Flags]
@@ -130,6 +131,10 @@ public sealed record UnitDefinition
     /// <summary>How many drones it carries as its weapon. Zero for a team with one drone for reconnaissance.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int AttackDrones { get; init; }
+
+    /// <summary>Breaks the links of drones around it. Null for units without a jammer.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public JammerSetup? Jammer { get; init; }
 
     public required Vector3 VisualScale { get; init; }
 

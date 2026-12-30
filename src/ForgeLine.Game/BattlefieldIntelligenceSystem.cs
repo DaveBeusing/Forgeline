@@ -159,6 +159,7 @@ public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
         ReapplyVisualCoverage();
         ProcessRadarSensors(context);
         ProcessSounds(context);
+        LocateJammers(context);
         ProcessMarks(context);
 
         if (TimingEnabled)

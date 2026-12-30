@@ -60,7 +60,8 @@ public enum PlayerActionRequestKind : byte
     SubmitProtect = 61,
     BeginDroneTargeting = 70,
     SubmitDrone = 71,
-    SetFlightHeight = 72
+    SetFlightHeight = 72,
+    SwitchJammer = 73
 }
 
 public readonly record struct PlayerActionRequest(
@@ -109,6 +110,8 @@ public readonly record struct PlayerActionRequest(
     public DroneOrderKind Drone { get; init; }
 
     public FlightHeight FlightHeight { get; init; }
+
+    public bool JammerOn { get; init; }
 
     public bool AppendOrders { get; init; }
     public uint ExpectedInfrastructureRevision { get; init; }
@@ -427,6 +430,9 @@ public readonly record struct PlayerActionRequest(
     /// <summary>Starts the drones of the selected teams, or gives a new task to those in the air.</summary>
     public static PlayerActionRequest SendDrone(IReadOnlyList<EntityId> entities, DroneOrderKind order, Vector3 place = default, EntityId target = default) =>
         CreateTactical(PlayerActionRequestKind.SubmitDrone, entities, tacticalWorldTarget: place) with { Drone = order, TacticalTarget = target };
+
+    public static PlayerActionRequest SwitchJammer(IReadOnlyList<EntityId> entities, bool on) =>
+        CreateTactical(PlayerActionRequestKind.SwitchJammer, entities) with { JammerOn = on };
 
     public static PlayerActionRequest SetFlightHeight(IReadOnlyList<EntityId> entities, FlightHeight height) =>
         CreateTactical(PlayerActionRequestKind.SetFlightHeight, entities) with { FlightHeight = height };
