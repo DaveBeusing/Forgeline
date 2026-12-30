@@ -51,13 +51,16 @@ Normal HUD counters are removed; diagnostics remain available through Shift+F1. 
 
 ## Visual Direction
 
-The visual identity is **industrial command / tactical operations**: calm charcoal surfaces, legible off-white hierarchy, one amber accent, readable alert colors, and quiet geometry.
+> [!NOTE]
+> The [military interface](MilitaryInterface.md) sets the direction. The rules below describe what the shared skins already do. The single screens follow step by step.
 
-- Surfaces are flat and nearly opaque, with one hairline and a corner radius of 4 to 6 pixels. Frames, bevels and corner ornaments are not used.
-- Amber marks focus, selection and the primary action only. An underline or a short rail repeats the state without color.
+The visual identity is **industrial command / tactical operations**: calm dark grey surfaces, legible off-white hierarchy, color only for sides and states, and hard geometry.
+
+- Surfaces are flat and nearly opaque, with one thin line. Panels cut two corners and mark the other two. Soft keys carry a tick on the edge they belong to.
+- The active key is inverted, keyboard focus is a light frame of two pixels. Waiting, caution, failed, ready and blocked each have their own picture, so they also work in shades of grey. Amber appears in the brand mark only.
 - Values are strong and left-aligned, with a small secondary caption beside or below them. Tracked uppercase captions name sections.
-- Resources and power use one rounded tile per kind. The tile color is a memory aid; symbol and name carry the meaning.
-- Conditions such as health, fuel and ammunition use thin meters next to their percentage.
+- Resources and power use one tile per kind. The tile color is a memory aid; symbol and name carry the meaning.
+- Conditions such as health, fuel and ammunition use thin meters next to their percentage, with ticks at every tenth part and a yellow mark at the limit.
 
 Colors are centralized in `ForgeLineUiPalette`. Prefer semantic tokens over copied RGBA literals:
 
@@ -67,9 +70,11 @@ Colors are centralized in `ForgeLineUiPalette`. Prefer semantic tokens over copi
 | Primary surface | `Surface` | Panels, paused surfaces, HUD base |
 | Raised surface | `SurfaceRaised` | Default selectable cards/rows |
 | Active/hover/press | `SurfaceActive`, `SurfaceHover`, `SurfacePressed` | Input-state feedback |
-| Attention accent | `Accent` | Selected rails, primary operations, focus |
+| Focus and activity | `Accent`, `TextInverse` | Filled active key and its text, focus frame |
+| Marks | `Edge`, `Border` | Corner marks, key ticks, dividing lines |
+| Sides | `Own`, `Enemy`, `Neutral`, `Unknown` | Reserved for symbols of a side |
 | Foreground | `TextPrimary`, `TextSecondary`, `TextMuted` | Information hierarchy |
-| Status | `Warning`, `Critical` | Explicit alert context, always with text or shape |
+| Status | `Ready`, `Warning`, `Critical` | Explicit alert context, always with text or shape |
 
 Alpha is meaningful only when the graphics pipeline supports blending. Functional controls must retain distinct structural cues (rails, borders, underlines, disabled treatment) in addition to color. Never encode an essential combat or resource state only in a subtle color change.
 
@@ -77,7 +82,8 @@ Alpha is meaningful only when the graphics pipeline supports blending. Functiona
 
 - Use subtle vertical tonal variation rather than a flat color fill.
 - Keep a consistent logo/header, tagline, separator and low-contrast version/footer placement.
-- Menu rows are plain text on one quiet sheet. Focus adds an amber rail, a fading row fill and the explicit ENTER hint, while disabled actions are dimmed and labelled N/A.
+- Menu rows are soft keys on one quiet sheet. The focused row is inverted with a triangle and the explicit ENTER hint, while disabled actions are dimmed, carry the barred ring and are labelled N/A.
+- A faint grid lies over the free part of the menu picture, never behind text. The high contrast setting switches it off.
 - Use `Navigation` / `MenuRow` for both visible bounds and input. The 96-DPI 1080p default retains X 82–642 and Y 338 + 72×row; compact layouts change these through the shared resolver.
 - Use the authored Directorate still in the visual-only `MenuArtwork` region. A plain dark gradient is the missing/unsupported-art fallback. Neither presentation is a live match preview or runtime health indicator, and neither captures input.
 - Do not obscure the primary commands, loading errors, or menu feedback with ornament.

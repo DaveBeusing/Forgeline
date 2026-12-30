@@ -23,6 +23,7 @@ internal static class Program
 
     private static int Run(string[] args)
     {
+        if (args is [UnitDuelCommand.Option, ..]) return RunUnitDuels(args);
         HeadlessOptions options;
 
         try
@@ -122,6 +123,20 @@ internal static class Program
             Console.CancelKeyPress -=
                 cancelHandler;
         }
+    }
+
+    private static int RunUnitDuels(string[] args)
+    {
+        using var shutdown = new CancellationTokenSource();
+        ConsoleCancelEventHandler cancel = (_, eventArgs) => { eventArgs.Cancel = true; shutdown.Cancel(); };
+        Console.CancelKeyPress += cancel;
+        try { return UnitDuelCommand.Run(args, shutdown.Token); }
+        catch (OperationCanceledException) when (shutdown.IsCancellationRequested)
+        {
+            Console.Error.WriteLine("Headless execution cancelled.");
+            return 2;
+        }
+        finally { Console.CancelKeyPress -= cancel; }
     }
 
     private static int RunLightweight(
@@ -727,6 +742,8 @@ internal static class Program
         writer.WriteLine("  --replay-output <path>       Write a deterministic command replay after one match.");
         writer.WriteLine("  --load-input <path>          Validate and reconstruct a saved match, then exit.");
         writer.WriteLine("  --replay-input <path>        Play and validate a replay, then exit.");
+        writer.WriteLine("  --unit-duels <folder>        Compare all units at equal cost and write a table, then exit. Must come first.");
+        writer.WriteLine("                               Can be followed by --duel-seeds <n>, --duel-units <a,b,...> and --duel-workers <n>.");
         writer.WriteLine("  --help, -h                   Show this help.");
     }
 

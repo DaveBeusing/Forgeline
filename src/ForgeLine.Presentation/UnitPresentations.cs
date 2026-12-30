@@ -1,0 +1,172 @@
+using System.Numerics;
+using ForgeLine.Game;
+using ForgeLine.Presentation.Vehicles;
+
+namespace ForgeLine.Presentation;
+
+/// <summary>The one place that describes how each unit looks, sounds and is named. docs/AddingUnits.md explains every line.</summary>
+public static partial class UnitPresentationCatalog
+{
+    private static Dictionary<UnitId, UnitPresentationDefinition> CreateDefinitions() =>
+        Describe().ToDictionary(static item => item.Unit);
+
+    private static IEnumerable<UnitPresentationDefinition> Describe()
+    {
+        yield return Squad(UnitIds.RifleSquad, "rifle_squad", RtsUiIcon.UnitInfantry, "RIFLE");
+        yield return Squad(UnitIds.CombatEngineer, "combat_engineer", RtsUiIcon.UnitRepair, "ENGI") with { SelectionType = SelectionType.Engineer };
+        yield return Squad(UnitIds.MachineGunTeam, "machine_gun_team", RtsUiIcon.UnitMachineGun, "MG") with { CrewWeapon = CrewWeapon.MachineGun };
+        yield return Squad(UnitIds.AntiTankTeam, "anti_tank_team", RtsUiIcon.UnitAntiTank, "AT") with { CrewWeapon = CrewWeapon.GuidedMissile };
+        yield return Squad(UnitIds.MortarTeam, "mortar_team", RtsUiIcon.UnitMortar, "MORTAR") with { CrewWeapon = CrewWeapon.Mortar };
+        yield return Squad(UnitIds.FieldMedic, "field_medic", RtsUiIcon.UnitMedic, "MEDIC");
+        yield return Squad(UnitIds.ReconTeam, "recon_team", RtsUiIcon.UnitObserver, "RECON");
+        yield return Squad(UnitIds.MarksmanTeam, "marksman_team", RtsUiIcon.UnitMarksman, "SNIPER");
+        yield return Squad(UnitIds.AssaultSquad, "assault_squad", RtsUiIcon.UnitAssault, "STORM");
+        yield return Squad(UnitIds.DroneTeam, "drone_team", RtsUiIcon.UnitStrikeDrone, "DRONES") with { CrewWeapon = CrewWeapon.AttackDrones };
+        yield return Vehicle(UnitIds.ScoutVehicle, "scout_vehicle", new Vector4(0.30f, 0.34f, 0.29f, 1.0f), 120, 340,
+            ["weapon_muzzle", "sensor_origin"], turretPivot: new Vector3(0.0f, 0.2f, 0.22f))
+            with
+            {
+                Icon = RtsUiIcon.UnitReconnaissance, ShortName = "SCOUT", SelectionType = SelectionType.Scout,
+                ReadabilityScale = new Vector3(1.15f, 1.35f, 1.15f),
+                IdleSound = WorldAudioCue.VehiclesScoutIdleLoop, MoveSound = WorldAudioCue.VehiclesScoutMoveLoop,
+                Vehicle = new(1.70f, .34f, .0060f, .0060f, .085f, .006f, .16f, 1.2f)
+            };
+        yield return Vehicle(UnitIds.PatrolVehicle, "patrol_vehicle", new Vector4(0.31f, 0.34f, 0.28f, 1.0f), 110, 320,
+            ["turret_pivot", "gun_pivot", "weapon_muzzle", "ramp"], turretPivot: new Vector3(0.0f, 0.4f, -0.01087f))
+            with
+            {
+                Icon = RtsUiIcon.UnitPatrol, ShortName = "PATROL", SelectionType = SelectionType.Scout,
+                ReadabilityScale = new Vector3(1.20f, 1.35f, 1.20f),
+                IdleSound = WorldAudioCue.VehiclesScoutIdleLoop, MoveSound = WorldAudioCue.VehiclesScoutMoveLoop,
+                Vehicle = new(1.90f, .32f, .0068f, .0070f, .095f, .004f, .18f, 1.0f)
+            };
+        yield return Vehicle(UnitIds.ArmouredCarrier, "armoured_carrier", new Vector4(0.30f, 0.33f, 0.27f, 1.0f), 130, 360,
+            ["turret_pivot", "gun_pivot", "weapon_muzzle", "ramp"], turretPivot: new Vector3(0.0f, 0.33704f, 0.02027f))
+            with
+            {
+                Icon = RtsUiIcon.UnitArmouredCarrier, ShortName = "APC", SelectionType = SelectionType.Tank,
+                ReadabilityScale = new Vector3(1.12f, 1.15f, 1.15f),
+                IdleSound = WorldAudioCue.VehiclesTruckIdleLoop, MoveSound = WorldAudioCue.VehiclesTruckMoveLoop,
+                Vehicle = new(1.30f, .30f, .0065f, .0060f, .085f, .005f, .13f, 1.2f)
+            };
+        yield return Vehicle(UnitIds.MissileCarrier, "missile_carrier", new Vector4(0.30f, 0.34f, 0.28f, 1.0f), 120, 340,
+            ["turret_pivot", "gun_pivot", "weapon_muzzle"], turretPivot: new Vector3(0.0f, 0.25455f, -0.18519f))
+            with
+            {
+                Icon = RtsUiIcon.UnitMissileCarrier, ShortName = "ATGM", SelectionType = SelectionType.Tank,
+                ReadabilityScale = new Vector3(1.18f, 1.25f, 1.18f),
+                IdleSound = WorldAudioCue.VehiclesScoutIdleLoop, MoveSound = WorldAudioCue.VehiclesScoutMoveLoop,
+                Vehicle = new(1.60f, .32f, .0065f, .0065f, .090f, .010f, .16f, 1.1f)
+            };
+        yield return Vehicle(UnitIds.MainBattleTank, "main_battle_tank", new Vector4(0.27f, 0.30f, 0.26f, 1.0f), 140, 380,
+            ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor"], turretPivot: new Vector3(0.0f, 0.10f, 0.02f))
+            with
+            {
+                Icon = RtsUiIcon.UnitArmor, ShortName = "MBT", SelectionType = SelectionType.Tank,
+                ReadabilityScale = new Vector3(1.15f, 1.20f, 1.35f),
+                IdleSound = WorldAudioCue.VehiclesTankIdleLoop, MoveSound = WorldAudioCue.VehiclesTankMoveLoop,
+                IsTracked = true, Vehicle = new(1.05f, .30f, .0075f, .0045f, .075f, .045f, .06f, 1.5f)
+            };
+        yield return Vehicle(UnitIds.MobileArtillery, "self_propelled_artillery", new Vector4(0.29f, 0.31f, 0.27f, 1.0f), 140, 380,
+            ["gun_pivot", "weapon_muzzle", "recoil_anchor"], turretPivot: new Vector3(0.0f, 0.24f, -0.04f))
+            with
+            {
+                Icon = RtsUiIcon.UnitArtillery, ShortName = "ART", SelectionType = SelectionType.Artillery,
+                ReadabilityScale = new Vector3(1.15f, 1.20f, 1.45f),
+                IdleSound = WorldAudioCue.VehiclesTankIdleLoop, MoveSound = WorldAudioCue.VehiclesTankMoveLoop,
+                IsTracked = true, Vehicle = new(.90f, .28f, .0080f, .0050f, .075f, .075f, .06f, 1.4f, HasSpade: true)
+            };
+        yield return Vehicle(UnitIds.InfantryFightingVehicle, "infantry_fighting_vehicle", new Vector4(0.29f, 0.32f, 0.27f, 1.0f), 140, 380,
+            ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor", "ramp"], turretPivot: new Vector3(0.0f, 0.19655f, 0.01471f))
+            with
+            {
+                Icon = RtsUiIcon.UnitInfantryVehicle, ShortName = "IFV", SelectionType = SelectionType.Tank,
+                ReadabilityScale = new Vector3(1.15f, 1.20f, 1.25f),
+                IdleSound = WorldAudioCue.VehiclesTankIdleLoop, MoveSound = WorldAudioCue.VehiclesTankMoveLoop,
+                IsTracked = true, Vehicle = new(1.20f, .31f, .0072f, .0048f, .078f, .005f, .06f, 1.45f)
+            };
+        yield return Vehicle(UnitIds.FlakTank, "flak_tank", new Vector4(0.29f, 0.32f, 0.27f, 1.0f), 140, 380,
+            ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor", "sensor_origin"], turretPivot: new Vector3(0.0f, 0.0125f, 0.0f))
+            with
+            {
+                Icon = RtsUiIcon.UnitAirDefence, ShortName = "FLAK", SelectionType = SelectionType.Tank,
+                ReadabilityScale = new Vector3(1.15f, 1.35f, 1.30f),
+                IdleSound = WorldAudioCue.VehiclesTankIdleLoop, MoveSound = WorldAudioCue.VehiclesTankMoveLoop,
+                IsTracked = true, Vehicle = new(1.20f, .30f, .0075f, .0050f, .075f, .004f, .06f, 1.45f),
+                HighestGunRadians = MechanicalTransforms.MostFlakElevation
+            };
+        yield return Vehicle(UnitIds.ReconDrone, "recon_drone", new Vector4(0.30f, 0.33f, 0.29f, 1.0f), 90, 240,
+            ["sensor_origin"])
+            with
+            {
+                Icon = RtsUiIcon.UnitDrone, ShortName = "DRONE", SelectionType = SelectionType.Scout,
+                ReadabilityScale = new Vector3(2.0f, 3.0f, 2.0f),
+                IdleSound = WorldAudioCue.VehiclesDroneLoop, MoveSound = WorldAudioCue.VehiclesDroneLoop
+            };
+        yield return Vehicle(UnitIds.AttackDrone, "attack_drone", new Vector4(0.30f, 0.33f, 0.29f, 1.0f), 90, 240,
+            ["sensor_origin"])
+            with
+            {
+                Icon = RtsUiIcon.UnitStrikeDrone, ShortName = "STRIKE", SelectionType = SelectionType.Scout,
+                ReadabilityScale = new Vector3(2.2f, 3.0f, 2.2f),
+                IdleSound = WorldAudioCue.VehiclesDroneLoop, MoveSound = WorldAudioCue.VehiclesDroneLoop
+            };
+        yield return Vehicle(UnitIds.JammingVehicle, "jamming_vehicle", new Vector4(0.30f, 0.34f, 0.29f, 1.0f), 120, 340,
+            ["sensor_origin"])
+            with
+            {
+                Icon = RtsUiIcon.UnitJammer, ShortName = "JAMMER", SelectionType = SelectionType.Scout,
+                ReadabilityScale = new Vector3(1.15f, 1.25f, 1.15f),
+                IdleSound = WorldAudioCue.VehiclesTruckIdleLoop, MoveSound = WorldAudioCue.VehiclesScoutMoveLoop,
+                Vehicle = new(1.45f, .32f, .0065f, .0065f, .088f, 0, .16f, 1.15f)
+            };
+        yield return Vehicle(UnitIds.CargoTruck, "cargo_truck", new Vector4(0.33f, 0.35f, 0.30f, 1.0f), 130, 360,
+            ["cargo_load"])
+            with
+            {
+                Icon = RtsUiIcon.UnitLogistics, ShortName = "CARGO", SelectionType = SelectionType.Cargo,
+                ReadabilityScale = new Vector3(1.10f, 1.10f, 1.12f),
+                IdleSound = WorldAudioCue.VehiclesTruckIdleLoop, MoveSound = WorldAudioCue.VehiclesTruckMoveLoop,
+                Vehicle = new(1.25f, .30f, .0070f, .0065f, .090f, 0, .14f, 1.1f)
+            };
+        yield return Vehicle(UnitIds.SupplyTruck, "supply_truck", new Vector4(0.34f, 0.37f, 0.30f, 1.0f), 130, 360,
+            ["cargo_load", "supply_transfer"])
+            with
+            {
+                Icon = RtsUiIcon.UnitLogistics, ShortName = "SUPPLY", SelectionType = SelectionType.Supply,
+                ReadabilityScale = new Vector3(1.10f, 1.15f, 1.12f),
+                IdleSound = WorldAudioCue.VehiclesTruckIdleLoop, MoveSound = WorldAudioCue.VehiclesTruckMoveLoop,
+                Vehicle = new(1.25f, .30f, .0070f, .0065f, .090f, 0, .14f, 1.1f)
+            };
+        yield return Vehicle(UnitIds.TroopTruck, "troop_truck", new Vector4(0.32f, 0.35f, 0.28f, 1.0f), 130, 360,
+            ["ramp"])
+            with
+            {
+                Icon = RtsUiIcon.UnitTroopTruck, ShortName = "TROOPS", SelectionType = SelectionType.Cargo,
+                ReadabilityScale = new Vector3(1.10f, 1.10f, 1.12f),
+                IdleSound = WorldAudioCue.VehiclesTruckIdleLoop, MoveSound = WorldAudioCue.VehiclesTruckMoveLoop,
+                Vehicle = new(1.25f, .30f, .0070f, .0065f, .090f, 0, .14f, 1.1f)
+            };
+    }
+
+    /// <summary>All squads share the material, the collision body and the map symbol of the rifle squad.</summary>
+    private static UnitPresentationDefinition Squad(UnitId unit, string name, RtsUiIcon icon, string shortName) =>
+        Create(unit, name, "rifle_squad", new Vector4(0.31f, 0.34f, 0.29f, 1.0f), 80, 220, ["weapon_muzzle"], null) with
+        {
+            Icon = icon, ShortName = shortName, SelectionType = SelectionType.Infantry, ReadabilityScale = new Vector3(1.15f, 1.10f, 1.15f)
+        };
+
+    /// <summary>The turret mesh has the name of the vehicle with ".turret" behind it. The pivot is in the space of the model.</summary>
+    private static UnitPresentationDefinition Vehicle(UnitId unit, string name, Vector4 tint, float lod1Meters, float lod2Meters,
+        IReadOnlyList<string> sockets, Vector3? turretPivot = null) => Create(unit, name, name, tint, lod1Meters, lod2Meters, sockets, turretPivot);
+
+    // Whoever calls this fills in the required values that differ from unit to unit.
+    private static UnitPresentationDefinition Create(UnitId unit, string name, string shared, Vector4 tint, float lod1Meters, float lod2Meters,
+        IReadOnlyList<string> sockets, Vector3? turretPivot) =>
+        new(unit, $"unit.directorate.{name}", $"unit.directorate.{name}.lod1", $"unit.directorate.{name}.lod2",
+            $"material.directorate.unit.{shared}", $"unit.directorate.{shared}.collision", $"material.directorate.symbol.{shared}", tint,
+            turretPivot is null ? null : $"unit.directorate.{name}.turret", turretPivot ?? Vector3.Zero, lod1Meters, lod2Meters, sockets)
+        {
+            Icon = RtsUiIcon.UnitInfantry, ShortName = "UNIT", SelectionType = SelectionType.Other, ReadabilityScale = Vector3.One
+        };
+}

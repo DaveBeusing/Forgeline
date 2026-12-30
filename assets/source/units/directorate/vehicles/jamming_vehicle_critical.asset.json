@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.jamming_vehicle.critical",
+  "type": "mesh",
+  "source": "../sources/combat_support/jamming_vehicle/critical.gltf",
+  "materialReferences": [
+    "material.directorate.unit.jamming_vehicle"
+  ]
+}

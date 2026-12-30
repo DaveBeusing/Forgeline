@@ -5,7 +5,7 @@ namespace ForgeLine.World;
 /// <summary>Cover that players built. It is stored by grid cell, so the number of trenches does not slow down a check.</summary>
 public readonly record struct BuiltCover(AxisAlignedBounds Bounds, double InfantryDamageMultiplier);
 
-public enum CoverKind : byte { House, Building, Wall, Fence, Rock, Wreck, Rubble, Trees, Hedge, Crater, Trench }
+public enum CoverKind : byte { House, Building, Wall, Fence, Rock, Wreck, Rubble, Trees, Hedge, Crater, Vehicle, Trench }
 
 /// <summary>A place beside something that stops fire.</summary>
 /// <param name="Position">Where the squad stands.</param>
@@ -22,7 +22,7 @@ public readonly record struct CoverSpot(Vector3 Position, Vector2 Facing, CoverK
 
     public bool ProtectsAllAround => Facing == Vector2.Zero;
     public bool IsHeavy => HeightMeters >= HeavyHeightMeters && Kind is CoverKind.House or CoverKind.Building or CoverKind.Wall or
-        CoverKind.Fence or CoverKind.Rock or CoverKind.Wreck;
+        CoverKind.Fence or CoverKind.Rock or CoverKind.Wreck or CoverKind.Vehicle;
     public double DamageMultiplier => IsHeavy ? HeavyMultiplier : LightMultiplier;
 
     /// <param name="flight">Unit direction (x, z) in which the shot flies.</param>
@@ -196,7 +196,7 @@ public sealed class CoverMap
 
     // In the order of CoverKind.
     private static readonly string[] SpotKeys = [.. Enum.GetNames<CoverKind>().Select(static name => "spot." + name.ToLowerInvariant())];
-    private static readonly string[] SpotNames = ["HOUSE", "BUILDING", "WALL", "FENCE", "ROCK", "WRECK", "RUBBLE", "TREES", "HEDGE", "CRATER"];
+    private static readonly string[] SpotNames = ["HOUSE", "BUILDING", "WALL", "FENCE", "ROCK", "WRECK", "RUBBLE", "TREES", "HEDGE", "CRATER", "VEHICLE"];
 
     private static bool Reaches(in AxisAlignedBounds bounds, Vector3 position) =>
         position.X >= bounds.Minimum.X - BuiltReachMeters && position.X <= bounds.Maximum.X + BuiltReachMeters &&

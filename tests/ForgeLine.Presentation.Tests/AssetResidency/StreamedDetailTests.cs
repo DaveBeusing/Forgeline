@@ -82,10 +82,13 @@ public sealed class StreamedDetailTests
         using var stage = new Stage();
         var battle = new SelectionBattle(1200, half: 100);
         battle.Tick();
+        // What always stays grows with every new model, so the room for detail is counted on top of it.
+        long always;
+        using (SimpleInstanceRenderer probe = stage.CreateRenderer(Megabyte, card: true)) always = probe.StreamingDiagnostics!.Value.BaseBytes;
         var baseline = stage.Memory();
         for (int match = 0; match < 10; match++)
         {
-            using (SimpleInstanceRenderer renderer = stage.CreateRenderer(160 * Megabyte, card: true))
+            using (SimpleInstanceRenderer renderer = stage.CreateRenderer(always + 24 * Megabyte, card: true))
             {
                 stage.Draw(renderer, Camera(new(match * 10, 0, 0), 40), battle);
                 renderer.SettleDetail(TimeSpan.FromSeconds(20));
