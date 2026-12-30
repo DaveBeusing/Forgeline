@@ -1,0 +1,10 @@
+{
+  "id": "ui.atlas.directorate.portraits.p5",
+  "type": "texture",
+  "source": "portraits_5.png",
+  "textureUsage": "displayImage",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": false,
+  "textureFormat": "bc7Unorm",
+  "textureCompressionQuality": "balanced"
+}

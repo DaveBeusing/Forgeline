@@ -77,7 +77,7 @@ internal static class GarrisonReferenceScene
         strongholds.Draw(badges, target, target is null ? null : strongholds.ExpectAssault(target, attackers));
         return new(kind, view, snapshot, default, fingerprint)
         {
-            Map = new(surface.Water?.Ground ?? match.Terrain, surface),
+            Map = new(surface.Water?.Ground ?? match.Terrain, surface, match.Battlefield),
             Overlay = new(badges, default, StrategicOverlayMode.None)
         };
 

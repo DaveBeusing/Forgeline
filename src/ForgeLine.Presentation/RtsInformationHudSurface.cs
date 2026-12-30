@@ -22,7 +22,7 @@ internal sealed class RtsInformationHudSurface : IGameplayHudSurface
         GameplayHudRegion.SecondaryView |
         GameplayHudRegion.GlobalOverlay;
 
-    public IReadOnlyList<WaterPoint[]> River { get => _renderer.River; set => _renderer.River = value; }
+    public Task<MapChart>? Chart { get => _renderer.Chart; set => _renderer.Chart = value; }
 
     public UiTextDiagnostics TextDiagnostics => _renderer.TextDiagnostics;
     public GameplayHudSkinDiagnostics SkinDiagnostics => _renderer.SkinDiagnostics;
@@ -46,7 +46,9 @@ internal sealed class RtsInformationHudSurface : IGameplayHudSurface
             context.TacticalTargeting,
             context.PresentationTime,
             context.AnimateNotifications,
-            context.GameplayOverlay);
+            context.GameplayOverlay,
+            context.Operations is { Open: true, Suppressed: false } page ? page.Production is { } queues
+                ? GlobalProductionLayout.Panel(context.Layout, queues.Collapsed) : OperationsLayout.Panel(context.Layout) : default);
     }
 
     public void Dispose() =>

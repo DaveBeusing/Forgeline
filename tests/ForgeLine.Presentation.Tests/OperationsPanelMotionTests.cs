@@ -101,7 +101,7 @@ public sealed class OperationsPanelMotionTests
         motion.Update(true, Session, layout, t + TimeSpan.FromMilliseconds(16), true);
         motion.Update(true, Session, layout, t + TimeSpan.FromMilliseconds(196), true);
         controller.OpenCategory(OperationsCategory.All, Session, interaction);
-        Vector2 inside = new(layout.SafeArea.X + 20, OperationsLayout.Panel(layout).Y + 30);
+        Vector2 inside = new(OperationsLayout.Panel(layout).X + 20, OperationsLayout.Panel(layout).Y + 30);
         Assert.True(controller.ContainsSurface(inside, layout));
         controller.Close(input, interaction);
         Assert.False(controller.ContainsSurface(inside, layout));

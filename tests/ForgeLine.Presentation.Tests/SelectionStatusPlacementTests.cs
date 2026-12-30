@@ -18,7 +18,7 @@ public sealed class SelectionStatusPlacementTests
         var snapshot=HoverTooltipRenderingTests.StatusSnapshot();
         var notifications=ActionableAlertLayout.Resolve(snapshot,layout);
         var onboarding=guide ? OnboardingPresentation.Resolve(layout,0,detailed:true) : (OnboardingPresentation?)null;
-        Span<HudRect> occupied=stackalloc HudRect[8];
+        Span<HudRect> occupied=stackalloc HudRect[9];
         RadialActionLayout.ResolveObstacles(occupied,layout,onboarding,notifications:notifications);
         var geometry=RadialActionLayout.Fit(new(width/2f,height/2f),0,layout,occupied);
         Assert.True(geometry.IsValid);
@@ -58,7 +58,7 @@ public sealed class SelectionStatusPlacementTests
     public void EmptyNotificationsDoNotReserveAnInvisibleRingObstacle()
     {
         var layout=GameplayHudLayout.Create(1920,1080,96);
-        Span<HudRect> occupied=stackalloc HudRect[8];
+        Span<HudRect> occupied=stackalloc HudRect[9];
         RadialActionLayout.ResolveObstacles(occupied,layout,notifications:default(NotificationStackLayout));
         Assert.True(occupied[4].IsEmpty);
         var snapshot=HoverTooltipRenderingTests.StatusSnapshot();

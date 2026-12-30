@@ -16,6 +16,7 @@ public sealed class PresentationSnapshot
 
     public NavigationDiagnosticSnapshot? NavigationDiagnosis { get; init; }
     public MatchDebriefSummary? MatchDebrief { get; init; }
+    public MatchGoalReadModel Goal { get; init; }
 
     public PresentationSnapshot(
         SimulationTick tick,
@@ -145,6 +146,9 @@ public sealed class PresentationSnapshot
     public LogisticsZoneSnapshot? DockingZones { get; init; }
 
     public SelectedUnitOrderSnapshot? SelectedOrders { get; init; }
+
+    /// <summary>Orders and fire of the whole own side, while the situation map is open.</summary>
+    public SituationSnapshot? Situation { get; init; }
     /// <summary>Why the selected units do not fire.</summary>
     public FireStatusSnapshot? FireStatus { get; init; }
 
@@ -172,6 +176,12 @@ public sealed class PresentationSnapshot
 
     /// <summary>The selected own units that have a rank.</summary>
     public RankSnapshot Ranks { get; init; } = RankSnapshot.Empty;
+
+    /// <summary>The single selected own unit or building, as its crew sees it.</summary>
+    public CrewDetail? Crew { get; init; }
+
+    /// <summary>Targets, hits and the expected effect of the selection. Nothing without a selection.</summary>
+    public AimSnapshot? Aim { get; init; }
 
     /// <summary>Wire and mines that the player knows, and the engineers that clear them.</summary>
     public ObstacleSnapshot Obstacles { get; init; } = ObstacleSnapshot.Empty;

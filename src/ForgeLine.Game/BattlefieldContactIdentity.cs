@@ -10,4 +10,12 @@ public static class BattlefieldContactIdentity
 
     public static bool IsBuilding(uint identityKey) =>
         (identityKey & 0x8000_0000u) != 0 || CentralDivideStartingBaseFactory.IsCommandCoreIdentity(identityKey);
+
+    /// <summary>The building type of an identified contact. Bridges have none.</summary>
+    public static bool TryGetBuilding(uint identityKey, out BuildingId building)
+    {
+        building = CentralDivideStartingBaseFactory.IsCommandCoreIdentity(identityKey) ? BuildingIds.CommandCore :
+            identityKey == BridgeCombat.IdentityKey ? default : new(identityKey & 0x7fff_ffffu);
+        return IsBuilding(identityKey);
+    }
 }

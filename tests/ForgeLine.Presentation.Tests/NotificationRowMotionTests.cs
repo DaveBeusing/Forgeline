@@ -181,7 +181,8 @@ public sealed class NotificationRowMotionTests
         {
             var card = stack.Card(i);
             float center = card.Bounds.Y + card.Bounds.Height * .5f;
-            Assert.InRange(MathF.Abs(card.Text.Y + card.Text.Height * .5f - center), 0, .001f);
+            // A report has two lines, title and detail, around the middle. The summary has one.
+            Assert.InRange(MathF.Abs(card.Text.Y + card.Text.Height * (card.Item.Hidden == 0 ? 1 : .5f) - center), 0, .001f);
             if (!card.Action.IsEmpty)
             {
                 Assert.InRange(MathF.Abs(card.Action.Y + card.Action.Height * .5f - center), 0, .001f);
