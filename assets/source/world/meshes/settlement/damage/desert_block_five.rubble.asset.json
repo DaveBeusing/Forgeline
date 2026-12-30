@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.desert_block_five.rubble",
+  "type": "mesh",
+  "source": "desert_block_five.rubble.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.desert_block_five.rubble_lod1",
+      "maxDistance": 320
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.desert_block_five.rubble_lod2",
+      "maxDistance": 960
+    }
+  ]
+}

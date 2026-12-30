@@ -124,6 +124,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Air movement](AirMovement.md) | Guide / contract | `docs/AirMovement.md` |
 | [Biome and ecology fields](BiomeAndEcologyFields.md) | Guide / contract | `docs/BiomeAndEcologyFields.md` |
 | [Biome terrain materials](BiomeTerrainMaterials.md) | Guide / contract | `docs/BiomeTerrainMaterials.md` |
+| [Generated rivers](GeneratedRivers.md) | Guide / contract | `docs/GeneratedRivers.md` |
 | [Prototype Battlefield: Central Divide](CentralDivideBattlefield.md) | Guide / contract | `docs/CentralDivideBattlefield.md` |
 | [Directorate Vertical Slice](CentralDivideScenario.md) | Guide / contract | `docs/CentralDivideScenario.md` |
 | [Chunk decoration rendering](ChunkDecorationRendering.md) | Guide / contract | `docs/ChunkDecorationRendering.md` |

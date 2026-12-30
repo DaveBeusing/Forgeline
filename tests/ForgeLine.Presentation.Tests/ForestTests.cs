@@ -23,12 +23,12 @@ public sealed class ForestTests
                 (Millimeters(size[0]), Millimeters(size[1]), Millimeters(size[2]), Millimeters(export.GetProperty("footMeters"))));
             int[] triangles = [.. export.GetProperty("triangles").EnumerateArray().Select(t => t.GetInt32())];
             Assert.Equal(model.Plant == ForestPlant.Stump ? 3 : ForestCatalog.Levels, triangles.Length);
-            if (model.Plant == ForestPlant.Tree) Assert.InRange(triangles[0], 1_500, 4_000);
+            if (model.Plant == ForestPlant.Tree) Assert.InRange(triangles[0], model.Name.StartsWith("palm_", StringComparison.Ordinal) ? 700 : 1_500, 4_000);
             // Every level is much cheaper than the one before.
             for (int level = 1; level < triangles.Length; level++) Assert.True(triangles[level] < triangles[level - 1] * .8, $"{model.Name} level {level}");
             for (int level = 1; level < triangles.Length; level++) Assert.True(File.Exists(Path.Combine(folder, $"{model.Name}_lod{level}.asset.json")));
         }
-        Assert.Equal(6, ForestCatalog.Models.Where(m => m.Plant == ForestPlant.Tree).Select(m => m.Name[..^2]).Distinct().Count());
+        Assert.Equal(8, ForestCatalog.Models.Where(m => m.Plant == ForestPlant.Tree).Select(m => m.Name[..^2]).Distinct().Count());
         static int Millimeters(JsonElement value) => (int)Math.Round(value.GetDouble() * 1000);
     }
 

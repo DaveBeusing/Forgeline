@@ -514,8 +514,8 @@ internal sealed class ClientApplication
         // Saves and replays bring their own time of day in the scenario settings.
         MatchDaylight daylight = scenario.RuntimeSettings.Scenario.Daylight;
         BiomeLook biome = loadedSession.TerrainProfile?.Biome ?? BiomeLook.Temperate;
-        SceneLightingSettings lighting = biome.Light(MatchDaylightPresets.Lighting(daylight, _settings.CreateSceneLightingSettings()));
-        SceneAtmosphereSettings atmosphere = biome.Air(MatchDaylightPresets.Atmosphere(daylight, _settings.SceneAtmosphere));
+        SceneLightingSettings lighting = biome.Light(MatchDaylightPresets.Lighting(daylight, _settings.CreateSceneLightingSettings()), daylight);
+        SceneAtmosphereSettings atmosphere = biome.Air(MatchDaylightPresets.Atmosphere(daylight, _settings.SceneAtmosphere), daylight);
         using var renderHost =
             new ClientRenderHost(
                 graphicsTarget,
@@ -3558,7 +3558,7 @@ internal sealed class ClientApplication
             new LoadGameModel(startupSaves);
         using var newGameSelection = new NewGameSelectionController(newGame, generatedMaps ??
             new ClientGeneratedMapStore(Path.Combine(ResolveSaveDirectory(), "generated-maps"), menuAssets?.Manifest.ContentSignature ?? string.Empty, menuAssets),
-            new WindowsSeedClipboard(window.NativeHandle.Value));
+            new WindowsSeedClipboard(window.NativeHandle.Value), settings: new SkirmishSettingsStore(Path.Combine(ResolveSaveDirectory(), SkirmishSettingsStore.FileName)));
         var settingsInteraction =
             new SettingsInteractionModel();
         var settings = new SettingsModel(ClientSettingsFrontendAdapter.ToSnapshot(_settings));

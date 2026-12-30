@@ -72,6 +72,8 @@ TerrainGround NearGround(PixelInput input, float2 share, float2 worldXZ, float3 
     ground.Haze = 0;
     float4 work = float4(1, 0, 0, 0);
     [branch] if ((input.Detail.x & 512) == 0) work = TerrainWork(input.Detail.w, share, ground.Haze);
+    // Rain leaves puddles in every hollow. Stubble below zero keeps its look.
+    if (work.w >= 0) work.w = max(work.w, SceneRain(input.SceneGroundTone.x) * .34);
     float3 tangent = float3(1, 0, 0) - geometricNormal * geometricNormal.x;
     if (dot(tangent, tangent) < .0001) tangent = float3(0, 0, 1) - geometricNormal * geometricNormal.z;
     tangent = normalize(tangent);

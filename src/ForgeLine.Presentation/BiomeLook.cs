@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using ForgeLine.Assets;
+using ForgeLine.Game;
 using ForgeLine.Graphics;
 using ForgeLine.World;
 
@@ -21,7 +22,6 @@ public sealed record BiomeLook
 {
     public static BiomeLook Temperate { get; } = new() { Id = BiomeProfiles.Temperate };
 
-    // Autumn and desert borrow the temperate materials until they get their own.
     private static readonly BiomeLook[] Looks =
     [
         Temperate,
@@ -40,19 +40,31 @@ public sealed record BiomeLook
         },
         new()
         {
-            Id = BiomeProfiles.Autumn, Season = ForestSeason.Autumn, Dust = new(.200f, .140f, .085f),
-            Ground = [new(TerrainMaterialSlot.GrassGround, TerrainMaterialSlot.GrassGround, new(1, .84f, .52f)), new(TerrainMaterialSlot.Dirt, TerrainMaterialSlot.Dirt, new(1, .90f, .76f))],
+            Id = BiomeProfiles.Autumn, Season = ForestSeason.Golden, Dust = new(.200f, .140f, .085f),
+            Ground =
+            [
+                new(TerrainMaterialSlot.GrassGround, TerrainMaterialSlot.GrassGround, Vector3.One) { Own = "material.world.autumn.golden_grass" },
+                new(TerrainMaterialSlot.Dirt, TerrainMaterialSlot.Dirt, Vector3.One) { Own = "material.world.autumn.wet_dirt" },
+                new(TerrainMaterialSlot.Concrete, TerrainMaterialSlot.Concrete, Vector3.One) { Own = "material.world.autumn.mossy_concrete" }
+            ],
+            // Tall dry grass with a few green tufts. On overcast days it rains, and the low sun comes with fog on the ground.
+            Meadow = new(.18f, .82f), Moss = 1, Leaves = true, Harvest = true, RainyWhenOvercast = true, SunHeight = .62f, FogAtDusk = 2.4f,
             SunColor = new(1, .93f, .80f), SkyColor = new(1, .97f, .92f), HazeColor = new(1, .95f, .86f), Water = new(.050f, .080f, .060f)
         },
         new()
         {
-            Id = BiomeProfiles.Desert, Camouflage = UnitCamouflage.Desert, Dust = new(.46f, .34f, .20f),
+            Id = BiomeProfiles.Desert, Camouflage = UnitCamouflage.Desert, Season = ForestSeason.Dry, Dust = new(.46f, .34f, .20f),
             Ground =
             [
-                new(TerrainMaterialSlot.GrassGround, TerrainMaterialSlot.Dirt, new(1, .90f, .70f)), new(TerrainMaterialSlot.Dirt, TerrainMaterialSlot.Gravel, new(1, .86f, .64f)),
-                new(TerrainMaterialSlot.Mud, TerrainMaterialSlot.Dirt, new(.86f, .72f, .54f)), new(TerrainMaterialSlot.Rock, TerrainMaterialSlot.Rock, new(1, .86f, .68f))
+                new(TerrainMaterialSlot.GrassGround, TerrainMaterialSlot.Dirt, Vector3.One) { Own = "material.world.desert.fine_sand" },
+                new(TerrainMaterialSlot.Dirt, TerrainMaterialSlot.Dirt, Vector3.One) { Own = "material.world.desert.packed_sand" },
+                new(TerrainMaterialSlot.Gravel, TerrainMaterialSlot.Gravel, Vector3.One) { Own = "material.world.desert.gravel_plain" },
+                new(TerrainMaterialSlot.Mud, TerrainMaterialSlot.Dirt, Vector3.One) { Own = "material.world.desert.dry_riverbed" },
+                new(TerrainMaterialSlot.Rock, TerrainMaterialSlot.Rock, Vector3.One) { Own = "material.world.desert.desert_rock" }
             ],
-            SunColor = new(1, .95f, .84f), SkyColor = new(.96f, .98f, 1), HazeColor = new(1, .92f, .78f), Water = new(.050f, .090f, .070f)
+            // Single dry tufts. The sun is warm and the open sky fills the shadows with blue.
+            Meadow = new(0, .05f), RisingDust = 1.6f,
+            SunColor = new(1, .92f, .76f), SkyColor = new(.80f, .92f, 1), HazeColor = new(1, .92f, .78f), Water = new(.050f, .090f, .070f)
         }
     ];
 
@@ -68,6 +80,19 @@ public sealed record BiomeLook
     public bool Traces { get; init; }
     /// <summary>The share of the meadow that stays green, and the share that stands there dry. The rest is bare ground.</summary>
     internal Vector2 Meadow { get; init; } = Vector2.UnitX;
+    /// <summary>How much moss grows on houses and walls, from 0 to 1.</summary>
+    public float Moss { get; init; }
+    /// <summary>How large the dust behind vehicles grows, against the temperate climate.</summary>
+    internal float RisingDust { get; init; } = 1;
+    /// <summary>Leaves drift through the air.</summary>
+    public bool Leaves { get; init; }
+    /// <summary>Pumpkins ripen on the fields, wood is stacked for the winter and camps stand on the harvested land.</summary>
+    internal bool Harvest { get; init; }
+    internal bool RainyWhenOvercast { get; init; }
+    /// <summary>Lowers the sun of a clear day.</summary>
+    internal float SunHeight { get; init; } = 1;
+    /// <summary>Haze close to the ground when the sun is low, against the same haze in the temperate climate.</summary>
+    internal float FogAtDusk { get; init; } = 1;
     /// <summary>The uniforms of all squads.</summary>
     public UnitCamouflage Camouflage { get; init; }
     /// <summary>The color of the dust that vehicles and buildings take from the ground, linear.</summary>
@@ -93,18 +118,26 @@ public sealed record BiomeLook
 
     internal static BiomeLook Of(IGraphicsDevice graphics) => Devices.TryGetValue(graphics, out BiomeLook? look) ? look : Temperate;
 
-    public SceneLightingSettings Light(SceneLightingSettings lighting) => this == Temperate ? lighting : lighting with
+    public SceneLightingSettings Light(SceneLightingSettings lighting, MatchDaylight daylight) => this == Temperate ? lighting : lighting with
     {
+        DirectionToLight = daylight == MatchDaylight.ClearDay && SunHeight != 1 ? Vector3.Normalize(lighting.DirectionToLight * new Vector3(1, SunHeight, 1)) : lighting.DirectionToLight,
         DirectionalColor = lighting.DirectionalColor * SunColor, AmbientColor = lighting.AmbientColor * SkyColor,
-        Horizon = lighting.Horizon * HazeColor, Snow = Snow
+        Horizon = lighting.Horizon * HazeColor, Snow = Snow, Moss = Moss, Rain = RainyWhenOvercast && daylight == MatchDaylight.Overcast
     };
 
-    public GraphicsAtmosphereSettings Air(GraphicsAtmosphereSettings air) => this == Temperate ? air : air with { Color = air.Color * HazeColor };
-
-    public SceneAtmosphereSettings Air(SceneAtmosphereSettings air) => this == Temperate ? air : air with
+    public GraphicsAtmosphereSettings Air(GraphicsAtmosphereSettings air, MatchDaylight daylight) => this == Temperate ? air : air with
     {
-        ColorRed = air.ColorRed * HazeColor.X, ColorGreen = air.ColorGreen * HazeColor.Y, ColorBlue = air.ColorBlue * HazeColor.Z
+        Color = air.Color * HazeColor, Density = Fog(air.Density, daylight), HeightFalloff = Fog(air.HeightFalloff, daylight)
     };
+
+    public SceneAtmosphereSettings Air(SceneAtmosphereSettings air, MatchDaylight daylight) => this == Temperate ? air : air with
+    {
+        ColorRed = air.ColorRed * HazeColor.X, ColorGreen = air.ColorGreen * HazeColor.Y, ColorBlue = air.ColorBlue * HazeColor.Z,
+        Density = Fog(air.Density, daylight), HeightFalloff = Fog(air.HeightFalloff, daylight)
+    };
+
+    // Denser and lower at once, so that the fog lies on the ground.
+    private float Fog(float value, MatchDaylight daylight) => daylight == MatchDaylight.Dusk ? value * FogAtDusk : value;
 
     internal IEnumerable<TerrainMaterialDefinition> Dress(IReadOnlyList<TerrainMaterialDefinition> materials, RuntimeAssetCatalog? assets) => materials.Select(material =>
     {
@@ -119,10 +152,12 @@ public sealed record BiomeLook
     internal bool Uses(string assetId)
     {
         foreach (BiomeLook look in Looks)
-            if (look != this && assetId.Contains(look.Mark, StringComparison.Ordinal)) return false;
+            if (look != this && (assetId.Contains(look.Mark, StringComparison.Ordinal) || assetId.Contains(look.Kit, StringComparison.Ordinal))) return false;
         return true;
     }
 
     // Everything that belongs to one climate has its name in the id, such as material.world.winter.fresh_snow.
-    private string Mark => ".world." + Id.Split('.')[1] + ".";
+    private string Mark { get => field ??= ".world." + Id.Split('.')[1] + "."; }
+    // The same for models of a kit that all climates share, such as mesh.world.settlement.desert_house.
+    private string Kit { get => field ??= "." + Id.Split('.')[1] + "_"; }
 }
