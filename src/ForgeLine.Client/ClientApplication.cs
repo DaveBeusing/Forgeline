@@ -241,12 +241,13 @@ internal sealed class ClientApplication
         ClientSessionLoadPhase loadingPhase = ClientSessionLoadPhase.Configuration;
         _startup.BeginSession();
         int sessionId = _startup.CurrentSessionId;
+        ClientLoadingBrief brief = ClientLoadingBrief.For(sessionRequest, _mapSheets, sessionId);
         try
         {
         var sessionTransitionTarget = new GraphicsWindowTarget(window.NativeHandle.Value,
             window.ClientSize.Width, window.ClientSize.Height, window.IsMinimized || window.ClientSize.IsEmpty);
         using var sessionTransitionRenderer = new ClientFrontendRenderHost(sessionTransitionTarget,
-            initialSurface: ClientSessionLoadingLoop.Surface(new(ClientSessionLoadPhase.Configuration)),
+            initialSurface: ClientSessionLoadingLoop.Surface(new(ClientSessionLoadPhase.Configuration), brief: brief),
             asynchronousStartup: true, framePresentation: () => _settings.FramePresentation);
         var loadingInput = new InputState();
         ClientLoadedSession loaded;
@@ -301,7 +302,7 @@ internal sealed class ClientApplication
                 },
                 cancelRequested: () => loadingInput.IsKeyDown(PlatformKey.Escape),
                 publish: view => sessionTransitionRenderer.Publish(view),
-                waitForEvents: () => _platform.WaitForEvents(IdleWait));
+                waitForEvents: () => _platform.WaitForEvents(IdleWait), brief: brief);
             if (!completed)
             {
                 _startup.SessionLoadEnded(true);
@@ -316,7 +317,7 @@ internal sealed class ClientApplication
         _startup.Mark(StartupPhase.SessionRuntimeReady, sessionId);
         loadingPhase = ClientSessionLoadPhase.PresentationBinding;
         _startup.Begin(StartupPhase.SessionPresentationBinding, sessionId);
-        sessionTransitionRenderer.Publish(ClientSessionLoadingLoop.Surface(new(loadingPhase)));
+        sessionTransitionRenderer.Publish(ClientSessionLoadingLoop.Surface(new(loadingPhase), brief: brief));
         if (!PumpSessionLoadingEvents(window, loadingInput) || loadingInput.IsKeyDown(PlatformKey.Escape))
         {
             _startup.SessionLoadEnded(true);
@@ -378,7 +379,7 @@ internal sealed class ClientApplication
         simulation.AttachTickObserver(
             presentationExtractor);
 
-        sessionTransitionRenderer.Publish(ClientSessionLoadingLoop.Surface(new(loadingPhase)));
+        sessionTransitionRenderer.Publish(ClientSessionLoadingLoop.Surface(new(loadingPhase), brief: brief));
         if (!PumpSessionLoadingEvents(window, loadingInput) || loadingInput.IsKeyDown(PlatformKey.Escape))
         {
             _startup.SessionLoadEnded(true);
@@ -449,7 +450,7 @@ internal sealed class ClientApplication
         var debugDraw =
             new DebugDraw();
 
-        sessionTransitionRenderer.Publish(ClientSessionLoadingLoop.Surface(new(loadingPhase)));
+        sessionTransitionRenderer.Publish(ClientSessionLoadingLoop.Surface(new(loadingPhase), brief: brief));
         if (!PumpSessionLoadingEvents(window, loadingInput) || loadingInput.IsKeyDown(PlatformKey.Escape))
         {
             _startup.SessionLoadEnded(true);
@@ -482,7 +483,7 @@ internal sealed class ClientApplication
             {
                 sessionTransitionRenderer.UpdateSurface(window.ClientSize.Width, window.ClientSize.Height,
                     window.IsMinimized || window.ClientSize.IsEmpty);
-                sessionTransitionRenderer.Publish(ClientSessionLoadingLoop.Surface(new(loadingPhase)));
+                sessionTransitionRenderer.Publish(ClientSessionLoadingLoop.Surface(new(loadingPhase), brief: brief));
             },
             waitForEvents: () => _platform.WaitForEvents(IdleWait),
             requestStop: simulationHost.RequestStop,
@@ -496,7 +497,7 @@ internal sealed class ClientApplication
         _startup.End(StartupPhase.SessionPresentationBinding, sessionId: sessionId);
         loadingPhase = ClientSessionLoadPhase.RendererReadiness;
 
-        sessionTransitionRenderer.Publish(ClientSessionLoadingLoop.Surface(new(loadingPhase)));
+        sessionTransitionRenderer.Publish(ClientSessionLoadingLoop.Surface(new(loadingPhase), brief: brief));
         if (!PumpSessionLoadingEvents(window, loadingInput) || loadingInput.IsKeyDown(PlatformKey.Escape))
         {
             _startup.SessionLoadEnded(true);
@@ -545,7 +546,7 @@ internal sealed class ClientApplication
             publish: () => renderHost.Publish(new ClientRenderFrame(camera.CaptureState(),
                 window.ClientSize.Width, window.ClientSize.Height, false, default, default, default,
                 FormationTemplate.Compact, [], [], [], [], window.Dpi, UiScale: _settings.UiScale,
-                Frontend: renderHost.RendererInitialized ? null : ClientSessionLoadingLoop.Surface(new(loadingPhase)),
+                Frontend: renderHost.RendererInitialized ? null : ClientSessionLoadingLoop.Surface(new(loadingPhase), brief: brief),
                 SurfaceSuspended: window.IsMinimized || window.ClientSize.IsEmpty)),
             waitForEvents: () => _platform.WaitForEvents(IdleWait),
             requestStop: () => { renderHost.RequestStop(); simulationHost.RequestStop(); },
@@ -3311,7 +3312,7 @@ internal sealed class ClientApplication
 
             MatchSaveData save =
                 MatchPersistenceService.CaptureSave(
-                    scenario) with { ControlGroups = groups.Capture(LocalPlayer) };
+                    scenario) with { ControlGroups = groups.Capture(LocalPlayer), Summary = scenario.History.Summarize(LocalPlayer) };
             string timestamp =
                 DateTimeOffset.UtcNow.ToString(
                     "yyyyMMdd-HHmmss-fff",
@@ -3564,6 +3565,8 @@ internal sealed class ClientApplication
         if (_settings.FramePresentation != before.FramePresentation) shown.SetFramePresentation(_settings.FramePresentation);
     }
 
+    private ClientMapSheets? _mapSheets;
+
     private FrontendSessionSelectionResult RunFrontendSessionSelection(
         IWindow window,
         GameFrontendShell shell,
@@ -3577,8 +3580,9 @@ internal sealed class ClientApplication
 
         var loadGame =
             new LoadGameModel(startupSaves);
-        using var newGameSelection = new NewGameSelectionController(newGame, generatedMaps ??
-            new ClientGeneratedMapStore(Path.Combine(ResolveSaveDirectory(), "generated-maps"), menuAssets?.Manifest.ContentSignature ?? string.Empty, menuAssets),
+        generatedMaps ??= new ClientGeneratedMapStore(Path.Combine(ResolveSaveDirectory(), "generated-maps"), menuAssets?.Manifest.ContentSignature ?? string.Empty, menuAssets);
+        ClientMapSheets sheets = _mapSheets ??= new ClientMapSheets(generatedMaps, menuAssets);
+        using var newGameSelection = new NewGameSelectionController(newGame, generatedMaps,
             new WindowsSeedClipboard(window.NativeHandle.Value), settings: new SkirmishSettingsStore(Path.Combine(ResolveSaveDirectory(), SkirmishSettingsStore.FileName)));
         var settingsInteraction =
             new SettingsInteractionModel();
@@ -3631,7 +3635,7 @@ internal sealed class ClientApplication
                 return FrontendSessionSelectionResult.Exit();
 
             FrontendLayout frontendLayout = FrontendDesign.ResolveLayout(window.ClientSize.Width,
-                window.ClientSize.Height, settings.Settings.UiScale, window.Dpi, shell.Screen == GameFrontendScreen.Controls);
+                window.ClientSize.Height, settings.Settings.UiScale, window.Dpi, shell.Screen == GameFrontendScreen.Controls, shell.Screen == GameFrontendScreen.NewGame);
             if (frontendLifetime.Update(input, frontendLayout.Geometry, (int)shell.Screen,
                 window.IsFocused && !window.IsMinimized && !window.ClientSize.IsEmpty))
             {
@@ -3925,9 +3929,9 @@ internal sealed class ClientApplication
                     settings,
                     settingsInteraction,
                     _settings.CameraBindings,
-                    _settings.EdgeScrollEnabled, gameplay: _gameplayBindings, settingsFeedback: displayFeedback, displayPreviewActive: displayPreview.Active, visibleRows: frontendLayout.Geometry.VisibleDetailRows);
+                    _settings.EdgeScrollEnabled, gameplay: _gameplayBindings, settingsFeedback: displayFeedback, displayPreviewActive: displayPreview.Active, visibleRows: frontendLayout.Geometry.VisibleDetailRows, sheets: sheets);
             var publishedLayout = FrontendDesign.ResolveLayout(window.ClientSize.Width, window.ClientSize.Height,
-                settings.Settings.UiScale, window.Dpi, surface.Kind == FrontendSurfaceKind.Controls);
+                settings.Settings.UiScale, window.Dpi, surface.Kind == FrontendSurfaceKind.Controls, shell.Screen == GameFrontendScreen.NewGame);
             if (publishedLayout != frontendLayout || shell.Screen != transitionScreen)
             {
                 input.SuppressHeldInput();
@@ -4020,18 +4024,18 @@ internal sealed class ClientApplication
         SettingsModel settings,
         SettingsInteractionModel settingsInteraction,
         RtsCameraBindings cameraBindings,
-        bool edgeScrollEnabled, GameplayBindingRegistry? gameplay = null, string? settingsFeedback = null, bool displayPreviewActive = false, int visibleRows = FrontendDesign.MaximumVisibleDetailRows) =>
+        bool edgeScrollEnabled, GameplayBindingRegistry? gameplay = null, string? settingsFeedback = null, bool displayPreviewActive = false, int visibleRows = FrontendDesign.MaximumVisibleDetailRows, ClientMapSheets? sheets = null) =>
         screen switch
         {
             GameFrontendScreen.MainMenu =>
                 FrontendPresentationAdapter.MainMenu(
-                    mainMenu),
+                    mainMenu, loadGame),
             GameFrontendScreen.NewGame =>
                 FrontendPresentationAdapter.NewGame(
-                    newGame),
+                    newGame, sheets),
             GameFrontendScreen.LoadGame =>
                 FrontendPresentationAdapter.LoadGame(
-                    loadGame, visibleRows),
+                    loadGame, visibleRows, sheets),
             GameFrontendScreen.Settings =>
                 FrontendPresentationAdapter.Settings(
                     settings,
@@ -4043,7 +4047,7 @@ internal sealed class ClientApplication
                 FrontendPresentationAdapter.Credits(),
             _ =>
                 FrontendPresentationAdapter.MainMenu(
-                    mainMenu)
+                    mainMenu, loadGame)
         };
 
     private void PumpBootFrame(

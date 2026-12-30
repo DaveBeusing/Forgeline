@@ -137,6 +137,16 @@ public sealed class MatchHistoryRecorder : ISimulationTickObserver
         if (_entities.TryGetComponent(extractor, out ControllableEntity owner) && Array.IndexOf(_players, owner.Owner) is >= 0 and var side) _sides[side].Extracted += quantity;
     }
 
+    /// <summary>What a player has now, for the list of saves.</summary>
+    public MatchSaveSummary? Summarize(PlayerId player)
+    {
+        int own = Array.IndexOf(_players, player);
+        if (own < 0) return null;
+        var alive = _sides.Select(static _ => new int[2]).ToArray();
+        CountAlive(alive);
+        return new(alive[own][0], alive[own][1], _sides[own].Lost.Sum());
+    }
+
     /// <summary>Null as long as nothing was observed.</summary>
     internal MatchHistory? Capture(PlayerId player, float width, float depth, ulong end)
     {

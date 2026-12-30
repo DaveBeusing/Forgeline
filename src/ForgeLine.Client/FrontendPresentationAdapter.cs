@@ -1,8 +1,10 @@
+using ForgeLine.Simulation;
 using ForgeLine.Graphics;
 using ForgeLine.Game;
 using ForgeLine.Input;
 using ForgeLine.Presentation;
 using ForgeLine.UI;
+using ForgeLine.World;
 
 namespace ForgeLine.Client;
 
@@ -25,7 +27,7 @@ internal static class FrontendPresentationAdapter
         };
 
     internal static FrontendSurfaceView MainMenu(
-        MainMenuModel menu)
+        MainMenuModel menu, LoadGameModel? saves = null)
     {
         ArgumentNullException.ThrowIfNull(menu);
 
@@ -45,7 +47,10 @@ internal static class FrontendPresentationAdapter
 
         return FrontendSurfaceView.MainMenu(
             entries,
-            s_productVersion);
+            s_productVersion) with
+        {
+            Info = saves?.ContinueTarget is { } last ? new("REC", "CONTINUE WITH", [.. Describe(last)]) : null
+        };
     }
 
     internal static FrontendSurfaceView PauseMenu(
@@ -70,7 +75,56 @@ internal static class FrontendPresentationAdapter
         return FrontendSurfaceView.PauseMenu(entries);
     }
 
-    internal static FrontendSurfaceView NewGame(NewGameModel model)
+    /// <summary>Playing time as minutes and seconds, with hours if there are any.</summary>
+    internal static string PlayingTime(ulong tick)
+    {
+        var time = TimeSpan.FromSeconds(tick / (double)FixedTickClock.DefaultTicksPerSecond);
+        return time.TotalHours >= 1 ? FormattableString.Invariant($"{(int)time.TotalHours}:{time.Minutes:00}:{time.Seconds:00}") : FormattableString.Invariant($"{time.Minutes}:{time.Seconds:00}");
+    }
+
+    private static string SavedAt(LoadGameEntry entry) => entry.SavedAt?.ToString("g", System.Globalization.CultureInfo.CurrentCulture) ?? "-";
+
+    private static IEnumerable<FrontendPanelLineView> Describe(LoadGameEntry entry)
+    {
+        yield return new("Map", entry.Place.Length > 0 ? entry.Place : "-");
+        yield return new("Playing time", PlayingTime(entry.SavedTick));
+        yield return new("Saved", SavedAt(entry));
+        if (entry.Situation is not { } situation) yield break;
+        yield return new("Units now", $"{situation.Units}");
+        yield return new("Buildings now", $"{situation.Buildings}");
+        yield return new("Lost so far", $"{situation.Lost}");
+    }
+
+    private static IReadOnlyList<(string Name, System.Numerics.Vector4 Color)> MapLegend() =>
+    [
+        (SeededSkirmishText.Get("LegendOwn"), GeneratedMapPreview.Own), (SeededSkirmishText.Get("LegendOpponent"), GeneratedMapPreview.Opponent),
+        (SeededSkirmishText.Get("LegendOre"), GeneratedMapPreview.Ore), (SeededSkirmishText.Get("LegendVolatiles"), GeneratedMapPreview.Volatiles),
+        (SeededSkirmishText.Get("LegendSilicates"), GeneratedMapPreview.Silicates)
+    ];
+
+    /// <summary>The situation, the forces and the goal of a new match. The numbers come from the finished map.</summary>
+    private static FrontendPanelView Situation(NewGameModel model, MapPreviewPicture? map)
+    {
+        var lines = new List<FrontendPanelLineView> { new(string.Empty, "You and the enemy start with a base of the same size. The rest of the country belongs to nobody yet.") };
+        if (map is not null)
+        {
+            lines.Add(new("Size", FormattableString.Invariant($"{map.WidthMeters / 1000:0.0} x {map.DepthMeters / 1000:0.0} km")));
+            // The sheet looks the same in every climate, so the climate is told in words.
+            lines.Add(new("Climate", SeededSkirmishText.Get(map.BiomeProfileId switch
+                { BiomeProfiles.Winter => "Winter", BiomeProfiles.Autumn => "Autumn", BiomeProfiles.Desert => "Desert", _ => "Summer" })));
+            lines.Add(new("Crossings", $"{map.Crossings}"));
+            lines.Add(new("Houses", $"{map.Buildings}"));
+            lines.Add(new("Deposits", $"{map.Deposits}"));
+        }
+        else if (model.MapKind == SkirmishMapKind.Generated && !model.Generated.Ready) lines.Add(new(string.Empty, "The map is not made yet. Check it to see it here.", model.Generated.State == SeededSkirmishState.Failed));
+        lines.Add(new("Your forces", model.Configuration.FactionName));
+        lines.Add(new("Enemy", "Computer"));
+        lines.Add(new("Light", SeededSkirmishText.Get(model.Configuration.Daylight.ToString())));
+        lines.Add(new(string.Empty, "Goal: destroy the enemy Command Core and keep your own."));
+        return new("SIT", "SITUATION", lines);
+    }
+
+    internal static FrontendSurfaceView NewGame(NewGameModel model, ClientMapSheets? sheets = null)
     {
         string Text(string key) => SeededSkirmishText.Get(key);
         var lines = new List<FrontendDetailLineView>();
@@ -83,6 +137,7 @@ internal static class FrontendPresentationAdapter
         if (generated) Add(Text("MapKind"), Text("Generated"), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
         if (!generated)
         {
+            MapPreviewPicture? authored = model.CanStartSelectedScenario ? sheets?.Find(model.SelectedScenario.Key) : null;
             Add("BATTLEFIELD", model.Configuration.MapName);
             if (!string.IsNullOrEmpty(model.SelectedScenario.Description)) Add("GEOGRAPHY", model.SelectedScenario.Description);
             Add("FACTION", model.Configuration.FactionName);
@@ -93,7 +148,11 @@ internal static class FrontendPresentationAdapter
             return FrontendSurfaceView.Detail("NEW GAME", lines.Skip(model.VisibleStart).Take(model.VisibleCapacity).ToArray(),
                 model.CanStartSelectedScenario ? "TAB  MAP SOURCE     UP/DOWN  SCENARIO     LEFT/RIGHT  SEED     ENTER  START" : model.SelectedScenario.Error ?? "SCENARIO UNAVAILABLE",
                 model.CanStartSelectedScenario ? "START" : string.Empty)
-                with { DisabledPrimaryAction = model.CanStartSelectedScenario ? string.Empty : "START", TotalDetailRows = lines.Count, DetailRowOffset = model.VisibleStart };
+                with
+                {
+                    Code = "OPO", DisabledPrimaryAction = model.CanStartSelectedScenario ? string.Empty : "START", TotalDetailRows = lines.Count, DetailRowOffset = model.VisibleStart,
+                    MapPreview = new(authored, sheets is null ? "No picture of this map" : "The map is being drawn", MapLegend()), Info = Situation(model, authored)
+                };
         }
         var draft = model.Generated;
         string seed = draft.SeedText;
@@ -139,16 +198,16 @@ internal static class FrontendPresentationAdapter
             DisabledPrimaryAction = busy || !valid ? Text("Validate") : string.Empty,
             TotalDetailRows = lines.Count, DetailRowOffset = model.VisibleStart,
             IsError = draft.State == SeededSkirmishState.Failed || !valid,
-            MapPreview = new(draft.Preview, busy ? Text(draft.State.ToString()) : Text("PreviewHint"),
-            [
-                (Text("LegendOwn"), GeneratedMapPreview.Own), (Text("LegendOpponent"), GeneratedMapPreview.Opponent), (Text("LegendTown"), GeneratedMapPreview.Town),
-                (Text("LegendOre"), GeneratedMapPreview.Ore), (Text("LegendVolatiles"), GeneratedMapPreview.Volatiles), (Text("LegendSilicates"), GeneratedMapPreview.Silicates)
-            ])
+            Code = "OPO",
+            SettingsTabs = [.. ((string[])["PLACE", "CONDITIONS", "TEMPLATES", "CHECK"]).Select((name, group) =>
+                new FrontendMenuEntryView("group." + name, $"{group + 1} {name}", !busy, group == model.FocusedGroup))],
+            MapPreview = new(draft.Preview, busy ? Text(draft.State.ToString()) : Text("PreviewHint"), MapLegend()),
+            Info = Situation(model, draft.Preview)
         };
     }
 
     internal static FrontendSurfaceView LoadGame(
-        LoadGameModel model, int visibleRows = FrontendDesign.MaximumVisibleDetailRows)
+        LoadGameModel model, int visibleRows = FrontendDesign.MaximumVisibleDetailRows, ClientMapSheets? sheets = null)
     {
         ArgumentNullException.ThrowIfNull(model);
 
@@ -161,7 +220,7 @@ internal static class FrontendPresentationAdapter
                         "STATUS",
                         "NO SAVED MATCHES")
                 ],
-                "ESC  BACK") with { DisabledPrimaryAction = "LOAD" };
+                "ESC  BACK") with { Code = "REC", DisabledPrimaryAction = "LOAD" };
         }
 
         LoadGameEntry[] visibleEntries =
@@ -172,9 +231,9 @@ internal static class FrontendPresentationAdapter
                 .Select(
                     entry =>
                         new FrontendDetailLineView(
-                            entry.DisplayName,
+                            entry.Place.Length > 0 ? entry.Place : entry.DisplayName,
                             entry.CanLoad
-                                ? $"TICK {entry.SavedTick}"
+                                ? $"{PlayingTime(entry.SavedTick)} / {SavedAt(entry)}"
                                 : entry.State.ToString().ToUpperInvariant(),
                             !entry.CanLoad,
                             IsFocused:
@@ -186,7 +245,18 @@ internal static class FrontendPresentationAdapter
             "LOAD GAME",
             lines,
             "UP/DOWN  SELECT SAVE     ENTER  LOAD     ESC  BACK",
-            model.TryGetFocusedLoadTarget(out _) ? "LOAD" : string.Empty) with { DisabledPrimaryAction = model.TryGetFocusedLoadTarget(out _) ? "" : "LOAD", TotalDetailRows = model.Entries.Count, DetailRowOffset = model.VisibleStartIndex(visibleRows) };
+            model.TryGetFocusedLoadTarget(out _) ? "LOAD" : string.Empty) with { DisabledPrimaryAction = model.TryGetFocusedLoadTarget(out _) ? "" : "LOAD", TotalDetailRows = model.Entries.Count, DetailRowOffset = model.VisibleStartIndex(visibleRows),
+                Code = "REC", Info = model.FocusedEntry is { } focused ? SavePanel(focused, sheets) : null };
+    }
+
+    private static FrontendPanelView SavePanel(LoadGameEntry entry, ClientMapSheets? sheets)
+    {
+        var lines = new List<FrontendPanelLineView>();
+        if (entry.CanLoad) lines.AddRange(Describe(entry));
+        else lines.Add(new(string.Empty, entry.State == LoadGameEntryState.Incompatible ? "This save comes from another version of the game and cannot be loaded." : "This save is damaged and cannot be loaded.", true));
+        lines.Add(new(string.Empty, entry.DisplayName));
+        return new("MAP", "SAVED MATCH", lines, entry.CanLoad ? new(sheets?.Find(entry.CompositionKey, entry.ManifestSha256),
+            sheets is null ? "No picture of this map" : "The map is being drawn", MapLegend()) : null);
     }
 
     private static LoadGameEntry[] ResolveVisibleSaves(
@@ -400,7 +470,7 @@ internal static class FrontendPresentationAdapter
                 ? GraphicsSettingEffect.Describe(noted, graphics, settings.WindowWidth, settings.WindowHeight) : string.Empty,
             HdrPreview = hdr && focused is FrontendSettingsField.HdrPeak or FrontendSettingsField.HdrInterface ? output.Hdr : null,
             HdrCalibration = hdr && focused == FrontendSettingsField.HdrPeak,
-            TotalDetailRows = interaction.SectionFieldCount, DetailRowOffset = interaction.VisibleStart,
+            Code = "SET", TotalDetailRows = interaction.SectionFieldCount, DetailRowOffset = interaction.VisibleStart,
             IsError = !interaction.CanApply,
             DisabledPrimaryAction = interaction.CanApply ? "" : "APPLY",
             SettingsTabs = Enum.GetValues<FrontendSettingsSection>().Select(section => new FrontendMenuEntryView(
@@ -463,7 +533,7 @@ internal static class FrontendPresentationAdapter
         if (RtsCameraFocusController.IsHomeCameraBinding(bindings))
             lines.Add(new("HOME", "CAMERA BINDING"));
         return FrontendSurfaceView.Detail("CONTROLS", lines,
-            "UP/DOWN / WHEEL SCROLL   " + footer) with { Kind = FrontendSurfaceKind.Controls };
+            "UP/DOWN / WHEEL SCROLL   " + footer) with { Kind = FrontendSurfaceKind.Controls, Code = "KEY" };
     }
 
     internal static FrontendSurfaceView Credits()
@@ -477,6 +547,6 @@ internal static class FrontendPresentationAdapter
                 new("ENGINE", CreditsModel.Engine),
                 .. CreditsModel.MapData.Select((line, index) => new FrontendDetailLineView(index == 0 ? "MAP DATA" : "", line))
             ],
-            "ESC  BACK") with { Kind = FrontendSurfaceKind.Credits };
+            "ESC  BACK") with { Kind = FrontendSurfaceKind.Credits, Code = "INF" };
     }
 }

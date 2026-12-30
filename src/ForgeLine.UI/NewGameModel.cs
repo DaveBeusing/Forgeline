@@ -35,8 +35,31 @@ public sealed class NewGameModel
         RandomizeRow = 13, RandomCombinationRow = 14, FavoriteRow = 15, FavoriteNameRow = 16, SaveFavoriteRow = 17, RemoveFavoriteRow = 18,
         CopyRow = 19, PasteRow = 20, FirstHashRow = 23, GeneratedRowCount = 31;
     public const int FirstChoiceRow = PresetRow, LastChoiceRow = StartsRow;
-    public int VisibleStart => Math.Clamp(FocusedRow - Math.Clamp(VisibleCapacity, 1, 7) + 1, 0, Math.Max(0, RowCount - Math.Clamp(VisibleCapacity, 1, 7)));
-    public void FocusRow(int row) => FocusedRow = Math.Clamp(row, 0, RowCount - 1);
+    /// <summary>The first rows of the four groups of a generated map: the place, the conditions, templates and favorites, and the check.</summary>
+    public static IReadOnlyList<int> Groups { get; } = [0, ForestRow, RandomizeRow, PasteRow + 1];
+    public int FocusedGroup => Groups.Count(first => first <= FocusedRow) - 1;
+    private int _firstRow;
+    /// <summary>The rows only move when the focus leaves them.</summary>
+    public int VisibleStart
+    {
+        get
+        {
+            int capacity = Math.Clamp(VisibleCapacity, 1, 7);
+            return Math.Clamp(Math.Clamp(_firstRow, FocusedRow - capacity + 1, FocusedRow), 0, Math.Max(0, RowCount - capacity));
+        }
+    }
+    public void FocusRow(int row)
+    {
+        int first = VisibleStart;
+        FocusedRow = Math.Clamp(row, 0, RowCount - 1);
+        _firstRow = first;
+        _firstRow = VisibleStart;
+    }
+    public void FocusGroup(int group)
+    {
+        _firstRow = FocusedRow = Groups[group];
+        _firstRow = VisibleStart;
+    }
     public void MoveFocus(int direction) => FocusRow((FocusedRow + Math.Sign(direction) + RowCount) % RowCount);
     public SkirmishMapKind MapKind { get; private set; }
     public SeededSkirmishModel Generated { get; } = new();
@@ -44,7 +67,7 @@ public sealed class NewGameModel
     public void SelectMapKind(SkirmishMapKind kind)
     {
         if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
-        if (!Generated.Busy) { MapKind = kind; FocusedRow = kind == SkirmishMapKind.Generated ? 1 : SeedRow; }
+        if (!Generated.Busy) { MapKind = kind; _firstRow = 0; FocusedRow = kind == SkirmishMapKind.Generated ? 1 : SeedRow; }
     }
     public static bool CanStart => true;
 

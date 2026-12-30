@@ -16,8 +16,27 @@ internal sealed partial class OperationsHudSurface
         return _unitLines;
     }
 
+    // Words for lines that are put together anew in every frame.
+    private readonly Dictionary<string,string> _logWords=new(StringComparer.Ordinal);
+    private System.Globalization.CultureInfo? _logCulture;
+    private ReadOnlySpan<char> LogWords(ReadOnlySpan<char> text)
+    {
+        var culture=System.Globalization.CultureInfo.CurrentUICulture;
+        if(!ReferenceEquals(culture,_logCulture) || _logWords.Count>256){_logCulture=culture;_logWords.Clear();}
+        if(_logWords.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(text,out string? words))return words;
+        string label=text.ToString();return _logWords[label]=string.Join(" / ",label.Split(" / ").Select(LogPart));
+    }
+    private static string LogPart(string part)
+    {
+        string words=HudText.Menu(part);if(!ReferenceEquals(words,part) && words!=part)return words;
+        // Goods and units have their words in the interface. An amount can follow.
+        int space=part.LastIndexOf(' ');string amount=space>0 && char.IsAsciiDigit(part[^1])?part[space..]:"";
+        return HudText.Get(part[..^amount.Length]) is {Length:>0} name?name+amount:part;
+    }
+
     private void RenderDebrief(in GameplayHudRenderContext context,in MatchDebriefView view)
     {
+        if(view.Resolve(context.Snapshot) is { } shown && view.ShowsReport(shown)){RenderReport(context,view,shown);return;}
         _bounds=MatchDebriefLayout.Panel(context.Layout);_scale=MatchDebriefLayout.Scale(context.Layout);
         if(_bounds.IsEmpty || _scale<=0)return;
         var panel=_bounds;_panelOpacity=1;_panelText=true;LastPanelTextSize=MathF.Max(14,14*_scale);
@@ -84,19 +103,20 @@ internal sealed partial class OperationsHudSurface
         DebriefControl(context.Layout,view,7,"CURRENT");
         DebriefControl(context.Layout,view,0,"RETURN TO MENU / ESC");
         DebriefControl(context.Layout,view,1,"RESTART / R");
+        if(report?.History is not null)DebriefControl(context.Layout,view,8,"BACK TO THE REPORT");
         _bounds=panel;
     }
-    private void DebriefControl(in GameplayHudLayout layout,in MatchDebriefView view,int index,ReadOnlySpan<char> label,bool enabled=true,bool selected=false)
+    private void DebriefControl(in GameplayHudLayout layout,in MatchDebriefView view,int index,ReadOnlySpan<char> label,bool enabled=true,bool selected=false,bool report=false)
     {
-        var previous=_bounds;_bounds=MatchDebriefLayout.Control(layout,index);_line=0;
+        var previous=_bounds;_bounds=MatchDebriefLayout.Control(layout,index,report);_line=0;
         if(!_skin.Panel(_bounds,"control.button_compact",.85f))Quad(_bounds,(selected?GameplayHudVisualStyle.PanelSelected:GameplayHudVisualStyle.PanelRaised) with {W=.85f});
         if(selected && _skin.Ready)Quad(new(_bounds.X+_scale,_bounds.Y+_scale,_bounds.Width-2*_scale,_bounds.Height-2*_scale),GameplayHudVisualStyle.Focus);
         else if(selected)Quad(Rail(_bounds),GameplayHudVisualStyle.Focus);
         else if(view.Focus==index)FocusFrame(_bounds);
-        _inverse=selected && _skin.Ready;Line(label,enabled);_inverse=false;_bounds=previous;
+        _inverse=selected && _skin.Ready;Line(LogWords(label),enabled,fit:true);_inverse=false;_bounds=previous;
     }
     private void DebriefLine(HudRect panel,float y,ReadOnlySpan<char> text,bool primary=false)
-    {var old=_bounds;_bounds=new(panel.X+4*_scale,panel.Y+y*_scale,panel.Width-8*_scale,26*_scale);_line=0;Line(text,primary);_bounds=old;}
+    {var old=_bounds;_bounds=new(panel.X+4*_scale,panel.Y+y*_scale,panel.Width-8*_scale,26*_scale);_line=0;Line(LogWords(text),primary);_bounds=old;}
     private static string CategoryText(MatchDebriefCategory category)=>category switch
     {MatchDebriefCategory.Industry=>"INDUSTRY",MatchDebriefCategory.Supply=>"SUPPLY",MatchDebriefCategory.Reconnaissance=>"RECON",MatchDebriefCategory.Infrastructure=>"INFRASTRUCTURE",MatchDebriefCategory.Forces=>"FORCE PRESERVATION",MatchDebriefCategory.Result=>"RESULT",_=>"ALL EVENTS"};
     private static string EventText(MatchDebriefEventKind kind)=>kind switch

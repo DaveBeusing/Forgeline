@@ -18,12 +18,16 @@ public sealed class ClientSaveCatalogReliabilityTests
         {
             using var runtime = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(
                 MatchScenarioProfile.Validation, seed: 4242), TestContext.Current.CancellationToken);
-            var save = MatchPersistenceService.CaptureSave(runtime);
+            runtime.Simulation.AdvanceOneTick();
+            MatchSaveSummary summary = runtime.History.Summarize(new(1))!;
+            Assert.True(summary is { Units: > 0, Buildings: > 0, Lost: 0 });
+            var save = MatchPersistenceService.CaptureSave(runtime) with { Summary = summary };
             string valid = MatchPersistenceSerializer.SerializeSave(save);
             var cases = new (string Name, string Content, LoadGameEntryState State)[]
             {
                 ("valid", valid, LoadGameEntryState.Available),
                 ("null", ReplacePayload(valid, null), LoadGameEntryState.Corrupt),
+                ("summary", MatchPersistenceSerializer.SerializeSave(save with { Summary = new(-1, 0, 0) }), LoadGameEntryState.Corrupt),
                 ("array", ReplacePayload(valid, "[]"), LoadGameEntryState.Corrupt),
                 ("wrong-type", ReplacePayload(valid, "{\"SchemaVersion\":\"six\"}"), LoadGameEntryState.Corrupt),
                 ("null-commands", ReplacePayload(valid, Payload(valid, p => p["Commands"] = null)), LoadGameEntryState.Corrupt),
@@ -35,6 +39,9 @@ public sealed class ClientSaveCatalogReliabilityTests
             var original = cases.Select(item => File.ReadAllBytes(Path.Combine(directory, item.Name + ".save.json"))).ToArray();
             var entries = ClientSaveCatalog.Discover(directory, TestContext.Current.CancellationToken);
             Assert.Equal(cases.Length, entries.Count);
+            LoadGameEntry good = entries.Single(static entry => entry.CanLoad);
+            Assert.Equal((summary, "Central Divide", CentralDivideScenario.CompositionKey), (good.Situation, good.Place, good.CompositionKey));
+            Assert.NotNull(good.SavedAt);
             for (int index = 0; index < cases.Length; index++)
             {
                 var item = cases[index];

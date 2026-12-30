@@ -121,6 +121,10 @@ internal sealed class NewGameSelectionController : IDisposable
             if (input.WasKeyPressed(PlatformKey.Up)) _model.MoveScenario(-1);
             if (input.WasKeyPressed(PlatformKey.Down)) _model.MoveScenario(1);
         }
+        if (generated && pointerPressed && input.HasPointerPosition)
+            for (int group = 0; group < NewGameModel.Groups.Count; group++)
+                if (layout.Geometry.SettingsTab(group).Contains(input.PointerPosition.X, input.PointerPosition.Y))
+                { _model.FocusGroup(group); SelectAll = true; return null; }
         int direction = input.WasKeyPressed(PlatformKey.Left) ? -1 : input.WasKeyPressed(PlatformKey.Right) ? 1 : 0;
         if (direction != 0) Adjust(direction);
         if (pointerPressed && input.HasPointerPosition &&
@@ -252,7 +256,7 @@ internal sealed class NewGameSelectionController : IDisposable
             report(new(ClientSessionLoadPhase.ScenarioAssembly));
             var package = (_prepare ?? _maps.Prepare)(recipe!, () => report(new(ClientSessionLoadPhase.HashVerification)), token);
             token.ThrowIfCancellationRequested();
-            return new PreparedGeneratedMap(package, GeneratedMapPreview.Create(package, token));
+            return new PreparedGeneratedMap(package, GeneratedMapPreview.Create(package, token, _maps.Assets));
         });
         return null;
     }
