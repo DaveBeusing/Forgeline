@@ -29,9 +29,10 @@ BCnEncoder.Net 2.3.0 (MIT/Unlicense) is used only by the offline asset compiler.
 Neither that compiler nor its authoring dependency is part of the player package.
 The player package retains its required application runtime dependencies.
 
-Bundled UI text uses unmodified Inter Medium/Bold (font version 4.001) under the
-SIL Open Font License 1.1. The complete license is shipped in
-`ThirdPartyNotices/InterFont.txt`. Source revisions and SHA-256 hashes are
+Bundled UI text uses unmodified B612 Regular/Bold and B612 Mono Regular (font
+version 1.008), and Inter Medium/Bold (font version 4.001) for letters that B612
+does not have. Both are under the SIL Open Font License 1.1. The complete licenses
+are shipped in `ThirdPartyNotices/B612Font.txt` and `ThirdPartyNotices/InterFont.txt`. Source revisions and SHA-256 hashes are
 recorded in `assets/source/ui/fonts/README.md` and `metrics.json`. Only the
 precompiled atlas/metrics are needed by the player; source TTF files and
 font-authoring libraries are excluded from the package.

@@ -221,7 +221,12 @@ public sealed partial class FrontendOverlayRenderer
             Row(view.Feedback, feedbackRegion with { X = feedbackRegion.X + 16 * scale, Width = feedbackRegion.Width - 32 * scale },
                 view.IsError || view.LoadingIsError ? ForgeLineUiPalette.Warning : ForgeLineUiPalette.TextSecondary, 15);
         }
-        if (!string.IsNullOrEmpty(view.ProductVersion)) Text($"VERSION {view.ProductVersion}", layout.Footer with { Y = height - 40 * scale }, ForgeLineUiPalette.TextDisabled, .55f);
+        if (!string.IsNullOrEmpty(view.ProductVersion))
+        {
+            var identifier = UiTypography.Style(UiTextRole.Identifier);
+            _text.Add($"VERSION {view.ProductVersion}", layout.Footer.X, height - 40 * scale, identifier.Size * scale, ForgeLineUiPalette.TextDisabled,
+                width, height, MathF.Max(1, layout.Footer.Width), identifier.Bold, mono: identifier.Mono);
+        }
 
         // Upload colored backing/branding once, before binding it; preserve the native write guard.
         IGraphicsBuffer? buffer = null;

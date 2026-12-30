@@ -34,5 +34,6 @@
     <EmbeddedResource Include="../../assets/source/ui/fonts/metrics.json" LogicalName="ForgeLine.UiFont.Metrics" />
     <EmbeddedResource Include="../../assets/source/ui/fonts/atlas.alpha.gz" LogicalName="ForgeLine.UiFont.Alpha" />
     <None Include="../../assets/source/ui/fonts/LICENSE.txt" TargetPath="ThirdPartyNotices/InterFont.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../assets/source/ui/fonts/LICENSE-B612.txt" TargetPath="ThirdPartyNotices/B612Font.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
