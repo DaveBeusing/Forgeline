@@ -278,7 +278,9 @@ public sealed class UnitFactory
             HealthState.Full(definition.MaximumHealth));
         if (definition.Link is null) _entities.AddComponent(entity, new UnitExperience(definition.RankBonus, 0, 0, 0, 0, 0, default));
         else if (definition.Link.MarksTargets) _entities.AddComponent(entity, default(TargetMarker));
-        if (definition.LaunchedDrone.IsSpecified) _entities.AddComponent(entity, new DroneLauncher(definition.LaunchedDrone, EntityId.Invalid, 1.0, default, default, default, default));
+        if (definition.AttackDrones > 0)
+            _entities.AddComponent(entity, new StrikeLauncher(definition.LaunchedDrone, definition.AttackDrones, definition.AttackDrones, 0, StrikeHold.None, EntityId.Invalid));
+        else if (definition.LaunchedDrone.IsSpecified) _entities.AddComponent(entity, new DroneLauncher(definition.LaunchedDrone, EntityId.Invalid, 1.0, default, default, default, default));
         if (definition.TargetClass == TargetClass.Infantry)
         {
             _entities.AddComponent(

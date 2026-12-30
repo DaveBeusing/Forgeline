@@ -81,6 +81,7 @@ public sealed class AirMovementSystem : ISimulationSystem
     {
         Flyer flyer = _flyers[index];
         EntityId entity = flyer.Entity;
+        if (context.Entities.HasComponent<Diving>(entity)) return;
         AirMovement movement = flyer.Movement;
         AirMovementState state = flyer.State;
         Vector3 position = flyer.Position;

@@ -123,7 +123,10 @@ public enum FlightStatus : byte
     Down = 4,
 
     /// <summary>Goes down to a place on purpose.</summary>
-    Landing = 5
+    Landing = 5,
+
+    /// <summary>An attack drone comes down on its target.</summary>
+    Diving = 6
 }
 
 public readonly record struct AirMovementState(

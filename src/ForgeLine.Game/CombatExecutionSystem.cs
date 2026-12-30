@@ -339,7 +339,13 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 continue;
             }
 
-            if (!_lineOfFire.HasLineOfFire(
+            bool launches = definition.DeliveryModel == WeaponDeliveryModel.AttackDrone;
+            if (launches && !(context.Entities.TryGetComponent(entity, out StrikeLauncher ready) && ready.CanLaunch))
+            {
+                continue;
+            }
+
+            if (definition.NeedsLineOfFire && !_lineOfFire.HasLineOfFire(
                     entity,
                     target,
                     sourceTransform.Position,
@@ -365,6 +371,14 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 definition.Id,
                 sourceTransform.Position,
                 definition.AmmunitionPerShot);
+
+            if (launches)
+            {
+                context.Entities.SetComponent(entity, context.Entities.GetComponent<StrikeLauncher>(entity) with { Target = target });
+                context.Entities.SetComponent(entity, AfterShot(state, definition, context.Tick,
+                    UnitExperienceRules.FactorsOf(context.Entities, entity).ReloadTime));
+                continue;
+            }
 
             bool inFlight = context.Entities.TryGetComponent(target, out AirMovementState air) && air.IsAirborne;
             Vector3 flight = inFlight ? air.Velocity : Vector3.Zero;
