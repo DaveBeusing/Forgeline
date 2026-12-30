@@ -130,10 +130,28 @@ public sealed class CommandPostPageTests
                 if (page.Kind is FrontendSurfaceKind.Loading or FrontendSurfaceKind.Controls) texts = texts.Concat(page.DetailLines.Select(static line => line.Label)).Append(page.Footer);
                 missing.UnionWith(texts.Where(text => text.Length > 0 && !known.Contains(text) && HudText.Menu(text) == text && !text.Split(" / ").All(known.Contains)));
             }
+            // The settings have a table of their own for labels and help; their values are said like every other word.
+            var settings = new SettingsModel(ClientSettingsFrontendAdapter.ToSnapshot(new ClientUserSettings()));
+            foreach (FrontendSettingsSection section in Enum.GetValues<FrontendSettingsSection>())
+            {
+                var interaction = new SettingsInteractionModel { VisibleCapacity = 7 };
+                interaction.SelectSection(section);
+                var german = new List<string>();
+                for (int row = 0; row < interaction.SectionFieldCount; row++, interaction.MoveNext()) german.AddRange(Words(FrontendPresentationAdapter.Settings(settings, interaction)));
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
+                interaction.SelectSection(section);
+                var english = new HashSet<string>(StringComparer.Ordinal);
+                for (int row = 0; row < interaction.SectionFieldCount; row++, interaction.MoveNext()) english.UnionWith(Words(FrontendPresentationAdapter.Settings(settings, interaction)));
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
+                missing.UnionWith(german.Where(text => english.Contains(text) && text.Count(char.IsLetter) > 2 && !known.Contains(text)));
+            }
             Assert.True(missing.Count == 0, "No German words: " + string.Join(" | ", missing));
         }
         finally { CultureInfo.CurrentUICulture = before; }
     }
+
+    private static IEnumerable<string> Words(FrontendSurfaceView page) =>
+        page.DetailLines.SelectMany(static line => new[] { line.Label, line.Value }).Append(page.Footer).Append(page.Note).Concat(page.SettingsTabs!.Select(static tab => tab.Label)).SelectMany(static text => text.Split(" / "));
 
     private sealed class NoClipboard : ISeedClipboard
     {

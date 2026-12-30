@@ -1814,7 +1814,7 @@
   <data name="Menu.SKIP PRACTICE / MENU" xml:space="preserve"><value>SKIP PRACTICE / MENU</value></data>
   <data name="Menu.DEVELOPER TOOLS" xml:space="preserve"><value>DEVELOPER TOOLS</value></data>
   <data name="Menu.ENTER" xml:space="preserve"><value>ENTER</value></data>
-  <data name="Menu.N/A" xml:space="preserve"><value>N/A</value></data>
+  <data name="Menu.N/A" xml:space="preserve"><value>NOT AVAILABLE</value></data>
   <data name="Menu.BACK" xml:space="preserve"><value>BACK</value></data>
   <data name="Menu.START" xml:space="preserve"><value>START</value></data>
   <data name="Menu.LOAD" xml:space="preserve"><value>LOAD</value></data>
@@ -1893,8 +1893,8 @@
   <data name="Menu.WAITING" xml:space="preserve"><value>WAITING</value></data>
   <data name="Menu.VALIDATING SESSION CONFIGURATION" xml:space="preserve"><value>VALIDATING SESSION CONFIGURATION</value></data>
   <data name="Menu.ASSEMBLING BATTLEFIELD" xml:space="preserve"><value>ASSEMBLING BATTLEFIELD</value></data>
-  <data name="Menu.RESTORING TICK # / #" xml:space="preserve"><value>RESTORING TICK # / #</value></data>
-  <data name="Menu.VERIFYING AUTHORITATIVE STATE" xml:space="preserve"><value>VERIFYING AUTHORITATIVE STATE</value></data>
+  <data name="Menu.RESTORING TICK # / #" xml:space="preserve"><value>REPLAYING STEP # OF #</value></data>
+  <data name="Menu.VERIFYING AUTHORITATIVE STATE" xml:space="preserve"><value>CHECKING THE SAVED MATCH</value></data>
   <data name="Menu.BINDING PRESENTATION STATE" xml:space="preserve"><value>BINDING PRESENTATION STATE</value></data>
   <data name="Menu.PREPARING GAMEPLAY PRESENTATION" xml:space="preserve"><value>PREPARING GAMEPLAY PRESENTATION</value></data>
   <data name="Menu.PREPARING SESSION" xml:space="preserve"><value>PREPARING SESSION</value></data>
@@ -1932,7 +1932,7 @@
   <data name="Menu.MEDIUM" xml:space="preserve"><value>MEDIUM</value></data>
   <data name="Menu.HIGH" xml:space="preserve"><value>HIGH</value></data>
   <data name="Menu.ULTRA" xml:space="preserve"><value>ULTRA</value></data>
-  <data name="Menu.RESET DRAFT" xml:space="preserve"><value>RESET DRAFT</value></data>
+  <data name="Menu.RESET DRAFT" xml:space="preserve"><value>START OVER</value></data>
   <data name="Menu.GENERAL" xml:space="preserve"><value>GENERAL</value></data>
   <data name="Menu.GRAPHICS" xml:space="preserve"><value>GRAPHICS</value></data>
   <data name="Menu.AUDIO" xml:space="preserve"><value>AUDIO</value></data>
@@ -2050,7 +2050,7 @@
   <data name="Debrief.Incomplete" xml:space="preserve"><value>Not finished</value></data>
   <data name="Debrief.Duration" xml:space="preserve"><value>Duration {0}</value></data>
   <data name="Debrief.SavedReport" xml:space="preserve"><value>Saved report</value></data>
-  <data name="Debrief.Strength" xml:space="preserve"><value>Strength of both sides</value></data>
+  <data name="Debrief.Strength" xml:space="preserve"><value>Strength</value></data>
   <data name="Debrief.Losses" xml:space="preserve"><value>Losses</value></data>
   <data name="Debrief.Economy" xml:space="preserve"><value>Economy</value></data>
   <data name="Debrief.Reasons" xml:space="preserve"><value>Why it ended this way</value></data>
@@ -2155,7 +2155,7 @@
   <data name="Menu.NO POWER OR SUPPLY CAUSE INFERRED" xml:space="preserve"><value>NO POWER OR SUPPLY CAUSE INFERRED</value></data>
   <data name="Menu.EVENT ORDER DOES NOT ESTABLISH STRATEGIC CAUSATION" xml:space="preserve"><value>EVENT ORDER DOES NOT ESTABLISH STRATEGIC CAUSATION</value></data>
   <data name="Menu.REPORT-LOCAL SUBJECTS" xml:space="preserve"><value>REPORT-LOCAL SUBJECTS</value></data>
-  <data name="Menu.NO ENTITY IDS OR MAP TARGETS" xml:space="preserve"><value>NO ENTITY IDS OR MAP TARGETS</value></data>
+  <data name="Menu.NO ENTITY IDS OR MAP TARGETS" xml:space="preserve"><value>NO NAMES AND NO PLACES ON THE MAP</value></data>
   <data name="Menu.EXTRACTION" xml:space="preserve"><value>EXTRACTION</value></data>
   <data name="Menu.CARGO PICKUP" xml:space="preserve"><value>CARGO PICKUP</value></data>
   <data name="Menu.CARGO DELIVERED" xml:space="preserve"><value>CARGO DELIVERED</value></data>
@@ -2198,4 +2198,18 @@
   <data name="Menu.PLACE SMELTER" xml:space="preserve"><value>PLACE SMELTER</value></data>
   <data name="Menu.PLACE STORAGE" xml:space="preserve"><value>PLACE STORAGE</value></data>
   <data name="Menu.CTRL TEMPLATE" xml:space="preserve"><value>CTRL TEMPLATE</value></data>
+  <data name="Menu.DISTANCE" xml:space="preserve"><value>DISTANCE</value></data>
+  <data name="Menu.HEIGHT" xml:space="preserve"><value>HEIGHT</value></data>
+  <data name="Menu.NORMAL" xml:space="preserve"><value>NORMAL</value></data>
+  <data name="Menu.TEMPORAL" xml:space="preserve"><value>TEMPORAL</value></data>
+  <data name="Menu.FULL" xml:space="preserve"><value>FULL</value></data>
+  <data name="Menu.HALF" xml:space="preserve"><value>HALF</value></data>
+  <data name="Menu.QUARTER" xml:space="preserve"><value>QUARTER</value></data>
+  <data name="Menu.ALL" xml:space="preserve"><value>ALL</value></data>
+  <data name="Menu.BATCHED" xml:space="preserve"><value>BATCHED</value></data>
+  <data name="Menu.QUIET" xml:space="preserve"><value>QUIET</value></data>
+  <data name="Menu.DEFAULT" xml:space="preserve"><value>DEFAULT</value></data>
+  <data name="Menu.UNKNOWN, MODIFIER, GROUP, RETIRED F3-F9 OR DEVELOPER KEY IS RESERVED." xml:space="preserve"><value>THIS KEY IS RESERVED.</value></data>
+  <data name="Menu.GAMEPLAY BINDING CONFLICTS WITH A SAVED CAMERA KEY; CHANGE THE GAMEPLAY KEY." xml:space="preserve"><value>THIS KEY ALREADY MOVES THE CAMERA. TAKE ANOTHER ONE.</value></data>
+  <data name="Menu.CONFLICTS WITH" xml:space="preserve"><value>CONFLICTS WITH</value></data>
 </root>

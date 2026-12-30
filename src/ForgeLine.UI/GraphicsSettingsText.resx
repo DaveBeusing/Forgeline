@@ -146,4 +146,6 @@
 <data name="EffectMedium" xml:space="preserve"><value>MEDIUM</value></data>
 <data name="EffectLarge" xml:space="preserve"><value>LARGE</value></data>
 <data name="EffectOfLevel" xml:space="preserve"><value>UP TO {0}% OF THE TIME OF MEDIUM</value></data>
+<data name="NotificationModeHelp" xml:space="preserve"><value>All: every message at once. Batched: finished work together every five seconds. Quiet: only warnings about the Command Core and supplies.</value></data>
+<data name="InformationalAlertsHelp" xml:space="preserve"><value>Also show messages that need no reaction, such as a finished building.</value></data>
 </root>

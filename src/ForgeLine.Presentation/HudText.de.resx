@@ -2050,7 +2050,7 @@
   <data name="Debrief.Incomplete" xml:space="preserve"><value>Nicht beendet</value></data>
   <data name="Debrief.Duration" xml:space="preserve"><value>Dauer {0}</value></data>
   <data name="Debrief.SavedReport" xml:space="preserve"><value>Gespeicherter Bericht</value></data>
-  <data name="Debrief.Strength" xml:space="preserve"><value>Stärke beider Seiten</value></data>
+  <data name="Debrief.Strength" xml:space="preserve"><value>Stärke</value></data>
   <data name="Debrief.Losses" xml:space="preserve"><value>Verluste</value></data>
   <data name="Debrief.Economy" xml:space="preserve"><value>Wirtschaft</value></data>
   <data name="Debrief.Reasons" xml:space="preserve"><value>Warum es so ausging</value></data>
@@ -2198,4 +2198,18 @@
   <data name="Menu.PLACE SMELTER" xml:space="preserve"><value>SCHMELZE SETZEN</value></data>
   <data name="Menu.PLACE STORAGE" xml:space="preserve"><value>LAGER SETZEN</value></data>
   <data name="Menu.CTRL TEMPLATE" xml:space="preserve"><value>STRG FÜR VORLAGE</value></data>
+  <data name="Menu.DISTANCE" xml:space="preserve"><value>IN DER FERNE</value></data>
+  <data name="Menu.HEIGHT" xml:space="preserve"><value>AM BODEN</value></data>
+  <data name="Menu.NORMAL" xml:space="preserve"><value>NORMAL</value></data>
+  <data name="Menu.TEMPORAL" xml:space="preserve"><value>ZEITLICH</value></data>
+  <data name="Menu.FULL" xml:space="preserve"><value>VOLL</value></data>
+  <data name="Menu.HALF" xml:space="preserve"><value>HALB</value></data>
+  <data name="Menu.QUARTER" xml:space="preserve"><value>EIN VIERTEL</value></data>
+  <data name="Menu.ALL" xml:space="preserve"><value>ALLE</value></data>
+  <data name="Menu.BATCHED" xml:space="preserve"><value>GEBÜNDELT</value></data>
+  <data name="Menu.QUIET" xml:space="preserve"><value>NUR WICHTIGE</value></data>
+  <data name="Menu.DEFAULT" xml:space="preserve"><value>STANDARD</value></data>
+  <data name="Menu.UNKNOWN, MODIFIER, GROUP, RETIRED F3-F9 OR DEVELOPER KEY IS RESERVED." xml:space="preserve"><value>DIESE TASTE IST FÜR ANDERES RESERVIERT.</value></data>
+  <data name="Menu.GAMEPLAY BINDING CONFLICTS WITH A SAVED CAMERA KEY; CHANGE THE GAMEPLAY KEY." xml:space="preserve"><value>DIESE TASTE STEUERT SCHON DIE KAMERA. NIMM EINE ANDERE.</value></data>
+  <data name="Menu.CONFLICTS WITH" xml:space="preserve"><value>HAT DIESELBE TASTE WIE</value></data>
 </root>
