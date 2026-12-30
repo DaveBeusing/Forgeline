@@ -21,6 +21,7 @@ public static class DirectorateContent
         public static readonly WeaponId InfantryAutocannon = new(20_007);
         public static readonly WeaponId TwinFlak = new(20_020);
         public static readonly WeaponId ReconCarbine = new(20_021);
+        public static readonly WeaponId MarksmanRifle = new(20_022);
         public static readonly WeaponId MobileArtillery = new(21_001);
         public static readonly WeaponId Mortar = new(21_002);
         /// <summary>Not a weapon that fires. It names what a unit that falls from the sky destroys.</summary>
@@ -85,7 +86,8 @@ public static class DirectorateContent
                 new(UnitIds.InfantryFightingVehicle, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.FieldMedic, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.FlakTank, ContentAvailabilityTier.IndustrialFoundation),
-                new(UnitIds.ReconTeam, ContentAvailabilityTier.IndustrialFoundation)
+                new(UnitIds.ReconTeam, ContentAvailabilityTier.IndustrialFoundation),
+                new(UnitIds.MarksmanTeam, ContentAvailabilityTier.IndustrialFoundation)
             ]
         };
 
@@ -108,7 +110,8 @@ public static class DirectorateContent
             CreateInfantryFightingVehicle(),
             CreateFieldMedic(),
             CreateFlakTank(),
-            CreateReconTeam()
+            CreateReconTeam(),
+            CreateMarksmanTeam()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -165,6 +168,24 @@ public static class DirectorateContent
                         TargetClassMask.LightVehicle,
                         penetration: 16.0),
                 suppression: new WeaponSuppression(perShot: 0.08, radiusMeters: 5.0f)));
+
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.MarksmanRifle,
+                rangeMeters: 320.0f,
+                fireIntervalTicks: 80,
+                ammunitionPerShot: 1.0,
+                new DamagePayload(30.0),
+                WeaponDeliveryModel.Hitscan,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry,
+                        penetration: 40.0),
+                suppression: new WeaponSuppression(perShot: 0.6, radiusMeters: 5.0f))
+            {
+                PreferredTargets = [UnitRole.SupportWeapon, UnitRole.Engineer | UnitRole.Medic | UnitRole.Scout],
+                HeardMeters = 220.0f
+            });
 
         catalog.Add(
             new WeaponDefinition(
@@ -729,6 +750,56 @@ public static class DirectorateContent
             Observation = new ObservationSetup(Ticks: 80, ArcDegrees: 120.0f, RangeMeters: 360.0f),
             FuelCapacity = 10.0,
             AmmunitionCapacity = 36.0,
+            FuelConsumptionPerMeter = 0.004,
+            InitialFuelFraction = 0.5,
+            InitialAmmunitionFraction = 0.75,
+            TargetPriority = 45
+        };
+
+    private static UnitDefinition CreateMarksmanTeam() =>
+        new()
+        {
+            Id = UnitIds.MarksmanTeam,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.FieldEngineering,
+            Faction = FactionId,
+            Key = "directorate.unit.marksman_team",
+            DisplayName = "Marksman Team",
+            RequiredProductionCapability = UnitProductionCapability.Infantry,
+            ProductionTicks = 140,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 50.0),
+                new UnitResourceCost(ResourceIds.Electronics, 37.0),
+                new UnitResourceCost(ResourceIds.Fuel, 5.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 18.0)
+            ],
+            MovementClass = NavigationMovementClass.Infantry,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 6.8f,
+                    acceleration: 9.0f,
+                    deceleration: 11.0f,
+                    turnRateRadiansPerSecond: MathF.PI * 1.6f,
+                    radius: 0.8f,
+                    stopRadius: 0.6f,
+                    separationRadius: 2.2f,
+                    obstacleLookAhead: 4.0f,
+                    maximumSlopeDegrees: 45.0f,
+                    heightOffset: 0.9f),
+            VisualScale = new Vector3(1.8f, 1.8f, 1.8f),
+            VisualId = 222,
+            Roles = UnitRole.Infantry,
+            Soldiers = 2,
+            TargetClass = TargetClass.Infantry,
+            MaximumHealth = 45.0,
+            ArmorProfileId = ArmorIds.Infantry,
+            WeaponId = WeaponIds.MarksmanRifle,
+            Setup = new WeaponSetup(ticks: 40, arcDegrees: 90.0f),
+            VisualSensorRangeMeters = 165.0f,
+            StillDetectionFactor = 0.6f,
+            Observation = new ObservationSetup(Ticks: 40, ArcDegrees: 90.0f, RangeMeters: 330.0f, MarksTargets: false),
+            FuelCapacity = 10.0,
+            AmmunitionCapacity = 24.0,
             FuelConsumptionPerMeter = 0.004,
             InitialFuelFraction = 0.5,
             InitialAmmunitionFraction = 0.75,

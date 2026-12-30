@@ -57,7 +57,10 @@ public enum PlayerActionRequestKind : byte
     /// <summary>Damaged squads go to the nearest place that sends new soldiers.</summary>
     ReinforceSquads = 47,
     BeginProtectTargeting = 60,
-    SubmitProtect = 61
+    SubmitProtect = 61,
+    CrewsFirst = 62,
+    SpecialistsFirst = 63,
+    NearestFirst = 64
 }
 
 public readonly record struct PlayerActionRequest(
@@ -407,6 +410,15 @@ public readonly record struct PlayerActionRequest(
             AdvanceBehaviour.Fast => PlayerActionRequestKind.AdvanceFast,
             AdvanceBehaviour.Careful => PlayerActionRequestKind.AdvanceCareful,
             _ => PlayerActionRequestKind.AdvanceBalanced
+        }, entities);
+
+    /// <summary>Whom units with a choice between several groups of targets take first.</summary>
+    public static PlayerActionRequest SetTargetChoice(IReadOnlyList<EntityId> entities, TargetChoice choice) =>
+        CreateTactical(choice switch
+        {
+            TargetChoice.SpecialistsFirst => PlayerActionRequestKind.SpecialistsFirst,
+            TargetChoice.Nearest => PlayerActionRequestKind.NearestFirst,
+            _ => PlayerActionRequestKind.CrewsFirst
         }, entities);
 
     public static PlayerActionRequest BeginProtectTargeting(IReadOnlyList<EntityId> entities) =>

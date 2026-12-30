@@ -210,6 +210,17 @@ public static class PlayerActionRequestDispatcher
                 }, observedTick);
                 return true;
 
+            case PlayerActionRequestKind.CrewsFirst:
+            case PlayerActionRequestKind.SpecialistsFirst:
+            case PlayerActionRequestKind.NearestFirst:
+                receipt = gateway.SubmitTargetChoice(player, request.TacticalEntities ?? [], request.Kind switch
+                {
+                    PlayerActionRequestKind.SpecialistsFirst => TargetChoice.SpecialistsFirst,
+                    PlayerActionRequestKind.NearestFirst => TargetChoice.Nearest,
+                    _ => TargetChoice.CrewsFirst
+                }, observedTick);
+                return true;
+
             case PlayerActionRequestKind.SubmitProtect:
                 receipt = gateway.SubmitMovement(player, request.TacticalEntities ?? [], request.TacticalWorldTarget, observedTick,
                     request.TacticalFormation, new MoveShape { Protect = request.TacticalTarget });

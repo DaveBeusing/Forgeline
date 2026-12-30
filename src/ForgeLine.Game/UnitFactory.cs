@@ -212,8 +212,8 @@ public sealed class UnitFactory
                     definition.WeaponId,
                     EntityId.Invalid));
             if (definition.HasGunMount) entities.AddComponent(entity, new GunMount(0));
-            // A squad that was inside a vehicle keeps the policy of the player. Whoever can hide does not give itself away.
-            if (!entities.HasComponent<FirePolicyState>(entity)) entities.AddComponent(entity, definition.StillDetectionFactor > 0 ? new FirePolicyState(FirePolicy.ReturnFire) : FirePolicyState.FireAtWill);
+            // A squad that was inside a vehicle keeps the policy of the player. A scout that can hide does not give itself away.
+            if (!entities.HasComponent<FirePolicyState>(entity)) entities.AddComponent(entity, definition.StillDetectionFactor > 0 && definition.Roles.Has(UnitRole.Scout) ? new FirePolicyState(FirePolicy.ReturnFire) : FirePolicyState.FireAtWill);
             entities.AddComponent(
                 entity,
                 AutoTargetState.EnabledByDefault);
@@ -307,7 +307,7 @@ public sealed class UnitFactory
         if (definition.Observation is { } post)
         {
             _entities.AddComponent(entity, new ObservationPost(post.Ticks, post.ArcDegrees, post.RangeMeters, Vector3.UnitZ, false, default));
-            _entities.AddComponent(entity, default(TargetMarker));
+            if (post.MarksTargets) _entities.AddComponent(entity, default(TargetMarker));
         }
 
         if (definition.SteersMissiles)

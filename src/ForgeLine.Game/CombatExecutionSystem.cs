@@ -24,6 +24,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
     private readonly SpatialQueryBuffer _projectileQueryBuffer = new(128);
     private readonly List<ProjectileSpawnRequest> _projectileSpawns = new();
     private readonly List<EntityId> _endedAreaFire = new();
+    private readonly List<(EntityId Unit, LoudShot Shot)> _loudShots = [];
 
     public CombatExecutionSystem(
         WeaponCatalog weapons,
@@ -65,16 +66,27 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         _runtime.BeginTick(context.Tick);
         _projectileSpawns.Clear();
         _endedAreaFire.Clear();
+        _loudShots.Clear();
 
         ProcessProjectiles(context);
         ProcessWeapons(context);
         EndAreaFire(context);
+        NoteLoudShots(context.Entities);
         CreatePendingProjectiles(context);
 
         _runtime.SetActiveProjectiles(
             checked(
                 context.Entities.GetComponentCount<ProjectileState>() +
                 context.Entities.GetComponentCount<IndirectFireProjectileState>()));
+    }
+
+    private void NoteLoudShots(EntityRegistry entities)
+    {
+        foreach ((EntityId unit, LoudShot shot) in _loudShots)
+        {
+            if (entities.HasComponent<LoudShot>(unit)) entities.SetComponent(unit, shot);
+            else entities.AddComponent(unit, shot);
+        }
     }
 
     private void ProcessProjectiles(SimulationContext context)
@@ -365,6 +377,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 definition.Id,
                 sourceTransform.Position,
                 definition.AmmunitionPerShot);
+
+            if (definition.HeardMeters is { } heard) _loudShots.Add((entity, new(heard, sourceTransform.Position, context.Tick)));
 
             Vector3 flight = context.Entities.TryGetComponent(target, out AirMovementState air) && air.IsAirborne
                 ? air.Velocity

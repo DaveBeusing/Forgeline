@@ -46,6 +46,7 @@ public static class UnitIds
     public static readonly UnitId FieldMedic = new(12);
     public static readonly UnitId FlakTank = new(20);
     public static readonly UnitId ReconTeam = new(21);
+    public static readonly UnitId MarksmanTeam = new(22);
 }
 
 [Flags]
@@ -150,7 +151,7 @@ public sealed record UnitDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public float StillDetectionFactor { get; init; }
 
-    /// <summary>Only for units that see farther ahead once they stand still. Such a unit also marks targets for the guns.</summary>
+    /// <summary>Only for units that see farther ahead once they stand still. Some of them also mark targets for the guns.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ObservationSetup? Observation { get; init; }
 

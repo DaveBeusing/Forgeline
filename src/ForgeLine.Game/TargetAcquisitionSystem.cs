@@ -35,6 +35,9 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
 {
     private const int MaximumDebugRejections = 256;
     private const int AirTargetPriority = 1_000;
+    // More than any priority that a unit has by itself.
+    private const int PreferredTargetPriority = 1_000;
+    private const int PreferenceIntervalTicks = 10;
 
     private readonly WeaponCatalog _weapons;
     private readonly SpatialGridIndex? _spatialIndex;
@@ -161,6 +164,7 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
                     out _))
             {
                 TurnToTheAir(context, source, sourceCombatant, sourceTransform, weapon, firePolicy, weaponState);
+                TurnToABetterTarget(context, source, sourceCombatant, sourceTransform, weapon, firePolicy, weaponState);
                 continue;
             }
 
@@ -250,6 +254,31 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
 
         EntityId best = AcquireBestTarget(context, source, sourceCombatant, sourceTransform, weapon, firePolicy);
         if (best.IsValid && FirePolicyRules.ClassOf(context.Entities, best) is { } found && weapon.Prefers(found))
+            context.Entities.SetComponent(source, weaponState with { Target = best });
+    }
+
+    // Somebody more valuable may come into sight while the weapon still aims at an ordinary target.
+    private void TurnToABetterTarget(
+        SimulationContext context,
+        EntityId source,
+        in Combatant sourceCombatant,
+        in WorldTransform sourceTransform,
+        WeaponDefinition weapon,
+        in FirePolicyState firePolicy,
+        in WeaponState weaponState)
+    {
+        if (weapon.PreferredTargets is not { Count: > 0 } groups || firePolicy.Policy == FirePolicy.ReturnFire ||
+            (context.Tick.Value + source.Index) % PreferenceIntervalTicks != 0 ||
+            context.Entities.TryGetComponent(source, out AutoTargetState automatic) && !automatic.Enabled ||
+            TargetPreference.ChoiceOf(context.Entities, source) is var choice && choice == TargetChoice.Nearest)
+        {
+            return;
+        }
+
+        int current = TargetPreference.RankOf(context.Entities, weapon, choice, weaponState.Target);
+        if (current == groups.Count) return;
+        EntityId best = AcquireBestTarget(context, source, sourceCombatant, sourceTransform, weapon, firePolicy);
+        if (best.IsValid && TargetPreference.RankOf(context.Entities, weapon, choice, best) > current)
             context.Entities.SetComponent(source, weaponState with { Target = best });
     }
 
@@ -592,6 +621,13 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
         }
 
         if (hasTargetClass && weapon.Prefers(targetable.Class)) priority += AirTargetPriority;
+        if (weapon.PreferredTargets is not null)
+        {
+            TargetChoice choice = TargetPreference.ChoiceOf(context.Entities, source);
+            priority = TargetPreference.TakesNearest(weapon, choice)
+                ? 0
+                : priority + TargetPreference.RankOf(context.Entities, weapon, choice, candidate) * PreferredTargetPriority;
+        }
 
         return true;
     }
