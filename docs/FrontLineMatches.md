@@ -25,7 +25,7 @@ A side supplies a sector when one of its supply providers stands in it or in a n
 
 Every ten seconds each sector adds one point for its owner. A sector with an expansion, mine or forward base adds two. If both sides reach the goal with the same points, the match goes on until one is ahead.
 
-With the default goal of 1,500 points, two equal opponents take about MINUTESTEXT minutes.
+With the default goal of 1,500 points, two equal opponents take 40 to 50 minutes.
 
 ## What both sides see
 
