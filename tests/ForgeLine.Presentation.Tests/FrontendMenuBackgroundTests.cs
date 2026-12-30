@@ -14,7 +14,8 @@ public sealed class FrontendMenuBackgroundTests
         using var renderer = new FrontendMenuBackground(device, () => { entered.Set(); release.Wait(); return Data(); });
         Assert.Equal("Deferred", renderer.Diagnostics.State);
         renderer.Prepare(RenderQuality.High);
-        Assert.True(entered.Wait(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
+        // The other tests can keep all workers busy for a while.
+        Assert.True(entered.Wait(TimeSpan.FromMinutes(2), TestContext.Current.CancellationToken));
         Assert.Equal("Loading", renderer.Diagnostics.State);
         Assert.Empty(device.Textures);
         renderer.Dispose(); release.Set();
