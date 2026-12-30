@@ -153,7 +153,7 @@ The deterministic terrain provides:
 - lower central terrain;
 - broad background variation.
 
-Operational qualification samples the complete map and requires at least 20 meters of terrain elevation range. This protects elevation as an actual map characteristic rather than a purely visual effect.
+Operational qualification samples the complete map and requires at least 20 meters of terrain elevation range. Generated maps need only 4 meters, because the player can choose flat country. This protects elevation as an actual map characteristic rather than a purely visual effect.
 
 Normal navigation slope capability remains authoritative for Infantry, Wheeled, and Tracked movement.
 
