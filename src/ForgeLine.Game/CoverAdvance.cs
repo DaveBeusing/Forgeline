@@ -150,7 +150,8 @@ public sealed class CoverAdvanceSystem(
         entities.TryGetComponent(unit, out CombatOrderState order) && order.Kind == CombatOrderKind.AttackMove &&
         !(entities.TryGetComponent(unit, out TacticalCombatState state) && state.Status is CombatOrderStatus.Complete or CombatOrderStatus.Cancelled) &&
         entities.HasComponent<SuppressionProfile>(unit) && entities.HasComponent<WeaponState>(unit) && entities.HasComponent<WorldTransform>(unit) &&
-        !entities.HasComponent<ResupplyOrder>(unit) && !entities.HasComponent<Garrison>(unit) &&
+        // A crew with a weapon to set up covers the others from where it first sees an enemy.
+        !entities.HasComponent<WeaponSetupState>(unit) && !entities.HasComponent<ResupplyOrder>(unit) && !entities.HasComponent<Garrison>(unit) &&
         !(entities.TryGetComponent(unit, out HealthState health) && health.IsDepleted) &&
         BehaviourOf(entities, unit) != AdvanceBehaviour.Fast;
 

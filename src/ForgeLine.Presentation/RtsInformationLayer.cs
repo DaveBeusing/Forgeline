@@ -21,6 +21,11 @@ public enum RtsUiIcon : byte
     UnitArtillery,
     UnitLogistics,
     UnitRepair,
+    UnitMachineGun,
+    UnitAntiTank,
+    UnitMortar,
+    UnitInfantryVehicle,
+    UnitMedic,
     BuildingCommand,
     BuildingExtraction,
     BuildingProcessing,
@@ -255,7 +260,7 @@ public static class RtsCursorResolver
                 TacticalTargetingMode.Attack => RtsCursorKind.Attack,
                 TacticalTargetingMode.AttackMove => RtsCursorKind.AttackMove,
                 TacticalTargetingMode.FireMission or TacticalTargetingMode.SuppressArea => RtsCursorKind.Attack,
-                TacticalTargetingMode.Retreat or TacticalTargetingMode.Rally => RtsCursorKind.Move,
+                TacticalTargetingMode.Retreat or TacticalTargetingMode.Rally or TacticalTargetingMode.Unload => RtsCursorKind.Move,
                 _ => RtsCursorKind.Default
             };
         }
@@ -345,6 +350,11 @@ public static class RtsUiIconCatalog
         unit switch
         {
             var id when id == UnitIds.RifleSquad => RtsUiIcon.UnitInfantry,
+            var id when id == UnitIds.MachineGunTeam => RtsUiIcon.UnitMachineGun,
+            var id when id == UnitIds.AntiTankTeam => RtsUiIcon.UnitAntiTank,
+            var id when id == UnitIds.MortarTeam => RtsUiIcon.UnitMortar,
+            var id when id == UnitIds.InfantryFightingVehicle => RtsUiIcon.UnitInfantryVehicle,
+            var id when id == UnitIds.FieldMedic => RtsUiIcon.UnitMedic,
             var id when id == UnitIds.CombatEngineer => RtsUiIcon.UnitRepair,
             var id when id == UnitIds.ScoutVehicle => RtsUiIcon.UnitReconnaissance,
             var id when id == UnitIds.MainBattleTank => RtsUiIcon.UnitArmor,
@@ -369,10 +379,10 @@ public static class RtsUiIconCatalog
             var id when id == BuildingIds.VehicleFactory || id == BuildingIds.Barracks =>
                 RtsUiIcon.BuildingFactory,
             var id when id == BuildingIds.StorageDepot => RtsUiIcon.BuildingStorage,
-            var id when id == BuildingIds.SupplyDepot || id == BuildingIds.LogisticsHub =>
+            var id when id == BuildingIds.SupplyDepot || id == BuildingIds.LogisticsHub || id == BuildingIds.AidStation =>
                 RtsUiIcon.BuildingSupply,
             var id when id == BuildingIds.PowerPlant => RtsUiIcon.BuildingPower,
-            var id when id == BuildingIds.Trench || id == BuildingIds.BarrierWall => RtsUiIcon.CommandHold,
+            var id when id == BuildingIds.Trench || id == BuildingIds.BarrierWall || id == BuildingIds.BarbedWire || id == BuildingIds.TankTraps || id == BuildingIds.Minefield || id == BuildingIds.Bunker => RtsUiIcon.CommandHold,
             var id when id == BuildingIds.WeaponPosition => RtsUiIcon.UnitArtillery,
             _ => RtsUiIcon.BuildingStorage
         };
@@ -428,6 +438,11 @@ public static class RtsUiIconCatalog
         Add(RtsUiIcon.UnitArtillery, "ui.icon.unit_role.artillery", RtsUiGlyph.Artillery, friendly, "ARTY");
         Add(RtsUiIcon.UnitLogistics, "ui.icon.unit_role.logistics", RtsUiGlyph.Truck, supply, "LOG");
         Add(RtsUiIcon.UnitRepair, "ui.icon.unit_role.repair", RtsUiGlyph.Repair, supply, "ENG");
+        Add(RtsUiIcon.UnitMachineGun, "ui.icon.unit_role.machine_gun", RtsUiGlyph.Infantry, friendly, "MG");
+        Add(RtsUiIcon.UnitAntiTank, "ui.icon.unit_role.anti_tank", RtsUiGlyph.Infantry, friendly, "AT");
+        Add(RtsUiIcon.UnitMortar, "ui.icon.unit_role.mortar", RtsUiGlyph.Infantry, friendly, "MO");
+        Add(RtsUiIcon.UnitInfantryVehicle, "ui.icon.unit_role.infantry_vehicle", RtsUiGlyph.Armor, friendly, "IV");
+        Add(RtsUiIcon.UnitMedic, "ui.icon.unit_role.medic", RtsUiGlyph.Infantry, friendly, "ME");
         Add(RtsUiIcon.BuildingCommand, "ui.icon.building_role.command", RtsUiGlyph.Command, command, "CMD");
         Add(RtsUiIcon.BuildingExtraction, "ui.icon.building_role.extraction", RtsUiGlyph.Extraction, industrial, "EXTR");
         Add(RtsUiIcon.BuildingProcessing, "ui.icon.building_role.processing", RtsUiGlyph.Processing, industrial, "PROC");

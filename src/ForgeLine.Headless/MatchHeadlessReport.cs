@@ -253,6 +253,9 @@ internal sealed record MatchExecutionReport(
                 UnitIds.CombatEngineer),
             scenario.CountUnits(
                 side.Player,
+                UnitIds.MachineGunTeam),
+            scenario.CountUnits(
+                side.Player,
                 UnitIds.ScoutVehicle),
             scenario.CountUnits(
                 side.Player,
@@ -393,6 +396,7 @@ internal sealed record MatchParticipantReport(
     int Radars,
     int RifleSquads,
     int CombatEngineers,
+    int MachineGunTeams,
     int Scouts,
     int MainBattleTanks,
     int MobileArtillery,

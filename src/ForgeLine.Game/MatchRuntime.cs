@@ -303,6 +303,7 @@ public sealed class MatchRuntime : IDisposable
                 runtimeSettings.Participants
                     .Where(participant => !participant.IsComputerControlled)
                     .Select(participant => participant.Player));
+        var camouflage = new CamouflageMap();
         var buildingCommands =
             new BuildingCommandProcessingSystem(
                 buildingDefinitions,
@@ -412,6 +413,7 @@ public sealed class MatchRuntime : IDisposable
                 intelligence,
                 spatialIndex, technologyDefinitions, visualOcclusion)
             {
+                Camouflage = camouflage,
                 TimingEnabled =
                     runtimeSettings.EnableDebugCapture,
                 DebugCaptureEnabled =
@@ -492,6 +494,8 @@ public sealed class MatchRuntime : IDisposable
             runtimeSettings.Composition.Key + "|" + runtimeSettings.Seed.ToString(System.Globalization.CultureInfo.InvariantCulture) +
             "|" + System.Text.Json.JsonSerializer.Serialize(runtimeSettings.Composition.Identity));
         groundMovement.SettlementBuildings = settlementBuildings;
+        var fieldObstacles = new FieldObstacleMap();
+        groundMovement.Wire = fieldObstacles;
         groundMovement.ConnectNavigation(navigation, terrain, settlementBuildings.StaticNavigationObstacles);
         var strategicInfrastructure =
             new StrategicInfrastructureSystem(
@@ -519,7 +523,10 @@ public sealed class MatchRuntime : IDisposable
             new TerrainLineOfFirePolicy(
                 terrain,
                 solid: obstacles,
-                entities: simulation.Entities);
+                entities: simulation.Entities)
+            {
+                Smoke = smokeScreens
+            };
         var targetAcquisition =
             new TargetAcquisitionSystem(
                 weapons,
@@ -540,7 +547,8 @@ public sealed class MatchRuntime : IDisposable
                 terrainLineOfFire,
                 terrain)
             {
-                Obstacles = obstacles
+                Obstacles = obstacles,
+                Smoke = smokeScreens
             };
         var artillery =
             new ArtilleryFireMissionSystem(
@@ -580,6 +588,8 @@ public sealed class MatchRuntime : IDisposable
             };
         var derivedCover = new DerivedCoverSystem(cover, battlefield, terrain, settlementBuildings, combatRuntime, artilleryWeapons, unitDefinitions);
         var garrisons = new GarrisonSystem(battlefield, settlementBuildings, navigation, terrain, combatRuntime);
+        var transport = new TroopTransportSystem(navigation, terrain, combatRuntime, unitDefinitions);
+        var medicine = new FieldMedicineSystem(inventories, unitDefinitions, navigation, terrain, cover) { CostPolicy = costPolicy };
         var coverAdvance = new CoverAdvanceSystem(cover, navigation, terrain, weapons);
         var infantryCover = new InfantryCoverSystem(terrain, cover, navigation, spatialIndex);
         var combatDebugSnapshots =
@@ -699,16 +709,20 @@ public sealed class MatchRuntime : IDisposable
             solidObstacles,
             derivedCover,
             garrisons,
+            transport,
             infantryCover,
             coverAdvance,
+            new MissileWarningSystem(),
             new SmokeSystem(smokeScreens),
             formationMovement,
             cargoConvoys,
             navigation,
             groundMovement,
+            new WeaponSetupSystem(),
             new AirMovementSystem(terrain, inventories),
             new SpatialIndexSystem(
                 spatialSynchronizer),
+            new FieldObstacleSystem(fieldObstacles, spatialIndex, combatRuntime, navigation, terrain),
             battlefieldIntelligence,
             targetAcquisition,
             tacticalCombat,
@@ -719,12 +733,14 @@ public sealed class MatchRuntime : IDisposable
             new SettlementBuildingDamageSystem(settlementBuildings, combatRuntime, weapons, artilleryWeapons),
             battlefieldSupply,
             repairRecovery,
+            medicine,
             automatedDistribution,
             cargoTransport,
             power,
             production,
             unitProduction,
             technologyResearch,
+            new FieldWorkSystem(inventories, buildingDefinitions, camouflage, navigation, terrain) { CostPolicy = costPolicy },
             buildingConstruction,
             extraction,
             conveyorFlow,

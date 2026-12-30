@@ -17,7 +17,8 @@ public enum TacticalTargetingMode : byte
     Retreat = 3,
     FireMission = 4,
     Rally = 5,
-    SuppressArea = 6
+    SuppressArea = 6,
+    Unload = 7
 }
 
 public readonly record struct TacticalTargetingView(
@@ -73,7 +74,7 @@ public sealed class RtsTacticalTargetingController
     public bool IsActive =>
         Mode != TacticalTargetingMode.None;
 
-    /// <summary>The order being aimed is a retreat behind smoke or a fire mission with smoke rounds.</summary>
+    /// <summary>The order being aimed is a retreat or unloading behind smoke, or a fire mission with smoke rounds.</summary>
     public bool IsSmoke => IsActive && _smoke;
 
     public bool PointerCaptured =>
@@ -97,6 +98,8 @@ public sealed class RtsTacticalTargetingController
                     TacticalTargetingMode.FireMission,
                 PlayerActionRequestKind.BeginSuppressAreaTargeting =>
                     TacticalTargetingMode.SuppressArea,
+                PlayerActionRequestKind.BeginUnloadTargeting =>
+                    TacticalTargetingMode.Unload,
                 _ =>
                     TacticalTargetingMode.None
             };
@@ -240,7 +243,7 @@ public sealed class RtsTacticalTargetingController
                 viewportWidth,
                 viewportHeight,
                 formation);
-            if (_pendingRequest is { Kind: PlayerActionRequestKind.SubmitAttack or PlayerActionRequestKind.SubmitAttackMove } queued &&
+            if (_pendingRequest is { Kind: PlayerActionRequestKind.SubmitAttack or PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitUnload } queued &&
                 input.WasMousePressedWithShift(PlatformMouseButton.Left))
                 _pendingRequest = queued with { AppendOrders = true };
         }
@@ -328,6 +331,7 @@ public sealed class RtsTacticalTargetingController
                     float.IsFinite(_pointerWorldTarget.X) && float.IsFinite(_pointerWorldTarget.Y) && float.IsFinite(_pointerWorldTarget.Z),
                 TacticalTargetingMode.AttackMove or
                 TacticalTargetingMode.SuppressArea or
+                TacticalTargetingMode.Unload or
                 TacticalTargetingMode.Retreat =>
                     _hasPointerTarget,
                 TacticalTargetingMode.FireMission =>
@@ -423,6 +427,15 @@ public sealed class RtsTacticalTargetingController
                             _entities,
                             retreatTarget,
                             formation) with { Smoke = _smoke };
+                    Complete();
+                }
+
+                break;
+
+            case TacticalTargetingMode.Unload:
+                if (TryResolveTerrainTarget(camera, terrain, pointer, viewportWidth, viewportHeight, out Vector3 place))
+                {
+                    _pendingRequest = PlayerActionRequest.Unload(_entities, place, formation, _smoke);
                     Complete();
                 }
 

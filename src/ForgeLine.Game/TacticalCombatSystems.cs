@@ -881,8 +881,10 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                     transform.Position,
                     targetPosition);
 
+            // A crew that has to set up its weapon stops as soon as it can reach an enemy.
             if (distanceFromAdvance <= leashSquared ||
-                order.PursuitLeashMeters <= 0.0f)
+                order.PursuitLeashMeters <= 0.0f ||
+                context.Entities.HasComponent<WeaponSetupState>(entity))
             {
                 // A squad on its way to the next cover does not stop in the open.
                 bool runs = CoverAdvanceSystem.KeepsMoving(context.Entities, entity);
@@ -1294,7 +1296,8 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 weapon.RangeMeters *
                 weapon.RangeMeters;
 
-            if (distanceSquared > rangeSquared)
+            if (distanceSquared > rangeSquared ||
+                !WeaponSetupSystem.Covers(context.Entities, member, memberPosition, candidate.Position))
             {
                 continue;
             }
@@ -1324,6 +1327,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                     candidate.Entity) ||
                 !GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, candidate.Entity,
                     candidate.TargetClass) ||
+                !GarrisonRules.CanAim(context.Entities, member, candidate.Entity) ||
                 !firePolicy.Permits(
                     candidate.Entity) ||
                 !_lineOfFire.HasLineOfFire(
@@ -1430,7 +1434,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 _weapons.GetRequired(
                     weaponState.WeaponId);
 
-            if (!GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, target, resolvedTargetable.Class))
+            if (!GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, target, resolvedTargetable.Class) || !GarrisonRules.CanAim(context.Entities, source, target))
             {
                 return false;
             }

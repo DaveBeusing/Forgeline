@@ -1,0 +1,134 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "ForgeLine operational building component exporter"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 1824,
+      "uri": "data:application/octet-stream;base64,vLv7vgAAAL+lT/o+vLv7vuxR+L6lT/o+vLv7vuxR+L6lT/q+vLv7vgAAAL+lT/q+vLv7PgAAAL+lT/q+vLv7PuxR+L6lT/q+vLv7PuxR+L6lT/o+vLv7PgAAAL+lT/o+vLv7vgAAAL+lT/q+vLv7PgAAAL+lT/q+vLv7PgAAAL+lT/o+vLv7vgAAAL+lT/o+vLv7vuxR+L6lT/o+vLv7PuxR+L6lT/o+vLv7PuxR+L6lT/q+vLv7vuxR+L6lT/q+vLv7vuxR+L6lT/q+vLv7PuxR+L6lT/q+vLv7PgAAAL+lT/q+vLv7vgAAAL+lT/q+vLv7vgAAAL+lT/o+vLv7PgAAAL+lT/o+vLv7PuxR+L6lT/o+vLv7vuxR+L6lT/o+q6oqvuxR+L7NzMw+q6oqvtej8L7NzMw+q6oqvtej8L6amZk+q6oqvuxR+L6amZk+ZmamPuxR+L6amZk+ZmamPtej8L6amZk+ZmamPtej8L7NzMw+ZmamPuxR+L7NzMw+q6oqvuxR+L6amZk+ZmamPuxR+L6amZk+ZmamPuxR+L7NzMw+q6oqvuxR+L7NzMw+q6oqvtej8L7NzMw+ZmamPtej8L7NzMw+ZmamPtej8L6amZk+q6oqvtej8L6amZk+q6oqvtej8L6amZk+ZmamPtej8L6amZk+ZmamPuxR+L6amZk+q6oqvuxR+L6amZk+q6oqvuxR+L7NzMw+ZmamPuxR+L7NzMw+ZmamPtej8L7NzMw+q6oqvtej8L7NzMw+AACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/pptEP6abBD9aZHs/ppsEP1pkez9aZDs/pptEP1pkOz+mm0Q/ppsEP1pkez+mmwQ/WmR7P1pkOz+mm0Q/WmQ7P6abRD+mmwQ/WmR7P6abBD9aZHs/WmQ7P6abRD9aZDs/pptEP6abBD9aZHs/ppsEP1pkez9aZDs/pptEP1pkOz+mm0Q/ppsEP1pkez+mmwQ/WmR7P1pkOz+mm0Q/WmQ7P6abRD+mmwQ/WmR7P6abBD9aZHs/WmQ7P6abRD9aZDs/ppsEP6abBD9aZDs/ppsEP1pkOz9aZDs/ppsEP1pkOz+mmwQ/ppsEP1pkOz+mmwQ/WmQ7P1pkOz+mmwQ/WmQ7P6abBD+mmwQ/WmQ7P6abBD9aZDs/WmQ7P6abBD9aZDs/ppsEP6abBD9aZDs/ppsEP1pkOz9aZDs/ppsEP1pkOz+mmwQ/ppsEP1pkOz+mmwQ/WmQ7P1pkOz+mmwQ/WmQ7P6abBD+mmwQ/WmQ7P6abBD9aZDs/WmQ7P6abBD9aZDs/AAAAAAEAAAACAAAAAAAAAAIAAAADAAAABAAAAAUAAAAGAAAABAAAAAYAAAAHAAAACAAAAAkAAAAKAAAACAAAAAoAAAALAAAADAAAAA0AAAAOAAAADAAAAA4AAAAPAAAAEAAAABEAAAASAAAAEAAAABIAAAATAAAAFAAAABUAAAAWAAAAFAAAABYAAAAXAAAAGAAAABkAAAAaAAAAGAAAABoAAAAbAAAAHAAAAB0AAAAeAAAAHAAAAB4AAAAfAAAAIAAAACEAAAAiAAAAIAAAACIAAAAjAAAAJAAAACUAAAAmAAAAJAAAACYAAAAnAAAAKAAAACkAAAAqAAAAKAAAACoAAAArAAAALAAAAC0AAAAuAAAALAAAAC4AAAAvAAAA"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 576,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 576,
+      "byteLength": 576,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1152,
+      "byteLength": 384,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1536,
+      "byteLength": 288,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 48,
+      "type": "VEC3",
+      "min": [
+        -0.49166667461395264,
+        -0.5,
+        -0.4888888895511627
+      ],
+      "max": [
+        0.49166667461395264,
+        -0.4699999988079071,
+        0.4888888895511627
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 48,
+      "type": "VEC3",
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 48,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 72,
+      "type": "SCALAR"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "aid_station_foundation",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "extras": {
+    "componentHierarchy": [
+      {
+        "module": "ground",
+        "part": "levelled_ground",
+        "group": "static",
+        "firstIndex": 0,
+        "indexCount": 36
+      },
+      {
+        "module": "ground",
+        "part": "duckboard_way",
+        "group": "static",
+        "firstIndex": 36,
+        "indexCount": 36
+      }
+    ],
+    "axes": "+Y up, +Z forward",
+    "state": "foundation",
+    "lod": 1
+  }
+}

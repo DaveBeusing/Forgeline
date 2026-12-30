@@ -74,6 +74,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly Dictionary<EntityId, UnitSupplyState> _previousSupplyStates = [];
     private readonly List<ActiveCollapse> _collapses = [];
     private readonly FallenSoldiers _fallen = new();
+    private readonly TrenchNetwork _trenches = new();
     private Func<Vector3, bool>? _isVisible;
     private SquadSurroundings? _surroundings;
     private readonly StrongholdCapture _strongholds = new();
@@ -281,6 +282,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             ? scenario.Inventories.GetAvailableQuantity(storage.InventoryId, ResourceIds.Steel) : 0;
         frame.SelectedOrders = interaction.SelectedEntities.Count == 0 ? null
             : SelectedUnitOrderSnapshotFactory.Capture(context, extraction, interaction.SelectedEntities);
+        frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
+        frame.Care = CareSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
+        frame.Ranks = RankSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.FireStatus = _fireStatus.Capture(context, extraction, interaction.SelectedEntities,
             frame.Hover is { Category: PlayerHoverCategory.IdentifiedContact } enemy ? enemy.Entity : default);
     }
@@ -299,6 +303,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         if (_extraction is { } match)
             (_surroundings ??= SquadSurroundings.Of(match.Scenario)).Update(context.Entities, frame.CollapsedHouses);
         LookWith(intelligenceSnapshot);
+        _trenches.Update(context.Entities, entity => IsVisibleToViewer(context.Entities, entity));
 
         SimulationSessionId session = _extraction?.Scenario.Simulation.SessionId ?? SimulationSessionId.None;
         _worldAudio?.Begin(session, _extraction?.Player ?? default, context.Tick, context.TickDuration, first);
@@ -393,6 +398,12 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             WorldAudio = _worldAudio?.Complete(playerExperience, this),
             SelectedOrders = frame.SelectedOrders,
             FireStatus = frame.FireStatus,
+            Transports = frame.Transports,
+            Care = frame.Care,
+            Ranks = frame.Ranks,
+            Obstacles = _extraction is null ? ObstacleSnapshot.Empty
+                : ObstacleSnapshot.Capture(context.Entities, _extraction.Player, context.Tick.Value, entity => IsVisibleToViewer(context.Entities, entity)),
+            FieldWork = _extraction is null ? FieldWorkSnapshot.Empty : FieldWorkSnapshot.Capture(context.Entities, _extraction.Player),
             MapObstacles = frame.MapObstacles,
             Strongholds = _extraction is null ? StrongholdSnapshot.Empty : _strongholds.Capture(context.Entities, _extraction.Scenario.Services.Garrisons,
                 _extraction.Player, frame.CollapsedHouses, entity => IsVisibleToViewer(context.Entities, entity)),
@@ -531,6 +542,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     entity);
             if (buildingFeature.Building == BuildingIds.WeaponPosition && !buildingFeature.IsConstruction && !buildingFeature.IsDestroyed)
                 buildingFeature = buildingFeature with { AimYawRadians = ResolveAimYaw(entities, entity) };
+            if (buildingFeature.Building == BuildingIds.Trench && !buildingFeature.IsConstruction && !buildingFeature.IsDestroyed)
+                buildingFeature = buildingFeature with { Joints = _trenches.Resolve(entity, transform) };
+            if (buildingFeature.IsSpecified && CamouflageNets.Covers(entities, entity)) buildingFeature = buildingFeature with { IsCamouflaged = true };
             InfrastructureFeaturePresentationMetadata infrastructureFeature =
                 ResolveInfrastructurePresentationState(
                     entities,
@@ -632,7 +646,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     context.Tick);
             if (unitFeature.IsSpecified && !unitFeature.IsWreck &&
                 entities.TryGetComponent(entity, out UnitIdentity movingUnit) &&
-                movingUnit.UnitId != UnitIds.RifleSquad && movingUnit.UnitId != UnitIds.CombatEngineer &&
+                !UnitIds.IsInfantry(movingUnit.UnitId) &&
                 _mechanicalHistory.HasMoved(entity))
             {
                 Vector3 dust = transform.Position - Vector3.Transform(Vector3.UnitZ * MathF.Abs(transform.Scale.Z) * .35f, transform.Rotation);
@@ -1328,19 +1342,23 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private InfantryActionInput ResolveInfantryAction(EntityRegistry entities, EntityId entity, UnitFeaturePresentationMetadata feature,
         SimulationTick tick, double tickSeconds)
     {
-        if (feature.Unit != UnitIds.RifleSquad && feature.Unit != UnitIds.CombatEngineer) return default;
+        if (!UnitIds.IsInfantry(feature.Unit)) return default;
         bool hasWeapon = entities.TryGetComponent(entity, out WeaponState weapon);
         bool reload = hasWeapon && weapon.ReloadUntilTick > tick;
+        ulong busyUntil = weapon.ReloadUntilTick.Value;
+        // Putting a weapon down looks like loading it: the cover opens and the belt goes in.
+        if (entities.TryGetComponent(entity, out WeaponSetupState setup) && setup.Status == WeaponSetupStatus.SettingUp && setup.ReadyAt > tick) (reload, busyUntil) = (true, setup.ReadyAt.Value);
         return new(true, feature.IsWreck, feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) && _infantryDeaths.Contains(wreck.SourceEntity),
-            hasWeapon && (weapon.Target.IsValid || entities.HasComponent<AreaFire>(entity)), reload, reload ? (weapon.ReloadUntilTick.Value - tick.Value) * tickSeconds : 0,
+            hasWeapon && (weapon.Target.IsValid || entities.HasComponent<AreaFire>(entity)), reload, reload ? (busyUntil - tick.Value) * tickSeconds : 0,
             _infantryHits.ContainsKey(entity), ResolvePosture(entities, entity))
             { BodiesStay = feature.IsWreck && _fallen.SunkOf(entity, tick.Value * tickSeconds).HasValue, Slope = _extraction is not null && entities.TryGetComponent(entity, out WorldTransform place) ? InfantryAnimationState.SlopeAt(_extraction.Scenario.Terrain, place) : default };
     }
 
     private SquadInput ResolveSquad(EntityRegistry entities, EntityId entity, UnitFeaturePresentationMetadata feature, double seconds)
     {
-        if (_surroundings is null || feature.Unit != UnitIds.RifleSquad && feature.Unit != UnitIds.CombatEngineer) return default;
-        int strength = entities.TryGetComponent(entity, out HealthState health) ? SquadSoldiers.Strength(health.Current, health.Maximum) : SquadSoldiers.Count;
+        if (_surroundings is null || !UnitIds.IsInfantry(feature.Unit)) return default;
+        int crew = SquadSoldiers.CrewOf(feature.Unit), count = crew > 0 ? crew : SquadSoldiers.Count;
+        int strength = entities.TryGetComponent(entity, out HealthState health) ? SquadSoldiers.Strength(health.Current, health.Maximum, count) : count;
         EntityId source = feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) ? wreck.SourceEntity : default;
         return new(_surroundings, strength, source)
         {
@@ -1348,10 +1366,32 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             MiddleHeight = entities.TryGetComponent(entity, out WorldTransform place) ? place.Scale.Y * .5f : 0,
             Hit = _infantryHits.GetValueOrDefault(feature.IsWreck ? source : entity),
             HasSupport = feature.Unit == UnitIds.RifleSquad,
+            Crew = crew,
+            SteersMissiles = feature.Unit == UnitIds.AntiTankTeam,
+            HasMortar = feature.Unit == UnitIds.MortarTeam,
+            MissileFlies = feature.Unit == UnitIds.AntiTankTeam && SteersNow(entities, entity),
+            Care = entities.TryGetComponent(entity, out MedicState medic) ? medic.Phase : MedicPhase.None,
+            Work = WorkOf(entities, entity),
+            WeaponIsDown = entities.TryGetComponent(entity, out WeaponSetupState setup) && setup.Status != WeaponSetupStatus.Packed,
             AimsAtArmor = entities.TryGetComponent(entity, out WeaponState weapon) && weapon.Target.IsValid &&
                 entities.TryGetComponent(weapon.Target, out Targetable target) && target.Class != TargetClass.Infantry,
             Sunk = feature.IsWreck ? _fallen.SunkOf(entity, seconds) ?? 0 : 0
         };
+    }
+
+    private static (Vector2 Low, Vector2 High)? WorkOf(EntityRegistry entities, EntityId entity)
+    {
+        EntityId place = entities.TryGetComponent(entity, out FieldWorkOrder order) && order is { Working: true, Unpaid: false } ? order.Target : default;
+        if (!place.IsValid || !entities.IsAlive(place) || !entities.TryGetComponent(place, out SpatialPresence presence) || !entities.TryGetComponent(place, out WorldTransform pose)) return null;
+        AxisAlignedBounds bounds = presence.CreateEntry(place, pose).Bounds;
+        return (new(bounds.Minimum.X, bounds.Minimum.Z), new(bounds.Maximum.X, bounds.Maximum.Z));
+    }
+
+    private static bool SteersNow(EntityRegistry entities, EntityId shooter)
+    {
+        foreach (EntityId projectile in entities.Query<GuidedMissile, ProjectileState>())
+            if (entities.GetComponent<ProjectileState>(projectile).Source == shooter && entities.GetComponent<GuidedMissile>(projectile).Loss == MissileLoss.None) return true;
+        return false;
     }
 
     private SquadPost[]? FindPosts(EntityRegistry entities, EntityId entity)
@@ -1384,7 +1424,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         bool aims = entities.TryGetComponent(entity, out WeaponState weapon) && weapon.Target.IsValid && IsVisibleToViewer(entities, weapon.Target) ||
             TryReadGroundAim(entities, entity, out _, out _);
         return new(_vehicleGround, traits, Vector3.Abs(place.Scale), feature.AimYawRadians, feature.IsWreck,
-            traits.HasSpade && (aims || _mechanicalShots.Contains(entity)), aims || _infantryHits.ContainsKey(entity));
+            traits.HasSpade && (aims || _mechanicalShots.Contains(entity)) || entities.TryGetComponent(entity, out TroopCarrier carrier) && carrier.RampOpen, aims || _infantryHits.ContainsKey(entity));
     }
 
     private InfantryPosture ResolvePosture(EntityRegistry entities, EntityId entity)
@@ -1468,7 +1508,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 muzzleDefinition.BaseScale),
             combatEvent.Tick, sourceVelocity: speed);
 
-        if (observed.SourceVisible)
+        if (observed.SourceVisible && combatEvent.Weapon != DirectorateContent.WeaponIds.AntiTankMissile && combatEvent.Weapon != DirectorateContent.WeaponIds.Mortar)
         {
             var casing = VfxPresentationCatalog.Get(VfxEffectKind.EjectedCasing);
             _vfxPool.TrySpawn(casing.Kind, new(muzzlePosition, sourceTransform.Rotation, casing.BaseScale), combatEvent.Tick, sourceVelocity: speed);
@@ -1477,7 +1517,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         if (combatEvent.Weapon ==
                 DirectorateContent.WeaponIds.MainBattleCannon ||
             combatEvent.Weapon ==
-                DirectorateContent.WeaponIds.MobileArtillery)
+                DirectorateContent.WeaponIds.MobileArtillery ||
+            combatEvent.Weapon == DirectorateContent.WeaponIds.AntiTankMissile || combatEvent.Weapon == DirectorateContent.WeaponIds.Mortar)
         {
             VfxPresentationDefinition dustDefinition =
                 VfxPresentationCatalog.Get(
@@ -1579,7 +1620,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         Vector3 delta = end - start;
         float distance = delta.Length();
         if (!float.IsFinite(distance) || distance <= .001f) return;
-        bool machineGun = weapon == DirectorateContent.WeaponIds.ScoutAutocannon;
+        bool machineGun = weapon == DirectorateContent.WeaponIds.ScoutAutocannon || weapon == DirectorateContent.WeaponIds.InfantryAutocannon || weapon == DirectorateContent.WeaponIds.MachineGun;
         float spacing = MathF.Max(machineGun ? 8 : 14, distance / 16);
         float streak = machineGun ? 3 : 4.5f;
         Vector3 direction = delta / distance;
@@ -1661,11 +1702,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 entities.GetComponent<WorldTransform>(
                     entity);
 
-            bool infantry =
-                wreck.UnitId ==
-                    UnitIds.RifleSquad ||
-                wreck.UnitId ==
-                    UnitIds.CombatEngineer;
+            bool infantry = UnitIds.IsInfantry(wreck.UnitId);
 
             if (infantry)
             {
@@ -1860,7 +1897,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Quaternion rotation =
                 CreateDirectionRotation(
                     projectile.Velocity);
-            QueueProjectileTrail(entity, kind, transform.Position, context.Tick);
+            QueueProjectileTrail(entity, projectile.Weapon == DirectorateContent.WeaponIds.AntiTankMissile ? VfxEffectKind.MissileTrail :
+                kind is VfxEffectKind.ProjectileArtilleryShell or VfxEffectKind.ProjectileGenericExplosive ? VfxEffectKind.ProjectileSmokeTrail : null, transform.Position, context.Tick);
 
             QueueVfx(
                 new QueuedVfxInstance(
@@ -1899,7 +1937,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Vector3 direction =
                 projectile.TargetPosition -
                 transform.Position;
-            QueueProjectileTrail(entity, kind, transform.Position, context.Tick);
+            QueueProjectileTrail(entity, projectile.Weapon == DirectorateContent.WeaponIds.AntiTankMissile ? VfxEffectKind.MissileTrail :
+                kind is VfxEffectKind.ProjectileArtilleryShell or VfxEffectKind.ProjectileGenericExplosive ? VfxEffectKind.ProjectileSmokeTrail : null, transform.Position, context.Tick);
 
             QueueVfx(
                 new QueuedVfxInstance(
@@ -1916,14 +1955,14 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         foreach (EntityId entity in _retiredTrailProjectiles) _projectileTrailPositions.Remove(entity);
     }
 
-    private void QueueProjectileTrail(EntityId entity, VfxEffectKind kind, Vector3 position, SimulationTick tick)
+    private void QueueProjectileTrail(EntityId entity, VfxEffectKind? trail, Vector3 position, SimulationTick tick)
     {
-        if (kind is not (VfxEffectKind.ProjectileArtilleryShell or VfxEffectKind.ProjectileGenericExplosive)) return;
+        if (trail is not { } kind) return;
         if (_projectileTrailPositions.Count >= MaximumSnapshotEffects && !_projectileTrailPositions.ContainsKey(entity)) return;
         _visibleTrailProjectiles.Add(entity);
         if (_projectileTrailPositions.TryGetValue(entity, out var previous) && previous.Tick + 1 == tick.Value &&
             Vector3.DistanceSquared(previous.Position, position) is > .0001f and <= 4096 && IsPositionVisible(previous.Position))
-            QueueBeamVfx(VfxEffectKind.ProjectileSmokeTrail, previous.Position, position, tick);
+            QueueBeamVfx(kind, previous.Position, position, tick);
         _projectileTrailPositions[entity] = (position, tick.Value);
     }
 
@@ -2011,7 +2050,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     break;
 
                 case UnitPresentationDamageState.Wreck
-                    when unit.Unit != UnitIds.RifleSquad && unit.Unit != UnitIds.CombatEngineer:
+                    when !UnitIds.IsInfantry(unit.Unit):
                     QueueSmoldering(VfxEffectKind.PersistentHeavySmoke, VfxEffectKind.PersistentFire, anchor, entity, tick);
                     break;
             }
@@ -2185,7 +2224,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private void QueueImpactDecal(in CombatEvent impact, in CombatPresentationFacts observed)
     {
         if (!observed.PositionVisible) return;
-        if (impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery || impact.Weapon == DirectorateContent.WeaponIds.MainBattleCannon)
+        if (impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery || impact.Weapon == DirectorateContent.WeaponIds.MainBattleCannon || impact.Weapon == DirectorateContent.WeaponIds.AntiTankMissile || impact.Weapon == DirectorateContent.WeaponIds.Mortar)
         {
             // A shell that bursts on a roof leaves nothing on the ground.
             if (_extraction is not null && _extraction.Scenario.Terrain.TrySampleHeight(impact.Position.X, impact.Position.Z, out float ground) &&
@@ -2371,12 +2410,14 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     var skinRecord = _runtimeAssets.Get(AssetId.Parse(skinId));
                     var skin = RuntimeSkinData.FromPayload(_runtimeAssets.Read(AssetId.Parse(skinId)).Payload);
                     RuntimeAnimationData? fire = null;
+                    // A launcher is not fired from the hip: its muzzle is where the soldier holds it on his shoulder.
+                    string shot = skin.Joints[skin.Sockets.Single(socket => socket.Name == socketName).Joint].Name.EndsWith("_launcher", StringComparison.Ordinal) ? "launcher_aim" : "fire";
                     foreach (string clipId in skinRecord.AnimationReferences)
                     {
                         var clip = RuntimeAnimationData.FromPayload(_runtimeAssets.Read(AssetId.Parse(clipId)).Payload);
-                        if (clip.Name == "fire") { fire = clip; break; }
+                        if (clip.Name == shot) { fire = clip; break; }
                     }
-                    if (fire is null) throw new InvalidDataException("Infantry skin has no fire clip.");
+                    if (fire is null) throw new InvalidDataException("Infantry skin has no clip for its shot.");
                     binding = (skin, fire, skin.Bind(fire)); sockets.Add(skinId, binding);
                 }
                 // The shot event starts fire at phase zero in the same completed tick.
@@ -2581,6 +2622,11 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         EntityRegistry entities,
         EntityId entity, PresentationSight? sight = null)
     {
+        // Mines that nobody has found look like open ground, even while they are laid.
+        if (_viewingFaction.IsSpecified && Minefield.IsHiddenFrom(entities, entity, new PlayerId(_viewingFaction.Value))) return false;
+        // Whoever rides in a vehicle is not on the battlefield.
+        if (entities.HasComponent<Passenger>(entity)) return false;
+
         if (_intelligence is null ||
             !_viewingFaction.IsSpecified)
         {

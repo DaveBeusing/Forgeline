@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<data name="OnTheWay" xml:space="preserve"><value>ZUM AUFFUELLEN, SOLDATEN {0}/{1}</value></data>
+<data name="UnderFire" xml:space="preserve"><value>WARTET UNTER BESCHUSS, SOLDATEN {0}/{1}</value></data>
+<data name="NewSoldiers" xml:space="preserve"><value>NEUE SOLDATEN {0}/{1}</value></data>
+<data name="Treatment" xml:space="preserve"><value>BEHANDLUNG, SOLDATEN {0}/{1}</value></data>
+<data name="NoMaterial" xml:space="preserve"><value>STAHL ODER ELEKTRONIK FEHLT, SOLDATEN {0}/{1}</value></data>
+</root>

@@ -68,7 +68,7 @@ public static class FortificationBreachPlanner
                     if (!blockedCells.ContainsKey(target)) continue;
                     step += ObstacleCost;
                 }
-                if (!grid.CanCross(cell, next))
+                if (!grid.CanCross(cell, next, capabilities))
                 {
                     if (!WallBetween(grid, obstacles, cell, next).IsValid) continue;
                     step += ObstacleCost;
@@ -86,7 +86,7 @@ public static class FortificationBreachPlanner
         {
             var near = new NavigationCellCoordinate(previous[index] % grid.Width, previous[index] / grid.Width);
             var far = new NavigationCellCoordinate(index % grid.Width, index / grid.Width);
-            EntityId obstacle = !grid.CanCross(near, far) ? WallBetween(grid, obstacles, near, far)
+            EntityId obstacle = !grid.CanCross(near, far, capabilities) ? WallBetween(grid, obstacles, near, far)
                 : !grid.IsTraversable(far, capabilities) ? blockedCells[index] : EntityId.Invalid;
             // The walk goes back from the destination, so the last hit is the first obstacle on the way.
             if (obstacle.IsValid) breach = new(obstacle, grid.GetCellCenter(near));
@@ -98,11 +98,11 @@ public static class FortificationBreachPlanner
     {
         var obstacles = new List<(EntityId, AxisAlignedBounds, bool)>();
         foreach (EntityId entity in entities.Query<Fortification, CompletedBuilding>(QueryIterationOrder.StableByEntityIndex))
-            if (!Fortification.IsTrench(entities, entity) &&
+            if (!Fortification.IsPassable(entities, entity) &&
                 entities.TryGetComponent(entity, out ControllableEntity owner) && owner.Owner != attacker &&
                 entities.TryGetComponent(entity, out WorldTransform transform) && entities.TryGetComponent(entity, out SpatialPresence presence))
                 obstacles.Add((entity, presence.CreateEntry(entity, transform).Bounds,
-                    entities.GetComponent<Fortification>(entity).Kind == FortificationKind.Wall));
+                    entities.GetComponent<Fortification>(entity).Kind is FortificationKind.Wall or FortificationKind.TankTrap));
         return obstacles;
     }
 

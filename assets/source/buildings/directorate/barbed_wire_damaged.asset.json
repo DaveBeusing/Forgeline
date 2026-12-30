@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.barbed_wire.damaged",
+  "type": "mesh",
+  "source": "sources/fortifications/barbed_wire_damaged.gltf",
+  "materialReferences": [
+    "material.directorate.building.damaged"
+  ]
+}

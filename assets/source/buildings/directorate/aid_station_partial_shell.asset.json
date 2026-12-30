@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.aid_station.partial_shell",
+  "type": "mesh",
+  "source": "sources/fortifications/aid_station_partial_shell.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ]
+}

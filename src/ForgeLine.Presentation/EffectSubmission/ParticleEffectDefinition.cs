@@ -10,7 +10,7 @@ internal readonly record struct ParticleEffectDefinition(ParticleEmitterDescript
 
 internal static class ParticleEffectDefinitions
 {
-    internal static bool HasRibbon(VfxEffectKind kind) => kind == VfxEffectKind.ProjectileSmokeTrail;
+    internal static bool HasRibbon(VfxEffectKind kind) => kind is VfxEffectKind.ProjectileSmokeTrail or VfxEffectKind.MissileTrail;
     /// <summary>Largest enlargement of an effect, for example the explosion of a large building.</summary>
     internal const float MaximumScale = 1.6f;
 

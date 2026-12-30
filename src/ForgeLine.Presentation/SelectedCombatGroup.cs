@@ -43,7 +43,8 @@ public sealed class SelectedCombatGroup
     public EntityId UnsuppliedMember { get; private set; }
 
     public int Composition(int index) => index is >= 0 and < 8 ? _composition[index] : 0;
-    public static int TypeIndex(UnitId unit) => unit.Value is >= 1 and <= 7 ? (int)unit.Value - 1 : 7;
+    /// <summary>Machine gun teams count as infantry.</summary>
+    public static int TypeIndex(UnitId unit) => unit == UnitIds.MachineGunTeam || unit == UnitIds.AntiTankTeam || unit == UnitIds.MortarTeam || unit == UnitIds.FieldMedic ? 0 : unit == UnitIds.InfantryFightingVehicle ? 3 : unit.Value is >= 1 and <= 7 ? (int)unit.Value - 1 : 7;
     public static string TypeLabel(int index) => index switch
     {
         0 => "INF",

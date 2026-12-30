@@ -355,7 +355,7 @@ public sealed class BuildingPlacementService
         }
 
         // Combat troops can also dig in outside the building areas, but not in the base of an enemy.
-        bool isFieldDefence = definition.Fortification != FortificationKind.None;
+        bool isFieldDefence = definition.Fortification != FortificationKind.None || definition.StandsInField;
         AxisAlignedBounds site = gridEnvelope ?? bounds;
         bool inBuildArea = _buildableArea.IsBuildable(issuer, site);
         if (!inBuildArea &&
@@ -411,13 +411,14 @@ public sealed class BuildingPlacementService
                 if (IsDisconnectedAdapterAtPort(entities, entity, issuer, definition,
                         groundPosition, orientation, bounds))
                     continue;
+                // Mines that the player does not know must not betray themselves here.
+                if (Minefield.IsHiddenFrom(entities, entity, issuer)) continue;
                 // Two walls may meet at a corner. Only a wall in the same place is in the way.
-                if (fortification == FortificationKind.Wall && entities.TryGetComponent(entity, out Fortification other) &&
-                    other.Kind == FortificationKind.Wall && entities.TryGetComponent(entity, out WorldTransform wall) &&
+                if (Fortification.IsOnBorder(fortification) && Fortification.IsOnBorder(Fortification.KindOf(entities, entity)) && entities.TryGetComponent(entity, out WorldTransform wall) &&
                     Vector2.Distance(new(wall.Position.X, wall.Position.Z), new(groundPosition.X, groundPosition.Z)) > 1)
                     continue;
-                // Units can stand where a trench is dug.
-                if (fortification == FortificationKind.Trench &&
+                // Units can stand where a trench is dug, and between wire and mines.
+                if (Fortification.IsPassable(fortification) &&
                     entities.TryGetComponent(entity, out SpatialPresence standing) &&
                     standing.Metadata.Mobility == SpatialMobility.Mobile)
                     continue;
@@ -434,7 +435,7 @@ public sealed class BuildingPlacementService
 
         // Reserve one full grid lane around normal newly placed buildings. Existing
         // authored objects keep their original transforms and physical collision.
-        if (playerGrid && !definition.RequiresResourceDeposit && fortification != FortificationKind.Trench &&
+        if (playerGrid && !definition.RequiresResourceDeposit && !Fortification.IsPassable(fortification) &&
             !HasServiceLane(entities, gridEnvelope!.Value, ignoredEntity, fortification != FortificationKind.None))
             return new(false, BuildingPlacementFailureReason.ServiceLaneUnavailable,
                 buildingId, groundPosition, orientation, bounds, EntityId.Invalid)
@@ -537,7 +538,7 @@ public sealed class BuildingPlacementService
                             entities.HasComponent<CompletedBuilding>(neighbor);
             // Segments may touch each other, and nothing needs access to a trench.
             if (entities.TryGetComponent(neighbor, out Fortification segment) &&
-                (isFortification || segment.Kind == FortificationKind.Trench)) continue;
+                (isFortification || Fortification.IsPassable(segment.Kind))) continue;
             if (!building || !_spatialIndex.TryGetEntry(neighbor, out SpatialEntry entry)) continue;
 
             // Legacy buildings may have arbitrary pivots; reserve around their actual
