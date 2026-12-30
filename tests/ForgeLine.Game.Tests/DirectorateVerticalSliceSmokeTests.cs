@@ -216,59 +216,58 @@ public sealed class DirectorateVerticalSliceSmokeTests
             simulation,
             vehicleFactory);
 
-        var mechanization = PlayerTechnologyActionCommand.Start(Player,
-            TechnologyIds.MechanizedSystems, vehicleFactory, source,
-            simulation.CurrentTick, technologies);
-        simulation.SubmitCommand(mechanization, simulation.CurrentTick.Next(),
-            new SimulationCommandSource(Player.Value));
-        simulation.RunTicks(technologies[TechnologyIds.MechanizedSystems].ResearchTicks,
-            TestContext.Current.CancellationToken);
-        Assert.True(mechanization.Accepted);
-        Assert.True(TechnologyStateQueries.IsCapabilityUnlocked(simulation.Entities,
-            Player, TechnologyCapabilityIds.MechanizedSystems));
-
-        FundUnitProductionFacility(
-            simulation,
-            inventories,
-            barracks,
-            units.Definitions.Where(
-                definition =>
-                    definition.RequiredProductionCapability ==
-                    UnitProductionCapability.Infantry));
-        FundUnitProductionFacility(
-            simulation,
-            inventories,
-            vehicleFactory,
-            units.Definitions.Where(
-                definition =>
-                    definition.RequiredProductionCapability !=
-                    UnitProductionCapability.Infantry));
-
-        uint totalProductionTicks = 0;
-        foreach (UnitDefinition definition in units.Definitions)
+        foreach ((TechnologyId technology, TechnologyCapabilityId capability) in new[]
+                 {
+                     (TechnologyIds.MechanizedSystems, TechnologyCapabilityIds.MechanizedSystems),
+                     (TechnologyIds.HeavyArmour, TechnologyCapabilityIds.HeavyArmour)
+                 })
         {
-            EntityId facility =
-                definition.RequiredProductionCapability ==
-                UnitProductionCapability.Infantry
-                    ? barracks
-                    : vehicleFactory;
-
-            simulation.SubmitCommand(
-                new QueueUnitProductionCommand(
-                    Player,
-                    facility,
-                    definition.Id,
-                    simulation.CurrentTick),
-                simulation.CurrentTick.Next(),
+            var start = PlayerTechnologyActionCommand.Start(Player,
+                technology, vehicleFactory, source,
+                simulation.CurrentTick, technologies);
+            simulation.SubmitCommand(start, simulation.CurrentTick.Next(),
                 new SimulationCommandSource(Player.Value));
-
-            totalProductionTicks =
-                checked(totalProductionTicks + definition.ProductionTicks);
+            simulation.RunTicks(technologies[technology].ResearchTicks,
+                TestContext.Current.CancellationToken);
+            Assert.True(start.Accepted);
+            Assert.True(TechnologyStateQueries.IsCapabilityUnlocked(simulation.Entities,
+                Player, capability));
         }
 
-        simulation.RunTicks(
-            checked((ulong)totalProductionTicks + 2UL),
-            TestContext.Current.CancellationToken);
+        // The stock of a facility does not hold the price of every unit at once.
+        foreach (UnitDefinition[] batch in units.Definitions.Chunk(8))
+        {
+            uint productionTicks = 0;
+            foreach (UnitDefinition definition in batch)
+            {
+                EntityId facility =
+                    definition.RequiredProductionCapability ==
+                    UnitProductionCapability.Infantry
+                        ? barracks
+                        : vehicleFactory;
+
+                FundUnitProductionFacility(
+                    simulation,
+                    inventories,
+                    facility,
+                    definition);
+                simulation.SubmitCommand(
+                    new QueueUnitProductionCommand(
+                        Player,
+                        facility,
+                        definition.Id,
+                        simulation.CurrentTick),
+                    simulation.CurrentTick.Next(),
+                    new SimulationCommandSource(Player.Value));
+
+                productionTicks =
+                    checked(productionTicks + definition.ProductionTicks);
+            }
+
+            simulation.RunTicks(
+                checked((ulong)productionTicks + 2UL),
+                TestContext.Current.CancellationToken);
+        }
 
         Assert.Equal(
             22L,
@@ -351,22 +350,19 @@ public sealed class DirectorateVerticalSliceSmokeTests
         SimulationCoordinator simulation,
         InventoryStore inventories,
         EntityId facility,
-        IEnumerable<UnitDefinition> definitions)
+        UnitDefinition definition)
     {
         UnitProductionFacility production =
             simulation.Entities.GetComponent<UnitProductionFacility>(
                 facility);
 
-        foreach (UnitDefinition definition in definitions)
+        foreach (UnitResourceCost cost in definition.Costs)
         {
-            foreach (UnitResourceCost cost in definition.Costs)
-            {
-                Assert.True(
-                    inventories.Add(
-                        production.InputInventory,
-                        cost.ResourceId,
-                        cost.Quantity).Succeeded);
-            }
+            Assert.True(
+                inventories.Add(
+                    production.InputInventory,
+                    cost.ResourceId,
+                    cost.Quantity).Succeeded);
         }
     }
 
