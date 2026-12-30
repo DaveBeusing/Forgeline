@@ -61,7 +61,7 @@ The vertical slice uses three bounded availability tiers.
 | --- | --- | --- |
 | Bootstrap | Command Core, Power Plant, Mine / Extractor, Storage Depot | none produced yet |
 | Industrial Foundation | Smelter, Refinery, Electronics Fabricator, Logistics Hub, Barracks, Vehicle Factory, Ammunition Plant, Supply Depot, Radar | Rifle Squad, Combat Engineer, Scout Vehicle, Patrol Vehicle, Troop Truck, Armoured Carrier, Light Tank, Flak Tank, Cargo Truck, Supply Truck |
-| Mechanized Warfare | all previous structures | Main Battle Tank, Missile Carrier, Mobile Artillery, plus all previous units |
+| Mechanized Warfare | all previous structures | Main Battle Tank, Missile Carrier, Mobile Artillery, Assault Tank, plus all previous units |
 
 Availability is data-driven. Build menus are derived from faction building availability, while unit-production menus combine faction availability with the production capabilities of the selected facility.
 
@@ -104,6 +104,7 @@ Unit-production facilities expose real input inventories and register as logisti
 | Missile Carrier | Vehicle Factory, after Mechanized Systems | 62 Steel, 44 Electronics, 30 Fuel, 80 Ammunition | 140 | [destroys tanks from an ambush](CombatOrdersAndReadiness.md#missile-carrier) and loses an open fight |
 | Infantry Fighting Vehicle | Vehicle Factory, after Mechanized Systems | 154 Steel, 46 Electronics, 90 Fuel, 90 Ammunition | 180 | [carries two squads](CombatOrdersAndReadiness.md#infantry-fighting-vehicle), supports them with an autocannon and has material for one new squad on board |
 | Light Tank | Vehicle Factory, after Industrial Standardization | 124 Steel, 36 Electronics, 64 Fuel, 19 Ammunition | 150 | [fires while it drives and hunts light targets](CombatOrdersAndReadiness.md#light-tank), but loses to tanks from the front |
+| Assault Tank | Vehicle Factory, after Heavy Armour | 546 Steel, 169 Electronics, 281 Fuel, 52 Ammunition | 560 | [opens mines, wire and walls](CombatOrdersAndReadiness.md#assault-tank) behind very strong front armour, slow and hungry |
 | Main Battle Tank | Vehicle Factory | 210 Steel, 65 Electronics, 108 Fuel, 20 Ammunition | 220 | heavily armored direct-fire breakthrough platform |
 | Flak Tank | Vehicle Factory, after Industrial Standardization | 132 Steel, 48 Electronics, 84 Fuel, 80 Ammunition | 170 | [protects columns from the air](CombatOrdersAndReadiness.md#flak-tank), loses to battle tanks |
 | Mobile Artillery | Vehicle Factory | 150 Steel, 55 Electronics, 90 Fuel, 18 Ammunition | 200 | intelligence-dependent indirect fire |
@@ -119,9 +120,9 @@ All units are composed from the existing ECS components and simulation systems.
 
 - Infantry uses the Infantry navigation movement class.
 - Scout, patrol, troop and logistics vehicles, the Armoured Carrier and the Missile Carrier use Wheeled navigation.
-- Main Battle Tank, Light Tank, Infantry Fighting Vehicle, Flak Tank and Mobile Artillery use Tracked navigation.
-- Rifle Squad, Combat Engineer, Machine Gun Team, Scout Vehicle, Patrol Vehicle, Armoured Carrier, Infantry Fighting Vehicle, Flak Tank, Light Tank, and Main Battle Tank use the existing direct-fire weapon pipeline.
-- Main Battle Tank and Light Tank use physical projectile delivery.
+- Main Battle Tank, Light Tank, Infantry Fighting Vehicle, Flak Tank and Mobile Artillery use Tracked navigation. The Assault Tank uses Heavy navigation.
+- Rifle Squad, Combat Engineer, Machine Gun Team, Scout Vehicle, Patrol Vehicle, Armoured Carrier, Infantry Fighting Vehicle, Flak Tank, Light Tank, Assault Tank, and Main Battle Tank use the existing direct-fire weapon pipeline.
+- Main Battle Tank, Light Tank and Assault Tank use physical projectile delivery.
 - Anti-Tank Team and Missile Carrier use [guided missiles](CombatExecution.md#guided-missiles).
 - Mortar Team uses [indirect fire](ArtilleryAndIndirectFire.md#mortar-teams).
 - Mobile Artillery uses the existing fire-mission and ballistic indirect-fire pipeline.

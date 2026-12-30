@@ -51,6 +51,24 @@ public sealed class MoveOrderPreviewTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AHeavyVehicleSeesWhichBridgesAreTooWeakForIt(bool heavy)
+    {
+        TerrainWorld terrain = Terrain(static (_, _) => 0);
+        UnitId kind = heavy ? UnitIds.AssaultTank : UnitIds.MainBattleTank;
+        var unit = new EntityId(1, 1);
+        var preview = new MoveOrderPreview(terrain, [], CellSize) { WeakBridges = [new(new(100, -1, 100), new(140, 5, 140))] };
+        RenderWorld world = World([Instance(unit, kind, new(40, 0, 40))]);
+        preview.Update([unit], world, 1, new Vector3(120, 0, 120), new MoveShape(0), FormationTemplate.Compact);
+        Assert.Equal(heavy, preview.ShowsWeakBridges);
+        Assert.Equal(!heavy, Assert.Single(preview.Slots).Reachable);
+        Assert.Equal(heavy, preview.Hint.Contains("BRIDGE TOO WEAK", StringComparison.Ordinal));
+        preview.Update([unit], world, 1, new Vector3(60, 0, 60), new MoveShape(0), FormationTemplate.Compact);
+        Assert.True(Assert.Single(preview.Slots).Reachable);
+    }
+
+    [Theory]
     [InlineData(60, false)]
     [InlineData(-60, true)]
     [InlineData(-200, true)]

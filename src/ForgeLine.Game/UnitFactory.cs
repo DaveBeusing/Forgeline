@@ -328,6 +328,15 @@ public sealed class UnitFactory
         if (definition.DrivingFire > 0)
             _entities.AddComponent(entity, new DrivingGun(definition.DrivingFire));
 
+        if (definition.SecondWeaponId.IsSpecified)
+            _entities.AddComponent(entity, new SecondGun(definition.SecondWeaponId, EntityId.Invalid, default, 0));
+
+        if (definition.HasMineRoller)
+            _entities.AddComponent(entity, default(MineRoller));
+
+        if (definition.RepairFactor > 1)
+            _entities.AddComponent(entity, new HeavyRepair(definition.RepairFactor));
+
         if (definition.HasRadar)
         {
             _entities.AddComponent(

@@ -633,7 +633,7 @@ internal sealed class ClientApplication
         var plannedOrders = new RtsPlannedOrders();
         var sightPreview = new SightPreview(terrainWorld, prototypeBattlefield.TacticalAreas);
         var movePreview = new MoveOrderPreview(terrainWorld, prototypeBattlefield.StandingObstacles,
-            scenario.RuntimeSettings.Scenario.NavigationCellSizeMeters);
+            scenario.RuntimeSettings.Scenario.NavigationCellSizeMeters) { WeakBridges = prototypeBattlefield.WeakCrossings };
         StrategicTacticalAreaReadModel[] coverAreas = StrategicTacticalAreaReadModel.CaptureCover(terrainWorld, prototypeBattlefield.TacticalAreas);
         var gameSpeedControl = new GameSpeedControl();
         var gameSpeedMonitor = new GameSpeedMonitor();
