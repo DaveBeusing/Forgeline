@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace ForgeLine.Graphics;
 
-public enum AmbientOcclusionQuality { Disabled, Low, High }
+public enum AmbientOcclusionQuality { Disabled, Low, High, Ultra }
 
 /// <summary>Darkens the sky light in corners and under objects. Glow and the interface never change, and direct light only with contact shadows.</summary>
 public readonly record struct GraphicsAmbientOcclusionSettings(AmbientOcclusionQuality Quality)
@@ -11,9 +11,9 @@ public readonly record struct GraphicsAmbientOcclusionSettings(AmbientOcclusionQ
     public bool ContactShadows { get; init; }
     public bool Enabled => Quality != AmbientOcclusionQuality.Disabled;
     /// <summary>Planes through the view direction in which the horizon is searched.</summary>
-    public int Slices => Quality switch { AmbientOcclusionQuality.Low => 2, AmbientOcclusionQuality.High => 3, _ => 0 };
+    public int Slices => Quality switch { AmbientOcclusionQuality.Low => 2, AmbientOcclusionQuality.High => 3, AmbientOcclusionQuality.Ultra => 4, _ => 0 };
     /// <summary>Depth samples to either side of a pixel in every plane.</summary>
-    public int Steps => Quality switch { AmbientOcclusionQuality.Low => 3, AmbientOcclusionQuality.High => 5, _ => 0 };
+    public int Steps => Quality switch { AmbientOcclusionQuality.Low => 3, AmbientOcclusionQuality.High => 5, AmbientOcclusionQuality.Ultra => 8, _ => 0 };
 
     public void Validate()
     {

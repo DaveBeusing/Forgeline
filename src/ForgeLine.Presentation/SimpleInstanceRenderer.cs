@@ -337,7 +337,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             TexturedRuntimeMeshInstances = LastShadowDiagnostics.TexturedRuntimeMeshInstances + LastDiagnostics.TexturedRuntimeMeshInstances,
             FallbackMeshInstances = LastShadowDiagnostics.FallbackMeshInstances + LastDiagnostics.FallbackMeshInstances
         };
-        if (world.CurrentSnapshot?.ChunkDecorations is not null && part != ShadowPart.Moving)
+        if (world.CurrentSnapshot?.ChunkDecorations is not null && part != ShadowPart.Moving && !(NearPlantShadows && frame.Cascade > 0))
             (_decorations ?? throw new InvalidOperationException("Prepare decoration before recording.")).RenderShadow(context, camera, world, frame,
                 Math.Max(0, maximumCasters - WorkMetrics.DrawnParts), Math.Max(0, maximumDraws - LastDiagnostics.DrawCalls), presentationSeconds);
         LastDiagnostics = prior;

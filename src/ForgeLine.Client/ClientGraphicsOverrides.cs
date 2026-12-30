@@ -33,6 +33,7 @@ internal static class ClientGraphicsOverrides
         };
         settings = settings with
         {
+            OverloadRelief = BooleanValue("FORGELINE_OVERLOAD_RELIEF") ?? saved.OverloadRelief,
             HeldFrameRate = FloatValue("FORGELINE_HELD_FRAME_RATE") is { } rate ? (int)rate : saved.HeldFrameRate,
             SmallestResolutionScale = FloatValue("FORGELINE_SMALLEST_RENDER_SCALE") ?? saved.SmallestResolutionScale
         };
