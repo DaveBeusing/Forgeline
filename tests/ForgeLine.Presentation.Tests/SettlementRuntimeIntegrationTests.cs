@@ -7,6 +7,7 @@ using ForgeLine.Graphics;
 using ForgeLine.Jobs;
 using ForgeLine.Platform.Windows;
 using ForgeLine.Presentation.Tests.WorldSelection;
+using ForgeLine.World;
 using Xunit;
 
 namespace ForgeLine.Presentation.Tests;
@@ -22,6 +23,7 @@ public sealed class SettlementRuntimeIntegrationTests
     {
         Assert.Equal(131, SettlementCatalog.Models.Count);
         using var stage = new SelectionStage(DirectionalShadowQuality.Disabled);
+        LoadEveryModel(stage);
         using var resources = new RuntimeWorldAssetResources(stage.Graphics, Assets.Value);
         resources.PrepareRequiredAssets(CancellationToken.None);
         var copies = new Dictionary<IGraphicsBuffer, byte[]>();
@@ -58,7 +60,7 @@ public sealed class SettlementRuntimeIntegrationTests
                 checkedMeshes++;
             }
         }
-        Assert.True(checkedMeshes > 105); Assert.True(shared > 0);
+        Assert.True(checkedMeshes > SettlementCatalog.Models.Count); Assert.True(shared > 0);
         Assert.Equal(0, resources.MaterialDiagnostics.BindingFailureCount);
 
         byte[] Read(IGraphicsBuffer buffer)
@@ -74,12 +76,14 @@ public sealed class SettlementRuntimeIntegrationTests
     public void AllModelsUseTheirProcessorLodsWithParallelAndGpuWorldRows(int helpers)
     {
         using var stage = new SelectionStage(DirectionalShadowQuality.Low);
+        LoadEveryModel(stage);
+        int models = SettlementCatalog.Models.Count, planted = 12 * models;
         using var workers = new WorkerTeam(helpers);
         using var gpu = new SimpleInstanceRenderer(stage.Graphics, Assets.Value, clusterCulling: false, workers: workers)
             { SelectsOnCard = false, WritesFromTables = true };
         using var reference = stage.CreateReference(Assets.Value);
         var world = World(Enumerable.Range(0, 12).SelectMany(copy => SettlementCatalog.Models.Select((model, index) =>
-            Plant((uint)(copy * 105 + index + 1), model, new(index % 15 * 5, 0, index / 15 * 5)))).ToArray());
+            Plant((uint)(copy * models + index + 1), model, new(index % 15 * 5, 0, index / 15 * 5)))).ToArray());
         var camera = new RtsCamera(new() { InitialTarget = new(35, 10, 15), InitialDistance = 100, MaximumDistance = 3000 });
         var materials = new Dictionary<int, int>();
         foreach ((float distance, int level) in new[] { (100f, 0), (350f, 1), (1000f, 2) })
@@ -91,9 +95,9 @@ public sealed class SettlementRuntimeIntegrationTests
                 Assert.Equal((0, 0), CardSelectionTests.Compare(expected[view], actual[view], materials, out _));
             Assert.False(gpu.CardSelects); Assert.Equal(0, stage.LastMainIndirectSubmissionCount);
             // Houses right at their own limit show two forms, and far away the large ones are cards.
-            Assert.InRange(gpu.LastDiagnostics.RuntimeMeshInstances, 1260, 1260 * 1.05);
+            Assert.InRange(gpu.LastDiagnostics.RuntimeMeshInstances, planted, planted * 1.05);
             Assert.Equal(0, gpu.LastDiagnostics.FallbackMeshInstances);
-            Assert.InRange(level == 0 ? gpu.LastDiagnostics.HighLodInstances : level == 1 ? gpu.LastDiagnostics.Lod1Instances : gpu.LastDiagnostics.Lod2Instances, level == 2 ? 300 : 1100, 1260 * 1.05);
+            Assert.InRange(level == 0 ? gpu.LastDiagnostics.HighLodInstances : level == 1 ? gpu.LastDiagnostics.Lod1Instances : gpu.LastDiagnostics.Lod2Instances, planted * (level == 2 ? .23 : .87), planted * 1.05);
         }
     }
 
@@ -126,6 +130,13 @@ public sealed class SettlementRuntimeIntegrationTests
             Assert.True(MemoryMarshal.Cast<byte, uint>(picture).ToArray().Distinct().Count() > 2);
             TerrainCaptureImage.WritePng(Path.Combine(output, $"settlement-variants-lod{level}-warp.png"), graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height, picture);
         }
+    }
+    // The desert loads the houses that all climates share and its own.
+    private static void LoadEveryModel(SelectionStage stage)
+    {
+        BiomeLook desert = BiomeLook.For(BiomeProfiles.ToChoice(BiomeProfiles.Desert));
+        Assert.All(SettlementCatalog.Models, model => Assert.True(desert.Uses(model.AssetId), model.AssetId));
+        stage.Use(desert);
     }
     private static RenderInstance Plant(uint identity, SettlementModel model, Vector3 position) =>
         new(new(identity, 1), new(position, Quaternion.Identity, new Vector3(model.Width, model.Height, model.Depth) / 1000), new(1), RenderMaterialHandle.Default,

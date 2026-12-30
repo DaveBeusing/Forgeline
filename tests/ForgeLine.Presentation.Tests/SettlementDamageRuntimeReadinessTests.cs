@@ -8,6 +8,7 @@ using ForgeLine.Assets;
 using ForgeLine.Game;
 using ForgeLine.Graphics;
 using ForgeLine.Presentation.Tests.WorldSelection;
+using ForgeLine.World;
 using Xunit;
 
 namespace ForgeLine.Presentation.Tests;
@@ -41,6 +42,10 @@ public sealed class SettlementDamageRuntimeReadinessTests
                 .Select(record => record.Id).Order(StringComparer.Ordinal).ToArray());
 
         using var stage = new SelectionStage(DirectionalShadowQuality.Disabled);
+        // The desert loads the houses that all climates share and its own.
+        BiomeLook desert = BiomeLook.For(BiomeProfiles.ToChoice(BiomeProfiles.Desert));
+        Assert.All(expected, value => Assert.True(desert.Uses(value.Derived), value.Derived));
+        stage.Use(desert);
         var copies = new Dictionary<IGraphicsBuffer, byte[]>(ReferenceEqualityComparer.Instance);
         int checkedMeshes = 0;
         long checkedCorners = 0;
@@ -55,7 +60,7 @@ public sealed class SettlementDamageRuntimeReadinessTests
             // Existing complete-catalog roots and strict bindings; the documented startup allowance is separate from residency.
             resources.PrepareRequiredAssets(CancellationToken.None);
             Assert.Equal(AssetResidencyState.Ready, resources.Residency.State);
-            Assert.Equal(catalog.Manifest.Assets.Count(record => record.Type == RuntimeAssetType.Mesh), resources.MaterialDiagnostics.LoadedMeshCount);
+            Assert.Equal(catalog.Manifest.Assets.Count(record => record.Type == RuntimeAssetType.Mesh && desert.Uses(record.Id)), resources.MaterialDiagnostics.LoadedMeshCount);
             Report("all-catalog-required-assets-ready-before-validation-readbacks", resources);
 
             RuntimeMaterialResources material = resources.ResolveMaterial(Material);
@@ -214,7 +219,7 @@ public sealed class SettlementDamageRuntimeReadinessTests
                 }
             }
         }
-        Assert.Equal(23, large);
+        Assert.Equal(26, large);
         return [.. result];
     }
 
