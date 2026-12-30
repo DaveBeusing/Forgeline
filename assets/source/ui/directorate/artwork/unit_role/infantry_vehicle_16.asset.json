@@ -1,0 +1,9 @@
+{
+  "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p16",
+  "type": "texture",
+  "source": "infantry_vehicle_16.png",
+  "textureUsage": "displayImage",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": false,
+  "textureFormat": "rgba8Unorm"
+}

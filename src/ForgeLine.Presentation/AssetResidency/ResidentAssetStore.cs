@@ -32,10 +32,10 @@ internal sealed partial class ResidentAssetStore : IDisposable
     private long _residentMeshBytes;
     private long _residentClipBytes;
     private long _residentSkinBytes;
-    internal const int MaximumLoadedSkins = 8;
+    internal const int MaximumLoadedSkins = 24;
     internal const long MaximumSkinCacheBytes = 32 * 1024 * 1024;
-    internal const int MaximumLoadedClips = 128;
-    internal const long MaximumClipCacheBytes = 16 * 1024 * 1024;
+    internal const int MaximumLoadedClips = 320;
+    internal const long MaximumClipCacheBytes = 32 * 1024 * 1024;
     private bool _disposed;
     private readonly PreparedAssetSet _prepared;
     private long _residentTextureMipBytes;
@@ -430,10 +430,11 @@ internal sealed partial class ResidentAssetStore : IDisposable
         foreach (var vertices in _meshes.Values.Select(static mesh => mesh.VertexBuffer).Concat(_vertexPools.Values).Distinct()) Release(vertices);
         foreach (var material in _materials.Values) if (material.Entry is { } entry) Release(entry);
         foreach (var texture in _textures.Values) Release(texture.Texture);
+        foreach (var plan in _finePlans.Values) Release(plan);
         Release(_missingBaseColor); Release(_blackEmissive); Release(_neutralOrm);
         Release(_flatNormal); Release(_whiteBaseColor);
         _meshes.Clear(); _standIns.Clear(); _vertexPools.Clear(); _materials.Clear(); _textures.Clear(); _clips.Clear(); _skins.Clear();
-        _textureDependents.Clear(); _meanColors.Clear();
+        _textureDependents.Clear(); _meanColors.Clear(); _finePlans.Clear();
         _prepared.Release();
         _residentMeshBytes = _residentTextureMipBytes = _residentClipBytes = _residentSkinBytes = 0;
         _disposed = true;
@@ -487,6 +488,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
                 _missingBaseColor;
         }
 
+        IGraphicsTexture? fine = ResolveFineSurfaces(data.Surfaces, ref hasBindingFailure);
         return new RuntimeMaterialResources(
             materialId,
             baseColor,
@@ -504,8 +506,42 @@ internal sealed partial class ResidentAssetStore : IDisposable
             MeanColor = _meanColors.GetValueOrDefault(baseColor, Vector3.One) * new Vector3(baseColorFactor.X, baseColorFactor.Y, baseColorFactor.Z),
             Foliage = data.Foliage,
             Views = data.Views,
-            TeamColor = data.TeamColor && !hasBindingFailure
+            TeamColor = data.TeamColor && !hasBindingFailure,
+            FineSurfaces = hasBindingFailure ? null : fine
         };
+    }
+
+    // Fine textures are near the camera somewhere in every picture. They stay complete, so their numbers never change.
+    private readonly Dictionary<string, IGraphicsTexture> _finePlans = [];
+
+    /// <summary>A small texture with the number of the fine texture for each cell and one more row for bare metal, see FineSurface.hlsli.</summary>
+    private IGraphicsTexture? ResolveFineSurfaces(IReadOnlyList<FineSurface> surfaces, ref bool hasBindingFailure)
+    {
+        if (surfaces.All(static surface => surface == FineSurface.None)) return null;
+        string key = string.Concat(surfaces.Select(static surface => (char)('0' + (int)surface)));
+        if (_finePlans.TryGetValue(key, out IGraphicsTexture? known)) return known;
+        const int size = FineSurfaces.Largest;
+        int cells = (int)Math.Sqrt(surfaces.Count);
+        var numbers = new Dictionary<FineSurface, int>();
+        foreach (FineSurface surface in surfaces.Append(FineSurface.Metal).Where(static surface => surface != FineSurface.None).Distinct())
+        {
+            IGraphicsTexture texture = ResolveTexture(FineSurfaces.TextureOf(surface), RuntimeTextureUsage.FineSurface, _neutralOrm, ref hasBindingFailure);
+            numbers.Add(surface, texture.TableIndex);
+        }
+        if (hasBindingFailure) return null;
+        var pixels = new byte[size * (size + 1) * 4];
+        for (int i = 0; i < size * (size + 1); i++)
+        {
+            int x = i % size, y = i / size;
+            FineSurface surface = y == size ? FineSurface.Metal : surfaces[y * cells / size * cells + x * cells / size];
+            if (surface == FineSurface.None) continue;
+            (pixels[i * 4], pixels[i * 4 + 1], pixels[i * 4 + 2]) = ((byte)numbers[surface], (byte)(numbers[surface] >> 8), (byte)surface);
+        }
+        IGraphicsTexture plan = _graphics.CreateTexture(new GraphicsTextureData(
+            new GraphicsTextureDescription(size, size + 1, GraphicsTextureFormat.Rgba8Unorm, GraphicsTextureColorSpace.Linear, 1),
+            [new GraphicsTextureMipData(size, size + 1, size * 4, pixels)]));
+        _finePlans.Add(key, plan);
+        return plan;
     }
 
     private RuntimeMaterialResources CreateMissingMaterial(
@@ -629,7 +665,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
         // BC7 top levels retain block-aligned dimensions; tiny/odd chains keep the nearest usable level.
         while (skip > 0 && data.Format == RuntimeTextureFormat.Bc7Unorm &&
             (data.Mips[skip].Width % 4 != 0 || data.Mips[skip].Height % 4 != 0)) skip--;
-        if (_streamer is null) return CreateLevels(data, skip);
+        if (_streamer is null || data.Usage == RuntimeTextureUsage.FineSurface) return CreateLevels(data, skip);
         int level = AssetStreamer.BaseLevel(data, skip);
         IGraphicsTexture texture = CreateLevels(data, level);
         _streamer.Add(id, data, skip, level);

@@ -389,7 +389,7 @@ public sealed partial class VehicleDockingService
         {
             _spatial.QueryAabb(area, _queueNeighbors);
             foreach (EntityId neighbor in _queueNeighbors.Results)
-                if (neighbor != truck && neighbor != building && entities.IsAlive(neighbor) && !Fortification.IsTrench(entities, neighbor) &&
+                if (neighbor != truck && neighbor != building && entities.IsAlive(neighbor) && !Fortification.IsPassable(entities, neighbor) &&
                     (!entities.HasComponent<GroundMovement>(neighbor) || !Operational(entities, neighbor))) return false;
         }
         // Large maps have many roads and a place touches few of them, so the distant ones are left out first.

@@ -43,7 +43,7 @@ internal sealed class NavigationRegionGraph
                 {
                     var next = new NavigationCellCoordinate(cell.X + x, cell.Z + z);
                     if (!grid.Contains(next) || regions[grid.GetIndex(next)] >= 0 || graph.GetSector(next) != sector ||
-                        !grid.IsTraversable(next, capabilities) || !grid.CanCross(cell, next)) continue;
+                        !grid.IsTraversable(next, capabilities) || !grid.CanCross(cell, next, capabilities)) continue;
                     regions[grid.GetIndex(next)] = region;
                     open.Push(next);
                 }
@@ -62,7 +62,7 @@ internal sealed class NavigationRegionGraph
                 if (!grid.Contains(next)) continue;
                 int other = regions[grid.GetIndex(next)];
                 // Two parts of one sector that touch are divided by a wall.
-                if (other < 0 || other == region || sectors[other] == sectors[region] || !grid.CanCross(cell, next) ||
+                if (other < 0 || other == region || sectors[other] == sectors[region] || !grid.CanCross(cell, next, capabilities) ||
                     edges[region].Exists(edge => edge.To == other)) continue;
                 edges[region].Add(new(other, cell, next));
                 edges[other].Add(new(region, next, cell));

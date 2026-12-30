@@ -12,6 +12,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
 {
     private const float DirectionEpsilonSquared = 0.000001f;
     private const float SegmentEpsilon = 0.000001f;
+    private const float MissMeters = 5.0f;
 
     private readonly WeaponCatalog _weapons;
     private readonly InventoryStore _inventories;
@@ -53,6 +54,9 @@ public sealed class CombatExecutionSystem : ISimulationSystem
 
     /// <summary>What stops shots on the way. Null when only units and buildings do.</summary>
     public SolidObstacleSet? Obstacles { get; init; }
+
+    /// <summary>Smoke that breaks the guidance of missiles.</summary>
+    public SmokeScreenSet? Smoke { get; init; }
 
     public void Execute(SimulationContext context)
     {
@@ -101,17 +105,38 @@ public sealed class CombatExecutionSystem : ISimulationSystem
             }
 
             Vector3 start = transform.Position;
+            bool guided = context.Entities.TryGetComponent(projectile, out GuidedMissile missile);
+            if (guided)
+            {
+                missile = MissileGuidance.Steer(context, projectile, missile, start, _lineOfFire, Smoke, ref state);
+                context.Entities.SetComponent(projectile, missile);
+            }
+
             Vector3 end =
                 start + state.Velocity * deltaSeconds;
 
-            bool hits = TryFindProjectileHit(
+            bool lost = guided && missile.Loss != MissileLoss.None;
+            EntityId target = EntityId.Invalid;
+            Vector3 impactPosition = default;
+            bool hits = !lost && TryFindProjectileHit(
                 context.Entities,
                 projectile,
                 state,
                 start,
                 end,
-                out EntityId target,
-                out Vector3 impactPosition);
+                out target,
+                out impactPosition);
+
+            // A lost missile ends in the ground.
+            if (lost && _terrain is not null && _terrain.TrySampleHeight(end.X, end.Z, out float ground) && end.Y <= ground)
+            {
+                end.Y = ground;
+                context.Entities.SetComponent(projectile, transform with { Position = end });
+                context.Entities.SetComponent(projectile, state with { HasImpacted = true });
+                _runtime.RecordImpact(state.Source, EntityId.Invalid, projectile, state.Weapon, end);
+                _runtime.QueueProjectileRemoval(projectile);
+                continue;
+            }
 
             // The weapon damages a house where the shot meets it. An enemy building in front of the shot takes it as before.
             if (TryStop(start, end, out Vector3 wall) &&
@@ -120,6 +145,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 context.Entities.SetComponent(projectile, transform with { Position = wall });
                 context.Entities.SetComponent(projectile, state with { HasImpacted = true });
                 _runtime.RecordImpact(state.Source, EntityId.Invalid, projectile, state.Weapon, wall);
+                if (guided && !lost) MissileGuidance.End(context.Entities, state.Source, projectile, missile.Target, MissileLoss.Obstacle, context.Tick);
                 _runtime.QueueProjectileRemoval(projectile);
                 continue;
             }
@@ -153,6 +179,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                     impactPosition,
                     Vector3.Normalize(state.Velocity),
                     state.Damage);
+                if (guided) MissileGuidance.End(context.Entities, state.Source, projectile, missile.Target, MissileLoss.None, context.Tick);
                 _runtime.QueueProjectileRemoval(projectile);
                 continue;
             }
@@ -188,6 +215,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                  context.Entities.Query<WeaponState, WorldTransform>(
                      QueryIterationOrder.StableByEntityIndex))
         {
+            if (context.Entities.HasComponent<CloseCombat>(entity)) continue;
+
             WeaponState state =
                 context.Entities.GetComponent<WeaponState>(
                     entity);
@@ -271,8 +300,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
             if (context.Entities.TryGetComponent(
                     target,
                     out Targetable targetable) &&
-                !definition.Effectiveness.CanEngage(
-                    targetable.Class))
+                (!GarrisonRules.CanFight(context.Entities, definition.Effectiveness, target, targetable.Class) || !GarrisonRules.CanAim(context.Entities, entity, target)))
             {
                 continue;
             }
@@ -297,7 +325,9 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 definition.RangeMeters *
                 definition.RangeMeters;
 
-            if (distanceSquared > maximumRangeSquared)
+            if (distanceSquared > maximumRangeSquared ||
+                distanceSquared < definition.MinimumRangeMeters * definition.MinimumRangeMeters ||
+                !WeaponSetupSystem.CanFire(context.Entities, entity, sourceTransform.Position, targetTransform.Position))
             {
                 continue;
             }
@@ -329,7 +359,18 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 sourceTransform.Position,
                 definition.AmmunitionPerShot);
 
-            if (definition.DeliveryModel ==
+            bool inFlight = context.Entities.TryGetComponent(target, out AirMovementState air) && air.IsAirborne;
+            Vector3 flight = inFlight
+                ? air.Velocity
+                : Vector3.Zero;
+
+            if (definition.DeliveryModel == WeaponDeliveryModel.Hitscan && inFlight &&
+                definition.AirAccuracy is { } accuracy && !accuracy.Hits(entity, target, context.Tick, delta, flight))
+            {
+                // It passes behind the target, which has moved on.
+                _runtime.RecordImpact(entity, EntityId.Invalid, EntityId.Invalid, definition.Id, MissedPoint(targetTransform.Position, delta, flight));
+            }
+            else if (definition.DeliveryModel ==
                 WeaponDeliveryModel.Hitscan)
             {
                 _runtime.RecordImpact(
@@ -353,7 +394,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
             {
                 Vector3 direction =
                     CreateProjectileDirection(
-                        delta,
+                        delta + flight * FlightSeconds(delta, flight, definition.ProjectileSpeedMetersPerSecond),
                         sourceTransform.Rotation);
 
                 _projectileSpawns.Add(
@@ -371,7 +412,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 AfterShot(
                     state,
                     definition,
-                    context.Tick));
+                    context.Tick,
+                    UnitExperienceRules.FactorsOf(context.Entities, entity).ReloadTime));
         }
     }
 
@@ -392,6 +434,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         }
 
         if (!state.IsReady(context.Tick) ||
+            !WeaponSetupSystem.CanFire(context.Entities, entity, context.Entities.GetComponent<WorldTransform>(entity).Position, area.Center) ||
             context.Entities.TryGetComponent(entity, out SuppressionState suppression) &&
             suppression.Level == SuppressionLevel.Pinned)
         {
@@ -415,7 +458,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         _runtime.RecordImpact(entity, EntityId.Invalid, EntityId.Invalid, definition.Id, impact);
         _runtime.QueueGroundImpact(entity, definition.Id, impact,
             CreateProjectileDirection(impact - transform.Position, transform.Rotation));
-        context.Entities.SetComponent(entity, AfterShot(state, definition, context.Tick));
+        context.Entities.SetComponent(entity, AfterShot(state, definition, context.Tick, UnitExperienceRules.FactorsOf(context.Entities, entity).ReloadTime));
     }
 
     // Units aim at this height, so a shot meets exactly what the line of fire has checked.
@@ -442,18 +485,36 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         }
     }
 
+    private static Vector3 MissedPoint(Vector3 target, Vector3 delta, Vector3 flight)
+    {
+        Vector3 behind = flight.LengthSquared() > 1.0f ? -Vector3.Normalize(flight) : Vector3.UnitY;
+        return target + behind * MissMeters + delta * 0.1f;
+    }
+
+    /// <summary>Seconds until a shot meets a target that keeps its speed, or zero when it never does.</summary>
+    private static float FlightSeconds(Vector3 delta, Vector3 velocity, float speed)
+    {
+        float a = speed * speed - velocity.LengthSquared();
+        if (velocity == Vector3.Zero || a <= 0.0f) return 0.0f;
+        float b = Vector3.Dot(delta, velocity);
+        return (b + MathF.Sqrt(b * b + a * delta.LengthSquared())) / a;
+    }
+
     private static WeaponState AfterShot(
         in WeaponState state,
         WeaponDefinition definition,
-        SimulationTick tick)
+        SimulationTick tick,
+        double reloadTime)
     {
+        // A gun that takes one round at a time reloads between its shots.
+        int interval = definition.MagazineSize == 1 ? UnitExperienceRules.ReloadTicks(definition.FireIntervalTicks, reloadTime) : definition.FireIntervalTicks;
         int remainingMagazineShots =
             state.MagazineShotsRemaining - 1;
         SimulationTick nextFireTick =
             new(
                 checked(
                     tick.Value +
-                    (ulong)definition.FireIntervalTicks));
+                    (ulong)interval));
 
         SimulationTick reloadUntilTick =
             state.ReloadUntilTick;
@@ -468,7 +529,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                     ? new SimulationTick(
                         checked(
                             tick.Value +
-                            (ulong)definition.ReloadTicks))
+                            (ulong)UnitExperienceRules.ReloadTicks(definition.ReloadTicks, reloadTime)))
                     : tick;
         }
 
@@ -516,6 +577,9 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                     spawn.Definition.ProjectileLifetimeTicks,
                     spawn.Definition.ProjectileRadiusMeters,
                     spawn.Definition.Damage));
+
+            if (spawn.Definition.DeliveryModel == WeaponDeliveryModel.GuidedMissile)
+                context.Entities.AddComponent(projectile, new GuidedMissile(spawn.Target, context.Tick, MissileLoss.None, false));
 
             if (context.Entities.HasComponent<BridgeCombat>(spawn.Target))
                 context.Entities.AddComponent(projectile, new BridgeProjectileTarget(spawn.Target));
@@ -746,8 +810,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
             return false;
         }
 
-        // A shell passes over a trench unless the trench itself is the target. Walls stop it.
-        if (Fortification.IsTrench(entities, candidate) &&
+        // A shell passes over a trench or an obstacle unless that is the target itself. Walls stop it.
+        if (Fortification.IsLow(entities, candidate) &&
             (!entities.TryGetComponent(state.Source, out WeaponState gun) || gun.Target != candidate))
             return false;
 
@@ -760,7 +824,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                     state.Weapon);
 
             if (!weapon.Effectiveness.CanEngage(
-                    targetable.Class))
+                    targetable.Class) &&
+                !(Fortification.KindOf(entities, candidate) == FortificationKind.Bunker && GarrisonRules.CanFight(entities, weapon.Effectiveness, candidate, targetable.Class)))
             {
                 return false;
             }

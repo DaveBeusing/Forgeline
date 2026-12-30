@@ -315,7 +315,11 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
             WorldTransform transform =
                 context.Entities.GetComponent<WorldTransform>(entity);
 
-            if (!definition.IsInRange(
+            // A crew that packs up for a new order gives the mission up. One that is pushed aside keeps it.
+            bool leaves = context.Entities.TryGetComponent(entity, out WeaponSetupState setup) && setup.Status == WeaponSetupStatus.Packed &&
+                context.Entities.TryGetComponent(entity, out GroundMovementState movement) && movement.Status == GroundMovementStatus.Moving;
+
+            if (leaves || !definition.IsInRange(
                     transform.Position,
                     state.TargetPosition))
             {
@@ -328,7 +332,8 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
                 continue;
             }
 
-            if (context.Tick < state.AcquisitionCompleteTick)
+            if (context.Tick < state.AcquisitionCompleteTick ||
+                !WeaponSetupSystem.CanFire(context.Entities, entity, transform.Position, state.TargetPosition))
             {
                 if (state.Status != FireMissionStatus.Acquiring)
                 {
@@ -383,7 +388,7 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
                 ApplyDispersion(
                     context.Random,
                     state.TargetPosition,
-                    definition.DispersionRadiusMeters);
+                    ScatterRadius(_intelligence, FactionOf(context.Entities, entity), definition, state.TargetPosition));
 
             if (_terrain.TrySampleHeight(
                     dispersedTarget.X,
@@ -425,7 +430,7 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
                 new(
                     checked(
                         context.Tick.Value +
-                        (ulong)definition.FireIntervalTicks));
+                        (ulong)UnitExperienceRules.ReloadTicks(definition.FireIntervalTicks, UnitExperienceRules.FactorsOf(context.Entities, entity).ReloadTime)));
 
             context.Entities.SetComponent(
                 entity,
@@ -494,6 +499,8 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
                         state.Weapon,
                         state.TargetPosition);
 
+                    if (_weapons.TryGet(state.Weapon, out ArtilleryWeaponDefinition? weapon) && weapon!.Suppression is not null)
+                        _combat.QueueGroundImpact(state.Source, state.Weapon, state.TargetPosition, -Vector3.UnitY);
                     QueueAreaDamage(
                         context,
                         projectile,
@@ -550,6 +557,20 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
         return target;
     }
 
+    /// <summary>How far from the target a round can come down now. Sight of the target reduces it.</summary>
+    public static float ScatterRadius(FactionIntelligenceStore intelligence, FactionId side, ArtilleryWeaponDefinition weapon, Vector3 target)
+    {
+        ArgumentNullException.ThrowIfNull(intelligence);
+        ArgumentNullException.ThrowIfNull(weapon);
+        return side.IsSpecified && weapon.ObservedDispersionRadiusMeters < weapon.DispersionRadiusMeters &&
+            intelligence.GetTerrainState(side, intelligence.WorldToCell(target)) == IntelligenceState.Visible
+            ? weapon.ObservedDispersionRadiusMeters : weapon.DispersionRadiusMeters;
+    }
+
+    private static FactionId FactionOf(EntityRegistry entities, EntityId unit) =>
+        entities.TryGetComponent(unit, out Combatant combatant) && combatant.Faction.IsSpecified ? combatant.Faction
+            : entities.TryGetComponent(unit, out IntelligenceSignature signature) ? signature.Faction : FactionId.None;
+
     private void SpawnProjectile(
         SimulationContext context,
         EntityId source,
@@ -583,20 +604,7 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
                     context.Tick.Value +
                     flightTicks));
 
-        FactionId faction =
-            context.Entities.TryGetComponent(
-                source,
-                out Combatant combatant)
-                ? combatant.Faction
-                : FactionId.None;
-
-        if (!faction.IsSpecified &&
-            context.Entities.TryGetComponent(
-                source,
-                out IntelligenceSignature signature))
-        {
-            faction = signature.Faction;
-        }
+        FactionId faction = FactionOf(context.Entities, source);
 
         if (!faction.IsSpecified)
         {

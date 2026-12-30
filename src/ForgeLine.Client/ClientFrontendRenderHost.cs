@@ -25,6 +25,8 @@ internal sealed class ClientFrontendRenderHost : IDisposable
     private long _publishedSequence;
     private long _presentedSequence;
     private long _presentedDimensions;
+    private object? _measured;
+    private readonly Func<string, bool>? _measures;
     private int _surfaceWidth;
     private int _surfaceHeight;
     private bool _surfaceSuspended;
@@ -39,8 +41,10 @@ internal sealed class ClientFrontendRenderHost : IDisposable
         StartupDiagnostics? startup = null,
         FrontendSurfaceView? initialSurface = null,
         bool asynchronousStartup = false,
-        Func<FramePresentationSettings>? framePresentation = null)
+        Func<FramePresentationSettings>? framePresentation = null,
+        Func<string, bool>? measures = null)
     {
+        _measures = measures;
         _framePresentation = framePresentation;
         _startup = startup ?? StartupDiagnostics.Disabled;
         target.Validate();
@@ -162,6 +166,9 @@ internal sealed class ClientFrontendRenderHost : IDisposable
         return true;
     }
 
+    /// <summary>The graphics card, as soon as it is measured. Null before, and always if nobody asked.</summary>
+    internal MachineMeasurement? Measured => Volatile.Read(ref _measured) as MachineMeasurement?;
+
     internal bool SplashUnavailable => Volatile.Read(ref _splashUnavailable) != 0;
 
     internal void ThrowIfFaulted() =>
@@ -238,6 +245,8 @@ internal sealed class ClientFrontendRenderHost : IDisposable
         using var limiter = new FrameLimiter();
         var feedback = new UiInteractionFeedback();
         using var uiAudio = new WaveOutUiAudio();
+        FrontendSurfaceView? view = null;
+        SpeedTest? speed = null;
         try
         {
             while (Volatile.Read(ref _stopping) == 0)
@@ -245,11 +254,10 @@ internal sealed class ClientFrontendRenderHost : IDisposable
                 _signal.WaitOne(TimeSpan.FromMilliseconds(16));
                 if (_framePresentation?.Invoke() is { } presentation)
                 {
-                    graphics.ConfigurePresentation(presentation.Graphics);
+                    graphics.ConfigurePresentation(ShownDisplay.Preview(presentation, view));
                     limiter.Wait(FrameLimiter.Resolve(presentation.FrameLimit, menu: true, active: true));
                     graphics.WaitForPresentation();
                 }
-                FrontendSurfaceView? view;
                 long sequence;
                 RuntimeAssetCatalog? menuAssets;
                 int requestedWidth, requestedHeight;
@@ -314,13 +322,21 @@ internal sealed class ClientFrontendRenderHost : IDisposable
                         renderer.PrepareBackground(menuAssets, view.Value.BackgroundQuality, graphics.Diagnostics.Device.IsSoftwareAdapter);
                     lock (_gate) _menuImageDiagnostics = renderer.BackgroundDiagnostics;
                 }
+                if (menuPresented && speed is null && Measured is null && _measures?.Invoke(graphics.Diagnostics.Device.AdapterName) == true)
+                {
+                    speed = SpeedTest.TryCreate(graphics);
+                    if (speed is null) Volatile.Write(ref _measured, MachineMeasurement.From(graphics.Diagnostics.Device, null));
+                }
                 TimeSpan uiNow = TimeSpan.FromSeconds((double)Stopwatch.GetTimestamp() / Stopwatch.Frequency);
                 view = feedback.Frontend(view.Value, uiNow, view.Value.FeedbackActive, graphics.Diagnostics.Device.IsSoftwareAdapter);
+                graphics.ShowHdrCalibration(ShownDisplay.Calibration(view, requestedWidth, requestedHeight));
+                ShownDisplay.Publish(graphics.Display);
                 graphics.RenderFrame(
                     view.Value.Kind == FrontendSurfaceKind.StudioSplash
                         ? new GraphicsColor(0, 0, 0, 1) : GraphicsColor.ForgeLineClear,
                     context =>
                     {
+                        speed?.Record(context);
                         context.BeginPass(GraphicsFramePass.Overlay);
                         if (view.Value.Kind == FrontendSurfaceKind.StudioSplash && videoRenderer?.HasFrame == true)
                         {
@@ -335,6 +351,13 @@ internal sealed class ClientFrontendRenderHost : IDisposable
                             renderer.Render(context, FrontendSurfaceView.Loading("PREPARING STUDIO INTRO", false, 0));
                         }
                     });
+                speed?.Submitted();
+                if (speed is { Finished: true })
+                {
+                    Volatile.Write(ref _measured, MachineMeasurement.From(graphics.Diagnostics.Device, speed.Teraflops));
+                    speed.Dispose();
+                    speed = null;
+                }
                 if (feedback.ResetAudio) uiAudio.StopPlayback();
                 uiAudio.Update(feedback.Cue, view.Value.FeedbackSettings, uiNow, view.Value.FeedbackActive);
                 if (ObservePresentation(_startup, _presentedFrames,
@@ -355,6 +378,7 @@ internal sealed class ClientFrontendRenderHost : IDisposable
         finally
         {
             videoRenderer?.Dispose();
+            speed?.Dispose();
         }
         return null;
     }

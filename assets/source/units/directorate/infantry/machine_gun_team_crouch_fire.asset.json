@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.machine_gun_team.crouch_fire",
+  "type": "animation",
+  "source": "../authoring/infantry/machine_gun_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "crouch_fire"
+}

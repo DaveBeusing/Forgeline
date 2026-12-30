@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.field_medic.hit_ahead",
+  "type": "animation",
+  "source": "../authoring/infantry/field_medic.glb",
+  "skeletalAnimation": true,
+  "animationClip": "hit_ahead"
+}

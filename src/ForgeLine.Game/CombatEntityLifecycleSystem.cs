@@ -59,6 +59,7 @@ public sealed class CombatEntityLifecycleSystem : ISimulationSystem
                 continue;
             }
 
+            if (UnitExperienceRules.TryRecord(context.Entities, destruction.Entity, lost: true, out UnitServiceRecord service)) _runtime.RecordLoss(service);
             if (destruction.EmitCombatDestructionEvent)
             {
                 _runtime.RecordDestruction(
@@ -87,7 +88,7 @@ public sealed class CombatEntityLifecycleSystem : ISimulationSystem
             _buildings?.RemoveBeforeEntityDestruction(context, destruction.Entity);
             ReleaseUnitSupply(context, destruction.Entity);
             staticTopologyChanged |= context.Entities.TryGetComponent(
-                destruction.Entity, out SpatialPresence presence) && presence.Metadata.Mobility == SpatialMobility.Static;
+                destruction.Entity, out SpatialPresence presence) && (presence.Metadata.Mobility == SpatialMobility.Static || Fortification.KindOf(context.Entities, destruction.Entity) == FortificationKind.Wire);
             _spatialIndex?.Remove(
                 destruction.Entity);
             context.Entities.DestroyEntity(
@@ -113,6 +114,7 @@ public sealed class CombatEntityLifecycleSystem : ISimulationSystem
             ? transport.CargoInventory : default;
         if (fuel != cargo) _inventories.DestroyInventory(fuel);
         if (ammunition != fuel && ammunition != cargo) _inventories.DestroyInventory(ammunition);
+        if (context.Entities.TryGetComponent(entity, out ReinforcementProvider replacements)) _inventories.DestroyInventory(replacements.InventoryId);
     }
 
     private static void CreateUnitWreckPresentation(
@@ -146,6 +148,8 @@ public sealed class CombatEntityLifecycleSystem : ISimulationSystem
             new UnitWreckPresentationIdentity(
                 unit.UnitId,
                 unit.ContentFaction) { SourceEntity = destroyedEntity });
+        if (FallingWreck.Of(context.Entities, destroyedEntity) is { } falling)
+            context.Entities.AddComponent(wreck, falling);
 
         if (context.Entities.TryGetComponent(
                 destroyedEntity,

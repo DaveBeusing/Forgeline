@@ -1,0 +1,17 @@
+{
+  "id": "unit.directorate.field_medic.lod1",
+  "type": "mesh",
+  "source": "../authoring/infantry/field_medic_lod1.glb",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "skinReference": "skin.directorate.field_medic.lod1",
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": -0.033196,
+      "y": 0.037138,
+      "z": 0.415685
+    }
+  ]
+}

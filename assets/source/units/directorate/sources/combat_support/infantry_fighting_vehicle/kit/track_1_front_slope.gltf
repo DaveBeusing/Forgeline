@@ -1,0 +1,131 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "ForgeLine combat and support unit component exporter"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 1672,
+      "uri": "data:application/octet-stream;base64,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"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 528,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 528,
+      "byteLength": 528,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1056,
+      "byteLength": 352,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1408,
+      "byteLength": 264,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 44,
+      "type": "VEC3",
+      "min": [
+        0.33888888359069824,
+        -0.486488938331604,
+        0.33772411942481995
+      ],
+      "max": [
+        0.4722222089767456,
+        -0.4293161928653717,
+        0.376943439245224
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 44,
+      "type": "VEC3",
+      "min": [
+        -1.0,
+        -0.6629769206047058,
+        -0.9795545935630798
+      ],
+      "max": [
+        1.0,
+        0.6629769206047058,
+        0.9795545935630798
+      ]
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 44,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 66,
+      "type": "SCALAR"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "track_1_front_slope",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "extras": {
+    "coordinates": "Vehicle-local metres; Y above sampled ground, +Z forward; normalized runtime root retains existing movement height offset",
+    "componentHierarchy": [
+      {
+        "name": "track_1_front_slope",
+        "parent": null,
+        "sharedModule": null,
+        "firstIndex": 0,
+        "indexCount": 66
+      }
+    ],
+    "gameScaleMeters": [
+      3.6,
+      2.9,
+      6.8
+    ],
+    "heightOffsetMeters": 1.45
+  }
+}

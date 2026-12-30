@@ -10,8 +10,11 @@ struct Material
     float Metallic;
     float EmissiveStrength;
     float2 UvOffset;
-    float TeamColor;  // 1: the alpha of the base color is the share of the own color, the rest takes the color of the team
+    uint Look;  // highest bit: see TeamShare, the others: number of the texture that names the fine surfaces plus one, or zero
 };
+
+// 1: the alpha of the base color is the share of the own color, the rest takes the color of the team.
+float TeamShare(Material material) { return material.Look >> 31; }
 
 Texture2D Textures[] : register(t0, space1);
 StructuredBuffer<Material> Materials : register(t0, space2);

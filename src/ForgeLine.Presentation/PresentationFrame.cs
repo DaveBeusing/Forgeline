@@ -57,6 +57,10 @@ internal sealed class PresentationFrame
     internal ulong ConveyorRequest;
     internal double AvailableSteel;
     internal SelectedUnitOrderSnapshot? SelectedOrders;
+    internal FireStatusSnapshot? FireStatus;
+    internal TransportSnapshot Transports = TransportSnapshot.Empty;
+    internal CareSnapshot Care = CareSnapshot.Empty;
+    internal RankSnapshot Ranks = RankSnapshot.Empty;
 
     /// <summary>Starts to collect the completed tick. <paramref name="merge"/> keeps the ticks that nobody prepared.</summary>
     internal void Begin(SimulationContext live, bool copy, bool merge)

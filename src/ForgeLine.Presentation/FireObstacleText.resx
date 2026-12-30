@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<data name="TargetGone" xml:space="preserve"><value>TARGET IS GONE</value></data>
+<data name="TargetGoneHint" xml:space="preserve"><value>CHOOSE ANOTHER</value></data>
+<data name="Friendly" xml:space="preserve"><value>OWN SIDE</value></data>
+<data name="FriendlyHint" xml:space="preserve"><value>CHOOSE AN ENEMY</value></data>
+<data name="NotATarget" xml:space="preserve"><value>CANNOT BE ATTACKED</value></data>
+<data name="NotATargetHint" xml:space="preserve"><value>CHOOSE ANOTHER TARGET</value></data>
+<data name="NotIdentified" xml:space="preserve"><value>TARGET NOT IDENTIFIED</value></data>
+<data name="NotIdentifiedHint" xml:space="preserve"><value>SCOUT IT FIRST</value></data>
+<data name="CannotHurt" xml:space="preserve"><value>CANNOT HURT THIS TARGET</value></data>
+<data name="CannotHurtHint" xml:space="preserve"><value>SEND OTHER WEAPONS</value></data>
+<data name="HoldsFire" xml:space="preserve"><value>HOLDS FIRE BY ORDER</value></data>
+<data name="HoldsFireHint" xml:space="preserve"><value>CHANGE THE FIRE RULE</value></data>
+<data name="NoAmmunition" xml:space="preserve"><value>NO AMMUNITION</value></data>
+<data name="NoAmmunitionHint" xml:space="preserve"><value>RESUPPLY</value></data>
+<data name="Pinned" xml:space="preserve"><value>PINNED DOWN</value></data>
+<data name="PinnedHint" xml:space="preserve"><value>STOP THE ENEMY FIRE</value></data>
+<data name="OutOfRange" xml:space="preserve"><value>OUT OF RANGE</value></data>
+<data name="OutOfRangeHint" xml:space="preserve"><value>MOVE {0} M CLOSER</value></data>
+<data name="NoLineOfFire" xml:space="preserve"><value>NO LINE OF FIRE</value></data>
+<data name="NoLineOfFireHint" xml:space="preserve"><value>GO AROUND THE OBSTACLE</value></data>
+<data name="Reloading" xml:space="preserve"><value>RELOADING</value></data>
+<data name="ReloadingHint" xml:space="preserve"><value>WAIT</value></data>
+<data name="NotSetUp" xml:space="preserve"><value>NOT SET UP</value></data>
+<data name="NotSetUpHint" xml:space="preserve"><value>LET IT STAND STILL</value></data>
+<data name="OutsideArc" xml:space="preserve"><value>OUTSIDE ITS ARC</value></data>
+<data name="OutsideArcHint" xml:space="preserve"><value>ORDER IT TO ATTACK</value></data>
+<data name="TooClose" xml:space="preserve"><value>TOO CLOSE</value></data>
+<data name="TooCloseHint" xml:space="preserve"><value>MOVE {0} M AWAY</value></data>
+<data name="MissileLost" xml:space="preserve"><value>MISSILE LOST</value></data>
+<data name="MissileSmoke" xml:space="preserve"><value>SMOKE IN BETWEEN</value></data>
+<data name="MissileObstacle" xml:space="preserve"><value>TARGET OUT OF SIGHT</value></data>
+<data name="MissileShooterPinned" xml:space="preserve"><value>CREW PINNED DOWN</value></data>
+<data name="MissileShooterMoved" xml:space="preserve"><value>CREW MOVED</value></data>
+<data name="MissileTargetGone" xml:space="preserve"><value>TARGET ALREADY DESTROYED</value></data>
+<data name="Closing" xml:space="preserve"><value>IS MOVING CLOSER</value></data>
+<data name="Group" xml:space="preserve"><value>{0} OF {1}: {2}</value></data>
+</root>

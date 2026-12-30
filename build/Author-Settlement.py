@@ -22,7 +22,7 @@ PREFIX = 'mesh.world.settlement.'
 MATERIAL = 'material.world.settlement'
 LARGE = 9           # houses of this size in meters end with a card that shows pictures of them
 SURFACE = dict(baseColorFactor=[1, 1, 1, 1], metallicFactor=1, roughnessFactor=1, baseColorTexture='texture.world.settlement.base',
-               normalTexture='texture.world.settlement.normal', ormTexture='texture.world.settlement.orm', uvScale=[1, 1])
+               normalTexture='texture.world.settlement.normal', ormTexture='texture.world.settlement.orm', uvScale=[1, 1], fineSurfaces=surfaces.fine_rows())
 
 
 def pin_bounds(mesh, lo, hi):
@@ -56,11 +56,32 @@ def ranges(mesh):
     return {name: [sum(counts[:i]), counts[i]] for i, name in enumerate(models.PARTS)}
 
 
+def windows(mesh, lo, hi):
+    """Where soldiers can look out, in centimetres from the middle of the model and from its lower edge.
+
+    Windows of one wall that repeat on several floors share an entry: the way out (x, z), the distance of the wall from the
+    middle, the lower edges of the windows, and their places along the wall."""
+    middle, rows = (lo + hi) / 2, {}
+    for x, z, sill, out_x, out_z in mesh.openings:
+        side = (round(out_x), round(out_z))
+        x, z = x - middle[0], z - middle[2]
+        wall, place = (z * side[1], x) if side[1] else (x * side[0], z)
+        rows.setdefault((side, round(wall * 100), round((sill - lo[1]) * 100)), []).append(round(place * 100))
+    shared = {}
+    for (side, wall, sill), places in rows.items():
+        shared.setdefault((side, wall, tuple(sorted(set(places)))), []).append(sill)
+    entry = dict(walls=[dict(out=side, wall=wall, sills=sorted(sills), places=places) for (side, wall, places), sills in shared.items()])
+    if mesh.flat:
+        x0, z0, x1, z1, y = mesh.flat
+        entry['roof'] = [round(float(v) * 100) for v in (x0 - middle[0], z0 - middle[2], x1 - middle[0], z1 - middle[2], y - lo[1])]
+    return entry
+
+
 def write_textures():
     folder = WORLD / 'textures/settlement'
     surfaces.write(folder)
-    for name, usage, space, size, mips in (('base', 'baseColor', 'srgb', 2048, 5), ('normal', 'normal', 'linear', 1024, 4),
-                                           ('orm', 'orm', 'linear', 512, 3)):
+    for name, usage, space, size, mips in (('base', 'baseColor', 'srgb', 2048, 5), ('normal', 'normal', 'linear', 2048, 5),
+                                           ('orm', 'orm', 'linear', 1024, 4)):
         write_json(folder / f'settlement_{name}.asset.json', dict(
             id=f'texture.world.settlement.{name}', type='texture', source=f'settlement_{name}.png', textureUsage=usage,
             textureColorSpace=space, textureGenerateMipmaps=True, textureMaxDimension=size, textureFormat='bc7Unorm',
@@ -126,7 +147,7 @@ def main():
     arguments = parser.parse_args()
     kit = json.loads((WORLD / 'authoring/settlement.kit.json').read_text(encoding='utf-8'))
     arguments.output.mkdir(parents=True, exist_ok=True)
-    report, views = {}, []
+    report, openings, views = {}, {}, []
     damage_report = {}
     for name in kit['models']:
         recipe = resolve(kit, name)
@@ -141,6 +162,8 @@ def main():
             damage_report[name] = write_damage(name, recipe, meshes, lo, hi, arguments.output / 'damage')
         if arguments.damage_only:
             continue
+        if meshes[0].openings:
+            openings[name] = windows(meshes[0], lo, hi)
         triangles = []
         for level, mesh in enumerate(meshes):
             sort_parts(mesh)
@@ -176,6 +199,8 @@ def main():
                dict(version=1, material=MATERIAL, models=damage_report, originalMeshesSha256=original_hashes))
     if not arguments.damage_only:
         write_json(arguments.output / 'exports.json', report)
+        lines = ',\n'.join(f'"{name}":{json.dumps(entry, separators=(",", ":"))}' for name, entry in openings.items())
+        (arguments.output / 'windows.json').write_text('{\n' + lines + '\n}\n', encoding='utf-8', newline='\n')
     if not arguments.models_only and not arguments.damage_only:
         write_textures()
         write_views(WORLD, 'settlement', 48, 5, views, [(MATERIAL, f'{MATERIAL}.views', SURFACE)], 'texture.world.settlement.', lambda stem: f'{PREFIX}{stem}_lod3')

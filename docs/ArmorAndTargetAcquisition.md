@@ -306,8 +306,9 @@ Later systems may add:
 - module and crew damage;
 - suppression;
 - advanced cover;
-- artillery workflow;
-- veterancy.
+- artillery workflow.
+
+[Experience and ranks](CombatOrdersAndReadiness.md#experience-and-ranks) shorten the reload time and extend sight. They never change damage or armor.
 
 Those systems must extend these armor, targeting, weapon, Health, and lifecycle contracts rather than replace them with parallel combat state.
 

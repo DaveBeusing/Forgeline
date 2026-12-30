@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<data name="Inside" xml:space="preserve"><value>TRUPPS {0}/{1}</value></data>
+<data name="Expected" xml:space="preserve"><value>TRUPPS {0}/{1}, {2} UNTERWEGS</value></data>
+<data name="Board" xml:space="preserve"><value>EINSTEIGEN {0}/{1}</value></data>
+<data name="Full" xml:space="preserve"><value>VOLL {0}/{1}</value></data>
+</root>

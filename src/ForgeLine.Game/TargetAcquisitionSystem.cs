@@ -114,9 +114,11 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
                  context.Entities.Query<WeaponState, WorldTransform>(
                      QueryIterationOrder.StableByEntityIndex))
         {
+            // Whoever fights inside a building has no eyes for anything else.
             if (!context.Entities.TryGetComponent(
                     source,
-                    out Combatant sourceCombatant))
+                    out Combatant sourceCombatant) ||
+                context.Entities.HasComponent<CloseCombat>(source))
             {
                 continue;
             }
@@ -423,6 +425,7 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
         // Nor may a wall draw the fire away from the units behind it.
         if (requireTargetable && context.Entities.TryGetComponent(candidate, out Fortification fortification) &&
             fortification.IsTargetedOnlyByOrder) return false;
+        if (!GarrisonRules.CanAim(context.Entities, source, candidate)) return false;
 
         bool hasTargetClass =
             context.Entities.TryGetComponent(
@@ -442,8 +445,7 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
         }
 
         if (hasTargetClass &&
-            !weapon.Effectiveness.CanEngage(
-                targetable.Class))
+            !GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, candidate, targetable.Class))
         {
             Reject(
                 source,
@@ -500,6 +502,18 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
                 candidatePosition,
                 TargetRejectionReason.OutOfRange,
                 recordRejection);
+            return false;
+        }
+
+        if (distanceSquared < weapon.MinimumRangeMeters * weapon.MinimumRangeMeters)
+        {
+            Reject(source, candidate, candidatePosition, TargetRejectionReason.TooClose, recordRejection);
+            return false;
+        }
+
+        if (!WeaponSetupSystem.Covers(context.Entities, source, sourceTransform.Position, candidatePosition))
+        {
+            Reject(source, candidate, candidatePosition, TargetRejectionReason.OutsideArc, recordRejection);
             return false;
         }
 

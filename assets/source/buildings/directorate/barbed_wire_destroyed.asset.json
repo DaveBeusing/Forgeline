@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.barbed_wire.destroyed",
+  "type": "mesh",
+  "source": "sources/fortifications/barbed_wire_destroyed.gltf",
+  "materialReferences": [
+    "material.directorate.building.destroyed"
+  ]
+}

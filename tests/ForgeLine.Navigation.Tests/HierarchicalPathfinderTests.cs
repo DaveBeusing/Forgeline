@@ -152,6 +152,27 @@ public sealed class HierarchicalPathfinderTests
 
 
     [Fact]
+    public void ThePathsOfPreparedSearchesDoNotDependOnWhichWorkerIsFirst()
+    {
+        var world = NavigationWorld.Build(CreateFlatWorld(),
+            gridSettings: new NavigationGridSettings { CellSizeMeters = 4 },
+            sectorSettings: new NavigationSectorSettings { SectorSizeCells = 4 });
+        var pathfinder = new HierarchicalPathfinder(world);
+        var capabilities = NavigationCapabilities.For(NavigationMovementClass.Infantry);
+        NavigationPathPreparation first = pathfinder.Prepare(new(4, 0, 4), new(60, 0, 60), capabilities);
+        NavigationPathPreparation second = pathfinder.Prepare(new(6, 0, 6), new(58, 0, 58), capabilities);
+
+        NavigationSearchResult late = pathfinder.FindPath(second);
+        NavigationSearchResult early = pathfinder.FindPath(first);
+
+        Assert.False(early.Path!.Diagnostics.HighLevelCacheHit);
+        Assert.True(late.Path!.Diagnostics.HighLevelCacheHit);
+        Assert.Equal(1, pathfinder.HighLevelCacheEntryCount);
+        Assert.Equal(NavigationFailureReason.StartOutsideWorld,
+            pathfinder.FindPath(pathfinder.Prepare(new(-900, 0, 4), new(60, 0, 60), capabilities)).FailureReason);
+    }
+
+    [Fact]
     public void ConcurrentRequestsShareOneHighLevelCacheEntry()
     {
         NavigationWorld world = NavigationWorld.Build(

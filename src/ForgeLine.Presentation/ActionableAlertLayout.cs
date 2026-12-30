@@ -136,7 +136,7 @@ public static class ActionableAlertLayout
             // Important freight-capacity warnings precede low power, while
             // command feedback retains its established higher-priority slot.
             var kind = feedback ? default : AlertLifecycleTracker.Kind(
-                slot switch { 0 => 0, 1 => 6, 2 => 1, 3 => 2, 5 => 8, 6 => 3, 7 => 5, 8 => 4, _ => 7 });
+                slot switch { 0 => 0, 1 => 6, 2 => 1, 3 => 2, 5 => 9, 6 => 8, 7 => 3, 8 => 5, 9 => 4, _ => 7 });
             if (feedback ? !ResourcePowerHudModel.IsCommandFeedbackVisible(experience) : (experience.Alerts & kind) == 0) continue;
             if (ordinal++ == index) return new(kind, feedback);
         }

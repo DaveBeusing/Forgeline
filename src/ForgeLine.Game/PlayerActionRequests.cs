@@ -45,7 +45,17 @@ public enum PlayerActionRequestKind : byte
     SubmitSuppressArea = 35,
     UseCover = 36,
     StayInPlace = 37,
-    LaunchSmoke = 38
+    LaunchSmoke = 38,
+    AdvanceBalanced = 39,
+    AdvanceFast = 40,
+    AdvanceCareful = 41,
+    SmokeWhenAimedAt = 42,
+    SmokeOnOrder = 43,
+    BoardVehicles = 44,
+    BeginUnloadTargeting = 45,
+    SubmitUnload = 46,
+    /// <summary>Damaged squads go to the nearest place that sends new soldiers.</summary>
+    ReinforceSquads = 47
 }
 
 public readonly record struct PlayerActionRequest(
@@ -369,8 +379,33 @@ public readonly record struct PlayerActionRequest(
     public static PlayerActionRequest LaunchSmoke(IReadOnlyList<EntityId> entities) =>
         CreateTactical(PlayerActionRequestKind.LaunchSmoke, entities);
 
+    /// <summary>The selected squads get into the selected vehicles, or into the ones nearby.</summary>
+    public static PlayerActionRequest ReinforceSquads(IReadOnlyList<EntityId> entities) =>
+        CreateTactical(PlayerActionRequestKind.ReinforceSquads, entities);
+
+    public static PlayerActionRequest BoardVehicles(IReadOnlyList<EntityId> entities) =>
+        CreateTactical(PlayerActionRequestKind.BoardVehicles, entities);
+
+    public static PlayerActionRequest BeginUnloadTargeting(IReadOnlyList<EntityId> entities, bool underSmoke) =>
+        CreateTactical(PlayerActionRequestKind.BeginUnloadTargeting, entities) with { Smoke = underSmoke };
+
+    /// <summary>The vehicles drive to the place and let everybody out there.</summary>
+    public static PlayerActionRequest Unload(IReadOnlyList<EntityId> entities, Vector3 place, FormationTemplate formation, bool underSmoke) =>
+        CreateTactical(PlayerActionRequestKind.SubmitUnload, entities, tacticalWorldTarget: place, tacticalFormation: formation) with { Smoke = underSmoke };
+
     public static PlayerActionRequest SetCoverUse(IReadOnlyList<EntityId> entities, bool useCover) =>
         CreateTactical(useCover ? PlayerActionRequestKind.UseCover : PlayerActionRequestKind.StayInPlace, entities);
+
+    public static PlayerActionRequest SetAutomaticSmoke(IReadOnlyList<EntityId> entities, bool automatic) =>
+        CreateTactical(automatic ? PlayerActionRequestKind.SmokeWhenAimedAt : PlayerActionRequestKind.SmokeOnOrder, entities);
+
+    public static PlayerActionRequest SetAdvance(IReadOnlyList<EntityId> entities, AdvanceBehaviour behaviour) =>
+        CreateTactical(behaviour switch
+        {
+            AdvanceBehaviour.Fast => PlayerActionRequestKind.AdvanceFast,
+            AdvanceBehaviour.Careful => PlayerActionRequestKind.AdvanceCareful,
+            _ => PlayerActionRequestKind.AdvanceBalanced
+        }, entities);
 
     public static PlayerActionRequest BeginSuppressAreaTargeting(
         IReadOnlyList<EntityId> entities) =>

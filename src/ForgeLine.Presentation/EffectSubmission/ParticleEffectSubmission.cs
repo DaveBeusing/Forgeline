@@ -443,10 +443,11 @@ internal sealed class ParticleEffectSubmission
         };
         if (ParticleEffectDefinitions.HasRibbon(key.Kind))
         {
+            Vector4 color = VfxPresentationCatalog.Get(key.Kind).FallbackTint;
             Vector3 segment = Vector3.Transform(Vector3.UnitZ, instance.Transform.Rotation) * instance.Transform.Scale.Z;
             batch.Origin = instance.Transform.Position - segment * .5f;
             batch.Turn = new(segment, 0);
-            batch.Tint = new(_cloudLight * new Vector3(.35f, .34f, .32f), .45f);
+            batch.Tint = new(_cloudLight * new Vector3(color.X, color.Y, color.Z), color.W);
             batch.Kind = (float)ParticleVisualKind.Ribbon;
             batch.Options = (uint)ParticleLaunch.Segment;
             return batch;

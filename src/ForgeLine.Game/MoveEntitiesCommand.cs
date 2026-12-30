@@ -90,11 +90,32 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         var individualTargets = new List<EntityId>();
         var flyingTargets = new List<EntityId>();
 
+        // Whoever finds no place, and vehicles that nobody needs, keep their orders.
+        HashSet<EntityId>? selfGuided = Shape is { Transport: TransportOrder.Board } board
+            ? TransportRules.Board(context, Issuer, _targets, board.Vehicle, SubmittedAtTick)
+            : Shape is { Reinforce: true } ? FieldMedicineRules.Reinforce(context, Issuer, _targets, SubmittedAtTick)
+            : Shape is { Clear: { } obstacle } ? ObstacleClearing.Order(context, Issuer, _targets, obstacle, SubmittedAtTick)
+            : Shape is { Work: { } place } ? FieldWork.Order(context, Issuer, _targets, place, Shape is { Camouflage: true }, SubmittedAtTick) : null;
         for (int index = 0; index < _targets.Length; index++)
         {
             EntityId entity = _targets[index];
+            if (selfGuided is not null)
+            {
+                if (!selfGuided.Contains(entity)) { rejected++; continue; }
+                TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, entity);
+                ClearCombatIntent(context, entity);
+                VehicleDockingService.Cancel(context.Entities, entity);
+                MoveShapeState.Clear(context, entity);
+                TacticalCommandUtilities.RemoveIfPresent<GarrisonOrder>(context, entity);
+                if (Shape is not { Transport: TransportOrder.Board }) TacticalCommandUtilities.RemoveIfPresent<BoardOrder>(context, entity);
+                if (Shape is not { Reinforce: true }) TacticalCommandUtilities.RemoveIfPresent<ReinforceOrder>(context, entity);
+                if (Shape is not { Clear: not null }) TacticalCommandUtilities.RemoveIfPresent<ClearObstacleOrder>(context, entity);
+                if (Shape is not { Work: not null }) TacticalCommandUtilities.RemoveIfPresent<FieldWorkOrder>(context, entity);
+                accepted++;
+                continue;
+            }
 
-            if (!context.Entities.TryGetComponent(
+            if (context.Entities.HasComponent<Passenger>(entity) || !context.Entities.TryGetComponent(
                     entity,
                     out ControllableEntity controllable) ||
                 !controllable.IsControllable ||
@@ -119,8 +140,22 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
 
             ClearFormationMembership(context, entity);
             MoveShapeState.Clear(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<GarrisonOrder>(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<BoardOrder>(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<ReinforceOrder>(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<ClearObstacleOrder>(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<FieldWorkOrder>(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<UnloadOrder>(context, entity);
+            if (Shape is { Transport: TransportOrder.Unload or TransportOrder.UnloadUnderSmoke } unload && context.Entities.HasComponent<TroopCarrier>(entity))
+                context.Entities.AddComponent(entity, new UnloadOrder(unload.Transport == TransportOrder.UnloadUnderSmoke, WorldTarget));
 
-            if (IsMovementCapable(context, entity))
+            if (Shape?.Enter is { } building && GarrisonRules.CanEnter(context.Entities, entity))
+            {
+                // GarrisonSystem knows the door and sends the squad there in this tick.
+                TacticalCommandUtilities.ClearMovementIntent(context, entity);
+                context.Entities.AddComponent(entity, new GarrisonOrder(building, Issuer, SubmittedAtTick, default, default) { Assault = Shape is { Assault: true } });
+            }
+            else if (IsMovementCapable(context, entity))
             {
                 if (formationTargetSet.Add(entity))
                 {
@@ -148,7 +183,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         if (formationTargets.Count >= 2)
         {
             CreatedMovementGroup =
-                CreateMovementGroup(context, formationTargets, destination);
+                CreateMovementGroup(context, formationTargets, destination, Issuer, Formation, SubmittedAtTick);
             if (facing is { } heading)
             {
                 float width = Shape!.Value.WidthMeters;
@@ -259,19 +294,22 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         }
     }
 
-    private EntityId CreateMovementGroup(
+    internal static EntityId CreateMovementGroup(
         SimulationContext context,
         List<EntityId> formationTargets,
-        Vector3 destination)
+        Vector3 destination,
+        PlayerId issuer,
+        FormationTemplate formation,
+        SimulationTick submittedAt)
     {
         EntityId group = context.Entities.CreateEntity();
         context.Entities.AddComponent(
             group,
             new MovementGroupOrder(
-                Issuer,
+                issuer,
                 destination,
-                Formation,
-                SubmittedAtTick,
+                formation,
+                submittedAt,
                 context.Tick));
         context.Entities.AddComponent(
             group,

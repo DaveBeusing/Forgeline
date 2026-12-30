@@ -349,6 +349,7 @@ Supported production usages are:
 - `Emissive`: explicit sRGB or linear color space.
 - `TerrainControl`: linear RGBA terrain/splat weights.
 - `GenericData`: linear arbitrary data.
+- `FineSurface`: linear slope, tone and roughness of a material from near, see [fine surfaces](adr/FineSurfaces.md).
 
 Base Color is required to use sRGB. Normal, ORM, Terrain Control, and Generic Data are required to use linear color space. Invalid combinations fail during compilation.
 

@@ -1,5 +1,7 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
+using ForgeLine.Ecs;
 using ForgeLine.Game;
 using ForgeLine.Input;
 using ForgeLine.Intelligence;
@@ -201,6 +203,46 @@ public sealed class SightPreviewTests
 
         // No unit is lower than the assumed target, so clear ground is clear for each of them.
         Assert.All(scenario.Services.UnitDefinitions.Definitions, unit => Assert.True(unit.Movement.HeightOffset >= SightPreview.TargetHeightMeters));
+    }
+
+    [Fact]
+    public void ASelectedSquadShowsThePlacesBesideCoverAndTheirOpenSide()
+    {
+        var player = new PlayerId(1);
+        using MatchRuntime scenario = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, seed: 9821) with
+        { Participants = CentralDivideScenario.CreateDefaultParticipants(westComputerControlled: false, eastComputerControlled: false) }, TestContext.Current.CancellationToken);
+        EntityRegistry entities = scenario.Simulation.Entities;
+        bool Walks(EntityId unit) => entities.TryGetComponent(unit, out Targetable target) && target.Class == TargetClass.Infantry;
+        EntityId squad = scenario.GetBase(player).StartingUnits.First(Walks), vehicle = scenario.GetBase(player).StartingUnits.First(unit =>
+            !Walks(unit) && entities.HasComponent<VisualSensorState>(unit));
+        Vector3 place = entities.GetComponent<WorldTransform>(squad).Position;
+        var interaction = new PresentationInteractionState();
+        var buffer = new PresentationSnapshotBuffer();
+        scenario.Simulation.RegisterTickObserver(new PresentationExtractor(buffer, new PresentationExtractionContext(scenario, player, interaction,
+            new PlayerCommandGateway(scenario.Simulation, scenario.Services.BuildingCommands, scenario.BattlefieldRuntime.MatchStateEntity))));
+        CoverSpot wall = new(place, Vector2.UnitX, CoverKind.Wall, 2), hedge = wall with { Kind = CoverKind.Hedge },
+            crater = new(place, Vector2.Zero, CoverKind.Crater, 1);
+        scenario.Services.Cover.SetSpots((9, 0), [wall, hedge, crater, wall with { Position = place + Vector3.UnitX * 60 }]);
+
+        interaction.SetSelection([vehicle]);
+        scenario.Simulation.AdvanceOneTick();
+        Assert.True(buffer.TryReadLatest(out PresentationSnapshot current));
+        Assert.Empty(current.SelectedSight!.CoverSpots);
+        interaction.SetSelection([vehicle, squad]);
+        scenario.Simulation.AdvanceOneTick();
+        Assert.True(buffer.TryReadLatest(out current));
+        Assert.InRange(current.SelectedSight!.CoverSpots.Count, 3, SelectedSightSnapshot.MaximumCoverSpots);
+        Assert.Contains(wall, current.SelectedSight.CoverSpots);
+        Assert.All(current.SelectedSight.CoverSpots, spot => Assert.InRange(Vector3.Distance(spot.Position, place), 0, SelectedSightSnapshot.CoverRadiusMeters + 5));
+
+        int Lines(CoverSpot spot)
+        {
+            var draw = new DebugDraw { Enabled = true };
+            RtsStrategicOverlayVisualization.DrawCoverSpots(draw, [spot]);
+            Assert.All(draw.Lines.ToArray(), line => Assert.True(spot.ProtectsAllAround || line.Start.X >= place.X - .01f && line.End.X >= place.X - .01f));
+            return draw.Lines.Length;
+        }
+        Assert.Equal((4, 3, 6), (Lines(wall), Lines(hedge), Lines(crater)));
     }
 
     [Fact]
