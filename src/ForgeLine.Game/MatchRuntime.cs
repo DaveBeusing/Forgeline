@@ -717,7 +717,7 @@ public sealed class MatchRuntime : IDisposable
             System.Numerics.Vector3 home = battlefield.Starts[defender.StartIndex].CommandCorePosition;
             holdTheLine = new HoldTheLineSystem(battlefieldRuntime.MatchStateEntity, initialization.GetBase(defender.Player).CommandCore,
                 defender.Player, attacker.Player, town, settings.AttackDifficulty, unitFactory, unitDefinitions, pathfinder, terrain.WorldBounds, home, runtimeSettings.Seed);
-            HoldTheLineSetup.PlaceGarrison(unitFactory, unitDefinitions, navigation.World.Grid, defender.Player, town, home);
+            HoldTheLineSetup.PlaceGarrison(unitFactory, unitDefinitions, pathfinder, defender.Player, town, home);
             opponents.HoldTheLine = holdTheLine;
         }
 

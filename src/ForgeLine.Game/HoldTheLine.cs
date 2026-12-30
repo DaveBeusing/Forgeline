@@ -37,20 +37,20 @@ public static class HoldTheLineRules
     public const int Attacks = 10;
     /// <summary>Everything the town has when the match starts.</summary>
     public static IReadOnlyList<(UnitId Unit, int Count)> Garrison { get; } =
-        [(UnitIds.RifleSquad, 4), (UnitIds.MachineGunTeam, 2), (UnitIds.AntiTankTeam, 1), (UnitIds.CombatEngineer, 1), (UnitIds.SupplyTruck, 1)];
+        [(UnitIds.RifleSquad, 6), (UnitIds.MachineGunTeam, 2), (UnitIds.AntiTankTeam, 2), (UnitIds.CombatEngineer, 1), (UnitIds.SupplyTruck, 1), (UnitIds.MainBattleTank, 2)];
 
     public static ReadOnlyCollection<HoldTheLineWave> Waves { get; } = Array.AsReadOnly<HoldTheLineWave>(
     [
-        new(UnitRank.None, [(UnitIds.RifleSquad, 4)]),
-        new(UnitRank.None, [(UnitIds.RifleSquad, 6), (UnitIds.ScoutVehicle, 1)]),
-        new(UnitRank.None, [(UnitIds.RifleSquad, 6), (UnitIds.MachineGunTeam, 2), (UnitIds.ScoutVehicle, 1)]),
-        new(UnitRank.Seasoned, [(UnitIds.RifleSquad, 8), (UnitIds.MainBattleTank, 1), (UnitIds.AntiTankTeam, 1)]),
-        new(UnitRank.Seasoned, [(UnitIds.RifleSquad, 8), (UnitIds.MainBattleTank, 2), (UnitIds.MortarTeam, 1)]),
-        new(UnitRank.Seasoned, [(UnitIds.RifleSquad, 8), (UnitIds.MainBattleTank, 2), (UnitIds.MachineGunTeam, 2), (UnitIds.InfantryFightingVehicle, 2)]),
-        new(UnitRank.Veteran, [(UnitIds.RifleSquad, 10), (UnitIds.MainBattleTank, 3), (UnitIds.AntiTankTeam, 2), (UnitIds.MortarTeam, 1)]),
-        new(UnitRank.Veteran, [(UnitIds.RifleSquad, 10), (UnitIds.MainBattleTank, 3), (UnitIds.InfantryFightingVehicle, 2), (UnitIds.MobileArtillery, 1)]),
-        new(UnitRank.Veteran, [(UnitIds.RifleSquad, 12), (UnitIds.MainBattleTank, 4), (UnitIds.MachineGunTeam, 2), (UnitIds.MortarTeam, 2)]),
-        new(UnitRank.Elite, [(UnitIds.RifleSquad, 14), (UnitIds.MainBattleTank, 6), (UnitIds.InfantryFightingVehicle, 2), (UnitIds.AntiTankTeam, 2), (UnitIds.MobileArtillery, 2)])
+        new(UnitRank.None, [(UnitIds.RifleSquad, 2)]),
+        new(UnitRank.None, [(UnitIds.RifleSquad, 3), (UnitIds.ScoutVehicle, 1)]),
+        new(UnitRank.None, [(UnitIds.RifleSquad, 3), (UnitIds.MachineGunTeam, 1), (UnitIds.ScoutVehicle, 1)]),
+        new(UnitRank.Seasoned, [(UnitIds.RifleSquad, 4), (UnitIds.MainBattleTank, 1), (UnitIds.AntiTankTeam, 1)]),
+        new(UnitRank.Seasoned, [(UnitIds.RifleSquad, 4), (UnitIds.MainBattleTank, 1), (UnitIds.MortarTeam, 1)]),
+        new(UnitRank.Seasoned, [(UnitIds.RifleSquad, 4), (UnitIds.MainBattleTank, 1), (UnitIds.MachineGunTeam, 1), (UnitIds.InfantryFightingVehicle, 1)]),
+        new(UnitRank.Veteran, [(UnitIds.RifleSquad, 6), (UnitIds.MainBattleTank, 2), (UnitIds.AntiTankTeam, 1), (UnitIds.MortarTeam, 1)]),
+        new(UnitRank.Veteran, [(UnitIds.RifleSquad, 6), (UnitIds.MainBattleTank, 2), (UnitIds.InfantryFightingVehicle, 1), (UnitIds.MobileArtillery, 1)]),
+        new(UnitRank.Veteran, [(UnitIds.RifleSquad, 7), (UnitIds.MainBattleTank, 2), (UnitIds.MachineGunTeam, 1), (UnitIds.MortarTeam, 1)]),
+        new(UnitRank.Elite, [(UnitIds.RifleSquad, 8), (UnitIds.MainBattleTank, 3), (UnitIds.InfantryFightingVehicle, 1), (UnitIds.AntiTankTeam, 1), (UnitIds.MobileArtillery, 1)])
     ]);
 
     public static ReadOnlyCollection<OpponentDifficultyId> Difficulties { get; } =
@@ -58,9 +58,9 @@ public static class HoldTheLineRules
 
     public static HoldTheLineDifficulty Get(OpponentDifficultyId id) => id switch
     {
-        OpponentDifficultyId.Easy => new(id, .6, 120, 420),
+        OpponentDifficultyId.Easy => new(id, .7, 120, 420),
         OpponentDifficultyId.Standard => new(id, 1, 90, 360),
-        OpponentDifficultyId.Hard => new(id, 1.4, 60, 300),
+        OpponentDifficultyId.Hard => new(id, 1.5, 60, 300),
         _ => throw new ArgumentOutOfRangeException(nameof(id))
     };
 

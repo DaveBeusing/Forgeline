@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-`Hold the Line` is a match type next to `Annihilation` and [Front Line](FrontLineMatches.md). The player has a base and a town with a garrison. After six minutes of preparation ten attacks follow, each one at least as strong as the one before. The enemy has no base.
+`Hold the Line` is a match type next to `Annihilation` and [Front Line](FrontLineMatches.md). The player has a base and a town with a garrison: six Rifle Squads, two Machine Gun Teams, two Anti-Tank Teams, two Main Battle Tanks, a Combat Engineer and a Supply Truck, all with full tanks and full ammunition. After six minutes of preparation ten attacks follow, each one at least as strong as the one before. The enemy has no base.
 
 ## Choose it
 
@@ -16,22 +16,22 @@ The town is the nearest one to the own Command Core. A map without a town uses t
 
 | Attack | Units on Standard | Experience |
 |---:|---|---|
-| 1 | 4 Rifle Squads | None |
-| 2 | 6 Rifle Squads, 1 Scout Vehicle | None |
-| 3 | 6 Rifle Squads, 2 Machine Gun Teams, 1 Scout Vehicle | None |
-| 4 | 8 Rifle Squads, 1 Main Battle Tank, 1 Anti-Tank Team | Seasoned |
-| 5 | 8 Rifle Squads, 2 Main Battle Tanks, 1 Mortar Team | Seasoned |
-| 6 | 8 Rifle Squads, 2 Main Battle Tanks, 2 Machine Gun Teams, 2 Infantry Fighting Vehicles | Seasoned |
-| 7 | 10 Rifle Squads, 3 Main Battle Tanks, 2 Anti-Tank Teams, 1 Mortar Team | Veteran |
-| 8 | 10 Rifle Squads, 3 Main Battle Tanks, 2 Infantry Fighting Vehicles, 1 Mobile Artillery | Veteran |
-| 9 | 12 Rifle Squads, 4 Main Battle Tanks, 2 Machine Gun Teams, 2 Mortar Teams | Veteran |
-| 10 | 14 Rifle Squads, 6 Main Battle Tanks, 2 Infantry Fighting Vehicles, 2 Anti-Tank Teams, 2 Mobile Artillery | Elite |
+| 1 | 2 Rifle Squads | None |
+| 2 | 3 Rifle Squads, 1 Scout Vehicle | None |
+| 3 | 3 Rifle Squads, 1 Machine Gun Team, 1 Scout Vehicle | None |
+| 4 | 4 Rifle Squads, 1 Main Battle Tank, 1 Anti-Tank Team | Seasoned |
+| 5 | 4 Rifle Squads, 1 Main Battle Tank, 1 Mortar Team | Seasoned |
+| 6 | 4 Rifle Squads, 1 Main Battle Tank, 1 Machine Gun Team, 1 Infantry Fighting Vehicle | Seasoned |
+| 7 | 6 Rifle Squads, 2 Main Battle Tanks, 1 Anti-Tank Team, 1 Mortar Team | Veteran |
+| 8 | 6 Rifle Squads, 2 Main Battle Tanks, 1 Infantry Fighting Vehicle, 1 Mobile Artillery | Veteran |
+| 9 | 7 Rifle Squads, 2 Main Battle Tanks, 1 Machine Gun Team, 1 Mortar Team | Veteran |
+| 10 | 8 Rifle Squads, 3 Main Battle Tanks, 1 Infantry Fighting Vehicle, 1 Anti-Tank Team, 1 Mobile Artillery | Elite |
 
 The difficulty changes size and time, never the values of a unit.
 
 | | Easy | Standard | Hard |
 |---|---:|---:|---:|
-| Size of every attack | 60 % | 100 % | 140 % |
+| Size of every attack | 70 % | 100 % | 150 % |
 | Pause between two attacks | 120 s | 90 s | 60 s |
 | Longest time for one attack | 420 s | 360 s | 300 s |
 
