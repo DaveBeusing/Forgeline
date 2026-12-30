@@ -117,4 +117,15 @@
 <data name="UnitBrighteningHelp" xml:space="preserve"><value>A LITTLE EXTRA LIGHT AND A BRIGHT RIM SET UNITS APART FROM THE GROUND. NEXT MATCH.</value></data>
 <data name="AmbientOcclusion" xml:space="preserve"><value>AMBIENT OCCLUSION</value></data>
 <data name="AmbientOcclusionHelp" xml:space="preserve"><value>SOFT DARKENING IN CORNERS, TRENCHES AND UNDER VEHICLES. NEXT MATCH.</value></data>
+<data name="HdrOutput" xml:space="preserve"><value>HDR OUTPUT</value></data>
+<data name="HdrOutputHelp" xml:space="preserve"><value>FIRE, SUN AND TRACERS SHINE BRIGHTER THAN WHITE. APPLIES AT ONCE.</value></data>
+<data name="HdrPeak" xml:space="preserve"><value>HDR PEAK BRIGHTNESS</value></data>
+<data name="HdrPeakHelp" xml:space="preserve"><value>RAISE THE VALUE UNTIL THE INNER SQUARE AT THE TOP JUST DISAPPEARS IN THE BRIGHT ONE.</value></data>
+<data name="HdrInterface" xml:space="preserve"><value>HDR WHITE LEVEL</value></data>
+<data name="HdrInterfaceHelp" xml:space="preserve"><value>BRIGHTNESS OF THE INTERFACE. THE LIGHT OF THE WORLD STAYS THE SAME.</value></data>
+<data name="HdrFromDisplay" xml:space="preserve"><value>FROM DISPLAY</value></data>
+<data name="HdrNotAvailable" xml:space="preserve"><value>NOT AVAILABLE</value></data>
+<data name="HdrFirstHelp" xml:space="preserve"><value>TURN ON HDR OUTPUT FIRST.</value></data>
+<data name="HdrOffInWindowsHelp" xml:space="preserve"><value>THE DISPLAY WITH THE GAME SHOWS NO HDR, OR HDR IS OFF IN THE WINDOWS DISPLAY SETTINGS.</value></data>
+<data name="HdrNotSupportedHelp" xml:space="preserve"><value>THE GRAPHICS CARD OR ITS DRIVER CANNOT SHOW HDR IN THIS WINDOW.</value></data>
 </root>

@@ -165,6 +165,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
 
                 _swapChain = swapChain.QueryInterface<IDXGISwapChain3>();
             }
+            _windowHandle = target.NativeHandle;
             OpenPresentationSignal();
 
             _frameIndex = checked((int)_swapChain.CurrentBackBufferIndex);
@@ -172,7 +173,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             _rtvHeap = _device.CreateDescriptorHeap(
                 new DescriptorHeapDescription(
                     DescriptorHeapType.RenderTargetView,
-                    (uint)configuration.BufferCount + 9));
+                    (uint)configuration.BufferCount + 10));
             _rtvDescriptorSize =
                 _device.GetDescriptorHandleIncrementSize(DescriptorHeapType.RenderTargetView);
             _dsvHeap = _device.CreateDescriptorHeap(
@@ -376,7 +377,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _postFrameAttachmentClosed = true;
         ArgumentNullException.ThrowIfNull(description);
         description.Validate();
-        description = WithTextureDetail(description);
+        description = ForThisDevice(description);
         long creationStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         if (description.VertexConstantsInBuffer && !_directionalShadows.Enabled)
             throw new NotSupportedException("Buffered frame constants require the directional shadow frame arena.");
@@ -655,6 +656,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _resources.Collect(GetCompletedFence());
 
         ApplyPendingResize();
+        FollowDisplay();
 
         if (_surfaceLifecycle.IsSuspended)
         {
@@ -702,14 +704,10 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         BeginGpuTiming(
             _frameIndex);
 
-        ID3D12Resource backBuffer = _renderTargets[_frameIndex];
-        BeginFramePasses(backBuffer);
+        BeginFramePasses(WindowPicture);
         EnterFramePass(GameFramePass.Clear);
 
-        CpuDescriptorHandle rtv = new(
-            _rtvHeap.GetCPUDescriptorHandleForHeapStart(),
-            _frameIndex,
-            _rtvDescriptorSize);
+        CpuDescriptorHandle rtv = PictureRtv;
 
         CpuDescriptorHandle dsv =
             _dsvHeap.GetCPUDescriptorHandleForHeapStart();
@@ -764,6 +762,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             context.Close();
         }
 
+        if (_wide) RecordWideOutput();
         FinishPassTiming();
         EndGpuTiming(
             _frameIndex);
@@ -921,6 +920,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _reflectionCopy?.Dispose();
         _smokeLayer?.Dispose();
         ReleaseFinishSteps();
+        DisposeWideOutput();
         if (_renderTargets is not null)
         {
             ReleaseRenderTargets();
@@ -1389,6 +1389,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         CreateTemporalViews();
         CreateReflectionView();
         CreateSmokeView();
+        CreateWideTarget(width, height);
         CreateFinishResources();
         CreateAirResources();
         CreateShadowViews();
@@ -1396,6 +1397,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
 
     private void ReleaseRenderTargets()
     {
+        ReleaseWideTarget();
         ReleaseFinishResources();
         ReleaseAirResources();
         ReleaseSceneViews();
@@ -1438,7 +1440,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 (uint)_configuration.BufferCount,
                 (uint)request.Width,
                 (uint)request.Height,
-                BackBufferFormat,
+                WindowFormat,
                 _swapChainFlags);
 
         if (resizeResult.Failure)

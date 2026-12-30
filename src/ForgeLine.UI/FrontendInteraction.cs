@@ -22,7 +22,8 @@ public enum FrontendSettingsField : byte
     DisplayPreset = 28, HighContrast = 29, TeamPalette = 30, ResetAccessibility = 31, NotificationMode = 32, InformationalAlerts = 33,
     ZoomToPointer = 34, CameraSmoothing = 35, NormalSpeedOnAlert = 36, UnitHighlights = 37,
     VerticalSync = 38, FrameLimit = 39, LowDelay = 40, AmbientOcclusion = 41, UnitBrightening = 42, GroundCover = 43, SoldierMotion = 44, FallenSoldiers = 45,
-    Glow = 46, Sharpness = 47, AirLight = 48, MovingClouds = 49, HeldFrameRate = 50, SmallestResolutionScale = 51
+    Glow = 46, Sharpness = 47, AirLight = 48, MovingClouds = 49, HeldFrameRate = 50, SmallestResolutionScale = 51,
+    HdrOutput = 52, HdrPeak = 53, HdrInterface = 54
 }
 
 public enum FrontendSettingsSection : byte { General, Graphics, Audio, Bindings }
@@ -37,7 +38,7 @@ public sealed class SettingsInteractionModel
          FrontendSettingsField.TooltipDelay, FrontendSettingsField.TooltipTextSize,
          FrontendSettingsField.DisplayPreset, FrontendSettingsField.HighContrast, FrontendSettingsField.TeamPalette, FrontendSettingsField.UnitHighlights, FrontendSettingsField.ResetAccessibility,
          FrontendSettingsField.NormalSpeedOnAlert, FrontendSettingsField.NotificationMode, FrontendSettingsField.InformationalAlerts],
-        [FrontendSettingsField.RenderQuality, FrontendSettingsField.VerticalSync, FrontendSettingsField.FrameLimit, FrontendSettingsField.LowDelay, FrontendSettingsField.ResolutionScale, FrontendSettingsField.HeldFrameRate, FrontendSettingsField.SmallestResolutionScale, FrontendSettingsField.Antialiasing, FrontendSettingsField.Sharpness, FrontendSettingsField.Glow,
+        [FrontendSettingsField.RenderQuality, FrontendSettingsField.VerticalSync, FrontendSettingsField.FrameLimit, FrontendSettingsField.LowDelay, FrontendSettingsField.HdrOutput, FrontendSettingsField.HdrPeak, FrontendSettingsField.HdrInterface, FrontendSettingsField.ResolutionScale, FrontendSettingsField.HeldFrameRate, FrontendSettingsField.SmallestResolutionScale, FrontendSettingsField.Antialiasing, FrontendSettingsField.Sharpness, FrontendSettingsField.Glow,
          FrontendSettingsField.Shadows, FrontendSettingsField.AmbientOcclusion, FrontendSettingsField.Textures, FrontendSettingsField.ObjectDetail,
          FrontendSettingsField.SurfaceDetail, FrontendSettingsField.VegetationMotion, FrontendSettingsField.Atmosphere, FrontendSettingsField.AirLight, FrontendSettingsField.MovingClouds, FrontendSettingsField.Particles, FrontendSettingsField.UnitBrightening,
          FrontendSettingsField.GroundCover, FrontendSettingsField.SoldierMotion, FrontendSettingsField.FallenSoldiers],
@@ -57,6 +58,8 @@ public sealed class SettingsInteractionModel
     public GameplayAction BindingAction { get; private set; }
     public string BindingFeedback { get; private set; } = string.Empty;
     public int VisibleCapacity { get; set; } = 7;
+    /// <summary>Whether the display can show the wide brightness range. Its settings keep their values otherwise.</summary>
+    public bool HdrOffered { get; set; } = true;
     public int SectionFieldCount => Fields.Length;
     public int VisibleStart => Math.Max(0, _index - Math.Clamp(VisibleCapacity, 1, 7) + 1);
     public int VisibleRowCount => Math.Min(Math.Clamp(VisibleCapacity, 1, 7), Fields.Length - VisibleStart);
@@ -118,6 +121,13 @@ public sealed class SettingsInteractionModel
                     return true;
                 }
         return false;
+    }
+
+    private static int Step(IReadOnlyList<int> values, int value, int direction)
+    {
+        int index = 0;
+        while (index < values.Count - 1 && values[index] < value) index++;
+        return values[Math.Clamp(index + Math.Sign(direction), 0, values.Count - 1)];
     }
 
     public void Adjust(
@@ -274,6 +284,14 @@ public sealed class SettingsInteractionModel
                 { FrameLimit = limits[(Array.IndexOf(limits, settings.FramePresentation.FrameLimit) + Math.Sign(direction) + limits.Length) % limits.Length] }); break;
             case FrontendSettingsField.LowDelay:
                 model.SetFramePresentation(settings.FramePresentation with { LowDelay = !settings.FramePresentation.LowDelay }); break;
+            case FrontendSettingsField.HdrOutput or FrontendSettingsField.HdrPeak or FrontendSettingsField.HdrInterface when !HdrOffered: break;
+            case FrontendSettingsField.HdrOutput:
+                model.SetFramePresentation(settings.FramePresentation with { HdrOutput = !settings.FramePresentation.HdrOutput }); break;
+            case FrontendSettingsField.HdrPeak or FrontendSettingsField.HdrInterface when !settings.FramePresentation.HdrOutput: break;
+            case FrontendSettingsField.HdrPeak:
+                model.SetFramePresentation(settings.FramePresentation with { HdrPeak = Step(FramePresentationSettings.HdrPeaks, settings.FramePresentation.HdrPeak, direction) }); break;
+            case FrontendSettingsField.HdrInterface:
+                model.SetFramePresentation(settings.FramePresentation with { HdrInterface = Step(FramePresentationSettings.HdrInterfaces, settings.FramePresentation.HdrInterface, direction) }); break;
             case FrontendSettingsField.ResetAccessibility:
                 model.ResetAccessibility(); break;
             case FrontendSettingsField.UiSoundEnabled:

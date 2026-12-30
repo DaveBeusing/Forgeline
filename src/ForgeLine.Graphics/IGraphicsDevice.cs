@@ -15,6 +15,12 @@ public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
     long UploadBytesLeft => long.MaxValue;
     GraphicsPresentationSettings Presentation => new(VerticalSync: true, LowDelay: false);
     void ConfigurePresentation(GraphicsPresentationSettings settings) { }
+
+    /// <summary>The display with the window, as of the latest frame.</summary>
+    GraphicsDisplay Display => default;
+
+    /// <summary>Shows the picture for setting the brightest light, or removes it. Only a wide range shows it.</summary>
+    void ShowHdrCalibration(GraphicsHdrCalibration? place) { }
     /// <summary>Waits until the display is ready for another picture. Read input and camera after this call.</summary>
     void WaitForPresentation() { }
     /// <summary>Time spent in <see cref="WaitForPresentation"/> for the last presented frame.</summary>

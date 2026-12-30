@@ -13,7 +13,7 @@ public readonly struct NavigationPathPreparation
 
     internal NavigationPathPreparation(
         NavigationWorld world, NavigationSectorGraph graph, in NavigationCapabilities capabilities,
-        Vector3 start, Vector3 requestedDestination, Vector3 destination,
+        Vector3 start, Vector3 requestedDestination, Vector3 destination, Vector3? lastSteps,
         NavigationCellCoordinate startCell, NavigationCellCoordinate destinationCell, bool projectedStart,
         Lazy<HierarchicalPathfinder.HighLevelRouteCacheEntry> route, bool routeKnown)
     {
@@ -24,6 +24,7 @@ public readonly struct NavigationPathPreparation
         Start = start;
         RequestedDestination = requestedDestination;
         Destination = destination;
+        LastSteps = lastSteps;
         StartCell = startCell;
         DestinationCell = destinationCell;
         ProjectedStart = projectedStart;
@@ -39,6 +40,8 @@ public readonly struct NavigationPathPreparation
     internal Vector3 Start { get; }
     internal Vector3 RequestedDestination { get; }
     internal Vector3 Destination { get; }
+    /// <summary>Open ground beside a building, behind the middle of the last free cell.</summary>
+    internal Vector3? LastSteps { get; }
     internal NavigationCellCoordinate StartCell { get; }
     internal NavigationCellCoordinate DestinationCell { get; }
     internal bool ProjectedStart { get; }
