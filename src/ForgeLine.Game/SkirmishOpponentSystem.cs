@@ -3320,7 +3320,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         bool powerRecoveryRequired = RequiresPowerConstruction(owned);
         bool electronicsRecoveryReady = !powerRecoveryRequired;
         foreach (BuildingId building in IndustrialPlan)
-            if (GetBuildingCount(owned, building) == 0)
+            // Only the radar can come later. It needs electronics itself.
+            if (building != BuildingIds.Radar && GetBuildingCount(owned, building) == 0)
             {
                 electronicsRecoveryReady = false;
                 break;

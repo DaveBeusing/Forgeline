@@ -122,6 +122,8 @@ A vehicle that stays within three metres for 20 seconds although it has somewher
 go counts as stalled, even if it rocks back and forth. It then moves to free ground
 nearby and continues its journey afterwards. If it cannot turn there, it rolls
 straight ahead or back for up to three seconds before it tries to turn again.
+The same is true for a truck that something stops on the way to its place in a
+queue. A truck that already stands in its place waits as long as it takes.
 A truck without enough fuel for the reserve still sets off for the fuel station.
 
 An empty loading source or full destination yields its bay after a safe exit.

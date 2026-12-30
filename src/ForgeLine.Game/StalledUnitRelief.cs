@@ -60,8 +60,12 @@ public sealed partial class VehicleDockingService
                 order = new MovementOrder(laneOwner, entities.GetComponent<WorldTransform>(unit).Position, context.Tick, context.Tick);
                 intends = true;
             }
+            // A place in the queue is a good reason to stand still, being stopped on the way there is none.
+            // Two trucks that stop each other in front of a bay would keep it blocked for good.
+            bool stoppedInQueue = entities.HasComponent<VehicleQueueMotion>(unit) &&
+                entities.TryGetComponent(unit, out GroundMovementState queued) && queued.Status == GroundMovementStatus.TacticallyPaused;
             if (docking && visit.Generation > 0 || !intends ||
-                !blocksLane && (entities.HasComponent<VehicleQueueMotion>(unit) ||
+                !blocksLane && !stoppedInQueue && (entities.HasComponent<VehicleQueueMotion>(unit) ||
                     order.Kind != MovementOrderKind.Strategic && !departing && !IsLaggingInFormation(entities, unit, order)) ||
                 !entities.TryGetComponent(unit, out GroundMovementState motion) || motion.Status == GroundMovementStatus.OutOfFuel ||
                 IsHeldByCombat(entities, unit))

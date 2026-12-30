@@ -487,6 +487,29 @@ public sealed class VehicleDockingTests
         if (!staysInFormation) Assert.Equal(goal, order.WorldTarget);
     }
 
+    [Theory]
+    [InlineData(GroundMovementStatus.TacticallyPaused, true)]
+    [InlineData(GroundMovementStatus.Arrived, false)]
+    public void ATruckStoppedOnTheWayToItsQueuePlaceStepsAside(GroundMovementStatus status, bool stepsAside)
+    {
+        var fixture = new Fixture();
+        var entities = fixture.Simulation.Entities;
+        var start = new Vector3(200, 0, 200);
+        fixture.SetTruck(start, 0, 0);
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        entities.AddComponent(fixture.Truck, new SupplyTruck(new InventoryId(1), new(1), 10, 10, 100, 100));
+        VehicleDockingService.Put(entities, fixture.Truck, new VehicleQueueMotion(start, start, 0, EntityId.Invalid, 10, 1));
+        VehicleDockingService.Put(entities, fixture.Truck, new MovementOrder(new(1), start + Vector3.UnitX * 20,
+            SimulationTick.Zero, SimulationTick.Zero, MovementOrderKind.LocalApproach));
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks; tick++)
+            fixture.Step(context =>
+            {
+                VehicleDockingService.Put(entities, fixture.Truck, GroundMovementState.Stationary() with { Status = status });
+                fixture.Docks.RelieveStalledUnits(context);
+            });
+        Assert.Equal(stepsAside, entities.HasComponent<StalledUnitDetour>(fixture.Truck));
+    }
+
     [Fact]
     public void PoseLossDuringServiceRequiresNewSettlingAndServiceTime()
     {
