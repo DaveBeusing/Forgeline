@@ -215,11 +215,7 @@ public sealed class AirLiftViewTests
                 Match.Simulation.AdvanceOneTick();
             }
 
-            string state = "";
-            foreach (EntityId unit in Entities.Query<AirLifter>()) state += $"\n{Entities.GetComponent<WorldTransform>(unit).Position} {Entities.GetComponent<Helicopter>(unit)} {Entities.GetComponent<AirMovementState>(unit)} {(Entities.TryGetComponent(unit, out LiftOrder lift) ? lift : null)}";
-            foreach (EntityId unit in Entities.Query<BoardOrder>()) state += $"\n{Entities.GetComponent<BoardOrder>(unit)} {Entities.GetComponent<WorldTransform>(unit).Position} {Entities.GetComponent<GroundMovementState>(unit)} {(Entities.TryGetComponent(unit, out NavigationFailureState f) ? f : null)} {(Entities.TryGetComponent(unit, out MovementOrder m) ? m : null)}";
-            foreach (EntityId unit in Entities.Query<SpatialPresence, WorldTransform>()) if (Vector3.Distance(Entities.GetComponent<WorldTransform>(unit).Position, new(381, 6, 1552)) < 14) state += $"\n{unit} {Entities.GetComponent<WorldTransform>(unit)} {Entities.GetComponent<SpatialPresence>(unit)}";
-            Assert.Fail("It did not happen in time." + state);
+            Assert.Fail("It did not happen in time.");
         }
 
         public void Dispose() => Match.Dispose();

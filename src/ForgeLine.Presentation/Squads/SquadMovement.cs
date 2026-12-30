@@ -141,7 +141,7 @@ internal static class SquadMovement
             if (!moves && stays && velocity.Length() < .5f) velocity = Vector2.Zero;
             Vector2 next = places[i] + velocity * step, apart = next - center;
             // Below the ropes he can stand farther away and walks over.
-            float most = MathF.Max(SquadSoldiers.MostDistance, Vector2.Distance(places[i], center));
+            float away = Vector2.Distance(places[i], center), most = away > SquadSoldiers.MostDistance + 1 ? away : SquadSoldiers.MostDistance;
             if (apart.Length() > most) next = center + apart * (most / apart.Length());
             next = surroundings.KeepOutside(next);
             velocity = (next - places[i]) / step;
