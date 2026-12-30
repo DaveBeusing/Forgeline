@@ -34008,6 +34008,12 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "PlayerActionRequestKind",
+      "member": "RepeatUnitProduction",
+      "role": "utility.next_item",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "MainMenuCommand",
       "member": "Continue",
       "role": "utility.play",
