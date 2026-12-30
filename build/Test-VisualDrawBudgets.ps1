@@ -20,40 +20,40 @@ function Reject($Value) {
     if (-not $rejected) { throw 'Invalid draw-budget report was accepted.' }
 }
 
-# Legacy reports and zero additional LODs retain the fifteen-batch ceiling.
-Check (Metrics 15)
-Reject (Metrics 16)
-Check (Metrics 15 0 0)
-Reject (Metrics 16 0 0)
+# Legacy reports and zero additional LODs retain the original eleven-batch ceiling.
+Check (Metrics 11)
+Reject (Metrics 12)
+Check (Metrics 11 0 0)
+Reject (Metrics 12 0 0)
 # One instance in each extra LOD permits only one extra batch in each.
-Check (Metrics 17 1 1)
-Reject (Metrics 18 1 1)
+Check (Metrics 13 1 1)
+Reject (Metrics 14 1 1)
 # The recorded wide borderless view has five LOD1 and one LOD2 instances.
+Check (Metrics 13 5 1)
 Check (Metrics 17 5 1)
-Check (Metrics 21 5 1)
-Reject (Metrics 22 5 1)
-# More instances do not lift the three-LOD ceiling above forty-five batches.
-Check (Metrics 45 500 500)
-Reject (Metrics 46 500 500)
-Reject (Metrics 17 -1 1)
-Reject (Metrics 17 1.5 1)
-Reject (Metrics 17 ([double]::NaN) 1)
-Reject (Metrics 17 1)
-Reject (Metrics 17 1000 1)
-$invalid = Metrics 17 1 1
+Reject (Metrics 18 5 1)
+# More instances do not lift the three-LOD ceiling above thirty-three batches.
+Check (Metrics 33 500 500)
+Reject (Metrics 34 500 500)
+Reject (Metrics 13 -1 1)
+Reject (Metrics 13 1.5 1)
+Reject (Metrics 13 ([double]::NaN) 1)
+Reject (Metrics 13 1)
+Reject (Metrics 13 1000 1)
+$invalid = Metrics 13 1 1
 $invalid.totalMeasuredDrawCalls++
 Reject $invalid
-$invalid = Metrics 17 1 1
+$invalid = Metrics 13 1 1
 $invalid.terrainDrawCalls++
 Reject $invalid
 # The number of visible chunks does not change the number of draws, and a map without country around it needs one.
 foreach ($terrain in @(0, 1, 2, 3, 15)) {
-    $value = Metrics 15
+    $value = Metrics 11
     $value.totalMeasuredDrawCalls += $terrain - $value.terrainDrawCalls
     $value.terrainDrawCalls = $terrain
     if ($terrain -eq 1 -or $terrain -eq 2) { Check $value } else { Reject $value }
 }
-$invalid = Metrics 15
+$invalid = Metrics 11
 $invalid.visibleTerrainChunks = 145
 Reject $invalid
 # Highlights have their own limit and never widen the canonical batch ceiling.
@@ -63,29 +63,29 @@ function Highlighted([int]$Draws, [int]$Highlights) {
     $value.totalMeasuredDrawCalls += $Highlights
     return $value
 }
-Check (Highlighted 17 0)
-Check (Highlighted 17 34)
-Reject (Highlighted 17 35)
-Reject (Highlighted 17 -1)
-Reject (Highlighted 18 2)
-$invalid = Highlighted 17 4
+Check (Highlighted 13 0)
+Check (Highlighted 13 26)
+Reject (Highlighted 13 27)
+Reject (Highlighted 13 -1)
+Reject (Highlighted 14 2)
+$invalid = Highlighted 13 4
 $invalid.totalMeasuredDrawCalls -= 4
 Reject $invalid
 foreach ($background in @(0, 1)) {
-    $value = Metrics 15
+    $value = Metrics 11
     $value.framePasses | Add-Member -NotePropertyName backgroundDrawCalls -NotePropertyValue $background
     $value.totalMeasuredDrawCalls += $background
     Check $value
 }
 foreach ($background in @(-1, 2, 0.5, [double]::NaN, $null)) {
-    $value = Metrics 15
+    $value = Metrics 11
     $value.framePasses | Add-Member -NotePropertyName backgroundDrawCalls -NotePropertyValue $background
     Reject $value
 }
-$value = Metrics 15
+$value = Metrics 11
 $value.framePasses | Add-Member -NotePropertyName backgroundDrawCalls -NotePropertyValue 1
 Reject $value # The actual background draw cannot be omitted from the total.
-$value = Metrics 15
+$value = Metrics 11
 $value.totalMeasuredDrawCalls++
 Reject $value # A draw without a background category is not accounted for.
 # Late draws have their own limit too.
@@ -95,17 +95,17 @@ function Late([int]$Draws, [int]$Late) {
     $value.totalMeasuredDrawCalls += $Late
     return $value
 }
-Check (Late 17 0)
+Check (Late 13 0)
 Check (Late 4 4)
 Reject (Late 4 5)
 Reject (Late 4 13)
 Reject (Late 4 14)
-Reject (Late 17 -1)
-Reject (Late 18 1)
-$invalid = Late 17 4
+Reject (Late 13 -1)
+Reject (Late 14 1)
+$invalid = Late 13 4
 $invalid.totalMeasuredDrawCalls -= 4
 Reject $invalid
-$combined = Late 17 4
+$combined = Late 13 4
 $combined.framePasses | Add-Member -NotePropertyName backgroundDrawCalls -NotePropertyValue 1
 $combined.totalMeasuredDrawCalls++
 Check $combined
