@@ -32,6 +32,10 @@ Rules ask for a role and never for a fixed ID. A new unit takes part in every ru
 | Recon Team | Infantry, scout | Counts for the first reconnaissance |
 | Marksman Team | Infantry | None. What it prefers to shoot at belongs to its weapon |
 | Assault Squad | Infantry, line infantry | Holds ground, enters buildings and builds like riflemen |
+| Recon Drone | Drone, scout | A recon team starts it. It does not count as a combat unit |
+| Drone Team | Infantry, support weapon | Its crew stays at one weapon |
+| Attack Drone | Drone | A drone team starts it. It does not count as a combat unit |
+| Jamming Vehicle | Jammer | Breaks radio links around it |
 | Scout Vehicle | Scout | Counts for the first reconnaissance |
 | Patrol Vehicle | Troop carrier | |
 | Main Battle Tank | Battle tank | Counts for the first tank |
@@ -53,7 +57,7 @@ All infantry can enter buildings, needs treatment instead of repairs and is draw
 2. Add a method such as `CreateFlakTank` to `DirectorateContent` and list it in `CreateUnitCatalog`. Set `Roles`, and `Soldiers` for infantry. A definition whose roles do not fit its values is rejected at the start.
 3. Give the unit a place in the faction in `CreateFactionDefinition`, with the tier in which the production menu shows it. `RequiredTechnologyCapability` decides which research it needs.
 
-Abilities follow from values. A unit with `PassengerCapacity` carries squads, `PassengerFire` lets them fire out of it, one with `OffRoadSlowdown` is slower beside roads, one with `SmokeCharges` launches smoke, one with `Setup` sets up its weapon, one with `StillDetectionFactor` hides while it stands still, one with `DrivingFire` fires while it drives and takes the order to hunt, one with `Observation` sees far ahead and may mark targets, one with `Assault` storms buildings, throws grenades and sets charges, and one with `Flight` flies.
+Abilities follow from values. A unit with `PassengerCapacity` carries squads, `PassengerFire` lets them fire out of it, one with `OffRoadSlowdown` is slower beside roads, one with `SmokeCharges` launches smoke, one with `Setup` sets up its weapon, one with `StillDetectionFactor` hides while it stands still, one with `DrivingFire` fires while it drives and takes the order to hunt, one with `Observation` sees far ahead and may mark targets, one with `Assault` storms buildings, throws grenades and sets charges, one with `Flight` flies, and one with `LaunchedDrone` starts a unit that has a `Link`. One with `Jammer` breaks the links of drones around it.
 
 A role is worth a new entry in `UnitRole` when a rule needs it. Do not compare IDs. An architecture test fails for each comparison outside the definitions.
 

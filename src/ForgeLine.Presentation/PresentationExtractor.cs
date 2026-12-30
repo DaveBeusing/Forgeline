@@ -293,6 +293,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Racks = MissileRackSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
         frame.Marks = TargetMarkSnapshot.Capture(extraction.Scenario.Intelligence, extraction.Player);
+        frame.Strikes = StrikeSnapshot.Capture(context.Entities, extraction.Player, entity => IsVisibleToViewer(context.Entities, entity));
+        frame.Jamming = JammingSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities, entity => IsVisibleToViewer(context.Entities, entity));
         frame.Care = CareSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Ranks = RankSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.FireStatus = _fireStatus.Capture(context, extraction, interaction.SelectedEntities,
@@ -412,6 +414,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Racks = frame.Racks,
             Care = frame.Care,
             Marks = frame.Marks,
+            Strikes = frame.Strikes,
+            Jamming = frame.Jamming,
             Ranks = frame.Ranks,
             Obstacles = _extraction is null ? ObstacleSnapshot.Empty
                 : ObstacleSnapshot.Capture(context.Entities, _extraction.Player, context.Tick.Value, entity => IsVisibleToViewer(context.Entities, entity)),
@@ -655,7 +659,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     transform,
                     unitFeature,
                     buildingFeature,
-                    context.Tick);
+                    context.Tick,
+                    TrailOf(entities, entity));
             if (unitFeature.IsSpecified && !unitFeature.IsWreck &&
                 entities.TryGetComponent(entity, out UnitIdentity movingUnit) &&
                 !movingUnit.Roles.Has(UnitRole.Infantry) &&
@@ -1405,12 +1410,14 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Crew = crew,
             SteersMissiles = weapon == CrewWeapon.GuidedMissile,
             HasMortar = weapon == CrewWeapon.Mortar,
+            SteersDrones = weapon == CrewWeapon.AttackDrones,
             MissileFlies = weapon == CrewWeapon.GuidedMissile && SteersNow(entities, entity),
             Care = entities.TryGetComponent(entity, out MedicState medic) ? medic.Phase : MedicPhase.None,
             Work = WorkOf(entities, entity),
             // Observers lie down behind their telescope like a crew behind its weapon.
             WeaponIsDown = entities.TryGetComponent(entity, out WeaponSetupState setup) && setup.Status != WeaponSetupStatus.Packed ||
-                entities.TryGetComponent(entity, out ObservationPost post) && post.Still,
+                entities.TryGetComponent(entity, out ObservationPost post) && post.Still ||
+                entities.TryGetComponent(entity, out StrikeLauncher drones) && drones.InAir > 0,
             AimsAtArmor = entities.TryGetComponent(entity, out WeaponState aim) && aim.Target.IsValid &&
                 entities.TryGetComponent(aim.Target, out Targetable target) && target.Class != TargetClass.Infantry,
             Sunk = feature.IsWreck ? _fallen.SunkOf(entity, seconds) ?? 0 : 0
@@ -2073,12 +2080,23 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         }
     }
 
+    // Smoke of something that flies stays behind. A short trail keeps fast aircraft from pulling it apart.
+    private static Vector3 TrailOf(EntityRegistry entities, EntityId entity)
+    {
+        const float LongestMetersPerSecond = 25;
+        Vector3 velocity = entities.TryGetComponent(entity, out AirMovementState flight) && flight.IsAirborne ? flight.Velocity
+            : entities.TryGetComponent(entity, out FallingWreck falling) ? falling.Velocity : Vector3.Zero;
+        float speed = velocity.Length();
+        return speed > LongestMetersPerSecond ? velocity * (-LongestMetersPerSecond / speed) : -velocity;
+    }
+
     private void QueuePersistentStateVfx(
         EntityId entity,
         in WorldTransform transform,
         in UnitFeaturePresentationMetadata unit,
         in BuildingFeaturePresentationMetadata building,
-        SimulationTick tick)
+        SimulationTick tick,
+        Vector3 trail)
     {
         Vector3 anchor =
             transform.Position +
@@ -2100,13 +2118,13 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 case UnitPresentationDamageState.Damaged:
                     QueueAt(
                         VfxEffectKind.PersistentLightSmoke,
-                        anchor, entity);
+                        anchor, entity, trail: trail);
                     break;
 
                 case UnitPresentationDamageState.Critical:
                     QueueAt(
                         VfxEffectKind.PersistentHeavySmoke,
-                        anchor, entity);
+                        anchor, entity, trail: trail);
                     QueueAt(
                         VfxEffectKind.PersistentFire,
                         anchor, entity);
@@ -2117,7 +2135,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
 
                 case UnitPresentationDamageState.Wreck
                     when !UnitRoles.IsInfantry(unit.Unit):
-                    QueueSmoldering(VfxEffectKind.PersistentHeavySmoke, VfxEffectKind.PersistentFire, anchor, entity, tick);
+                    QueueSmoldering(VfxEffectKind.PersistentHeavySmoke, VfxEffectKind.PersistentFire, anchor, entity, tick, trail);
                     break;
             }
         }
@@ -2151,11 +2169,11 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         }
     }
 
-    private void QueueSmoldering(VfxEffectKind smoke, VfxEffectKind fire, Vector3 anchor, EntityId wreck, SimulationTick tick)
+    private void QueueSmoldering(VfxEffectKind smoke, VfxEffectKind fire, Vector3 anchor, EntityId wreck, SimulationTick tick, Vector3 trail = default)
     {
         ulong age = _seenWrecks.TryGetValue(wreck, out ulong since) && tick.Value > since ? tick.Value - since : 0;
         if (age < WreckFireTicks) QueueAt(fire, anchor, wreck, since);
-        if (age < WreckHeavySmokeTicks) QueueAt(smoke, anchor, wreck);
+        if (age < WreckHeavySmokeTicks) QueueAt(smoke, anchor, wreck, trail: trail);
         else if (age < WreckLightSmokeTicks) QueueAt(VfxEffectKind.PersistentLightSmoke, anchor, wreck);
     }
 
@@ -2335,7 +2353,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         VfxEffectKind kind,
         Vector3 position,
         EntityId owner = default,
-        ulong startedAtTick = 0)
+        ulong startedAtTick = 0,
+        Vector3 trail = default)
     {
         VfxPresentationDefinition definition =
             VfxPresentationCatalog.Get(
@@ -2347,7 +2366,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 new RenderTransform(
                     position,
                     Quaternion.Identity,
-                    definition.BaseScale), ((ulong)owner.Generation << 32) | owner.Index, owner.Generation, owner.IsValid, startedAtTick));
+                    definition.BaseScale), ((ulong)owner.Generation << 32) | owner.Index, owner.Generation, owner.IsValid, startedAtTick, trail));
     }
 
     private void SpawnAt(

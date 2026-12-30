@@ -55,8 +55,17 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Hunt { get; init; }
 
+    /// <summary>A task for drones, or for the teams that start them.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public DroneOrderKind Drone { get; init; }
+
+    /// <summary>The unit that a drone follows.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EntityId? DroneTarget { get; init; }
+
     public bool IsValid =>
         (!Hunt || Protect is null && Enter is null && Transport == TransportOrder.None && !Reinforce && Clear is null && Work is null && !Reverse) &&
+        Enum.IsDefined(Drone) && (Drone == DroneOrderKind.Follow) == (DroneTarget is { IsValid: true }) && (Drone == DroneOrderKind.Follow || DroneTarget is null) &&
         (Protect is not { } unit || unit.IsValid && !HeadingRadians.HasValue && !Reverse) &&
         (!HeadingRadians.HasValue || float.IsFinite(HeadingRadians.Value)) &&
         float.IsFinite(WidthMeters) && WidthMeters is >= 0 and <= MaximumWidthMeters &&

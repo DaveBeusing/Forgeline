@@ -514,8 +514,8 @@ internal sealed class ClientApplication
         // Saves and replays bring their own time of day in the scenario settings.
         MatchDaylight daylight = scenario.RuntimeSettings.Scenario.Daylight;
         BiomeLook biome = loadedSession.TerrainProfile?.Biome ?? BiomeLook.Temperate;
-        SceneLightingSettings lighting = biome.Light(MatchDaylightPresets.Lighting(daylight, _settings.CreateSceneLightingSettings()));
-        SceneAtmosphereSettings atmosphere = biome.Air(MatchDaylightPresets.Atmosphere(daylight, _settings.SceneAtmosphere));
+        SceneLightingSettings lighting = biome.Light(MatchDaylightPresets.Lighting(daylight, _settings.CreateSceneLightingSettings()), daylight);
+        SceneAtmosphereSettings atmosphere = biome.Air(MatchDaylightPresets.Atmosphere(daylight, _settings.SceneAtmosphere), daylight);
         using var renderHost =
             new ClientRenderHost(
                 graphicsTarget,
@@ -1977,9 +1977,19 @@ internal sealed class ClientApplication
                     RtsOverviewDetail.ShowsSymbols(camera));
                 if (sightPreview.IsVisible) sightPreview.DrawRanges(gameplayDraw);
                 movePreview.Draw(gameplayDraw);
-                if (selectedSight is not null) WeaponArc.Draw(gameplayDraw, selectedSight.WeaponArcs, terrainWorld);
                 if (!RtsOverviewDetail.ShowsSymbols(camera))
                     AirGroundMarks.Draw(gameplayDraw, renderWorld, renderAlpha, terrainWorld, LocalPlayer, _settings.TacticalDisplay);
+                renderWorld.CurrentSnapshot?.Strikes.Draw(gameplayDraw, renderWorld, renderAlpha);
+                renderWorld.CurrentSnapshot?.Jamming.Draw(gameplayDraw, renderWorld, renderAlpha, terrainWorld);
+                if (selectedSight is not null)
+                {
+                    WeaponArc.Draw(gameplayDraw, selectedSight.WeaponArcs, terrainWorld);
+                    if (tacticalTargetingView is { HasPointerTarget: true, Mode: TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle })
+                        DroneOverlay.DrawPreview(gameplayDraw, selectedSight.Drones, terrainWorld, tacticalTargetingView.PointerWorldTarget,
+                            tacticalTargetingView.Mode == TacticalTargetingMode.DroneCircle);
+                    else DroneOverlay.Draw(gameplayDraw, selectedSight.Drones, renderWorld, renderAlpha, terrainWorld);
+                }
+
                 if (selectedSight is { SelectionHasInfantry: true })
                 {
                     RtsStrategicOverlayVisualization.DrawCoverSpots(gameplayDraw, selectedSight.CoverSpots);
@@ -2352,6 +2362,7 @@ internal sealed class ClientApplication
             case PlayerActionRequestKind.BeginBringTargeting:
             case PlayerActionRequestKind.BeginHuntTargeting:
             case PlayerActionRequestKind.BeginProtectTargeting:
+            case PlayerActionRequestKind.BeginDroneTargeting:
                 if (buildingPlacementController.IsActive)
                 {
                     buildingPlacementController.Cancel(
@@ -2374,7 +2385,8 @@ internal sealed class ClientApplication
         RtsCommandFeedback? marker = request.Kind is PlayerActionRequestKind.SubmitAttack or
             PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
             PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitFireMissionContact or
-            PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitHunt or PlayerActionRequestKind.SubmitProtect
+            PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitHunt or PlayerActionRequestKind.SubmitProtect or
+            PlayerActionRequestKind.SubmitDrone
             ? tacticalTargetingController.CommandFeedback : null;
         if (request.Kind is PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
             PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitHunt)
@@ -2631,6 +2643,8 @@ internal sealed class ClientApplication
             renderWorld.CurrentSnapshot?.Racks.Vehicles.Count > 0 ||
             renderWorld.CurrentSnapshot?.Care.Squads.Count > 0 ||
             renderWorld.CurrentSnapshot?.Marks.Targets.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Strikes.Strikes.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Jamming.IsEmpty == false ||
             renderWorld.CurrentSnapshot?.FieldWork.Work.Count > 0 ||
             renderWorld.CurrentSnapshot?.Obstacles is { } known && known.Obstacles.Count + known.Clearing.Count > 0 ||
             strategicOverlayMode !=
@@ -3545,7 +3559,7 @@ internal sealed class ClientApplication
             new LoadGameModel(startupSaves);
         using var newGameSelection = new NewGameSelectionController(newGame, generatedMaps ??
             new ClientGeneratedMapStore(Path.Combine(ResolveSaveDirectory(), "generated-maps"), menuAssets?.Manifest.ContentSignature ?? string.Empty, menuAssets),
-            new WindowsSeedClipboard(window.NativeHandle.Value));
+            new WindowsSeedClipboard(window.NativeHandle.Value), settings: new SkirmishSettingsStore(Path.Combine(ResolveSaveDirectory(), SkirmishSettingsStore.FileName)));
         var settingsInteraction =
             new SettingsInteractionModel();
         var settings = new SettingsModel(ClientSettingsFrontendAdapter.ToSnapshot(_settings));

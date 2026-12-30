@@ -35,14 +35,14 @@ internal sealed class WaterSurfaceMesh
         {
             float z = places[row];
             bool outside = belt is not null && (z < water.RowPosition(0) || z > water.RowPosition(water.Rows - 1));
-            WaterPoint Middle(float at) => belt?.RiverMiddle(at) ?? water.Course.At(at);
+            WaterPoint Middle(float at) => belt?.RiverMiddle(water, at) ?? water.Course.At(at);
             WaterPoint middle = Middle(z);
             Vector2 ahead = Middle(z + 6).Position - Middle(z - 6).Position;
             Vector2 flow = (ahead.LengthSquared() < 1e-6f ? Vector2.UnitY : Vector2.Normalize(ahead)) * water.Speed(z);
             for (int column = 0; column < Columns; column++)
             {
                 float across = (column / (Columns - 1f) * 2 - 1) * 1.2f, x = middle.Position.X + across * middle.WidthMeters / 2;
-                float height = outside ? belt!.RiverLevel(z) : water.SurfaceHeight(x, z);
+                float height = outside ? belt!.RiverLevel(water, z) : water.SurfaceHeight(x, z);
                 // Water is slower at the banks.
                 Vector2 speed = flow * (1 - .6f * MathF.Min(1, across * across));
                 Vertices[row * Columns + column] = new(new(x, height, z, Sunlight(water.Ground, new(x, height, z), light)), new(speed, water.Foam(x, z), outside ? belt!.Haze(x, z) : 0));

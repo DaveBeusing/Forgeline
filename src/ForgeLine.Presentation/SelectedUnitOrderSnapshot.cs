@@ -105,7 +105,12 @@ internal static class SelectedUnitOrderSnapshotFactory
                 (control.Category & (ControllableEntityCategory.Unit | ControllableEntityCategory.Logistics)) == 0 ||
                 !entities.TryGetComponent(id, out WorldTransform world))
                 continue;
-            views.Add(WithQueue(Resolve(context, extraction, id, world.Position), context, extraction));
+            SelectedUnitOrderView view = WithQueue(Resolve(context, extraction, id, world.Position), context, extraction);
+            string drone = DroneView.StatusOf(entities, id, context.Tick);
+            if (drone.Length == 0) drone = StrikeSnapshot.StatusOf(entities, id);
+            string jamming = JammingSnapshot.StatusOf(entities, id, context.Tick);
+            if (jamming.Length != 0) drone = drone.Length == 0 ? jamming : drone + " / " + jamming;
+            views.Add(drone.Length == 0 ? view : view with { Status = view.Status + " / " + drone });
         }
 
         return new SelectedUnitOrderSnapshot(
@@ -292,6 +297,14 @@ internal static class SelectedUnitOrderSnapshotFactory
             entities.TryGetComponent(waiting.Group, out MovementGroupState blocked) &&
             blocked.Status == MovementGroupStatus.Failed)
             return View(SelectedUnitOrderKind.Move, "MOVE — ROUTE BLOCKED", blockedOrder.Destination, true);
+
+        if (entities.TryGetComponent(id, out DroneLink link) && link.Phase == DronePhase.Working && link.Order != DroneOrderKind.None)
+            return link.Order switch
+            {
+                DroneOrderKind.Follow => View(SelectedUnitOrderKind.Protect, "FOLLOW", link.Place, true, link.Target),
+                DroneOrderKind.Circle => View(SelectedUnitOrderKind.Patrol, "CIRCLE", link.Place, true),
+                _ => View(SelectedUnitOrderKind.Move, "WATCH", link.Place, true)
+            };
 
         MovementOrder movement;
         if (entities.TryGetComponent(id, out NavigationPendingPath pending))

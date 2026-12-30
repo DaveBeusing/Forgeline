@@ -1,0 +1,25 @@
+{
+  "id": "mesh.world.settlement.desert_wall_clay",
+  "type": "mesh",
+  "source": "desert_wall_clay.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.desert_wall_clay_lod1",
+      "maxDistance": 200
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.desert_wall_clay_lod2",
+      "maxDistance": 600
+    },
+    {
+      "level": 3,
+      "assetId": "mesh.world.settlement.desert_wall_clay_lod3",
+      "maxDistance": 1200
+    }
+  ]
+}

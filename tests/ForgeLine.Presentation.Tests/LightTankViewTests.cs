@@ -13,7 +13,7 @@ namespace ForgeLine.Presentation.Tests;
 
 public sealed class LightTankViewTests
 {
-    private const int Hunt = 33;
+    private const int Hunt = 40;
     private static readonly PlayerId Blue = new(1);
 
     [Fact]

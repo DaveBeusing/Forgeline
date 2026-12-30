@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.desert_dome.ruined",
+  "type": "mesh",
+  "source": "desert_dome.ruined.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.desert_dome.ruined_lod1",
+      "maxDistance": 420
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.desert_dome.ruined_lod2",
+      "maxDistance": 1260
+    }
+  ]
+}
