@@ -40,6 +40,7 @@ Simulation remains authoritative for movement, combat, health, supply, ownership
 | Field Medic | `unit.directorate.field_medic` | one soldier with a tall pack, a case in the hand and pale crosses, and a wounded soldier whom only the game shows |
 | Recon Team | `unit.directorate.recon_team` | two soldiers with soft wide hats: an observer with a ragged cape and a telescope on the carbine, a signaller with a radio and a long antenna |
 | Marksman Team | `unit.directorate.marksman_team` | two soldiers: a marksman with a ragged hood and cape and a very long rifle, a spotter with a telescope on folded legs across the back |
+| Assault Squad | `unit.directorate.assault_squad` | four soldiers with visors, thick plates and submachine guns; two carry a charge on a pole that stands out above the helmet |
 | Scout Vehicle | `unit.directorate.scout_vehicle` | light 6×6-style reconnaissance silhouette with dominant sensor mast |
 | Patrol Vehicle | `unit.directorate.patrol_vehicle` | small open four-wheeled car with a windscreen, roll bars, benches and a machine gun with a shield on a ring above the cabin |
 | Infantry Fighting Vehicle | `unit.directorate.infantry_fighting_vehicle` | high tracked hull with a sloped bow, small turret with a thin gun and a launcher box, rear ramp with a troop compartment behind it |
@@ -121,6 +122,7 @@ The LOD0 assets expose the anchors currently required by gameplay or near-term V
 | Field Medic | `weapon_muzzle`, at the case |
 | Recon Team | `weapon_muzzle` |
 | Marksman Team | `weapon_muzzle` |
+| Assault Squad | `weapon_muzzle` |
 | Scout Vehicle | `weapon_muzzle`, `sensor_origin` |
 | Patrol Vehicle | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `ramp` |
 | Infantry Fighting Vehicle | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor`, `ramp` |

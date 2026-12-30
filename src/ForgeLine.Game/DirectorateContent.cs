@@ -23,8 +23,10 @@ public static class DirectorateContent
         public static readonly WeaponId ReconCarbine = new(20_021);
         public static readonly WeaponId MarksmanRifle = new(20_022);
         public static readonly WeaponId PatrolMachineGun = new(20_023);
+        public static readonly WeaponId SubmachineGun = new(20_024);
         public static readonly WeaponId MobileArtillery = new(21_001);
         public static readonly WeaponId Mortar = new(21_002);
+        public static readonly WeaponId HandGrenade = new(21_020);
         /// <summary>Not a weapon that fires. It names what a unit that falls from the sky destroys.</summary>
         public static readonly WeaponId FallingWreck = new(29_001);
     }
@@ -89,7 +91,8 @@ public static class DirectorateContent
                 new(UnitIds.FlakTank, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.ReconTeam, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.MarksmanTeam, ContentAvailabilityTier.IndustrialFoundation),
-                new(UnitIds.PatrolVehicle, ContentAvailabilityTier.IndustrialFoundation)
+                new(UnitIds.PatrolVehicle, ContentAvailabilityTier.IndustrialFoundation),
+                new(UnitIds.AssaultSquad, ContentAvailabilityTier.MechanizedWarfare)
             ]
         };
 
@@ -114,7 +117,8 @@ public static class DirectorateContent
             CreateFlakTank(),
             CreateReconTeam(),
             CreateMarksmanTeam(),
-            CreatePatrolVehicle()
+            CreatePatrolVehicle(),
+            CreateAssaultSquad()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -154,6 +158,23 @@ public static class DirectorateContent
                         TargetClassMask.LightVehicle,
                         penetration: 22.0),
                 suppression: new WeaponSuppression(perShot: 0.12, radiusMeters: 12.0f)));
+
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.SubmachineGun,
+                rangeMeters: 90.0f,
+                fireIntervalTicks: 2,
+                ammunitionPerShot: 0.5,
+                new DamagePayload(5.0),
+                WeaponDeliveryModel.Hitscan,
+                magazineSize: 24,
+                reloadTicks: 32,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry |
+                        TargetClassMask.LightVehicle,
+                        penetration: 14.0),
+                suppression: new WeaponSuppression(perShot: 0.08, radiusMeters: 6.0f)));
 
         catalog.Add(
             new WeaponDefinition(
@@ -377,6 +398,27 @@ public static class DirectorateContent
                 observedDispersionRadiusMeters: 6.0f,
                 suppression: new WeaponSuppression(perShot: 1.0, radiusMeters: 24.0f),
                 entrenchedDamageMultiplier: 0.15));
+
+        // Thrown by hand. The interval is the pause of one squad between two grenades.
+        catalog.Add(
+            new ArtilleryWeaponDefinition(
+                WeaponIds.HandGrenade,
+                minimumRangeMeters: 10.0f,
+                maximumRangeMeters: 30.0f,
+                fireIntervalTicks: 200,
+                acquisitionTicks: 0,
+                ammunitionPerShot: 4.0,
+                new DamagePayload(40.0),
+                areaRadiusMeters: 5.0f,
+                minimumDamageFraction: 0.4,
+                projectileSpeedMetersPerSecond: 24.0f,
+                apexHeightMeters: 5.0f,
+                dispersionRadiusMeters: 1.5f,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry,
+                        penetration: 18.0),
+                suppression: new WeaponSuppression(perShot: 0.6, radiusMeters: 9.0f)) { ReachesBehindCover = true });
 
         return catalog;
     }
@@ -823,6 +865,54 @@ public static class DirectorateContent
             FuelConsumptionPerMeter = 0.004,
             InitialFuelFraction = 0.5,
             InitialAmmunitionFraction = 0.75,
+            TargetPriority = 45
+        };
+
+    private static UnitDefinition CreateAssaultSquad() =>
+        new()
+        {
+            Id = UnitIds.AssaultSquad,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.MechanizedSystems,
+            Faction = FactionId,
+            Key = "directorate.unit.assault_squad",
+            DisplayName = "Assault Squad",
+            RequiredProductionCapability = UnitProductionCapability.Infantry,
+            ProductionTicks = 130,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 42.0),
+                new UnitResourceCost(ResourceIds.Electronics, 9.0),
+                new UnitResourceCost(ResourceIds.Fuel, 5.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 48.0)
+            ],
+            MovementClass = NavigationMovementClass.Infantry,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 7.5f,
+                    acceleration: 8.0f,
+                    deceleration: 10.0f,
+                    turnRateRadiansPerSecond: MathF.PI * 1.5f,
+                    radius: 0.9f,
+                    stopRadius: 0.6f,
+                    separationRadius: 2.4f,
+                    obstacleLookAhead: 4.0f,
+                    maximumSlopeDegrees: 45.0f,
+                    heightOffset: 0.9f),
+            VisualScale = new Vector3(1.8f, 1.8f, 1.8f),
+            VisualId = 224,
+            Roles = UnitRole.Infantry | UnitRole.LineInfantry,
+            Soldiers = 4,
+            TargetClass = TargetClass.Infantry,
+            MaximumHealth = 130.0,
+            ArmorProfileId = ArmorIds.Infantry,
+            WeaponId = WeaponIds.SubmachineGun,
+            Assault = new AssaultKit(WeaponIds.HandGrenade, Skill: 1.75, StormDamage: 30, ChargeTicks: 100, ChargeDamage: 900, ChargeAmmunition: 10),
+            VisualSensorRangeMeters = 150.0f,
+            FuelCapacity = 10.0,
+            AmmunitionCapacity = 96.0,
+            FuelConsumptionPerMeter = 0.005,
+            InitialFuelFraction = 0.5,
+            InitialAmmunitionFraction = 0.5,
             TargetPriority = 45
         };
 

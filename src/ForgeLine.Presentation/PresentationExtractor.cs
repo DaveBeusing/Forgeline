@@ -1346,6 +1346,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
 
             switch (combatEvent.Type)
             {
+                case CombatEventType.ShotFired when VfxPresentationCatalog.IsThrown(combatEvent.Weapon):
+                    break;
                 case CombatEventType.ShotFired:
                     // The roof gun only kicks when it fires itself.
                     if (!observed.IsPassengerShot) _mechanicalShots.Add(combatEvent.Source);
@@ -1396,7 +1398,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Posts = FindPosts(entities, entity),
             MiddleHeight = entities.TryGetComponent(entity, out WorldTransform place) ? place.Scale.Y * .5f : 0,
             Hit = _infantryHits.GetValueOrDefault(feature.IsWreck ? source : entity),
-            HasSupport = UnitRoles.Of(feature.Unit).Has(UnitRole.LineInfantry),
+            // Assault squads carry charges instead of a launcher.
+            HasSupport = UnitRoles.Of(feature.Unit).Has(UnitRole.LineInfantry) && !UnitRoles.HasCharges(feature.Unit),
             Crew = crew,
             SteersMissiles = weapon == CrewWeapon.GuidedMissile,
             HasMortar = weapon == CrewWeapon.Mortar,
@@ -1414,7 +1417,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
 
     private static (Vector2 Low, Vector2 High)? WorkOf(EntityRegistry entities, EntityId entity)
     {
-        EntityId place = entities.TryGetComponent(entity, out FieldWorkOrder order) && order is { Working: true, Unpaid: false } ? order.Target : default;
+        EntityId place = entities.TryGetComponent(entity, out FieldWorkOrder order) && order is { Working: true, Unpaid: false } ? order.Target
+            : entities.TryGetComponent(entity, out ClearObstacleOrder clearing) && clearing.Working ? clearing.Target : default;
         if (!place.IsValid || !entities.IsAlive(place) || !entities.TryGetComponent(place, out SpatialPresence presence) || !entities.TryGetComponent(place, out WorldTransform pose)) return null;
         AxisAlignedBounds bounds = presence.CreateEntry(place, pose).Bounds;
         return (new(bounds.Minimum.X, bounds.Minimum.Z), new(bounds.Maximum.X, bounds.Maximum.Z));
@@ -1501,7 +1505,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         if (item.Weapon == DirectorateContent.WeaponIds.TwinFlak && item.Tick.Value % 4 != 0) return;
         if (item.Type == CombatEventType.ShotFired)
         {
-            if (!observed.SourceAudioKnown && !observed.PositionVisible) return;
+            if (VfxPresentationCatalog.IsThrown(item.Weapon) || !observed.SourceAudioKnown && !observed.PositionVisible) return;
             _worldAudio?.ObserveCombat(VfxPresentationCatalog.ResolveCombatEvent(item), observed.SourceAudioKnown ? item.Source : default,
                 observed.SourceAudioKnown ? observed.SourceTransform.Position : item.Position, item.Tick);
         }
@@ -1668,6 +1672,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
 
     /// <summary>The mesh is as thin as a bullet. Tracers of flak have to be seen from the height of the camera.</summary>
     private const float FlakTracerWidth = 64;
+
+    /// <summary>A grenade is as small as a fist. It is drawn a little larger, so that the player sees where it goes.</summary>
+    private const float GrenadeScale = .4f;
 
     private void QueueWeaponTracer(WeaponId weapon, Vector3 start, Vector3 end, SimulationTick tick, bool isKnown = false)
     {
@@ -2004,7 +2011,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                         transform.Position,
                         CreateDirectionRotation(
                             direction),
-                        definition.BaseScale), ((ulong)entity.Generation << 32) | entity.Index, entity.Generation, true));
+                        definition.BaseScale * (VfxPresentationCatalog.IsThrown(projectile.Weapon) ? GrenadeScale : 1)), ((ulong)entity.Generation << 32) | entity.Index, entity.Generation, true));
         }
         _retiredTrailProjectiles.Clear();
         foreach (EntityId entity in _projectileTrailPositions.Keys)
@@ -2281,13 +2288,14 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private void QueueImpactDecal(in CombatEvent impact, in CombatPresentationFacts observed)
     {
         if (!observed.PositionVisible) return;
-        if (impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery || impact.Weapon == DirectorateContent.WeaponIds.MainBattleCannon || impact.Weapon == DirectorateContent.WeaponIds.AntiTankMissile || impact.Weapon == DirectorateContent.WeaponIds.Mortar)
+        if (impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery || impact.Weapon == DirectorateContent.WeaponIds.MainBattleCannon || impact.Weapon == DirectorateContent.WeaponIds.AntiTankMissile || impact.Weapon == DirectorateContent.WeaponIds.Mortar ||
+            VfxPresentationCatalog.IsThrown(impact.Weapon))
         {
             // A shell that bursts on a roof leaves nothing on the ground.
             if (_extraction is not null && _extraction.Scenario.Terrain.TrySampleHeight(impact.Position.X, impact.Position.Z, out float ground) &&
                 impact.Position.Y > ground + 3) return;
             bool artillery = impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery;
-            MarkGround(artillery ? GroundMarkKind.Crater : GroundMarkKind.Scorch, impact.Position, artillery ? 5 : 2.2f, artillery ? .95f : .7f);
+            MarkGround(artillery ? GroundMarkKind.Crater : GroundMarkKind.Scorch, impact.Position, artillery ? 5 : VfxPresentationCatalog.IsThrown(impact.Weapon) ? 1.3f : 2.2f, artillery ? .95f : .7f);
             return;
         }
         if (observed.TargetClass is not (TargetClass.ArmoredVehicle or TargetClass.Structure) ||

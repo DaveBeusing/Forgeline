@@ -159,6 +159,10 @@ def draw(g, name):
         # Binoculars.
         g.polygon([(16, 13), (28, 13), (30, 36), (8, 36)]); g.polygon([(36, 13), (48, 13), (56, 36), (34, 36)]); g.rect(27, 20, 10, 10)
         g.circle(18, 41, 13); g.circle(46, 41, 13); g.circle(18, 41, 6, EDGE); g.circle(46, 41, 6, EDGE)
+    elif n == "assault_squad":
+        # A block of explosive with a fuse, and a burst beside it.
+        g.rect(8, 28, 26, 26); g.line([(8, 41), (34, 41)], EDGE, 3); g.line([(21, 27), (21, 18), (31, 11)], width=4)
+        g.polygon([(45, 6), (48, 19), (60, 14), (53, 25), (62, 33), (50, 34), (51, 47), (42, 37), (37, 30), (40, 20)])
     elif n == "marksman":
         # Long rifle with a telescope and two legs.
         g.polygon([(4, 34), (20, 30), (20, 40), (6, 48)]); g.rect(19, 30, 21, 8); g.line([(39, 33), (61, 33)], width=5); g.rect(15, 16, 22, 8); g.rect(36, 13, 7, 14)

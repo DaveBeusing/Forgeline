@@ -402,7 +402,6 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
             SpawnProjectile(
                 context,
                 entity,
-                capability,
                 definition,
                 transform.Position,
                 dispersedTarget,
@@ -573,10 +572,18 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
         entities.TryGetComponent(unit, out Combatant combatant) && combatant.Faction.IsSpecified ? combatant.Faction
             : entities.TryGetComponent(unit, out IntelligenceSignature signature) ? signature.Faction : FactionId.None;
 
+    /// <summary>Sends one shell on its way without a fire mission. The caller pays for it.</summary>
+    internal void Launch(SimulationContext context, EntityId source, ArtilleryWeaponDefinition definition, Vector3 from, Vector3 target)
+    {
+        target = ApplyDispersion(context.Random, target, definition.DispersionRadiusMeters);
+        if (_terrain.TrySampleHeight(target.X, target.Z, out float height)) target.Y = height;
+        SpawnProjectile(context, source, definition, from, OnRoof(target), smoke: false);
+        _combat.RecordShot(source, EntityId.Invalid, definition.Id, from, definition.AmmunitionPerShot);
+    }
+
     private void SpawnProjectile(
         SimulationContext context,
         EntityId source,
-        in ArtilleryCapability capability,
         ArtilleryWeaponDefinition definition,
         Vector3 launchPosition,
         Vector3 targetPosition,
@@ -628,7 +635,7 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
             new IndirectFireProjectileState(
                 source,
                 faction,
-                capability.WeaponId,
+                definition.Id,
                 launchPosition,
                 targetPosition,
                 context.Tick,
@@ -642,7 +649,7 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
             source,
             EntityId.Invalid,
             projectile,
-            capability.WeaponId,
+            definition.Id,
             launchPosition);
     }
 

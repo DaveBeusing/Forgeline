@@ -378,7 +378,7 @@ def figure_pose(action, member, weapon, time, role=None):
         if action == 'suppression': pose.gun = turn(X, -.38) @ pose.gun
         elif action == 'crawl': pose.grip = pose.grip - (0, 0, .04)
     if role == 'medic': carry(pose, action, time)
-    elif role in ('engineer', 'rifleman') and action == 'launcher_aim': build(pose, (time + offset) % 1)
+    elif role in ('engineer', 'rifleman', 'breacher', 'assault') and action == 'launcher_aim': build(pose, (time + offset) % 1)
     elif role == 'wounded' and action == 'launcher_aim': wounded(pose, time)
     result = pose.solve()
     if yaw:

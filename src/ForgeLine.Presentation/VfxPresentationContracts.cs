@@ -193,7 +193,11 @@ public static class VfxPresentationCatalog
     /// <summary>Weapons that one soldier fires from the shoulder.</summary>
     private static bool IsHandheld(WeaponId weapon) =>
         weapon == DirectorateContent.WeaponIds.Rifle || weapon == DirectorateContent.WeaponIds.EngineerCarbine ||
-        weapon == DirectorateContent.WeaponIds.ReconCarbine || weapon == DirectorateContent.WeaponIds.MarksmanRifle;
+        weapon == DirectorateContent.WeaponIds.ReconCarbine || weapon == DirectorateContent.WeaponIds.MarksmanRifle ||
+        weapon == DirectorateContent.WeaponIds.SubmachineGun;
+
+    /// <summary>Whether somebody throws it. A throw has no flash, no smoke and no bang.</summary>
+    public static bool IsThrown(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.HandGrenade;
 
     public static VfxEffectKind ResolveMuzzle(
         WeaponId weapon) =>
@@ -226,7 +230,7 @@ public static class VfxPresentationCatalog
             var id when id ==
                 DirectorateContent.WeaponIds.MainBattleCannon =>
                 VfxEffectKind.ProjectileCannonShell,
-            var id when id == DirectorateContent.WeaponIds.AntiTankMissile || id == DirectorateContent.WeaponIds.Mortar => VfxEffectKind.ProjectileCannonShell,
+            var id when id == DirectorateContent.WeaponIds.AntiTankMissile || id == DirectorateContent.WeaponIds.Mortar || IsThrown(id) => VfxEffectKind.ProjectileCannonShell,
             var id when id ==
                 DirectorateContent.WeaponIds.MobileArtillery =>
                 VfxEffectKind.ProjectileArtilleryShell,
@@ -239,7 +243,7 @@ public static class VfxPresentationCatalog
         TargetClass? targetClass)
     {
         if (weapon ==
-            DirectorateContent.WeaponIds.MobileArtillery || weapon == DirectorateContent.WeaponIds.Mortar)
+            DirectorateContent.WeaponIds.MobileArtillery || weapon == DirectorateContent.WeaponIds.Mortar || IsThrown(weapon))
         {
             return VfxEffectKind.ImpactExplosive;
         }
@@ -277,7 +281,7 @@ public static class VfxPresentationCatalog
                 VfxEffectKind.ExplosionMedium,
             var id when id ==
                 DirectorateContent.WeaponIds.MainBattleCannon ||
-                id == DirectorateContent.WeaponIds.AntiTankMissile || id == DirectorateContent.WeaponIds.Mortar =>
+                id == DirectorateContent.WeaponIds.AntiTankMissile || id == DirectorateContent.WeaponIds.Mortar || IsThrown(id) =>
                 VfxEffectKind.ExplosionSmall,
             _ =>
                 null

@@ -724,10 +724,11 @@ public sealed class MatchRuntime : IDisposable
             new AirMovementSystem(terrain, inventories),
             new SpatialIndexSystem(
                 spatialSynchronizer),
-            new FieldObstacleSystem(fieldObstacles, spatialIndex, combatRuntime, navigation, terrain),
+            new FieldObstacleSystem(fieldObstacles, spatialIndex, combatRuntime, navigation, terrain, inventories),
             battlefieldIntelligence,
             targetAcquisition,
             tacticalCombat,
+            new GrenadeSystem(artilleryWeapons, artillery, inventories, intelligence, spatialIndex, cover, obstacles),
             artillery,
             combatExecution,
             new FallingWreckSystem(combatRuntime, terrain, spatialIndex),

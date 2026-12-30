@@ -24,6 +24,7 @@ public enum RtsUiIcon : byte
     UnitObserver,
     UnitMarksman,
     UnitPatrol,
+    UnitAssault,
     UnitLogistics,
     UnitRepair,
     UnitMachineGun,
@@ -430,6 +431,7 @@ public static class RtsUiIconCatalog
         Add(RtsUiIcon.UnitObserver, "ui.icon.unit_role.observer", RtsUiGlyph.Infantry, friendly, "RC");
         Add(RtsUiIcon.UnitMarksman, "ui.icon.unit_role.marksman", RtsUiGlyph.Infantry, friendly, "MK");
         Add(RtsUiIcon.UnitPatrol, "ui.icon.unit_role.patrol_vehicle", RtsUiGlyph.Reconnaissance, friendly, "PV");
+        Add(RtsUiIcon.UnitAssault, "ui.icon.unit_role.assault_squad", RtsUiGlyph.Infantry, friendly, "AS");
         Add(RtsUiIcon.UnitLogistics, "ui.icon.unit_role.logistics", RtsUiGlyph.Truck, supply, "LOG");
         Add(RtsUiIcon.UnitRepair, "ui.icon.unit_role.repair", RtsUiGlyph.Repair, supply, "ENG");
         Add(RtsUiIcon.UnitMachineGun, "ui.icon.unit_role.machine_gun", RtsUiGlyph.Infantry, friendly, "MG");

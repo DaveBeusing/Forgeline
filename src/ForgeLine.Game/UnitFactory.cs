@@ -301,6 +301,9 @@ public sealed class UnitFactory
         if (definition.Setup is { } setup)
             _entities.AddComponent(entity, new WeaponSetupState(setup, WeaponSetupStatus.Packed, Vector3.UnitZ, default, default));
 
+        if (definition.Assault is { } assault)
+            _entities.AddComponent(entity, new AssaultKitState(assault));
+
         if (definition.StillDetectionFactor > 0)
             _entities.AddComponent(entity, new Concealment(definition.StillDetectionFactor, default));
 
