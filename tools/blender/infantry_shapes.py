@@ -466,7 +466,7 @@ def pouches(detail, kind):
         if not detail and kind in ASSAULT: mesh.join(*(tube((x, 1.275, .212), (x, 1.335, .206), .026, 8, 'paint', SPINE) for x in (-.105, -.035, .035, .105)))
         if not detail and kind in ('leader', 'observer', 'signaller', 'spotter'): mesh.join(block((-.07, 1.315, .176), (.07, .08, .03), 'polymer', SPINE, .008), block((.07, 1.31, .172), (.10, .09, .02), 'lens', SPINE, .006))
     # The controls hang before the chest.
-    if kind == 'drone_pilot': mesh.join(block((0, 1.265, .205), (.23, .035, .13), 'polymer', SPINE, .01 if not detail else 0, turn(X, .35)), *([] if detail else [tube((x, 1.28, .20), (x, 1.325, .19), .008, 6, 'metal', SPINE) for x in (-.075, .075)]), block((0, 1.288, .212), (.10, .004, .075), 'lens', SPINE, 0, turn(X, .35)))
+    if kind == 'drone_pilot': mesh.join(block((0, 1.265, .192), (.23, .035, .10), 'polymer', SPINE, .01 if not detail else 0, turn(X, .35)), *([] if detail else [tube((x, 1.28, .19), (x, 1.325, .18), .008, 6, 'metal', SPINE) for x in (-.075, .075)]), block((0, 1.287, .198), (.10, .004, .058), 'lens', SPINE, 0, turn(X, .35)))
     if detail: return mesh.join(pouch((.185, 1.0, .02), (.07, .12, .12), PELVIS, 0, detail), pouch((-.185, 1.0, .02), (.07, .12, .12), PELVIS, 0, detail))
     mesh.join(pouch((.178, 1.0, .045), (.085, .12, .055), PELVIS, 1.35, 0), pouch((.165, 1.0, -.06), (.08, .10, .06), PELVIS, 2.0, 0),
               pouch((-.165, 1.0, -.06), (.08, .10, .06), PELVIS, -2.0, 0))
@@ -498,13 +498,15 @@ def mortar_bomb(detail, joints):
 
 def packed_drone(detail, joints):
     """An attack drone lying in the plane of X and Z: a slim body with its charge, four arms and the four motors."""
-    mesh = block((0, 0, 0), (.10, .07, .30), 'polymer', joints, .012 if not detail else 0)
+    # From far away only the cross of the arms is left.
+    if detail == 2: return Mesh().join(*(block((0, .02, 0), (.075, .06, .52), 'polymer', joints, 0, turn(Y, side * .76)) for side in (-1, 1)))
+    mesh = block((0, 0, 0), (.10, .07, .30), 'polymer', joints)
     for x in (-1, 1):
         for z in (-1, 1):
-            if detail < 2: mesh.join(tube((x * .04, .01, z * .06), (x * .165, .02, z * .175), .012, (6, 4)[detail], 'metal', joints))
-            mesh.join(tube((x * .165, -.005, z * .175), (x * .165, .045, z * .175), (.030, .032, .055)[detail], (9, 5, 4)[detail], 'polymer', joints))
+            mesh.join(tube((x * .04, .01, z * .06), (x * .165, .02, z * .175), .012, (4, 3)[detail], 'metal', joints))
+            mesh.join(tube((x * .165, -.005, z * .175), (x * .165, .045, z * .175), (.030, .034)[detail], (6, 4)[detail], 'polymer', joints))
             if not detail: mesh.join(block((x * .165, .05, z * .175), (.20, .006, .022), 'steel', joints, 0, turn(Y, .9 * x * z)))
-    if detail < 2: mesh.join(tube((0, -.05, -.10), (0, -.05, .20), .034, (10, 6)[detail], 'paint', joints))
+    if not detail: mesh.join(tube((0, -.05, -.10), (0, -.05, .20), .034, 8, 'paint', joints))
     return mesh
 
 
@@ -551,7 +553,7 @@ def backpack(detail, kind):
         return mesh
     if kind == 'drone_carrier':
         # A carrying frame with two drones, one above the other, and the case with their batteries below.
-        mesh = block((0, 1.24, -.175), (.33, .56, .03), 'strap', SPINE, .008 if not detail else 0)
+        mesh = block((0, 1.24, -.175), (.33, .56, .03), 'strap', SPINE)
         mesh.join(*(packed_drone(detail, SPINE).moved(turn(X, -math.pi / 2) @ turn(Y, math.pi / 2), (0, y, -.25)) for y in (1.14, 1.50)))
         if detail < 2: mesh.join(block((0, .955, -.225), (.27, .10, .12), 'paint', SPINE, .012 if not detail else 0))
         return mesh
