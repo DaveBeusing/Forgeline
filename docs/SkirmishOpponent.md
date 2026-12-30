@@ -102,9 +102,9 @@ The opening plan establishes the minimum industrial chain with real construction
 
 Economy evaluation observes real inventory quantities, power generation/demand, offline consumers, active construction, and production capability. A power shortage raises power construction priority. Recovery is based on actual generating capacity rather than treating four completed plants as a permanent ceiling: when demand still exceeds generation or consumers remain offline, the controller may add bounded reserve capacity up to six plants through normal construction. Raw-resource shortages prioritize missing extractors before discretionary expansion.
 
-An ammunition plant that stands still for lack of material gets Steel and Electronics before research, buildings and tanks if less than 40 Ammunition is stored and a Supply Truck exists. Without this rule the plant came last for good, and no assault could start without a loaded Supply Truck. A Supply Depot with less than 40 Ammunition is supplied first as well, and so is a barracks that waits for material once the first tanks stand.
+An ammunition plant that stands still for lack of material gets Steel and Electronics before research, buildings and tanks if less than 40 Ammunition is stored and a Supply Truck exists. Without this rule the plant came last for good, and no assault could start without a loaded Supply Truck. A Supply Depot with less than 40 Ammunition is supplied first as well once it has 100 Fuel, and so is a barracks that waits for material once the first tanks stand.
 
-While extractors are full, the opponent buys more Cargo Trucks, up to four, before other vehicles. The Command Core keeps large stocks of raw materials only while a building is planned. Otherwise they go straight to the plants.
+Until its assault force stands, the opponent buys more Cargo Trucks while extractors are full, up to four, before other vehicles. Only one of them comes before the first Supply Truck. The Command Core keeps large stocks of raw materials only while a building is planned or Cargo Trucks are missing. Otherwise they go straight to the plants.
 
 Production facilities receive desired-stock programs through the existing production system. Logistics stock targets are applied through the existing stock-policy command so physical distribution remains responsible for moving material. Unit-production refill minima account for the active unit's material costs; stock above a generic minimum is not necessarily sufficient to start that unit. When a logistics-capable factory is below its essential live Cargo Truck fleet target, its Fuel policy reserves two Cargo Truck fuel costs while transports still exist. This prevents the physical logistics fleet from consuming its last recovery path without granting material or bypassing Cargo Truck delivery. The Command Core keeps a protected Steel minimum for construction, but its desired retained target remains below the full strategic reserve so Critical Vehicle Factory demand can draw real surplus when an objective-pressure unit is blocked on Steel.
 
@@ -134,7 +134,7 @@ Specialists answer what scouts and troops have identified so far, never what mer
 | Field Medic | 1 |
 | Infantry Fighting Vehicle | 2 |
 
-One of each kind comes once the infantry target is met and the first Main Battle Tanks stand, the full numbers with the live assault force. Before that, they would only take the Steel and Ammunition that the tanks need.
+They come once the assault force stands. Before that, they would only take the Steel and Ammunition that the tanks need.
 
 Machine Gun Teams and Anti-Tank Teams do not belong to the attacking group. Each one follows a different group of advancing squads, sets up 40 m behind it, and moves on when the squads are more than 40 m further. Without an advance they stand 80 m in front of the base, facing the enemy. Raids do not take them along.
 

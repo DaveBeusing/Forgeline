@@ -884,7 +884,8 @@ public sealed class SkirmishSupplyPolicyTests
             foreach (var entity in entities.Query<ConstructionSite>())
             {
                 var site = entities.GetComponent<ConstructionSite>(entity);
-                if (site.Owner == side.Player) result.Add(site);
+                // Trenches cost nothing, so they take nothing from the hub.
+                if (site.Owner == side.Player && !entities.HasComponent<Fortification>(entity)) result.Add(site);
             }
             return result;
         }

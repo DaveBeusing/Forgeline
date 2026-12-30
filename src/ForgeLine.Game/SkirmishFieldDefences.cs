@@ -33,7 +33,7 @@ public sealed partial class SkirmishOpponentSystem
         EntityRegistry entities = context.Entities;
         if (!configuration.Tools.HasFlag(OpponentTools.FieldDefences)) return;
         SendWorkers(context, controller, owned);
-        if (owned.FieldSites.Count >= UnfinishedDefences || !HasLiveCoreAssaultForce(owned, configuration) || HasPendingBuildRequest(context, controller.Player)) return;
+        if (owned.FieldSites.Count >= UnfinishedDefences || !HasLiveCoreAssaultForce(owned, configuration) || HasPendingBuildRequest(context, controller.Player, fieldDefences: true)) return;
 
         Vector3 enemy = SelectDeepOffensiveWaypoint(controller) - controller.HomePosition;
         bool steel = StoredQuantity(economy, ResourceIds.Steel) >= SpareSteel;

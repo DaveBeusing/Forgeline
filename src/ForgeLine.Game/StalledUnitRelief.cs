@@ -16,7 +16,8 @@ public sealed partial class VehicleDockingService
     // Regular waits for a crossing, queue or dock end well before this. A unit that has not
     // moved for this long is part of a circular wait the local traffic rules cannot see.
     // Haulage stops for everybody behind a jammed truck. Troops that share a place get along with less hurry, and
-    // asking them aside sooner would only keep them from settling down.
+    // asking them aside sooner would only keep them from settling down. A truck that leaves a dock
+    // also waits longer: its way out is straight, and whoever stands there is usually about to go.
     internal const int StallTicks = 20 * FixedTickClock.DefaultTicksPerSecond;
     private const int TroopStallTicks = 60 * FixedTickClock.DefaultTicksPerSecond;
     // Two vehicles that push against each other rock back and forth by a metre or two without getting anywhere.
@@ -81,7 +82,7 @@ public sealed partial class VehicleDockingService
             if (!known || VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) > StallRadiusMeters * StallRadiusMeters)
                 Put(entities, unit, new StalledUnit(position, context.Tick, known &&
                     VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) < 32 * 32 ? stalled.Attempts : 0));
-            else if (context.Tick.Value - stalled.Since.Value >= (blocksLane || IsTruck(entities, unit) ? (ulong)StallTicks : TroopStallTicks))
+            else if (context.Tick.Value - stalled.Since.Value >= (blocksLane || IsTruck(entities, unit) && !departing ? (ulong)StallTicks : TroopStallTicks))
             {
                 BeginDetour(context, unit, order, stalled);
                 // Right beside the building there is no room to turn. A truck that lost its job in the bay leaves like all others.
