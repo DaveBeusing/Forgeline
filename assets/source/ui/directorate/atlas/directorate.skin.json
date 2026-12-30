@@ -57,21 +57,21 @@
       "x": 2,
       "y": 2,
       "width": 128,
-      "height": 40,
-      "logicalWidth": 128,
-      "logicalHeight": 40,
+      "height": 80,
+      "logicalWidth": 64.0,
+      "logicalHeight": 40.0,
       "padding": 2,
       "insets": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
       },
       "contentPadding": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
       },
       "nineSlice": true,
       "hotspotX": -1,
@@ -83,21 +83,21 @@
       "x": 134,
       "y": 2,
       "width": 96,
-      "height": 28,
-      "logicalWidth": 96,
-      "logicalHeight": 28,
+      "height": 56,
+      "logicalWidth": 48.0,
+      "logicalHeight": 28.0,
       "padding": 2,
       "insets": {
-        "left": 8,
-        "top": 8,
-        "right": 8,
-        "bottom": 8
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
       },
       "contentPadding": {
-        "left": 8,
-        "top": 8,
-        "right": 8,
-        "bottom": 8
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
       },
       "nineSlice": true,
       "hotspotX": -1,
@@ -108,22 +108,22 @@
       "page": 0,
       "x": 234,
       "y": 2,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 24.0,
+      "logicalHeight": 24.0,
       "padding": 2,
       "insets": {
-        "left": 6,
-        "top": 6,
-        "right": 6,
-        "bottom": 6
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
       },
       "contentPadding": {
-        "left": 6,
-        "top": 6,
-        "right": 6,
-        "bottom": 6
+        "left": 12,
+        "top": 12,
+        "right": 12,
+        "bottom": 12
       },
       "nineSlice": true,
       "hotspotX": -1,
@@ -132,12 +132,12 @@
     {
       "id": "ui.skin.directorate.control.checkmark",
       "page": 0,
-      "x": 262,
+      "x": 286,
       "y": 2,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 24.0,
+      "logicalHeight": 24.0,
       "padding": 2,
       "insets": {
         "left": 0,
@@ -146,10 +146,10 @@
         "bottom": 0
       },
       "contentPadding": {
-        "left": 6,
-        "top": 6,
-        "right": 6,
-        "bottom": 6
+        "left": 12,
+        "top": 12,
+        "right": 12,
+        "bottom": 12
       },
       "nineSlice": false,
       "hotspotX": -1,
@@ -158,24 +158,24 @@
     {
       "id": "ui.skin.directorate.control.dropdown",
       "page": 0,
-      "x": 290,
+      "x": 338,
       "y": 2,
-      "width": 192,
-      "height": 40,
-      "logicalWidth": 192,
-      "logicalHeight": 40,
+      "width": 96,
+      "height": 80,
+      "logicalWidth": 48.0,
+      "logicalHeight": 40.0,
       "padding": 2,
       "insets": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
       },
       "contentPadding": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
+        "left": 12,
+        "top": 12,
+        "right": 12,
+        "bottom": 12
       },
       "nineSlice": true,
       "hotspotX": -1,
@@ -184,24 +184,24 @@
     {
       "id": "ui.skin.directorate.control.input",
       "page": 0,
-      "x": 486,
+      "x": 438,
       "y": 2,
-      "width": 192,
-      "height": 40,
-      "logicalWidth": 192,
-      "logicalHeight": 40,
+      "width": 96,
+      "height": 80,
+      "logicalWidth": 48.0,
+      "logicalHeight": 40.0,
       "padding": 2,
       "insets": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
       },
       "contentPadding": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
+        "left": 12,
+        "top": 12,
+        "right": 12,
+        "bottom": 12
       },
       "nineSlice": true,
       "hotspotX": -1,
@@ -210,12 +210,12 @@
     {
       "id": "ui.skin.directorate.control.row",
       "page": 0,
-      "x": 682,
+      "x": 538,
       "y": 2,
-      "width": 192,
-      "height": 32,
-      "logicalWidth": 192,
-      "logicalHeight": 32,
+      "width": 96,
+      "height": 64,
+      "logicalWidth": 48.0,
+      "logicalHeight": 32.0,
       "padding": 2,
       "insets": {
         "left": 8,
@@ -224,10 +224,10 @@
         "bottom": 8
       },
       "contentPadding": {
-        "left": 8,
-        "top": 8,
-        "right": 8,
-        "bottom": 8
+        "left": 12,
+        "top": 12,
+        "right": 12,
+        "bottom": 12
       },
       "nineSlice": true,
       "hotspotX": -1,
@@ -236,24 +236,24 @@
     {
       "id": "ui.skin.directorate.control.row_compact",
       "page": 0,
-      "x": 878,
+      "x": 638,
       "y": 2,
-      "width": 128,
-      "height": 24,
-      "logicalWidth": 128,
-      "logicalHeight": 24,
+      "width": 80,
+      "height": 48,
+      "logicalWidth": 40.0,
+      "logicalHeight": 24.0,
       "padding": 2,
       "insets": {
-        "left": 6,
-        "top": 6,
-        "right": 6,
-        "bottom": 6
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
       },
       "contentPadding": {
-        "left": 6,
-        "top": 6,
-        "right": 6,
-        "bottom": 6
+        "left": 12,
+        "top": 12,
+        "right": 12,
+        "bottom": 12
       },
       "nineSlice": true,
       "hotspotX": -1,
@@ -262,24 +262,24 @@
     {
       "id": "ui.skin.directorate.control.scrollbar_thumb",
       "page": 0,
-      "x": 1010,
+      "x": 722,
       "y": 2,
-      "width": 12,
-      "height": 32,
-      "logicalWidth": 12,
-      "logicalHeight": 32,
+      "width": 24,
+      "height": 64,
+      "logicalWidth": 12.0,
+      "logicalHeight": 32.0,
       "padding": 2,
       "insets": {
-        "left": 4,
-        "top": 4,
-        "right": 4,
-        "bottom": 4
-      },
-      "contentPadding": {
         "left": 6,
         "top": 6,
         "right": 6,
         "bottom": 6
+      },
+      "contentPadding": {
+        "left": 12,
+        "top": 12,
+        "right": 12,
+        "bottom": 12
       },
       "nineSlice": true,
       "hotspotX": -1,
@@ -288,24 +288,24 @@
     {
       "id": "ui.skin.directorate.control.scrollbar_track",
       "page": 0,
-      "x": 2,
-      "y": 46,
-      "width": 12,
-      "height": 96,
-      "logicalWidth": 12,
-      "logicalHeight": 96,
+      "x": 750,
+      "y": 2,
+      "width": 24,
+      "height": 64,
+      "logicalWidth": 12.0,
+      "logicalHeight": 32.0,
       "padding": 2,
       "insets": {
-        "left": 4,
-        "top": 4,
-        "right": 4,
-        "bottom": 4
-      },
-      "contentPadding": {
         "left": 6,
         "top": 6,
         "right": 6,
         "bottom": 6
+      },
+      "contentPadding": {
+        "left": 12,
+        "top": 12,
+        "right": 12,
+        "bottom": 12
       },
       "nineSlice": true,
       "hotspotX": -1,
@@ -314,662 +314,12 @@
     {
       "id": "ui.skin.directorate.control.separator",
       "page": 0,
-      "x": 18,
-      "y": 46,
-      "width": 64,
-      "height": 4,
-      "logicalWidth": 64,
-      "logicalHeight": 4,
-      "padding": 2,
-      "insets": {
-        "left": 1,
-        "top": 1,
-        "right": 1,
-        "bottom": 1
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.control.slider_thumb",
-      "page": 0,
-      "x": 86,
-      "y": 46,
-      "width": 20,
-      "height": 28,
-      "logicalWidth": 20,
-      "logicalHeight": 28,
-      "padding": 2,
-      "insets": {
-        "left": 6,
-        "top": 6,
-        "right": 6,
-        "bottom": 6
-      },
-      "contentPadding": {
-        "left": 6,
-        "top": 6,
-        "right": 6,
-        "bottom": 6
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.control.slider_track",
-      "page": 0,
-      "x": 110,
-      "y": 46,
-      "width": 128,
-      "height": 12,
-      "logicalWidth": 128,
-      "logicalHeight": 12,
-      "padding": 2,
-      "insets": {
-        "left": 4,
-        "top": 4,
-        "right": 4,
-        "bottom": 4
-      },
-      "contentPadding": {
-        "left": 6,
-        "top": 6,
-        "right": 6,
-        "bottom": 6
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.control.tab",
-      "page": 0,
-      "x": 242,
-      "y": 46,
-      "width": 112,
-      "height": 32,
-      "logicalWidth": 112,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 8,
-        "top": 8,
-        "right": 8,
-        "bottom": 8
-      },
-      "contentPadding": {
-        "left": 8,
-        "top": 8,
-        "right": 8,
-        "bottom": 8
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.control.toggle_thumb",
-      "page": 0,
-      "x": 358,
-      "y": 46,
-      "width": 20,
-      "height": 20,
-      "logicalWidth": 20,
-      "logicalHeight": 20,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 6,
-        "top": 6,
-        "right": 6,
-        "bottom": 6
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.control.toggle_track",
-      "page": 0,
-      "x": 382,
-      "y": 46,
-      "width": 48,
-      "height": 24,
-      "logicalWidth": 48,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 6,
-        "top": 6,
-        "right": 6,
-        "bottom": 6
-      },
-      "contentPadding": {
-        "left": 6,
-        "top": 6,
-        "right": 6,
-        "bottom": 6
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.overlay.accepted",
-      "page": 0,
-      "x": 434,
-      "y": 46,
-      "width": 128,
-      "height": 40,
-      "logicalWidth": 128,
-      "logicalHeight": 40,
-      "padding": 2,
-      "insets": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "contentPadding": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.overlay.disabled",
-      "page": 0,
-      "x": 566,
-      "y": 46,
-      "width": 128,
-      "height": 40,
-      "logicalWidth": 128,
-      "logicalHeight": 40,
-      "padding": 2,
-      "insets": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "contentPadding": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.overlay.error",
-      "page": 0,
-      "x": 698,
-      "y": 46,
-      "width": 128,
-      "height": 40,
-      "logicalWidth": 128,
-      "logicalHeight": 40,
-      "padding": 2,
-      "insets": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "contentPadding": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.overlay.focus",
-      "page": 0,
-      "x": 830,
-      "y": 46,
-      "width": 128,
-      "height": 40,
-      "logicalWidth": 128,
-      "logicalHeight": 40,
-      "padding": 2,
-      "insets": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "contentPadding": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.overlay.hover",
-      "page": 0,
-      "x": 2,
-      "y": 146,
-      "width": 128,
-      "height": 40,
-      "logicalWidth": 128,
-      "logicalHeight": 40,
-      "padding": 2,
-      "insets": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "contentPadding": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.overlay.pending",
-      "page": 0,
-      "x": 134,
-      "y": 146,
-      "width": 128,
-      "height": 40,
-      "logicalWidth": 128,
-      "logicalHeight": 40,
-      "padding": 2,
-      "insets": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "contentPadding": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.overlay.pressed",
-      "page": 0,
-      "x": 266,
-      "y": 146,
-      "width": 128,
-      "height": 40,
-      "logicalWidth": 128,
-      "logicalHeight": 40,
-      "padding": 2,
-      "insets": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "contentPadding": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.overlay.selected",
-      "page": 0,
-      "x": 398,
-      "y": 146,
-      "width": 128,
-      "height": 40,
-      "logicalWidth": 128,
-      "logicalHeight": 40,
-      "padding": 2,
-      "insets": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "contentPadding": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.overlay.warning",
-      "page": 0,
-      "x": 530,
-      "y": 146,
-      "width": 128,
-      "height": 40,
-      "logicalWidth": 128,
-      "logicalHeight": 40,
-      "padding": 2,
-      "insets": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "contentPadding": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.panel.banner",
-      "page": 0,
-      "x": 662,
-      "y": 146,
-      "width": 256,
-      "height": 48,
-      "logicalWidth": 256,
-      "logicalHeight": 48,
-      "padding": 2,
-      "insets": {
-        "left": 12,
-        "top": 12,
-        "right": 12,
-        "bottom": 12
-      },
-      "contentPadding": {
-        "left": 12,
-        "top": 12,
-        "right": 12,
-        "bottom": 12
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.panel.compact",
-      "page": 0,
-      "x": 2,
-      "y": 198,
-      "width": 128,
-      "height": 64,
-      "logicalWidth": 128,
-      "logicalHeight": 64,
-      "padding": 2,
-      "insets": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "contentPadding": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.panel.dialog",
-      "page": 0,
-      "x": 134,
-      "y": 198,
-      "width": 256,
-      "height": 160,
-      "logicalWidth": 256,
-      "logicalHeight": 160,
-      "padding": 2,
-      "insets": {
-        "left": 16,
-        "top": 16,
-        "right": 16,
-        "bottom": 16
-      },
-      "contentPadding": {
-        "left": 16,
-        "top": 16,
-        "right": 16,
-        "bottom": 16
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.panel.inset",
-      "page": 0,
-      "x": 394,
-      "y": 198,
-      "width": 64,
-      "height": 64,
-      "logicalWidth": 64,
-      "logicalHeight": 64,
-      "padding": 2,
-      "insets": {
-        "left": 8,
-        "top": 8,
-        "right": 8,
-        "bottom": 8
-      },
-      "contentPadding": {
-        "left": 8,
-        "top": 8,
-        "right": 8,
-        "bottom": 8
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.panel.minimap",
-      "page": 0,
-      "x": 462,
-      "y": 198,
-      "width": 128,
-      "height": 128,
-      "logicalWidth": 128,
-      "logicalHeight": 128,
-      "padding": 2,
-      "insets": {
-        "left": 16,
-        "top": 16,
-        "right": 16,
-        "bottom": 16
-      },
-      "contentPadding": {
-        "left": 16,
-        "top": 16,
-        "right": 16,
-        "bottom": 16
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.panel.portrait",
-      "page": 0,
-      "x": 594,
-      "y": 198,
-      "width": 96,
-      "height": 96,
-      "logicalWidth": 96,
-      "logicalHeight": 96,
-      "padding": 2,
-      "insets": {
-        "left": 16,
-        "top": 16,
-        "right": 16,
-        "bottom": 16
-      },
-      "contentPadding": {
-        "left": 16,
-        "top": 16,
-        "right": 16,
-        "bottom": 16
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.panel.primary",
-      "page": 0,
-      "x": 694,
-      "y": 198,
-      "width": 256,
-      "height": 128,
-      "logicalWidth": 256,
-      "logicalHeight": 128,
-      "padding": 2,
-      "insets": {
-        "left": 16,
-        "top": 16,
-        "right": 16,
-        "bottom": 16
-      },
-      "contentPadding": {
-        "left": 16,
-        "top": 16,
-        "right": 16,
-        "bottom": 16
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.panel.raised",
-      "page": 0,
-      "x": 2,
-      "y": 362,
-      "width": 128,
-      "height": 64,
-      "logicalWidth": 128,
-      "logicalHeight": 64,
-      "padding": 2,
-      "insets": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "contentPadding": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.panel.resource",
-      "page": 0,
-      "x": 134,
-      "y": 362,
-      "width": 128,
-      "height": 40,
-      "logicalWidth": 128,
-      "logicalHeight": 40,
-      "padding": 2,
-      "insets": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "contentPadding": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.panel.tooltip",
-      "page": 0,
-      "x": 266,
-      "y": 362,
-      "width": 128,
-      "height": 64,
-      "logicalWidth": 128,
-      "logicalHeight": 64,
-      "padding": 2,
-      "insets": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "contentPadding": {
-        "left": 10,
-        "top": 10,
-        "right": 10,
-        "bottom": 10
-      },
-      "nineSlice": true,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.skin.directorate.progress.progress_fill",
-      "page": 0,
-      "x": 398,
-      "y": 362,
+      "x": 778,
+      "y": 2,
       "width": 64,
       "height": 8,
-      "logicalWidth": 64,
-      "logicalHeight": 8,
+      "logicalWidth": 32.0,
+      "logicalHeight": 4.0,
       "padding": 2,
       "insets": {
         "left": 2,
@@ -988,14 +338,638 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.skin.directorate.progress.progress_track",
+      "id": "ui.skin.directorate.control.slider_thumb",
       "page": 0,
-      "x": 466,
-      "y": 362,
+      "x": 846,
+      "y": 2,
+      "width": 40,
+      "height": 56,
+      "logicalWidth": 20.0,
+      "logicalHeight": 28.0,
+      "padding": 2,
+      "insets": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
+      },
+      "contentPadding": {
+        "left": 12,
+        "top": 12,
+        "right": 12,
+        "bottom": 12
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.control.slider_track",
+      "page": 0,
+      "x": 890,
+      "y": 2,
+      "width": 64,
+      "height": 24,
+      "logicalWidth": 32.0,
+      "logicalHeight": 12.0,
+      "padding": 2,
+      "insets": {
+        "left": 6,
+        "top": 6,
+        "right": 6,
+        "bottom": 6
+      },
+      "contentPadding": {
+        "left": 12,
+        "top": 12,
+        "right": 12,
+        "bottom": 12
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.control.tab",
+      "page": 0,
+      "x": 2,
+      "y": 86,
+      "width": 96,
+      "height": 64,
+      "logicalWidth": 48.0,
+      "logicalHeight": 32.0,
+      "padding": 2,
+      "insets": {
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
+      },
+      "contentPadding": {
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.control.toggle_thumb",
+      "page": 0,
+      "x": 102,
+      "y": 86,
+      "width": 40,
+      "height": 40,
+      "logicalWidth": 20.0,
+      "logicalHeight": 20.0,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 12,
+        "top": 12,
+        "right": 12,
+        "bottom": 12
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.control.toggle_track",
+      "page": 0,
+      "x": 146,
+      "y": 86,
+      "width": 96,
+      "height": 48,
+      "logicalWidth": 48.0,
+      "logicalHeight": 24.0,
+      "padding": 2,
+      "insets": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8
+      },
+      "contentPadding": {
+        "left": 12,
+        "top": 12,
+        "right": 12,
+        "bottom": 12
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.overlay.accepted",
+      "page": 0,
+      "x": 246,
+      "y": 86,
       "width": 128,
-      "height": 12,
-      "logicalWidth": 128,
-      "logicalHeight": 12,
+      "height": 80,
+      "logicalWidth": 64.0,
+      "logicalHeight": 40.0,
+      "padding": 2,
+      "insets": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "contentPadding": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.overlay.disabled",
+      "page": 0,
+      "x": 378,
+      "y": 86,
+      "width": 128,
+      "height": 80,
+      "logicalWidth": 64.0,
+      "logicalHeight": 40.0,
+      "padding": 2,
+      "insets": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "contentPadding": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.overlay.error",
+      "page": 0,
+      "x": 510,
+      "y": 86,
+      "width": 128,
+      "height": 80,
+      "logicalWidth": 64.0,
+      "logicalHeight": 40.0,
+      "padding": 2,
+      "insets": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "contentPadding": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.overlay.focus",
+      "page": 0,
+      "x": 642,
+      "y": 86,
+      "width": 128,
+      "height": 80,
+      "logicalWidth": 64.0,
+      "logicalHeight": 40.0,
+      "padding": 2,
+      "insets": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "contentPadding": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.overlay.hover",
+      "page": 0,
+      "x": 774,
+      "y": 86,
+      "width": 128,
+      "height": 80,
+      "logicalWidth": 64.0,
+      "logicalHeight": 40.0,
+      "padding": 2,
+      "insets": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "contentPadding": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.overlay.pending",
+      "page": 0,
+      "x": 2,
+      "y": 170,
+      "width": 128,
+      "height": 80,
+      "logicalWidth": 64.0,
+      "logicalHeight": 40.0,
+      "padding": 2,
+      "insets": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "contentPadding": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.overlay.pressed",
+      "page": 0,
+      "x": 134,
+      "y": 170,
+      "width": 128,
+      "height": 80,
+      "logicalWidth": 64.0,
+      "logicalHeight": 40.0,
+      "padding": 2,
+      "insets": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "contentPadding": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.overlay.selected",
+      "page": 0,
+      "x": 266,
+      "y": 170,
+      "width": 128,
+      "height": 80,
+      "logicalWidth": 64.0,
+      "logicalHeight": 40.0,
+      "padding": 2,
+      "insets": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "contentPadding": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.overlay.warning",
+      "page": 0,
+      "x": 398,
+      "y": 170,
+      "width": 128,
+      "height": 80,
+      "logicalWidth": 64.0,
+      "logicalHeight": 40.0,
+      "padding": 2,
+      "insets": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "contentPadding": {
+        "left": 30,
+        "top": 30,
+        "right": 30,
+        "bottom": 30
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.panel.banner",
+      "page": 0,
+      "x": 530,
+      "y": 170,
+      "width": 128,
+      "height": 80,
+      "logicalWidth": 64.0,
+      "logicalHeight": 40.0,
+      "padding": 2,
+      "insets": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "contentPadding": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.panel.compact",
+      "page": 0,
+      "x": 662,
+      "y": 170,
+      "width": 96,
+      "height": 96,
+      "logicalWidth": 48.0,
+      "logicalHeight": 48.0,
+      "padding": 2,
+      "insets": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "contentPadding": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.panel.dialog",
+      "page": 0,
+      "x": 762,
+      "y": 170,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 64.0,
+      "logicalHeight": 64.0,
+      "padding": 2,
+      "insets": {
+        "left": 40,
+        "top": 40,
+        "right": 40,
+        "bottom": 40
+      },
+      "contentPadding": {
+        "left": 40,
+        "top": 40,
+        "right": 40,
+        "bottom": 40
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.panel.inset",
+      "page": 0,
+      "x": 894,
+      "y": 170,
+      "width": 80,
+      "height": 80,
+      "logicalWidth": 40.0,
+      "logicalHeight": 40.0,
+      "padding": 2,
+      "insets": {
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
+      },
+      "contentPadding": {
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.panel.minimap",
+      "page": 0,
+      "x": 2,
+      "y": 302,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 64.0,
+      "logicalHeight": 64.0,
+      "padding": 2,
+      "insets": {
+        "left": 28,
+        "top": 28,
+        "right": 28,
+        "bottom": 28
+      },
+      "contentPadding": {
+        "left": 28,
+        "top": 28,
+        "right": 28,
+        "bottom": 28
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.panel.portrait",
+      "page": 0,
+      "x": 134,
+      "y": 302,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 64.0,
+      "logicalHeight": 64.0,
+      "padding": 2,
+      "insets": {
+        "left": 28,
+        "top": 28,
+        "right": 28,
+        "bottom": 28
+      },
+      "contentPadding": {
+        "left": 28,
+        "top": 28,
+        "right": 28,
+        "bottom": 28
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.panel.primary",
+      "page": 0,
+      "x": 266,
+      "y": 302,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 64.0,
+      "logicalHeight": 64.0,
+      "padding": 2,
+      "insets": {
+        "left": 40,
+        "top": 40,
+        "right": 40,
+        "bottom": 40
+      },
+      "contentPadding": {
+        "left": 40,
+        "top": 40,
+        "right": 40,
+        "bottom": 40
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.panel.raised",
+      "page": 0,
+      "x": 398,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "logicalWidth": 48.0,
+      "logicalHeight": 48.0,
+      "padding": 2,
+      "insets": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "contentPadding": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.panel.resource",
+      "page": 0,
+      "x": 498,
+      "y": 302,
+      "width": 96,
+      "height": 80,
+      "logicalWidth": 48.0,
+      "logicalHeight": 40.0,
+      "padding": 2,
+      "insets": {
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
+      },
+      "contentPadding": {
+        "left": 16,
+        "top": 16,
+        "right": 16,
+        "bottom": 16
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.panel.tooltip",
+      "page": 0,
+      "x": 598,
+      "y": 302,
+      "width": 96,
+      "height": 96,
+      "logicalWidth": 48.0,
+      "logicalHeight": 48.0,
+      "padding": 2,
+      "insets": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "contentPadding": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.progress.progress_fill",
+      "page": 0,
+      "x": 698,
+      "y": 302,
+      "width": 64,
+      "height": 16,
+      "logicalWidth": 32.0,
+      "logicalHeight": 8.0,
       "padding": 2,
       "insets": {
         "left": 4,
@@ -1004,10 +978,36 @@
         "bottom": 4
       },
       "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": true,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.progress.progress_track",
+      "page": 0,
+      "x": 766,
+      "y": 302,
+      "width": 64,
+      "height": 24,
+      "logicalWidth": 32.0,
+      "logicalHeight": 12.0,
+      "padding": 2,
+      "insets": {
         "left": 6,
         "top": 6,
         "right": 6,
         "bottom": 6
+      },
+      "contentPadding": {
+        "left": 12,
+        "top": 12,
+        "right": 12,
+        "bottom": 12
       },
       "nineSlice": true,
       "hotspotX": -1,

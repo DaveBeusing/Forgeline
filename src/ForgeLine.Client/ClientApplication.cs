@@ -3896,7 +3896,8 @@ internal sealed class ClientApplication
             }
             detailScroll = Math.Clamp(detailScroll, 0, Math.Max(0, surface.DetailLines.Count - frontendLayout.Geometry.VisibleDetailRows));
             surface = surface with { Layout = frontendLayout.Geometry, DetailScroll = detailScroll,
-                BackgroundQuality = (RenderQuality)settings.Settings.RenderQuality, FeedbackSettings = settings.Settings.FeedbackSettings, FeedbackActive = window.IsFocused && !window.IsMinimized };
+                BackgroundQuality = (RenderQuality)settings.Settings.RenderQuality,
+                ScreenEffect = !settings.Settings.TacticalDisplay.HighContrast, FeedbackSettings = settings.Settings.FeedbackSettings, FeedbackActive = window.IsFocused && !window.IsMinimized };
             if(input.HasPointerPosition) surface = FrontendHitTesting.WithMenuPointer(surface, frontendLayout,
                 input.PointerPosition.X, input.PointerPosition.Y, primaryPointerDown);
             if (input.HasPointerPosition &&

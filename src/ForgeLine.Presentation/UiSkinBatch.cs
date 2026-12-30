@@ -23,6 +23,7 @@ public sealed class UiSkinBatch : IDisposable
     private readonly Vertex[] _vertices;
     private readonly Command[] _commands;
     private int _count, _uploaded, _commandCount, _draws, _dropped, _missing, _width, _height, _frame;
+    private float _scale = 1;
     private bool _disposed;
     private readonly int _thread = Environment.CurrentManagedThreadId;
     private UiSkinRect _clip;
@@ -54,13 +55,16 @@ public sealed class UiSkinBatch : IDisposable
         CullMode = GraphicsCullMode.None, DepthEnabled = false, AlphaBlendEnabled = true, PixelTextureCount = 1,
         VertexElements = [new("POSITION",0,GraphicsVertexElementFormat.Float2,0),new("COLOR",0,GraphicsVertexElementFormat.Float4,8),new("TEXCOORD",0,GraphicsVertexElementFormat.Float2,24)]
     });
-    public void Begin(int width, int height, int frameIndex)
+    /// <summary>The interface scale sizes the fixed corners of nine-slice sprites, so frames grow with the text.</summary>
+    public void Begin(int width, int height, int frameIndex, float scale = 1)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         CheckThread();
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width); ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         ArgumentOutOfRangeException.ThrowIfNegative(frameIndex); ArgumentOutOfRangeException.ThrowIfGreaterThan(frameIndex, 3);
-        _width = width; _height = height; _frame = frameIndex; _count = _uploaded = _commandCount = _draws = _dropped = _missing = _flushes = 0;
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(scale);
+        if (!float.IsFinite(scale)) throw new ArgumentException("Invalid UI scale.", nameof(scale));
+        _scale = scale; _width = width; _height = height; _frame = frameIndex; _count = _uploaded = _commandCount = _draws = _dropped = _missing = _flushes = 0;
         _clip = new(0, 0, width, height);
     }
     public void SetClip(UiSkinRect clip)
@@ -80,8 +84,9 @@ public sealed class UiSkinBatch : IDisposable
         if (nineSlice && sprite.NineSlice)
         {
             var i = sprite.Insets;
-            float scaleX = MathF.Min(1, destination.Width / Math.Max(1, i.Left + i.Right));
-            float scaleY = MathF.Min(1, destination.Height / Math.Max(1, i.Top + i.Bottom));
+            float edgeX = _scale * sprite.LogicalWidth / sprite.Width, edgeY = _scale * sprite.LogicalHeight / sprite.Height;
+            float scaleX = MathF.Min(edgeX, destination.Width / Math.Max(1, i.Left + i.Right));
+            float scaleY = MathF.Min(edgeY, destination.Height / Math.Max(1, i.Top + i.Bottom));
             Span<float> xs = stackalloc float[] { destination.X, destination.X + i.Left * scaleX, destination.X + destination.Width - i.Right * scaleX, destination.X + destination.Width };
             Span<float> ys = stackalloc float[] { destination.Y, destination.Y + i.Top * scaleY, destination.Y + destination.Height - i.Bottom * scaleY, destination.Y + destination.Height };
             Span<float> us = stackalloc float[] { sprite.X, sprite.X + i.Left, sprite.X + sprite.Width - i.Right, sprite.X + sprite.Width };
