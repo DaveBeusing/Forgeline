@@ -12,6 +12,9 @@ public sealed class SelectionSet
 
     public IReadOnlyCollection<EntityId> Entities => _entities;
 
+    /// <summary>The same units for a loop in every frame, which must not allocate.</summary>
+    internal ReadOnlySpan<EntityId> AsSpan() => System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_entities);
+
     public bool Contains(EntityId entity) =>
         entity.IsValid && _entities.BinarySearch(entity) >= 0;
 
