@@ -34682,6 +34682,13 @@
       "dynamicLabelRequired": true
     },
     {
+      "domain": "TechnologyId",
+      "member": "7",
+      "role": "unit_role.assault_tank",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
       "domain": "PauseMenuCommand",
       "member": "RetryPractice",
       "role": "utility.play",
@@ -35125,6 +35132,11 @@
     {
       "domain": "UnitId",
       "member": "28",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "29",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
