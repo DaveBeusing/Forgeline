@@ -161,9 +161,9 @@ def atlas():
     # Different cells must not influence one another's derivatives.
     save(path/'production_surface_normal.png',assemble([normal(h,12) for h in heights]))
     save(path/'production_surface_orm.png',assemble(orms))
-    definition(path/'surface_atlas.asset.json','texture.directorate.surface.atlas_base','production_surface_base.png','baseColor',2048,True,5)
-    definition(path/'surface_normal.asset.json','texture.directorate.surface.atlas_normal','production_surface_normal.png','normal',1024,True,4)
-    definition(path/'surface_orm.asset.json','texture.directorate.surface.atlas_orm','production_surface_orm.png','orm',512,True,3)
+    definition(path/'surface_atlas.asset.json','texture.directorate.surface.atlas_base','production_surface_base.png','baseColor',4096,True,6)
+    definition(path/'surface_normal.asset.json','texture.directorate.surface.atlas_normal','production_surface_normal.png','normal',2048,True,5)
+    definition(path/'surface_orm.asset.json','texture.directorate.surface.atlas_orm','production_surface_orm.png','orm',1024,True,4)
     for p in (ROOT/'assets/source').rglob('*.material.json'):
         data=json.loads(p.read_text())
         if data.get('baseColorTexture') == 'texture.directorate.surface.atlas_base':
