@@ -303,7 +303,7 @@ public sealed class DirectorateVerticalSliceSmokeTests
                 simulation.Entities.HasComponent<IntelligenceSignature>(entity));
         }
 
-        Assert.Equal(21, createdUnits.Count);
+        Assert.Equal(20, createdUnits.Count);
         Assert.True(
             simulation.Entities.HasComponent<WeaponState>(
                 createdUnits[UnitIds.RifleSquad]));
