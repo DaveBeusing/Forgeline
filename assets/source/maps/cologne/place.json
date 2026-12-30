@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "id": "cologne",
+  "name": {
+    "en": "Cologne",
+    "de": "Köln"
+  },
+  "country": "DE",
+  "edgeMeters": 4096,
+  "marginMeters": 512,
+  "projection": {
+    "system": "WGS84 / UTM zone 32",
+    "eastMeters": 356956.689,
+    "northMeters": 5645126.522,
+    "rotationDegrees": 0
+  },
+  "units": "decimeters, x to the right, z down from the upper left corner of the map; pairs in one list",
+  "heights": {
+    "spacingMeters": 4,
+    "samplesPerSide": 1281,
+    "firstSampleMeters": -512,
+    "baseCentimeters": 3391,
+    "format": "unsigned 16-bit little-endian centimeters above the base, row by row"
+  },
+  "files": {
+    "buildings.json": {
+      "count": 28774,
+      "sha256": "4c09623ecee37d6725acf21ff9f870640df51db232a52a6667fc2b68f0fd8493"
+    },
+    "roads.json": {
+      "count": 7618,
+      "sha256": "4a953e9eb52a7f2057ee5ae7676f60c9ba9b5cbef3c77abb094bce46cd6b303b"
+    },
+    "rails.json": {
+      "count": 1435,
+      "sha256": "2741b3ec8717b20fd62c87bc70b3d817d6d4642013c44536c966757b3bea34c1"
+    },
+    "water.json": {
+      "count": 71,
+      "sha256": "9b2f1c6a389d9538115a2a2cd3066753e626ca276b33d468c5e21ab69ef46387"
+    },
+    "landuse.json": {
+      "count": 2339,
+      "sha256": "4736ad2b8e76fd81f38c180d7597d06687dd9eaed0541f5294b13ea0766598b0"
+    },
+    "structures.json": {
+      "count": 7083,
+      "sha256": "88878698b3e9094fe1e4f59b70ecbda4c441b0f87640e508a77d9c1aaec11894"
+    },
+    "objects.json": {
+      "count": 11632,
+      "sha256": "aaf40aca1a9c69baeee4383d47876f1d1f9016f4c2c47663d3216f708a1896b5"
+    },
+    "heights.bin": {
+      "count": 1640961,
+      "sha256": "d63e4afaaae397e989846fe656a9f1827fb95da9e34aec8ec9c8f6e8c035e7c0"
+    }
+  },
+  "sources": [
+    {
+      "layer": "buildings",
+      "provider": "OpenStreetMap contributors, through Overture Maps",
+      "licence": "ODbL-1.0",
+      "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=buildings/type=building/",
+      "release": "2026-12-16.0",
+      "retrieved": "2026-12-30",
+      "sha256": "d285b86902b76947118ba4db09872d014ddf8ffd6eba639dfbe5e700f9dacd83"
+    },
+    {
+      "layer": "segments",
+      "provider": "OpenStreetMap contributors, through Overture Maps",
+      "licence": "ODbL-1.0",
+      "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=transportation/type=segment/",
+      "release": "2026-12-16.0",
+      "retrieved": "2026-12-30",
+      "sha256": "8e85d5f18d84c4e3ac7544e9fa1154773f6b75eb03bfc9407bb72e6be3090f92"
+    },
+    {
+      "layer": "water",
+      "provider": "OpenStreetMap contributors, through Overture Maps",
+      "licence": "ODbL-1.0",
+      "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=base/type=water/",
+      "release": "2026-12-16.0",
+      "retrieved": "2026-12-30",
+      "sha256": "bfb3ad6a48f48f7d95d1bf8f2cbe701b574aedd2b693acb538cd8f083b950c15"
+    },
+    {
+      "layer": "landuse",
+      "provider": "OpenStreetMap contributors, through Overture Maps",
+      "licence": "ODbL-1.0",
+      "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=base/type=land_use/",
+      "release": "2026-12-16.0",
+      "retrieved": "2026-12-30",
+      "sha256": "79535601600a246806579dece487e81f5d9c621c991d40761179292b694bc13e"
+    },
+    {
+      "layer": "land",
+      "provider": "OpenStreetMap contributors, through Overture Maps",
+      "licence": "ODbL-1.0",
+      "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=base/type=land/",
+      "release": "2026-12-16.0",
+      "retrieved": "2026-12-30",
+      "sha256": "7b85dde5fc80707d2e1efabe1a61705204cce7b47e999220ebe921e444a5da3b"
+    },
+    {
+      "layer": "infrastructure",
+      "provider": "OpenStreetMap contributors, through Overture Maps",
+      "licence": "ODbL-1.0",
+      "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=base/type=infrastructure/",
+      "release": "2026-12-16.0",
+      "retrieved": "2026-12-30",
+      "sha256": "640a9b4e42d30d2ce5248c9998f356de4d633489329c21126d287cca6da54a0b"
+    },
+    {
+      "layer": "heights",
+      "provider": "Copernicus DEM GLO-30",
+      "licence": "Copernicus DEM licence, see LICENCES.md",
+      "address": "https://copernicus-dem-30m.s3.amazonaws.com/",
+      "release": "2021",
+      "retrieved": "2026-12-30",
+      "sha256": "7c6069ee9dcce2473d324548a52c678eb073caa0c52cb767d541920d951c5095",
+      "tiles": [
+        {
+          "address": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N50_00_E006_00_DEM/Copernicus_DSM_COG_10_N50_00_E006_00_DEM.tif",
+          "sha256": "41f820867a2823b124dd2cc097101fa83f166652b9b95154ce9f557281ddb9d4"
+        },
+        {
+          "address": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N50_00_E007_00_DEM/Copernicus_DSM_COG_10_N50_00_E007_00_DEM.tif",
+          "sha256": "76375ccf299d0e2d2fe537bfe5a0da02b93e0dad15c26a07afbd563af49fb42c"
+        }
+      ]
+    }
+  ]
+}

@@ -9,11 +9,19 @@ public sealed class CreditsModel
     public const string Studio = "Undefined Behavior Studios";
     public const string LeadDeveloper = "Dave Beusing";
     public const string Engine = "ForgeLine Engine";
+    /// <summary>Credits that the licences of the map data require, see assets/source/maps/LICENCES.md.</summary>
+    public static IReadOnlyList<string> MapData { get; } =
+    [
+        "© OpenStreetMap contributors (ODbL)",
+        "Overture Maps Foundation",
+        "Copernicus WorldDEM-30 © DLR / Airbus"
+    ];
     private static readonly CreditsSection[] s_sections =
     [
         new("STUDIO", [Studio]),
         new("LEAD DEVELOPER", [LeadDeveloper]),
-        new("ENGINE", [Engine])
+        new("ENGINE", [Engine]),
+        new("MAP DATA", MapData)
     ];
 
     public static string ProductName =>

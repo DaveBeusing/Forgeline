@@ -83,3 +83,8 @@ docs/qualification/infrastructure/**/*.png binary
 # Registered compiled maps retain their exact integrity bytes on every checkout.
 assets/maps/runtime/*.flmap.json -text -whitespace
 assets/maps/runtime/*.sha256 text eol=lf
+
+# Place sources and their recorded inputs are hashed byte for byte.
+assets/source/maps/**/*.json text eol=lf
+assets/source/maps/**/*.gz binary
+assets/source/maps/**/*.bin binary

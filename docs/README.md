@@ -35,6 +35,7 @@ Use the guide for your task. The [complete catalog](DocumentationIndex.md) lists
 | Recipe, coordinates and seeded randomness | [Deterministic contracts](DeterministicWorldGeneration.md) |
 | Terrain and strategic layout | [Terrain generation](ProceduralTerrain.md), [biomes](BiomeAndEcologyFields.md), [geography](ProceduralStrategicGeography.md), [settlements](ProceduralSettlements.md) |
 | Presentation | [Terrain materials](BiomeTerrainMaterials.md), [decoration](ChunkDecorationRendering.md) |
+| Real geography | [Maps of real places](RealPlaces.md) |
 | Package, cache and save identity | [Generated maps](GeneratedBattlefieldMaps.md), [frontend selection](SeededSkirmishSelection.md) |
 | Validation | [Procedural qualification](ProceduralMapQualification.md) |
 
