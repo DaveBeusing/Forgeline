@@ -24,7 +24,7 @@ internal static partial class PlayerActionSnapshotFactory
         SimulationContext context, PresentationExtractionContext extraction, EntityId engineer)
     {
         var entities = context.Entities;
-        if (!entities.TryGetComponent(engineer, out UnitIdentity unit) || unit.UnitId != UnitIds.CombatEngineer ||
+        if (!entities.TryGetComponent(engineer, out UnitIdentity unit) || !unit.Roles.Has(UnitRole.Engineer) ||
             !entities.TryGetComponent(engineer, out WorldTransform pose)) return Array.AsReadOnly<BridgeRepairActionReadModel>([]);
         var scenario = extraction.Scenario;
         float Distance(EntityId entity)

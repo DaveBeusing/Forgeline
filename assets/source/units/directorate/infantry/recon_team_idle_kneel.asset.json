@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.recon_team.idle_kneel",
+  "type": "animation",
+  "source": "../authoring/infantry/recon_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "idle_kneel"
+}

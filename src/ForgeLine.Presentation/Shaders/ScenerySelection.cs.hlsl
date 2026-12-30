@@ -402,7 +402,8 @@ void WriteLevel(uint look, uint level, uint list, Placement whole, Placement bef
     WritePlace(Rows, row, Combine(local, whole));
     Rows.Store4(row + 64, asuint(float4(color, share)));
     Rows.Store4(row + 80, uint4(a.y, 0, 0, 0));
-    Rows.Store4(row + 96, 0);
+    // Marks an old thing of the map, on which moss grows. It is too weak to be seen as light.
+    Rows.Store4(row + 96, asuint(float4(0, 0, 0, .0005)));
 }
 
 [numthreads(64, 1, 1)]

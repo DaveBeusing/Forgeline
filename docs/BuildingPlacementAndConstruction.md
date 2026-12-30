@@ -429,6 +429,8 @@ A defence mixes these three: wire holds infantry in the open, tank traps close a
 
 **Mines are hidden.** Enemies do not see them on the ground, on the minimap or in a tooltip, and the build menu does not give them away either. Whoever comes within 15 m finds them, an engineer already from 40 m. A mine that goes off is found as well. Only players who have found the mines can shoot at them or have them cleared. Each segment has four mines with two seconds between two explosions, so a column cannot rush through but loses one unit after the other. Own units know the lanes and never set off a mine.
 
+**Charges:** an [assault squad](CombatOrdersAndReadiness.md#assault-squad) opens any obstacle of an enemy with one charge, also walls and bunkers.
+
 **Clearing:** right-click wire or mines of an enemy with a Combat Engineer. The engineer goes on with the next segment within 24 m until the line is gone, at most 140 m from the first one. A line above the engineer shows the progress. Every other order ends the work. An engineer never sets off a mine. Own obstacles are demolished instead, like any other building.
 
 **On the way:** every route search knows the obstacles. Vehicles drive around tank traps. Infantry and wheels avoid wire if the detour is short, and cross it otherwise. Units do not avoid mines, because their players may not know them.

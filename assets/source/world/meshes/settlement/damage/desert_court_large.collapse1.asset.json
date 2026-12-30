@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.desert_court_large.collapse1",
+  "type": "mesh",
+  "source": "desert_court_large.collapse1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.desert_court_large.collapse1_lod1",
+      "maxDistance": 260
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.desert_court_large.collapse1_lod2",
+      "maxDistance": 780
+    }
+  ]
+}

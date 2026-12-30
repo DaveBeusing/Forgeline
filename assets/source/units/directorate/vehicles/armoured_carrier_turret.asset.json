@@ -1,0 +1,59 @@
+{
+  "id": "unit.directorate.armoured_carrier.turret",
+  "type": "mesh",
+  "source": "../sources/combat_support/armoured_carrier/turret.gltf",
+  "materialReferences": [
+    "material.directorate.unit.armoured_carrier"
+  ],
+  "mechanicalParts": [
+    {
+      "name": "turret_body",
+      "firstIndex": 0,
+      "indexCount": 1332,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "weapon",
+      "firstIndex": 1332,
+      "indexCount": 972,
+      "parent": 0,
+      "motion": "cannon",
+      "socket": "motion_weapon",
+      "rate": 1,
+      "travel": 0.01
+    }
+  ],
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.0,
+      "y": 0.44815,
+      "z": 0.23919
+    },
+    {
+      "name": "gun_pivot",
+      "x": 0.0,
+      "y": 0.44815,
+      "z": 0.0473
+    },
+    {
+      "name": "turret_pivot",
+      "x": 0.0,
+      "y": 0.33704,
+      "z": 0.02027
+    },
+    {
+      "name": "ramp",
+      "x": 0.0,
+      "y": -0.27778,
+      "z": -0.5
+    },
+    {
+      "name": "motion_weapon",
+      "x": 0.0,
+      "y": 0.44814814814814813,
+      "z": 0.04729729729729729
+    }
+  ]
+}

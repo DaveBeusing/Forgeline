@@ -31,7 +31,7 @@ public sealed class CrewDisplayTests
             Assert.True(MapSymbolCatalog.IsSymbol(display.Symbol), display.Title);
             Assert.NotNull(display.Detail);
             Assert.InRange(display.Fields.Count, 4, CrewDisplay.MaximumFields);
-            bool foot = UnitIds.IsInfantry(type.Unit);
+            bool foot = UnitRoles.IsInfantry(type.Unit);
             Assert.Equal(!foot, UnitPlans.TryGet(type.Unit, out UnitPlans.Plan plan));
             Assert.Equal(foot, display.Detail.Soldiers is not null);
             if (!foot) Assert.Equal(type.TurretMeshAssetId is not null, plan.Turret is not null);

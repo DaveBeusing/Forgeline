@@ -1,0 +1,9 @@
+{
+  "id": "ui.artwork.directorate.unit_role.strike_drone.p16",
+  "type": "texture",
+  "source": "strike_drone_16.png",
+  "textureUsage": "displayImage",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": false,
+  "textureFormat": "rgba8Unorm"
+}

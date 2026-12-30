@@ -58,7 +58,8 @@ public enum VfxEffectKind : byte
     ArmorRicochet = 47,
     ArmorPenetration = 48,
     EjectedCasing = 49,
-    MissileTrail = 50
+    MissileTrail = 50,
+    ExplosionAirburst = 51
 }
 
 public readonly record struct VfxPresentationDefinition(
@@ -189,15 +190,22 @@ public static class VfxPresentationCatalog
             Get(kind).MaximumDistanceMeters;
     }
 
+    /// <summary>Weapons that one soldier fires from the shoulder.</summary>
+    private static bool IsHandheld(WeaponId weapon) =>
+        weapon == DirectorateContent.WeaponIds.Rifle || weapon == DirectorateContent.WeaponIds.EngineerCarbine ||
+        weapon == DirectorateContent.WeaponIds.ReconCarbine || weapon == DirectorateContent.WeaponIds.MarksmanRifle ||
+        weapon == DirectorateContent.WeaponIds.SubmachineGun;
+
+    public static bool IsMissile(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.AntiTankMissile || weapon == DirectorateContent.WeaponIds.VehicleMissile;
+
+    /// <summary>Whether somebody throws it. A throw has no flash, no smoke and no bang.</summary>
+    public static bool IsThrown(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.HandGrenade;
+
     public static VfxEffectKind ResolveMuzzle(
         WeaponId weapon) =>
         weapon switch
         {
-            var id when id ==
-                DirectorateContent.WeaponIds.Rifle =>
-                VfxEffectKind.MuzzleInfantry,
-            var id when id ==
-                DirectorateContent.WeaponIds.EngineerCarbine =>
+            var id when IsHandheld(id) =>
                 VfxEffectKind.MuzzleInfantry,
             var id when id ==
                 DirectorateContent.WeaponIds.ScoutAutocannon ||
@@ -205,7 +213,7 @@ public static class VfxPresentationCatalog
                 VfxEffectKind.MuzzleMachineGun,
             var id when id ==
                 DirectorateContent.WeaponIds.MainBattleCannon ||
-                id == DirectorateContent.WeaponIds.AntiTankMissile =>
+                IsMissile(id) =>
                 VfxEffectKind.MuzzleTankCannon,
             var id when id ==
                 DirectorateContent.WeaponIds.MobileArtillery =>
@@ -218,16 +226,13 @@ public static class VfxPresentationCatalog
         WeaponId weapon) =>
         weapon switch
         {
-            var id when id ==
-                DirectorateContent.WeaponIds.Rifle ||
-                id ==
-                DirectorateContent.WeaponIds.EngineerCarbine =>
+            var id when IsHandheld(id) =>
                 VfxEffectKind.ProjectileBulletTracer,
-            var id when id == DirectorateContent.WeaponIds.ScoutAutocannon || id == DirectorateContent.WeaponIds.InfantryAutocannon || id == DirectorateContent.WeaponIds.MachineGun => VfxEffectKind.ProjectileMachineGunTracer,
+            var id when id == DirectorateContent.WeaponIds.ScoutAutocannon || id == DirectorateContent.WeaponIds.InfantryAutocannon || id == DirectorateContent.WeaponIds.TwinFlak || id == DirectorateContent.WeaponIds.MachineGun || id == DirectorateContent.WeaponIds.PatrolMachineGun || id == DirectorateContent.WeaponIds.HeavyMachineGun => VfxEffectKind.ProjectileMachineGunTracer,
             var id when id ==
                 DirectorateContent.WeaponIds.MainBattleCannon =>
                 VfxEffectKind.ProjectileCannonShell,
-            var id when id == DirectorateContent.WeaponIds.AntiTankMissile || id == DirectorateContent.WeaponIds.Mortar => VfxEffectKind.ProjectileCannonShell,
+            var id when IsMissile(id) || id == DirectorateContent.WeaponIds.Mortar || IsThrown(id) => VfxEffectKind.ProjectileCannonShell,
             var id when id ==
                 DirectorateContent.WeaponIds.MobileArtillery =>
                 VfxEffectKind.ProjectileArtilleryShell,
@@ -240,7 +245,7 @@ public static class VfxPresentationCatalog
         TargetClass? targetClass)
     {
         if (weapon ==
-            DirectorateContent.WeaponIds.MobileArtillery || weapon == DirectorateContent.WeaponIds.Mortar)
+            DirectorateContent.WeaponIds.MobileArtillery || weapon == DirectorateContent.WeaponIds.Mortar || IsThrown(weapon))
         {
             return VfxEffectKind.ImpactExplosive;
         }
@@ -278,7 +283,7 @@ public static class VfxPresentationCatalog
                 VfxEffectKind.ExplosionMedium,
             var id when id ==
                 DirectorateContent.WeaponIds.MainBattleCannon ||
-                id == DirectorateContent.WeaponIds.AntiTankMissile || id == DirectorateContent.WeaponIds.Mortar =>
+                IsMissile(id) || id == DirectorateContent.WeaponIds.Mortar || IsThrown(id) =>
                 VfxEffectKind.ExplosionSmall,
             _ =>
                 null
@@ -676,6 +681,7 @@ public static class VfxPresentationCatalog
         AddImpact(VfxEffectKind.ImpactWater, "vfx.combat.impact.dirt", "material.vfx.impact.dirt", new(.48f, .72f, .88f, .8f));
         Add(VfxEffectKind.ArmorRicochet, "vfx.combat.impact.armor", "material.vfx.impact.metal", new(2), 14, 650, new(1.8f, 1.1f, .22f, 1));
         Add(VfxEffectKind.ArmorPenetration, "vfx.combat.impact.armor", "material.vfx.impact.metal", new(1.5f), 12, 650, new(3.2f, .65f, .1f, 1));
+        AddExplosion(VfxEffectKind.ExplosionAirburst, "vfx.combat.explosion.small", new(1.6f), 6, 900);
         Add(VfxEffectKind.EjectedCasing, "vfx.destruction.debris", "material.vfx.impact.dirt", new(.12f), 30, 75, new(.48f, .31f, .09f, 1), true);
         Add(VfxEffectKind.ProjectileSmokeTrail, "vfx.combat.projectile.generic_explosive", "material.vfx.projectile",
             new(.18f, .18f, 1), 60, 1050, new(.35f, .34f, .32f, .45f));

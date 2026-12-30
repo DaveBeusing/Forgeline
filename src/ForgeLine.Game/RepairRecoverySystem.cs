@@ -94,7 +94,7 @@ public sealed class RepairRecoverySystem : ISimulationSystem
             }
 
             // Soldiers need treatment and replacements, not Steel. FieldMedicineSystem looks after them.
-            if (context.Entities.TryGetComponent(entity, out UnitIdentity unit) && UnitIds.IsInfantry(unit.UnitId)) continue;
+            if (context.Entities.TryGetComponent(entity, out UnitIdentity unit) && unit.Roles.Has(UnitRole.Infantry)) continue;
 
             HealthState health =
                 context.Entities.GetComponent<HealthState>(

@@ -15,7 +15,7 @@ public readonly record struct CrewPassenger(EntityId Entity, UnitId Unit, int St
 /// <param name="ReloadSeconds">Time until the next shot, or 0 if the weapon is ready.</param>
 /// <param name="ReloadShare">How much of the reload is done.</param>
 /// <param name="SetupSeconds">Time until the crew has set the weapon up, or nothing if it needs no setup or is ready.</param>
-public readonly record struct CrewWeapon(int Shots, int MaximumShots, double ReloadSeconds, double ReloadShare, float MinimumRange, float MaximumRange, bool HasTarget)
+public readonly record struct CrewWeaponReadout(int Shots, int MaximumShots, double ReloadSeconds, double ReloadShare, float MinimumRange, float MaximumRange, bool HasTarget)
 {
     public bool IsArtillery { get; init; }
     public double? SetupSeconds { get; init; }
@@ -36,7 +36,7 @@ public sealed record CrewDetail(EntityId Entity, SimulationTick Tick)
     /// <summary>Direction of the front in degrees, clockwise from the upper edge of the map.</summary>
     public int Heading { get; init; }
     public ArmorProfileDefinition? Armor { get; init; }
-    public CrewWeapon? Weapon { get; init; }
+    public CrewWeaponReadout? Weapon { get; init; }
     public bool UsesFuel { get; init; }
     public double? Load { get; init; }
     public double LoadCapacity { get; init; }
@@ -74,7 +74,7 @@ public sealed record CrewDetail(EntityId Entity, SimulationTick Tick)
             };
         }
         if (!entities.TryGetComponent(entity, out UnitIdentity identity) || !scenario.Services.UnitDefinitions.TryGet(identity.UnitId, out UnitDefinition? unit)) return detail;
-        bool foot = UnitIds.IsInfantry(identity.UnitId);
+        bool foot = UnitRoles.IsInfantry(identity.UnitId);
         Vector3 forward = entities.TryGetComponent(entity, out WorldTransform pose) ? Vector3.Transform(Vector3.UnitZ, pose.Rotation) : Vector3.UnitZ;
         bool cargo = entities.TryGetComponent(entity, out CargoTransport transport) && inventories.Contains(transport.CargoInventory);
         return detail with
@@ -112,13 +112,13 @@ public sealed record CrewDetail(EntityId Entity, SimulationTick Tick)
         return [.. inside.OrderBy(static item => item.Place).Select(static item => item.Squad)];
     }
 
-    private static CrewWeapon? CaptureWeapon(EntityRegistry entities, MatchRuntime scenario, EntityId unit, SimulationTick now, TimeSpan tick)
+    private static CrewWeaponReadout? CaptureWeapon(EntityRegistry entities, MatchRuntime scenario, EntityId unit, SimulationTick now, TimeSpan tick)
     {
         double Seconds(SimulationTick until) => until > now ? (until.Value - now.Value) * tick.TotalSeconds : 0;
         int Shots(double quantity, double perShot) => (int)Math.Floor(quantity / perShot + 1e-6);
         bool supplied = entities.TryGetComponent(unit, out AmmunitionState ammunition) && scenario.Inventories.Contains(ammunition.InventoryId);
         double left = supplied ? scenario.Inventories.GetQuantity(ammunition.InventoryId, ResourceIds.Ammunition) : 0;
-        CrewWeapon result;
+        CrewWeaponReadout result;
         if (entities.TryGetComponent(unit, out WeaponState weapon) && scenario.Services.Weapons.TryGet(weapon.WeaponId, out WeaponDefinition? direct))
         {
             bool magazine = weapon.ReloadUntilTick > now;

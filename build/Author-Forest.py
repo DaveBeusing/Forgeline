@@ -21,12 +21,12 @@ PREFIX = 'mesh.world.forest.'
 MATERIAL = 'material.world.forest.'
 TEXTURE = 'texture.world.forest.'
 # What only one climate shows has its name in the id, so that other matches do not load it.
-WINTER = 'world.winter.forest'
+CLIMATES = {'winter': 'world.winter.forest', 'golden': 'world.autumn.forest'}
 
 
 def season_id(kind, season, views=False):
-    if season == 'winter':
-        return f'{kind}.{WINTER}' + ('_views' if views else '')
+    if season in CLIMATES:
+        return f'{kind}.{CLIMATES[season]}' + ('_views' if views else '')
     return f'{kind}.world.forest.' + ('views_' if views else '') + season
 
 

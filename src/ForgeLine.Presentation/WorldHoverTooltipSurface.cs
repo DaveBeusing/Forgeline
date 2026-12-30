@@ -117,10 +117,14 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
             _buffers.Add(context.Graphics.FrameIndex, buffer);
         }
         _skin.Flush(context.Graphics);
-        buffer.SetData<TooltipVertex>(_vertices.AsSpan(0, _count));
-        context.Graphics.SetPipeline(_pipeline);
-        context.Graphics.SetVertexBuffer(buffer, 24);
-        context.Graphics.Draw(_count);
+        // With the production frame, most cards have no rectangles of their own.
+        if (_count > 0)
+        {
+            buffer.SetData<TooltipVertex>(_vertices.AsSpan(0, _count));
+            context.Graphics.SetPipeline(_pipeline);
+            context.Graphics.SetVertexBuffer(buffer, 24);
+            context.Graphics.Draw(_count);
+        }
         _text.Render(context.Graphics);
         LastRenderedVertexCount = _count + _text.VertexCount + _skin.Vertices;
         LastBounds = _bounds;

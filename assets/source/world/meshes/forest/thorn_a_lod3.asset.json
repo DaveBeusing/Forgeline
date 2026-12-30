@@ -1,0 +1,9 @@
+{
+  "id": "mesh.world.forest.thorn_a_lod3",
+  "type": "mesh",
+  "source": "forest.views.json",
+  "viewsOf": "mesh.world.forest.thorn_a_lod1",
+  "materialReferences": [
+    "material.world.forest.views_summer"
+  ]
+}

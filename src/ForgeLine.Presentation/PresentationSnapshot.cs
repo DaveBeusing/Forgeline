@@ -159,7 +159,17 @@ public sealed class PresentationSnapshot
 
     public TransportSnapshot Transports { get; init; } = TransportSnapshot.Empty;
 
+    public MissileRackSnapshot Racks { get; init; } = MissileRackSnapshot.Empty;
     public CareSnapshot Care { get; init; } = CareSnapshot.Empty;
+
+    /// <summary>Enemies at which own observers point.</summary>
+    public TargetMarkSnapshot Marks { get; init; } = TargetMarkSnapshot.Empty;
+
+    /// <summary>Own attack drones and those that come for own units.</summary>
+    public StrikeSnapshot Strikes { get; init; } = StrikeSnapshot.Empty;
+
+    /// <summary>Own jammers and the links that are broken.</summary>
+    public JammingSnapshot Jamming { get; init; } = JammingSnapshot.Empty;
 
     /// <summary>The selected own units that have a rank.</summary>
     public RankSnapshot Ranks { get; init; } = RankSnapshot.Empty;

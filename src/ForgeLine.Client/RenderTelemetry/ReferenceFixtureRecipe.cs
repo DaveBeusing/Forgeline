@@ -65,8 +65,8 @@ internal sealed class ReferenceFixtureRecipe
         Fixture = fixture; Display = display; RasterDpi = rasterDpi; UiScale = uiScale;
         Settings = (request.GraphicsSettings ?? new RenderQualitySettings()) with { Quality = quality };
         BiomeLook biome = BiomeLook.For(request.BiomeProfileId);
-        Atmosphere = biome.Air(MatchDaylightPresets.Atmosphere(request.Daylight, GraphicsAtmosphereSettings.Default)) with { LocalHaze = request.LocalHaze };
-        Lighting = biome.Light(MatchDaylightPresets.Lighting(request.Daylight, SceneLightingSettings.Default));
+        Atmosphere = biome.Air(MatchDaylightPresets.Atmosphere(request.Daylight, GraphicsAtmosphereSettings.Default), request.Daylight) with { LocalHaze = request.LocalHaze };
+        Lighting = biome.Light(MatchDaylightPresets.Lighting(request.Daylight, SceneLightingSettings.Default), request.Daylight);
         TerrainProfile = fixture.ResolveTerrainProfile(TerrainPresentationProfile.CreateCentralDivide(catalog));
         if (request.SurfaceMarks.Length > 0) TerrainProfile = TerrainProfile.WithSurfaceMarks(new TerrainSurfaceMarks(request.SurfaceMarks));
         CameraSettings = (fixture.Kind == VisualReferenceSceneKind.BattleTheatre

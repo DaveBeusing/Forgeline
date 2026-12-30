@@ -15,7 +15,9 @@ static const float SkyGlowSharpness = 12, SkyGlowMean = 2 / SkyGlowSharpness, Sk
 static const float SkyHorizonMean = .1;    // the same for the horizon
 
 // Snow on everything that faces up, from 0 to 1. It shares its number with the light from the ground.
-float SceneSnow(float ground) { return floor(ground * .5) / 15; }
+float SceneSnow(float ground) { return ((uint)(ground * .5) & 15) / 15.0; }
+float SceneMoss(float ground) { return ((uint)(ground * .5) >> 4 & 3) / 3.0; }
+float SceneRain(float ground) { return (uint)(ground * .5) >> 6; }
 
 bool SkyMapsTones(float packed) { return fmod(packed, 2) >= .5; }
 

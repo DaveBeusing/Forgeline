@@ -68,6 +68,27 @@ public readonly record struct SmokeLauncher(int Charges, int MaximumCharges, Sim
     }
 
     /// <summary>
+    /// Uses one charge for smoke around the vehicle and on its way ahead. It hides the vehicle from above, where a wall
+    /// in front of it would not.
+    /// </summary>
+    internal static bool TryCover(SimulationContext context, EntityId unit)
+    {
+        EntityRegistry entities = context.Entities;
+        if (!entities.TryGetComponent(unit, out SmokeLauncher launcher) || launcher.Charges <= 0 ||
+            !entities.TryGetComponent(unit, out WorldTransform pose)) return false;
+        if (SmokeSystem.StartedNear(context, pose.Position)) return true;
+        Vector3 ahead = Vector3.Transform(Vector3.UnitZ, pose.Rotation) with { Y = 0 };
+        for (int cloud = 0; cloud < CloudsPerCharge; cloud++)
+            SmokeSystem.Create(context, pose.Position + ahead * (cloud * CloudRadiusMeters), CloudRadiusMeters, DurationTicks);
+        entities.SetComponent(unit, launcher with
+        {
+            Charges = launcher.Charges - 1,
+            NextRefillTick = new(context.Tick.Value + RefillTicks)
+        });
+        return true;
+    }
+
+    /// <summary>
     /// Direction of the nearest enemy that the faction currently knows about within 300 m.
     /// Otherwise the given fallback direction.
     /// </summary>

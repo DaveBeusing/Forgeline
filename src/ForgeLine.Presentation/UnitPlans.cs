@@ -28,7 +28,7 @@ internal static class UnitPlans
         var result = new Dictionary<UnitId, Plan>();
         foreach (UnitPresentationDefinition unit in UnitPresentationCatalog.All)
         {
-            if (UnitIds.IsInfantry(unit.Unit) || !definitions.TryGet(unit.Unit, out UnitDefinition? definition)) continue;
+            if (UnitRoles.IsInfantry(unit.Unit) || !definitions.TryGet(unit.Unit, out UnitDefinition? definition)) continue;
             Vector3 size = definition.VisualScale;
             float field = UnitField * MathF.Max(size.X, size.Z);
             // The front (+Z) is at the top, so +X is on the left.

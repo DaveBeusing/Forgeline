@@ -1506,6 +1506,31 @@
       "sha256": "5ee48b00440a4d02f24c6d4aee5feac0981cfd3fb5bf7d18060b452fce392087",
       "variant_group": null,
       "runtime_status": "requires-world-audio-integration"
+    },
+    {
+      "id": "audio.vehicles.drone_loop",
+      "path": "assets/source/audio/vehicles/drone_loop.wav",
+      "event": "drone",
+      "bus": "world",
+      "sample_rate": 48000,
+      "channels": 1,
+      "bits_per_sample": 16,
+      "frames": 192000,
+      "duration_seconds": 4.0,
+      "pcm_bytes": 384000,
+      "file_bytes": 384044,
+      "loop": true,
+      "loop_start_frame": 0,
+      "loop_end_frame_exclusive": 192000,
+      "gain_db": 0,
+      "peak_dbfs": -20.002,
+      "rms_dbfs": -29.808,
+      "dc_offset": 4.6094258626302086e-09,
+      "clipped_samples": 0,
+      "boundary_jump": 3.0517578125e-05,
+      "sha256": "239485c25665a7be3776f82908bfe8eae066eb5683c9d306165dd3fc0d2dbb00",
+      "variant_group": null,
+      "runtime_status": "requires-world-audio-integration"
     }
   ]
 }
