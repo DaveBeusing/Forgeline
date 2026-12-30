@@ -2,11 +2,28 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-The finished-match overlay shows the authoritative local result, termination reason and a bounded timeline. It uses existing completed-action evidence from GameplayProgressJournal. It does not reconstruct strategy from final inventories or expose headless balance reports.
+A finished match opens the after-action report. Its first page explains the match, its second page, the event log, lists single recorded events. The log uses existing completed-action evidence from GameplayProgressJournal. Neither page reconstructs strategy from final inventories or exposes headless balance reports.
+
+![After-action report](evidence/command-post/debrief-after.png)
+
+## The report
+
+| Panel | Content |
+|---|---|
+| MAP | The map of the match with up to six numbered battles. Blue: the enemy lost more strength. Red: you lost more strength. |
+| STR | The strength of both sides over time. Strength is the health of all units together, so a damaged unit counts less. The numbered lines are the battles. |
+| LOS | Losses of both sides: infantry, tanks, other vehicles, artillery, trucks, buildings |
+| ECO | Units and buildings built, raw materials, and how long supplies, energy or work for the factories were missing |
+| WHY | At least three reasons, taken from the numbers above |
+| BAT | Time, map square and losses of each battle |
+
+`MatchHistoryRecorder` in `ForgeLine.Game` observes the match for this page. It changes nothing in the match and is not part of a save: loading replays the match and with it the record. It takes at most 128 strength samples; a longer match keeps every second one and doubles the interval. Losses within 260 m and 40 s of each other form one battle. The six largest battles are shown, in the order of time. Drones do not count as losses or as built units. The enemy's numbers become visible only after the result. `MatchReportText` writes the reasons in English or German from these numbers. It names what happened and how large it was; it does not claim that one event caused the result.
+
+A report that was saved before schema 3 has no course. It opens with the event log.
 
 ## Controls and failure behavior
 
-The result opens automatically for the current terminal session. Click a timeline row for its factual explanation; the category button cycles All, Industry, Supply, Recon, Infrastructure, Force Preservation and Result. Next cycles six-row pages. Coverage explains missing evidence. The existing Next Item (Tab) and Activate (Enter) bindings move focus and activate controls. R restarts and Escape returns through the established terminal-session acknowledgement path. These keys remain available when evidence is absent.
+The result opens automatically for the current terminal session. Event Log opens the second page and Report returns to the first. In the log, click a timeline row for its factual explanation; the category button cycles All, Industry, Supply, Recon, Infrastructure, Force Preservation and Result. Next cycles six-row pages. Coverage explains missing evidence. The existing Next Item (Tab) and Activate (Enter) bindings move focus and activate controls. R restarts and Escape returns through the established terminal-session acknowledgement path. These keys remain available when evidence is absent.
 
 Save Current explicitly writes last-match.debrief.json next to client settings. Load Saved reads that single file; Current restores the current match view. Saved reports are labeled SAVED FIRST/LATEST and retain their own scenario, duration and scoped outcome, independently of the current result heading. Saving always writes the current report. There is no automatic disk access at match completion, file browser, append-only history or background archive.
 
@@ -14,7 +31,7 @@ Missing, corrupt, unsupported-version, foreign-player and inaccessible files pro
 
 ## Evidence and limits
 
-The existing journal retains first/latest observations per player and event/resource/definition key, not a complete chronological log. A row is a retained observation; its quantity is the amount of that event, never a match total, income rate or complete delivery history. First/latest copies of the same source event become one row. The view does not imply continuous coverage between retained rows.
+The report page reads `History`. The event log reads the journal. The journal retains first/latest observations per player and event/resource/definition key, not a complete chronological log. A row is a retained observation; its quantity is the amount of that event, never a match total, income rate or complete delivery history. First/latest copies of the same source event become one row. The view does not imply continuous coverage between retained rows.
 
 | Category | Published evidence | Explicitly unavailable |
 |---|---|---|
@@ -29,13 +46,13 @@ The existing journal retains first/latest observations per player and event/reso
 
 The category Force Preservation lists up to three units of the player and up to three of every other side. The units with the most [experience](CombatOrdersAndReadiness.md#experience-and-ranks) come first, also if they were lost. Each row names the unit type, its rank, what it destroyed, its damage and the damage that it survived. The start page shows the best own unit. A report without a result only contains own units, so it never gives away anything about the enemy. After the result the other side is public. `CombatRuntime.LostUnits` keeps the three best lost units of each side for this list.
 
-Work resumption is a recorded transition after an observed block, without a recorded trigger. Temporal ordering does not prove that power, ammunition, economy or combat caused the result. Starting units/stock and configured policies are not completed production. Safe historical coordinates are absent from this producer, so the view offers no map jumps. It never queries hidden enemy ECS, offline opponent metrics or spectator state.
+Work resumption is a recorded transition after an observed block, without a recorded trigger. Temporal ordering does not prove that power, ammunition, economy or combat caused the result. Starting units/stock and configured policies are not completed production. The log has no coordinates, so it offers no map jumps. The report shows places of battles, but only for the finished match. It never queries hidden enemy ECS, offline opponent metrics or spectator state.
 
 ## Durable contract
 
-MatchDebriefSummary schema 2 is independent of authoritative saves, command replays and debug logs. Schema 2 adds `BestUnits`. Files with schema 1 can still be read and have none. Maximums are 128 events, 24 units, 64 KiB UTF-8, JSON depth 8, 128 scenario characters and 48 subject characters. Enums have explicit numeric values. Times are logical ticks plus TickRate; StartedAtTick, ObservedThroughTick and nullable ResultAtTick distinguish an incomplete observation from a finished result. Unknown termination reason remains Unknown.
+MatchDebriefSummary schema 3 is independent of authoritative saves, command replays and debug logs. Schema 2 added `BestUnits`, schema 3 adds the optional `History` with samples, losses, battles and the economy of both sides. Files with schema 1 or 2 can still be read and have none of it. Maximums are 128 events, 24 units, 64 KiB UTF-8, JSON depth 8, 128 scenario characters and 48 subject characters. Enums have explicit numeric values. Times are logical ticks plus TickRate; StartedAtTick, ObservedThroughTick and nullable ResultAtTick distinguish an incomplete observation from a finished result. Unknown termination reason remains Unknown.
 
-Each immutable row contains Tick, Kind, report-local SubjectId, bounded display Subject, optional positive finite Quantity and First/Latest/PublicResult evidence flags. Dense subject tokens identify owned targets only within this report. Global event identities, entity indices/generations, source/actor identities, order identities, positions, seeds, opponent economy and raw diagnostic metrics are excluded. Session/player identify the observation scope. A saved file is local historical data, not authenticated match authority or a world-action target.
+Each immutable row contains Tick, Kind, report-local SubjectId, bounded display Subject, optional positive finite Quantity and First/Latest/PublicResult evidence flags. Dense subject tokens identify owned targets only within this report. Global event identities, entity indices/generations, source/actor identities, order identities, seeds and raw diagnostic metrics are excluded. Session/player identify the observation scope. A saved file is local historical data, not authenticated match authority or a world-action target.
 
 The codec rejects unknown properties, invalid bounds/enums/times, malformed results, oversize files, future schema and wrong expected player. Reads check size before allocation. Writes use a same-directory temporary file, flush then replace; failed writes clean up their temporary file. No save/replay migration is required. See [durable-summary decision](adr/BoundedPlayerMatchDebrief.md).
 
@@ -48,6 +65,8 @@ The simulation-owner extractor captures once at the first completed terminal tic
 Only one fresh match and a configured participant are accepted. Debrief output must have an independent full path from save/replay/telemetry/diagnostic outputs. A tick budget or cancellation before a result produces Incomplete with no result row. Existing cancellation and require-terminal exit semantics remain in force. Offline --telemetry-output reports can contain all-player balance data and are not suitable player-UI inputs.
 
 ## Qualification
+
+MatchHistoryTests in Game cover sampling, battles, both sides and the unchanged authoritative hash. MatchDebriefTests in Presentation check that the report fits every display scale with text of at least 14 pixels, that it names at least three reasons in both languages, and that the log is one key away.
 
 Run the Release solution build, MatchDebriefTests in Game and Presentation, ClientDebriefStoreTests in Client, and build/Test-MatchDebrief.ps1. CI runs these contracts after Build. Tests cover actual core loss and surrender, scoped outcomes without authoritative hash mutation, terminal snapshot caching, missing/corrupt/future/foreign records, bounded sources and output, immutable copies, stale gestures, display scales and warm zero-allocation HUD rendering.
 

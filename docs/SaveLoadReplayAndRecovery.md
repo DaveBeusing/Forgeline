@@ -105,6 +105,8 @@ Content and size are validated before target replacement. Oversize output raises
 
 The serializer and direct restore share runtime-free content/schema preflight. Required configuration, collection entries, entity/inventory identities, command metadata, finite coordinates/quantities, embedded checkpoint JSON and state checksum are checked before enabling Load. Positive infinite inventory capacity retains its existing unlimited-capacity meaning; quantities and command values must be finite. Custom composition keys remain opaque until an explicit resolver supplies their content.
 
+The optional display field `Summary` tells the list of saves how many units and buildings the player had and how many were lost. It changes no schema number, and loading, replay and the checkpoint hash never use it. Saves without it stay valid.
+
 The three version boundaries have separate responsibilities:
 
 Payload 13 adds the optional [facing, line width and reverse flag](FormationMovementAndGroupOrders.md#facing-drawn-line-and-reverse)

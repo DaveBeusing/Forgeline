@@ -27,7 +27,7 @@ internal static class ClientSessionLoadingLoop
         }
     }
 
-    internal static FrontendSurfaceView Surface(ClientSessionLoadProgress progress, bool cancelling = false)
+    internal static FrontendSurfaceView Surface(ClientSessionLoadProgress progress, bool cancelling = false, ClientLoadingBrief? brief = null)
     {
         string label = cancelling ? "CANCELLING SESSION LOAD" : progress.Phase switch
         {
@@ -43,19 +43,35 @@ internal static class ClientSessionLoadingLoop
             with
             {
                 LoadingState = cancelling ? FrontendLoadingVisualState.Cancelling : FrontendLoadingVisualState.Running,
-                Feedback = cancelling ? "CANCELLATION REQUESTED - WAITING FOR ACTIVE WORK" : "ESC  RETURN TO MENU"
+                Feedback = cancelling ? "CANCELLATION REQUESTED - WAITING FOR ACTIVE WORK" : "ESC  RETURN TO MENU",
+                DetailLines = Steps(progress.Phase, brief?.Restores == true),
+                Info = brief?.Panel()
             };
     }
 
+    private static FrontendDetailLineView[] Steps(ClientSessionLoadPhase now, bool restores) =>
+        [.. Enum.GetValues<ClientSessionLoadPhase>()
+            // Only a saved match is played back and compared.
+            .Where(phase => restores || phase == now || phase is not (ClientSessionLoadPhase.Replay or ClientSessionLoadPhase.HashVerification))
+            .Select(phase => new FrontendDetailLineView(phase switch
+            {
+                ClientSessionLoadPhase.Configuration => "CHECK THE ORDER",
+                ClientSessionLoadPhase.ScenarioAssembly => "BUILD THE BATTLEFIELD",
+                ClientSessionLoadPhase.Replay => "PLAY BACK THE MATCH",
+                ClientSessionLoadPhase.HashVerification => "COMPARE THE RESULT",
+                ClientSessionLoadPhase.PresentationBinding => "PREPARE THE VIEW",
+                _ => "START THE GRAPHICS"
+            }, phase < now ? "DONE" : phase == now ? "RUNNING" : "WAITING", IsFocused: phase == now, IsOn: phase < now))];
+
     internal static bool Wait<TSession>(ClientSessionLoadingCoordinator<TSession> coordinator,
         Func<bool> pumpEvents, Func<bool> cancelRequested, Action<FrontendSurfaceView> publish,
-        Action waitForEvents) where TSession : class, IDisposable
+        Action waitForEvents, ClientLoadingBrief? brief = null) where TSession : class, IDisposable
     {
         while (true)
         {
             if (!pumpEvents()) { coordinator.Cancel(); return false; }
             if (cancelRequested()) coordinator.Cancel();
-            publish(Surface(coordinator.Progress, coordinator.CancellationRequested));
+            publish(Surface(coordinator.Progress, coordinator.CancellationRequested, brief));
             if (coordinator.Completed)
             {
                 if (coordinator.Failure is ClientSessionLoadingException error) throw error;
