@@ -673,6 +673,18 @@ From Medium on, a coarse volume in front of the camera holds the light of the ai
 
 [A battle in a town](evidence/light-in-the-air/before-after.jpg) and [in a village](evidence/light-in-the-air/village.jpg) at dusk, above without and below with it. [Clear day, overcast and night](evidence/light-in-the-air/presets.jpg), left without and right with it.
 
+### Clouds and wind
+
+From Medium on, clouds move over the map. Their shadows cross the ground at every zoom, and from 1,100 m of camera distance on the clouds themselves show thinly. The reasons are in [Clouds and wind](adr/CloudsAndWind.md).
+
+- The setting **Moving clouds**, or `FORGELINE_MOVING_CLOUDS`, switches them.
+- `WindField` holds the one direction and speed of the wind. Plants, ground cover, smoke and clouds use it. A test compares its numbers with those in the shaders.
+- `CloudRenderer.Prepare` hands a `GraphicsCloudFrame` to `IGraphicsCommandContext.SetClouds` after the shadow pass. `CloudRenderer.Render` draws the clouds after the water and before the particles.
+- `Clouds.hlsli` holds the map. `SampleDirectionalShadow` includes the shade of the clouds, so every lit material has it.
+- `SceneLightingSettings.CloudShadow` sets the strength for each time of day.
+
+[The whole map](evidence/clouds-and-wind/overview.jpg), above without and below with clouds, and [fields from closer up](evidence/clouds-and-wind/fields.jpg).
+
 Reproducible pixel comparisons:
 
 ```powershell

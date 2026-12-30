@@ -27,6 +27,9 @@ public sealed class WaterRenderer : IDisposable
     private bool _disposed;
 
     /// <summary>Create it after the particles, because both share the readable scene depth.</summary>
+    /// <summary>The color that the climate gives the water, or null for the one of the river.</summary>
+    public Vector3? Color { get; init; }
+
     public WaterRenderer(IGraphicsDevice graphics, MapWater? water, SceneLightingSettings lighting, TerrainSurfaceDetailSettings detail, bool moves,
         LandscapeBelt? belt = null)
     {
@@ -108,7 +111,7 @@ public sealed class WaterRenderer : IDisposable
         (constants[32], constants[33], constants[34]) = (camera.Position.X, camera.Position.Y, camera.Position.Z);
         Vector3 drift = Drift(_moves ? seconds : 0);
         (constants[36], constants[37], constants[38]) = (drift.X, drift.Y, drift.Z);
-        Vector3 color = _water!.Course.Color;
+        Vector3 color = Color ?? _water!.Course.Color;
         (constants[40], constants[41], constants[42]) = (color.X, color.Y, color.Z);
 
         if (!passOpen) context.BeginParticlePass(reflects: true);

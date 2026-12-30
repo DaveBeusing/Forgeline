@@ -39,7 +39,7 @@ public static class GeneratedMapCompiler
         var result = ProceduralStrategicLayoutGenerator.Generate(terrain, grid, cancellationToken: cancellationToken);
         if (result.Layout is not { } layout)
             throw new InvalidDataException("Generated map qualification failed: " + string.Join("; ", result.Attempts.Select(a => a.Code + ": " + a.Message)));
-        var (map, qualified) = Settle(WithTacticalAreas(layout.Definition), terrain, recipe, cancellationToken);
+        var (map, qualified) = Settle(WithTacticalAreas(layout.Definition, recipe.BiomeProfileId), terrain, recipe, cancellationToken);
 
         byte[] geographyBytes = Serialize(new
         {
@@ -81,6 +81,7 @@ public static class GeneratedMapCompiler
             recipe.ScatterDensityPermille, recipe.MaximumScatterInstances,
             AssetSha256 = assetSha256, BiomeSha256 = biomeSha, DecorationSha256 = decorationSha
         }));
+        if (recipe.BiomeProfileId is not null) visual = Hash(Serialize(new { Base = visual, recipe.BiomeProfileId }));
         var manifest = new GeneratedMapManifest(1, recipe, assetSha256, contentSha, gameplay, visual,
             biomeSha, decorationSha, instances, geographyBlob, terrainBlob);
         return new(manifest, map, terrain, biomes, clearance, geographyBytes, terrainBytes, qualified.Geography, qualified.Audit);
@@ -114,21 +115,21 @@ public static class GeneratedMapCompiler
         }
     }
 
-    private static BattlefieldDefinition WithTacticalAreas(BattlefieldDefinition map)
+    private static BattlefieldDefinition WithTacticalAreas(BattlefieldDefinition map, string? biome)
     {
         // Cover belongs to explicit site geography; decoration has no gameplay meaning.
         var areas = map.Sites.Select(site => new TacticalAreaDefinition("cover." + site.Key,
             site.DisplayName + " cover", new AxisAlignedBounds(
                 new Vector3(site.BuildArea.Minimum.X, -128, site.BuildArea.Minimum.Z - 16),
                 new Vector3(site.BuildArea.Maximum.X, 256, site.BuildArea.Minimum.Z - 4)), .75, false));
-        return Copy(map, new TacticalAreaSet(areas));
+        return Copy(map, new TacticalAreaSet(areas), biome);
     }
 
-    internal static BattlefieldDefinition Copy(BattlefieldDefinition map, TacticalAreaSet? areas = null) => new(
+    internal static BattlefieldDefinition Copy(BattlefieldDefinition map, TacticalAreaSet? areas = null, string? biome = null) => new(
         map.Metadata, map.Starts.ToArray(), map.Resources.ToArray(), [], map.Sites.ToArray(),
         map.RoadNodes.ToArray(), map.RoadEdges.ToArray(), map.Crossings.ToArray(), map.Objectives.ToArray(),
         map.StaticNavigationObstacles.ToArray(), map.TerrainVisual with
-        { ProfileId = "terrain.biome.v1", MaterialAssetIds = CentralDivideBattlefield.Create().TerrainVisual.MaterialAssetIds.ToArray() })
+        { ProfileId = "terrain.biome.v1", BiomeProfileId = biome ?? map.TerrainVisual.BiomeProfileId, MaterialAssetIds = CentralDivideBattlefield.Create().TerrainVisual.MaterialAssetIds.ToArray() })
         { MapRevision = map.MapRevision, TacticalAreas = areas ?? map.TacticalAreas, Settlement = map.Settlement };
 
     private static byte[] EncodeTerrain(TerrainWorld terrain)
