@@ -901,7 +901,7 @@ public static class DirectorateContent
             VisualScale = new Vector3(1.8f, 1.8f, 1.8f),
             VisualId = 224,
             Roles = UnitRole.Infantry | UnitRole.LineInfantry,
-            Soldiers = 5,
+            Soldiers = 4,
             TargetClass = TargetClass.Infantry,
             MaximumHealth = 130.0,
             ArmorProfileId = ArmorIds.Infantry,
