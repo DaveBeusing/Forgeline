@@ -664,6 +664,15 @@
   <data name="Mortar Team" xml:space="preserve"><value>Mörsertrupp</value></data>
   <data name="Field Medic" xml:space="preserve"><value>Sanitäter</value></data>
   <data name="Infantry Fighting Vehicle" xml:space="preserve"><value>Schützenpanzer</value></data>
+  <data name="Crew.InTheAir" xml:space="preserve"><value>In der Luft</value></data>
+  <data name="Crew.JammerStarts" xml:space="preserve"><value>Störsender läuft an</value></data>
+  <data name="Crew.DroneFlies" xml:space="preserve"><value>Die Drohne ist in der Luft</value></data>
+  <data name="Crew.DroneBattery" xml:space="preserve"><value>Akku wird gewechselt</value></data>
+  <data name="Crew.Drones" xml:space="preserve"><value>Drohnen</value></data>
+  <data name="Crew.FlightTime" xml:space="preserve"><value>Flugzeit</value></data>
+  <data name="Crew.JammerRange" xml:space="preserve"><value>Störreichweite</value></data>
+  <data name="Crew.Sight" xml:space="preserve"><value>Sichtweite</value></data>
+  <data name="Crew.Speed" xml:space="preserve"><value>Tempo</value></data>
   <data name="Crew.Health" xml:space="preserve"><value>Zustand</value></data>
   <data name="Crew.Strength" xml:space="preserve"><value>Soldaten</value></data>
   <data name="Crew.Shots" xml:space="preserve"><value>Schuss</value></data>

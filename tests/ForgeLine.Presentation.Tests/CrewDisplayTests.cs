@@ -124,6 +124,27 @@ public sealed class CrewDisplayTests
     });
 
     [Fact]
+    public void DronesTheirTeamsAndJammersShowWhatTheyDo() => In("en", () =>
+    {
+        using var scene = new FireStatusTests.Scene();
+        EntityRegistry entities = scene.Match.Simulation.Entities;
+        CrewDisplay team = Select(scene, scene.Unit(UnitIds.ReconTeam, Blue, new(-45, 0, 0)));
+        Assert.Contains(team.Fields, static field => field is { Caption: "Drones", Value: "1 / 1" });
+        CrewDisplay strikes = Select(scene, scene.Unit(UnitIds.DroneTeam, Blue, new(-45, 0, 10)));
+        Assert.Contains(strikes.Fields, static field => field.Caption == "Drones");
+
+        EntityId vehicle = scene.Unit(UnitIds.JammingVehicle, Blue, new(-45, 0, 20));
+        CrewDisplay off = Select(scene, vehicle);
+        Assert.Equal("Jammer off", off.Status);
+        Assert.Contains(off.Fields, static field => field.Caption == "Jamming range");
+        entities.SetComponent(vehicle, entities.GetComponent<Jammer>(vehicle) with { Wanted = true, Status = JammerStatus.Active });
+        Assert.Matches("^Jammer (on|starts)", Select(scene, vehicle).Status);
+
+        EntityId drone = scene.Unit(UnitIds.AttackDrone, Blue, new(-45, 0, 30));
+        Assert.Contains(Select(scene, drone).Fields, static field => field is { Caption: "Speed", Value: "94 km/h" });
+    });
+
+    [Fact]
     public void ACarrierShowsWhoRidesInItAndASquadHowManyStillStand() => In("en", () =>
     {
         using var scene = new FireStatusTests.Scene();
