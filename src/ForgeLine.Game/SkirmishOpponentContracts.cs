@@ -257,7 +257,8 @@ public readonly record struct SkirmishOpponentState(
     /// <summary>The current attack goes on without a tank or a supply truck, because waiting for them took too long.</summary>
     public bool LastPush { get; init; }
 
-    /// <summary>Since when the opponent gathers a force that is larger than usual. Zero while it does not.</summary>
+    /// <summary>Since when the opponent gathers a force that is larger than usual. Zero while it does not, and then it is not written.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public ulong GatheringSince { get; init; }
 
     public static SkirmishOpponentState Initial =>
