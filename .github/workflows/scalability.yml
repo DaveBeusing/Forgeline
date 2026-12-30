@@ -17,6 +17,11 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces the run of the same pull request. Manual runs never replace each other.
+concurrency:
+  group: scalability-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   cpu-scale:
     runs-on: windows-latest
