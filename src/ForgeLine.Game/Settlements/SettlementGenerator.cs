@@ -23,14 +23,15 @@ public static class SettlementGenerator
     public static bool IsProfile(string id) => id is CountrysideProfile or TownProfile or IndustrialProfile || IsDesert(id);
 
     public static SettlementPlan Generate(BattlefieldDefinition map, ITerrainQuery terrain, WorldGenerationRecipe recipe,
-        string profile, int attempt = 0, int densityPermille = 1000, CancellationToken cancellationToken = default)
+        string profile, int attempt = 0, int densityPermille = 1000, string? composition = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(terrain);
         ArgumentNullException.ThrowIfNull(recipe);
         ArgumentOutOfRangeException.ThrowIfNegative(attempt);
         if (!IsProfile(profile)) throw new ArgumentException("Unknown settlement profile.", nameof(profile));
-        return new SettlementBuilder(map, terrain, recipe, attempt, cancellationToken).Build(profile, densityPermille);
+        if (!MapCompositionProfiles.IsKnown(composition)) throw new ArgumentException("Unknown composition profile.", nameof(composition));
+        return new SettlementBuilder(map, terrain, recipe, attempt, cancellationToken).Build(profile, densityPermille, composition is not null);
     }
 
     /// <summary>Adds the places to a map: scenery, obstacles and cover.</summary>
@@ -69,7 +70,7 @@ internal sealed partial class SettlementBuilder
     private const int FrontDistance = 17 * Meter;
     /// <summary>Links of generated roads are one navigation cell long.</summary>
     private const int LongestCellLink = 24 * Meter;
-    private const int FieldTile = 8 * Meter, LargestFieldStep = 450;
+    private const int FieldTile = 8 * Meter, LargestFieldStep = 450, LargestEarthworkStep = 400;
     private const int BridgeBonus = 40;
     private const int SlopeCell = 16;
     private const float SteepestNormal = .9925f;
@@ -128,7 +129,7 @@ internal sealed partial class SettlementBuilder
         }))];
     }
 
-    internal SettlementPlan Build(string profile, int densityPermille = 1000)
+    internal SettlementPlan Build(string profile, int densityPermille = 1000, bool composed = false)
     {
         if (SettlementGenerator.IsDesert(profile))
         {
@@ -140,6 +141,7 @@ internal sealed partial class SettlementBuilder
             Repeat(6, 26, DesertGrove);
             Repeat(8, 220, DesertRocks);
             for (int road = 0; road < _roads.Count; road++) LineRoad(_roads[road], Draw(7, road), trees: false);
+            if (composed) Compose(desert: true);
             return new([.. _objects], [.. _streets], [.. _grounds], [.. _places], [.. _obstacles], _raster);
         }
         // Numbers for a map of 3072 m; other sizes scale with the area.
@@ -158,6 +160,7 @@ internal sealed partial class SettlementBuilder
         densityPermille = 1000;
         Repeat(6, fields, Field);
         for (int road = 0; road < _roads.Count; road++) LineRoad(_roads[road], Draw(7, road));
+        if (composed) Compose(desert: false);
         return new([.. _objects], [.. _streets], [.. _grounds], [.. _places], [.. _obstacles], _raster);
 
         void Repeat(int feature, int count, Action<SettlementDraw> build, int omitted = 0)
@@ -184,16 +187,31 @@ internal sealed partial class SettlementBuilder
         var result = new bool[columns * rows];
         for (int row = 0; row < rows; row++)
             for (int column = 0; column < columns; column++)
-                result[row * columns + column] = !_terrain.TrySampleNormal((column + .5f) * SlopeCell, (row + .5f) * SlopeCell, out var normal) ||
-                    !(normal.Y >= SteepestNormal);
+                result[row * columns + column] = IsSteep(_terrain, (column + .5f) * SlopeCell, (row + .5f) * SlopeCell);
         return result;
     }
+
+    /// <summary>Nothing is built on ground like this.</summary>
+    internal static bool IsSteep(ITerrainQuery terrain, float x, float z) => !terrain.TrySampleNormal(x, z, out var normal) || !(normal.Y >= SteepestNormal);
 
     private bool IsSteep(long x, long z)
     {
         long column = x / (SlopeCell * Meter), row = z / (SlopeCell * Meter);
         int columns = _widthMeters / SlopeCell;
         return x < 0 || z < 0 || column >= columns || row >= _heightMeters / SlopeCell || _steep[row * columns + column];
+    }
+
+    /// <summary>The base and its nearby deposits stay one open area for construction, conveyors and trucks.</summary>
+    internal static (Vector3 Minimum, Vector3 Maximum) StartGround(BattlefieldDefinition map, BattlefieldStartPosition start)
+    {
+        var (minimum, maximum) = (start.BuildArea.Minimum, start.BuildArea.Maximum);
+        foreach (var deposit in map.Resources)
+        {
+            if (deposit.Contested || Vector2.Distance(new(deposit.Center.X, deposit.Center.Z), new(start.Position.X, start.Position.Z)) > 512) continue;
+            minimum = Vector3.Min(minimum, deposit.Center - new Vector3(60));
+            maximum = Vector3.Max(maximum, deposit.Center + new Vector3(60));
+        }
+        return (minimum, maximum);
     }
 
     private void Reserve()
@@ -210,14 +228,7 @@ internal sealed partial class SettlementBuilder
         Area(_widthMeters - border, 0, _widthMeters, _heightMeters, 0);
         foreach (var start in _map.Starts)
         {
-            // The base and its nearby deposits stay one open area for construction, conveyors and trucks.
-            var (minimum, maximum) = (start.BuildArea.Minimum, start.BuildArea.Maximum);
-            foreach (var deposit in _map.Resources)
-            {
-                if (deposit.Contested || Vector2.Distance(new(deposit.Center.X, deposit.Center.Z), new(start.Position.X, start.Position.Z)) > 512) continue;
-                minimum = Vector3.Min(minimum, deposit.Center - new Vector3(60));
-                maximum = Vector3.Max(maximum, deposit.Center + new Vector3(60));
-            }
+            var (minimum, maximum) = StartGround(_map, start);
             Area(minimum.X, minimum.Z, maximum.X, maximum.Z, 36 * Meter);
         }
         foreach (var site in _map.Sites)
@@ -328,12 +339,14 @@ internal sealed partial class SettlementBuilder
         // Trees and poles stand on one point. Everything else follows the ground under its corners.
         bool single = model.Role == SettlementRole.Tree || name is "power_pole" or "street_lamp";
         if (!TryHeight(pose, single ? 0 : halfU, single ? 0 : halfV, out int lowest, out int highest)) return false;
-        int limit = model.Role switch { SettlementRole.Building => 2200, SettlementRole.Crop => LargestFieldStep, SettlementRole.Hedge => 1400, _ => 800 };
+        int limit = model.Role switch { SettlementRole.Building => 2200, SettlementRole.Crop => LargestFieldStep, SettlementRole.Hedge => 1400, _ => name.StartsWith("old_", StringComparison.Ordinal) ? LargestEarthworkStep : 800 };
         if (highest - lowest > limit) return false;
         int height = model.Role switch
         {
             SettlementRole.Building => lowest + (highest - lowest) * 3 / 5 - SettlementCatalog.FoundationMillimeters * scale / 1000,
             SettlementRole.Tree or SettlementRole.Hedge => lowest - 100,
+            // The banks go a little into the ground, so that no gap shows below them.
+            _ when name.StartsWith("old_", StringComparison.Ordinal) => lowest - 120,
             _ => (lowest + highest) / 2
         };
         AxisAlignedBounds[] walls = building ? Walls(pose, halfU, halfV, lowest, model.Height) : [];

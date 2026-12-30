@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.old_crater",
+  "type": "mesh",
+  "source": "old_crater.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.old_crater_lod1",
+      "maxDistance": 200
+    }
+  ]
+}

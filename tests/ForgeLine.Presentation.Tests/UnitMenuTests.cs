@@ -166,6 +166,15 @@ public sealed class UnitMenuTests
         Assert.All(Enum.GetValues<UnitGroup>(), group => Assert.False(string.IsNullOrEmpty(UnitMenuText.Group(group)) || UnitMenuText.ShortGroup(group).Length > 6));
     }
 
+    [Fact]
+    public void NamesOfGroupsCostNoMemoryInEveryFrame()
+    {
+        for (int group = 0; group < UnitGroups.Count; group++) _ = SelectedCombatGroup.TypeLabel(group);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int group = 0; group < UnitGroups.Count; group++) _ = SelectedCombatGroup.TypeLabel(group);
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
     /// <summary>The menu of a factory that builds everything of these kinds, read from a real match.</summary>
     internal static PlayerUnitProductionFacilityActionReadModel Facility(UnitProductionCapability capability, double stock, UnitId repeated = default)
     {

@@ -1307,6 +1307,16 @@
       "form": "boulders",
       "seed": 323,
       "distance": 200
+    },
+    "old_trench": {
+      "form": "old_trench",
+      "seed": 331,
+      "distance": 260
+    },
+    "old_crater": {
+      "form": "old_crater",
+      "seed": 332,
+      "distance": 200
     }
   }
 }

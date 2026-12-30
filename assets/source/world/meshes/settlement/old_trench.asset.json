@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.old_trench",
+  "type": "mesh",
+  "source": "old_trench.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.old_trench_lod1",
+      "maxDistance": 260
+    }
+  ]
+}
