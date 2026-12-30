@@ -6,7 +6,8 @@ Texture2D<float2> Motion : register(t2);
 Texture2D<float4> History : register(t3); // color and distance, which is negative where something moved
 SamplerState Smooth : register(s1);
 #if OCCLUSION
-Texture2D<float> Occlusion : register(t4);
+#include "SceneShade.hlsli"
+Texture2D<float2> Occlusion : register(t4);
 bool Authored(float alpha) { return alpha <= -1; }
 #else
 bool Authored(float alpha) { return alpha < 0; }
@@ -15,7 +16,7 @@ static const float Closest = 3, Farthest = 60000;
 
 float3 Lit(int2 pixel, float4 scene) {
 #if OCCLUSION
-    return scene.rgb * (1 - saturate(scene.a) * (1 - Occlusion.Load(int3(pixel, 0))));
+    return ShadeScene(scene, Occlusion.Load(int3(pixel, 0)));
 #else
     return scene.rgb;
 #endif

@@ -78,6 +78,8 @@ public readonly record struct FrontendSurfaceView(
     public GraphicsHdrSettings? HdrPreview { get; init; }
     /// <summary>Shows the picture that helps to find the brightest light of the display.</summary>
     public bool HdrCalibration { get; init; }
+    /// <summary>A line below the footer, for example what a setting costs.</summary>
+    public string Note { get; init; } = string.Empty;
     public int DetailScroll { get; init; }
     public int TotalDetailRows { get; init; }
     public int DetailRowOffset { get; init; }

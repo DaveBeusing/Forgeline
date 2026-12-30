@@ -35,6 +35,7 @@ The optional [render-owner telemetry](rendering/render-engine-upgrade/Telemetry.
 - [Explicit passes and optional linear scene output](#explicit-passes-and-optional-linear-scene-output)
 - [Directional shadows and contact occlusion](#directional-shadows-and-contact-occlusion)
 - [Ambient occlusion](#ambient-occlusion)
+- [Fine surfaces](#fine-surfaces)
 - [Temporal antialiasing](#temporal-antialiasing)
 - [Ground cover](#ground-cover)
 - [Direction of scene depth](#direction-of-scene-depth)
@@ -583,6 +584,12 @@ Fires, shots, explosions, welding, running smelters and building lamps light the
 Corners, trenches and the ground under vehicles get less light from the sky. `FORGELINE_AMBIENT_OCCLUSION=Disabled`, `Low` or `High` selects the quality; it needs linear scene composition. Two passes read the world depth after the last world draw: a search at half resolution and a smoothing at full world resolution. The composition then darkens only the share of sky light, which world shaders write to the alpha of the scene target. A new opaque world shader has to end with `SURFACE_ALPHA` from `PbrLighting.hlsli`.
 
 `GraphicsDiagnostics.AmbientOcclusion` reports quality and memory, and the pass timings have an entry `AmbientOcclusion`. The reasons are in [the decision record](adr/AmbientOcclusionOfTheSkyLight.md).
+
+With `ContactShadows` the smoothing pass also follows the sunlight back for up to 1.6 m and writes the lit share to a second channel (`SceneShade.hlsli` applies both). It is on in High and Ultra.
+
+## Fine surfaces
+
+Materials name what each cell of their texture is made of with `fineSurfaces` (see [the asset pipeline](AssetPipeline.md)). Up to 130 m from the camera `FineSurface.hlsli` adds relief, tone and roughness of paint, metal, concrete, brick, wood, cloth and rubber, the dust of the climate and bare spots on damaged objects. `build/Author-Surfaces.py` draws the textures. The reasons are in [the decision record](adr/FineSurfaces.md).
 
 ## Temporal antialiasing
 
