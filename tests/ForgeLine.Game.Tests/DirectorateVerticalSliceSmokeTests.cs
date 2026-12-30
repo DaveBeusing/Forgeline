@@ -248,7 +248,7 @@ public sealed class DirectorateVerticalSliceSmokeTests
         // A field unit comes from another unit and from no building.
         UnitDefinition[] built = units.Definitions.Where(static definition =>
             definition.RequiredProductionCapability != UnitProductionCapability.Field).ToArray();
-        Assert.Equal(14, built.Length);
+        Assert.Equal(15, built.Length);
         foreach (UnitDefinition definition in built)
         {
             EntityId facility =
