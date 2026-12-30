@@ -65,6 +65,9 @@ public static class RankText
         return Format("Report", Get(unit.Own ? "Own" : "Enemy"), unit.Name.ToUpperInvariant(), Name(unit.Rank), unit.Destroyed, unit.DamageDealt, unit.DamageSurvived) + (unit.Lost ? Get("Lost") : "");
     }
 
+    /// <summary>The enemy commander in the report after the match.</summary>
+    public static string EnemyCommander(OpponentCommanderId commander) => Get("Commander" + commander);
+
     private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
 
     private static string Format(string key, params object[] values) => string.Format(CultureInfo.InvariantCulture, Get(key), values);

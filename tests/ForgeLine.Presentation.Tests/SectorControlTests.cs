@@ -301,6 +301,37 @@ public sealed class SectorControlTests
     }
 
     [Fact]
+    public void AFrontLineMatchShowsOwnersAndPointsButNoHiddenEnemy()
+    {
+        PlayerId own = new(1), enemy = new(2);
+        var course = new Match { FrontLine = new(500, [own, enemy], [120, 90], [own, enemy], [1, 2]) };
+        course.Own(0, 2);
+        var sectors = course.At(0);
+        Assert.Equal(["WEST / OURS", "EAST / ENEMY / DOUBLE POINTS"], sectors.Select(sector => sector.Caption));
+        Assert.Equal([SectorState.Secure, SectorState.Lost], sectors.Select(sector => sector.State));
+        // The front follows the border of the own sectors, although no enemy was ever seen.
+        Assert.NotEmpty(course.Tracker.Current!.Front);
+        Assert.All(course.Tracker.Current.Front, piece =>
+        {
+            Assert.Equal(512, piece.Start.X, 1f);
+            Assert.True(piece.TowardsEnemy.X > .99f);
+        });
+        Assert.Null(course.Tracker.Alert);
+
+        course.FrontLine = course.FrontLine with { Owners = [PlayerId.None, enemy] };
+        Assert.Equal("WEST / OPEN", course.At(20)[0].Caption);
+        Assert.Empty(course.Tracker.Current!.Front);
+
+        course.FrontLine = course.FrontLine with { Owners = [own, enemy] };
+        for (ulong tick = 40; tick <= 200; tick += 20) { course.See(1, new(300, 0, 512)); sectors = course.At(tick); }
+        Assert.Equal("WEST / OURS / CONTESTED", sectors[0].Caption);
+
+        Assert.Equal("Points 120 : 90 / 500", FrontLineScore.Create(course.FrontLine, own)!.Value.Text);
+        Assert.Equal("Points 90 : 120 / 500", FrontLineScore.Create(course.FrontLine, enemy)!.Value.Text);
+        Assert.Null(FrontLineScore.Create(null, own));
+    }
+
+    [Fact]
     public void TheAlertLeadsToTheSectorWithoutAnEntity()
     {
         var experience = default(PlayerExperienceSnapshot) with
@@ -337,6 +368,7 @@ public sealed class SectorControlTests
         public SectorControlTracker Tracker { get; } = new();
         public SimulationSessionId Session { get; set; } = new(1);
         public Vector3? LookAt { get; set; }
+        public FrontLineReadModel? FrontLine { get; set; }
 
         public void Own(int sector, int troops)
         {
@@ -378,7 +410,7 @@ public sealed class SectorControlTests
                 _store.Observe(Faction, new((uint)entity, 1), new(new(2), _identity[entity]), position, IntelligenceState.Identified, new(tick));
             _seen.Clear();
             return Tracker.Update(Session, new(1), new(tick), 20, Map, new Flat(), _own, _present, _troops,
-                _store.Capture(Faction, Bounds)).Sectors;
+                _store.Capture(Faction, Bounds), FrontLine).Sectors;
         }
     }
 

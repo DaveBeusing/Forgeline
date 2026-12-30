@@ -36,10 +36,11 @@ public sealed partial class SkirmishOpponentSystem
         OwnedState owned,
         EntityId[] units,
         SkirmishOpponentConfiguration configuration,
-        bool opening)
+        bool opening,
+        ref SkirmishOpponentState state)
     {
         // The opening attack meets few defenders. Waiting would only cost its surprise.
-        if (opening || !owned.DeepOffensiveCommitted) return units;
+        if (opening && !configuration.Commander.OpeningWaits || !owned.DeepOffensiveCommitted) return units;
 
         EntityId[] waiting = units.Where(unit => IsAssembling(context, controller, owned, unit)).ToArray();
         if (waiting.Length == 0) return units;
@@ -47,7 +48,15 @@ public sealed partial class SkirmishOpponentSystem
         EntityId[] ready = waiting.Where(unit =>
             !context.Entities.TryGetComponent(unit, out UnitCombatReadiness readiness) ||
             readiness.Fuel >= DepartureFuel).ToArray();
-        int required = Math.Min(AssaultGroupSize, ResolveOffensiveInfantryTarget(owned, configuration));
+        int usual = Math.Min(AssaultGroupSize, ResolveOffensiveInfantryTarget(owned, configuration));
+        int required = usual;
+        if (configuration.Commander.GatheredUnits > usual)
+        {
+            if (state.GatheringSince == 0) state = state with { GatheringSince = context.Tick.Value };
+            // After heavy losses the large force may never come together.
+            if (context.Tick.Value - state.GatheringSince < configuration.OffensivePatienceTicks) required = configuration.Commander.GatheredUnits;
+        }
+
         if (ready.Length < required)
         {
             // Rifles cannot damage buildings. Heavy units follow squads that are already on the way.
@@ -58,6 +67,7 @@ public sealed partial class SkirmishOpponentSystem
                 ? ready.Where(unit => IsSiegeUnit(owned, unit)).ToArray()
                 : [];
         }
+        else state = state with { GatheringSince = 0 };
 
         return units.Except(waiting.Except(ready)).ToArray();
     }

@@ -2,7 +2,16 @@ using ForgeLine.Game;
 
 namespace ForgeLine.UI;
 
-public readonly record struct NewGameConfiguration(string MapName, string FactionName, ulong Seed, MatchDaylight Daylight = MatchDaylight.ClearDay);
+public readonly record struct NewGameConfiguration(string MapName, string FactionName, ulong Seed, MatchDaylight Daylight = MatchDaylight.ClearDay)
+{
+    /// <summary>The commander of the opponent. Nothing means that the seed draws one.</summary>
+    public OpponentCommanderId? Commander { get; init; }
+    /// <summary>The points that win a Front Line match. Zero means Annihilation.</summary>
+    public int PointGoal { get; init; }
+    /// <summary>The size and timing of the attacks when a town is held. Nothing in every other match.</summary>
+    public OpponentDifficultyId? HoldTheLine { get; init; }
+}
+
 public sealed record NewGameScenarioOption(string Key, string DisplayName, bool Available, string? Error = null, string Description = "");
 
 public sealed class NewGameModel
@@ -26,14 +35,16 @@ public sealed class NewGameModel
     public bool SeedSelectAll { get; set; } = true;
     public int FocusedRow { get; private set; } = 1;
     public int VisibleCapacity { get; set; } = 7;
-    public int RowCount => MapKind == SkirmishMapKind.Generated ? GeneratedRowCount : 5 + (string.IsNullOrEmpty(SelectedScenario.Description) ? 0 : 1);
+    public int RowCount => MapKind == SkirmishMapKind.Generated ? GeneratedRowCount : 7 + (string.IsNullOrEmpty(SelectedScenario.Description) ? 0 : 1);
     public int SeedRow => MapKind == SkirmishMapKind.Generated ? 1 : RowCount - 2;
     public int MapKindRow => MapKind == SkirmishMapKind.Generated ? 0 : RowCount - 1;
     public int DaylightRow => MapKind == SkirmishMapKind.Generated ? 11 : RowCount - 3;
+    public int CommanderRow => MapKind == SkirmishMapKind.Generated ? 12 : RowCount - 4;
+    public int MatchTypeRow => MapKind == SkirmishMapKind.Generated ? 13 : RowCount - 5;
     // The rows of a generated map. Every choice between the first and the last one changes with left and right.
     public const int PresetRow = 2, SizeRow = 3, ProfileRow = 4, SettlementsRow = 5, ClimateRow = 6, ForestRow = 7, HillsRow = 8, WaterRow = 9, StartsRow = 10,
-        RandomizeRow = 13, RandomCombinationRow = 14, FavoriteRow = 15, FavoriteNameRow = 16, SaveFavoriteRow = 17, RemoveFavoriteRow = 18,
-        CopyRow = 19, PasteRow = 20, FirstHashRow = 23, GeneratedRowCount = 31;
+        RandomizeRow = 15, RandomCombinationRow = 16, FavoriteRow = 17, FavoriteNameRow = 18, SaveFavoriteRow = 19, RemoveFavoriteRow = 20,
+        CopyRow = 21, PasteRow = 22, FirstHashRow = 25, GeneratedRowCount = 33;
     public const int FirstChoiceRow = PresetRow, LastChoiceRow = StartsRow;
     public int VisibleStart => Math.Clamp(FocusedRow - Math.Clamp(VisibleCapacity, 1, 7) + 1, 0, Math.Max(0, RowCount - Math.Clamp(VisibleCapacity, 1, 7)));
     public void FocusRow(int row) => FocusedRow = Math.Clamp(row, 0, RowCount - 1);
@@ -54,6 +65,26 @@ public sealed class NewGameModel
     {
         int count = Enum.GetValues<MatchDaylight>().Length;
         if (!Generated.Busy) Configuration = Configuration with { Daylight = (MatchDaylight)(((int)Configuration.Daylight + Math.Sign(direction) + count) % count) };
+    }
+
+    public void AdjustCommander(int direction)
+    {
+        if (Generated.Busy) return;
+        // The first choice is the draw, the commanders follow in their order.
+        int count = OpponentCommanders.All.Count + 1;
+        int next = ((int)(Configuration.Commander ?? OpponentCommanderId.None) + Math.Sign(direction) + count) % count;
+        Configuration = Configuration with { Commander = next == 0 ? null : (OpponentCommanderId)next };
+    }
+
+    public void AdjustMatchType(int direction)
+    {
+        if (Generated.Busy) return;
+        // Annihilation is the first choice, one Front Line match for each point goal and one Hold the Line match for each difficulty follow.
+        (int Goal, OpponentDifficultyId? Attacks)[] choices = [(0, null), .. FrontLineRules.PointGoals.Select(goal => (goal, (OpponentDifficultyId?)null)),
+            .. HoldTheLineRules.Difficulties.Select(difficulty => (0, (OpponentDifficultyId?)difficulty))];
+        int now = Math.Max(0, Array.IndexOf(choices, (Configuration.PointGoal, Configuration.HoldTheLine)));
+        (int goal, OpponentDifficultyId? attacks) = choices[(now + Math.Sign(direction) + choices.Length) % choices.Length];
+        Configuration = Configuration with { PointGoal = goal, HoldTheLine = attacks };
     }
 
     public void RefreshScenarios(IReadOnlyList<NewGameScenarioOption> scenarios)

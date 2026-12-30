@@ -49,4 +49,30 @@ public sealed class BridgeRepairFlowTests
         Assert.False(entities.HasComponent<BridgeRepairWork>(bridge));
         Assert.Equal(0, runtime.Inventories.GetTotalQuantity(inventory));
     }
+
+    [Fact]
+    public void TanksOnAnAttackMoveLeaveTheBridgeInFrontOfThemAlone()
+    {
+        using var runtime = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026) with
+            { Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) }, TestContext.Current.CancellationToken);
+        var entities = runtime.Simulation.Entities; var player = new PlayerId(1);
+        var bridge = runtime.BattlefieldRuntime.CrossingEntities.Values.First(entity => entities.HasComponent<BridgeCombat>(entity));
+        var bounds = entities.GetComponent<StrategicInfrastructure>(bridge).NavigationBlocker;
+        Vector3 middle = (bounds.Minimum + bounds.Maximum) * .5f, near = middle with { X = bounds.Minimum.X - 40 };
+        EntityId[] tanks = [.. Enumerable.Range(0, 3).Select(i =>
+        {
+            Vector3 place = near + new Vector3(0, 0, (i - 1) * 12);
+            Assert.True(runtime.Terrain.TrySampleHeight(place.X, place.Z, out place.Y));
+            return runtime.UnitFactory.Create(DirectorateContent.CreateUnitCatalog()[UnitIds.MainBattleTank], place, player);
+        })];
+        runtime.Simulation.SubmitCommand(new AttackMoveCommand(player, tanks, middle with { X = bounds.Maximum.X + 40 }, runtime.Simulation.CurrentTick), runtime.Simulation.CurrentTick.Next());
+
+        for (int i = 0; i < 40; i++)
+        {
+            runtime.Simulation.RunTicks(20, TestContext.Current.CancellationToken);
+            Assert.All(tanks, tank => Assert.NotEqual(bridge, entities.GetComponent<WeaponState>(tank).Target));
+        }
+
+        Assert.Equal(BridgeCombat.MaximumHealth, entities.GetComponent<HealthState>(bridge).Current);
+    }
 }
