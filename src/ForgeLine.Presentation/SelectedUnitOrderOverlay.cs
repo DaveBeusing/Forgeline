@@ -8,9 +8,13 @@ namespace ForgeLine.Presentation;
 public sealed class SelectedUnitOrderOverlay
 {
     public const float LineAlpha = 0.22f;
+    /// <summary>The way of a few units is drawn at full strength. With more the lines step back, and only the targets stay strong.</summary>
+    public const int StrongConnections = 12;
+    public const int MaximumLines = 8192;
     public const int MaximumTargets = 1024;
     private readonly HashSet<Vector3> _targets = [];
     private readonly List<Vector3> _orderedTargets = [];
+    private readonly HashSet<Vector3> _nextTargets = [];
 
     public int LastConnectionCount { get; private set; }
     public int LastUniqueTargetCount { get; private set; }
@@ -33,6 +37,7 @@ public sealed class SelectedUnitOrderOverlay
         LastConnectionCount = LastUniqueTargetCount = 0;
         _targets.Clear();
         _orderedTargets.Clear();
+        _nextTargets.Clear();
         draw.Clear();
 
         var snapshot = world.CurrentSnapshot;
@@ -52,7 +57,7 @@ public sealed class SelectedUnitOrderOverlay
         if (!float.IsFinite(metersPerPixel) || metersPerPixel <= 0)
             return;
 
-        Vector4 stroke = RtsSelectionVisualStyle.Selected with { W = LineAlpha };
+        Vector4 stroke = RtsSelectionVisualStyle.Selected with { W = orders.Orders.Length <= StrongConnections ? 0.85f : LineAlpha };
         foreach (ref readonly SelectedUnitOrderView order in orders.Orders)
         {
             // 1,024 connections plus seven strokes per target fit the existing 8,192-line renderer.
@@ -77,8 +82,9 @@ public sealed class SelectedUnitOrderOverlay
             if (order.HasNextTarget && Finite(order.NextTarget) && LastConnectionCount < MaximumTargets)
             {
                 draw.Line(order.HasTarget && Finite(order.Target) ? order.Target : start,
-                    order.NextTarget, new Vector4(1, .75f, .2f, LineAlpha));
+                    order.NextTarget, RtsSelectionVisualStyle.Queued with { W = stroke.W });
                 LastConnectionCount++;
+                _nextTargets.Add(order.NextTarget);
             }
             // Several formation members may share one destination. Blend a
             // given pulse once, not once per member.
@@ -92,7 +98,7 @@ public sealed class SelectedUnitOrderOverlay
         float pulse = reducedMotion ? 0.0f :
             MathF.Sin((float)(presentationTime.TotalSeconds * (MathF.Tau / 1.2)));
         float radius = metersPerPixel * (3.0f + pulse * 0.45f);
-        Vector4 dot = stroke with { W = reducedMotion ? 0.65f : 0.60f + 0.10f * pulse };
+        Vector4 dot = RtsSelectionVisualStyle.Selected with { W = reducedMotion ? 0.95f : 0.90f + 0.10f * pulse };
         _orderedTargets.Sort(static (a, b) =>
         {
             int first = a.X.CompareTo(b.X);
@@ -102,16 +108,28 @@ public sealed class SelectedUnitOrderOverlay
         });
         foreach (Vector3 target in _orderedTargets)
         {
-            // Seven closely spaced horizontal chords form a compact,
-            // approximately filled target disc without a per-target draw.
-            for (int row = -3; row <= 3; row++)
+            // Three chords fill a small square, and four strokes point at it like the corners of a selection frame.
+            for (int row = -1; row <= 1; row++)
             {
-                float normal = row / 3.5f;
-                float half = radius * MathF.Sqrt(MathF.Max(0, 1 - normal * normal));
-                Vector3 center = target + new Vector3(0, 0, normal * radius);
-                draw.Line(center - new Vector3(half, 0, 0),
-                    center + new Vector3(half, 0, 0), dot);
+                Vector3 center = target + new Vector3(0, 0, row * radius * 0.5f);
+                draw.Line(center - new Vector3(radius * 0.75f, 0, 0), center + new Vector3(radius * 0.75f, 0, 0), dot);
             }
+            for (int corner = 0; corner < 4; corner++)
+            {
+                Vector3 outward = new Vector3((corner & 1) == 0 ? -1 : 1, 0, corner < 2 ? -1 : 1) * radius;
+                draw.Line(target + outward * 1.4f, target + outward * 2.4f, dot);
+            }
+        }
+        // An open diamond marks where the way goes on after that.
+        foreach (Vector3 next in _nextTargets)
+        {
+            if (_targets.Contains(next)) continue;
+            if (draw.Lines.Length + 4 > MaximumLines) break;
+            Vector3 x = new(radius * 2.2f, 0, 0), z = new(0, 0, radius * 2.2f);
+            draw.Line(next - x, next - z, RtsSelectionVisualStyle.Queued);
+            draw.Line(next - z, next + x, RtsSelectionVisualStyle.Queued);
+            draw.Line(next + x, next + z, RtsSelectionVisualStyle.Queued);
+            draw.Line(next + z, next - x, RtsSelectionVisualStyle.Queued);
         }
     }
 

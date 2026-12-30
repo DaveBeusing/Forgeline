@@ -13,7 +13,7 @@ internal readonly record struct HoverTooltipContent(
     uint? ProductionTicks = null,
     string Requirement = "",
     IReadOnlyList<PlayerTechnologyPrerequisiteReadModel>? Prerequisites = null,
-    string WorkStatus = "", string Explanation = "", UiSkinState VisualState = UiSkinState.Normal, bool WrapDetails = false,
+    string WorkStatus = "", string Explanation = "", UiSkinState VisualState = UiSkinState.Normal, bool WrapDetails = true,
     PlayerSelectionSummary? Selection = null, SelectedCombatGroup? Group = null,
     FormationTemplate Formation = default, PlayerCommandFeedback? Feedback = null,
     PlayerActionSnapshot? OwnedActions = null,
@@ -21,7 +21,11 @@ internal readonly record struct HoverTooltipContent(
     ProductionInputInformation? ProductionInput = null,
     ProductionOutputStock? ProductionOutput = null,
     BuildingConveyorConnectionSnapshot? BuildingConveyors = null,
-    string FireStatus = "");
+    string FireStatus = "", OrderSign Sign = OrderSign.None, RtsUiIcon Picture = RtsUiIcon.None,
+    IReadOnlyList<HoverTooltipField>? Fields = null, bool Blocked = false);
+
+/// <summary>A name and a value in one line. Both can be labels from the word list.</summary>
+internal readonly record struct HoverTooltipField(string Label, string Value, bool Warning = false);
 
 internal static class HoverTooltipResolver
 {
@@ -43,7 +47,7 @@ internal static class HoverTooltipResolver
                     !ring.Group.MatchesSelection(snapshot.PlayerActions?.Tactical?.SelectedEntities)))) return null;
             var content = new HoverTooltipContent(experience.Selection.Count == 0 ? "COMMANDS" : experience.Selection.DisplayName,
                 SelectionInspectorHudModel.ResolveKindLabel(experience.Selection.Kind), "", "STATUS ONLY",
-                WrapDetails: true, Selection: experience.Selection,
+                Selection: experience.Selection,
                 Group: ring.Group is not null && group?.Tick == snapshot.Tick && group.TotalCount == experience.Selection.Count ? group : null,
                 Formation: formation, Feedback: experience.Feedback,
                 FireStatus: snapshot.FireStatus is { } fire && fire.Tick == snapshot.Tick ? fire.Summary : "",
@@ -68,7 +72,8 @@ internal static class HoverTooltipResolver
                 content = content with { ActionTitle = action.Title, ActionStatus = action.Status,
                     Costs = action.Costs, Outputs = action.Outputs, ProductionTicks = action.ProductionTicks,
                     Requirement = action.Requirement, Prerequisites = action.Prerequisites,
-                    WorkStatus = action.WorkStatus, Explanation = action.Explanation, Hint = action.Hint };
+                    WorkStatus = action.WorkStatus, Explanation = action.Explanation, Hint = action.Hint,
+                    Sign = action.Sign, Picture = action.Picture, Fields = action.Fields, Blocked = action.Blocked };
             return content;
         }
         if (view.DockControl != 0) return ResolveDock(snapshot, view, panel);
@@ -82,8 +87,8 @@ internal static class HoverTooltipResolver
                 {
                     string fire = snapshot.FireStatus is { Armed: > 0 } ? FireObstacleText.Get(new(FireObstacle.NotIdentified)) : "";
                     return contact.IsAir
-                        ? new("AIR CONTACT", contact.IsHeard ? "HEARD / POSITION ROUGH" : "DETECTED", "IDENTITY UNAVAILABLE", "", FireStatus: fire, WrapDetails: true)
-                        : new("UNKNOWN CONTACT", contact.IsSignal ? "RADIO SIGNAL / POSITION ROUGH" : contact.IsHeard ? "SHOT HEARD / POSITION ROUGH" : "DETECTED", "IDENTITY UNAVAILABLE", "", FireStatus: fire, WrapDetails: true);
+                        ? new("AIR CONTACT", contact.IsHeard ? "HEARD / POSITION ROUGH" : "DETECTED", "IDENTITY UNAVAILABLE", "", FireStatus: fire)
+                        : new("UNKNOWN CONTACT", contact.IsSignal ? "RADIO SIGNAL / POSITION ROUGH" : contact.IsHeard ? "SHOT HEARD / POSITION ROUGH" : "DETECTED", "IDENTITY UNAVAILABLE", "", FireStatus: fire);
                 }
             }
             return null;
@@ -109,14 +114,21 @@ internal static class HoverTooltipResolver
             _ => RtsUiIconCatalog.Get(world.RoleIcon).ShortLabel
         };
         string hint = world.OwnedDetails.Count == 1 ? "LEFT CLICK TO SELECT" : string.Empty;
+        List<HoverTooltipField>? worldFields = null;
         string explanation = (panel.Bindings ?? GameplayBindingRegistry.Default).Text(ProductionContextFeedback.Explain(world.OwnedDetails.Work.BlockReason));
         if (world.OwnedDetails.Count == 1 && snapshot.PlayerActions is { } selected && selected.SessionId == snapshot.SessionId && selected.Tick == snapshot.Tick)
         {
             if (selected.Logistics is { } logistics && logistics.Entity == world.Entity && logistics.Cargo is { } cargo)
-                explanation = $"REGIONAL CARGO / {cargo.ResourceName} / ORDER {cargo.RequestedQuantity:0.##} / LOADED {cargo.CargoQuantity:0.##} / SOURCE {cargo.SourceName} / DESTINATION {cargo.DestinationName}; AUTOMATIC TARGET DEMAND ASSIGNS WORK. " + LogisticsStatusCatalog.ServiceDetails(logistics.Service);
+            {
+                explanation = LogisticsStatusCatalog.ServiceDetails(logistics.Service);
+                worldFields = [new("Tip.CargoOrder", $"{HudText.Get(cargo.ResourceName)}, {Number(cargo.CargoQuantity)} / {Number(cargo.RequestedQuantity)}"),
+                    new("Tip.Source", cargo.SourceName), new("Tip.Destination", cargo.DestinationName)];
+            }
             else if (selected.Supply is { } supply && supply.Entity == world.Entity)
-                explanation = supply.IsFixedGun ? LogisticsStatusCatalog.FieldSupply(supply)
-                    : $"{LogisticsStatusCatalog.FieldSupply(supply)}. {LogisticsStatusCatalog.ServiceDetails(supply.Service)}";
+            {
+                explanation = supply.IsFixedGun ? LogisticsStatusCatalog.FieldSupply(supply) : LogisticsStatusCatalog.ServiceDetails(supply.Service);
+                worldFields = SupplyFields(supply);
+            }
         }
         foreach (CarrierView carrier in snapshot.Transports.Carriers)
             if (carrier.Vehicle == world.Entity) explanation = TransportText.Places(carrier.Inside, carrier.Expected, carrier.Capacity) + (explanation.Length > 0 ? ". " + explanation : "");
@@ -127,7 +139,7 @@ internal static class HoverTooltipResolver
         if(world.Category==PlayerHoverCategory.Conveyor) explanation=world.Requirement;
         return new(world.DisplayName, role, world.ExtractionState, hint, world, Explanation: explanation,
             FireStatus: snapshot.FireStatus is { } status && status.Tick == snapshot.Tick && status.HoverTarget == world.Entity ? status.Hover : "",
-            WrapDetails: true, ProductionInput: world.ProductionInput, ProductionOutput: world.ProductionOutput);
+            ProductionInput: world.ProductionInput, ProductionOutput: world.ProductionOutput, Fields: worldFields);
     }
 
     private static HoverTooltipContent? ResolveDock(PresentationSnapshot snapshot, in HoverTooltipView view,
@@ -140,12 +152,12 @@ internal static class HoverTooltipResolver
             int groupControl = -100 - view.DockIndex;
             if (view.DockIndex == -99) return new($"GROUP {group.Count} / SELECTED {group.SelectedCount}", "SELECTION TOOLS",
                 panel.Ring.VisibleMembers < group.Count ? "PART OF SELECTION VISIBLE" : "SELECTION VISIBLE",
-                "HIDDEN MEMBERS GET THE ORDER TOO");
+                "HIDDEN MEMBERS GET THE ORDER TOO", Sign: OrderSign.Select);
             if (groupControl is < 0 or > 11) return null;
             int participants = group.Participants(groupControl);
             return new(GroupActionRingContext.Label(groupControl), "GROUP SELECTION",
                 group.HasOperationalFacts && panel.Ring.GroupFactsCurrent ? $"ELIGIBLE {participants} / SELECTED {group.SelectedCount}" : "UPDATING GROUP DATA", !group.HasOperationalFacts || !panel.Ring.GroupFactsCurrent ? "WAIT FOR CURRENT GROUP DATA" : participants == 0 ? "NO ELIGIBLE MEMBERS" :
-                groupControl < 8 ? "FILTER CURRENT SELECTION; SAVED GROUP UNCHANGED" : "CLICK TO REQUEST");
+                groupControl < 8 ? "FILTER CURRENT SELECTION; SAVED GROUP UNCHANGED" : "CLICK TO REQUEST", Sign: OrderSigns.Group(groupControl));
         }
         if (view.Contextual)
         {
@@ -159,7 +171,7 @@ internal static class HoverTooltipResolver
         }
         if (control == PlayerActionDockControlKind.Mode)
             return new(PlayerActionDockHudModel.ResolveModeLabel(mode), "ACTION PANEL",
-                PlayerActionDockHudModel.ResolveModeShortcut(mode, panel.Bindings), "CLICK TO OPEN / CLOSE");
+                "", "Tip." + mode, Sign: OrderSigns.Mode(mode), Fields: [new("Tip.Key", PlayerActionDockHudModel.ResolveModeShortcut(mode, panel.Bindings))]);
         if (panel.SelectionPending || !panel.IsOpen || panel.Mode != mode || snapshot.PlayerActions is not { } actions ||
             actions.SessionId != snapshot.SessionId || actions.Tick != snapshot.Tick) return null;
         if (panel.Ring.Group is { } currentGroup && !currentGroup.MatchesSelection(actions.Tactical?.SelectedEntities))
@@ -180,6 +192,7 @@ internal static class HoverTooltipResolver
             !state.CanActivate && control is PlayerActionDockControlKind.Item or PlayerActionDockControlKind.Activate
                 ? state.DisabledReason : "UNAVAILABLE IN CURRENT CONTEXT";
         string hint = !enabled ? string.Empty : item ? (panel.Ring.UsesRing ? "CLICK TO ACT / PARAMETERS TO EDIT" : "SELECT CARD / ENTER TO ACT") : "CLICK TO REQUEST";
+        List<HoverTooltipField>? fields = null;
         IReadOnlyList<PlayerActionResourceAmount>? costs = null, outputs = null;
         uint? ticks = null;
         string requirement = mode == PlayerActionPanelMode.Tactical && panel.Ring.Group is { } selectedGroup && actions.Tactical is { } tactical
@@ -214,45 +227,32 @@ internal static class HoverTooltipResolver
                     {
                         var input = logistics.Requirements[index - logistics.Policies.Count];
                         costs = input.Inputs;
-                        requirement = $"{panel.LogisticsSteps} ADDITIONAL STEP(S); ACTIVE RESERVED WORK IS SEPARATE; NO EXTRA BUFFER";
+                        fields = [new("Tip.Steps", Number(panel.LogisticsSteps))];
                         hint = "USE INPUTS PREPARES EDITOR; APPLY POLICY FOR EACH RESOURCE";
                     }
                     else
                     {
                         var stock = logistics.Policies[index];
-                        requirement = (index == panel.SelectedIndex && panel.StockPreview.Length > 0 ? panel.StockPreview + "; " : string.Empty) + LogisticsStatusCatalog.PolicyDetails(logistics, stock) +
-                            (logistics.HasEnabledGraphNode ? "; NETWORK NODE ACTIVE; LOCAL ACCESS OBSERVED SEPARATELY" : "; NO ACTIVE NETWORK NODE");
-                        if (logistics.IsCommandCore)
-                        {
-                            string draft = index == panel.SelectedIndex
-                                ? $"DRAFT MIN {panel.StockMinimum:0.##} / MAX {panel.StockMaximum:0.##}; " : string.Empty;
-                            requirement = $"CORE STOCK {stock.CurrentQuantity:0.##}; " + draft +
-                                $"SAVED MIN {stock.DesiredMinimum:0.##} / REFILL TO {stock.DesiredTarget:0.##}. " + requirement;
-                        }
-                        status = $"{(stock.HasPolicy ? "POLICY SAVED" : "NO SAVED POLICY")} / SOURCE {(string.IsNullOrEmpty(stock.SourceName) ? "NOT ASSIGNED" : stock.SourceName)} / {(stock.AssignedTruck.IsValid ? "CARGO TRUCK ASSIGNED" : "NO CARGO TRUCK ASSIGNED")}";
-                        hint = logistics.IsCommandCore
-                            ? "SELECT MATERIAL / EDIT MIN MAX / APPLY STOCK ENABLES AUTO REFILL" +
-                                (stock.FailureReason == LogisticsTransportRequestFailureReason.None ? "" : "; " + LogisticsStatusCatalog.Advice(stock.FailureReason))
-                            : LogisticsStatusCatalog.Advice(stock.FailureReason);
-                        if (stock.FailureReason == LogisticsTransportRequestFailureReason.NoTruckAvailable)
-                        {
-                            var fleet = logistics.CargoFleet;
-                            requirement += $"; OWN CARGO {fleet.Total}, WORKING {fleet.Working}, BOUND {fleet.Bound}, EMPTY IDLE {fleet.EmptyIdle}, NO DRIVE FUEL {fleet.NoDriveFuel}; COUNTS OVERLAP, ROUTE ELIGIBILITY RECHECKED";
-                        }
+                        requirement = index == panel.SelectedIndex ? panel.StockPreview : string.Empty;
+                        status = stock.HasPolicy ? "POLICY SAVED" : "NO SAVED POLICY";
+                        fields = StockFields(logistics, stock, index == panel.SelectedIndex ? panel : null);
+                        hint = stock.FailureReason != LogisticsTransportRequestFailureReason.None ? LogisticsStatusCatalog.Advice(stock.FailureReason)
+                            : logistics.IsCommandCore ? "SELECT MATERIAL / EDIT MIN MAX / APPLY STOCK ENABLES AUTO REFILL" : string.Empty;
                     }
                     break;
                 case PlayerActionPanelMode.Supply when actions.Supply is { } supply:
                     if (supply.IsStaticProvider)
                     {
-                        requirement = supply.HasLocalProviderInventory ? $"LOCAL PROVIDER FUEL {supply.LocalProviderFuel:0.##} / AMMUNITION {supply.LocalProviderAmmunition:0.##}" : "LOCAL PROVIDER INVENTORY UNAVAILABLE";
+                        if (supply.HasLocalProviderInventory) fields = [new("Fuel", Number(supply.LocalProviderFuel)), new("Ammunition", Number(supply.LocalProviderAmmunition))];
+                        else requirement = "LOCAL PROVIDER INVENTORY UNAVAILABLE";
                         hint = "LOGISTICS / APPLY POLICY REPLENISHES LOCAL PROVIDER STOCK"; break;
                     }
-                    requirement = LogisticsStatusCatalog.FieldSupply(supply);
-                    hint = LogisticsStatusCatalog.ServiceDetails(supply.Service);
+                    fields = SupplyFields(supply);
+                    if (supply.IsFixedGun) hint = LogisticsStatusCatalog.FieldSupply(supply);
                     break;
                 case PlayerActionPanelMode.Technology:
                     costs = actions.Technology[index].Costs;
-                    requirement = actions.Technology[index].RequiredFacilityName;
+                    if (actions.Technology[index].RequiredFacilityName.Length > 0) fields = [new("Tip.Facility", actions.Technology[index].RequiredFacilityName)];
                     hint = actions.Technology[index].EffectDescription;
                     prerequisites = actions.Technology[index].Prerequisites;
                     break;
@@ -271,7 +271,7 @@ internal static class HoverTooltipResolver
                 explanation = (logisticsHelp.IsCommandCore
                     ? "BELOW MIN: FREE OWN CARGO TRUCK COLLECTS SOURCE SURPLUS AND REFILLS TO MAX. INCOMING STOCK COUNTS; SHARED CAPACITY STILL APPLIES. "
                     : "MIN TRIGGERS REFILL USING STOCK + OUTSTANDING; TARGET REFILLS TO; MAX IS SAVED POLICY, NOT A HARD CAP. ") +
-                    LogisticsStatusCatalog.ServiceDetails(logisticsHelp.Policies[index].Service);
+                    LogisticsStatusCatalog.Service(logisticsHelp.Policies[index].Service);
             else explanation = "CATALOG INPUTS; SHARED CAPACITY INCLUDES LOCAL STOCK AND OUTSTANDING DELIVERY DEMAND. PREVIEW CREATES NO ORDERS.";
             if (control is PlayerActionDockControlKind.CycleSecondary or PlayerActionDockControlKind.Increase or PlayerActionDockControlKind.Decrease)
                 hint = index >= logisticsHelp.Policies.Count ? "ADJUST ADDITIONAL STEP COUNT WITH - / +" : panel.StockThresholdField switch
@@ -286,7 +286,51 @@ internal static class HoverTooltipResolver
             WorkStatus: ProductionContextFeedback.WorkLabel(workReason),
             Explanation: explanation,
             VisualState: EconomicCardVisual.Resolve(mode, index, actions, ContextualCommandModel.HasPending(panel, snapshot)).State,
-            WrapDetails: mode is PlayerActionPanelMode.Logistics or PlayerActionPanelMode.Supply);
+            Sign: item ? OrderSigns.Item(mode, index, actions) : OrderSigns.Control(control, mode),
+            Picture: item ? PlayerActionDockHudModel.ResolveItemIcon(mode, index, actions) : RtsUiIcon.None, Fields: fields, Blocked: !enabled);
+    }
+
+    private static string Number(double value) => value.ToString("#,0.##", HudText.Numbers);
+
+    private static List<HoverTooltipField> StockFields(PlayerLogisticsActionReadModel logistics, PlayerStockPolicyActionReadModel stock, in PlayerActionPanelView? draft)
+    {
+        var fields = new List<HoverTooltipField>
+        {
+            new("Tip.Here", Number(stock.CurrentQuantity)),
+            new("Tip.FreeReserved", $"{Number(stock.AvailableQuantity)} / {Number(stock.ReservedQuantity)}"),
+            new("Tip.OrderedComing", $"{Number(stock.RequestedQuantity)} / {Number(stock.AnnouncedQuantity)}"),
+            new("Tip.Storage", $"{Number(logistics.InventoryQuantity)} / {Number(logistics.InventoryCapacity)}"),
+            new("Tip.Limits", $"{Number(stock.DesiredMinimum)} / {Number(stock.DesiredTarget)}")
+        };
+        if (draft is { } edited) fields.Add(new("Tip.Draft", $"{Number(edited.StockMinimum)} / {Number(logistics.IsCommandCore ? edited.StockMaximum : edited.StockTarget)}"));
+        fields.Add(new("Tip.Source", string.IsNullOrEmpty(stock.SourceName) ? "Tip.None" : stock.SourceName));
+        fields.Add(new("Tip.Truck", stock.AssignedTruck.IsValid ? "Tip.OnTheWay" : "Tip.None"));
+        if (stock.FailureReason == LogisticsTransportRequestFailureReason.NoTruckAvailable)
+        {
+            var fleet = logistics.CargoFleet;
+            fields.Add(new("Tip.Fleet", $"{fleet.Total} / {fleet.Working}"));
+            fields.Add(new("Tip.FleetIdle", $"{fleet.EmptyIdle} / {fleet.NoDriveFuel}", fleet.NoDriveFuel > 0));
+        }
+        if (!logistics.HasEnabledGraphNode) fields.Add(new("Tip.Network", "Tip.None", true));
+        return fields;
+    }
+
+    private static List<HoverTooltipField>? SupplyFields(PlayerSupplyActionReadModel supply)
+    {
+        if (supply.IsFixedGun) return null;
+        var fields = new List<HoverTooltipField>();
+        if (supply.DriveFuelCapacity > 0) fields.Add(new("Tip.Tank", $"{Number(supply.DriveFuelQuantity)} / {Number(supply.DriveFuelCapacity)}"));
+        if (supply.IsSupplyTruck)
+        {
+            fields.Add(new("Tip.CargoFuel", Number(supply.CargoFuel)));
+            fields.Add(new("Tip.CargoAmmunition", Number(supply.CargoAmmunition)));
+        }
+        else
+        {
+            fields.Add(new("Tip.ProviderFuel", Number(supply.ProviderFuel)));
+            fields.Add(new("Tip.ProviderAmmunition", Number(supply.ProviderAmmunition)));
+        }
+        return fields;
     }
 
     private static string ResolveControlTitle(PlayerActionDockControlKind control, PlayerActionPanelMode mode)

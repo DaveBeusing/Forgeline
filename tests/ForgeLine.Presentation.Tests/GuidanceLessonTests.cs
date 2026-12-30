@@ -40,8 +40,8 @@ public sealed class GuidanceLessonTests
             }
             string complete = string.Join(" ", pages).Replace('\n', ' ');
             Assert.Contains(lesson.Context, complete);
-            Assert.Contains("J ACTIVATE", complete);
-            Assert.Contains("G NEXT ITEM", complete);
+            Assert.Contains("J " + HudText.Get("Guide.Activate"), complete);
+            Assert.Contains("G " + HudText.Get("Guide.NextItem"), complete);
             guide.Navigate(GuidanceNavigation.NextSection);
         }
     }
@@ -83,7 +83,7 @@ public sealed class GuidanceLessonTests
         var view = guide.Update(completed, true);
         Assert.Equal(key, view.ContentKey);
         Assert.True(view.GoalConfirmed);
-        Assert.Contains("Already confirmed", view.Context);
+        Assert.Contains(HudText.Get("Guide.Known"), view.Context.Replace('\n', ' '));
         var replaced = guide.Update(EarlyGameGuidanceTests.Snapshot(0, session: 2), true);
         Assert.Equal("starting-base", replaced.ContentKey);
         Assert.Equal(PlayerGuidanceMilestone.None, guide.Observed);

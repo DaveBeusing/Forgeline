@@ -98,11 +98,11 @@ public sealed class SelectionOverlayRenderingTests
         var draw = new DebugDraw { Enabled = true };
         feedback.Show(Vector3.Zero, valid: true);
         feedback.Draw(draw);
-        Assert.Equal(22, draw.Lines.Length);
+        Assert.Equal(10, draw.Lines.Length); // four corners and a cross
         draw.Clear();
         feedback.Show(Vector3.Zero, valid: true, attack: true);
         feedback.Draw(draw);
-        Assert.Equal(22, draw.Lines.Length); // Local intent has no accepted attack circle.
+        Assert.Equal(10, draw.Lines.Length); // Local intent has no accepted attack circle.
         draw.Clear();
         feedback.TrackSubmission(1, new(1));
         feedback.ObserveSubmission(1, new PlayerCommandSubmissionReceipt(new(1), new(1), PlayerCommandKind.Tactical,
@@ -110,7 +110,7 @@ public sealed class SelectionOverlayRenderingTests
         feedback.ObserveResult(new PlayerCommandResultReadModel(new(1), new(1), PlayerCommandKind.Tactical,
             PlayerCommandFeedbackState.Accepted, 1, 0, default, default, new(2)));
         feedback.Draw(draw);
-        Assert.Equal(34, draw.Lines.Length);
+        Assert.Equal(22, draw.Lines.Length);
         draw.Clear();
         feedback.Show(Vector3.Zero, valid: false);
         feedback.Draw(draw);

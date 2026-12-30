@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using ForgeLine.Game;
 using ForgeLine.Assets;
+using ForgeLine.Economy;
 using ForgeLine.Graphics;
 
 namespace ForgeLine.Presentation;
@@ -10,17 +11,22 @@ namespace ForgeLine.Presentation;
 internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
 {
     internal const int MaxVertices = 131_072;
-    private const int MaxLines = 12;
+    private const int MaximumLines = 48;
     private readonly IGraphicsDevice _graphics;
     private readonly UiTextBatch _text;
-    public void ConfigureDisplay(TacticalDisplaySettings settings) => _text.HighContrast = settings.HighContrast;
+    public void ConfigureDisplay(TacticalDisplaySettings settings)
+    {
+        _text.HighContrast = settings.HighContrast;
+        _skin.SymbolMode = settings.MapSymbols;
+    }
     private readonly GameplayHudSkin _skin;
     private readonly IGraphicsPipeline _pipeline;
     private readonly Dictionary<int, IGraphicsBuffer> _buffers = new(4);
     private readonly TooltipVertex[] _vertices = new TooltipVertex[MaxVertices];
     private int _count;
     private int _line;
-    private bool _wrapDetails, _measuring;
+    private bool _measuring;
+    private double _tickSeconds;
     private HudRect _bounds;
     private float _scale;
     private int _width, _height;
@@ -31,7 +37,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         _graphics = graphics;
         _pipeline = FlatColorPipeline.Create(graphics);
         _text = new UiTextBatch(graphics);
-        try { _skin = new(graphics, runtimeAssets); }
+        try { _skin = new(graphics, runtimeAssets, icons: true, maximumIcons: 32, mapSymbols: true); }
         catch { _text.Dispose(); _pipeline.Dispose(); throw; }
     }
 
@@ -59,12 +65,11 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         if (content is not { } resolved) return;
         _width = context.Graphics.Width;
         _height = context.Graphics.Height;
-        _scale = (view.SelectionStatus ? Math.Clamp(context.Layout.Scale, 1, 1.25f) : context.Layout.Scale) * view.TextScale;
+        _scale = context.Layout.Scale * view.TextScale;
         if (_width <= 0 || _height <= 0) return;
         _count = 0;
         _line = 0;
-        // Logistics details use the same bounded word layout for measurement and drawing.
-        _wrapDetails = resolved.WrapDetails;
+        _tickSeconds = context.Snapshot.TickDuration.TotalSeconds;
         _measuring = true;
         EmitContent(resolved);
         int lines = _line;
@@ -75,7 +80,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
             context.Layout.SafeArea.Height / (16 + lines * Leading)));
         _scale = fitted;
         if (!float.IsFinite(_scale) || _scale <= 0) return;
-        if (_wrapDetails && !view.SelectionStatus)
+        if (!view.SelectionStatus)
         {
             var safe = context.Layout.SafeArea;
             float gap = 18 * context.Layout.Scale;
@@ -92,7 +97,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
             RadialActionLayout.ResolveObstacles(occupied,context.Layout,context.PreAlphaUx.Onboarding,context.Operations,
                 context.CombatGroups,notifications);
             float preferred=_scale;
-            for(int attempt=0;attempt<9;attempt++) {
+            for(int attempt=0;attempt<13;attempt++) { // from 200 % down to 50 %
                 _scale=MathF.Min(preferred,MathF.Max(.5f,preferred-attempt*.125f));
                 _bounds=HoverTooltipPlacement.BesideRing(context.ActionPanel.Ring,context.Layout,occupied,
                     330*_scale,(16+lines*Leading)*_scale);
@@ -132,46 +137,38 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
 
     private void EmitContent(in HoverTooltipContent resolved)
     {
-        Line(resolved.Title, true);
-        if (resolved.Selection is not null) BlankLine();
-        Line(resolved.Role);
-        Line(resolved.Status);
-        Line(resolved.FireStatus);
-        if (resolved.ProductionOutput is { } output) EmitProductionOutput(output);
-        if (resolved.ProductionInput is { MissingInput: true } input) EmitProductionInput(input);
-        Line(resolved.ActionTitle, true);
-        Line(resolved.ActionStatus);
-        Line(resolved.WorkStatus);
-        Line(resolved.Explanation);
-        if (resolved.Costs is { } costs) EmitAmounts(costs, "NEED");
-        if (resolved.Outputs is { } outputs) EmitAmounts(outputs, "OUT");
-        if (resolved.ProductionTicks is { } ticks)
+        if (resolved.Selection is { } selection && resolved.ActionTitle.Length == 0)
         {
-            Span<char> text = stackalloc char[128];
-            var builder = new TooltipTextBuilder(text);
-            builder.Append("PRODUCTION: "); builder.Number(ticks, "0"); builder.Append(" TICKS");
-            Line(builder.Written);
-        }
-        Line(resolved.Requirement);
-        if (resolved.Prerequisites is { } prerequisites)
-        {
-            Span<char> text = stackalloc char[160];
-            for (int i = 0; i < Math.Min(prerequisites.Count, 2); i++)
-            {
-                var builder = new TooltipTextBuilder(text);
-                builder.Append(prerequisites[i].Completed ? "DONE: " : "REQUIRES: ");
-                builder.Append(prerequisites[i].DisplayName);
-                Line(builder.Written);
-            }
-        }
-        Line(resolved.Hint);
-        if (resolved.Selection is { } selection)
-        {
+            Title(resolved.Title, OrderSign.None, SelectionInspectorHudModel.ResolveRoleIcon(selection));
+            if (selection.Count > 0) Note(resolved.Role);
+            Note(resolved.FireStatus);
+            if (resolved.ProductionOutput is { } output) EmitProductionOutput(output);
+            if (resolved.ProductionInput is { MissingInput: true } input) EmitProductionInput(input);
             EmitSelectionStatus(selection, resolved.Group, resolved.Formation);
-            if (selection.Count == 1 && resolved.BuildingConveyors is { } connections)
-                EmitConveyorConnections(connections);
-            if (selection.Count == 1 && resolved.OwnedActions is { } actions)
-                EmitOperationalDetails(actions, selection.PrimaryEntity);
+            if (selection.Count == 1 && resolved.BuildingConveyors is { } connections) EmitConveyorConnections(connections);
+            if (selection.Count == 1 && resolved.OwnedActions is { } actions) EmitOperationalDetails(actions, selection.PrimaryEntity);
+        }
+        else
+        {
+            // While the pointer is on an order, the card is only about this order. The state of the selection stays in the crew display.
+            bool action = resolved.Selection is not null;
+            Title(action ? resolved.ActionTitle : resolved.Title, resolved.Sign, resolved.World is { } shown ? shown.RoleIcon : resolved.Picture);
+            if (!action) Note(resolved.Role);
+            Note(action ? resolved.ActionStatus : resolved.Status, resolved.Blocked);
+            Note(resolved.FireStatus);
+            if (!action && resolved.ProductionOutput is { } output) EmitProductionOutput(output);
+            if (!action && resolved.ProductionInput is { MissingInput: true } input) EmitProductionInput(input);
+            Note(resolved.WorkStatus);
+            Note(resolved.Explanation);
+            if (resolved.Costs is { Count: > 0 } costs) EmitAmounts(costs, "Tip.Price", stock: true);
+            if (resolved.Outputs is { Count: > 0 } outputs) EmitAmounts(outputs, "Tip.Gives", stock: false);
+            if (resolved.ProductionTicks is { } ticks) Field("Tip.Time", ticks * _tickSeconds, "0.#", " s");
+            if (resolved.Fields is { } fields) foreach (HoverTooltipField field in fields) Field(field.Label, HudText.Say(field.Value), field.Warning);
+            Note(resolved.Requirement);
+            if (resolved.Prerequisites is { } prerequisites)
+                for (int i = 0; i < Math.Min(prerequisites.Count, 3); i++)
+                    Field(prerequisites[i].DisplayName, HudText.Get(prerequisites[i].Completed ? "Tip.Done" : "Tip.NotDone"), !prerequisites[i].Completed);
+            Note(resolved.Hint);
         }
         if (resolved.Feedback is { State: not PlayerCommandFeedbackState.None } feedback) EmitCommandFeedback(feedback);
         if (resolved.World is { } world) EmitWorld(world);
@@ -179,251 +176,144 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
 
     private void EmitProductionOutput(ProductionOutputStock output)
     {
-        Line("PRODUCED MATERIALS IN OUTPUT STOCK", true);
-        Span<char> buffer = stackalloc char[256];
+        Heading("Tip.Output");
+        Span<char> buffer = stackalloc char[128];
         foreach (var material in output.Materials)
         {
             var text = new TooltipTextBuilder(buffer);
-            text.Append(material.Name); text.Append(": "); text.Number(material.Quantity, "0.##");
-            text.Append(" / RESERVED "); text.Number(material.Reserved, "0.##");
-            text.Append(" / FREE "); text.Number(Math.Max(0, material.Quantity - material.Reserved), "0.##");
-            Line(text.Written);
+            text.Number(material.Quantity, "0.##");
+            if (material.Reserved > 0) { text.Append(" ("); text.Append(HudText.Get("Prod.Held")); text.Append(" "); text.Number(material.Reserved, "0.##"); text.Append(")"); }
+            Amount(material.Name, text.Written, false);
         }
-        if (output.MoreMaterials) Line("ADDITIONAL OUTPUT MATERIALS NOT SHOWN");
+        if (output.MoreMaterials) Note("ADDITIONAL OUTPUT MATERIALS NOT SHOWN");
     }
 
     private void EmitProductionInput(ProductionInputInformation input)
     {
-        Line("PRODUCTION BLOCKED: MISSING LOCAL INPUT");
-        Span<char> buffer = stackalloc char[256];
-        var text = new TooltipTextBuilder(buffer);
-        text.Append("INPUT INVENTORY "); text.Number(input.Inventory.Value, "0");
-        text.Append(" / FACILITY "); text.Number(input.Entity.Index, "0");
-        text.Append(":"); text.Number(input.Entity.Generation, "0");
-        Line(text.Written);
-        if (input.Position is { } point)
-        {
-            text = new(buffer); text.Append("INPUT FACILITY AT ");
-            text.Number(point.X, "0"); text.Append(", "); text.Number(point.Y, "0"); text.Append(", "); text.Number(point.Z, "0");
-            Line(text.Written);
-        }
-        else Line("INPUT POSITION UNAVAILABLE");
+        Heading("Tip.MissingInput");
+        Span<char> buffer = stackalloc char[128];
         foreach (var amount in input.MissingMaterials)
         {
-            text = new(buffer); text.Append("MISSING "); text.Append(amount.DisplayName); text.Append(" ");
-            text.Number(Math.Max(0, amount.RequiredQuantity - amount.AvailableQuantity), "0.##");
-            text.Append(" / NEED "); text.Number(amount.RequiredQuantity, "0.##");
-            text.Append(" / UNRESERVED HERE "); text.Number(amount.AvailableQuantity, "0.##");
-            Line(text.Written);
+            var text = new TooltipTextBuilder(buffer);
+            text.Number(amount.AvailableQuantity, "0.##"); text.Append(" "); text.Append(HudText.Get("Tip.Of")); text.Append(" "); text.Number(amount.RequiredQuantity, "0.##");
+            Amount(amount.DisplayName, text.Written, true);
         }
-        if (input.MissingMaterials.Count == 0) Line("MATERIAL BREAKDOWN UNAVAILABLE");
-        if (input.MoreMaterials) Line("ADDITIONAL INPUTS: SEE LOGISTICS REQUIREMENTS");
-        Line("LOGISTICS: STOCK POLICY / OPERATIONS: INPUT DIAGNOSIS");
-        if (input.Automatic) Line("AUTOMATIC PROCESSING: CONTROL INPUT DELIVERY");
-        else if (input.UnitProduction) Line("UNIT PRODUCTION: QUEUE / CANCEL");
-        else Line("PRODUCTION: REQUESTS / PAUSE / CANCEL");
+        if (input.MissingMaterials.Count == 0) Note("MATERIAL BREAKDOWN UNAVAILABLE");
+        if (input.MoreMaterials) Note("ADDITIONAL INPUTS: SEE LOGISTICS REQUIREMENTS");
+        Note(input.Automatic ? "AUTOMATIC PROCESSING: CONTROL INPUT DELIVERY" : "DELIVER INPUTS WITH CARGO / L LOGISTICS");
     }
 
     private void EmitSelectionStatus(in PlayerSelectionSummary selection, SelectedCombatGroup? group, FormationTemplate formation)
     {
-        Span<char> buffer = stackalloc char[256];
-        var text = new TooltipTextBuilder(buffer);
-        text.Append("SELECTED "); text.Number(selection.Count, "0");
+        Span<char> buffer = stackalloc char[128];
+        if (selection.Count != 1) Field("Crew.Selected", selection.Count, "0");
         if (group is not null)
         {
-            text.Append(" / LIVE "); text.Number(group.LiveCount, "0");
-            text.Append(" / COMBAT "); text.Number(group.CombatCount, "0");
-            Line(text.Written);
-            Covered("AVG HEALTH", group.Health, group.HealthCount);
-            Covered("AVG READINESS", group.Readiness, group.ReadinessCount);
-            Line(group.ObjectiveLabel);
-            Line(group.PolicyLabel);
-            Covered("AVG FUEL", group.Fuel, group.SupplyCount);
-            Covered("AVG AMMUNITION", group.Ammunition, group.SupplyCount);
-            for (int row = 0; row < 2; row++)
-            {
-                text = new(buffer);
-                for (int index = row * 4; index < row * 4 + 4; index++)
-                {
-                    if (index % 4 != 0) text.Append(" / ");
-                    text.Append(SelectedCombatGroup.TypeLabel(index)); text.Append(" "); text.Number(group.Composition(index), "0");
-                }
-                Line(text.Written);
-            }
-            text = new(buffer); text.Append("DAMAGED "); text.Number(group.DamagedCount, "0");
-            text.Append(" / UNSUPPLIED "); text.Number(group.UnsuppliedCount, "0"); Line(text.Written);
-            Line(formation switch { FormationTemplate.Line => "FORMATION LINE", FormationTemplate.Column => "FORMATION COLUMN",
-                FormationTemplate.Wedge => "FORMATION WEDGE", _ => "FORMATION COMPACT" });
+            Covered("Crew.Health", group.Health, group.HealthCount, group.LiveCount);
+            Covered("Crew.Readiness", group.Readiness, group.ReadinessCount, group.LiveCount);
+            Covered("Crew.Fuel", group.Fuel, group.SupplyCount, group.LiveCount);
+            Covered("Ammunition", group.Ammunition, group.SupplyCount, group.LiveCount);
+            Field("Tip.Order", HudText.Get(group.ObjectiveLabel));
+            Field("Tip.FirePolicy", HudText.Get(group.PolicyLabel));
+            Field("Formation", HudText.Get(formation switch { FormationTemplate.Line => "FORMATION LINE", FormationTemplate.Column => "FORMATION COLUMN",
+                FormationTemplate.Wedge => "FORMATION WEDGE", _ => "FORMATION COMPACT" }));
+            for (int index = 0; index < 8; index++)
+                if (group.Composition(index) > 0) Field(SelectedCombatGroup.TypeLabel(index), group.Composition(index), "0");
+            if (group.DamagedCount > 0) Field("Damaged", group.DamagedCount, "0", warning: true);
+            if (group.UnsuppliedCount > 0) Field("Tip.Unsupplied", group.UnsuppliedCount, "0", warning: true);
             return;
         }
-        Line(text.Written);
         if (!selection.HasSingleEntityDetails) return;
         var details = new PlayerHoverSummary(selection.PrimaryEntity, default, default, default,
             selection.DisplayName, default, selection);
         EmitWorld(details, includeWorkState: true);
-        if (selection.HasInventory)
-        {
-            text = new(buffer); text.Append("LOCAL INVENTORY "); text.Number(selection.InventoryQuantity, "N0"); Line(text.Written);
-        }
+        if (selection.HasInventory) Field("Crew.Stock", selection.InventoryQuantity, "N0");
     }
 
     private void EmitConveyorConnections(BuildingConveyorConnectionSnapshot connections)
     {
-        if (connections.Unavailable)
-        {
-            Line("CONVEYORS: CONNECTION UNAVAILABLE");
-            return;
-        }
-        if (connections.Ports.Count == 0)
-        {
-            Line("NO CONVEYOR PORTS");
-            return;
-        }
-
+        if (connections.Unavailable) { Note("CONVEYORS: CONNECTION UNAVAILABLE"); return; }
+        if (connections.Ports.Count == 0) return;
+        Heading("Tip.Conveyors");
         Span<char> buffer = stackalloc char[256];
-        var summary = new TooltipTextBuilder(buffer);
-        summary.Append("CONVEYORS: INPUTS ");
-        summary.Number(connections.ConnectedInputs, "0");
-        summary.Append("/");
-        summary.Number(connections.TotalInputs, "0");
-        summary.Append(" / OUTPUTS ");
-        summary.Number(connections.ConnectedOutputs, "0");
-        summary.Append("/");
-        summary.Number(connections.TotalOutputs, "0");
-        Line(summary.Written);
-        if (connections.AvailablePorts > 0)
-        {
-            summary = new(buffer);
-            summary.Append("UNASSIGNED IN/OUT PORTS ");
-            summary.Number(connections.AvailablePorts, "0");
-            Line(summary.Written);
-        }
-
         const int maximumRows = 6;
         for (int i = 0; i < Math.Min(maximumRows, connections.Ports.Count); i++)
         {
             BuildingConveyorPortView port = connections.Ports[i];
-            var detail = new TooltipTextBuilder(buffer);
-            detail.Append(port.Role switch
+            var name = new TooltipTextBuilder(buffer);
+            name.Append(HudText.Get(port.Role switch { BuildingConveyorPortRole.Input => "Tip.PortIn", BuildingConveyorPortRole.Output => "Tip.PortOut", _ => "Tip.PortFree" }));
+            name.Append(", "); name.Append(HudText.Get("Side." + port.Facing));
+            string state = port.Attachment switch
             {
-                BuildingConveyorPortRole.Input => "IN ",
-                BuildingConveyorPortRole.Output => "OUT ",
-                _ => "IN/OUT "
-            });
-            detail.Append(port.Key);
-            detail.Append(" ");
-            detail.Append(port.Facing);
-            detail.Append(" / ");
-            detail.Append(port.Attachment switch
-            {
-                BuildingConveyorAttachmentState.Attached => "CONNECTED",
                 BuildingConveyorAttachmentState.Blocked => "BLOCKED",
                 BuildingConveyorAttachmentState.Invalid => "INVALID",
-                _ => port.Role == BuildingConveyorPortRole.Available ? "AVAILABLE" : "DISCONNECTED"
-            });
-            if (port.Transport is { } transport)
-            {
-                detail.Append(" / ");
-                detail.Append(transport switch
+                BuildingConveyorAttachmentState.Attached => port.Transport switch
                 {
+                    null => "CONNECTED",
                     ConveyorLinkStatus.Flowing => "FLOWING",
-                    ConveyorLinkStatus.Offline => "OFFLINE",
-                    ConveyorLinkStatus.Congested => "CONGESTED",
-                    ConveyorLinkStatus.Damaged => "DAMAGED",
-                    ConveyorLinkStatus.Critical => "CRITICAL DAMAGE",
-                    ConveyorLinkStatus.Destroyed => "DESTROYED",
-                    ConveyorLinkStatus.Blocked => "FLOW BLOCKED",
-                    ConveyorLinkStatus.Disconnected => "FLOW DISCONNECTED",
-                    _ => "IDLE"
-                });
-            }
-            if (port.Role != BuildingConveyorPortRole.Available)
-            {
-                detail.Append(" / ");
-                detail.Append(port.Materials);
-            }
-            Line(detail.Written);
+                    ConveyorLinkStatus.Offline => "ConveyorOffline",
+                    ConveyorLinkStatus.Congested => "ConveyorCongested",
+                    ConveyorLinkStatus.Damaged => "ConveyorDamaged",
+                    ConveyorLinkStatus.Critical => "ConveyorCritical",
+                    ConveyorLinkStatus.Destroyed => "ConveyorDestroyed",
+                    ConveyorLinkStatus.Blocked => "ConveyorBlocked",
+                    ConveyorLinkStatus.Disconnected => "ConveyorDisconnected",
+                    _ => "CONNECTED"
+                },
+                _ => port.Role == BuildingConveyorPortRole.Available ? "Tip.Free" : "DISCONNECTED"
+            };
+            Row(name.Written, HudText.Get(state), port.Attachment is BuildingConveyorAttachmentState.Blocked or BuildingConveyorAttachmentState.Invalid ||
+                port.Transport is ConveyorLinkStatus.Destroyed or ConveyorLinkStatus.Blocked or ConveyorLinkStatus.Critical);
+            if (port.Role != BuildingConveyorPortRole.Available) Note(port.Materials);
         }
-        if (connections.Ports.Count > maximumRows)
-            Line("ADDITIONAL PORTS NOT SHOWN");
+        if (connections.Ports.Count > maximumRows) Field("Tip.MorePorts", connections.Ports.Count - maximumRows, "0");
     }
 
     private void EmitOperationalDetails(PlayerActionSnapshot actions, ForgeLine.Core.EntityId selected)
     {
-        Span<char> buffer = stackalloc char[192];
-        if (actions.Production is { } production && production.Entity == selected)
-        {
-            Line("PRODUCTION");
-            var text = new TooltipTextBuilder(buffer);
-            text.Append("REQUESTS "); text.Number(production.Requests.Count, "0");
-            Line(text.Written);
-        }
-        if (actions.UnitProduction is { } units && units.Entity == selected)
-        {
-            Line("UNIT PRODUCTION");
-            var text = new TooltipTextBuilder(buffer);
-            text.Append("QUEUE "); text.Number(units.Requests.Count, "0");
-            Line(text.Written);
-        }
+        if (actions.Production is { } production && production.Entity == selected) Field("Crew.Orders", production.Requests.Count, "0");
+        if (actions.UnitProduction is { } units && units.Entity == selected) Field("Crew.Orders", units.Requests.Count, "0");
         if (actions.Logistics is { } logistics && logistics.Entity == selected)
         {
-            Line(logistics.IsCommandCore ? "LOGISTICS: SELECT MATERIAL / EDIT MIN MAX" : "LOGISTICS");
-            if (logistics.IsCommandCore) Line("APPLY STOCK: BELOW MIN AUTO COLLECTS TO MAX");
-            var text = new TooltipTextBuilder(buffer);
-            text.Append("STOCK "); text.Number(logistics.InventoryQuantity, "N0");
-            text.Append(" / CAPACITY ");
-            if (logistics.InventoryCapacity > 0) text.Number(logistics.InventoryCapacity, "N0");
-            else text.Append("N/A");
-            Line(text.Written);
-            if (logistics.Cargo is { } cargo)
-            {
-                text = new(buffer); text.Append("CARGO "); text.Number(cargo.CargoQuantity, "N0");
-                Line(text.Written);
-            }
+            if (logistics.InventoryCapacity > 0) Field("Tip.Storage", logistics.InventoryQuantity, "N0", maximum: logistics.InventoryCapacity);
+            if (logistics.Cargo is { } cargo) Field("Crew.Load", cargo.CargoQuantity, "N0");
         }
         if (actions.Supply is { } supply && supply.Entity == selected)
         {
-            Line("SUPPLY");
-            var text = new TooltipTextBuilder(buffer);
-            text.Append("DRIVE FUEL ");
-            if (supply.DriveFuelCapacity > 0)
-            {
-                text.Number(supply.DriveFuelQuantity, "N0");
-                text.Append(" / "); text.Number(supply.DriveFuelCapacity, "N0");
-            }
-            else text.Append("N/A");
-            Line(text.Written);
+            if (supply.DriveFuelCapacity > 0) Field("Tip.Tank", supply.DriveFuelQuantity, "N0", maximum: supply.DriveFuelCapacity);
             if (supply.IsSupplyTruck)
             {
-                text = new(buffer); text.Append("FIELD FUEL "); text.Number(supply.CargoFuel, "N0");
-                text.Append(" / AMMO "); text.Number(supply.CargoAmmunition, "N0");
-                Line(text.Written);
+                Field("Tip.CargoFuel", supply.CargoFuel, "N0");
+                Field("Tip.CargoAmmunition", supply.CargoAmmunition, "N0");
             }
         }
     }
 
-    private void Covered(string label, double value, int count)
+    private void Covered(string label, double value, int count, int all)
     {
-        Span<char> buffer = stackalloc char[128]; var text = new TooltipTextBuilder(buffer);
-        text.Append(label); text.Append(" ");
-        if (count == 0 || !double.IsFinite(value)) text.Append("N/A"); else text.Number(value, "P0");
-        text.Append(" / KNOWN "); text.Number(count, "0"); Line(text.Written);
+        if (count == 0 || !double.IsFinite(value)) return;
+        Span<char> buffer = stackalloc char[64]; var text = new TooltipTextBuilder(buffer);
+        text.Number(value * 100, "0"); text.Append(" %");
+        if (count < all) { text.Append(" ("); text.Number(count, "0"); text.Append("/"); text.Number(all, "0"); text.Append(")"); }
+        Row(HudText.Get(label), text.Written, value <= .25);
     }
 
     private void EmitCommandFeedback(in PlayerCommandFeedback feedback)
     {
-        Span<char> buffer = stackalloc char[192]; var text = new TooltipTextBuilder(buffer);
-        text.Append("LAST "); text.Append(PlayerActionDockHudModel.ResolveFeedbackStateLabel(feedback.State));
-        text.Append(" / OK "); text.Number(feedback.AcceptedTargets, "0");
-        text.Append(" / REJECTED "); text.Number(feedback.RejectedTargets, "0"); Line(text.Written);
-        Line(PlayerActionDockHudModel.ResolveCommandFeedbackReason(feedback));
+        Heading("Tip.LastOrder");
+        Span<char> buffer = stackalloc char[96]; var text = new TooltipTextBuilder(buffer);
+        text.Append(HudText.Get(feedback.State switch { PlayerCommandFeedbackState.Accepted => "ACCEPTED", PlayerCommandFeedbackState.Partial => "PARTIAL", _ => "REJECTED" }));
+        if (feedback.AcceptedTargets + feedback.RejectedTargets > 1)
+        { text.Append(": "); text.Number(feedback.AcceptedTargets, "0"); text.Append(" "); text.Append(HudText.Get("Tip.Of")); text.Append(" "); text.Number(feedback.AcceptedTargets + feedback.RejectedTargets, "0"); }
+        Line(text.Written);
+        Note(PlayerActionDockHudModel.ResolveCommandFeedbackReason(feedback), feedback.State != PlayerCommandFeedbackState.Accepted);
     }
 
     private void EmitWorld(in PlayerHoverSummary world, bool includeWorkState = false)
     {
         if (world.Category == PlayerHoverCategory.Bridge)
         {
-            Line(world.Requirement);
+            Note(world.Requirement);
             return;
         }
         var details = world.OwnedDetails;
@@ -438,103 +328,153 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         {
             if (protection.IsInfantry)
             {
+                var cover = new TooltipTextBuilder(text);
                 if (protection.DamageMultiplier < 1)
                 {
-                    var cover = new TooltipTextBuilder(text);
-                    cover.Append("COVER: -"); cover.Number((1 - protection.DamageMultiplier) * 100, "0");
-                    cover.Append("% DIRECT DAMAGE / "); cover.Append(protection.CoverName);
-                    Line(cover.Written);
+                    cover.Append("-"); cover.Number((1 - protection.DamageMultiplier) * 100, "0"); cover.Append(" % ");
+                    cover.Append(HudText.Get("Crew.Damage")); cover.Append(" ("); cover.Append(HudText.Get(protection.CoverName)); cover.Append(")");
                 }
-                else Line("OPEN: NO INFANTRY COVER");
+                else cover.Append(HudText.Get("Crew.NoCover"));
+                Row(HudText.Get("Crew.Cover"), cover.Written, false);
             }
-            else if (protection.CoverName.Length > 0) Line("INFANTRY COVER: VEHICLE NOT PROTECTED");
+            else if (protection.CoverName.Length > 0) Note("INFANTRY COVER: VEHICLE NOT PROTECTED");
             if (protection.ScreenName.Length > 0)
             {
-                var screen = new TooltipTextBuilder(text);
-                screen.Append("VISUAL SCREEN: "); screen.Append(protection.ScreenName);
-                screen.Append(" / SCREEN BYPASS WITHIN 32m; RADAR CAN DETECT");
-                Line(screen.Written);
+                Field("Tip.Screen", HudText.Get(protection.ScreenName));
+                Note("SCREEN BYPASS WITHIN 32m / RADAR CAN DETECT");
             }
         }
-        if (details.HasHealth) Percent("HEALTH", details.HealthFraction);
+        if (details.HasHealth) Percent("Crew.Health", details.HealthFraction);
         if (details.HasSupply)
         {
-            Line(SelectionInspectorHudModel.ResolveSupplyLabel(details.SupplyStatus));
-            var builder = new TooltipTextBuilder(text);
+            if (details.SupplyStatus != BattlefieldSupplyStatus.Supplied) Field("Strip.Supply", HudText.Get(SelectionInspectorHudModel.ResolveSupplyLabel(details.SupplyStatus)), true);
             // A gun in a fixed position has no tank.
-            if (details.CommonBuildingId != BuildingIds.WeaponPosition)
-            {
-                builder.Append("FUEL ");
-                if (double.IsFinite(details.FuelFraction)) builder.Number(details.FuelFraction, "P0");
-                else builder.Append("N/A");
-                builder.Append(" / ");
-            }
-            builder.Append("AMMO ");
-            if (double.IsFinite(details.AmmunitionFraction)) builder.Number(details.AmmunitionFraction, "P0");
-            else builder.Append("N/A");
-            Line(builder.Written);
+            if (details.CommonBuildingId != BuildingIds.WeaponPosition) Percent("Crew.Fuel", details.FuelFraction);
+            Percent("Ammunition", details.AmmunitionFraction);
         }
-        if (details.HasReadiness) Percent("READINESS", details.Readiness);
-        if (details.HasReadiness && details.Strength is { } strength) Percent("STRENGTH", strength);
+        if (details.HasReadiness) Percent("Crew.Readiness", details.Readiness);
+        if (details.HasReadiness && details.Strength is { } strength) Percent("Crew.Strength", strength);
         if (details.Count == 1)
         {
-            string suppression = BattlefieldStatusText.Suppression(details.BattlefieldStatus);
-            if (suppression.Length > 0) Line(suppression);
-            if (details.BattlefieldStatus.Resupplying) Line("RESUPPLY ORDER ACTIVE");
-            string fire = BattlefieldStatusText.Fire(details.BattlefieldStatus, details.HasSupply, details.AmmunitionFraction);
-            if (fire.Length > 0) Line(fire);
+            Note(BattlefieldStatusText.Suppression(details.BattlefieldStatus), true);
+            if (details.BattlefieldStatus.Resupplying) Note("RESUPPLY ORDER ACTIVE");
+            if (details.BattlefieldStatus.FireMission is not null || details.HasSupply && details.AmmunitionFraction <= 0)
+                Note(BattlefieldStatusText.Fire(details.BattlefieldStatus, details.HasSupply, details.AmmunitionFraction));
         }
-        if (details.HasPower) Line(SelectionInspectorHudModel.ResolvePowerLabel(details.PowerState));
+        if (details.HasPower) Field("Crew.Energy", HudText.Get(details.PowerState switch { PowerOperationalState.Powered => "Crew.Powered", PowerOperationalState.Brownout => "Crew.Brownout", _ => "Crew.NoPower" }),
+            details.PowerState != PowerOperationalState.Powered);
         if (details.Work.Kind != PlayerWorkKind.None)
         {
-            var builder = new TooltipTextBuilder(text);
-            builder.Append(details.Work.Activity); builder.Append(" ");
-            if (double.IsFinite(details.Work.Progress)) builder.Number(details.Work.Progress, "P0");
-            else builder.Append("N/A");
-            Line(builder.Written);
-            if(includeWorkState)
-            {
-                Line(SelectionInspectorHudModel.ResolveWorkStateLabel(details.Work.State));
-                if(!string.IsNullOrWhiteSpace(details.Work.BlockReason)) Line(details.Work.BlockReason);
-            }
-            else Line(details.Work.State == PlayerWorkState.Blocked ? details.Work.BlockReason :
-                SelectionInspectorHudModel.ResolveWorkStateLabel(details.Work.State));
+            var progress = new TooltipTextBuilder(text);
+            if (double.IsFinite(details.Work.Progress)) { progress.Number(details.Work.Progress * 100, "0"); progress.Append(" %"); }
+            Row(HudText.Get(details.Work.Activity), progress.Written, false);
+            bool blocked = details.Work.State == PlayerWorkState.Blocked;
+            if (includeWorkState || !blocked) Field("Ops.State", HudText.Get(SelectionInspectorHudModel.ResolveWorkStateLabel(details.Work.State)), blocked);
+            if ((includeWorkState || blocked) && !string.IsNullOrWhiteSpace(details.Work.BlockReason)) Note(HudText.State(details.Work.BlockReason), blocked);
         }
-        if (world.RemainingQuantity is { } remaining)
-        {
-            var builder = new TooltipTextBuilder(text);
-            builder.Append("REMAINING: "); builder.Number(remaining, "N0");
-            Line(builder.Written);
-        }
-        if (world.Requirement.Length > 0)
-        {
-            var builder = new TooltipTextBuilder(text);
-            builder.Append("REQUIRES: "); builder.Append(world.Requirement);
-            Line(builder.Written);
-        }
+        if (world.RemainingQuantity is { } remaining) Field("Tip.Remaining", remaining, "N0");
+        if (world.Requirement.Length > 0 && world.Category != PlayerHoverCategory.Conveyor) Field("Tip.Needs", HudText.Get(world.Requirement));
     }
 
     private void Percent(string label, double value)
     {
-        Span<char> text = stackalloc char[64];
+        Span<char> text = stackalloc char[32];
         var builder = new TooltipTextBuilder(text);
-        builder.Append(label); builder.Append(": ");
-        if (double.IsFinite(value)) builder.Number(value, "P0");
-        else builder.Append("N/A");
-        Line(builder.Written);
+        if (double.IsFinite(value)) { builder.Number(value * 100, "0"); builder.Append(" %"); }
+        else builder.Append(HudText.Get("Ops.Unknown"));
+        Row(HudText.Get(label), builder.Written, value <= .25);
     }
 
-    private void EmitAmounts(IReadOnlyList<PlayerActionResourceAmount> amounts, string label)
+    /// <summary>One line for every resource: the sign, the name, and the amount. Missing amounts have the warning color and a mark.</summary>
+    private void EmitAmounts(IReadOnlyList<PlayerActionResourceAmount> amounts, string heading, bool stock)
     {
-        Span<char> text = stackalloc char[160];
-        int maximum = _wrapDetails ? 7 : label == "OUT" ? 2 : 3;
-        for (int i = 0; i < Math.Min(amounts.Count, maximum); i++)
+        Heading(heading);
+        Span<char> text = stackalloc char[64];
+        for (int i = 0; i < Math.Min(amounts.Count, 7); i++)
         {
             var amount = amounts[i];
             var builder = new TooltipTextBuilder(text);
-            builder.Append(label); builder.Append(" "); builder.Append(amount.DisplayName); builder.Append(": ");
-            builder.Number(amount.RequiredQuantity, "N0"); builder.Append(" / "); builder.Number(amount.AvailableQuantity, "N0");
-            Line(builder.Written);
+            builder.Number(amount.RequiredQuantity, "N0");
+            if (stock) { builder.Append(" ("); builder.Append(HudText.Get("Tip.Have")); builder.Append(" "); builder.Number(amount.AvailableQuantity, "N0"); builder.Append(")"); }
+            Amount(amount.DisplayName, builder.Written, stock && !amount.IsAvailable, ResourcePowerHudModel.GetResourceIcon(amount.ResourceId));
+        }
+    }
+
+    private void Amount(string name, ReadOnlySpan<char> value, bool missing, RtsUiIcon icon = RtsUiIcon.None)
+    {
+        float indent = 0;
+        if (icon != RtsUiIcon.None && _skin.Ready)
+        {
+            indent = 18;
+            if (!_measuring && _line < MaximumLines) _skin.Icon(icon, _bounds.X + 8 * _scale, _bounds.Y + (8 + _line * Leading + 1) * _scale, 14 * _scale);
+        }
+        Row(HudText.Get(name), value, missing, indent);
+    }
+
+    private void Field(string label, double value, string format, string unit = "", double maximum = 0, bool warning = false)
+    {
+        Span<char> text = stackalloc char[64];
+        var builder = new TooltipTextBuilder(text);
+        builder.Number(value, format);
+        if (maximum > 0) { builder.Append(" "); builder.Append(HudText.Get("Tip.Of")); builder.Append(" "); builder.Number(maximum, format); }
+        builder.Append(unit);
+        Row(HudText.Get(label), builder.Written, warning);
+    }
+
+    private void Field(string label, string value, bool warning = false) => Row(HudText.Get(label), value, warning);
+
+    /// <summary>A quiet name on the left and a strong value on the right. A value that is too long goes to the next line.</summary>
+    private void Row(ReadOnlySpan<char> label, ReadOnlySpan<char> value, bool warning, float indent = 0)
+    {
+        if (_line >= MaximumLines || label.IsEmpty && value.IsEmpty) return;
+        float size = UiTypography.Style(UiTextRole.Tooltip).Size;
+        float labelWidth = UiFontMetrics.Default.Measure(label, size) + indent, valueWidth = UiFontMetrics.Default.Measure(value, size, true);
+        if (labelWidth + 12 + valueWidth > 312) { Line(label); Line(value, true); return; }
+        if (_measuring) { _line++; return; }
+        float y = _bounds.Y + (8 + _line++ * Leading) * _scale, left = _bounds.X + (8 + indent) * _scale, right = _bounds.Right - 8 * _scale;
+        if (y + 7 * _scale > _bounds.Bottom - 4 * _scale) return;
+        // A fine line leads the eye from the name to the value.
+        float from = left + (labelWidth - indent + 5) * _scale, to = right - (valueWidth + 5) * _scale;
+        if (to - from > 8 * _scale) Rule(new HudRect(from, y + 10 * _scale, to - from, MathF.Max(1, _scale)), GameplayHudVisualStyle.TextSecondary with { W = .22f });
+        _text.Add(label, left, y, size * _scale, GameplayHudVisualStyle.TextSecondary, _width, _height, right - left);
+        _text.Add(value, right - valueWidth * _scale, y, size * _scale, warning ? GameplayHudVisualStyle.Warning : GameplayHudVisualStyle.TextPrimary, _width, _height, valueWidth * _scale + 2, bold: true);
+    }
+
+    private void Heading(string label)
+    {
+        if (_line >= MaximumLines - 1) return;
+        if (!_measuring)
+            Rule(new HudRect(_bounds.X + 8 * _scale, _bounds.Y + (8 + _line * Leading + 7) * _scale, _bounds.Width - 16 * _scale, MathF.Max(1, _scale)), GameplayHudVisualStyle.TextSecondary with { W = .5f });
+        _line++;
+        Line(HudText.Get(label), true);
+    }
+
+    private void Title(string title, OrderSign sign, RtsUiIcon picture)
+    {
+        bool drawn = _skin.Ready && (sign != OrderSign.None || picture != RtsUiIcon.None);
+        float size = UiTypography.Style(UiTextRole.SectionHeading).Size;
+        if (!_measuring)
+        {
+            float x = _bounds.X + 8 * _scale, y = _bounds.Y + 8 * _scale;
+            if (drawn && sign != OrderSign.None) _skin.Order(sign, x, y, 24 * _scale, Vector4.One);
+            else if (drawn) _skin.Icon(picture, x, y, 24 * _scale);
+            if (drawn) x += 32 * _scale;
+            _text.Add(HudText.Say(title), x, y + 3 * _scale, size * _scale, GameplayHudVisualStyle.TextPrimary, _width, _height, _bounds.Right - 8 * _scale - x, bold: true);
+        }
+        _line += 2;
+    }
+
+    /// <summary>Sentences in the language of the player. Every sentence starts on a new line.</summary>
+    private void Note(ReadOnlySpan<char> text, bool warning = false)
+    {
+        Span<char> buffer = stackalloc char[512];
+        while (!text.IsEmpty)
+        {
+            int semicolon = text.IndexOf("; "), period = text.IndexOf(". ");
+            int end = semicolon < 0 ? period : period < 0 ? semicolon : Math.Min(semicolon, period);
+            var part = end < 0 ? text : text[..end];
+            text = end < 0 ? default : text[(end + 2)..];
+            Line(HudText.Say(part.Trim().TrimEnd('.'), buffer), color: warning ? GameplayHudVisualStyle.Warning : null);
         }
     }
 
@@ -547,34 +487,28 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         return Math.Max(1, space > 0 ? space : fit);
     }
 
-    private void Line(ReadOnlySpan<char> text, bool primary = false)
+    private void Line(ReadOnlySpan<char> text, bool primary = false, Vector4? color = null)
     {
-        if (!_wrapDetails) { SingleLine(text, primary); return; }
-        while (!text.IsEmpty && _line < 48)
+        while (!text.IsEmpty && _line < MaximumLines)
         {
             int length = WrappedPrefix(text, primary, _text.Ready);
-            SingleLine(text[..length], primary);
+            SingleLine(text[..length], primary, color);
             text = text[length..].TrimStart();
         }
     }
 
-    private void BlankLine()
+    private void SingleLine(ReadOnlySpan<char> text, bool primary, Vector4? tint)
     {
-        if (_line < 48) _line++;
-    }
-
-    private void SingleLine(ReadOnlySpan<char> text, bool primary)
-    {
-        if (text.IsEmpty || _line >= (_wrapDetails ? 48 : MaxLines)) return;
+        if (text.IsEmpty || _line >= MaximumLines) return;
         if (_measuring) { _line++; return; }
         float x = _bounds.X + 8 * _scale;
         float y = _bounds.Y + (8 + _line++ * Leading) * _scale;
         if (y + 7 * _scale > _bounds.Bottom - 4 * _scale) return;
         int characters = Math.Min(48, Math.Max(0, (int)((_bounds.Width - 16 * _scale) / (6.4f * _scale))));
-        var color = primary ? GameplayHudVisualStyle.TextPrimary : GameplayHudVisualStyle.TextSecondary;
+        var color = tint ?? (primary ? GameplayHudVisualStyle.TextPrimary : GameplayHudVisualStyle.TextSecondary);
         float size = UiTypography.Style(UiTextRole.Tooltip).Size * _scale, right = _bounds.Right - 8 * _scale;
         // A reading such as "HEALTH: 85 %" keeps a quiet label and a strong value.
-        int split = primary ? -1 : text.IndexOf(": ");
+        int split = primary || tint is not null ? -1 : text.IndexOf(": ");
         if (split > 0 && _text.Ready)
         {
             var label = text[..(split + 2)];
@@ -593,6 +527,11 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
                     Quad(new HudRect(x + (i * 6.4f + pixel % 5) * _scale,
                         y + pixel / 5 * _scale, _scale, _scale), color);
         }
+    }
+
+    private void Rule(HudRect rect, Vector4 color)
+    {
+        if (!_skin.Rule(rect, color)) Quad(rect, color);
     }
 
     private void Quad(HudRect rect, Vector4 color)
@@ -635,7 +574,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         }
         public void Number(double value, string format)
         {
-            if (value.TryFormat(_buffer[_length..], out int written, format, CultureInfo.InvariantCulture)) _length += written;
+            if (value.TryFormat(_buffer[_length..], out int written, format, HudText.Numbers)) _length += written;
         }
     }
 }
