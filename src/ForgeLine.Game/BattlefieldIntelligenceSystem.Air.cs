@@ -23,9 +23,11 @@ public sealed partial class BattlefieldIntelligenceSystem
             if (!entities.GetComponent<AirMovementState>(entity).IsAirborne ||
                 !entities.TryGetComponent(entity, out IntelligenceSignature signature)) continue;
             Vector3 position = entities.GetComponent<WorldTransform>(entity).Position;
-            float noise = entities.TryGetComponent(entity, out AirMovement movement) ? movement.NoiseRangeMeters : 0.0f;
+            bool known = entities.TryGetComponent(entity, out AirMovement movement);
+            float noise = known ? movement.NoiseRangeMeters : 0.0f;
+            float sighting = known && movement.SightingRangeMeters > 0.0f ? movement.SightingRangeMeters : float.PositiveInfinity;
             bool high = _visualOcclusion is null || _visualOcclusion.HeightAboveGround(position) >= HighTargetMeters;
-            _airTargets.Add(new AirTarget(entity, signature, position, noise, high));
+            _airTargets.Add(new AirTarget(entity, signature, position, noise, sighting, high));
         }
     }
 
@@ -40,7 +42,7 @@ public sealed partial class BattlefieldIntelligenceSystem
         {
             AirTarget target = _airTargets[(first + index) % _airTargets.Count];
             if (target.Signature.Faction == sensor.Faction || !target.Signature.VisualDetectable ||
-                sight.RangeTo(target.Position) is var range && VehicleDockPose.HorizontalDistanceSquared(position, target.Position) > range * range) continue;
+                MathF.Min(sight.RangeTo(target.Position), target.SightingRangeMeters) is var range && VehicleDockPose.HorizontalDistanceSquared(position, target.Position) > range * range) continue;
             CountCandidate();
             if (!VisualClear(context, sensor.Faction, sensorEntity, target.Entity, position, target.Position, ref budget)) continue;
             Observe(context, sensor.Faction, target, IntelligenceState.Identified);
@@ -120,5 +122,5 @@ public sealed partial class BattlefieldIntelligenceSystem
     }
 
     private readonly record struct AirTarget(EntityId Entity, IntelligenceSignature Signature, Vector3 Position,
-        float NoiseRangeMeters, bool IsHigh);
+        float NoiseRangeMeters, float SightingRangeMeters, bool IsHigh);
 }

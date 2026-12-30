@@ -703,6 +703,7 @@ public sealed class MatchRuntime : IDisposable
             tacticalOpponent,
             new QueuedOrderSystem(intelligence, weapons, artilleryWeapons),
             new ProtectSystem(),
+            new DroneSystem(unitFactory, unitDefinitions, intelligence, inventories, combatRuntime) { CostPolicy = costPolicy },
             tacticalPreparation,
             suppression,
             automaticResupply,

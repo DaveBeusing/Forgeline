@@ -23,7 +23,8 @@ public sealed class ReconTeamTests
     {
         UnitDefinition team = Units[UnitIds.ReconTeam], rifles = Units[UnitIds.RifleSquad];
         Assert.Equal(TechnologyCapabilityId.None, team.RequiredTechnologyCapability);
-        Assert.Equal(1.2, team.Costs.Sum(static cost => cost.Quantity) / rifles.Costs.Sum(static cost => cost.Quantity), 1);
+        // With its drone. Without it, the team costs 1.2 times as much as rifles.
+        Assert.Equal(1.5, team.Costs.Sum(static cost => cost.Quantity) / rifles.Costs.Sum(static cost => cost.Quantity), 1);
         Assert.Throws<InvalidOperationException>(() => (team with { StillDetectionFactor = 1 }).Validate());
         Assert.Throws<InvalidOperationException>(() => (team with { Observation = new(80, 0, 360) }).Validate());
         Assert.Throws<InvalidOperationException>(() => (team with { Observation = new(80, 120, 200) }).Validate());

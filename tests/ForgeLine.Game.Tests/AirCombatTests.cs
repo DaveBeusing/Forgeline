@@ -23,7 +23,9 @@ public sealed class AirCombatTests
         Assert.False(new WeaponEffectiveness(TargetClassMask.Ground, 10).CanEngage(target));
         Assert.True(new WeaponEffectiveness(TargetClassMask.Air, 10).CanEngage(target));
         Assert.False(new WeaponEffectiveness(TargetClassMask.Air, 10).CanEngage(TargetClass.Structure));
-        Assert.Equal([DirectorateContent.WeaponIds.TwinFlak],
+        // Rifles and machine guns only have a small chance against what is slow.
+        WeaponId[] small = target == TargetClass.Aircraft ? [] : [DirectorateContent.WeaponIds.Rifle, DirectorateContent.WeaponIds.MachineGun];
+        Assert.Equal(small.Append(DirectorateContent.WeaponIds.TwinFlak),
             DirectorateContent.CreateWeaponCatalog().Definitions.Where(weapon => weapon.Effectiveness.CanEngage(target)).Select(static weapon => weapon.Id));
         Assert.DoesNotContain(DirectorateContent.CreateArtilleryWeaponCatalog().Definitions, weapon => weapon.Effectiveness.CanEngage(target));
     }
