@@ -188,6 +188,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                  context.Entities.Query<WeaponState, WorldTransform>(
                      QueryIterationOrder.StableByEntityIndex))
         {
+            if (context.Entities.HasComponent<CloseCombat>(entity)) continue;
+
             WeaponState state =
                 context.Entities.GetComponent<WeaponState>(
                     entity);

@@ -18,10 +18,14 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public GarrisonPlace? Enter { get; init; }
 
+    /// <summary>The infantry enters although enemies hold the building, and fights them inside.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Assault { get; init; }
+
     public bool IsValid =>
         (!HeadingRadians.HasValue || float.IsFinite(HeadingRadians.Value)) &&
         float.IsFinite(WidthMeters) && WidthMeters is >= 0 and <= MaximumWidthMeters &&
-        (WidthMeters == 0 || HeadingRadians.HasValue) && Enter is not { IsValid: false };
+        (WidthMeters == 0 || HeadingRadians.HasValue) && Enter is not { IsValid: false } && (!Assault || Enter is { IsHouse: true });
 
     public static Vector3 Forward(float headingRadians) => new(MathF.Sin(headingRadians), 0, MathF.Cos(headingRadians));
 

@@ -11,7 +11,17 @@ namespace ForgeLine.Presentation;
 public sealed record StrongholdView(GarrisonPlace Place, Stronghold Building);
 
 /// <summary>Squads that the player knows in a building.</summary>
-public readonly record struct StrongholdOccupants(StrongholdView View, int Own, int Enemies);
+/// <param name="IsContested">The squads fight each other inside.</param>
+public readonly record struct StrongholdOccupants(StrongholdView View, int Own, int Enemies, bool IsContested = false);
+
+/// <summary>A squad as the rules of a fight inside a building see it.</summary>
+/// <param name="Place">The building that it is in. Invalid outside.</param>
+public readonly record struct StrongholdFighter(CloseCombatant Squad, GarrisonPlace Place, bool Own);
+
+/// <summary>What the player can expect of an assault.</summary>
+/// <param name="Chance">Share of the assaults that succeed against the enemies that the player knows.</param>
+/// <param name="MayBeMore">The building has room for squads that the player has not identified.</param>
+public readonly record struct AssaultOutlook(double Chance, bool MayBeMore);
 
 /// <summary>
 /// All buildings that the infantry of the player can enter, and who is inside as far as the player knows it. Enemies only
@@ -19,7 +29,12 @@ public readonly record struct StrongholdOccupants(StrongholdView View, int Own, 
 /// </summary>
 public sealed record StrongholdSnapshot(IReadOnlyList<StrongholdView> Places, IReadOnlyList<StrongholdOccupants> Occupied)
 {
+    // Before Empty, which needs it.
+    private static readonly Dictionary<EntityId, StrongholdFighter> NoFighters = [];
     public static StrongholdSnapshot Empty { get; } = new([], []);
+
+    /// <summary>The own infantry and the known enemies in buildings. Empty while no enemy is known in a building.</summary>
+    public IReadOnlyDictionary<EntityId, StrongholdFighter> Fighters { get; init; } = NoFighters;
     private static readonly Vector4 OwnColor = new(.45f, .92f, .68f, .95f), EnemyColor = new(1, .42f, .32f, .95f), FullColor = new(.95f, .8f, .4f, .95f);
 
     public StrongholdOccupants OccupantsOf(StrongholdView view)
@@ -27,6 +42,19 @@ public sealed record StrongholdSnapshot(IReadOnlyList<StrongholdView> Places, IR
         ArgumentNullException.ThrowIfNull(view);
         foreach (StrongholdOccupants item in Occupied) if (item.View.Place == view.Place) return item;
         return new(view, 0, 0);
+    }
+
+    /// <summary>What an assault of these units on the building promises, or nothing if no enemy is known there.</summary>
+    public AssaultOutlook? ExpectAssault(StrongholdView view, IEnumerable<EntityId> units)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(units);
+        CloseCombatant[] defenders = [.. Fighters.Where(item => !item.Value.Own && item.Value.Place == view.Place).OrderBy(item => item.Key.Index).Select(item => item.Value.Squad)];
+        if (defenders.Length == 0) return null;
+        CloseCombatant[] attackers = [.. units.Where(Fighters.ContainsKey).Select(unit => Fighters[unit]).Where(fighter => fighter.Own).Select(fighter => fighter.Squad)
+            .OrderByDescending(squad => squad.Health * squad.Readiness)];
+        if (attackers.Length == 0) return null;
+        return new(CloseCombatRules.Estimate(attackers, defenders, view.Building.Capacity), defenders.Length < view.Building.Capacity);
     }
 
     /// <summary>The first building under the pointer that is not behind a hill.</summary>
@@ -45,15 +73,15 @@ public sealed record StrongholdSnapshot(IReadOnlyList<StrongholdView> Places, IR
     }
 
     /// <summary>A badge with the places above every building with known squads, and the outline of the one that a click would enter.</summary>
-    public void Draw(DebugDraw draw, StrongholdView? hovered)
+    public void Draw(DebugDraw draw, StrongholdView? hovered, AssaultOutlook? outlook = null)
     {
         ArgumentNullException.ThrowIfNull(draw);
         foreach (StrongholdOccupants item in Occupied)
             if (item.View.Place != hovered?.Place) draw.Label(Roof(item.View), Caption(item, false), item.Enemies > 0 ? EnemyColor : OwnColor);
         if (hovered is null) return;
         StrongholdOccupants inside = OccupantsOf(hovered);
-        Vector4 color = inside.Enemies > 0 ? EnemyColor : inside.Own >= hovered.Building.Capacity ? FullColor : OwnColor;
-        draw.Label(Roof(hovered), Caption(inside, true), color);
+        Vector4 color = outlook is { Chance: >= Favourable } ? OwnColor : outlook is { Chance: > Risky } ? FullColor : inside.Enemies > 0 ? EnemyColor : inside.Own >= hovered.Building.Capacity ? FullColor : OwnColor;
+        draw.Label(Roof(hovered), Caption(inside, true, outlook), color);
         SolidBox walls = hovered.Building.Walls;
         Vector2 across = walls.Across * (walls.Half.X + .3f), ahead = walls.Ahead * (walls.Half.Y + .3f);
         Span<Vector3> corners = [At(across + ahead), At(across - ahead), At(-across - ahead), At(ahead - across)];
@@ -66,9 +94,14 @@ public sealed record StrongholdSnapshot(IReadOnlyList<StrongholdView> Places, IR
         Vector3 At(Vector2 way) => new(walls.Middle.X + way.X, walls.Top + .3f, walls.Middle.Y + way.Y);
     }
 
-    internal static string Caption(in StrongholdOccupants item, bool offers)
+    private const double Favourable = .65, Risky = .35;
+
+    internal static string Caption(in StrongholdOccupants item, bool offers, AssaultOutlook? outlook = null)
     {
         int capacity = item.View.Building.Capacity;
+        if (item.IsContested) return "FIGHT INSIDE";
+        if (outlook is { } expected && item.Enemies > 0)
+            return string.Create(CultureInfo.InvariantCulture, $"ASSAULT {(expected.Chance >= Favourable ? "FAVOURABLE" : expected.Chance > Risky ? "EVEN" : "RISKY")} {expected.Chance * 100:0} %{(expected.MayBeMore ? ", MAY BE MORE" : "")}");
         if (item.Enemies > 0) return string.Create(CultureInfo.InvariantCulture, $"ENEMY SQUADS {item.Enemies}");
         if (!offers) return string.Create(CultureInfo.InvariantCulture, $"SQUADS {item.Own}/{capacity}");
         return item.Own >= capacity ? string.Create(CultureInfo.InvariantCulture, $"FULL {item.Own}/{capacity}")
@@ -122,10 +155,21 @@ internal sealed class StrongholdCapture
                 index = occupied.Count;
                 occupied.Add(new(view, 0, 0));
             }
-            StrongholdOccupants known = occupied[index];
+            StrongholdOccupants known = occupied[index] with { IsContested = entities.HasComponent<CloseCombat>(squad) };
             occupied[index] = mine ? known with { Own = known.Own + 1 } : known with { Enemies = known.Enemies + 1 };
         }
-        if (!changed && (occupied?.Count ?? 0) == _last.Occupied.Count && (occupied is null || occupied.SequenceEqual(_last.Occupied))) return _last;
-        return _last = new(places, occupied is null ? [] : occupied);
+        IReadOnlyDictionary<EntityId, StrongholdFighter> fighters = StrongholdSnapshot.Empty.Fighters;
+        if (occupied?.Exists(static item => item.Enemies > 0) == true)
+        {
+            var found = new Dictionary<EntityId, StrongholdFighter>();
+            foreach (EntityId unit in entities.Query<ControllableEntity>(QueryIterationOrder.StableByEntityIndex))
+            {
+                bool mine = entities.GetComponent<ControllableEntity>(unit).Owner == player, inside = entities.TryGetComponent(unit, out Garrison garrison);
+                if (GarrisonRules.CanEnter(entities, unit) && (mine || inside && isVisible(unit))) found.Add(unit, new(GarrisonSystem.DescribeFighter(entities, unit), garrison.Place, mine));
+            }
+            fighters = found;
+        }
+        if (!changed && fighters.Count == 0 && _last.Fighters.Count == 0 && (occupied?.Count ?? 0) == _last.Occupied.Count && (occupied is null || occupied.SequenceEqual(_last.Occupied))) return _last;
+        return _last = new(places, occupied is null ? [] : occupied) { Fighters = fighters };
     }
 }

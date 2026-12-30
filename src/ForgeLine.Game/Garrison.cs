@@ -19,7 +19,15 @@ public readonly record struct GarrisonPlace(int House, EntityId Building)
 }
 
 /// <summary>A squad on its way into a building. The door is zero until the way has begun.</summary>
-public readonly record struct GarrisonOrder(GarrisonPlace Place, PlayerId Issuer, SimulationTick SubmittedAtTick, Vector3 Door, SimulationTick StartedAtTick);
+public readonly record struct GarrisonOrder(GarrisonPlace Place, PlayerId Issuer, SimulationTick SubmittedAtTick, Vector3 Door, SimulationTick StartedAtTick)
+{
+    /// <summary>Fights the enemies inside instead of stopping at the door.</summary>
+    public bool Assault { get; init; }
+    /// <summary>The door that it goes to, see <see cref="Stronghold.DoorOf"/>.</summary>
+    public int Side { get; init; }
+    /// <summary>When it goes in. Zero until it stands at the door.</summary>
+    public SimulationTick BreachAtTick { get; init; }
+}
 
 /// <summary>A squad inside a building.</summary>
 /// <param name="Slot">Its place inside, from 0 to the capacity.</param>
@@ -32,6 +40,11 @@ public readonly record struct Garrison(GarrisonPlace Place, int Slot, float Sigh
 public readonly record struct Stronghold(SolidBox Walls, Vector2 Door, Vector2 Outward, int Storeys, int Capacity)
 {
     public const float StoreyMeters = 2.9f;
+    /// <summary>Every building has a door to the street and one on the opposite side.</summary>
+    public const int Doors = 2;
+
+    /// <summary>The door to the street is 0, the one on the opposite side is 1.</summary>
+    public (Vector2 Door, Vector2 Outward) DoorOf(int side) => side == 0 ? (Door, Outward) : (2 * Walls.Middle - Door, -Outward);
 
     /// <summary>The floor of a place inside. The first squads take the highest one, because it has the best view.</summary>
     public int StoreyOf(int slot) => Storeys - 1 - slot % Storeys;
@@ -86,7 +99,9 @@ public static class GarrisonRules
 /// </summary>
 public sealed class GarrisonSystem : ISimulationSystem
 {
-    private const float ArrivalMeters = 5, CrowdedArrivalMeters = 14, FloorMeters = 1.6f, DoorMeters = 2.2f;
+    private const float ArrivalMeters = 5, CrowdedArrivalMeters = 14, FloorMeters = 1.6f, DoorMeters = 2.2f, FleeMeters = 30, FireLanePenalty = 60;
+    // Attackers have no places of their own until they have won.
+    private const int AttackerSlot = 100;
     private readonly BattlefieldDefinition _map;
     private readonly SettlementBuildingState _houses;
     private readonly HierarchicalNavigationSystem _navigation;
@@ -96,6 +111,8 @@ public sealed class GarrisonSystem : ISimulationSystem
     private readonly List<EntityId> _units = [];
     private readonly List<Vector2> _exits = [];
     private readonly Dictionary<GarrisonPlace, List<EntityId>> _inside = [];
+    private readonly Dictionary<GarrisonPlace, List<EntityId>> _fights = [];
+    private readonly List<GarrisonPlace> _finished = [];
     // How sound the occupied buildings were in the tick before.
     private readonly Dictionary<GarrisonPlace, double> _health = [];
 
@@ -159,13 +176,21 @@ public sealed class GarrisonSystem : ISimulationSystem
         if (entities.GetComponentCount<GarrisonOrder>() + entities.GetComponentCount<Garrison>() == 0) { _health.Clear(); return; }
         _exits.Clear();
         _inside.Clear();
+        _fights.Clear();
         Collect<Garrison>(entities);
         foreach (EntityId unit in _units)
         {
             Garrison garrison = entities.GetComponent<Garrison>(unit);
             if (entities.TryGetComponent(unit, out HealthState health) && health.IsDepleted) continue;
             if (!TryGet(entities, garrison.Place, Owner(entities, unit), out Stronghold home)) { ThrowOut(context, unit, garrison); continue; }
-            if (entities.TryGetComponent(unit, out GarrisonOrder transfer) && transfer.StartedAtTick == default && transfer.Place != garrison.Place ||
+            if (entities.HasComponent<CloseCombat>(unit))
+            {
+                // Nobody gets out before the fight is over.
+                Stay(context, unit);
+                if (!_fights.TryGetValue(garrison.Place, out List<EntityId>? fighters)) _fights.Add(garrison.Place, fighters = []);
+                fighters.Add(unit);
+            }
+            else if (entities.TryGetComponent(unit, out GarrisonOrder transfer) && transfer.StartedAtTick == default && transfer.Place != garrison.Place ||
                 TacticalCommandUtilities.TryGetMovementIntent(context, unit, out _) || entities.HasComponent<MovementGroupMember>(unit))
             {
                 Leave(entities, unit, garrison, home);
@@ -175,6 +200,9 @@ public sealed class GarrisonSystem : ISimulationSystem
             squads.Add(unit);
             StandFast(context, unit);
         }
+        foreach ((GarrisonPlace place, List<EntityId> fighters) in _fights) Fight(context, place, fighters);
+        foreach (GarrisonPlace place in _finished) _fights.Remove(place);
+        _finished.Clear();
         ShareDamage(entities);
         Collect<GarrisonOrder>(entities);
         foreach (EntityId unit in _units) Approach(context, unit);
@@ -206,7 +234,8 @@ public sealed class GarrisonSystem : ISimulationSystem
         Vector3 position = entities.GetComponent<WorldTransform>(unit).Position;
         if (!begun)
         {
-            Vector3 door = FindExit(target, target.Door + target.Outward * DoorMeters);
+            if (order.Assault) order = order with { Side = FindSide(entities, order, target, position) };
+            Vector3 door = FindExit(target, order.Side);
             entities.AddComponent(unit, new MovementOrder(order.Issuer, door, order.SubmittedAtTick, context.Tick));
             entities.SetComponent(unit, order with { Door = door, StartedAtTick = context.Tick });
             return;
@@ -220,14 +249,158 @@ public sealed class GarrisonSystem : ISimulationSystem
             return;
         }
         TacticalCommandUtilities.ClearMovementIntent(context, unit);
-        entities.RemoveComponent<GarrisonOrder>(unit);
         if (!_inside.TryGetValue(order.Place, out List<EntityId>? squads)) _inside.Add(order.Place, squads = []);
         PlayerId owner = Owner(entities, unit);
+        bool fight = _fights.ContainsKey(order.Place);
+        if (order.Assault && squads.Exists(other => Owner(entities, other) != owner))
+        {
+            if (order.BreachAtTick == default)
+                entities.SetComponent(unit, order with { BreachAtTick = new(context.Tick.Value + (ulong)Ticks(context, CloseCombatRules.BreachSeconds)) });
+            // The others wait until there is room or the fight is over.
+            else if (context.Tick >= order.BreachAtTick && squads.Count(other => Owner(entities, other) == owner) < target.Capacity)
+                Breach(context, unit, order, target, squads, fight);
+            return;
+        }
+        // Friends of the defenders cannot get through either while there is a fight.
+        if (fight) return;
+        entities.RemoveComponent<GarrisonOrder>(unit);
         if (squads.Count >= target.Capacity || squads.Exists(other => Owner(entities, other) != owner)) return;
         int slot = 0;
         while (squads.Exists(other => entities.GetComponent<Garrison>(other).Slot == slot)) slot++;
         Enter(context, unit, order.Place, target, slot);
         squads.Add(unit);
+    }
+
+    /// <summary>The nearest door. A door that the defenders fire out of only counts if the other one is much farther.</summary>
+    private int FindSide(EntityRegistry entities, in GarrisonOrder order, in Stronghold target, Vector3 position)
+    {
+        Vector2 fire = Vector2.Zero, from = new(position.X, position.Z);
+        if (_inside.TryGetValue(order.Place, out List<EntityId>? squads))
+            foreach (EntityId squad in squads)
+                if (Owner(entities, squad) != order.Issuer && entities.TryGetComponent(squad, out WeaponState weapon) && entities.IsAlive(weapon.Target) &&
+                    entities.TryGetComponent(weapon.Target, out WorldTransform aim))
+                {
+                    Vector2 way = new Vector2(aim.Position.X, aim.Position.Z) - target.Walls.Middle;
+                    if (way != Vector2.Zero) fire += Vector2.Normalize(way);
+                }
+        int best = 0;
+        float shortest = float.MaxValue;
+        for (int side = 0; side < Stronghold.Doors; side++)
+        {
+            (Vector2 door, Vector2 outward) = target.DoorOf(side);
+            // The way around the corner of the house counts too.
+            float way = Vector2.Distance(door, from) + (Vector2.Dot(from - door, outward) < 0 ? MathF.Min(target.Walls.Half.X, target.Walls.Half.Y) : 0);
+            if (fire != Vector2.Zero && Vector2.Dot(Vector2.Normalize(fire), outward) > .5f) way += FireLanePenalty;
+            if (way < shortest) (shortest, best) = (way, side);
+        }
+        return best;
+    }
+
+    private static int Ticks(SimulationContext context, int seconds) => (int)Math.Round(seconds / context.TickDuration.TotalSeconds);
+
+    private static double ReadinessOf(EntityRegistry entities, EntityId unit) =>
+        CloseCombatRules.ReadinessOf(entities.TryGetComponent(unit, out SuppressionState suppression) ? suppression.Level : SuppressionLevel.Normal);
+
+    /// <summary>A squad in the rules of a fight. Its suppression counts as it was when the fight began.</summary>
+    public static CloseCombatant DescribeFighter(EntityRegistry entities, EntityId unit)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        HealthState health = entities.TryGetComponent(unit, out HealthState state) ? state : default;
+        return new(health.Current, health.Maximum, entities.TryGetComponent(unit, out UnitIdentity identity) ? CloseCombatRules.SkillOf(identity.UnitId) : 1,
+            entities.TryGetComponent(unit, out CloseCombat fight) ? fight.Readiness : ReadinessOf(entities, unit));
+    }
+
+    // Grenades go in first, then the squad.
+    private void Breach(SimulationContext context, EntityId unit, in GarrisonOrder order, in Stronghold target, List<EntityId> squads, bool fight)
+    {
+        EntityRegistry entities = context.Entities;
+        PlayerId owner = Owner(entities, unit);
+        SimulationTick start = context.Tick;
+        EntityId[] defenders = [.. squads.Where(other => Owner(entities, other) != owner)];
+        if (fight) start = entities.GetComponent<CloseCombat>(defenders[0]).StartedAtTick;
+        else
+        {
+            foreach (EntityId defender in defenders) entities.AddComponent(defender, new CloseCombat(false, 1 - order.Side, ReadinessOf(entities, defender), start));
+            _fights.Add(order.Place, [.. defenders]);
+        }
+        foreach (EntityId defender in defenders) Hurt(entities, unit, defender, CloseCombatRules.GrenadeDamage / defenders.Length);
+        entities.RemoveComponent<GarrisonOrder>(unit);
+        int slot = AttackerSlot;
+        while (squads.Exists(other => entities.GetComponent<Garrison>(other).Slot == slot)) slot++;
+        Enter(context, unit, order.Place, target, slot);
+        entities.AddComponent(unit, new CloseCombat(true, order.Side, ReadinessOf(entities, unit), start));
+        squads.Add(unit);
+        _fights[order.Place].Add(unit);
+    }
+
+    private void Hurt(EntityRegistry entities, EntityId source, EntityId target, double damage)
+    {
+        if (damage > 0) _combat.QueueDamage(source, target, EntityId.Invalid,
+            default, entities.GetComponent<WorldTransform>(target).Position, Vector3.UnitZ, new DamagePayload(damage));
+    }
+
+    // One tick of a fight. The damage falls once in a second.
+    private void Fight(SimulationContext context, GarrisonPlace place, List<EntityId> fighters)
+    {
+        EntityRegistry entities = context.Entities;
+        TryGet(entities, place, default, out Stronghold home);
+        for (int i = fighters.Count - 1; i >= 0; i--) if (!DescribeFighter(entities, fighters[i]).Fights) GiveUp(i);
+        (EntityId[] attackers, EntityId[] defenders) = Sides();
+        ulong elapsed = context.Tick.Value - (fighters.Count == 0 ? context.Tick : entities.GetComponent<CloseCombat>(fighters[0]).StartedAtTick).Value;
+        ulong second = (ulong)Ticks(context, 1);
+        if (attackers.Length > 0 && defenders.Length > 0 && elapsed > CloseCombatRules.Rounds * second)
+        {
+            bool won = CloseCombatRules.AttackersAreStronger(Describe(attackers), Describe(defenders));
+            for (int i = fighters.Count - 1; i >= 0; i--) if (entities.GetComponent<CloseCombat>(fighters[i]).Attacks != won) GiveUp(i);
+            (attackers, defenders) = Sides();
+        }
+        if (attackers.Length == 0 || defenders.Length == 0)
+        {
+            // The winners take over the building.
+            int slot = 0;
+            foreach (EntityId winner in fighters)
+            {
+                entities.RemoveComponent<CloseCombat>(winner);
+                if (attackers.Length == 0) continue;
+                entities.RemoveComponent<Garrison>(winner);
+                Enter(context, winner, place, home, slot++);
+            }
+            fighters.Clear();
+            _finished.Add(place);
+            return;
+        }
+        if (elapsed == 0 || elapsed % second != 0) return;
+        (double toAttackers, double toDefenders) = CloseCombatRules.Fight(Describe(attackers), Describe(defenders), context.Random);
+        for (int i = 0; i < attackers.Length; i++) Hurt(entities, defenders[i % defenders.Length], attackers[i], toAttackers);
+        for (int i = 0; i < defenders.Length; i++) Hurt(entities, attackers[i % attackers.Length], defenders[i], toDefenders);
+
+        CloseCombatant[] Describe(EntityId[] side) => [.. side.Select(unit => DescribeFighter(entities, unit))];
+
+        (EntityId[] Attackers, EntityId[] Defenders) Sides() =>
+            ([.. fighters.Where(unit => entities.GetComponent<CloseCombat>(unit).Attacks)], [.. fighters.Where(unit => !entities.GetComponent<CloseCombat>(unit).Attacks)]);
+
+        void GiveUp(int index)
+        {
+            EntityId unit = fighters[index];
+            int side = entities.GetComponent<CloseCombat>(unit).Side;
+            fighters.RemoveAt(index);
+            _inside[place].Remove(unit);
+            entities.RemoveComponent<CloseCombat>(unit);
+            MoveOut(entities, unit, entities.GetComponent<Garrison>(unit), FindExit(home, side));
+            if (entities.TryGetComponent(unit, out CombatOrderState order) && order.Kind == CombatOrderKind.HoldPosition) entities.RemoveComponent<CombatOrderState>(unit);
+            (Vector2 door, Vector2 outward) = home.DoorOf(side);
+            Vector2 away = door + outward * FleeMeters;
+            if (_terrain.TrySampleHeight(away.X, away.Y, out float height))
+                entities.AddComponent(unit, new MovementOrder(Owner(entities, unit), new(away.X, height, away.Y), context.Tick, context.Tick));
+        }
+    }
+
+    private static void Stay(SimulationContext context, EntityId unit)
+    {
+        TacticalCommandUtilities.ClearMovementIntent(context, unit);
+        TacticalCommandUtilities.RemoveIfPresent<MovementGroupMember>(context, unit);
+        TacticalCommandUtilities.RemoveIfPresent<FormationMovementConstraint>(context, unit);
+        TacticalCommandUtilities.RemoveIfPresent<GarrisonOrder>(context, unit);
     }
 
     private static bool Superseded(SimulationContext context, EntityId unit, in GarrisonOrder order) =>
@@ -239,9 +412,10 @@ public sealed class GarrisonSystem : ISimulationSystem
     {
         EntityRegistry entities = context.Entities;
         // The squads of one floor stand next to each other along the longer side.
-        int storey = home.StoreyOf(slot), row = slot / home.Storeys, rows = Math.Max(1, (home.Capacity + home.Storeys - 1) / home.Storeys);
+        bool attacks = slot >= AttackerSlot;
+        int storey = attacks ? 0 : home.StoreyOf(slot), row = attacks ? slot - AttackerSlot : slot / home.Storeys, rows = Math.Max(1, (home.Capacity + home.Storeys - 1) / home.Storeys);
         bool wide = home.Walls.Half.X >= home.Walls.Half.Y;
-        float along = ((row + .5f) / rows * 2 - 1) * (wide ? home.Walls.Half.X : home.Walls.Half.Y) * .8f;
+        float along = ((row % rows + .5f) / rows * 2 - 1) * (wide ? home.Walls.Half.X : home.Walls.Half.Y) * .8f;
         Vector2 spot = home.Walls.Middle + (wide ? home.Walls.Across : home.Walls.Ahead) * along;
         WorldTransform pose = entities.GetComponent<WorldTransform>(unit);
         float height = entities.GetComponent<GroundMovement>(unit).HeightOffset;
@@ -271,7 +445,7 @@ public sealed class GarrisonSystem : ISimulationSystem
 
     private void Leave(EntityRegistry entities, EntityId unit, in Garrison garrison, in Stronghold home)
     {
-        MoveOut(entities, unit, garrison, FindExit(home, home.Door + home.Outward * DoorMeters));
+        MoveOut(entities, unit, garrison, FindExit(home, 0));
     }
 
     // The walls are gone, so the squad lies in the rubble. It gets up next to it.
@@ -286,7 +460,7 @@ public sealed class GarrisonSystem : ISimulationSystem
             walls = new(new(position.X, position.Z), Vector2.UnitX, new(4), position.Y - 4, position.Y + 4);
         }
         var ruin = new Stronghold(walls, walls.Middle + walls.Ahead * walls.Half.Y, walls.Ahead, 1, 1);
-        MoveOut(entities, unit, garrison, FindExit(ruin, ruin.Door + ruin.Outward * DoorMeters));
+        MoveOut(entities, unit, garrison, FindExit(ruin, 0));
         if (entities.TryGetComponent(unit, out HealthState health))
             _combat.QueueDamage(EntityId.Invalid, unit, EntityId.Invalid, default, entities.GetComponent<WorldTransform>(unit).Position,
                 -Vector3.UnitY, new DamagePayload(health.Maximum * GarrisonRules.CollapseDamage));
@@ -302,12 +476,15 @@ public sealed class GarrisonSystem : ISimulationSystem
         if (garrison.SightMeters > 0 && entities.TryGetComponent(unit, out VisualSensorState sensor))
             entities.SetComponent(unit, new VisualSensorState(sensor.Faction, garrison.SightMeters, sensor.UpdateIntervalTicks));
         entities.RemoveComponent<Garrison>(unit);
+        if (entities.HasComponent<CloseCombat>(unit)) entities.RemoveComponent<CloseCombat>(unit);
         _exits.Add(new(exit.X, exit.Z));
     }
 
     /// <summary>The place nearest to the door from which a squad can walk on. Several squads that leave at once spread out.</summary>
-    private Vector3 FindExit(in Stronghold home, Vector2 door)
+    private Vector3 FindExit(in Stronghold home, int side)
     {
+        (Vector2 door, Vector2 outward) = home.DoorOf(side);
+        door += outward * DoorMeters;
         NavigationGrid grid = _navigation.World.Grid;
         NavigationCapabilities foot = NavigationCapabilities.For(NavigationMovementClass.Infantry);
         Vector3? second = null;
@@ -319,7 +496,7 @@ public sealed class GarrisonSystem : ISimulationSystem
                 // Turns to both sides, beginning in front of the door.
                 float turn = (step % 2 == 0 ? step / 2 : -(step + 1) / 2) * (MathF.Tau / 16);
                 (float sine, float cosine) = MathF.SinCos(turn);
-                Vector2 way = home.Outward * cosine + new Vector2(-home.Outward.Y, home.Outward.X) * sine, place = door + way * away;
+                Vector2 way = outward * cosine + new Vector2(-outward.Y, outward.X) * sine, place = door + way * away;
                 if (home.Walls.Covers(place.X, place.Y) || !_terrain.TrySampleHeight(place.X, place.Y, out float height)) continue;
                 var spot = new Vector3(place.X, height, place.Y);
                 if (!grid.IsOpenGround(spot, foot) || !LeadsOn(grid, spot, foot)) continue;

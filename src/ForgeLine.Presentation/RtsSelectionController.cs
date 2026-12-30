@@ -72,6 +72,10 @@ public sealed class RtsSelectionController
     /// <summary>The building under the pointer that the selected infantry would enter on a right click.</summary>
     public StrongholdView? HoveredStronghold { get; private set; }
 
+    /// <summary>What an order to storm that building promises. Nothing while no enemy is known there.</summary>
+    public AssaultOutlook? HoveredAssault { get; private set; }
+    private (StrongholdSnapshot? Snapshot, StrongholdView? View, ulong Selection) _expected;
+
     private const float WaitingMeters = 8;
     private StrongholdView? _moveInto;
 
@@ -305,6 +309,12 @@ public sealed class RtsSelectionController
         PointerMovementTarget = worldTarget;
         HoveredStronghold = PointerMovementTargetValid && HasInfantry(world)
             ? world.CurrentSnapshot?.Strongholds.Pick(camera, pointer, viewportWidth, viewportHeight, PointerMovementTarget) : null;
+        (StrongholdSnapshot? Snapshot, StrongholdView? View, ulong Selection) asked = HoveredStronghold is null ? default : (world.CurrentSnapshot?.Strongholds, HoveredStronghold, Selection.Revision);
+        if (asked != _expected)
+        {
+            _expected = asked;
+            HoveredAssault = asked.View is { Place.IsHouse: true } view ? asked.Snapshot?.ExpectAssault(view, Selection.Entities) : null;
+        }
         UpdateMoveGesture(input, camera, world, terrain, pointer, rightDown, viewportWidth, viewportHeight, normalizedScale, reverse);
 
         _leftWasDown = leftDown;
@@ -346,7 +356,7 @@ public sealed class RtsSelectionController
             // Infantry goes inside. Vehicles that come along wait in front of the door.
             Vector2 door = house.Building.Door + house.Building.Outward * WaitingMeters;
             target = new(door.X, target.Y, door.Y);
-            shape = shape with { Enter = house.Place };
+            shape = shape with { Enter = house.Place, Assault = house.Place.IsHouse && world.CurrentSnapshot?.Strongholds.OccupantsOf(house).Enemies > 0 };
         }
         if (terrain.TrySampleHeight(target.X, target.Z, out float height)) target.Y = height;
         CommandFeedback.Show(target, valid: true);

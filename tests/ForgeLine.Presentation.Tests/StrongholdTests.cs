@@ -98,6 +98,54 @@ public sealed class StrongholdTests
         Assert.Empty(Read(own).Strongholds.Occupied);
     }
 
+    [Fact]
+    public void ThePlayerSeesWhatAnAssaultPromisesAndThatTheyFightInside()
+    {
+        using MatchRuntime match = Town();
+        PresentationSnapshotBuffer own = Watch(match, Blue);
+        EntityRegistry entities = match.Simulation.Entities;
+        (GarrisonPlace place, Stronghold home) = match.Services.Garrisons.Houses.Order().Select(house =>
+            (GarrisonPlace.OfHouse(house), match.Services.Garrisons.TryDescribe(entities, GarrisonPlace.OfHouse(house), out Stronghold found) ? found : default))
+            .First(item => item.Item2.Capacity >= 3);
+        EntityId defender = Unit(match, home.Door + home.Outward * 3, Red);
+        entities.AddComponent(defender, new GarrisonOrder(place, Red, match.Simulation.CurrentTick, default, default));
+        match.Simulation.RunTicks(40, TestContext.Current.CancellationToken);
+        EntityId[] squads = [.. Enumerable.Range(0, 3).Select(i => Unit(match, home.Door + home.Outward * (12 + 3 * i), Blue))];
+        foreach (EntityId unit in (EntityId[])[defender, .. squads]) entities.SetComponent(unit, new FirePolicyState(FirePolicy.HoldFire));
+        match.Simulation.RunTicks(40, TestContext.Current.CancellationToken);
+
+        StrongholdSnapshot strongholds = Read(own).Strongholds;
+        StrongholdOccupants inside = Assert.Single(strongholds.Occupied);
+        AssaultOutlook one = strongholds.ExpectAssault(inside.View, squads[..1])!.Value, all = strongholds.ExpectAssault(inside.View, squads)!.Value;
+        Assert.True(all.Chance > .9 && one.Chance is > .2 and < .7 && one.MayBeMore);
+        Assert.Equal($"ASSAULT FAVOURABLE {all.Chance * 100:0} %, MAY BE MORE", StrongholdSnapshot.Caption(inside, true, all));
+        Assert.Equal("ASSAULT RISKY 20 %", StrongholdSnapshot.Caption(inside, true, new(.2, false)));
+        Assert.Equal("ENEMY SQUADS 1", StrongholdSnapshot.Caption(inside, false));
+        Assert.Null(strongholds.ExpectAssault(inside.View, [defender]));
+        Assert.Null(strongholds.ExpectAssault(strongholds.Places.First(view => view.Place != place), squads));
+        // A suppressed squad inside makes it easier.
+        entities.SetComponent(defender, new SuppressionState(1, SuppressionLevel.Pinned, match.Simulation.CurrentTick, match.Simulation.CurrentTick));
+        match.Simulation.RunTicks(1, TestContext.Current.CancellationToken);
+        Assert.True(Read(own).Strongholds.ExpectAssault(inside.View, squads[..1])!.Value.Chance > one.Chance + .1);
+
+        entities.AddComponent(squads[0], new GarrisonOrder(place, Blue, match.Simulation.CurrentTick, default, default) { Assault = true });
+        var effects = new HashSet<VfxEffectKind>();
+        for (int tick = 0; tick < 400 && effects.Count < 2; tick++)
+        {
+            match.Simulation.RunTicks(1, TestContext.Current.CancellationToken);
+            if (!entities.HasComponent<CloseCombat>(defender)) continue;
+            Assert.Equal("FIGHT INSIDE", StrongholdSnapshot.Caption(Assert.Single(Read(own).Strongholds.Occupied), true));
+            foreach (RenderInstance instance in Read(own).Instances.ToArray())
+                if (instance.VfxFeature.IsSpecified && instance.VfxFeature.Kind is VfxEffectKind.ExplosionSmall or VfxEffectKind.MuzzleInfantry) effects.Add(instance.VfxFeature.Kind);
+        }
+        Assert.Equal(2, effects.Count);
+    }
+
+    [Fact]
+    public void TheSceneOfTheAssaultShowsTheOutlook() =>
+        Assert.Contains(GarrisonReferenceScene.Create(null, VisualReferenceSceneKind.AssaultedHouse).Overlay!.Draw.Labels,
+            label => label.Text.StartsWith("ASSAULT ", StringComparison.Ordinal));
+
     [Theory]
     [InlineData(true, false, true)]
     [InlineData(true, true, false)]
@@ -129,6 +177,19 @@ public sealed class StrongholdTests
         Assert.True(controller.TryTakeMovementRequest(out MovementOrderRequest request));
         Assert.Equal(enters ? view.Place : null, request.Shape?.Enter);
         if (enters) Assert.Equal(new(0, 0, 14), request.WorldTarget);
+        Assert.True(request.Shape?.Assault != true);
+
+        // With a known enemy inside the same click is an assault.
+        buffer.Publish(new PresentationSnapshot(new(2), TimeSpan.FromMilliseconds(50), 1, [instance]) { Strongholds = new([view], [new(view, 0, 1)]) });
+        Assert.True(world.Update(buffer));
+        input.BeginFrame();
+        input.Apply(PlatformInputEvent.MouseButtonChanged(PlatformInputEventKind.MouseButtonDown, PlatformMouseButton.Right, x, y));
+        controller.Update(input, camera, world, new SameTypeSelectionTests.FlatTerrain(), 1600, 900, 1);
+        input.BeginFrame();
+        input.Apply(PlatformInputEvent.MouseButtonChanged(PlatformInputEventKind.MouseButtonUp, PlatformMouseButton.Right, x, y));
+        controller.Update(input, camera, world, new SameTypeSelectionTests.FlatTerrain(), 1600, 900, 1);
+        Assert.True(controller.TryTakeMovementRequest(out request));
+        Assert.Equal(enters, request.Shape?.Assault == true);
     }
 
     private static MatchRuntime Town() => MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026,
