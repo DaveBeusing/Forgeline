@@ -1,0 +1,17 @@
+{
+  "id": "unit.directorate.recon_team.lod1",
+  "type": "mesh",
+  "source": "../authoring/infantry/recon_team_lod1.glb",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "skinReference": "skin.directorate.recon_team.lod1",
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.129041,
+      "y": 0.007042,
+      "z": 0.622271
+    }
+  ]
+}

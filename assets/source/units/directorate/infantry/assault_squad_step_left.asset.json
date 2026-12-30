@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.assault_squad.step_left",
+  "type": "animation",
+  "source": "../authoring/infantry/assault_squad.glb",
+  "skeletalAnimation": true,
+  "animationClip": "step_left"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.armoured_carrier.lod1",
+  "type": "mesh",
+  "source": "../sources/combat_support/armoured_carrier/lod1.gltf",
+  "materialReferences": [
+    "material.directorate.unit.armoured_carrier"
+  ]
+}

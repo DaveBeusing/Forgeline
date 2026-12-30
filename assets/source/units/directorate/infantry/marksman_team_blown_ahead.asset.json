@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.marksman_team.blown_ahead",
+  "type": "animation",
+  "source": "../authoring/infantry/marksman_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "blown_ahead"
+}

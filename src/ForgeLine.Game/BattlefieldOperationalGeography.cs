@@ -36,7 +36,8 @@ public static class BattlefieldOperationalGeographyValidator
         BattlefieldDefinition definition,
         TerrainWorld terrain,
         NavigationGridSettings? gridSettings = null,
-        NavigationSectorSettings? sectorSettings = null)
+        NavigationSectorSettings? sectorSettings = null,
+        float minimumReliefMeters = 20)
     {
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(terrain);
@@ -57,6 +58,7 @@ public static class BattlefieldOperationalGeographyValidator
             {
                 SectorSizeCells = 8
             };
+        if (definition.Rivers.Count > 0) resolvedSectors = resolvedSectors with { SplitSectors = true };
 
         var errors = new List<string>();
         int reachabilityChecks = 0;
@@ -230,7 +232,7 @@ public static class BattlefieldOperationalGeographyValidator
                 definition,
                 terrain);
 
-        if (maximumHeight - minimumHeight < 20.0f)
+        if (maximumHeight - minimumHeight < minimumReliefMeters)
         {
             errors.Add(
                 "Terrain does not provide enough elevation variation for defensible positions.");

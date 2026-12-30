@@ -308,7 +308,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
             request.Target,
             policy with
             {
-                RetaliationTarget = request.Source
+                RetaliationTarget = TransportRules.Outside(context.Entities, request.Source)
             });
     }
 }

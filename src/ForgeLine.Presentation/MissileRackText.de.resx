@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<data name="Ready" xml:space="preserve"><value>RAKETEN {0}/{1}</value></data>
+<data name="Loading" xml:space="preserve"><value>RAKETEN {0}/{1}, LAEDT {2}%</value></data>
+<data name="Leaving" xml:space="preserve"><value>RAKETEN {0}/{1}, STELLUNGSWECHSEL</value></data>
+</root>

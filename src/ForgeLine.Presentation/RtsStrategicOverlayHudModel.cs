@@ -19,7 +19,7 @@ public static class RtsStrategicOverlayHudModel
         StrategicOverlayMode.Cargo => "LOG: NEXT / DASH ROAD / RESV LOAD",
         StrategicOverlayMode.FieldLogistics => "LOG: NEXT / DOT ORDER / RATE N/A",
         StrategicOverlayMode.Supply => "! CRITICAL P PIN S SUP L LOW",
-        StrategicOverlayMode.Sensors => "GREEN COVER / AMBER SCREEN / RANGES",
+        StrategicOverlayMode.Sensors => "RANGES / RED FLAK / GREEN OWN",
         StrategicOverlayMode.Navigation => "BOX SECTOR POINT PORTAL",
         StrategicOverlayMode.Power => "X OFF DIAMOND BROWNOUT",
         StrategicOverlayMode.Front => "S SAFE C FIGHT T THREAT L LOST",

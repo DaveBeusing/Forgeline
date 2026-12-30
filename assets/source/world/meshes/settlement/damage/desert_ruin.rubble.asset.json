@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.desert_ruin.rubble",
+  "type": "mesh",
+  "source": "desert_ruin.rubble.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.desert_ruin.rubble_lod1",
+      "maxDistance": 260
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.desert_ruin.rubble_lod2",
+      "maxDistance": 780
+    }
+  ]
+}

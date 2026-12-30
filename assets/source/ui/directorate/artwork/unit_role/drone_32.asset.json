@@ -1,0 +1,9 @@
+{
+  "id": "ui.artwork.directorate.unit_role.drone.p32",
+  "type": "texture",
+  "source": "drone_32.png",
+  "textureUsage": "displayImage",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": false,
+  "textureFormat": "rgba8Unorm"
+}

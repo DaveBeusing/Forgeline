@@ -37,12 +37,9 @@ public static class FieldMedicineRules
     public const float PatientRadiusMeters = 40, HoldRadiusMeters = 20, FollowRadiusMeters = 80;
     public const uint TreatTicks = 4 * FixedTickClock.DefaultTicksPerSecond;
 
-    public static int SoldiersOf(UnitId unit) => unit == UnitIds.FieldMedic ? 1 : unit == UnitIds.AntiTankTeam ? 2 : unit == UnitIds.MachineGunTeam || unit == UnitIds.MortarTeam ? 3 : 4;
-
     /// <summary>The health of a squad when nobody who still stands is wounded.</summary>
-    public static double HealthOfTheStanding(UnitId unit, in HealthState health)
+    public static double HealthOfTheStanding(int soldiers, in HealthState health)
     {
-        int soldiers = SoldiersOf(unit);
         double standing = Math.Ceiling(health.Current / health.Maximum * soldiers - 1e-6);
         return Math.Min(health.Maximum, standing / soldiers * health.Maximum);
     }
@@ -55,7 +52,7 @@ public static class FieldMedicineRules
     public static bool IsHurtInfantry(EntityRegistry entities, EntityId unit, out HealthState health)
     {
         health = default;
-        return entities.TryGetComponent(unit, out UnitIdentity identity) && UnitIds.IsInfantry(identity.UnitId) && !entities.HasComponent<Passenger>(unit) &&
+        return entities.TryGetComponent(unit, out UnitIdentity identity) && identity.Roles.Has(UnitRole.Infantry) && !entities.HasComponent<Passenger>(unit) &&
             entities.TryGetComponent(unit, out health) && !health.IsDepleted && health.Current < health.Maximum;
     }
 
@@ -161,7 +158,7 @@ public sealed class FieldMedicineSystem : ISimulationSystem
         Collect<UnitIdentity>(entities);
         foreach (EntityId unit in _units)
         {
-            if (_served.Contains(unit) || !UnitIds.IsInfantry(entities.GetComponent<UnitIdentity>(unit).UnitId)) continue;
+            if (_served.Contains(unit) || !entities.GetComponent<UnitIdentity>(unit).Roles.Has(UnitRole.Infantry)) continue;
             if (FieldMedicineRules.IsHurtInfantry(entities, unit, out HealthState health) && TryTreat(entities, unit, health, out EntityId provider, out double restored))
             {
                 treated++;
@@ -368,7 +365,7 @@ public sealed class FieldMedicineSystem : ISimulationSystem
                     break;
                 case MedicPhase.Treating when context.Tick.Value >= state.Since.Value + FieldMedicineRules.TreatTicks:
                     HealthState health = entities.GetComponent<HealthState>(state.Patient);
-                    entities.SetComponent(state.Patient, new HealthState(FieldMedicineRules.HealthOfTheStanding(entities.GetComponent<UnitIdentity>(state.Patient).UnitId, health), health.Maximum));
+                    entities.SetComponent(state.Patient, new HealthState(FieldMedicineRules.HealthOfTheStanding(entities.GetComponent<UnitIdentity>(state.Patient).Soldiers, health), health.Maximum));
                     UnitExperienceRules.RecordSupport(entities, medic, state.Patient, UnitExperienceRules.TreatmentPoints, context.Tick);
                     state = state with { Patient = EntityId.Invalid, Phase = MedicPhase.None, Since = context.Tick };
                     break;
@@ -416,11 +413,11 @@ public sealed class FieldMedicineSystem : ISimulationSystem
     private static bool IsOwnSquad(EntityRegistry entities, EntityId unit, PlayerId owner) =>
         entities.IsAlive(unit) && !entities.HasComponent<MedicState>(unit) && !entities.HasComponent<Passenger>(unit) &&
         entities.TryGetComponent(unit, out ControllableEntity control) && control.Owner == owner &&
-        entities.TryGetComponent(unit, out UnitIdentity identity) && UnitIds.IsInfantry(identity.UnitId) && entities.TryGetComponent(unit, out HealthState health) && !health.IsDepleted;
+        entities.TryGetComponent(unit, out UnitIdentity identity) && identity.Roles.Has(UnitRole.Infantry) && entities.TryGetComponent(unit, out HealthState health) && !health.IsDepleted;
 
     private static bool IsPatient(EntityRegistry entities, EntityId unit, PlayerId owner) =>
         IsOwnSquad(entities, unit, owner) && !entities.HasComponent<Garrison>(unit) && FieldMedicineRules.IsHurtInfantry(entities, unit, out HealthState health) && FieldMedicineRules.IsCalm(entities, unit) &&
-        FieldMedicineRules.HealthOfTheStanding(entities.GetComponent<UnitIdentity>(unit).UnitId, health) - health.Current > health.Maximum * .01;
+        FieldMedicineRules.HealthOfTheStanding(entities.GetComponent<UnitIdentity>(unit).Soldiers, health) - health.Current > health.Maximum * .01;
 
     private bool TryFindShelter(Vector3 position, out Vector3 shelter)
     {

@@ -1,0 +1,163 @@
+{
+  "id": "unit.directorate.missile_carrier",
+  "type": "mesh",
+  "source": "../sources/combat_support/missile_carrier/lod0.gltf",
+  "materialReferences": [
+    "material.directorate.unit.missile_carrier"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.missile_carrier.lod1",
+      "maxDistance": 120
+    },
+    {
+      "level": 2,
+      "assetId": "unit.directorate.missile_carrier.lod2",
+      "maxDistance": 340
+    }
+  ],
+  "collisionRequired": true,
+  "collisionReference": "unit.directorate.missile_carrier.collision",
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.08077,
+      "y": 0.57273,
+      "z": -0.03704
+    },
+    {
+      "name": "gun_pivot",
+      "x": 0.0,
+      "y": 0.49091,
+      "z": -0.18519
+    },
+    {
+      "name": "turret_pivot",
+      "x": 0.0,
+      "y": 0.25455,
+      "z": -0.18519
+    },
+    {
+      "name": "motion_hatch",
+      "x": 0.16153846153846152,
+      "y": 0.42272727272727256,
+      "z": 0.05555555555555555
+    },
+    {
+      "name": "motion_wheel_n1_0",
+      "x": -0.39615384615384613,
+      "y": -0.27272727272727276,
+      "z": 0.3
+    },
+    {
+      "name": "motion_wheel_n1_1",
+      "x": -0.39615384615384613,
+      "y": -0.27272727272727276,
+      "z": -0.29259259259259257
+    },
+    {
+      "name": "motion_wheel_1_0",
+      "x": 0.39615384615384613,
+      "y": -0.27272727272727276,
+      "z": 0.3
+    },
+    {
+      "name": "motion_wheel_1_1",
+      "x": 0.39615384615384613,
+      "y": -0.27272727272727276,
+      "z": -0.29259259259259257
+    },
+    {
+      "name": "motion_antenna_0",
+      "x": -0.3769230769230769,
+      "y": 0.25454545454545446,
+      "z": -0.037037037037037035
+    },
+    {
+      "name": "motion_antenna_1",
+      "x": 0.3769230769230769,
+      "y": 0.25454545454545446,
+      "z": -0.037037037037037035
+    }
+  ],
+  "mechanicalParts": [
+    {
+      "name": "body",
+      "firstIndex": 0,
+      "indexCount": 12168,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "hatch",
+      "firstIndex": 12168,
+      "indexCount": 336,
+      "parent": 0,
+      "motion": "hatch",
+      "socket": "motion_hatch",
+      "rate": 1,
+      "travel": -1.9
+    },
+    {
+      "name": "wheel_n1_0",
+      "firstIndex": 12504,
+      "indexCount": 2040,
+      "parent": 0,
+      "motion": "wheel",
+      "socket": "motion_wheel_n1_0",
+      "rate": 2.0,
+      "travel": 0
+    },
+    {
+      "name": "wheel_n1_1",
+      "firstIndex": 14544,
+      "indexCount": 2040,
+      "parent": 0,
+      "motion": "wheel",
+      "socket": "motion_wheel_n1_1",
+      "rate": 2.0,
+      "travel": 0
+    },
+    {
+      "name": "wheel_1_0",
+      "firstIndex": 16584,
+      "indexCount": 2040,
+      "parent": 0,
+      "motion": "wheel",
+      "socket": "motion_wheel_1_0",
+      "rate": 2.0,
+      "travel": 0
+    },
+    {
+      "name": "wheel_1_1",
+      "firstIndex": 18624,
+      "indexCount": 2040,
+      "parent": 0,
+      "motion": "wheel",
+      "socket": "motion_wheel_1_1",
+      "rate": 2.0,
+      "travel": 0
+    },
+    {
+      "name": "antenna_0",
+      "firstIndex": 20664,
+      "indexCount": 180,
+      "parent": 0,
+      "motion": "antenna",
+      "socket": "motion_antenna_0",
+      "rate": 1,
+      "travel": 0
+    },
+    {
+      "name": "antenna_1",
+      "firstIndex": 20844,
+      "indexCount": 180,
+      "parent": 0,
+      "motion": "antenna",
+      "socket": "motion_antenna_1",
+      "rate": 1,
+      "travel": 0
+    }
+  ]
+}

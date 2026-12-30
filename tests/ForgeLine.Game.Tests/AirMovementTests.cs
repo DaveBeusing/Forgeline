@@ -369,11 +369,11 @@ public sealed class AirMovementTests
     }
 
     [Fact]
-    public void ContentIdentityDoesNotChangeWhileNothingFlies()
+    public void OnlyFlyingUnitsHaveAFlightInTheContentIdentity()
     {
         MatchContent content = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation).Composition.Content;
-        string json = System.Text.Json.JsonSerializer.Serialize(content.Units.Definitions.ToArray());
-        Assert.DoesNotContain("Flight", json, StringComparison.Ordinal);
+        Assert.All(content.Units.Definitions, unit =>
+            Assert.Equal(unit.Flight is not null, System.Text.Json.JsonSerializer.Serialize(unit).Contains("\"Flight\"", StringComparison.Ordinal)));
     }
 
     private static float Hills(float x, float z) =>

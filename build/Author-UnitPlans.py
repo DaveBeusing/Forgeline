@@ -152,15 +152,14 @@ def numbers(text):
 def content():
     """Name of the model and size in metres of every type, as the game has them."""
     game, player = ROOT / "src/ForgeLine.Game", ROOT / "src/ForgeLine.Presentation"
-    foot = set(re.findall(r"unit == (\w+)", re.search(r"bool IsInfantry.*", (game / "UnitDefinitions.cs").read_text()).group()))
     for group, member, source, size, catalog in (
-            ("unit", "UnitIds", "DirectorateContent.cs", r"VisualScale = new Vector3\(([^)]*)\)", "UnitPresentationCatalog.cs"),
+            ("unit", "UnitIds", "DirectorateContent.cs", r"VisualScale = new Vector3\(([^)]*)\)", "UnitPresentations.cs"),
             ("building", "BuildingIds", "BuildingDefinitions.cs", r"Footprint = new BuildingFootprint\(([^)]*)\)", "BuildingPresentationCatalog.cs")):
-        names = dict(re.findall(rf"\bAdd\(\s*{member}\.(\w+),\s*\"(\w+)\"", (player / catalog).read_text()))
+        names = dict(re.findall(rf"\b(?:Add|Vehicle|Squad)\(\s*{member}\.(\w+),\s*\"(\w+)\"", (player / catalog).read_text()))
         blocks = re.split(rf"\bId = {member}\.", (game / source).read_text())[1:]
         for block in blocks:
             kind = re.match(r"\w+", block).group()
-            if group == "unit" and kind in foot:
+            if re.search(r"Roles = [^,]*UnitRole\.Infantry\b", block):
                 continue
             width, second, third = numbers(re.search(size, block).group(1))
             yield group, names[kind], (width, second, third) if group == "unit" else (width, third, second)

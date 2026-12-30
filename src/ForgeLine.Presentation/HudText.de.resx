@@ -1,6 +1,81 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
 <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>2.0</value></resheader>
+  <data name="Recon Team" xml:space="preserve"><value>Spähtrupp</value></data>
+  <data name="Marksman Team" xml:space="preserve"><value>Scharfschützentrupp</value></data>
+  <data name="Assault Squad" xml:space="preserve"><value>Sturmgruppe</value></data>
+  <data name="Drone Team" xml:space="preserve"><value>Drohnentrupp</value></data>
+  <data name="Patrol Vehicle" xml:space="preserve"><value>Patrouillenfahrzeug</value></data>
+  <data name="Armoured Carrier" xml:space="preserve"><value>Transportpanzer</value></data>
+  <data name="Missile Carrier" xml:space="preserve"><value>Raketenjagdpanzer</value></data>
+  <data name="Flak Tank" xml:space="preserve"><value>Flakpanzer</value></data>
+  <data name="Recon Drone" xml:space="preserve"><value>Aufklärungsdrohne</value></data>
+  <data name="Attack Drone" xml:space="preserve"><value>Angriffsdrohne</value></data>
+  <data name="Jamming Vehicle" xml:space="preserve"><value>Störfahrzeug</value></data>
+  <data name="Troop Truck" xml:space="preserve"><value>Truppenlaster</value></data>
+  <data name="Unmanned Systems" xml:space="preserve"><value>Unbemannte Systeme</value></data>
+  <data name="RIFLE" xml:space="preserve"><value>Schützen</value></data>
+  <data name="RECON" xml:space="preserve"><value>Spähtrupps</value></data>
+  <data name="SNIPER" xml:space="preserve"><value>Scharfschützen</value></data>
+  <data name="STORM" xml:space="preserve"><value>Sturmtruppen</value></data>
+  <data name="MEDIC" xml:space="preserve"><value>Sanitäter</value></data>
+  <data name="MORTAR" xml:space="preserve"><value>Mörser</value></data>
+  <data name="DRONES" xml:space="preserve"><value>Drohnentrupps</value></data>
+  <data name="APC" xml:space="preserve"><value>Transportpanzer</value></data>
+  <data name="ATGM" xml:space="preserve"><value>Raketenjagdpanzer</value></data>
+  <data name="MBT" xml:space="preserve"><value>Kampfpanzer</value></data>
+  <data name="IFV" xml:space="preserve"><value>Schützenpanzer</value></data>
+  <data name="FLAK" xml:space="preserve"><value>Flugabwehr</value></data>
+  <data name="FLAK / LAST SEEN" xml:space="preserve"><value>Flugabwehr, zuletzt hier gesehen</value></data>
+  <data name="STRIKE" xml:space="preserve"><value>Angriffsdrohnen</value></data>
+  <data name="JAMMER" xml:space="preserve"><value>Störfahrzeuge</value></data>
+  <data name="TROOPS" xml:space="preserve"><value>Truppenlaster</value></data>
+  <data name="PROTECT" xml:space="preserve"><value>Schützen</value></data>
+  <data name="BRING TO" xml:space="preserve"><value>Mit Lastwagen bringen</value></data>
+  <data name="AIR TARGETS ONLY" xml:space="preserve"><value>Nur auf Luftziele schießen</value></data>
+  <data name="HOLD FOR AIR TARGETS" xml:space="preserve"><value>Feuer für Luftziele aufsparen</value></data>
+  <data name="WEAPON CREWS FIRST" xml:space="preserve"><value>Waffentrupps zuerst</value></data>
+  <data name="SPECIALISTS FIRST" xml:space="preserve"><value>Spezialisten zuerst</value></data>
+  <data name="NEAREST TARGET FIRST" xml:space="preserve"><value>Nächstes Ziel zuerst</value></data>
+  <data name="FLY LOW" xml:space="preserve"><value>Tief fliegen</value></data>
+  <data name="FLY HIGH" xml:space="preserve"><value>Hoch fliegen</value></data>
+  <data name="JAM RADIO LINKS" xml:space="preserve"><value>Funkverbindungen stören</value></data>
+  <data name="STOP JAMMING" xml:space="preserve"><value>Störsender aus</value></data>
+  <data name="ENGAGEMENT AIR ONLY" xml:space="preserve"><value>Nur Luftziele</value></data>
+  <data name="ENGAGEMENT HOLD FOR AIR" xml:space="preserve"><value>Feuer für Luftziele aufsparen</value></data>
+  <data name="ALREADY SET" xml:space="preserve"><value>Schon eingestellt</value></data>
+  <data name="ALREADY ON" xml:space="preserve"><value>Schon an</value></data>
+  <data name="ALREADY OFF" xml:space="preserve"><value>Schon aus</value></data>
+  <data name="NO MARKSMEN" xml:space="preserve"><value>Keine Scharfschützen ausgewählt</value></data>
+  <data name="NO AIR DEFENCE WEAPON" xml:space="preserve"><value>Keine Waffe gegen Luftziele</value></data>
+  <data name="NO FREE TRUCK NEARBY" xml:space="preserve"><value>Kein freier Lastwagen in der Nähe</value></data>
+  <data name="NO DRONE" xml:space="preserve"><value>Keine Drohne</value></data>
+  <data name="NO DRONE IN THE AIR" xml:space="preserve"><value>Keine Drohne in der Luft</value></data>
+  <data name="NO JAMMER" xml:space="preserve"><value>Kein Störfahrzeug</value></data>
+  <data name="NOTHING FLIES" xml:space="preserve"><value>Nichts fliegt</value></data>
+  <data name="DRONE NOT READY" xml:space="preserve"><value>Die Drohne ist nicht bereit</value></data>
+  <data name="DRONE LOST / NEEDS SUPPLY" xml:space="preserve"><value>Die Drohne ist verloren, eine neue braucht Nachschub</value></data>
+  <data name="DRONE READY" xml:space="preserve"><value>Drohne bereit</value></data>
+  <data name="LINK LOST" xml:space="preserve"><value>Verbindung verloren</value></data>
+  <data name="LINK JAMMED" xml:space="preserve"><value>Verbindung gestört</value></data>
+  <data name="LANDING" xml:space="preserve"><value>Landet</value></data>
+  <data name="RETURNING" xml:space="preserve"><value>Auf dem Rückweg</value></data>
+  <data name="TO TARGET" xml:space="preserve"><value>Auf dem Weg zum Ziel</value></data>
+  <data name="DIVING" xml:space="preserve"><value>Greift an</value></data>
+  <data name="TARGET LOST" xml:space="preserve"><value>Ziel verloren</value></data>
+  <data name="JAMMER ACTIVE" xml:space="preserve"><value>Störsender an</value></data>
+  <data name="JAMMER OFF" xml:space="preserve"><value>Störsender aus</value></data>
+  <data name="JAMMER WAITS FOR HALT" xml:space="preserve"><value>Der Störsender arbeitet im Stand</value></data>
+  <data name="JAMMER WITHOUT FUEL" xml:space="preserve"><value>Der Störsender hat keinen Treibstoff</value></data>
+  <data name="OBSERVING" xml:space="preserve"><value>Beobachtet</value></data>
+  <data name="FOLLOW" xml:space="preserve"><value>Folgen</value></data>
+  <data name="CIRCLE" xml:space="preserve"><value>Kreisen</value></data>
+  <data name="WATCH" xml:space="preserve"><value>Beobachten</value></data>
+  <data name="RADIO SIGNAL / POSITION ROUGH" xml:space="preserve"><value>Funksignal, ungefähre Position</value></data>
+  <data name="SHOT HEARD / POSITION ROUGH" xml:space="preserve"><value>Schuss gehört, ungefähre Position</value></data>
+  <data name="RANGES / RED FLAK / GREEN OWN" xml:space="preserve"><value>Reichweiten, feindliche Flugabwehr rot, eigene grün</value></data>
+  <data name="Unlocks Drone Team production in the Barracks and Jamming Vehicle production in the Vehicle Factory" xml:space="preserve"><value>Erlaubt die Ausbildung von Drohnentrupps und den Bau von Störfahrzeugen.</value></data>
+  <data name="Unlocks Mobile Artillery and Missile Carrier production" xml:space="preserve"><value>Erlaubt den Bau von Panzerhaubitzen und Raketenjagdpanzern.</value></data>
   <data name="Strip.Time" xml:space="preserve"><value>Einsatzzeit</value></data>
   <data name="Strip.Energy" xml:space="preserve"><value>Energie</value></data>
   <data name="Strip.EnergyShort" xml:space="preserve"><value>Energie: Bedarf ungedeckt</value></data>

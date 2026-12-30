@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.forest.acacia_a_lod2",
+  "type": "mesh",
+  "source": "acacia_a_lod2.glb",
+  "materialReferences": [
+    "material.world.forest.summer"
+  ]
+}

@@ -2,6 +2,7 @@
 import math
 import numpy as np
 import details
+from surfaces import uv_rect
 
 
 def woodpile(m, r, rng, fine):
@@ -438,6 +439,83 @@ def cart(m, r, rng, fine):
                 m.beam((x, .8, z), (x, 1.34, z), .035, 'metal_rust')
 
 
+def fruit(m, x, z, radius, fine):
+    """A pumpkin: a flattened ball with a dent around its stem."""
+    sides = 10 if fine else 5
+    rings = ((0, .55), (.30, .98), (.62, 1.0), (.94, .72), (1.0, .28), (.90, 0)) if fine else ((0, .6), (.55, 1.0), (1.0, 0))
+    for (low, inner), (high, outer) in zip(rings, rings[1:]):
+        for k in range(sides):
+            a, b = 2 * math.pi * k / sides, 2 * math.pi * (k + 1) / sides
+            at = [(x + radius * r * math.sin(t), radius * 1.45 * h, z + radius * r * math.cos(t)) for t, h, r in
+                  ((a, low, inner), (b, low, inner), (b, high, outer), (a, high, outer))]
+            m.quad(*at, 'pumpkin')
+    if fine:
+        m.beam((x, radius * 1.25, z), (x + radius * .18, radius * 1.75, z + radius * .1), radius * .11, 'leaf_olive')
+
+
+def pumpkins(m, r, rng, fine):
+    for x, z, radius in ((-.95, -.6, .30), (.15, -.85, .24), (.9, -.25, .34), (-.45, .35, .26), (.45, .85, .29), (-1.0, .95, .20)):
+        fruit(m, x, z, radius, fine)
+        if not fine:
+            continue
+        for k in range(3):
+            turn = rng.uniform(0, 2 * math.pi)
+            lx, lz, size = x + .42 * math.cos(turn), z + .42 * math.sin(turn), rng.uniform(.13, .2)
+            m.quad((lx - size, .12, lz + size), (lx + size, .17, lz + size), (lx + size, .24, lz - size), (lx - size, .15, lz - size), 'leaf_olive')
+
+
+def log_pile(m, r, rng, fine):
+    if not fine:
+        m.box((-2.1, 0, -.95), (2.1, .55, .95), 'bark')
+        m.box((-2.1, .55, -.6), (2.1, 1.35, .6), 'bark')
+        return
+    radius = .23
+    for row in range(4):
+        for k in range(4 - row):
+            z, y = (k - (3 - row) / 2) * radius * 2.02, radius + row * radius * 1.75
+            half = 2.05 + rng.uniform(-.12, .05)
+            for side in range(8):
+                a, b = 2 * math.pi * side / 8, 2 * math.pi * (side + 1) / 8
+                m.quad((-half, y + radius * math.sin(b), z + radius * math.cos(b)), (-half, y + radius * math.sin(a), z + radius * math.cos(a)),
+                       (half, y + radius * math.sin(a), z + radius * math.cos(a)), (half, y + radius * math.sin(b), z + radius * math.cos(b)), 'bark')
+            m.box((half - .01, y - radius * .66, z - radius * .66), (half + .02, y + radius * .66, z + radius * .66), 'timber')
+            m.box((-half - .02, y - radius * .66, z - radius * .66), (-half + .01, y + radius * .66, z + radius * .66), 'timber')
+    for x in (-1.5, 1.5):
+        for z in (-1.02, 1.02):
+            m.beam((x, 0, z), (x, 1.1, z), .05, 'timber')
+
+
+def field_camp(m, r, rng, fine):
+    # A ridge tent with a place for a fire in front of it.
+    for side in (-1, 1):
+        front, back = (side * 1.35, .02, 1.0), (side * 1.35, .02, -1.9)
+        ridge_front, ridge_back = (0, 1.75, 1.0), (0, 1.75, -1.9)
+        for turned in (False, True):
+            corners = (front, back, ridge_back, ridge_front) if side > 0 else (back, front, ridge_front, ridge_back)
+            m.quad(*(corners if not turned else corners[::-1]), 'canvas')
+    m.polygon(((-1.35, .02, -1.9), (0, 1.75, -1.9), (1.35, .02, -1.9)), triangle('canvas'))
+    m.box((1.75, 0, -1.2), (2.45, .5, -.3), 'timber')
+    if not fine:
+        return
+    m.box((1.85, .5, -1.05), (2.35, .85, -.5), 'paint_green')
+    m.box((-2.35, 0, -.9), (-1.75, .42, -.2), 'timber')
+    m.box((-1.0, 0, -1.7), (1.0, .06, .8), 'cloth_blue')
+    m.beam((0, 0, 1.02), (0, 1.8, 1.02), .035, 'timber')
+    for k in range(9):
+        turn = 2 * math.pi * k / 9
+        x, z = .2 + .5 * math.cos(turn), 2.35 + .5 * math.sin(turn)
+        m.box((x - .1, 0, z - .1), (x + .1, .16, z + .1), 'stone')
+    m.box((-.12, .0, 2.03), (.52, .04, 2.67), 'paint_burnt')
+    for turn in (.3, 1.4, 2.5):
+        m.beam((.2 - .36 * math.cos(turn), .05, 2.35 - .36 * math.sin(turn)), (.2 + .3 * math.cos(turn), .22, 2.35 + .3 * math.sin(turn)), .05, 'firewood')
+    m.box((-1.1, .22, 2.9), (.9, .42, 3.15), 'bark')
+
+
+def triangle(cell):
+    u0, v0, u1, v1 = uv_rect(cell)
+    return ((u0, v1), ((u0 + u1) / 2, v0), (u1, v1))
+
+
 BUILDERS = {f.__name__: f for f in (woodpile, swing, slide, sandbox, bench, dumpster, bins, well, greenhouse, antenna, laundry, lean_to,
                                    vegetable_bed, dog_house, coop, barrels, pallets, pipes, cable_drum, scrap, bus_stop, kiosk,
-                                   transformer, carpet_rack, trough, cart)}
+                                   transformer, carpet_rack, trough, cart, pumpkins, log_pile, field_camp)}
