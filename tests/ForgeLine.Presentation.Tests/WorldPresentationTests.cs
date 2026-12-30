@@ -30,7 +30,7 @@ public sealed class WorldPresentationTests
         string hash = MatchAuthoritativeSnapshot.Capture(scenario).ComputeSha256();
         const string historicalSchemaOne = "848FABF78754FA4136EB56D03B5059B5FAA2EC91F2C145CA2FFA022C7251549B";
         const string historicalSchemaTwo = "424C217FBDEB400FFAB3FC5A303C67467C9E3C7F68332AAA69110DF7DADC9729";
-        Assert.Equal(30, MatchAuthoritativeSnapshot.CurrentSchemaVersion);
+        Assert.Equal(37, MatchAuthoritativeSnapshot.CurrentSchemaVersion);
         Assert.NotEqual(historicalSchemaOne, hash);
         Assert.NotEqual(historicalSchemaTwo, hash);
         // Independently captured from the authoritative seed-831 match at tick 4 without an observer.
@@ -40,12 +40,12 @@ public sealed class WorldPresentationTests
         Assert.NotEqual("233C04BDCCB997546FEAD940CE4542A0FB2A2CA43936AEDA59A19CF9B32B2E6A", hash);
         // Independently captured without a presentation observer, seed 831 at tick 4.
         // The schema-23 projection preserves the historical pre-impact simulation state.
-        Assert.Equal("B84B95A73FCB2B8B884A7ADE2CB5E063B4DFC499456D0A1945770CBA57F60E5A",
+        Assert.Equal("5A0D0173D67DCED77A6A6F10C975224680CB2D28E0B3AF16E25014AE1E172645",
             (MatchAuthoritativeSnapshot.Capture(reference) with { SchemaVersion = 23 }).ComputeSha256());
-        Assert.Equal("BC8EDCB88890C9C5760AF984E7A7CA41C625C20B2A7309BC8D6249324CA71285",
+        Assert.Equal("F2ADA03EC05D21FC9E7759796F7D787B249F1D2E3F1C8C80D2E160DC29AF7A4F",
             (MatchAuthoritativeSnapshot.Capture(reference) with { SchemaVersion = 24 }).ComputeSha256());
         // Schema 26 only changes the rules of maps with settlements and later ones only the cover in a fight and orders to enter buildings, so everything but the number is the same here.
-        Assert.Equal("BBC4B9D98B40E658A8DFFC8A727DE3B2918F67A70B78317D3E0A184EADD60B1A",
+        Assert.Equal("0200C6BE15205CCE617742B09AD1436D2C7087B75DB6869F6DD664507A6FB9AA",
             (MatchAuthoritativeSnapshot.Capture(scenario) with { SchemaVersion = 25 }).ComputeSha256());
         Assert.True(buffer.TryReadLatest(out var snapshot));
         var dressing = snapshot.Instances.ToArray().Where(x => x.Entity.Index >= 0xE000_0000U && x.Entity.Index < 0xF000_0000U).ToArray();

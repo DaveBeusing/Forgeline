@@ -1,0 +1,22 @@
+{
+  "id": "building.directorate.trench_corner",
+  "type": "mesh",
+  "source": "sources/fortifications/trench_corner_lod0.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "building.directorate.trench_corner.lod1",
+      "maxDistance": 220
+    },
+    {
+      "level": 2,
+      "assetId": "building.directorate.trench_corner.lod2",
+      "maxDistance": 620
+    }
+  ],
+  "collisionRequired": true,
+  "collisionReference": "building.directorate.module.collision_box"
+}

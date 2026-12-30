@@ -21,7 +21,10 @@ public sealed partial class SkirmishOpponentSystem
     /// <summary>Trenches and walls are no threat and no use for artillery shells. They must not count as enemy forces.</summary>
     internal static bool IsIgnoredIdentity(uint identityKey) => identityKey == BridgeCombat.IdentityKey ||
         identityKey == BuildingConstructionSystem.IdentityKeyOf(BuildingIds.Trench) ||
-        identityKey == BuildingConstructionSystem.IdentityKeyOf(BuildingIds.BarrierWall);
+        identityKey == BuildingConstructionSystem.IdentityKeyOf(BuildingIds.BarrierWall) ||
+        identityKey == BuildingConstructionSystem.IdentityKeyOf(BuildingIds.BarbedWire) ||
+        identityKey == BuildingConstructionSystem.IdentityKeyOf(BuildingIds.TankTraps) ||
+        identityKey == BuildingConstructionSystem.IdentityKeyOf(BuildingIds.Minefield);
 
     // The route search already leads around field defences. Only when no way is left does the force open one.
     private bool TryBreach(

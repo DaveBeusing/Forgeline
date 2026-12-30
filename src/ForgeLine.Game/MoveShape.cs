@@ -22,10 +22,36 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Assault { get; init; }
 
+    /// <summary>Squads get into vehicles, or vehicles let them out at the destination.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public TransportOrder Transport { get; init; }
+
+    /// <summary>The vehicle that all squads get into. Without it every squad takes the nearest one with a free place.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EntityId? Vehicle { get; init; }
+
+    /// <summary>Damaged squads go to the nearest place that sends new soldiers.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Reinforce { get; init; }
+
+    /// <summary>Engineers remove this wire or minefield and what lies next to it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EntityId? Clear { get; init; }
+
+    /// <summary>Units build or repair this field defence and what lies next to it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EntityId? Work { get; init; }
+
+    /// <summary>Engineers put nets over the position instead.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Camouflage { get; init; }
+
     public bool IsValid =>
         (!HeadingRadians.HasValue || float.IsFinite(HeadingRadians.Value)) &&
         float.IsFinite(WidthMeters) && WidthMeters is >= 0 and <= MaximumWidthMeters &&
-        (WidthMeters == 0 || HeadingRadians.HasValue) && Enter is not { IsValid: false } && (!Assault || Enter is { IsHouse: true });
+        (WidthMeters == 0 || HeadingRadians.HasValue) && Enter is not { IsValid: false } && (!Assault || Enter is { IsHouse: true }) &&
+        Enum.IsDefined(Transport) && (Transport == TransportOrder.None || Enter is null) && (!Reinforce || Transport == TransportOrder.None && Enter is null) &&
+        (Work is { } place ? place.IsValid && !Reinforce && Transport == TransportOrder.None && Enter is null && Clear is null : !Camouflage) && (Clear is not { } obstacle || obstacle.IsValid && !Reinforce && Transport == TransportOrder.None && Enter is null) && (Vehicle is not { } vehicle || vehicle.IsValid && Transport == TransportOrder.Board);
 
     public static Vector3 Forward(float headingRadians) => new(MathF.Sin(headingRadians), 0, MathF.Cos(headingRadians));
 

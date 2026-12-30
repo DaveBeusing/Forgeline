@@ -50,7 +50,7 @@ internal sealed class InfantryMarkers
             if (!instance.UnitFeature.IsSpecified || instance.UnitFeature.IsWreck || instance.Motion?.IsDying == true || !instance.Selectable.Owner.IsSpecified ||
                 (instance.Visibility & RenderVisibilityMask.World) == 0) continue;
             bool enemy = instance.Selectable.Owner != player;
-            if (!enemy && (!showOwn || unit != UnitIds.RifleSquad && unit != UnitIds.CombatEngineer)) continue;
+            if (!enemy && (!showOwn || !UnitIds.IsInfantry(unit))) continue;
             bool marked = selected.Contains(instance.Entity);
             if (!marked && mode == UnitHighlightMode.SelectedOnly) continue;
             float top = PresentationBounds.ResolveLocalHalfExtents(instances[i]).Y;

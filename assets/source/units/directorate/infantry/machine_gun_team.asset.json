@@ -1,0 +1,31 @@
+{
+  "id": "unit.directorate.machine_gun_team",
+  "type": "mesh",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.machine_gun_team.lod1",
+      "maxDistance": 80
+    },
+    {
+      "level": 2,
+      "assetId": "unit.directorate.machine_gun_team.lod2",
+      "maxDistance": 220
+    }
+  ],
+  "collisionRequired": true,
+  "collisionReference": "unit.directorate.rifle_squad.collision",
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.058565,
+      "y": -0.008353,
+      "z": 0.67517
+    }
+  ],
+  "source": "../authoring/infantry/machine_gun_team.glb",
+  "skinReference": "skin.directorate.machine_gun_team"
+}

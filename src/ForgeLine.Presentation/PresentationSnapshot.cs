@@ -156,6 +156,19 @@ public sealed class PresentationSnapshot
     /// <summary>Buildings that infantry can enter and the squads that are known to be inside.</summary>
     public StrongholdSnapshot Strongholds { get; init; } = StrongholdSnapshot.Empty;
 
+    public TransportSnapshot Transports { get; init; } = TransportSnapshot.Empty;
+
+    public CareSnapshot Care { get; init; } = CareSnapshot.Empty;
+
+    /// <summary>The selected own units that have a rank.</summary>
+    public RankSnapshot Ranks { get; init; } = RankSnapshot.Empty;
+
+    /// <summary>Wire and mines that the player knows, and the engineers that clear them.</summary>
+    public ObstacleSnapshot Obstacles { get; init; } = ObstacleSnapshot.Empty;
+
+    /// <summary>Own field defences that are built, repaired or camouflaged.</summary>
+    public FieldWorkSnapshot FieldWork { get; init; } = FieldWorkSnapshot.Empty;
+
     public VfxPresentationMetrics VfxMetrics { get; }
 
     public DecalPresentationMetrics DecalMetrics { get; init; }

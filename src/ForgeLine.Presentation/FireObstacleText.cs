@@ -20,6 +20,9 @@ public static class FireObstacleText
         : armed <= 1 ? Get(report, closing) : Text("Group").Replace("{0}", Number(affected), StringComparison.Ordinal).Replace("{1}", Number(armed), StringComparison.Ordinal)
             .Replace("{2}", Get(report, closing), StringComparison.Ordinal);
 
+    /// <summary>Why the last guided missile missed. Nothing if it hit or if nobody is left who could tell.</summary>
+    public static string Of(MissileLoss loss) => loss is MissileLoss.None or MissileLoss.ShooterGone ? "" : Text("MissileLost") + " / " + Text("Missile" + loss);
+
     /// <summary>One sign for the mark above a unit.</summary>
     public static string Symbol(FireObstacle obstacle) => obstacle switch
     {
@@ -34,7 +37,7 @@ public static class FireObstacleText
 
     private static string Hint(FireReport report, bool closing) => closing && report.Obstacle is (FireObstacle.OutOfRange or FireObstacle.NoLineOfFire) ? Text("Closing")
         // Rounded up to five metres, so that the number does not flicker and is always enough.
-        : Text(report.Obstacle + "Hint").Replace("{0}", Number(Math.Max(5, (int)MathF.Ceiling(report.MetersTooFar / 5) * 5)), StringComparison.Ordinal);
+        : Text(report.Obstacle + "Hint").Replace("{0}", Number(Math.Max(5, (int)MathF.Ceiling(report.Meters / 5) * 5)), StringComparison.Ordinal);
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 

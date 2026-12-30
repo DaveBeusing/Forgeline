@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.bunker.destroyed",
+  "type": "mesh",
+  "source": "sources/fortifications/bunker_destroyed.gltf",
+  "materialReferences": [
+    "material.directorate.building.destroyed"
+  ]
+}

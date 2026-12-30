@@ -2558,6 +2558,31 @@
       "sha256": "cc496792bf5f7e9a579c5c49e0e4dac16e75f4410621c1d4737cf964b840fa86"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p16",
+      "source": "artwork/unit_role/anti_tank_16.png",
+      "sha256": "3eeadf1f99eec0e497b13a54d10b23f84f32a03da5b72ada973a8b70f4affc4d"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p24",
+      "source": "artwork/unit_role/anti_tank_24.png",
+      "sha256": "d9a05989f47e7dc5a1cee540f073efaffec771d71c7197610718a5f0d1b8587e"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p32",
+      "source": "artwork/unit_role/anti_tank_32.png",
+      "sha256": "912bff9b53aa0d2eea0fe75e2e5f784ca17a0f4b6103595962fef1857563262c"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p48",
+      "source": "artwork/unit_role/anti_tank_48.png",
+      "sha256": "363b339ead4d82752c7d7435486bff7ffaf9a74e11933d4069ec691808dc3700"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p64",
+      "source": "artwork/unit_role/anti_tank_64.png",
+      "sha256": "ced8e5edac15bf0be92fe390a9fca4e35121f84d0e0e9bf1352c87f7003faf74"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.armor.p16",
       "source": "artwork/unit_role/armor_16.png",
       "sha256": "01a44c56687b3258eca8acc72b9a3e101fc4107cfb0c408a52ddea2599c29e05"
@@ -2633,6 +2658,31 @@
       "sha256": "477905ef8121ef5861b11c889be59b689873ecf56a2263fd04977235e46c2514"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p16",
+      "source": "artwork/unit_role/infantry_vehicle_16.png",
+      "sha256": "f3fcfd6e2ae7aa28cc5d67d4b0c51a89bf01e308e6284a96537f0aabeb4da22f"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p24",
+      "source": "artwork/unit_role/infantry_vehicle_24.png",
+      "sha256": "8b5dd58bdaab23fa1a075dbab23bec84aa9402e4911ef69292f4672e4fa18ad8"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p32",
+      "source": "artwork/unit_role/infantry_vehicle_32.png",
+      "sha256": "fb16d0abc7a7656d87e3ba2591a028c292f60d22db47ce3d9e0523d1eb48ce11"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p48",
+      "source": "artwork/unit_role/infantry_vehicle_48.png",
+      "sha256": "37e595f6658d1636b50f3d21dc7f2f6638baaad31b6059a5ef743895b94a40dc"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p64",
+      "source": "artwork/unit_role/infantry_vehicle_64.png",
+      "sha256": "9a17e499751d2766ef98d8a1e22122da521d41a90a1621c50e60022a8bc0c57e"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p16",
       "source": "artwork/unit_role/logistics_16.png",
       "sha256": "02e68a33c8edd76c418e8bfa30d5bf05acfc23a12b75262f7128c3ca2c966592"
@@ -2656,6 +2706,81 @@
       "id": "ui.artwork.directorate.unit_role.logistics.p64",
       "source": "artwork/unit_role/logistics_64.png",
       "sha256": "b8be035941b12e907746d0aceb82c6007f9e4d7a22f14470b9e2bd1945688809"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p16",
+      "source": "artwork/unit_role/machine_gun_16.png",
+      "sha256": "0a3c8caf270413477915796cfd0cdf070cdad0c24e0c1e7aeb99cb8c96fa958f"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p24",
+      "source": "artwork/unit_role/machine_gun_24.png",
+      "sha256": "e665a9ec75ca0c6ef212a4900ddd54b24c477ab807b705eb2263f45fa3f4ee0c"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p32",
+      "source": "artwork/unit_role/machine_gun_32.png",
+      "sha256": "c762e32e40b2c97522eecb2fd655dc8bbc516f3619c1d18610ffd272a3da84f4"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p48",
+      "source": "artwork/unit_role/machine_gun_48.png",
+      "sha256": "774127b01e004d4478b4239959f385b6d8bbe46314e45118ccd1dcf8b924d4a9"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p64",
+      "source": "artwork/unit_role/machine_gun_64.png",
+      "sha256": "172421df5778af4fd5d70466a89d84cd33f2c116997dcbe9dde3dd0369054216"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p16",
+      "source": "artwork/unit_role/medic_16.png",
+      "sha256": "7476d5cb5dc3d49e330cc601523a80563c288daa94a30f886ba969926acdcc9a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p24",
+      "source": "artwork/unit_role/medic_24.png",
+      "sha256": "77f488e087824c9c29832a64348c71c62af1c6587a94e64f2f469674d38d96a8"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p32",
+      "source": "artwork/unit_role/medic_32.png",
+      "sha256": "35327256de5c304551e1a3e6c53c2660405493f6ff7c845c77b422953a17f400"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p48",
+      "source": "artwork/unit_role/medic_48.png",
+      "sha256": "c3283e9936b8df6d9f6e2b551c1210e7092df745961eb988abb631d9b958b86a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p64",
+      "source": "artwork/unit_role/medic_64.png",
+      "sha256": "a11364265d7d9121335e79ef28fe50c1bd1a0a3cf78efcc5477f97630e361f8d"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p16",
+      "source": "artwork/unit_role/mortar_16.png",
+      "sha256": "3ca580d3f53b4c14f217d339e51796fd5d65d4f541c88349ccbfca645718cff0"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p24",
+      "source": "artwork/unit_role/mortar_24.png",
+      "sha256": "3c55a70eec66e955c199b9920cba7da39e53a95421a52b0c0bf26c6f0bc6573b"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p32",
+      "source": "artwork/unit_role/mortar_32.png",
+      "sha256": "b04fd51a8c92cb1a3fba330ac1fb58abcc4b2150e5c64c81f81f84492388918b"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p48",
+      "source": "artwork/unit_role/mortar_48.png",
+      "sha256": "c39a5e0cb8c8707edfd17768cc828d31569bbcbc4d014a2218ca165a0c0489d4"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p64",
+      "source": "artwork/unit_role/mortar_64.png",
+      "sha256": "1872048e89a410a1efd5afe7f3d83016028ae5223bbb63b608191046074100f6"
     },
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p16",

@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.field_medic.damaged",
+  "type": "mesh",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "source": "../authoring/infantry/field_medic_damaged.glb"
+}

@@ -204,6 +204,7 @@ public sealed partial class StrategicInfrastructureSystem
     private List<AxisAlignedBounds> _observedObstacles = new();
     private List<AxisAlignedBounds> _liveWalls = new();
     private List<AxisAlignedBounds> _observedWalls = new();
+    private List<AxisAlignedBounds> _liveTraps = new(), _observedTraps = new(), _liveWire = new(), _observedWire = new();
     private List<AxisAlignedBounds> _livePosts = new();
     private List<AxisAlignedBounds> _observedPosts = new();
     private bool _initialized;
@@ -420,6 +421,8 @@ public sealed partial class StrategicInfrastructureSystem
     {
         _observedObstacles.Clear();
         _observedWalls.Clear();
+        _observedTraps.Clear();
+        _observedWire.Clear();
         _observedPosts.Clear();
         foreach (EntityId entity in entities.Query<WorldTransform, SpatialPresence>(
                      QueryIterationOrder.StableByEntityIndex))
@@ -428,17 +431,19 @@ public sealed partial class StrategicInfrastructureSystem
             bool isPost = entities.TryGetComponent(entity, out ConveyorPiece conveyor);
             if (isPost && !conveyor.Placement.IsSupport)
                 continue;
-            if (presence.Metadata.Mobility != SpatialMobility.Static)
+            FortificationKind fortification = Fortification.KindOf(entities, entity);
+            if (presence.Metadata.Mobility != SpatialMobility.Static && fortification != FortificationKind.Wire)
             {
                 continue;
             }
 
             WorldTransform transform = entities.GetComponent<WorldTransform>(entity);
-            bool isWall = entities.TryGetComponent(entity, out Fortification fortification) && fortification.Kind == FortificationKind.Wall;
-            (isWall ? _observedWalls : isPost ? _observedPosts : _observedObstacles).Add(presence.CreateEntry(entity, transform).Bounds);
+            (fortification == FortificationKind.Wall ? _observedWalls : fortification == FortificationKind.TankTrap ? _observedTraps :
+                fortification == FortificationKind.Wire ? _observedWire : isPost ? _observedPosts : _observedObstacles).Add(presence.CreateEntry(entity, transform).Bounds);
         }
 
         if (_liveObstacles.SequenceEqual(_observedObstacles) && _liveWalls.SequenceEqual(_observedWalls) &&
+            _liveTraps.SequenceEqual(_observedTraps) && _liveWire.SequenceEqual(_observedWire) &&
             _livePosts.SequenceEqual(_observedPosts))
         {
             return false;
@@ -446,6 +451,8 @@ public sealed partial class StrategicInfrastructureSystem
 
         (_liveObstacles, _observedObstacles) = (_observedObstacles, _liveObstacles);
         (_liveWalls, _observedWalls) = (_observedWalls, _liveWalls);
+        (_liveTraps, _observedTraps) = (_observedTraps, _liveTraps);
+        (_liveWire, _observedWire) = (_observedWire, _liveWire);
         (_livePosts, _observedPosts) = (_observedPosts, _livePosts);
         return true;
     }
@@ -538,7 +545,9 @@ public sealed partial class StrategicInfrastructureSystem
                 _sectorSettings,
                 version,
                 _liveWalls,
-                _livePosts);
+                _livePosts,
+                _liveTraps,
+                _liveWire);
         _navigation.UpdateWorld(world);
     }
 
