@@ -135,8 +135,13 @@ public sealed record MaterialSourceDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool TeamColor { get; init; }
 
+    /// <summary>What each cell of the textures is made of, see <see cref="ForgeLine.Assets.FineSurfaces"/>.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? FineSurfaces { get; init; }
+
     public IReadOnlyList<string> ReferencedTextureIds =>
         new[] { BaseColorTexture, NormalTexture, OrmTexture, EmissiveTexture }
+            .Concat(FineSurfaces is null ? [] : ForgeLine.Assets.FineSurfaces.TexturesOf(ForgeLine.Assets.FineSurfaces.Parse(FineSurfaces)).Select(static id => id.Value))
             .Where(static value => !string.IsNullOrWhiteSpace(value))
             .Select(static value => value!)
             .ToArray();

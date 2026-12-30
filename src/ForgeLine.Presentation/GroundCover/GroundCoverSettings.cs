@@ -1,6 +1,6 @@
 namespace ForgeLine.Presentation;
 
-public enum GroundCoverDensity { Off, Low, Medium, High }
+public enum GroundCoverDensity { Off, Low, Medium, High, Ultra }
 
 public enum GroundCoverKind : byte { MeadowGrass, DryGrass, Wheat, Stubble, LowCrop, Reeds }
 
@@ -21,18 +21,21 @@ public readonly record struct GroundCoverSettings(GroundCoverDensity Density)
 
     internal float BladesPerSquareMeter => Density switch
     {
-        GroundCoverDensity.Off => 0, GroundCoverDensity.Low => 18, GroundCoverDensity.Medium => 36, _ => 54
+        GroundCoverDensity.Off => 0, GroundCoverDensity.Low => 18, GroundCoverDensity.Medium => 36, GroundCoverDensity.High => 54, _ => 72
     };
+
+    /// <summary>The cover ends at half the distance, to relieve the graphics card.</summary>
+    public bool Shortened { get; init; }
 
     internal float RangeMeters => Density switch
     {
-        GroundCoverDensity.Off => 0, GroundCoverDensity.Low => 220, GroundCoverDensity.Medium => 320, _ => 400
-    };
+        GroundCoverDensity.Off => 0, GroundCoverDensity.Low => 220, GroundCoverDensity.Medium => 320, GroundCoverDensity.High => 400, _ => 520
+    } * (Shortened ? .5f : 1);
 
     /// <summary>Limits the instance memory. The nearest patches stay when a picture needs more.</summary>
     internal int MaximumPatches => Density switch
     {
-        GroundCoverDensity.Off => 0, GroundCoverDensity.Low => 10_000, GroundCoverDensity.Medium => 18_000, _ => 28_000
+        GroundCoverDensity.Off => 0, GroundCoverDensity.Low => 10_000, GroundCoverDensity.Medium => 18_000, GroundCoverDensity.High => 28_000, _ => 44_000
     };
 
     internal float BladesPerPatch => BladesPerSquareMeter * GroundCoverPatch.SizeMeters * GroundCoverPatch.SizeMeters;

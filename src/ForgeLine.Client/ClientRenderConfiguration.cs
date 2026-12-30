@@ -27,7 +27,7 @@ internal readonly record struct ClientRenderConfiguration(
         ArgumentNullException.ThrowIfNull(graphics);
         if (graphics.IsRecording) throw new InvalidOperationException("Render composition cannot change while recording a frame.");
         var output = new GraphicsSceneOutputSettings(Profile.LinearScene, Lighting.Exposure,
-            Lighting.ToneMapping == SceneToneMappingMode.AcesFitted, Profile.ResolutionScale);
+            Lighting.ToneMapping == SceneToneMappingMode.AcesFitted, Profile.ResolutionScale, Profile.VariableScale);
         output.Validate(); Atmosphere.Validate(); Profile.PostProcessing.Validate(); Profile.Shadows.Validate();
         var previous = new DeviceSettings(graphics.SceneOutput, graphics.PostProcessing,
             graphics.Atmosphere, graphics.DirectionalShadows, graphics.ParticleDepthEnabled, graphics.LocalLights, graphics.AmbientOcclusion, graphics.SceneReflections);
