@@ -29,6 +29,8 @@ public sealed record GraphicsMaterialDescription(
     public float EmissiveStrength { get; init; }
     /// <summary>The alpha of the base color tells the own color from the color of the team, and the surface is opaque.</summary>
     public bool TeamColor { get; init; }
+    /// <summary>Names the fine texture of each cell of the surface, or null. FineSurface.hlsli tells how.</summary>
+    public IGraphicsTexture? FineSurfaces { get; init; }
 
     internal void Validate()
     {
@@ -46,7 +48,7 @@ public sealed record GraphicsMaterialDescription(
 internal readonly record struct GraphicsMaterialEntry(
     uint BaseColor, uint Normal, uint Orm, uint Emissive,
     Vector2 UvScale, float Roughness, float Metallic,
-    float EmissiveStrength, Vector2 UvOffset, float TeamColor = 0)
+    float EmissiveStrength, Vector2 UvOffset, uint Look = 0)
 {
     internal const int SizeInBytes = 48;
 }

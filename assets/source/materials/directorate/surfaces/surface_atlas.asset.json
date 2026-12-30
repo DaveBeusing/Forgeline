@@ -5,8 +5,8 @@
   "textureUsage": "baseColor",
   "textureColorSpace": "srgb",
   "textureGenerateMipmaps": true,
-  "textureMaxDimension": 2048,
+  "textureMaxDimension": 4096,
   "textureFormat": "bc7Unorm",
-  "textureMaxMipLevels": 5,
+  "textureMaxMipLevels": 6,
   "textureCompressionQuality": "balanced"
 }

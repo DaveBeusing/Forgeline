@@ -67,26 +67,31 @@ internal sealed partial class D3D12GraphicsDevice
         EnterFramePass(GameFramePass.OcclusionSearch);
         _ = DeclaredTarget(GameFrameTarget.OcclusionSearch);
         _commandList.ClearRenderTargetView(OcclusionRtv(0), OcclusionClear);
-        Span<float> constants = stackalloc float[AmbientOcclusionShaders.ConstantCount];
+        Span<float> constants = stackalloc float[AmbientOcclusionShaders.SmoothingConstantCount];
         if (_ambientOcclusionView is { } view)
         {
             constants[0] = view.Focal.X; constants[1] = view.Focal.Y; constants[2] = view.DepthRange.X; constants[3] = view.DepthRange.Y;
             constants[4] = view.Radius; constants[5] = view.Radius * view.Focal.Y * WorldHeight / 2;
             constants[6] = WorldWidth; constants[7] = WorldHeight;
+            constants[8] = view.ToLight.X; constants[9] = view.ToLight.Y; constants[10] = view.ToLight.Z;
             RecordCaptureInput(MemoryMarshal.AsBytes(constants));
-            DrawFullscreen(_occlusionSearch!, OcclusionRtv(0), HalfOf(WorldWidth), HalfOf(WorldHeight), constants, _atmosphereDepthDescriptor);
+            DrawFullscreen(_occlusionSearch!, OcclusionRtv(0), HalfOf(WorldWidth), HalfOf(WorldHeight), constants[..AmbientOcclusionShaders.ConstantCount], DepthDescriptor);
             _recordedOcclusion = true;
         }
         EnterFramePass(GameFramePass.OcclusionSmoothing);
         _ = DeclaredTarget(GameFrameTarget.Occlusion);
         _commandList.ClearRenderTargetView(OcclusionRtv(1), OcclusionClear);
         if (_recordedOcclusion)
-            DrawFullscreen(_occlusionSmoothing!, OcclusionRtv(1), WorldWidth, WorldHeight, constants, _atmosphereDepthDescriptor, _occlusionSearchDescriptor);
+            DrawFullscreen(_occlusionSmoothing!, OcclusionRtv(1), WorldWidth, WorldHeight,
+                _ambientOcclusion.ContactShadows ? constants : constants[..AmbientOcclusionShaders.ConstantCount], DepthDescriptor, _occlusionSearchDescriptor);
     }
 
-    private void DrawFullscreen(D3D12GraphicsPipeline pipeline, CpuDescriptorHandle target, int width, int height, ReadOnlySpan<float> constants, params ReadOnlySpan<int> textures)
+    private void DrawFullscreen(D3D12GraphicsPipeline pipeline, CpuDescriptorHandle target, int width, int height, ReadOnlySpan<float> constants, params ReadOnlySpan<int> textures) =>
+        DrawFullscreen(pipeline, target, null, width, height, constants, textures);
+
+    private void DrawFullscreen(D3D12GraphicsPipeline pipeline, CpuDescriptorHandle target, CpuDescriptorHandle? depth, int width, int height, ReadOnlySpan<float> constants, params ReadOnlySpan<int> textures)
     {
-        _commandList.OMSetRenderTargets(target);
+        _commandList.OMSetRenderTargets(target, depth);
         _commandList.RSSetViewport(0, 0, width, height);
         _commandList.RSSetScissorRect(Vortice.Mathematics.RectI.FromLTRB(0, 0, width, height));
         UseResource(pipeline.Lifetime);
@@ -114,16 +119,21 @@ internal sealed partial class D3D12GraphicsDevice
         _device.CreateRenderTargetView(_occlusionSearchTarget!, null, OcclusionRtv(0));
         _device.CreateRenderTargetView(_occlusionTarget!, null, OcclusionRtv(1));
         _occlusionSearchDescriptor = CreateTargetView(_occlusionSearchTarget!, Format.R16G16_Float);
-        _occlusionDescriptor = CreateTargetView(_occlusionTarget!, Format.R8_UNorm);
+        _occlusionDescriptor = _ambientOcclusion.ContactShadows ? CreateTargetView(_occlusionTarget!, Format.R8G8_UNorm)
+            // Without contact shadows the second channel reads as one: all of the sunlight arrives.
+            : CreateTargetView(_occlusionTarget!, Format.R8_UNorm, OnlyFirstChannel);
     }
 
-    private int CreateTargetView(ID3D12Resource target, Format format)
+    private static uint OnlyFirstChannel => ShaderComponentMapping.Encode(ShaderComponentMappingSource.FromMemoryComponent0,
+        ShaderComponentMappingSource.ForceValue1, ShaderComponentMappingSource.ForceValue1, ShaderComponentMappingSource.ForceValue1);
+
+    private int CreateTargetView(ID3D12Resource target, Format format, uint? mapping = null)
     {
         int descriptor = _shaderResourceDescriptors.Allocate();
         _device.CreateShaderResourceView(target, new ShaderResourceViewDescription
         {
             Format = format, ViewDimension = Vortice.Direct3D12.ShaderResourceViewDimension.Texture2D,
-            Shader4ComponentMapping = ShaderComponentMapping.Default,
+            Shader4ComponentMapping = mapping ?? ShaderComponentMapping.Default,
             Texture2D = new Texture2DShaderResourceView { MipLevels = 1 }
         }, new CpuDescriptorHandle(_shaderResourceHeap.GetCPUDescriptorHandleForHeapStart(), descriptor, _shaderResourceDescriptorSize));
         _workDescriptors++;

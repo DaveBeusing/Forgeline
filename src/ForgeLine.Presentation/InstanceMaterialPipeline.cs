@@ -6,7 +6,7 @@ namespace ForgeLine.Presentation;
 internal static class InstanceMaterialPipeline
 {
     private const int MatrixRootConstantCount = 16;
-    private const int RootConstantCount = MatrixRootConstantCount + SceneLightingSettings.ShaderConstantCount + 5;
+    private const int RootConstantCount = MatrixRootConstantCount + SceneLightingSettings.ShaderConstantCount + 6;
 
     internal static IGraphicsPipeline CreatePipeline(
         IGraphicsPipelineFactory graphics, WorldEnvironmentSettings environment)
@@ -88,10 +88,11 @@ internal static class InstanceMaterialPipeline
     internal static IGraphicsPipeline CreateTexturedPipeline(
         IGraphicsPipelineFactory graphics, WorldEnvironmentSettings environment, bool posed = false)
     {
+        string fine = environment is { FineSurfaces: true, DrawsDecals: false, DrawsFoliage: false } ? "#define FINE_SURFACES 1\n" : "";
         GraphicsShaderBytecode vertexShader = PresentationShaders.Vertex("InstanceMaterial.vs.hlsl", "InstanceMaterialVertex.hlsl",
-            posed ? SimpleInstanceRenderer.PosedDefine : "");
+            fine + (posed ? SimpleInstanceRenderer.PosedDefine : ""));
         GraphicsShaderBytecode pixelShader = PresentationShaders.Pixel("InstanceMaterial.ps.hlsl", "InstanceMaterialPixel.hlsl",
-            environment.ShaderConstants() + PresentationShaders.SceneDefines(graphics));
+            fine + environment.ShaderConstants() + PresentationShaders.SceneDefines(graphics));
 
         return graphics.CreateGraphicsPipeline(
             new GraphicsPipelineDescription(

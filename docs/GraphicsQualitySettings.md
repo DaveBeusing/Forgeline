@@ -6,14 +6,29 @@ The client defaults to Medium. Settings offers Low, Medium, High and Ultra, with
 
 | Preset | Shadow views | Ambient occlusion | Ground cover | Particles / fill areas | Atmosphere | Surface detail / vegetation motion | Object LOD diameter | Texture detail | Spatial AA |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Low | 1 × 1024 | Disabled | Low | 16384 / 0.5 | Disabled | Disabled | 0.8 | Quarter | Disabled |
+| Low | 1 × 1024 | Disabled | Low | 16384 / 0.5 | Disabled | Disabled | 0.8 | Quarter | Temporal |
 | Medium | 3 × 2048 | Low | Medium | 65536 / 1 | Height | Enabled | 1 | Full | Low, 20% |
 | High | 4 × 2048 | High | High | 131072 / 2 | Height | Enabled | 1.1 | Full | High, 30% |
-| Ultra | 4 × 2048 | High | High | 262144 / 2 | Height | Enabled | 1.25 | Full | High, 30% |
+| Ultra | 4 × 3072 | Ultra | Ultra | 262144 / 2 | Height | Enabled | 1.25 | Full | Temporal |
 
 From High on, water and puddles also [mirror what the picture shows around them](adr/LightAndReflectionsOfTheSky.md). This has no switch of its own.
 
-All presets default to 100% world resolution. Ultra retains more object detail; it shares the bounded High shadow/AA/occlusion resources and allows twice as many particles. It does not enable additional effects. Vegetation motion controls wind animation, not vegetation visibility or gameplay coverage.
+**Surface detail** also controls the [fine surfaces, dust and damage](adr/FineSurfaces.md) of units and buildings near the camera. With ambient occlusion from High on come short shadows below wheels, hatches and grass, which the shadow maps are too coarse for.
+
+Low draws the world with 60% of the resolution and puts several pictures together to one of full size. All other presets default to 100%. Ultra has sharper shadows, finer ambient occlusion, more grass up to 520 m and twice as many particles as High.
+
+No preset may cost more than this. The time counts for a large battle in 1920 × 1080, relative to Medium. The memory is what depends on the settings, without models and streamed textures.
+
+| Preset | Graphics time, at most | Measured in software | Graphics memory, at most | Calculated |
+| --- | --- | --- | --- | --- |
+| Low | 40% | 34% | 100 MB | 79 MB |
+| Medium | 100% | 100% | 240 MB | 182 MB |
+| High | 130% | 105% | 280 MB | 231 MB |
+| Ultra | 190% | 132% | 430 MB | 359 MB |
+
+The times come from a software renderer, one preset after the other. Measurements on real graphics cards are still open. The same battle [in all four presets](evidence/quality-levels/battle.jpg) and [from near](evidence/quality-levels/near.jpg): Low and Medium above, High and Ultra below. The reasons are in [the decision record](adr/QualityLevels.md).
+
+Vegetation motion controls wind animation, not vegetation visibility or gameplay coverage.
 
 <details>
 <summary>On this page</summary>
@@ -28,13 +43,13 @@ All presets default to 100% world resolution. Ultra retains more object detail; 
 
 ## Independent controls and persistence
 
-`RenderQualitySettings` owns nullable overrides for `resolutionScale` (finite 0.5–1), `antialiasing` (Disabled/Low/High/Temporal), `shadows` (Disabled/Low/Medium/High), `ambientOcclusion` (Disabled/Low/High), `textures` (Full/Half/Quarter), `objectDetail` (Low/Medium/High/Ultra), `surfaceDetail`, `vegetationMotion`, `unitBrightening` (on in every preset), `soldierMotion` (off in Low), `glow` and `sharpness` (both 0–1, 0.5 from Medium on and 0 in Low), `movingClouds` (off in Low), `airLight` (Off/Normal/High: Off in Low, Normal in Medium, High above), `groundCover` (Off/Low/Medium/High), `atmosphere` (Disabled/Distance/Height) and `particles` (Disabled/Low/Medium/High/Ultra). The frontend offers resolution steps 50/75/100%; fixture requests can use the full validated range. Low and High are the bounded spatial filter. Temporal blends several pictures, see [Temporal antialiasing](adr/TemporalAntialiasing.md); no preset selects it. Cosmetic decals are implemented through the instance path and have no independent settings row. Deferred rendering techniques likewise have no settings row. The [renderer feature inventory](RendererFeatureInventory.md) maps production consumers, optional paths, tests and native qualification limits.
+`RenderQualitySettings` owns nullable overrides for `resolutionScale` (finite 0.5–1), `antialiasing` (Disabled/Low/High/Temporal), `shadows` (Disabled/Low/Medium/High/Ultra), `ambientOcclusion` (Disabled/Low/High/Ultra), `textures` (Full/Half/Quarter), `objectDetail` (Low/Medium/High/Ultra), `surfaceDetail`, `vegetationMotion`, `unitBrightening` (on in every preset), `soldierMotion` (off in Low), `glow` and `sharpness` (both 0–1, 0.5 from Medium on; in Low there is no glow), `movingClouds` (off in Low), `airLight` (Off/Normal/High: Off in Low, Normal in Medium, High above), `groundCover` (Off/Low/Medium/High/Ultra), `overloadRelief` (on in every preset), `atmosphere` (Disabled/Distance/Height) and `particles` (Disabled/Low/Medium/High/Ultra). The frontend offers resolution steps 50/60/67/75/100%; fixture requests can use the full validated range. Low and High are the bounded spatial filter. Temporal blends several pictures, see [Temporal antialiasing](adr/TemporalAntialiasing.md). Low and Ultra select it, and a world resolution below 100% uses it unless another mode is chosen. `heldFrameRate` (0 or 24–500, off by default) and `smallestResolutionScale` (0.5–1) are described under [Hold a frame rate](#hold-a-frame-rate). Cosmetic decals are implemented through the instance path and have no independent settings row. Deferred rendering techniques likewise have no settings row. The [renderer feature inventory](RendererFeatureInventory.md) maps production consumers, optional paths, tests and native qualification limits.
 
 Texture detail sets the maximum supplied mip detail, dropping at most one or two top levels. Small textures retain a usable mip; compressed top levels must preserve legal BC7 block dimensions. During a match, [asset streaming](adr/DetailAsNeeded.md) selects resident texture and mesh detail within its quality-dependent budget. The texture setting and streaming budget are separate controls. Captures load full detail subject to the selected texture setting.
 
-Schema 3 stores preferences in `%LOCALAPPDATA%\FORGELINE\settings.json`, outside the installation. `--settings-root` supplies an isolated qualification directory. Schema 1/2 migrations preserve display, camera, bindings, grading and non-default effect choices. Legacy Low retains its previous full textures and vegetation motion through explicit overrides until the preset is selected again. A malformed graphics group is quarantined and reset independently of valid display/input preferences. Other recovery follows the existing settings store contract.
+Schema 5 stores preferences in `%LOCALAPPDATA%\FORGELINE\settings.json`, outside the installation. `--settings-root` supplies an isolated qualification directory. Schema 1/2 migrations preserve display, camera, bindings, grading and non-default effect choices. Legacy Low retains its previous full textures and vegetation motion through explicit overrides until the preset is selected again. Files up to schema 4 are converted once: Low keeps its full resolution without antialiasing, and Ultra keeps the shadows, occlusion, ground cover and antialiasing of High, until a preset is selected again. A malformed graphics group is quarantined and reset independently of valid display/input preferences. Other recovery follows the existing settings store contract.
 
-Labels and descriptions live in `ForgeLine.UI/GraphicsSettingsText.resx`; the neutral resource is English and can be localized without changing the input model. The details view scrolls its supported rows, reuses bounded vertex buffers and explains when settings apply. [Native settings capture](qualification/graphics-settings.png) records the 1280×720 software-rendered UI, not an accepted art golden.
+Labels and descriptions live in `ForgeLine.UI/GraphicsSettingsText.resx`; the neutral resource is English and can be localized without changing the input model. The details view scrolls its supported rows, reuses bounded vertex buffers and shows below the list what the selected setting does to the speed and how much graphics memory its choice takes, see [an example](evidence/quality-levels/settings.png). [Native settings capture](qualification/graphics-settings.png) records the 1280×720 software-rendered UI, not an accepted art golden.
 
 ### Vertical sync, frame limit and low delay
 
@@ -48,19 +63,57 @@ These settings are stored under `framePresentation` in the settings file and app
 
 For a display with a variable refresh rate, switch vertical sync off and choose a limit just below its refresh rate: 141 for 144 Hz, 162 for 165 Hz, 237 for 240 Hz. Menus never use more than 60 frames per second and an inactive window never more than 30.
 
+### HDR output
+
+These settings are stored under `framePresentation` as `hdrOutput`, `hdrPeak` and `hdrInterface`, and apply at once.
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| HDR output | on, off | off |
+| HDR peak brightness | from the display, 300 to 4,000 nits | from the display |
+| HDR white level | 80 to 400 nits | 203 nits |
+
+Fire, sun and tracers become brighter than white. HDR has to be on in the Windows display settings for the monitor with the game; otherwise the setting shows **Not available** and the reason. While the peak brightness is selected, a picture appears at the top of the settings. Raise the value until the inner square just disappears in the bright one. The white level only changes the interface. The reasons are in [the decision record](adr/WideBrightnessOutput.md).
+
+### Hold a frame rate
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| Hold frame rate | off, 30, 60, 90, 120, 144 | off |
+| Smallest world resolution | 50, 60, 67, 75, 85% | 50% |
+
+When the graphics card needs too long for a picture, the world gets smaller and several pictures together still make one of full size. It grows again when there is time left. **World resolution** is the upper limit. The interface, markers and particles always have full size. The setting turns on temporal antialiasing. It does not help when the processor is the limit. The reasons are in [the decision record](adr/SharpPictureFromSmallerFrames.md).
+
+### Relief in long overload
+
+When the graphics card stays too slow for four seconds, the picture loses one part after the other, always in this order:
+
+1. light beams and fog in valleys
+2. mirror images in water and puddles
+3. ambient occlusion and contact shadows
+4. grass and crops beyond half their distance
+5. shadows of plants away from the camera
+
+Too slow means fewer than 30 pictures per second, or fewer than the held frame rate after the world has reached its smallest resolution. A part comes back after 20 calm seconds, and later if it was too much before. Units, markers, smoke and warnings are never reduced. The setting for overload relief switches this off.
+
+### Recommended settings
+
+In the first start the menu measures in its first pictures how fast the graphics card calculates. Together with its memory, the size of the window and the refresh rate of the display this gives a preset, a world resolution and a frame limit. They become the settings as long as the player has not saved any. Later starts keep the measurement and measure again only for another graphics card. The row with the recommendation shows the result and takes it over at any time. Without a measurement, for example in software, the defaults stay.
+
 ## Applying and reverting
 
 | Change | Application |
 | --- | --- |
 | UI scale | Frontend preview; Pause Settings applies to the current match on Apply |
 | Window size / windowed or borderless | Immediate unsaved trial, then explicit Keep |
-| Graphics features / preset | Next session or match, after retiring the previous renderer resources |
+| Vertical sync, frame limit, low delay, HDR output | Immediate on Apply, including during a paused match; HDR brightness is already visible while it is chosen |
+| Graphics features / preset | Immediate on Apply, including during a paused match. The picture stands still for a moment while the renderer is built again |
 | Camera pan speed / edge scroll / zoom to cursor / smooth camera, guide, UI feedback | Immediate on Apply, including during a paused match |
 | Key bindings | Saved for the next match |
 
-Pause → Settings keeps the current match paused while editing. Back returns to Pause; Resume continues the same match. Graphics and binding rows explicitly apply next match.
+Pause → Settings keeps the current match paused while editing. Back returns to Pause; Resume continues the same match. Only key bindings wait for the next match.
 
-No exposed graphics option requires an executable restart. There is no quality mutation of an active match. Apply validates a complete candidate before writing it. Display trials last 15 seconds; Keep is available only after the requested surface has successfully presented and the window is not minimized. During a trial, other settings edits are frozen. Escape, cancellation, expiry and disposal restore the previous live dimensions/mode. A failed restore attempts a safe windowed configuration. Failed trials never save the candidate. Borderless uses the current monitor; windowed choices are 1280×720, 1600×900, 1920×1080, 2560×1440 and 3840×2160.
+No exposed graphics option requires an executable restart. If the new graphics settings cannot be built during a match, it goes on with the previous ones. Apply validates a complete candidate before writing it. Display trials last 15 seconds; Keep is available only after the requested surface has successfully presented and the window is not minimized. During a trial, other settings edits are frozen. Escape, cancellation, expiry and disposal restore the previous live dimensions/mode. A failed restore attempts a safe windowed configuration. Failed trials never save the candidate. Borderless uses the current monitor; windowed choices are 1280×720, 1600×900, 1920×1080, 2560×1440 and 3840×2160.
 
 Win32 display changes run on the window owner. The frontend render owner queues surface updates and applies the existing fence-synchronized resize. A successful Present publishes dimensions for confirmation. Low-level scene-output reconfiguration rejects changes while recording, retires outstanding work, rebuilds dependent targets and restores the previous configuration on failure. A failed restoration becomes a controlled session fault.
 
@@ -76,7 +129,7 @@ Adapter selection requires D3D12 feature level 12_0 and resource binding tier 2,
 
 Software-cap diagnostics also report the reason when Low was already requested: explicit Full/High overrides may still be capped even though the profile name does not change.
 
-Construction checks available local budget, when available, against scaled scene/depth, optional native overlay depth, shadow textures and constants, particles and a conservative 64 MiB Full texture allowance (16 MiB Half, 4 MiB Quarter). Pressure degrades Ultra → High → Medium → Low; explicit overrides cannot bypass degraded caps. Unsupported composition or insufficient Low budget selects direct native output with neutral grading and optional AA/shadows/fog/particles disabled. The allowance is a policy estimate, not a guarantee of physical VRAM residency. Runtime allocations and device removal still use controlled fault handling. Quality is stable during a session; there is no continuous adaptive budget polling.
+Construction checks available local budget, when available, against scaled scene/depth, optional native overlay depth, shadow textures and constants, particles and a conservative 64 MiB Full texture allowance (16 MiB Half, 4 MiB Quarter). Pressure degrades Ultra → High → Medium → Low; explicit overrides cannot bypass degraded caps. Unsupported composition or insufficient Low budget selects direct native output with neutral grading and optional AA/shadows/fog/particles disabled. The allowance is a policy estimate, not a guarantee of physical VRAM residency. Runtime allocations and device removal still use controlled fault handling. There is no continuous adaptive budget polling.
 
 At reduced world resolution, world color and depth use ceil(output × scale), while HUD, selection and command indicators retain native output dimensions. The existing composition draw reconstructs four display-linear samples with depth-guided weights and transfers nearest world depth to a native overlay depth target. Spatial AA can require up to 20 scene loads, versus five at native resolution. Thus reduced resolution saves target memory but is not guaranteed to improve frame time. See the [decision and ownership contract](adr/ValidatedGraphicsQualityAndDisplayPreview.md).
 
@@ -84,7 +137,7 @@ At reduced world resolution, world color and depth use ceil(output × scale), wh
 
 Build the exact clean source and qualify canonical assets before capturing. Run hardware workloads sequentially; do not overlap builds or GPU tests. Existing development environment overrides remain available, including `FORGELINE_RENDER_QUALITY`. Prefer typed fixture settings for reproducible per-feature comparisons; manifests record requested settings, effective profile, fallback and actual resource dimensions.
 
-Development overrides use `FORGELINE_RENDER_SCALE` (invariant decimal 0.5–1), `FORGELINE_ANTIALIASING`, `FORGELINE_SHADOW_QUALITY`, `FORGELINE_AMBIENT_OCCLUSION`, `FORGELINE_TEXTURE_QUALITY`, `FORGELINE_OBJECT_DETAIL`, `FORGELINE_ATMOSPHERE_QUALITY`, `FORGELINE_PARTICLE_QUALITY`, `FORGELINE_LOCAL_LIGHTS`, `FORGELINE_SURFACE_DETAIL`, `FORGELINE_VEGETATION_MOTION`, `FORGELINE_GROUND_COVER`, `FORGELINE_SOLDIER_MOTION`, `FORGELINE_FALLEN_SOLDIERS`, `FORGELINE_MOVING_CLOUDS`, `FORGELINE_GLOW`, `FORGELINE_SHARPNESS` (both decimal 0–1) and `FORGELINE_UNIT_BRIGHTENING`. Enum values match the typed controls above; boolean values are `true`/`false`. Invalid values fail validation before renderer construction, and environment choices do not overwrite saved preferences.
+Development overrides use `FORGELINE_RENDER_SCALE` (invariant decimal 0.5–1), `FORGELINE_ANTIALIASING`, `FORGELINE_SHADOW_QUALITY`, `FORGELINE_AMBIENT_OCCLUSION`, `FORGELINE_TEXTURE_QUALITY`, `FORGELINE_OBJECT_DETAIL`, `FORGELINE_ATMOSPHERE_QUALITY`, `FORGELINE_PARTICLE_QUALITY`, `FORGELINE_LOCAL_LIGHTS`, `FORGELINE_SURFACE_DETAIL`, `FORGELINE_VEGETATION_MOTION`, `FORGELINE_GROUND_COVER`, `FORGELINE_SOLDIER_MOTION`, `FORGELINE_FALLEN_SOLDIERS`, `FORGELINE_MOVING_CLOUDS`, `FORGELINE_OVERLOAD_RELIEF`, `FORGELINE_HELD_FRAME_RATE` (whole number), `FORGELINE_SMALLEST_RENDER_SCALE` (decimal 0.5–1), `FORGELINE_GLOW`, `FORGELINE_SHARPNESS` (both decimal 0–1) and `FORGELINE_UNIT_BRIGHTENING`. Enum values match the typed controls above; boolean values are `true`/`false`. Invalid values fail validation before renderer construction, and environment choices do not overwrite saved preferences.
 
 ```powershell
 dotnet build ForgeLine.sln --configuration Release
@@ -120,4 +173,4 @@ Release builds, architecture/version checks, policy, migration, native scaling/d
 
 Additive schema 3 fields environment, vegetation and terrainResidency preserve neutral defaults and survive preset changes. Invalid values use existing graphics quarantine. Weather controls are development/configuration inputs with the normal next-session lifecycle; no new UI rows are introduced. See [World environment rendering](WorldEnvironmentRendering.md) for bounds and fallback.
 
-Depth-guided spatial reconstruction uses existing scene/depth, retains native overlays and adds no history target. Temporal upscaling remains an evaluated deferral. Large worlds use [indirect draws](adr/ObjectsChosenByTheGraphicsCard.md). See [scalable rendering](ScalableRendering.md) for evidence and limitations.
+A smaller world is enlarged [over several pictures](adr/SharpPictureFromSmallerFrames.md). With a spatial antialiasing mode, the depth-guided reconstruction of a single picture remains; it uses existing scene/depth, retains native overlays and adds no history target. Large worlds use [indirect draws](adr/ObjectsChosenByTheGraphicsCard.md). See [scalable rendering](ScalableRendering.md) for evidence and limitations.
