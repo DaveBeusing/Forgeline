@@ -9,7 +9,7 @@ namespace ForgeLine.Presentation;
 
 public enum SelectedUnitOrderKind : byte
 {
-    Idle, Move, Attack, AttackMove, Retreat, Hold, Cargo, Resupply, Patrol, SuppressArea, Protect
+    Idle, Move, Attack, AttackMove, Retreat, Hold, Cargo, Resupply, Patrol, SuppressArea, Protect, Hunt
 }
 
 public readonly record struct SelectedUnitOrderView(
@@ -270,6 +270,11 @@ internal static class SelectedUnitOrderSnapshotFactory
                     return View(SelectedUnitOrderKind.Idle, "STOPPED");
             }
         }
+
+        if (entities.TryGetComponent(id, out HuntOrder hunt)) return View(SelectedUnitOrderKind.Hunt, "HUNT — " + (hunt.Status switch
+        {
+            HuntStatus.Driving => "ON ITS WAY", HuntStatus.Chasing => "TARGET FOUND", HuntStatus.Evading => "BREAKING OFF", HuntStatus.Returning => "RETURNING", _ => "WATCHING"
+        }), hunt.Area, true);
 
         if (entities.TryGetComponent(id, out ProtectOrder protect))
         {

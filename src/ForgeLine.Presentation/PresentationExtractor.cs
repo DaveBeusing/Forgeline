@@ -1574,8 +1574,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             _vfxPool.TrySpawn(casing.Kind, new(muzzlePosition, sourceTransform.Rotation, casing.BaseScale), combatEvent.Tick, sourceVelocity: speed);
         }
 
-        if (combatEvent.Weapon ==
-                DirectorateContent.WeaponIds.MainBattleCannon ||
+        if (VfxPresentationCatalog.IsCannon(combatEvent.Weapon) ||
             combatEvent.Weapon ==
                 DirectorateContent.WeaponIds.MobileArtillery ||
             VfxPresentationCatalog.IsMissile(combatEvent.Weapon) || combatEvent.Weapon == DirectorateContent.WeaponIds.Mortar)
@@ -2320,7 +2319,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private void QueueImpactDecal(in CombatEvent impact, in CombatPresentationFacts observed)
     {
         if (!observed.PositionVisible) return;
-        if (impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery || impact.Weapon == DirectorateContent.WeaponIds.MainBattleCannon || VfxPresentationCatalog.IsMissile(impact.Weapon) || impact.Weapon == DirectorateContent.WeaponIds.Mortar ||
+        if (impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery || VfxPresentationCatalog.IsCannon(impact.Weapon) || VfxPresentationCatalog.IsMissile(impact.Weapon) || impact.Weapon == DirectorateContent.WeaponIds.Mortar ||
             VfxPresentationCatalog.IsThrown(impact.Weapon))
         {
             // A shell that bursts on a roof leaves nothing on the ground.

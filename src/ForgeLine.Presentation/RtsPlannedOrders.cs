@@ -15,8 +15,8 @@ public sealed class RtsPlannedOrders
     public const int Capacity = 256;
     private const float RejectedSeconds = 4;
     private static readonly BuildingDefinitionCatalog Buildings = InitialBuildingDefinitions.CreateCatalog();
-    private static readonly Vector4 PendingColor = new(1, .72f, .18f, 1);
-    private static readonly Vector4 RejectedColor = new(1, .18f, .12f, 1);
+    private static readonly Vector4 PendingColor = RtsSelectionVisualStyle.Queued;
+    private static readonly Vector4 RejectedColor = RtsSelectionVisualStyle.Blocked;
 
     private readonly List<Entry> _entries = [];
     // A result can be drained before its submission receipt.

@@ -303,7 +303,7 @@ internal static class VisualReferenceCapture
                         while (frontend.BackgroundDiagnostics.State == "Loading" && deadline.Elapsed < TimeSpan.FromSeconds(15));
                         if (frontend.BackgroundDiagnostics.State != "Ready") throw new InvalidDataException("Requested cinematic background is unavailable.");
                     }
-                    using var selection = new DebugDrawRenderer(graphics, depthEnabled: false, lineWidthPixels: 3);
+                    using var selection = new DebugDrawRenderer(graphics, depthEnabled: false, lineWidthPixels: 3, edgePixels: RtsSelectionVisualStyle.EdgePixels);
                     using var borderRenderer = new DebugDrawRenderer(graphics, depthEnabled: true, lineWidthPixels: 2);
                     try
                     {

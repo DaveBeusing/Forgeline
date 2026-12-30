@@ -88,6 +88,25 @@ public sealed class DebugDrawRendererTests : IDisposable
     }
 
     [Fact]
+    public void DarkEdgesOfAllLinesLieBelowEveryLine()
+    {
+        using var renderer = new DebugDrawRenderer(_graphics, false, 3.0f, maximumLines: 8, edgePixels: 1.5f);
+        var draw = new DebugDraw { Enabled = true };
+        draw.Line(new(-4, 0, 0), new(4, 0, 0), Vector4.One);
+        draw.Line(new(2, 0, 2), new(2, 0, 2), Vector4.One); // without a length nothing is drawn
+        draw.Line(new(0, 0, -4), new(0, 0, 4), Vector4.One);
+        renderer.Render(new FakeGraphicsCommandContext(), new RtsCamera(), draw);
+        Assert.Equal(2, renderer.LastDiagnostics.RenderedLines);
+        ReadOnlySpan<float> values = MemoryMarshal.Cast<byte, float>(_graphics.LastBuffer!.Data);
+        Assert.Equal(2 * 12 * 10, values.Length);
+        for (int vertex = 0; vertex < 24; vertex++)
+            Assert.Equal(vertex < 12 ? RtsSelectionVisualStyle.Edge.X : 1, values[vertex * 10 + 4]);
+        Vector2 first = new(values[0] / values[3] * 800, values[1] / values[3] * 450);
+        Vector2 second = new(values[10] / values[13] * 800, values[11] / values[13] * 450);
+        Assert.InRange(Vector2.Distance(first, second), 5.99f, 6.01f);
+    }
+
+    [Fact]
     public void DisabledDrawSkipsSubmission()
     {
         using var renderer =

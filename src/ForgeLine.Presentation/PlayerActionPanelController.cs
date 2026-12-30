@@ -955,6 +955,7 @@ public sealed partial class PlayerActionPanelController
                 37 => PlayerActionRequest.SetFlightHeight(tactical.SelectedEntities, FlightHeight.High),
                 38 => PlayerActionRequest.SwitchJammer(tactical.SelectedEntities, on: true),
                 39 => PlayerActionRequest.SwitchJammer(tactical.SelectedEntities, on: false),
+                40 => PlayerActionRequest.BeginHuntTargeting(tactical.SelectedEntities),
                 _ =>
                     default
             };

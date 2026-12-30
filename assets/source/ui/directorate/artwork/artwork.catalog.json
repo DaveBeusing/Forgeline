@@ -5834,7 +5834,7 @@
         23,
         23
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         3,
         2
@@ -5877,7 +5877,7 @@
         30,
         30
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         4,
         3
@@ -5920,7 +5920,7 @@
         44,
         44
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         6,
         4
@@ -5963,7 +5963,7 @@
         59,
         59
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         8,
         6
@@ -6049,7 +6049,7 @@
         22,
         23
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         3,
         2
@@ -6092,7 +6092,7 @@
         31,
         30
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         4,
         3
@@ -6135,7 +6135,7 @@
         43,
         45
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         6,
         4
@@ -6178,7 +6178,7 @@
         58,
         60
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         8,
         6
@@ -6264,7 +6264,7 @@
         22,
         22
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         3,
         2
@@ -6307,7 +6307,7 @@
         29,
         29
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         4,
         3
@@ -6350,7 +6350,7 @@
         43,
         43
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         6,
         4
@@ -6393,7 +6393,7 @@
         58,
         58
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         8,
         6
@@ -6479,7 +6479,7 @@
         16,
         20
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         3,
         2
@@ -6522,7 +6522,7 @@
         21,
         29
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         4,
         3
@@ -6565,7 +6565,7 @@
         33,
         40
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         6,
         4
@@ -6608,7 +6608,7 @@
         41,
         54
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         8,
         6
@@ -6694,7 +6694,7 @@
         22,
         22
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         3,
         2
@@ -6737,7 +6737,7 @@
         30,
         30
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         4,
         3
@@ -6780,7 +6780,7 @@
         44,
         44
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         6,
         4
@@ -6823,7 +6823,7 @@
         60,
         60
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         8,
         6
@@ -6909,7 +6909,7 @@
         23,
         22
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         3,
         2
@@ -6952,7 +6952,7 @@
         31,
         30
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         4,
         3
@@ -6995,7 +6995,7 @@
         46,
         46
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         6,
         4
@@ -7038,7 +7038,7 @@
         60,
         60
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         8,
         6
@@ -7124,7 +7124,7 @@
         22,
         21
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         3,
         2
@@ -7167,7 +7167,7 @@
         29,
         29
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         4,
         3
@@ -7210,7 +7210,7 @@
         44,
         42
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         6,
         4
@@ -7253,7 +7253,7 @@
         60,
         55
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         8,
         6
@@ -7339,7 +7339,7 @@
         22,
         22
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         3,
         2
@@ -7382,7 +7382,7 @@
         29,
         31
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         4,
         3
@@ -7425,7 +7425,7 @@
         43,
         43
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         6,
         4
@@ -7468,7 +7468,7 @@
         58,
         58
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         8,
         6
@@ -7554,7 +7554,7 @@
         22,
         22
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         3,
         2
@@ -7597,7 +7597,7 @@
         29,
         29
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         4,
         3
@@ -7640,7 +7640,7 @@
         44,
         44
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         6,
         4
@@ -7683,7 +7683,7 @@
         58,
         58
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         8,
         6
@@ -7769,7 +7769,7 @@
         22,
         22
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         3,
         2
@@ -7812,7 +7812,7 @@
         30,
         30
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         4,
         3
@@ -7855,7 +7855,7 @@
         44,
         44
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         6,
         4
@@ -7898,7 +7898,7 @@
         60,
         60
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         8,
         6
@@ -7984,7 +7984,7 @@
         21,
         22
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         3,
         2
@@ -8027,7 +8027,7 @@
         29,
         29
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         4,
         3
@@ -8070,7 +8070,7 @@
         42,
         45
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         6,
         4
@@ -8113,7 +8113,7 @@
         56,
         59
       ],
-      "availability": "runtime_required",
+      "availability": "inspection_only",
       "hotspot": [
         8,
         6
@@ -19958,6 +19958,191 @@
         12,
         63,
         59
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.light_tank.p16",
+      "logicalRole": "unit_role.light_tank",
+      "file": "unit_role/light_tank_16.png",
+      "editableSource": "unit_role/light_tank.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "b8e4b207dcb269dc21a80480bafb77c7a7abee30e2de8a9cfe2a2e6fae39e402",
+      "editableSha256": "f5d6234de4d83613e437dab04bc06e412bfe2e82c5bf204ebc27acc92f63988e",
+      "visibleBounds": [
+        1,
+        1,
+        15,
+        14
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.light_tank.p24",
+      "logicalRole": "unit_role.light_tank",
+      "file": "unit_role/light_tank_24.png",
+      "editableSource": "unit_role/light_tank.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "a780c1bb413b4ee43a0da5891928bbbcd6db755f2039e4d11d0ba898de6270a0",
+      "editableSha256": "f5d6234de4d83613e437dab04bc06e412bfe2e82c5bf204ebc27acc92f63988e",
+      "visibleBounds": [
+        1,
+        4,
+        23,
+        21
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.light_tank.p32",
+      "logicalRole": "unit_role.light_tank",
+      "file": "unit_role/light_tank_32.png",
+      "editableSource": "unit_role/light_tank.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "08910fa437dce0919497c3a07f5e83df1b21e6a194823005d0bd6d62e8e08231",
+      "editableSha256": "f5d6234de4d83613e437dab04bc06e412bfe2e82c5bf204ebc27acc92f63988e",
+      "visibleBounds": [
+        1,
+        6,
+        31,
+        30
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.light_tank.p48",
+      "logicalRole": "unit_role.light_tank",
+      "file": "unit_role/light_tank_48.png",
+      "editableSource": "unit_role/light_tank.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "ec60821070c0891131567d1d74464be611a18413ae3473131495bf0dccb74565",
+      "editableSha256": "f5d6234de4d83613e437dab04bc06e412bfe2e82c5bf204ebc27acc92f63988e",
+      "visibleBounds": [
+        2,
+        9,
+        47,
+        42
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.light_tank.p64",
+      "logicalRole": "unit_role.light_tank",
+      "file": "unit_role/light_tank_64.png",
+      "editableSource": "unit_role/light_tank.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "e1c28480579cfbba43f7ac3f95647c78551a2740d351dec0a9afd0f35651df9d",
+      "editableSha256": "f5d6234de4d83613e437dab04bc06e412bfe2e82c5bf204ebc27acc92f63988e",
+      "visibleBounds": [
+        4,
+        13,
+        63,
+        56
       ],
       "availability": "runtime_required"
     },
@@ -33359,6 +33544,13 @@
     },
     {
       "domain": "RtsUiIcon",
+      "member": "UnitLightTank",
+      "role": "unit_role.light_tank",
+      "legacyAssetId": "ui.icon.unit_role.light_tank",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
       "member": "BuildingCommand",
       "role": "building_role.command",
       "legacyAssetId": "ui.icon.building_role.command",
@@ -34167,6 +34359,18 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "PlayerActionRequestKind",
+      "member": "BeginHuntTargeting",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SubmitHunt",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "MainMenuCommand",
       "member": "Continue",
       "role": "utility.play",
@@ -34365,6 +34569,12 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "TacticalTargetingMode",
+      "member": "Hunt",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "BattlefieldSupplyStatus",
       "member": "Supplied",
       "role": "status.supplied",
@@ -34482,72 +34692,6 @@
       "domain": "BuildingPresentationState",
       "member": "Destroyed",
       "role": "status.destroyed",
-      "availability": "runtime_required"
-    },
-    {
-      "domain": "RtsCursorKind",
-      "member": "Default",
-      "role": "cursor.default",
-      "availability": "runtime_required"
-    },
-    {
-      "domain": "RtsCursorKind",
-      "member": "Select",
-      "role": "cursor.select",
-      "availability": "runtime_required"
-    },
-    {
-      "domain": "RtsCursorKind",
-      "member": "Move",
-      "role": "cursor.move",
-      "availability": "runtime_required"
-    },
-    {
-      "domain": "RtsCursorKind",
-      "member": "Attack",
-      "role": "cursor.attack",
-      "availability": "runtime_required"
-    },
-    {
-      "domain": "RtsCursorKind",
-      "member": "AttackMove",
-      "role": "cursor.attack_move",
-      "availability": "runtime_required"
-    },
-    {
-      "domain": "RtsCursorKind",
-      "member": "Build",
-      "role": "cursor.build",
-      "availability": "runtime_required"
-    },
-    {
-      "domain": "RtsCursorKind",
-      "member": "Repair",
-      "role": "cursor.repair",
-      "availability": "runtime_required"
-    },
-    {
-      "domain": "RtsCursorKind",
-      "member": "Supply",
-      "role": "cursor.supply",
-      "availability": "runtime_required"
-    },
-    {
-      "domain": "RtsCursorKind",
-      "member": "Invalid",
-      "role": "cursor.invalid",
-      "availability": "runtime_required"
-    },
-    {
-      "domain": "RtsCursorKind",
-      "member": "Pan",
-      "role": "cursor.pan",
-      "availability": "runtime_required"
-    },
-    {
-      "domain": "RtsCursorKind",
-      "member": "DragSelect",
-      "role": "cursor.drag_select",
       "availability": "runtime_required"
     },
     {
@@ -35379,6 +35523,11 @@
     },
     {
       "domain": "UnitId",
+      "member": "28",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
       "member": "40",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
@@ -35433,6 +35582,14 @@
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
+      "role": "command.patrol",
+      "reason": "Legacy icon role exists; no implemented patrol submission; source-only, no texture registration."
+    },
+    {
+      "role": "cursor.*",
+      "reason": "Replaced by the pointers of build/Author-MapSymbols.py; kept as a source, no runtime definitions."
+    },
+    {
       "domain": "BuildingId",
       "member": "22",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
@@ -35441,14 +35598,6 @@
       "domain": "BuildingId",
       "member": "23",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
-    },
-    {
-      "role": "cursor.*.p16",
-      "reason": "Inspection-only: action badge is too small; intended cursor sizes begin at 24 pixels; no runtime definitions."
-    },
-    {
-      "role": "command.patrol",
-      "reason": "Legacy icon role exists; no implemented patrol submission; source-only, no texture registration."
     }
   ],
   "privacy": "Detected contacts use only generic contact geometry; portraits require permitted identification. Markers never infer an enemy class.",

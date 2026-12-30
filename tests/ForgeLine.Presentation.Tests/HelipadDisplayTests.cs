@@ -56,8 +56,8 @@ public sealed class HelipadDisplayTests
 
         HelipadView view = Assert.Single(HelipadText.Capture(entities, Player));
         Assert.Equal((own, 1), (view.Pad, view.Waiting));
-        Assert.Equal("HELICOPTER IN SERVICE / NO TAKE-OFF WITHOUT FUEL / 1 WAITING", HelipadText.Describe(view));
-        Assert.Equal("PAD FREE / 1 WAITING", HelipadText.Describe(Assert.Single(HelipadText.Capture(entities, Enemy))));
+        Assert.Equal("HELICOPTER IN SERVICE / NO TAKE-OFF WITHOUT FUEL / 1 WAITING FOR A PAD", HelipadText.Describe(view));
+        Assert.Equal("PAD FREE / 1 WAITING FOR A PAD", HelipadText.Describe(Assert.Single(HelipadText.Capture(entities, Enemy))));
         Assert.Equal("IN SERVICE / NO TAKE-OFF WITHOUT FUEL", HelipadText.StatusOf(entities, guest));
         Assert.Equal("WAITS FOR A PAD / PADS TAKEN", HelipadText.StatusOf(entities, waiting));
         entities.SetComponent(waiting, default(Helicopter));

@@ -42,34 +42,9 @@ internal static class MapSymbolCatalog
     internal static string Soldier(float pixels) => Soldiers[Step(pixels)];
     internal static string Structure(float pixels) => Structures[Step(pixels)];
 
-    internal static RtsUiIcon Unit(UnitId unit) => unit switch
-    {
-        var id when id == UnitIds.RifleSquad => RtsUiIcon.SymbolInfantry,
-        var id when id == UnitIds.MachineGunTeam => RtsUiIcon.SymbolMachineGun,
-        var id when id == UnitIds.AntiTankTeam => RtsUiIcon.SymbolAntiTank,
-        var id when id == UnitIds.MortarTeam => RtsUiIcon.SymbolMortar,
-        var id when id == UnitIds.FieldMedic => RtsUiIcon.SymbolMedic,
-        var id when id == UnitIds.CombatEngineer => RtsUiIcon.SymbolEngineer,
-        var id when id == UnitIds.InfantryFightingVehicle => RtsUiIcon.SymbolInfantryCarrier,
-        var id when id == UnitIds.ScoutVehicle => RtsUiIcon.SymbolReconnaissance,
-        var id when id == UnitIds.MainBattleTank => RtsUiIcon.SymbolArmor,
-        var id when id == UnitIds.MobileArtillery => RtsUiIcon.SymbolArtillery,
-        var id when id == UnitIds.CargoTruck => RtsUiIcon.SymbolCargo,
-        var id when id == UnitIds.SupplyTruck => RtsUiIcon.SymbolSupply,
-        var id when id == UnitIds.FlakTank => RtsUiIcon.SymbolAirDefence,
-        var id when id == UnitIds.MarksmanTeam => RtsUiIcon.SymbolMarksman,
-        var id when id == UnitIds.ReconDrone => RtsUiIcon.SymbolDrone,
-        var id when id == UnitIds.ReconTeam => RtsUiIcon.SymbolObserver,
-        var id when id == UnitIds.AssaultSquad => RtsUiIcon.SymbolAssault,
-        var id when id == UnitIds.PatrolVehicle => RtsUiIcon.SymbolPatrolVehicle,
-        var id when id == UnitIds.TroopTruck => RtsUiIcon.SymbolTroopTruck,
-        var id when id == UnitIds.ArmouredCarrier => RtsUiIcon.SymbolTroopCarrier,
-        var id when id == UnitIds.MissileCarrier => RtsUiIcon.SymbolMissileCarrier,
-        var id when id == UnitIds.DroneTeam => RtsUiIcon.SymbolDroneTeam,
-        var id when id == UnitIds.AttackDrone => RtsUiIcon.SymbolAttackDrone,
-        var id when id == UnitIds.JammingVehicle => RtsUiIcon.SymbolJamming,
-        _ => UnitDefinitions.TryGet(unit, out UnitDefinition? definition) ? Branch(definition) : RtsUiIcon.SymbolUnidentified
-    };
+    internal static RtsUiIcon Unit(UnitId unit) =>
+        UnitPresentationCatalog.TryGet(unit, out var look) && look.Symbol is { } symbol ? symbol :
+        UnitDefinitions.TryGet(unit, out UnitDefinition? definition) ? Branch(definition) : RtsUiIcon.SymbolUnidentified;
 
     /// <summary>The sign of the branch, for a unit type that has no line of its own above.</summary>
     internal static RtsUiIcon Branch(UnitDefinition unit) =>
@@ -137,7 +112,8 @@ internal static class MapSymbolCatalog
         RtsUiIcon.SymbolEngineer => RtsUiIcon.UnitRepair,
         RtsUiIcon.SymbolMedic => RtsUiIcon.UnitMedic,
         RtsUiIcon.SymbolReconnaissance or RtsUiIcon.SymbolHelicopter or RtsUiIcon.SymbolAircraft => RtsUiIcon.UnitReconnaissance,
-        RtsUiIcon.SymbolArmor or RtsUiIcon.SymbolLightArmor => RtsUiIcon.UnitArmor,
+        RtsUiIcon.SymbolArmor => RtsUiIcon.UnitArmor,
+        RtsUiIcon.SymbolLightArmor => RtsUiIcon.UnitLightTank,
         RtsUiIcon.SymbolInfantryCarrier => RtsUiIcon.UnitInfantryVehicle,
         RtsUiIcon.SymbolMortar => RtsUiIcon.UnitMortar,
         RtsUiIcon.SymbolAirDefence => RtsUiIcon.UnitAirDefence,

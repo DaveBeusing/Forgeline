@@ -54,7 +54,7 @@ Every kind of information has a fixed place, as at the crew station of a vehicle
 - **Coverage**: at most 22 % at 1920 × 1080 with all warnings and groups and no open page. The strip takes at most 15 % of the height and changes to two rows on narrow screens and large sizes. At large sizes an open page covers the groups.
 - **Words**: `HudText` turns the fixed labels of the read models into words for the player, in English and German, from `HudText.resx` and `HudText.de.resx`. A label without its own entry is read part by part. A test fails if a label of the read models has no words or if an internal term appears.
 
-Tooltips, action rings and the first steps are still in English and get their new form with the issue for the action rings.
+The action ring, the hover card and the cards of the first steps use the same words.
 
 ## Crew display
 
@@ -102,6 +102,21 @@ Marks in the world, each with its own shape:
 | cross in a ring, red | destroyed |
 
 Only selected units get marks, at most 24 targets and 24 results. Results stay for 1.2 seconds and only appear where the own side sees the ground. `AimCapture` reads nothing about an enemy that is not identified in this tick. A lost target keeps its place and its time whatever it does out of sight.
+
+## Action ring and hover card
+
+![Before on the left, now on the right](evidence/action-ring/before-after.png)
+
+German: [1280 × 720 at 200 %](evidence/action-ring/german-720p.jpg), [3840 × 2160 at 200 %](evidence/action-ring/german-4k.jpg). [Marks on snow and sand](evidence/action-ring/marks-winter-desert.jpg), [pointers](evidence/action-ring/pointers.png), [orders for drones, jammers and air defence](evidence/action-ring/new-orders-german.jpg).
+
+- **Ring**: every sector has the sign of its order, one or two words and its key. The sign is the same in the ring, at the pointer and in the hover card. The states are those of the [soft keys](MilitaryInterface.md#soft-keys-and-states); a blocked sector is darker and names its reason in yellow, and the hover card says what helps.
+- **Short words**: `Ring.<label>` in `HudText.resx` holds a shorter word where the label does not fit. A soft hyphen marks where a long word may break. `RadialActionLayoutTests` fail if a word does not fit.
+- **Hover card**: a title with its sign, the values as caption and number, then the reason or the next step. A missing amount stands beside the needed one.
+- **Orders on the ground**: all lines have a dark edge, so they stay readable on snow, sand and grass. A target is a small square in four corners, and an open diamond shows where the way goes on after it. With more than 12 units the lines to the targets are faint and the targets stay strong.
+- **Colours**: `RtsSelectionVisualStyle` holds the colours of all marks in the world. `SelectionMarkerTests` check a contrast of at least 3:1 between mark and edge or ground on seven grounds.
+- **Pointer**: thirteen forms. A squad that may enter a carrier or a position shows the sign for entering, a fire mission the sign for an area.
+
+A new order needs a line in `OrderSigns` and, if no sign fits, a drawing in `build/Author-MapSymbols.py`.
 
 ## Situation map
 

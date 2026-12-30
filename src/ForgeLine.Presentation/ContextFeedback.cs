@@ -11,6 +11,9 @@ public readonly record struct PlacementContextFeedbackView(
     SimulationSessionId SessionId = default, SimulationTick Tick = default,
     string PortInformation = "")
 {
+    /// <summary>What the building needs from the power network and what is free there.</summary>
+    public string Power { get; init; } = "";
+    public PlacementContextFeedbackView() : this(default, "", "", "") { }
     public bool Visible => State != PlacementContextState.None;
 }
 
@@ -43,9 +46,9 @@ public static class PlacementContextFeedback
             captured.Preview == current)
         {
             if (current.ConveyorInput is { } input)
-                ports = $"IN FLOW {ConveyorPortText.Direction(input.Facing, true)} ACCEPTS {current.ConveyorInputMaterials}";
+                ports = $"{HudText.Get("Placement.In")} {ConveyorPortText.Compass(input.Facing, true)}: {current.ConveyorInputMaterials}";
             if (current.ConveyorOutput is { } output)
-                ports += (ports.Length > 0 ? "; " : "") + $"OUT FLOW {ConveyorPortText.Direction(output.Facing, false)} CARRIES {current.ConveyorOutputMaterials}";
+                ports += (ports.Length > 0 ? "; " : "") + $"{HudText.Get("Placement.Out")} {ConveyorPortText.Compass(output.Facing, false)}: {current.ConveyorOutputMaterials}";
         }
         return view with { SessionId = snapshot?.SessionId ?? default, Tick = snapshot?.Tick ?? default, PortInformation = ports };
     }
@@ -56,6 +59,18 @@ public static class PlacementContextFeedback
             for (int i = 0; i < actions.Construction.Count; i++)
                 if (actions.Construction[i].BuildingId == building) return actions.Construction[i];
         return null;
+    }
+
+    private static (string Text, bool Enough) Power(BuildingId building, PresentationSnapshot? snapshot)
+    {
+        if (snapshot?.PlayerExperience is not { } experience || experience.Tick != snapshot.Tick ||
+            PlacementSurvey.Definition(building) is not { } definition) return ("", true);
+        if (definition.PowerGeneration > 0) return ($"ADDS {definition.PowerGeneration:0} POWER", true);
+        if (definition.PowerDemand <= 0) return ("", true);
+        double free = Math.Max(0, experience.Power.Generation - experience.Power.Demand);
+        return definition.PowerDemand <= free
+            ? ($"NEEDS {definition.PowerDemand:0} POWER, {Math.Floor(free):0} FREE", true)
+            : ($"NEEDS {definition.PowerDemand:0} POWER, ONLY {Math.Floor(free):0} FREE", false);
     }
 
     private static PlacementContextFeedbackView ResolveCore(BuildingId building, PlacementPreviewFreshness freshness,
@@ -76,8 +91,9 @@ public static class PlacementContextFeedback
                     ? "PLACE THE EXTRACTOR ON A RESOURCE DEPOSIT" : "CHOOSE ANOTHER LOCATION / Q E ROTATE");
         if (action is { HasRequiredResources: false })
             return new(PlacementContextState.MissingMaterials, title, "MISSING CORE MATERIALS", "REPLENISH COMMAND CORE CONSTRUCTION STOCK", action.Costs);
-        return new(PlacementContextState.Valid, title, "LOCATION FREE",
-            "LEFT CLICK REQUEST / Q E ROTATE / ESC CANCEL", action?.Costs);
+        (string power, bool enough) = Power(building, snapshot);
+        return new(enough ? PlacementContextState.Valid : PlacementContextState.Warning, title, "LOCATION FREE",
+            "LEFT CLICK REQUEST / Q E ROTATE / ESC CANCEL", action?.Costs) { Power = power };
     }
 }
 

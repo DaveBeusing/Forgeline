@@ -196,6 +196,8 @@ public static class VfxPresentationCatalog
         weapon == DirectorateContent.WeaponIds.ReconCarbine || weapon == DirectorateContent.WeaponIds.MarksmanRifle ||
         weapon == DirectorateContent.WeaponIds.SubmachineGun;
 
+    public static bool IsCannon(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.MainBattleCannon || weapon == DirectorateContent.WeaponIds.LightCannon;
+
     public static bool IsMissile(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.AntiTankMissile || weapon == DirectorateContent.WeaponIds.VehicleMissile;
 
     /// <summary>Whether somebody throws it. A throw has no flash, no smoke and no bang.</summary>
@@ -211,8 +213,7 @@ public static class VfxPresentationCatalog
                 DirectorateContent.WeaponIds.ScoutAutocannon ||
                 id == DirectorateContent.WeaponIds.InfantryAutocannon =>
                 VfxEffectKind.MuzzleMachineGun,
-            var id when id ==
-                DirectorateContent.WeaponIds.MainBattleCannon ||
+            var id when IsCannon(id) ||
                 IsMissile(id) =>
                 VfxEffectKind.MuzzleTankCannon,
             var id when id ==
@@ -229,8 +230,7 @@ public static class VfxPresentationCatalog
             var id when IsHandheld(id) =>
                 VfxEffectKind.ProjectileBulletTracer,
             var id when id == DirectorateContent.WeaponIds.ScoutAutocannon || id == DirectorateContent.WeaponIds.InfantryAutocannon || id == DirectorateContent.WeaponIds.TwinFlak || id == DirectorateContent.WeaponIds.MachineGun || id == DirectorateContent.WeaponIds.PatrolMachineGun || id == DirectorateContent.WeaponIds.HeavyMachineGun => VfxEffectKind.ProjectileMachineGunTracer,
-            var id when id ==
-                DirectorateContent.WeaponIds.MainBattleCannon =>
+            var id when IsCannon(id) =>
                 VfxEffectKind.ProjectileCannonShell,
             var id when IsMissile(id) || id == DirectorateContent.WeaponIds.Mortar || IsThrown(id) => VfxEffectKind.ProjectileCannonShell,
             var id when id ==
@@ -250,8 +250,7 @@ public static class VfxPresentationCatalog
             return VfxEffectKind.ImpactExplosive;
         }
 
-        if (weapon ==
-            DirectorateContent.WeaponIds.MainBattleCannon)
+        if (IsCannon(weapon))
         {
             return targetClass ==
                 TargetClass.Structure
@@ -281,8 +280,7 @@ public static class VfxPresentationCatalog
             var id when id ==
                 DirectorateContent.WeaponIds.MobileArtillery =>
                 VfxEffectKind.ExplosionMedium,
-            var id when id ==
-                DirectorateContent.WeaponIds.MainBattleCannon ||
+            var id when IsCannon(id) ||
                 IsMissile(id) || id == DirectorateContent.WeaponIds.Mortar || IsThrown(id) =>
                 VfxEffectKind.ExplosionSmall,
             _ =>

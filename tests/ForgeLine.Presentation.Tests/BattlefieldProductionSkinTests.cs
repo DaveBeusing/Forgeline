@@ -23,7 +23,7 @@ public sealed class BattlefieldProductionSkinTests
         foreach (string id in GameplayHudArtwork.RequiredIcons.Concat(GameplayHudArtwork.RequiredPortraits))
             Assert.Contains(packed.Sprites, sprite => sprite.Id == id);
         // These units and buildings still wait for a portrait capture and show their role icon.
-        var waitingUnits = new[] { UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.InfantryFightingVehicle, UnitIds.FieldMedic, UnitIds.FlakTank, UnitIds.ReconTeam, UnitIds.MarksmanTeam, UnitIds.PatrolVehicle, UnitIds.AssaultSquad, UnitIds.TroopTruck, UnitIds.ArmouredCarrier, UnitIds.MissileCarrier, UnitIds.ReconDrone, UnitIds.DroneTeam, UnitIds.AttackDrone, UnitIds.JammingVehicle };
+        var waitingUnits = new[] { UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.InfantryFightingVehicle, UnitIds.FieldMedic, UnitIds.FlakTank, UnitIds.ReconTeam, UnitIds.MarksmanTeam, UnitIds.PatrolVehicle, UnitIds.AssaultSquad, UnitIds.TroopTruck, UnitIds.ArmouredCarrier, UnitIds.MissileCarrier, UnitIds.ReconDrone, UnitIds.DroneTeam, UnitIds.AttackDrone, UnitIds.JammingVehicle, UnitIds.LightTank };
         foreach (var id in waitingUnits)
             Assert.Null(GameplayHudArtwork.Portrait(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Unit, CommonUnitId = id }, 96));
         foreach (var definition in DirectorateContent.CreateUnitCatalog().Definitions.Where(d => !waitingUnits.Contains(d.Id)))
@@ -76,8 +76,8 @@ public sealed class BattlefieldProductionSkinTests
                 Assert.Equal(17 * 1024 * 1024, hud.SkinDiagnostics.ResidentPageBytes); // three RGBA8 pages and five compressed ones for the crew display
                 Assert.Equal(5 * 1024 * 1024, hud.SkinDiagnostics.PortraitBytes);
                 Assert.Equal(9, device.Diagnostics.Resources.LoadedTextureCount); // eight shared atlas pages plus one shared font
-                Assert.Equal(17, hud.SkinDiagnostics.Batches); // map symbols: one batch each for the map, the action ring, the crew display and the panel for aiming
-                Assert.Equal(68, hud.SkinDiagnostics.Buffers);
+                Assert.Equal(19, hud.SkinDiagnostics.Batches); // map symbols: one batch each for the map, the action ring, the crew display and the panel for aiming; order signs: the ring and the hover card
+                Assert.Equal(76, hud.SkinDiagnostics.Buffers);
                 long uploads = device.Diagnostics.Resources.TextureUploadCount;
                 var camera = new RtsCamera();
                 foreach (var selected in new[] { Selection, Selection with { DisplayName = new string('W', 300) },

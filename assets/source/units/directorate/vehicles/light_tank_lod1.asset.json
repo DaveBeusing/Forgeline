@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.light_tank.lod1",
+  "type": "mesh",
+  "source": "../sources/combat_support/light_tank/lod1.gltf",
+  "materialReferences": [
+    "material.directorate.unit.light_tank"
+  ]
+}

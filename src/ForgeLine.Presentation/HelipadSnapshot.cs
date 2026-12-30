@@ -42,7 +42,7 @@ public static class HelipadText
             HelicopterStep.Ready => "HELICOPTER READY",
             _ => "PAD FREE"
         };
-        return pad.Waiting == 0 ? place : string.Create(CultureInfo.InvariantCulture, $"{place} / {pad.Waiting} WAITING");
+        return pad.Waiting == 0 ? place : string.Create(CultureInfo.InvariantCulture, $"{place} / {pad.Waiting} WAITING FOR A PAD");
     }
 
     /// <summary>One short text for a selected helicopter, or nothing while it follows its orders.</summary>

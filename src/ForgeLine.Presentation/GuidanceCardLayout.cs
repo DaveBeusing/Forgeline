@@ -24,7 +24,7 @@ public static class GuidanceCardLayout
         0 => GuidanceNavigation.PreviousSection, 1 => GuidanceNavigation.NextSection, 2 => GuidanceNavigation.Read,
         3 => GuidanceNavigation.PreviousPage, 4 => GuidanceNavigation.NextPage, 5 => GuidanceNavigation.Later, _ => GuidanceNavigation.None
     };
-    public static string Label(int index) => index switch { 0 => "PREV", 1 => "NEXT", 2 => "READ", 3 => "PAGE <", 4 => "PAGE >", 5 => "LATER", _ => "MINIMIZE" };
+    public static string Label(int index) => index switch { 0 => "Card.PREV", 1 => "Card.NEXT", 2 => "Card.READ", 3 => "Card.PAGE <", 4 => "Card.PAGE >", _ => "Card.LATER" };
     internal static IReadOnlyList<string> Pages(string body, in GameplayHudLayout layout)
     {
         var rect = GameplayGuidanceLayout.Resolve(layout, true);
