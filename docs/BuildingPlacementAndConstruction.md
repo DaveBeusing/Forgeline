@@ -400,7 +400,7 @@ Weapons ignore trenches, walls and these obstacles until the player gives an exp
 
 The `Air-Defence Position` protects a base, a depot or a bridge from the air, so that no vehicle has to stay behind. It needs Industrial Standardization. The gun works like that of the [Flak Tank](CombatOrdersAndReadiness.md#flak-tank), with values of its own:
 
-![The position with its twin gun raised against drones](evidence/air-defence-position/fire.jpg)
+![Two positions fire at drones. Their base has no power, so they reach only half as far](evidence/air-defence-position/fire.jpg)
 
 | Rule | Value |
 | --- | ---: |
@@ -413,12 +413,12 @@ The `Air-Defence Position` protects a base, a depot or a bridge from the air, so
 - The radar needs power. Without it the crew aims by eye and reaches only half as far.
 - Three positions around a base stop eight attack drones.
 - Ammunition comes from the same suppliers as for the Weapon Position.
-- A label on the building says `NO POWER / HALF RANGE` or `NO AMMUNITION`. The alerts for power and supply name it as well.
+- A label on the building says `No power, half range` or `No ammunition`. The alerts for power and supply name it as well.
 - For an enemy it is a target like the Weapon Position as soon as it is identified. A battle tank destroys it, a scout vehicle does not.
 
-During placement a circle shows the range, and a weaker one the range without power. Own buildings that no known air defence protects are marked. The mark changes where the new position would reach.
+During placement a circle shows the range, and a weaker one the range without power. Every own building that no known air defence protects has a mark: green where the new position would reach it, otherwise a warning color with `No air defence`.
 
-![Placement with the range of the new position and the unprotected buildings](evidence/air-defence-position/placement.jpg)
+![Placement with both ranges and four buildings that the new position would protect](evidence/air-defence-position/placement.jpg)
 
 ### Builders, repairs and nets
 

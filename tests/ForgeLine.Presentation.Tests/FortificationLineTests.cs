@@ -176,8 +176,8 @@ public sealed class FortificationLineTests
     }
 
     [Theory]
-    [InlineData("en-US", "NO POWER / HALF RANGE", "NO AMMUNITION")]
-    [InlineData("de-DE", "KEIN STROM / HALBE REICHWEITE", "KEINE MUNITION")]
+    [InlineData("en-US", "No power, half range", "No ammunition")]
+    [InlineData("de-DE", "Kein Strom, halbe Reichweite", "Keine Munition")]
     public void AnAirDefencePositionSaysThatPowerOrAmmunitionIsMissing(string culture, string power, string ammunition)
     {
         CultureInfo before = CultureInfo.CurrentUICulture;
