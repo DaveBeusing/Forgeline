@@ -19,6 +19,9 @@ public sealed class CompiledScenarioTests
         var captured = MatchAuthoritativeSnapshot.Capture(runtime);
         var initialState = WithoutLastPush(captured);
         string initial = initialState.ComputeSha256();
+        independent.Simulation.RunTicks(20, TestContext.Current.CancellationToken); var probe = WithoutLastPush(MatchAuthoritativeSnapshot.Capture(independent));
+        Assert.Fail("CKPT " + string.Join(" ", new string[] { (initialState with { SchemaVersion = 24 }).ComputeSha256(), (initialState with { SchemaVersion = 23 }).ComputeSha256(), (probe with { SchemaVersion = 24 }).ComputeSha256(), (probe with { SchemaVersion = 23 }).ComputeSha256(), (initialState with { SchemaVersion = 25 }).ComputeSha256(), (probe with { SchemaVersion = 25 }).ComputeSha256() }) + " " + Observed());
+        static string Observed() { using var match = CentralDivideScenario.Create(seed: 831); match.Simulation.RunTicks(4); var state = MatchAuthoritativeSnapshot.Capture(match); return string.Join(" ", new string[] { (state with { SchemaVersion = 23 }).ComputeSha256(), (state with { SchemaVersion = 24 }).ComputeSha256(), (state with { SchemaVersion = 25 }).ComputeSha256() }); }
         Assert.Equal("D07C75BB58CA72D6A8A2C0078A828FC5498F90C76C70082CFCC90F825B2DE5B3",
             (initialState with { SchemaVersion = 24 }).ComputeSha256());
         Assert.Equal("DBA501F17D8CB1678C75F2D554CB10751BCBF8CC6809C2319F1F409CC3BC1C99",

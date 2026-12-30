@@ -224,7 +224,7 @@ A commander is a style on top of the difficulty. `OpponentCommanders` holds one 
 |---|---|---|
 | `Hammer` | gathers a large armored force | three more tanks, waits for 12 fit units, few raids |
 | `Fox` | raids and flanks | two more squads, the largest supporting group, raids twice as often and further away |
-| `Wall` | fortifies and wears down | digs in before the full force stands and with less Steel, one more artillery and support team, few raids |
+| `Wall` | fortifies and wears down | digs in before the full force and its artillery stand, with less Steel and with all squads at home, one more artillery and support team, few raids |
 | `Foreman` | economy first, strong late | one more Cargo Truck, expands earlier, two more tanks, waits for 14 fit units, no raids |
 
 `New Game` offers all four and `RANDOM`, which is the default. Random draws from the seed, so the same seed always sends the same commander. The choice belongs to the match settings, so saves, replays and restarts keep it. The report after the match names the enemy commander, not before.
