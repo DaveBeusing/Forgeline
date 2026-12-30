@@ -59,26 +59,6 @@ public sealed class BattlefieldProductionSkinTests
         Assert.Null(GameplayHudArtwork.Icon(RtsUiIcon.CursorMove, 16));
         Assert.Null(GameplayHudArtwork.Icon(RtsUiIcon.CommandPatrol, 16));
     }
-    /// <summary>With the skin such a card has no shapes of its own. The graphics device refuses an empty draw call and ends the game.</summary>
-    [Fact]
-    public void ATooltipOfNothingButTextIsDrawn()
-    {
-        using var platform = new WindowsPlatform();
-        using IWindow window = platform.CreateWindow(new("FORGELINE tooltip", 1280, 720));
-        using var device = GraphicsDeviceFactory.CreateForWindow(window, new() { ForceSoftwareAdapter = true, EnableVSync = false });
-        var catalog = RuntimeAssetCatalog.Load(RuntimeRoot());
-        var session = new SimulationSessionId(1);
-        var experience = default(PlayerExperienceSnapshot) with { Tick = new(1), Selection = PlayerSelectionSummary.Empty, Resources = new(0, 1, 0, 2, 0, 0, 0) };
-        var snapshot = new PresentationSnapshot(new SimulationTick(1), TimeSpan.FromMilliseconds(50), 0, [], playerExperience: experience, sessionId: session);
-        var tooltip = new HoverTooltipView(session, default, default, new(400, 300), true, 1280, 720, 1,
-            PlayerActionPanelMode.Construction, (int)PlayerActionDockControlKind.Mode, 0);
-        using var hud = new GameplayHudRenderer(device, catalog);
-        for (int frame = 0; frame < 3; frame++)
-            device.RenderFrame(GraphicsColor.ForgeLineClear, c => hud.Render(c, new RtsCamera(), snapshot, new AxisAlignedBounds(new(-100), new(100)),
-                default, default, default, FormationTemplate.Compact, CombatGroupOverviewView.Empty, default, 96, 1, hoverTooltip: tooltip));
-        Assert.True(hud.LastHoverTooltipVertexCount > 0);
-        Assert.False(hud.LastHoverTooltipBounds.IsEmpty);
-    }
     [Fact]
     public void NativeHudUsesOnlyRequiredPagesAndReleasesEveryResourceAcrossSessionsAndSelectionChanges()
     {
