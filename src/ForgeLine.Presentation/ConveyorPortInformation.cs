@@ -26,6 +26,12 @@ internal static class ConveyorPortText
         return flow;
     }
 
+    /// <summary>The direction of the flow in the words of the player. North is at the top of the map.</summary>
+    public static string Compass(System.Numerics.Vector3 facing, bool input) => HudText.Get(Direction(facing, input) switch
+    {
+        "+X" => "Placement.East", "-X" => "Placement.West", "+Z" => "Placement.South", _ => "Placement.North"
+    });
+
     public static string Direction(System.Numerics.Vector3 facing, bool input)
     {
         var flow = input ? -facing : facing;

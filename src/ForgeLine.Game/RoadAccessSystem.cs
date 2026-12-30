@@ -13,6 +13,9 @@ public readonly record struct PrototypeRoadAccessMetrics(
 
 public sealed class RoadAccessSystem : ISimulationSystem
 {
+    /// <summary>A building further from a road than this gets no deliveries.</summary>
+    public const double DefaultAccessDistanceMeters = 700.0;
+
     private readonly LogisticsNetwork _network;
     private readonly IReadOnlyDictionary<string, LogisticsNodeId> _roadNodes;
     private readonly Dictionary<EntityId, LogisticsEdgeId> _buildingEdges = new();
@@ -24,7 +27,7 @@ public sealed class RoadAccessSystem : ISimulationSystem
     public RoadAccessSystem(
         LogisticsNetwork network,
         IReadOnlyDictionary<string, LogisticsNodeId> roadNodes,
-        double maximumAccessDistanceMeters = 700.0)
+        double maximumAccessDistanceMeters = DefaultAccessDistanceMeters)
     {
         _network = network ??
             throw new ArgumentNullException(nameof(network));

@@ -111,8 +111,8 @@ public sealed class RtsCommandFeedback
         ArgumentNullException.ThrowIfNull(draw);
         if (!IsVisible) return;
         Vector4 color = State is RtsCommandMarkerState.Pending or RtsCommandMarkerState.Partial
-            ? new(1.0f, 0.72f, 0.18f, 1.0f) : IsAttack ? new(1.0f, 0.72f, 0.18f, 1.0f) : new(0.2f, 0.95f, 0.85f, 1.0f);
-        RtsWorldMarkerVisualization.DrawTarget(draw, Position, IsValid, color, new(1.0f, 0.18f, 0.12f, 1.0f));
+            || IsAttack ? RtsSelectionVisualStyle.Queued : new(0.2f, 0.95f, 0.85f, 1.0f);
+        RtsWorldMarkerVisualization.DrawTarget(draw, Position, IsValid, color, RtsSelectionVisualStyle.Blocked);
         if (State == RtsCommandMarkerState.Accepted && IsAttack)
             draw.Circle(Position + Vector3.UnitY * 0.2f, 2.0f, color, 12);
     }

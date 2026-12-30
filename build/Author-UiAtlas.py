@@ -23,7 +23,7 @@ def main():
                 continue
             path = folder / sprite["file"]
             assert hashlib.sha256(path.read_bytes()).hexdigest() == sprite["sha256"]
-            group = "core" if folder.name not in ("artwork", "plans") else "portraits" if folder.name == "plans" or sprite["logicalRole"].startswith("portrait.") else "icons"
+            group = "icons" if sprite.get("logicalRole", "").startswith(("symbol.order_", "symbol.cursor_")) else "core" if folder.name not in ("artwork", "plans") else "portraits" if folder.name == "plans" or sprite["logicalRole"].startswith("portrait.") else "icons"
             groups[group].append((sprite, path))
     pages, sprites, lineage = [], [], []
     for group, entries in groups.items():
