@@ -1681,6 +1681,8 @@
   <data name="HVY" xml:space="preserve"><value>Assault tanks</value></data>
   <data name="Ring.Assault Tank" xml:space="preserve"><value>Assault Tank</value></data>
   <data name="Ring.Heavy Armour" xml:space="preserve"><value>Heavy Armour</value></data>
+  <data name="Transport Helicopter" xml:space="preserve"><value>Transport Helicopter</value></data>
+  <data name="LIFT" xml:space="preserve"><value>Transport helicopters</value></data>
   <data name="Jamming Vehicle" xml:space="preserve"><value>Jamming Vehicle</value></data>
   <data name="Troop Truck" xml:space="preserve"><value>Troop Truck</value></data>
   <data name="Unmanned Systems" xml:space="preserve"><value>Unmanned Systems</value></data>
@@ -1797,6 +1799,7 @@
   <data name="Ring.Flak Tank" xml:space="preserve"><value>Flak Tank</value></data>
   <data name="Ring.Recon Drone" xml:space="preserve"><value>Recon Drone</value></data>
   <data name="Ring.Attack Drone" xml:space="preserve"><value>Attack Drone</value></data>
+  <data name="Ring.Transport Helicopter" xml:space="preserve"><value>Transport Helicopter</value></data>
   <data name="Ring.Jamming Vehicle" xml:space="preserve"><value>Jamming Vehicle</value></data>
   <data name="Ring.Troop Truck" xml:space="preserve"><value>Troop Truck</value></data>
   <data name="Ring.Unmanned Systems" xml:space="preserve"><value>Unmanned Systems</value></data>

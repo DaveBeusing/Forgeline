@@ -37,6 +37,8 @@ public sealed record UnitFacts(UnitGroup Group, float RangeMeters, double FrontA
         return new(UnitGroups.Of(unit), range, match.Armor.TryGet(unit.ArmorProfileId, out ArmorProfileDefinition? armor) && armor is not null ? armor.Front : 0,
             (unit.Flight is { } flight ? flight.MaximumSpeed : unit.Movement.MaximumSpeed) * 3.6f, unit.MaximumHealth,
             [.. armed.Where(static entry => entry.Value >= Clear).Take(Names).Select(entry => units[entry.Key].DisplayName)],
-            [.. armed.Reverse().Where(static entry => entry.Value <= -Clear).Take(Names).Select(entry => units[entry.Key].DisplayName)]);
+            // Nobody measured battles between the air and the ground. Every helicopter has to fear air defence.
+            unit.IsHelicopter ? [.. match.UnitDefinitions.Definitions.Where(static other => other.Roles.HasFlag(UnitRole.AirDefence)).Take(Names).Select(static other => other.DisplayName)]
+                : [.. armed.Reverse().Where(static entry => entry.Value <= -Clear).Take(Names).Select(entry => units[entry.Key].DisplayName)]);
     }
 }
