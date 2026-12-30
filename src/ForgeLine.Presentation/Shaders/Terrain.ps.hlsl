@@ -1,3 +1,5 @@
+// The ground has its own materials for snow.
+#define GROUND_SURFACE 1
 #include "SceneShadow.hlsli"
 #include "PbrLighting.hlsli"
 #include "MaterialTable.hlsli"
@@ -137,6 +139,9 @@ float4 PSMain(PixelInput input) : SV_Target0
         ground.Occlusion = lerp(ground.Occlusion, distant.Occlusion, next);
         ground.Roughness = lerp(ground.Roughness, distant.Roughness, next);
     }
+
+    uint traces = input.Detail.x >> 12;
+    [branch] if (traces != 0) ApplyTraces(traces - 1, share, worldXZ, dx.xz / input.Tile.z, dy.xz / input.Tile.z, footprint, ground);
 
     // No ground is metal. The third channel of its textures holds the height instead.
     float3 color = ApplySceneLighting(ground.Color, normalize(ground.Normal), normalize(ground.Geometric), ground.Occlusion, ground.Roughness, 0, 0,

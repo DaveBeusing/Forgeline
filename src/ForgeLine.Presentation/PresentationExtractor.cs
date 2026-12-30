@@ -59,6 +59,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private SimulationSessionId _vfxSession;
     private readonly AlertLifecycleTracker _alerts = new();
     private readonly SectorControlTracker _sectorControl = new();
+    private readonly AirAttackTracker _airAttacks = new();
     private readonly CargoFleetShortageTracker _cargoFleet = new();
     private readonly List<CombatGroupMemberReadModel> _combatGroupScratch = [];
     private CombatGroupOperationalSnapshot? _previousCombatGroups;
@@ -361,7 +362,10 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         if (_extraction is not null && playerExperience is { } experience)
         {
             actionableAlerts = _alerts.Capture(context, _extraction, experience, frame.Events, first, frame.CargoFleet, interaction.Notifications,
-                experience.IsMatchComplete ? null : _sectorControl.Alert).WithCauses(frame.Causes);
+                experience.IsMatchComplete ? null : _sectorControl.Alert,
+                experience.IsMatchComplete || intelligenceSnapshot is null ? null : _airAttacks.Update(session, experience.Player, intelligenceSnapshot,
+                    context.Entities.TryGetComponent(_extraction.Side.CommandCore, out WorldTransform core) ? core.Position : null,
+                    _extraction.Scenario.Simulation.Clock.TicksPerSecond)).WithCauses(frame.Causes);
             PlayerAlertState currentAlerts = PlayerAlertState.None;
             foreach (var alert in actionableAlerts.Alerts) currentAlerts |= alert.Identity.Kind;
             playerExperience = experience with { Alerts = currentAlerts };
@@ -772,7 +776,10 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             state,
             ResolveAimYaw(
                 entities,
-                entity));
+                entity))
+        {
+            IsAirborne = entities.TryGetComponent(entity, out AirMovementState flight) && flight.IsAirborne
+        };
     }
 
     private float ResolveAimYaw(
