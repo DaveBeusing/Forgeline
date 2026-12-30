@@ -167,8 +167,7 @@ internal sealed partial class PlayerActionRingHudRenderer
                 var stockPolicy = stockRows.Policies[target.ItemIndex];
                 if (stockRows.IsCommandCore)
                 {
-                    value.Append("HAVE "); value.Append(stockPolicy.CurrentQuantity, "F0");
-                    value.Append("/"); value.Append(stockPolicy.EffectiveMaximum, "F0");
+                    value.Append(stockPolicy.CurrentQuantity, "F0");
                     if (stockPolicy.InboundStatus == "ABOVE CONFIGURED MAXIMUM") value.Append(" / OVER MAX");
                     else if (stockPolicy.InboundStatus == "MAXIMUM STOCK REACHED") value.Append(" / FULL");
                     else if (!stockPolicy.HasPolicy) value.Append(" / SET MIN MAX");
@@ -248,7 +247,7 @@ internal sealed partial class PlayerActionRingHudRenderer
         string name = HudText.Short(label);
         int nameCount = WrapRing(name, half * 2, scale, true, names, out float nameSize);
         Span<char> spoken = stackalloc char[160];
-        var words = HudText.Say(state, spoken);
+        var words = HudText.SayShort(state, spoken);
         float stateSize = 14 * scale;
         int priceRows = costs is null ? 0 : (Math.Min(costs.Count, 4) + 1) / 2;
         int stateCount = costs is not null || words.IsEmpty ? 0 : WrapRing(words, half * 2, scale, false, states, out stateSize);
@@ -256,6 +255,7 @@ internal sealed partial class PlayerActionRingHudRenderer
         float icon = (nameCount + priceRows + stateCount > 3 ? 19 : 24) * scale;
         float total = icon + 2 * scale + (nameCount + priceRows + stateCount) * line, y = center.Y - total / 2;
         var tint = enabled ? new Vector4(1, 1, 1, color.W) : color;
+        key = key switch { "LEFT" => "\u2190", "RIGHT" => "\u2192", "UP" => "\u2191", "DOWN" => "\u2193", "ENTER" => "\u21B5", _ => key };
         bool shownKey = key.Length is > 0 and <= 6 && key is not ("UNBOUND" or "CAMERA KEY");
         float keyWidth = shownKey ? MathF.Max(16 * scale, UiFontMetrics.Default.Measure(key, 14 * scale, true) + 6 * scale) : 0;
         float x = center.X - (icon + (shownKey ? 4 * scale + keyWidth : 0)) / 2;

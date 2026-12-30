@@ -38,6 +38,7 @@ internal static class HudText
         if (words.TryGetValue(label, out string? whole)) return Copy(whole, buffer);
         int length = 0, parts = 0;
         Span<char> filled = stackalloc char[MaximumPart];
+        if (Fill(words, label, filled) is { IsEmpty: false } sentence) return buffer[..Copy(sentence, buffer).Length];
         while (!label.IsEmpty)
         {
             int end = label.IndexOf(Separator);
@@ -50,13 +51,17 @@ internal static class HudText
             if (text?.Length == 0) continue;
             var spoken = text is null && Fill(words, part, filled) is { IsEmpty: false } template ? template : text ?? part;
             var output = buffer[length..];
-            if (parts > 0) length += Copy(parts == 1 ? ": " : ", ", output).Length;
+            if (parts > 0) length += Copy(IsNumber(part) ? " / " : parts == 1 ? ": " : ", ", output).Length;
             length += Copy(number, buffer[length..]).Length;
             length += Copy(spoken, buffer[length..]).Length;
             parts++;
         }
         return buffer[..length];
     }
+
+    /// <summary>The same for a narrow field of the action ring.</summary>
+    internal static ReadOnlySpan<char> SayShort(ReadOnlySpan<char> label, Span<char> buffer) =>
+        Current.ShortLookup.TryGetValue(label, out string? text) ? Copy(text, buffer) : Say(label, buffer);
 
     internal static string Say(string label)
     {
@@ -106,7 +111,7 @@ internal static class HudText
 
     private static bool IsNumber(ReadOnlySpan<char> text)
     {
-        foreach (char letter in text) if (!char.IsAsciiDigit(letter)) return false;
+        foreach (char letter in text) if (!char.IsAsciiDigit(letter) && letter is not ('.' or ',')) return false;
         return true;
     }
 
@@ -127,5 +132,8 @@ internal static class HudText
             .ToDictionary(static word => word.Key["Ring.".Length..], static word => word.Value, StringComparer.OrdinalIgnoreCase));
     });
 
-    private sealed record Table(Dictionary<string, string> Words, Dictionary<string, string>.AlternateLookup<ReadOnlySpan<char>> Lookup, Dictionary<string, string> Short);
+    private sealed record Table(Dictionary<string, string> Words, Dictionary<string, string>.AlternateLookup<ReadOnlySpan<char>> Lookup, Dictionary<string, string> Short)
+    {
+        public Dictionary<string, string>.AlternateLookup<ReadOnlySpan<char>> ShortLookup { get; } = Short.GetAlternateLookup<ReadOnlySpan<char>>();
+    }
 }

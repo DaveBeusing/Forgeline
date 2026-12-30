@@ -221,7 +221,7 @@
   <data name="CHECK DESTINATION STOCK" xml:space="preserve"><value>check the destination</value></data>
   <data name="CHECK STOCK POLICY" xml:space="preserve"><value>check the limits</value></data>
   <data name="NO UNRESERVED ELIGIBLE INPUT / CHECK SOURCE STOCK AND ACCEPTING DOWNSTREAM PORT" xml:space="preserve"><value>Nothing to carry. Check the source and the destination.</value></data>
-  <data name="POWER OR SUPPORTING FOOT UNAVAILABLE" xml:space="preserve"><value>Power or a support is missing.</value></data>
+  <data name="Power or supporting foot unavailable" xml:space="preserve"><value>No power or a support is missing</value></data>
   <data name="CARGO RETAINED / REPAIR WRECK TO RESUME AND DRAIN" xml:space="preserve"><value>Destroyed, the load is still on it. Repair it to go on.</value></data>
   <data name="UNMATED PORT / CONNECT A MATCHING BELT OR BUILDING ADAPTER" xml:space="preserve"><value>One end is open. Connect a belt or a building.</value></data>
   <data name="NO ACCEPTING DOWNSTREAM BUILDING PORT / CHECK ROUTE AND RESOURCE FILTER" xml:space="preserve"><value>No building takes the load. Check the way.</value></data>
@@ -859,14 +859,6 @@
   <data name="START RESEARCH" xml:space="preserve"><value>Research</value></data>
   <data name="ACT" xml:space="preserve"><value>Use</value></data>
   <data name="START" xml:space="preserve"><value>Research</value></data>
-  <data name="MIN -" xml:space="preserve"><value>Lower limit −</value></data>
-  <data name="MIN +" xml:space="preserve"><value>Lower limit +</value></data>
-  <data name="MAX -" xml:space="preserve"><value>Upper limit −</value></data>
-  <data name="MAX +" xml:space="preserve"><value>Upper limit +</value></data>
-  <data name="Ring.MIN -" xml:space="preserve"><value>Lower limit −</value></data>
-  <data name="Ring.MIN +" xml:space="preserve"><value>Lower limit +</value></data>
-  <data name="Ring.MAX -" xml:space="preserve"><value>Upper limit −</value></data>
-  <data name="Ring.MAX +" xml:space="preserve"><value>Upper limit +</value></data>
   <data name="-" xml:space="preserve"><value>Less</value></data>
   <data name="+" xml:space="preserve"><value>More</value></data>
   <data name="PRIOR" xml:space="preserve"><value>Priority</value></data>
@@ -904,7 +896,7 @@
   <data name="UNKNOWN" xml:space="preserve"><value>Unknown</value></data>
   <data name="FULL" xml:space="preserve"><value>Full</value></data>
   <data name="OVER MAX" xml:space="preserve"><value>Above the limit</value></data>
-  <data name="SET MIN MAX" xml:space="preserve"><value>No limits yet</value></data>
+  <data name="SET MIN MAX" xml:space="preserve"><value>no limits</value></data>
   <data name="DEST UNAVAILABLE" xml:space="preserve"><value>Destination missing</value></data>
   <data name="RESERVATION" xml:space="preserve"><value>Material is taken</value></data>
   <data name="ASSIGNMENT" xml:space="preserve"><value>No truck could be assigned</value></data>
@@ -1102,10 +1094,6 @@
   <data name="CYCLE PRODUCTION MODE" xml:space="preserve"><value>Once, repeat or up to a stock</value></data>
   <data name="TOGGLE AUTOMATIC RESUPPLY" xml:space="preserve"><value>Get supplies by itself</value></data>
   <data name="CYCLE STOCK THRESHOLD FIELD" xml:space="preserve"><value>Choose the value to change</value></data>
-  <data name="DECREASE REFILL TRIGGER" xml:space="preserve"><value>Lower limit −</value></data>
-  <data name="INCREASE REFILL TRIGGER" xml:space="preserve"><value>Lower limit +</value></data>
-  <data name="DECREASE REFILL GOAL" xml:space="preserve"><value>Upper limit −</value></data>
-  <data name="INCREASE REFILL GOAL" xml:space="preserve"><value>Upper limit +</value></data>
   <data name="DECREASE SELECTED VALUE" xml:space="preserve"><value>Less</value></data>
   <data name="INCREASE SELECTED VALUE" xml:space="preserve"><value>More</value></data>
   <data name="POLICY CHANGED" xml:space="preserve"><value>The limits have changed.</value></data>
@@ -1312,7 +1300,6 @@
   <data name="Tip.Facility" xml:space="preserve"><value>Needs</value></data>
   <data name="Tip.CargoOrder" xml:space="preserve"><value>Load</value></data>
   <data name="Wreck cargo retained; repair to resume" xml:space="preserve"><value>Repair it to go on, the material is still there</value></data>
-  <data name="Power or supporting foot unavailable" xml:space="preserve"><value>No power or a support is missing</value></data>
   <data name="Transporting" xml:space="preserve"><value>Material runs</value></data>
   <data name="Unmated or closed port" xml:space="preserve"><value>A connection is open</value></data>
   <data name="Downstream full, reserved, offline or rejecting resource" xml:space="preserve"><value>What follows is full or takes something else</value></data>
@@ -1330,4 +1317,78 @@
   <data name="Ring.Barbed Wire" xml:space="preserve"><value>Barbed Wire</value></data>
   <data name="Ring.Mortar Team" xml:space="preserve"><value>Mortar Team</value></data>
   <data name="Ring.Mine / Extractor" xml:space="preserve"><value>Extractor</value></data>
+  <data name="MIN -" xml:space="preserve"><value>Reduce the lower limit</value></data>
+  <data name="MIN +" xml:space="preserve"><value>Raise the lower limit</value></data>
+  <data name="MAX -" xml:space="preserve"><value>Reduce the upper limit</value></data>
+  <data name="MAX +" xml:space="preserve"><value>Raise the upper limit</value></data>
+  <data name="DECREASE REFILL TRIGGER" xml:space="preserve"><value>Reduce the lower limit</value></data>
+  <data name="INCREASE REFILL TRIGGER" xml:space="preserve"><value>Raise the lower limit</value></data>
+  <data name="DECREASE REFILL GOAL" xml:space="preserve"><value>Reduce the upper limit</value></data>
+  <data name="INCREASE REFILL GOAL" xml:space="preserve"><value>Raise the upper limit</value></data>
+  <data name="Ring.MIN -" xml:space="preserve"><value>Lower limit</value></data>
+  <data name="Ring.MIN +" xml:space="preserve"><value>Lower limit</value></data>
+  <data name="Ring.MAX -" xml:space="preserve"><value>Upper limit</value></data>
+  <data name="Ring.MAX +" xml:space="preserve"><value>Upper limit</value></data>
+  <data name="MIN # / MAX #" xml:space="preserve"><value># to #</value></data>
+  <data name="Ring.MINIMUM IS ZERO" xml:space="preserve"><value>lowest value</value></data>
+  <data name="Ring.MINIMUM IS 50" xml:space="preserve"><value>50 or more</value></data>
+  <data name="Ring.INCREASE TARGET FIRST" xml:space="preserve"><value>raise target first</value></data>
+  <data name="Ring.DECREASE MIN FIRST" xml:space="preserve"><value>other limit first</value></data>
+  <data name="Ring.INCREASE MAX FIRST" xml:space="preserve"><value>other limit first</value></data>
+  <data name="Ring.DECREASE TARGET FIRST" xml:space="preserve"><value>lower target first</value></data>
+  <data name="Ring.INVENTORY CAPACITY REACHED" xml:space="preserve"><value>Storage is full</value></data>
+  <data name="Ring.AUTO REFILL" xml:space="preserve"><value>no more refills</value></data>
+  <data name="Ring.SET MIN MAX" xml:space="preserve"><value>no limits</value></data>
+  <data name="CARGO INVENTORY" xml:space="preserve"><value>The truck has no hold</value></data>
+  <data name="DEST INVENTORY" xml:space="preserve"><value>Destination has no storage</value></data>
+  <data name="SOURCE INVENTORY" xml:space="preserve"><value>Source has no storage</value></data>
+  <data name="INVENTORY" xml:space="preserve"><value>Storage missing</value></data>
+  <data name="SOURCE STOCK" xml:space="preserve"><value>Source is empty</value></data>
+  <data name="TARGET REACHED" xml:space="preserve"><value>Target reached</value></data>
+  <data name="TO ORIGIN" xml:space="preserve"><value>to the source</value></data>
+  <data name="TRANSFER" xml:space="preserve"><value>Loading failed</value></data>
+  <data name="TRUCK CAPACITY" xml:space="preserve"><value>The load is too large</value></data>
+  <data name="LINK SATURATED" xml:space="preserve"><value>The way is overloaded</value></data>
+  <data name="NO CAPACITY" xml:space="preserve"><value>No room left</value></data>
+  <data name="ORIGIN UNAVAILABLE" xml:space="preserve"><value>Source missing</value></data>
+  <data name="INVALID ORIGIN" xml:space="preserve"><value>This source does not work</value></data>
+  <data name="INVALID DEST" xml:space="preserve"><value>This destination does not work</value></data>
+  <data name="INVALID TRUCK" xml:space="preserve"><value>This truck does not work</value></data>
+  <data name="ROUTE ANCHOR" xml:space="preserve"><value>No road nearby</value></data>
+  <data name="ROUTE INVALID" xml:space="preserve"><value>No way there</value></data>
+  <data name="BOTTLENECK" xml:space="preserve"><value>Bottleneck</value></data>
+  <data name="FAIL" xml:space="preserve"><value>Failed</value></data>
+  <data name="EMPTY" xml:space="preserve"><value>Empty</value></data>
+  <data name="PART" xml:space="preserve"><value>Partly</value></data>
+  <data name="INDUSTRY" xml:space="preserve"><value>Industry</value></data>
+  <data name="INTEL" xml:space="preserve"><value>Reconnaissance</value></data>
+  <data name="WARFARE" xml:space="preserve"><value>Combat</value></data>
+  <data name="ACTION PANEL" xml:space="preserve"><value>Orders</value></data>
+  <data name="STATUS ONLY" xml:space="preserve"><value></value></data>
+  <data name="CLICK OR K" xml:space="preserve"><value></value></data>
+  <data name="ENTER" xml:space="preserve"><value></value></data>
+  <data name="ABOVE CONFIGURED MAXIMUM" xml:space="preserve"><value>Above the upper limit</value></data>
+  <data name="MAXIMUM STOCK REACHED" xml:space="preserve"><value>The storage is full</value></data>
+  <data name="ACCEPTING" xml:space="preserve"><value>Accepts deliveries</value></data>
+  <data name="NOT ACCEPTED" xml:space="preserve"><value>Accepts no deliveries</value></data>
+  <data name="DESTINATION NOT AVAILABLE" xml:space="preserve"><value>Destination missing</value></data>
+  <data name="NO DESTINATION ASSIGNED" xml:space="preserve"><value>none</value></data>
+  <data name="NO SOURCE ASSIGNED" xml:space="preserve"><value>none</value></data>
+  <data name="SOURCE NOT ASSIGNED" xml:space="preserve"><value>none</value></data>
+  <data name="OWNED LOGISTICS SOURCE" xml:space="preserve"><value>Own storage</value></data>
+  <data name="NO DRIVE TANK" xml:space="preserve"><value>No fuel tank</value></data>
+  <data name="BUILD REQUEST PENDING" xml:space="preserve"><value>Order is on its way</value></data>
+  <data name="BUILDING PLACEMENT" xml:space="preserve"><value>Place a building</value></data>
+  <data name="CHECKING THE LOCATION" xml:space="preserve"><value>Checking the place</value></data>
+  <data name="CHOOSE ANOTHER LOCATION" xml:space="preserve"><value>Choose another place</value></data>
+  <data name="LOCATION FREE" xml:space="preserve"><value>Fits here</value></data>
+  <data name="MISSING CORE MATERIALS" xml:space="preserve"><value>Material missing in the command core</value></data>
+  <data name="MOVE THE POINTER TO A BUILDABLE LOCATION" xml:space="preserve"><value>Point at free ground</value></data>
+  <data name="PLACE THE EXTRACTOR ON A RESOURCE DEPOSIT" xml:space="preserve"><value>Place it on a resource deposit</value></data>
+  <data name="WAIT A MOMENT" xml:space="preserve"><value>Wait a moment</value></data>
+  <data name="STRUCTURAL SUPPORT" xml:space="preserve"><value>This part only carries</value></data>
+  <data name="NO MATERIAL PORTS" xml:space="preserve"><value></value></data>
+  <data name="ENDCAP" xml:space="preserve"><value>Closes the end of the belt</value></data>
+  <data name="SEALED SOCKET" xml:space="preserve"><value></value></data>
+  <data name="NO THROUGH FLOW" xml:space="preserve"><value></value></data>
 </root>
