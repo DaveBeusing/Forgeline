@@ -113,6 +113,13 @@ public sealed class SettingsModel
         Settings = Settings with { RenderQuality = (FrontendRenderQuality)settings.Quality, GraphicsSettings = settings };
     }
 
+    /// <summary>Takes over the settings that suit this machine.</summary>
+    public void Follow(GraphicsAdvice advice)
+    {
+        SetGraphicsSettings(advice.Apply(GraphicsSettings));
+        SetFramePresentation(Settings.FramePresentation with { FrameLimit = advice.FrameLimit });
+    }
+
     public void SetDisplay(
         int width,
         int height,
@@ -135,7 +142,7 @@ public sealed class SettingsModel
         {
             Quality = (RenderQuality)quality, ColorGrade = GraphicsSettings.ColorGrade,
             Environment = GraphicsSettings.Environment, Vegetation = GraphicsSettings.Vegetation,
-            TerrainResidency = GraphicsSettings.TerrainResidency
+            TerrainResidency = GraphicsSettings.TerrainResidency, OverloadRelief = GraphicsSettings.OverloadRelief
         });
     }
 

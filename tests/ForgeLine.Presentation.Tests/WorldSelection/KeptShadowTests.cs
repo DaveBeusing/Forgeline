@@ -87,6 +87,23 @@ public sealed class KeptShadowTests
     }
 
     [Fact]
+    public void PlantsThatStopThrowingShadowsFarAwayRenewTheRetainedViews()
+    {
+        using Stage kept = new(true, true), fresh = new(true, true) { Keeps = { Enabled = false } };
+        var world = ChunkDecorationFixture.World(new(ChunkDecorationFixture.Generate(100, 1)));
+        var camera = ChunkDecorationFixture.Camera(new(128, 0, 128), 90);
+        for (int frame = 0; frame < 3; frame++) kept.Draw(camera, world, 1);
+        fresh.Draw(camera, world, 1);
+        int all = fresh.DecorationShadowCasters;
+        foreach (bool near in (bool[])[true, false])
+        {
+            kept.NearPlantShadows = fresh.NearPlantShadows = near;
+            AssertSame(fresh.Draw(camera, world, 1), kept.Draw(camera, world, 1), 0, near ? "Only near" : "Everywhere again");
+            if (near) Assert.InRange(fresh.DecorationShadowCasters, 1, all - 1); else Assert.Equal(all, fresh.DecorationShadowCasters);
+        }
+    }
+
+    [Fact]
     public void AnotherDecorationSourceRenewsTheRetainedViews()
     {
         using Stage kept = new(true, true), fresh = new(true, true) { Keeps = { Enabled = false } };
@@ -232,6 +249,7 @@ public sealed class KeptShadowTests
         internal KeptShadows Keeps { get; } = new();
         internal KeptShadowPlan LastPlan { get; private set; }
         internal int ShadowCasters => _graphics.Diagnostics.DirectionalShadows!.Value.SubmittedCasters;
+        internal bool NearPlantShadows { get => _objects.NearPlantShadows; set => _objects.NearPlantShadows = value; }
         internal int DecorationShadowCasters => _objects.DecorationDiagnostics.Shadow.RuntimeMeshInstances;
         internal int Generation => ((D3D12GraphicsDevice)_graphics).KeptShadowGeneration;
         internal bool LastLostBeforePlan { get; private set; }

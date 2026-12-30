@@ -59,6 +59,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private SimulationSessionId _vfxSession;
     private readonly AlertLifecycleTracker _alerts = new();
     private readonly SectorControlTracker _sectorControl = new();
+    private readonly AirAttackTracker _airAttacks = new();
     private readonly CargoFleetShortageTracker _cargoFleet = new();
     private readonly List<CombatGroupMemberReadModel> _combatGroupScratch = [];
     private CombatGroupOperationalSnapshot? _previousCombatGroups;
@@ -366,7 +367,10 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         if (_extraction is not null && playerExperience is { } experience)
         {
             actionableAlerts = _alerts.Capture(context, _extraction, experience, frame.Events, first, frame.CargoFleet, interaction.Notifications,
-                experience.IsMatchComplete ? null : _sectorControl.Alert).WithCauses(frame.Causes);
+                experience.IsMatchComplete ? null : _sectorControl.Alert,
+                experience.IsMatchComplete || intelligenceSnapshot is null ? null : _airAttacks.Update(session, experience.Player, intelligenceSnapshot,
+                    context.Entities.TryGetComponent(_extraction.Side.CommandCore, out WorldTransform core) ? core.Position : null,
+                    _extraction.Scenario.Simulation.Clock.TicksPerSecond)).WithCauses(frame.Causes);
             PlayerAlertState currentAlerts = PlayerAlertState.None;
             foreach (var alert in actionableAlerts.Alerts) currentAlerts |= alert.Identity.Kind;
             playerExperience = experience with { Alerts = currentAlerts };
@@ -786,7 +790,10 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             state,
             ResolveAimYaw(
                 entities,
-                entity));
+                entity))
+        {
+            IsAirborne = entities.TryGetComponent(entity, out AirMovementState flight) && flight.IsAirborne
+        };
     }
 
     private float ResolveAimYaw(
@@ -1550,8 +1557,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     CombatEventType.Impact ||
                 candidate.Source !=
                     combatEvent.Source ||
-                candidate.Target !=
-                    combatEvent.Target ||
+                // A shot past something in the air has no target.
+                candidate.Target.IsValid && candidate.Target != combatEvent.Target ||
                 candidate.Weapon !=
                     combatEvent.Weapon || candidate.Tick != combatEvent.Tick ||
                 !facts[index].Visible || !facts[index].PositionVisible)
@@ -1567,6 +1574,11 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private void CaptureImpactVfx(
         in CombatEvent combatEvent, in CombatPresentationFacts observed)
     {
+        // A miss in the air hits nothing.
+        if (!combatEvent.Target.IsValid && _extraction is not null &&
+            _extraction.Scenario.Terrain.TrySampleHeight(combatEvent.Position.X, combatEvent.Position.Z, out float ground) &&
+            combatEvent.Position.Y > ground + AirMovement.MinimumClearanceMeters * .5f) return;
+
         VfxEffectKind impact = ImpactSurfaces.Effect(observed.ImpactSurface);
 
         QueueImpactDecal(combatEvent, observed);
@@ -1672,6 +1684,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                      WorldTransform>(
                          QueryIterationOrder.StableByEntityIndex))
         {
+            // It burns and bursts where it comes down.
+            if (entities.HasComponent<FallingWreck>(entity)) continue;
             if (!_seenWrecks.TryAdd(
                     entity, context.Tick.Value) ||
                 !IsVisibleToViewer(

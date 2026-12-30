@@ -30,6 +30,9 @@ public sealed class ParticleVfxRenderer : IDisposable
     private readonly ParticleEffectSubmission _submission;
     private readonly GroundMarkSubmission _groundMarks;
     private readonly ParticleClouds? _clouds;
+    private readonly ClimateAir? _air;
+    private GraphicsParticle[] _first = [];
+    private int _firstCount;
     private readonly bool _linearOutput;
     private readonly IGraphicsDevice _graphics;
     private bool _disposed;
@@ -74,11 +77,15 @@ public sealed class ParticleVfxRenderer : IDisposable
             }
         }
         ParticleGround? ground = terrain is null ? null : new(terrain, terrainMaterials ?? TerrainPresentationProfile.CreateCentralDivide(catalog), _lighting);
-        _submission = new(_settings, available, ground, _lighting.DirectionToLight, MatchDaylightPresets.CloudLight(_lighting));
+        _submission = new(_settings, available, ground, _lighting.DirectionToLight, MatchDaylightPresets.CloudLight(_lighting), BiomeLook.Of(graphics).RisingDust);
         _groundMarks = new(_settings.GroundMarkCapacity, _settings.MaximumScreenCoverage, ground);
         if (!available.Contains(true)) return;
         _clouds = new(graphics, _settings.Capacity, ground?.Heights);
-        try { _renderer = new(graphics, _settings.GroundMarkCapacity, sheet); }
+        bool leaves = BiomeLook.Of(graphics).Leaves;
+        int air = ClimateAir.CapacityOf(_settings.Quality, _lighting, leaves);
+        if (air > 0) _air = new(_settings.Quality, _lighting, leaves);
+        _first = new GraphicsParticle[_settings.GroundMarkCapacity + air];
+        try { _renderer = new(graphics, _first.Length, sheet); }
         catch { _clouds.Dispose(); throw; }
     }
 
@@ -114,6 +121,16 @@ public sealed class ParticleVfxRenderer : IDisposable
         _submission.AllowsHalfResolution = HalvesSmoke ?? _linearOutput && _graphics.MayUseEarlierFrames;
         _submission.Prepare(effectSnapshot, camera, width, height, deltaSeconds, paused);
         _groundMarks.Prepare(world.CurrentSnapshot?.GroundMarks, camera, width, height);
+        // Marks lie on the ground, so they blend before the snow and every cloud above them.
+        _air?.Prepare(world.CurrentSnapshot, camera, paused ? 0 : deltaSeconds);
+        ReadOnlySpan<GraphicsParticle> falling = _air is null ? default : _air.Particles;
+        _firstCount = 0;
+        if (_renderer is not null)
+        {
+            _groundMarks.Marks.CopyTo(_first);
+            falling.CopyTo(_first.AsSpan(_groundMarks.Marks.Length));
+            _firstCount = _groundMarks.Marks.Length + falling.Length;
+        }
         Diagnostics = _submission.Diagnostics with { BufferBytes = (_renderer?.BufferBytes ?? 0) + (_clouds?.BufferBytes ?? 0), GroundMarks = _groundMarks.Marks.Length,
             PreparationCpuMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds };
     }
@@ -122,12 +139,11 @@ public sealed class ParticleVfxRenderer : IDisposable
     public void Render(IGraphicsCommandContext context, RtsCamera camera, bool passOpen = false)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (_renderer is null || _groundMarks.Marks.Length + _submission.ParticleCount == 0) return;
+        if (_renderer is null || _firstCount + _submission.ParticleCount == 0) return;
         GraphicsParticleCloud cloud = _clouds!.Create(context, _submission);
         CameraMatrices matrices = camera.GetMatrices(context.Width, context.Height);
         Matrix4x4.Invert(matrices.View, out var inverse);
-        // Marks lie on the ground, so they blend before every cloud above them.
-        _renderer.Render(context, _groundMarks.Marks, matrices.ViewProjection, new(inverse.M11, inverse.M12, inverse.M13),
+        _renderer.Render(context, _first.AsSpan(0, _firstCount), matrices.ViewProjection, new(inverse.M11, inverse.M12, inverse.M13),
             new(inverse.M21, inverse.M22, inverse.M23), -matrices.Projection.M33, matrices.Projection.M43,
             _lighting.Exposure, _lighting.ToneMapping == SceneToneMappingMode.AcesFitted, _linearOutput,
             camera.Position, Vector3.Normalize(_lighting.DirectionToLight), passOpen, cloud);

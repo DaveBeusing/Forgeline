@@ -32,13 +32,15 @@ public static class GeneratedMapCompiler
         var output = ProceduralTerrainFactory.Create(recipe.Terrain);
         var terrain = output.Terrain;
         var grid = recipe.Terrain.Generation;
+        var result = ProceduralStrategicLayoutGenerator.Generate(terrain, grid, cancellationToken: cancellationToken);
+        if (result.Layout is not { } layout)
+            throw new InvalidDataException("Generated map qualification failed: " + string.Join("; ", result.Attempts.Select(a => a.Code + ": " + a.Message)));
+        // Rivers cut valleys into the ground.
+        terrain = layout.Terrain;
         var biomes = new BiomeField(grid, terrain);
         var chunks = terrain.Chunks;
         string biomeSha = HashAll(ChunkWork.Run(chunks.Count,
             index => BiomeFieldRaster.Create(biomes, chunks[index].Coordinate).ComputeFingerprint().Sha256, cancellationToken));
-        var result = ProceduralStrategicLayoutGenerator.Generate(terrain, grid, cancellationToken: cancellationToken);
-        if (result.Layout is not { } layout)
-            throw new InvalidDataException("Generated map qualification failed: " + string.Join("; ", result.Attempts.Select(a => a.Code + ": " + a.Message)));
         var (map, qualified) = Settle(WithTacticalAreas(layout.Definition, recipe.BiomeProfileId), terrain, recipe, cancellationToken);
 
         byte[] geographyBytes = Serialize(new
@@ -47,6 +49,8 @@ public static class GeneratedMapCompiler
             map.RoadNodes, map.RoadEdges, map.Crossings, map.Objectives,
             map.StaticNavigationObstacles, TacticalAreas = map.TacticalAreas.Areas
         });
+        // Maps without a river keep the bytes and with them the identity that they always had.
+        if (map.Rivers.Count > 0) geographyBytes = Serialize(new { FormatVersion = 2, Geography = JsonDocument.Parse(geographyBytes).RootElement, map.Rivers });
         if (geographyBytes.Length > BattlefieldMapArtifact.MaximumInputBytes)
             throw new InvalidDataException("Generated geography exceeds its budget.");
         byte[] terrainBytes = EncodeTerrain(terrain);
@@ -93,11 +97,12 @@ public static class GeneratedMapCompiler
     private static Qualification Qualify(BattlefieldDefinition map, TerrainWorld terrain, CancellationToken cancellationToken)
     {
         BattlefieldValidator.ValidateDefinition(map);
-        var geography = BattlefieldOperationalGeographyValidator.Validate(map, terrain);
+        var geography = BattlefieldOperationalGeographyValidator.Validate(map, terrain, minimumReliefMeters: ProceduralStrategicLayoutGenerator.MinimumReliefMeters);
         var audit = StrategicMapAudit.Analyze(map, terrain, cancellationToken: cancellationToken);
-        if (audit.ErrorCount != 0 || audit.WarningCount != 0)
-            throw new InvalidDataException("Generated map failed the complete strategic audit: " +
-                audit.Diagnostics.First(d => d.Severity is "Error" or "Warning").Id);
+        if (ProceduralStrategicLayoutGenerator.FindUnaccepted(map, audit) is { } finding)
+            throw new InvalidDataException("Generated map failed the complete strategic audit: " + finding.Id);
+        if (ProceduralStrategicLayoutGenerator.FindRiverFault(map, terrain, audit) is { } fault)
+            throw new InvalidDataException("Generated map failed the river audit: " + fault);
         return new(geography, audit);
     }
 
@@ -107,7 +112,7 @@ public static class GeneratedMapCompiler
         if (recipe.SettlementProfileId is not { } profile) return (map, Qualify(map, terrain, cancellationToken));
         for (int attempt = 0; ; attempt++)
         {
-            var plan = SettlementGenerator.Generate(map, terrain, recipe.Terrain.Generation, profile, attempt, cancellationToken);
+            var plan = SettlementGenerator.Generate(map, terrain, recipe.Terrain.Generation, profile, attempt, recipe.SettlementDensityPermille ?? 1000, cancellationToken);
             var settled = SettlementGenerator.Apply(map, plan, map.MapRevision);
             try { return (settled, Qualify(settled, terrain, cancellationToken)); }
             // Buildings can make one side's routes much longer. Other places usually do not.
@@ -130,7 +135,7 @@ public static class GeneratedMapCompiler
         map.RoadNodes.ToArray(), map.RoadEdges.ToArray(), map.Crossings.ToArray(), map.Objectives.ToArray(),
         map.StaticNavigationObstacles.ToArray(), map.TerrainVisual with
         { ProfileId = "terrain.biome.v1", BiomeProfileId = biome ?? map.TerrainVisual.BiomeProfileId, MaterialAssetIds = CentralDivideBattlefield.Create().TerrainVisual.MaterialAssetIds.ToArray() })
-        { MapRevision = map.MapRevision, TacticalAreas = areas ?? map.TacticalAreas, Settlement = map.Settlement };
+        { MapRevision = map.MapRevision, TacticalAreas = areas ?? map.TacticalAreas, Settlement = map.Settlement, Rivers = map.Rivers };
 
     private static byte[] EncodeTerrain(TerrainWorld terrain)
     {

@@ -371,9 +371,10 @@ public sealed partial class SimpleInstanceRenderer
                 Root = rootIndex, FreePlace = free, Views = (byte)views, Foreground = unit || effect,
                 Decal = textured && (decal || instance.WorldFeature.Kind == WorldPresentationKind.Decal),
                 Material = textured ? look.Material : -1, Color = color, Motion = motion, Diameter = diameter,
-                Team = owner._highlights.TeamOf(instance),
-                Light = unit && !instance.UnitFeature.IsWreck ? owner._lighting.UnitLight :
-                    infrastructure && !instance.InfrastructureFeature.CastsShadow ? GroundLit : 0,
+                Team = owner._highlights.TeamOf(instance) + TeamSteps * MathF.Round(WearOf(instance) * WearSteps), Height = HeightOf(instance),
+                // On snow the shader has to know the units, even without a light for them.
+                Light = unit && !instance.UnitFeature.IsWreck ? MathF.Max(owner._lighting.UnitLight, owner._lighting.Snow > 0 ? .001f : 0) :
+                    infrastructure && !instance.InfrastructureFeature.CastsShadow ? GroundLit : instance.Decoration.StableId != 0 ? OldThing : 0,
                 SkinDetail = skinDetail
             };
             if (look.Forest) AddForest(transform, place, look, part, frame.MainViews);
@@ -560,8 +561,12 @@ public sealed partial class SimpleInstanceRenderer
         {
             Matrix4x4[] transforms = _scratch.PartTransforms, places = _scratch.PartPlaces;
             MechanicalTransforms.Compose(parts, instance, transform, transforms, place, places, source.Motion, owner.MeshOf(mesh).Clip);
+            // The body and everything that is fixed to it have a number of their own behind the parts.
+            bool fitted = !owner.MovingFittings && owner.MeshOf(mesh).FittedBody > 0;
             for (int i = 0; i < parts.Length; i++)
             {
+                if (fitted && MechanicalGeometryBatching.IsFitting(parts[i])) continue;
+                if (fitted && i == 0) { AddPart(transforms[0], places[0], mesh, parts.Length, source); continue; }
                 Matrix4x4 offset = Matrix4x4.CreateTranslation(parts[i].GeometryOffset);
                 AddPart(offset * transforms[i], offset * places[i], mesh, parts[i].GeometryPartIndex >= 0 ? parts[i].GeometryPartIndex : i, source);
             }
@@ -584,8 +589,9 @@ public sealed partial class SimpleInstanceRenderer
             if (source.Moves)
                 Moving.Add(new(mesh >= 0 ? owner._passMeshEntries[mesh].Id : default, geometryPart, _partSway.HasValue, _partSway ?? default));
             int material = source.Material >= 0 ? owner.MaterialOf(source.Material).TableIndex : 0;
-            Data.Add(CreateInstanceRenderData(transform, source.Color, material, source.Light, source.Team));
-            Records.Add(PartRecord.Create(place, source.Color, material, source.Light, source.Team, onObject: !source.FreePlace));
+            float foot = source.Height > 0 ? PackedFoot(place.M42 + .5f) : 0, team = source.Team + foot;
+            Data.Add(CreateInstanceRenderData(transform, source.Color, material, source.Light, team, foot > 0 ? source.Height : 0));
+            Records.Add(PartRecord.Create(place, source.Color, material, source.Light, team, onObject: !source.FreePlace));
             if (skinned || source.Foreground) Special.Add(position);
             if (skinned) return;
             bool foreground = source.Foreground && !source.Decal;

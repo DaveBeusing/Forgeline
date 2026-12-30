@@ -65,10 +65,12 @@ internal sealed class ClientGeneratedMapStore(string root, string assetSha256, R
         var world = package.CreateTerrain();
         var environment = TerrainVisualProfileResolver.CreateEnvironment(world, package.Manifest.Recipe.Terrain.Generation);
         var map = package.Definition;
+        MapWater? water = MapWater.Create(map, world);
         try
         {
-            return TerrainVisualProfileResolver.Resolve(map.TerrainVisual, world, environment,
-                TerrainInfrastructureMask.ForGeneratedMap(map), assets).WithBiome(BiomeLook.For(map.TerrainVisual.BiomeProfileId)).WithFields(map.Settlement);
+            return TerrainVisualProfileResolver.Resolve(map.TerrainVisual, water?.Ground ?? world, environment,
+                TerrainInfrastructureMask.ForGeneratedMap(map), assets).WithBiome(BiomeLook.For(map.TerrainVisual.BiomeProfileId), assets).WithFields(map.Settlement)
+                .WithWater(water);
         }
         catch (InvalidOperationException error)
         { throw new InvalidDataException("Generated map qualification failed: terrain material profile is unsupported for this map.", error); }
@@ -78,5 +80,5 @@ internal sealed class ClientGeneratedMapStore(string root, string assetSha256, R
         CreateDecorations(package, profile, package.CreateTerrain(), token);
 
     private static ChunkDecorationProvider CreateDecorations(GeneratedMapPackage package, TerrainPresentationProfile profile, TerrainWorld terrain, CancellationToken token) =>
-        new(new ChunkDecorationSnapshot([.. package.GenerateDecorations(token), .. profile.CreateSurroundingPlants(terrain, token)], package.Definition.Settlement, ground: terrain) { Autumn = profile.Biome.AutumnFoliage });
+        new(new ChunkDecorationSnapshot([.. package.GenerateDecorations(token), .. profile.CreateSurroundingPlants(terrain, token)], package.Definition.Settlement, ground: terrain, climate: profile.Biome));
 }

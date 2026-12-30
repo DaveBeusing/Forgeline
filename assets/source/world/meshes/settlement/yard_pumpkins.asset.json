@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.yard_pumpkins",
+  "type": "mesh",
+  "source": "yard_pumpkins.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.yard_pumpkins_lod1",
+      "maxDistance": 160
+    }
+  ]
+}

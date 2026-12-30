@@ -55,6 +55,8 @@ public sealed partial class RtsInformationOverlayRenderer
                 EmitQuad(x + size - line, y + line, line, size - 2 * line, frame, width, height);
             }
 
+            if (symbol.IsAir) EmitAirMark(new(symbol.Screen.X, y - 2 * line), size, line, frame, width, height);
+
             float icon = size * .64f;
             EmitIcon(symbol.Icon, x + (size - icon) * .5f, y + 3 * scale, icon, width, height, opacity);
             if (symbol.Health < 1)
@@ -65,7 +67,7 @@ public sealed partial class RtsInformationOverlayRenderer
                 EmitQuad(x + line, y + size - 3 * line, (size - 2 * line) * MathF.Max(0, symbol.Health), line, health, width, height);
             }
 
-            if (symbol.Supply != BattlefieldSupplyStatus.Supplied && symbol.Kind is OverviewSymbolKind.Unit or OverviewSymbolKind.Convoy)
+            if (symbol.Supply != BattlefieldSupplyStatus.Supplied && symbol.Kind is OverviewSymbolKind.Unit or OverviewSymbolKind.Convoy or OverviewSymbolKind.AirUnit)
                 EmitIcon(RtsUiIconCatalog.ResolveSupply(symbol.Supply), x - 4 * scale, y - 4 * scale, 11 * scale, width, height, opacity);
             if (symbol.Count > 1)
                 _text.AddCentered(CountLabel(symbol.Count), new(x + size - 10 * scale, y - 5 * scale, 20 * scale, 13 * scale),
@@ -74,6 +76,14 @@ public sealed partial class RtsInformationOverlayRenderer
 
         _text.Clip = null;
         _skin.IconClip(new(0, 0, width, height));
+    }
+
+    /// <summary>A roof above a symbol. Only what flies has it, so air and ground differ by shape and not by color.</summary>
+    private void EmitAirMark(Vector2 foot, float size, float line, Vector4 color, int width, int height)
+    {
+        Vector2 top = foot - new Vector2(0, size * .22f), side = new(size * .5f, 0);
+        EmitPixelLine(foot - side, top, line, color, width, height);
+        EmitPixelLine(top, foot + side, line, color, width, height);
     }
 
     private string CountLabel(int count) => count > MaximumCountLabel ? "999+" :

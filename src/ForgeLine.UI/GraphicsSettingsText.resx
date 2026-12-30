@@ -32,16 +32,16 @@
 <data name="NextMatch" xml:space="preserve"><value>GRAPHICS APPLY TO THE NEXT MATCH</value></data>
 <data name="DisplayPreview" xml:space="preserve"><value>ENTER KEEP DISPLAY   ESC REVERT</value></data>
 <data name="OutputResolutionHelp" xml:space="preserve"><value>WINDOW SIZE; BORDERLESS USES THE MONITOR. DISPLAY CHANGES ARE PREVIEWED.</value></data>
-<data name="ResolutionScaleHelp" xml:space="preserve"><value>WORLD RESOLUTION; HUD AND TACTICAL MARKERS STAY SHARP. NEXT MATCH.</value></data>
-<data name="AntialiasingHelp" xml:space="preserve"><value>LOW AND HIGH SMOOTH EDGES IN ONE PICTURE. TEMPORAL COMBINES SEVERAL AND CALMS FENCES AND GRASS. NEXT MATCH.</value></data>
-<data name="ShadowsHelp" xml:space="preserve"><value>BOUNDED DIRECTIONAL SHADOW DETAIL. NEXT MATCH.</value></data>
-<data name="TexturesHelp" xml:space="preserve"><value>WORLD TEXTURE MIP DETAIL; UI TEXTURES KEEP FULL DETAIL. NEXT MATCH.</value></data>
-<data name="ObjectDetailHelp" xml:space="preserve"><value>MODEL DETAIL RETENTION AT A DISTANCE. NEXT MATCH.</value></data>
-<data name="SurfaceDetailHelp" xml:space="preserve"><value>GROUND RELIEF, FIELD ROWS, WET GROUND AND WAVES. NEXT MATCH.</value></data>
-<data name="VegetationMotionHelp" xml:space="preserve"><value>WIND MOTION; VEGETATION AND GAMEPLAY BOUNDS ARE PRESERVED. NEXT MATCH.</value></data>
-<data name="AtmosphereHelp" xml:space="preserve"><value>DISTANCE OR HEIGHT FOG. NEXT MATCH.</value></data>
-<data name="ParticlesHelp" xml:space="preserve"><value>BOUNDED SMOKE, DUST AND SPARK POPULATION. NEXT MATCH.</value></data>
-<data name="RenderQualityHelp" xml:space="preserve"><value>SELECTING A PRESET RESETS FEATURE OVERRIDES. NEXT MATCH.</value></data>
+<data name="ResolutionScaleHelp" xml:space="preserve"><value>WORLD RESOLUTION; HUD AND TACTICAL MARKERS STAY SHARP.</value></data>
+<data name="AntialiasingHelp" xml:space="preserve"><value>LOW AND HIGH SMOOTH EDGES IN ONE PICTURE. TEMPORAL COMBINES SEVERAL AND CALMS FENCES AND GRASS.</value></data>
+<data name="ShadowsHelp" xml:space="preserve"><value>BOUNDED DIRECTIONAL SHADOW DETAIL.</value></data>
+<data name="TexturesHelp" xml:space="preserve"><value>WORLD TEXTURE MIP DETAIL; UI TEXTURES KEEP FULL DETAIL.</value></data>
+<data name="ObjectDetailHelp" xml:space="preserve"><value>MODEL DETAIL RETENTION AT A DISTANCE.</value></data>
+<data name="SurfaceDetailHelp" xml:space="preserve"><value>GROUND RELIEF, FIELD ROWS, WET GROUND AND WAVES.</value></data>
+<data name="VegetationMotionHelp" xml:space="preserve"><value>WIND MOTION; VEGETATION AND GAMEPLAY BOUNDS ARE PRESERVED.</value></data>
+<data name="AtmosphereHelp" xml:space="preserve"><value>DISTANCE OR HEIGHT FOG.</value></data>
+<data name="ParticlesHelp" xml:space="preserve"><value>BOUNDED SMOKE, DUST AND SPARK POPULATION.</value></data>
+<data name="RenderQualityHelp" xml:space="preserve"><value>SELECTING A PRESET RESETS FEATURE OVERRIDES.</value></data>
 <data name="KeepDisplay" xml:space="preserve"><value>KEEP DISPLAY</value></data>
 <data name="ApplyFailure" xml:space="preserve"><value>SETTINGS COULD NOT BE APPLIED; PREVIOUS DISPLAY RESTORED</value></data>
   <data name="ReducedUiMotion" xml:space="preserve"><value>REDUCE UI MOTION</value></data>
@@ -95,22 +95,50 @@
   <data name="FrameLimitHelp" xml:space="preserve"><value>Highest number of pictures per second. 141, 162 and 237 suit displays with 144, 165 and 240 Hz and a variable refresh rate. Menus use at most 60, an inactive window 30.</value></data>
   <data name="LowDelay" xml:space="preserve"><value>LOW DELAY</value></data>
   <data name="LowDelayHelp" xml:space="preserve"><value>Mouse and camera react sooner. Large battles can lose frames per second.</value></data>
+<data name="HeldFrameRate" xml:space="preserve"><value>HOLD FRAME RATE</value></data>
+<data name="HeldFrameRateHelp" xml:space="preserve"><value>MAKES THE WORLD SMALLER WHENEVER THE GRAPHICS CARD NEEDS TOO LONG, AND LARGER AGAIN AFTERWARDS. USES TEMPORAL ANTIALIASING.</value></data>
+<data name="SmallestResolutionScale" xml:space="preserve"><value>SMALLEST WORLD RESOLUTION</value></data>
+<data name="SmallestResolutionScaleHelp" xml:space="preserve"><value>HOW FAR THE HELD FRAME RATE MAY LOWER THE WORLD RESOLUTION. WORLD RESOLUTION IS THE UPPER LIMIT.</value></data>
 <data name="MovingClouds" xml:space="preserve"><value>MOVING CLOUDS</value></data>
-<data name="MovingCloudsHelp" xml:space="preserve"><value>CLOUDS AND THEIR SHADOWS MOVE OVER THE MAP WITH THE WIND. SHADOWS HAVE TO BE ON. NEXT MATCH.</value></data>
+<data name="MovingCloudsHelp" xml:space="preserve"><value>CLOUDS AND THEIR SHADOWS MOVE OVER THE MAP WITH THE WIND. SHADOWS HAVE TO BE ON.</value></data>
 <data name="AirLight" xml:space="preserve"><value>LIGHT IN THE AIR</value></data>
-<data name="AirLightHelp" xml:space="preserve"><value>LIGHT BEAMS BETWEEN HOUSES, GLOWING SMOKE AND FOG IN VALLEYS. NEEDS ATMOSPHERE AND SHADOWS. NEXT MATCH.</value></data>
+<data name="AirLightHelp" xml:space="preserve"><value>LIGHT BEAMS BETWEEN HOUSES, GLOWING SMOKE AND FOG IN VALLEYS. NEEDS ATMOSPHERE AND SHADOWS.</value></data>
 <data name="Glow" xml:space="preserve"><value>GLOW</value></data>
-<data name="GlowHelp" xml:space="preserve"><value>EXPLOSIONS, MUZZLE FLASHES AND THE SUN SHINE INTO THEIR SURROUNDINGS. MARKERS STAY UNCHANGED. NEXT MATCH.</value></data>
+<data name="GlowHelp" xml:space="preserve"><value>EXPLOSIONS, MUZZLE FLASHES AND THE SUN SHINE INTO THEIR SURROUNDINGS. MARKERS STAY UNCHANGED.</value></data>
 <data name="Sharpness" xml:space="preserve"><value>SHARPNESS</value></data>
-<data name="SharpnessHelp" xml:space="preserve"><value>BRINGS OUT FINE DETAIL. HIGH VALUES CAN MAKE GRASS AND FENCES RESTLESS. NEXT MATCH.</value></data>
+<data name="SharpnessHelp" xml:space="preserve"><value>BRINGS OUT FINE DETAIL. HIGH VALUES CAN MAKE GRASS AND FENCES RESTLESS.</value></data>
 <data name="GroundCover" xml:space="preserve"><value>GRASS AND CROPS</value></data>
-<data name="GroundCoverHelp" xml:space="preserve"><value>DENSE GRASS, WHEAT AND CROPS AROUND THE CAMERA. NO EFFECT ON SIGHT OR COVER. NEXT MATCH.</value></data>
+<data name="GroundCoverHelp" xml:space="preserve"><value>DENSE GRASS, WHEAT AND CROPS AROUND THE CAMERA. NO EFFECT ON SIGHT OR COVER.</value></data>
 <data name="SoldierMotion" xml:space="preserve"><value>SOLDIER MOVEMENT</value></data>
-<data name="SoldierMotionHelp" xml:space="preserve"><value>SMOOTH STEPS BETWEEN POSTURES, LEANING AND SMALL GESTURES WHILE WAITING. OFF SAVES PROCESSOR TIME. NEXT MATCH.</value></data>
+<data name="SoldierMotionHelp" xml:space="preserve"><value>SMOOTH STEPS BETWEEN POSTURES, LEANING AND SMALL GESTURES WHILE WAITING. OFF SAVES PROCESSOR TIME.</value></data>
 <data name="FallenSoldiers" xml:space="preserve"><value>FALLEN SOLDIERS</value></data>
-<data name="FallenSoldiersHelp" xml:space="preserve"><value>FALLEN SOLDIERS STAY ON THE GROUND FOR A WHILE, AT MOST 200. OFF, THEY DISAPPEAR AT ONCE. NEXT MATCH.</value></data>
+<data name="FallenSoldiersHelp" xml:space="preserve"><value>FALLEN SOLDIERS STAY ON THE GROUND FOR A WHILE, AT MOST 200. OFF, THEY DISAPPEAR AT ONCE.</value></data>
 <data name="UnitBrightening" xml:space="preserve"><value>UNIT BRIGHTENING</value></data>
-<data name="UnitBrighteningHelp" xml:space="preserve"><value>A LITTLE EXTRA LIGHT AND A BRIGHT RIM SET UNITS APART FROM THE GROUND. NEXT MATCH.</value></data>
+<data name="UnitBrighteningHelp" xml:space="preserve"><value>A LITTLE EXTRA LIGHT AND A BRIGHT RIM SET UNITS APART FROM THE GROUND.</value></data>
 <data name="AmbientOcclusion" xml:space="preserve"><value>AMBIENT OCCLUSION</value></data>
-<data name="AmbientOcclusionHelp" xml:space="preserve"><value>SOFT DARKENING IN CORNERS, TRENCHES AND UNDER VEHICLES. NEXT MATCH.</value></data>
+<data name="AmbientOcclusionHelp" xml:space="preserve"><value>SOFT DARKENING IN CORNERS, TRENCHES AND UNDER VEHICLES.</value></data>
+<data name="HdrOutput" xml:space="preserve"><value>HDR OUTPUT</value></data>
+<data name="HdrOutputHelp" xml:space="preserve"><value>FIRE, SUN AND TRACERS SHINE BRIGHTER THAN WHITE. APPLIES AT ONCE.</value></data>
+<data name="HdrPeak" xml:space="preserve"><value>HDR PEAK BRIGHTNESS</value></data>
+<data name="HdrPeakHelp" xml:space="preserve"><value>RAISE THE VALUE UNTIL THE INNER SQUARE AT THE TOP JUST DISAPPEARS IN THE BRIGHT ONE.</value></data>
+<data name="HdrInterface" xml:space="preserve"><value>HDR WHITE LEVEL</value></data>
+<data name="HdrInterfaceHelp" xml:space="preserve"><value>BRIGHTNESS OF THE INTERFACE. THE LIGHT OF THE WORLD STAYS THE SAME.</value></data>
+<data name="HdrFromDisplay" xml:space="preserve"><value>FROM DISPLAY</value></data>
+<data name="HdrNotAvailable" xml:space="preserve"><value>NOT AVAILABLE</value></data>
+<data name="HdrFirstHelp" xml:space="preserve"><value>TURN ON HDR OUTPUT FIRST.</value></data>
+<data name="HdrOffInWindowsHelp" xml:space="preserve"><value>THE DISPLAY WITH THE GAME SHOWS NO HDR, OR HDR IS OFF IN THE WINDOWS DISPLAY SETTINGS.</value></data>
+<data name="HdrNotSupportedHelp" xml:space="preserve"><value>THE GRAPHICS CARD OR ITS DRIVER CANNOT SHOW HDR IN THIS WINDOW.</value></data>
+<data name="OverloadRelief" xml:space="preserve"><value>RELIEF IN OVERLOAD</value></data>
+<data name="OverloadReliefHelp" xml:space="preserve"><value>IF THE GRAPHICS CARD STAYS TOO SLOW FOR SECONDS, LIGHT BEAMS, MIRRORED PUDDLES, SOFT SHADOWS AND DISTANT GRASS LEAVE ONE BY ONE. UNITS AND MARKERS STAY.</value></data>
+<data name="Advice" xml:space="preserve"><value>SUITS THIS MACHINE</value></data>
+<data name="AdviceHelp" xml:space="preserve"><value>QUALITY, WORLD RESOLUTION AND FRAME LIMIT FOR THIS GRAPHICS CARD AND DISPLAY. LEFT OR RIGHT TAKES THEM OVER.</value></data>
+<data name="AdviceMissing" xml:space="preserve"><value>NOT MEASURED</value></data>
+<data name="AdviceMissingHelp" xml:space="preserve"><value>THE SPEED OF THE GRAPHICS CARD IS MEASURED ONCE IN THE MAIN MENU.</value></data>
+<data name="EffectOnSpeed" xml:space="preserve"><value>EFFECT ON SPEED</value></data>
+<data name="EffectOnMemory" xml:space="preserve"><value>GRAPHICS MEMORY</value></data>
+<data name="EffectNone" xml:space="preserve"><value>NONE</value></data>
+<data name="EffectSmall" xml:space="preserve"><value>SMALL</value></data>
+<data name="EffectMedium" xml:space="preserve"><value>MEDIUM</value></data>
+<data name="EffectLarge" xml:space="preserve"><value>LARGE</value></data>
+<data name="EffectOfLevel" xml:space="preserve"><value>UP TO {0}% OF THE TIME OF MEDIUM</value></data>
 </root>

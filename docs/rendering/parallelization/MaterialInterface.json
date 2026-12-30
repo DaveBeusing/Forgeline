@@ -1,6 +1,6 @@
 {
-  "revision": 4,
-  "change": "Near ground with puddles can be drawn a second time and then also gets the camera and the depth range.",
+  "revision": 5,
+  "change": "Objects near the camera show what they are made of. The constants gain the color of the dust, the material table names the plan of the fine surfaces, and the pixel shader learns the place on the object.",
   "shaders": {
     "Instance.vs.hlsl": [
       "cbuffer InstanceFrame : register(b0)",
@@ -71,6 +71,9 @@
       "    float2 SceneGroundAmbientToneMapping;",
       "    uint2 TeamColors;  // own side and enemies, as they appear on the screen, 8 bits per channel",
       "    float3 CameraPosition;",
+      "#ifdef FINE_SURFACES",
+      "    uint Dust;  // color of the dust on objects, linear, 8 bits per channel",
+      "#endif",
       "};",
       "",
       "struct VertexInput",
@@ -85,7 +88,7 @@
       "    float4 WorldRow3 : INSTANCEWORLD3;",
       "    float4 Color : INSTANCECOLOR0;",
       "    uint4 Material : INSTANCEMATERIAL0;  // x: number in the material table",
-      "    float4 Light : INSTANCEMATERIAL1;    // x: team (0 nobody, 1 own side, 2 enemy), w: unit light",
+      "    float4 Light : INSTANCEMATERIAL1;    // x: team (0 nobody, 1 own side, 2 enemy) + 4 * damage + 512 * share of the height above the foot, z: height of the object, w: unit light",
       "#ifdef POSED",
       "    uint2 Influence : SKININFLUENCE;",
       "    uint2 Pose : INSTANCEPOSE;           // first joint now and in the last picture",
@@ -108,9 +111,14 @@
       "    nointerpolation float4 SceneAmbientExposure : TEXCOORD7;",
       "    nointerpolation float2 SceneGroundTone : TEXCOORD8;",
       "    nointerpolation float3 TeamColor : TEXCOORD9;",
+      "#ifdef FINE_SURFACES",
+      "    float4 Local : TEXCOORD10;  // place on the object in meters, W: height above its foot",
+      "    float3 LocalNormal : TEXCOORD11;",
+      "    nointerpolation float4 Dust : TEXCOORD12;  // A: damage from 0 to 1",
+      "#endif",
       "};",
       "",
-      "float3 TeamColorOf(float team)",
+      "float3 TeamColorOf(uint team)",
       "{ /* implementation */ }",
       "",
       "VertexOutput VSMain(VertexInput input)",
@@ -135,10 +143,18 @@
       "#if !defined(FOLIAGE) && !defined(DECAL)",
       "    nointerpolation float3 TeamColor : TEXCOORD9;",
       "#endif",
+      "#ifdef FINE_SURFACES",
+      "    float4 Local : TEXCOORD10;",
+      "    float3 LocalNormal : TEXCOORD11;",
+      "    nointerpolation float4 Dust : TEXCOORD12;",
+      "#endif",
       "};",
       "",
       "float3 BuildFallbackTangent(float3 normal)",
       "{ /* implementation */ }",
+      "",
+      "#ifdef FINE_SURFACES",
+      "#endif",
       "",
       "float4 PSMain(PixelInput input) : SV_Target0",
       "{ /* implementation */ }"
@@ -156,8 +172,11 @@
       "    float Metallic;",
       "    float EmissiveStrength;",
       "    float2 UvOffset;",
-      "    float TeamColor;  // 1: the alpha of the base color is the share of the own color, the rest takes the color of the team",
+      "    uint Look;  // highest bit: see TeamShare, the others: number of the texture that names the fine surfaces plus one, or zero",
       "};",
+      "",
+      "// 1: the alpha of the base color is the share of the own color, the rest takes the color of the team.",
+      "float TeamShare(Material material) { /* implementation */ }",
       "",
       "Texture2D Textures[] : register(t0, space1);",
       "StructuredBuffer<Material> Materials : register(t0, space2);",
@@ -232,6 +251,9 @@
       "{ /* implementation */ }"
     ],
     "Terrain.ps.hlsl": [
+      "// The ground has its own materials for snow.",
+      "#define GROUND_SURFACE 1",
+      "",
       "struct PixelInput",
       "{",
       "    float4 Position : SV_Position;",
@@ -346,7 +368,7 @@
     "InstanceMaterialPipeline": {
       "constants": [
         "    private const int MatrixRootConstantCount = 16;",
-        "    private const int RootConstantCount = MatrixRootConstantCount + SceneLightingSettings.ShaderConstantCount + 5;"
+        "    private const int RootConstantCount = MatrixRootConstantCount + SceneLightingSettings.ShaderConstantCount + 6;"
       ],
       "descriptions": [
         [

@@ -12,7 +12,6 @@
 <data name="Town" xml:space="preserve"><value>TOWN</value></data>
 <data name="Industrial" xml:space="preserve"><value>INDUSTRY</value></data>
 <data name="Temperate" xml:space="preserve"><value>NATURE</value></data>
-<data name="Sparse" xml:space="preserve"><value>NATURE / SPARSE</value></data>
 <data name="Climate" xml:space="preserve"><value>CLIMATE</value></data>
 <data name="Summer" xml:space="preserve"><value>SUMMER</value></data>
 <data name="Winter" xml:space="preserve"><value>WINTER</value></data>
@@ -27,6 +26,10 @@
 <data name="MatchType" xml:space="preserve"><value>MATCH TYPE</value></data>
 <data name="Annihilation" xml:space="preserve"><value>ANNIHILATION / DESTROY THE COMMAND CORE</value></data>
 <data name="FrontLine" xml:space="preserve"><value>FRONT LINE / {0} POINTS</value></data>
+<data name="Water" xml:space="preserve"><value>WATER</value></data>
+<data name="NoRiver" xml:space="preserve"><value>NO RIVER</value></data>
+<data name="OneRiver" xml:space="preserve"><value>ONE RIVER</value></data>
+<data name="TwoRivers" xml:space="preserve"><value>TWO RIVERS</value></data>
 <data name="Daylight" xml:space="preserve"><value>TIME OF DAY</value></data>
 <data name="ClearDay" xml:space="preserve"><value>CLEAR DAY</value></data>
 <data name="Overcast" xml:space="preserve"><value>OVERCAST</value></data>
@@ -58,4 +61,51 @@
 <data name="SizeAdvice" xml:space="preserve"><value>THIS SIZE NEEDS ABOUT {0} GB OF MEMORY, THIS PC HAS {1} GB. PREPARATION: ABOUT {2} S.</value></data>
 <data name="GeneratedFooter" xml:space="preserve"><value>TAB / UP / DOWN  FOCUS   LEFT / RIGHT  CHANGE   ENTER  VALIDATE / START</value></data>
 <data name="SeedFooter" xml:space="preserve"><value>TAB NEXT   TYPE SEED   CTRL+A  REPLACE   CTRL+C / V  COPY / PASTE   BACKSPACE  ERASE</value></data>
+<data name="Preset" xml:space="preserve"><value>PRESET</value></data>
+<data name="PresetNone" xml:space="preserve"><value>OWN CHOICES</value></data>
+<data name="PresetOpenLand" xml:space="preserve"><value>OPEN LAND</value></data>
+<data name="PresetRiverTowns" xml:space="preserve"><value>RIVER TOWNS</value></data>
+<data name="PresetWinterForest" xml:space="preserve"><value>WINTER FOREST</value></data>
+<data name="PresetFactories" xml:space="preserve"><value>FACTORY BELT</value></data>
+<data name="PresetDesert" xml:space="preserve"><value>DESERT HILLS</value></data>
+<data name="Settlements" xml:space="preserve"><value>SETTLEMENTS</value></data>
+<data name="NoSettlements" xml:space="preserve"><value>NONE</value></data>
+<data name="FewSettlements" xml:space="preserve"><value>FEW</value></data>
+<data name="NormalSettlements" xml:space="preserve"><value>NORMAL</value></data>
+<data name="ManySettlements" xml:space="preserve"><value>MANY</value></data>
+<data name="Forest" xml:space="preserve"><value>FOREST</value></data>
+<data name="LightForest" xml:space="preserve"><value>LIGHT</value></data>
+<data name="NormalForest" xml:space="preserve"><value>NORMAL</value></data>
+<data name="DenseForest" xml:space="preserve"><value>DENSE</value></data>
+<data name="Hills" xml:space="preserve"><value>HILLS</value></data>
+<data name="FlatLand" xml:space="preserve"><value>FLAT</value></data>
+<data name="NormalHills" xml:space="preserve"><value>NORMAL</value></data>
+<data name="HighHills" xml:space="preserve"><value>HIGH</value></data>
+<data name="Starts" xml:space="preserve"><value>START POSITIONS</value></data>
+<data name="OppositeStarts" xml:space="preserve"><value>OPPOSITE SIDES</value></data>
+<data name="CornerStarts" xml:space="preserve"><value>OPPOSITE CORNERS</value></data>
+<data name="RandomStarts" xml:space="preserve"><value>RANDOM</value></data>
+<data name="RandomCombination" xml:space="preserve"><value>RANDOM COMBINATION</value></data>
+<data name="Favorite" xml:space="preserve"><value>SAVED MAP</value></data>
+<data name="FavoriteChoose" xml:space="preserve"><value>CHOOSE</value></data>
+<data name="FavoriteNone" xml:space="preserve"><value>NONE SAVED</value></data>
+<data name="FavoriteName" xml:space="preserve"><value>NAME</value></data>
+<data name="SaveFavorite" xml:space="preserve"><value>SAVE THIS MAP</value></data>
+<data name="RemoveFavorite" xml:space="preserve"><value>REMOVE SAVED MAP</value></data>
+<data name="FavoriteSaved" xml:space="preserve"><value>MAP SAVED</value></data>
+<data name="FavoriteRemoved" xml:space="preserve"><value>MAP REMOVED</value></data>
+<data name="FavoritesFull" xml:space="preserve"><value>TEN MAPS ARE SAVED. REMOVE ONE FIRST.</value></data>
+<data name="NameFooter" xml:space="preserve"><value>TYPE A NAME   BACKSPACE / DELETE  ERASE   DOWN  SAVE</value></data>
+<data name="PreviewHint" xml:space="preserve"><value>VALIDATE THE MAP TO SEE IT HERE</value></data>
+<data name="LegendOwn" xml:space="preserve"><value>YOUR BASE</value></data>
+<data name="LegendOpponent" xml:space="preserve"><value>OPPONENT</value></data>
+<data name="LegendTown" xml:space="preserve"><value>BUILDINGS</value></data>
+<data name="LegendOre" xml:space="preserve"><value>ORE</value></data>
+<data name="LegendVolatiles" xml:space="preserve"><value>VOLATILES</value></data>
+<data name="LegendSilicates" xml:space="preserve"><value>SILICATES</value></data>
+<data name="ChangeSettlements" xml:space="preserve"><value>NO FAIR MAP. CHOOSE FEWER SETTLEMENTS OR ANOTHER SEED.</value></data>
+<data name="ChangeProfile" xml:space="preserve"><value>NO FAIR MAP. CHANGE PROFILE OR SEED.</value></data>
+<data name="ChangeHills" xml:space="preserve"><value>NO ROOM FOR A BASE. CHOOSE LOWER HILLS OR ANOTHER SEED.</value></data>
+<data name="ChangeWater" xml:space="preserve"><value>NO FAIR MAP. CHOOSE FEWER RIVERS OR ANOTHER SEED.</value></data>
+<data name="ChangeStarts" xml:space="preserve"><value>NO FAIR MAP. CHANGE START POSITIONS OR SEED.</value></data>
 </root>

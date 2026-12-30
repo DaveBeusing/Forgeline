@@ -232,8 +232,8 @@ internal static class VisualReferenceCapture
                 var settings = (request.GraphicsSettings ?? new RenderQualitySettings()) with { Quality = quality };
                 BiomeLook biome = BiomeLook.For(request.BiomeProfileId);
                 var composition = ClientRenderConfiguration.Resolve(graphics, settings, display.Width, display.Height,
-                    biome.Light(MatchDaylightPresets.Lighting(request.Daylight, SceneLightingSettings.Default)),
-                    biome.Air(MatchDaylightPresets.Atmosphere(request.Daylight, GraphicsAtmosphereSettings.Default)) with { LocalHaze = request.LocalHaze });
+                    biome.Light(MatchDaylightPresets.Lighting(request.Daylight, SceneLightingSettings.Default), request.Daylight),
+                    biome.Air(MatchDaylightPresets.Atmosphere(request.Daylight, GraphicsAtmosphereSettings.Default), request.Daylight) with { LocalHaze = request.LocalHaze });
                 composition.Apply(graphics);
                 var profile = composition.Profile;
                 lighting = composition.Lighting;
@@ -260,13 +260,14 @@ internal static class VisualReferenceCapture
                     {
                     using var meshes = new SimpleInstanceRenderer(graphics, catalog, lighting: lighting,
                         lodDiameterScale: profile.LodDiameterScale, textureDetail: profile.Textures, vegetationMotion: profile.VegetationMotion,
-                        environment: profile.Environment, vegetation: profile.Vegetation) { Camouflage = biome.Camouflage };
+                        environment: profile.Environment, vegetation: profile.Vegetation) { Camouflage = biome.Camouflage, Dust = biome.Dust };
                     // Uniforms show their side, but nothing is marked.
                     meshes.ConfigureHighlights(new(VisualReferenceScene.OwnSide), new() { UnitHighlights = UnitHighlightMode.Off }, 1);
                     // A picture is complete at once; the budgets that spread decoration over many frames do not apply.
                     if (fixture.Map is not null) meshes.DecorationSettings = ChunkDecorationRenderSettings.WholeMap;
                     meshes.DecorationSettings = meshes.DecorationSettings with { GroundCover = profile.GroundCover };
                     meshes.SoldierMotion = profile.SoldierMotion;
+                    meshes.MovingFittings = profile.MovingFittings;
                     using var cover = new GroundCoverRenderer(graphics, terrain, ground.PresentationProfile, lighting, profile.GroundCover,
                         profile.Environment, profile.VegetationMotion) { Complete = true };
                     try
@@ -334,6 +335,7 @@ internal static class VisualReferenceCapture
                     else if (panel.IsOpen)
                         panel=ObjectActionRingCapture.Present(snapshot,panel,world,camera,
                             GameplayHudLayout.Create(display.Width,display.Height,rasterDpi,uiScale),rasterDpi,uiScale);
+                    ground.ObserveAll(MapReferenceScene.Approach(fixture.Snapshot).Append(fixture.Snapshot));
                     particles.Prepare(world, camera, display.Width, display.Height, 0);
                     double particlePrimingStep = ReferenceFixtureRecipe.ParticlePrimingStepSecondsFor(fixture.Kind);
                     particles.Prepare(world, camera, display.Width, display.Height, particlePrimingStep);
@@ -410,7 +412,7 @@ internal static class VisualReferenceCapture
                             composition.Atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height) : null,
                             profile.Shadows.Enabled ? ShadowViews() : null,
                             profile.Shadows, ref worldPasses,
-                            graphics.AmbientOcclusion.Enabled ? GraphicsAmbientOcclusionView.From(camera.GetMatrices(context.Width, context.Height).Projection, camera.Distance) : null,
+                            graphics.AmbientOcclusion.Enabled ? ClientRenderHost.OcclusionView(camera.GetMatrices(context.Width, context.Height), camera.Distance, lighting) : null,
                             ClientTemporalView.From(graphics, camera, world, context.Width, context.Height));
                         if (border.Lines.Length > 0) borderRenderer.Render(context, camera, border);
                         if (fixture.Overlay is null) selection.Render(context, camera, indicators);

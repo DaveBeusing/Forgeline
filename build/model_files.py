@@ -86,12 +86,13 @@ def write_views(world, name, picture, columns, sources, materials, texture, card
     half = max(columns * 8, -(-len(sources) // columns) * 4) * picture // 2
     shared = dict(type='texture', source=sheet, textureGenerateMipmaps=True, textureFormat='bc7Unorm', textureMaxMipLevels=5, textureCompressionQuality='fast')
     for source, target, definition in materials:
-        season = target.rsplit('.', 1)[1]
+        climate, stem = target.split('.')[2:]
+        season = stem.removeprefix(f'{name}_') + ('' if climate == name else f'_of_{climate}')
         write_json(folder / f'{name}_{season}.asset.json', dict(
-            id=f'{texture}{season}', viewsOf=source, textureUsage='baseColor', textureColorSpace='srgb', **shared))
+            id=target.replace('material.', 'texture.', 1), viewsOf=source, textureUsage='baseColor', textureColorSpace='srgb', **shared))
         write_json(folder / f'{name}_{season}_material.asset.json', dict(id=target, type='material', source=f'{name}_{season}.material.json'))
         write_json(folder / f'{name}_{season}.material.json', dict(
-            definition, baseColorTexture=f'{texture}{season}', normalTexture=f'{texture}views_normal', ormTexture=f'{texture}views_orm', views=True))
+            definition, baseColorTexture=target.replace('material.', 'texture.', 1), normalTexture=f'{texture}views_normal', ormTexture=f'{texture}views_orm', views=True))
     write_json(folder / f'{name}_views_normal.asset.json', dict(id=f'{texture}views_normal', textureUsage='normal', textureColorSpace='linear', textureMaxDimension=half, **dict(shared, textureMaxMipLevels=4)))
     write_json(folder / f'{name}_views_orm.asset.json', dict(id=f'{texture}views_orm', textureUsage='orm', textureColorSpace='linear', textureMaxDimension=half, **dict(shared, textureMaxMipLevels=4)))
     for source in sources:

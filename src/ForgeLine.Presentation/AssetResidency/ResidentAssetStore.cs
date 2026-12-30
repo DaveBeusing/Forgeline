@@ -40,9 +40,9 @@ internal sealed partial class ResidentAssetStore : IDisposable
     private readonly PreparedAssetSet _prepared;
     private long _residentTextureMipBytes;
     private readonly long _residentBudget;
-    // The integrated complete visual catalog has a conservative logical upper bound of 205,589,016 B.
+    // The desert is the climate with the most models of its own and pins 244,514,872 B of meshes and textures.
     // This pinned-payload policy is separate from allocator/VRAM totals and streaming/frame budgets.
-    internal const long MaximumResidentBytes = 224 * 1024 * 1024;
+    internal const long MaximumResidentBytes = 256 * 1024 * 1024;
     internal bool RequiredReady { get; private set; }
     internal PreparedAssetSet Prepared => _prepared;
     internal long ResidentTextureMipBytes => _residentTextureMipBytes;
@@ -101,7 +101,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
     public ResidentAssetStore(
         IGraphicsDevice graphics,
         RuntimeAssetCatalog catalog, TextureDetailQuality textureDetail = TextureDetailQuality.Full,
-        long residentBudget = MaximumResidentBytes, AssetStreamingSettings? streaming = null)
+        long residentBudget = MaximumResidentBytes, AssetStreamingSettings? streaming = null, BiomeLook? climate = null)
     {
         _graphics =
             graphics ??
@@ -124,7 +124,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
                     levels = [.. levels.Where(id => catalog.TryGet(id, out var level) && level!.MaterialReferences.SequenceEqual(record.MaterialReferences))];
                     foreach (AssetId id in levels.SkipLast(1)) _coarsest.TryAdd(id, levels[^1]);
                 }
-        _prepared = streaming is null ? new(catalog) : new(catalog, MaximumStreamedPayloadBytes, _coarsest.ContainsKey);
+        _prepared = streaming is null ? new(catalog, climate: climate) : new(catalog, MaximumStreamedPayloadBytes, _coarsest.ContainsKey, climate);
         while (!_prepared.PrepareStep(CancellationToken.None)) { }
         AssetPreparationScope.ThrowIfStopped();
         if (streaming is { } detail)
@@ -430,10 +430,11 @@ internal sealed partial class ResidentAssetStore : IDisposable
         foreach (var vertices in _meshes.Values.Select(static mesh => mesh.VertexBuffer).Concat(_vertexPools.Values).Distinct()) Release(vertices);
         foreach (var material in _materials.Values) if (material.Entry is { } entry) Release(entry);
         foreach (var texture in _textures.Values) Release(texture.Texture);
+        foreach (var plan in _finePlans.Values) Release(plan);
         Release(_missingBaseColor); Release(_blackEmissive); Release(_neutralOrm);
         Release(_flatNormal); Release(_whiteBaseColor);
         _meshes.Clear(); _standIns.Clear(); _vertexPools.Clear(); _materials.Clear(); _textures.Clear(); _clips.Clear(); _skins.Clear();
-        _textureDependents.Clear(); _meanColors.Clear();
+        _textureDependents.Clear(); _meanColors.Clear(); _finePlans.Clear();
         _prepared.Release();
         _residentMeshBytes = _residentTextureMipBytes = _residentClipBytes = _residentSkinBytes = 0;
         _disposed = true;
@@ -487,6 +488,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
                 _missingBaseColor;
         }
 
+        IGraphicsTexture? fine = ResolveFineSurfaces(data.Surfaces, ref hasBindingFailure);
         return new RuntimeMaterialResources(
             materialId,
             baseColor,
@@ -504,8 +506,42 @@ internal sealed partial class ResidentAssetStore : IDisposable
             MeanColor = _meanColors.GetValueOrDefault(baseColor, Vector3.One) * new Vector3(baseColorFactor.X, baseColorFactor.Y, baseColorFactor.Z),
             Foliage = data.Foliage,
             Views = data.Views,
-            TeamColor = data.TeamColor && !hasBindingFailure
+            TeamColor = data.TeamColor && !hasBindingFailure,
+            FineSurfaces = hasBindingFailure ? null : fine
         };
+    }
+
+    // Fine textures are near the camera somewhere in every picture. They stay complete, so their numbers never change.
+    private readonly Dictionary<string, IGraphicsTexture> _finePlans = [];
+
+    /// <summary>A small texture with the number of the fine texture for each cell and one more row for bare metal, see FineSurface.hlsli.</summary>
+    private IGraphicsTexture? ResolveFineSurfaces(IReadOnlyList<FineSurface> surfaces, ref bool hasBindingFailure)
+    {
+        if (surfaces.All(static surface => surface == FineSurface.None)) return null;
+        string key = string.Concat(surfaces.Select(static surface => (char)('0' + (int)surface)));
+        if (_finePlans.TryGetValue(key, out IGraphicsTexture? known)) return known;
+        const int size = FineSurfaces.Largest;
+        int cells = (int)Math.Sqrt(surfaces.Count);
+        var numbers = new Dictionary<FineSurface, int>();
+        foreach (FineSurface surface in surfaces.Append(FineSurface.Metal).Where(static surface => surface != FineSurface.None).Distinct())
+        {
+            IGraphicsTexture texture = ResolveTexture(FineSurfaces.TextureOf(surface), RuntimeTextureUsage.FineSurface, _neutralOrm, ref hasBindingFailure);
+            numbers.Add(surface, texture.TableIndex);
+        }
+        if (hasBindingFailure) return null;
+        var pixels = new byte[size * (size + 1) * 4];
+        for (int i = 0; i < size * (size + 1); i++)
+        {
+            int x = i % size, y = i / size;
+            FineSurface surface = y == size ? FineSurface.Metal : surfaces[y * cells / size * cells + x * cells / size];
+            if (surface == FineSurface.None) continue;
+            (pixels[i * 4], pixels[i * 4 + 1], pixels[i * 4 + 2]) = ((byte)numbers[surface], (byte)(numbers[surface] >> 8), (byte)surface);
+        }
+        IGraphicsTexture plan = _graphics.CreateTexture(new GraphicsTextureData(
+            new GraphicsTextureDescription(size, size + 1, GraphicsTextureFormat.Rgba8Unorm, GraphicsTextureColorSpace.Linear, 1),
+            [new GraphicsTextureMipData(size, size + 1, size * 4, pixels)]));
+        _finePlans.Add(key, plan);
+        return plan;
     }
 
     private RuntimeMaterialResources CreateMissingMaterial(
@@ -629,7 +665,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
         // BC7 top levels retain block-aligned dimensions; tiny/odd chains keep the nearest usable level.
         while (skip > 0 && data.Format == RuntimeTextureFormat.Bc7Unorm &&
             (data.Mips[skip].Width % 4 != 0 || data.Mips[skip].Height % 4 != 0)) skip--;
-        if (_streamer is null) return CreateLevels(data, skip);
+        if (_streamer is null || data.Usage == RuntimeTextureUsage.FineSurface) return CreateLevels(data, skip);
         int level = AssetStreamer.BaseLevel(data, skip);
         IGraphicsTexture texture = CreateLevels(data, level);
         _streamer.Add(id, data, skip, level);
@@ -772,6 +808,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
         }
         bool pooled = _prepared.Vertices.TryGet(id, out MeshVertexPools.Mesh place);
         uint[] indices = pooled ? place.Indices : data.Indices.ToArray();
+        int fittedBody = MechanicalGeometryBatching.JoinFittings(ref indices, parts);
         IGraphicsBuffer? shared = null;
         if (pooled) _vertexPools.TryGetValue(place.Pool, out shared);
         ReadOnlySpan<RuntimeMeshVertex> vertices = pooled ? _prepared.Vertices.Vertices(place.Pool) : data.Vertices.ToArray();
@@ -846,7 +883,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
                 materialId,
                 hasMaterial,
                 usesDevelopmentFallback,
-                data.Sections.Count) { MechanicalParts = parts, Clip = clip, Skin = skin, Influences = influenceBuffer, Lowest = lowest, Highest = highest };
+                data.Sections.Count) { MechanicalParts = parts, FittedBody = fittedBody, Clip = clip, Skin = skin, Influences = influenceBuffer, Lowest = lowest, Highest = highest };
         }
         catch
         {

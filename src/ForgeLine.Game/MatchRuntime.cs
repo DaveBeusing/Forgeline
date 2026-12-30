@@ -354,7 +354,8 @@ public sealed class MatchRuntime : IDisposable
             new NavigationSectorSettings
             {
                 SectorSizeCells =
-                    settings.NavigationSectorSizeCells
+                    settings.NavigationSectorSizeCells,
+                SplitSectors = battlefield.Rivers.Count > 0
             };
         NavigationWorld navigationWorld =
             NavigationWorld.Build(
@@ -738,6 +739,7 @@ public sealed class MatchRuntime : IDisposable
             tacticalCombat,
             artillery,
             combatExecution,
+            new FallingWreckSystem(combatRuntime, terrain, spatialIndex),
             damage,
             new SettlementBuildingDamageSystem(settlementBuildings, combatRuntime, weapons, artilleryWeapons),
             battlefieldSupply,

@@ -7,5 +7,11 @@
   "ormTexture": "texture.directorate.surface.atlas_orm",
   "emissiveTexture": "texture.directorate.building.command_core.emissive",
   "emissiveMultiplier": 0.6,
-  "uvScale": [1, 1]
+  "uvScale": [1, 1],
+  "fineSurfaces": [
+    "pmrf",
+    "-pcm",
+    "pmwc",
+    "---p"
+  ]
 }
