@@ -117,7 +117,7 @@ internal sealed class NewGameSelectionController : IDisposable
         {
             _model.FocusRow(row + _model.VisibleStart); SelectAll = true;
             int adjust = layout.Geometry.Decrease(row).Contains(input.PointerPosition.X, input.PointerPosition.Y) ? -1 : 1;
-            if (_model.FocusedRow == _model.MapKindRow || _model.FocusedRow == _model.DaylightRow || generated && _model.FocusedRow is >= 2 and <= NewGameModel.ClimateRow) Adjust(adjust);
+            if (_model.FocusedRow == _model.MapKindRow || _model.FocusedRow == _model.DaylightRow || _model.FocusedRow == _model.CommanderRow || generated && _model.FocusedRow is >= 2 and <= NewGameModel.ClimateRow) Adjust(adjust);
             else if (!generated && _model.FocusedRow == 0) _model.MoveScenario(adjust);
             else if (!generated && _model.FocusedRow == _model.SeedRow &&
                 (layout.Geometry.Decrease(row).Contains(input.PointerPosition.X, input.PointerPosition.Y) ||
@@ -161,6 +161,7 @@ internal sealed class NewGameSelectionController : IDisposable
             SelectAll = true;
         }
         else if (_model.FocusedRow == _model.DaylightRow) _model.AdjustDaylight(direction);
+        else if (_model.FocusedRow == _model.CommanderRow) _model.AdjustCommander(direction);
         else if (_model.MapKind == SkirmishMapKind.Authored)
         {
             ulong seed = _model.Configuration.Seed;
@@ -185,15 +186,19 @@ internal sealed class NewGameSelectionController : IDisposable
             SelectAll = true;
         }
     }
+    private OpponentCommanderId Commander(ulong seed) => _model.Configuration.Commander ?? OpponentCommanders.Draw(seed);
+
     internal ClientSessionRequest? Primary()
     {
         if (Busy) return null;
         if (_model.MapKind == SkirmishMapKind.Authored)
-            return _model.CanStartSelectedScenario ? ClientSessionRequest.NewGame(_model.Configuration.Seed, _model.SelectedScenario.Key) with { Daylight = _model.Configuration.Daylight } : null;
+            return _model.CanStartSelectedScenario ? ClientSessionRequest.NewGame(_model.Configuration.Seed, _model.SelectedScenario.Key) with
+                { Daylight = _model.Configuration.Daylight, Commander = Commander(_model.Configuration.Seed) } : null;
         if (!_model.Generated.TryCreateRecipe(out var recipe)) { _model.Generated.Notify(SeededSkirmishText.Get("SeedError")); return null; }
         if (_model.Generated.Ready && _prepared is not null && _recipe == recipe)
             return ClientSessionRequest.NewGame(recipe!.Terrain.Generation.Seed, _prepared.CompositionKey) with
-            { Identity = _prepared.CreateComposition().Identity, GeneratedManifestSha256 = _prepared.ManifestSha256, Daylight = _model.Configuration.Daylight };
+            { Identity = _prepared.CreateComposition().Identity, GeneratedManifestSha256 = _prepared.ManifestSha256,
+                Daylight = _model.Configuration.Daylight, Commander = Commander(recipe.Terrain.Generation.Seed) };
         _recipe = recipe; _prepared = null;
         _model.Generated.Begin();
         _worker = new((token, report) =>

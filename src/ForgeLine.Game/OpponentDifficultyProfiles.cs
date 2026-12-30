@@ -43,7 +43,14 @@ public static class OpponentDifficultyProfiles
     public static string Identify(SkirmishOpponentConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
-        return Profiles.FirstOrDefault(p => p.Configuration == configuration)?.Key ?? "custom";
+        foreach (var profile in Profiles)
+        {
+            if (profile.Configuration == configuration) return profile.Key;
+            if (configuration.Commander.Id != OpponentCommanderId.None && OpponentCommanders.Lead(profile.Configuration, configuration.Commander.Id) == configuration)
+                return profile.Key + "+" + OpponentCommanders.Get(configuration.Commander.Id).Key;
+        }
+
+        return "custom";
     }
 
     public static MatchScenarioSettings Apply(MatchScenarioSettings settings,

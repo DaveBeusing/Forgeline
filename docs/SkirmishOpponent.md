@@ -16,6 +16,7 @@
 - [Combat Groups and Formations](#combat-groups-and-formations)
 - [Defense, Offense, Resupply, and Retreat](#defense-offense-resupply-and-retreat)
   - [Tools of the opponent](#tools-of-the-opponent)
+  - [Commanders](#commanders)
   - [Field defences in the way](#field-defences-in-the-way)
 - [Configuration](#configuration)
 - [Diagnostics](#diagnostics)
@@ -211,6 +212,23 @@ Shells, smoke and suppressive fire stay 35 m away from the opponent's own troops
 Field defences form one line 90 to 210 m in front of the base on the side of the enemy: four trenches, wire in front of them, a weapon position and a bunker. Contacts on another side get a second line. Nothing is built on roads or in front of loading docks. Engineers build first, otherwise squads that have not left yet dig themselves.
 
 Every decision reads faction knowledge only. `CaptureToolUses` counts how often a tool was used and gives the reason of the last time. The reason never names an enemy or a place. The counts are for reports, no decision reads them, and they are not part of a save.
+
+### Commanders
+
+A commander is a style on top of the difficulty. `OpponentCommanders` holds one validated `SkirmishCommanderPolicy` for each of them. The reaction time, the production queue and the tools stay those of the difficulty.
+
+| Commander | Style | Differences |
+|---|---|---|
+| `Hammer` | gathers a large armored force | three more tanks, waits for 12 fit units, few raids |
+| `Fox` | raids and flanks | two more squads, the largest supporting group, raids twice as often and further away |
+| `Wall` | fortifies and wears down | digs in before the full force stands and with less Steel, one more artillery and support team, few raids |
+| `Foreman` | economy first, strong late | one more Cargo Truck, expands earlier, two more tanks, waits for 14 fit units, no raids |
+
+`New Game` offers all four and `RANDOM`, which is the default. Random draws from the seed, so the same seed always sends the same commander. The choice belongs to the match settings, so saves, replays and restarts keep it. The report after the match names the enemy commander, not before.
+
+A commander with a larger force gathers near the base, out of sight of the enemy. After `OffensivePatienceTicks` the usual number is enough, so that heavy losses cannot stop the attacks for good.
+
+Every commander attacks from two directions once enough units leave together. The supporting group passes a known site at least 260 m beside the direct way, then goes for the enemy base like the others. Tanks and artillery always stay with the main group, which is also the larger one. `CaptureAttackDirections` gives the number of directions for reports.
 
 ### Field defences in the way
 

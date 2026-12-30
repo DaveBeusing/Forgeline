@@ -2,7 +2,12 @@ using ForgeLine.Game;
 
 namespace ForgeLine.UI;
 
-public readonly record struct NewGameConfiguration(string MapName, string FactionName, ulong Seed, MatchDaylight Daylight = MatchDaylight.ClearDay);
+public readonly record struct NewGameConfiguration(string MapName, string FactionName, ulong Seed, MatchDaylight Daylight = MatchDaylight.ClearDay)
+{
+    /// <summary>The commander of the opponent. Nothing means that the seed draws one.</summary>
+    public OpponentCommanderId? Commander { get; init; }
+}
+
 public sealed record NewGameScenarioOption(string Key, string DisplayName, bool Available, string? Error = null, string Description = "");
 
 public sealed class NewGameModel
@@ -26,11 +31,12 @@ public sealed class NewGameModel
     public bool SeedSelectAll { get; set; } = true;
     public int FocusedRow { get; private set; } = 1;
     public int VisibleCapacity { get; set; } = 7;
-    public int RowCount => MapKind == SkirmishMapKind.Generated ? 20 : 5 + (string.IsNullOrEmpty(SelectedScenario.Description) ? 0 : 1);
+    public int RowCount => MapKind == SkirmishMapKind.Generated ? 21 : 6 + (string.IsNullOrEmpty(SelectedScenario.Description) ? 0 : 1);
     public int SeedRow => MapKind == SkirmishMapKind.Generated ? 1 : RowCount - 2;
     public int MapKindRow => MapKind == SkirmishMapKind.Generated ? 0 : RowCount - 1;
     public int DaylightRow => MapKind == SkirmishMapKind.Generated ? 5 : RowCount - 3;
-    public const int ProfileRow = 3, ClimateRow = 4, RandomizeRow = 7, CopyRow = 8, PasteRow = 9;
+    public int CommanderRow => MapKind == SkirmishMapKind.Generated ? 6 : RowCount - 4;
+    public const int ProfileRow = 3, ClimateRow = 4, RandomizeRow = 8, CopyRow = 9, PasteRow = 10;
     public int VisibleStart => Math.Clamp(FocusedRow - Math.Clamp(VisibleCapacity, 1, 7) + 1, 0, Math.Max(0, RowCount - Math.Clamp(VisibleCapacity, 1, 7)));
     public void FocusRow(int row) => FocusedRow = Math.Clamp(row, 0, RowCount - 1);
     public void MoveFocus(int direction) => FocusRow((FocusedRow + Math.Sign(direction) + RowCount) % RowCount);
@@ -50,6 +56,15 @@ public sealed class NewGameModel
     {
         int count = Enum.GetValues<MatchDaylight>().Length;
         if (!Generated.Busy) Configuration = Configuration with { Daylight = (MatchDaylight)(((int)Configuration.Daylight + Math.Sign(direction) + count) % count) };
+    }
+
+    public void AdjustCommander(int direction)
+    {
+        if (Generated.Busy) return;
+        // The first choice is the draw, the commanders follow in their order.
+        int count = OpponentCommanders.All.Count + 1;
+        int next = ((int)(Configuration.Commander ?? OpponentCommanderId.None) + Math.Sign(direction) + count) % count;
+        Configuration = Configuration with { Commander = next == 0 ? null : (OpponentCommanderId)next };
     }
 
     public void RefreshScenarios(IReadOnlyList<NewGameScenarioOption> scenarios)

@@ -105,6 +105,13 @@ public sealed class MatchDebriefSummary
     public IReadOnlyList<MatchDebriefEvent> Events { get; }
     /// <summary>Up to three units of the player, then up to three of every other side once the match is over.</summary>
     public IReadOnlyList<MatchDebriefUnit> BestUnits { get; }
+    /// <summary>The commander of the first computer opponent. It stays secret until the match is over.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public OpponentCommanderId EnemyCommander
+    {
+        get;
+        init => field = Enum.IsDefined(value) ? value : throw new ArgumentException("Invalid commander.");
+    }
     private static bool IsAmount(double value) => double.IsFinite(value) && value >= 0;
     internal static bool ValidText(string? text, int maximum) => !string.IsNullOrWhiteSpace(text) &&
         text.Length <= maximum && !text.Any(char.IsControl);
@@ -121,15 +128,28 @@ public static class MatchDebriefCapture
         var tick = runtime.Simulation.CurrentTick;
         return FromPublished(runtime.Simulation.SessionId, player, runtime.RuntimeSettings.Composition.Key,
             runtime.Simulation.Clock.TicksPerSecond, tick, runtime.GetMatchState(),
-            runtime.Progress.CaptureFirst(player, tick), runtime.Progress.Capture(player, tick), item => Subject(runtime, item), BestUnits(runtime, player));
+            runtime.Progress.CaptureFirst(player, tick), runtime.Progress.Capture(player, tick), item => Subject(runtime, item), BestUnits(runtime, player), EnemyCommander(runtime, player));
     }
+
+    private static OpponentCommanderId EnemyCommander(MatchRuntime runtime, PlayerId player)
+    {
+        if (!IsOver(runtime)) return OpponentCommanderId.None;
+        foreach (var participant in runtime.MatchConfiguration.Participants)
+            if (participant.Player != player && participant.IsComputerControlled &&
+                runtime.RuntimeSettings.Scenario.OpponentConfigurations.TryGetValue(participant.Player.Value, out var opponent))
+                return opponent.Commander.Id;
+        return OpponentCommanderId.None;
+    }
+
+    private static bool IsOver(MatchRuntime runtime) =>
+        runtime.GetMatchState() is { IsTerminal: true, HasResult: true, Outcome: MatchOutcome.Victory or MatchOutcome.Draw };
 
     private static List<MatchDebriefUnit> BestUnits(MatchRuntime runtime, PlayerId player)
     {
         var units = new List<MatchDebriefUnit>();
         Add(player);
         // The other sides stay secret until the match has a result.
-        if (runtime.GetMatchState() is { IsTerminal: true, HasResult: true, Outcome: MatchOutcome.Victory or MatchOutcome.Draw })
+        if (IsOver(runtime))
             foreach (var participant in runtime.MatchConfiguration.Participants)
                 if (participant.Player != player && units.Count + UnitExperienceRules.RecordsPerSide <= MatchDebriefSummary.MaximumUnits) Add(participant.Player);
         return units;
@@ -144,7 +164,8 @@ public static class MatchDebriefCapture
 
     internal static MatchDebriefSummary FromPublished(SimulationSessionId session, PlayerId player, string scenario,
         int tickRate, SimulationTick through, MatchState state, IReadOnlyList<GameplayProgressEvent> first,
-        IReadOnlyList<GameplayProgressEvent> latest, Func<GameplayProgressEvent, string> subject, IReadOnlyList<MatchDebriefUnit>? bestUnits = null)
+        IReadOnlyList<GameplayProgressEvent> latest, Func<GameplayProgressEvent, string> subject, IReadOnlyList<MatchDebriefUnit>? bestUnits = null,
+        OpponentCommanderId enemyCommander = OpponentCommanderId.None)
     {
         bool hasResult = state.IsTerminal && state.HasResult && state.Outcome is MatchOutcome.Victory or MatchOutcome.Draw;
         var retained = new Dictionary<ulong, (GameplayProgressEvent Event, MatchDebriefEventKind Kind, MatchDebriefEvidence Evidence)>();
@@ -176,7 +197,8 @@ public static class MatchDebriefCapture
         };
         if (hasResult) rows.Add(new(end, MatchDebriefEventKind.MatchEnded, 0, "PUBLIC MATCH RESULT", null, MatchDebriefEvidence.PublicResult));
         return new(MatchDebriefSummary.CurrentSchemaVersion, session.Value, player.Value, scenario, tickRate,
-            state.StartedAtTick.Value, through.Value, hasResult ? end : null, outcome, reason, ordered.Length > limit, rows, bestUnits);
+            state.StartedAtTick.Value, through.Value, hasResult ? end : null, outcome, reason, ordered.Length > limit, rows, bestUnits)
+        { EnemyCommander = enemyCommander };
 
         void Add(IReadOnlyList<GameplayProgressEvent> source, MatchDebriefEvidence evidence)
         {

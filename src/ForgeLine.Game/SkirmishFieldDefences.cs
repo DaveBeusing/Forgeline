@@ -13,8 +13,6 @@ public sealed partial class SkirmishOpponentSystem
     private const int UnfinishedDefences = 2;
     private const float NearestLineMeters = 90, FarthestLineMeters = 210, LineStepMeters = 20;
     private const float SideThreatMeters = 700, WorkerReachMeters = 260, SamePieceMeters = 5;
-    /// <summary>Field defences never take the Steel that factories and buildings wait for.</summary>
-    private const double SpareSteel = 300;
 
     // One line across the threatened side: trenches in the middle, a weapon position and a bunker at the ends, wire in front.
     // Lateral and Ahead are meters from the middle of the line.
@@ -33,10 +31,10 @@ public sealed partial class SkirmishOpponentSystem
         EntityRegistry entities = context.Entities;
         if (!configuration.Tools.HasFlag(OpponentTools.FieldDefences)) return;
         SendWorkers(context, controller, owned);
-        if (owned.FieldSites.Count >= UnfinishedDefences || !HasLiveCoreAssaultForce(owned, configuration) || HasPendingBuildRequest(context, controller.Player, fieldDefences: true)) return;
+        if (owned.FieldSites.Count >= UnfinishedDefences || !configuration.Commander.DefendsEarly && !HasLiveCoreAssaultForce(owned, configuration) || HasPendingBuildRequest(context, controller.Player, fieldDefences: true)) return;
 
         Vector3 enemy = SelectDeepOffensiveWaypoint(controller) - controller.HomePosition;
-        bool steel = StoredQuantity(economy, ResourceIds.Steel) >= SpareSteel;
+        bool steel = StoredQuantity(economy, ResourceIds.Steel) >= configuration.Commander.DefenceSteel;
         if (Continue(Side(enemy), Vector3.Normalize(enemy with { Y = 0 }))) return;
         // Whoever comes from another side gets a second line in his way.
         foreach (IntelligenceContact contact in intelligence.Contacts)

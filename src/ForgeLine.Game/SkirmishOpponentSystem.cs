@@ -1850,8 +1850,10 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             owned.DeepOffensiveCommitted = true;
         }
 
-        attackers = SelectDepartingUnits(context, controller, owned, attackers, configuration, opening);
+        attackers = SelectDepartingUnits(context, controller, owned, attackers, configuration, opening, ref state);
         attackers = DirectArtillery(context, controller, intelligence, attackers);
+        ForgetSupportingGroup(context.Entities, controller, owned);
+        attackers = SendSupportingGroup(context, controller, owned, attackers, configuration);
         if (attackers.Length == 0)
         {
             objective = SelectOffensiveWaypoint(controller, configuration.Aggression);
@@ -4927,9 +4929,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             new Dictionary<UnitId, int>
             {
                 [UnitIds.RifleSquad] = HasLiveCoreAssaultForce(owned, configuration)
-                    ? Math.Max(6, ResolveOffensiveInfantryTarget(owned, configuration))
+                    ? Math.Max(6, ResolveOffensiveInfantryTarget(owned, configuration)) + configuration.Commander.ExtraInfantry
                     : ResolveOffensiveInfantryTarget(owned, configuration),
-                [UnitIds.MachineGunTeam] = Grown(OpponentTools.SupportTeams, MachineGunTarget(owned.KnownEnemies)),
+                [UnitIds.MachineGunTeam] = Grown(OpponentTools.SupportTeams, MachineGunTarget(owned.KnownEnemies) + configuration.Commander.ExtraSupportTeams),
                 [UnitIds.AntiTankTeam] = Grown(OpponentTools.SupportTeams, AntiTankTarget(owned.KnownEnemies)),
                 [UnitIds.MortarTeam] = Grown(OpponentTools.Mortars, MortarTarget(owned.KnownEnemies)),
                 [UnitIds.FieldMedic] = Grown(OpponentTools.Care, 1),
@@ -4948,9 +4950,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     ? ResolveSupplyFleetTarget(context, owned, configuration)
                     : configuration.MinimumSupplyTrucks,
                 [UnitIds.MainBattleTank] = HasLiveCoreAssaultForce(owned, configuration)
-                    ? Math.Max(4, configuration.MinimumObjectivePressureUnits)
+                    ? Math.Max(4, configuration.MinimumObjectivePressureUnits) + configuration.Commander.ExtraTanks
                     : configuration.MinimumObjectivePressureUnits,
-                [UnitIds.MobileArtillery] = HasLiveCoreAssaultForce(owned, configuration) ? 2 : 1
+                [UnitIds.MobileArtillery] = HasLiveCoreAssaultForce(owned, configuration) ? 2 + configuration.Commander.ExtraArtillery : 1
             };
 
         for (int index = 0;
