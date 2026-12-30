@@ -64,7 +64,7 @@ The selected unit or building appears at the bottom centre, as its crew sees it.
 
 - **Drawing**: vehicles and buildings from above, front at the top. The turret turns as in the world. The bars and numbers around a vehicle are its armour at the front, the sides and the rear; a thicker bar is stronger. A squad shows every soldier: white is unhurt, yellow is wounded and filled up to the strength that is left, dark has fallen.
 - **Status line**: what the weapon or the facility does now. If it does nothing, the line says why. The reasons for not firing are those of [FireStatusSnapshot](CombatOrdersAndReadiness.md), so they are the same as beside the pointer.
-- **Readouts**: up to eight, each with a caption, a value and a bar if the value has a limit. Weapons show shots, reload and range, trucks their load, buildings energy, stock, orders and progress.
+- **Readouts**: up to eight, each with a caption, a value and a bar if the value has a limit. Weapons show shots, reload and range, trucks their load, drones their flight time, their teams the drones that are left, jammers their range, unarmed units their sight and speed, buildings energy, stock, orders and progress.
 - **Carriers** name the squads inside and how many soldiers of each still stand.
 - **Several units** become a table by type with the mean condition, shots and fuel. A mark on the bar shows the weakest unit of the selection. The table has at most six lines; the last one counts the rest, and the type with the weakest unit always keeps its line.
 - **Size**: 780 × 154 at 1920 × 1080. Beside an open page it moves to the right, and it leaves the screen if there is no readable room. The reduced and the hidden view do not show it.

@@ -69,6 +69,12 @@ internal sealed class CrewDisplay
             fields.Add(new(HudText.Get("Crew.Reload"), ready ? HudText.Get("Crew.Ready") : Seconds(weapon.ReloadSeconds), weapon.ReloadShare, ready ? CrewLevel.Ready : CrewLevel.Calm));
             fields.Add(new(HudText.Get("Crew.Range"), weapon.MinimumRange > 0 ? $"{weapon.MinimumRange:0}–{weapon.MaximumRange:0} m" : $"{weapon.MaximumRange:0} m"));
         }
+        if (detail?.Drones is { } drones)
+            fields.Add(new(HudText.Get("Crew.Drones"), Of((int)drones.Ready, drones.Maximum), drones.Ready / drones.Maximum, drones.Ready < 1 ? CrewLevel.Warning : CrewLevel.Calm));
+        if (detail?.Flight is { } flight)
+            fields.Add(new(HudText.Get("Crew.FlightTime"), Seconds(flight.Left), flight.Maximum > 0 ? Math.Clamp(flight.Left / flight.Maximum, 0, 1) : 0,
+                flight.Maximum > 0 ? Level(flight.Left / flight.Maximum, .35, .15) : CrewLevel.Calm));
+        if (detail?.JammerRange > 0) fields.Add(new(HudText.Get("Crew.JammerRange"), $"{detail.JammerRange:0} m"));
         if (detail?.Load is { } load)
             fields.Add(new(HudText.Get("Crew.Load"), Of((int)Math.Round(load), (int)Math.Round(detail.LoadCapacity)), detail.LoadCapacity > 0 ? load / detail.LoadCapacity : 0));
         if (summary.HasSupply && detail?.UsesFuel != false)
@@ -92,6 +98,8 @@ internal sealed class CrewDisplay
             fields.Add(new(HudText.Get("Crew.UnderFire"), HudText.Get("Crew.Fire" + fire), Level: fire switch
             { SuppressionLevel.Pinned => CrewLevel.Warning, SuppressionLevel.Suppressed => CrewLevel.Caution, _ => CrewLevel.Calm }));
         }
+        if (detail?.SightRange > 0) fields.Add(new(HudText.Get("Crew.Sight"), $"{detail.SightRange:0} m"));
+        if (detail?.MaximumSpeed > 0) fields.Add(new(HudText.Get("Crew.Speed"), $"{detail.MaximumSpeed * 3.6:0} km/h"));
         string order = known ? Order(member) : "";
         return new()
         {
@@ -109,6 +117,8 @@ internal sealed class CrewDisplay
     /// <summary>The reasons for not firing come from <see cref="FireStatusSnapshot"/>, so they are the same everywhere.</summary>
     private static (string Words, CrewLevel Level) WeaponStatus(PresentationSnapshot snapshot, in PlayerSelectionSummary summary, CrewDetail? detail)
     {
+        if (detail?.Activity is { } activity && (detail.Weapon is null || activity.IsProblem))
+            return (activity.Seconds > 0 ? $"{HudText.Get(activity.Label)}: {Seconds(activity.Seconds)}" : HudText.Get(activity.Label), activity.IsProblem ? CrewLevel.Caution : CrewLevel.Ready);
         if (detail?.Weapon is not { } weapon)
             return summary.Work is { Kind: PlayerWorkKind.Docking } work ? (HudText.Say(work.BlockReason.Length > 0 ? work.BlockReason : work.Activity), work.BlockReason.Length > 0 ? CrewLevel.Caution : CrewLevel.Calm)
                 : (HudText.Get(detail is null ? "Crew.Active" : "Crew.Unarmed"), CrewLevel.Calm);
