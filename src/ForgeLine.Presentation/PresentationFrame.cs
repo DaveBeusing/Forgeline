@@ -106,7 +106,11 @@ internal sealed class PresentationFrame
 internal readonly record struct CombatPresentationFacts(bool Visible, bool PositionVisible, bool SourceVisible,
     bool TargetVisible, bool SourceAudioKnown, bool TargetAudioKnown, WorldTransform SourceTransform,
     WorldTransform? TargetTransform, System.Numerics.Vector3 MuzzlePosition, System.Numerics.Quaternion MuzzleRotation,
-    TargetClass? TargetClass, ImpactSurface ImpactSurface);
+    TargetClass? TargetClass, ImpactSurface ImpactSurface)
+{
+    /// <summary>A squad inside the source fired, not its own weapon.</summary>
+    internal bool IsPassengerShot { get; init; }
+}
 
 /// <summary>What the viewing side sees in one tick. Built from a captured snapshot, never from the live state.</summary>
 internal sealed class PresentationSight

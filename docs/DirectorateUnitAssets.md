@@ -41,6 +41,7 @@ Simulation remains authoritative for movement, combat, health, supply, ownership
 | Recon Team | `unit.directorate.recon_team` | two soldiers with soft wide hats: an observer with a ragged cape and a telescope on the carbine, a signaller with a radio and a long antenna |
 | Marksman Team | `unit.directorate.marksman_team` | two soldiers: a marksman with a ragged hood and cape and a very long rifle, a spotter with a telescope on folded legs across the back |
 | Scout Vehicle | `unit.directorate.scout_vehicle` | light 6×6-style reconnaissance silhouette with dominant sensor mast |
+| Patrol Vehicle | `unit.directorate.patrol_vehicle` | small open four-wheeled car with a windscreen, roll bars, benches and a machine gun with a shield on a ring above the cabin |
 | Infantry Fighting Vehicle | `unit.directorate.infantry_fighting_vehicle` | high tracked hull with a sloped bow, small turret with a thin gun and a launcher box, rear ramp with a troop compartment behind it |
 | Main Battle Tank | `unit.directorate.main_battle_tank` | wide tracked chassis, angular turret, long cannon |
 | Flak Tank | `unit.directorate.flak_tank` | tracked chassis, wide turret with a thin gun on each side, tracking radar in front and a flat search radar behind |
@@ -121,6 +122,7 @@ The LOD0 assets expose the anchors currently required by gameplay or near-term V
 | Recon Team | `weapon_muzzle` |
 | Marksman Team | `weapon_muzzle` |
 | Scout Vehicle | `weapon_muzzle`, `sensor_origin` |
+| Patrol Vehicle | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `ramp` |
 | Infantry Fighting Vehicle | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor`, `ramp` |
 | Main Battle Tank | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor` |
 | Flak Tank | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor`, `sensor_origin` |

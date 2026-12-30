@@ -30,6 +30,7 @@
   - [Recon Team](#recon-team)
   - [Marksman Team](#marksman-team)
   - [Infantry Fighting Vehicle](#infantry-fighting-vehicle)
+  - [Patrol Vehicle](#patrol-vehicle)
   - [Smoke](#smoke)
   - [Treatment and New Soldiers](#treatment-and-new-soldiers)
 - [Read Models and Diagnostics](#read-models-and-diagnostics)
@@ -570,6 +571,28 @@ In 50 battles with fixed seeds, one team in cover stopped a machine gun team tha
 
 The order of the targets is data of the weapon (`WeaponDefinition.PreferredTargets`), and so is the distance at which a shot is heard (`HeardMeters`). Other units can use both. The computer opponents do not build the team yet.
 
+### Patrol Vehicle
+
+An open car with a machine gun on its roof brings one squad anywhere fast. The Vehicle Factory builds it without research for 50 Steel, 16 Electronics, 42 Fuel and 28 Ammunition, which is 70% of the price of a scout vehicle.
+
+![A patrol vehicle with a squad on board fires on the move](evidence/patrol-vehicle/driving.jpg)
+
+| | Value |
+| --- | --- |
+| Speed | 21 m/s, faster than every other ground unit |
+| Health | 110, with the armor of the scout vehicle |
+| Weapon | Machine gun, 180 m, against infantry and light vehicles |
+| Room | One squad |
+| Sight | 220 m, no radar |
+
+- **The squad fires on the move:** it uses its own weapons and its own ammunition, but only half as fast as on the ground. It follows the fire policy of the vehicle and picks its own targets. As in every vehicle, nobody can hit it as long as the vehicle lives.
+- **Crews ride along only:** machine gun, missile, mortar and marksman teams have to set up on the ground before they fire.
+- Getting in and out works as with the [infantry fighting vehicle](#infantry-fighting-vehicle), also under fire. It has no smoke.
+- **Escort:** the [protect order](#protect) and the convoy escort work as for any other armed vehicle.
+- **Weakness:** one hit of a tank gun destroys it, and rifles do so within some seconds. It survives the splinters of a mortar shell that kill a small team. The squad inside loses 60% of its full health with the vehicle.
+
+`UnitDefinition.PassengerFire` holds how fast passengers fire. 0, the value of all closed vehicles, means not at all. The computer opponents do not build the vehicle yet.
+
 ### Infantry Fighting Vehicle
 
 The Vehicle Factory builds the `Infantry Fighting Vehicle` after Mechanized Systems. It carries two squads of any infantry
@@ -586,7 +609,7 @@ there, lowers its ramp and lets the squads out one after the other. If other veh
 If there is no way at all, the squads get out after ten seconds and walk the rest. With smoke it first launches one of its two
 charges. All three orders can be queued.
 
-**Inside:** the squads keep their health and supplies, burn no fuel, and can neither be hit nor see, fire or be selected. The
+**Inside:** the squads keep their health and supplies, burn no fuel, and can neither be hit nor see, fire or be selected. Only from the open [patrol vehicle](#patrol-vehicle) they fire. The
 vehicle shows `SQUADS 1/2`, and its places when the pointer rests on it.
 
 **When the vehicle is destroyed**, every squad lies pinned next to the wreck and loses 60% of its full health. Whoever had less

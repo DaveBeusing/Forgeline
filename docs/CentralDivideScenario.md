@@ -60,7 +60,7 @@ The vertical slice uses three bounded availability tiers.
 | Tier | Structures | Units |
 | --- | --- | --- |
 | Bootstrap | Command Core, Power Plant, Mine / Extractor, Storage Depot | none produced yet |
-| Industrial Foundation | Smelter, Refinery, Electronics Fabricator, Logistics Hub, Barracks, Vehicle Factory, Ammunition Plant, Supply Depot, Radar | Rifle Squad, Combat Engineer, Scout Vehicle, Flak Tank, Cargo Truck, Supply Truck |
+| Industrial Foundation | Smelter, Refinery, Electronics Fabricator, Logistics Hub, Barracks, Vehicle Factory, Ammunition Plant, Supply Depot, Radar | Rifle Squad, Combat Engineer, Scout Vehicle, Patrol Vehicle, Flak Tank, Cargo Truck, Supply Truck |
 | Mechanized Warfare | all previous structures | Main Battle Tank, Mobile Artillery, plus all previous units |
 
 Availability is data-driven. Build menus are derived from faction building availability, while unit-production menus combine faction availability with the production capabilities of the selected facility.
@@ -98,6 +98,7 @@ Unit-production facilities expose real input inventories and register as logisti
 | Marksman Team | Barracks, after Field Engineering | 50 Steel, 37 Electronics, 5 Fuel, 18 Ammunition | 140 | [single aimed shots](CombatOrdersAndReadiness.md#marksman-team) at crews, engineers and medics from far away |
 | Field Medic | Barracks, after Field Engineering | 10 Steel, 12 Electronics, 5 Fuel | 80 | unarmed; [treats squads](CombatOrdersAndReadiness.md#treatment-and-new-soldiers) at the front |
 | Scout Vehicle | Vehicle Factory | 70 Steel, 24 Electronics, 60 Fuel, 40 Ammunition | 120 | fast reconnaissance, autocannon, visual/radar sensing |
+| Patrol Vehicle | Vehicle Factory | 50 Steel, 16 Electronics, 42 Fuel, 28 Ammunition | 90 | fastest ground unit; [carries one squad that fires on the move](CombatOrdersAndReadiness.md#patrol-vehicle) |
 | Infantry Fighting Vehicle | Vehicle Factory, after Mechanized Systems | 154 Steel, 46 Electronics, 90 Fuel, 90 Ammunition | 180 | [carries two squads](CombatOrdersAndReadiness.md#infantry-fighting-vehicle), supports them with an autocannon and has material for one new squad on board |
 | Main Battle Tank | Vehicle Factory | 210 Steel, 65 Electronics, 108 Fuel, 20 Ammunition | 220 | heavily armored direct-fire breakthrough platform |
 | Flak Tank | Vehicle Factory, after Industrial Standardization | 132 Steel, 48 Electronics, 84 Fuel, 80 Ammunition | 170 | [protects columns from the air](CombatOrdersAndReadiness.md#flak-tank), loses to battle tanks |
@@ -112,9 +113,9 @@ Initial unit Fuel and Ammunition quantities are never free. Any initial onboard 
 All units are composed from the existing ECS components and simulation systems.
 
 - Infantry uses the Infantry navigation movement class.
-- Scout and logistics vehicles use Wheeled navigation.
+- Scout, patrol and logistics vehicles use Wheeled navigation.
 - Main Battle Tank, Infantry Fighting Vehicle, Flak Tank and Mobile Artillery use Tracked navigation.
-- Rifle Squad, Combat Engineer, Machine Gun Team, Scout Vehicle, Infantry Fighting Vehicle, Flak Tank, and Main Battle Tank use the existing direct-fire weapon pipeline.
+- Rifle Squad, Combat Engineer, Machine Gun Team, Scout Vehicle, Patrol Vehicle, Infantry Fighting Vehicle, Flak Tank, and Main Battle Tank use the existing direct-fire weapon pipeline.
 - Main Battle Tank uses physical projectile delivery.
 - Anti-Tank Team uses [guided missiles](CombatExecution.md#guided-missiles).
 - Mortar Team uses [indirect fire](ArtilleryAndIndirectFire.md#mortar-teams).

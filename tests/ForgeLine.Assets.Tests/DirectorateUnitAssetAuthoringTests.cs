@@ -17,6 +17,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
         new(
             "scout_vehicle",
             ["weapon_muzzle", "sensor_origin"]),
+        new("patrol_vehicle", ["turret_pivot", "gun_pivot", "weapon_muzzle", "ramp"]),
         new(
             "main_battle_tank",
             ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor"]),
@@ -158,7 +159,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
                     if (state == ".wreck") Assert.True(mesh.Vertices.Max(vertex => vertex.Y) < -.35f);
                 }
             }
-            foreach (string family in new[] { "scout_vehicle", "self_propelled_artillery", "infantry_fighting_vehicle", "flak_tank", "cargo_truck", "supply_truck" })
+            foreach (string family in new[] { "scout_vehicle", "patrol_vehicle", "self_propelled_artillery", "infantry_fighting_vehicle", "flak_tank", "cargo_truck", "supply_truck" })
             {
                 var wreck = RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse("unit.directorate." + family + ".wreck")).Payload);
                 Assert.True(wreck.HasNormals && wreck.HasUv0 && wreck.HasTangents);
@@ -169,14 +170,14 @@ public sealed class DirectorateUnitAssetAuthoringTests
             RuntimeMeshData ReadTank(string suffix) => RuntimeMeshData.FromPayload(
                 catalog.Read(AssetId.Parse("unit.directorate.main_battle_tank" + suffix)).Payload);
 
-            foreach (var (family, wheels) in new[] { ("scout_vehicle", 6), ("self_propelled_artillery", 10), ("infantry_fighting_vehicle", 12), ("flak_tank", 10), ("cargo_truck", 8), ("supply_truck", 8) })
+            foreach (var (family, wheels) in new[] { ("scout_vehicle", 6), ("patrol_vehicle", 4), ("self_propelled_artillery", 10), ("infantry_fighting_vehicle", 12), ("flak_tank", 10), ("cargo_truck", 8), ("supply_truck", 8) })
             {
                 string id = "unit.directorate." + family;
                 RuntimeMeshData Read(string suffix) => RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse(id + suffix)).Payload);
                 RuntimeMeshData hull = Read("");
                 RuntimeMeshData[] lods = [Read(".lod1"), Read(".lod2")];
                 int highIndices = hull.Indices.Count;
-                if (family is "scout_vehicle" or "self_propelled_artillery" or "infantry_fighting_vehicle" or "flak_tank")
+                if (family is "scout_vehicle" or "patrol_vehicle" or "self_propelled_artillery" or "infantry_fighting_vehicle" or "flak_tank")
                 {
                     RuntimeMeshData turret = Read(".turret");
                     highIndices += turret.Indices.Count;
@@ -184,6 +185,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
                     (float sx, float sy, float outer) = family switch
                     {
                         "scout_vehicle" => (3, 2.4f, .048f),
+                        "patrol_vehicle" => (2.4f, 2, .042f),
                         "infantry_fighting_vehicle" => (3.6f, 2.9f, .078f),
                         "flak_tank" => (3.6f, 3.2f, .085f),
                         _ => (3.8f, 3.2f, .16f)

@@ -20702,6 +20702,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p16",
+      "logicalRole": "unit_role.patrol_vehicle",
+      "file": "unit_role/patrol_vehicle_16.png",
+      "editableSource": "unit_role/patrol_vehicle.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "467d9799abf45f4679c98067fdd4cbdc9185a2dd91676fe5617b9761d89fbccf",
+      "editableSha256": "d399b9421c8b9bfb15942ae9b3d6f034e9a5c68615c21a0f9ecc5893cc89768d",
+      "visibleBounds": [
+        1,
+        2,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p24",
+      "logicalRole": "unit_role.patrol_vehicle",
+      "file": "unit_role/patrol_vehicle_24.png",
+      "editableSource": "unit_role/patrol_vehicle.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "d55fb7127a86930e483d0d688b186097b9f82eae716fc45a159f6bccb08500d1",
+      "editableSha256": "d399b9421c8b9bfb15942ae9b3d6f034e9a5c68615c21a0f9ecc5893cc89768d",
+      "visibleBounds": [
+        1,
+        1,
+        23,
+        23
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p32",
+      "logicalRole": "unit_role.patrol_vehicle",
+      "file": "unit_role/patrol_vehicle_32.png",
+      "editableSource": "unit_role/patrol_vehicle.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "0e8801621506ef6d2472c24ffd6a2196fa82708c8ecb0b34c6a8e3134191d20e",
+      "editableSha256": "d399b9421c8b9bfb15942ae9b3d6f034e9a5c68615c21a0f9ecc5893cc89768d",
+      "visibleBounds": [
+        1,
+        2,
+        31,
+        31
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p48",
+      "logicalRole": "unit_role.patrol_vehicle",
+      "file": "unit_role/patrol_vehicle_48.png",
+      "editableSource": "unit_role/patrol_vehicle.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "f374981303cd484618def8a2c6af62bb20fbd2227c6d5c5ffb7126900191a774",
+      "editableSha256": "d399b9421c8b9bfb15942ae9b3d6f034e9a5c68615c21a0f9ecc5893cc89768d",
+      "visibleBounds": [
+        2,
+        4,
+        47,
+        46
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p64",
+      "logicalRole": "unit_role.patrol_vehicle",
+      "file": "unit_role/patrol_vehicle_64.png",
+      "editableSource": "unit_role/patrol_vehicle.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "dc11268d6e8fe8602886e7a54eaefc80d0f2af9752256f24b98ff01d3e55bb11",
+      "editableSha256": "d399b9421c8b9bfb15942ae9b3d6f034e9a5c68615c21a0f9ecc5893cc89768d",
+      "visibleBounds": [
+        3,
+        8,
+        62,
+        62
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p16",
       "logicalRole": "unit_role.reconnaissance",
       "file": "unit_role/reconnaissance_16.png",
@@ -31840,6 +32025,13 @@
       "member": "Marksman",
       "role": "unit_role.marksman",
       "legacyAssetId": "ui.icon.unit_role.marksman",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
+      "member": "UnitPatrol",
+      "role": "unit_role.patrol_vehicle",
+      "legacyAssetId": "ui.icon.unit_role.patrol_vehicle",
       "availability": "runtime_required"
     },
     {

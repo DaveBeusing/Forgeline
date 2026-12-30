@@ -218,7 +218,12 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.AddStep(context.Tick, _extraction?.Scenario.Services.CombatRuntime.Events, frame.Intelligence);
         if (frame.Intelligence is { } intelligence) _captureSight.Update(intelligence, _intelligenceWorldBounds.HasValue);
         for (int index = frame.CombatFacts.Count; index < frame.Events.Count; index++)
+        {
+            // Whoever fires out of a vehicle is not on the battlefield himself. His shots belong to the vehicle.
+            CombatEvent item = frame.Events[index];
+            if (TransportRules.Outside(context.Entities, item.Source) is var shooter && shooter != item.Source) frame.Events[index] = item with { Source = shooter };
             frame.CombatFacts.Add(CaptureCombatFacts(context.Entities, frame.Events[index], _captureSight));
+        }
         if (_extraction is { } extraction) CaptureServices(frame, context, extraction, requiredDebugData != DebugOverlayCategory.None);
         frame.CaptureTicks = System.Diagnostics.Stopwatch.GetTimestamp() - started;
     }
@@ -1293,10 +1298,14 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         TargetClass? targetClass = targetVisible && entities.TryGetComponent(item.Target, out Targetable targetable) ? targetable.Class : null;
         Vector3 muzzle = item.Position;
         Quaternion rotation = Quaternion.Identity;
+        bool passenger = false;
         if (item.Type == CombatEventType.ShotFired && hasSource)
         {
-            muzzle = ResolveSocketWorldPosition(entities, item.Source, "weapon_muzzle", source.Position, sight,
-                otherBarrel: item.Weapon == DirectorateContent.WeaponIds.TwinFlak && item.Tick.Value % 2 == 1);
+            passenger = IsPassengerShot(entities, item);
+            muzzle = passenger
+                ? source.Position + Vector3.Transform(new Vector3((item.Tick.Value / 4 % 2 == 0 ? .5f : -.5f) * source.Scale.X, .2f * source.Scale.Y, -.25f * source.Scale.Z), source.Rotation)
+                : ResolveSocketWorldPosition(entities, item.Source, "weapon_muzzle", source.Position, sight,
+                    otherBarrel: item.Weapon == DirectorateContent.WeaponIds.TwinFlak && item.Tick.Value % 2 == 1);
             rotation = source.Rotation * Quaternion.CreateFromYawPitchRoll(ResolveAimYaw(entities, item.Source, sight),
                 -ResolveAimElevation(entities, item.Source, sight), 0);
         }
@@ -1304,8 +1313,12 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             hasSource && (IsOwnedAudioEntity(entities, item.Source) || IsPositionVisible(source.Position, sight)),
             target.HasValue && (IsOwnedAudioEntity(entities, item.Target) || IsPositionVisible(target.Value.Position, sight)),
             source, target, muzzle, rotation, targetClass,
-            item.Type == CombatEventType.Impact ? ResolveImpactSurface(entities, item.Target, item.Position, targetClass, sight) : default);
+            item.Type == CombatEventType.Impact ? ResolveImpactSurface(entities, item.Target, item.Position, targetClass, sight) : default) { IsPassengerShot = passenger };
     }
+
+    private static bool IsPassengerShot(EntityRegistry entities, in CombatEvent item) => item.Type == CombatEventType.ShotFired &&
+        entities.IsAlive(item.Source) && entities.TryGetComponent(item.Source, out TroopCarrier carrier) && carrier.PassengerFire > 0 &&
+        entities.TryGetComponent(item.Source, out WeaponState weapon) && weapon.WeaponId != item.Weapon;
 
     private void CaptureCombatVfx(
         List<CombatEvent> events,
@@ -1334,7 +1347,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             switch (combatEvent.Type)
             {
                 case CombatEventType.ShotFired:
-                    _mechanicalShots.Add(combatEvent.Source);
+                    // The roof gun only kicks when it fires itself.
+                    if (!observed.IsPassengerShot) _mechanicalShots.Add(combatEvent.Source);
                     CaptureShotVfx(
                         events,
                         facts,
@@ -1660,7 +1674,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         Vector3 delta = end - start;
         float distance = delta.Length();
         if (!float.IsFinite(distance) || distance <= .001f) return;
-        bool flak = weapon == DirectorateContent.WeaponIds.TwinFlak, machineGun = flak || weapon == DirectorateContent.WeaponIds.ScoutAutocannon || weapon == DirectorateContent.WeaponIds.InfantryAutocannon || weapon == DirectorateContent.WeaponIds.MachineGun;
+        bool flak = weapon == DirectorateContent.WeaponIds.TwinFlak, machineGun = flak || weapon == DirectorateContent.WeaponIds.ScoutAutocannon || weapon == DirectorateContent.WeaponIds.InfantryAutocannon ||
+            weapon == DirectorateContent.WeaponIds.MachineGun || weapon == DirectorateContent.WeaponIds.PatrolMachineGun;
         float spacing = MathF.Max(flak ? 16 : machineGun ? 8 : 14, distance / (flak ? 8 : 16));
         float streak = flak ? 7 : machineGun ? 3 : 4.5f;
         // The streams of two fast guns never stop, so their streaks move on from shot to shot.
