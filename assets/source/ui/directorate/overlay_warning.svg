@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="40" viewBox="0 0 128 40">
-<rect x="1.5" y="1.5" width="125" height="37" rx="3.5" fill="none" stroke="rgb(246, 139, 46)" stroke-opacity="0.4510" stroke-width="1"/>
-<rect x="3" y="7" width="2" height="26" rx="1" fill="rgb(246, 139, 46)" fill-opacity="1.0000"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="80" viewBox="0 0 64 40">
+<path d="M63.5,0.5 63.5,39.5 0.5,39.5 0.5,0.5Z M62.5,1.5 62.5,38.5 1.5,38.5 1.5,1.5Z" fill-rule="evenodd" fill="rgb(244, 197, 49)" fill-opacity="0.5020"/>
+<polygon points="54.5,4 59.5,13 49.5,13" fill="rgb(244, 197, 49)" fill-opacity="1.0000"/>
+<polygon points="55,7 55,10 54,10 54,7" fill="rgb(6, 8, 9)" fill-opacity="1.0000"/>
+<polygon points="55,11 55,12 54,12 54,11" fill="rgb(6, 8, 9)" fill-opacity="1.0000"/>
 </svg>

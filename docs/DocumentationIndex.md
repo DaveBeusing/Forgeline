@@ -12,7 +12,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | Topic | Documents |
 | :--- | ---: |
 | [Start here and governance](#start-here-and-governance) | 11 |
-| [Client, interface and audio](#client-interface-and-audio) | 55 |
+| [Client, interface and audio](#client-interface-and-audio) | 56 |
 | [World, maps and movement](#world-maps-and-movement) | 30 |
 | [Industry, logistics and operations](#industry-logistics-and-operations) | 32 |
 | [Simulation, warfare and recovery](#simulation-warfare-and-recovery) | 48 |
@@ -50,7 +50,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 ## Client, interface and audio
 
 <details>
-<summary>Browse 55 documents</summary>
+<summary>Browse 56 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -77,6 +77,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [HUD surface consolidation](HudSurfaceConsolidation.md) | Guide / contract | `docs/HudSurfaceConsolidation.md` |
 | [Industrial audio qualification and remaining integration](IndustrialAudioQualification.md) | Qualification / record | `docs/IndustrialAudioQualification.md` |
 | [Nonmodal HUD qualification](NonModalHudQualification.md) | Qualification / record | `docs/NonModalHudQualification.md` |
+| [Military interface](MilitaryInterface.md) | Guide / contract | `docs/MilitaryInterface.md` |
 | [Early logistics guidance](OnboardingInteraction.md) | Guide / contract | `docs/OnboardingInteraction.md` |
 | [Logistics guidance qualification](OnboardingQualification.md) | Qualification / record | `docs/OnboardingQualification.md` |
 | [Player Action Dock](PlayerActionDock.md) | Guide / contract | `docs/PlayerActionDock.md` |
