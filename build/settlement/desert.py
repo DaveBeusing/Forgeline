@@ -240,4 +240,57 @@ def boulders(m, r, rng, fine):
         m.blob((x, size * .42, z), (size, size * .72, size * rng.uniform(.75, .95)), 'sandstone.plain', 9 if fine else 6, 6 if fine else 4, rng, .22)
 
 
-BUILDERS = {f.__name__: f for f in (adobe, landmark, cistern, stalls, yard_wall, gate, garden, boulders)}
+def _bank(m, points, width, height, cell, rng, fine):
+    """A low bank of thrown earth along a line, with a ragged ridge and gentle slopes."""
+    left, ridge, right = [], [], []
+    for i, (x, z) in enumerate(points):
+        ax, az = points[max(0, i - 1)]
+        bx, bz = points[min(len(points) - 1, i + 1)]
+        dx, dz = bx - ax, bz - az
+        length = math.hypot(dx, dz) or 1
+        nx, nz = -dz / length, dx / length
+        w, h = (width * rng.uniform(.85, 1.), height * rng.uniform(.7, .98)) if fine else (width, height)
+        left.append((x + nx * w, -.12, z + nz * w))
+        ridge.append((x + nx * w * rng.uniform(-.15, .15), h, z + nz * w * rng.uniform(-.15, .15)))
+        right.append((x - nx * w, -.12, z - nz * w))
+    for i in range(len(points) - 1):
+        m.quad(left[i], left[i + 1], ridge[i + 1], ridge[i], cell)
+        m.quad(right[i + 1], right[i], ridge[i], ridge[i + 1], cell)
+
+
+def old_trench(m, r, rng, fine):
+    """An abandoned fighting position: two banks of earth with boards between them. The ground itself stays level."""
+    steps = 9 if fine else 4
+    for side in (-1, 1):
+        line = [(-5.6 + 11.2 * i / steps, side * (1.3 + (rng.uniform(-.12, .1) if fine and 0 < i < steps else 0 if 0 < i < steps else -.1))) for i in range(steps + 1)]
+        _bank(m, line, .68, .68, 'soil', rng, fine)
+    m.box((-5.4, -.1, -.62), (5.4, .03, .62), 'soil')
+    if fine:
+        for i in range(12):
+            x = -5. + i * .9
+            if rng.uniform(0, 1) < .8:
+                m.turned_box((x, .05, 0), (.07, .02, .5), rng.uniform(-.12, .12), 'timber')
+        for side in (-1, 1):
+            for i in range(6):
+                x = -4.7 + i * 1.85 + rng.uniform(-.2, .2)
+                m.beam((x, -.1, side * .72), (x + rng.uniform(-.06, .06), rng.uniform(.4, .62), side * .78), .05, 'timber')
+            m.box((-4.6, .16, side * .7 - .02), (rng.uniform(1., 4.4), .3, side * .7 + .02), 'timber')
+        m.blob((3.9, .08, .3), (.32, .16, .24), 'soil', 7, 4, rng, .2)
+
+
+def old_crater(m, r, rng, fine):
+    """The rim of a crater around burnt ground."""
+    sides = 14 if fine else 7
+    wobble = [rng.uniform(.9, .98) if fine else 1. for _ in range(sides)]
+    ring = [(math.cos(i * math.tau / sides) * 2.35 * wobble[i % sides], math.sin(i * math.tau / sides) * 2.35 * wobble[i % sides]) for i in range(sides + 1)]
+    _bank(m, ring, .8, .68, 'soil', rng, fine)
+    for i in range(sides):
+        a, b = ring[i], ring[i + 1]
+        m.triangle((0, -.02, 0), (b[0] * .72, .04, b[1] * .72), (a[0] * .72, .04, a[1] * .72), 'soil', 1.)
+    if fine:
+        for _ in range(7):
+            angle, far = rng.uniform(0, math.tau), rng.uniform(1.9, 2.9)
+            m.blob((math.cos(angle) * far, .2, math.sin(angle) * far), (.2, .13, .17), 'soil', 6, 4, rng, .25)
+
+
+BUILDERS = {f.__name__: f for f in (adobe, landmark, cistern, stalls, yard_wall, gate, garden, boulders, old_trench, old_crater)}

@@ -11,11 +11,14 @@ public sealed class ScenarioRegistry
     public const string CentralDivideMapPath = "central-divide.flmap.json";
     public const string SettledCentralDivideMapSha256 = "1da827ac33f0176b6d5b70dd51d0cf7238b4035c10d1568d44d3b1b4a794b99a";
     public const string SettledSplitBasinMapSha256 = "41073cf3ee8626cd00e8b6eec0ba4179cb147e2df0f902cb8b3b70e72bbd5813";
+    public const string ComposedCentralDivideMapSha256 = "e9e5bd4f624ce50cbe8710bc0e2cc3a11d90f9d45155bdb8929e9073f5b6983d";
+    public const string ComposedSplitBasinMapSha256 = "c7eabbbf9a0e60eb0e5683df969695bdcaf5230f610f9be4cc255c4a606551b9";
     private readonly string _contentRoot;
     private readonly ScenarioDescriptor[] _descriptors;
 
     public static ScenarioRegistry Default => new(Path.Combine(AppContext.BaseDirectory, "maps"),
-        [CentralDivideDescriptor, SplitBasinDescriptor, .. PracticeLessons.All.Select(PracticeLessons.Descriptor), SettledCentralDivideDescriptor, SettledSplitBasinDescriptor]);
+        [CentralDivideDescriptor, SplitBasinDescriptor, .. PracticeLessons.All.Select(PracticeLessons.Descriptor), SettledCentralDivideDescriptor, SettledSplitBasinDescriptor,
+            ComposedCentralDivideDescriptor, ComposedSplitBasinDescriptor]);
 
     public static ScenarioDescriptor CentralDivideDescriptor => new(
         CentralDivideScenario.CompositionKey, "Central Divide", CentralDivideMapPath,
@@ -43,6 +46,18 @@ public sealed class ScenarioRegistry
         Key = SettledBattlefields.SplitBasinKey, MapPath = "split-basin-settled.flmap.json",
         Identity = SplitBasinDescriptor.Identity with { MapRevision = SettledBattlefields.MapRevision, MapSha256 = SettledSplitBasinMapSha256 },
         Description = "2.048 KM - VILLAGES / OUTER ROUTE"
+    };
+
+    public static ScenarioDescriptor ComposedCentralDivideDescriptor => SettledCentralDivideDescriptor with
+    {
+        Key = SettledBattlefields.ComposedCentralDivideKey, MapPath = "central-divide-composed.flmap.json",
+        Identity = SettledCentralDivideDescriptor.Identity with { MapRevision = SettledBattlefields.ComposedMapRevision, MapSha256 = ComposedCentralDivideMapSha256 }
+    };
+
+    public static ScenarioDescriptor ComposedSplitBasinDescriptor => SettledSplitBasinDescriptor with
+    {
+        Key = SettledBattlefields.ComposedSplitBasinKey, MapPath = "split-basin-composed.flmap.json",
+        Identity = SettledSplitBasinDescriptor.Identity with { MapRevision = SettledBattlefields.ComposedMapRevision, MapSha256 = ComposedSplitBasinMapSha256 }
     };
 
     public ScenarioRegistry(string contentRoot, IReadOnlyList<ScenarioDescriptor> descriptors)

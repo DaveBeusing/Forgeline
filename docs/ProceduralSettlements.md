@@ -39,14 +39,16 @@ A recipe without a profile does not write the property. Its manifest, hashes and
 
 ## Authored maps
 
-New Game lists each authored map twice:
+New Game lists each authored map twice. The entries with settlements are the revised ones that follow the [arrangement of the battlefield](#arrangement-of-the-battlefield):
 
 | Entry | Key | Contents |
 | --- | --- | --- |
-| Central Divide | `central-divide.settled.v1` | 3 towns, 2 villages, 4 estates, 2 factories, 6 farms |
-| Split Basin | `split-basin.settled.v1` | 2 villages, one estate, one factory, 6 farms |
+| Central Divide | `central-divide.settled.v2` | 3 towns, 2 villages, 4 estates, 2 factories, 6 farms |
+| Split Basin | `split-basin.settled.v2` | 2 villages, one estate, one factory, 6 farms |
 | Central Divide / Nature | `central-divide.directorate.v1` | the map as before |
 | Split Basin / Nature | `split-basin.directorate.v1` | the map as before |
+
+`central-divide.settled.v1` and `split-basin.settled.v1` have the same places without the arrangement. New Game no longer offers them, but saves, replays and `--scenario` still use them, so nothing that was saved is lost.
 
 ![Central Divide before and after](evidence/settlements/central-divide-before-after.jpg)
 
@@ -56,9 +58,44 @@ New Game lists each authored map twice:
 
 The entries without settlements keep their files, digests and keys, so older saves, replays and the practice lessons load as before.
 
-`SettledBattlefields.Create` runs the generator with a fixed seed on the authored definition. It also keeps crossings, blockers and authored scenery free. The seeds were chosen so that both sides have about the same number of places and the strategic audit reports nothing new. The finished places are stored in the map file with revision 3. A match reads them from there, so a later change of the generator does not change these maps.
+`SettledBattlefields.Create` runs the generator with a fixed seed on the authored definition. It also keeps crossings, blockers and authored scenery free. The seeds were chosen so that both sides have about the same number of places and the strategic audit reports nothing new. The finished places are stored in the map file with revision 3, the revised ones with revision 4. A match reads them from there, so a later change of the generator does not change these maps.
 
-To write the files again after an intended change, run the [map compiler](Development.md) with `--scenario central-divide.settled.v1` or `--scenario split-basin.settled.v1`, and copy the new digest to `ScenarioRegistry`.
+To write the files again after an intended change, run the [map compiler](Development.md) with `--scenario central-divide.settled.v1` or `--scenario split-basin.settled.v1` (the revised maps end in `.v2`), and copy the new digest to `ScenarioRegistry`.
+
+## Arrangement of the battlefield
+
+A map recipe can name a `CompositionProfileId`. With `composition.strongholds.v1` the generator arranges the ground between the places after it has built them. It never moves a building. Seeded skirmishes with settlements and both revised authored maps use it.
+
+1. **Landmarks.** A place without anything high within 620 m gets a church, a water tower, a silo or a chimney, so that everybody finds the way.
+2. **Old positions.** Around every contested site lie trenches, craters, burnt cars and concrete barriers of an earlier fight. Both sides can use them. They are flat and stop no vehicle.
+3. **Covered approaches.** Every side of a village, town, estate or factory gets a line of walls, hedges, rows of trees, craters and trenches that reaches 190 m into the open ground. A squad never has to run more than 40 m from one cover to the next. Lines like this also join neighbouring places.
+4. **Open ground.** Between those lines the 110 m in front of a place stay free of wild trees, so defenders have a clear field of fire.
+5. **Balance.** The player with the longer ways to cover gets more of it until both halves are nearly equal.
+
+Bases, deposits, crossings and steep slopes stay free. If they take up more than 40 % of the ground on one side of a place, no covered way is required there.
+
+![A covered approach before and after](evidence/battlefield-composition/approach-before-after.jpg)
+
+`MapComposition.Measure` determines the values below, and the [map audit](StrategicMapBalanceAudit.md) stores them for authored maps. *Way to cover* is the average distance from any point to the nearest cover, at most 200 m. *Open ground* is the share of points without cover within 40 m. *Line of sight* is the average distance that a standing soldier sees in eight directions, at most 600 m. The arrangement hardly changes it, because the shape of the land decides it.
+
+The values without and with the arrangement, for the authored maps and ten generated ones with 12 × 12 chunks:
+
+| Map | Covered approaches | Way to cover, both sides | Open ground, both sides | Landmarks | Difference between the sides |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Central Divide | 21 % → 100 % | 138 / 130 m → 97 / 96 m | 86 / 82 % → 71 / 68 % | 7 → 13 | 6 % → 4 % |
+| Split Basin | 0 % → 100 % | 124 / 124 m → 80 / 79 m | 82 / 82 % → 67 / 64 % | 7 → 8 | 0 % → 4 % |
+| Countryside, seed 17 | 18 % → 100 % | 126 / 123 m → 73 / 76 m | 84 / 79 % → 70 / 68 % | 11 → 13 | 6 % → 4 % |
+| Countryside, seed 3 | 4 % → 100 % | 131 / 125 m → 107 / 104 m | 84 / 83 % → 74 / 73 % | 10 → 11 | 5 % → 2 % |
+| Countryside, seed 4 | 14 % → 100 % | 125 / 116 m → 105 / 103 m | 81 / 81 % → 72 / 73 % | 12 → 12 | 7 % → 2 % |
+| Town, seed 5 | 11 % → 100 % | 122 / 174 m → 50 / 47 m | 79 / 93 % → 55 / 56 % | 5 → 8 | 30 % → 6 % |
+| Town, seed 9 | 5 % → 100 % | 158 / 134 m → 51 / 52 m | 90 / 84 % → 60 / 57 % | 8 → 11 | 15 % → 5 % |
+| Town, seed 11 | 8 % → 97 % | 148 / 140 m → 94 / 97 m | 88 / 85 % → 73 / 71 % | 10 → 13 | 5 % → 4 % |
+| Industrial, seed 21 | 2 % → 100 % | 144 / 151 m → 110 / 108 m | 87 / 90 % → 74 / 75 % | 24 → 26 | 5 % → 1 % |
+| Industrial, seed 23 | 5 % → 100 % | 150 / 148 m → 113 / 111 m | 87 / 89 % → 76 / 75 % | 21 → 21 | 2 % → 1 % |
+| Desert, seed 17 | 3 % → 100 % | 142 / 134 m → 101 / 102 m | 89 / 85 % → 77 / 73 % | 4 → 8 | 6 % → 5 % |
+| Desert, seed 19 | 3 % → 100 % | 146 / 125 m → 79 / 77 m | 90 / 84 % → 75 / 70 % | 6 → 9 | 14 % → 7 % |
+
+*Covered approaches* counts the sides of all places with cover at least every 40 m. On the crowded map of seed 11 one step of one side is 41 m long. The last column compares the way to cover and the open ground of the two players.
 
 ## Effect in a match
 
@@ -77,7 +114,7 @@ To write the files again after an intended change, run the [map compiler](Develo
 
 ## Models
 
-`python build/Author-Settlement.py` creates all 131 models and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials. A variant names another recipe with `like` and changes some values.
+`python build/Author-Settlement.py` creates all 133 models and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials. A variant names another recipe with `like` and changes some values.
 
 | Part of the generator | Contents |
 | --- | --- |
@@ -117,7 +154,7 @@ They are scenery without collision. Because the map does not contain them, all e
 
 ## Tests
 
-`SettledBattlefieldTests` compare the stored authored maps with the generator and with the maps without settlements. `TownDriveTests` send trucks and tanks through towns. `SettlementTests` cover repeated generation, free bases and roads, foundations, plants, saved packages, the identity of maps without settlements and building placement. `SettlementPresentationTests` and `SeededSkirmishTests` cover the overview, looks, yards, streets, ground limits and the menu.
+`MapCompositionTests` check the covered approaches, the balance of both sides, repeated generation and the identity of maps without an arrangement. `SettledBattlefieldTests` compare the stored authored maps with the generator and with the maps without settlements. `TownDriveTests` send trucks and tanks through towns. `SettlementTests` cover repeated generation, free bases and roads, foundations, plants, saved packages, the identity of maps without settlements and building placement. `SettlementPresentationTests` and `SeededSkirmishTests` cover the overview, looks, yards, streets, ground limits and the menu.
 
 `SettlementBuildingDestructionTests` covers stable identities, unchanged original geometry, four damage stages, small-arms immunity, heavy impacts, reduced tall-building cores, spawn/placement release, opened vehicle collisions, 200 collapsed buildings with one topology publication, and real artillery-command reconstruction through saves and replays.
 

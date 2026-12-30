@@ -9,7 +9,9 @@ public sealed class SettledBattlefieldTests
     public static TheoryData<string, string> Maps => new()
     {
         { SettledBattlefields.CentralDivideKey, CentralDivideScenario.CompositionKey },
-        { SettledBattlefields.SplitBasinKey, SplitBasinBattlefield.CompositionKey }
+        { SettledBattlefields.SplitBasinKey, SplitBasinBattlefield.CompositionKey },
+        { SettledBattlefields.ComposedCentralDivideKey, CentralDivideScenario.CompositionKey },
+        { SettledBattlefields.ComposedSplitBasinKey, SplitBasinBattlefield.CompositionKey }
     };
 
     [Theory]
@@ -83,11 +85,13 @@ public sealed class SettledBattlefieldTests
             Assert.Throws<InvalidOperationException>((artifact with { Settlement = broken }).Validate);
     }
 
-    [Fact]
-    public void AMatchCanBeSavedAndReplayed()
+    [Theory]
+    [InlineData(SettledBattlefields.SplitBasinKey)]
+    [InlineData(SettledBattlefields.ComposedSplitBasinKey)]
+    public void AMatchCanBeSavedAndReplayed(string key)
     {
         using var source = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 2026,
-            enableDebugCapture: true, composition: ScenarioRegistry.Default.Resolve(SettledBattlefields.SplitBasinKey)), TestContext.Current.CancellationToken);
+            enableDebugCapture: true, composition: ScenarioRegistry.Default.Resolve(key)), TestContext.Current.CancellationToken);
         source.Simulation.RunTicks(20, TestContext.Current.CancellationToken);
         var save = MatchPersistenceSerializer.DeserializeSave(MatchPersistenceSerializer.SerializeSave(MatchPersistenceService.CaptureSave(source)));
         var replay = MatchPersistenceSerializer.DeserializeReplay(MatchPersistenceSerializer.SerializeReplay(MatchPersistenceService.CaptureReplay(source)));
@@ -99,9 +103,12 @@ public sealed class SettledBattlefieldTests
     }
 
     [Theory]
-    [InlineData("cargo")]
-    [InlineData("supply")]
-    [InlineData("tank")]
-    public void VehiclesDriveThroughTheTowns(string vehicle) =>
-        TownDriveTests.Drive(ScenarioRegistry.Default.Resolve(SettledBattlefields.CentralDivideKey), vehicle);
+    [InlineData(SettledBattlefields.CentralDivideKey, "cargo")]
+    [InlineData(SettledBattlefields.CentralDivideKey, "supply")]
+    [InlineData(SettledBattlefields.CentralDivideKey, "tank")]
+    [InlineData(SettledBattlefields.ComposedCentralDivideKey, "cargo")]
+    [InlineData(SettledBattlefields.ComposedCentralDivideKey, "supply")]
+    [InlineData(SettledBattlefields.ComposedCentralDivideKey, "tank")]
+    public void VehiclesDriveThroughTheTowns(string key, string vehicle) =>
+        TownDriveTests.Drive(ScenarioRegistry.Default.Resolve(key), vehicle);
 }

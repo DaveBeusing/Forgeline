@@ -52,6 +52,76 @@ public static class DerivedCover
     internal static bool IsRow(Vector2 tree, Vector2 other) =>
         Vector2.DistanceSquared(tree, other) is > 1 and <= TreeRowMeters * TreeRowMeters;
 
+    /// <summary>What kind of cover an object of a map gives, if it gives any.</summary>
+    internal static bool TryKind(SettlementModel model, out CoverKind kind)
+    {
+        kind = model.Role switch
+        {
+            SettlementRole.Building => CoverKind.House,
+            SettlementRole.Hedge => CoverKind.Hedge,
+            SettlementRole.Tree => CoverKind.Trees,
+            _ => model.Name switch
+            {
+                "car_burnt" => CoverKind.Wreck,
+                "old_crater" => CoverKind.Crater,
+                "old_trench" => CoverKind.Trench,
+                _ => CoverKind.Fence
+            }
+        };
+        return kind != CoverKind.Fence || model.Name is "fence_stone" or "fence_concrete";
+    }
+
+    /// <summary>Places inside a crater or an old trench, which protect to all sides.</summary>
+    internal static CoverSpot[] InGround(in SolidBox box, CoverKind kind, ITerrainQuery terrain)
+    {
+        var spots = new List<CoverSpot>();
+        bool alongAcross = box.Half.X >= box.Half.Y;
+        float half = Math.Max(box.Half.X, box.Half.Y);
+        int count = kind == CoverKind.Crater ? 1 : Math.Max(1, (int)MathF.Round(half * 2 / SpacingMeters));
+        for (int i = 0; i < count; i++)
+            Add(spots, box.Middle + (alongAcross ? box.Across : box.Ahead) * (((i + .5f) / count * 2 - 1) * half), Vector2.Zero, kind, CraterDepthMeters, terrain, null);
+        return [.. spots];
+    }
+
+    // The trees of a row follow each other in the plan.
+    internal static CoverSpot[] TreeSpots(IReadOnlyList<SettlementObject> objects, int index, Vector2 place, float height, ITerrainQuery terrain, SolidObstacleSet? blocked)
+    {
+        foreach (int other in (ReadOnlySpan<int>)[index - 1, index + 1])
+        {
+            if ((uint)other >= (uint)objects.Count || SettlementCatalog.Models[objects[other].Model].Role != SettlementRole.Tree) continue;
+            var next = new Vector2(objects[other].X, objects[other].Z) * .001f;
+            if (IsRow(place, next)) return BesideTree(place, next, height, terrain, blocked);
+        }
+        return [];
+    }
+
+    /// <summary>All cover of a map before the match has changed anything.</summary>
+    internal static IEnumerable<CoverSpot> OfMap(BattlefieldDefinition map, ITerrainQuery terrain, SettlementBuildingState houses, SolidObstacleSet solid)
+    {
+        var keepOut = new ObstacleSquares(houses.StaticNavigationObstacles);
+        foreach (BattlefieldWorldObjectDefinition item in map.WorldObjects)
+            if (SolidObstacles.TryOf(item, terrain, out SolidBox box))
+                foreach (CoverSpot spot in Around(box, SolidObstacles.IsRock(item.Visual) ? CoverKind.Rock : CoverKind.Wall, terrain, solid, keepOut)) yield return spot;
+        for (int i = 0; i < map.Settlement.Objects.Count; i++)
+        {
+            SettlementObject item = map.Settlement.Objects[i];
+            if (TryKind(SettlementCatalog.Models[item.Model], out CoverKind kind))
+                foreach (CoverSpot spot in Of(map.Settlement.Objects, i, kind, terrain, solid, keepOut)) yield return spot;
+        }
+    }
+
+    /// <summary>The cover beside or inside one object that is still whole.</summary>
+    internal static CoverSpot[] Of(IReadOnlyList<SettlementObject> objects, int index, CoverKind kind, ITerrainQuery terrain, SolidObstacleSet? solid, ObstacleSquares? keepOut)
+    {
+        SolidBox box = SolidObstacles.Of(objects[index]);
+        return kind switch
+        {
+            CoverKind.Trees => TreeSpots(objects, index, box.Middle, box.Top - box.Bottom, terrain, solid),
+            CoverKind.Crater or CoverKind.Trench => InGround(box, kind, terrain),
+            _ => Around(box, kind, terrain, solid, keepOut)
+        };
+    }
+
     internal static CoverSpot[] InCrater(Vector3 middle, ITerrainQuery terrain)
     {
         var spots = new List<CoverSpot>();
@@ -209,40 +279,21 @@ public sealed class DerivedCoverSystem : ISimulationSystem
         {
             SettlementObject item = objects[i];
             SettlementModel model = SettlementCatalog.Models[item.Model];
-            CoverKind kind;
-            if (model.Role == SettlementRole.Building) kind = CoverKind.House;
-            else if (model.Role == SettlementRole.Hedge) kind = CoverKind.Hedge;
-            else if (model.Role == SettlementRole.Tree) kind = CoverKind.Trees;
-            else if (model.Name is "fence_stone" or "fence_concrete") kind = CoverKind.Fence;
-            else if (model.Name == "car_burnt") kind = CoverKind.Wreck;
-            else continue;
+            if (!DerivedCover.TryKind(model, out CoverKind kind)) continue;
             if (near is null) Remember(i, item);
             else if (Scenery is not null && SceneryFates.Of(item, Scenery.At).Fate != SceneryFate.Stands) continue;
             var place = new Vector2(item.X, item.Z) * .001f;
             if (near is not null && !near.Exists(change => Vector2.DistanceSquared(change, place) <= NeighbourMeters * NeighbourMeters)) continue;
             SolidBox box = SolidObstacles.Of(item);
             CoverSpot[] spots;
-            if (kind == CoverKind.Trees) spots = TreeSpots(objects, i, place, box.Top - box.Bottom);
-            else if (kind == CoverKind.House && _collapsed.Contains(i))
+            if (kind == CoverKind.House && _collapsed.Contains(i))
             {
                 spots = DerivedCover.Around(box with { Top = box.Bottom + RubbleMeters }, CoverKind.Rubble, _terrain, _solid, _keepOut);
                 if (SolidObstacles.TryCore(box, _houses, i, out SolidBox core)) spots = [.. spots, .. DerivedCover.Around(core, CoverKind.House, _terrain, _solid, _keepOut)];
             }
-            else spots = DerivedCover.Around(box, kind, _terrain, _solid, _keepOut);
+            else spots = DerivedCover.Of(objects, i, kind, _terrain, _solid, _keepOut);
             _cover.SetSpots((MapObject, (uint)i), spots);
         }
-    }
-
-    // The trees of a row follow each other in the plan.
-    private CoverSpot[] TreeSpots(IReadOnlyList<SettlementObject> objects, int index, Vector2 place, float height)
-    {
-        foreach (int other in (ReadOnlySpan<int>)[index - 1, index + 1])
-        {
-            if ((uint)other >= (uint)objects.Count || SettlementCatalog.Models[objects[other].Model].Role != SettlementRole.Tree) continue;
-            var next = new Vector2(objects[other].X, objects[other].Z) * .001f;
-            if (DerivedCover.IsRow(place, next)) return DerivedCover.BesideTree(place, next, height, _terrain, _solid);
-        }
-        return [];
     }
 
     private void FollowStructures(EntityRegistry entities)

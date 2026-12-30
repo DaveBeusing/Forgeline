@@ -467,7 +467,8 @@ internal readonly record struct HeadlessOptions(
                 HeadlessScenarioKind.Lightweight,
             PracticeLessons.ReconKey or PracticeLessons.IndustryKey or PracticeLessons.SupplyKey or
             "central-divide" or "vertical-slice" or CentralDivideScenario.CompositionKey or "split-basin" or SplitBasinBattlefield.CompositionKey or
-            "central-divide-settled" or "split-basin-settled" or SettledBattlefields.CentralDivideKey or SettledBattlefields.SplitBasinKey =>
+            "central-divide-settled" or "split-basin-settled" or SettledBattlefields.CentralDivideKey or SettledBattlefields.SplitBasinKey or
+            "central-divide-composed" or "split-basin-composed" or SettledBattlefields.ComposedCentralDivideKey or SettledBattlefields.ComposedSplitBasinKey =>
                 HeadlessScenarioKind.Match,
             _ =>
                 throw new ArgumentException(
