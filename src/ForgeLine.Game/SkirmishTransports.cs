@@ -59,6 +59,7 @@ public sealed partial class SkirmishOpponentSystem
                 .Take(entities.GetComponent<TroopCarrier>(carrier).Capacity)];
             if (squads.Length == 0) return false;
             new MoveEntitiesCommand(controller.Player, squads, position, context.Tick, shape: new() { Transport = TransportOrder.Board, Vehicle = carrier }).Execute(context);
+            Record(context, controller.Player, OpponentTools.Transports, OpponentToolReason.LongWay);
             owned.CombatUnits.RemoveAll(squads.Contains);
             return true;
         }

@@ -82,6 +82,9 @@ public sealed record SkirmishOpponentConfiguration
 
     public uint ArtilleryCadenceTicks { get; init; } = 80;
 
+    /// <summary>The combat tools that this opponent uses.</summary>
+    public OpponentTools Tools { get; init; } = OpponentTools.All;
+
     /// <summary>How long the opponent waits for a tank and a supply truck before it attacks without them.</summary>
     public uint OffensivePatienceTicks { get; init; } = 3_600;
 
@@ -89,6 +92,7 @@ public sealed record SkirmishOpponentConfiguration
     {
         ArgumentNullException.ThrowIfNull(Raids);
         Raids.Validate();
+        if ((Tools & ~OpponentTools.All) != 0) throw new ArgumentOutOfRangeException(nameof(Tools));
         ArgumentOutOfRangeException.ThrowIfZero(ReactionCadenceTicks);
         ValidateFraction(Aggression, nameof(Aggression));
         ValidateFraction(

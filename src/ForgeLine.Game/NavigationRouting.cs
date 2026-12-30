@@ -502,7 +502,7 @@ public sealed partial class HierarchicalNavigationSystem : ISimulationSystem, ID
             var route = new NavigationRouteState(
                 pending.OriginalOrder,
                 result.Search.Path,
-                NextWaypointIndex: 0,
+                NextWaypointIndex: FirstWaypoint(context, entity, result.Search.Path),
                 ActiveWaypointTick: SimulationTick.Zero,
                 SourceRequest: result.Request, StartRotation: pending.StartRotation, BoundSearch: pending.BoundSearch);
 
@@ -524,6 +524,18 @@ public sealed partial class HierarchicalNavigationSystem : ISimulationSystem, ID
                 route);
         }
     }
+
+    /// <summary>
+    /// A path starts in the middle of the cell where the unit already is. Going back there costs a turn on the spot, for
+    /// which a long truck next to a building has no room. The next waypoint lies in the same row, column or diagonal, and
+    /// the way there stays in cells that the search found free, because it never cuts the corner of a blocked cell.
+    /// </summary>
+    private int FirstWaypoint(SimulationContext context, EntityId entity, NavigationPath path) =>
+        path.Waypoints.Count > 1 && context.Entities.TryGetComponent(entity, out WorldTransform transform) &&
+        World.Grid.TryWorldToCell(transform.Position, out var own) &&
+        World.Grid.TryWorldToCell(path.Waypoints[0], out var first) && own == first &&
+        World.Grid.TryWorldToCell(path.Waypoints[1], out var second) &&
+        (second.X == own.X || second.Z == own.Z || Math.Abs(second.X - own.X) == Math.Abs(second.Z - own.Z)) ? 1 : 0;
 
     private static void IssueNextWaypointOrComplete(
         SimulationContext context,
