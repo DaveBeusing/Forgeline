@@ -68,8 +68,8 @@ by the existing device implementation before CreateTexture returns; GPU consumpt
 its queue-ordered transfer and barrier. Required startup publication therefore does not issue one
 blocking fence wait per material texture. No backend queue, barrier or fence semantics are changed.
 
-The 256-MiB geometry/mip cap is per live device/catalog/profile store. With the explicit limit of
-two live generations, at most 512 MiB of that logical data can be pinned during reconstruction.
+The 384-MiB geometry/mip cap is per live device/catalog/profile store. With the explicit limit of
+two live generations, at most 768 MiB of that logical data can be pinned during reconstruction.
 Terrain chunks, transient frame buffers, render targets, native allocator padding and CPU decode
 storage are separately bounded/observed systems and are not silently included in that number.
 
