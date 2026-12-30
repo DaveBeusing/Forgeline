@@ -59,6 +59,38 @@ internal static class MechanicalGeometryBatching
             parts[i] = parts[i] with { GeometryPartIndex = canonical, GeometryOffset = offset };
         }
     }
+    internal static bool IsFitting(MechanicalPartBinding part) =>
+        part.Part is { Motion: MechanicalMotionKind.Hatch or MechanicalMotionKind.Antenna, Parent: <= 0 };
+
+    /// <summary>
+    /// Puts the hatches and antennas of a vehicle right behind its body, so that one draw can show all of them at rest.
+    /// Returns the number of indices of that draw, or zero when nothing can be joined.
+    /// </summary>
+    internal static int JoinFittings(ref uint[] indices, Span<MechanicalPartBinding> parts)
+    {
+        if (parts.Length < 2 || parts[0].Part is not { Motion: MechanicalMotionKind.Static, Parent: < 0 }) return 0;
+        List<int> joined = [0];
+        for (int i = 1; i < parts.Length; i++) if (IsFitting(parts[i])) joined.Add(i);
+        if (joined.Count == 1) return 0;
+        var order = new List<uint>(indices.Length);
+        var taken = new bool[indices.Length];
+        var starts = new int[parts.Length];
+        foreach (int i in joined)
+        {
+            starts[i] = order.Count;
+            order.AddRange(indices.AsSpan(parts[i].Part.FirstIndex, parts[i].Part.IndexCount));
+            taken.AsSpan(parts[i].Part.FirstIndex, parts[i].Part.IndexCount).Fill(true);
+        }
+        int fitted = order.Count;
+        var places = new int[indices.Length];
+        for (int i = 0; i < indices.Length; i++)
+            if (!taken[i]) { places[i] = order.Count; order.Add(indices[i]); }
+        for (int i = 0; i < parts.Length; i++)
+            parts[i] = parts[i] with { Part = parts[i].Part with { FirstIndex = joined.Contains(i) ? starts[i] : places[parts[i].Part.FirstIndex] } };
+        indices = [.. order];
+        return fitted;
+    }
+
     private static bool Equivalent(RuntimeMeshData data, in MechanicalPartBinding a, in MechanicalPartBinding b, out Vector3 offset)
     {
         offset = Vector3.Zero;

@@ -32,6 +32,12 @@ public sealed class DxcShaderCompiler : IShaderCompiler
 #endif
     ];
 
+    /// <summary>
+    /// The binding copies one character more than an argument has and takes it for the end. That character is whatever
+    /// lies behind the text in memory, so now and then the compiler got an argument like "-Ges.". Here it is always the end.
+    /// </summary>
+    internal static string[] Terminated(string[] arguments) => [.. arguments.Select(static argument => argument + '\0')];
+
     public GraphicsShaderBytecode Compile(
         string source,
         GraphicsShaderStage stage,
@@ -48,7 +54,7 @@ public sealed class DxcShaderCompiler : IShaderCompiler
             throw new ArgumentException("Shader entry point must not be empty.", nameof(entryPoint));
         }
 
-        using IDxcResult result = DxcCompiler.Compile(source, [sourceName, .. Arguments(stage, entryPoint)]);
+        using IDxcResult result = DxcCompiler.Compile(source, Terminated([sourceName, .. Arguments(stage, entryPoint)]));
         if (result.GetStatus().Failure)
         {
             string errors = result.GetErrors();

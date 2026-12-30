@@ -31,6 +31,12 @@ internal static class ClientGraphicsOverrides
             Glow = FloatValue("FORGELINE_GLOW") ?? saved.Glow,
             Sharpness = FloatValue("FORGELINE_SHARPNESS") ?? saved.Sharpness
         };
+        settings = settings with
+        {
+            OverloadRelief = BooleanValue("FORGELINE_OVERLOAD_RELIEF") ?? saved.OverloadRelief,
+            HeldFrameRate = FloatValue("FORGELINE_HELD_FRAME_RATE") is { } rate ? (int)rate : saved.HeldFrameRate,
+            SmallestResolutionScale = FloatValue("FORGELINE_SMALLEST_RENDER_SCALE") ?? saved.SmallestResolutionScale
+        };
         string? scale = read("FORGELINE_RENDER_SCALE");
         if (!string.IsNullOrEmpty(scale))
         {
