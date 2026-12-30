@@ -280,6 +280,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             _raids is not null && configuration.Raids.Enabled);
         ClearIdleDockObstruction(context, controller, owned);
         ClearParkedGuard(context, controller, owned);
+        HuntGuns(context, controller, owned, intelligence, configuration, raiding ? raid.Contains : null);
         DirectMortars(context, controller, owned, intelligence, configuration);
         PlaceSupportTeams(context, controller, owned, intelligence, configuration);
         LaunchSmokeForSquads(context, controller, owned, intelligence, configuration);

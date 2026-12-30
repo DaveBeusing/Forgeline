@@ -122,6 +122,33 @@ public sealed class OpponentToolTests
     }
 
     [Fact]
+    public void ATankGoesForAnIdentifiedGunBehindTheEnemyLine()
+    {
+        MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026) with { Participants = CentralDivideScenario.CreateDefaultParticipants(true, false) };
+        // Without raids, which choose their units themselves.
+        settings = settings with { Scenario = settings.Scenario with { OpponentConfigurations = settings.Scenario.OpponentConfigurations
+            .ToDictionary(static pair => pair.Key, static pair => pair.Value with { Raids = pair.Value.Raids with { Enabled = false } }) } };
+        using MatchRuntime match = MatchRuntime.Create(settings, TestContext.Current.CancellationToken);
+        EntityRegistry entities = match.Simulation.Entities;
+        Vector3 home = entities.GetComponent<WorldTransform>(match.GetBase(Computer).CommandCore).Position;
+        EntityId tank = Create(match, UnitIds.MainBattleTank, home + new Vector3(160, 0, 160));
+        EntityId squad = Create(match, UnitIds.RifleSquad, home + new Vector3(220, 0, 220), Enemy);
+        EntityId gun = Create(match, UnitIds.MobileArtillery, home + new Vector3(270, 0, 270), Enemy);
+        bool Hunting() => match.Opponents.CaptureToolUses().Any(use => use.Player == Computer.Value && use.Tool == OpponentTools.HuntGuns && use.Reason == OpponentToolReason.IdentifiedEnemy);
+        for (int step = 0; step < 80 && !Hunting(); step++)
+        {
+            match.Simulation.RunTicks(10, TestContext.Current.CancellationToken);
+            // Everybody stays, whoever shoots.
+            foreach (EntityId unit in new[] { tank, squad, gun })
+                entities.SetComponent(unit, new HealthState(entities.GetComponent<HealthState>(unit).Maximum, entities.GetComponent<HealthState>(unit).Maximum));
+        }
+        Assert.True(Hunting());
+        // It attacks the gun, or the place where the gun was seen, and not the squad in front of it.
+        CombatOrderState order = entities.GetComponent<CombatOrderState>(tank);
+        Assert.True(order.ExplicitTarget == gun || Vector3.Distance(order.Destination, entities.GetComponent<WorldTransform>(gun).Position) < 5, order.ToString());
+    }
+
+    [Fact]
     public void AnEstablishedForceDigsInOnTheSideOfTheEnemy()
     {
         using MatchRuntime match = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation), seed: 2026);
@@ -176,9 +203,9 @@ public sealed class OpponentToolTests
         return condition();
     }
 
-    private static void Create(MatchRuntime match, UnitId kind, Vector3 place)
+    private static EntityId Create(MatchRuntime match, UnitId kind, Vector3 place, PlayerId? owner = null)
     {
         Assert.True(match.Terrain.TrySampleHeight(place.X, place.Z, out place.Y));
-        match.UnitFactory.Create(match.Services.UnitDefinitions[kind], place, Computer);
+        return match.UnitFactory.Create(match.Services.UnitDefinitions[kind] with { InitialFuelFraction = 1, InitialAmmunitionFraction = 1 }, place, owner ?? Computer);
     }
 }
