@@ -482,9 +482,9 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
             return mask;
         }
         if (id == BuildingIds.SupplyDepot) return ResourceMask(ResourceIds.Ammunition);
-        if (id == BuildingIds.Barracks || id == BuildingIds.VehicleFactory)
+        if (id == BuildingIds.Barracks || id == BuildingIds.VehicleFactory || id == BuildingIds.Helipad)
         {
-            int mask = 0;
+            int mask = id == BuildingIds.Helipad && port.Input ? HelipadResources : 0;
             if (port.Input && entities.TryGetComponent(port.Building, out UnitProductionFacility factory))
                 foreach (var unit in _units.Definitions)
                     if (factory.Supports(unit.RequiredProductionCapability))
@@ -495,6 +495,9 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
             ? (1 << EligibleResources.Count) - 1 : 0;
 
     }
+
+    /// <summary>What a pad needs to serve helicopters, besides the material for new ones.</summary>
+    private static int HelipadResources => ResourceMask(ResourceIds.Fuel) | ResourceMask(ResourceIds.Ammunition) | ResourceMask(ResourceIds.Steel);
 
     private static int ResourceMask(ResourceId resource)
     {
@@ -518,7 +521,8 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
                 if ((building.ProductionCapabilities & recipe.RequiredCapability) == recipe.RequiredCapability)
                     foreach (var ingredient in input ? recipe.Inputs : recipe.Outputs)
                         mask |= ResourceMask(ingredient.ResourceId);
-        if (input && (building.Id == BuildingIds.Barracks || building.Id == BuildingIds.VehicleFactory))
+        if (input && building.Id == BuildingIds.Helipad) mask |= HelipadResources;
+        if (input && (building.Id == BuildingIds.Barracks || building.Id == BuildingIds.VehicleFactory || building.Id == BuildingIds.Helipad))
             foreach (var unit in _units.Definitions)
                 if ((building.UnitProductionCapabilities & unit.RequiredProductionCapability) == unit.RequiredProductionCapability)
                     foreach (var cost in unit.Costs) mask |= ResourceMask(cost.ResourceId);

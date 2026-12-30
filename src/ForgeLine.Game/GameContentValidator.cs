@@ -46,7 +46,9 @@ public static class GameContentValidator
         BuildingIds.BarbedWire,
         BuildingIds.TankTraps,
         BuildingIds.Minefield,
-        BuildingIds.Bunker
+        BuildingIds.Bunker,
+        BuildingIds.Helipad,
+        BuildingIds.FieldHelipad
     ];
 
     public static void ValidateDirectorate(
@@ -515,7 +517,8 @@ public static class GameContentValidator
                     units,
                     ContentAvailabilityTier.MechanizedWarfare);
 
-            if (menu.Count == 0)
+            // A pad also serves without a unit of its own.
+            if (menu.Count == 0 && !building.Capabilities.HasFlag(BuildingCapability.Helipad))
             {
                 errors.Add(
                     $"Unit production building '{building.Key}' has an empty production menu.");

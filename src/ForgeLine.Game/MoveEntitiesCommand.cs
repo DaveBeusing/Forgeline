@@ -161,6 +161,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
                 context.Entities.AddComponent(entity, new UnloadOrder(unload.Transport == TransportOrder.UnloadUnderSmoke, WorldTarget));
             TacticalCommandUtilities.RemoveIfPresent<ProtectOrder>(context, entity);
             DroneRules.Interrupt(context, entity);
+            HelicopterRules.Interrupt(context, entity);
 
             if (company is not null)
             {
@@ -487,6 +488,7 @@ public sealed class StopMovementCommand : ISimulationCommand
             TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<ProtectOrder>(context, entity);
             DroneRules.Interrupt(context, entity);
+            HelicopterRules.Interrupt(context, entity);
             TacticalCommandUtilities.ClearMovementIntent(
                 context,
                 entity);
