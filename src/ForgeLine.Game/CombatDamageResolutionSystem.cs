@@ -112,10 +112,12 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
                 context.Entities.TryGetComponent(request.Target, out WorldTransform pose))
             {
                 // A shell that bursts on a building reaches the squads inside through the building, see GarrisonSystem.
-                bool shell = _artilleryWeapons?.TryGet(request.Weapon, out _) == true, inside = context.Entities.HasComponent<Garrison>(request.Target);
+                ArtilleryWeaponDefinition? artillery = null;
+                bool shell = _artilleryWeapons?.TryGet(request.Weapon, out artillery) == true, inside = context.Entities.HasComponent<Garrison>(request.Target);
                 if (shell && inside) continue;
                 double multiplier = shell ? _cover.FragmentMultiplierAt(pose.Position)
                     : Protection(context, request.Target, pose.Position, request.IncomingDirection);
+                if (shell && multiplier < 1) multiplier *= artillery!.EntrenchedDamageMultiplier;
                 if (multiplier < 1) resolvedDamage = new DamagePayload(resolvedDamage.Amount * multiplier);
             }
 
@@ -298,7 +300,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
     {
         if (_spatialIndex is null ||
             _impactsSearched >= SuppressiveFire.MaximumImpactsPerTick ||
-            DirectSuppression(weapon) is not { } nearFire)
+            (DirectSuppression(weapon) ?? BurstSuppression(target, weapon)) is not { } nearFire)
         {
             return;
         }
@@ -308,6 +310,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
         if (!knownShooter && !context.Entities.TryGetComponent(target, out shooter)) return;
 
         _impactsSearched++;
+        bool burst = !target.IsValid && DirectSuppression(weapon) is null;
         Vector3 trail = -direction * SuppressiveFire.TrailMeters;
         var reach = new Vector3(nearFire.RadiusMeters, AreaHeightMeters, nearFire.RadiusMeters);
         _spatialIndex.QueryAabb(
@@ -334,18 +337,22 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
 
             double amount = nearFire.At(SuppressiveFire.DistanceToShot(pose.Position, impact, direction));
             if (amount <= 0) continue;
-            StoreSuppression(context, candidate, SuppressionRules.Raise(current, profile,
-                amount * Protection(context, candidate, pose.Position, direction), context.Tick)
+            // Nobody in a trench stays calm when shells burst beside it. Only a building takes some of that away.
+            double felt = burst && !context.Entities.HasComponent<Garrison>(candidate) ? 1 : Protection(context, candidate, pose.Position, direction);
+            StoreSuppression(context, candidate, SuppressionRules.Raise(current, profile, amount * felt, context.Tick)
                 with { FireDirection = direction });
         }
     }
 
-    // Artillery keeps its own area rules and suppresses only through damage.
     private double Protection(SimulationContext context, EntityId unit, Vector3 position, Vector3 direction) =>
         context.Entities.HasComponent<Garrison>(unit) ? GarrisonRules.DamageMultiplier : _cover.ProtectionAt(position, direction).DamageMultiplier;
 
     private WeaponSuppression? DirectSuppression(WeaponId weapon) =>
         _weapons is not null && _weapons.TryGet(weapon, out WeaponDefinition? definition) ? definition!.Suppression : null;
+
+    // A shell that hurts several units comes here once for each of them, but its burst counts only once, without a target.
+    private WeaponSuppression? BurstSuppression(EntityId target, WeaponId weapon) =>
+        !target.IsValid && _artilleryWeapons is not null && _artilleryWeapons.TryGet(weapon, out ArtilleryWeaponDefinition? definition) ? definition!.Suppression : null;
 
     private static bool TryGetSuppressible(
         SimulationContext context,

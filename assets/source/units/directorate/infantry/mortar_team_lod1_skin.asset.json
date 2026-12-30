@@ -1,0 +1,62 @@
+{
+  "id": "skin.directorate.mortar_team.lod1",
+  "type": "skin",
+  "source": "../authoring/infantry/mortar_team_lod1.glb",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "animationReferences": [
+    "animation.directorate.mortar_team.idle",
+    "animation.directorate.mortar_team.walk",
+    "animation.directorate.mortar_team.run",
+    "animation.directorate.mortar_team.aim",
+    "animation.directorate.mortar_team.fire",
+    "animation.directorate.mortar_team.reload",
+    "animation.directorate.mortar_team.hit",
+    "animation.directorate.mortar_team.suppression",
+    "animation.directorate.mortar_team.death",
+    "animation.directorate.mortar_team.cover",
+    "animation.directorate.mortar_team.pinned",
+    "animation.directorate.mortar_team.crouch_fire",
+    "animation.directorate.mortar_team.crouch_walk",
+    "animation.directorate.mortar_team.sprint",
+    "animation.directorate.mortar_team.crouch_run",
+    "animation.directorate.mortar_team.crawl",
+    "animation.directorate.mortar_team.step_left",
+    "animation.directorate.mortar_team.step_right",
+    "animation.directorate.mortar_team.step_back",
+    "animation.directorate.mortar_team.turn_left",
+    "animation.directorate.mortar_team.turn_right",
+    "animation.directorate.mortar_team.idle_check",
+    "animation.directorate.mortar_team.idle_radio",
+    "animation.directorate.mortar_team.idle_kneel",
+    "animation.directorate.mortar_team.prone_fire",
+    "animation.directorate.mortar_team.launcher_aim",
+    "animation.directorate.mortar_team.crouch_reload",
+    "animation.directorate.mortar_team.prone_reload",
+    "animation.directorate.mortar_team.signal",
+    "animation.directorate.mortar_team.hit_ahead",
+    "animation.directorate.mortar_team.hit_left",
+    "animation.directorate.mortar_team.hit_right",
+    "animation.directorate.mortar_team.fall_ahead",
+    "animation.directorate.mortar_team.fall_back",
+    "animation.directorate.mortar_team.fall_left",
+    "animation.directorate.mortar_team.fall_right",
+    "animation.directorate.mortar_team.blown_ahead",
+    "animation.directorate.mortar_team.blown_back"
+  ],
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.118887,
+      "y": 0.439675,
+      "z": 0.010602
+    }
+  ],
+  "skinSockets": [
+    {
+      "name": "weapon_muzzle",
+      "joint": "member_0_launcher"
+    }
+  ]
+}

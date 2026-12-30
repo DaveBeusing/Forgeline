@@ -15,6 +15,7 @@ RtsUiIcon,UnitLogistics,unit_role.logistics,runtime_required
 RtsUiIcon,UnitRepair,unit_role.repair,runtime_required
 RtsUiIcon,UnitMachineGun,unit_role.machine_gun,runtime_required
 RtsUiIcon,UnitAntiTank,unit_role.anti_tank,runtime_required
+RtsUiIcon,UnitMortar,unit_role.mortar,runtime_required
 RtsUiIcon,BuildingCommand,building_role.command,runtime_required
 RtsUiIcon,BuildingExtraction,building_role.extraction,runtime_required
 RtsUiIcon,BuildingProcessing,building_role.processing,runtime_required

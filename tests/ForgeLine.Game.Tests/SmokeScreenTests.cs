@@ -155,7 +155,7 @@ public sealed class SmokeScreenTests
         using var field = new Field();
         EntityId victim = field.Unit(Red, new(200, 0, 0));
         double health = field.Entities.GetComponent<HealthState>(victim).Current;
-        ArtilleryWeaponDefinition gun = field.Match.Services.ArtilleryWeapons.Definitions.Single();
+        ArtilleryWeaponDefinition gun = field.Match.Services.ArtilleryWeapons.Definitions.First();
         Vector3 target = field.Position(victim);
         EntityId round = field.Entities.CreateEntity();
         SimulationTick now = field.Match.Simulation.CurrentTick;

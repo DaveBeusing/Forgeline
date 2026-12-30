@@ -1,0 +1,17 @@
+{
+  "id": "unit.directorate.mortar_team.lod1",
+  "type": "mesh",
+  "source": "../authoring/infantry/mortar_team_lod1.glb",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "skinReference": "skin.directorate.mortar_team.lod1",
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.118887,
+      "y": 0.439675,
+      "z": 0.010602
+    }
+  ]
+}

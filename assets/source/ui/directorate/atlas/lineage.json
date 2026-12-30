@@ -2708,6 +2708,31 @@
       "sha256": "172421df5778af4fd5d70466a89d84cd33f2c116997dcbe9dde3dd0369054216"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.mortar.p16",
+      "source": "artwork/unit_role/mortar_16.png",
+      "sha256": "3ca580d3f53b4c14f217d339e51796fd5d65d4f541c88349ccbfca645718cff0"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p24",
+      "source": "artwork/unit_role/mortar_24.png",
+      "sha256": "3c55a70eec66e955c199b9920cba7da39e53a95421a52b0c0bf26c6f0bc6573b"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p32",
+      "source": "artwork/unit_role/mortar_32.png",
+      "sha256": "b04fd51a8c92cb1a3fba330ac1fb58abcc4b2150e5c64c81f81f84492388918b"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p48",
+      "source": "artwork/unit_role/mortar_48.png",
+      "sha256": "c39a5e0cb8c8707edfd17768cc828d31569bbcbc4d014a2218ca165a0c0489d4"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p64",
+      "source": "artwork/unit_role/mortar_64.png",
+      "sha256": "1872048e89a410a1efd5afe7f3d83016028ae5223bbb63b608191046074100f6"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p16",
       "source": "artwork/unit_role/reconnaissance_16.png",
       "sha256": "d4e20f8af3f5461c5c6fe5a0cb5bad5dc360452fe5918808bc5a09c65644fd3a"

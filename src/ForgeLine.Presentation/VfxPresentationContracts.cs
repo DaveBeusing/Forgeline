@@ -226,7 +226,7 @@ public static class VfxPresentationCatalog
             var id when id ==
                 DirectorateContent.WeaponIds.MainBattleCannon =>
                 VfxEffectKind.ProjectileCannonShell,
-            var id when id == DirectorateContent.WeaponIds.AntiTankMissile => VfxEffectKind.ProjectileCannonShell,
+            var id when id == DirectorateContent.WeaponIds.AntiTankMissile || id == DirectorateContent.WeaponIds.Mortar => VfxEffectKind.ProjectileCannonShell,
             var id when id ==
                 DirectorateContent.WeaponIds.MobileArtillery =>
                 VfxEffectKind.ProjectileArtilleryShell,
@@ -239,7 +239,7 @@ public static class VfxPresentationCatalog
         TargetClass? targetClass)
     {
         if (weapon ==
-            DirectorateContent.WeaponIds.MobileArtillery)
+            DirectorateContent.WeaponIds.MobileArtillery || weapon == DirectorateContent.WeaponIds.Mortar)
         {
             return VfxEffectKind.ImpactExplosive;
         }
@@ -277,7 +277,7 @@ public static class VfxPresentationCatalog
                 VfxEffectKind.ExplosionMedium,
             var id when id ==
                 DirectorateContent.WeaponIds.MainBattleCannon ||
-                id == DirectorateContent.WeaponIds.AntiTankMissile =>
+                id == DirectorateContent.WeaponIds.AntiTankMissile || id == DirectorateContent.WeaponIds.Mortar =>
                 VfxEffectKind.ExplosionSmall,
             _ =>
                 null

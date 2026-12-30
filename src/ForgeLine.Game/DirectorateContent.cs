@@ -19,6 +19,7 @@ public static class DirectorateContent
         public static readonly WeaponId MachineGun = new(20_005);
         public static readonly WeaponId AntiTankMissile = new(20_006);
         public static readonly WeaponId MobileArtillery = new(21_001);
+        public static readonly WeaponId Mortar = new(21_002);
         /// <summary>Not a weapon that fires. It names what a unit that falls from the sky destroys.</summary>
         public static readonly WeaponId FallingWreck = new(29_001);
     }
@@ -68,7 +69,8 @@ public static class DirectorateContent
                 new(UnitIds.SupplyTruck, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.MainBattleTank, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.MobileArtillery, ContentAvailabilityTier.MechanizedWarfare),
-                new(UnitIds.AntiTankTeam, ContentAvailabilityTier.MechanizedWarfare)
+                new(UnitIds.AntiTankTeam, ContentAvailabilityTier.MechanizedWarfare),
+                new(UnitIds.MortarTeam, ContentAvailabilityTier.IndustrialFoundation)
             ]
         };
 
@@ -86,7 +88,8 @@ public static class DirectorateContent
             CreateCargoTruck(),
             CreateSupplyTruck(),
             CreateMachineGunTeam(),
-            CreateAntiTankTeam()
+            CreateAntiTankTeam(),
+            CreateMortarTeam()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -229,6 +232,31 @@ public static class DirectorateContent
                         TargetClassMask.Ground,
                         penetration: 125.0),
                 smokeRadiusMeters: 16.0f));
+
+        catalog.Add(
+            new ArtilleryWeaponDefinition(
+                WeaponIds.Mortar,
+                minimumRangeMeters: 60.0f,
+                maximumRangeMeters: 350.0f,
+                fireIntervalTicks: 100,
+                acquisitionTicks: 20,
+                ammunitionPerShot: 2.0,
+                new DamagePayload(45.0),
+                areaRadiusMeters: 9.0f,
+                minimumDamageFraction: 0.25,
+                projectileSpeedMetersPerSecond: 75.0f,
+                apexHeightMeters: 70.0f,
+                dispersionRadiusMeters: 12.0f,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry |
+                        TargetClassMask.LightVehicle |
+                        TargetClassMask.Structure,
+                        penetration: 18.0),
+                smokeRadiusMeters: 10.0f,
+                observedDispersionRadiusMeters: 6.0f,
+                suppression: new WeaponSuppression(perShot: 1.0, radiusMeters: 24.0f),
+                entrenchedDamageMultiplier: 0.15));
 
         return catalog;
     }
@@ -452,6 +480,52 @@ public static class DirectorateContent
             VisualSensorRangeMeters = 200.0f,
             FuelCapacity = 8.0,
             AmmunitionCapacity = 40.0,
+            FuelConsumptionPerMeter = 0.004,
+            InitialFuelFraction = 0.5,
+            InitialAmmunitionFraction = 1.0,
+            TargetPriority = 50
+        };
+
+    private static UnitDefinition CreateMortarTeam() =>
+        new()
+        {
+            Id = UnitIds.MortarTeam,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.FieldEngineering,
+            Faction = FactionId,
+            Key = "directorate.unit.mortar_team",
+            DisplayName = "Mortar Team",
+            RequiredProductionCapability = UnitProductionCapability.Infantry,
+            ProductionTicks = 130,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 38.0),
+                new UnitResourceCost(ResourceIds.Electronics, 14.0),
+                new UnitResourceCost(ResourceIds.Fuel, 5.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 48.0)
+            ],
+            MovementClass = NavigationMovementClass.Infantry,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 5.6f,
+                    acceleration: 7.0f,
+                    deceleration: 10.0f,
+                    turnRateRadiansPerSecond: MathF.PI * 1.5f,
+                    radius: 0.9f,
+                    stopRadius: 0.6f,
+                    separationRadius: 2.4f,
+                    obstacleLookAhead: 4.0f,
+                    maximumSlopeDegrees: 45.0f,
+                    heightOffset: 0.9f),
+            VisualScale = new Vector3(1.8f, 1.8f, 1.8f),
+            VisualId = 210,
+            TargetClass = TargetClass.Infantry,
+            MaximumHealth = 70.0,
+            ArmorProfileId = ArmorIds.Infantry,
+            ArtilleryWeaponId = WeaponIds.Mortar,
+            Setup = new WeaponSetup(ticks: 60, arcDegrees: 90.0f),
+            VisualSensorRangeMeters = 150.0f,
+            FuelCapacity = 8.0,
+            AmmunitionCapacity = 48.0,
             FuelConsumptionPerMeter = 0.004,
             InitialFuelFraction = 0.5,
             InitialAmmunitionFraction = 1.0,

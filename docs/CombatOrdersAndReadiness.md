@@ -24,6 +24,7 @@
 - [Suppression and Recovery](#suppression-and-recovery)
   - [Machine Gun Team](#machine-gun-team)
   - [Anti-Tank Team](#anti-tank-team)
+  - [Mortar Team](#mortar-team)
   - [Smoke](#smoke)
 - [Read Models and Diagnostics](#read-models-and-diagnostics)
 - [Tactical Test Opponent](#tactical-test-opponent)
@@ -457,6 +458,28 @@ In 50 battles with fixed seeds the team stands 110 to 260 m away from a single t
 The computer opponents do not build the team yet.
 
 ![A missile on its way to a tank](evidence/anti-tank-team/missile.jpg)
+
+### Mortar Team
+
+Three soldiers with 70 health fire bombs over houses, walls and hills. The team keeps infantry down that no direct fire can reach. It needs Field Engineering and comes from the Barracks.
+
+| | Value |
+| --- | --- |
+| Range | 60 to 350 m |
+| Damage | 45 within 9 m, less towards the edge |
+| Reload | 5 seconds |
+| Rounds | 24, each costs 2 ammunition |
+| Scatter | 6 m while the own side sees the target, otherwise 12 m |
+| Setting up | 3 seconds, then 45° to either side |
+| Suppression | Every burst within 24 m |
+
+Order it like [artillery](ArtilleryAndIndirectFire.md): select the team, choose the fire mission and click the ground. The circle at the pointer shows where the bombs can land. Its color and size change with the sight on that place. The order stops the team, turns the weapon and sets it up. Any order to move ends it. The smoke fire mission works as well.
+
+![A mortar crew on a street right after a shot: the gunner and the loader kneel at the tube, a third soldier secures](evidence/mortar-team/firing-crew.jpg)
+
+**Against a trench:** the bombs pin a squad in a trench within three rounds, but 85% of their damage stays outside. In 50 shellings with all 24 rounds and fixed seeds the mortar never destroyed the squad, which kept 36% of its health on average. In the open nobody survived. To take the trench, send a rifle squad while the bombs fall. `MortarTeamTests` plays all of them.
+
+The team cannot defend itself, cannot fire at a place that its side has never seen, and cannot enter a house. The computer opponents do not build it yet.
 
 ### Smoke
 

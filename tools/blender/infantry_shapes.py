@@ -236,6 +236,8 @@ def arm_weights(p):
 SPINE, PELVIS, HEAD, HAND, FOOT, WEAPON, LAUNCHER = ({bone: 1.} for bone in ('spine', 'pelvis', 'head', 'hand_left', 'foot_left', 'weapon', 'launcher'))
 # How the launcher hangs on the back.
 SLUNG = turn(Z, -.42) @ turn(X, -math.pi / 2 - .05)
+# How the mortar stands upright on the back, and the point of it that lies at the joint.
+MORTAR_CARRIED, MORTAR_MIDDLE = turn(Z, .10) @ turn(X, -.62), np.array((0, .52, .06))
 
 
 def body(detail):
@@ -404,6 +406,13 @@ def missile_tube(detail, joints):
     return loft([((0, 0, z), X * r, Y * r) for z, r in rings], (12, 7, 5)[detail], 'paint', joints, caps=(True, True), crease=40)
 
 
+def mortar_bomb(detail, joints):
+    """A mortar bomb along Z, with a fin at its end."""
+    rings = [(-.19, .036), (-.15, .036), (-.14, .012), (-.03, .034), (.06, .038), (.14, .022), (.17, .010)]
+    if detail: rings = [(-.19, .036), (-.12, .014), (.02, .040), (.17, .010)] if detail == 1 else [(-.17, .034), (.15, .034)]
+    return loft([((0, 0, z), X * r, Y * r) for z, r in rings], (6, 4, 3)[detail], 'paint', joints, caps=(True, True), crease=40)
+
+
 def backpack(detail, kind):
     if kind == 'gunner':
         mesh = block((0, 1.22, -.215), (.27, .31, .13), 'pack', SPINE, .03 if not detail else 0)
@@ -419,6 +428,13 @@ def backpack(detail, kind):
         # A carrying frame with two sealed missiles beside each other.
         mesh = block((0, 1.22, -.175), (.33, .46, .03), 'strap', SPINE, .008 if not detail else 0)
         return mesh.join(*(missile_tube(detail, SPINE).moved(turn(X, -math.pi / 2), (x, 1.27, -.262)) for x in (-.086, .086)))
+    if kind == 'mortar_loader':
+        # A carrying frame with six bombs beside and above each other.
+        mesh = block((0, 1.22, -.175), (.33, .46, .03), 'strap', SPINE, .008 if not detail else 0)
+        return mesh.join(*(mortar_bomb(detail, SPINE).moved(turn(X, -math.pi / 2), (x, y, -.235)) for x in (-.10, 0, .10) for y in (1.09, 1.40)))
+    if kind == 'mortar_gunner':
+        # The whole mortar with the base plate down. It has its own joint, because the crew puts it on the ground.
+        return mortar(detail).moved(MORTAR_CARRIED, JOINTS['launcher'] - MORTAR_CARRIED @ MORTAR_MIDDLE).bound_to(LAUNCHER)
     if kind in ('launcher', 'missile_gunner'):
         mesh = block((0, 1.18, -.205), (.25, .24, .11), 'pack', SPINE, .025 if not detail else 0)
         return mesh.join((launcher if kind == 'launcher' else missile_launcher)(detail).moved(SLUNG, JOINTS['launcher']).bound_to(LAUNCHER))
@@ -532,6 +548,15 @@ def mortar(detail):
     return mesh
 
 
+def fallen_mortar(detail):
+    """The mortar in its parts on the ground at y = 0: the tube on its side with the bipod folded along it, the base plate in front of it."""
+    w = WEAPON; mesh = Mesh()
+    mesh.join(tube((0, .05, -.45), (0, .05, .57), .049, (14, 7, 5)[detail], 'paint', w),
+              tube((.10, 0, -.72), (.10, .035, -.72), .20, (12, 7, 6)[detail], 'metal', w, .15), block((0, .05, .21), (.14, .09, .05), 'metal', w, .01 if not detail else 0))
+    for side in (-1, 1): mesh.join(tube((side * .075, .03, .20), (side * .11, .015, -.36), .013, (7, 4, 3)[detail], 'metal', w))
+    return mesh
+
+
 WEAPONS = dict(rifle=rifle, carbine=carbine, machine_gun=machine_gun, launcher=launcher, mortar=mortar, missile_launcher=missile_launcher)
 # Grip of the left hand and the end of the barrel, in the frame of the weapon.
 GRIPS = dict(rifle=((0, .012, .255), (0, .068, .52)), carbine=((0, .012, .235), (0, .068, .40)), machine_gun=((0, .01, .30), (0, .072, .76)), launcher=((0, -.09, .22), (0, 0, .53)),
@@ -540,7 +565,8 @@ GRIPS = dict(rifle=((0, .012, .255), (0, .068, .52)), carbine=((0, .012, .235), 
 SQUADS = dict(rifle_squad=(('leader', 'carbine'), ('gunner', 'machine_gun'), ('rifleman', 'rifle'), ('launcher', 'rifle')),
               combat_engineer=(('leader', 'carbine'), ('engineer', 'carbine'), ('engineer', 'rifle'), ('engineer', 'carbine')),
               machine_gun_team=(('gunner', 'machine_gun'), ('leader', 'carbine'), ('loader', 'carbine')),
-              anti_tank_team=(('missile_gunner', 'carbine'), ('missile_loader', 'carbine')))
+              anti_tank_team=(('missile_gunner', 'carbine'), ('missile_loader', 'carbine')),
+              mortar_team=(('mortar_gunner', 'carbine'), ('mortar_loader', 'carbine'), ('leader', 'carbine')))
 
 
 def figure(role, weapon, detail, engineers=False):

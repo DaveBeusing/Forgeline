@@ -116,6 +116,7 @@ public sealed class WeaponSetupSystem : ISimulationSystem
     {
         EntityRegistry entities = context.Entities;
         if (entities.TryGetComponent(unit, out AreaFire area)) return area.Center - position;
+        if (entities.TryGetComponent(unit, out FireMissionState mission) && mission.Status is not (FireMissionStatus.Complete or FireMissionStatus.Cancelled)) return mission.TargetPosition - position;
         // The tactical state names an ordered target only while the own side knows where it is.
         if (entities.TryGetComponent(unit, out CombatOrderState order) && order.Kind == CombatOrderKind.Attack &&
             entities.TryGetComponent(unit, out TacticalCombatState tactical) && tactical.HasLastLegitimateTargetPosition) return tactical.LastLegitimateTargetPosition - position;

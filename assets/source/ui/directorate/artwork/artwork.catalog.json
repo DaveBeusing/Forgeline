@@ -19592,6 +19592,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.mortar.p16",
+      "logicalRole": "unit_role.mortar",
+      "file": "unit_role/mortar_16.png",
+      "editableSource": "unit_role/mortar.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "3ca580d3f53b4c14f217d339e51796fd5d65d4f541c88349ccbfca645718cff0",
+      "editableSha256": "cb9f8cb691f319e8fe9176cdce31685e46880f04bb39f41d55a6dbf124f0bda9",
+      "visibleBounds": [
+        1,
+        1,
+        14,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p24",
+      "logicalRole": "unit_role.mortar",
+      "file": "unit_role/mortar_24.png",
+      "editableSource": "unit_role/mortar.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "3c55a70eec66e955c199b9920cba7da39e53a95421a52b0c0bf26c6f0bc6573b",
+      "editableSha256": "cb9f8cb691f319e8fe9176cdce31685e46880f04bb39f41d55a6dbf124f0bda9",
+      "visibleBounds": [
+        2,
+        2,
+        21,
+        23
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p32",
+      "logicalRole": "unit_role.mortar",
+      "file": "unit_role/mortar_32.png",
+      "editableSource": "unit_role/mortar.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "b04fd51a8c92cb1a3fba330ac1fb58abcc4b2150e5c64c81f81f84492388918b",
+      "editableSha256": "cb9f8cb691f319e8fe9176cdce31685e46880f04bb39f41d55a6dbf124f0bda9",
+      "visibleBounds": [
+        3,
+        2,
+        28,
+        30
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p48",
+      "logicalRole": "unit_role.mortar",
+      "file": "unit_role/mortar_48.png",
+      "editableSource": "unit_role/mortar.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "c39a5e0cb8c8707edfd17768cc828d31569bbcbc4d014a2218ca165a0c0489d4",
+      "editableSha256": "cb9f8cb691f319e8fe9176cdce31685e46880f04bb39f41d55a6dbf124f0bda9",
+      "visibleBounds": [
+        5,
+        5,
+        42,
+        45
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p64",
+      "logicalRole": "unit_role.mortar",
+      "file": "unit_role/mortar_64.png",
+      "editableSource": "unit_role/mortar.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "1872048e89a410a1efd5afe7f3d83016028ae5223bbb63b608191046074100f6",
+      "editableSha256": "cb9f8cb691f319e8fe9176cdce31685e46880f04bb39f41d55a6dbf124f0bda9",
+      "visibleBounds": [
+        7,
+        7,
+        56,
+        59
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p16",
       "logicalRole": "unit_role.reconnaissance",
       "file": "unit_role/reconnaissance_16.png",
@@ -30692,6 +30877,13 @@
     },
     {
       "domain": "RtsUiIcon",
+      "member": "UnitMortar",
+      "role": "unit_role.mortar",
+      "legacyAssetId": "ui.icon.unit_role.mortar",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
       "member": "BuildingCommand",
       "role": "building_role.command",
       "legacyAssetId": "ui.icon.building_role.command",
@@ -32461,6 +32653,11 @@
     {
       "domain": "BuildingId",
       "member": "16",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "10",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {

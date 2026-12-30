@@ -88,7 +88,8 @@ public static class GarrisonRules
     public static bool CanFight(EntityRegistry entities, in WeaponEffectiveness weapon, EntityId target, TargetClass targetClass) =>
         weapon.CanEngage(targetClass) || weapon.CanEngage(TargetClass.Structure) && entities.HasComponent<Garrison>(target);
 
-    public static bool CanEnter(EntityRegistry entities, EntityId unit) =>
+    // A mortar cannot fire through a roof, so its crew stays outside.
+    public static bool CanEnter(EntityRegistry entities, EntityId unit) => !entities.HasComponent<ArtilleryCapability>(unit) &&
         entities.TryGetComponent(unit, out NavigationAgent agent) && agent.MovementClass == NavigationMovementClass.Infantry &&
         entities.HasComponent<GroundMovement>(unit) && entities.HasComponent<Combatant>(unit) && entities.HasComponent<WorldTransform>(unit);
 }

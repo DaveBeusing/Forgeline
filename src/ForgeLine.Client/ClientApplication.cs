@@ -2706,6 +2706,8 @@ internal sealed class ClientApplication
                     1.0f));
             if (tacticalTargeting.Mode == TacticalTargetingMode.SuppressArea)
                 SuppressedAreaOverlay.DrawPreview(gameplayDraw, terrain, tacticalTargeting.PointerWorldTarget);
+            if (tacticalTargeting.Mode == TacticalTargetingMode.FireMission)
+                FireMissionOverlay.DrawPreview(gameplayDraw, terrain, renderWorld.CurrentSnapshot, tacticalTargeting.PointerWorldTarget);
         }
         SmokeScreenOverlay.Draw(gameplayDraw, terrain, renderWorld.CurrentSnapshot);
         SuppressedAreaOverlay.DrawOrders(gameplayDraw, terrain, renderWorld.CurrentSnapshot,

@@ -449,6 +449,11 @@ public readonly record struct PlayerArtilleryActionReadModel(
     int RoundsFired,
     int RequestedRounds)
 {
+    /// <summary>How far a round can miss its target.</summary>
+    public float ScatterMeters { get; init; }
+    /// <summary>The same while the player sees the target.</summary>
+    public float ObservedScatterMeters { get; init; }
+
     public bool HasActiveMission =>
         MissionStatus is not
             FireMissionStatus.Complete and not
@@ -1313,7 +1318,7 @@ internal static partial class PlayerActionSnapshotFactory
                         definition.MaximumRangeMeters,
                         mission.Status,
                         mission.RoundsFired,
-                        mission.RequestedRounds));
+                        mission.RequestedRounds) { ScatterMeters = definition.DispersionRadiusMeters, ObservedScatterMeters = definition.ObservedDispersionRadiusMeters });
             }
         }
 

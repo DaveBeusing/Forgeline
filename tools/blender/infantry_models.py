@@ -20,7 +20,7 @@ FAMILIES = tuple(shapes.SQUADS)
 
 def bones(family, member):
     """Only one soldier carries a launcher, so only he has a joint for it."""
-    return tuple(bone for bone in shapes.BONES if bone != 'launcher' or shapes.SQUADS[family][member][0] in ('launcher', 'missile_gunner'))
+    return tuple(bone for bone in shapes.BONES if bone != 'launcher' or shapes.SQUADS[family][member][0] in ('launcher', 'missile_gunner', 'mortar_gunner'))
 
 
 def joints_of(family): return tuple(f'member_{member}_{bone}' for member in range(len(shapes.SQUADS[family])) for bone in bones(family, member))
@@ -118,8 +118,8 @@ def author_actions(rig, family):
         for bone in rig.pose.bones: bone.matrix_basis = Matrix()
         earlier = {}
         for frame in range(0, FRAMES + 1, KEY_STEP):
-            for member, (_, weapon) in enumerate(shapes.SQUADS[family]):
-                bind, pose = poses.bind_pose(weapon), poses.figure_pose(action, member, weapon, frame / FRAMES); space = squad_space(member); back = np.linalg.inv(space)
+            for member, (role, weapon) in enumerate(shapes.SQUADS[family]):
+                bind, pose = poses.bind_pose(weapon), poses.figure_pose(action, member, weapon, frame / FRAMES, role); space = squad_space(member); back = np.linalg.inv(space)
                 moved = {bone: space @ bone_transform(pose, bone) @ np.linalg.inv(bone_transform(bind, bone)) @ back for bone in bones(family, member)}
                 for bone in moved:
                     parent = shapes.PARENTS[bone]; name = f'member_{member}_{bone}'; rest = rests[name]; above = np.linalg.inv(moved[parent]) if parent else np.eye(4)
@@ -160,6 +160,9 @@ def equipment(family, state, material):
         elif family == 'anti_tank_team':
             place(shapes.missile_launcher(detail), -.05, -1.0, 1.3, .07)
             for x, z, yaw in ((.55, -.85, .5), (.70, -.72, .9)): place(shapes.missile_tube(detail, shapes.PELVIS), x, z, yaw, .07)
+        elif family == 'mortar_team':
+            place(shapes.fallen_mortar(detail), -.05, -1.0, 1.3)
+            for x, z, yaw in ((.55, -.85, .5), (.70, -.72, .9), (.42, -.66, 1.7)): place(shapes.mortar_bomb(detail, shapes.PELVIS), x, z, yaw, .04)
         else: place(shapes.launcher(detail), -.05, -1.0, 1.3, .06)
     positions, normals, uv, _, indices = mesh.finish()
     positions[:, 1] -= positions[:, 1].min()
@@ -236,8 +239,8 @@ def samples():
         rows = []
         for action in poses.ACTIONS:
             for frame in (0, 10, 18, 24):
-                for member, (_, weapon) in enumerate(figures):
-                    bind, pose = poses.bind_pose(weapon), poses.figure_pose(action, member, weapon, frame / FRAMES)
+                for member, (role, weapon) in enumerate(figures):
+                    bind, pose = poses.bind_pose(weapon), poses.figure_pose(action, member, weapon, frame / FRAMES, role)
                     for bone in bones(family, member):
                         rows.append(dict(action=action, seconds=frame / RATE, joint=f'member_{member}_{bone}', bind=[round(float(v), 6) for v in poses.to_game(bind[bone][1], member)],
                                          position=[round(float(v), 6) for v in poses.to_game(pose[bone][1], member)]))
