@@ -21,11 +21,13 @@ public sealed partial class RtsInformationOverlayRenderer
             foreach (EntityId entity in selected) _infantrySelection.Add(entity);
         float scale = layout.Scale;
         var clip = new HudRect(0, layout.TopStatusBar.Bottom, width, MathF.Max(0, height - layout.TopStatusBar.Bottom));
+        bool military = Military;
         _infantryMarkers.Update(snapshot, camera, experience.Player, _infantrySelection, _displaySettings.UnitHighlights,
-            clip, scale, width, height);
+            clip, scale, width, height, military);
         HudRect minimap = view.MinimapEnabled ? layout.Minimap : default;
-        float size = InfantryMarkers.SizePixels * scale, line = MathF.Max(1, 2 * scale), icon = size * .72f;
+        float size = (military ? InfantryMarkers.MilitarySizePixels : InfantryMarkers.SizePixels) * scale, line = MathF.Max(1, 2 * scale), icon = size * .72f;
         _skin.IconClip(clip);
+        _text.Clip = clip;
         foreach (ref readonly InfantryMarker marker in _infantryMarkers.Markers)
         {
             if (marker.Small) continue;
@@ -33,6 +35,12 @@ public sealed partial class RtsInformationOverlayRenderer
             if (minimap.Intersects(new(x, y, size, size))) continue;
             LastInfantryMarkers++;
             float strength = marker.Enemy ? enemyStrength : ownStrength;
+            if (military)
+            {
+                EmitMapSymbol(x, y, size, marker.Enemy ? MapSide.Enemy : MapSide.Own, marker.Icon, marker.Air, false, marker.Selected, false,
+                    marker.Count, marker.Health, scale, strength, width, height);
+                continue;
+            }
             Vector4 frame = marker.Selected ? RtsSelectionVisualStyle.Selected :
                 _displaySettings.TeamColor(marker.Enemy, marker.Enemy ? UnitHighlights.Enemy : UnitHighlights.Friendly);
             frame.W *= strength;
@@ -48,6 +56,12 @@ public sealed partial class RtsInformationOverlayRenderer
             if (marker.Air) EmitAirMark(new(marker.Screen.X, y - 2 * line), size, line, frame, width, height);
             EmitIcon(marker.Icon, x + (size - icon) * .5f, y + scale, icon, width, height, strength);
         }
+        foreach (ref readonly InfantryMarker marker in _infantryMarkers.Markers)
+        {
+            float x = marker.Screen.X - size * .5f, y = marker.Screen.Y - size * .5f;
+            if (military && !marker.Small && !minimap.Intersects(new(x, y, size, size)))
+                EmitSymbolCount(marker.Count, x, y, size, scale, marker.Enemy ? enemyStrength : ownStrength, width, height);
+        }
         // Dots come last, so that no larger sign hides them.
         float dot = InfantryMarkers.SmallSizePixels * scale;
         foreach (ref readonly InfantryMarker marker in _infantryMarkers.Markers)
@@ -61,6 +75,7 @@ public sealed partial class RtsInformationOverlayRenderer
             EmitQuad(x, y, dot, dot, new(.025f, .03f, .04f, enemyStrength), width, height);
             EmitQuad(x + scale, y + scale, dot - 2 * scale, dot - 2 * scale, fill, width, height);
         }
+        _text.Clip = null;
         _skin.IconClip(new(0, 0, width, height));
     }
 }

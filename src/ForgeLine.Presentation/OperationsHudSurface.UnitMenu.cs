@@ -44,7 +44,7 @@ internal sealed partial class OperationsHudSurface
             if (index < UnitMenuLayout.Keys) Cell(((index + 1) % UnitMenuLayout.Keys).ToString(System.Globalization.CultureInfo.InvariantCulture), UnitMenuLayout.Cell(row, 0, UnitMenuLayout.IconAt), places.RowTextSize, color, true, true);
             float icon = MathF.Min(16 * _scale, row.Height - 2 * _scale);
             _skin.Icon(RtsUiIconCatalog.ResolveUnitRole(unit.UnitId), row.X + row.Width * UnitMenuLayout.IconAt, row.Y + (row.Height - icon) / 2, icon);
-            Cell(unit.DisplayName, UnitMenuLayout.Cell(row, UnitMenuLayout.NameAt, UnitMenuLayout.ValuesAt), places.RowTextSize, color, true);
+            Cell(HudText.Get(unit.DisplayName), UnitMenuLayout.Cell(row, UnitMenuLayout.NameAt, UnitMenuLayout.ValuesAt), places.RowTextSize, color, true);
             if (view.ShowsValues)
             {
                 string[] values = UnitMenuText.Values(unit.Facts);

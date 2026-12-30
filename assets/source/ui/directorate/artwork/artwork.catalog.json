@@ -35404,6 +35404,24 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "GameplayAction",
+      "member": "AcknowledgeAlerts",
+      "role": "utility.info",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "GameplayAction",
+      "member": "ReducedInterface",
+      "role": "utility.display",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "GameplayAction",
+      "member": "HideInterface",
+      "role": "utility.display",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "FrontendSettingsField",
       "member": "NotificationMode",
       "role": "utility.display",
@@ -35441,6 +35459,13 @@
     {
       "domain": "FrontendSettingsField",
       "member": "UnitHighlights",
+      "role": "utility.display",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
+      "domain": "FrontendSettingsField",
+      "member": "MapSymbols",
       "role": "utility.display",
       "availability": "runtime_required",
       "dynamicLabelRequired": true

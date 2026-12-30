@@ -251,7 +251,7 @@ The optional Operations overview opens through the resource/power strip, an auth
 
 ## Alert and map onboarding
 
-FOCUS inspects a representative affected owned target. OPS or MORE opens existing operations; unavailable or stale targets receive an explanation. Command result cards remain informational. Use the existing minimap buttons or F10/F11; selected legends show full labels and shape meanings, with unavailable captures explicitly marked. Live navigation, save/load interaction, contrast, extreme-scale text and monitor transitions remain manual acceptance. See [full behavior and limits](ActionableAlertsAndStrategicMap.md).
+FOCUS inspects a representative affected owned target. OPS or MORE opens existing operations; unavailable or stale targets receive an explanation. Command result cards remain informational. Use the existing minimap buttons or F11, and F10 for the situation map; selected legends show full labels and shape meanings, with unavailable captures explicitly marked. Live navigation, save/load interaction, contrast, extreme-scale text and monitor transitions remain manual acceptance. See [full behavior and limits](ActionableAlertsAndStrategicMap.md).
 
 ## Adaptive frontend geometry
 

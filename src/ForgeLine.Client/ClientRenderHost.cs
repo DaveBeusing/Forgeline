@@ -203,6 +203,7 @@ internal sealed partial class ClientRenderHost : IDisposable
 
     private readonly TerrainWorld? _terrain;
     private readonly TerrainPresentationProfile? _terrainProfile;
+    private readonly Task<MapChart>? _mapChart;
     private readonly PresentationSnapshotBuffer? _snapshots;
     private readonly RtsCameraSettings? _cameraSettings;
     private readonly RuntimeAssetCatalog? _runtimeAssets;
@@ -249,8 +250,9 @@ internal sealed partial class ClientRenderHost : IDisposable
         TerrainPresentationProfile? terrainProfile = null,
         ReferenceFixtureRecipe? referenceFixture = null, LiveSessionOrigin? sessionOrigin = null,
         int ownerObservationVersion = 0,int ownerCycleCapacity = 8192,Func<PlatformWorkloadTelemetry>? platformWorkload = null,
-        Func<FramePresentationSettings>? framePresentation = null)
+        Func<FramePresentationSettings>? framePresentation = null, Task<MapChart>? mapChart = null)
     {
+        _mapChart = mapChart;
         _framePresentation = framePresentation;
         _startup = startup ?? StartupDiagnostics.Disabled;
         _asynchronousStartup = asynchronousStartup;
@@ -692,7 +694,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             using var gameplayHudRenderer =
                 new GameplayHudRenderer(
                     graphics,
-                    _runtimeAssets) { River = _terrainProfile?.Water?.Reaches ?? [] };
+                    _runtimeAssets) { Chart = _mapChart };
             using var developmentOverlayRenderer =
                 new DevelopmentOverlayRenderer(
                     graphics);
@@ -1090,7 +1092,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                                 runtimeMetrics: new RuntimeMetricsView(60, 20, RuntimeSimulationState.Running), showRuntimeMetrics: false);
                             return;
                         }
-                        var ringLayout = GameplayHudLayout.Create(context.Width, context.Height, current.Dpi, current.UiScale);
+                        var ringLayout = GameplayHudLayout.Create(context.Width, context.Height, current.Dpi, current.UiScale).For(current.InformationLayer.View)
+                            .WithCrew(snapshot, current.InformationLayer.SelectedEntities, current.Operations);
                         if (current.InformationLayer.MinimapEnabled &&
                             !current.InformationLayer.MinimapBounds.IsEmpty &&
                             current.InformationLayer.MinimapBounds.X >= ringLayout.SafeArea.X &&
@@ -1098,7 +1101,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                             current.InformationLayer.MinimapBounds.Right <= ringLayout.SafeArea.Right &&
                             current.InformationLayer.MinimapBounds.Bottom <= ringLayout.SafeArea.Bottom)
                             ringLayout = ringLayout with { Minimap = current.InformationLayer.MinimapBounds };
-                        Span<HudRect> occupied = stackalloc HudRect[8];
+                        Span<HudRect> occupied = stackalloc HudRect[9];
                         RadialActionLayout.ResolveObstacles(occupied,ringLayout,current.PreAlphaUx.Onboarding,current.Operations,current.CombatGroups,
                             ActionableAlertLayout.Resolve(snapshot,ringLayout,localFeedback:current.PreAlphaUx.Placement.Visible ? "" : current.PreAlphaUx.InteractionHint,
                                 expansion: current.NotificationExpansion), animatedPanel.UnitMenu);

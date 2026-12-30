@@ -101,13 +101,13 @@ public static class UnitMenuText
         blocked = true;
         if (!unit.TechnologyUnlocked) return Text("Research");
         foreach (PlayerActionResourceAmount cost in unit.Costs)
-            if (!cost.IsAvailable) return Text("Missing", cost.DisplayName.ToUpperInvariant());
+            if (!cost.IsAvailable) return Text("Missing", Name(cost.DisplayName));
         blocked = false;
-        return string.Join(" ", unit.Costs.Select(static cost => string.Create(CultureInfo.InvariantCulture, $"{cost.DisplayName[..Math.Min(2, cost.DisplayName.Length)].ToUpperInvariant()}{cost.RequiredQuantity:0}")));
+        return string.Join(" ", unit.Costs.Select(static cost => string.Create(CultureInfo.InvariantCulture, $"{Name(cost.DisplayName)[..2]}{cost.RequiredQuantity:0}")));
     }
 
     internal static string FullPrice(PlayerUnitProductionActionReadModel unit) =>
-        string.Join("  ", unit.Costs.Select(static cost => string.Create(CultureInfo.InvariantCulture, $"{cost.DisplayName.ToUpperInvariant()} {cost.RequiredQuantity:0}/{Stock(cost.AvailableQuantity)}")));
+        string.Join("  ", unit.Costs.Select(static cost => string.Create(CultureInfo.InvariantCulture, $"{Name(cost.DisplayName)} {cost.RequiredQuantity:0}/{Stock(cost.AvailableQuantity)}")));
 
     internal static string Time(PlayerUnitProductionActionReadModel unit) =>
         Text("Seconds", Math.Ceiling(unit.ProductionTicks / (double)Simulation.FixedTickClock.DefaultTicksPerSecond));
@@ -121,13 +121,16 @@ public static class UnitMenuText
     internal static string[] Details(PlayerUnitProductionActionReadModel unit, bool repeats, string valuesKey)
     {
         UnitFacts? facts = unit.Facts;
-        string good = facts is { GoodAgainst.Count: > 0 } ? Text("Good", string.Join(", ", facts.GoodAgainst).ToUpperInvariant()) : "";
-        string weak = facts is { WeakAgainst.Count: > 0 } ? Text("Weak", string.Join(", ", facts.WeakAgainst).ToUpperInvariant()) : "";
+        string good = facts is { GoodAgainst.Count: > 0 } ? Text("Good", string.Join(", ", facts.GoodAgainst.Select(Name))) : "";
+        string weak = facts is { WeakAgainst.Count: > 0 } ? Text("Weak", string.Join(", ", facts.WeakAgainst.Select(Name))) : "";
         if (facts is { RangeMeters: <= 0 }) good = Text("Unarmed");
         else if (good.Length == 0 && weak.Length == 0) good = Text("Unmeasured");
-        string name = unit.DisplayName.ToUpperInvariant();
+        string name = Name(unit.DisplayName);
         return [repeats ? Text("Repeats", name) : name, FullPrice(unit), good, weak, Text("Keys") + " / " + Text("RepeatKeys", valuesKey)];
     }
+
+    /// <summary>The name of a unit or resource in the language of the player, in capitals.</summary>
+    internal static string Name(string displayName) => HudText.Get(displayName).ToUpper(CultureInfo.CurrentUICulture);
 
     internal static string Text(string name, params object[] values)
     {
@@ -193,7 +196,7 @@ public sealed partial class PlayerActionPanelController
     private bool Choose(PlayerActionSnapshot actions, PlayerUnitProductionFacilityActionReadModel facility, int index, bool repeat, bool shift, bool control)
     {
         PlayerUnitProductionActionReadModel unit = facility.Units[index];
-        string name = unit.DisplayName.ToUpperInvariant();
+        string name = UnitMenuText.Name(unit.DisplayName);
         if (!unit.TechnologyUnlocked) return OpenResearch(actions, unit);
         if (repeat)
         {

@@ -49,14 +49,15 @@ public readonly record struct RadialActionLayout(Vector2 Anchor, Vector2 Center,
     public static void ResolveObstacles(Span<HudRect> occupied, in GameplayHudLayout layout,
         OnboardingPresentation? onboarding = null, OperationsView operations = default, CombatGroupOverviewView? groups = null, NotificationStackLayout? notifications = null, UnitMenuView unitMenu = default)
     {
-        if (occupied.Length != 8) throw new ArgumentException("Ring obstacle storage must contain eight rectangles.",nameof(occupied));
+        if (occupied.Length != 9) throw new ArgumentException("Ring obstacle storage must contain nine rectangles.",nameof(occupied));
         occupied[0]=layout.TopStatusBar;
         occupied[1]=layout.GroupOverviewBounds(groups);
         occupied[2]=layout.Minimap;
-        occupied[3]=default;
+        occupied[3]=layout.PageKeyColumn;
         occupied[4]=notifications?.PaintedBounds ?? layout.NotificationBounds();
         occupied[5]=onboarding?.VisiblePanel ?? default;
         occupied[6]=onboarding?.Tab ?? default;
+        occupied[8]=layout.CrewBounds;
         occupied[7]=operations.Open && !operations.Suppressed ? OperationsLayout.Panel(layout) : unitMenu.Open ? unitMenu.Bounds : default;
     }
 

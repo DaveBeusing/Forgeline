@@ -1011,6 +1011,8 @@ Destroyed units are never repaired, and missing repair material produces an expl
 
 `CombatReadinessSystem.Metrics` reports ready/degraded/combat-ineffective counts and average unit/group readiness.
 
+`ShotForecaster` tells what the next hit of a unit would do to an identified enemy. It uses `HitDamageRules`, as the damage resolution does, and changes nothing. The player reads it beside the pointer, see [Aiming](GraphicalBattlefieldHud.md#aiming).
+
 F2 can display current order/status, target/destination, pursuit leash, movement permission, resupply state, and Health/Fuel/Ammunition/readiness values. Combat diagnostics additionally expose suppression state, while the tactical player read model exposes Suppressed/Pinned counts, active repair count, and recovery-aware Retreat provider/reason. Presentation never calculates or changes tactical state.
 
 ## Tactical Test Opponent

@@ -462,6 +462,12 @@ public readonly record struct PlayerArtilleryActionReadModel(
     public float ScatterMeters { get; init; }
     /// <summary>The same while the player sees the target.</summary>
     public float ObservedScatterMeters { get; init; }
+    public System.Numerics.Vector3 Position { get; init; }
+    /// <summary>So far from the burst a round still hurts, own units too.</summary>
+    public float AreaRadiusMeters { get; init; }
+    public float ProjectileSpeedMetersPerSecond { get; init; }
+    /// <summary>0 for guns without smoke rounds.</summary>
+    public float SmokeRadiusMeters { get; init; }
 
     public bool HasActiveMission =>
         MissionStatus is not
@@ -1437,7 +1443,9 @@ internal static partial class PlayerActionSnapshotFactory
                         definition.MaximumRangeMeters,
                         mission.Status,
                         mission.RoundsFired,
-                        mission.RequestedRounds) { ScatterMeters = definition.DispersionRadiusMeters, ObservedScatterMeters = definition.ObservedDispersionRadiusMeters });
+                        mission.RequestedRounds) { ScatterMeters = definition.DispersionRadiusMeters, ObservedScatterMeters = definition.ObservedDispersionRadiusMeters,
+                            Position = entities.TryGetComponent(entity, out WorldTransform gunPose) ? gunPose.Position : default, AreaRadiusMeters = definition.AreaRadiusMeters,
+                            ProjectileSpeedMetersPerSecond = definition.ProjectileSpeedMetersPerSecond, SmokeRadiusMeters = definition.SmokeRadiusMeters });
             }
         }
 

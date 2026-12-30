@@ -132,7 +132,7 @@ Camera bindings are represented by `RtsCameraBindings`. Selection conventions us
 
 The pre-alpha client persists the existing `RtsCameraBindings` contract in `%LOCALAPPDATA%\\FORGELINE\\settings.json`. Camera pan, rotation, pitch, and drag-pan bindings can therefore be changed without adding a second input model. Settings validation rejects unknown/no-button values and duplicate primary camera actions. Settings also exposes the gameplay actions, including dock navigation and activation. Schema 1 migrates without rewriting camera values; invalid gameplay overrides alone recover while valid camera/display settings survive. See [editing and overlap rules](GameplayInputAccessibilityAndQualification.md).
 
-Escape opens Pause and its Controls page. Unmodified F1 toggles a compact, nonmodal, semi-transparent statistics selector. Public builds expose only bounded FPS and frame-time metrics; Developer builds with an active authorized session also expose independent Rendering, Navigation, World, Logistics, Sensors, Combat and Entities overlays. Switching a category changes only the existing DebugOverlayController selection; it never writes simulation state. Closing the selector with F1, Escape or a click outside preserves selected overlays, and a panel click cannot pass through to orders or selection. The full developer console remains accessible only through Escape → DEVELOPER TOOLS in an activated Developer build. F1 does not open it. F10 continues to control strategic layers. Shift+F12 toggles the optional match guide; retired Shift+F combinations remain absent. Space stops time and leaves camera, selection and orders usable; see [orders during a pause](SelectionAndCommandInteraction.md#orders-during-a-pause).
+Escape opens Pause and its Controls page. Unmodified F1 toggles a compact, nonmodal, semi-transparent statistics selector. Public builds expose only bounded FPS and frame-time metrics; Developer builds with an active authorized session also expose independent Rendering, Navigation, World, Logistics, Sensors, Combat and Entities overlays. Switching a category changes only the existing DebugOverlayController selection; it never writes simulation state. Closing the selector with F1, Escape or a click outside preserves selected overlays, and a panel click cannot pass through to orders or selection. The full developer console remains accessible only through Escape → DEVELOPER TOOLS in an activated Developer build. F1 does not open it. F10 opens the [situation map](GraphicalBattlefieldHud.md#situation-map). Shift+F12 toggles the optional match guide; retired Shift+F combinations remain absent. Space stops time and leaves camera, selection and orders usable; see [orders during a pause](SelectionAndCommandInteraction.md#orders-during-a-pause).
 
 ## Raw Input
 
@@ -231,6 +231,16 @@ General settings expose `ZOOM TO CURSOR` and `SMOOTH CAMERA`; both are on by def
 
 Pan speed scales with camera distance using configurable limits so strategic zoom remains usable without making close zoom excessively fast.
 
+## Interface keys
+
+| Action | Default | Effect |
+| :--- | :--- | :--- |
+| `AcknowledgeAlerts` | N | Marks all current reports as seen |
+| `ReducedInterface` | Z | Only what needs attention, and back |
+| `HideInterface` | V | Hides all panels and map symbols, and back |
+
+See [command station](GraphicalBattlefieldHud.md#command-station). While a building is being placed, the full interface is always on.
+
 ## Following units
 
 J keeps the camera on the selected units (`FollowSelection`, rebindable in the controls settings; a saved binding that already uses J keeps it). A hint shows for three seconds what is followed and how to stop, for example `FOLLOWING 4 X SCOUT VEHICLE / J OR PAN STOPS`.
@@ -288,13 +298,19 @@ The same live match before and after that change, same machine, one run each, fr
 
 One frame during the warmup right at the start took 0.4 to 0.7 seconds in these runs. The runtime translated the code of the whole renderer in it. The published game now brings its code precompiled and draws its first frames behind the loading screen, see [smooth match start](adr/SmoothMatchStart.md).
 
+### Unit symbols
+
+With [military map symbols](MilitaryInterface.md#map-symbols), the default, every unit in sight carries a symbol of 24 px. The frame shows the side, so own vehicles have one too. Enemies carry it from the closest view, own units from 90 m to 160 m on. Units of one side that would cover each other share one symbol: it names the most frequent type, a number and marks above it give the size, and a bar below shows the lowest strength of the own members. [Example with 200 units](evidence/map-symbols/battle.png), above the pictures, below the symbols.
+
 ### Infantry markers
+
+The setting **Map symbols: Pictures** shows simple markers instead.
 
 Both sides drive the same vehicles, so **every enemy unit in sight carries a marker** (16 px) with its role icon and a full frame in the enemy color, from the closest view up to the overview. An own vehicle has none. [Example](evidence/unit-contrast/clear-day.jpg), close and at normal distance.
 
 A soldier is only a few pixels high at normal playing distance. Rifle squads and combat engineers on the own side therefore carry the same marker with an underline instead of a frame. It fades in between 90 m and 160 m, stays through the tactical range and gives way to the overview symbols between 1,000 m and 1,300 m.
 
-Own squads have an underline and enemy squads a full frame, in the colors of the chosen team palette; selected squads use the selection color. Squads that stand on the same spot of the screen share one marker. An enemy that would share one with its neighbor keeps a small red dot of its own, so that it never looks like an own vehicle. At most 256 markers are drawn, and enemies appear only while they are identified and in sight. The Unit Highlights setting applies: "Selected only" marks selected squads and "Off" none.
+In both settings the following rules apply. Own squads with pictures have an underline and enemy squads a full frame, in the colors of the chosen team palette; selected squads use the selection color. Squads that stand on the same spot of the screen share one marker. An enemy that would share one with its neighbor keeps a small red dot of its own, so that it never looks like an own vehicle. At most 256 markers are drawn, and enemies appear only while they are identified and in sight. The Unit Highlights setting applies: "Selected only" marks selected squads and "Off" none.
 
 ### Overview symbols
 
@@ -302,8 +318,8 @@ Between 1,000 m and 1,300 m, symbols fade in for units, convoys, buildings and e
 
 - **Groups** are the cells of a fixed world grid. The cell size doubles with the distance, so that symbols (28 px) are at least about 44 px apart. Panning and rotating therefore never regroup, and zooming in only splits groups. Units, convoys, buildings, units in the air and each enemy kind have separate groups; their symbols move apart where they would overlap.
 - **Limit**: at most 512 symbols. A map that would need more gets larger cells, so nothing is left out.
-- **Content**: the icon of the most frequent role (a command building always wins), the number of members, and for own units the worst health and supply state. Own symbols have an underline and enemy symbols a full frame, so the side does not depend on color. A small roof above the symbol marks [what flies](AirMovement.md#on-the-screen), here and on the markers of the tactical view.
-- **Enemies** follow the minimap rules. Hidden enemies have no symbol, and an enemy construction site appears only while its ground is in sight. Identified ones show role and count, without health. Detected and lost contacts share an anonymous symbol at the reported position; lost ones are fainter.
+- **Content**: the sign of the most frequent type (a command building always wins), the number of members, and for own units the lowest strength and the worst supply state. Below 2,600 m, own groups also show the lowest readiness as a thin white line, low ammunition, and the order if all members share it. The name of the symbol under the pointer appears below it. With the setting Pictures, own symbols have an underline and enemy symbols a full frame, so the side does not depend on color there either. A small roof above the symbol marks [what flies](AirMovement.md#on-the-screen), here and on the markers of the tactical view.
+- **Enemies** follow the minimap rules. Hidden enemies have no symbol, and an enemy construction site appears only while its ground is in sight. Identified ones show type and count, without health. A detected contact has the frame for unknown at the reported position. A lost contact has a broken, hollow frame with its age; it keeps the type only if the last report identified it. [Examples](evidence/map-symbols/overview.png).
 - **Selection**: a click selects exactly the living own members of the symbol, and a box selects the members of every symbol whose centre is inside. Shift completes a partly selected group and removes a fully selected one. Double-click has no extra effect.
 - **Orders** work as usual for the selected units. An attack on an enemy symbol targets the nearest member that the selected units can attack; an anonymous contact only accepts a fire mission.
 
@@ -398,7 +414,7 @@ F12 has no help action; the live loop does not handle Shift+F1. F3-F9 and their
 old placement/debug combinations remain retired.
 Gameplay overrides using them are dropped during settings load; affected camera
 slots receive available ordinary default keys without resetting other settings.
-F10/F11 remain player overlay/minimap keys. Windows modifier decoding and
+F10/F11 remain the player keys for the situation map and the minimap. Windows modifier decoding and
 press/release suppression retain their normal ownership.
 
 Enabled action cards activate on the first click. Clicking a building card
@@ -454,7 +470,7 @@ source identity, sequence tests and remaining native/human acceptance.
 
 ## Minimap hover expansion (current implementation)
 
-The player-facing minimap grows toward the upper-left from a fixed lower-right anchor when the pointer enters its drawn map, selector or legend. The presentation owner uses a reversible 180 ms SmoothStep transition and a target maximum of 1.50 times the resting size; the shared HUD safe rectangle and occupied upper, lower-left and live action-ring regions cap the actual size, with constrained effective limits available to diagnostics and reported in development output when changed. The controller publishes the animated physical-pixel minimap rectangle together with the information view. The renderer, F10 selector, legend, camera footprint, map-to-world mapping, F11 visibility and map click/drag/right-click interactions all use that geometry. Hover retention prevents boundary oscillation; captured map gestures remain owned until button release, including outside the map. Decorative bands and gaps do not block world actions. Resize, DPI/UI scale changes, new sessions, focus loss and nonmonotonic/stalled presentation clocks clear or settle motion. Reduced-motion and Low quality render directly at the final geometry; fixed-tick simulation and visibility filtering are unchanged.
+The player-facing minimap grows toward the upper-left from a fixed lower-right anchor when the pointer enters its drawn map, selector or legend. The presentation owner uses a reversible 180 ms SmoothStep transition and a target maximum of 1.50 times the resting size; the shared HUD safe rectangle and occupied upper, lower-left and live action-ring regions cap the actual size, with constrained effective limits available to diagnostics and reported in development output when changed. The controller publishes the animated physical-pixel minimap rectangle together with the information view. The renderer, layer selector, legend, camera footprint, map-to-world mapping, F11 visibility and map click/drag/right-click interactions all use that geometry. Hover retention prevents boundary oscillation; captured map gestures remain owned until button release, including outside the map. Decorative bands and gaps do not block world actions. Resize, DPI/UI scale changes, new sessions, focus loss and nonmonotonic/stalled presentation clocks clear or settle motion. Reduced-motion and Low quality render directly at the final geometry; fixed-tick simulation and visibility filtering are unchanged.
 
 ## Contextual Q/E rotation and radial paging
 

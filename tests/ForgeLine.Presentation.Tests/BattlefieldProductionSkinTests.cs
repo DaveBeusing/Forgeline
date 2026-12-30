@@ -73,11 +73,11 @@ public sealed class BattlefieldProductionSkinTests
             using (var hud = new GameplayHudRenderer(device, catalog))
             {
                 Assert.True(hud.SkinDiagnostics.Prepared);
-                Assert.Equal(16 * 1024 * 1024, hud.SkinDiagnostics.ResidentPageBytes); // four required RGBA8 pages; no HUD portraits
-                Assert.Equal(0, hud.SkinDiagnostics.PortraitBytes);
-                Assert.Equal(5, device.Diagnostics.Resources.LoadedTextureCount); // four shared atlas pages plus one shared font
-                Assert.Equal(8, hud.SkinDiagnostics.Batches);
-                Assert.Equal(32, hud.SkinDiagnostics.Buffers);
+                Assert.Equal(17 * 1024 * 1024, hud.SkinDiagnostics.ResidentPageBytes); // three RGBA8 pages and five compressed ones for the crew display
+                Assert.Equal(5 * 1024 * 1024, hud.SkinDiagnostics.PortraitBytes);
+                Assert.Equal(9, device.Diagnostics.Resources.LoadedTextureCount); // eight shared atlas pages plus one shared font
+                Assert.Equal(17, hud.SkinDiagnostics.Batches); // map symbols: one batch each for the map, the action ring, the crew display and the panel for aiming
+                Assert.Equal(68, hud.SkinDiagnostics.Buffers);
                 long uploads = device.Diagnostics.Resources.TextureUploadCount;
                 var camera = new RtsCamera();
                 foreach (var selected in new[] { Selection, Selection with { DisplayName = new string('W', 300) },

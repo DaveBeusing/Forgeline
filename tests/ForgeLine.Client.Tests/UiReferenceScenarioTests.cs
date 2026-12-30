@@ -55,7 +55,7 @@ public sealed class UiReferenceScenarioTests
             var panel=GroupActionRingCapture.View(snapshot,state,world,new RtsCamera(),layout,density.Item1,density.Item2);
             Assert.True(panel.Ring.Open);Assert.True(panel.Ring.Geometry.IsValid,$"{state} {display} {density}");
             Assert.False(panel.DockExpanded);Assert.NotNull(panel.Ring.Group);
-            var occupied=new HudRect[8];
+            var occupied=new HudRect[9];
             RadialActionLayout.ResolveObstacles(occupied,layout,OnboardingPresentation.Resolve(layout,0),
                 notifications:ActionableAlertLayout.Resolve(snapshot,layout));
             foreach(var rect in occupied)

@@ -53,7 +53,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         var view = context.HoverTooltip;
         if (context.Graphics.Width != view.ViewportWidth || context.Graphics.Height != view.ViewportHeight ||
             context.Layout.Scale != view.Scale || context.InformationLayer.IsDragSelecting ||
-            context.TacticalTargeting.Mode != TacticalTargetingMode.None) return;
+            context.TacticalTargeting.Mode != TacticalTargetingMode.None || AimReadoutSurface.Resolve(context) is not null) return;
         var content = HoverTooltipResolver.Resolve(context.Snapshot, view, context.ActionPanel,
             context.CombatGroups.Selection, context.ActiveFormation);
         if (content is not { } resolved) return;
@@ -86,7 +86,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         }
         if(view.SelectionStatus)
         {
-            Span<HudRect> occupied=stackalloc HudRect[8];
+            Span<HudRect> occupied=stackalloc HudRect[9];
             var notifications=ActionableAlertLayout.Resolve(context.Snapshot,context.Layout,
                 localFeedback:context.PreAlphaUx.Placement.Visible ? "" : context.PreAlphaUx.InteractionHint);
             RadialActionLayout.ResolveObstacles(occupied,context.Layout,context.PreAlphaUx.Onboarding,context.Operations,
@@ -216,7 +216,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
             text.Append(" / UNRESERVED HERE "); text.Number(amount.AvailableQuantity, "0.##");
             Line(text.Written);
         }
-        if (input.MissingMaterials.Count == 0) Line("MATERIAL BREAKDOWN UNAVAILABLE AT CAPTURED TICK");
+        if (input.MissingMaterials.Count == 0) Line("MATERIAL BREAKDOWN UNAVAILABLE");
         if (input.MoreMaterials) Line("ADDITIONAL INPUTS: SEE LOGISTICS REQUIREMENTS");
         Line("LOGISTICS: STOCK POLICY / OPERATIONS: INPUT DIAGNOSIS");
         if (input.Automatic) Line("AUTOMATIC PROCESSING: CONTROL INPUT DELIVERY");

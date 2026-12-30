@@ -10,7 +10,7 @@ namespace ForgeLine.Presentation.Tests;
 public sealed class NotificationStackTests
 {
     [Fact]
-    public void DisplayMatrixUsesVisibleDockAndLeavesEmptySpaceAndGapsForWorld()
+    public void DisplayMatrixUsesVisibleDockAndLeavesEmptySpaceForWorld()
     {
         foreach (var display in new[] { (1280,720), (1920,1080), (2560,1440), (3440,1440), (3840,2160) })
         foreach (uint dpi in new uint[] { 96,144,192 })
@@ -45,9 +45,10 @@ public sealed class NotificationStackTests
                 Assert.False(card.Bounds.Intersects(OperationsLayout.Panel(layout)));
                 Assert.Equal(i,stack.Hit(new(card.Bounds.X+1,card.Bounds.Y+1)));
                 if (i+1 < stack.Count)
-                    Assert.False(stack.Contains(new(card.Bounds.X+1,(card.Bounds.Bottom+stack.Card(i+1).Bounds.Y)/2)));
+                    Assert.True(card.Bounds.Bottom<=stack.Card(i+1).Bounds.Y);
             }
             Assert.False(stack.Contains(new(stack.Bounds.Right+1,stack.Bounds.Y+1)));
+            Assert.False(stack.Contains(new(stack.Bounds.X+1,stack.PaintedBounds.Bottom+1)));
             Assert.Equal(0,ActionableAlertLayout.Resolve(Experience() with { Alerts = 0 },layout,expanded).Count);
         }
     }
@@ -57,13 +58,13 @@ public sealed class NotificationStackTests
     {
         var snapshot=Snapshot(); var layout=GameplayHudLayout.Create(1280,720,192,2);
         float scale=ActionableAlertLayout.Scale(layout);
-        float summary=UiFontMetrics.Default.Description.LineHeight/UiFontMetrics.Default.Description.PixelSize*14*scale+8*scale;
+        float summary=(ActionableAlertLayout.HeaderHeight+ActionableAlertLayout.RowHeight+ActionableAlertLayout.Foot)*scale;
         layout=layout with {AlertStack=layout.AlertStack with {Height=summary}};
         var stack=ActionableAlertLayout.Resolve(snapshot,layout,true);
         Assert.Equal(1,stack.Count); Assert.Equal(5,stack.First.Item.Hidden);
         Assert.Equal(HudAlertSeverity.Critical,NotificationText.Severity(snapshot.PlayerExperience!.Value,stack.First.Item));
         Span<char> text=stackalloc char[256];
-        Assert.StartsWith("CRITICAL / MORE",NotificationText.Format(snapshot.PlayerExperience.Value,snapshot.Alerts,stack.First.Item,text).ToString());
+        Assert.Equal("Warning: 5 more reports",NotificationText.Title(snapshot.PlayerExperience.Value,snapshot.Alerts,stack.First.Item,text).ToString());
     }
 
     [Fact]
@@ -123,7 +124,7 @@ public sealed class NotificationStackTests
     {
         var experience = Experience() with { Alerts = PlayerAlertState.LowPower,
             Feedback = PlayerCommandFeedback.None with { Kind=PlayerCommandFeedbackKind.Movement,
-                State=PlayerCommandFeedbackState.Accepted,ResolvedAtTick=new(4),AcceptedTargets=1 } };
+                State=PlayerCommandFeedbackState.Rejected,ResolvedAtTick=new(4),RejectedTargets=1 } };
         var visible = Snapshot(experience:experience with { Tick=new(84) });
         var expired = Snapshot(experience:experience with { Tick=new(85) });
         var layout=GameplayHudLayout.Create(1920,1080,96);

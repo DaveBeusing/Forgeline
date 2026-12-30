@@ -127,8 +127,8 @@ output resolution after world scaling; no HUD world-effect path is introduced.
 | --- | ---: | ---: |
 | Core | 1 | 4,194,304 |
 | Icons | 2 | 8,388,608 |
-| Portraits | 4 | 16,777,216 |
-| All groups | 7 | 29,360,128 |
+| Portraits and drawings from above | 5 | 20,971,520 |
+| All groups | 8 | 33,554,432 |
 
 The frontend prepares core only. Existing individual source texture IDs remain
 compiled for compatibility; they are not automatically GPU-resident. Atlas pages

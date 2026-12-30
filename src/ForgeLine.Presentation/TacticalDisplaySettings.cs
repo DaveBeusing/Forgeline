@@ -15,12 +15,13 @@ public readonly record struct TacticalDisplaySettings
     public bool HighContrast { get; init; }
     public TacticalTeamPalette TeamPalette { get; init; }
     public UnitHighlightMode UnitHighlights { get; init; }
+    public MapSymbolMode MapSymbols { get; init; }
 
     public TacticalDisplaySettings() => Version = CurrentVersion;
 
     public void Validate()
     {
-        if (Version != CurrentVersion || !Enum.IsDefined(TeamPalette) || !Enum.IsDefined(UnitHighlights))
+        if (Version != CurrentVersion || !Enum.IsDefined(TeamPalette) || !Enum.IsDefined(UnitHighlights) || !Enum.IsDefined(MapSymbols))
             throw new InvalidDataException("Unsupported tactical display preferences.");
     }
 
