@@ -1,0 +1,11 @@
+{
+  "id": "texture.world.winter.frozen_mud_orm",
+  "textureColorSpace": "linear",
+  "textureCompressionQuality": "balanced",
+  "textureFormat": "bc7Unorm",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 512,
+  "textureUsage": "orm",
+  "type": "texture",
+  "source": "ground/frozen_mud_orm.png"
+}
