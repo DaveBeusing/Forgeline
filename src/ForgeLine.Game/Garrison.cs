@@ -61,6 +61,12 @@ public static class GarrisonRules
     /// <summary>What a collapse costs every squad inside, as a share of its full strength.</summary>
     public const double CollapseDamage = .6;
     public const int MaximumSquads = 6, BuildingSquads = 2;
+    /// <summary>What a squad in a bunker takes of direct fire from the front, and through the door behind it.</summary>
+    public const double BunkerFrontDamage = .15, BunkerRearDamage = .9;
+    /// <summary>Weapons against tanks with at least this penetration also fight bunkers.</summary>
+    public const double BunkerPenetration = 100;
+    /// <summary>Half of the angle that the slits of a bunker cover, and from which they protect.</summary>
+    public const float BunkerHalfArcRadians = 80 * MathF.PI / 180;
     private const float SquareMetersPerSquad = 300, SmallestSquareMeters = 60;
 
     /// <summary>How many squads fit into a house of the map. Zero for towers, tanks and sheds.</summary>
@@ -79,14 +85,44 @@ public static class GarrisonRules
 
     /// <summary>Buildings of a player that squads can hold.</summary>
     public static bool CanHold(BuildingId building) => building == BuildingIds.CommandCore || building == BuildingIds.Barracks ||
-        building == BuildingIds.SupplyDepot || building == BuildingIds.StorageDepot || building == BuildingIds.LogisticsHub;
+        building == BuildingIds.SupplyDepot || building == BuildingIds.StorageDepot || building == BuildingIds.LogisticsHub || building == BuildingIds.Bunker;
+
+    /// <summary>The bunker that the unit sits in.</summary>
+    public static bool TryGetBunker(EntityRegistry entities, EntityId unit, out EntityId bunker)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        bunker = entities.TryGetComponent(unit, out Garrison garrison) && !garrison.Place.IsHouse ? garrison.Place.Building : EntityId.Invalid;
+        return bunker.IsValid && Fortification.KindOf(entities, bunker) == FortificationKind.Bunker && entities.HasComponent<WorldTransform>(bunker);
+    }
+
+    /// <summary>Whether a direction from a bunker lies in front of its slits.</summary>
+    public static bool IsInFront(in WorldTransform bunker, Vector3 direction)
+    {
+        Vector3 ahead = Vector3.Transform(Vector3.UnitZ, bunker.Rotation);
+        Vector2 front = new(ahead.X, ahead.Z), way = new(direction.X, direction.Z);
+        float length = front.Length() * way.Length();
+        return length <= 0 || Vector2.Dot(front, way) >= MathF.Cos(BunkerHalfArcRadians) * length;
+    }
+
+    /// <summary>A squad in a bunker only fires through its slits.</summary>
+    public static bool CanAim(EntityRegistry entities, EntityId unit, Vector3 target) => !TryGetBunker(entities, unit, out EntityId bunker) ||
+        entities.GetComponent<WorldTransform>(bunker) is var place && IsInFront(place, target - place.Position);
+
+    public static bool CanAim(EntityRegistry entities, EntityId unit, EntityId target) =>
+        !entities.TryGetComponent(target, out WorldTransform place) || CanAim(entities, unit, place.Position);
+
+    /// <summary>The share of direct fire that reaches a squad inside.</summary>
+    public static double DamageShare(EntityRegistry entities, EntityId unit, Vector3 fireDirection) => !TryGetBunker(entities, unit, out EntityId bunker) ? DamageMultiplier
+        : IsInFront(entities.GetComponent<WorldTransform>(bunker), -fireDirection) ? BunkerFrontDamage : BunkerRearDamage;
 
     /// <summary>
     /// Whether a weapon can fight this target. A squad inside a building can also be fought with a gun that only breaks walls,
-    /// because the damage to the building reaches it.
+    /// because the damage to the building reaches it. Whatever goes through tank armor also breaks a bunker.
     /// </summary>
     public static bool CanFight(EntityRegistry entities, in WeaponEffectiveness weapon, EntityId target, TargetClass targetClass) =>
-        weapon.CanEngage(targetClass) || weapon.CanEngage(TargetClass.Structure) && entities.HasComponent<Garrison>(target);
+        weapon.CanEngage(targetClass) || weapon.CanEngage(TargetClass.Structure) && entities.HasComponent<Garrison>(target) ||
+        weapon.CanEngage(TargetClass.ArmoredVehicle) && weapon.Penetration >= BunkerPenetration &&
+        (Fortification.KindOf(entities, target) == FortificationKind.Bunker || TryGetBunker(entities, target, out _));
 
     // A mortar cannot fire through a roof, so its crew stays outside.
     public static bool CanEnter(EntityRegistry entities, EntityId unit) => !entities.HasComponent<ArtilleryCapability>(unit) && IsInfantry(entities, unit);
@@ -168,6 +204,12 @@ public sealed class GarrisonSystem : ISimulationSystem
                 entities.TryGetComponent(place.Building, out HealthState health) && health.IsDepleted) return false;
             WorldTransform pose = entities.GetComponent<WorldTransform>(place.Building);
             walls = SolidObstacles.OfBuilding(pose.Position, pose.Rotation, pose.Scale);
+            if (building.BuildingId == BuildingIds.Bunker)
+            {
+                // The slits are in front, so the door is behind.
+                stronghold = new(walls, walls.Middle - walls.Ahead * walls.Half.Y, -walls.Ahead, 1, 1);
+                return true;
+            }
         }
         stronghold = new(walls, walls.Middle + walls.Ahead * walls.Half.Y, walls.Ahead, storeys, capacity);
         return capacity > 0;

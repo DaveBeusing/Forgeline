@@ -15,7 +15,7 @@ Invoke-ScatterCompiler -Options @('--seed','17','--maximum-instances','10000','-
 Invoke-ScatterCompiler -Options @('--seed','17','--maximum-instances','10000','--qualification-output',$second)
 $a = Get-Content -LiteralPath $first -Raw | ConvertFrom-Json
 $b = Get-Content -LiteralPath $second -Raw | ConvertFrom-Json
-if ($a.SceneSha256 -ne '9e7656038c2eba9a7a5d19c5b3afce2b6ed30b57ebb465ba149f50ef137b4e8e' -or
+if ($a.SceneSha256 -ne '0dd05aa7cf32198c7e2c263b25a91057b5c985a7330a569bda221caf9f938f40' -or
     $a.SceneSha256 -ne $b.SceneSha256 -or $a.InstanceCount -ne 8035 -or
     $a.BlockedFootprintCount -ne 0 -or $a.Chunks.Count -ne 144 -or
     ($a.Distribution.PSObject.Properties.Value | Measure-Object -Sum).Sum -ne $a.InstanceCount) { throw 'Scatter report contract failed.' }

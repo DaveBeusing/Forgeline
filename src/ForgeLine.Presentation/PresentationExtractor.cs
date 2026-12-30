@@ -74,6 +74,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly Dictionary<EntityId, UnitSupplyState> _previousSupplyStates = [];
     private readonly List<ActiveCollapse> _collapses = [];
     private readonly FallenSoldiers _fallen = new();
+    private readonly TrenchNetwork _trenches = new();
     private Func<Vector3, bool>? _isVisible;
     private SquadSurroundings? _surroundings;
     private readonly StrongholdCapture _strongholds = new();
@@ -301,6 +302,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         if (_extraction is { } match)
             (_surroundings ??= SquadSurroundings.Of(match.Scenario)).Update(context.Entities, frame.CollapsedHouses);
         LookWith(intelligenceSnapshot);
+        _trenches.Update(context.Entities, entity => IsVisibleToViewer(context.Entities, entity));
 
         SimulationSessionId session = _extraction?.Scenario.Simulation.SessionId ?? SimulationSessionId.None;
         _worldAudio?.Begin(session, _extraction?.Player ?? default, context.Tick, context.TickDuration, first);
@@ -399,6 +401,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Care = frame.Care,
             Obstacles = _extraction is null ? ObstacleSnapshot.Empty
                 : ObstacleSnapshot.Capture(context.Entities, _extraction.Player, context.Tick.Value, entity => IsVisibleToViewer(context.Entities, entity)),
+            FieldWork = _extraction is null ? FieldWorkSnapshot.Empty : FieldWorkSnapshot.Capture(context.Entities, _extraction.Player),
             MapObstacles = frame.MapObstacles,
             Strongholds = _extraction is null ? StrongholdSnapshot.Empty : _strongholds.Capture(context.Entities, _extraction.Scenario.Services.Garrisons,
                 _extraction.Player, frame.CollapsedHouses, entity => IsVisibleToViewer(context.Entities, entity)),
@@ -537,6 +540,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     entity);
             if (buildingFeature.Building == BuildingIds.WeaponPosition && !buildingFeature.IsConstruction && !buildingFeature.IsDestroyed)
                 buildingFeature = buildingFeature with { AimYawRadians = ResolveAimYaw(entities, entity) };
+            if (buildingFeature.Building == BuildingIds.Trench && !buildingFeature.IsConstruction && !buildingFeature.IsDestroyed)
+                buildingFeature = buildingFeature with { Joints = _trenches.Resolve(entity, transform) };
+            if (buildingFeature.IsSpecified && CamouflageNets.Covers(entities, entity)) buildingFeature = buildingFeature with { IsCamouflaged = true };
             InfrastructureFeaturePresentationMetadata infrastructureFeature =
                 ResolveInfrastructurePresentationState(
                     entities,
@@ -1363,11 +1369,20 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             HasMortar = feature.Unit == UnitIds.MortarTeam,
             MissileFlies = feature.Unit == UnitIds.AntiTankTeam && SteersNow(entities, entity),
             Care = entities.TryGetComponent(entity, out MedicState medic) ? medic.Phase : MedicPhase.None,
+            Work = WorkOf(entities, entity),
             WeaponIsDown = entities.TryGetComponent(entity, out WeaponSetupState setup) && setup.Status != WeaponSetupStatus.Packed,
             AimsAtArmor = entities.TryGetComponent(entity, out WeaponState weapon) && weapon.Target.IsValid &&
                 entities.TryGetComponent(weapon.Target, out Targetable target) && target.Class != TargetClass.Infantry,
             Sunk = feature.IsWreck ? _fallen.SunkOf(entity, seconds) ?? 0 : 0
         };
+    }
+
+    private static (Vector2 Low, Vector2 High)? WorkOf(EntityRegistry entities, EntityId entity)
+    {
+        EntityId place = entities.TryGetComponent(entity, out FieldWorkOrder order) && order is { Working: true, Unpaid: false } ? order.Target : default;
+        if (!place.IsValid || !entities.IsAlive(place) || !entities.TryGetComponent(place, out SpatialPresence presence) || !entities.TryGetComponent(place, out WorldTransform pose)) return null;
+        AxisAlignedBounds bounds = presence.CreateEntry(place, pose).Bounds;
+        return (new(bounds.Minimum.X, bounds.Minimum.Z), new(bounds.Maximum.X, bounds.Maximum.Z));
     }
 
     private static bool SteersNow(EntityRegistry entities, EntityId shooter)

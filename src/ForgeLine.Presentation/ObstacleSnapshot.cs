@@ -81,7 +81,7 @@ public sealed record ObstacleSnapshot(IReadOnlyList<ObstacleView> Obstacles, IRe
             draw.Label(item.Position + Vector3.UnitY * (item.Height * .5f + 1), ObstacleText.Work(item), WorkColor);
     }
 
-    private static void Frame(DebugDraw draw, in AxisAlignedBounds bounds, Vector4 color)
+    internal static void Frame(DebugDraw draw, in AxisAlignedBounds bounds, Vector4 color)
     {
         float height = bounds.Maximum.Y + .15f;
         Vector3 a = new(bounds.Minimum.X, height, bounds.Minimum.Z), b = new(bounds.Maximum.X, height, bounds.Minimum.Z),

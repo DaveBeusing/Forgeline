@@ -95,7 +95,8 @@ public sealed class DirectorateBuildingPresentationTests
             BuildingIds.AidStation,
             BuildingIds.BarbedWire,
             BuildingIds.TankTraps,
-            BuildingIds.Minefield
+            BuildingIds.Minefield,
+            BuildingIds.Bunker
         ];
 
         foreach (BuildingId building in

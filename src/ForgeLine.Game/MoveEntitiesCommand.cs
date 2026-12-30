@@ -94,7 +94,8 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         HashSet<EntityId>? selfGuided = Shape is { Transport: TransportOrder.Board } board
             ? TransportRules.Board(context, Issuer, _targets, board.Vehicle, SubmittedAtTick)
             : Shape is { Reinforce: true } ? FieldMedicineRules.Reinforce(context, Issuer, _targets, SubmittedAtTick)
-            : Shape is { Clear: { } obstacle } ? ObstacleClearing.Order(context, Issuer, _targets, obstacle, SubmittedAtTick) : null;
+            : Shape is { Clear: { } obstacle } ? ObstacleClearing.Order(context, Issuer, _targets, obstacle, SubmittedAtTick)
+            : Shape is { Work: { } place } ? FieldWork.Order(context, Issuer, _targets, place, Shape is { Camouflage: true }, SubmittedAtTick) : null;
         for (int index = 0; index < _targets.Length; index++)
         {
             EntityId entity = _targets[index];
@@ -109,6 +110,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
                 if (Shape is not { Transport: TransportOrder.Board }) TacticalCommandUtilities.RemoveIfPresent<BoardOrder>(context, entity);
                 if (Shape is not { Reinforce: true }) TacticalCommandUtilities.RemoveIfPresent<ReinforceOrder>(context, entity);
                 if (Shape is not { Clear: not null }) TacticalCommandUtilities.RemoveIfPresent<ClearObstacleOrder>(context, entity);
+                if (Shape is not { Work: not null }) TacticalCommandUtilities.RemoveIfPresent<FieldWorkOrder>(context, entity);
                 accepted++;
                 continue;
             }
@@ -142,6 +144,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             TacticalCommandUtilities.RemoveIfPresent<BoardOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<ReinforceOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<ClearObstacleOrder>(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<FieldWorkOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<UnloadOrder>(context, entity);
             if (Shape is { Transport: TransportOrder.Unload or TransportOrder.UnloadUnderSmoke } unload && context.Entities.HasComponent<TroopCarrier>(entity))
                 context.Entities.AddComponent(entity, new UnloadOrder(unload.Transport == TransportOrder.UnloadUnderSmoke, WorldTarget));

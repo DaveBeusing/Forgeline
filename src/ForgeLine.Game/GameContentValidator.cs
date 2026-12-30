@@ -45,7 +45,8 @@ public static class GameContentValidator
         BuildingIds.AidStation,
         BuildingIds.BarbedWire,
         BuildingIds.TankTraps,
-        BuildingIds.Minefield
+        BuildingIds.Minefield,
+        BuildingIds.Bunker
     ];
 
     private static readonly UnitId[] RequiredDirectorateUnits =

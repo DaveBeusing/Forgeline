@@ -80,12 +80,15 @@ public sealed class RtsSelectionController
 
     /// <summary>The wire or mines that a click would let the selected engineers clear.</summary>
     public ObstacleView? HoveredObstacle { get; private set; }
+    /// <summary>The own field defence under the pointer and what the selected units would do there.</summary>
+    public (FieldWorkPlace Place, FieldWorkKind Kind)? HoveredWork { get; private set; }
     private (StrongholdSnapshot? Snapshot, StrongholdView? View, ulong Selection) _expected;
 
     private const float WaitingMeters = 8;
     private StrongholdView? _moveInto;
     private CarrierView? _moveAboard;
     private ObstacleView? _moveClear;
+    private (FieldWorkPlace Place, FieldWorkKind Kind)? _moveWork;
 
     /// <summary>The right button is held and has moved far enough to set a facing.</summary>
     public bool IsMoveDragging => _moveGestureActive && _moveDragged;
@@ -317,7 +320,8 @@ public sealed class RtsSelectionController
         PointerMovementTarget = worldTarget;
         HoveredCarrier = PointerMovementTargetValid && HasInfantry(world) ? PickCarrier(world, PointerMovementTarget) : null;
         HoveredObstacle = PointerMovementTargetValid && HoveredCarrier is null && HasEngineer(world) ? world.CurrentSnapshot?.Obstacles.Pick(PointerMovementTarget) : null;
-        HoveredStronghold = PointerMovementTargetValid && HoveredCarrier is null && HoveredObstacle is null && HasInfantry(world)
+        HoveredWork = PointerMovementTargetValid && HoveredCarrier is null && HoveredObstacle is null ? PickWork(world, PointerMovementTarget) : null;
+        HoveredStronghold = PointerMovementTargetValid && HoveredCarrier is null && HoveredObstacle is null && HoveredWork is null && HasInfantry(world)
             ? world.CurrentSnapshot?.Strongholds.Pick(camera, pointer, viewportWidth, viewportHeight, PointerMovementTarget) : null;
         (StrongholdSnapshot? Snapshot, StrongholdView? View, ulong Selection) asked = HoveredStronghold is null ? default : (world.CurrentSnapshot?.Strongholds, HoveredStronghold, Selection.Revision);
         if (asked != _expected)
@@ -341,11 +345,12 @@ public sealed class RtsSelectionController
             _lastClickEntity = EntityId.Invalid;
             _moveStart = pressed ? press : pointer;
             _moveDragged = false;
-            (_moveInto, _moveAboard, _moveClear) = (null, null, null);
+            (_moveInto, _moveAboard, _moveClear, _moveWork) = (null, null, null, null);
             _moveGestureActive = TryResolveMovementTarget(camera, terrain, _moveStart, viewportWidth, viewportHeight, out _moveStartWorld);
             _moveCurrentWorld = _moveStartWorld;
             if (_moveGestureActive && HasInfantry(world) && (_moveAboard = PickCarrier(world, _moveStartWorld)) is null &&
-                (_moveClear = HasEngineer(world) ? world.CurrentSnapshot?.Obstacles.Pick(_moveStartWorld) : null) is null)
+                (_moveClear = HasEngineer(world) ? world.CurrentSnapshot?.Obstacles.Pick(_moveStartWorld) : null) is null &&
+                (_moveWork = PickWork(world, _moveStartWorld)) is null)
                 _moveInto = world.CurrentSnapshot?.Strongholds.Pick(camera, _moveStart, viewportWidth, viewportHeight, _moveStartWorld);
             if (!_moveGestureActive && camera.TryScreenPointToWorldOnHorizontalPlane(_moveStart, camera.GroundHeight,
                     viewportWidth, viewportHeight, out Vector3 fallbackTarget))
@@ -369,6 +374,7 @@ public sealed class RtsSelectionController
             shape = shape with { Transport = TransportOrder.Board, Vehicle = vehicle.Vehicle };
         }
         if (_moveClear is { } obstacle && !_moveDragged && !patrols) shape = shape with { Clear = obstacle.Entity };
+        if (_moveWork is { } work && !_moveDragged && !patrols) shape = shape with { Work = work.Place.Entity, Camouflage = work.Kind == FieldWorkKind.Camouflage };
         if (_moveInto is { } house && !_moveDragged && !patrols)
         {
             // Infantry goes inside. Vehicles that come along wait in front of the door.
@@ -385,6 +391,21 @@ public sealed class RtsSelectionController
 
     private static CarrierView? PickCarrier(RenderWorld world, Vector3 ground) =>
         world.CurrentSnapshot?.Transports.Pick(ground) is { Free: > 0 } vehicle ? vehicle : null;
+
+    private (FieldWorkPlace, FieldWorkKind)? PickWork(RenderWorld world, Vector3 ground)
+    {
+        if (world.CurrentSnapshot?.FieldWork is not { Places.Count: > 0 } known) return null;
+        bool engineer = false, builder = false, others = false;
+        foreach (EntityId entity in Selection.AsSpan())
+        {
+            if (!world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) || !MoveOrderPreview.IsMovable(instance)) continue;
+            bool digs = instance.UnitFeature.Unit == UnitIds.CombatEngineer;
+            engineer |= digs;
+            others |= !digs;
+            builder |= digs || instance.UnitFeature.Unit == UnitIds.RifleSquad;
+        }
+        return builder && known.Pick(ground) is { } place && place.Offer(engineer, builder, engineer && !others) is { } kind ? (place, kind) : null;
+    }
 
     private bool HasEngineer(RenderWorld world)
     {

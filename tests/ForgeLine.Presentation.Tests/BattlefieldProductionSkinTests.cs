@@ -28,7 +28,7 @@ public sealed class BattlefieldProductionSkinTests
             Assert.Null(GameplayHudArtwork.Portrait(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Unit, CommonUnitId = id }, 96));
         foreach (var definition in DirectorateContent.CreateUnitCatalog().Definitions.Where(d => !waitingUnits.Contains(d.Id)))
             Verify(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Unit, CommonUnitId = definition.Id }, "unit", definition.Id.Value);
-        var waiting = new[] { BuildingIds.Trench, BuildingIds.BarrierWall, BuildingIds.WeaponPosition, BuildingIds.AidStation, BuildingIds.BarbedWire, BuildingIds.TankTraps, BuildingIds.Minefield };
+        var waiting = new[] { BuildingIds.Trench, BuildingIds.BarrierWall, BuildingIds.WeaponPosition, BuildingIds.AidStation, BuildingIds.BarbedWire, BuildingIds.TankTraps, BuildingIds.Minefield, BuildingIds.Bunker };
         foreach (var id in waiting)
             Assert.Null(GameplayHudArtwork.Portrait(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Building, CommonBuildingId = id }, 96));
         foreach (var definition in DirectorateContent.CreateBuildingCatalog().Definitions.Where(d => !waiting.Contains(d.Id)))

@@ -300,7 +300,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
             if (context.Entities.TryGetComponent(
                     target,
                     out Targetable targetable) &&
-                !GarrisonRules.CanFight(context.Entities, definition.Effectiveness, target, targetable.Class))
+                (!GarrisonRules.CanFight(context.Entities, definition.Effectiveness, target, targetable.Class) || !GarrisonRules.CanAim(context.Entities, entity, target)))
             {
                 continue;
             }
@@ -820,7 +820,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                     state.Weapon);
 
             if (!weapon.Effectiveness.CanEngage(
-                    targetable.Class))
+                    targetable.Class) &&
+                !(Fortification.KindOf(entities, candidate) == FortificationKind.Bunker && GarrisonRules.CanFight(entities, weapon.Effectiveness, candidate, targetable.Class)))
             {
                 return false;
             }

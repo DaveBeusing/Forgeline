@@ -5,7 +5,7 @@ using ForgeLine.World;
 
 namespace ForgeLine.Game;
 
-public enum FortificationKind : byte { None = 0, Trench = 1, Wall = 2, WeaponPosition = 3, Wire = 4, TankTrap = 5, Minefield = 6 }
+public enum FortificationKind : byte { None = 0, Trench = 1, Wall = 2, WeaponPosition = 3, Wire = 4, TankTrap = 5, Minefield = 6, Bunker = 7 }
 
 /// <summary>Marks a structure of the field defences, from the start of construction on.</summary>
 public readonly record struct Fortification(FortificationKind Kind)

@@ -345,7 +345,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
     }
 
     private double Protection(SimulationContext context, EntityId unit, Vector3 position, Vector3 direction) =>
-        context.Entities.HasComponent<Garrison>(unit) ? GarrisonRules.DamageMultiplier : _cover.ProtectionAt(position, direction).DamageMultiplier;
+        context.Entities.HasComponent<Garrison>(unit) ? GarrisonRules.DamageShare(context.Entities, unit, direction) : _cover.ProtectionAt(position, direction).DamageMultiplier;
 
     private WeaponSuppression? DirectSuppression(WeaponId weapon) =>
         _weapons is not null && _weapons.TryGet(weapon, out WeaponDefinition? definition) ? definition!.Suppression : null;

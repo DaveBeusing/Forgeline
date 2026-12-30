@@ -59,6 +59,12 @@ public readonly record struct BuildingFeaturePresentationMetadata(
     /// <summary>Direction of a built gun, relative to its own building.</summary>
     public float AimYawRadians { get; init; }
 
+    /// <summary>How the halves of a finished trench meet their neighbours. Without it the trench is drawn alone.</summary>
+    public TrenchJoints Joints { get; init; }
+
+    /// <summary>Nets lie over the position.</summary>
+    public bool IsCamouflaged { get; init; }
+
     public bool IsSpecified =>
         Building.IsSpecified &&
         State != BuildingPresentationState.None;
@@ -229,6 +235,13 @@ public static class BuildingPresentationCatalog
         };
     }
 
+    /// <summary>The nets over a position, or null if there are none.</summary>
+    public static string? ResolveNetsAssetId(in BuildingFeaturePresentationMetadata feature) =>
+        !feature.IsCamouflaged || feature.IsConstruction || feature.IsDestroyed ? null
+        : feature.Building == BuildingIds.Trench ? "building.directorate.trench_nets"
+        : feature.Building == BuildingIds.WeaponPosition ? "building.directorate.weapon_position_nets"
+        : feature.Building == BuildingIds.Bunker ? "building.directorate.bunker_nets" : null;
+
     private sealed record ProductionStateAssets(string Foundation, string StructuralFrame,
         string PartialShell, string? Idle, string Unpowered, string Damaged, string Critical, string Destroyed);
 
@@ -238,7 +251,7 @@ public static class BuildingPresentationCatalog
             BuildingIds.VehicleFactory, BuildingIds.PowerPlant, BuildingIds.Barracks, BuildingIds.Radar,
             BuildingIds.StorageDepot, BuildingIds.SupplyDepot, BuildingIds.LogisticsHub,
             BuildingIds.Trench, BuildingIds.BarrierWall, BuildingIds.WeaponPosition, BuildingIds.AidStation,
-            BuildingIds.BarbedWire, BuildingIds.TankTraps, BuildingIds.Minefield }
+            BuildingIds.BarbedWire, BuildingIds.TankTraps, BuildingIds.Minefield, BuildingIds.Bunker }
         .ToDictionary(building => building, building =>
         {
             string prefix = Get(building).MeshAssetId;
@@ -449,6 +462,7 @@ public static class BuildingPresentationCatalog
         Add(BuildingIds.BarbedWire, "barbed_wire", "supply", new Vector4(0.36f, 0.35f, 0.32f, 1.0f));
         Add(BuildingIds.TankTraps, "tank_traps", "supply", new Vector4(0.36f, 0.33f, 0.29f, 1.0f));
         Add(BuildingIds.Minefield, "minefield", "supply", new Vector4(0.34f, 0.33f, 0.24f, 1.0f));
+        Add(BuildingIds.Bunker, "bunker", "supply", new Vector4(0.38f, 0.38f, 0.34f, 1.0f));
 
         return result;
 

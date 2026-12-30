@@ -227,7 +227,10 @@ public sealed class BuildingCommandProcessingSystem : ISimulationSystem
                 ControllableEntityCategory.Building));
         context.Entities.AddComponent(site, presence);
         if (definition.Fortification != FortificationKind.None)
+        {
             context.Entities.AddComponent(site, new Fortification(definition.Fortification));
+            context.Entities.AddComponent(site, default(SiteCrew));
+        }
         if (definition.Fortification == FortificationKind.Minefield)
             context.Entities.AddComponent(site, new Minefield(Minefield.MinesPerSegment, default, 0));
         if (definition.LoadingDock is BuildingLoadingDock dock)
@@ -499,7 +502,15 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
                 continue;
             }
 
-            ConstructionSite advanced = site.Advance(CostPolicy.FinishesInstantly(site.Owner));
+            uint ticks = 1;
+            if (context.Entities.TryGetComponent(entity, out SiteCrew crew))
+            {
+                (int done, int rest) = Math.DivRem(crew.Rest + crew.Work, FieldWork.EngineerWork);
+                ticks = (uint)done;
+                if (rest != crew.Rest) context.Entities.SetComponent(entity, crew with { Rest = rest });
+            }
+
+            ConstructionSite advanced = site.Advance(CostPolicy.FinishesInstantly(site.Owner), ticks);
             if (!advanced.IsComplete)
             {
                 context.Entities.SetComponent(entity, advanced);
@@ -567,6 +578,7 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
                 site.Owner,
                 context.Tick));
         context.Entities.RemoveComponent<ConstructionSite>(entity);
+        if (context.Entities.HasComponent<SiteCrew>(entity)) context.Entities.RemoveComponent<SiteCrew>(entity);
         BuildingCombatInitialization.Initialize(context.Entities, entity, definition);
 
         _completedBuildings++;

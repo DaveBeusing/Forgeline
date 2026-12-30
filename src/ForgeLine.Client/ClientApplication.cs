@@ -2626,6 +2626,7 @@ internal sealed class ClientApplication
             renderWorld.CurrentSnapshot?.Strongholds.Occupied.Count > 0 ||
             renderWorld.CurrentSnapshot?.Transports.Carriers.Count > 0 ||
             renderWorld.CurrentSnapshot?.Care.Squads.Count > 0 ||
+            renderWorld.CurrentSnapshot?.FieldWork.Work.Count > 0 ||
             renderWorld.CurrentSnapshot?.Obstacles is { } known && known.Obstacles.Count + known.Clearing.Count > 0 ||
             strategicOverlayMode !=
                 StrategicOverlayMode.None;
@@ -2645,6 +2646,8 @@ internal sealed class ClientApplication
             renderWorld.CurrentSnapshot?.Care.Draw(gameplayDraw);
         if (!overviewSymbols)
             renderWorld.CurrentSnapshot?.Obstacles.Draw(gameplayDraw, tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredObstacle);
+        if (!overviewSymbols)
+            renderWorld.CurrentSnapshot?.FieldWork.Draw(gameplayDraw, buildingPlacementController.IsActive || tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredWork);
         if (!overviewSymbols && !buildingPlacementController.IsActive)
             renderWorld.CurrentSnapshot?.Transports.Draw(gameplayDraw, tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredCarrier);
         if (!overviewSymbols && !buildingPlacementController.IsActive && !tacticalTargeting.IsActive)

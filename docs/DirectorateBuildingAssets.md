@@ -62,12 +62,13 @@ The first visual baseline intentionally uses compact modular geometry. Stable as
 | Ammunition Plant | `building.directorate.ammunition_plant` | reinforced processing chambers, warning access, exhaust |
 | Barracks | `building.directorate.barracks` | repeated quarters, canvas panels, central service entry |
 | Radar | `building.directorate.radar` | raised sensor array, support tower, equipment cabinets |
-| Trench | `building.directorate.trench` | two earth and sandbag parapets, revetment, duckboards, open ends |
+| Trench | `building.directorate.trench` | wooden walls, sandbags on dug-out soil, duckboards |
 | Barrier Wall | `building.directorate.barrier_wall` | two rows of earth-filled baskets on a footing |
 | Weapon Position | `building.directorate.weapon_position` | open ring of baskets around an autocannon on a turntable |
 | Barbed Wire | `building.directorate.barbed_wire` | two picket fences with a coil between them |
 | Tank Traps | `building.directorate.tank_traps` | welded steel beams that cross in the middle |
 | Minefield | `building.directorate.minefield` | discs in loosened earth |
+| Bunker | `building.directorate.bunker` | thick concrete, slits to the front and both sides ahead, soil on the roof, a door behind |
 | Aid Station | `building.directorate.aid_station` | two tents with a pale cross on olive cloth, awning with stretchers, supply module, sandbags |
 
 The existing gameplay `BuildingId` values and building-definition keys remain authoritative. The presentation catalog maps those IDs to stable Directorate runtime assets rather than creating a second gameplay roster.
@@ -326,7 +327,9 @@ At operational qualification the catalog contained 401 assets (218 meshes, 56 te
 
 ## Field defence geometry
 
-`authoring/fortifications.kit.json` contains the trench, the barrier wall, the weapon position, the aid station, barbed wire, tank traps and the minefield with three LODs and seven state meshes each. The families have a `size`, so their parts are authored in metres from the ground centre and the exporter converts them to the unit cube. Parts of a ring share one segment that is turned with `yaw`. The trenches and walls reach exactly to the end of their footprint, so that neighbouring segments close.
+`authoring/fortifications.kit.json` contains the trench, the barrier wall, the weapon position, the aid station, barbed wire, tank traps, the minefield and the bunker with three LODs and seven state meshes each. The families have a `size`, so their parts are authored in metres from the ground centre and the exporter converts them to the unit cube. Parts of a ring share one segment that is turned with `yaw`. The trenches and walls reach exactly to the end of their footprint, so that neighbouring segments close.
+
+A family with `pieces` has only that many LODs and no states. The five pieces `trench_end`, `trench_straight`, `trench_corner`, `trench_tee` and `trench_cross` each fill one 4 m cell. `TrenchJoints` picks and turns two of them for every finished trench. The model `trench` itself is only used while the trench is built, after it is destroyed and where no neighbours are known. `trench_nets`, `weapon_position_nets` and `bunker_nets` lie over a camouflaged position. They have one LOD.
 
 ```powershell
 python build/Author-OperationalBuildings.py --recipe assets/source/buildings/directorate/authoring/fortifications.kit.json --output assets/source/buildings/directorate/sources/fortifications --update-metadata

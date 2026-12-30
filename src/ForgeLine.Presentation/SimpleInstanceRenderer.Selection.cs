@@ -418,7 +418,7 @@ public sealed partial class SimpleInstanceRenderer
     private struct SelectedLook
     {
         // Entries of the meshes and the material of this selection, or -1.
-        internal int Mesh, Material, Turret, Attachment;
+        internal int Mesh, Material, Turret, Attachment, Nets, TrenchStart, TrenchEnd;
         internal Vector3 TurretPivot;
         internal int RetainedLod;
         internal bool Building;

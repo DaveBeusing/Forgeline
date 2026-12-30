@@ -52,6 +52,7 @@ public static class BuildingIds
     public static readonly BuildingId BarbedWire = new(18);
     public static readonly BuildingId TankTraps = new(19);
     public static readonly BuildingId Minefield = new(20);
+    public static readonly BuildingId Bunker = new(21);
 }
 
 public enum BuildingOrientation : byte
@@ -900,6 +901,21 @@ public static class InitialBuildingDefinitions
                     ],
                     MaximumSlopeDegrees = 25.0f,
                     Fortification = FortificationKind.Minefield
+                },
+                new BuildingDefinition
+                {
+                    Id = BuildingIds.Bunker,
+                    MaximumHealth = 900.0,
+                    TargetPriority = 40,
+                    Key = "building.bunker",
+                    DisplayName = "Bunker",
+                    VisualId = 121,
+                    Footprint = new BuildingFootprint(6.9f, 6.9f, 2.6f),
+                    ConstructionTicks = 600,
+                    Costs = [new BuildingResourceCost(ResourceIds.Steel, 90.0)],
+                    MaximumSlopeDegrees = 15.0f,
+                    ArmorProfileId = DirectorateContent.ArmorIds.Bunker,
+                    Fortification = FortificationKind.Bunker
                 },
                 new BuildingDefinition
                 {

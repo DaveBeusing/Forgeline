@@ -131,7 +131,7 @@ public sealed class FieldObstacleSystem(
     FieldObstacleMap map, SpatialGridIndex spatialIndex, CombatRuntime combat, HierarchicalNavigationSystem navigation, ITerrainQuery terrain) : ISimulationSystem
 {
     private const ulong SightTicks = 10, StepTicks = 2, RetryTicks = 40;
-    private const float WorkMeters = 4, MinimumSpeed = .5f;
+    private const float MinimumSpeed = .5f;
     private readonly List<EntityId> _segments = [], _engineers = [];
     private readonly List<AxisAlignedBounds> _wire = [];
     private readonly HashSet<EntityId> _claimed = [];
@@ -154,7 +154,7 @@ public sealed class FieldObstacleSystem(
             FortificationKind kind = entities.GetComponent<Fortification>(entity).Kind;
             if (kind is not (FortificationKind.Wire or FortificationKind.Minefield)) continue;
             _segments.Add(entity);
-            if (kind == FortificationKind.Wire && entities.HasComponent<CompletedBuilding>(entity)) _wire.Add(BoundsOf(entities, entity));
+            if (kind == FortificationKind.Wire && entities.HasComponent<CompletedBuilding>(entity)) _wire.Add(FieldPlaces.BoundsOf(entities, entity));
         }
         map.Set(_wire);
         if (_segments.Count == 0 && entities.GetComponentCount<ClearObstacleOrder>() == 0) return;
@@ -180,9 +180,6 @@ public sealed class FieldObstacleSystem(
         foreach (EntityId engineer in _engineers) Clear(context, engineer);
     }
 
-    private static AxisAlignedBounds BoundsOf(EntityRegistry entities, EntityId entity) =>
-        entities.GetComponent<SpatialPresence>(entity).CreateEntry(entity, entities.GetComponent<WorldTransform>(entity)).Bounds;
-
     private static bool IsOnGround(EntityRegistry entities, EntityId unit, out PlayerId owner)
     {
         owner = default;
@@ -196,14 +193,14 @@ public sealed class FieldObstacleSystem(
     private Minefield LookForMines(EntityRegistry entities, EntityId segment, Minefield field)
     {
         PlayerId owner = entities.GetComponent<ControllableEntity>(segment).Owner;
-        AxisAlignedBounds bounds = BoundsOf(entities, segment);
+        AxisAlignedBounds bounds = FieldPlaces.BoundsOf(entities, segment);
         Minefield before = field;
         spatialIndex.QueryRadius(bounds.Center, Minefield.EngineerSightMeters + 8, _near, new SpatialQueryFilter(Mobility: SpatialMobility.Mobile), SpatialQueryOrder.StableEntityId);
         foreach (EntityId unit in _near.Results)
         {
             if (!IsOnGround(entities, unit, out PlayerId side) || side == owner || field.IsKnownBy(side)) continue;
             float sight = ObstacleClearing.IsEngineer(entities, unit) ? Minefield.EngineerSightMeters : Minefield.SightMeters;
-            if (DistanceSquared(bounds, entities.GetComponent<WorldTransform>(unit).Position) <= sight * sight) field = field.FoundBy(side);
+            if (FieldPlaces.DistanceSquared(bounds, entities.GetComponent<WorldTransform>(unit).Position) <= sight * sight) field = field.FoundBy(side);
         }
         if (field != before) entities.SetComponent(segment, field);
         return field;
@@ -214,7 +211,7 @@ public sealed class FieldObstacleSystem(
         if (field.Remaining <= 0 || context.Tick < field.ReadyAtTick) return;
         EntityRegistry entities = context.Entities;
         PlayerId owner = entities.GetComponent<ControllableEntity>(segment).Owner;
-        spatialIndex.QueryAabb(BoundsOf(entities, segment), _near, new SpatialQueryFilter(Mobility: SpatialMobility.Mobile), SpatialQueryOrder.StableEntityId);
+        spatialIndex.QueryAabb(FieldPlaces.BoundsOf(entities, segment), _near, new SpatialQueryFilter(Mobility: SpatialMobility.Mobile), SpatialQueryOrder.StableEntityId);
         foreach (EntityId unit in _near.Results)
         {
             // Engineers know where to step, and nobody sets off a mine without moving.
@@ -236,11 +233,11 @@ public sealed class FieldObstacleSystem(
     private void Flatten(SimulationContext context, EntityId segment)
     {
         EntityRegistry entities = context.Entities;
-        AxisAlignedBounds bounds = BoundsOf(entities, segment);
+        AxisAlignedBounds bounds = FieldPlaces.BoundsOf(entities, segment);
         spatialIndex.QueryAabb(bounds, _near, new SpatialQueryFilter(Mobility: SpatialMobility.Mobile), SpatialQueryOrder.StableEntityId);
         foreach (EntityId unit in _near.Results)
             if (IsOnGround(entities, unit, out _) && FieldObstacleMap.Flattens(entities, unit) &&
-                DistanceSquared(bounds, entities.GetComponent<WorldTransform>(unit).Position) <= 1)
+                FieldPlaces.DistanceSquared(bounds, entities.GetComponent<WorldTransform>(unit).Position) <= 1)
             {
                 combat.QueueRemoval(segment);
                 _flattened++;
@@ -275,8 +272,8 @@ public sealed class FieldObstacleSystem(
             order = order with { Target = next, StartedAtTick = default, Working = false };
             begun = false;
         }
-        AxisAlignedBounds bounds = BoundsOf(entities, order.Target);
-        if (DistanceSquared(bounds, position) <= WorkMeters * WorkMeters)
+        AxisAlignedBounds bounds = FieldPlaces.BoundsOf(entities, order.Target);
+        if (FieldPlaces.DistanceSquared(bounds, position) <= FieldPlaces.WorkMeters * FieldPlaces.WorkMeters)
         {
             if (travels) TacticalCommandUtilities.ClearMovementIntent(context, engineer);
             if (!order.Working) order = order with { Working = true, StartedAtTick = context.Tick };
@@ -289,7 +286,7 @@ public sealed class FieldObstacleSystem(
         }
         else if (order.Working || !begun || !travels && context.Tick.Value >= order.StartedAtTick.Value + RetryTicks)
         {
-            Vector3 meeting = PlaceBeside(bounds, position);
+            Vector3 meeting = FieldPlaces.Beside(navigation.World.Grid, terrain, bounds, position);
             VehicleDockingService.Put(entities, engineer, new MovementOrder(order.Issuer, meeting, order.SubmittedAtTick, context.Tick));
             order = order with { StartedAtTick = context.Tick, Meeting = meeting, Working = false };
         }
@@ -303,15 +300,24 @@ public sealed class FieldObstacleSystem(
         foreach (EntityId segment in _segments)
         {
             if (_claimed.Contains(segment) || !ObstacleClearing.CanClear(entities, segment, order.Issuer) ||
-                Flat(entities.GetComponent<WorldTransform>(segment).Position - order.Origin).LengthSquared() > ObstacleClearing.LineMeters * ObstacleClearing.LineMeters) continue;
-            float distance = DistanceSquared(BoundsOf(entities, segment), position);
+                FieldPlaces.Flat(entities.GetComponent<WorldTransform>(segment).Position - order.Origin).LengthSquared() > ObstacleClearing.LineMeters * ObstacleClearing.LineMeters) continue;
+            float distance = FieldPlaces.DistanceSquared(FieldPlaces.BoundsOf(entities, segment), position);
             if (distance < shortest) (shortest, best) = (distance, segment);
         }
         return best;
     }
+}
 
-    // The nearest free ground at the edge of the segment.
-    private Vector3 PlaceBeside(in AxisAlignedBounds bounds, Vector3 from)
+/// <summary>Where units stand while they work on a field defence.</summary>
+internal static class FieldPlaces
+{
+    public const float WorkMeters = 4;
+
+    public static AxisAlignedBounds BoundsOf(EntityRegistry entities, EntityId entity) =>
+        entities.GetComponent<SpatialPresence>(entity).CreateEntry(entity, entities.GetComponent<WorldTransform>(entity)).Bounds;
+
+    /// <summary>The nearest free ground at the edge of the segment.</summary>
+    public static Vector3 Beside(NavigationGrid grid, ITerrainQuery terrain, in AxisAlignedBounds bounds, Vector3 from)
     {
         const float gap = 2.5f;
         Vector3 near = Vector3.Clamp(from, bounds.Minimum, bounds.Maximum), center = bounds.Center;
@@ -321,11 +327,11 @@ public sealed class FieldObstacleSystem(
         Vector3 along = alongX ? new(near.X, 0, center.Z) : new(center.X, 0, near.Z), middle = new(center.X, 0, center.Z);
         foreach (Vector3 place in (ReadOnlySpan<Vector3>)[along + across, middle + across, along - across, middle - across])
             if (terrain.TrySampleHeight(place.X, place.Z, out float height) &&
-                navigation.World.Grid.IsOpenGround(place with { Y = height }, NavigationCapabilities.For(NavigationMovementClass.Infantry))) return place with { Y = height };
+                grid.IsOpenGround(place with { Y = height }, NavigationCapabilities.For(NavigationMovementClass.Infantry))) return place with { Y = height };
         return center;
     }
 
-    private static float DistanceSquared(in AxisAlignedBounds bounds, Vector3 position) => Flat(position - Vector3.Clamp(position, bounds.Minimum, bounds.Maximum)).LengthSquared();
+    public static float DistanceSquared(in AxisAlignedBounds bounds, Vector3 position) => Flat(position - Vector3.Clamp(position, bounds.Minimum, bounds.Maximum)).LengthSquared();
 
-    private static Vector2 Flat(Vector3 value) => new(value.X, value.Z);
+    public static Vector2 Flat(Vector3 value) => new(value.X, value.Z);
 }
