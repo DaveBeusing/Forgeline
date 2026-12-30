@@ -265,6 +265,9 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 continue;
             }
 
+            // The vehicle loads its rack itself.
+            if (definition.RoundReloadTicks is not null && state.MagazineShotsRemaining == 0) continue;
+
             // A target that is gone is forgotten below, so the gun does not have to point at it.
             if (!onTarget && context.Entities.IsAlive(state.Target))
             {
@@ -581,7 +584,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         SimulationTick reloadUntilTick =
             state.ReloadUntilTick;
 
-        if (remainingMagazineShots <= 0)
+        if (remainingMagazineShots <= 0 && definition.RoundReloadTicks is null)
         {
             remainingMagazineShots =
                 definition.MagazineSize;

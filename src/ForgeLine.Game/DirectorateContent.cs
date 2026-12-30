@@ -25,6 +25,7 @@ public static class DirectorateContent
         public static readonly WeaponId PatrolMachineGun = new(20_023);
         public static readonly WeaponId SubmachineGun = new(20_024);
         public static readonly WeaponId HeavyMachineGun = new(20_025);
+        public static readonly WeaponId VehicleMissile = new(20_026);
         public static readonly WeaponId MobileArtillery = new(21_001);
         public static readonly WeaponId Mortar = new(21_002);
         public static readonly WeaponId HandGrenade = new(21_020);
@@ -96,7 +97,8 @@ public static class DirectorateContent
                 new(UnitIds.PatrolVehicle, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.AssaultSquad, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.TroopTruck, ContentAvailabilityTier.IndustrialFoundation),
-                new(UnitIds.ArmouredCarrier, ContentAvailabilityTier.IndustrialFoundation)
+                new(UnitIds.ArmouredCarrier, ContentAvailabilityTier.IndustrialFoundation),
+                new(UnitIds.MissileCarrier, ContentAvailabilityTier.MechanizedWarfare)
             ]
         };
 
@@ -124,7 +126,8 @@ public static class DirectorateContent
             CreatePatrolVehicle(),
             CreateAssaultSquad(),
             CreateTroopTruck(),
-            CreateArmouredCarrier()
+            CreateArmouredCarrier(),
+            CreateMissileCarrier()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -326,6 +329,30 @@ public static class DirectorateContent
                         TargetClassMask.ArmoredVehicle,
                         penetration: 150.0),
                 minimumRangeMeters: 40.0f));
+
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.VehicleMissile,
+                rangeMeters: 380.0f,
+                fireIntervalTicks: 50,
+                ammunitionPerShot: 10.0,
+                new DamagePayload(290.0),
+                WeaponDeliveryModel.GuidedMissile,
+                magazineSize: 4,
+                projectileSpeedMetersPerSecond: 120.0f,
+                projectileRadiusMeters: 0.2f,
+                projectileLifetimeTicks: 90,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.LightVehicle |
+                        TargetClassMask.ArmoredVehicle,
+                        penetration: 150.0),
+                minimumRangeMeters: 60.0f)
+            {
+                RoundReloadTicks = 240,
+                TraverseRadiansPerSecond = 1.6f,
+                HeardMeters = 300.0f
+            });
 
         catalog.Add(
             new WeaponDefinition(
@@ -1138,6 +1165,57 @@ public static class DirectorateContent
             InitialFuelFraction = 0.45,
             InitialAmmunitionFraction = 0.5,
             TargetPriority = 60
+        };
+
+    private static UnitDefinition CreateMissileCarrier() =>
+        new()
+        {
+            Id = UnitIds.MissileCarrier,
+            Faction = FactionId,
+            Key = "directorate.unit.missile_carrier",
+            DisplayName = "Missile Carrier",
+            RequiredProductionCapability = UnitProductionCapability.Vehicle,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.MechanizedSystems,
+            ProductionTicks = 140,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 62.0),
+                new UnitResourceCost(ResourceIds.Electronics, 44.0),
+                new UnitResourceCost(ResourceIds.Fuel, 30.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 80.0)
+            ],
+            MovementClass = NavigationMovementClass.Wheeled,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 15.0f,
+                    acceleration: 7.0f,
+                    deceleration: 10.0f,
+                    turnRateRadiansPerSecond: 2.3f,
+                    radius: 1.7f,
+                    stopRadius: 1.0f,
+                    separationRadius: 5.0f,
+                    obstacleLookAhead: 9.0f,
+                    maximumSlopeDegrees: 30.0f,
+                    heightOffset: 1.1f),
+            VisualScale = new Vector3(2.6f, 2.2f, 5.4f),
+            VisualId = 227,
+            Roles = UnitRole.TankHunter,
+            TargetClass = TargetClass.LightVehicle,
+            MaximumHealth = 160.0,
+            ArmorProfileId = ArmorIds.LightVehicle,
+            WeaponId = WeaponIds.VehicleMissile,
+            // It stands, but its launcher turns to every side.
+            Setup = new WeaponSetup(ticks: 30, arcDegrees: 360.0f),
+            HasGunMount = true,
+            SteersMissiles = true,
+            ChangesPosition = true,
+            VisualSensorRangeMeters = 220.0f,
+            FuelCapacity = 100.0,
+            AmmunitionCapacity = 80.0,
+            FuelConsumptionPerMeter = 0.05,
+            InitialFuelFraction = 0.3,
+            InitialAmmunitionFraction = 1.0,
+            TargetPriority = 65
         };
 
     private static UnitDefinition CreateInfantryFightingVehicle() =>

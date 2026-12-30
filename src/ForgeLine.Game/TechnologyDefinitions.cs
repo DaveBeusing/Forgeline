@@ -495,7 +495,7 @@ public static class DirectorateTechnologyDefinitions
                 {
                     Id =
                         TechnologyIds.MechanizedSystems,
-                    EffectDescription = "Unlocks Mobile Artillery production. Main Battle Tank remains unrestricted.",
+                    EffectDescription = "Unlocks Mobile Artillery and Missile Carrier production. Main Battle Tank remains unrestricted.",
                     Key =
                         "directorate.technology.mechanized_systems",
                     DisplayName =

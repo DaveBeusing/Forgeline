@@ -520,8 +520,8 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
     {
         foreach (EntityId unit in TacticalCommandUtilities.FilterOwnedCombatUnits(context, Issuer, _units, out _))
         {
-            // A vehicle with side doors stays with its squads, follows them or leaves.
-            if (!context.Entities.HasComponent<SuppressionProfile>(unit) && !CarrierConduct.Applies(context.Entities, unit)) continue;
+            // A vehicle with side doors stays with its squads, follows them or leaves. A missile carrier changes its position.
+            if (!context.Entities.HasComponent<SuppressionProfile>(unit) && !CarrierConduct.Applies(context.Entities, unit) && !MissileCarrierSystem.Applies(context.Entities, unit)) continue;
             TacticalCommandUtilities.RemoveIfPresent<AdvanceStyle>(context, unit);
             if (behaviour != AdvanceBehaviour.Balanced) context.Entities.AddComponent(unit, new AdvanceStyle(behaviour));
             AcceptedTargetCount++;
