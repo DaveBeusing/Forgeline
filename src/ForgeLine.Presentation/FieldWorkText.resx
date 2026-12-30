@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<data name="OfferBuild" xml:space="preserve"><value>BUILD HERE</value></data>
+<data name="OfferRepair" xml:space="preserve"><value>REPAIR FOR STEEL</value></data>
+<data name="OfferCamouflage" xml:space="preserve"><value>COVER WITH CAMOUFLAGE NETS</value></data>
+<data name="NeedsBuilder" xml:space="preserve"><value>NEEDS A BUILDER</value></data>
+<data name="BuilderComes" xml:space="preserve"><value>BUILDER ON THE WAY</value></data>
+<data name="Building" xml:space="preserve"><value>BUILDING {0} %</value></data>
+<data name="Repairing" xml:space="preserve"><value>REPAIR {0} %</value></data>
+<data name="NoSteel" xml:space="preserve"><value>NO STEEL FOR THE REPAIR</value></data>
+<data name="Camouflaging" xml:space="preserve"><value>CAMOUFLAGE NETS {0} %</value></data>
+</root>

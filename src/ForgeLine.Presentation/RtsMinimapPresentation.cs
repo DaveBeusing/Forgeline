@@ -239,7 +239,7 @@ public static class RtsMinimapModelBuilder
                         true,
                         isSelected)
                     { Side = owner == localPlayer ? MapSide.Own : owner.IsSpecified ? MapSide.Enemy : MapSide.Neutral, Type = MapSymbolCatalog.Building(building),
-                        IsFieldWork = building == BuildingIds.Trench || building == BuildingIds.BarrierWall });
+                        IsFieldWork = MapSymbolCatalog.IsFieldWork(building) });
 
                 if (building == BuildingIds.CommandCore)
                 {

@@ -1,0 +1,9 @@
+{
+  "id": "ui.artwork.directorate.unit_role.anti_tank.p48",
+  "type": "texture",
+  "source": "anti_tank_48.png",
+  "textureUsage": "displayImage",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": false,
+  "textureFormat": "rgba8Unorm"
+}

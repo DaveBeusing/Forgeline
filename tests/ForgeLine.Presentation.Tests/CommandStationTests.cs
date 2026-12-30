@@ -229,6 +229,14 @@ public sealed partial class CommandStationTests
         Assert.True(same < english.Length * .1, $"{same} of {english.Length} are the same in both languages.");
     }
 
+    [Fact]
+    public void EveryUnitAndBuildingHasANameInHudText()
+    {
+        var labels = HudText.Labels.ToHashSet();
+        Assert.All(DirectorateContent.CreateUnitCatalog().Definitions.Select(unit => unit.DisplayName)
+            .Concat(InitialBuildingDefinitions.CreateCatalog().Definitions.Select(building => building.DisplayName)), name => Assert.Contains(name, labels));
+    }
+
     [Theory]
     [InlineData("en-US", "PRODUCTION BLOCKED / NO INPUT")]
     [InlineData("de-DE", "PRODUCTION BLOCKED / NO INPUT")]

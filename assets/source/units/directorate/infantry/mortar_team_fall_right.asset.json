@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.mortar_team.fall_right",
+  "type": "animation",
+  "source": "../authoring/infantry/mortar_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "fall_right"
+}

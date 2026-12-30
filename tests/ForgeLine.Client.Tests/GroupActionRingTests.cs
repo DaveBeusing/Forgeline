@@ -350,7 +350,7 @@ public sealed class GroupActionRingTests
         var tactical=new PlayerTacticalActionReadModel(entities,count,count/2+count%2,0,0,0,false,false,default,default,hasTarget ? [new(new EntityId(9999,1),default,new Vector3(10,0,10),IntelligenceState.Identified,new(tick),1)] : [],[]);
         var actions=new PlayerActionSnapshot(new(session),new(tick),[],0,null,null,tactical:tactical);
         var members=entities.Select((e,i)=>new CombatGroupMemberReadModel(e,ControllableEntityCategory.Unit,true,.2,true,BattlefieldSupplyStatus.Critical,.2,.3,
-            false,0,0,false,default,false,default,false,default,new UnitId((uint)(i%8+1)),i%2==0)).ToArray();
+            false,0,0,false,default,false,default,false,default,new UnitId(i%8==7?99u:(uint)(i%8+1)),i%2==0)).ToArray();
         return new(new(tick),TimeSpan.FromMilliseconds(50),count,instances,sessionId:new(session),
             playerExperience:default(PlayerExperienceSnapshot) with{Player=new(1),Tick=new(tick),Selection=PlayerSelectionSummary.Empty with{Count=count,Kind=PlayerSelectionKind.Mixed}},
             playerActions:actions,combatGroups:new(new(tick),members,new(session)));

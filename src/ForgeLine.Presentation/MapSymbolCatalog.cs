@@ -43,7 +43,12 @@ internal static class MapSymbolCatalog
     internal static RtsUiIcon Unit(UnitId unit) => unit switch
     {
         var id when id == UnitIds.RifleSquad => RtsUiIcon.SymbolInfantry,
+        var id when id == UnitIds.MachineGunTeam => RtsUiIcon.SymbolMachineGun,
+        var id when id == UnitIds.AntiTankTeam => RtsUiIcon.SymbolAntiTank,
+        var id when id == UnitIds.MortarTeam => RtsUiIcon.SymbolMortar,
+        var id when id == UnitIds.FieldMedic => RtsUiIcon.SymbolMedic,
         var id when id == UnitIds.CombatEngineer => RtsUiIcon.SymbolEngineer,
+        var id when id == UnitIds.InfantryFightingVehicle => RtsUiIcon.SymbolInfantryCarrier,
         var id when id == UnitIds.ScoutVehicle => RtsUiIcon.SymbolReconnaissance,
         var id when id == UnitIds.MainBattleTank => RtsUiIcon.SymbolArmor,
         var id when id == UnitIds.MobileArtillery => RtsUiIcon.SymbolArtillery,
@@ -78,8 +83,17 @@ internal static class MapSymbolCatalog
         var id when id == BuildingIds.Radar => RtsUiIcon.SymbolRadar,
         var id when id == BuildingIds.Trench || id == BuildingIds.BarrierWall => RtsUiIcon.SymbolFortification,
         var id when id == BuildingIds.WeaponPosition => RtsUiIcon.SymbolGunPosition,
+        var id when id == BuildingIds.AidStation => RtsUiIcon.SymbolAidStation,
+        var id when id == BuildingIds.BarbedWire => RtsUiIcon.SymbolBarbedWire,
+        var id when id == BuildingIds.TankTraps => RtsUiIcon.SymbolTankTraps,
+        var id when id == BuildingIds.Minefield => RtsUiIcon.SymbolMinefield,
+        var id when id == BuildingIds.Bunker => RtsUiIcon.SymbolBunker,
         _ => BuildingDefinitions.TryGet(building, out BuildingDefinition? definition) ? Purpose(definition) : RtsUiIcon.SymbolUnidentified
     };
+
+    /// <summary>Works that stand in long lines. The minimap draws them smaller.</summary>
+    internal static bool IsFieldWork(BuildingId building) => building == BuildingIds.Trench || building == BuildingIds.BarrierWall ||
+        building == BuildingIds.BarbedWire || building == BuildingIds.TankTraps || building == BuildingIds.Minefield;
 
     /// <summary>The sign of the main purpose, for a building type that has no line of its own above.</summary>
     internal static RtsUiIcon Purpose(BuildingDefinition building)
@@ -104,20 +118,25 @@ internal static class MapSymbolCatalog
     internal static RtsUiIcon Picture(RtsUiIcon symbol) => symbol switch
     {
         RtsUiIcon.SymbolUnidentified => RtsUiIcon.MinimapDetectedContact,
-        RtsUiIcon.SymbolEngineer or RtsUiIcon.SymbolMedic => RtsUiIcon.UnitRepair,
+        RtsUiIcon.SymbolEngineer => RtsUiIcon.UnitRepair,
+        RtsUiIcon.SymbolMedic => RtsUiIcon.UnitMedic,
         RtsUiIcon.SymbolReconnaissance or RtsUiIcon.SymbolDrone or RtsUiIcon.SymbolHelicopter or RtsUiIcon.SymbolAircraft => RtsUiIcon.UnitReconnaissance,
-        RtsUiIcon.SymbolArmor or RtsUiIcon.SymbolLightArmor or RtsUiIcon.SymbolInfantryCarrier => RtsUiIcon.UnitArmor,
-        RtsUiIcon.SymbolArtillery or RtsUiIcon.SymbolMortar or RtsUiIcon.SymbolAirDefence or RtsUiIcon.SymbolGunPosition => RtsUiIcon.UnitArtillery,
+        RtsUiIcon.SymbolArmor or RtsUiIcon.SymbolLightArmor => RtsUiIcon.UnitArmor,
+        RtsUiIcon.SymbolInfantryCarrier => RtsUiIcon.UnitInfantryVehicle,
+        RtsUiIcon.SymbolMortar => RtsUiIcon.UnitMortar,
+        RtsUiIcon.SymbolArtillery or RtsUiIcon.SymbolAirDefence or RtsUiIcon.SymbolGunPosition => RtsUiIcon.UnitArtillery,
         RtsUiIcon.SymbolCargo or RtsUiIcon.SymbolSupply => RtsUiIcon.UnitLogistics,
-        RtsUiIcon.SymbolInfantry or RtsUiIcon.SymbolMachineGun or RtsUiIcon.SymbolAntiTank or RtsUiIcon.SymbolMarksman => RtsUiIcon.UnitInfantry,
+        RtsUiIcon.SymbolMachineGun => RtsUiIcon.UnitMachineGun,
+        RtsUiIcon.SymbolAntiTank => RtsUiIcon.UnitAntiTank,
+        RtsUiIcon.SymbolInfantry or RtsUiIcon.SymbolMarksman => RtsUiIcon.UnitInfantry,
         RtsUiIcon.SymbolCommand or RtsUiIcon.SymbolRadar => RtsUiIcon.BuildingCommand,
         RtsUiIcon.SymbolExtraction => RtsUiIcon.BuildingExtraction,
         RtsUiIcon.SymbolSmelter or RtsUiIcon.SymbolRefinery or RtsUiIcon.SymbolElectronics or RtsUiIcon.SymbolAmmunition => RtsUiIcon.BuildingProcessing,
         RtsUiIcon.SymbolVehicleProduction or RtsUiIcon.SymbolInfantryProduction => RtsUiIcon.BuildingFactory,
         RtsUiIcon.SymbolStorage => RtsUiIcon.BuildingStorage,
-        RtsUiIcon.SymbolSupplyDepot or RtsUiIcon.SymbolLogisticsHub => RtsUiIcon.BuildingSupply,
+        RtsUiIcon.SymbolSupplyDepot or RtsUiIcon.SymbolLogisticsHub or RtsUiIcon.SymbolAidStation => RtsUiIcon.BuildingSupply,
         RtsUiIcon.SymbolPower => RtsUiIcon.BuildingPower,
-        RtsUiIcon.SymbolFortification => RtsUiIcon.CommandHold,
+        RtsUiIcon.SymbolFortification or RtsUiIcon.SymbolBarbedWire or RtsUiIcon.SymbolTankTraps or RtsUiIcon.SymbolMinefield or RtsUiIcon.SymbolBunker => RtsUiIcon.CommandHold,
         _ => symbol
     };
 

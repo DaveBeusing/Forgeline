@@ -228,6 +228,11 @@
       "sha256": "49773b9d8c594e3c02e7ccef73968e538a6cedb3ea08b194ac7914732e22d421"
     },
     {
+      "id": "ui.symbol.directorate.sign_aid_station.p64",
+      "source": "symbols/sign_aid_station_64.png",
+      "sha256": "6db302ff91bb91a53e4b783f92ff12cc6b1297153469ca3d7336a040e95ccfbd"
+    },
+    {
       "id": "ui.symbol.directorate.sign_air_defence.p64",
       "source": "symbols/sign_air_defence_64.png",
       "sha256": "7461c8ac20f794c9d20f8036b7977a0ffa9cac88378982c6464e83dc9d374ba8"
@@ -256,6 +261,16 @@
       "id": "ui.symbol.directorate.sign_artillery.p64",
       "source": "symbols/sign_artillery_64.png",
       "sha256": "1078ccaa5fab7acc0a76abfd80a360d0846487b3c56afd9c3aa287b272246d21"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_barbed_wire.p64",
+      "source": "symbols/sign_barbed_wire_64.png",
+      "sha256": "c1d6b01f81fc6476fe963623a0f243cef314612a32e8d0d0a21af7f52b2cef50"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_bunker.p64",
+      "source": "symbols/sign_bunker_64.png",
+      "sha256": "5912f13c68f4285419d9963dbc7b688b96f5f0e6b945290e52c4be209bbd904d"
     },
     {
       "id": "ui.symbol.directorate.sign_cargo.p64",
@@ -343,6 +358,11 @@
       "sha256": "72de2174fc0a7e40130ff7395232e7b7236944f2ba6ae90e9cc68cf120e754ba"
     },
     {
+      "id": "ui.symbol.directorate.sign_minefield.p64",
+      "source": "symbols/sign_minefield_64.png",
+      "sha256": "a60e670ac8b09ee394089810dc5cf6dfe2f5372709808a0539a7b762dde1149c"
+    },
+    {
       "id": "ui.symbol.directorate.sign_mortar.p64",
       "source": "symbols/sign_mortar_64.png",
       "sha256": "4e75a2cb18af40e73f1f8602f64fb162f33898861404ca58204a0c295b8c7b7f"
@@ -386,6 +406,11 @@
       "id": "ui.symbol.directorate.sign_supply_depot.p64",
       "source": "symbols/sign_supply_depot_64.png",
       "sha256": "eb335cf33d937b65b747d6220ff5be238ae56df789501893bf94b1549e183998"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_tank_traps.p64",
+      "source": "symbols/sign_tank_traps_64.png",
+      "sha256": "e1fbec98401becc4760be2ff685cfea1dffddb722631becf8d572f4899a0a42a"
     },
     {
       "id": "ui.symbol.directorate.sign_vehicle_production.p64",
@@ -438,6 +463,11 @@
       "sha256": "f2c5f4d62c6e35a8575bce69708ce660feb8b40c7f629faf8986b4f04f1ee3ab"
     },
     {
+      "id": "ui.symbol.directorate.sign_aid_station.p48",
+      "source": "symbols/sign_aid_station_48.png",
+      "sha256": "aff8a90fdcc749d6166be2a3bd41265f51f8e91489ddcf30037a01233c11b719"
+    },
+    {
       "id": "ui.symbol.directorate.sign_air_defence.p48",
       "source": "symbols/sign_air_defence_48.png",
       "sha256": "95173fdd1cb7a0195413cbce9ffabf1bf51fbacf378706a6d6d8892b059eae38"
@@ -466,6 +496,16 @@
       "id": "ui.symbol.directorate.sign_artillery.p48",
       "source": "symbols/sign_artillery_48.png",
       "sha256": "1b775290bfbf7189c965224695617f575a386297a94c23990e0beaa24db2eb36"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_barbed_wire.p48",
+      "source": "symbols/sign_barbed_wire_48.png",
+      "sha256": "8069adb35e06b49328a37b3824420c381ec5044597de0abe4ed62753ba84231f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_bunker.p48",
+      "source": "symbols/sign_bunker_48.png",
+      "sha256": "a20c3a8b8ae95779fe773e3893acbba254a61cb097eb54717b0aaf9c38afe8d2"
     },
     {
       "id": "ui.symbol.directorate.sign_cargo.p48",
@@ -553,6 +593,11 @@
       "sha256": "2236b62d975dce263afdebc05ef1305501313e58b09c8a82a6221e4372c604b7"
     },
     {
+      "id": "ui.symbol.directorate.sign_minefield.p48",
+      "source": "symbols/sign_minefield_48.png",
+      "sha256": "f8b129f314dd53c6217185390c46ccf91492729f7ebf5fcb8062ee9f247bd325"
+    },
+    {
       "id": "ui.symbol.directorate.sign_mortar.p48",
       "source": "symbols/sign_mortar_48.png",
       "sha256": "df293e6a1f7159b86d2987a893a35668d7c94acdf795924b347a489ff10a26ba"
@@ -596,6 +641,11 @@
       "id": "ui.symbol.directorate.sign_supply_depot.p48",
       "source": "symbols/sign_supply_depot_48.png",
       "sha256": "8ca56cbb338ac88bd00597606180a79cd313a00d130e70d1f2485cf9c2400091"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_tank_traps.p48",
+      "source": "symbols/sign_tank_traps_48.png",
+      "sha256": "54d2108cccce80efe05ef8d86a7592b30c7ccc91583879898d914d044715467a"
     },
     {
       "id": "ui.symbol.directorate.sign_vehicle_production.p48",
@@ -648,6 +698,11 @@
       "sha256": "b95afee2d4f9a290e17a33548d8bc5b5b6387495232126a0fec6ad1505f7d583"
     },
     {
+      "id": "ui.symbol.directorate.sign_aid_station.p32",
+      "source": "symbols/sign_aid_station_32.png",
+      "sha256": "3b3468f731168686e1867da907d76303de2967e8da51c0925a1955ee77c0ce93"
+    },
+    {
       "id": "ui.symbol.directorate.sign_air_defence.p32",
       "source": "symbols/sign_air_defence_32.png",
       "sha256": "2d1a0d66f021d6b20372dd5f0f4bd4b2e1e357b363a9ab2f51eae2595c3f2b79"
@@ -676,6 +731,16 @@
       "id": "ui.symbol.directorate.sign_artillery.p32",
       "source": "symbols/sign_artillery_32.png",
       "sha256": "338f8c8cf6be6e3a193e7da10c2d91ef8351528685b29753535802aef65cb0a7"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_barbed_wire.p32",
+      "source": "symbols/sign_barbed_wire_32.png",
+      "sha256": "a08f145c9c06d4fc5421398f93cd2f3a1f4fdf5df9a7c0b897d90f8ec9d125b0"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_bunker.p32",
+      "source": "symbols/sign_bunker_32.png",
+      "sha256": "e3363075e73e7206c1ee3289e2224ed72a0af59c0b09df319eed9261283fde67"
     },
     {
       "id": "ui.symbol.directorate.sign_cargo.p32",
@@ -763,6 +828,11 @@
       "sha256": "6a7c125fbeaf8ed21dca9a638bca11db3093230c7dc776bc316e6068700afe96"
     },
     {
+      "id": "ui.symbol.directorate.sign_minefield.p32",
+      "source": "symbols/sign_minefield_32.png",
+      "sha256": "1d459611db28b9ec8e74f156d540c9c647fc8254b7fc2bb544aea9e869e205c3"
+    },
+    {
       "id": "ui.symbol.directorate.sign_mortar.p32",
       "source": "symbols/sign_mortar_32.png",
       "sha256": "966404c1802b8ecc7f50fbd040425401dc3aa42282f1faca275606e9def7f4e3"
@@ -806,6 +876,11 @@
       "id": "ui.symbol.directorate.sign_supply_depot.p32",
       "source": "symbols/sign_supply_depot_32.png",
       "sha256": "fd60abfa6224063a6b2b3124f919e98b722890c3b35eb10be2870cebec8c6dba"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_tank_traps.p32",
+      "source": "symbols/sign_tank_traps_32.png",
+      "sha256": "adaab60957778bb26adfab35feba05776495390cdf92c9f827a02a23b2f35794"
     },
     {
       "id": "ui.symbol.directorate.sign_vehicle_production.p32",
@@ -858,6 +933,11 @@
       "sha256": "6b069cc711f82ecd0715d8486e210c56a180aa8aae2880459fd27378de76be5a"
     },
     {
+      "id": "ui.symbol.directorate.sign_aid_station.p24",
+      "source": "symbols/sign_aid_station_24.png",
+      "sha256": "af13ea929ee570c181b4705b085551daf75f2c01dc96954fd4cbab152f62210a"
+    },
+    {
       "id": "ui.symbol.directorate.sign_air_defence.p24",
       "source": "symbols/sign_air_defence_24.png",
       "sha256": "43e6d7bafe24508b0d7b87315f4c9505dd7925ed7e58fe8f9902a57730356c71"
@@ -886,6 +966,16 @@
       "id": "ui.symbol.directorate.sign_artillery.p24",
       "source": "symbols/sign_artillery_24.png",
       "sha256": "b4662fd24daf2d571107c4b9cb0d9ffb94f8d05d13c1e2fbbd8b39f0cbf46ec4"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_barbed_wire.p24",
+      "source": "symbols/sign_barbed_wire_24.png",
+      "sha256": "a9295c2d5d1a49fc4ecbb96e4836a53121828ffb83e764d7309506028d84dbfd"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_bunker.p24",
+      "source": "symbols/sign_bunker_24.png",
+      "sha256": "e2cfff81d7a55e2f56399614445c6c04018d522e8afb26a0ed094897a46aaea8"
     },
     {
       "id": "ui.symbol.directorate.sign_cargo.p24",
@@ -973,6 +1063,11 @@
       "sha256": "83d8ed4eb80a363b30ff9cab18efa3a335b3c1fd6762a2da6dc786850fce244b"
     },
     {
+      "id": "ui.symbol.directorate.sign_minefield.p24",
+      "source": "symbols/sign_minefield_24.png",
+      "sha256": "56dcd0c5eded8fbf2dc31faa83a700a872166d17067c6c95d4122fedee6dc3ca"
+    },
+    {
       "id": "ui.symbol.directorate.sign_mortar.p24",
       "source": "symbols/sign_mortar_24.png",
       "sha256": "bf1c7c06f192799143912a234e896e34ac4c2398bf67a9c8e0fb923b33615403"
@@ -1016,6 +1111,11 @@
       "id": "ui.symbol.directorate.sign_supply_depot.p24",
       "source": "symbols/sign_supply_depot_24.png",
       "sha256": "8627367c1aaa2e53e111936c32dc9c85a12d96b860195fa48f317cd55bdbd989"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_tank_traps.p24",
+      "source": "symbols/sign_tank_traps_24.png",
+      "sha256": "cda02fba0d5a7978389ec4cd083d1ab2d40f215273324f782bf1c9c11ab30b33"
     },
     {
       "id": "ui.symbol.directorate.sign_vehicle_production.p24",
@@ -1073,6 +1173,11 @@
       "sha256": "8cce60052e08828a3bafc5a74665510101e25ccfd1544950762385a0c94ce9dc"
     },
     {
+      "id": "ui.symbol.directorate.sign_aid_station.p16",
+      "source": "symbols/sign_aid_station_16.png",
+      "sha256": "5b470ae294d2d5b5f7fd1446a60cf37aa06101f893e8e24aba0470389605726d"
+    },
+    {
       "id": "ui.symbol.directorate.sign_air_defence.p16",
       "source": "symbols/sign_air_defence_16.png",
       "sha256": "0392e9622db6fa18971e2e3a91e4dc13a4ba8871f9e5b76ceb3c4b3d94356105"
@@ -1101,6 +1206,16 @@
       "id": "ui.symbol.directorate.sign_artillery.p16",
       "source": "symbols/sign_artillery_16.png",
       "sha256": "f750f12c518f65ba2e3b07e3c7c7e3c2bd4dde92feeacd8defcfd4d078918696"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_barbed_wire.p16",
+      "source": "symbols/sign_barbed_wire_16.png",
+      "sha256": "ec377d1905ac9df9eba42b82780f9e7248e861417398cd0ef1df93b857eb9226"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_bunker.p16",
+      "source": "symbols/sign_bunker_16.png",
+      "sha256": "9c9c76a46694c1552839262242524940f058ad9795b33bbd900fad1a1c8ccdaa"
     },
     {
       "id": "ui.symbol.directorate.sign_cargo.p16",
@@ -1188,6 +1303,11 @@
       "sha256": "2e2d4492b78c3cd60cf7e27cb3620c7f41d4b8f3805a0926f1e3b0f92fe166f3"
     },
     {
+      "id": "ui.symbol.directorate.sign_minefield.p16",
+      "source": "symbols/sign_minefield_16.png",
+      "sha256": "969cd69d6d7447362fd93ea0ec91137a5dc8dc8a7e054ef2d58c1aeab0844861"
+    },
+    {
       "id": "ui.symbol.directorate.sign_mortar.p16",
       "source": "symbols/sign_mortar_16.png",
       "sha256": "61f8b58b6c029d26d99ccd25d8bb8afb7a740590f7e50c068ee2bffa2f56fe47"
@@ -1231,6 +1351,11 @@
       "id": "ui.symbol.directorate.sign_supply_depot.p16",
       "source": "symbols/sign_supply_depot_16.png",
       "sha256": "f5797339fc0242ffaed20eff81f18d5ba002123a21582ff735d5314b753d022e"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_tank_traps.p16",
+      "source": "symbols/sign_tank_traps_16.png",
+      "sha256": "836ffae771be4772544144bacaf96a2384f5baea0eb6c3635457cc8abaca0556"
     },
     {
       "id": "ui.symbol.directorate.sign_vehicle_production.p16",
@@ -3613,6 +3738,31 @@
       "sha256": "cc496792bf5f7e9a579c5c49e0e4dac16e75f4410621c1d4737cf964b840fa86"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p16",
+      "source": "artwork/unit_role/anti_tank_16.png",
+      "sha256": "3eeadf1f99eec0e497b13a54d10b23f84f32a03da5b72ada973a8b70f4affc4d"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p24",
+      "source": "artwork/unit_role/anti_tank_24.png",
+      "sha256": "d9a05989f47e7dc5a1cee540f073efaffec771d71c7197610718a5f0d1b8587e"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p32",
+      "source": "artwork/unit_role/anti_tank_32.png",
+      "sha256": "912bff9b53aa0d2eea0fe75e2e5f784ca17a0f4b6103595962fef1857563262c"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p48",
+      "source": "artwork/unit_role/anti_tank_48.png",
+      "sha256": "363b339ead4d82752c7d7435486bff7ffaf9a74e11933d4069ec691808dc3700"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p64",
+      "source": "artwork/unit_role/anti_tank_64.png",
+      "sha256": "ced8e5edac15bf0be92fe390a9fca4e35121f84d0e0e9bf1352c87f7003faf74"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.armor.p16",
       "source": "artwork/unit_role/armor_16.png",
       "sha256": "01a44c56687b3258eca8acc72b9a3e101fc4107cfb0c408a52ddea2599c29e05"
@@ -3688,6 +3838,31 @@
       "sha256": "477905ef8121ef5861b11c889be59b689873ecf56a2263fd04977235e46c2514"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p16",
+      "source": "artwork/unit_role/infantry_vehicle_16.png",
+      "sha256": "f3fcfd6e2ae7aa28cc5d67d4b0c51a89bf01e308e6284a96537f0aabeb4da22f"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p24",
+      "source": "artwork/unit_role/infantry_vehicle_24.png",
+      "sha256": "8b5dd58bdaab23fa1a075dbab23bec84aa9402e4911ef69292f4672e4fa18ad8"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p32",
+      "source": "artwork/unit_role/infantry_vehicle_32.png",
+      "sha256": "fb16d0abc7a7656d87e3ba2591a028c292f60d22db47ce3d9e0523d1eb48ce11"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p48",
+      "source": "artwork/unit_role/infantry_vehicle_48.png",
+      "sha256": "37e595f6658d1636b50f3d21dc7f2f6638baaad31b6059a5ef743895b94a40dc"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p64",
+      "source": "artwork/unit_role/infantry_vehicle_64.png",
+      "sha256": "9a17e499751d2766ef98d8a1e22122da521d41a90a1621c50e60022a8bc0c57e"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p16",
       "source": "artwork/unit_role/logistics_16.png",
       "sha256": "02e68a33c8edd76c418e8bfa30d5bf05acfc23a12b75262f7128c3ca2c966592"
@@ -3711,6 +3886,81 @@
       "id": "ui.artwork.directorate.unit_role.logistics.p64",
       "source": "artwork/unit_role/logistics_64.png",
       "sha256": "b8be035941b12e907746d0aceb82c6007f9e4d7a22f14470b9e2bd1945688809"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p16",
+      "source": "artwork/unit_role/machine_gun_16.png",
+      "sha256": "0a3c8caf270413477915796cfd0cdf070cdad0c24e0c1e7aeb99cb8c96fa958f"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p24",
+      "source": "artwork/unit_role/machine_gun_24.png",
+      "sha256": "e665a9ec75ca0c6ef212a4900ddd54b24c477ab807b705eb2263f45fa3f4ee0c"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p32",
+      "source": "artwork/unit_role/machine_gun_32.png",
+      "sha256": "c762e32e40b2c97522eecb2fd655dc8bbc516f3619c1d18610ffd272a3da84f4"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p48",
+      "source": "artwork/unit_role/machine_gun_48.png",
+      "sha256": "774127b01e004d4478b4239959f385b6d8bbe46314e45118ccd1dcf8b924d4a9"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p64",
+      "source": "artwork/unit_role/machine_gun_64.png",
+      "sha256": "172421df5778af4fd5d70466a89d84cd33f2c116997dcbe9dde3dd0369054216"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p16",
+      "source": "artwork/unit_role/medic_16.png",
+      "sha256": "7476d5cb5dc3d49e330cc601523a80563c288daa94a30f886ba969926acdcc9a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p24",
+      "source": "artwork/unit_role/medic_24.png",
+      "sha256": "77f488e087824c9c29832a64348c71c62af1c6587a94e64f2f469674d38d96a8"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p32",
+      "source": "artwork/unit_role/medic_32.png",
+      "sha256": "35327256de5c304551e1a3e6c53c2660405493f6ff7c845c77b422953a17f400"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p48",
+      "source": "artwork/unit_role/medic_48.png",
+      "sha256": "c3283e9936b8df6d9f6e2b551c1210e7092df745961eb988abb631d9b958b86a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p64",
+      "source": "artwork/unit_role/medic_64.png",
+      "sha256": "a11364265d7d9121335e79ef28fe50c1bd1a0a3cf78efcc5477f97630e361f8d"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p16",
+      "source": "artwork/unit_role/mortar_16.png",
+      "sha256": "3ca580d3f53b4c14f217d339e51796fd5d65d4f541c88349ccbfca645718cff0"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p24",
+      "source": "artwork/unit_role/mortar_24.png",
+      "sha256": "3c55a70eec66e955c199b9920cba7da39e53a95421a52b0c0bf26c6f0bc6573b"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p32",
+      "source": "artwork/unit_role/mortar_32.png",
+      "sha256": "b04fd51a8c92cb1a3fba330ac1fb58abcc4b2150e5c64c81f81f84492388918b"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p48",
+      "source": "artwork/unit_role/mortar_48.png",
+      "sha256": "c39a5e0cb8c8707edfd17768cc828d31569bbcbc4d014a2218ca165a0c0489d4"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.mortar.p64",
+      "source": "artwork/unit_role/mortar_64.png",
+      "sha256": "1872048e89a410a1efd5afe7f3d83016028ae5223bbb63b608191046074100f6"
     },
     {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p16",

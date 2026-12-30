@@ -27,6 +27,10 @@ public sealed class MapSymbolTests
         });
         Assert.All(Ids<BuildingId>(typeof(BuildingIds)), building =>
             Assert.True(MapSymbolCatalog.IsStructure(MapSymbolCatalog.Building(building.Id)), $"{building.Name} needs a sign in MapSymbolCatalog.Building."));
+        Assert.Equal([RtsUiIcon.SymbolMachineGun, RtsUiIcon.SymbolAntiTank, RtsUiIcon.SymbolMortar, RtsUiIcon.SymbolMedic, RtsUiIcon.SymbolInfantryCarrier],
+            new[] { UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.FieldMedic, UnitIds.InfantryFightingVehicle }.Select(MapSymbolCatalog.Unit));
+        Assert.Equal([RtsUiIcon.SymbolAidStation, RtsUiIcon.SymbolBarbedWire, RtsUiIcon.SymbolTankTraps, RtsUiIcon.SymbolMinefield, RtsUiIcon.SymbolBunker],
+            new[] { BuildingIds.AidStation, BuildingIds.BarbedWire, BuildingIds.TankTraps, BuildingIds.Minefield, BuildingIds.Bunker }.Select(MapSymbolCatalog.Building));
         Assert.Equal(RtsUiIcon.SymbolUnidentified, MapSymbolCatalog.Unit(default));
         Assert.Equal(RtsUiIcon.SymbolUnidentified, MapSymbolCatalog.Building(new(ConveyorGeometry.MenuBase)));
 

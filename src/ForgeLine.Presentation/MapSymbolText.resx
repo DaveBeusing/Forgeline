@@ -40,4 +40,9 @@
   <data name="SymbolPower" xml:space="preserve"><value>POWER</value></data>
   <data name="SymbolFortification" xml:space="preserve"><value>FORTIFICATION</value></data>
   <data name="SymbolGunPosition" xml:space="preserve"><value>GUN POSITION</value></data>
+  <data name="SymbolAidStation" xml:space="preserve"><value>AID STATION</value></data>
+  <data name="SymbolBarbedWire" xml:space="preserve"><value>BARBED WIRE</value></data>
+  <data name="SymbolTankTraps" xml:space="preserve"><value>TANK TRAPS</value></data>
+  <data name="SymbolMinefield" xml:space="preserve"><value>MINEFIELD</value></data>
+  <data name="SymbolBunker" xml:space="preserve"><value>BUNKER</value></data>
 </root>

@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.machine_gun_team.critical",
+  "type": "mesh",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "source": "../authoring/infantry/machine_gun_team_critical.glb"
+}

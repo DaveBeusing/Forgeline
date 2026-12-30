@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<data name="OfferBuild" xml:space="preserve"><value>HIER BAUEN</value></data>
+<data name="OfferRepair" xml:space="preserve"><value>MIT STAHL REPARIEREN</value></data>
+<data name="OfferCamouflage" xml:space="preserve"><value>MIT TARNNETZEN ABDECKEN</value></data>
+<data name="NeedsBuilder" xml:space="preserve"><value>BRAUCHT EINEN BAUTRUPP</value></data>
+<data name="BuilderComes" xml:space="preserve"><value>BAUTRUPP UNTERWEGS</value></data>
+<data name="Building" xml:space="preserve"><value>BAU {0} %</value></data>
+<data name="Repairing" xml:space="preserve"><value>REPARATUR {0} %</value></data>
+<data name="NoSteel" xml:space="preserve"><value>KEIN STAHL FUER DIE REPARATUR</value></data>
+<data name="Camouflaging" xml:space="preserve"><value>TARNNETZE {0} %</value></data>
+</root>

@@ -23,11 +23,15 @@ public enum FireObstacle : byte
     Pinned = 8,
     OutOfRange = 9,
     NoLineOfFire = 10,
-    Reloading = 11
+    Reloading = 11,
+    /// <summary>The crew carries the weapon or is still setting it up.</summary>
+    NotSetUp = 12,
+    OutsideArc = 13,
+    TooClose = 14
 }
 
-/// <param name="MetersTooFar">How much closer the unit must come. Only for targets out of range.</param>
-public readonly record struct FireReport(FireObstacle Obstacle, float MetersTooFar = 0);
+/// <param name="Meters">How much closer the unit must come, or how far it must move away from a target that is too close.</param>
+public readonly record struct FireReport(FireObstacle Obstacle, float Meters = 0);
 
 /// <summary>
 /// Explains in the order in which a player can do something about it. It follows the rules of target acquisition and of
@@ -55,8 +59,11 @@ public sealed class FireObstacleFinder(WeaponCatalog weapons, InventoryStore inv
         if (entities.TryGetComponent(unit, out SuppressionState suppression) && suppression.Level == SuppressionLevel.Pinned) return new(FireObstacle.Pinned);
         float distance = Vector3.Distance(from.Position, to.Position);
         if (distance > definition.RangeMeters) return new(FireObstacle.OutOfRange, distance - definition.RangeMeters);
+        if (distance < definition.MinimumRangeMeters) return new(FireObstacle.TooClose, definition.MinimumRangeMeters - distance);
         if (!availability.IsTargetAvailable(unit, target)) return new(FireObstacle.NotIdentified);
         if (!lineOfFire.HasLineOfFire(unit, target, from.Position, to.Position)) return new(FireObstacle.NoLineOfFire);
+        if (!WeaponSetupSystem.CanFire(entities, unit, from.Position, to.Position))
+            return new(WeaponSetupSystem.Covers(entities, unit, from.Position, to.Position) ? FireObstacle.NotSetUp : FireObstacle.OutsideArc);
         return weapon.ReloadUntilTick > tick ? new(FireObstacle.Reloading) : default;
     }
 
@@ -86,6 +93,8 @@ public sealed class FireObstacleFinder(WeaponCatalog weapons, InventoryStore inv
         TargetRejectionReason.UnavailableIntelligence => FireObstacle.NotIdentified,
         TargetRejectionReason.BlockedLineOfFire => FireObstacle.NoLineOfFire,
         TargetRejectionReason.FirePolicy => FireObstacle.HoldsFire,
+        TargetRejectionReason.OutsideArc => FireObstacle.OutsideArc,
+        TargetRejectionReason.TooClose => FireObstacle.TooClose,
         _ => throw new ArgumentOutOfRangeException(nameof(reason))
     };
 }

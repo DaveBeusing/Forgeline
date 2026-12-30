@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.anti_tank_team.blown_ahead",
+  "type": "animation",
+  "source": "../authoring/infantry/anti_tank_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "blown_ahead"
+}

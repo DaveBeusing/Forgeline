@@ -579,4 +579,14 @@
   <data name="Rifle Squad" xml:space="preserve"><value>Rifle Squad</value></data>
   <data name="Scout Vehicle" xml:space="preserve"><value>Scout Vehicle</value></data>
   <data name="Supply Truck" xml:space="preserve"><value>Supply Truck</value></data>
+  <data name="Aid Station" xml:space="preserve"><value>Aid Station</value></data>
+  <data name="Barbed Wire" xml:space="preserve"><value>Barbed Wire</value></data>
+  <data name="Tank Traps" xml:space="preserve"><value>Tank Traps</value></data>
+  <data name="Minefield" xml:space="preserve"><value>Minefield</value></data>
+  <data name="Bunker" xml:space="preserve"><value>Bunker</value></data>
+  <data name="Machine Gun Team" xml:space="preserve"><value>Machine Gun Team</value></data>
+  <data name="Anti-Tank Team" xml:space="preserve"><value>Anti-Tank Team</value></data>
+  <data name="Mortar Team" xml:space="preserve"><value>Mortar Team</value></data>
+  <data name="Field Medic" xml:space="preserve"><value>Field Medic</value></data>
+  <data name="Infantry Fighting Vehicle" xml:space="preserve"><value>Infantry Fighting Vehicle</value></data>
 </root>

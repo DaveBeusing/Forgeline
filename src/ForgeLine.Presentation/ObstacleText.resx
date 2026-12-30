@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<data name="ClearMines" xml:space="preserve"><value>CLEAR MINES</value></data>
+<data name="CutWire" xml:space="preserve"><value>CUT WIRE</value></data>
+<data name="OnTheWay" xml:space="preserve"><value>GOING TO CLEAR OBSTACLES</value></data>
+<data name="Clearing" xml:space="preserve"><value>CLEARING {0} %</value></data>
+<data name="Mines" xml:space="preserve"><value>MINES {0}/{1}; OWN UNITS KNOW THE WAY THROUGH</value></data>
+<data name="Wire" xml:space="preserve"><value>SLOWS DOWN INFANTRY AND WHEELS; TRACKS FLATTEN IT</value></data>
+</root>

@@ -4644,6 +4644,556 @@
       ],
       "scaling": "fixed",
       "sha256": "ee10b6e164a3b2d4cb969e5b75d7c290f0334c64393b27f4f1cdf4f596120dae"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_aid_station.p16",
+      "logicalRole": "symbol.sign_aid_station",
+      "file": "sign_aid_station_16.png",
+      "editableSource": "sign_aid_station.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "5b470ae294d2d5b5f7fd1446a60cf37aa06101f893e8e24aba0470389605726d"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_aid_station.p24",
+      "logicalRole": "symbol.sign_aid_station",
+      "file": "sign_aid_station_24.png",
+      "editableSource": "sign_aid_station.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "af13ea929ee570c181b4705b085551daf75f2c01dc96954fd4cbab152f62210a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_aid_station.p32",
+      "logicalRole": "symbol.sign_aid_station",
+      "file": "sign_aid_station_32.png",
+      "editableSource": "sign_aid_station.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3b3468f731168686e1867da907d76303de2967e8da51c0925a1955ee77c0ce93"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_aid_station.p48",
+      "logicalRole": "symbol.sign_aid_station",
+      "file": "sign_aid_station_48.png",
+      "editableSource": "sign_aid_station.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "aff8a90fdcc749d6166be2a3bd41265f51f8e91489ddcf30037a01233c11b719"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_aid_station.p64",
+      "logicalRole": "symbol.sign_aid_station",
+      "file": "sign_aid_station_64.png",
+      "editableSource": "sign_aid_station.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6db302ff91bb91a53e4b783f92ff12cc6b1297153469ca3d7336a040e95ccfbd"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_barbed_wire.p16",
+      "logicalRole": "symbol.sign_barbed_wire",
+      "file": "sign_barbed_wire_16.png",
+      "editableSource": "sign_barbed_wire.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ec377d1905ac9df9eba42b82780f9e7248e861417398cd0ef1df93b857eb9226"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_barbed_wire.p24",
+      "logicalRole": "symbol.sign_barbed_wire",
+      "file": "sign_barbed_wire_24.png",
+      "editableSource": "sign_barbed_wire.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a9295c2d5d1a49fc4ecbb96e4836a53121828ffb83e764d7309506028d84dbfd"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_barbed_wire.p32",
+      "logicalRole": "symbol.sign_barbed_wire",
+      "file": "sign_barbed_wire_32.png",
+      "editableSource": "sign_barbed_wire.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a08f145c9c06d4fc5421398f93cd2f3a1f4fdf5df9a7c0b897d90f8ec9d125b0"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_barbed_wire.p48",
+      "logicalRole": "symbol.sign_barbed_wire",
+      "file": "sign_barbed_wire_48.png",
+      "editableSource": "sign_barbed_wire.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "8069adb35e06b49328a37b3824420c381ec5044597de0abe4ed62753ba84231f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_barbed_wire.p64",
+      "logicalRole": "symbol.sign_barbed_wire",
+      "file": "sign_barbed_wire_64.png",
+      "editableSource": "sign_barbed_wire.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c1d6b01f81fc6476fe963623a0f243cef314612a32e8d0d0a21af7f52b2cef50"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_tank_traps.p16",
+      "logicalRole": "symbol.sign_tank_traps",
+      "file": "sign_tank_traps_16.png",
+      "editableSource": "sign_tank_traps.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "836ffae771be4772544144bacaf96a2384f5baea0eb6c3635457cc8abaca0556"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_tank_traps.p24",
+      "logicalRole": "symbol.sign_tank_traps",
+      "file": "sign_tank_traps_24.png",
+      "editableSource": "sign_tank_traps.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "cda02fba0d5a7978389ec4cd083d1ab2d40f215273324f782bf1c9c11ab30b33"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_tank_traps.p32",
+      "logicalRole": "symbol.sign_tank_traps",
+      "file": "sign_tank_traps_32.png",
+      "editableSource": "sign_tank_traps.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "adaab60957778bb26adfab35feba05776495390cdf92c9f827a02a23b2f35794"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_tank_traps.p48",
+      "logicalRole": "symbol.sign_tank_traps",
+      "file": "sign_tank_traps_48.png",
+      "editableSource": "sign_tank_traps.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "54d2108cccce80efe05ef8d86a7592b30c7ccc91583879898d914d044715467a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_tank_traps.p64",
+      "logicalRole": "symbol.sign_tank_traps",
+      "file": "sign_tank_traps_64.png",
+      "editableSource": "sign_tank_traps.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e1fbec98401becc4760be2ff685cfea1dffddb722631becf8d572f4899a0a42a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_minefield.p16",
+      "logicalRole": "symbol.sign_minefield",
+      "file": "sign_minefield_16.png",
+      "editableSource": "sign_minefield.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "969cd69d6d7447362fd93ea0ec91137a5dc8dc8a7e054ef2d58c1aeab0844861"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_minefield.p24",
+      "logicalRole": "symbol.sign_minefield",
+      "file": "sign_minefield_24.png",
+      "editableSource": "sign_minefield.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "56dcd0c5eded8fbf2dc31faa83a700a872166d17067c6c95d4122fedee6dc3ca"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_minefield.p32",
+      "logicalRole": "symbol.sign_minefield",
+      "file": "sign_minefield_32.png",
+      "editableSource": "sign_minefield.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1d459611db28b9ec8e74f156d540c9c647fc8254b7fc2bb544aea9e869e205c3"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_minefield.p48",
+      "logicalRole": "symbol.sign_minefield",
+      "file": "sign_minefield_48.png",
+      "editableSource": "sign_minefield.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f8b129f314dd53c6217185390c46ccf91492729f7ebf5fcb8062ee9f247bd325"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_minefield.p64",
+      "logicalRole": "symbol.sign_minefield",
+      "file": "sign_minefield_64.png",
+      "editableSource": "sign_minefield.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a60e670ac8b09ee394089810dc5cf6dfe2f5372709808a0539a7b762dde1149c"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_bunker.p16",
+      "logicalRole": "symbol.sign_bunker",
+      "file": "sign_bunker_16.png",
+      "editableSource": "sign_bunker.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "9c9c76a46694c1552839262242524940f058ad9795b33bbd900fad1a1c8ccdaa"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_bunker.p24",
+      "logicalRole": "symbol.sign_bunker",
+      "file": "sign_bunker_24.png",
+      "editableSource": "sign_bunker.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e2cfff81d7a55e2f56399614445c6c04018d522e8afb26a0ed094897a46aaea8"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_bunker.p32",
+      "logicalRole": "symbol.sign_bunker",
+      "file": "sign_bunker_32.png",
+      "editableSource": "sign_bunker.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e3363075e73e7206c1ee3289e2224ed72a0af59c0b09df319eed9261283fde67"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_bunker.p48",
+      "logicalRole": "symbol.sign_bunker",
+      "file": "sign_bunker_48.png",
+      "editableSource": "sign_bunker.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a20c3a8b8ae95779fe773e3893acbba254a61cb097eb54717b0aaf9c38afe8d2"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_bunker.p64",
+      "logicalRole": "symbol.sign_bunker",
+      "file": "sign_bunker_64.png",
+      "editableSource": "sign_bunker.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "5912f13c68f4285419d9963dbc7b688b96f5f0e6b945290e52c4be209bbd904d"
     }
   ]
 }

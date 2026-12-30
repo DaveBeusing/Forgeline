@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.field_medic.step_right",
+  "type": "animation",
+  "source": "../authoring/infantry/field_medic.glb",
+  "skeletalAnimation": true,
+  "animationClip": "step_right"
+}

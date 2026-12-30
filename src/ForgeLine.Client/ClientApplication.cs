@@ -1987,6 +1987,7 @@ internal sealed class ClientApplication
                     RtsOverviewDetail.ShowsSymbols(camera));
                 if (sightPreview.IsVisible) sightPreview.DrawRanges(gameplayDraw);
                 movePreview.Draw(gameplayDraw);
+                if (selectedSight is not null) WeaponArc.Draw(gameplayDraw, selectedSight.WeaponArcs, terrainWorld);
                 if (!RtsOverviewDetail.ShowsSymbols(camera))
                     AirGroundMarks.Draw(gameplayDraw, renderWorld, renderAlpha, terrainWorld, LocalPlayer, _settings.TacticalDisplay);
                 if (selectedSight is { SelectionHasInfantry: true })
@@ -2358,6 +2359,7 @@ internal sealed class ClientApplication
             case PlayerActionRequestKind.BeginRetreatTargeting:
             case PlayerActionRequestKind.BeginFireMissionTargeting:
             case PlayerActionRequestKind.BeginSuppressAreaTargeting:
+            case PlayerActionRequestKind.BeginUnloadTargeting:
                 if (buildingPlacementController.IsActive)
                 {
                     buildingPlacementController.Cancel(
@@ -2380,12 +2382,12 @@ internal sealed class ClientApplication
         RtsCommandFeedback? marker = request.Kind is PlayerActionRequestKind.SubmitAttack or
             PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
             PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitFireMissionContact or
-            PlayerActionRequestKind.SubmitSuppressArea
+            PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload
             ? tacticalTargetingController.CommandFeedback : null;
         if (request.Kind is PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
-            PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitSuppressArea)
+            PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload)
             marker!.Show(request.TacticalWorldTarget, true,
-                request.Kind != PlayerActionRequestKind.SubmitRetreat,
+                request.Kind is not (PlayerActionRequestKind.SubmitRetreat or PlayerActionRequestKind.SubmitUnload),
                 request.Kind == PlayerActionRequestKind.SubmitAttackMove);
         RequireSubmission(
             simulationHost,
@@ -2633,6 +2635,10 @@ internal sealed class ClientApplication
             plannedOrders.HasMarkers ||
             selectionController.CommandFeedback.IsVisible ||
             renderWorld.CurrentSnapshot?.Strongholds.Occupied.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Transports.Carriers.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Care.Squads.Count > 0 ||
+            renderWorld.CurrentSnapshot?.FieldWork.Work.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Obstacles is { } known && known.Obstacles.Count + known.Clearing.Count > 0 ||
             strategicOverlayMode !=
                 StrategicOverlayMode.None;
         gameplayDraw.Enabled =
@@ -2647,6 +2653,14 @@ internal sealed class ClientApplication
         tacticalFeedback.Draw(gameplayDraw);
         plannedOrders.Draw(gameplayDraw);
         // From far away the symbols of the squads say enough.
+        if (!overviewSymbols && !buildingPlacementController.IsActive)
+            renderWorld.CurrentSnapshot?.Care.Draw(gameplayDraw);
+        if (!overviewSymbols)
+            renderWorld.CurrentSnapshot?.Obstacles.Draw(gameplayDraw, tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredObstacle);
+        if (!overviewSymbols)
+            renderWorld.CurrentSnapshot?.FieldWork.Draw(gameplayDraw, buildingPlacementController.IsActive || tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredWork);
+        if (!overviewSymbols && !buildingPlacementController.IsActive)
+            renderWorld.CurrentSnapshot?.Transports.Draw(gameplayDraw, tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredCarrier);
         if (!overviewSymbols && !buildingPlacementController.IsActive && !tacticalTargeting.IsActive)
             renderWorld.CurrentSnapshot?.Strongholds.Draw(gameplayDraw, selectionController.IsMoveDragging ? null : selectionController.HoveredStronghold,
                 selectionController.HoveredAssault);
@@ -2716,6 +2730,8 @@ internal sealed class ClientApplication
                     1.0f));
             if (tacticalTargeting.Mode == TacticalTargetingMode.SuppressArea)
                 SuppressedAreaOverlay.DrawPreview(gameplayDraw, terrain, tacticalTargeting.PointerWorldTarget);
+            if (tacticalTargeting.Mode == TacticalTargetingMode.FireMission)
+                FireMissionOverlay.DrawPreview(gameplayDraw, terrain, renderWorld.CurrentSnapshot, tacticalTargeting.PointerWorldTarget);
         }
         SmokeScreenOverlay.Draw(gameplayDraw, terrain, renderWorld.CurrentSnapshot);
         SuppressedAreaOverlay.DrawOrders(gameplayDraw, terrain, renderWorld.CurrentSnapshot,

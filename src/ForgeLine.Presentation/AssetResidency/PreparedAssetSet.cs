@@ -11,7 +11,7 @@ internal readonly record struct AssetResidencyProgress(long Generation, AssetRes
 /// <summary>Bounded startup work. No device calls, tasks, or source-format decoding.</summary>
 internal sealed class PreparedAssetSet
 {
-    // The complete catalog with damaged buildings and view cards measures 255,689,939 serialized payload bytes.
+    // The catalog with damaged buildings and view cards measured 255,689,939 serialized payload bytes; the units added since need a few more MiB.
     // A climate with its own ground and plants adds about 12,000,000.
     // This bounds startup decoding; it is separate from pinned GPU residency and reference frame/memory budgets.
     internal const long MaximumPayloadBytes = 320 * 1024 * 1024;

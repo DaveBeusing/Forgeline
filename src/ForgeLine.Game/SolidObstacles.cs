@@ -132,7 +132,7 @@ public sealed class SolidObstacleSystem : ISimulationSystem
         _built.Clear();
         foreach (EntityId entity in entities.Query<CompletedBuilding, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
         {
-            if (Fortification.IsTrench(entities, entity)) continue;
+            if (Fortification.IsLow(entities, entity)) continue;
             WorldTransform place = entities.GetComponent<WorldTransform>(entity);
             _built.Add(SolidObstacles.OfBuilding(place.Position, place.Rotation, place.Scale));
         }
