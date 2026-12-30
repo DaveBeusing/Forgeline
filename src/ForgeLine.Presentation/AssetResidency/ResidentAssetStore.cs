@@ -772,6 +772,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
         }
         bool pooled = _prepared.Vertices.TryGet(id, out MeshVertexPools.Mesh place);
         uint[] indices = pooled ? place.Indices : data.Indices.ToArray();
+        int fittedBody = MechanicalGeometryBatching.JoinFittings(ref indices, parts);
         IGraphicsBuffer? shared = null;
         if (pooled) _vertexPools.TryGetValue(place.Pool, out shared);
         ReadOnlySpan<RuntimeMeshVertex> vertices = pooled ? _prepared.Vertices.Vertices(place.Pool) : data.Vertices.ToArray();
@@ -846,7 +847,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
                 materialId,
                 hasMaterial,
                 usesDevelopmentFallback,
-                data.Sections.Count) { MechanicalParts = parts, Clip = clip, Skin = skin, Influences = influenceBuffer, Lowest = lowest, Highest = highest };
+                data.Sections.Count) { MechanicalParts = parts, FittedBody = fittedBody, Clip = clip, Skin = skin, Influences = influenceBuffer, Lowest = lowest, Highest = highest };
         }
         catch
         {
