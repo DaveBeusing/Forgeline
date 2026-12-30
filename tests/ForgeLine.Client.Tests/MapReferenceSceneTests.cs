@@ -12,7 +12,7 @@ public sealed class MapReferenceSceneTests
     [InlineData(VisualReferenceSceneKind.MapGenerated)]
     public void EveryMapBringsItsOwnGroundDetailAndBase(VisualReferenceSceneKind kind)
     {
-        VisualReferenceScene scene = MapReferenceScene.Create(kind, assets: null, TestContext.Current.CancellationToken);
+        VisualReferenceScene scene = MapReferenceScene.Create(kind, assets: null, token: TestContext.Current.CancellationToken);
         ReferenceMap map = Assert.IsType<ReferenceMap>(scene.Map);
         Assert.Same(map.Profile, scene.ResolveTerrainProfile(TerrainPresentationProfile.CreateCentralDivide()));
         Assert.True(map.Terrain.TrySampleHeight(scene.Target.X, scene.Target.Z, out float height));
@@ -26,7 +26,7 @@ public sealed class MapReferenceSceneTests
     [Fact]
     public void TheFieldSceneLooksAtAHarvestedField()
     {
-        VisualReferenceScene scene = MapReferenceScene.Create(VisualReferenceSceneKind.MapFields, assets: null, TestContext.Current.CancellationToken);
+        VisualReferenceScene scene = MapReferenceScene.Create(VisualReferenceSceneKind.MapFields, assets: null, token: TestContext.Current.CancellationToken);
         System.Numerics.Vector3 rows = scene.Map!.Profile.FieldRows.Sample(new(scene.Target.X, scene.Target.Z));
         Assert.Equal(1, new System.Numerics.Vector2(rows.X, rows.Y).Length(), .01f);
         Assert.Equal(1, rows.Z, .01f);
@@ -35,7 +35,7 @@ public sealed class MapReferenceSceneTests
     [Fact]
     public void TheForestSceneLooksAtTheEdgeOfAWood()
     {
-        VisualReferenceScene scene = MapReferenceScene.Create(VisualReferenceSceneKind.MapForest, assets: null, TestContext.Current.CancellationToken);
+        VisualReferenceScene scene = MapReferenceScene.Create(VisualReferenceSceneKind.MapForest, assets: null, token: TestContext.Current.CancellationToken);
         Assert.Equal((int)VisualReferenceSceneKind.BattleTheatre + 1, (int)VisualReferenceSceneKind.MapForest);
         int wooded = 0, open = 0;
         for (int dz = -1; dz <= 1; dz++)

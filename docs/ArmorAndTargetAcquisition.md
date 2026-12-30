@@ -215,7 +215,9 @@ The canonical Vertical Slice composes `TerrainLineOfFirePolicy` into automatic a
 
 Headless or focused compositions may still use the unobstructed default when terrain is intentionally absent.
 
-The V1 rule is deliberately gameplay-oriented. It does not simulate material penetration, destructible cover, or detailed ballistic collision against structures. Explicit map cover and ground visual screens are separate rules described below; decorative vegetation still has no implicit effects.
+On maps with settlements the policy also asks for [houses, rocks and buildings](CoverAndVisualOcclusion.md#houses-rocks-and-buildings) in the line.
+
+The V1 rule is deliberately gameplay-oriented. It does not simulate material penetration or detailed ballistic collision against structures: a house is one box without openings. Explicit map cover and ground visual screens are separate rules described below; decorative vegetation still has no implicit effects.
 
 ## Projectile Target Validity
 

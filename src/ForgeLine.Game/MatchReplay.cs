@@ -26,7 +26,8 @@ public enum ReplayCommandKind : byte
     DeveloperAction = 15,
     ConveyorRouting = 16,
     BridgeRepair = 17,
-    QueuedOrders = 18
+    QueuedOrders = 18,
+    FlightHeight = 19
 }
 
 public sealed record RecordedSimulationCommand
@@ -306,6 +307,13 @@ public static class ReplayCommandCodec
                     TargetEntity = command.Order.Target, Formation = command.Order.Formation,
                     QueueKind = command.Order.Kind, QueueEdit = command.Edit, Patrol = command.Patrol,
                     Shape = command.Order.Shape
+                };
+                return true;
+            case SetFlightHeightCommand command:
+                recorded = Base(ReplayCommandKind.FlightHeight) with
+                {
+                    Issuer = command.Issuer, Entities = command.Units.ToArray(),
+                    SubmittedAtTick = command.SubmittedAtTick.Value, IntValue = (int)command.Height
                 };
                 return true;
             case MoveEntitiesCommand command:
@@ -625,6 +633,8 @@ public static class ReplayCommandCodec
                 new QueuedOrdersCommand(command.Issuer, command.Entities,
                     new(command.QueueKind, command.Position, command.TargetEntity, command.Formation, submittedAtTick, command.Shape),
                     command.QueueEdit, command.Patrol, submittedAtTick, scenario.Intelligence),
+            ReplayCommandKind.FlightHeight =>
+                new SetFlightHeightCommand(command.Issuer, command.Entities, (FlightHeight)command.IntValue, submittedAtTick),
             ReplayCommandKind.Movement =>
                 new MoveEntitiesCommand(
                     command.Issuer,
