@@ -56,6 +56,7 @@ public static class PipelineCatalog
             DebugDrawRenderer.CreatePipeline(recorder, depth);
         }
         SightPreviewRenderer.CreatePipeline(recorder);
+        CloudRenderer.CreatePipeline(recorder);
         CreateInterface(recorder);
         return recorder.Descriptions;
     }
