@@ -19,9 +19,9 @@ public sealed class CompiledScenarioTests
         var captured = MatchAuthoritativeSnapshot.Capture(runtime);
         var initialState = WithoutLastPush(captured);
         string initial = initialState.ComputeSha256();
-        Assert.Equal("8A45521E2808626394C0FE8BA8DE4B3F12251416E898882DBADF883DE5CB9364",
+        Assert.Equal("34A230B4788CAD4E796F0432A46A3A573425F729EDC330FE015BFEAEE385D38B",
             (initialState with { SchemaVersion = 24 }).ComputeSha256());
-        Assert.Equal("59B21DAE4DD97C80198A4CE7C76F2A1D6D019FD312CFE983969BB8E1EFE63708",
+        Assert.Equal("DB18A942C912F7BBC0509168B276E49C4726C302FCDB8E4528E0A28634862558",
             (initialState with { SchemaVersion = 23 }).ComputeSha256());
         Assert.Equal(captured.ComputeSha256(), MatchAuthoritativeSnapshot.Capture(independent).ComputeSha256());
         Assert.NotEqual(captured.ComputeSha256(), initial);
@@ -29,9 +29,9 @@ public sealed class CompiledScenarioTests
         independent.Simulation.RunTicks(20, TestContext.Current.CancellationToken);
         var afterTwentyState = WithoutLastPush(MatchAuthoritativeSnapshot.Capture(runtime));
         string afterTwenty = afterTwentyState.ComputeSha256();
-        Assert.Equal("F620A6B3D2FE247B0773B8C86908DFDA50F62FD595269C786265FF06456B97E4",
+        Assert.Equal("0C3E7558F0AC632BEBFCBBAF5BDCD9673B3D4642255A86EB50B05E70BDA381D9",
             (afterTwentyState with { SchemaVersion = 24 }).ComputeSha256());
-        Assert.Equal("199354616B2BED0BD4B628F62EA4A2A6CE74C1F7998C7BDE881A32CF1DE79388",
+        Assert.Equal("4541CB05887335982F64C529F88CB5DB66935A6D8F5F8E485D7E3940293DD08C",
             (afterTwentyState with { SchemaVersion = 23 }).ComputeSha256());
         Assert.Equal(afterTwenty, WithoutLastPush(MatchAuthoritativeSnapshot.Capture(independent)).ComputeSha256());
         Assert.NotEqual("E8A27383CE21EFE848672254CAA4D2E1F7ECD9912E59F174C6762E9884E0324C", initial);
@@ -41,8 +41,8 @@ public sealed class CompiledScenarioTests
         // Schema 26 only changes the rules of maps with settlements and later ones only the cover in a fight and orders to enter buildings, so everything but the number is still the same here.
         string initialBefore = (initialState with { SchemaVersion = 25 }).ComputeSha256();
         string afterTwentyBefore = (afterTwentyState with { SchemaVersion = 25 }).ComputeSha256();
-        Assert.True(initialBefore == "F415372EFE96A6CE3133AA4C658C11E9A50F454E00055A01584CDE73CCD9778B" &&
-            afterTwentyBefore == "99261C8A53738B786D050E4C6F720C6F18F8D689FF9E524901A31CB470DA0B99",
+        Assert.True(initialBefore == "DF1229DA6BCAD22119CB98CA335034FE51078A636BFE13C3FB32983426656FF8" &&
+            afterTwentyBefore == "271EE876184AAAF25D6CB521F12713C7708937346A8D56C369A8B780C54A0816",
             $"Unexpected checksums {initialBefore} and {afterTwentyBefore}.");
         var report = BattlefieldOperationalGeographyValidator.Validate(runtime.Battlefield, runtime.Terrain,
             new NavigationGridSettings { CellSizeMeters = 16, StaticObstacleClearanceMeters = 0.5f },
