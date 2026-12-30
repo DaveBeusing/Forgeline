@@ -4,11 +4,11 @@
 
 ## Typeface and precompiled resources
 
-The Windows frontend and all normal gameplay HUD text use Inter Medium/Bold, font version 4.001. Exact upstream revisions, font hashes and complete redistribution terms are in `assets/source/ui/fonts/README.md`, `metrics.json` and `LICENSE.txt`. The publisher copies the full notice to `ThirdPartyNotices/InterFont.txt`. Original TTF files, Python and font-authoring libraries do not ship and are never discovered from system fonts.
+The Windows frontend and all normal gameplay HUD text use [B612](https://b612-font.com/), which was drawn for aircraft cockpits: Regular and Bold for text and values, Mono for identifiers and coordinates. Inter Medium/Bold supply the letters that B612 does not have, for example in Polish or Turkish names. Exact upstream revisions, font hashes and complete redistribution terms are in `assets/source/ui/fonts/README.md`, `metrics.json`, `LICENSE-B612.txt` and `LICENSE.txt`. The publisher copies both notices to `ThirdPartyNotices`. Original TTF files, Python and font-authoring libraries do not ship and are never discovered from system fonts.
 
 `build/Build-UiFontAtlas.py` is an offline authoring tool; dependencies are pinned in `build/ui-font-requirements.txt`. It generates committed metrics, PNG and a gzip alpha payload. Run it with `--verify` after installing those dependencies in an isolated authoring environment. Verification checks metrics, compressed alpha and decoded PNG pixels. `build/Validate-UiFonts.ps1` checks source provenance hashes, atlas integrity and coverage without Python; CI and publishing call this gate. Generated metrics have fixed LF endings for byte-level verification.
 
-The version-1 resource `font.ui.inter` contains 1,370 glyphs and 8,654 kerning pairs across two faces. The 2048×4096 distance field uses 48px source glyphs and a six-pixel spread. Its immutable R8 linear GPU texture occupies 8 MiB and is shared by all text surfaces on the creating graphics thread. Linear sampling and derivative-based coverage preserve antialiasing across output sizes. Texture quality and scene resolution scale do not reduce text resolution.
+The version-1 resource `font.ui.interface` contains 1,634 glyphs and 1,792 kerning pairs across three faces. The 2048×2560 distance field uses 48px source glyphs and a six-pixel spread. Its immutable R8 linear GPU texture occupies 5 MiB and is shared by all text surfaces on the creating graphics thread. Linear sampling preserves antialiasing across output sizes. The width of the soft edge follows from the text size, not from the derivative of the field: that one is zero in the middle of a thin stroke and would erase small letters. Texture quality and scene resolution scale do not reduce text resolution.
 
 Metrics and compressed alpha are embedded in Presentation, available before the runtime world catalog. This is a deliberately narrow UI resource contract: it introduces no new general asset payload version or runtime font importer. The PNG remains an offline inspection asset. It is not exported as an unused generic RGBA catalog texture: doing so would add 32 MiB and violate the existing production catalog budget. The mesh/texture/material catalog has no combined font-metrics type, so the embedded contract is validated directly by CI/publishing. Runtime UI ownership remains in Presentation/Graphics; UI owns focus, input and view models. Headless simulation remains independent.
 
@@ -19,16 +19,33 @@ Metrics and compressed alpha are embedded in Presentation, available before the 
 | Command title | 32 | Bold |
 | Menu item | 22 | Regular |
 | Section heading | 16 | Bold |
-| Telemetry | 12 | Regular |
-| Numeric | 12 | Bold |
+| Telemetry | 14 | Regular |
+| Numeric | 14 | Bold |
 | Warning | 14 | Bold |
-| Tooltip | 12 | Regular |
+| Tooltip | 14 | Regular |
+| Unit | 14 | Regular |
+| Identifier, coordinates | 14 | Mono |
 
-Use `UiTypography.Style` for shared role defaults and the existing semantic palette for colors. Text size is in physical output pixels after the caller's scale. Metrics include advances, bearings, ascent, line height and kerning. Digits use the tabular figures of the font, so changing quantities keep their width. The line box (44.55 ascent and 55.88 line height at 48px) is a fixed layout contract and does not depend on the typeface. Uppercase captions may pass a small `tracking` value to `UiTextBatch.Add`. `UiFontMetrics.Measure`, `Fit` and `Wrap` are the common contracts. Fit uses a measured ellipsis and Unicode scalar boundaries. Wrapping is bounded to 256 lines; a scalar wider than its available line has no drawable content. Draw alignment and optional baseline positioning use the same advances.
+Use `UiTypography.Style` for shared role defaults and the existing semantic palette for colors. Text size is in physical output pixels after the caller's scale. Metrics include advances, bearings, ascent, line height and kerning. All digits of all three faces have the same width, so changing quantities do not move, not even between regular and bold. The line box (44.55 ascent and 55.88 line height at 48px) is a fixed layout contract and does not depend on the typeface. Uppercase captions may pass a small `tracking` value to `UiTextBatch.Add`. `UiFontMetrics.Measure`, `Fit` and `Wrap` are the common contracts. Fit uses a measured ellipsis and Unicode scalar boundaries. Wrapping is bounded to 256 lines; a scalar wider than its available line has no drawable content. Draw alignment and optional baseline positioning use the same advances.
 
 ASCII, Latin-1/Extended-A, selected Greek/Cyrillic, German diacritics, punctuation, arrows, percentages, digits and a visible replacement glyph are bundled. Common decomposed Latin accents compose during scalar traversal. Unsupported characters, including emoji, display U+FFFD and increment rendering diagnostics. This is left-to-right layout with kerning and common accent composition; Arabic/Indic shaping, bidi and full global-script coverage require a later explicit shaping contract.
 
 Frontend rendering and pointer mapping consume the same published adaptive physical-pixel geometry, including actual window DPI and user scale. Density fit limits preserve menu/actions and scroll long lists; see [frontend layout](FrontendLayout.md). Gameplay retains its separate DPI-aware region layout. Detail labels and values use measured width budgets, and the renderer clips glyph quads to the viewport and supplied right edge. Full descriptions remain available through their existing detail/tooltip models. No gameplay or input authority moved into rendering.
+
+## Numbers
+
+`ReadoutFormat` writes every number the same way. It fills a caller buffer and does not allocate.
+
+| Value | English | German |
+| :--- | :--- | :--- |
+| Amount | `17,840` | `17.840` |
+| Amount in a narrow field | `17.8K` | `17,8K` |
+| Percent | `82%` | `82 %` |
+| Distance | `850 m`, `1.24 km` | `850 m`, `1,24 km` |
+| Game time | `00:42:17` | `00:42:17` |
+| Grid square | `E5` | `E5` |
+
+Game time always has leading zeros. Amounts never have them.
 
 ## Ownership, performance and failures
 

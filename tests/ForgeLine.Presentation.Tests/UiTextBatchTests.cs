@@ -137,7 +137,7 @@ public sealed class UiTextBatchTests
         Assert.Equal(0, batch.Diagnostics.MissingGlyphs);
         var vertices = MemoryMarshal.Cast<byte, Vertex>(device.Buffers[^1].Bytes);
         var font = UiFontMetrics.Default;
-        var first = font.Glyph(text[0], false, out _);
+        var first = font.Glyph(text[0], 0, out _);
         float factor = size / font.Description.PixelSize;
         float actualOriginX = (vertices[0].Position.X + 1) * 800 - first.Left * factor;
         float actualOriginY = (1 - vertices[0].Position.Y) * 450 -
