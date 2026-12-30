@@ -45,6 +45,7 @@ public sealed partial class RtsInformationOverlayRenderer
                 EmitQuad(x, y + line, line, size - 2 * line, frame, width, height);
                 EmitQuad(x + size - line, y + line, line, size - 2 * line, frame, width, height);
             }
+            if (marker.Air) EmitAirMark(new(marker.Screen.X, y - 2 * line), size, line, frame, width, height);
             EmitIcon(marker.Icon, x + (size - icon) * .5f, y + scale, icon, width, height, strength);
         }
         // Dots come last, so that no larger sign hides them.
