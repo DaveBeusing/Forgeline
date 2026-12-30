@@ -19,7 +19,8 @@ them. From far away, relief that is smaller than a pixel made highlights sparkle
   texture coordinates and moves with turrets, wheels and soldiers. Glass, leaves, cards and ground marks stay as they are.
 - Dust and damage come from what the picture already knows: height above the foot of the object, direction of the surface,
   corners, the climate of the map and the damage state. Nothing is stored, so replays and saves do not change. The number that
-  names the team also carries the damage and how far the origin of a piece lies above that foot.
+  names the team also carries the damage and which share of the height of the object lies below the origin of a piece.
+  Both are the same for all objects with one look, so the graphics card can put them together too.
 - Everything fades out between 60 and 130 m. Beyond that the shader takes the old path.
 - The setting "Surface detail" that already controls the ground also controls this. It is off in Low.
 - From High on, the pass that smooths the ambient occlusion follows the sunlight back for 0.4 to 1.6 m through the depth of the

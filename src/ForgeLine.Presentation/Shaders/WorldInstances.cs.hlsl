@@ -45,7 +45,13 @@ void CSMain(uint3 id : SV_DispatchThreadID)
     placement.Y = float3(a.w, b.xy);
     placement.Z = float3(b.zw, c.x);
     placement.Origin = c.yzw;
-    if (rest.z != NoObject) placement = Combine(placement, PlaceObject(rest.z));
+    float height = 0;
+    if (rest.z != NoObject)
+    {
+        Placement whole = PlaceObject(rest.z);
+        height = length(whole.Y);
+        placement = Combine(placement, whole);
+    }
 
     Rows.Store4(row, asuint(float4(placement.X, 0)));
     Rows.Store4(row + 16, asuint(float4(placement.Y, 0)));
@@ -53,7 +59,7 @@ void CSMain(uint3 id : SV_DispatchThreadID)
     Rows.Store4(row + 48, asuint(float4(placement.Origin, 1)));
     Rows.Store4(row + 64, color);
     Rows.Store4(row + 80, uint4(rest.x, 0, 0, 0));
-    Rows.Store4(row + 96, uint4(rest.w, 0, 0, rest.y));
+    Rows.Store4(row + 96, LightOf(uint(asfloat(rest.w)), height, rest.y));
 #if KEEPS_PLACES
     uint place = entry * PlaceBytes;
     Places.Store4(place, asuint(float4(placement.X, placement.Y.x)));

@@ -371,7 +371,7 @@ public sealed partial class SimpleInstanceRenderer
                 Root = rootIndex, FreePlace = free, Views = (byte)views, Foreground = unit || effect,
                 Decal = textured && (decal || instance.WorldFeature.Kind == WorldPresentationKind.Decal),
                 Material = textured ? look.Material : -1, Color = color, Motion = motion, Diameter = diameter,
-                Team = owner._highlights.TeamOf(instance) + TeamSteps * MathF.Round(WearOf(instance) * WearSteps), Ground = GroundOf(instance),
+                Team = owner._highlights.TeamOf(instance) + TeamSteps * MathF.Round(WearOf(instance) * WearSteps), Height = HeightOf(instance),
                 Light = unit && !instance.UnitFeature.IsWreck ? owner._lighting.UnitLight :
                     infrastructure && !instance.InfrastructureFeature.CastsShadow ? GroundLit : 0,
                 SkinDetail = skinDetail
@@ -571,8 +571,8 @@ public sealed partial class SimpleInstanceRenderer
             if (source.Moves)
                 Moving.Add(new(mesh >= 0 ? owner._passMeshEntries[mesh].Id : default, geometryPart, _partSway.HasValue, _partSway ?? default));
             int material = source.Material >= 0 ? owner.MaterialOf(source.Material).TableIndex : 0;
-            float team = source.Team + PackedFoot(transform.M42 - source.Ground);
-            Data.Add(CreateInstanceRenderData(transform, source.Color, material, source.Light, team));
+            float foot = source.Height > 0 ? PackedFoot(place.M42 + .5f) : 0, team = source.Team + foot;
+            Data.Add(CreateInstanceRenderData(transform, source.Color, material, source.Light, team, foot > 0 ? source.Height : 0));
             Records.Add(PartRecord.Create(place, source.Color, material, source.Light, team, onObject: !source.FreePlace));
             if (skinned || source.Foreground) Special.Add(position);
             if (skinned) return;

@@ -29,7 +29,7 @@ struct VertexInput
     float4 WorldRow3 : INSTANCEWORLD3;
     float4 Color : INSTANCECOLOR0;
     uint4 Material : INSTANCEMATERIAL0;  // x: number in the material table
-    float4 Light : INSTANCEMATERIAL1;    // x: team (0 nobody, 1 own side, 2 enemy) + 4 * damage + 512 * height above the foot, w: unit light
+    float4 Light : INSTANCEMATERIAL1;    // x: team (0 nobody, 1 own side, 2 enemy) + 4 * damage + 512 * share of the height above the foot, z: height of the object, w: unit light
 #ifdef POSED
     uint2 Influence : SKININFLUENCE;
     uint2 Pose : INSTANCEPOSE;           // first joint now and in the last picture
@@ -137,7 +137,7 @@ VertexOutput VSMain(VertexInput input)
     output.TeamColor =
         TeamColorOf(uint(input.Light.x) & 3);
 #ifdef FINE_SURFACES
-    output.Local.w = worldPosition.y - input.WorldRow3.y + (uint(input.Light.x) >> 9) * .02;
+    output.Local.w = worldPosition.y - input.WorldRow3.y + (uint(input.Light.x) >> 9) / 2048.0 * input.Light.z;
     output.Dust = float4((uint3(Dust, Dust >> 8, Dust >> 16) & 255) / 255.0, (uint(input.Light.x) >> 2 & 127) / 127.0);
 #endif
     return output;
