@@ -513,8 +513,9 @@ internal sealed class ClientApplication
         _startup.Begin(StartupPhase.GameplayRenderer, sessionId);
         // Saves and replays bring their own time of day in the scenario settings.
         MatchDaylight daylight = scenario.RuntimeSettings.Scenario.Daylight;
-        SceneLightingSettings lighting = MatchDaylightPresets.Lighting(daylight, _settings.CreateSceneLightingSettings());
-        SceneAtmosphereSettings atmosphere = MatchDaylightPresets.Atmosphere(daylight, _settings.SceneAtmosphere);
+        BiomeLook biome = loadedSession.TerrainProfile?.Biome ?? BiomeLook.Temperate;
+        SceneLightingSettings lighting = biome.Light(MatchDaylightPresets.Lighting(daylight, _settings.CreateSceneLightingSettings()));
+        SceneAtmosphereSettings atmosphere = biome.Air(MatchDaylightPresets.Atmosphere(daylight, _settings.SceneAtmosphere));
         using var renderHost =
             new ClientRenderHost(
                 graphicsTarget,
@@ -1932,7 +1933,11 @@ internal sealed class ClientApplication
                 (inputState.IsKeyDown(PlatformKey.LeftShift) || inputState.IsKeyDown(PlatformKey.RightShift)) &&
                 RtsTacticalTargetingController.TryResolveTerrainTarget(camera, terrainWorld, inputState.PointerPosition,
                     window.ClientSize.Width, window.ClientSize.Height, out sightPointer);
-            if (sightHeld) sightPreview.SetSmoke(currentSnapshot);
+            if (sightHeld)
+            {
+                sightPreview.SetSmoke(currentSnapshot);
+                sightPreview.SetObstacles(currentSnapshot);
+            }
             bool sightChanged = sightPreview.Update(sightHeld, selectedSight, sightAtPointer ? sightPointer : null);
 
             Vector3? moveTarget = null;

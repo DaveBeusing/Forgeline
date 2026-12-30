@@ -4,6 +4,7 @@ using ForgeLine.Core;
 using ForgeLine.Ecs;
 using ForgeLine.Intelligence;
 using ForgeLine.Simulation;
+using ForgeLine.World;
 
 namespace ForgeLine.Game;
 
@@ -395,6 +396,9 @@ public sealed class TacticalCombatSystem : ISimulationSystem
 
     public bool DebugCaptureEnabled { get; set; }
 
+    /// <summary>Set on maps where houses hide targets: units then drive to where they saw their target last.</summary>
+    public SolidObstacleSet? Obstacles { get; init; }
+
     public TacticalCombatMetrics Metrics { get; private set; }
     internal int CachedGroupCount => _membersByGroup.Count;
 
@@ -614,6 +618,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 out WorldTransform targetTransform,
                 out _))
         {
+            if (TryFollowHiddenTarget(context, entity, order, transform)) return;
             ClearWeaponTarget(
                 context,
                 entity);
@@ -802,6 +807,22 @@ public sealed class TacticalCombatSystem : ISimulationSystem
             targetTransform.Position,
             hasTargetPosition: true,
             movementPaused: true);
+    }
+
+    // A house in between hides the target. The unit drives to its last known place until it sees it again.
+    private bool TryFollowHiddenTarget(SimulationContext context, EntityId entity, in CombatOrderState order, in WorldTransform transform)
+    {
+        const float arrivedMeters = 8;
+        if (Obstacles is not { IsEmpty: false } || !context.Entities.IsAlive(order.ExplicitTarget) || !CanNavigate(context, entity) ||
+            !TryGetFaction(context.Entities, entity, out FactionId faction) ||
+            !_intelligence.TryGetLastIdentifiedPosition(faction, order.ExplicitTarget, out Vector3 position) ||
+            HorizontalDistanceSquared(transform.Position, position) <= arrivedMeters * arrivedMeters ||
+            HorizontalDistanceSquared(order.AnchorPosition, position) > order.PursuitLeashMeters * order.PursuitLeashMeters) return false;
+        ClearWeaponTarget(context, entity);
+        SetMovementAllowed(context, entity, allowed: true);
+        IssueChaseMovement(context, entity, order, position);
+        SetTacticalState(context, entity, CombatOrderStatus.Pursuing, EntityId.Invalid, position, hasTargetPosition: true, movementPaused: false);
+        return true;
     }
 
     private void ProcessSuppressArea(
@@ -1503,7 +1524,8 @@ public sealed class TacticalCombatSystem : ISimulationSystem
         EntityId entity) =>
         context.Entities.HasComponent<GroundMovement>(entity) &&
         context.Entities.HasComponent<GroundMovementState>(entity) &&
-        context.Entities.HasComponent<NavigationAgent>(entity);
+        context.Entities.HasComponent<NavigationAgent>(entity) ||
+        context.Entities.HasComponent<AirMovementState>(entity);
 
     private static void EnsureMovementTowardDestination(
         SimulationContext context,
