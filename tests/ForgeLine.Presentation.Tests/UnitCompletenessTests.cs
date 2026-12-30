@@ -21,7 +21,7 @@ public sealed class UnitCompletenessTests
         UnitDefinition unit = DirectorateContent.CreateUnitCatalog()[new(id)];
         Assert.True(UnitPresentationCatalog.TryGet(unit.Id, out UnitPresentationDefinition? look), $"{unit.DisplayName} is missing in UnitPresentations.cs.");
         Assert.True(Enum.IsDefined(look.Icon) && look.Icon != RtsUiIcon.None);
-        Assert.True(look.SelectionType is >= SelectionType.Infantry and < SelectionType.Other);
+        Assert.Equal(UnitGroups.Of(unit), look.Group);
         Assert.InRange(look.ShortName.Length, 2, 6);
         Assert.NotEqual("UNIT", look.ShortName);
 

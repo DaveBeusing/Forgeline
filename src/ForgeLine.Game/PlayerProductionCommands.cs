@@ -255,7 +255,8 @@ public enum PlayerUnitProductionOperation : byte
     Queue = 1,
     Cancel = 2,
     SetRallyPoint = 3,
-    SetPriority = 4
+    SetPriority = 4,
+    SetRepeat = 5
 }
 
 public sealed class PlayerUnitProductionActionCommand : ISimulationCommand
@@ -268,13 +269,16 @@ public sealed class PlayerUnitProductionActionCommand : ISimulationCommand
         EntityId requestEntity,
         ProductionPriority priority,
         Vector3 rallyPoint,
-        SimulationTick submittedAtTick)
+        SimulationTick submittedAtTick,
+        int count = 1)
     {
         if (!issuer.IsSpecified)
         {
             throw new ArgumentOutOfRangeException(nameof(issuer));
         }
 
+        ArgumentOutOfRangeException.ThrowIfLessThan(count, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(count, RepeatOrder.MaximumBatch);
         if (!Enum.IsDefined(operation))
         {
             throw new ArgumentOutOfRangeException(nameof(operation));
@@ -288,7 +292,11 @@ public sealed class PlayerUnitProductionActionCommand : ISimulationCommand
         Priority = priority;
         RallyPoint = rallyPoint;
         SubmittedAtTick = submittedAtTick;
+        Count = count;
     }
+
+    /// <summary>How many units of the same kind one order adds to the queue.</summary>
+    public int Count { get; }
 
     public PlayerUnitProductionOperation Operation { get; }
 
@@ -317,7 +325,8 @@ public sealed class PlayerUnitProductionActionCommand : ISimulationCommand
         EntityId facility,
         UnitId unitId,
         SimulationTick submittedAtTick,
-        ProductionPriority priority = ProductionPriority.Normal) =>
+        ProductionPriority priority = ProductionPriority.Normal,
+        int count = 1) =>
         new(
             PlayerUnitProductionOperation.Queue,
             issuer,
@@ -326,7 +335,12 @@ public sealed class PlayerUnitProductionActionCommand : ISimulationCommand
             EntityId.Invalid,
             priority,
             Vector3.Zero,
-            submittedAtTick);
+            submittedAtTick,
+            count);
+
+    /// <summary>The factory keeps building this unit while its queue is empty. Without a unit the repeat order ends.</summary>
+    public static PlayerUnitProductionActionCommand SetRepeat(PlayerId issuer, EntityId facility, UnitId unitId, SimulationTick submittedAtTick) =>
+        new(PlayerUnitProductionOperation.SetRepeat, issuer, facility, unitId, EntityId.Invalid, ProductionPriority.Normal, Vector3.Zero, submittedAtTick);
 
     public static PlayerUnitProductionActionCommand Cancel(
         PlayerId issuer,
@@ -394,8 +408,14 @@ public sealed class PlayerUnitProductionActionCommand : ISimulationCommand
                 command.Execute(context);
                 Accepted = command.Accepted;
                 CreatedRequestEntity = command.RequestEntity;
+                for (int more = 1; more < Count && Accepted; more++)
+                    new QueueUnitProductionCommand(Issuer, Facility, UnitId, SubmittedAtTick, Priority).Execute(context);
                 break;
             }
+
+            case PlayerUnitProductionOperation.SetRepeat:
+                Accepted = RepeatOrder.Set(context.Entities, Issuer, Facility, UnitId);
+                break;
 
             case PlayerUnitProductionOperation.Cancel:
             {

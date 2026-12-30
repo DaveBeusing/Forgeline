@@ -8,7 +8,8 @@ using ForgeLine.Simulation;
 
 namespace ForgeLine.Presentation;
 
-public enum GlobalProductionFilter : byte { All, Selected, Infantry, Vehicles, Logistics, Blocked }
+/// <summary>The groups stand in the order of <see cref="UnitGroup"/>.</summary>
+public enum GlobalProductionFilter : byte { All, Selected, Infantry, LightVehicles, Tanks, Transport, AirDefence, Drones, Helicopters, Aircraft, Blocked }
 public readonly record struct GlobalProductionMaterial(ResourceId Resource, string Name, double Required);
 public readonly record struct GlobalProductionStockAmount(ResourceId Resource, string Name, double Quantity, double Reserved)
 {
@@ -22,7 +23,13 @@ public sealed record GlobalProductionOrder(EntityId Request, UnitId Unit, string
 public sealed record GlobalProductionFactory(EntityId Entity, string Name, UnitProductionCapability Capabilities,
     UnitProductionStatus Status, UnitProductionBlockReason BlockReason, EntityId ActiveRequest,
     double Progress, int QueueCount, int StockIndex, Vector3? RallyPoint,
-    IReadOnlyList<GlobalProductionOrder> Orders);
+    IReadOnlyList<GlobalProductionOrder> Orders)
+{
+    /// <summary>One bit for every group of units that the factory builds.</summary>
+    public int Groups { get; init; }
+
+    public UnitId RepeatedUnit { get; init; }
+}
 
 /// <summary>Bounded copied facts from one completed tick. Reservations are inventory stock, not free resources.</summary>
 public sealed class GlobalProductionSnapshot
@@ -65,12 +72,18 @@ public sealed class GlobalProductionSnapshot
         IReadOnlyCollection<EntityId>? selection) => filter switch
     {
         GlobalProductionFilter.Selected => selection?.Contains(factory.Entity) == true,
-        GlobalProductionFilter.Infantry => (factory.Capabilities & UnitProductionCapability.Infantry) != 0,
-        GlobalProductionFilter.Vehicles => (factory.Capabilities & (UnitProductionCapability.Vehicle | UnitProductionCapability.Air)) != 0,
-        GlobalProductionFilter.Logistics => (factory.Capabilities & UnitProductionCapability.Logistics) != 0,
+        >= GlobalProductionFilter.Infantry and <= GlobalProductionFilter.Aircraft => (factory.Groups & 1 << filter - GlobalProductionFilter.Infantry) != 0,
         GlobalProductionFilter.Blocked => factory.BlockReason != UnitProductionBlockReason.None,
         _ => true
     };
+
+    /// <summary>The next filter. Groups that no factory builds are left out.</summary>
+    public GlobalProductionFilter Next(GlobalProductionFilter filter)
+    {
+        do filter = filter == GlobalProductionFilter.Blocked ? GlobalProductionFilter.All : filter + 1;
+        while (filter is >= GlobalProductionFilter.Infantry and <= GlobalProductionFilter.Aircraft && !Factories.Any(factory => Matches(factory, filter, null)));
+        return filter;
+    }
 
     public GlobalProductionFactory? Find(EntityId entity)
     {
@@ -191,7 +204,12 @@ internal static class GlobalProductionCapture
                 ? Math.Clamp(value.ProgressTicks / (double)active.ProductionTicks, 0, 1) : 0;
             rows.Add(new(factory.Entity, factoryName, value.Capabilities, value.Status, value.BlockReason,
                 value.ActiveRequest, progress, factory.QueueCount, stockIndex,
-                entities.TryGetComponent(factory.Entity, out UnitProductionRallyPoint rally) ? rally.WorldPosition : null, orders));
+                entities.TryGetComponent(factory.Entity, out UnitProductionRallyPoint rally) ? rally.WorldPosition : null, orders)
+            {
+                Groups = scenario.Services.UnitDefinitions.Definitions.Where(unit => value.Supports(unit.RequiredProductionCapability))
+                    .Aggregate(0, static (groups, unit) => groups | 1 << (int)UnitGroups.Of(unit)),
+                RepeatedUnit = RepeatOrder.Of(entities, factory.Entity)
+            });
         }
         return new(scenario.Simulation.SessionId, context.Tick, extraction.Player, rows, stocks, count, orderCount);
 
