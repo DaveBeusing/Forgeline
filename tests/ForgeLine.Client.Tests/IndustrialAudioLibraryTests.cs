@@ -1,3 +1,5 @@
+using ForgeLine.Presentation;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 using ForgeLine.Audio;
@@ -52,7 +54,29 @@ public sealed class IndustrialAudioLibraryTests
             if (loop) loops++;
             total += entry.GetProperty("pcm_bytes").GetInt32(); count++;
         }
-        Assert.Equal(64, count); Assert.Equal(19, loops); Assert.Equal(4, ui); Assert.Equal(22388160, total);
+        Assert.Equal(66, count); Assert.Equal(19, loops); Assert.Equal(5, ui); Assert.Equal(22440000, total);
+    }
+
+    [Theory]
+    [InlineData("unit_ready", WorldAudioAlertLevel.Notice, true)] [InlineData("power_restored", WorldAudioAlertLevel.Notice, false)]
+    [InlineData("supply_low", WorldAudioAlertLevel.Warning, true)] [InlineData("power_low", WorldAudioAlertLevel.Warning, false)] [InlineData("warning", WorldAudioAlertLevel.Warning, true)]
+    [InlineData("supply_critical", WorldAudioAlertLevel.Critical, true)] [InlineData("base_under_attack", WorldAudioAlertLevel.Critical, false)]
+    public void WarningLevelsDifferInRhythmAndLoudness(string name, WorldAudioAlertLevel level, bool radio)
+    {
+        var definition = WorldAudioCatalog.All.ToArray().Single(d => d.AssetId == "audio.alerts." + name);
+        Assert.Equal(level, WorldAudioCatalog.Level(definition.Cue));
+        Assert.Equal(2 + (int)level, WorldAudioPlayback.Priority(definition.Cue));
+        var clip = WorldPcmClip.Read(new MemoryStream(File.ReadAllBytes(Path.Combine(WorldAudioMixerTests.RepositoryRoot(), "assets/source/audio/alerts", name + ".wav"))), null, null);
+        // Loudness in steps of 5 ms. A tone is a run above a third of the peak; the radio noise stays below it.
+        var samples = MemoryMarshal.Cast<byte, short>(clip.Samples); int step = 240 * clip.Channels;
+        var loud = new List<float>();
+        for (int i = 0; i + step <= samples.Length; i += step) { float peak = 0; foreach (short x in samples.Slice(i, step)) peak = MathF.Max(peak, MathF.Abs(x / 32768f)); loud.Add(peak); }
+        float top = loud.Max(); int tones = 0;
+        for (int i = 1; i < loud.Count; i++) if (loud[i] > top / 3 && loud[i - 1] <= top / 3) tones++;
+        Assert.Equal(level switch { WorldAudioAlertLevel.Notice => 1, WorldAudioAlertLevel.Warning => 2, _ => 8 }, tones);
+        Assert.InRange(20 * MathF.Log10(top), level switch { WorldAudioAlertLevel.Notice => -18.1f, WorldAudioAlertLevel.Warning => -15.1f, _ => -11.1f },
+            level switch { WorldAudioAlertLevel.Notice => -17.9f, WorldAudioAlertLevel.Warning => -14.9f, _ => -10.9f });
+        Assert.Equal(radio, loud.Take(10).Max() > top / 20);
     }
 
     [Theory]

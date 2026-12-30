@@ -34,6 +34,33 @@ public sealed class UiInteractionFeedbackTests
     }
 
     [Fact]
+    public void ANewTargetTicksOnceAndASweepOverManyTargetsStaysQuiet()
+    {
+        var feedback = new UiInteractionFeedback(); var panel = default(PlayerActionPanelView); var snapshot = Snapshot(1);
+        UiAudioCue Aim(uint target, int milliseconds, bool active = true)
+        {
+            feedback.Gameplay(panel, snapshot, TimeSpan.FromMilliseconds(milliseconds), active, default, RenderQuality.High, target == 0 ? default : new(target, 1));
+            return feedback.Cue;
+        }
+        Aim(0, 0);
+        Assert.Equal(UiAudioCue.TargetAcquired, Aim(4, 16));
+        Assert.Equal(UiAudioCue.None, Aim(4, 32));
+        for (uint i = 5; i < 25; i++) Assert.Equal(UiAudioCue.None, Aim(i, 16 + (int)i * 10));
+        Assert.Equal(UiAudioCue.None, Aim(0, 600));
+        Assert.Equal(UiAudioCue.TargetAcquired, Aim(4, 616));
+        Assert.Equal(UiAudioCue.None, Aim(0, 1200, active: false));
+        Assert.Equal(UiAudioCue.None, Aim(7, 1216, active: false));
+        // A result is more important than the tick, and it takes its place.
+        snapshot = Snapshot(2, PlayerCommandFeedbackState.Accepted);
+        Aim(0, 1800);
+        snapshot = Snapshot(3, PlayerCommandFeedbackState.Rejected);
+        Assert.Equal(UiAudioCue.Rejected, Aim(9, 2400));
+        var mailbox = new UiAudioMailbox();
+        mailbox.Offer(new(UiAudioCue.Rejected, TimeSpan.Zero)); mailbox.Offer(new(UiAudioCue.TargetAcquired, TimeSpan.Zero));
+        Assert.Equal(UiAudioCue.Rejected, mailbox.Take(TimeSpan.Zero).Cue);
+    }
+
+    [Fact]
     public void SessionFocusAndStaleSnapshotCannotReplayAnOldResult()
     {
         var feedback = new UiInteractionFeedback(); var panel = default(PlayerActionPanelView);
@@ -123,7 +150,7 @@ public sealed class UiInteractionFeedbackTests
             File.WriteAllText(path, json.ToJsonString());
             var saved = store.Load().Settings;
             Assert.Equal(1920, saved.WindowWidth); Assert.Equal(1.4f, saved.CameraPanSpeedMultiplier);
-            Assert.False(saved.ReducedUiMotion); Assert.False(saved.UiSoundEnabled); Assert.Equal(.35f, saved.UiSoundVolume);
+            Assert.False(saved.ReducedUiMotion); Assert.True(saved.UiSoundEnabled); Assert.Equal(.35f, saved.UiSoundVolume);
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
@@ -186,7 +213,7 @@ public sealed class UiInteractionFeedbackTests
             var saved = store.Load().Settings;
             Assert.True(saved.ReducedUiMotion); Assert.True(saved.UiSoundEnabled); Assert.Equal(.25f, saved.UiSoundVolume);
             Assert.Equal(1.4f, saved.CameraPanSpeedMultiplier);
-            Assert.False(new ClientUserSettings().UiSoundEnabled);
+            Assert.True(new ClientUserSettings().UiSoundEnabled);
             Assert.Throws<InvalidDataException>(() => (saved with { UiSoundVolume = float.NaN }).Validate());
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }

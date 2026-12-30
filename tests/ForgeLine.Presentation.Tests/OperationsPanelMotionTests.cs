@@ -13,7 +13,7 @@ public sealed class OperationsPanelMotionTests
     [InlineData(30)]
     [InlineData(60)]
     [InlineData(144)]
-    public void OpenAndCloseEaseWithin180MillisecondsAtDifferentPresentationRates(int rate)
+    public void OpenAndCloseEaseWithin150MillisecondsAtDifferentPresentationRates(int rate)
     {
         var layout = GameplayHudLayout.Create(1920, 1080, 96);
         var motion = new OperationsPanelMotion();
@@ -22,7 +22,7 @@ public sealed class OperationsPanelMotionTests
         TimeSpan opened = start + TimeSpan.FromMilliseconds(16);
         Assert.Equal(0, motion.Update(true, Session, layout, opened, true));
         float previous = 0;
-        for (int n = 1; n * 1000d / rate < 180; n++)
+        for (int n = 1; n * 1000d / rate < 150; n++)
         {
             float alpha = motion.Update(true, Session, layout, opened + TimeSpan.FromSeconds(n / (double)rate), true);
             Assert.InRange(alpha, previous, 1);
@@ -32,7 +32,7 @@ public sealed class OperationsPanelMotionTests
 
         TimeSpan closed = opened + OperationsPanelMotion.Duration + TimeSpan.FromMilliseconds(16);
         Assert.Equal(1, motion.Update(false, Session, layout, closed, true));
-        Assert.InRange(motion.Update(false, Session, layout, closed + TimeSpan.FromMilliseconds(90), true), .49f, .51f);
+        Assert.InRange(motion.Update(false, Session, layout, closed + TimeSpan.FromMilliseconds(75), true), .49f, .51f);
         Assert.Equal(0, motion.Update(false, Session, layout, closed + OperationsPanelMotion.Duration, true));
     }
 
@@ -44,11 +44,11 @@ public sealed class OperationsPanelMotionTests
         TimeSpan t = TimeSpan.FromSeconds(1);
         motion.Update(false, Session, layout, t, true);
         motion.Update(true, Session, layout, t + TimeSpan.FromMilliseconds(16), true);
-        float half = motion.Update(true, Session, layout, t + TimeSpan.FromMilliseconds(106), true);
+        float half = motion.Update(true, Session, layout, t + TimeSpan.FromMilliseconds(91), true);
         Assert.InRange(half, .49f, .51f);
-        Assert.Equal(half, motion.Update(false, Session, layout, t + TimeSpan.FromMilliseconds(106), true));
-        Assert.InRange(motion.Update(false, Session, layout, t + TimeSpan.FromMilliseconds(196), true), .24f, .26f);
-        Assert.Equal(0, motion.Update(false, Session, layout, t + TimeSpan.FromMilliseconds(286), true));
+        Assert.Equal(half, motion.Update(false, Session, layout, t + TimeSpan.FromMilliseconds(91), true));
+        Assert.InRange(motion.Update(false, Session, layout, t + TimeSpan.FromMilliseconds(166), true), .24f, .26f);
+        Assert.Equal(0, motion.Update(false, Session, layout, t + TimeSpan.FromMilliseconds(241), true));
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class OperationsPanelMotionTests
         TimeSpan t = TimeSpan.FromSeconds(1);
         motion.Update(false, Session, layout, t, true);
         motion.Update(true, Session, layout, t + TimeSpan.FromMilliseconds(16), true);
-        Assert.InRange(motion.Update(true, Session, layout, t + TimeSpan.FromMilliseconds(106), true), .49f, .51f);
+        Assert.InRange(motion.Update(true, Session, layout, t + TimeSpan.FromMilliseconds(91), true), .49f, .51f);
 
         Assert.Equal(0, motion.Update(false, new(2), layout, t + TimeSpan.FromMilliseconds(120), true));
         Assert.Equal(1, motion.Update(true, new(2), layout with { Scale = layout.Scale + .5f },
@@ -84,7 +84,7 @@ public sealed class OperationsPanelMotionTests
         var layout = GameplayHudLayout.Create(1600, 900, 96);
         motion.Update(false, Session, layout, TimeSpan.Zero, true);
         motion.Update(true, Session, layout, TimeSpan.FromMilliseconds(16), true);
-        float alpha = motion.Update(true, Session, layout, TimeSpan.FromMilliseconds(106), true);
+        float alpha = motion.Update(true, Session, layout, TimeSpan.FromMilliseconds(91), true);
         Assert.InRange(alpha * OperationsPanelVisuals.BackgroundOpacity, .469f, .471f);
     }
 
@@ -99,7 +99,7 @@ public sealed class OperationsPanelMotionTests
         TimeSpan t = TimeSpan.FromSeconds(1);
         motion.Update(false, Session, layout, t, true);
         motion.Update(true, Session, layout, t + TimeSpan.FromMilliseconds(16), true);
-        motion.Update(true, Session, layout, t + TimeSpan.FromMilliseconds(196), true);
+        motion.Update(true, Session, layout, t + TimeSpan.FromMilliseconds(166), true);
         controller.OpenCategory(OperationsCategory.All, Session, interaction);
         Vector2 inside = new(OperationsLayout.Panel(layout).X + 20, OperationsLayout.Panel(layout).Y + 30);
         Assert.True(controller.ContainsSurface(inside, layout));

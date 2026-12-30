@@ -43,7 +43,7 @@ public sealed class FrontendMenuRevisionTests
             var saved = store.Load().Settings;
             Assert.False(saved.WorldAudio.Enabled);
             Assert.InRange(saved.WorldAudio.Master,.599f,.601f);
-            Assert.True(saved.UiSoundEnabled);
+            Assert.False(saved.UiSoundEnabled);
             Assert.InRange(saved.UiSoundVolume,.399f,.401f);
             Assert.False(input.IsMouseButtonDown(PlatformMouseButton.Left));
         }

@@ -105,7 +105,7 @@
 <data name="ReducedUiMotion" xml:space="preserve"><value>WENIGER BEWEGUNG</value></data>
 <data name="ReducedUiMotionHelp" xml:space="preserve"><value>Zeigt Wechsel in der Oberfläche sofort. Texte und Bedienung bleiben gleich.</value></data>
 <data name="UiSoundEnabled" xml:space="preserve"><value>TÖNE DER OBERFLÄCHE</value></data>
-<data name="UiSoundEnabledHelp" xml:space="preserve"><value>Töne beim Bewegen in Menüs, bei Befehlen und Ergebnissen. Der Ton im Vorspann ist davon unabhängig.</value></data>
+<data name="UiSoundEnabledHelp" xml:space="preserve"><value>Töne beim Bewegen in Menüs, beim Erfassen eines Ziels, bei Befehlen und Ergebnissen. Der Ton im Vorspann ist davon unabhängig.</value></data>
 <data name="UiSoundVolume" xml:space="preserve"><value>LAUTSTÄRKE OBERFLÄCHE</value></data>
 <data name="UiSoundVolumeHelp" xml:space="preserve"><value>Nur für die Töne der Oberfläche. Null schaltet sie stumm.</value></data>
 <data name="WorldSoundEnabled" xml:space="preserve"><value>SPIELTON</value></data>

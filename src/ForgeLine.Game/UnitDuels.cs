@@ -103,7 +103,7 @@ public static class UnitDuels
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(options.Seeds);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(options.Workers);
         UnitDefinitionCatalog catalog = composition.Content.Units;
-        UnitDefinition[] units = [.. (options.Units ?? [.. catalog.Definitions.Select(static unit => unit.Id)]).Distinct().Order().Select(id => catalog[id])];
+        UnitDefinition[] units = [.. (options.Units ?? [.. catalog.Definitions.Where(static unit => unit.RequiredProductionCapability != UnitProductionCapability.Field).Select(static unit => unit.Id)]).Distinct().Order().Select(id => catalog[id])];
         Arena arena = Arena.Find(composition);
         var pairs = (from first in units
                      from second in units

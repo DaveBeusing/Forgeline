@@ -249,31 +249,31 @@
     },
     {
       "id": "audio.alerts.supply_low",
-      "sha256": "5f8471ec62d2fabb575dcc3224d6dd63e9be056dc235984e6b700620770d5edb",
+      "sha256": "496720f4fb2df281ca888f1e5754b994719c86fb432dd6fa84b39520f8d51f65",
       "loop_start_frame": null,
       "loop_end_frame_exclusive": null
     },
     {
       "id": "audio.alerts.supply_critical",
-      "sha256": "10c46c9ecfcc0952295289663d673c8d34e587f72c6f859f87406de493f6c647",
+      "sha256": "0da4cde179a6d28038837fd877716ee0f2675eca749ec890725862bdc03df133",
       "loop_start_frame": null,
       "loop_end_frame_exclusive": null
     },
     {
       "id": "audio.alerts.power_low",
-      "sha256": "b61ac083890d761f134f9ea0b8a1e771a9ae90019c5392227f6b1004a6a94152",
+      "sha256": "458314d7d3934905c7939e34728fa156ed98ed22ff8c9d4b7c226adda0786bb8",
       "loop_start_frame": null,
       "loop_end_frame_exclusive": null
     },
     {
       "id": "audio.alerts.power_restored",
-      "sha256": "b7dbc67da0ed43153dd1240b692f29f8abd1382252c9be9631602af56943160e",
+      "sha256": "c969110ab262b3a7b42218977e5d6544e38748b3247699089d351a10fd9395cc",
       "loop_start_frame": null,
       "loop_end_frame_exclusive": null
     },
     {
       "id": "audio.alerts.base_under_attack",
-      "sha256": "0255d402de0fe874bcafb22c49a11cfd9290c06d198477806a3deef074ae4aca",
+      "sha256": "1fb76c36a138ea7ed391aa601fe88e78174e2811b3432729782ce64b9fd96618",
       "loop_start_frame": null,
       "loop_end_frame_exclusive": null
     },
@@ -285,7 +285,7 @@
     },
     {
       "id": "audio.alerts.unit_ready",
-      "sha256": "85e3b2a796954d92eb9c87219f890a7fdae8c20c686e4bbde47275f03b28e3f9",
+      "sha256": "96ca1e5d3918921c707b46d78a3590f493d3f4bcfbcb54862a1bae09defab1a8",
       "loop_start_frame": null,
       "loop_end_frame_exclusive": null
     },
@@ -360,6 +360,12 @@
       "sha256": "a778325f600f8521ef3c606ce794805afab735929309028e00882534ff9d75b6",
       "loop_start_frame": 0,
       "loop_end_frame_exclusive": 192000
+    },
+    {
+      "id": "audio.alerts.warning",
+      "sha256": "89f035c74b1a14aa8f6a56e5ea43f003518a55db3d9d34b0f34c5ab94563e6cf",
+      "loop_start_frame": null,
+      "loop_end_frame_exclusive": null
     }
   ]
 }

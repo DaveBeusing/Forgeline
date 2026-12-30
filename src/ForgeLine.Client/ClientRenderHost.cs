@@ -3,6 +3,7 @@ using ForgeLine.Audio;
 using System.Diagnostics;
 using System.Runtime.ExceptionServices;
 using ForgeLine.Assets;
+using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Graphics;
 using ForgeLine.Jobs;
@@ -155,7 +156,8 @@ internal readonly record struct ClientRenderFrame(
     TacticalDisplaySettings TacticalDisplay = default,
     StatisticsOverlayPickerView StatisticsPicker = default,
     UnitHighlightView UnitHighlights = default,
-    SightPreviewSurface? SightPreview = null);
+    SightPreviewSurface? SightPreview = null,
+    EntityId AimedTarget = default);
 
 internal sealed partial class ClientRenderHost : IDisposable
 {
@@ -916,7 +918,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     Stopwatch.GetTimestamp();
                 TimeSpan uiNow = TimeSpan.FromSeconds((double)now / Stopwatch.Frequency);
                 var animatedPanel = dockFeedback.Gameplay(current.ActionPanel, snapshot, uiNow,
-                    current.MetricsActive && current.Frontend is null && current.PreAlphaUx.Mode == PreAlphaUxMode.None, current.FeedbackSettings, qualityProfile.Active);
+                    current.MetricsActive && current.Frontend is null && current.PreAlphaUx.Mode == PreAlphaUxMode.None, current.FeedbackSettings, qualityProfile.Active, current.AimedTarget);
                 FrontendSurfaceView? animatedFrontend = current.Frontend.HasValue ? frontendFeedback.Frontend(
                     current.Frontend.Value with { FeedbackSettings = current.FeedbackSettings, BackgroundQuality = qualityProfile.Active,
                         ScreenEffect = !current.TacticalDisplay.HighContrast },
@@ -1105,7 +1107,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                         Span<HudRect> occupied = stackalloc HudRect[9];
                         RadialActionLayout.ResolveObstacles(occupied,ringLayout,current.PreAlphaUx.Onboarding,current.Operations,current.CombatGroups,
                             ActionableAlertLayout.Resolve(snapshot,ringLayout,localFeedback:current.PreAlphaUx.Placement.Visible ? "" : current.PreAlphaUx.InteractionHint,
-                                expansion: current.NotificationExpansion));
+                                expansion: current.NotificationExpansion), animatedPanel.UnitMenu);
                         animatedPanel = animatedPanel with { Ring = animatedPanel.Ring.Project(renderWorld, renderCamera,
                             renderAlpha, snapshot, ringLayout, occupied) };
                         inputRing = animatedPanel.Ring;

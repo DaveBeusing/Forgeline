@@ -10,7 +10,7 @@ internal static class OperationsPanelVisuals
 /// <summary>Presentation-only panel alpha; input ownership stays with OperationsController.</summary>
 internal sealed class OperationsPanelMotion
 {
-    internal static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(180);
+    internal static readonly TimeSpan Duration = UiMotionTimeline.Longest;
 
     private GameplayHudLayout _layout;
     private SimulationSessionId _session;

@@ -6,6 +6,8 @@ using System.Numerics;
 
 namespace ForgeLine.Presentation;
 
+/// <summary>How grave an alert is. Every level has its own rhythm: one tone, two tones, fast pulses.</summary>
+public enum WorldAudioAlertLevel : byte { Notice, Warning, Critical }
 public enum WorldAudioBus : byte { World, Alerts, Ambience }
 public enum WorldAudioCue : byte
 {
@@ -70,6 +72,7 @@ public enum WorldAudioCue : byte
     VehiclesRotorLoop,
     VehiclesRotorFarLoop,
     VehiclesRotorIdleLoop,
+    AlertsWarning,
 }
 
 public readonly record struct WorldAudioDefinition(WorldAudioCue Cue, string AssetId,
@@ -132,7 +135,7 @@ public static class WorldAudioCatalog
         new(WorldAudioCue.AlertsBaseUnderAttack, "audio.alerts.base_under_attack", WorldAudioBus.Alerts, false, true, ""),
         new(WorldAudioCue.AlertsResearchComplete, "audio.alerts.research_complete", WorldAudioBus.Alerts, false, false, "No completed-research counter or event is published."),
         new(WorldAudioCue.AlertsUnitReady, "audio.alerts.unit_ready", WorldAudioBus.Alerts, false, true, ""),
-        new(WorldAudioCue.AlertsInvalidOrder, "audio.alerts.invalid_order", WorldAudioBus.Alerts, false, true, ""),
+        new(WorldAudioCue.AlertsInvalidOrder, "audio.alerts.invalid_order", WorldAudioBus.Alerts, false, false, "A refused order is played by the interface cue."),
         new(WorldAudioCue.AmbienceWindLoop, "audio.ambience.wind_loop", WorldAudioBus.Ambience, true, true, ""),
         new(WorldAudioCue.AmbienceIndustrialLoop, "audio.ambience.industrial_loop", WorldAudioBus.Ambience, true, true, ""),
         new(WorldAudioCue.AmbienceBattlefieldLoop, "audio.ambience.battlefield_loop", WorldAudioBus.Ambience, true, true, ""),
@@ -144,8 +147,15 @@ public static class WorldAudioCatalog
         new(WorldAudioCue.VehiclesRotorLoop, "audio.vehicles.rotor_loop", WorldAudioBus.World, true, true, ""),
         new(WorldAudioCue.VehiclesRotorFarLoop, "audio.vehicles.rotor_far_loop", WorldAudioBus.World, true, true, "") { Reach = 2.5f },
         new(WorldAudioCue.VehiclesRotorIdleLoop, "audio.vehicles.rotor_idle_loop", WorldAudioBus.World, true, true, ""),
+        new(WorldAudioCue.AlertsWarning, "audio.alerts.warning", WorldAudioBus.Alerts, false, true, ""),
     ];
     public static ReadOnlySpan<WorldAudioDefinition> All => Definitions;
+    public static WorldAudioAlertLevel Level(WorldAudioCue cue) => cue switch
+    {
+        WorldAudioCue.AlertsSupplyCritical or WorldAudioCue.AlertsBaseUnderAttack or WorldAudioCue.EventsVictory or WorldAudioCue.EventsDefeat => WorldAudioAlertLevel.Critical,
+        WorldAudioCue.AlertsSupplyLow or WorldAudioCue.AlertsPowerLow or WorldAudioCue.AlertsWarning => WorldAudioAlertLevel.Warning,
+        _ => WorldAudioAlertLevel.Notice
+    };
     public static WorldAudioDefinition Get(WorldAudioCue cue) => cue > WorldAudioCue.None && (int)cue <= Definitions.Length
         ? Definitions[(int)cue - 1] : throw new ArgumentOutOfRangeException(nameof(cue));
 }

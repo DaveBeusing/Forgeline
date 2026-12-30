@@ -17,6 +17,7 @@
   <data name="SymbolReconnaissance" xml:space="preserve"><value>AUFKLÄRUNG</value></data>
   <data name="SymbolArmor" xml:space="preserve"><value>PANZER</value></data>
   <data name="SymbolLightArmor" xml:space="preserve"><value>LEICHTER PANZER</value></data>
+  <data name="SymbolHeavyArmor" xml:space="preserve"><value>STURMPANZER</value></data>
   <data name="SymbolInfantryCarrier" xml:space="preserve"><value>SCHÜTZENPANZER</value></data>
   <data name="SymbolArtillery" xml:space="preserve"><value>ARTILLERIE</value></data>
   <data name="SymbolAirDefence" xml:space="preserve"><value>FLUGABWEHR</value></data>

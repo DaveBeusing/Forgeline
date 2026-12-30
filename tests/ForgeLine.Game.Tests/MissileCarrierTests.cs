@@ -42,13 +42,13 @@ public sealed class MissileCarrierTests
     }
 
     // A recon team sees a tank drive by. The carriers stand 330 m beside its way.
-    private static (double Tank, double Carriers) Ambush(UnitDuels.Arena arena, int seed)
+    internal static (double Tank, double Carriers) Ambush(UnitDuels.Arena arena, int seed, UnitId? kind = null, float scouts = 130)
     {
         using var field = new Field(arena, seed);
-        EntityId tank = field.Unit(UnitIds.MainBattleTank, new(0, -90), Red, new(0, 1));
+        EntityId tank = field.Unit(kind ?? UnitIds.MainBattleTank, new(0, -90), Red, new(0, 1));
         EntityId[] carriers = [field.Unit(Carrier.Id, new(330, -12), Blue, new(-1, 0)), field.Unit(Carrier.Id, new(330, 12), Blue, new(-1, 0))];
-        EntityId scouts = field.Unit(UnitIds.ReconTeam, new(130, 0), Blue, new(-1, 0));
-        field.Entities.SetComponent(scouts, new FirePolicyState(FirePolicy.HoldFire));
+        EntityId team = field.Unit(UnitIds.ReconTeam, new(scouts, 0), Blue, new(-1, 0));
+        field.Entities.SetComponent(team, new FirePolicyState(FirePolicy.HoldFire));
         field.Submit(new MoveEntitiesCommand(Red, [tank], field.Ground(new(0, 150)), field.Now));
         field.Run(1800, () => field.Left(tank) == 0 || carriers.All(unit => field.Left(unit) == 0));
         return (field.Left(tank), carriers.Sum(field.Left) / 2);

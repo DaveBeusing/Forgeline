@@ -1724,7 +1724,7 @@ public sealed class PlayerActionPanelTests
             activeRequest,
             [TechnologyCapabilityIds.FieldEngineering]);
 
-    private static PresentationSnapshot CreateSnapshot(
+    internal static PresentationSnapshot CreateSnapshot(
         IReadOnlyList<PlayerConstructionActionReadModel>? construction = null,
         PlayerProductionFacilityActionReadModel? production = null,
         PlayerUnitProductionFacilityActionReadModel? unitProduction = null,
@@ -1825,7 +1825,7 @@ public sealed class PlayerActionPanelTests
             900);
     }
 
-    private static void Press(
+    internal static void Press(
         InputState input,
         PlatformKey key) =>
         input.Apply(
@@ -1833,7 +1833,7 @@ public sealed class PlayerActionPanelTests
                 PlatformInputEventKind.KeyDown,
                 key));
 
-    private static void Release(
+    internal static void Release(
         InputState input,
         PlatformKey key) =>
         input.Apply(
