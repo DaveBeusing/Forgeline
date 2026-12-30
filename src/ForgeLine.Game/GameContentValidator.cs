@@ -46,7 +46,8 @@ public static class GameContentValidator
         BuildingIds.BarbedWire,
         BuildingIds.TankTraps,
         BuildingIds.Minefield,
-        BuildingIds.Bunker
+        BuildingIds.Bunker,
+        BuildingIds.AirDefencePosition
     ];
 
     public static void ValidateDirectorate(

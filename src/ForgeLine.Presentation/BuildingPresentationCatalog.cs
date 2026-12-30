@@ -240,6 +240,7 @@ public static class BuildingPresentationCatalog
         !feature.IsCamouflaged || feature.IsConstruction || feature.IsDestroyed ? null
         : feature.Building == BuildingIds.Trench ? "building.directorate.trench_nets"
         : feature.Building == BuildingIds.WeaponPosition ? "building.directorate.weapon_position_nets"
+        : feature.Building == BuildingIds.AirDefencePosition ? "building.directorate.air_defence_position_nets"
         : feature.Building == BuildingIds.Bunker ? "building.directorate.bunker_nets" : null;
 
     private sealed record ProductionStateAssets(string Foundation, string StructuralFrame,
@@ -251,7 +252,7 @@ public static class BuildingPresentationCatalog
             BuildingIds.VehicleFactory, BuildingIds.PowerPlant, BuildingIds.Barracks, BuildingIds.Radar,
             BuildingIds.StorageDepot, BuildingIds.SupplyDepot, BuildingIds.LogisticsHub,
             BuildingIds.Trench, BuildingIds.BarrierWall, BuildingIds.WeaponPosition, BuildingIds.AidStation,
-            BuildingIds.BarbedWire, BuildingIds.TankTraps, BuildingIds.Minefield, BuildingIds.Bunker }
+            BuildingIds.BarbedWire, BuildingIds.TankTraps, BuildingIds.Minefield, BuildingIds.Bunker, BuildingIds.AirDefencePosition }
         .ToDictionary(building => building, building =>
         {
             string prefix = Get(building).MeshAssetId;
@@ -463,6 +464,7 @@ public static class BuildingPresentationCatalog
         Add(BuildingIds.TankTraps, "tank_traps", "supply", new Vector4(0.36f, 0.33f, 0.29f, 1.0f));
         Add(BuildingIds.Minefield, "minefield", "supply", new Vector4(0.34f, 0.33f, 0.24f, 1.0f));
         Add(BuildingIds.Bunker, "bunker", "supply", new Vector4(0.38f, 0.38f, 0.34f, 1.0f));
+        Add(BuildingIds.AirDefencePosition, "air_defence_position", "supply", new Vector4(0.34f, 0.35f, 0.29f, 1.0f));
 
         return result;
 

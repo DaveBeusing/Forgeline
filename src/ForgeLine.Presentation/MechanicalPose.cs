@@ -147,7 +147,8 @@ internal static class MechanicalTransforms
         VehiclePose vehicle = pose.Vehicle;
         // Wheels and tracks stay on the ground while the hull moves on its springs.
         Matrix4x4 undercarriage = vehicle.IsSpecified ? vehicle.Undercarriage(scale) : Matrix4x4.Identity;
-        float highest = UnitPresentationCatalog.TryGet(instance.UnitFeature.Unit, out UnitPresentationDefinition? unit) ? unit.HighestGunRadians : 0.55f;
+        float highest = UnitPresentationCatalog.TryGet(instance.UnitFeature.Unit, out UnitPresentationDefinition? unit) ? unit.HighestGunRadians
+            : instance.BuildingFeature.Building == BuildingIds.AirDefencePosition ? MostFlakElevation : 0.55f;
         float clipTime = clip?.LoopTime(pose.ActiveSeconds) ?? 0;
         for (int i = 0; i < parts.Length; i++)
         {

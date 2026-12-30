@@ -70,6 +70,8 @@ public static class PlacementContextFeedback
             return new(PlacementContextState.Pending, title, "PLACEMENT CHECK PENDING", "MOVE THE POINTER TO A BUILDABLE LOCATION");
         if (!current.IsValid)
             return new(PlacementContextState.Invalid, title, PlayerActionDockHudModel.ResolvePlacementFailureLabel(current.Failure),
+                current.Failure == BuildingPlacementFailureReason.TechnologyRequired
+                    ? "H TECHNOLOGY / RESEARCH " + (action?.MissingTechnology ?? "THE REQUIRED UNLOCK").ToUpperInvariant() :
                 current.Failure == BuildingPlacementFailureReason.ResourceDepositRequired
                     ? "PLACE THE EXTRACTOR ON A RESOURCE DEPOSIT" : "CHOOSE ANOTHER LOCATION / Q E ROTATE");
         if (action is { HasRequiredResources: false })

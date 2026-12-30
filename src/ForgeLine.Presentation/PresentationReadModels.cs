@@ -32,7 +32,8 @@ public readonly record struct BuildingPlacementPreviewReadModel(
     SimulationTick CompletedTick,
     BuildingPlacementPreview Preview,
     IReadOnlyList<BuildingPlacementPreview>? Line = null,
-    FortificationRouteImpact RouteImpact = default);
+    FortificationRouteImpact RouteImpact = default,
+    AirCover? AirCover = null);
 
 internal readonly record struct PresentationInteractionRequestSnapshot(
     IReadOnlyList<EntityId> SelectedEntities,
@@ -432,7 +433,7 @@ public sealed class PresentationExtractionContext
     // What can be built changes only with the stock of the command core. Used only inside the tick.
     internal PlayerConstructionActionReadModel[]? ConstructionActions { get; set; }
 
-    internal (ulong Stock, bool Free) ConstructionActionsFor { get; set; }
+    internal (ulong Stock, bool Free, int Locked) ConstructionActionsFor { get; set; }
 
     public PlayerCommandGateway Commands { get; }
 }

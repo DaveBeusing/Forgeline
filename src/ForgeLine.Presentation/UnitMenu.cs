@@ -194,7 +194,7 @@ public sealed partial class PlayerActionPanelController
     {
         PlayerUnitProductionActionReadModel unit = facility.Units[index];
         string name = unit.DisplayName.ToUpperInvariant();
-        if (!unit.TechnologyUnlocked) return OpenResearch(actions, unit);
+        if (!unit.TechnologyUnlocked) return OpenResearch(actions, unit.RequiredTechnologyCapability);
         if (repeat)
         {
             bool ends = facility.RepeatedUnit == unit.UnitId;
@@ -216,12 +216,12 @@ public sealed partial class PlayerActionPanelController
         }
     }
 
-    /// <summary>Changes to the research that a unit needs.</summary>
-    private bool OpenResearch(PlayerActionSnapshot actions, PlayerUnitProductionActionReadModel unit)
+    /// <summary>Changes to the research that a unit or building needs.</summary>
+    private bool OpenResearch(PlayerActionSnapshot actions, TechnologyCapabilityId capability)
     {
         for (int index = 0; index < actions.Technology.Count; index++)
         {
-            if (!actions.Technology[index].Unlocks.Contains(unit.RequiredTechnologyCapability)) continue;
+            if (!actions.Technology[index].Unlocks.Contains(capability)) continue;
             ToggleMode(PlayerActionPanelMode.Technology);
             _unitMenu = default;
             if (Mode == PlayerActionPanelMode.Technology) SelectedIndex = index;

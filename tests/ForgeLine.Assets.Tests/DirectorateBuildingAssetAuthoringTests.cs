@@ -29,7 +29,8 @@ public sealed class DirectorateBuildingAssetAuthoringTests
         "barbed_wire",
         "tank_traps",
         "minefield",
-        "bunker"
+        "bunker",
+        "air_defence_position"
     ];
 
     [Fact]
@@ -94,7 +95,7 @@ public sealed class DirectorateBuildingAssetAuthoringTests
             RuntimeMeshData ReadCommandMesh(string suffix) => RuntimeMeshData.FromPayload(
                 catalog.Read(AssetId.Parse("building.directorate.command_core" + suffix)).Payload);
 
-            foreach (string family in new[] { "vehicle_factory", "power_plant", "barracks", "radar", "trench", "barrier_wall", "weapon_position", "aid_station", "barbed_wire", "tank_traps", "minefield", "bunker" })
+            foreach (string family in new[] { "vehicle_factory", "power_plant", "barracks", "radar", "trench", "barrier_wall", "weapon_position", "aid_station", "barbed_wire", "tank_traps", "minefield", "bunker", "air_defence_position" })
             {
                 string id = "building.directorate." + family;
                 RuntimeMeshData Read(string suffix) => RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse(id + suffix)).Payload);
@@ -132,14 +133,16 @@ public sealed class DirectorateBuildingAssetAuthoringTests
                 }
                 if (family == "radar")
                     Assert.Contains(primary.MechanicalParts, p => p.Motion == MechanicalMotionKind.Radar);
-                if (family == "weapon_position")
+                if (family is "weapon_position" or "air_defence_position")
                 {
+                    bool twin = family == "air_defence_position";
                     int turret = primary.MechanicalParts.ToList().FindIndex(p => p.Motion == MechanicalMotionKind.TurretYaw);
                     MechanicalMeshPart gun = Assert.Single(primary.MechanicalParts, p => p.Motion == MechanicalMotionKind.Cannon);
                     // The gun lifts on the turntable, and the turntable turns above the ring of gabions.
                     Assert.Equal(turret, gun.Parent);
-                    Assert.All(Vertices(gun), v => Assert.InRange((v.Y + .5f) * 3, 1.5f, 2.6f));
-                    Assert.Equal(3, Vertices(gun).Max(v => v.Z) * 6.9f, precision: 3);
+                    Assert.All(Vertices(gun), v => Assert.InRange((v.Y + .5f) * (twin ? 3.2f : 3), 1.5f, 2.6f));
+                    Assert.Equal(twin ? 2.85f : 3, Vertices(gun).Max(v => v.Z) * 6.9f, precision: 3);
+                    if (twin) Assert.Equal(.29f, Vertices(gun).Where(v => v.Z * 6.9f > 2.8f && v.X > 0).Average(v => v.X) * 6.9f, .02f);
                     IEnumerable<RuntimeMeshVertex> Vertices(MechanicalMeshPart part) =>
                         lods[0].Indices.Skip(part.FirstIndex).Take(part.IndexCount).Select(index => lods[0].Vertices[(int)index]);
                 }

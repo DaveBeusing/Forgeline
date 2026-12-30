@@ -38,7 +38,7 @@ public readonly record struct CamouflageNets(int Done)
     public bool Finished => Done >= Required;
     public float Progress => Math.Clamp(Done / (float)Required, 0, 1);
 
-    public static bool Suits(FortificationKind kind) => kind is FortificationKind.Trench or FortificationKind.WeaponPosition or FortificationKind.Bunker;
+    public static bool Suits(FortificationKind kind) => kind is FortificationKind.Trench or FortificationKind.WeaponPosition or FortificationKind.Bunker or FortificationKind.AirDefencePosition;
 
     public static bool Covers(EntityRegistry entities, EntityId position)
     {

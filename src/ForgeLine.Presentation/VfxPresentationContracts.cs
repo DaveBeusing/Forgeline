@@ -229,7 +229,7 @@ public static class VfxPresentationCatalog
         {
             var id when IsHandheld(id) =>
                 VfxEffectKind.ProjectileBulletTracer,
-            var id when id == DirectorateContent.WeaponIds.ScoutAutocannon || id == DirectorateContent.WeaponIds.InfantryAutocannon || id == DirectorateContent.WeaponIds.TwinFlak || id == DirectorateContent.WeaponIds.MachineGun || id == DirectorateContent.WeaponIds.PatrolMachineGun || id == DirectorateContent.WeaponIds.HeavyMachineGun || id == DirectorateContent.WeaponIds.TurretMachineGun => VfxEffectKind.ProjectileMachineGunTracer,
+            var id when id == DirectorateContent.WeaponIds.ScoutAutocannon || id == DirectorateContent.WeaponIds.InfantryAutocannon || DirectorateContent.WeaponIds.IsFlak(id) || id == DirectorateContent.WeaponIds.MachineGun || id == DirectorateContent.WeaponIds.PatrolMachineGun || id == DirectorateContent.WeaponIds.HeavyMachineGun || id == DirectorateContent.WeaponIds.TurretMachineGun => VfxEffectKind.ProjectileMachineGunTracer,
             var id when IsCannon(id) =>
                 VfxEffectKind.ProjectileCannonShell,
             var id when IsMissile(id) || id == DirectorateContent.WeaponIds.Mortar || IsThrown(id) => VfxEffectKind.ProjectileCannonShell,

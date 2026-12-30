@@ -21,7 +21,8 @@ public enum BuildingPlacementFailureReason
     GridAlignmentRequired = 9,
     ServiceLaneUnavailable = 10,
     FortificationLimitReached = 11,
-    TroopsRequired = 12
+    TroopsRequired = 12,
+    TechnologyRequired = 13
 }
 
 public readonly record struct BuildingPlacementResult(
@@ -277,6 +278,10 @@ public sealed class BuildingPlacementService
         if (playerGrid && !ConstructionGrid.IsAligned(requestedPosition, definition, orientation))
             return BuildingPlacementResult.Invalid(
                 BuildingPlacementFailureReason.GridAlignmentRequired, buildingId, requestedPosition, orientation);
+
+        if (definition.RequiredTechnologyCapability.IsSpecified &&
+            !TechnologyStateQueries.IsCapabilityUnlocked(entities, issuer, definition.RequiredTechnologyCapability))
+            return BuildingPlacementResult.Invalid(BuildingPlacementFailureReason.TechnologyRequired, buildingId, requestedPosition, orientation);
 
         Vector3 halfExtents =
             definition.Footprint.GetHalfExtents(orientation);

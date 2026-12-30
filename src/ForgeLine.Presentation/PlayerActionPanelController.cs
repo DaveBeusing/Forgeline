@@ -396,10 +396,13 @@ public sealed partial class PlayerActionPanelController
             Mode != PlayerActionPanelMode.Closed &&
             Pressed(input, _bindings.Key(GameplayAction.Activate));
 
-        if (activate && !requestPending && Mode == PlayerActionPanelMode.UnitProduction &&
-            actions?.UnitProduction is { } lockedProduction && SelectedIndex >= 0 &&
-            SelectedIndex < lockedProduction.Units.Count && !lockedProduction.Units[SelectedIndex].TechnologyUnlocked &&
-            OpenResearch(actions, lockedProduction.Units[SelectedIndex])) return;
+        TechnologyCapabilityId capability = !activate || requestPending || SelectedIndex < 0 ? default
+            : Mode == PlayerActionPanelMode.UnitProduction && actions?.UnitProduction is { } lockedProduction &&
+                SelectedIndex < lockedProduction.Units.Count && !lockedProduction.Units[SelectedIndex].TechnologyUnlocked
+                ? lockedProduction.Units[SelectedIndex].RequiredTechnologyCapability
+            : Mode == PlayerActionPanelMode.Construction && SelectedIndex < actions?.Construction.Count
+                ? actions.Construction[SelectedIndex].MissingCapability : default;
+        if (capability.IsSpecified && actions is not null && OpenResearch(actions, capability)) return;
 
         if (activate &&
             PlayerActionDockHudModel.CanUseControl(PlayerActionDockControlKind.Activate,

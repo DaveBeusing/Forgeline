@@ -1,0 +1,65 @@
+{
+  "id": "building.directorate.air_defence_position",
+  "type": "mesh",
+  "source": "sources/fortifications/air_defence_position_lod0.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "building.directorate.air_defence_position.lod1",
+      "maxDistance": 220
+    },
+    {
+      "level": 2,
+      "assetId": "building.directorate.air_defence_position.lod2",
+      "maxDistance": 620
+    }
+  ],
+  "collisionRequired": true,
+  "collisionReference": "building.directorate.module.collision_box",
+  "sockets": [
+    {
+      "name": "motion_turret",
+      "x": 0.0,
+      "y": -0.109375,
+      "z": 0.0
+    },
+    {
+      "name": "motion_gun",
+      "x": 0.0,
+      "y": 0.140625,
+      "z": 0.0
+    }
+  ],
+  "mechanicalParts": [
+    {
+      "name": "body",
+      "firstIndex": 0,
+      "indexCount": 12072,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "turret",
+      "firstIndex": 12072,
+      "indexCount": 2664,
+      "parent": -1,
+      "motion": "turretYaw",
+      "socket": "motion_turret",
+      "rate": 1,
+      "travel": 0.0
+    },
+    {
+      "name": "gun",
+      "firstIndex": 14736,
+      "indexCount": 1812,
+      "parent": 1,
+      "motion": "cannon",
+      "socket": "motion_gun",
+      "rate": 1,
+      "travel": 0.014493
+    }
+  ]
+}

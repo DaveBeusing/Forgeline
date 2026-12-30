@@ -4,6 +4,10 @@ namespace ForgeLine.Game;
 public static class BattlefieldContactIdentity
 {
     public static uint WeaponPosition { get; } = BuildingConstructionSystem.IdentityKeyOf(BuildingIds.WeaponPosition);
+    public static uint AirDefencePosition { get; } = BuildingConstructionSystem.IdentityKeyOf(BuildingIds.AirDefencePosition);
+
+    /// <summary>Field defences that fire on their own.</summary>
+    public static bool IsGunPosition(uint identityKey) => identityKey == WeaponPosition || identityKey == AirDefencePosition;
 
     /// <summary>Bridges, trenches and walls. They do not show that anybody is there.</summary>
     public static bool IsScenery(uint identityKey) => SkirmishOpponentSystem.IsIgnoredIdentity(identityKey);

@@ -66,7 +66,7 @@ public sealed class FireObstacleFinder(WeaponCatalog weapons, InventoryStore inv
         if (Empty(entities, unit, definition)) return new(FireObstacle.NoAmmunition);
         if (entities.TryGetComponent(unit, out SuppressionState suppression) && suppression.Level == SuppressionLevel.Pinned) return new(FireObstacle.Pinned);
         float distance = Vector3.Distance(from.Position, to.Position);
-        float range = definition.RangeAgainst(kind);
+        float range = RadarOperation.RangeOf(entities, unit, definition, kind);
         if (distance > range) return new(FireObstacle.OutOfRange, distance - range);
         if (distance < definition.MinimumRangeMeters) return new(FireObstacle.TooClose, definition.MinimumRangeMeters - distance);
         if (!availability.IsTargetAvailable(unit, target)) return new(FireObstacle.NotIdentified);

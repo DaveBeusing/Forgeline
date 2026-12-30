@@ -111,7 +111,9 @@ public sealed class RtsFortificationLineController
         int valid = Segments.Count(static segment => segment.IsValid);
         if (valid == 0)
             return new(PlacementContextState.Invalid, title, PlayerActionDockHudModel.ResolvePlacementFailureLabel(Segments[0].Failure),
-                Segments[0].Failure == BuildingPlacementFailureReason.TroopsRequired ? "MOVE OWN TROOPS TO THIS PLACE FIRST" : hint,
+                Segments[0].Failure == BuildingPlacementFailureReason.TroopsRequired ? "MOVE OWN TROOPS TO THIS PLACE FIRST"
+                    : Segments[0].Failure == BuildingPlacementFailureReason.TechnologyRequired
+                        ? "H TECHNOLOGY / RESEARCH " + (action?.MissingTechnology ?? "THE REQUIRED UNLOCK").ToUpperInvariant() : hint,
                 SessionId: session, Tick: tick);
 
         PlayerActionResourceAmount[] costs = [.. (action?.Costs ?? []).Select(cost => cost with { RequiredQuantity = cost.RequiredQuantity * valid })];

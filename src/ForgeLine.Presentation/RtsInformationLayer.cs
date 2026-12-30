@@ -384,6 +384,7 @@ public static class RtsUiIconCatalog
             var id when id == BuildingIds.PowerPlant => RtsUiIcon.BuildingPower,
             var id when id == BuildingIds.Trench || id == BuildingIds.BarrierWall || id == BuildingIds.BarbedWire || id == BuildingIds.TankTraps || id == BuildingIds.Minefield || id == BuildingIds.Bunker => RtsUiIcon.CommandHold,
             var id when id == BuildingIds.WeaponPosition => RtsUiIcon.UnitArtillery,
+            var id when id == BuildingIds.AirDefencePosition => RtsUiIcon.UnitAirDefence,
             _ => RtsUiIcon.BuildingStorage
         };
 

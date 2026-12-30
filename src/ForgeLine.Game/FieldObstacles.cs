@@ -114,7 +114,7 @@ public static class ObstacleClearing
     }
 
     public static bool IsSolid(FortificationKind kind) =>
-        kind is FortificationKind.Wall or FortificationKind.TankTrap or FortificationKind.WeaponPosition or FortificationKind.Bunker;
+        kind is FortificationKind.Wall or FortificationKind.TankTrap or FortificationKind.WeaponPosition or FortificationKind.Bunker or FortificationKind.AirDefencePosition;
 
     /// <summary>Whether this unit can open this obstacle.</summary>
     public static bool CanOpen(EntityRegistry entities, EntityId unit, EntityId obstacle, PlayerId player) =>

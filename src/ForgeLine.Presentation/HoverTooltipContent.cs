@@ -99,7 +99,7 @@ internal static class HoverTooltipResolver
         string role = world.Category switch
         {
             PlayerHoverCategory.Building when building == BuildingIds.Trench || building == BuildingIds.BarrierWall ||
-                building == BuildingIds.WeaponPosition || building == BuildingIds.BarbedWire || building == BuildingIds.TankTraps ||
+                building == BuildingIds.WeaponPosition || building == BuildingIds.AirDefencePosition || building == BuildingIds.BarbedWire || building == BuildingIds.TankTraps ||
                 building == BuildingIds.Minefield || building == BuildingIds.Bunker => "FIELD DEFENCE",
             PlayerHoverCategory.Building when building == BuildingIds.AidStation => "FIELD MEDICINE",
             PlayerHoverCategory.Conveyor => "CONVEYOR INFRASTRUCTURE",
@@ -192,7 +192,8 @@ internal static class HoverTooltipResolver
             {
                 case PlayerActionPanelMode.Construction:
                     costs = actions.Construction[index].Costs;
-                    requirement = actions.Construction[index].RequiresResourceDeposit ? "REQUIRES RESOURCE DEPOSIT" : string.Empty;
+                    requirement = actions.Construction[index].MissingTechnology is { Length: > 0 } research ? "REQUIRES " + research.ToUpperInvariant()
+                        : actions.Construction[index].RequiresResourceDeposit ? "REQUIRES RESOURCE DEPOSIT" : string.Empty;
                     break;
                 case PlayerActionPanelMode.Production when actions.Production is { } production && index < production.QueueRecipes.Count:
                     costs = production.QueueRecipes[index].Inputs;
