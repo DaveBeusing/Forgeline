@@ -2621,6 +2621,7 @@ internal sealed class ClientApplication
             tacticalFeedback.IsVisible ||
             plannedOrders.HasMarkers ||
             selectionController.CommandFeedback.IsVisible ||
+            renderWorld.CurrentSnapshot?.Strongholds.Occupied.Count > 0 ||
             strategicOverlayMode !=
                 StrategicOverlayMode.None;
         gameplayDraw.Enabled =
@@ -2634,6 +2635,10 @@ internal sealed class ClientApplication
         selectionController.CommandFeedback.Draw(gameplayDraw);
         tacticalFeedback.Draw(gameplayDraw);
         plannedOrders.Draw(gameplayDraw);
+        // From far away the symbols of the squads say enough.
+        if (!overviewSymbols && !buildingPlacementController.IsActive && !tacticalTargeting.IsActive)
+            renderWorld.CurrentSnapshot?.Strongholds.Draw(gameplayDraw, selectionController.IsMoveDragging ? null : selectionController.HoveredStronghold,
+                selectionController.HoveredAssault);
 
         Vector4 selectedColor = RtsSelectionVisualStyle.Selected;
         Vector4 hoveredColor = RtsSelectionVisualStyle.Hovered;

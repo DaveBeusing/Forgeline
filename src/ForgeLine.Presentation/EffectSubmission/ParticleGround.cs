@@ -9,7 +9,7 @@ internal readonly record struct ParticleGroundSample(Vector3 Color, Vector3 Norm
 internal sealed class ParticleGround(TerrainWorld terrain, TerrainPresentationProfile materials, SceneLightingSettings lighting)
 {
     // Below the surface lies soil. It makes up half of what an explosion throws up.
-    private const float SoilShare = .5f;
+    private const float SoilShare = .5f, SoilShareUnderSnow = .8f;
     private static readonly Vector3 Soil = new(.23f, .165f, .1f);
     private readonly Vector3 _light = lighting.AmbientColor * lighting.AmbientIntensity +
         lighting.DirectionalColor * (lighting.DirectionalIntensity * MathF.Max(0, Vector3.Normalize(lighting.DirectionToLight).Y) / MathF.PI);
@@ -33,7 +33,7 @@ internal sealed class ParticleGround(TerrainWorld terrain, TerrainPresentationPr
             return true;
         }
         Vector4 color = materials.SampleBaseColor(new(position.X, height, position.Z), normal);
-        sample = new(Vector3.Lerp(new(color.X, color.Y, color.Z), Soil, SoilShare) * _light, normal, height);
+        sample = new(Vector3.Lerp(new(color.X, color.Y, color.Z), Soil, lighting.Snow > 0 ? SoilShareUnderSnow : SoilShare) * _light, normal, height);
         return true;
     }
 }

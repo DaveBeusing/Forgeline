@@ -111,8 +111,11 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
                 targetable.Class == TargetClass.Infantry &&
                 context.Entities.TryGetComponent(request.Target, out WorldTransform pose))
             {
-                double multiplier = _artilleryWeapons?.TryGet(request.Weapon, out _) == true ? _cover.FragmentMultiplierAt(pose.Position)
-                    : _cover.ProtectionAt(pose.Position, request.IncomingDirection).DamageMultiplier;
+                // A shell that bursts on a building reaches the squads inside through the building, see GarrisonSystem.
+                bool shell = _artilleryWeapons?.TryGet(request.Weapon, out _) == true, inside = context.Entities.HasComponent<Garrison>(request.Target);
+                if (shell && inside) continue;
+                double multiplier = shell ? _cover.FragmentMultiplierAt(pose.Position)
+                    : Protection(context, request.Target, pose.Position, request.IncomingDirection);
                 if (multiplier < 1) resolvedDamage = new DamagePayload(resolvedDamage.Amount * multiplier);
             }
 
@@ -158,7 +161,8 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
         in PendingCombatDamage request, out ArmorDamageResult? armorResult)
     {
         armorResult = null;
-        if (!context.Entities.TryGetComponent(
+        // Falling walls hurt whoever is under them, whatever the armor.
+        if (request.Weapon == WeaponId.None || !context.Entities.TryGetComponent(
                 request.Target,
                 out ArmorState armorState))
         {
@@ -276,7 +280,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
             context.Entities.TryGetComponent(request.Target, out WorldTransform pose))
         {
             SuppressionState nearby = SuppressionRules.Raise(current, profile,
-                nearFire.PerShot * _cover.ProtectionAt(pose.Position, request.IncomingDirection).DamageMultiplier, context.Tick);
+                nearFire.PerShot * Protection(context, request.Target, pose.Position, request.IncomingDirection), context.Tick);
             if (nearby.Value > updated.Value) updated = nearby;
         }
 
@@ -331,12 +335,15 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
             double amount = nearFire.At(SuppressiveFire.DistanceToShot(pose.Position, impact, direction));
             if (amount <= 0) continue;
             StoreSuppression(context, candidate, SuppressionRules.Raise(current, profile,
-                amount * _cover.ProtectionAt(pose.Position, direction).DamageMultiplier, context.Tick)
+                amount * Protection(context, candidate, pose.Position, direction), context.Tick)
                 with { FireDirection = direction });
         }
     }
 
     // Artillery keeps its own area rules and suppresses only through damage.
+    private double Protection(SimulationContext context, EntityId unit, Vector3 position, Vector3 direction) =>
+        context.Entities.HasComponent<Garrison>(unit) ? GarrisonRules.DamageMultiplier : _cover.ProtectionAt(position, direction).DamageMultiplier;
+
     private WeaponSuppression? DirectSuppression(WeaponId weapon) =>
         _weapons is not null && _weapons.TryGet(weapon, out WeaponDefinition? definition) ? definition!.Suppression : null;
 

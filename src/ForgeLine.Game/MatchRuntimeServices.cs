@@ -105,6 +105,8 @@ public sealed class MatchRuntimeServices
 
     public ConveyorSimulationSystem ConveyorFlow { get; internal set; } = null!;
 
+    public CoverAdvanceSystem CoverAdvance { get; internal set; } = null!;
+
     public InfantryCoverSystem InfantryCover { get; internal set; } = null!;
 
     public CoverMap Cover { get; internal set; } = null!;
@@ -112,6 +114,8 @@ public sealed class MatchRuntimeServices
     public SolidObstacleSet Obstacles { get; internal set; } = null!;
 
     public DerivedCoverSystem DerivedCover { get; internal set; } = null!;
+
+    public GarrisonSystem Garrisons { get; internal set; } = null!;
 
     public ConveyorConstructionService Conveyors { get; internal set; } = null!;
 

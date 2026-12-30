@@ -76,6 +76,13 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly FallenSoldiers _fallen = new();
     private Func<Vector3, bool>? _isVisible;
     private SquadSurroundings? _surroundings;
+    private readonly StrongholdCapture _strongholds = new();
+    // The windows of each place in a building do not change.
+    // The buildings with a fight inside that the player has already seen, and those of this capture.
+    private readonly HashSet<GarrisonPlace> _closeCombats = [], _foughtOver = [];
+    private const float WindowDepth = .5f, RifleHeight = 1.35f;
+    private const int MaximumKnownPosts = 512;
+    private readonly Dictionary<(GarrisonPlace Place, int Slot), SquadPost[]> _posts = [];
     private Vehicles.VehicleGround? _vehicleGround;
     private int[] _collapsedHouses = [];
     private ulong _houseGeometry;
@@ -296,7 +303,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         _mechanicalHistory.Begin(session, context.Tick.Value, context.TickDuration.TotalSeconds, first.Value);
         if (_vfxTick.HasValue && (session != _vfxSession || first.Value < _vfxTick.Value))
         {
-            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _instances.Restart(); _replacedRoads.Clear(); _knownCrossings.Clear(); _collapses.Clear(); _fallen.Clear(); _previousSupplyStates.Clear(); _vfxTick = _dustTick = null;
+            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _instances.Restart(); _replacedRoads.Clear(); _knownCrossings.Clear(); _collapses.Clear(); _fallen.Clear(); _posts.Clear(); _closeCombats.Clear(); _previousSupplyStates.Clear(); _vfxTick = _dustTick = null;
             _projectileTrailPositions.Clear(); _visibleTrailProjectiles.Clear(); _retiredTrailProjectiles.Clear();
         }
         _decalEntities = context.Entities;
@@ -316,6 +323,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         LookWith(intelligenceSnapshot);
         _vfxTick = context.Tick.Value; _vfxSession = session;
         CaptureNewWreckVfx(context);
+        CaptureCloseCombatVfx(context);
 
         // Both only read the frame and their own history, so they need not wait for the instances.
         Task? beside = null;
@@ -382,6 +390,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             WorldAudio = _worldAudio?.Complete(playerExperience, this),
             SelectedOrders = frame.SelectedOrders,
             MapObstacles = frame.MapObstacles,
+            Strongholds = _extraction is null ? StrongholdSnapshot.Empty : _strongholds.Capture(context.Entities, _extraction.Scenario.Services.Garrisons,
+                _extraction.Player, frame.CollapsedHouses, entity => IsVisibleToViewer(context.Entities, entity)),
             SelectedSight = selected ? SelectedSightSnapshot.Capture(context, _extraction!, interaction.SelectedEntities) : null,
             DockingZones = _extraction is null ? null : LogisticsZoneSnapshot.Capture(context.Entities, _extraction.Player,
                 _extraction.Scenario.Terrain, interaction.SelectedEntities,
@@ -1330,6 +1340,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         EntityId source = feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) ? wreck.SourceEntity : default;
         return new(_surroundings, strength, source)
         {
+            Posts = FindPosts(entities, entity),
             MiddleHeight = entities.TryGetComponent(entity, out WorldTransform place) ? place.Scale.Y * .5f : 0,
             Hit = _infantryHits.GetValueOrDefault(feature.IsWreck ? source : entity),
             HasSupport = feature.Unit == UnitIds.RifleSquad,
@@ -1337,6 +1348,28 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 entities.TryGetComponent(weapon.Target, out Targetable target) && target.Class != TargetClass.Infantry,
             Sunk = feature.IsWreck ? _fallen.SunkOf(entity, seconds) ?? 0 : 0
         };
+    }
+
+    private SquadPost[]? FindPosts(EntityRegistry entities, EntityId entity)
+    {
+        if (_extraction is null || !entities.TryGetComponent(entity, out Garrison garrison) || !entities.TryGetComponent(entity, out WorldTransform place) ||
+            !_extraction.Scenario.Services.Garrisons.TryDescribe(entities, garrison.Place, out Stronghold home)) return null;
+        if (!_posts.TryGetValue((garrison.Place, garrison.Slot), out SquadPost[]? posts))
+        {
+            HouseWindows? windows = null; float scale = 1;
+            if (garrison.Place.IsHouse)
+            {
+                SettlementObject house = _extraction.Scenario.Battlefield.Settlement.Objects[garrison.Place.House];
+                (windows, scale) = (HouseWindows.Of(SettlementCatalog.Models[house.Model].Name), house.ScalePermille * .001f);
+            }
+            if (_posts.Count >= MaximumKnownPosts) _posts.Clear();
+            _posts.Add((garrison.Place, garrison.Slot), posts = SquadPosts.Of(windows, scale, home,
+                // Attackers begin on the ground floor.
+                garrison.Slot < home.Capacity ? garrison.Slot : home.Storeys - 1, place.Position));
+        }
+        bool aims = entities.TryGetComponent(entity, out WeaponState weapon) && weapon.Target.IsValid && IsVisibleToViewer(entities, weapon.Target) ||
+            TryReadGroundAim(entities, entity, out _, out _);
+        return SquadPosts.Choose(posts, place.Position, aims ? SquadMovement.YawOf(place.Rotation) + ResolveAimYaw(entities, entity) : null);
     }
 
     private Vehicles.VehicleInput ResolveVehicle(EntityRegistry entities, EntityId entity, UnitFeaturePresentationMetadata feature)
@@ -1560,6 +1593,38 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             _seenWrecks.TryAdd(entity, 0);
         foreach (EntityId entity in entities.Query<BuildingWreckPresentationIdentity, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
             _seenWrecks.TryAdd(entity, 0);
+    }
+
+    // The fight itself stays behind the walls. Grenades and shots flash out of the windows.
+    private void CaptureCloseCombatVfx(SimulationContext context)
+    {
+        EntityRegistry entities = context.Entities;
+        _foughtOver.Clear();
+        foreach (EntityId entity in entities.Query<CloseCombat>(QueryIterationOrder.StableByEntityIndex))
+        {
+            if (!IsVisibleToViewer(entities, entity) || !entities.TryGetComponent(entity, out Garrison garrison)) continue;
+            _foughtOver.Add(garrison.Place);
+            CloseCombat fight = entities.GetComponent<CloseCombat>(entity);
+            uint chance = Hash((uint)entity.Index, (uint)context.Tick.Value);
+            bool grenade = _closeCombats.Add(garrison.Place) || fight.Attacks && chance % 90 == 0;
+            if (!grenade && chance % 5 != 0) continue;
+            SquadPost[] posts = [.. (FindPosts(entities, entity) ?? []).Where(static post => post.Number != 0)];
+            if (posts.Length == 0) continue;
+            SquadPost post = posts[Hash(chance, 7) % (uint)posts.Length];
+            Vector3 window = post.Feet + new Vector3(post.Out.X, 0, post.Out.Y) * WindowDepth + Vector3.UnitY * RifleHeight;
+            VfxEffectKind kind = grenade ? VfxEffectKind.ExplosionSmall : VfxEffectKind.MuzzleInfantry;
+            VfxPresentationDefinition definition = VfxPresentationCatalog.Get(kind);
+            _vfxPool.TrySpawn(kind, new(window, Quaternion.CreateFromAxisAngle(Vector3.UnitY, post.Look), definition.BaseScale), context.Tick);
+            _worldAudio?.ObserveCombat(kind, entity, window, context.Tick);
+        }
+        _closeCombats.IntersectWith(_foughtOver);
+
+        static uint Hash(uint a, uint b)
+        {
+            uint mixed = (a * 0x9E3779B1u) ^ (b * 0x85EBCA77u);
+            mixed = (mixed ^ (mixed >> 15)) * 0x2C1B3C6Du;
+            return mixed ^ (mixed >> 13);
+        }
     }
 
     private void CaptureNewWreckVfx(

@@ -189,6 +189,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                  context.Entities.Query<WeaponState, WorldTransform>(
                      QueryIterationOrder.StableByEntityIndex))
         {
+            if (context.Entities.HasComponent<CloseCombat>(entity)) continue;
+
             WeaponState state =
                 context.Entities.GetComponent<WeaponState>(
                     entity);
@@ -272,8 +274,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
             if (context.Entities.TryGetComponent(
                     target,
                     out Targetable targetable) &&
-                !definition.Effectiveness.CanEngage(
-                    targetable.Class))
+                !GarrisonRules.CanFight(context.Entities, definition.Effectiveness, target, targetable.Class))
             {
                 continue;
             }

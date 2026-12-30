@@ -69,6 +69,16 @@ public sealed class RtsSelectionController
     /// <summary>Ground under the pointer. Only current while <see cref="PointerMovementTargetValid"/> is true.</summary>
     public Vector3 PointerMovementTarget { get; private set; }
 
+    /// <summary>The building under the pointer that the selected infantry would enter on a right click.</summary>
+    public StrongholdView? HoveredStronghold { get; private set; }
+
+    /// <summary>What an order to storm that building promises. Nothing while no enemy is known there.</summary>
+    public AssaultOutlook? HoveredAssault { get; private set; }
+    private (StrongholdSnapshot? Snapshot, StrongholdView? View, ulong Selection) _expected;
+
+    private const float WaitingMeters = 8;
+    private StrongholdView? _moveInto;
+
     /// <summary>The right button is held and has moved far enough to set a facing.</summary>
     public bool IsMoveDragging => _moveGestureActive && _moveDragged;
 
@@ -122,6 +132,7 @@ public sealed class RtsSelectionController
         _leftWasDown = false;
         _rightWasDown = false;
         HoveredEntity = EntityId.Invalid;
+            HoveredStronghold = null;
         CanSelectHoveredEntity = false;
     }
 
@@ -173,6 +184,7 @@ public sealed class RtsSelectionController
             _pendingMovementRequest = null;
             PointerMovementTargetValid = false;
             HoveredEntity = EntityId.Invalid;
+            HoveredStronghold = null;
             _selectionGestureActive = false;
             _moveGestureActive = false;
             _leftWasDown = leftDown;
@@ -186,6 +198,7 @@ public sealed class RtsSelectionController
             _pendingMovementRequest = null;
             PointerMovementTargetValid = false;
             HoveredEntity = EntityId.Invalid;
+            HoveredStronghold = null;
             _selectionGestureActive = false;
             _moveGestureActive = false;
             _leftWasDown = leftDown;
@@ -294,6 +307,14 @@ public sealed class RtsSelectionController
                 viewportHeight,
                 out Vector3 worldTarget);
         PointerMovementTarget = worldTarget;
+        HoveredStronghold = PointerMovementTargetValid && HasInfantry(world)
+            ? world.CurrentSnapshot?.Strongholds.Pick(camera, pointer, viewportWidth, viewportHeight, PointerMovementTarget) : null;
+        (StrongholdSnapshot? Snapshot, StrongholdView? View, ulong Selection) asked = HoveredStronghold is null ? default : (world.CurrentSnapshot?.Strongholds, HoveredStronghold, Selection.Revision);
+        if (asked != _expected)
+        {
+            _expected = asked;
+            HoveredAssault = asked.View is { Place.IsHouse: true } view ? asked.Snapshot?.ExpectAssault(view, Selection.Entities) : null;
+        }
         UpdateMoveGesture(input, camera, world, terrain, pointer, rightDown, viewportWidth, viewportHeight, normalizedScale, reverse);
 
         _leftWasDown = leftDown;
@@ -310,8 +331,11 @@ public sealed class RtsSelectionController
             _lastClickEntity = EntityId.Invalid;
             _moveStart = pressed ? press : pointer;
             _moveDragged = false;
+            _moveInto = null;
             _moveGestureActive = TryResolveMovementTarget(camera, terrain, _moveStart, viewportWidth, viewportHeight, out _moveStartWorld);
             _moveCurrentWorld = _moveStartWorld;
+            if (_moveGestureActive && HasInfantry(world))
+                _moveInto = world.CurrentSnapshot?.Strongholds.Pick(camera, _moveStart, viewportWidth, viewportHeight, _moveStartWorld);
             if (!_moveGestureActive && camera.TryScreenPointToWorldOnHorizontalPlane(_moveStart, camera.GroundHeight,
                     viewportWidth, viewportHeight, out Vector3 fallbackTarget))
                 CommandFeedback.Show(fallbackTarget, valid: false);
@@ -326,18 +350,33 @@ public sealed class RtsSelectionController
         _moveGestureActive = false;
         (Vector3 target, MoveShape shape) = _moveDragged
             ? DraggedMove(world, reverse) : (_moveStartWorld, new MoveShape(Reverse: reverse));
+        bool patrols = input.IsKeyDown(PlatformKey.LeftControl) || input.IsKeyDown(PlatformKey.RightControl);
+        if (_moveInto is { } house && !_moveDragged && !patrols)
+        {
+            // Infantry goes inside. Vehicles that come along wait in front of the door.
+            Vector2 door = house.Building.Door + house.Building.Outward * WaitingMeters;
+            target = new(door.X, target.Y, door.Y);
+            shape = shape with { Enter = house.Place, Assault = house.Place.IsHouse && world.CurrentSnapshot?.Strongholds.OccupantsOf(house).Enemies > 0 };
+        }
         if (terrain.TrySampleHeight(target.X, target.Z, out float height)) target.Y = height;
         CommandFeedback.Show(target, valid: true);
         _pendingMovementRequest = new MovementOrderRequest(Selection.ToArray(), target,
-            input.IsKeyDown(PlatformKey.LeftShift) || input.IsKeyDown(PlatformKey.RightShift),
-            input.IsKeyDown(PlatformKey.LeftControl) || input.IsKeyDown(PlatformKey.RightControl),
+            input.IsKeyDown(PlatformKey.LeftShift) || input.IsKeyDown(PlatformKey.RightShift), patrols,
             shape == default ? null : shape);
+    }
+
+    private bool HasInfantry(RenderWorld world)
+    {
+        foreach (EntityId entity in Selection.AsSpan())
+            if (world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) && MoveOrderPreview.IsMovable(instance) &&
+                instance.UnitFeature.Unit is { } unit && (unit == UnitIds.RifleSquad || unit == UnitIds.CombatEngineer)) return true;
+        return false;
     }
 
     private int CountMovable(RenderWorld world)
     {
         int count = 0;
-        foreach (EntityId entity in Selection.Entities)
+        foreach (EntityId entity in Selection.AsSpan())
             if (world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) && MoveOrderPreview.IsMovable(instance)) count++;
         return count;
     }
@@ -381,6 +420,7 @@ public sealed class RtsSelectionController
         CommandFeedback.Clear();
         Selection.Clear();
         HoveredEntity = EntityId.Invalid;
+            HoveredStronghold = null;
         InspectedEntity = EntityId.Invalid;
         _pendingMovementRequest = null;
         _selectionGestureActive = false;

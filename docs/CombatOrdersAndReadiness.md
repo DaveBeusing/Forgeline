@@ -104,6 +104,7 @@ OrderProcessing
     QueuedOrderSystem (bounded deferred intent)
     TacticalOrderPreparationSystem
     InfantryCoverSystem (idle infantry under fire)
+    CoverAdvanceSystem (infantry on an attack move)
         ↓
 AiDecisions
     TacticalTestOpponentSystem
@@ -329,6 +330,79 @@ The combat ring has two settings for it (`K`, fourth page): `USE COVER`, the def
 
 In this test scene the selected squad gets a move order into the open (left). It counts as under fire there and runs back into cover (right).
 
+### Advancing Under Fire
+
+`CoverAdvanceSystem` leads infantry on an attack move while enemies are near. The player chooses how with three entries of the combat ring (`K`, fifth page). The setting stays until it is changed.
+
+| Setting | What the squad does |
+| --- | --- |
+| `ADVANCE BALANCED` (default) | Stops for enemies. A squad in the open runs to cover up to 10 m away and fires from there. |
+| `ADVANCE FAST` | Goes straight on and fires on the move. |
+| `ADVANCE CAREFUL` | Like balanced, but runs up to 15 m for cover and lays smoke towards the fire when it is hit in the open and nobody in the group sees an enemy. Each squad does this at most every 45 seconds. |
+
+- The formation stays together. Squads with a target fire, the others come up with the group.
+- Cover must stand towards the enemy, reach him with the squad's weapon, be free, and lie at most 30 m from the shared route. A squad on its own gets such a route when it meets an enemy. The way must be straight and passable, so no stage starts a long search for a route.
+- A squad that is nearly pinned on its way runs back to its last cover if that is closer than the next one. In cover it waits until it is calmer.
+- After 60 seconds without getting on or having a target a squad goes straight on until its next order.
+- At most 32 squads look for cover in one tick.
+- Plain move orders, retreats and all other orders are not touched by the setting.
+
+The status of a selected squad reads `RUNNING TO COVER` or `FALLING BACK TO COVER`, and its order line bends over that cover.
+
+How much it helps, measured with 50 attacks of 8 squads over 300 m against 6 squads that hold a village from heavy cover: balanced loses 169 of 760 health points on average and fast 194, that is 13 % less. In a second series with other states of the match it was 5 % less, and careful lost 6 % less. The reason is that a squad in the open lasts only about 4 seconds under the fire of one other squad, and that a run of 10 m takes 1.5 of them. Splitting the group into halves that take turns was tried first and lost far more, because the halves met the enemy one after the other.
+
+One tick with 200 squads that advance into a village held by 200 others takes 18.1 ms with balanced and 18.2 ms with fast (`CoverAdvanceBenchmarks`, 4 shared cores), so the difference is lost in the noise. A tick may take 50 ms.
+
+### Infantry In Buildings
+
+Select infantry and right click on a house. The outline and `ENTER 1/2` show which building it is and how many of its places are taken. The squads walk to the door on the street side and disappear inside. Shift adds the building to a queue. Other units of the selection stop in front of it.
+
+| Building | Squads |
+| --- | --- |
+| Houses, shops, halls and barns | 1 to 6: one, and one more for every 300 m² of all floors together |
+| Own Command Core, Barracks, Supply Depot, Storage Depot and Logistics Hub | 2 |
+| Towers, silos, tanks, sheds and everything smaller than 60 m² | none |
+
+- Walls keep off 60 % of direct fire. Cover beside the house does not add to that.
+- The first squad takes the highest floor, the next ones the floors below it. From an upper floor a squad sees 20 % farther.
+- Squads fire to all sides. They hold their place: they shoot at what they see but never run after it.
+- A squad takes a quarter of the damage that the building takes. Guns that cannot hit infantry, such as the cannon of a tank, may fire at a building with enemies inside for this reason, also on their own and for computer opponents. The enemy has to be identified first.
+- When a house collapses, every squad inside loses 60 % of its full strength. The survivors lie pinned next to the rubble.
+- Any movement order makes a squad leave through the door. An order for another building leads it straight there.
+- Enemies share a building only while they fight for it. Whoever comes to a full building, or to an occupied one without an order to storm it, stops at its door.
+- Supply, repair and selection work as outside: the squad stays the same unit at a place inside the walls.
+
+Above a building with known squads stands `SQUADS 1/2`, or `ENEMY SQUADS 1` as long as they are identified. Nothing shows enemies that nobody has seen. Soldiers stand at the windows of their floor, on the side of their target or spread over all sides. The first squad of a building with a flat roof kneels behind its edge. The generator of the settlement models writes the places of all windows to `windows.json`. Models without known windows, such as player buildings, show no soldiers, only the flashes of their shots.
+
+![Squads at the windows and on the roof of an apartment block](evidence/occupied-buildings/apartment-block.jpg)
+
+`GarrisonSystem` runs in the order phase before movement. The state is one component for the way to the door and one for the place inside. Capacity, floors and doors follow from the map.
+
+### Storming A Building
+
+A right click with infantry on a house with known enemies is an order to storm it. The badge shows the odds first, for example `ASSAULT EVEN 48 %, MAY BE MORE`. They come from 200 fights with the same rules, the selected squads and the enemies that the player has identified. `MAY BE MORE` means that the house has room for squads that nobody has seen. The outline is green from 65 % on, yellow in between and red up to 35 %.
+
+1. Every squad takes the nearest door. Each house has one to the street and one on the opposite side. A door that the defenders fire out of counts as 60 m farther.
+2. The squad gets its grenades ready at the door for 2 seconds. Until then any other order calls the assault off.
+3. The grenades cost the defenders 10 health per attacking squad. Then they fight inside. Nobody takes orders or shoots out of the windows until it is over. As many attackers as the house has places fight at once. The others wait at the door and follow.
+4. A squad that has lost three quarters of its health gives up. Attackers run out through the door they came through, defenders through the other one. After 22 seconds the weaker side gives up in any case. If the house collapses, everybody is thrown out.
+
+Strength is health. Engineers count 70 %, defenders 30 % more, suppressed squads 60 % and pinned ones 35 % of it. What counts is the suppression at the start. Each side lands a burst in one of four seconds, so the smaller one keeps a chance. Share of assaults that succeed out of 500, with rifle squads in full health:
+
+| Attackers : defenders | Ready defenders | Suppressed | Pinned |
+| --- | ---: | ---: | ---: |
+| 1 : 2 | 2 % | 6 % | 27 % |
+| 2 : 3 | 11 % | 27 % | 71 % |
+| 1 : 1 or 2 : 2 | 48 % | 78 % | 99 % |
+| 3 : 2 | 88 % | 99 % | 100 % |
+| 2 : 1 | 98 % | 100 % | 100 % |
+
+During the fight the badge says `FIGHT INSIDE`, and grenades and shots flash out of the windows, but only while the player knows one of the squads inside. Player buildings, such as a Command Core, cannot be stormed.
+
+![The odds of storming an apartment block with two known enemy squads on the roof and at the windows](evidence/building-assault/outlook.jpg)
+
+The rules are in `CloseCombatRules`. `GarrisonSystem` runs them for the match.
+
 ### Smoke
 
 Smoke blocks sight for a short time. It does not stop shots, movement or radar. `SmokeSystem` owns the clouds in the simulation, and the [sight checks](CoverAndVisualOcclusion.md#smoke) and the picture both read the same circles.
@@ -431,11 +505,11 @@ Benchmark timing remains measurement evidence rather than a hardware-sensitive C
 
 ## Deferred Work
 
-The first tactical layer deliberately leaves strategic/campaign opponent planning, morale beyond the current suppression model, veterancy, moving between covers, flanking, dedicated maintenance resources, mobile repair specialization, faction-specific doctrine, multiplayer, and final combat-command UI polish to later work.
+The first tactical layer deliberately leaves strategic/campaign opponent planning, morale beyond the current suppression model, veterancy, flanking, dedicated maintenance resources, mobile repair specialization, faction-specific doctrine, multiplayer, and final combat-command UI polish to later work.
 
 ## Human Player Tactical Controls
 
-The human player uses the same authoritative tactical commands as the simulation systems: Attack, AttackMove, Stop, Hold Position, Retreat, Retreat to Recovery, Suppress Area, and the cover settings. `K` opens the combat section of the shared action palette. `Tab` selects an action and `Enter` activates it. Attack, AttackMove, Retreat, Fire Mission, and Suppress Area enter an explicit target mode; Stop, Hold Position, Retreat to Recovery, and fire-mission cancellation submit immediately. The optional Formation binding starts unbound; another permitted key can cycle Compact, Line, Column and Wedge. F3-F9 are retired. The selected formation remains preserved for AttackMove and Retreat.
+The human player uses the same authoritative tactical commands as the simulation systems: Attack, AttackMove, Stop, Hold Position, Retreat, Retreat to Recovery, Suppress Area, the cover settings, and how infantry advances. `K` opens the combat section of the shared action palette. `Tab` selects an action and `Enter` activates it. Attack, AttackMove, Retreat, Fire Mission, and Suppress Area enter an explicit target mode; Stop, Hold Position, Retreat to Recovery, and fire-mission cancellation submit immediately. The optional Formation binding starts unbound; another permitted key can cycle Compact, Line, Column and Wedge. F3-F9 are retired. The selected formation remains preserved for AttackMove and Retreat.
 
 `PlayerActionRequestDispatcher` and `PlayerActionRequest` live in the cross-platform game layer and are shared by the Windows client, interaction tests, and the bounded headless player-acceptance flow. They submit resolved player actions through `PlayerCommandGateway`; simulation commands remain the only tactical state authority. The gateway reports accepted, partial, and rejected target counts plus a causal tactical failure such as missing current identification, incompatible target class, unavailable artillery target, or range failure.
 

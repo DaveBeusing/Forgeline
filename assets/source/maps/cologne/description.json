@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "cologne",
+  "name": { "en": "Cologne", "de": "Köln" },
+  "country": "DE",
+  "center": [50.9400, 6.9640],
+  "edgeMeters": 4096,
+  "marginMeters": 512,
+  "rotationDegrees": 0,
+  "overtureRelease": "2026-12-16.0",
+  "heights": "nrw-dgm1-2022"
+}
