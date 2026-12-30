@@ -60,7 +60,10 @@ public static class DirectorateContent
                 new(BuildingIds.Trench, ContentAvailabilityTier.Bootstrap),
                 new(BuildingIds.BarrierWall, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.WeaponPosition, ContentAvailabilityTier.IndustrialFoundation),
-                new(BuildingIds.AidStation, ContentAvailabilityTier.IndustrialFoundation)
+                new(BuildingIds.AidStation, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.BarbedWire, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.TankTraps, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.Minefield, ContentAvailabilityTier.IndustrialFoundation)
             ],
             Units =
             [

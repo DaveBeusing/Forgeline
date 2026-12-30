@@ -806,8 +806,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
             return false;
         }
 
-        // A shell passes over a trench unless the trench itself is the target. Walls stop it.
-        if (Fortification.IsTrench(entities, candidate) &&
+        // A shell passes over a trench or an obstacle unless that is the target itself. Walls stop it.
+        if (Fortification.IsLow(entities, candidate) &&
             (!entities.TryGetComponent(state.Source, out WeaponState gun) || gun.Target != candidate))
             return false;
 

@@ -160,6 +160,9 @@ public sealed class PresentationSnapshot
 
     public CareSnapshot Care { get; init; } = CareSnapshot.Empty;
 
+    /// <summary>Wire and mines that the player knows, and the engineers that clear them.</summary>
+    public ObstacleSnapshot Obstacles { get; init; } = ObstacleSnapshot.Empty;
+
     public VfxPresentationMetrics VfxMetrics { get; }
 
     public DecalPresentationMetrics DecalMetrics { get; init; }

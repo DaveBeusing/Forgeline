@@ -259,7 +259,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 owned,
                 intelligence);
         SendForReplacements(context, controller, owned);
-        if (context.Entities.GetComponentCount<TroopCarrier>() + context.Entities.GetComponentCount<ReinforceOrder>() > 0)
+        SendEngineers(context, controller, owned);
+        if (context.Entities.GetComponentCount<TroopCarrier>() + context.Entities.GetComponentCount<ReinforceOrder>() + context.Entities.GetComponentCount<ClearObstacleOrder>() > 0)
             owned.CombatUnits.RemoveAll(unit => HasOwnTask(context.Entities, unit));
 
         bool raiding = context.Entities.TryGetComponent(controllerEntity, out SkirmishRaidState raid) && raid.IsActive;

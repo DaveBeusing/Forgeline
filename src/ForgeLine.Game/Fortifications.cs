@@ -5,7 +5,7 @@ using ForgeLine.World;
 
 namespace ForgeLine.Game;
 
-public enum FortificationKind : byte { None = 0, Trench = 1, Wall = 2, WeaponPosition = 3 }
+public enum FortificationKind : byte { None = 0, Trench = 1, Wall = 2, WeaponPosition = 3, Wire = 4, TankTrap = 5, Minefield = 6 }
 
 /// <summary>Marks a structure of the field defences, from the start of construction on.</summary>
 public readonly record struct Fortification(FortificationKind Kind)
@@ -22,8 +22,23 @@ public readonly record struct Fortification(FortificationKind Kind)
     /// <summary>Damage that infantry in a trench still takes.</summary>
     public const double TrenchDamageMultiplier = 0.6;
 
-    /// <summary>Weapons only fire at trenches and walls on an explicit order.</summary>
-    public bool IsTargetedOnlyByOrder => Kind is FortificationKind.Trench or FortificationKind.Wall;
+    /// <summary>Weapons only fire at these on an explicit order.</summary>
+    public bool IsTargetedOnlyByOrder => Kind != FortificationKind.WeaponPosition;
+
+    /// <summary>Lies in the ground or lets everybody through.</summary>
+    public static bool IsPassable(FortificationKind kind) => kind is FortificationKind.Trench or FortificationKind.Wire or FortificationKind.Minefield;
+
+    /// <summary>Stands on the border between two cells of the route search.</summary>
+    public static bool IsOnBorder(FortificationKind kind) => kind is FortificationKind.Wall or FortificationKind.Wire or FortificationKind.TankTrap or FortificationKind.Minefield;
+
+    public static FortificationKind KindOf(EntityRegistry entities, EntityId entity) =>
+        entities.TryGetComponent(entity, out Fortification fortification) ? fortification.Kind : FortificationKind.None;
+
+    public static bool IsPassable(EntityRegistry entities, EntityId entity) => IsPassable(KindOf(entities, entity));
+
+    /// <summary>Too low or too open to stop a shot, to hide somebody or to give cover.</summary>
+    public static bool IsLow(EntityRegistry entities, EntityId entity) =>
+        KindOf(entities, entity) is var kind && (IsPassable(kind) || kind == FortificationKind.TankTrap);
 
     public static bool IsTrench(EntityRegistry entities, EntityId entity) =>
         entities.TryGetComponent(entity, out Fortification fortification) && fortification.Kind == FortificationKind.Trench;

@@ -564,7 +564,8 @@ public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
             _airTargets.Count != 0 && IsAirborne(entities, candidate) ||
             !entities.TryGetComponent(
                 candidate,
-                out transform))
+                out transform) ||
+            Minefield.IsHiddenFrom(entities, candidate, new PlayerId(sensorFaction.Value)))
         {
             return false;
         }

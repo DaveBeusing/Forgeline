@@ -87,7 +87,7 @@ public sealed class CombatEntityLifecycleSystem : ISimulationSystem
             _buildings?.RemoveBeforeEntityDestruction(context, destruction.Entity);
             ReleaseUnitSupply(context, destruction.Entity);
             staticTopologyChanged |= context.Entities.TryGetComponent(
-                destruction.Entity, out SpatialPresence presence) && presence.Metadata.Mobility == SpatialMobility.Static;
+                destruction.Entity, out SpatialPresence presence) && (presence.Metadata.Mobility == SpatialMobility.Static || Fortification.KindOf(context.Entities, destruction.Entity) == FortificationKind.Wire);
             _spatialIndex?.Remove(
                 destruction.Entity);
             context.Entities.DestroyEntity(

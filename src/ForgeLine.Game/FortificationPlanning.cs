@@ -62,6 +62,7 @@ public sealed class FortificationRouteCheck
     private readonly HashSet<int> _planned = [];
     private readonly List<AxisAlignedBounds> _walls = [];
     private NavigationBarriers? _plannedWalls;
+    private bool _onlyVehicles;
 
     public FortificationRouteImpact Evaluate(
         EntityRegistry entities,
@@ -77,8 +78,10 @@ public sealed class FortificationRouteCheck
         ArgumentNullException.ThrowIfNull(roads);
         ArgumentNullException.ThrowIfNull(line);
         ArgumentNullException.ThrowIfNull(definition);
-        // Trenches do not stand in the way.
-        if (definition.Fortification is FortificationKind.None or FortificationKind.Trench) return default;
+        // Own troops walk through trenches and wire and know the lanes between their mines.
+        if (definition.Fortification == FortificationKind.None || Fortification.IsPassable(definition.Fortification) && definition.Fortification != FortificationKind.Wire) return default;
+        bool wire = definition.Fortification == FortificationKind.Wire;
+        _onlyVehicles = definition.Fortification == FortificationKind.TankTrap;
 
         _planned.Clear();
         _walls.Clear();
@@ -86,10 +89,12 @@ public sealed class FortificationRouteCheck
         foreach (BuildingPlacementPreview segment in line)
         {
             if (!segment.IsValid) continue;
-            if (definition.Fortification == FortificationKind.Wall) _walls.Add(segment.Bounds);
+            if (Fortification.IsOnBorder(definition.Fortification)) _walls.Add(segment.Bounds);
             else AddCells(grid, segment.Bounds);
             cutsRoad |= CrossesRoad(roads, segment.Bounds);
         }
+        // Wire encloses nobody, but trucks crawl through it.
+        if (wire) return new(0, 0, cutsRoad);
         var misplaced = new List<AxisAlignedBounds>();
         _plannedWalls = NavigationBarriers.Create(grid.Origin, grid.Width, grid.Height, grid.Settings.CellSizeMeters, _walls, misplaced);
         foreach (AxisAlignedBounds wall in misplaced) AddCells(grid, wall);
@@ -164,8 +169,8 @@ public sealed class FortificationRouteCheck
     {
         if (!grid.Contains(to)) return;
         int index = grid.GetIndex(to);
-        if (reached[index] || !grid.IsTraversable(to, capabilities) || !grid.CanCross(from, to) ||
-            planned && (_planned.Contains(index) || _plannedWalls?.Blocks(from, to) == true)) return;
+        if (reached[index] || !grid.IsTraversable(to, capabilities) || !grid.CanCross(from, to, capabilities) ||
+            planned && !(_onlyVehicles && capabilities.MovementClass == NavigationMovementClass.Infantry) && (_planned.Contains(index) || _plannedWalls?.Blocks(from, to) == true)) return;
         reached[index] = true;
         _open.Push(index);
     }

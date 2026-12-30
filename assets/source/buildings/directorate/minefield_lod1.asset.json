@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.minefield.lod1",
+  "type": "mesh",
+  "source": "sources/fortifications/minefield_lod1.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ]
+}

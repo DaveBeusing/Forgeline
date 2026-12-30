@@ -42,7 +42,10 @@ public static class GameContentValidator
         BuildingIds.Trench,
         BuildingIds.BarrierWall,
         BuildingIds.WeaponPosition,
-        BuildingIds.AidStation
+        BuildingIds.AidStation,
+        BuildingIds.BarbedWire,
+        BuildingIds.TankTraps,
+        BuildingIds.Minefield
     ];
 
     private static readonly UnitId[] RequiredDirectorateUnits =

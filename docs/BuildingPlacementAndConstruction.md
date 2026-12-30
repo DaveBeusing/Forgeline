@@ -87,8 +87,11 @@ The current durability values are shared by normal construction and starting bui
 | Trench | 300 | 0 |
 | Barrier Wall | 800 | 0 |
 | Weapon Position | 700 | 0 |
+| Barbed Wire | 60 | 0 |
+| Tank Traps | 600 | 0 |
+| Minefield | 40 | 0 |
 
-All sixteen current definitions leave `ArmorProfileId` unspecified and retain the existing unarmored damage resolution. A content definition can declare an armor profile without changing the construction or damage pipeline.
+All current definitions leave `ArmorProfileId` unspecified and retain the existing unarmored damage resolution. A content definition can declare an armor profile without changing the construction or damage pipeline.
 
 ## Placement grid and visible access
 
@@ -354,18 +357,21 @@ The critical invariants are:
 
 ## Field defences
 
-The build menu offers three field defences and one place to recover.
+The build menu offers six field defences and one place to recover.
 
 | Structure | Cost | Build time | Effect |
 | --- | --- | --- | --- |
 | Trench, 8 m × 4 m | free | 10 s | Infantry inside takes 40% less direct damage and suppression. Everyone can walk and drive across it. |
 | Barrier Wall, 14.9 m × 2.9 m | 20 Steel | 10 s | Closes the way for all ground units. Standing units shoot over it. On maps with settlements it [hides and protects infantry that ducks behind it](CoverAndVisualOcclusion.md#houses-rocks-and-buildings). |
 | Weapon Position, 6.9 m × 6.9 m | 60 Steel, 40 Ammunition | 15 s | An autocannon that turns by itself. Its magazine holds 120 rounds and starts with 40. |
+| Barbed Wire, 14.9 m × 3.9 m | 8 Steel | 4 s | [Slows down infantry and wheels](#wire-tank-traps-and-mines) to 30%. Tracks flatten it. |
+| Tank Traps, 14.9 m × 2.4 m | 30 Steel | 10 s | [Stop vehicles](#wire-tank-traps-and-mines). Infantry walks through. |
+| Minefield, 14.9 m × 3.9 m | 10 Steel, 20 Ammunition | 8 s | [Four hidden mines](#wire-tank-traps-and-mines). |
 | Aid Station, 12 m × 9 m | 50 Steel, 15 Electronics | 12 s | [Treats infantry and sends new soldiers](CombatOrdersAndReadiness.md#treatment-and-new-soldiers) within 35 m. Trucks bring Steel and Electronics to its stock. |
 
 An Aid Station and a field defence can stand in the own building areas or within 60 m of an own armed unit, but never in the base of another player. Near own troops, it also cannot stand on ground that no unit can enter, such as the river in the divide of a map. A Weapon Position takes ammunition from the same suppliers as units: a Command Core or Supply Depot in range, or a Supply Truck. Without a supplier it falls silent when the magazine is empty. Its fire policy is the same as for units.
 
-Weapons ignore trenches and walls until the player gives an explicit attack order. A group order does not pick them either. A damaged field defence follows the same rules as any other building: it can be demolished for a refund, but not repaired.
+Weapons ignore trenches, walls and these obstacles until the player gives an explicit attack order. A group order does not pick them either. A damaged field defence follows the same rules as any other building: it can be demolished for a refund, but not repaired.
 
 ### Drawing a line
 
@@ -373,11 +379,33 @@ Press the left button, drag and release. The line runs along the longer axis and
 
 ![Two wall segments are being drawn between two trenches](evidence/fortifications/line-preview.jpg)
 
+### Wire, tank traps and mines
+
+A defence mixes these three: wire holds infantry in the open, tank traps close a street for vehicles, and mines punish whoever goes around. All three are drawn as a line and snap to the borders between navigation cells like walls.
+
+![Tank traps close a village street behind barbed wire and mines](evidence/field-obstacles/closed-street.jpg)
+
+| Rule | Barbed Wire | Tank Traps | Minefield |
+| --- | --- | --- | --- |
+| Infantry | crawls at 30% speed | walks through | one mine deals 60 damage to a squad |
+| Vehicles on wheels | crawl at 30% speed | cannot pass | one mine deals 130 damage, armour does not help |
+| Vehicles on tracks | flatten it and drive on | cannot pass | the same as on wheels |
+| Shells and bombs | destroy it | leave a scratch | destroy it |
+| An engineer needs | 3 s for each segment | cannot clear it | 6 s for each segment |
+
+**Mines are hidden.** Enemies do not see them on the ground, on the minimap or in a tooltip, and the build menu does not give them away either. Whoever comes within 15 m finds them, an engineer already from 40 m. A mine that goes off is found as well. Only players who have found the mines can shoot at them or have them cleared. Each segment has four mines with two seconds between two explosions, so a column cannot rush through but loses one unit after the other. Own units know the lanes and never set off a mine.
+
+**Clearing:** right-click wire or mines of an enemy with a Combat Engineer. The engineer goes on with the next segment within 24 m until the line is gone, at most 140 m from the first one. A line above the engineer shows the progress. Every other order ends the work. An engineer never sets off a mine. Own obstacles are demolished instead, like any other building.
+
+**On the way:** every route search knows the obstacles. Vehicles drive around tank traps. Infantry and wheels avoid wire if the detour is short, and cross it otherwise. Units do not avoid mines, because their players may not know them.
+
+`FieldObstacleSystem` runs in the Movement phase. `FieldObstacleMap` holds the wire, and the `Minefield` component counts the mines and the players who know them.
+
 ### Walls and routes
 
 Navigation cells are 16 m wide in a match. A wall that blocked its whole cell could not protect anyone, so walls snap to the border between two cells and close only that border. `NavigationBarriers` holds the closed borders, and the route search, local search, vehicle routing and spawn search ask it before every step. The Validation profile uses 32 m cells. A wall that does not stand on a border there blocks its cells.
 
-Before a line is built, `FortificationRouteCheck` compares the ground that can be reached from the Command Core with and without it, for vehicles and for infantry. The status line warns when the line cuts off own units, cuts off buildings with a loading dock or crosses an own supply road. The warning does not forbid the line. It looks only at own units and buildings and therefore says nothing about the enemy. A single Weapon Position is checked the same way.
+Before a line is built, `FortificationRouteCheck` compares the ground that can be reached from the Command Core with and without it, for vehicles and for infantry. The status line warns when the line cuts off own units, cuts off buildings with a loading dock or crosses an own supply road. The warning does not forbid the line. It looks only at own units and buildings and therefore says nothing about the enemy. A single Weapon Position is checked the same way. Tank traps are only checked for vehicles, and wire only warns when it crosses an own supply road.
 
 A closed wall never leaves a unit without an answer. Its route fails with a reason, and a gap or a demolished segment opens the way again. The computer opponent [breaks through](SkirmishOpponent.md#field-defences-in-the-way).
 

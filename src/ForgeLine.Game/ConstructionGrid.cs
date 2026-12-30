@@ -30,7 +30,7 @@ public static class ConstructionGrid
     {
         ArgumentNullException.ThrowIfNull(definition);
         if (definition.Fortification == FortificationKind.None) return SnapBuilding(point, definition.Footprint, orientation);
-        if (definition.Fortification == FortificationKind.Wall)
+        if (Fortification.IsOnBorder(definition.Fortification))
         {
             bool alongX = orientation is BuildingOrientation.North or BuildingOrientation.South;
             return new Vector3(
