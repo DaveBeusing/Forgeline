@@ -23,7 +23,7 @@ support = load('combat_support', 'Author-CombatSupportUnits.py')
 tank = support.geometry
 SOURCE = support.SOURCE
 FAMILIES = ('main_battle_tank', 'light_tank', 'assault_tank', 'flak_tank', 'infantry_fighting_vehicle', 'self_propelled_artillery',
-            'armoured_carrier', 'missile_carrier', 'patrol_vehicle', 'scout_vehicle')
+            'air_defence_launcher', 'armoured_carrier', 'missile_carrier', 'patrol_vehicle', 'scout_vehicle')
 # Paint burns off. What is left looks like bare dark steel.
 PAINT, STEEL, SOOT = 0, 7, 2
 

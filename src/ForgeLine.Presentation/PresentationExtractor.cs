@@ -681,18 +681,19 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 draft.HasDetails = true;
                 draft.ConveyorFeature = conveyor;
             }
+            bool raises = entities.HasComponent<LauncherRadar>(entity);
             draft.MechanicalPose = conveyor.IsSpecified && _conveyors is not null && _conveyors.TryGetStatus(entity, out _) && entities.TryGetComponent(entity,out ConveyorFlowState flowPose)
                 ? new MechanicalPose(true,0,flowPose.ActiveSeconds,context.Tick.Value*context.TickDuration.TotalSeconds,-1,0,0)
                 : unitFeature.IsSpecified || buildingFeature.IsSpecified
                 ? _mechanicalHistory.Capture(entity, transform.Position, transform.Rotation,
-                    unitFeature.IsSpecified && !unitFeature.IsWreck || buildingFeature.State == BuildingPresentationState.Operational,
+                    unitFeature.IsSpecified && !unitFeature.IsWreck && (!raises || LauncherRadar.Works(entities, entity)) || buildingFeature.State == BuildingPresentationState.Operational,
                     _mechanicalShots.Contains(entity), ResolveAimElevation(entities, entity),
                     buildingFeature.State == BuildingPresentationState.Operational,
                     MechanicalDoorPolicy.CanMove(buildingFeature.State,
                         ownedProductionMotion && entities.TryGetComponent(entity, out UnitProductionFacility motionFactory) ? motionFactory.Status : null,
                         ownedProductionMotion && entities.TryGetComponent(entity, out ProductionFacility motionProduction) ? motionProduction.Status : null),
                     ResolveInfantryAction(entities, entity, unitFeature, context.Tick, context.TickDuration.TotalSeconds), ResolveSquad(entities, entity, unitFeature, context.Tick.Value * context.TickDuration.TotalSeconds),
-                    ResolveVehicle(entities, entity, unitFeature), ResolveAircraft(entities, entity, unitFeature, out EntityId flew), flew) : default;
+                    ResolveVehicle(entities, entity, unitFeature), ResolveAircraft(entities, entity, unitFeature, out EntityId flew), flew, raises ? LauncherRaiseRate : 0) : default;
             if (draft.MechanicalPose.Infantry.Soldiers is { } soldiers)
             {
                 if (!unitFeature.IsWreck) _fallen.Compare(draft, soldiers, _mechanicalHistory, entity, _infantryHits.GetValueOrDefault(entity), _surroundings);
@@ -945,6 +946,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 delta));
     }
 
+    /// <summary>How far the tubes of an air-defence launcher point up while it waits, and how fast they rise.</summary>
+    private const float LauncherRestRadians = .45f, LauncherRaiseRate = .7f;
+
     private float ResolveAimElevation(EntityRegistry entities, EntityId entity, PresentationSight? sight = null)
     {
         if (!entities.TryGetComponent(entity, out WeaponState weapon) || !weapon.Target.IsValid ||
@@ -952,12 +956,15 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             !entities.TryGetComponent(entity, out WorldTransform source) ||
             !entities.TryGetComponent(weapon.Target, out WorldTransform target))
         {
+            if (entities.HasComponent<LauncherRadar>(entity))
+                return entities.TryGetComponent(entity, out WeaponSetupState setup) && setup.Status == WeaponSetupStatus.Ready ? LauncherRestRadians : 0;
             if (!TryReadGroundAim(entities, entity, out Vector3 missionDirection, out float launchRise)) return 0;
             return Math.Clamp(MathF.Atan2(missionDirection.Y + launchRise,
                 MathF.Sqrt(missionDirection.X * missionDirection.X + missionDirection.Z * missionDirection.Z)), -0.15f, 0.55f);
         }
         Vector3 direction = Vector3.Transform(target.Position - source.Position, Quaternion.Inverse(source.Rotation));
-        return Math.Clamp(MathF.Atan2(direction.Y, MathF.Sqrt(direction.X * direction.X + direction.Z * direction.Z)), -0.15f,
+        return Math.Clamp(MathF.Atan2(direction.Y, MathF.Sqrt(direction.X * direction.X + direction.Z * direction.Z)),
+            entities.HasComponent<LauncherRadar>(entity) ? LauncherRestRadians : -0.15f,
             entities.HasComponent<GunMount>(entity) ? MechanicalTransforms.MostFlakElevation : 0.55f);
     }
     /// <summary>Aim of a weapon that fires at a place, not at a unit.</summary>

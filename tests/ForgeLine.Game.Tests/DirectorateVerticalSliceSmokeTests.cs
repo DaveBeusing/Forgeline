@@ -216,14 +216,18 @@ public sealed class DirectorateVerticalSliceSmokeTests
             simulation,
             vehicleFactory);
 
-        foreach ((TechnologyId technology, TechnologyCapabilityId capability) in new[]
+        EntityId radar = completedBuildings[BuildingIds.Radar];
+        FullyPowerFacility(simulation, radar);
+
+        foreach ((TechnologyId technology, TechnologyCapabilityId capability, EntityId place) in new[]
                  {
-                     (TechnologyIds.MechanizedSystems, TechnologyCapabilityIds.MechanizedSystems),
-                     (TechnologyIds.HeavyArmour, TechnologyCapabilityIds.HeavyArmour)
+                     (TechnologyIds.MechanizedSystems, TechnologyCapabilityIds.MechanizedSystems, vehicleFactory),
+                     (TechnologyIds.HeavyArmour, TechnologyCapabilityIds.HeavyArmour, vehicleFactory),
+                     (TechnologyIds.SensorFusion, TechnologyCapabilityIds.SensorFusion, radar)
                  })
         {
             var start = PlayerTechnologyActionCommand.Start(Player,
-                technology, vehicleFactory, source,
+                technology, place, source,
                 simulation.CurrentTick, technologies);
             simulation.SubmitCommand(start, simulation.CurrentTick.Next(),
                 new SimulationCommandSource(Player.Value));
@@ -237,7 +241,7 @@ public sealed class DirectorateVerticalSliceSmokeTests
         // A field unit comes from another unit and from no building. Helicopters have tests of their own with a pad.
         UnitDefinition[] built = units.Definitions.Where(static definition =>
             definition.RequiredProductionCapability is not (UnitProductionCapability.Field or UnitProductionCapability.Air)).ToArray();
-        Assert.Equal(25, built.Length);
+        Assert.Equal(26, built.Length);
         // The stock of a facility does not hold the price of every unit at once.
         foreach (UnitDefinition[] batch in built.Chunk(8))
         {
@@ -274,7 +278,7 @@ public sealed class DirectorateVerticalSliceSmokeTests
         }
 
         Assert.Equal(
-            23L,
+            24L,
             unitProduction.Metrics.CompletedUnits);
 
         var createdUnits =
@@ -302,7 +306,7 @@ public sealed class DirectorateVerticalSliceSmokeTests
                 simulation.Entities.HasComponent<IntelligenceSignature>(entity));
         }
 
-        Assert.Equal(23, createdUnits.Count);
+        Assert.Equal(24, createdUnits.Count);
         Assert.True(
             simulation.Entities.HasComponent<WeaponState>(
                 createdUnits[UnitIds.RifleSquad]));

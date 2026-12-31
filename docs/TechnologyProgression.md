@@ -48,7 +48,7 @@ The initial Directorate catalog is:
 | Rotor Flight | Warfare | Mechanized Warfare (T2) | Industrial Standardization | Radar | 100 Steel, 90 Electronics | 180 | Helipad, Field Helipad and Transport Helicopter |
 | Air Assault | Warfare | Mechanized Warfare (T2) | Rotor Flight | Radar | 140 Steel, 140 Electronics | 240 | Gunship production |
 | Jet Power | Warfare | Mechanized Warfare (T2) | Rotor Flight | Radar | 160 Steel, 180 Electronics | 300 | [Airfield](Airfield.md) |
-| Sensor Fusion | Intelligence | Mechanized Warfare (T2) | Industrial Standardization | Radar | 60 Steel, 70 Electronics | 140 | Owned powered radar identification x1.25, capped at detection |
+| Sensor Fusion | Intelligence | Mechanized Warfare (T2) | Industrial Standardization | Radar | 60 Steel, 70 Electronics | 140 | Owned powered radar identification x1.25, capped at detection. Air-Defence Launcher in the Vehicle Factory |
 | Heavy Armour | Warfare | Mechanized Warfare (T2) | Mechanized Systems | Vehicle Factory | 260 Steel, 110 Electronics | 400 | Assault Tank production |
 
 All current definitions require full configured power availability at their facility. These entries exist to validate the progression architecture and do not represent the final production tree.

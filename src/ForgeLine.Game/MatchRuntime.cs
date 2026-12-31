@@ -562,6 +562,7 @@ public sealed class MatchRuntime : IDisposable
                 terrainLineOfFire)
             {
                 Terrain = terrain,
+                Inventories = inventories,
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture
             };
