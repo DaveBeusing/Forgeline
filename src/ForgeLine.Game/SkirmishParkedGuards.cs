@@ -23,9 +23,9 @@ public sealed partial class SkirmishOpponentSystem
 
         foreach (EntityId vehicle in owned.Units)
         {
-            if (!context.Entities.TryGetComponent(vehicle, out StalledUnit stalled) ||
-                stalled.Attempts == 0 ||
-                context.Tick.Value < stalled.Since.Value + ParkedGuardStallTicks ||
+            bool stuck = context.Entities.TryGetComponent(vehicle, out StalledUnit stalled) && stalled.Attempts > 0 &&
+                context.Tick.Value >= stalled.Since.Value + ParkedGuardStallTicks;
+            if (!stuck && !IsHeldBehindDock(context, vehicle) ||
                 !context.Entities.TryGetComponent(vehicle, out WorldTransform transform))
             {
                 continue;
@@ -47,6 +47,13 @@ public sealed partial class SkirmishOpponentSystem
             return;
         }
     }
+
+    // A truck that owns its bay never counts as stalled, although a squad beside the lane can keep it from turning away.
+    private static bool IsHeldBehindDock(SimulationContext context, EntityId truck) =>
+        context.Entities.TryGetComponent(truck, out VehicleDockVisit visit) && visit.Generation > 0 && visit.Status == VehicleDockStatus.Exiting &&
+        context.Entities.TryGetComponent(truck, out GroundMovementState motion) && motion.Status == GroundMovementStatus.TacticallyPaused &&
+        context.Entities.TryGetComponent(truck, out CargoTransportRuntimeState cargo) &&
+        context.Tick.Value >= cargo.StateChangedAtTick.Value + 6 * ParkedGuardStallTicks;
 
     private bool IsParkedGuard(SimulationContext context, EntityId unit) =>
         context.Entities.HasComponent<WorldTransform>(unit) &&

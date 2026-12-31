@@ -82,7 +82,7 @@ public sealed record PlaceInfrastructure(
         var visual = new BattlefieldTerrainVisualDefinition("place.production.v1", BattlefieldTerrainControlEncoding.RgbaFourLayer, 4, 33,
             ["material.world.terrain.grass_ground", "material.world.terrain.dirt", "material.world.terrain.rock", "material.world.terrain.gravel"]) { BiomeProfileId = biomeProfileId };
         return new(metadata, starts, deposits, [], sites, RoadNodes, RoadEdges, Crossings,
-            [.. starts.Select(static start => new BattlefieldObjectiveDefinition(string.Create(CultureInfo.InvariantCulture, $"objective.{start.Player.Value}"), start.Player, start.CommandCorePosition))], [.. WaterBlockers, .. houses?.Obstacles ?? []], visual)
+            [.. starts.Select(static start => new BattlefieldObjectiveDefinition(string.Create(CultureInfo.InvariantCulture, $"objective.{start.Player.Value}"), start.Player, start.CommandCorePosition))], [.. WaterBlockers, .. houses?.Obstacles ?? [], .. deposits.Select(static deposit => ProceduralStrategicLayoutGenerator.DepositObstacle(deposit))], visual)
         {
             Rivers = Rivers, Waters = Waters, TacticalAreas = new([], Ground.LandUse.Woods), Settlement = new([.. Tracks, .. houses?.Objects ?? [], .. scenery?.Objects ?? []], Streets, scenery?.Fields ?? [], [], houses?.Obstacles ?? [], null) { ExactObstacles = true }
         };

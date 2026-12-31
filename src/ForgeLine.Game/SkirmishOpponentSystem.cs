@@ -5426,8 +5426,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         return obstructing is not null;
     }
 
-    /// <summary>Whether trucks would get stuck because the building stands in front of one of the player's own docks, or its own dock has no room.</summary>
-    private bool ObstructsTrucks(SimulationContext context, PlayerId owner, BuildingId buildingId, in BuildingPlacementResult place)
+    /// <summary>Whether the building takes the place of an extractor, or trucks would get stuck because it stands in front of one of the player's own docks or its own dock has no room.</summary>
+    private bool TakesNeededRoom(SimulationContext context, PlayerId owner, BuildingId buildingId, in BuildingPlacementResult place)
     {
         var entities = context.Entities;
         var definition = _buildings[buildingId];
@@ -5435,6 +5435,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         var half = new Vector3(turned ? definition.Footprint.Depth : definition.Footprint.Width, 0,
             turned ? definition.Footprint.Width : definition.Footprint.Depth) * .5f;
         var body = new AxisAlignedBounds(place.GroundPosition - half, place.GroundPosition + half);
+        if (buildingId != BuildingIds.Extractor)
+            foreach (var deposit in _battlefield.Resources)
+                if (Overlap(body, new(deposit.Center - deposit.HalfExtents, deposit.Center + deposit.HalfExtents))) return true;
         AxisAlignedBounds? ownDock = definition.LoadingDock is { } dock
             ? DockRoom(dock, place.GroundPosition, BuildingFootprint.GetRotation(place.Orientation)) : null;
         foreach (EntityId building in entities.Query<WorldTransform>(QueryIterationOrder.StableByEntityIndex))
@@ -5502,7 +5505,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 (BuildingOrientation)(((int)preferred + index) % 4));
             first ??= candidate;
             if (!candidate.IsValid) continue;
-            obstructs = ObstructsTrucks(context, controller.Player, buildingId, candidate);
+            obstructs = TakesNeededRoom(context, controller.Player, buildingId, candidate);
             if (!obstructs) return candidate;
             valid ??= candidate;
         }

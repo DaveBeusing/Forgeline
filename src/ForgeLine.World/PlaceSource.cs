@@ -54,6 +54,12 @@ public sealed class PlaceSource
     /// <summary>Whether vehicles may use the railway bridges over wide water.</summary>
     public bool RailwayBridgesCarryVehicles { get; }
 
+    /// <summary>The middle of both base areas in whole meters, if the author of the place chose them. Otherwise empty.</summary>
+    public IReadOnlyList<PlacePoint> Starts { get; private init; } = [];
+
+    /// <summary>Pairs of expansion sites that the author chose, the one of the first start first.</summary>
+    public IReadOnlyList<(PlacePoint First, PlacePoint Second)> Sites { get; private init; } = [];
+
     /// <summary>Samples in a row, with the margin on both sides.</summary>
     public int SamplesPerSide => (EdgeMeters + 2 * MarginMeters) / SpacingMeters + 1;
 
@@ -104,7 +110,11 @@ public sealed class PlaceSource
             [.. buildings.RootElement.EnumerateArray().Select(static item => new PlaceBuilding(item.TryGetProperty("use", out JsonElement use) ? use.GetString() ?? "" : "",
                 item.TryGetProperty("floors", out JsonElement floors) ? floors.GetInt32() : 0,
                 item.TryGetProperty("heightMeters", out JsonElement height) ? (int)(height.GetDecimal() * 10) : 0, Points(item.GetProperty("outline")), Holes(item)))],
-            Mixed("landuse.json"), Mixed("structures.json"), LoadSpots());
+            Mixed("landuse.json"), Mixed("structures.json"), LoadSpots())
+        {
+            Starts = place.TryGetProperty("starts", out JsonElement starts) ? [.. starts.EnumerateArray().Select(Pin)] : [],
+            Sites = place.TryGetProperty("sites", out JsonElement sites) ? [.. sites.EnumerateArray().Select(static pair => (Pin(pair[0]), Pin(pair[1])))] : []
+        };
 
         // A file with lines and areas.
         (PlaceLine[], PlaceArea[]) Mixed(string name)
@@ -134,6 +144,8 @@ public sealed class PlaceSource
             return [.. lines.RootElement.EnumerateArray().Select(Line)];
         }
     }
+
+    private static PlacePoint Pin(JsonElement item) => new(item[0].GetInt32(), item[1].GetInt32());
 
     private static PlaceLine Line(JsonElement item) => new(Class(item), Points(item.GetProperty("line")),
         item.TryGetProperty("widthMeters", out JsonElement width) ? (int)(width.GetDecimal() * 10) : 0,

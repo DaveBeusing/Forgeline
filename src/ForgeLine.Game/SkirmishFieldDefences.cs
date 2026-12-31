@@ -140,7 +140,7 @@ public sealed partial class SkirmishOpponentSystem
 
     private bool BlocksTraffic(SimulationContext context, SkirmishOpponentController controller, BuildingDefinition definition, in BuildingPlacementResult place)
     {
-        if (ObstructsTrucks(context, controller.Player, definition.Id, place)) return true;
+        if (TakesNeededRoom(context, controller.Player, definition.Id, place)) return true;
         bool turned = place.Orientation is BuildingOrientation.East or BuildingOrientation.West;
         var half = new Vector3(turned ? definition.Footprint.Depth : definition.Footprint.Width, 0, turned ? definition.Footprint.Width : definition.Footprint.Depth) * .5f;
         return Roads is not null && FortificationRouteCheck.CrossesRoad(Roads, new(place.GroundPosition - half, place.GroundPosition + half));
