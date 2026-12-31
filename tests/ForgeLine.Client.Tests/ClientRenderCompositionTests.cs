@@ -67,10 +67,10 @@ public sealed class ClientRenderCompositionTests
         using var device = new CompositionDevice { Buffers = 2 };
         var requested = new RenderQualitySettings
         {
-            Quality = RenderQuality.High, Shadows = DirectionalShadowQuality.Low,
+            Quality = RenderQuality.Low, Shadows = DirectionalShadowQuality.Low,
             Particles = ParticleQuality.Disabled, Textures = TextureDetailQuality.Quarter
         };
-        // Just enough for two buffers.
+        // Just enough for two buffers, and no lower level to go to.
         device.AvailableMemoryBudgetBytes = ClientRenderConfiguration.Resolve(device, requested, 1920, 1080,
             SceneLightingSettings.Default, GraphicsAtmosphereSettings.Default).Profile.MemoryBytes(1920, 1080, 2);
         Assert.True(ClientRenderConfiguration.Resolve(device, requested, 1920, 1080,
