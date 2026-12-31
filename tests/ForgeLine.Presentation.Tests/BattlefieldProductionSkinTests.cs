@@ -23,7 +23,7 @@ public sealed class BattlefieldProductionSkinTests
         foreach (string id in GameplayHudArtwork.RequiredIcons.Concat(GameplayHudArtwork.RequiredPortraits))
             Assert.Contains(packed.Sprites, sprite => sprite.Id == id);
         // These units and buildings still wait for a portrait capture and show their role icon.
-        var waitingUnits = new[] { UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.InfantryFightingVehicle, UnitIds.FieldMedic, UnitIds.FlakTank, UnitIds.ReconTeam, UnitIds.MarksmanTeam, UnitIds.PatrolVehicle, UnitIds.AssaultSquad, UnitIds.TroopTruck, UnitIds.ArmouredCarrier, UnitIds.MissileCarrier, UnitIds.ReconDrone, UnitIds.DroneTeam, UnitIds.AttackDrone, UnitIds.JammingVehicle, UnitIds.TransportHelicopter, UnitIds.Gunship, UnitIds.LightTank, UnitIds.AssaultTank, UnitIds.AirDefenceTeam };
+        var waitingUnits = new[] { UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.InfantryFightingVehicle, UnitIds.FieldMedic, UnitIds.FlakTank, UnitIds.ReconTeam, UnitIds.MarksmanTeam, UnitIds.PatrolVehicle, UnitIds.AssaultSquad, UnitIds.TroopTruck, UnitIds.ArmouredCarrier, UnitIds.MissileCarrier, UnitIds.ReconDrone, UnitIds.DroneTeam, UnitIds.AttackDrone, UnitIds.JammingVehicle, UnitIds.TransportHelicopter, UnitIds.Gunship, UnitIds.LightTank, UnitIds.AssaultTank, UnitIds.AirDefenceTeam, UnitIds.AirDefenceLauncher };
         foreach (var id in waitingUnits)
             Assert.Null(GameplayHudArtwork.Portrait(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Unit, CommonUnitId = id }, 96));
         foreach (var definition in DirectorateContent.CreateUnitCatalog().Definitions.Where(d => !waitingUnits.Contains(d.Id)))

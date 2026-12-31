@@ -373,6 +373,11 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 continue;
             }
 
+            if (LauncherRadar.IsOff(context.Entities, entity))
+            {
+                continue;
+            }
+
             if (definition.Seeker is { } seeker && (!SeekerLock.Reaches(_terrain, definition, targetTransform.Position) || !SeekerLock.Hold(context, entity, target, seeker)))
             {
                 continue;

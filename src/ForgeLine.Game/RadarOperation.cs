@@ -52,6 +52,8 @@ public static class RadarOperation
         if (!entities.IsAlive(sensor) || !entities.HasComponent<RadarSensorState>(sensor))
             return false;
 
+        if (entities.HasComponent<LauncherRadar>(sensor)) return LauncherRadar.Works(entities, sensor);
+
         if (!entities.TryGetComponent(sensor, out PowerConsumer consumer))
         {
             // Completed radar structures fail closed if their economic binding is missing.

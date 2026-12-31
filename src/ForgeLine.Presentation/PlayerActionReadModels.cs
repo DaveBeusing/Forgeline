@@ -597,11 +597,14 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected units in the air.</summary>
     public int FlyingCount { get; init; }
 
-    /// <summary>Selected units that can break radio links.</summary>
+    /// <summary>Selected units with a jammer or a radar of their own that the player can switch.</summary>
     public int JammerCount { get; init; }
 
     /// <summary>The same, if they are switched on.</summary>
     public int JammerOnCount { get; init; }
+
+    /// <summary>How many of them have a radar and no jammer.</summary>
+    public int LauncherRadarCount { get; init; }
 
     public int SmokeLauncherCount { get; }
 
@@ -1278,6 +1281,7 @@ internal static partial class PlayerActionSnapshotFactory
         int flying = 0;
         int jammers = 0;
         int jammersOn = 0;
+        int launcherRadars = 0;
         bool droneMissing = false;
         bool observedRetreatRecovery = false;
         bool mixedRetreatRecovery = false;
@@ -1329,6 +1333,12 @@ internal static partial class PlayerActionSnapshotFactory
                 {
                     jammers++;
                     if (jammer.Wanted) jammersOn++;
+                }
+                else if (entities.TryGetComponent(entity, out LauncherRadar radar))
+                {
+                    jammers++;
+                    launcherRadars++;
+                    if (radar.On) jammersOn++;
                 }
 
                 EntityId drone = entity;
@@ -1656,6 +1666,7 @@ internal static partial class PlayerActionSnapshotFactory
             FlyingCount = flying,
             JammerCount = jammers,
             JammerOnCount = jammersOn,
+            LauncherRadarCount = launcherRadars,
             BoardingCount = infantryUnits == 0 || entities.GetComponentCount<TroopCarrier>() == 0 ? 0
                 : TransportRules.Assign(entities, player, CollectionsMarshal.AsSpan(owned), null).Count,
             RidingCount = infantryUnits == 0 || entities.GetComponentCount<TroopCarrier>() == 0 ? 0

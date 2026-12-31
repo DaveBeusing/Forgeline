@@ -115,6 +115,16 @@ public static partial class UnitPresentationCatalog
                 IsTracked = true, Vehicle = new(1.20f, .30f, .0075f, .0050f, .075f, .004f, .06f, 1.45f),
                 HighestGunRadians = MechanicalTransforms.MostFlakElevation
             };
+        yield return Vehicle(UnitIds.AirDefenceLauncher, "air_defence_launcher", new Vector4(0.29f, 0.32f, 0.27f, 1.0f), 150, 400,
+            ["turret_pivot", "gun_pivot", "weapon_muzzle", "sensor_origin"], turretPivot: new Vector3(0.0f, -0.0037f, -0.2973f))
+            with
+            {
+                Icon = RtsUiIcon.UnitAirDefenceLauncher, Symbol = RtsUiIcon.SymbolAirDefenceLauncher, ShortName = "SAM", Group = UnitGroup.AirDefence,
+                ReadabilityScale = new Vector3(1.15f, 1.20f, 1.20f),
+                IdleSound = WorldAudioCue.VehiclesTruckIdleLoop, MoveSound = WorldAudioCue.VehiclesTruckMoveLoop,
+                Vehicle = new(1.35f, .30f, .0060f, .0060f, .085f, .010f, .16f, 1.1f),
+                HighestGunRadians = MechanicalTransforms.MostFlakElevation
+            };
         yield return Vehicle(UnitIds.ReconDrone, "recon_drone", new Vector4(0.30f, 0.33f, 0.29f, 1.0f), 90, 240,
             ["sensor_origin"])
             with

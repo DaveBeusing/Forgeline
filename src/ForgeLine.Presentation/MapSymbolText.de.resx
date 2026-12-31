@@ -34,6 +34,7 @@
   <data name="SymbolMissileCarrier" xml:space="preserve"><value>RAKETENJAGDPANZER</value></data>
   <data name="SymbolDroneTeam" xml:space="preserve"><value>DROHNENTRUPP</value></data>
   <data name="SymbolAirDefenceTeam" xml:space="preserve"><value>FLUGABWEHRTRUPP</value></data>
+  <data name="SymbolAirDefenceLauncher" xml:space="preserve"><value>FLUGABWEHR-WERFER</value></data>
   <data name="SymbolAttackDrone" xml:space="preserve"><value>ANGRIFFSDROHNE</value></data>
   <data name="SymbolJamming" xml:space="preserve"><value>STÖRFAHRZEUG</value></data>
   <data name="SymbolTransportHelicopter" xml:space="preserve"><value>TRANSPORTHUBSCHRAUBER</value></data>

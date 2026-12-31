@@ -106,8 +106,8 @@ public sealed class GroundAttackTests
         {
             using var field = new FortificationTests.Field();
             Vector3 middle = Middle(field), way = Direction(random.NextSingle() * MathF.Tau), side = new(way.Z, 0, -way.X);
-            // Two flak tanks and a team with missiles stand along the last part of the way.
-            foreach ((UnitId kind, float before) in new[] { (UnitIds.FlakTank, 160f), (UnitIds.FlakTank, 300f), (UnitIds.AirDefenceTeam, 230f) })
+            // Two flak tanks and a launcher stand along the last part of the way.
+            foreach ((UnitId kind, float before) in new[] { (UnitIds.FlakTank, 160f), (UnitIds.FlakTank, 300f), (UnitIds.AirDefenceLauncher, 230f) })
                 field.Unit(kind, middle - way * before + side * (random.NextSingle() * 160 - 80), Red);
             EntityId[] units = [Fly(field, middle - way * 800 + side * 40), Fly(field, middle - way * 830 - side * 40)];
             field.Submit(new MoveEntitiesCommand(Blue, units, middle, field.Match.Simulation.CurrentTick, shape: new MoveShape(MathF.Atan2(way.X, way.Z)) { Flight = FlightOrderKind.AttackRun }));
