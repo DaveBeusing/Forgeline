@@ -150,8 +150,12 @@ float4 PSMain(PixelInput input) : SV_Target0
 #endif
     float3 albedo = baseColor.rgb * input.Color.rgb;
 #ifdef FINE_SURFACES
+    // Fire leaves scale, ash and rust on metal, which no longer shine.
+    float burnt = step(.995, input.Dust.a);
+    metallic *= 1 - .9 * burnt; roughness = max(roughness, .85 * burnt);
     FineSurface fine = { albedo, worldNormal, roughness, metallic };
-    fine = AddFineSurface(fine, material.Look & 0x7FFFFFFF, uv, input.Local.xyz, input.LocalNormal, input.Local.w, input.Dust,
+    fine = AddFineSurface(fine, material.Look & 0x7FFFFFFF, uv, input.Local.xyz, input.LocalNormal, input.Local.w,
+        float4(input.Dust.rgb, input.Dust.a * (1 - burnt)),
         ambientOcclusion, length(input.WorldView), input.WorldPosition);
     albedo = fine.Color; worldNormal = fine.Normal; roughness = fine.Roughness; metallic = fine.Metallic;
 #endif

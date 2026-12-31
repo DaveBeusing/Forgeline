@@ -22,6 +22,11 @@ internal sealed class ParticleGround(TerrainWorld terrain, TerrainPresentationPr
 
     internal bool IsWater(Vector3 position) => materials.Water?.Depth(position.X, position.Z) > .05f;
 
+    /// <summary>One where the ground is as low as the next water, and nothing from this height above it on.</summary>
+    internal float Wetness(Vector3 position, float heightMeters) =>
+        materials.Water is { } water && water.SurfaceHeight(position.X, position.Z) is var surface && float.IsFinite(surface)
+            ? Math.Clamp(1 - (position.Y - surface) / heightMeters, 0, 1) : 0;
+
     internal bool TrySample(Vector3 position, out ParticleGroundSample sample)
     {
         sample = default;

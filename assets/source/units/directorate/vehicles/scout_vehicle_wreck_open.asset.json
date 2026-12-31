@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.scout_vehicle.wreck_open",
+  "type": "mesh",
+  "source": "../sources/wrecks/scout_vehicle_wreck_open.gltf",
+  "materialReferences": [
+    "material.directorate.unit.scout_vehicle"
+  ]
+}

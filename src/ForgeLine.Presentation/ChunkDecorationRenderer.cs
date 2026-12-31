@@ -18,6 +18,7 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
     private object? _content;
     private object? _contentRemovals, _contentBuildings, _contentCpuWorld;
     private readonly SettlementBuildingTransitions _transitions = new();
+    private readonly BattleLitter _litter = new();
     private readonly RenderWorld _transitionWorld = new();
     private readonly PresentationSnapshotBuffer _transitionSnapshots = new();
     private ForgeLine.Core.FactionId _transitionFaction;
@@ -39,14 +40,17 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
         var snapshot = source.CurrentSnapshot ?? throw new InvalidOperationException("No presentation snapshot.");
         var decorations = snapshot.ChunkDecorations ?? throw new InvalidOperationException("No decoration snapshot.");
         _removals.Observe(snapshot, decorations);
-        if (!ReferenceEquals(_contentRemovals, _removals.State) || !ReferenceEquals(_contentBuildings, snapshot.SettlementDamage))
+        _removals.Advance(snapshot.Tick.Value - 1 + (double)request.Alpha, snapshot.TickDuration.TotalSeconds);
+        if (!ReferenceEquals(_contentRemovals, _removals.ShadowState) || !ReferenceEquals(_contentBuildings, snapshot.SettlementDamage))
         {
-            _contentRemovals = _removals.State; _contentBuildings = snapshot.SettlementDamage; _content = new object();
+            _contentRemovals = _removals.ShadowState; _contentBuildings = snapshot.SettlementDamage; _content = new object();
         }
         _onCard = renderer.CardMayShowScenery(decorations);
         bool hadTransitions = _hasTransitions;
         _transitions.Prepare(snapshot, camera.Position, renderer.AnimateCollapses);
+        _litter.Prepare(snapshot.GroundMarks, camera.Target);
         RenderInstance[] parts = _transitions.CaptureCollapseParts();
+        if (_litter.Parts.Length > 0) parts = parts.Length == 0 ? _litter.Parts : [.. parts, .. _litter.Parts];
         bool partsChanged = !parts.AsSpan().SequenceEqual(_transitionParts);
         _hasTransitions = parts.Length > 0;
         if (_hasTransitions)
@@ -183,7 +187,7 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
     internal void Observe(GraphicsDiagnostics diagnostics) { renderer.ObserveFrameDiagnostics(diagnostics); _transitionRenderer?.ObserveFrameDiagnostics(diagnostics); }
     internal void Submit() { renderer.Submit(); _transitionRenderer?.Submit(); }
     internal void Retire() { renderer.Retire(); _transitionRenderer?.Retire(); }
-    public void Dispose() { renderer.Dispose(); _transitionRenderer?.Dispose(); _transitions.Clear(); _transitionParts = []; }
+    public void Dispose() { renderer.Dispose(); _transitionRenderer?.Dispose(); _transitions.Clear(); _litter.Clear(); _transitionParts = []; }
 
     private static InstanceRenderDiagnostics Combine(in InstanceRenderDiagnostics a, in InstanceRenderDiagnostics b) =>
         a with { TotalInstances = a.TotalInstances + b.TotalInstances, VisibleInstances = a.VisibleInstances + b.VisibleInstances,

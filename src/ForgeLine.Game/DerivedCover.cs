@@ -193,6 +193,8 @@ public sealed class DerivedCoverSystem : ISimulationSystem
     private readonly Dictionary<EntityId, SolidBox> _vehicles = [];
     private readonly Queue<(uint Number, Vector3 Position)> _craters = new();
     private readonly HashSet<int> _collapsed = [];
+    // Which hedges, fences, trees and cars stand on a place, so that nobody has to look through all of them.
+    private readonly Dictionary<(ChunkCoordinate Chunk, int Cell), List<int>> _breakable = [];
     private uint _nextCrater;
     private ulong _houseVersion;
 
@@ -214,6 +216,9 @@ public sealed class DerivedCoverSystem : ISimulationSystem
         AddMapObjects(null);
     }
 
+    /// <summary>What vehicles and shells have broken. Without it the cover of the map stays for the whole match.</summary>
+    public SceneryDamage? Scenery { get; init; }
+
     public SimulationPhase Phase => SimulationPhase.OrderProcessing;
 
     /// <summary>The craters are the only part that does not follow from something that is saved already.</summary>
@@ -223,10 +228,35 @@ public sealed class DerivedCoverSystem : ISimulationSystem
     {
         ArgumentNullException.ThrowIfNull(context);
         if (_houseVersion != _houses.GeometryVersion) FollowHouses();
+        FollowScenery();
         FollowStructures(context.Entities);
         FollowWrecks(context.Entities);
         FollowVehicles(context);
         AddCraters();
+    }
+
+    // The breaks are those of the tick before, because this runs ahead of the fighting.
+    private void FollowScenery()
+    {
+        if (Scenery is null) return;
+        foreach ((ChunkCoordinate chunk, int cell, _) in Scenery.Latest)
+        {
+            if (!_breakable.TryGetValue((chunk, cell), out List<int>? items)) continue;
+            foreach (int item in items)
+                if (SceneryFates.Of(_map.Settlement.Objects[item], Scenery.At).Fate != SceneryFate.Stands) _cover.SetSpots((MapObject, (uint)item), []);
+        }
+    }
+
+    private void Remember(int number, in SettlementObject item)
+    {
+        if (!SceneryFates.CanBreak(item)) return;
+        Span<Vector2> places = stackalloc Vector2[3];
+        foreach (Vector2 place in places[..SceneryFates.Places(item, places)])
+        {
+            (ChunkCoordinate, int) key = SceneryBreakChunk.At(place);
+            if (!_breakable.TryGetValue(key, out List<int>? items)) _breakable.Add(key, items = []);
+            if (!items.Contains(number)) items.Add(number);
+        }
     }
 
     private void FollowHouses()
@@ -250,6 +280,8 @@ public sealed class DerivedCoverSystem : ISimulationSystem
             SettlementObject item = objects[i];
             SettlementModel model = SettlementCatalog.Models[item.Model];
             if (!DerivedCover.TryKind(model, out CoverKind kind)) continue;
+            if (near is null) Remember(i, item);
+            else if (Scenery is not null && SceneryFates.Of(item, Scenery.At).Fate != SceneryFate.Stands) continue;
             var place = new Vector2(item.X, item.Z) * .001f;
             if (near is not null && !near.Exists(change => Vector2.DistanceSquared(change, place) <= NeighbourMeters * NeighbourMeters)) continue;
             SolidBox box = SolidObstacles.Of(item);

@@ -1,0 +1,9 @@
+{
+  "id": "ui.artwork.directorate.unit_role.air_defence_team.p16",
+  "type": "texture",
+  "source": "air_defence_team_16.png",
+  "textureUsage": "displayImage",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": false,
+  "textureFormat": "rgba8Unorm"
+}

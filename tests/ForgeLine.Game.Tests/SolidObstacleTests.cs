@@ -209,7 +209,8 @@ public sealed class SolidObstacleTests
     {
         private static readonly Lazy<Vector3> Site = new(FindOpenGround);
 
-        internal Town(string model, ushort yaw, int reach = 16, SkirmishOpponentConfiguration? west = null)
+        internal Town(string model, ushort yaw, int reach = 16, SkirmishOpponentConfiguration? west = null,
+            params (string Model, Vector2 Offset, ushort Yaw)[] scenery)
         {
             MatchComposition original = ScenarioRegistry.Default.Resolve(CentralDivideScenario.CompositionKey);
             BattlefieldDefinition map = original.Battlefield;
@@ -222,7 +223,8 @@ public sealed class SolidObstacleTests
             int pieces = yaw % 9000 == 0 ? 1 : (Math.Max(size.Width, size.Depth) / 2 * 2 + 7999) / 8000;
             for (int i = 0; i < pieces; i++)
                 obstacles.Add(new(middle - new Vector3(reach, 100, reach), middle + new Vector3(reach, 100, reach)));
-            var plan = new SettlementPlan([item], [], [], [], [.. obstacles], null);
+            var plan = new SettlementPlan([item, .. scenery.Select(thing => new SettlementObject(SettlementCatalog.IndexOf(thing.Model),
+                (int)((middle.X + thing.Offset.X) * 1000), item.Y, (int)((middle.Z + thing.Offset.Y) * 1000), thing.Yaw, 1000, 255))], [], [], [], [.. obstacles], null);
             var settled = new BattlefieldDefinition(map.Metadata, map.Starts.ToArray(), map.Resources.ToArray(), map.WorldObjects.ToArray(), map.Sites.ToArray(),
                 map.RoadNodes.ToArray(), map.RoadEdges.ToArray(), map.Crossings.ToArray(), map.Objectives.ToArray(),
                 [.. map.StaticNavigationObstacles, .. obstacles], map.TerrainVisual) { Settlement = plan };

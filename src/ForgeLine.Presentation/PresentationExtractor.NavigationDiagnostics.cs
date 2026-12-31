@@ -16,7 +16,7 @@ public sealed partial class PresentationExtractor
         {
             if (!OwnedEntityVisibility.IsDrawn(entities, entity, _extraction.Player) ||
                 entities.TryGetComponent(entity, out ControllableEntity control) && control.Category == ControllableEntityCategory.None ||
-                ResolveUnitPresentationState(entities, entity).IsWreck) continue;
+                ResolveUnitPresentationState(entities, entity, default).IsWreck) continue;
             if (visible.Count == 4096) return null;
             visible.Add(entity);
         }

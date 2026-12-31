@@ -154,6 +154,9 @@ def sign(s, name):
         s.dot(32, 32, 9.5)
     elif name == "air_defence":
         s.arc(32, 44, 13, 180, 360); s.line((32, 44), (32, 20))
+    elif name == "air_defence_team":
+        # The arc of the air defence with a missile above the two men of a team.
+        s.arc(32, 45, 13, 180, 360); s.line((32, 45), (32, 26)); s.area((26, 28), (38, 28), (32, 16))
     elif name == "cargo":
         s.line((19, 27), (45, 27), width=7); s.arc(24, 40, 4, width=4.5); s.arc(40, 40, 4, width=4.5)
     elif name in ("supply", "supply_depot"):
@@ -429,7 +432,7 @@ def edged(image, size):
 
 
 UNITS = ("infantry machine_gun anti_tank mortar marksman medic engineer reconnaissance armor light_armor heavy_armor infantry_carrier artillery air_defence "
-         "cargo supply helicopter aircraft drone observer assault patrol_vehicle troop_truck troop_carrier missile_carrier drone_team attack_drone jamming").split()
+         "cargo supply helicopter aircraft drone observer assault patrol_vehicle troop_truck troop_carrier missile_carrier drone_team air_defence_team attack_drone jamming").split()
 BUILDINGS = ("command radar extraction smelter refinery electronics ammunition vehicle_production infantry_production storage logistics_hub supply_depot power "
              "fortification gun_position flak_position aid_station barbed_wire tank_traps minefield bunker helipad field_helipad").split()
 SHAPES = {**{f"frame_{side}{suffix}": (lambda s, side=side, suffix=suffix: frame(s, side, bool(suffix))) for side in FRAMES for suffix in ("", "_reported")},
