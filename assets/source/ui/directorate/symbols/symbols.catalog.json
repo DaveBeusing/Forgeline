@@ -4316,6 +4316,226 @@
       "sha256": "9a157de7d00a06fda58bbc76d96ed19e789be4ad6d33c431527c9fa27182a482"
     },
     {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p16",
+      "logicalRole": "symbol.sign_transport_helicopter",
+      "file": "sign_transport_helicopter_16.png",
+      "editableSource": "sign_transport_helicopter.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "399f140c908419fe583f1f59e4507d27027e7539991f47393f6e7b0044e441a7"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p24",
+      "logicalRole": "symbol.sign_transport_helicopter",
+      "file": "sign_transport_helicopter_24.png",
+      "editableSource": "sign_transport_helicopter.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6c695c2aa11cd380fec964892ab57ed26a821f8019d4c1cfc479ca0d102d0f62"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p32",
+      "logicalRole": "symbol.sign_transport_helicopter",
+      "file": "sign_transport_helicopter_32.png",
+      "editableSource": "sign_transport_helicopter.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1e2de5ebcc3da28487bd6fdd856b63482ec28e974dedebd522d909bc846a1e76"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p48",
+      "logicalRole": "symbol.sign_transport_helicopter",
+      "file": "sign_transport_helicopter_48.png",
+      "editableSource": "sign_transport_helicopter.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "69516ae5ba80fc749173648b04578c4492aa4a463746b617cdc7b08c1ec0ce25"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p64",
+      "logicalRole": "symbol.sign_transport_helicopter",
+      "file": "sign_transport_helicopter_64.png",
+      "editableSource": "sign_transport_helicopter.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c210dc363b346cd2f17e4a3907aa7b1a291b34df0073981c01b6761c45388baa"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gunship.p16",
+      "logicalRole": "symbol.sign_gunship",
+      "file": "sign_gunship_16.png",
+      "editableSource": "sign_gunship.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b9898105fbb1793ddc2623b23c07d3f26c8f47d0946dab41e1f7dc50a8a9a88a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gunship.p24",
+      "logicalRole": "symbol.sign_gunship",
+      "file": "sign_gunship_24.png",
+      "editableSource": "sign_gunship.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "9e0f3b1767829df7388608b04c645ff8286737ec87581fb137fbeee72900427d"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gunship.p32",
+      "logicalRole": "symbol.sign_gunship",
+      "file": "sign_gunship_32.png",
+      "editableSource": "sign_gunship.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "22d5c138d9d5ea1c435623cb251b15287b7abb2443243bee4b0f75de6099e212"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gunship.p48",
+      "logicalRole": "symbol.sign_gunship",
+      "file": "sign_gunship_48.png",
+      "editableSource": "sign_gunship.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "74c0c40f66ee6e7e5fa9e07f636ece7df8c7c90fa58fcdd0af133bd986d0ae5f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gunship.p64",
+      "logicalRole": "symbol.sign_gunship",
+      "file": "sign_gunship_64.png",
+      "editableSource": "sign_gunship.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e1e89cf37ce2d7191da26258ec123c5ee0182537e4c5cccb2711cc714634f116"
+    },
+    {
       "id": "ui.symbol.directorate.sign_command.p16",
       "logicalRole": "symbol.sign_command",
       "file": "sign_command_16.png",
@@ -6844,6 +7064,116 @@
       ],
       "scaling": "fixed",
       "sha256": "f8a2281ff3e6afb77de3eade6acb308fd0243820203fd58a834497e3fa0806fa"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_airfield.p16",
+      "logicalRole": "symbol.sign_airfield",
+      "file": "sign_airfield_16.png",
+      "editableSource": "sign_airfield.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1c8a2042b2002cfb01bbfa27186ac05f5a9648d1741424330c6a8edc4cff1a5f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_airfield.p24",
+      "logicalRole": "symbol.sign_airfield",
+      "file": "sign_airfield_24.png",
+      "editableSource": "sign_airfield.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "04e0264a4dabed02f30034ce770b02e5827fadf8d8ef0a41f3fbcfbe259f8973"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_airfield.p32",
+      "logicalRole": "symbol.sign_airfield",
+      "file": "sign_airfield_32.png",
+      "editableSource": "sign_airfield.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "87bc53a7a78c4b1a36d8045292ee08cf1169d3121401fbb0063e545409ac2b62"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_airfield.p48",
+      "logicalRole": "symbol.sign_airfield",
+      "file": "sign_airfield_48.png",
+      "editableSource": "sign_airfield.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b6d4ff03ca4f5b34bb8e9d975e323e20def2150529c0810512b8f4ac332b2a1d"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_airfield.p64",
+      "logicalRole": "symbol.sign_airfield",
+      "file": "sign_airfield_64.png",
+      "editableSource": "sign_airfield.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a0c4a2e58f53cd3557c5db3030cbef5027422452866c87bef2a5015cbc4595f8"
     },
     {
       "id": "ui.symbol.directorate.order_attack.p24",
@@ -11530,6 +11860,1590 @@
       ],
       "scaling": "fixed",
       "sha256": "c062da15fbff1483c8125f56a374b136ce3ddf4c9cc7671f7ed22fa8fe21d678"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_land.p24",
+      "logicalRole": "symbol.order_lift_land",
+      "file": "order_lift_land_24.png",
+      "editableSource": "order_lift_land.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f1f455f6769138a58404616c0709793f99b171e661a9a644590c01d24a8166cd"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_land.p32",
+      "logicalRole": "symbol.order_lift_land",
+      "file": "order_lift_land_32.png",
+      "editableSource": "order_lift_land.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d0633c229b607ec6b4bfa92096a595ae5227bcf47813ebd2d9035596337f8e89"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_land.p48",
+      "logicalRole": "symbol.order_lift_land",
+      "file": "order_lift_land_48.png",
+      "editableSource": "order_lift_land.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "87f5be7d4174dad07d388b05c5cce8cb1b92eb37c93ebc9b96a8c027d8149a89"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_rope.p24",
+      "logicalRole": "symbol.order_lift_rope",
+      "file": "order_lift_rope_24.png",
+      "editableSource": "order_lift_rope.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "33a1565d2eaf80863ae735620aa84be6fa1ace311bb8d6124dec03b3687f07f7"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_rope.p32",
+      "logicalRole": "symbol.order_lift_rope",
+      "file": "order_lift_rope_32.png",
+      "editableSource": "order_lift_rope.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b16ba0205c2ea983ca8396cf42a96d52ae6bc0a0d4d8606175eadd3663ddfb38"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_rope.p48",
+      "logicalRole": "symbol.order_lift_rope",
+      "file": "order_lift_rope_48.png",
+      "editableSource": "order_lift_rope.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e4af2afa4f4253e635d5399ef144d73fa2c22cb378ce6f1103272aaa8cf87f48"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_pick_up.p24",
+      "logicalRole": "symbol.order_lift_pick_up",
+      "file": "order_lift_pick_up_24.png",
+      "editableSource": "order_lift_pick_up.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d38b2dc641a72ed5533f80ec20994773204f003185a3ec126eb49dbeadd5c82c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_pick_up.p32",
+      "logicalRole": "symbol.order_lift_pick_up",
+      "file": "order_lift_pick_up_32.png",
+      "editableSource": "order_lift_pick_up.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2b68a3e73625e8843edc13cf0dca585b1059b9e41e35ca8400f59c2a7edacb4c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_pick_up.p48",
+      "logicalRole": "symbol.order_lift_pick_up",
+      "file": "order_lift_pick_up_48.png",
+      "editableSource": "order_lift_pick_up.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f38237fdf159a0ef1fe9235cd6d7d8467760bebae9075eb2ff862804305bbcff"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_press_on.p24",
+      "logicalRole": "symbol.order_lift_press_on",
+      "file": "order_lift_press_on_24.png",
+      "editableSource": "order_lift_press_on.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b64ca5249c1df65fd51c65640320647ae0ce188a795c7ec6d973f0b31ef7750a"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_press_on.p32",
+      "logicalRole": "symbol.order_lift_press_on",
+      "file": "order_lift_press_on_32.png",
+      "editableSource": "order_lift_press_on.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3b0a438d4b0355ab197be55f1535ae951cfc61b04f2eae0d868a11655bdec259"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_press_on.p48",
+      "logicalRole": "symbol.order_lift_press_on",
+      "file": "order_lift_press_on_48.png",
+      "editableSource": "order_lift_press_on.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "5668ba45b8d9dbd6fd0c1acee5c6fbbc77f25a72ba886b79a23daa6d2bdaba1a"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_break_off.p24",
+      "logicalRole": "symbol.order_lift_break_off",
+      "file": "order_lift_break_off_24.png",
+      "editableSource": "order_lift_break_off.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b1e696d7b48583ea0902373eda6f24a2d3ba35b8b3ce7a6dbdffd65b18e8cbbe"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_break_off.p32",
+      "logicalRole": "symbol.order_lift_break_off",
+      "file": "order_lift_break_off_32.png",
+      "editableSource": "order_lift_break_off.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e295e53ade0ff5bcfc10aff61c5d2b72270b7b5c78e7828a1e52023699e81980"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_break_off.p48",
+      "logicalRole": "symbol.order_lift_break_off",
+      "file": "order_lift_break_off_48.png",
+      "editableSource": "order_lift_break_off.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f3216ad86611ebd841167e3cb69dfeba93bf07a2928accf5e08a83014fe0d947"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_ammunition.p24",
+      "logicalRole": "symbol.order_cargo_ammunition",
+      "file": "order_cargo_ammunition_24.png",
+      "editableSource": "order_cargo_ammunition.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ff648c5ab3385e219ef1fe9f44e845ebd5c4272478b90399d8625d7ed1582cf7"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_ammunition.p32",
+      "logicalRole": "symbol.order_cargo_ammunition",
+      "file": "order_cargo_ammunition_32.png",
+      "editableSource": "order_cargo_ammunition.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f7e026d1d2ca55cf7079a40e1ba067ae788f8eb406777e1b36d52e7c99ccda5f"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_ammunition.p48",
+      "logicalRole": "symbol.order_cargo_ammunition",
+      "file": "order_cargo_ammunition_48.png",
+      "editableSource": "order_cargo_ammunition.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "8142f3396420fce837e186bc4df5d35b3eee135b4c436718717d3e9dfe6a942f"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_fuel.p24",
+      "logicalRole": "symbol.order_cargo_fuel",
+      "file": "order_cargo_fuel_24.png",
+      "editableSource": "order_cargo_fuel.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "0472b14cffebb92c6d6ca5b8872fdbbd22c2d549a59f16152500bd424cf3cab9"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_fuel.p32",
+      "logicalRole": "symbol.order_cargo_fuel",
+      "file": "order_cargo_fuel_32.png",
+      "editableSource": "order_cargo_fuel.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "72397c50dc1071e4d5d9a0649b94f9e1545c07dd8975a7d925376d630d8eb17c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_fuel.p48",
+      "logicalRole": "symbol.order_cargo_fuel",
+      "file": "order_cargo_fuel_48.png",
+      "editableSource": "order_cargo_fuel.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d313f8ae533479a53166c291ac2f36994a41265279ae17881962291d11fc59f7"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_replacements.p24",
+      "logicalRole": "symbol.order_cargo_replacements",
+      "file": "order_cargo_replacements_24.png",
+      "editableSource": "order_cargo_replacements.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "9f40a8f8918735eee1f5a89589c9a39e0bd777ea93956869794fe0e6719fbfcb"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_replacements.p32",
+      "logicalRole": "symbol.order_cargo_replacements",
+      "file": "order_cargo_replacements_32.png",
+      "editableSource": "order_cargo_replacements.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "94238c8e5c87c536d76ae39bee844e10a4a2221d94e3a5e28da96f34925451b6"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_replacements.p48",
+      "logicalRole": "symbol.order_cargo_replacements",
+      "file": "order_cargo_replacements_48.png",
+      "editableSource": "order_cargo_replacements.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "881e8c90cfaea32de8c4e961f71994043a20c08799e964b8a69e559b92fb82c5"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_materials.p24",
+      "logicalRole": "symbol.order_cargo_materials",
+      "file": "order_cargo_materials_24.png",
+      "editableSource": "order_cargo_materials.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4cacbe8a2b366580669f6a2e08ddf7f2ea9e0d3b9aa5a5cc2c578ec4d962753c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_materials.p32",
+      "logicalRole": "symbol.order_cargo_materials",
+      "file": "order_cargo_materials_32.png",
+      "editableSource": "order_cargo_materials.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "9ad8bf99e068665a81a0ea2b3ccbbbe85e30f81979d2aad9c6bb548e50fd586c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_materials.p48",
+      "logicalRole": "symbol.order_cargo_materials",
+      "file": "order_cargo_materials_48.png",
+      "editableSource": "order_cargo_materials.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c2a04e2ef079cb4bf1c2be7dbc4e89175d67e23f2f826f53b052835f17e00023"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_once.p24",
+      "logicalRole": "symbol.order_cargo_once",
+      "file": "order_cargo_once_24.png",
+      "editableSource": "order_cargo_once.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c4dcece4b50e82a85dbc049be2ded446ce5cc6dfec1cd69d27d5b732545fa7ac"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_once.p32",
+      "logicalRole": "symbol.order_cargo_once",
+      "file": "order_cargo_once_32.png",
+      "editableSource": "order_cargo_once.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "0b70aa60e3a5fe801611e5df0e8838081195236f1c634327c1d16287b985e009"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_once.p48",
+      "logicalRole": "symbol.order_cargo_once",
+      "file": "order_cargo_once_48.png",
+      "editableSource": "order_cargo_once.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a639ff74b6f8a045a2eb16749146565c3a2d10c63f83bd801d3ab790bede9856"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_route.p24",
+      "logicalRole": "symbol.order_cargo_route",
+      "file": "order_cargo_route_24.png",
+      "editableSource": "order_cargo_route.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "9462d6a7838b6ef857bd9c7e5f0c40696427c8cb0868d9b247543611b851a052"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_route.p32",
+      "logicalRole": "symbol.order_cargo_route",
+      "file": "order_cargo_route_32.png",
+      "editableSource": "order_cargo_route.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "72413c70680cde71120309729a1f4adbab73c60e02690cc728742712279b32b7"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_route.p48",
+      "logicalRole": "symbol.order_cargo_route",
+      "file": "order_cargo_route_48.png",
+      "editableSource": "order_cargo_route.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f8606eb6041c45569c2ced8b5e6b44192f466fb0453d0ac04eb4fed226c1ce80"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_first.p24",
+      "logicalRole": "symbol.order_cargo_first",
+      "file": "order_cargo_first_24.png",
+      "editableSource": "order_cargo_first.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ea382d9e9b7a8da32decca50639a6423d4aab300a14f216c54020fe7daca854c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_first.p32",
+      "logicalRole": "symbol.order_cargo_first",
+      "file": "order_cargo_first_32.png",
+      "editableSource": "order_cargo_first.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "8eba8ba90eda847b725633a17545f94cb12a03f368113aa054b3be58cfcffc2b"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_first.p48",
+      "logicalRole": "symbol.order_cargo_first",
+      "file": "order_cargo_first_48.png",
+      "editableSource": "order_cargo_first.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2adba50f2669582887e7db70cb9f2de81a9713023de95c845eb65231fd8e2ced"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_later.p24",
+      "logicalRole": "symbol.order_cargo_later",
+      "file": "order_cargo_later_24.png",
+      "editableSource": "order_cargo_later.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4c4da243a19048f6d79a115ff325b231f6803523e7441bf29a10fb5befa4cd94"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_later.p32",
+      "logicalRole": "symbol.order_cargo_later",
+      "file": "order_cargo_later_32.png",
+      "editableSource": "order_cargo_later.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d7700b2cdfcc5c677833eaa4864db69d397559ca171d9cd0d0623e2c16e63619"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_later.p48",
+      "logicalRole": "symbol.order_cargo_later",
+      "file": "order_cargo_later_48.png",
+      "editableSource": "order_cargo_later.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6e6380ce4639f1340c1c73ea076c6e9b2ae141d8ec3612262b5a8a7f78358492"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_limit.p24",
+      "logicalRole": "symbol.order_cargo_limit",
+      "file": "order_cargo_limit_24.png",
+      "editableSource": "order_cargo_limit.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e29ab948b1e342dbd2c3d1e7b4bdb6965844652067e0b7c3be013429d04462c0"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_limit.p32",
+      "logicalRole": "symbol.order_cargo_limit",
+      "file": "order_cargo_limit_32.png",
+      "editableSource": "order_cargo_limit.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "142062466dd1845995bc114991f2762f693085f63d27780605d04a924a39fc0e"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_limit.p48",
+      "logicalRole": "symbol.order_cargo_limit",
+      "file": "order_cargo_limit_48.png",
+      "editableSource": "order_cargo_limit.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "9ad1c33a23ce9d1a80816b8c09d77a6f6c0e9123ca07a68026810eebe9223713"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_crew.p24",
+      "logicalRole": "symbol.order_gunship_crew",
+      "file": "order_gunship_crew_24.png",
+      "editableSource": "order_gunship_crew.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b81c1628c7a06ce06609660336df3b27db9216328308f8d222b3a90e82e1177c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_crew.p32",
+      "logicalRole": "symbol.order_gunship_crew",
+      "file": "order_gunship_crew_32.png",
+      "editableSource": "order_gunship_crew.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6927c2576b223399e5d89c9d4baafd044bafea8da4acb1d4c7d5b902fdba4e27"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_crew.p48",
+      "logicalRole": "symbol.order_gunship_crew",
+      "file": "order_gunship_crew_48.png",
+      "editableSource": "order_gunship_crew.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4d590cbacd05d8c836482ef74e1e925d15dd4c4326b6fa0153d7bec809e42d3d"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_missiles.p24",
+      "logicalRole": "symbol.order_gunship_missiles",
+      "file": "order_gunship_missiles_24.png",
+      "editableSource": "order_gunship_missiles.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "36166470c9c9a91a39ed08d814e9fbadf21a5898b894b6541e70a94432b2fa5b"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_missiles.p32",
+      "logicalRole": "symbol.order_gunship_missiles",
+      "file": "order_gunship_missiles_32.png",
+      "editableSource": "order_gunship_missiles.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "85731962d2c37dd006ce356453c488f14ddc0b1e848e8eb0c414190d69a966ca"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_missiles.p48",
+      "logicalRole": "symbol.order_gunship_missiles",
+      "file": "order_gunship_missiles_48.png",
+      "editableSource": "order_gunship_missiles.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b905bee27f3e334f95fdfa965603ed13f621d70e57cd2a053dc289c55a5bcb1d"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_rockets.p24",
+      "logicalRole": "symbol.order_gunship_rockets",
+      "file": "order_gunship_rockets_24.png",
+      "editableSource": "order_gunship_rockets.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4f604358ca3dad9095891a1a2ce6ccf6ed0ae61579b7a6f71918cd8fe18d2c5d"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_rockets.p32",
+      "logicalRole": "symbol.order_gunship_rockets",
+      "file": "order_gunship_rockets_32.png",
+      "editableSource": "order_gunship_rockets.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "51ddfbc08de603107aedc246a0ba49418aaac95a842ae5b43a47a45cd1c21153"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_rockets.p48",
+      "logicalRole": "symbol.order_gunship_rockets",
+      "file": "order_gunship_rockets_48.png",
+      "editableSource": "order_gunship_rockets.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "0c4ee741be127e0991efafe21bf4ecb61f23b40fac3608d5e6b3beb05934bf92"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_gun.p24",
+      "logicalRole": "symbol.order_gunship_gun",
+      "file": "order_gunship_gun_24.png",
+      "editableSource": "order_gunship_gun.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1833db909483aa5e59678c7fabd4e7d99c9b48bbfcb3dccb4a49e2dc4c11f2a3"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_gun.p32",
+      "logicalRole": "symbol.order_gunship_gun",
+      "file": "order_gunship_gun_32.png",
+      "editableSource": "order_gunship_gun.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "716d4cfb7172bb700cc2b40f8bea6ee66ab882d270ebfe79c1b0708665af063c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_gun.p48",
+      "logicalRole": "symbol.order_gunship_gun",
+      "file": "order_gunship_gun_48.png",
+      "editableSource": "order_gunship_gun.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "8e35bde701bd70713e6cb3a531b51dc4757be21602762ad00071a19c645a3b0e"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_hover.p24",
+      "logicalRole": "symbol.order_gunship_hover",
+      "file": "order_gunship_hover_24.png",
+      "editableSource": "order_gunship_hover.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "db1001ab0a2f2fa9cfee505408b53699bd3fa7605de1ae286b42c2dcced5c4c3"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_hover.p32",
+      "logicalRole": "symbol.order_gunship_hover",
+      "file": "order_gunship_hover_32.png",
+      "editableSource": "order_gunship_hover.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c66ccf6aecc56361be5740068774cc50efd63fddf796b132e6ea60c3cbe4f66e"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_hover.p48",
+      "logicalRole": "symbol.order_gunship_hover",
+      "file": "order_gunship_hover_48.png",
+      "editableSource": "order_gunship_hover.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e73f1723f89ba100d817ce73b8da6df4a5ca7da9b0f9cb27852dd753de430a40"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_run.p24",
+      "logicalRole": "symbol.order_gunship_run",
+      "file": "order_gunship_run_24.png",
+      "editableSource": "order_gunship_run.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e8442cfeb8bbc3619b99b55cfcf759ca1b3a4240f6456c0db8134abeb9e7dddb"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_run.p32",
+      "logicalRole": "symbol.order_gunship_run",
+      "file": "order_gunship_run_32.png",
+      "editableSource": "order_gunship_run.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "95eaeab692ef34b9611f4ccf66e6a66d74acddbd70d062201d9cd3813c10ab15"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_run.p48",
+      "logicalRole": "symbol.order_gunship_run",
+      "file": "order_gunship_run_48.png",
+      "editableSource": "order_gunship_run.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c617d18632b98d6166fb7d27428aaa02b5f736fc8394d93060d96fd0f59282db"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_strike.p24",
+      "logicalRole": "symbol.order_flight_strike",
+      "file": "order_flight_strike_24.png",
+      "editableSource": "order_flight_strike.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "71b6b9ddf4b3801d6670e72b6f43b9112abaa246c933fa222619452db9f0e539"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_strike.p32",
+      "logicalRole": "symbol.order_flight_strike",
+      "file": "order_flight_strike_32.png",
+      "editableSource": "order_flight_strike.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "50278562a8381addba8f3307f462d46e789a3d5260bf976c87e661af1fccad13"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_strike.p48",
+      "logicalRole": "symbol.order_flight_strike",
+      "file": "order_flight_strike_48.png",
+      "editableSource": "order_flight_strike.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c8d60cebb278f638f23cb8a0b5b2a9dc1a1aa6693ba7f92357844c5c706f26eb"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_run.p24",
+      "logicalRole": "symbol.order_flight_run",
+      "file": "order_flight_run_24.png",
+      "editableSource": "order_flight_run.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "0658964b6f305124755463491e2b3258b9dfe5815d9938baa9cfb831ba3b9abb"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_run.p32",
+      "logicalRole": "symbol.order_flight_run",
+      "file": "order_flight_run_32.png",
+      "editableSource": "order_flight_run.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f3366b0104bea67a55b9cf0bfdaea5d079fb454887f46d2014e9b523892aef05"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_run.p48",
+      "logicalRole": "symbol.order_flight_run",
+      "file": "order_flight_run_48.png",
+      "editableSource": "order_flight_run.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "931e2d1889b4e3e5fe4809ab4ad048f7044464bb1b1e98846c6809983083c250"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_patrol.p24",
+      "logicalRole": "symbol.order_flight_patrol",
+      "file": "order_flight_patrol_24.png",
+      "editableSource": "order_flight_patrol.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e4387665617332101a99e5effa0293ae06fa9eba2c35e4a46f1cc41817aa3a32"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_patrol.p32",
+      "logicalRole": "symbol.order_flight_patrol",
+      "file": "order_flight_patrol_32.png",
+      "editableSource": "order_flight_patrol.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "9da53a620b8e92233f7b7dbedb2806d30cb168918351bef76102cabc111d45b2"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_patrol.p48",
+      "logicalRole": "symbol.order_flight_patrol",
+      "file": "order_flight_patrol_48.png",
+      "editableSource": "order_flight_patrol.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "77fe25f2903b8d44e7024f93d5d326afaaa2f99354d2c38c01dd66e5c95fddfb"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_escort.p24",
+      "logicalRole": "symbol.order_flight_escort",
+      "file": "order_flight_escort_24.png",
+      "editableSource": "order_flight_escort.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ae6ca0d132e11a74ca06263626b0b65b9283af6b242f0086506ab97fc34d92d8"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_escort.p32",
+      "logicalRole": "symbol.order_flight_escort",
+      "file": "order_flight_escort_32.png",
+      "editableSource": "order_flight_escort.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2a0c701995ee96dca28cc928ddec340e73ea2b829f8272a7ecd42cb3962dcd10"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_escort.p48",
+      "logicalRole": "symbol.order_flight_escort",
+      "file": "order_flight_escort_48.png",
+      "editableSource": "order_flight_escort.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a3ca7ec97243f0e5f8fc7332be9804b07597320915d491932a68e978fd636f33"
     },
     {
       "id": "ui.symbol.directorate.cursor_default.p24",

@@ -434,7 +434,7 @@ public sealed partial class VehicleDockingService
             foreach (EntityId facility in entities.Query<UnitProductionFacility, WorldTransform>())
             {
                 // New helicopters stand on the deck and never drive out of the pad.
-                if (entities.HasComponent<Helipad>(facility)) continue;
+                if (entities.HasComponent<Helipad>(facility) || entities.HasComponent<Airfield>(facility)) continue;
                 var transform = entities.GetComponent<WorldTransform>(facility);
                 var production = entities.GetComponent<UnitProductionFacility>(facility);
                 Vector3 spawn = transform.Position + Vector3.Transform(production.SpawnOffset, transform.Rotation);

@@ -1,0 +1,242 @@
+{
+  "airfield.lod0": {
+    "vertices": 25572,
+    "triangles": 13064,
+    "minimum": [
+      -0.5,
+      -1.0333333015441895,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      5.300000190734863,
+      0.5
+    ],
+    "sha256": "d82a7a6176c56e3ae819745d44e9c66e03a9bf1b52013712b094326076f1812e",
+    "groups": [
+      {
+        "name": "body",
+        "firstIndex": 0,
+        "indexCount": 39192,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "airfield.lod1": {
+    "vertices": 10464,
+    "triangles": 5376,
+    "minimum": [
+      -0.5,
+      -1.0333333015441895,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      5.300000190734863,
+      0.5
+    ],
+    "sha256": "cb5d9ef366f7e95b8ab8e5d527bde57598cc9f8447c5058e2b7cb5f8ff133371",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 16128,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "airfield.lod2": {
+    "vertices": 2040,
+    "triangles": 1028,
+    "minimum": [
+      -0.5,
+      -1.0333333015441895,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      5.300000190734863,
+      0.5
+    ],
+    "sha256": "c18db207c2b6120201813cd77b385a87a3aecd92778f754599a1470d875d1246",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 3084,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "airfield.foundation": {
+    "vertices": 3672,
+    "triangles": 1836,
+    "minimum": [
+      -0.5,
+      -1.0333333015441895,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      -0.06666667014360428,
+      0.5
+    ],
+    "sha256": "194176e964d0ed8876acb41bd66aa0293c24b60e978ff1fe0cbe5992501c6feb",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 5508,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "airfield.structural_frame": {
+    "vertices": 4992,
+    "triangles": 2496,
+    "minimum": [
+      -0.5,
+      -1.0333333015441895,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      2.633333444595337,
+      0.5
+    ],
+    "sha256": "ffe22a7339a5e2afcf7b52ff95cf4692e8ebd3b3f7a1cb2648c1344138c54dfb",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 7488,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "airfield.partial_shell": {
+    "vertices": 2988,
+    "triangles": 1500,
+    "minimum": [
+      -0.5,
+      -1.0333333015441895,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      2.7333333492279053,
+      0.5
+    ],
+    "sha256": "fdf67f9994425e97de549798ad2cbff37d9cda2fec35aa5f603950bb8745f69b",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 4500,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "airfield.unpowered": {
+    "vertices": 192,
+    "triangles": 96,
+    "minimum": [
+      -0.3888888955116272,
+      -0.3933333456516266,
+      -0.4537946283817291
+    ],
+    "maximum": [
+      0.4194444417953491,
+      3.5933332443237305,
+      0.3933035731315613
+    ],
+    "sha256": "a12042bb5cea62112425cfc94c40c42856a62c83a3debf86efbfb1681d550796",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 288,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "airfield.damaged": {
+    "vertices": 264,
+    "triangles": 152,
+    "minimum": [
+      -0.15214477479457855,
+      -0.4000000059604645,
+      -0.4241071343421936
+    ],
+    "maximum": [
+      0.45305556058883667,
+      0.8999999761581421,
+      0.3457285761833191
+    ],
+    "sha256": "f1723e08492101de5ebab428ef94fd9121e4aca0adb41a0bffb663d6e8d5272b",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 456,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "airfield.critical": {
+    "vertices": 540,
+    "triangles": 300,
+    "minimum": [
+      -0.17129381000995636,
+      -0.4000000059604645,
+      -0.4475446343421936
+    ],
+    "maximum": [
+      0.4240293800830841,
+      3.5833332538604736,
+      0.4508928656578064
+    ],
+    "sha256": "3bd9a07b20a0ca191dae80b0f503a8614d5d3dbcce96693d62eae7c93a137558",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 900,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "airfield.destroyed": {
+    "vertices": 5364,
+    "triangles": 2784,
+    "minimum": [
+      -0.5,
+      -1.0333333015441895,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      1.3666666746139526,
+      0.5
+    ],
+    "sha256": "d59d4d2b6c56233f6b8dd8812e00d48527aae2de6b2c77492bd0b3fbb5b4a3b6",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 8352,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  }
+}

@@ -64,12 +64,15 @@ public sealed class ClientRenderCompositionTests
     public void ActualSwapchainBufferCountDeterminesTargetAdmission()
     {
         // Targets exist once. The constants of the shadow pass exist once per buffer.
-        using var device = new CompositionDevice { Buffers = 2, AvailableMemoryBudgetBytes = 34UL * 1024 * 1024 };
+        using var device = new CompositionDevice { Buffers = 2 };
         var requested = new RenderQualitySettings
         {
-            Quality = RenderQuality.High, Shadows = DirectionalShadowQuality.Low,
+            Quality = RenderQuality.Low, Shadows = DirectionalShadowQuality.Low,
             Particles = ParticleQuality.Disabled, Textures = TextureDetailQuality.Quarter
         };
+        // Just enough for two buffers, and no lower level to go to.
+        device.AvailableMemoryBudgetBytes = ClientRenderConfiguration.Resolve(device, requested, 1920, 1080,
+            SceneLightingSettings.Default, GraphicsAtmosphereSettings.Default).Profile.MemoryBytes(1920, 1080, 2);
         Assert.True(ClientRenderConfiguration.Resolve(device, requested, 1920, 1080,
             SceneLightingSettings.Default, GraphicsAtmosphereSettings.Default).Profile.LinearScene);
         device.Buffers = 3;
@@ -166,7 +169,7 @@ public sealed class ClientRenderCompositionTests
         public bool SupportsParticleRendering => true;
         public bool IsRecording { get; init; }
         public int Buffers { get; set; } = 3;
-        public ulong? AvailableMemoryBudgetBytes { get; init; }
+        public ulong? AvailableMemoryBudgetBytes { get; set; }
         public GraphicsSceneOutputSettings SceneOutput { get; private set; } = new(false, 1, true);
         public GraphicsAtmosphereSettings Atmosphere { get; private set; } = GraphicsAtmosphereSettings.Default;
         public GraphicsDirectionalShadowSettings DirectionalShadows { get; private set; }

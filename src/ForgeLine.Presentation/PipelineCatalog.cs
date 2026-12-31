@@ -15,7 +15,7 @@ public static class PipelineCatalog
         IGraphicsPipelineFactory graphics, TerrainSurfaceDetailSettings terrainDetail, WorldEnvironmentSettings environment)
     {
         var recorder = GraphicsPipelineRecorder.For(graphics);
-        WorldEnvironmentSettings appearance = environment with { ReceivesLocalLights = recorder.LocalLights.Enabled };
+        WorldEnvironmentSettings appearance = environment with { ReceivesLocalLights = recorder.LocalLights.Enabled, ReceivesMarks = recorder.LocalLights.Marks > 0 };
         TerrainMaterialPipeline.CreateTerrainPipeline(recorder, terrainDetail, appearance);
         TerrainMaterialPipeline.CreateTerrainPipeline(recorder, terrainDetail with { Landscape = true }, appearance);
         if (recorder.SceneReflections && terrainDetail.Enabled) TerrainMaterialPipeline.CreateReflectionPipeline(recorder, terrainDetail);
@@ -86,7 +86,7 @@ public static class PipelineCatalog
     /// </summary>
     public static IEnumerable<Func<IReadOnlyList<GraphicsPipelineDescription>>> DescribeAll()
     {
-        var known = new HashSet<(bool Linear, bool Shadows, bool Lights, bool Atmosphere, bool Scaled, bool Detail, GraphicsAmbientOcclusionSettings Occlusion, bool Temporal, bool Reflections)>();
+        var known = new HashSet<(bool Linear, bool Shadows, bool Lights, bool Marks, bool Atmosphere, bool Scaled, bool Detail, GraphicsAmbientOcclusionSettings Occlusion, bool Temporal, bool Reflections)>();
         foreach (RenderQuality quality in Enum.GetValues<RenderQuality>())
         foreach (DirectionalShadowQuality? shadows in (DirectionalShadowQuality?[])[null, DirectionalShadowQuality.Disabled, DirectionalShadowQuality.Medium])
         foreach (AtmosphereQuality? atmosphere in (AtmosphereQuality?[])[null, AtmosphereQuality.Disabled, AtmosphereQuality.Height])
@@ -104,9 +104,9 @@ public static class PipelineCatalog
                 Antialiasing = temporal ? AntialiasingMode.Temporal : scale < 1 ? AntialiasingMode.Low : null
             }.Resolve(supported, software: false, 1920, 1080, 3);
             // A device may lack local lights although the profile asks for them.
-            foreach (bool lit in profile.LocalLights.Enabled ? (bool[])[false, true] : [false])
+            foreach (bool lit in profile.LocalLights.HasLists ? (bool[])[false, true] : [false])
             {
-                if (!known.Add((profile.LinearScene, profile.Shadows.Enabled, lit, profile.Atmosphere != AtmosphereQuality.Disabled,
+                if (!known.Add((profile.LinearScene, profile.Shadows.Enabled, lit && profile.LocalLights.Enabled, lit && profile.LocalLights.Marks > 0, profile.Atmosphere != AtmosphereQuality.Disabled,
                     profile.ResolutionScale < 1, profile.TerrainDetail.Enabled, profile.AmbientOcclusion, profile.PostProcessing.Temporal, profile.Reflections))) continue;
                 var settings = new GraphicsPipelineRecorder(new(profile.LinearScene, 1, true, profile.ResolutionScale, profile.VariableScale),
                     GraphicsAtmosphereSettings.Default with { Quality = profile.Atmosphere }, profile.Shadows,

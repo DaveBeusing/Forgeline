@@ -89,9 +89,13 @@ public sealed class UnitFactory
         if (SettlementBuildings is { } civil)
         {
             Vector3 half = definition.VisualScale * .5f + new Vector3(.5f, 0, .5f);
-            foreach (var obstacle in civil.StaticNavigationObstacles)
+            ObstacleIndex walls = civil.Walls;
+            foreach (int number in walls.Near(position.X - half.X, position.Z - half.Z, position.X + half.X, position.Z + half.Z))
+            {
+                ref readonly AxisAlignedBounds obstacle = ref walls.Boxes[number];
                 if (position.X + half.X >= obstacle.Minimum.X && position.X - half.X <= obstacle.Maximum.X &&
                     position.Z + half.Z >= obstacle.Minimum.Z && position.Z - half.Z <= obstacle.Maximum.Z) return false;
+            }
         }
         if (_terrain is null) return true;
         if (!_terrain.TrySampleHeight(position.X, position.Z, out float height) || !float.IsFinite(height)) return false;
@@ -126,6 +130,7 @@ public sealed class UnitFactory
             _entities.AddComponent(entity, AirMovementState.At(position));
             if (definition.Link is null) _entities.AddComponent(entity, new AirHome(position));
             if (definition.IsHelicopter) _entities.AddComponent(entity, default(Helicopter));
+            if (definition.IsAircraft) _entities.AddComponent(entity, default(Aircraft));
         }
         else
         {
@@ -248,6 +253,13 @@ public sealed class UnitFactory
         AttachCombatPresence(entities, entity, definition, ToFactionId(owner));
     }
 
+    /// <summary>Puts an aircraft back into the world after it was outside the map.</summary>
+    internal static void AttachAirPresence(EntityRegistry entities, EntityId entity, UnitDefinition definition, PlayerId owner)
+    {
+        entities.AddComponent(entity, PresenceOf(definition, owner));
+        AttachCombatPresence(entities, entity, definition, ToFactionId(owner));
+    }
+
     private static SpatialPresence PresenceOf(UnitDefinition definition, PlayerId owner) =>
         new(definition.VisualScale * 0.5f, new SpatialEntryMetadata(owner.Value, (ulong)ControllableEntityCategory.Unit,
             definition.Flight is null ? SpatialMobility.Mobile : SpatialMobility.Airborne));
@@ -298,6 +310,13 @@ public sealed class UnitFactory
                 entity,
                 new ArmorState(
                     definition.ArmorProfileId));
+        }
+
+        if (definition.Flares > 0) _entities.AddComponent(entity, new FlareLauncher(definition.Flares, definition.Flares, default));
+        if (definition.Arms is { } arms)
+        {
+            _entities.AddComponent(entity, arms);
+            _entities.AddComponent(entity, new Gunship(GunshipWeapon.Crew, GunshipAttack.Hover, GunshipWeapon.Missiles, GunshipStep.Free, EntityId.Invalid, default, default, 0, false, false, 0, 0, 0));
         }
 
         if (definition.SmokeCharges > 0)
@@ -354,6 +373,7 @@ public sealed class UnitFactory
         AttachCombatPresence(_entities, entity, definition, ownerFaction);
         if (definition.PassengerCapacity > 0)
             _entities.AddComponent(entity, new TroopCarrier(definition.PassengerCapacity, false, default, default, definition.PassengerFire, definition.SideDoors));
+        if (definition.IsHelicopter && definition.PassengerCapacity > 0) _entities.AddComponent(entity, default(AirLifter));
         if (definition.OffRoadSlowdown > 0) _entities.AddComponent(entity, new RoadVehicle(1 - definition.OffRoadSlowdown));
         if (definition.ReplacementStock.Count > 0)
         {

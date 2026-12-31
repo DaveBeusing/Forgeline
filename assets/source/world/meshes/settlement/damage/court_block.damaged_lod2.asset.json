@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.court_block.damaged_lod2",
+  "type": "mesh",
+  "source": "court_block.damaged_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

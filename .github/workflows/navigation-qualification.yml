@@ -73,6 +73,7 @@ jobs:
             src
             tests
             assets/maps
+            assets/source/maps
             build/navigation
       - uses: actions/setup-dotnet@v6
         with:

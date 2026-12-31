@@ -134,20 +134,42 @@ public sealed class GroundMarkTests
     }
 
     [Fact]
-    public void FullChunkDropsTheWeakestMarkAndKeepsItsSize()
+    public void ANearlyFullChunkFadesTheWeakestMarksInsteadOfDroppingThem()
     {
         var field = new GroundMarkField();
-        field.Add(Crater(250, 250, radius: 1));
-        for (int i = 0; i < 63; i++) field.Add(Crater(5 + i % 8 * 24, 5 + i / 8 * 24));
-        Assert.Equal(GroundMarkField.MaximumMarksPerChunk, field.Capture().Count);
-        field.Add(Crater(230, 100));
-        GroundMark[] marks = field.Capture().Chunks[0].Marks.ToArray();
-        Assert.Equal(GroundMarkField.MaximumMarksPerChunk, marks.Length);
-        Assert.DoesNotContain(marks, x => x.RadiusMeters == 1);
-        Assert.Contains(marks, x => x.Position.X == 230);
-        // All others are equal now, so the oldest goes next.
-        field.Add(Crater(230, 130));
-        Assert.DoesNotContain(field.Capture().Chunks[0].Marks.ToArray(), x => x.Position == new Vector3(5, 0, 5));
+        for (int i = 0; i < 6; i++) field.Add(Crater(250, 10 + i * 8, radius: 1));
+        for (int i = 0; i < 218; i++) field.Add(new(GroundMarkKind.Scorch, new(5 + i % 15 * 16, 0, 5 + i / 15 * 16), Vector3.UnitY, 5, .9f));
+        Assert.Equal(GroundMarkField.FadingMarksPerChunk, field.Capture().Count);
+        Assert.All(Marks(), static mark => Assert.Equal(.9f, mark.Strength));
+        Dictionary<Vector3, float> last = Strengths();
+        for (int i = 0; i < 40; i++)
+        {
+            field.Add(Crater(243 - i * 4, 250, radius: .5f) with { Kind = GroundMarkKind.Scorch, Strength = 1 });
+            // Eight steps take a mark away, so nothing disappears at once.
+            Dictionary<Vector3, float> now = Strengths();
+            foreach ((Vector3 place, float strength) in last) Assert.InRange(strength - now.GetValueOrDefault(place), 0, .13f);
+            last = now;
+        }
+        Assert.InRange(last.Count, GroundMarkField.FadingMarksPerChunk, GroundMarkField.MaximumMarksPerChunk);
+        // Large marks in front keep their strength.
+        Assert.True(Marks().Count(static mark => mark.RadiusMeters == 5 && mark.Strength == .9f) > 200);
+        for (int i = 0; i < 4_000; i++) field.Add(Crater(i * 37 % 256, i * 61 % 251, radius: 3 + i % 3, strength: .7f));
+        Assert.InRange(Marks().Length, 200, GroundMarkField.MaximumMarksPerChunk);
+        Dictionary<Vector3, float> Strengths() => Marks().ToDictionary(static mark => mark.Position, static mark => mark.Strength);
+        GroundMark[] Marks() => field.Capture().Chunks[0].Marks.ToArray();
+    }
+
+    [Fact]
+    public void TheFirstShellsOfALongMatchAreStillVisibleAtItsEnd()
+    {
+        var field = new GroundMarkField();
+        for (int i = 0; i < 12; i++) field.Add(Crater(20 + i * 20, 60, strength: .95f));
+        // Half an hour with a hit of a tank gun every second, all over the same chunk.
+        var random = new Random(7);
+        for (int second = 0; second < 1_800; second++)
+            field.Add(new(GroundMarkKind.Scorch, new(random.NextSingle() * 255, 0, random.NextSingle() * 255), Vector3.UnitY, 2.2f, .7f));
+        Assert.Equal(12, field.Capture().Chunks[0].Marks.ToArray().Count(static mark => mark.Kind == GroundMarkKind.Crater && mark.Strength >= .95f));
+        Assert.InRange(field.Capture().Count, 200, GroundMarkField.MaximumMarksPerChunk);
     }
 
     [Fact]

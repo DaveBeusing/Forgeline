@@ -7,7 +7,7 @@ namespace ForgeLine.World.Tests;
 
 public sealed class PlaceTerrainTests(ITestOutputHelper output)
 {
-    private const string CologneSha256 = "10947ce419dabfcdd527a57d06262a161b5e162aff30e1a2d2e5766f79cbe927";
+    private const string CologneSha256 = "178f4013c61925e0b8f84b7d1d3cf96929c42ecee5537db34065c5e59b9c0962";
     /// <summary>The steepest ground that heavy vehicles drive on.</summary>
     private const double VehicleSlopeDegrees = 24;
 
@@ -129,7 +129,7 @@ public sealed class PlaceTerrainTests(ITestOutputHelper output)
         Directory.CreateDirectory(copy);
         try
         {
-            foreach (string name in (string[])["place.json", "heights.bin", "roads.json", "rails.json", "water.json"])
+            foreach (string name in (string[])["place.json", "heights.bin", "roads.json", "rails.json", "water.json", "buildings.json", "landuse.json", "structures.json", "objects.json"])
                 File.Copy(Path.Combine(Root(), "assets/source/maps/cologne", name), Path.Combine(copy, name));
             Assert.Equal(s_cologne.Value.Identity, PlaceSource.Load(copy).Identity);
             byte[] heights = File.ReadAllBytes(Path.Combine(copy, "heights.bin"));
@@ -236,7 +236,7 @@ public sealed class PlaceTerrainTests(ITestOutputHelper output)
                 visit((column - margin) * 4, (row - margin) * 4, source.HeightMillimeters(column, row) / 1000f);
     }
 
-    private static string Root()
+    internal static string Root()
     {
         string? folder = AppContext.BaseDirectory;
         while (folder is not null && !File.Exists(Path.Combine(folder, "ForgeLine.slnx")) && !Directory.Exists(Path.Combine(folder, ".github"))) folder = Path.GetDirectoryName(folder);

@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json.Serialization;
 
 namespace ForgeLine.Game;
 
@@ -11,19 +12,33 @@ public readonly record struct RiverPoint(float X, float Z, float WidthMeters, fl
 /// </summary>
 public sealed class MapRiver
 {
-    public MapRiver(string key, IReadOnlyList<RiverPoint> points)
+    public MapRiver(string key, IReadOnlyList<RiverPoint> points, float? levelMeters = null, float flow = 0)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
         ArgumentNullException.ThrowIfNull(points);
         if (points.Count < 2) throw new ArgumentException("A river needs at least two points.", nameof(points));
         for (int i = 1; i < points.Count; i++)
             if (!(points[i].Z > points[i - 1].Z)) throw new ArgumentException("The points of a river run from north to south.", nameof(points));
+        if (levelMeters is { } level && !float.IsFinite(level) || !float.IsFinite(flow)) throw new ArgumentOutOfRangeException(nameof(levelMeters));
         Key = key;
+        LevelMeters = levelMeters;
+        Flow = flow;
         Points = Array.AsReadOnly(points.ToArray());
     }
 
     public string Key { get; }
     public IReadOnlyList<RiverPoint> Points { get; }
+
+    /// <summary>
+    /// The height of the water of a real river. Its bed is part of the ground, and bridges cross high above it. Null for generated rivers,
+    /// whose picture cuts the bed into the ground.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public float? LevelMeters { get; }
+
+    /// <summary>Speed of a real river in meters per second, positive toward the south border.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public float Flow { get; }
 
     /// <summary>Middle, width and depth at one line across the map.</summary>
     public RiverPoint At(float z)

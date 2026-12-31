@@ -1,6 +1,6 @@
 {
-  "revision": 5,
-  "change": "Objects near the camera show what they are made of. The constants gain the color of the dust, the material table names the plan of the fine surfaces, and the pixel shader learns the place on the object.",
+  "revision": 6,
+  "change": "Craters, burnt ground and tracks become part of the material. The pixel shaders of the terrain and of the objects read the lists of the frame also when no local light is drawn.",
   "shaders": {
     "Instance.vs.hlsl": [
       "cbuffer InstanceFrame : register(b0)",
@@ -125,6 +125,9 @@
       "{ /* implementation */ }"
     ],
     "InstanceMaterial.ps.hlsl": [
+      "#if !defined(FOLIAGE) && !defined(DECAL)",
+      "#endif",
+      "",
       "struct PixelInput",
       "{",
       "    float4 Position : SV_Position;",
@@ -379,7 +382,7 @@
           "            {",
           "                VertexConstantsInBuffer = graphics.DirectionalShadows.Enabled,",
           "                DirectionalShadowReceiver = graphics.DirectionalShadows.Enabled,",
-          "                LocalLightReceiver = environment.ReceivesLocalLights,",
+          "                LocalLightReceiver = environment.ReadsFrameLists,",
           "                TargetFormat = graphics.SceneOutput.Enabled ? GraphicsFrameTargetFormat.Rgba16Float : GraphicsFrameTargetFormat.Rgba8Unorm,",
           "                VertexElements =",
           "                [",
@@ -448,7 +451,7 @@
           "            {",
           "                VertexConstantsInBuffer = graphics.DirectionalShadows.Enabled,",
           "                DirectionalShadowReceiver = graphics.DirectionalShadows.Enabled,",
-          "                LocalLightReceiver = environment.ReceivesLocalLights,",
+          "                LocalLightReceiver = environment.ReadsFrameLists,",
           "                TargetFormat = graphics.SceneOutput.Enabled ? GraphicsFrameTargetFormat.Rgba16Float : GraphicsFrameTargetFormat.Rgba8Unorm,",
           "                VertexElements =",
           "                [",
@@ -557,7 +560,7 @@
           "            {",
           "                VertexConstantsInBuffer = graphics.DirectionalShadows.Enabled,",
           "                DirectionalShadowReceiver = graphics.DirectionalShadows.Enabled,",
-          "                LocalLightReceiver = environment.ReceivesLocalLights,",
+          "                LocalLightReceiver = environment.ReadsFrameLists,",
           "                TargetFormat = graphics.SceneOutput.Enabled ? GraphicsFrameTargetFormat.Rgba16Float : GraphicsFrameTargetFormat.Rgba8Unorm,",
           "                VertexElements = Patch(materials: true),",
           "                VertexRootConstantCount =",

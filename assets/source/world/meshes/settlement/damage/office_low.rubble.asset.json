@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.office_low.rubble",
+  "type": "mesh",
+  "source": "office_low.rubble.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.office_low.rubble_lod1",
+      "maxDistance": 420
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.office_low.rubble_lod2",
+      "maxDistance": 1260
+    }
+  ]
+}

@@ -19,7 +19,7 @@ public static class DerivedCover
 
     /// <summary>One spot for every six meters of each side that is long enough for a squad.</summary>
     /// <param name="keepOut">Boxes that no unit may enter. They can be wider than the walls that are seen.</param>
-    public static CoverSpot[] Around(in SolidBox box, CoverKind kind, ITerrainQuery terrain, SolidObstacleSet? blocked = null, ObstacleSquares? keepOut = null)
+    public static CoverSpot[] Around(in SolidBox box, CoverKind kind, ITerrainQuery terrain, SolidObstacleSet? blocked = null, ObstacleIndex? keepOut = null)
     {
         ArgumentNullException.ThrowIfNull(terrain);
         var spots = new List<CoverSpot>();
@@ -33,7 +33,7 @@ public static class DerivedCover
             for (int i = 0; i < count; i++)
             {
                 Vector2 place = box.Middle + outward * (deep + DistanceMeters) + along * (((i + .5f) / count * 2 - 1) * half);
-                for (int step = 0; step < StepsAway && keepOut?.Contains(place) == true; step++) place += outward;
+                for (int step = 0; step < StepsAway && keepOut is not null && KeepsOut(keepOut, place); step++) place += outward;
                 Add(spots, place, -outward, kind, box.Top - box.Bottom, terrain, blocked);
             }
         }
@@ -98,7 +98,7 @@ public static class DerivedCover
     /// <summary>All cover of a map before the match has changed anything.</summary>
     internal static IEnumerable<CoverSpot> OfMap(BattlefieldDefinition map, ITerrainQuery terrain, SettlementBuildingState houses, SolidObstacleSet solid)
     {
-        var keepOut = new ObstacleSquares(houses.StaticNavigationObstacles);
+        var keepOut = houses.Walls;
         foreach (BattlefieldWorldObjectDefinition item in map.WorldObjects)
             if (SolidObstacles.TryOf(item, terrain, out SolidBox box))
                 foreach (CoverSpot spot in Around(box, SolidObstacles.IsRock(item.Visual) ? CoverKind.Rock : CoverKind.Wall, terrain, solid, keepOut)) yield return spot;
@@ -111,7 +111,7 @@ public static class DerivedCover
     }
 
     /// <summary>The cover beside or inside one object that is still whole.</summary>
-    internal static CoverSpot[] Of(IReadOnlyList<SettlementObject> objects, int index, CoverKind kind, ITerrainQuery terrain, SolidObstacleSet? solid, ObstacleSquares? keepOut)
+    internal static CoverSpot[] Of(IReadOnlyList<SettlementObject> objects, int index, CoverKind kind, ITerrainQuery terrain, SolidObstacleSet? solid, ObstacleIndex? keepOut)
     {
         SolidBox box = SolidObstacles.Of(objects[index]);
         return kind switch
@@ -129,41 +129,23 @@ public static class DerivedCover
         return [.. spots];
     }
 
+    private static bool KeepsOut(ObstacleIndex boxes, Vector2 place)
+    {
+        const float Clearance = .6f;
+        foreach (int number in boxes.Near(place.X - Clearance, place.Y - Clearance, place.X + Clearance, place.Y + Clearance))
+        {
+            ref readonly AxisAlignedBounds box = ref boxes.Boxes[number];
+            if (place.X > box.Minimum.X - Clearance && place.X < box.Maximum.X + Clearance &&
+                place.Y > box.Minimum.Z - Clearance && place.Y < box.Maximum.Z + Clearance) return true;
+        }
+        return false;
+    }
+
     private static void Add(List<CoverSpot> spots, Vector2 place, Vector2 facing, CoverKind kind, float height, ITerrainQuery terrain, SolidObstacleSet? blocked)
     {
         if (!terrain.TrySampleHeight(place.X, place.Y, out float ground) || blocked is not null && blocked.TryRoof(place.X, place.Y, out _)) return;
         spots.Add(new(new(place.X, ground, place.Y), facing, kind, height));
     }
-}
-
-/// <summary>The boxes that units walk around, sorted into squares.</summary>
-public sealed class ObstacleSquares
-{
-    private const float SquareMeters = 32, ClearanceMeters = .6f;
-    private readonly Dictionary<(int X, int Z), List<AxisAlignedBounds>> _squares = [];
-
-    public ObstacleSquares(IEnumerable<AxisAlignedBounds> boxes)
-    {
-        ArgumentNullException.ThrowIfNull(boxes);
-        foreach (AxisAlignedBounds box in boxes)
-            for (int z = Square(box.Minimum.Z - ClearanceMeters); z <= Square(box.Maximum.Z + ClearanceMeters); z++)
-                for (int x = Square(box.Minimum.X - ClearanceMeters); x <= Square(box.Maximum.X + ClearanceMeters); x++)
-                {
-                    if (!_squares.TryGetValue((x, z), out List<AxisAlignedBounds>? found)) _squares.Add((x, z), found = []);
-                    found.Add(box);
-                }
-    }
-
-    public bool Contains(Vector2 place)
-    {
-        if (!_squares.TryGetValue((Square(place.X), Square(place.Y)), out List<AxisAlignedBounds>? found)) return false;
-        foreach (AxisAlignedBounds box in found)
-            if (place.X > box.Minimum.X - ClearanceMeters && place.X < box.Maximum.X + ClearanceMeters &&
-                place.Y > box.Minimum.Z - ClearanceMeters && place.Y < box.Maximum.Z + ClearanceMeters) return true;
-        return false;
-    }
-
-    private static int Square(float value) => (int)MathF.Floor(value / SquareMeters);
 }
 
 /// <summary>
@@ -185,7 +167,7 @@ public sealed class DerivedCoverSystem : ISimulationSystem
     private readonly ArtilleryWeaponCatalog _artillery;
     private readonly UnitDefinitionCatalog _units;
     private readonly SolidObstacleSet _solid = new();
-    private ObstacleSquares _keepOut;
+    private ObstacleIndex _keepOut;
     private readonly Dictionary<EntityId, SolidBox> _structures = [];
     private readonly HashSet<EntityId> _standing = [];
     private readonly List<EntityId> _gone = [];
@@ -209,7 +191,7 @@ public sealed class DerivedCoverSystem : ISimulationSystem
         _artillery = artillery ?? throw new ArgumentNullException(nameof(artillery));
         _units = units ?? throw new ArgumentNullException(nameof(units));
         _solid.SetFixed(SolidObstacles.OfMap(map, terrain, houses));
-        _keepOut = new(houses.StaticNavigationObstacles);
+        _keepOut = houses.Walls;
         for (int i = 0; i < map.WorldObjects.Count; i++)
             if (SolidObstacles.TryOf(map.WorldObjects[i], terrain, out SolidBox box))
                 cover.SetSpots((MapRock, (uint)i), DerivedCover.Around(box, SolidObstacles.IsRock(map.WorldObjects[i].Visual) ? CoverKind.Rock : CoverKind.Wall, terrain, _solid, _keepOut));
@@ -263,11 +245,11 @@ public sealed class DerivedCoverSystem : ISimulationSystem
     {
         _houseVersion = _houses.GeometryVersion;
         _solid.SetFixed(SolidObstacles.OfMap(_map, _terrain, _houses));
-        _keepOut = new(_houses.StaticNavigationObstacles);
+        _keepOut = _houses.Walls;
         var changed = new List<Vector2>();
         foreach (SettlementBuildingDefinition house in _houses.Buildings)
-            if (_houses.GetCondition(house.ObjectIndex).Stage == SettlementBuildingStage.Rubble && _collapsed.Add(house.ObjectIndex))
-                changed.Add(SolidObstacles.Of(_map.Settlement.Objects[house.ObjectIndex]).Middle);
+            if (_houses.IsRubble(house.ObjectIndex) && _collapsed.Add(house.ObjectIndex))
+                changed.Add(house.Walls.Middle);
         AddMapObjects(changed);
     }
 
@@ -281,9 +263,12 @@ public sealed class DerivedCoverSystem : ISimulationSystem
             SettlementModel model = SettlementCatalog.Models[item.Model];
             if (!DerivedCover.TryKind(model, out CoverKind kind)) continue;
             if (near is null) Remember(i, item);
-            else if (Scenery is not null && SceneryFates.Of(item, Scenery.At).Fate != SceneryFate.Stands) continue;
-            var place = new Vector2(item.X, item.Z) * .001f;
-            if (near is not null && !near.Exists(change => Vector2.DistanceSquared(change, place) <= NeighbourMeters * NeighbourMeters)) continue;
+            else
+            {
+                var place = new Vector2(item.X, item.Z) * .001f;
+                if (!near.Exists(change => Vector2.DistanceSquared(change, place) <= NeighbourMeters * NeighbourMeters) ||
+                    Scenery is not null && SceneryFates.Of(item, Scenery.At).Fate != SceneryFate.Stands) continue;
+            }
             SolidBox box = SolidObstacles.Of(item);
             CoverSpot[] spots;
             if (kind == CoverKind.House && _collapsed.Contains(i))

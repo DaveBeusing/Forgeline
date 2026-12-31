@@ -31,5 +31,6 @@ Up to 128 lights were sorted into a grid on the ground, and each square named at
 
 - The lists take 1.1 MB on the graphics card. The processor writes 37 KB per frame.
 - Hills, trees and infantry do not stop the light of a fire. Shadows have the outline of a box.
-- Smoke is lit but not shaded by the boxes. Craters and scorch marks still keep their own color.
+- Smoke is lit but not shaded by the boxes.
+- [Lasting battle marks](LastingBattleMarks.md) use the same clusters and buffer for the marks near the camera.
 - The time on a graphics card is an open measurement. The software renderer of the test environment says nothing about it.

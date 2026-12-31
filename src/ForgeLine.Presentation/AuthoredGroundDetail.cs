@@ -16,7 +16,7 @@ public static class AuthoredGroundDetail
 
     private const string CentralDivideProfileId = "central_divide.production";
     private const ulong Seed = 0x47524F554E44;
-    private const int RoadClearanceMillimeters = 11_000, ResourceClearanceMillimeters = 4_000;
+    private const int RoadClearanceMillimeters = 11_000, ResourceClearanceMillimeters = 4_000, TrackClearanceMillimeters = 6_500;
 
     // Everything stays below 1 m, so that it cannot hide or be mistaken for a squad.
     private static readonly EnvironmentScatterProfile Profile = new("scatter.authored_detail.v1",
@@ -42,33 +42,28 @@ public static class AuthoredGroundDetail
             WidthInChunks = terrain.Chunks.Max(c => c.Coordinate.X) - minX + 1,
             HeightInChunks = terrain.Chunks.Max(c => c.Coordinate.Z) - minZ + 1
         };
-        var generator = new EnvironmentScatterGenerator(recipe, Profile,
-            new GroundMaterials(ground, profile), new ScatterClearanceIndex(Clearance(map, profile.Water is not null)));
-        return new(Chunks(), map.Settlement, keepSettlementTrees: true, ground, profile.Biome) { FadeStartMeters = FadeStartMeters, FadeEndMeters = FadeEndMeters };
-
-        IEnumerable<EnvironmentScatterChunk> Chunks()
-        {
-            foreach (var chunk in terrain.Chunks)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                yield return generator.GenerateChunk(chunk.Coordinate);
-            }
-            foreach (EnvironmentScatterChunk chunk in profile.CreateSurroundingPlants(terrain, cancellationToken)) yield return chunk;
-        }
+        // A real place has its own woods and parks, which stay visible as far as those of a generated map.
+        PlaceGroundCover.Zones? zones = profile.Place is { } place && map.TacticalAreas.Woods is { } woods ? new(place.LandUse, woods) : null;
+        var generator = new EnvironmentScatterGenerator(recipe, zones is null ? Profile : PlaceGroundCover.Plants,
+            new GroundMaterials(ground, profile), new ScatterClearanceIndex(Clearance(map, profile.Water is not null)), zones);
+        IReadOnlyList<TerrainChunk> chunks = terrain.Chunks;
+        return new([.. ChunkWork.Run(chunks.Count, index => generator.GenerateChunk(chunks[index].Coordinate), cancellationToken), .. profile.CreateSurroundingPlants(terrain, cancellationToken)],
+            map.Settlement, keepSettlementTrees: true, ground, profile.Biome) { FadeStartMeters = zones is null ? FadeStartMeters : 0, FadeEndMeters = zones is null ? FadeEndMeters : 0 };
     }
 
     /// <summary>
     /// The ground of the authored maps, with worn earth in villages, towns and fields. Central Divide has hand-placed
     /// yards and road traces. Every other map gets bare earth along its own roads and around its own bases and deposits.
     /// </summary>
-    public static TerrainPresentationProfile CreateTerrainProfile(BattlefieldDefinition map, TerrainWorld terrain, RuntimeAssetCatalog? assets = null)
+    /// <param name="place">The survey of a real place, whose ground also continues beyond the border.</param>
+    public static TerrainPresentationProfile CreateTerrainProfile(BattlefieldDefinition map, TerrainWorld terrain, RuntimeAssetCatalog? assets = null, PlaceTerrainOutput? place = null)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(terrain);
         MapWater? water = MapWater.Create(map, terrain);
         var profile = TerrainPresentationProfile.CreateCentralDivide(assets).WithBiome(BiomeLook.For(map.TerrainVisual.BiomeProfileId), assets);
         if (map.TerrainVisual.ProfileId != CentralDivideProfileId)
-            return profile.WithOnlyRegions(TerrainInfrastructureMask.ForAuthoredMap(map)).WithFields(map.Settlement).WithWater(water);
+            return profile.WithOnlyRegions(TerrainInfrastructureMask.ForAuthoredMap(map)).WithPlace(place).WithFields(map.Settlement).WithWater(water);
         return profile.WithRegions(TerrainInfrastructureMask.SettledGround(map.Settlement))
             .WithRegionsBelow([.. TerrainInfrastructureMask.BaseGround(map), .. TerrainInfrastructureMask.CrossingGround(map)])
             .WithFields(map.Settlement).WithWater(water);
@@ -89,15 +84,28 @@ public static class AuthoredGroundDetail
             yield return new(ScatterAreaKind.Corridor, street.StartX, street.StartZ, street.EndX, street.EndZ, street.Width);
         foreach (var field in map.Settlement.Grounds.Where(g => g.Kind == SettlementGroundKind.Field))
         {
-            // A corridor along the middle covers a field except for its corners.
-            int radius = Math.Min(field.HalfWidth, field.HalfDepth), rest = Math.Max(field.HalfWidth, field.HalfDepth) - radius;
-            float yaw = field.YawCentidegrees * MathF.PI / 18000 + (field.HalfWidth > field.HalfDepth ? MathF.PI / 2 : 0);
-            int x = (int)(MathF.Sin(yaw) * rest), z = (int)(MathF.Cos(yaw) * rest);
-            yield return new(ScatterAreaKind.Corridor, field.X - x, field.Z - z, field.X + x, field.Z + z, radius);
+            yield return Along(field.X, field.Z, field.HalfWidth, field.HalfDepth, field.YawCentidegrees);
         }
+        ushort track = SettlementCatalog.IndexOf("rail_track");
+        foreach (var rail in map.Settlement.Objects)
+            if (rail.Model == track) yield return new(ScatterAreaKind.Corridor, rail.X, rail.Z, rail.X, rail.Z, TrackClearanceMillimeters);
+        if (map.TacticalAreas.Woods is not null)
+            foreach (var house in map.Settlement.Objects)
+            {
+                SettlementModel model = SettlementCatalog.Models[house.Model];
+                if (model.Role == SettlementRole.Building) yield return Along(house.X, house.Z, model.Width * house.ScalePermille / 2000, model.Depth * house.ScalePermille / 2000, house.YawCentidegrees);
+            }
         foreach (var item in map.WorldObjects)
             yield return Corridor(item.Position, item.Position, Radius(item.Scale.X, item.Scale.Z));
 
+        // A corridor along the middle covers a rectangle except for its corners.
+        static ScatterArea Along(int x, int z, int halfWidth, int halfDepth, int yawCentidegrees)
+        {
+            int radius = Math.Min(halfWidth, halfDepth), rest = Math.Max(halfWidth, halfDepth) - radius;
+            float yaw = yawCentidegrees * MathF.PI / 18000 + (halfWidth > halfDepth ? MathF.PI / 2 : 0);
+            int right = (int)(MathF.Sin(yaw) * rest), down = (int)(MathF.Cos(yaw) * rest);
+            return new(ScatterAreaKind.Corridor, x - right, z - down, x + right, z + down, radius);
+        }
         static long Millimeters(float meters) => (long)MathF.Round(meters * 1000);
         static int Radius(float width, float depth) => Math.Min(120_000, (int)(new Vector2(width, depth).Length() * 500));
         static ScatterArea Corridor(Vector3 a, Vector3 b, int radius) => new(ScatterAreaKind.Corridor,

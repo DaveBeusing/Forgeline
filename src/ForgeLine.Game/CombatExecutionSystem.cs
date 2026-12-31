@@ -273,7 +273,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
             }
 
             // The vehicle loads its rack itself.
-            if (definition.RoundReloadTicks is not null && state.MagazineShotsRemaining == 0) continue;
+            if ((definition.RoundReloadTicks is not null || definition.LoadedOnGround) && state.MagazineShotsRemaining == 0) continue;
 
             // A target that is gone is forgotten below, so the gun does not have to point at it.
             if (!onTarget && context.Entities.IsAlive(state.Target))
@@ -353,7 +353,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
 
             if (distanceSquared > maximumRangeSquared ||
                 distanceSquared < definition.MinimumRangeMeters * definition.MinimumRangeMeters ||
-                !WeaponSetupSystem.CanFire(context.Entities, entity, sourceTransform.Position, targetTransform.Position))
+                !WeaponSetupSystem.CanFire(context.Entities, entity, sourceTransform.Position, targetTransform.Position) || definition.FiresAhead && !IsAhead(sourceTransform, targetTransform.Position))
             {
                 continue;
             }
@@ -536,7 +536,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
             return;
         }
 
-        if (!state.IsReady(context.Tick) ||
+        if (!state.IsReady(context.Tick) || definition.LoadedOnGround && state.MagazineShotsRemaining == 0 ||
+            definition.FiresAhead && !IsAhead(context.Entities.GetComponent<WorldTransform>(entity), area.Center) ||
             !WeaponSetupSystem.CanFire(context.Entities, entity, context.Entities.GetComponent<WorldTransform>(entity).Position, area.Center) ||
             context.Entities.TryGetComponent(entity, out SuppressionState suppression) &&
             suppression.Level == SuppressionLevel.Pinned)
@@ -588,6 +589,13 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         }
     }
 
+    private static bool IsAhead(in WorldTransform source, Vector3 target)
+    {
+        Vector3 nose = Vector3.Transform(Vector3.UnitZ, source.Rotation), way = target - source.Position;
+        Vector2 ahead = new(nose.X, nose.Z), wanted = new(way.X, way.Z);
+        return Vector2.Dot(ahead, wanted) >= ahead.Length() * wanted.Length() * MathF.Cos(GunshipSystem.AheadDegrees * MathF.PI / 180);
+    }
+
     private static Vector3 MissedPoint(Vector3 target, Vector3 delta, Vector3 flight)
     {
         Vector3 behind = flight.LengthSquared() > 1.0f ? -Vector3.Normalize(flight) : Vector3.UnitY;
@@ -625,7 +633,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         SimulationTick reloadUntilTick =
             state.ReloadUntilTick;
 
-        if (remainingMagazineShots <= 0 && definition.RoundReloadTicks is null)
+        if (remainingMagazineShots <= 0 && definition.RoundReloadTicks is null && !definition.LoadedOnGround)
         {
             remainingMagazineShots =
                 definition.MagazineSize;

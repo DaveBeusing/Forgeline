@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.town_narrow_b.ruined",
+  "type": "mesh",
+  "source": "town_narrow_b.ruined.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.town_narrow_b.ruined_lod1",
+      "maxDistance": 320
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.town_narrow_b.ruined_lod2",
+      "maxDistance": 960
+    }
+  ]
+}

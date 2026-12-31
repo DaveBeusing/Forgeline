@@ -32,10 +32,29 @@ internal sealed class RoadVisualNetwork
         var crossed = map.Crossings.Select(c => c.LogisticsEdgeKey).ToHashSet(StringComparer.Ordinal);
         var positions = map.RoadNodes.ToDictionary(n => n.Key, n => new Vector2(n.Position.X, n.Position.Z), StringComparer.Ordinal);
         var links = map.RoadEdges.Where(e => !crossed.Contains(e.Key)).Select(e => (positions[e.SourceNodeKey], positions[e.DestinationNodeKey])).ToArray();
+        if (IsPlace(map)) return CreateExact(links);
         return links.Any(l => Vector2.Distance(l.Item1, l.Item2) > LongestCellLink) ? null : Create(links);
     }
 
+    /// <summary>Whether the roads and rivers of the map come from the survey of a real place.</summary>
+    internal static bool IsPlace(BattlefieldDefinition map) => map.Rivers.Any(static river => river.LevelMeters is not null);
+
+    /// <summary>Roads whose links already follow the real road. Only their corners become round.</summary>
+    internal static RoadVisualNetwork CreateExact(IEnumerable<(Vector2 Start, Vector2 End)> links)
+    {
+        Vector2[][] lines = [.. Trace(Join(links)).Select(static line => line.ToArray())];
+        return new(lines, [.. lines.Select(Round)]);
+    }
+
     internal static RoadVisualNetwork Create(IEnumerable<(Vector2 Start, Vector2 End)> links)
+    {
+        var neighbors = Join(links);
+        RemoveDoubledStairs(neighbors);
+        var lines = Trace(neighbors).Select(Straighten).ToArray();
+        return new(lines, lines.Select(Round).ToArray());
+    }
+
+    private static SortedDictionary<Vector2, SortedSet<Vector2>> Join(IEnumerable<(Vector2 Start, Vector2 End)> links)
     {
         var neighbors = new SortedDictionary<Vector2, SortedSet<Vector2>>(PointOrder.Instance);
         foreach (var (start, end) in links)
@@ -44,9 +63,7 @@ internal sealed class RoadVisualNetwork
             Neighbors(start).Add(end);
             Neighbors(end).Add(start);
         }
-        RemoveDoubledStairs(neighbors);
-        var lines = Trace(neighbors).Select(Straighten).ToArray();
-        return new(lines, lines.Select(Round).ToArray());
+        return neighbors;
 
         SortedSet<Vector2> Neighbors(Vector2 point)
         {

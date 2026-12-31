@@ -180,6 +180,7 @@ public sealed class InfantryCoverSystem(
             if (area.InfantryDamageMultiplier < 1 && IsWithinRadius(area.Bounds, position)) return true;
         foreach (BuiltCover trench in cover.Built)
             if (IsWithinRadius(trench.Bounds, position)) return true;
+        if (cover.Areas.Woods?.IsNear(position.X, position.Z, RadiusMeters) == true) return true;
         cover.FindSpots(position, RadiusMeters, _nearbyCover);
         return _nearbyCover.Count > 0;
     }

@@ -189,3 +189,36 @@ See [Windows application branding](WindowsApplicationBranding.md) for the source
 - [ ] Start/release over the HUD, enter placement or help during a drag, leave the viewport and alt-tab. No ghost marquee, selection change, duplicate placement click or world order follows cancellation.
 - [ ] Right-click a valid movement destination and an invalid terrain location. Use existing Attack, AttackMove, Retreat and FireMission targeting. Circle/cross, attack inner circle and invalid X/cursor agree with the mode and expire after 0.8 seconds; authoritative HUD results remain separate.
 - [ ] Select 1,000 entities where practical and inspect player overlay CPU time, one draw batch and dropped-line counters. The automated structural budget covers 24,000 ring segments; interactive timing remains hardware-specific.
+
+## Battlefield and combat qualification
+
+Run these on the reference machine from the package. Every item names the guide with the expected result.
+
+**Frame rate and memory**
+
+- [ ] A 30-minute match with 200 units per side at Medium and 1080p keeps the frame p95 at or below 16.7 ms and p99 at or below 25 ms. The tick p99 stays at or below 50 ms.
+- [ ] The same match at Low and High is recorded with memory, video memory and the longest frame, see [Visual budgets](VisualBudgets.md).
+- [ ] The passes that are still without a measurement on real hardware have one: large smoke, fire and impacts, breakable scenery, craters and wrecks, soldiers, ground cover and water.
+
+**Destruction and traces**
+
+- [ ] A tank presses down fences, hedges, parked cars and small trees, and shells fell large trees. Everything lies there after looking away and after loading a save, see [Breakable scenery](BreakableScenery.md).
+- [ ] Houses show their damage and collapse. Craters, burnt ground and wrecks stay for the whole match. A wreck burns, smokes and rusts, see [Combat and industrial rendering](CombatIndustrialRendering.md).
+- [ ] Traces of a fight that nobody has seen do not appear before a unit looks at the place.
+
+**Cover and towns**
+
+- [ ] Infantry takes cover behind walls, hedges and wrecks, occupies a house and can be driven out of it. Walls stop direct fire.
+- [ ] The cover preview matches the place where the soldiers end up.
+
+**Units**
+
+- [ ] Every unit beats and loses to somebody at equal cost. The [table of duels](UnitDuels.md) belongs to the values of this build.
+- [ ] Soldiers move, crawl, take cover, fall and are carried without sliding feet. Vehicles pitch when they brake and their tracks follow the ground.
+- [ ] Medics, engineers, transports, drones, mortars and missile carriers each do their job once in a match.
+
+**Maps and modes**
+
+- [ ] Temperate, autumn, winter and desert maps are played in clear daylight, at dusk and at night. Units stay readable in each of them.
+- [ ] The settings of the map generator change the map as they say. The same seed gives the same map on another machine.
+- [ ] Hold the line and the front mode each run to their end, against each of the four commanders.

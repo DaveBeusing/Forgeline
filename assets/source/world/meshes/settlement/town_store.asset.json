@@ -1,0 +1,25 @@
+{
+  "id": "mesh.world.settlement.town_store",
+  "type": "mesh",
+  "source": "town_store.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.town_store_lod1",
+      "maxDistance": 420
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.town_store_lod2",
+      "maxDistance": 1260
+    },
+    {
+      "level": 3,
+      "assetId": "mesh.world.settlement.town_store_lod3",
+      "maxDistance": 2520
+    }
+  ]
+}

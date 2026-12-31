@@ -5,6 +5,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="ForgeLine.Game.Tests" />
     <InternalsVisibleTo Include="ForgeLine.Presentation.Tests" />
+    <InternalsVisibleTo Include="ForgeLine.Simulation.Benchmarks" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../ForgeLine.World/ForgeLine.World.csproj" />

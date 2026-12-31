@@ -27,7 +27,23 @@ public enum TacticalTargetingMode : byte
     /// <summary>A place to watch, or a unit to follow.</summary>
     Drone = 20,
     /// <summary>A place to fly around.</summary>
-    DroneCircle = 21
+    DroneCircle = 21,
+    /// <summary>A place where transport helicopters land and let squads out.</summary>
+    Land = 22,
+    /// <summary>A place where squads go down on ropes.</summary>
+    Rope = 23,
+    /// <summary>A place where transport helicopters fetch squads.</summary>
+    PickUp = 24,
+    /// <summary>A place to which transport helicopters bring a load.</summary>
+    Deliver = 25,
+    /// <summary>An enemy or a place that aircraft attack.</summary>
+    Strike = 26,
+    /// <summary>A place and then the direction in which aircraft attack it.</summary>
+    AttackRun = 27,
+    /// <summary>A place over which aircraft stay.</summary>
+    FlightPatrol = 28,
+    /// <summary>An own unit that aircraft accompany.</summary>
+    FlightEscort = 29
 }
 
 public readonly record struct TacticalTargetingView(
@@ -49,6 +65,15 @@ public readonly record struct TacticalTargetingView(
     /// <summary>The enemy that a click would attack.</summary>
     public EntityId AttackTarget { get; init; }
 
+    /// <summary>The own unit that aircraft would accompany.</summary>
+    public EntityId EscortTarget { get; init; }
+
+    /// <summary>The place of an attack along a line, once the player has chosen it.</summary>
+    public Vector3? RunStart { get; init; }
+
+    /// <summary>The direction of this attack.</summary>
+    public float? RunHeading { get; init; }
+
     /// <summary>The contact that a fire mission would follow, or else nothing and the rounds go to the place.</summary>
     public Vector3? ContactPosition { get; init; }
 
@@ -60,7 +85,10 @@ public readonly record struct TacticalTargetingView(
 
 public sealed class RtsTacticalTargetingController
 {
-    private EntityId _pointerAttackTarget;
+    // The pointer has to be this far away from the place before it shows a direction.
+    private const float LeastRunMeters = 8;
+    private EntityId _pointerAttackTarget, _pointerFriend;
+    private Vector3? _runStart;
     private Vector3? _pointerContact;
     private RallyPointPlacement? _pendingRally;
     private (int Width, int Height) _rallyViewport;
@@ -80,6 +108,7 @@ public sealed class RtsTacticalTargetingController
 
     private EntityId[] _entities = [];
     private bool _smoke;
+    private CargoLoad _load;
     private PlayerActionRequest? _pendingRequest;
     private SimulationSessionId _sessionId;
     private ulong _leftPressSequence;
@@ -98,6 +127,9 @@ public sealed class RtsTacticalTargetingController
 
     /// <summary>The order being aimed is a retreat or unloading behind smoke, or a fire mission with smoke rounds.</summary>
     public bool IsSmoke => IsActive && _smoke;
+
+    /// <summary>What a delivery that is being aimed would bring.</summary>
+    public CargoLoad Load => _load;
 
     public bool PointerCaptured =>
         _pointerCaptured;
@@ -130,6 +162,21 @@ public sealed class RtsTacticalTargetingController
                     TacticalTargetingMode.Hunt,
                 PlayerActionRequestKind.BeginDroneTargeting =>
                     request.Drone == DroneOrderKind.Circle ? TacticalTargetingMode.DroneCircle : TacticalTargetingMode.Drone,
+                PlayerActionRequestKind.BeginLiftTargeting => request.Lift switch
+                {
+                    LiftTask.Rope => TacticalTargetingMode.Rope,
+                    LiftTask.PickUp => TacticalTargetingMode.PickUp,
+                    LiftTask.Deliver => TacticalTargetingMode.Deliver,
+                    _ => TacticalTargetingMode.Land
+                },
+                PlayerActionRequestKind.BeginFlightTargeting => request.Flight switch
+                {
+                    FlightOrderKind.Strike => TacticalTargetingMode.Strike,
+                    FlightOrderKind.AttackRun => TacticalTargetingMode.AttackRun,
+                    FlightOrderKind.Patrol => TacticalTargetingMode.FlightPatrol,
+                    FlightOrderKind.Escort => TacticalTargetingMode.FlightEscort,
+                    _ => TacticalTargetingMode.None
+                },
                 _ =>
                     TacticalTargetingMode.None
             };
@@ -146,6 +193,8 @@ public sealed class RtsTacticalTargetingController
         _sessionId = sessionId;
         Mode = mode;
         _smoke = request.Smoke;
+        _load = request.Load;
+        _runStart = null;
         _pendingRequest = null;
         CommandFeedback.Clear();
         _leftPressSequence = initiatingInput?.MousePressSequence(PlatformMouseButton.Left) ?? 0;
@@ -262,7 +311,7 @@ public sealed class RtsTacticalTargetingController
             {
                 CommandFeedback.Show(_pointerWorldTarget, _pointerTargetValid,
                     Mode is TacticalTargetingMode.Attack or TacticalTargetingMode.AttackMove or
-                        TacticalTargetingMode.FireMission or TacticalTargetingMode.SuppressArea,
+                        TacticalTargetingMode.FireMission or TacticalTargetingMode.SuppressArea or TacticalTargetingMode.Strike or TacticalTargetingMode.AttackRun,
                     attackMove: Mode == TacticalTargetingMode.AttackMove);
             }
             TryResolveTarget(
@@ -273,7 +322,7 @@ public sealed class RtsTacticalTargetingController
                 viewportWidth,
                 viewportHeight,
                 formation);
-            if (_pendingRequest is { Kind: PlayerActionRequestKind.SubmitAttack or PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitHunt } queued &&
+            if (_pendingRequest is { Kind: PlayerActionRequestKind.SubmitAttack or PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitHunt or PlayerActionRequestKind.SubmitLift or PlayerActionRequestKind.SubmitFlight } queued &&
                 input.WasMousePressedWithShift(PlatformMouseButton.Left))
                 _pendingRequest = queued with { AppendOrders = true };
         }
@@ -314,12 +363,19 @@ public sealed class RtsTacticalTargetingController
             PointerWorldTarget =
                 _pointerWorldTarget,
             AttackTarget = _pointerAttackTarget,
+            EscortTarget = _pointerFriend,
+            RunStart = _runStart,
+            RunHeading = RunHeading(_pointerWorldTarget),
             ContactPosition = _pointerContact,
             Smoke = IsSmoke
         };
 
+    private float? RunHeading(Vector3 pointer) => _runStart is { } start && _hasPointerTarget && Vector2.Distance(new(start.X, start.Z), new(pointer.X, pointer.Z)) >= LeastRunMeters
+        ? MoveShape.Heading(pointer - start) : null;
+
     public void Cancel()
     {
+        _runStart = null;
         _pendingRally = null;
         _pendingRequest = null;
         CommandFeedback.Clear();
@@ -348,7 +404,7 @@ public sealed class RtsTacticalTargetingController
                 viewportHeight,
                 out _pointerWorldTarget);
 
-        _pointerAttackTarget = EntityId.Invalid;
+        _pointerAttackTarget = _pointerFriend = EntityId.Invalid;
         _pointerContact = null;
         IntelligenceContactKey contact = IntelligenceContactKey.None;
         _pointerTargetValid =
@@ -362,6 +418,9 @@ public sealed class RtsTacticalTargetingController
                         viewportWidth,
                         viewportHeight,
                         out _pointerAttackTarget),
+                TacticalTargetingMode.Strike => TryPickAttackTarget(camera, snapshot, pointer, viewportWidth, viewportHeight, out _pointerAttackTarget, unarmed: true) || _hasPointerTarget,
+                TacticalTargetingMode.AttackRun => _hasPointerTarget && (_runStart is null || RunHeading(_pointerWorldTarget).HasValue),
+                TacticalTargetingMode.FlightEscort => TryPickOwnUnit(camera, snapshot, pointer, viewportWidth, viewportHeight, out RenderInstance friend) && (_pointerFriend = friend.Entity).IsValid,
                 TacticalTargetingMode.Protect => TryPickOwnUnit(camera, snapshot, pointer, viewportWidth, viewportHeight, out _),
                 TacticalTargetingMode.Rally => _hasPointerTarget && pointer.X >= 0 && pointer.Y >= 0 &&
                     pointer.X < viewportWidth && pointer.Y < viewportHeight &&
@@ -373,6 +432,11 @@ public sealed class RtsTacticalTargetingController
                 TacticalTargetingMode.Hunt or
                 TacticalTargetingMode.Drone or
                 TacticalTargetingMode.DroneCircle or
+                TacticalTargetingMode.Land or
+                TacticalTargetingMode.Rope or
+                TacticalTargetingMode.PickUp or
+                TacticalTargetingMode.Deliver or
+                TacticalTargetingMode.FlightPatrol or
                 TacticalTargetingMode.Retreat =>
                     _hasPointerTarget,
                 TacticalTargetingMode.FireMission =>
@@ -397,7 +461,7 @@ public sealed class RtsTacticalTargetingController
         _hasPointerTarget = false;
         _pointerTargetValid = false;
         _pointerWorldTarget = default;
-        _pointerAttackTarget = EntityId.Invalid;
+        _pointerAttackTarget = _pointerFriend = EntityId.Invalid;
         _pointerContact = null;
     }
 
@@ -500,6 +564,32 @@ public sealed class RtsTacticalTargetingController
                 if (TryResolveTerrainTarget(camera, terrain, pointer, viewportWidth, viewportHeight, out Vector3 middle))
                 {
                     _pendingRequest = PlayerActionRequest.Hunt(_entities, middle, formation);
+                    Complete();
+                }
+
+                break;
+
+            case TacticalTargetingMode.Land or TacticalTargetingMode.Rope or TacticalTargetingMode.PickUp or TacticalTargetingMode.Deliver:
+                if (TryResolveTerrainTarget(camera, terrain, pointer, viewportWidth, viewportHeight, out Vector3 landing))
+                {
+                    _pendingRequest = PlayerActionRequest.SubmitLift(_entities, LiftPreview.TaskOf(Mode)!.Value, landing) with { Load = _load };
+                    Complete();
+                }
+
+                break;
+
+            // The place, the unit and the direction are those that the preview has just shown.
+            case TacticalTargetingMode.AttackRun when _runStart is null:
+                if (!_pointerTargetValid) break;
+                _runStart = _pointerWorldTarget;
+                _pointerTargetValid = false;
+                break;
+
+            case TacticalTargetingMode.Strike or TacticalTargetingMode.AttackRun or TacticalTargetingMode.FlightPatrol or TacticalTargetingMode.FlightEscort:
+                if (_pointerTargetValid)
+                {
+                    _pendingRequest = PlayerActionRequest.SubmitFlight(_entities, FlightPreview.KindOf(Mode), _runStart ?? _pointerWorldTarget,
+                        Mode == TacticalTargetingMode.FlightEscort ? _pointerFriend : _pointerAttackTarget, RunHeading(_pointerWorldTarget));
                     Complete();
                 }
 

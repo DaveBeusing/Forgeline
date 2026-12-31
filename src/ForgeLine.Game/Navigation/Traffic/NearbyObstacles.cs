@@ -14,7 +14,7 @@ internal sealed class NearbyObstacles
     internal const float ReachMeters = 160;
     private const float CellMeters = 64;
     private readonly Dictionary<(int X, int Z), int[]> _byCell = [];
-    private readonly AxisAlignedBounds[] _obstacles;
+    private readonly ObstacleIndex _obstacles;
     private readonly int _left, _bottom, _width, _height;
     // One bit for each cell with a unit, now and at the last selection. Units change their cell rarely.
     private readonly ulong[] _cells, _selectedCells;
@@ -23,7 +23,7 @@ internal sealed class NearbyObstacles
 
     internal NearbyObstacles(AxisAlignedBounds[] obstacles)
     {
-        _obstacles = obstacles;
+        _obstacles = new(obstacles);
         _selected = new bool[obstacles.Length];
         if (obstacles.Length > 0)
         {
@@ -72,8 +72,20 @@ internal sealed class NearbyObstacles
         if (_byCell.TryGetValue(cell, out var known)) return known;
         float left = cell.X * CellMeters - ReachMeters, right = (cell.X + 1) * CellMeters + ReachMeters;
         float bottom = cell.Z * CellMeters - ReachMeters, top = (cell.Z + 1) * CellMeters + ReachMeters;
-        return _byCell[cell] = [.. Enumerable.Range(0, _obstacles.Length).Where(i =>
-            _obstacles[i].Maximum.X >= left && _obstacles[i].Minimum.X <= right &&
-            _obstacles[i].Maximum.Z >= bottom && _obstacles[i].Minimum.Z <= top)];
+        return _byCell[cell] = Within(left, bottom, right, top);
+    }
+
+    /// <summary>The indices of the obstacles that touch an area, in map order.</summary>
+    internal int[] Within(in AxisAlignedBounds area) => Within(area.Minimum.X, area.Minimum.Z, area.Maximum.X, area.Maximum.Z);
+
+    private int[] Within(float left, float bottom, float right, float top)
+    {
+        var found = new SortedSet<int>();
+        foreach (int index in _obstacles.Near(left, bottom, right, top))
+        {
+            ref readonly AxisAlignedBounds obstacle = ref _obstacles.Boxes[index];
+            if (obstacle.Maximum.X >= left && obstacle.Minimum.X <= right && obstacle.Maximum.Z >= bottom && obstacle.Minimum.Z <= top) found.Add(index);
+        }
+        return [.. found];
     }
 }

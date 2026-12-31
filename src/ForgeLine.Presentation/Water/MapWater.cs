@@ -10,6 +10,8 @@ namespace ForgeLine.Presentation;
 /// ground is cut down to a gorge. Where a blocker contains a build area, the river runs underground. Everywhere else the drawn ground is the ground of the simulation, and the water is a
 /// shallow layer on top of it.
 /// A map with two rivers has one of these for each. The last one also answers for the ones before it.
+/// In a real place the bed belongs to the ground of the simulation, and <see cref="PlaceWaterSheet"/> knows where all waters are. Only
+/// below the decks of the bridges the picture cuts the bed again, because there the simulation has the height of the deck.
 /// </summary>
 public sealed class MapWater
 {
@@ -35,6 +37,7 @@ public sealed class MapWater
     private MapWater(WaterCourse course, BattlefieldDefinition map, TerrainWorld terrain, MapWater? before = null)
     {
         (Course, Before) = (course, before);
+        if (course.LevelMeters is not null) Sheet = new(map, before?.Ground ?? terrain);
         _original = before?.Ground ?? terrain;
         _valley = map.Rivers.Count > 0;
         // Walls of houses are blockers as well, but the river does not run through them.
@@ -50,14 +53,25 @@ public sealed class MapWater
         _rapids = new float[_levels.Length];
         _underground = new bool[_levels.Length];
         _open = new float[_levels.Length];
-        FillLevels();
-        FillOpenings();
-        Ground = Cut();
+        if (Sheet is null)
+        {
+            FillLevels();
+            FillOpenings();
+        }
+        else
+        {
+            Array.Fill(_levels, course.LevelMeters!.Value);
+            Array.Fill(_open, 1);
+        }
+        Ground = Sheet?.Ground ?? Cut();
         for (int row = 0; row < _underground.Length; row++)
-            _underground[row] = !_valley && DepthHere(course.At(RowPosition(row)).Position.X, RowPosition(row)) <= 0;
+            _underground[row] = !_valley && Sheet is null && DepthHere(course.At(RowPosition(row)).Position.X, RowPosition(row)) <= 0;
         Surface = [.. before?.Surface ?? [], .. CreateRegions()];
-        Reaches = [.. before?.Reaches ?? [], .. CreateReaches()];
+        Reaches = [.. before?.Reaches ?? [], .. Sheet is null ? CreateReaches() : []];
     }
+
+    /// <summary>The waters of a real place, or null.</summary>
+    internal PlaceWaterSheet? Sheet { get; }
 
     /// <summary>The river before this one, on a map with two.</summary>
     internal MapWater? Before { get; }
@@ -107,6 +121,7 @@ public sealed class MapWater
     public void Validate()
     {
         Before?.Validate();
+        if (Sheet is not null) return;
         AxisAlignedBounds bounds = _original.WorldBounds;
         foreach (AxisAlignedBounds blocker in _blockers)
             for (float z = blocker.Minimum.Z + 2; z < blocker.Maximum.Z; z += RowMeters)
@@ -130,7 +145,7 @@ public sealed class MapWater
     /// <summary>Depth of the water above the drawn ground. Zero or less on dry ground.</summary>
     public float Depth(float x, float z) => Nearest(x, z).DepthHere(x, z);
 
-    private float DepthHere(float x, float z) =>
+    private float DepthHere(float x, float z) => Sheet?.Level(x, z) is null && Sheet is not null ? float.NegativeInfinity :
         Ground.TrySampleHeight(x, z, out float ground) ? SurfaceHere(x, z) - ground : float.NegativeInfinity;
 
     /// <summary>Whether the drawn ground lies clearly below the ground of the simulation.</summary>
@@ -151,6 +166,7 @@ public sealed class MapWater
 
     private float SurfaceHere(float x, float z)
     {
+        if (Sheet is not null) return Sheet.Level(x, z) ?? float.NegativeInfinity;
         WaterPoint middle = Course.At(z);
         float across = MathF.Abs(x - middle.Position.X) / (middle.WidthMeters / 2);
         if (IsBlockedRow(z)) return across <= 1.25f ? Level(z) : float.NegativeInfinity;
@@ -165,6 +181,7 @@ public sealed class MapWater
     /// <summary>Speed along the course in meters per second. Water runs down its own slope.</summary>
     internal float Speed(float z)
     {
+        if (Sheet is not null) return Course.Flow;
         float slope = Sample(_slopes, z), steep = MathF.Abs(slope);
         return -slope / (steep + .002f) * (.35f + 7 * MathF.Min(steep, .3f));
     }
@@ -172,6 +189,7 @@ public sealed class MapWater
     /// <summary>Broken water in rapids, beside a bridge deck and where a road runs through a ford.</summary>
     internal float Foam(float x, float z)
     {
+        if (Sheet is not null) return 0;
         float foam = Sample(_rapids, z) * (.55f + .9f * Noise(new Vector2(x, z) / 13 + new Vector2(9)));
         foreach (BattlefieldCrossingDefinition crossing in _crossings)
         {
@@ -187,6 +205,7 @@ public sealed class MapWater
 
     private float WetnessHere(float x, float z, float height)
     {
+        if (Sheet is not null) return Sheet.Level(x, z) is { } surface ? Math.Clamp(1 - (height - surface) / DampHeight, 0, 1) : 0;
         WaterPoint middle = Course.At(z);
         float across = MathF.Abs(x - middle.Position.X) - middle.WidthMeters / 2;
         if (across > 12) return 0;

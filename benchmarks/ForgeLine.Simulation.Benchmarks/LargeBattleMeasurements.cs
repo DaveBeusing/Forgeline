@@ -23,9 +23,12 @@ internal static class LargeBattleMeasurements
         (UnitIds.MobileArtillery, 2), (UnitIds.SupplyTruck, 1)
     ];
 
-    public static void Run(string map, string output, int unitsPerSide, int ticks, int workers)
+    public static void Run(string map, string output, int unitsPerSide, int ticks, int workers) =>
+        Run(GeneratedMapPackage.Load(map, new string('a', 64)).CreateComposition(), output, unitsPerSide, ticks, workers);
+
+    /// <summary>The armies meet on the line <paramref name="front"/>, given as a share of the map's width.</summary>
+    public static void Run(MatchComposition composition, string output, int unitsPerSide, int ticks, int workers, float front = .5f, float? cell = null, object? about = null)
     {
-        MatchComposition composition = GeneratedMapPackage.Load(map, new string('a', 64)).CreateComposition();
         var systems = new Dictionary<string, SystemCost>(StringComparer.Ordinal);
         using JobScheduler? scheduler = workers == 0 ? null : new JobScheduler(new JobSchedulerOptions { WorkerCount = workers });
         MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026, composition: composition) with
@@ -40,9 +43,10 @@ internal static class LargeBattleMeasurements
                 cost.Bytes += bytes;
             }
         };
+        if (cell is { } meters) settings = settings with { Scenario = settings.Scenario with { NavigationCellSizeMeters = meters } };
         using MatchRuntime match = MatchRuntime.Create(settings);
         UnitDefinitionCatalog catalog = DirectorateContent.CreateUnitCatalog();
-        List<Group> groups = CreateGroups(match, unitsPerSide);
+        List<Group> groups = CreateGroups(match, unitsPerSide, front);
         var reactions = new List<int>();
         var waiting = new Dictionary<EntityId, ulong>();
         int created = 0;
@@ -82,6 +86,7 @@ internal static class LargeBattleMeasurements
         {
             new
             {
+                About = about,
                 Measurement = result,
                 Systems = systems.OrderByDescending(static pair => pair.Value.Milliseconds.Sum()).Select(pair => new
                 {
@@ -94,17 +99,17 @@ internal static class LargeBattleMeasurements
         }, [typeof(SimulationCoordinator).Assembly.Location, typeof(MatchRuntime).Assembly.Location]);
     }
 
-    private static List<Group> CreateGroups(MatchRuntime match, int unitsPerSide)
+    private static List<Group> CreateGroups(MatchRuntime match, int unitsPerSide, float middle)
     {
         float width = match.Battlefield.Metadata.WidthMeters, height = match.Battlefield.Metadata.HeightMeters;
         var groups = new List<Group>();
         for (int side = 0; side < 2; side++)
         for (int index = 0; index < unitsPerSide / GroupSize; index++)
         {
-            float front = height * (.2f + .3f * (index % 3));
+            float front = height * (.2f + .3f * (index % 3)), line = width * middle;
             float row = (index / 3 - unitsPerSide / GroupSize / 6f) * 70;
-            groups.Add(new Group(new PlayerId((ulong)side + 1), new Vector3(width * .5f + (side == 0 ? -170 : 170), 0, front + row),
-                new Vector3(width * .5f, 0, front + row)));
+            groups.Add(new Group(new PlayerId((ulong)side + 1), new Vector3(line + (side == 0 ? -170 : 170), 0, front + row),
+                new Vector3(line, 0, front + row)));
         }
 
         return groups;

@@ -278,6 +278,29 @@ public sealed class SkirmishSupplyPolicyTests
         Assert.True(moves ? moved > 8 : moved < 1, $"moved={moved}");
     }
 
+    [Fact]
+    public void ASpareScoutWithoutAnyOrderAlsoMakesWay()
+    {
+        using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
+        var entities = scenario.Simulation.Entities;
+        var side = scenario.GetBase(new PlayerId(1));
+        Vector3 position = entities.GetComponent<WorldTransform>(side.CommandCore).Position + new Vector3(200, 0, 100);
+        var catalog = DirectorateContent.CreateUnitCatalog();
+        // The first scout goes to look for the enemy. Nobody has a task for the second one.
+        scenario.UnitFactory.Create(catalog[UnitIds.ScoutVehicle], position + new Vector3(0, 0, 60), side.Player);
+        EntityId spare = scenario.UnitFactory.Create(catalog[UnitIds.ScoutVehicle], position + Vector3.UnitX * 6, side.Player);
+        EntityId truck = scenario.UnitFactory.Create(catalog[UnitIds.CargoTruck], position, side.Player);
+        scenario.Simulation.RunTicks(300, TestContext.Current.CancellationToken);
+        Assert.False(entities.HasComponent<CombatOrderState>(spare));
+        Vector3 parked = entities.GetComponent<WorldTransform>(spare).Position;
+
+        entities.AddComponent(truck, new StalledUnit(entities.GetComponent<WorldTransform>(truck).Position, SimulationTick.Zero, 1));
+        for (int tick = 0; tick < 300; tick++) scenario.Simulation.AdvanceOneTick();
+
+        float moved = Vector3.Distance(parked, entities.GetComponent<WorldTransform>(spare).Position);
+        Assert.True(moved > 8, $"moved={moved}");
+    }
+
     [Theory]
     [InlineData(700, 1.0, false)]
     [InlineData(700, 0.8, false)]

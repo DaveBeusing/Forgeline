@@ -36,6 +36,8 @@ Rules ask for a role and never for a fixed ID. A new unit takes part in every ru
 | Recon Drone | Drone, scout | A recon team starts it. It does not count as a combat unit |
 | Drone Team | Infantry, support weapon | Its crew stays at one weapon |
 | Attack Drone | Drone | A drone team starts it. It does not count as a combat unit |
+| Transport Helicopter | Helicopter | Lands on pads, takes the orders of [air lifts](AirLift.md) |
+| Gunship | Helicopter | Lands on pads and flies [its own attacks](Gunship.md) (`UnitDefinition.Arms`) |
 | Jamming Vehicle | Jammer | Breaks radio links around it |
 | Scout Vehicle | Scout | Counts for the first reconnaissance |
 | Patrol Vehicle | Troop carrier | |
@@ -99,4 +101,4 @@ Add the unit to the table on this page.
 ## What still names units
 
 - Lessons, the start base, the report of a match and staged pictures want one particular unit, so they name it.
-- The computer opponent still counts and orders units by ID. `UnitRolesTests` lists its files. It does not build a new unit until it learns to use it.
+- The computer opponent treats its units by role, but the list of units that it builds is fixed. It does not build a new unit until it learns to use it.

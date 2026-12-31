@@ -20,6 +20,9 @@ public sealed record PlaceTerrainRecipe
 
     public IReadOnlyList<PlaceLevelArea> StartAreas { get; init; } = [];
 
+    /// <summary>The roads of the game. Their decks carry the ground of the simulation from bank to bank.</summary>
+    public PlaceRoadNetwork? Network { get; init; }
+
     public void Validate(PlaceSource source)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -45,17 +48,33 @@ public sealed record PlaceTerrainDiagnostics(int ChunkCount, float MinimumHeight
 public sealed class PlaceTerrainOutput
 {
     private readonly int[] _heights;
+    private readonly byte[] _water;
     private readonly PlaceSource _source;
+    private readonly Lazy<PlaceLandUse> _landUse;
 
-    internal PlaceTerrainOutput(PlaceSource source, int[] heights, TerrainWorld terrain, PlaceWaterLevel[] waters, PlaceTerrainDiagnostics diagnostics) =>
-        (_source, _heights, Terrain, Waters, Diagnostics) = (source, heights, terrain, waters, diagnostics);
+    internal PlaceTerrainOutput(PlaceSource source, int[] heights, byte[] water, TerrainWorld terrain, PlaceWaterLevel[] waters, PlaceTerrainDiagnostics diagnostics)
+    {
+        (_source, _heights, _water, Terrain, Waters, Diagnostics) = (source, heights, water, terrain, waters, diagnostics);
+        _landUse = new(() => PlaceLandUse.Create(source));
+    }
 
     public TerrainWorld Terrain { get; }
     public IReadOnlyList<PlaceWaterLevel> Waters { get; }
     public PlaceTerrainDiagnostics Diagnostics { get; }
 
+    /// <summary>What covers the ground of the map and its margin.</summary>
+    public PlaceLandUse LandUse => _landUse.Value;
+
     /// <summary>How far the real ground continues beyond the border of the map.</summary>
     public float MarginMeters => _source.MarginMeters;
+
+    /// <summary>How deep the water is at the nearest sample. Zero on land and under roads and decks.</summary>
+    public float WaterDepth(float x, float z)
+    {
+        int side = _source.SamplesPerSide, column = (int)MathF.Round((x + _source.MarginMeters) / PlaceSource.SpacingMeters), row = (int)MathF.Round((z + _source.MarginMeters) / PlaceSource.SpacingMeters);
+        if (column < 0 || row < 0 || column >= side || row >= side || _water[row * side + column] is not (> 0 and var area)) return 0;
+        return MathF.Max(0, (Waters[area - 1].LevelMillimeters - _heights[row * side + column]) / 1000f);
+    }
 
     /// <summary>The height at a point of the map or of its margin. Points farther out take the height of the outer edge.</summary>
     public float Height(float x, float z)
@@ -82,6 +101,9 @@ public static class PlaceTerrainFactory
     /// <summary>A sample that stands this far above or below its surroundings is an error of the survey, a vehicle or the rest of a bridge.</summary>
     private const int SpikeMillimeters = 3_000;
     private const int SmoothPasses = 3, RelaxationSweeps = 50_000, LevelEdgeMeters = 96, WatercourseDepth = 600;
+    /// <summary>The ground of a deck reaches this far to both sides, in decimeters, so that every cell of its way is level.</summary>
+    private const int DeckReach = 280;
+    private const int DeckClearance = 6_000;
 
     public static PlaceTerrainOutput Create(PlaceSource source, PlaceTerrainRecipe? recipe = null)
     {
@@ -95,15 +117,17 @@ public static class PlaceTerrainFactory
         field.Exaggerate(percent);
         foreach (PlaceLevelArea area in recipe.StartAreas) field.Level(area);
         byte[] water = field.MarkWaters();
-        int[] roads = field.MarkRoads(water, out int unbridged);
+        bool[] decks = field.MarkDecks(recipe.Network);
+        int[] roads = field.MarkRoads(water, decks, recipe.Network, out int unbridged);
         PlaceWaterLevel[] levels = field.LowerBeds(water);
-        int steep = field.LevelRoads(roads);
+        field.RaiseDecks(recipe.Network, levels);
+        int steep = field.LevelRoads(roads, decks);
 
         int width = source.EdgeMeters / 256, first = source.MarginMeters / PlaceSource.SpacingMeters;
         var terrain = new TerrainWorld(new WorldGridSettings(), ChunkWork.Run(width * width, index => field.Chunk(index % width, index / width, first)));
         string hash = Hash(source, recipe, percent, field.Heights);
         timer.Stop();
-        return new(source, field.Heights, terrain, levels, new(width * width, terrain.WorldBounds.Minimum.Y, terrain.WorldBounds.Maximum.Y,
+        return new(source, field.Heights, water, terrain, levels, new(width * width, terrain.WorldBounds.Minimum.Y, terrain.WorldBounds.Maximum.Y,
             roads.Length, steep, cleared, unbridged, timer.Elapsed.TotalMilliseconds, hash));
     }
 
@@ -132,6 +156,16 @@ public static class PlaceTerrainFactory
             header.WriteInt32(area.RadiusMeters);
         }
 
+        if (recipe.Network is { } network)
+        {
+            header.WriteInt32(network.Roads.Count);
+            foreach (PlaceRoad road in network.Roads)
+            {
+                header.WriteInt32((road.Bridge ? 1 : 0) + road.Points.Length * 2);
+                foreach (int value in Decimeters(road.Points)) header.WriteInt32(value);
+            }
+        }
+
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         hash.AppendData(header.ToArray());
         var row = new byte[source.SamplesPerSide * 4];
@@ -143,6 +177,8 @@ public static class PlaceTerrainFactory
 
         return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
+
+    private static int[] Decimeters(PlacePoint[] points) => [.. points.SelectMany(static point => new[] { (int)Math.Round(point.X * 10), (int)Math.Round(point.Z * 10) })];
 
     private sealed class Field
     {
@@ -253,28 +289,30 @@ public static class PlaceTerrainFactory
 
         /// <summary>
         /// The samples that carry a road or a railway on the ground, in reading order. They belong to the land, also at the edge of a quay.
-        /// Bridges and ramps on pillars leave the ground as it is.
+        /// Bridges and ramps on pillars leave the ground as it is, unless a road of the game uses them.
         /// </summary>
-        internal int[] MarkRoads(byte[] water, out int unbridged)
+        internal int[] MarkRoads(byte[] water, bool[] decks, PlaceRoadNetwork? network, out int unbridged)
         {
             var road = new bool[Heights.Length];
             int wet = 0;
-            foreach (PlaceLine line in _source.Roads) Mark(line, RoadWidth(line) / 2 + CellReach);
-            foreach (PlaceLine line in _source.Rails) Mark(line, 40);
+            foreach (PlaceLine line in _source.Roads) if (!line.Bridge && line.Level <= 0) Mark(line.Points, RoadWidth(line) / 2 + CellReach, false);
+            foreach (PlaceLine line in _source.Rails) if (!line.Bridge && line.Level <= 0) Mark(line.Points, 40, false);
             unbridged = wet * 2;
+            // A road of the game never has a gap. Narrow water runs below it in a culvert.
+            foreach (PlaceRoad line in network?.Roads ?? []) if (!line.Bridge) Mark(Decimeters(line.Points), (int)(line.WidthMeters * 5) + CellReach, true);
+            for (int index = 0; index < road.Length; index++) road[index] |= decks[index];
             int[] samples = [.. Enumerable.Range(0, road.Length).Where(index => road[index])];
             foreach (int index in samples) water[index] = 0;
             return samples;
 
-            void Mark(PlaceLine line, int radius)
+            void Mark(int[] points, int radius, bool overWater)
             {
-                if (line.Bridge || line.Level > 0) return;
-                Walk(line.Points, (x, z) =>
+                Walk(points, (x, z) =>
                 {
                     int column = Nearest(x), row = Nearest(z);
                     if (column < 0 || row < 0 || column >= _side || row >= _side) return;
                     int left = (int)FloorDivide(x + _margin, Spacing), top = (int)FloorDivide(z + _margin, Spacing);
-                    if (Wet(left, top) && Wet(left + 1, top) && Wet(left, top + 1) && Wet(left + 1, top + 1)) { wet++; return; }
+                    if (!overWater && Wet(left, top) && Wet(left + 1, top) && Wet(left, top + 1) && Wet(left + 1, top + 1)) { wet++; return; }
                     int reach = radius / Spacing + 1;
                     for (int nearRow = Math.Max(0, row - reach); nearRow <= Math.Min(_side - 1, row + reach); nearRow++)
                         for (int nearColumn = Math.Max(0, column - reach); nearColumn <= Math.Min(_side - 1, column + reach); nearColumn++)
@@ -283,6 +321,43 @@ public static class PlaceTerrainFactory
             }
 
             bool Wet(int column, int row) => column < 0 || row < 0 || column >= _side || row >= _side || water[row * _side + column] != 0;
+        }
+
+        internal bool[] MarkDecks(PlaceRoadNetwork? network)
+        {
+            var decks = new bool[Heights.Length];
+            foreach (PlaceRoad road in network?.Roads ?? [])
+                if (road.Bridge) OnDeck(road, (index, _) => decks[index] = true);
+            return decks;
+        }
+
+        /// <summary>A deck runs straight between its bank heads and stays clear of the water.</summary>
+        internal void RaiseDecks(PlaceRoadNetwork? network, PlaceWaterLevel[] levels)
+        {
+            int[] before = (int[])Heights.Clone();
+            int water = levels.Where(static level => level.Class == "river").Select(static level => level.LevelMillimeters).DefaultIfEmpty(int.MinValue / 2).Max();
+            foreach (PlaceRoad road in network?.Roads ?? [])
+            {
+                if (!road.Bridge) continue;
+                int[] ends = Decimeters(road.Points);
+                int from = At(ends[0], ends[1]), to = At(ends[2], ends[3]);
+                OnDeck(road, (index, permille) => Heights[index] = from + (int)((to - from) * (long)permille / 1000));
+            }
+
+            int At(int x, int z) => Math.Max(before[Math.Clamp(Nearest(z), 0, _side - 1) * _side + Math.Clamp(Nearest(x), 0, _side - 1)], water + DeckClearance);
+        }
+
+        private void OnDeck(PlaceRoad road, Action<int, int> visit)
+        {
+            int[] ends = Decimeters(road.Points);
+            long x = ends[2] - ends[0], z = ends[3] - ends[1], length = x * x + z * z;
+            for (int row = Math.Max(0, Nearest(Math.Min(ends[1], ends[3]) - DeckReach)); row <= Math.Min(_side - 1, Nearest(Math.Max(ends[1], ends[3]) + DeckReach)); row++)
+                for (int column = Math.Max(0, Nearest(Math.Min(ends[0], ends[2]) - DeckReach)); column <= Math.Min(_side - 1, Nearest(Math.Max(ends[0], ends[2]) + DeckReach)); column++)
+                {
+                    long toX = column * Spacing - _margin - ends[0], toZ = row * Spacing - _margin - ends[1], along = toX * x + toZ * z;
+                    if (along < 0 || along > length || Square(toX * z - toZ * x) / length > Square(DeckReach)) continue;
+                    visit(row * _side + column, (int)(along * 1000 / length));
+                }
         }
 
         /// <summary>The survey knows only the surface of the water. The bed falls from the bank to the depth that such a water has.</summary>
@@ -317,7 +392,7 @@ public static class PlaceTerrainFactory
         /// Evens out the course of the roads and then moves neighbours towards each other until no step is too high.
         /// Returns the number of steps that are left.
         /// </summary>
-        internal int LevelRoads(int[] samples)
+        internal int LevelRoads(int[] samples, bool[] fixedSamples)
         {
             var road = new bool[Heights.Length];
             foreach (int index in samples) road[index] = true;
@@ -329,6 +404,7 @@ public static class PlaceTerrainFactory
                     int index = samples[item], column = index % _side, count = 4;
                     long sum = 4L * Heights[index];
                     void Add(int neighbour) { if (road[neighbour]) { sum += Heights[neighbour]; count++; } }
+                    if (fixedSamples[index]) { smooth[item] = Heights[index]; continue; }
                     if (column > 0) Add(index - 1);
                     if (column < _side - 1) Add(index + 1);
                     if (index >= _side) Add(index - _side);
@@ -368,9 +444,11 @@ public static class PlaceTerrainFactory
                 if (!road[a] || !road[b]) return;
                 int step = Heights[b] - Heights[a], excess = Math.Abs(step) - RoadStepMillimeters;
                 if (excess <= 0) return;
-                int move = (excess + 1) / 2 * Math.Sign(step);
-                Heights[a] += move;
-                Heights[b] -= move;
+                if (fixedSamples[a] && fixedSamples[b]) return;
+                // Decks stay, the road in front of them rises.
+                int move = (fixedSamples[a] || fixedSamples[b] ? excess : (excess + 1) / 2) * Math.Sign(step);
+                if (!fixedSamples[a]) Heights[a] += move;
+                if (!fixedSamples[b]) Heights[b] -= move;
                 Wait(a);
                 Wait(b);
             }

@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Simulation;
@@ -61,7 +62,7 @@ public sealed partial class SkirmishOpponentSystem
         {
             // Rifles cannot damage buildings. Heavy units follow squads that are already on the way.
             int advancing = owned.CombatUnits.Count(unit =>
-                owned.UnitByEntity.TryGetValue(unit, out UnitId type) && type == UnitIds.RifleSquad &&
+                owned.UnitByEntity.TryGetValue(unit, out UnitId type) && UnitRoles.Is(type, UnitRole.LineInfantry) &&
                 HasDeparted(context, controller, unit));
             ready = advancing >= configuration.MinimumAttackUnits
                 ? ready.Where(unit => IsSiegeUnit(owned, unit)).ToArray()
@@ -83,7 +84,7 @@ public sealed partial class SkirmishOpponentSystem
             ? owned.DeepOffensiveCommitted && !IsNearHome(controller, position)
                 ? BattlefieldSupplyPriority.Critical
                 : BattlefieldSupplyPriority.Normal
-            : owned.UnitByEntity.TryGetValue(unit, out UnitId type) && type == UnitIds.RifleSquad
+            : owned.UnitByEntity.TryGetValue(unit, out UnitId type) && UnitRoles.Is(type, UnitRole.LineInfantry)
                 ? BattlefieldSupplyPriority.High
                 : BattlefieldSupplyPriority.Normal;
 

@@ -65,11 +65,18 @@ public enum PlayerActionRequestKind : byte
     SubmitBring = 66,
     BeginHuntTargeting = 67,
     SubmitHunt = 68,
+    RepeatUnitProduction = 69,
     BeginDroneTargeting = 70,
     SubmitDrone = 71,
     SetFlightHeight = 72,
     SwitchJammer = 73,
-    RepeatUnitProduction = 69
+    BeginLiftTargeting = 74,
+    SubmitLift = 75,
+    SetLiftRisk = 76,
+    SetAirCargo = 77,
+    SetGunship = 78,
+    BeginFlightTargeting = 79,
+    SubmitFlight = 80
 }
 
 public readonly record struct PlayerActionRequest(
@@ -123,6 +130,23 @@ public readonly record struct PlayerActionRequest(
     public FlightHeight FlightHeight { get; init; }
 
     public bool JammerOn { get; init; }
+
+    public LiftTask Lift { get; init; }
+
+    public FlightOrderKind Flight { get; init; }
+
+    /// <summary>Direction of an attack that the player chose.</summary>
+    public float? FlightHeading { get; init; }
+
+    /// <summary>What transport helicopters bring to the place.</summary>
+    public CargoLoad Load { get; init; }
+
+    public (AirCargoSetting Setting, int Value) AirCargo { get; init; }
+
+    public (GunshipWeapon? Weapon, GunshipAttack? Attack) Gunship { get; init; }
+
+    /// <summary>Transport helicopters also land under heavy known fire.</summary>
+    public bool PressesOn { get; init; }
 
     public bool AppendOrders { get; init; }
     public uint ExpectedInfrastructureRevision { get; init; }
@@ -473,6 +497,36 @@ public readonly record struct PlayerActionRequest(
 
     public static PlayerActionRequest SwitchJammer(IReadOnlyList<EntityId> entities, bool on) =>
         CreateTactical(PlayerActionRequestKind.SwitchJammer, entities) with { JammerOn = on };
+
+    public static PlayerActionRequest BeginLiftTargeting(IReadOnlyList<EntityId> entities, LiftTask task) =>
+        CreateTactical(PlayerActionRequestKind.BeginLiftTargeting, entities) with { Lift = task };
+
+    /// <summary>Transport helicopters land, let squads down on ropes or fetch them. Squads of the selection fly with them.</summary>
+    public static PlayerActionRequest SubmitLift(IReadOnlyList<EntityId> entities, LiftTask task, Vector3 place) =>
+        CreateTactical(PlayerActionRequestKind.SubmitLift, entities, tacticalWorldTarget: place) with { Lift = task };
+
+    public static PlayerActionRequest BeginDeliveryTargeting(IReadOnlyList<EntityId> entities, CargoLoad load) =>
+        BeginLiftTargeting(entities, LiftTask.Deliver) with { Load = load };
+
+    /// <summary>Transport helicopters carry a load from an own stock to the place.</summary>
+    public static PlayerActionRequest Deliver(IReadOnlyList<EntityId> entities, CargoLoad load, Vector3 place) =>
+        SubmitLift(entities, LiftTask.Deliver, place) with { Load = load };
+
+    public static PlayerActionRequest BeginFlightTargeting(IReadOnlyList<EntityId> entities, FlightOrderKind kind) =>
+        CreateTactical(PlayerActionRequestKind.BeginFlightTargeting, entities) with { Flight = kind };
+
+    /// <summary>Gives aircraft a common task at a place, or with a unit that they attack or escort.</summary>
+    public static PlayerActionRequest SubmitFlight(IReadOnlyList<EntityId> entities, FlightOrderKind kind, Vector3 place, EntityId target = default, float? heading = null) =>
+        CreateTactical(PlayerActionRequestKind.SubmitFlight, entities, tacticalWorldTarget: place, tacticalTarget: target) with { Flight = kind, FlightHeading = heading };
+
+    public static PlayerActionRequest SetGunship(IReadOnlyList<EntityId> entities, GunshipWeapon? weapon, GunshipAttack? attack) =>
+        CreateTactical(PlayerActionRequestKind.SetGunship, entities) with { Gunship = (weapon, attack) };
+
+    public static PlayerActionRequest SetAirCargo(IReadOnlyList<EntityId> entities, AirCargoSetting setting, int value) =>
+        CreateTactical(PlayerActionRequestKind.SetAirCargo, entities) with { AirCargo = (setting, value) };
+
+    public static PlayerActionRequest SetLiftRisk(IReadOnlyList<EntityId> entities, bool pressesOn) =>
+        CreateTactical(PlayerActionRequestKind.SetLiftRisk, entities) with { PressesOn = pressesOn };
 
     public static PlayerActionRequest SetFlightHeight(IReadOnlyList<EntityId> entities, FlightHeight height) =>
         CreateTactical(PlayerActionRequestKind.SetFlightHeight, entities) with { FlightHeight = height };

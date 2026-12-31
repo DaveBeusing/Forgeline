@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.town_corner.damaged_lod2",
+  "type": "mesh",
+  "source": "town_corner.damaged_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

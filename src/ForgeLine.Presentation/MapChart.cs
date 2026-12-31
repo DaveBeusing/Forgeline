@@ -60,6 +60,7 @@ public sealed class MapChart
             foreach (WaterPoint[] river in water)
                 for (int i = 1; i < river.Length; i++)
                     brush.Line(river[i - 1].Position, river[i].Position, (river[i - 1].WidthMeters + river[i].WidthMeters) * .5f, 2, WaterArea);
+            foreach (MapWaterArea area in map.Waters) brush.Area(area.Outline, area.Holes, WaterArea);
             if (detail)
                 foreach (SettlementStreet street in map.Settlement.Streets) brush.Line(street.Start, street.End, street.WidthMeters, 1.2f, Street);
             (Vector2 Start, Vector2 End, float Width)[] roads = [.. Roads(map)];
@@ -80,13 +81,16 @@ public sealed class MapChart
     private static IEnumerable<(Vector2 Start, Vector2 End, float Width)> Roads(BattlefieldDefinition map)
     {
         const float RoadMeters = 8;
+        var nodes = map.RoadNodes.ToDictionary(n => n.Key, n => new Vector2(n.Position.X, n.Position.Z), StringComparer.Ordinal);
         if (RoadVisualNetwork.Create(map) is { } network)
         {
             foreach (Vector2[] line in network.Roads)
                 for (int i = 1; i < line.Length; i++) yield return (line[i - 1], line[i], RoadMeters);
+            // The network leaves the bridges to their models.
+            foreach (BattlefieldCrossingDefinition crossing in map.Crossings)
+                if (map.GetRoadEdge(crossing.LogisticsEdgeKey) is var deck) yield return (nodes[deck.SourceNodeKey], nodes[deck.DestinationNodeKey], RoadMeters);
             yield break;
         }
-        var nodes = map.RoadNodes.ToDictionary(n => n.Key, n => new Vector2(n.Position.X, n.Position.Z), StringComparer.Ordinal);
         foreach (BattlefieldRoadEdgeDefinition edge in map.RoadEdges)
             yield return (nodes[edge.SourceNodeKey], nodes[edge.DestinationNodeKey], RoadMeters);
     }
@@ -214,6 +218,33 @@ public sealed class MapChart
                 Vector2 local = new(MathF.Abs(from.X * cosine - from.Y * sine), MathF.Abs(from.Y * cosine + from.X * sine));
                 return MathF.Min(size.X + .5f - local.X, size.Y + .5f - local.Y);
             });
+        }
+
+        /// <summary>Fills an outline in decimeters, with four samples per pixel along each axis.</summary>
+        internal void Area(int[] outline, int[][] holes, Vector4 color)
+        {
+            const int samples = 4;
+            var cover = new Dictionary<int, int>();
+            var sides = new List<float>();
+            float step = 1 / (PixelsPerMeter * samples);
+            int[][] rings = [outline, .. holes];
+            for (int line = 0; line < Height * samples; line++)
+            {
+                float z = _world.Minimum.Z + (line + .5f) * step;
+                sides.Clear();
+                foreach (int[] ring in rings)
+                    for (int i = 0, j = ring.Length - 2; i < ring.Length; j = i, i += 2)
+                        if (ring[i + 1] / 10f <= z != ring[j + 1] / 10f <= z)
+                            sides.Add((ring[i] + (z * 10 - ring[i + 1]) * (ring[j] - ring[i]) / (ring[j + 1] - ring[i + 1])) / 10);
+                sides.Sort();
+                for (int pair = 0; pair + 1 < sides.Count; pair += 2)
+                    for (int sample = Math.Max(0, (int)MathF.Ceiling((sides[pair] - _world.Minimum.X) / step - .5f)); sample < Width * samples && _world.Minimum.X + (sample + .5f) * step <= sides[pair + 1]; sample++)
+                    {
+                        int pixel = line / samples * Width + sample / samples;
+                        cover[pixel] = cover.GetValueOrDefault(pixel) + 1;
+                    }
+            }
+            foreach ((int pixel, int count) in cover) _pixels[pixel] = Blend(_pixels[pixel], color, count / (float)(samples * samples));
         }
 
         private Vector2 Pixel(Vector2 place) => new((place.X - _world.Minimum.X) * PixelsPerMeter, (place.Y - _world.Minimum.Z) * PixelsPerMeter);

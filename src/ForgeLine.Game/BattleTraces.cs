@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
@@ -9,7 +10,7 @@ using ForgeLine.World;
 namespace ForgeLine.Game;
 
 /// <summary>
-/// What a battle leaves on the ground: craters, burnt earth and the things that lie around after a fight. Every side has a
+/// What a battle leaves on the ground: craters, burnt earth, the tracks of vehicles and the things that lie around after a fight. Every side has a
 /// list of its own with the traces that it has seen. What happens out of sight is added when somebody looks there.
 /// The traces belong to the match, so they are the same after a save is loaded. They change neither movement nor cover.
 /// </summary>
@@ -24,6 +25,8 @@ public sealed class BattleTraces : ISimulationSystem
     // A square is quiet after a minute without a shot. The next fight there counts from the start.
     private const ulong QuietTicks = 1_200, LookEvery = 8;
     private const float BurstHeightMeters = 3;
+    // A piece of a track is at least this long. Longer ones than the second did not come from driving.
+    private const float TrackMeters = 4, LongestTrackMeters = 30, TrackShare = .37f;
 
     private readonly CombatRuntime _combat;
     private readonly FactionIntelligenceStore _intelligence;
@@ -31,6 +34,7 @@ public sealed class BattleTraces : ISimulationSystem
     private readonly (FactionId Faction, Side Side)[] _sides;
     private readonly SortedDictionary<(int Z, int X), Fight> _fights = [];
     private readonly List<EntityId> _falling = [];
+    private Dictionary<EntityId, Vector2> _driving = [], _drove = [];
     private SimulationTick? _lastTick;
 
     public BattleTraces(CombatRuntime combat, FactionIntelligenceStore intelligence, ITerrainQuery terrain, IEnumerable<FactionId> factions)
@@ -44,12 +48,19 @@ public sealed class BattleTraces : ISimulationSystem
 
     public SimulationPhase Phase => SimulationPhase.SnapshotEvents;
 
-    public bool HasTraces => _fights.Count > 0 || _sides.Any(static side => side.Side.Unseen.Count > 0 || side.Side.Known.Capture().Count > 0);
+    public bool HasTraces => _fights.Count > 0 || _sides.Any(static side => side.Side.Unseen.Count > 0 || side.Side.Known.Capture().Count > 0 || side.Side.Tracks.Count > 0);
 
     /// <summary>The traces that a side has seen.</summary>
     public GroundMarkField Of(FactionId faction)
     {
         foreach ((FactionId known, Side side) in _sides) if (known == faction) return side.Known;
+        throw new ArgumentOutOfRangeException(nameof(faction));
+    }
+
+    /// <summary>The tracks of vehicles that a side has seen driving.</summary>
+    public GroundTrackField TracksOf(FactionId faction)
+    {
+        foreach ((FactionId known, Side side) in _sides) if (known == faction) return side.Tracks;
         throw new ArgumentOutOfRangeException(nameof(faction));
     }
 
@@ -73,7 +84,9 @@ public sealed class BattleTraces : ISimulationSystem
             Burn(context.Entities, _falling[i]);
             _falling.RemoveAt(i);
         }
-        if (context.Tick.Value % LookEvery == 0) foreach ((FactionId faction, Side side) in _sides) Look(faction, side);
+        if (context.Tick.Value % LookEvery != 0) return;
+        foreach ((FactionId faction, Side side) in _sides) Look(faction, side);
+        Drive(context.Entities);
     }
 
     /// <summary>The trace of a shell, or nothing for bullets.</summary>
@@ -170,8 +183,37 @@ public sealed class BattleTraces : ISimulationSystem
         side.Unseen.RemoveRange(kept, side.Unseen.Count - kept);
     }
 
-    private bool Sees(FactionId faction, in GroundMark mark) =>
-        _intelligence.GetTerrainState(faction, _intelligence.WorldToCell(mark.Position)) == IntelligenceState.Visible;
+    private bool Sees(FactionId faction, in GroundMark mark) => Sees(faction, mark.Position);
+
+    private bool Sees(FactionId faction, Vector3 place) =>
+        _intelligence.GetTerrainState(faction, _intelligence.WorldToCell(place)) == IntelligenceState.Visible;
+
+    // Adds a piece of track behind every vehicle that has come far enough.
+    private void Drive(EntityRegistry entities)
+    {
+        foreach (EntityId vehicle in entities.Query<UnitIdentity, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+        {
+            UnitIdentity unit = entities.GetComponent<UnitIdentity>(vehicle);
+            if (unit.Roles.Has(UnitRole.Infantry | UnitRole.Drone) || entities.HasComponent<AirMovementState>(vehicle)) continue;
+            WorldTransform place = entities.GetComponent<WorldTransform>(vehicle);
+            Vector2 now = new(place.Position.X, place.Position.Z);
+            if (!_driving.TryGetValue(vehicle, out Vector2 before)) { _drove[vehicle] = now; continue; }
+            float way = Vector2.DistanceSquared(before, now);
+            if (way < TrackMeters * TrackMeters) { _drove[vehicle] = before; continue; }
+            _drove[vehicle] = now;
+            // On a bridge the vehicle is above the ground.
+            if (way > LongestTrackMeters * LongestTrackMeters || !_terrain.TrySampleHeight(now.X, now.Y, out float ground) || place.Position.Y - ground > MathF.Abs(place.Scale.Y) / 2 + .6f) continue;
+            bool known = entities.TryGetComponent(vehicle, out IntelligenceSignature signature);
+            // Tracks end below the vehicle and not in front of it.
+            Vector2 back = Vector2.Normalize(now - before) * (MathF.Abs(place.Scale.Z) * .3f);
+            foreach ((FactionId faction, Side side) in _sides)
+                if (known && faction == signature.Faction || Sees(faction, place.Position))
+                    side.Tracks.Add(before - back, now - back, MathF.Abs(place.Scale.X) * TrackShare, unit.UnitId);
+        }
+        (_driving, _drove) = (_drove, _driving);
+        _drove.Clear();
+    }
+
 
     // A number from zero up to one that belongs to the place, the same on every computer.
     private static float Chance(Vector3 place, uint salt)
@@ -191,6 +233,11 @@ public sealed class BattleTraces : ISimulationSystem
     internal readonly record struct SavedMark(ulong Faction, bool Known, GroundMark Mark);
     internal readonly record struct SavedFight(int X, int Z, Fight Fight);
 
+    internal readonly record struct SavedTracks(ulong Faction, int X, int Z, byte[] Pieces);
+
+    internal SavedTracks[] CaptureTracks() => [.. _sides.SelectMany(static side => side.Side.Tracks.Capture()
+        .Select(chunk => new SavedTracks(side.Faction.Value, chunk.X, chunk.Z, MemoryMarshal.AsBytes(chunk.Tracks).ToArray())))];
+
     internal (SavedMark[] Marks, SavedFight[] Fights) CaptureAuthoritative() => (
         [.. _sides.SelectMany(static side => side.Side.Known.Capture().Chunks.SelectMany(static chunk => chunk.Marks.ToArray())
             .Select(mark => new SavedMark(side.Faction.Value, true, mark))
@@ -202,6 +249,7 @@ public sealed class BattleTraces : ISimulationSystem
     private sealed class Side
     {
         internal GroundMarkField Known { get; } = new();
+        internal GroundTrackField Tracks { get; } = new();
         internal List<GroundMark> Unseen { get; } = [];
     }
 }

@@ -662,7 +662,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
 
     private IGraphicsTexture CreateDetail(AssetId id, RuntimeTextureData data)
     {
-        int skip = Math.Min((int)_textureDetail, data.Mips.Count - 1);
+        int skip = Math.Min(IsViewSheet(id) ? Math.Min((int)_textureDetail, 1) : (int)_textureDetail, data.Mips.Count - 1);
         // BC7 top levels retain block-aligned dimensions; tiny/odd chains keep the nearest usable level.
         while (skip > 0 && data.Format == RuntimeTextureFormat.Bc7Unorm &&
             (data.Mips[skip].Width % 4 != 0 || data.Mips[skip].Height % 4 != 0)) skip--;
@@ -672,6 +672,11 @@ internal sealed partial class ResidentAssetStore : IDisposable
         _streamer.Add(id, data, skip, level);
         return texture;
     }
+
+    // The pictures of distant trees and houses are small. A quarter of 48 pixels would leave only a blot of a house.
+    private bool IsViewSheet(AssetId id) => (_viewSheets ??= [.. _prepared.Materials.Values.Where(static material => material.Views)
+        .SelectMany(static material => (AssetId?[])[material.BaseColorTexture, material.NormalTexture, material.OrmTexture]).OfType<AssetId>()]).Contains(id);
+    private HashSet<AssetId>? _viewSheets;
 
     private IGraphicsTexture CreateLevels(RuntimeTextureData data, int skip)
     {

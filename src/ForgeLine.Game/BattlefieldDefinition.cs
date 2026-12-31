@@ -183,6 +183,9 @@ public sealed class BattlefieldDefinition
     /// <summary>Rivers of a generated map. StaticNavigationObstacles and Crossings already contain what they block.</summary>
     public IReadOnlyList<MapRiver> Rivers { get; init; } = [];
 
+    /// <summary>The surfaces of all waters of a real place. StaticNavigationObstacles already contains what they block.</summary>
+    public IReadOnlyList<MapWaterArea> Waters { get; init; } = [];
+
     public BattlefieldMapMetadata Metadata { get; }
 
     public IReadOnlyList<BattlefieldStartPosition> Starts { get; }

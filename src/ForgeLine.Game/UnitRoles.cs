@@ -18,6 +18,9 @@ public static class UnitRoles
     /// <summary>Whether the unit has at least one of the roles.</summary>
     public static bool Has(this UnitRole roles, UnitRole any) => (roles & any) != 0;
 
+    /// <summary>Whether the unit has at least one of the roles, for rules that know only its ID.</summary>
+    public static bool Is(UnitId unit, UnitRole any) => Of(unit).Has(any);
+
     public static bool IsInfantry(UnitId unit) => Of(unit).Has(UnitRole.Infantry);
 
     private static (UnitRole, byte, bool)[] Create()

@@ -73,6 +73,7 @@ The first visual baseline intentionally uses compact modular geometry. Stable as
 | Aid Station | `building.directorate.aid_station` | two tents with a pale cross on olive cloth, awning with stretchers, supply module, sandbags |
 | Helipad | `building.directorate.helipad` | round raised deck with ring and H on concrete, control room, fuel tanks, repair shed |
 | Field Helipad | `building.directorate.field_helipad` | square of metal plates with an H on gravel, fuel bags, tent, awning |
+| Airfield | `building.directorate.airfield` | dark runway with pale marks, concrete taxiway, four stands between low walls, tower, two fuel tanks |
 
 The existing gameplay `BuildingId` values and building-definition keys remain authoritative. The presentation catalog maps those IDs to stable Directorate runtime assets rather than creating a second gameplay roster.
 
@@ -356,6 +357,20 @@ python build/Author-OperationalBuildings.py --recipe assets/source/buildings/dir
 ```
 
 The reference scenes `Helipads`, `HelipadStates` and `FieldHelipadStates` show them.
+
+## Airfield
+
+`authoring/airfield.kit.json` contains the [airfield](Airfield.md) in the same way. All marks and stands have to match `AirfieldGeometry`, because aircraft land and roll along those values. The deck is 0.3 m above the ground (`AirfieldGeometry.DeckMeters`). A bank of stones around the field goes 1.6 m down, so there is no gap where the ground is lower.
+
+| Model | LOD0 | LOD1 | LOD2 |
+| --- | ---: | ---: | ---: |
+| Airfield | 13,064 triangles | 5,376 | 1,028 |
+
+```powershell
+python build/Author-OperationalBuildings.py --recipe assets/source/buildings/directorate/authoring/airfield.kit.json --output assets/source/buildings/directorate/sources/airfield --update-metadata
+```
+
+The holes in the runway are not part of the model. `RunwayCraterMarks` draws them as ground marks on the deck. The reference scenes `Airfield`, `AirfieldPlan` and `AirfieldStates` show the model.
 
 ## Industrial production geometry
 

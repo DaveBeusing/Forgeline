@@ -21,7 +21,7 @@ internal static class GroundCoverPipeline
         {
             VertexConstantsInBuffer = graphics.DirectionalShadows.Enabled,
             DirectionalShadowReceiver = graphics.DirectionalShadows.Enabled,
-            LocalLightReceiver = environment.ReceivesLocalLights,
+            LocalLightReceiver = environment.ReadsFrameLists,
             TargetFormat = PresentationShaders.SceneFormat(graphics),
             VertexElements =
             [

@@ -162,7 +162,9 @@ public sealed class LandscapeBelt
     internal WaterPoint RiverMiddle(MapWater river, float z)
     {
         WaterPoint middle = river.Course.At(z);
-        float outside = MathF.Max(_bounds.Minimum.Z - z, z - _bounds.Maximum.Z);
+        // The survey of a real river continues beyond the border.
+        float first = MathF.Min(_bounds.Minimum.Z, river.Course.Points[0].Position.Y), last = MathF.Max(_bounds.Maximum.Z, river.Course.Points[^1].Position.Y);
+        float outside = MathF.Max(first - z, z - last);
         if (outside <= 0) return middle;
         // It leaves the map straight and then swings from side to side.
         float swing = (1 - MathF.Cos(outside / 330)) * 85 * Smooth(0, 500, outside) * (z < _bounds.Minimum.Z ? 1 : -1);
