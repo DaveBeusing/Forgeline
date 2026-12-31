@@ -35,7 +35,7 @@ The preview uses the same planner as the flight. It shows
 | Step | What happens |
 | --- | --- |
 | Preparing | Whoever has not enough fuel for the task, less than half of the ammunition or less than 35% health goes to the airfield first and keeps its place in the flight. The others wait. |
-| Forming | The time of the attack is set as soon as all are ready. Whoever would be early flies full circles near the start. |
+| Forming | The time of the attack is known as soon as all are ready. Whoever would be early flies full circles near the start. |
 | Approach | Everybody flies its own way. The speed makes up for small delays. |
 | Attack | One aircraft after the other passes the target, 2.5 seconds apart, after 5 seconds straight ahead. |
 | Way home | The flight lands together unless it has another task. |
@@ -60,6 +60,6 @@ The numbers come from `AirFlightTests`.
 
 ## Saves and replays
 
-A flight is part of the saved match, and its order travels in the movement command. `FlightsOfAMatchSurviveSaveAndReplay` compares a match with its save during an attack and during a patrol.
+A flight is part of the saved match, and its order travels in the movement command. `FlightsOfAMatchSurviveSaveAndReplay` compares a match with its save in every step.
 
 No aircraft is in the build list yet. The tests and the reference scene `FlightPlan` use one of their own, so the picture shows only the ways.

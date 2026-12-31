@@ -15,7 +15,7 @@ public enum FlightStage : byte
     /// <summary>Somebody is still served or on the ground.</summary>
     Preparing = 0,
 
-    /// <summary>All are in the air and wait for the right moment.</summary>
+    /// <summary>Whoever would be early flies circles.</summary>
     Forming = 1,
     Approach = 2,
 
@@ -639,18 +639,20 @@ public sealed class AirFlightSystem(InventoryStore inventories, FactionIntellige
 
     private static FlightStage StageOf(EntityRegistry entities, List<EntityId> members, in AirFlight flight)
     {
-        bool flying = false, waiting = false, attacks = false;
+        bool flying = false, waiting = false, attacks = false, circling = false;
         foreach (EntityId unit in members)
         {
             FlightMember member = entities.GetComponent<FlightMember>(unit);
             if (entities.GetComponent<Aircraft>(unit).Step != AircraftStep.Free) { waiting = true; continue; }
             flying |= member.Step != FlightMemberStep.Waiting;
+            // Full circles at the beginning only pass the time.
+            circling |= flight.IsAttack && member.Step == FlightMemberStep.Flying && member.Travelled < MathF.Floor(MathF.Abs(member.Path.First) / MathF.Tau) * MathF.Tau * member.Path.Radius;
             attacks |= member.Step == FlightMemberStep.Passed || member.Step == FlightMemberStep.Flying && member.Travelled >= member.Attack - entities.GetComponent<AirMovement>(unit).MaximumSpeed * FlightPlanner.PlannedPace * FlightPlanner.RunInSeconds;
         }
 
         if (!flight.IsScheduled) return FlightStage.Preparing;
         if (!flight.IsAttack) return flying ? FlightStage.OnStation : waiting ? FlightStage.Preparing : FlightStage.Approach;
-        return attacks ? FlightStage.Attack : flying ? FlightStage.Approach : waiting ? FlightStage.Preparing : FlightStage.Forming;
+        return attacks ? FlightStage.Attack : circling ? FlightStage.Forming : flying ? FlightStage.Approach : waiting ? FlightStage.Preparing : FlightStage.Forming;
     }
 
     private FlightStage StageOf(EntityRegistry entities, in AirFlight flight) => StageOf(entities, _members, flight);

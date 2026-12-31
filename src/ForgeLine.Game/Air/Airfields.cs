@@ -502,7 +502,7 @@ public sealed class AirfieldSystem : ISimulationSystem
         if (tank < Full) return state with { Wait = fueled ? AircraftWait.None : AircraftWait.Fuel };
         if (weapons < Full && armed) return state with { Wait = AircraftWait.None };
         // It comes back for an order or for an airfield.
-        if (!state.Called && !Nearest(entities, owner, entities.GetComponent<WorldTransform>(unit).Position, openOnly: true).IsValid)
+        if (!state.Called && !AirfieldRules.HasIntent(entities, unit) && !Nearest(entities, owner, entities.GetComponent<WorldTransform>(unit).Position, openOnly: true).IsValid)
             return state with { Wait = Nearest(entities, owner, entities.GetComponent<WorldTransform>(unit).Position, openOnly: false).IsValid ? AircraftWait.Stand : AircraftWait.NoField, WantsService = false };
         UnitDefinition definition = _definitions[entities.GetComponent<UnitIdentity>(unit).UnitId];
         Vector3 position = entities.GetComponent<WorldTransform>(unit).Position, middle = (_terrain.WorldBounds.Minimum + _terrain.WorldBounds.Maximum) * 0.5f;

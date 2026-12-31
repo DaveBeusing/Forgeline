@@ -333,7 +333,7 @@ public sealed class AirFlightTests
                 var result = basis.CreateStartingBase(entities, inventories, factory, terrain, start, content, stock);
                 if (start.Player != Blue) return result;
                 Vector3 place = entities.GetComponent<WorldTransform>(result.StartingUnits[0]).Position;
-                for (int index = 0; index < units.Length; index++) units[index] = factory.Create(AirfieldTests.TestAircraft with { InitialFuelFraction = 1, InitialAmmunitionFraction = 1 }, place + new Vector3(index * 40, 0, 0), Blue);
+                for (int index = 0; index < units.Length; index++) units[index] = factory.Create(AirfieldTests.TestAircraft with { InitialFuelFraction = index == 1 ? 0.4 : 1, InitialAmmunitionFraction = 1 }, index == 0 ? (terrain.WorldBounds.Minimum + terrain.WorldBounds.Maximum) / 2 - MoveShape.Forward(-1.4f) * 360 : index == 1 ? place with { Z = terrain.WorldBounds.Maximum.Z - 150 } : place, Blue);
                 return result;
             }
         };
@@ -345,17 +345,29 @@ public sealed class AirFlightTests
         original.Simulation.RegisterTickObserver(gateway);
         AxisAlignedBounds map = original.Terrain.WorldBounds;
         Vector3 middle = ((map.Minimum + map.Maximum) / 2) with { Y = 0 };
-        Send(PlayerActionRequest.SubmitFlight(units[..2], FlightOrderKind.AttackRun, middle, heading: .7f));
+        Send(PlayerActionRequest.SubmitFlight(units[..2], FlightOrderKind.AttackRun, middle, heading: -1.4f));
         Send(PlayerActionRequest.SubmitFlight(units[2..], FlightOrderKind.Escort, default, units[0]));
         Send(PlayerActionRequest.SubmitFlight(units[..2], FlightOrderKind.Patrol, middle + new Vector3(150, 0, 80)) with { AppendOrders = true });
-        Assert.Equal(FlightOrderKind.AttackRun, Of(units[1]).Kind);
+        Assert.Equal((FlightOrderKind.AttackRun, FlightStage.Preparing), (Of(units[1]).Kind, Of(units[1]).Stage));
         Assert.Equal((FlightOrderKind.Escort, units[0]), (Of(units[2]).Kind, Of(units[2]).Target));
 
-        for (int tick = 0; tick < 200 * Second && Of(units[1]).Stage != FlightStage.Attack; tick++) Run(1);
-        Same();
-        for (int tick = 0; tick < 200 * Second && Of(units[1]) is not { Kind: FlightOrderKind.Patrol, Stage: FlightStage.OnStation }; tick++) Run(1);
-        Assert.Equal((FlightOrderKind.Patrol, FlightStage.OnStation), (Of(units[1]).Kind, Of(units[1]).Stage));
-        Same();
+        // The second one has too little fuel, so the first one waits for it.
+        var seen = new List<FlightStage>();
+        double due = 0, passed = 0;
+        for (int tick = 0; tick < 400 * Second && !seen.Contains(FlightStage.OnStation); tick++)
+        {
+            // The second task begins when each of them has filled up again.
+            if (units[..2].Select(Of).FirstOrDefault(flight => flight.Kind != FlightOrderKind.None && !seen.Contains(flight.Stage)) is { Kind: not FlightOrderKind.None } next) { seen.Add(next.Stage); Same(); }
+            AirFlight flight = Of(units[0]);
+            if (flight.Kind == FlightOrderKind.AttackRun && flight.IsScheduled) due = flight.Due.Value / 20.0;
+            foreach (EntityId unit in units[..2])
+                if (due > 0 && Flat(entities.GetComponent<WorldTransform>(unit).Position, middle) is var distance && distance < 15 && passed == 0) passed = original.Simulation.CurrentTick.Value / 20.0;
+            Run(1);
+        }
+
+        TestContext.Current.TestOutputHelper!.WriteLine($"{string.Join(", ", seen)}; due {due:0.0} s, passed {passed:0.0} s");
+        Assert.Equal([FlightStage.Preparing, FlightStage.Forming, FlightStage.Approach, FlightStage.Attack, FlightStage.OnStation], seen);
+        Assert.InRange(passed - due, -2, 2);
 
         AirFlight Of(EntityId unit) => entities.TryGetComponent(unit, out FlightMember member) ? entities.GetComponent<AirFlight>(member.Flight) : default;
 
@@ -372,8 +384,8 @@ public sealed class AirFlightTests
             MatchSaveData save = MatchPersistenceSerializer.DeserializeSave(MatchPersistenceSerializer.SerializeSave(MatchPersistenceService.CaptureSave(original)));
             using var restored = MatchPersistenceService.Restore(save, Resolve);
             Assert.Equal(save.StateSha256, MatchAuthoritativeSnapshot.Capture(restored).ComputeSha256());
-            Run(5 * Second);
-            restored.Simulation.RunTicks(5 * Second, TestContext.Current.CancellationToken);
+            Run(20);
+            restored.Simulation.RunTicks(20, TestContext.Current.CancellationToken);
             Assert.Equal(MatchAuthoritativeSnapshot.Capture(original).ComputeSha256(), MatchAuthoritativeSnapshot.Capture(restored).ComputeSha256());
         }
     }
