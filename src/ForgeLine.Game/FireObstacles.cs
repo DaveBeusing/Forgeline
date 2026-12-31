@@ -38,7 +38,11 @@ public enum FireObstacle : byte
     /// <summary>It flies above the reach of a seeking missile.</summary>
     TooHigh = 19,
     /// <summary>The seeker looks at the target, but the missile does not follow it yet.</summary>
-    LockingOn = 20
+    LockingOn = 20,
+    /// <summary>The launcher fires only with its radar.</summary>
+    RadarOff = 21,
+    /// <summary>Other launchers already fire enough missiles at it.</summary>
+    Covered = 22
 }
 
 /// <param name="Meters">How much closer the unit must come, or how far it must move away from a target that is too close.</param>
@@ -71,6 +75,7 @@ public sealed class FireObstacleFinder(WeaponCatalog weapons, InventoryStore inv
         TargetClass? kind = FirePolicyRules.ClassOf(entities, target);
         if (!FirePolicyRules.PolicyOf(entities, unit).Permits(target, kind)) return new(FireObstacle.HoldsFire);
         if (Empty(entities, unit, definition)) return new(FireObstacle.NoAmmunition);
+        if (LauncherRadar.IsOff(entities, unit)) return new(FireObstacle.RadarOff);
         if (entities.TryGetComponent(unit, out SuppressionState suppression) && suppression.Level == SuppressionLevel.Pinned) return new(FireObstacle.Pinned);
         float distance = Vector3.Distance(from.Position, to.Position);
         float range = RadarOperation.RangeOf(entities, unit, definition, kind);
@@ -94,6 +99,7 @@ public sealed class FireObstacleFinder(WeaponCatalog weapons, InventoryStore inv
         if (!entities.IsAlive(unit) || !entities.TryGetComponent(unit, out WeaponState weapon) || entities.HasComponent<CloseCombat>(unit) ||
             !weapons.TryGet(weapon.WeaponId, out WeaponDefinition? definition) || definition is null) return default;
         if (Empty(entities, unit, definition)) return new(FireObstacle.NoAmmunition);
+        if (LauncherRadar.IsOff(entities, unit)) return new(FireObstacle.RadarOff);
         return entities.TryGetComponent(unit, out SuppressionState suppression) && suppression.Level == SuppressionLevel.Pinned ? new(FireObstacle.Pinned) : default;
     }
 
@@ -116,6 +122,8 @@ public sealed class FireObstacleFinder(WeaponCatalog weapons, InventoryStore inv
         TargetRejectionReason.OutsideArc => FireObstacle.OutsideArc,
         TargetRejectionReason.TooClose => FireObstacle.TooClose,
         TargetRejectionReason.TooHigh => FireObstacle.TooHigh,
+        TargetRejectionReason.RadarOff => FireObstacle.RadarOff,
+        TargetRejectionReason.Covered => FireObstacle.Covered,
         _ => throw new ArgumentOutOfRangeException(nameof(reason))
     };
 }

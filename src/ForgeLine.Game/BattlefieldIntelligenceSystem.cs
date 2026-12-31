@@ -161,6 +161,7 @@ public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
         ProcessRadarSensors(context);
         ProcessSounds(context);
         LocateJammers(context);
+        LocateLaunchers(context);
         ProcessMarks(context);
 
         if (TimingEnabled)
@@ -263,6 +264,7 @@ public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
     private void ProcessRadarSensors(
         SimulationContext context)
     {
+        LauncherRadar.Link(context.Entities);
         foreach (EntityId sensorEntity in
                  context.Entities.Query<
                      RadarSensorState,
@@ -278,6 +280,8 @@ public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
             RadarSensorState sensor =
                 context.Entities.GetComponent<RadarSensorState>(
                     sensorEntity);
+            if (LauncherRadar.RangeFactor(context.Entities, sensorEntity) is > 1 and var farther)
+                sensor = new(sensor.Faction, sensor.DetectionRangeMeters * farther, sensor.IdentificationRangeMeters * farther, sensor.UpdateIntervalTicks) { AirOnly = sensor.AirOnly };
 
             _radarSensorsThisTick++;
             _activeFactions.Add(sensor.Faction);

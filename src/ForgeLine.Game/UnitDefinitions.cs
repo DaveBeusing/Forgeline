@@ -55,6 +55,7 @@ public static class UnitIds
     public static readonly UnitId LightTank = new(28);
     public static readonly UnitId AssaultTank = new(29);
     public static readonly UnitId AirDefenceTeam = new(30);
+    public static readonly UnitId AirDefenceLauncher = new(31);
     public static readonly UnitId ReconDrone = new(40);
     public static readonly UnitId DroneTeam = new(41);
     public static readonly UnitId AttackDrone = new(42);
@@ -146,6 +147,10 @@ public sealed record UnitDefinition
     /// <summary>Breaks the links of drones around it. Null for units without a jammer.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public JammerSetup? Jammer { get; init; }
+
+    /// <summary>The unit fires only with its own radar, which the player can switch off. Null for all others.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public LauncherRadarSetup? LauncherRadar { get; init; }
 
     public required Vector3 VisualScale { get; init; }
 

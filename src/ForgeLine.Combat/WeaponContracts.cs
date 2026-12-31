@@ -202,6 +202,10 @@ public sealed class WeaponDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public MissileSeeker? Seeker { get; init; }
 
+    /// <summary>Launchers of one side take different targets and do not send more missiles than a target needs. Left out of the content identity while no weapon does it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SharesTargets { get; init; }
+
     /// <summary>A gun that is made for the air leaves targets on the ground as soon as something flies in range.</summary>
     public bool Prefers(TargetClass target) => AirBurst is not null && TargetClassRules.IsAir(target);
 

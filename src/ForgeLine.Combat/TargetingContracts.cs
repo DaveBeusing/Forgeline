@@ -160,7 +160,11 @@ public enum TargetRejectionReason : byte
     OutsideArc = 11,
     TooClose = 12,
     /// <summary>It flies above the reach of a seeking missile.</summary>
-    TooHigh = 13
+    TooHigh = 13,
+    /// <summary>The launcher needs its radar, and the player has switched it off.</summary>
+    RadarOff = 14,
+    /// <summary>The missiles of the own side that are on the way are enough for it.</summary>
+    Covered = 15
 }
 
 public interface ITargetAvailabilityPolicy

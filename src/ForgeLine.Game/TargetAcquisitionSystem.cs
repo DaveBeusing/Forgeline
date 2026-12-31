@@ -2,6 +2,7 @@ using System.Numerics;
 using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
+using ForgeLine.Economy;
 using ForgeLine.Simulation;
 using ForgeLine.World;
 
@@ -47,6 +48,7 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
     private readonly List<TargetRejectionDebugEntry> _debugRejections =
         new(MaximumDebugRejections);
 
+    private readonly SharedAirTargets? _shared;
     private int _scansThisTick;
     private int _candidatesThisTick;
     private int _acquisitionsThisTick;
@@ -89,6 +91,9 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
     /// <summary>Seeking missiles only find what flies low over it.</summary>
     public ITerrainQuery? Terrain { get; init; }
 
+    /// <summary>Launchers that share targets leave one to the others when they have no missile left.</summary>
+    public InventoryStore? Inventories { init => _shared = value is null ? null : new(value, _weapons); }
+
     public IReadOnlyList<TargetRejectionDebugEntry> DebugRejections =>
         _debugRejections;
 
@@ -116,6 +121,7 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
         ArgumentNullException.ThrowIfNull(context);
 
         ResetTickMetrics();
+        _shared?.Collect(context);
 
         foreach (EntityId source in
                  context.Entities.Query<WeaponState, WorldTransform>(
@@ -163,6 +169,7 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
             {
                 TurnToTheAir(context, source, sourceCombatant, sourceTransform, weapon, firePolicy, weaponState);
                 TurnToABetterTarget(context, source, sourceCombatant, sourceTransform, weapon, firePolicy, weaponState);
+                TurnToAFreeTarget(context, source, sourceCombatant, sourceTransform, weapon, firePolicy, weaponState);
                 continue;
             }
 
@@ -176,6 +183,7 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
                 context.Entities.SetComponent(
                     source,
                     weaponState);
+                if (weapon.SharesTargets) _shared?.Follow(context, source);
             }
 
             bool autoTargetEnabled =
@@ -220,6 +228,7 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
                 {
                     Target = selected
                 });
+            if (weapon.SharesTargets) _shared?.Follow(context, source);
 
             _acquisitionsThisTick++;
             _totalAcquisitions++;
@@ -279,6 +288,32 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
         if (best.IsValid && TargetPreference.RankOf(context.Entities, weapon, choice, best) > current)
             context.Entities.SetComponent(source, weaponState with { Target = best });
     }
+
+    // Of several launchers with the same target all but the last one look for another.
+    private void TurnToAFreeTarget(
+        SimulationContext context,
+        EntityId source,
+        in Combatant sourceCombatant,
+        in WorldTransform sourceTransform,
+        WeaponDefinition weapon,
+        in FirePolicyState firePolicy,
+        in WeaponState weaponState)
+    {
+        if (!weapon.SharesTargets || _shared is null || firePolicy.Policy == FirePolicy.ReturnFire ||
+            context.Entities.TryGetComponent(source, out AutoTargetState automatic) && !automatic.Enabled ||
+            _shared.IsFree(sourceCombatant.Faction, source, weaponState.Target) || IsOrdered(context.Entities, source, weaponState.Target))
+        {
+            return;
+        }
+
+        EntityId best = AcquireBestTarget(context, source, sourceCombatant, sourceTransform, weapon, firePolicy);
+        if (!best.IsValid || best == weaponState.Target || !_shared.IsFree(sourceCombatant.Faction, source, best)) return;
+        context.Entities.SetComponent(source, weaponState with { Target = best });
+        _shared.Follow(context, source);
+    }
+
+    private static bool IsOrdered(EntityRegistry entities, EntityId source, EntityId target) =>
+        entities.TryGetComponent(source, out CombatOrderState order) && order.ExplicitTarget == target;
 
     private EntityId AcquireRetaliationTarget(
         SimulationContext context,
@@ -562,6 +597,18 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
             return false;
         }
 
+        if (LauncherRadar.IsOff(context.Entities, source))
+        {
+            Reject(source, candidate, candidatePosition, TargetRejectionReason.RadarOff, recordRejection);
+            return false;
+        }
+
+        if (weapon.SharesTargets && _shared?.IsCovered(sourceCombatant.Faction, source, candidate, health.Current) == true && !IsOrdered(context.Entities, source, candidate))
+        {
+            Reject(source, candidate, candidatePosition, TargetRejectionReason.Covered, recordRejection);
+            return false;
+        }
+
         if (!SeekerLock.Reaches(Terrain, weapon, candidatePosition))
         {
             Reject(source, candidate, candidatePosition, TargetRejectionReason.TooHigh, recordRejection);
@@ -625,6 +672,12 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
         }
 
         if (hasTargetClass && weapon.Prefers(targetable.Class)) priority += AirTargetPriority;
+        if (weapon.SharesTargets && _shared is not null)
+        {
+            // A drone is worth a missile only when nothing else flies.
+            if (hasTargetClass && targetable.Class != TargetClass.Drone) priority += AirTargetPriority;
+            if (_shared.IsFree(sourceCombatant.Faction, source, candidate)) priority += SharedAirTargets.FreePriority;
+        }
         if (weapon.PreferredTargets is not null)
         {
             TargetChoice choice = TargetPreference.ChoiceOf(context.Entities, source);

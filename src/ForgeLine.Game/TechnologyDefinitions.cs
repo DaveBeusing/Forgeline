@@ -536,7 +536,7 @@ public static class DirectorateTechnologyDefinitions
                 {
                     Id =
                         TechnologyIds.SensorFusion,
-                    EffectDescription = "Radar identification range x1.25, capped at detection range. Requires operating power.",
+                    EffectDescription = "Radar identification range x1.25, capped at detection range. Requires operating power. Unlocks Air-Defence Launcher production.",
                     RadarIdentificationMultiplier = 1.25f,
                     Key =
                         "directorate.technology.sensor_fusion",
