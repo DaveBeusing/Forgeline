@@ -4412,6 +4412,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 UnitProductionCancellationRequest>(
                     activeRequest);
 
+        bool interruptedBreacher = false;
         if (activeBlocksRecovery &&
             CancelUnitProduction(
                 context,
@@ -4425,6 +4426,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 Math.Max(
                     0,
                     liveRequests - 1);
+            interruptedBreacher = UnitRoles.Is(active.UnitId, UnitRole.Breacher);
+            if (interruptedBreacher && CancelPendingBattleTank(context, owned, facilityEntity, facility.Owner))
+                liveRequests = Math.Max(0, liveRequests - 1);
         }
 
         if (!candidateQueued &&
@@ -4462,7 +4466,12 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 candidate,
                 ProductionPriority.High,
                 liveRequests);
+            liveRequests++;
         }
+
+        // The truck goes first, but the material that already lies in the factory is not wasted.
+        if (interruptedBreacher && liveRequests < configuration.MaximumQueuedUnitsPerFacility)
+            QueueUnitProduction(context, owned, facilityEntity, facility.Owner, active.UnitId, active.Priority, liveRequests);
 
         // A missing core logistics vehicle owns this facility's next available
         // production slot. Normal combat expansion resumes after the target is
@@ -4594,6 +4603,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             activeRequest.IsValid &&
             facility.ActiveUnit !=
                 candidate &&
+            !ReplacesBattleTank(candidate, facility.ActiveUnit) &&
             facility.Status ==
                 UnitProductionStatus.NoInput &&
             context.Entities.TryGetComponent(
@@ -4721,6 +4731,23 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         }
 
         return UnitId.None;
+    }
+
+    // An assault tank does the work of the battle tank that is missing. Its material takes long to arrive,
+    // so giving it up halfway would mean that it is never finished at all.
+    private static bool ReplacesBattleTank(UnitId wanted, UnitId active) =>
+        UnitRoles.Is(wanted, UnitRole.BattleTank) && UnitRoles.Is(active, UnitRole.BattleTank);
+
+    private static bool CancelPendingBattleTank(SimulationContext context, OwnedState owned, EntityId facility, PlayerId owner)
+    {
+        foreach (EntityId entity in context.Entities.Query<UnitProductionRequest>(QueryIterationOrder.StableByEntityIndex))
+        {
+            var request = context.Entities.GetComponent<UnitProductionRequest>(entity);
+            if (request.Facility == facility && UnitRoles.Is(request.UnitId, UnitRole.BattleTank) &&
+                !context.Entities.HasComponent<UnitProductionCancellationRequest>(entity))
+                return CancelUnitProduction(context, owned, facility, owner, entity, request);
+        }
+        return false;
     }
 
     private static bool CancelUnitProduction(

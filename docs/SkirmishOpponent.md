@@ -235,6 +235,8 @@ If several units fit a task, the results of the [unit duels](UnitDuels.md) decid
 
 An order needs one and a half times its price in the stores, for every resource. Without Electronics the opponent goes on with its main force.
 
+The material of an Assault Tank takes minutes to arrive at the factory. A lost Main Battle Tank does not push it out of production, because it does the same work. A truck that is badly needed still goes first. The Assault Tank then goes back into the queue in place of a waiting battle tank.
+
 Two or more tasks are open most of the time. What the commander prefers comes first, gets one more unit and does not wait for the second gun. `CaptureUnitChoices` says how often each unit was ordered and why. The reason names the kind of task and never an enemy or a place.
 
 ### Commanders
