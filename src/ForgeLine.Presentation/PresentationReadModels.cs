@@ -32,7 +32,8 @@ public readonly record struct BuildingPlacementPreviewReadModel(
     SimulationTick CompletedTick,
     BuildingPlacementPreview Preview,
     IReadOnlyList<BuildingPlacementPreview>? Line = null,
-    FortificationRouteImpact RouteImpact = default);
+    FortificationRouteImpact RouteImpact = default,
+    AirCover? AirCover = null);
 
 internal readonly record struct PresentationInteractionRequestSnapshot(
     IReadOnlyList<EntityId> SelectedEntities,

@@ -1666,12 +1666,17 @@
   <data name="Marksman Team" xml:space="preserve"><value>Marksman Team</value></data>
   <data name="Assault Squad" xml:space="preserve"><value>Assault Squad</value></data>
   <data name="Drone Team" xml:space="preserve"><value>Drone Team</value></data>
+  <data name="Air-Defence Team" xml:space="preserve"><value>Air-Defence Team</value></data>
+  <data name="Ring.Air-Defence Team" xml:space="preserve"><value>Flak Team</value></data>
+  <data name="MANPAD" xml:space="preserve"><value>Air-defence teams</value></data>
   <data name="Patrol Vehicle" xml:space="preserve"><value>Patrol Vehicle</value></data>
   <data name="Armoured Carrier" xml:space="preserve"><value>Armoured Carrier</value></data>
   <data name="Missile Carrier" xml:space="preserve"><value>Missile Carrier</value></data>
   <data name="Flak Tank" xml:space="preserve"><value>Flak Tank</value></data>
   <data name="Recon Drone" xml:space="preserve"><value>Recon Drone</value></data>
   <data name="Attack Drone" xml:space="preserve"><value>Attack Drone</value></data>
+  <data name="Air-Defence Position" xml:space="preserve"><value>Air-Defence Position</value></data>
+  <data name="Ring.Air-Defence Position" xml:space="preserve"><value>Flak position</value></data>
   <data name="Jamming Vehicle" xml:space="preserve"><value>Jamming Vehicle</value></data>
   <data name="Troop Truck" xml:space="preserve"><value>Troop Truck</value></data>
   <data name="Unmanned Systems" xml:space="preserve"><value>Unmanned Systems</value></data>
@@ -2210,7 +2215,7 @@
   <data name="Menu.GAMEPLAY BINDING CONFLICTS WITH A SAVED CAMERA KEY; CHANGE THE GAMEPLAY KEY." xml:space="preserve"><value>THIS KEY ALREADY MOVES THE CAMERA. TAKE ANOTHER ONE.</value></data>
   <data name="Menu.CONFLICTS WITH" xml:space="preserve"><value>CONFLICTS WITH</value></data>
   <data name="Light Tank" xml:space="preserve"><value>Light Tank</value></data>
-  <data name="Unlocks Combat Engineer, Flak Tank, Armoured Carrier and Light Tank production (Field Engineering)" xml:space="preserve"><value>Allows you to train combat engineers and to build flak tanks, armoured carriers and light tanks.</value></data>
+  <data name="Unlocks Combat Engineer, Air-Defence Team, Flak Tank, Armoured Carrier and Light Tank production (Field Engineering)" xml:space="preserve"><value>Allows you to train combat engineers and air-defence teams and to build flak tanks, armoured carriers and light tanks.</value></data>
   <data name="LT" xml:space="preserve"><value>Light tanks</value></data>
   <data name="HUNT" xml:space="preserve"><value>Hunt in an area</value></data>
   <data name="Ring.HUNT" xml:space="preserve"><value>Hunt</value></data>

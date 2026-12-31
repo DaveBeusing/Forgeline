@@ -23,12 +23,12 @@ public sealed class BattlefieldProductionSkinTests
         foreach (string id in GameplayHudArtwork.RequiredIcons.Concat(GameplayHudArtwork.RequiredPortraits))
             Assert.Contains(packed.Sprites, sprite => sprite.Id == id);
         // These units and buildings still wait for a portrait capture and show their role icon.
-        var waitingUnits = new[] { UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.InfantryFightingVehicle, UnitIds.FieldMedic, UnitIds.FlakTank, UnitIds.ReconTeam, UnitIds.MarksmanTeam, UnitIds.PatrolVehicle, UnitIds.AssaultSquad, UnitIds.TroopTruck, UnitIds.ArmouredCarrier, UnitIds.MissileCarrier, UnitIds.ReconDrone, UnitIds.DroneTeam, UnitIds.AttackDrone, UnitIds.JammingVehicle, UnitIds.LightTank, UnitIds.AssaultTank };
+        var waitingUnits = new[] { UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.InfantryFightingVehicle, UnitIds.FieldMedic, UnitIds.FlakTank, UnitIds.ReconTeam, UnitIds.MarksmanTeam, UnitIds.PatrolVehicle, UnitIds.AssaultSquad, UnitIds.TroopTruck, UnitIds.ArmouredCarrier, UnitIds.MissileCarrier, UnitIds.ReconDrone, UnitIds.DroneTeam, UnitIds.AttackDrone, UnitIds.JammingVehicle, UnitIds.LightTank, UnitIds.AssaultTank, UnitIds.AirDefenceTeam };
         foreach (var id in waitingUnits)
             Assert.Null(GameplayHudArtwork.Portrait(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Unit, CommonUnitId = id }, 96));
         foreach (var definition in DirectorateContent.CreateUnitCatalog().Definitions.Where(d => !waitingUnits.Contains(d.Id)))
             Verify(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Unit, CommonUnitId = definition.Id }, "unit", definition.Id.Value);
-        var waiting = new[] { BuildingIds.Trench, BuildingIds.BarrierWall, BuildingIds.WeaponPosition, BuildingIds.AidStation, BuildingIds.BarbedWire, BuildingIds.TankTraps, BuildingIds.Minefield, BuildingIds.Bunker, BuildingIds.Helipad, BuildingIds.FieldHelipad };
+        var waiting = new[] { BuildingIds.Trench, BuildingIds.BarrierWall, BuildingIds.WeaponPosition, BuildingIds.AidStation, BuildingIds.BarbedWire, BuildingIds.TankTraps, BuildingIds.Minefield, BuildingIds.Bunker, BuildingIds.Helipad, BuildingIds.FieldHelipad, BuildingIds.AirDefencePosition };
         foreach (var id in waiting)
             Assert.Null(GameplayHudArtwork.Portrait(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Building, CommonBuildingId = id }, 96));
         foreach (var definition in DirectorateContent.CreateBuildingCatalog().Definitions.Where(d => !waiting.Contains(d.Id)))

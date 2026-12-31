@@ -5,7 +5,7 @@ using ForgeLine.World;
 
 namespace ForgeLine.Game;
 
-public enum FortificationKind : byte { None = 0, Trench = 1, Wall = 2, WeaponPosition = 3, Wire = 4, TankTrap = 5, Minefield = 6, Bunker = 7 }
+public enum FortificationKind : byte { None = 0, Trench = 1, Wall = 2, WeaponPosition = 3, Wire = 4, TankTrap = 5, Minefield = 6, Bunker = 7, AirDefencePosition = 8 }
 
 /// <summary>Marks a structure of the field defences, from the start of construction on.</summary>
 public readonly record struct Fortification(FortificationKind Kind)
@@ -23,7 +23,10 @@ public readonly record struct Fortification(FortificationKind Kind)
     public const double TrenchDamageMultiplier = 0.6;
 
     /// <summary>Weapons only fire at these on an explicit order.</summary>
-    public bool IsTargetedOnlyByOrder => Kind != FortificationKind.WeaponPosition;
+    public bool IsTargetedOnlyByOrder => !HasGun(Kind);
+
+    /// <summary>Fires on its own and counts like a unit, not like an obstacle.</summary>
+    public static bool HasGun(FortificationKind kind) => kind is FortificationKind.WeaponPosition or FortificationKind.AirDefencePosition;
 
     /// <summary>Lies in the ground or lets everybody through.</summary>
     public static bool IsPassable(FortificationKind kind) => kind is FortificationKind.Trench or FortificationKind.Wire or FortificationKind.Minefield;

@@ -60,7 +60,7 @@ The vertical slice uses three bounded availability tiers.
 | Tier | Structures | Units |
 | --- | --- | --- |
 | Bootstrap | Command Core, Power Plant, Mine / Extractor, Storage Depot | none produced yet |
-| Industrial Foundation | Smelter, Refinery, Electronics Fabricator, Logistics Hub, Barracks, Vehicle Factory, Ammunition Plant, Supply Depot, Radar | Rifle Squad, Combat Engineer, Scout Vehicle, Patrol Vehicle, Troop Truck, Armoured Carrier, Light Tank, Flak Tank, Cargo Truck, Supply Truck |
+| Industrial Foundation | Smelter, Refinery, Electronics Fabricator, Logistics Hub, Barracks, Vehicle Factory, Ammunition Plant, Supply Depot, Radar | Rifle Squad, Combat Engineer, Air-Defence Team, Scout Vehicle, Patrol Vehicle, Troop Truck, Armoured Carrier, Light Tank, Flak Tank, Cargo Truck, Supply Truck |
 | Mechanized Warfare | all previous structures | Main Battle Tank, Missile Carrier, Mobile Artillery, Assault Tank, plus all previous units |
 
 Availability is data-driven. Build menus are derived from faction building availability, while unit-production menus combine faction availability with the production capabilities of the selected facility.
@@ -96,6 +96,7 @@ Unit-production facilities expose real input inventories and register as logisti
 | Mortar Team | Barracks, after Field Engineering | 38 Steel, 14 Electronics, 5 Fuel, 48 Ammunition | 130 | [indirect fire](CombatOrdersAndReadiness.md#mortar-team) on infantry behind cover, over houses and hills |
 | Recon Team | Barracks | 22 Steel, 24 Electronics, 5 Fuel, 27 Ammunition | 110 | [hides, sees far ahead and marks targets](CombatOrdersAndReadiness.md#recon-team) for the guns |
 | Marksman Team | Barracks, after Field Engineering | 50 Steel, 37 Electronics, 5 Fuel, 18 Ammunition | 140 | [single aimed shots](CombatOrdersAndReadiness.md#marksman-team) at crews, engineers and medics from far away |
+| Air-Defence Team | Barracks, after Field Engineering | 40 Steel, 24 Electronics, 5 Fuel, 40 Ammunition | 130 | [seeking missiles](CombatOrdersAndReadiness.md#air-defence-team) against everything that flies low, nothing against the ground |
 | Assault Squad | Barracks, after Mechanized Systems | 42 Steel, 9 Electronics, 5 Fuel, 48 Ammunition | 130 | [storms houses, throws grenades into trenches and blows up obstacles](CombatOrdersAndReadiness.md#assault-squad) |
 | Field Medic | Barracks, after Field Engineering | 10 Steel, 12 Electronics, 5 Fuel | 80 | unarmed; [treats squads](CombatOrdersAndReadiness.md#treatment-and-new-soldiers) at the front |
 | Scout Vehicle | Vehicle Factory | 70 Steel, 24 Electronics, 60 Fuel, 40 Ammunition | 120 | fast reconnaissance, autocannon, visual/radar sensing |
@@ -124,6 +125,7 @@ All units are composed from the existing ECS components and simulation systems.
 - Rifle Squad, Combat Engineer, Machine Gun Team, Scout Vehicle, Patrol Vehicle, Armoured Carrier, Infantry Fighting Vehicle, Flak Tank, Light Tank, Assault Tank, and Main Battle Tank use the existing direct-fire weapon pipeline.
 - Main Battle Tank, Light Tank and Assault Tank use physical projectile delivery.
 - Anti-Tank Team and Missile Carrier use [guided missiles](CombatExecution.md#guided-missiles).
+- The Air-Defence Team uses [seeking missiles](CombatExecution.md#seeking-missiles).
 - Mortar Team uses [indirect fire](ArtilleryAndIndirectFire.md#mortar-teams).
 - Mobile Artillery uses the existing fire-mission and ballistic indirect-fire pipeline.
 - Directorate vehicle and infantry definitions use existing directional armor profiles where configured.

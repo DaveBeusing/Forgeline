@@ -17,7 +17,8 @@ internal sealed record ClientLoadingBrief(bool Restores, string Place, Func<MapP
         (UnitIds.MobileArtillery, "It shoots farther than it sees. Another unit has to find the target."),
         (UnitIds.SupplyTruck, "It brings fuel and ammunition to the front. Without it an attack stops."),
         (UnitIds.AntiTankTeam, "It waits for tanks from an ambush. Its first missile often decides."),
-        (UnitIds.MortarTeam, "It fires over hills and houses, but it has to set up first.")
+        (UnitIds.MortarTeam, "It fires over hills and houses, but it has to set up first."),
+        (UnitIds.AirDefenceTeam, "It waits in woods and houses for helicopters. It needs two seconds to lock on.")
     ];
 
     /// <param name="request">The match that starts.</param>

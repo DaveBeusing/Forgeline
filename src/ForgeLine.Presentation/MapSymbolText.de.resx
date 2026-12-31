@@ -33,6 +33,7 @@
   <data name="SymbolTroopCarrier" xml:space="preserve"><value>TRANSPORTPANZER</value></data>
   <data name="SymbolMissileCarrier" xml:space="preserve"><value>RAKETENJAGDPANZER</value></data>
   <data name="SymbolDroneTeam" xml:space="preserve"><value>DROHNENTRUPP</value></data>
+  <data name="SymbolAirDefenceTeam" xml:space="preserve"><value>FLUGABWEHRTRUPP</value></data>
   <data name="SymbolAttackDrone" xml:space="preserve"><value>ANGRIFFSDROHNE</value></data>
   <data name="SymbolJamming" xml:space="preserve"><value>STÖRFAHRZEUG</value></data>
   <data name="SymbolCommand" xml:space="preserve"><value>FÜHRUNG</value></data>
@@ -50,6 +51,7 @@
   <data name="SymbolPower" xml:space="preserve"><value>ENERGIE</value></data>
   <data name="SymbolFortification" xml:space="preserve"><value>BEFESTIGUNG</value></data>
   <data name="SymbolGunPosition" xml:space="preserve"><value>GESCHÜTZSTELLUNG</value></data>
+  <data name="SymbolFlakPosition" xml:space="preserve"><value>FLAKSTELLUNG</value></data>
   <data name="SymbolAidStation" xml:space="preserve"><value>SANITÄTSSTATION</value></data>
   <data name="SymbolBarbedWire" xml:space="preserve"><value>STACHELDRAHT</value></data>
   <data name="SymbolTankTraps" xml:space="preserve"><value>PANZERSPERREN</value></data>

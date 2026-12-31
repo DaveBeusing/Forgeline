@@ -3986,6 +3986,116 @@
       "sha256": "2813d6d66e86646f3339e676aa93eb26db1db6b03eee86b894b1e50fce5aa200"
     },
     {
+      "id": "ui.symbol.directorate.sign_air_defence_team.p16",
+      "logicalRole": "symbol.sign_air_defence_team",
+      "file": "sign_air_defence_team_16.png",
+      "editableSource": "sign_air_defence_team.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f2a227d3cf9e95483a903efc7420ae6ea19ee60b8139edd3c083a082ff85b980"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence_team.p24",
+      "logicalRole": "symbol.sign_air_defence_team",
+      "file": "sign_air_defence_team_24.png",
+      "editableSource": "sign_air_defence_team.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "92412728066bea04685de47028ee13321a6c1ee7a5a93be8e811865ec87e1d76"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence_team.p32",
+      "logicalRole": "symbol.sign_air_defence_team",
+      "file": "sign_air_defence_team_32.png",
+      "editableSource": "sign_air_defence_team.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "98a4d5571f404a8478b5cf23d3a7700477b736960e54016b980d99be4b71c71f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence_team.p48",
+      "logicalRole": "symbol.sign_air_defence_team",
+      "file": "sign_air_defence_team_48.png",
+      "editableSource": "sign_air_defence_team.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f5523a3d0e731c4b4804946dec7a13e6ef78a016f992ff3992d15b38a5cd3fbc"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence_team.p64",
+      "logicalRole": "symbol.sign_air_defence_team",
+      "file": "sign_air_defence_team_64.png",
+      "editableSource": "sign_air_defence_team.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "72510d87f9fc59b4122446560519d8df183581d3758508f0b013cd484e36bbc9"
+    },
+    {
       "id": "ui.symbol.directorate.sign_attack_drone.p16",
       "logicalRole": "symbol.sign_attack_drone",
       "file": "sign_attack_drone_16.png",
@@ -5854,6 +5964,116 @@
       ],
       "scaling": "fixed",
       "sha256": "ee10b6e164a3b2d4cb969e5b75d7c290f0334c64393b27f4f1cdf4f596120dae"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_flak_position.p16",
+      "logicalRole": "symbol.sign_flak_position",
+      "file": "sign_flak_position_16.png",
+      "editableSource": "sign_flak_position.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "03334e823a555eed24c1e3acb2c4a103f8d98ac86f9d78c534cc456ca08631cf"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_flak_position.p24",
+      "logicalRole": "symbol.sign_flak_position",
+      "file": "sign_flak_position_24.png",
+      "editableSource": "sign_flak_position.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "88cbd4d5bbf0dce3bbb218205647d1bf1018e10c4dba9486b141ec69c98044c4"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_flak_position.p32",
+      "logicalRole": "symbol.sign_flak_position",
+      "file": "sign_flak_position_32.png",
+      "editableSource": "sign_flak_position.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "72dfb982ace7fc2d41a8dba443f9a02c839f455061a15f9de41fbb8ec7ed4179"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_flak_position.p48",
+      "logicalRole": "symbol.sign_flak_position",
+      "file": "sign_flak_position_48.png",
+      "editableSource": "sign_flak_position.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a326a3321782b533c4be1dce9ae76c81735bb38450e74e66ce248888b68047ec"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_flak_position.p64",
+      "logicalRole": "symbol.sign_flak_position",
+      "file": "sign_flak_position_64.png",
+      "editableSource": "sign_flak_position.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4f05c3525ca71ddcec19f602fd1a9290e4b780523bba0a7a4d95bf4e1334b1d3"
     },
     {
       "id": "ui.symbol.directorate.sign_aid_station.p16",

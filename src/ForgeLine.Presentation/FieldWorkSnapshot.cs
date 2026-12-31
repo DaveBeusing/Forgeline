@@ -24,7 +24,7 @@ public readonly record struct FieldWorkPlace(EntityId Entity, AxisAlignedBounds 
         : CanCamouflage && onlyEngineers ? FieldWorkKind.Camouflage : null;
 }
 
-public enum FieldWorkStatus { NeedsBuilder, BuilderComes, Building, Repairing, NoSteel, Camouflaging }
+public enum FieldWorkStatus { NeedsBuilder, BuilderComes, Building, Repairing, NoSteel, Camouflaging, NoAmmunition, NoPower }
 
 /// <summary>What happens at one place.</summary>
 /// <param name="Progress">The finished share.</param>
@@ -55,6 +55,8 @@ public sealed record FieldWorkSnapshot(IReadOnlyList<FieldWorkPlace> Places, IRe
             if (!entities.TryGetComponent(entity, out ControllableEntity control) || control.Owner != player || !entities.TryGetComponent(entity, out SpatialPresence presence)) continue;
             WorldTransform pose = entities.GetComponent<WorldTransform>(entity);
             bool isSite = entities.TryGetComponent(entity, out ConstructionSite site), damaged = !isSite && FieldWork.CanRepair(entities, entity, player), bare = !isSite && FieldWork.CanCamouflage(entities, entity, player);
+            FieldWorkStatus? trouble = isSite ? null : TroubleOf(entities, entity);
+            if (trouble is { } reason) (work ??= []).Add(new(pose.Position, reason, 0));
             if (!isSite && !damaged && !bare) continue;
             (places ??= []).Add(new(entity, presence.CreateEntry(entity, pose).Bounds, isSite, damaged, bare));
             bool ordered = crews.TryGetValue(entity, out FieldWorkOrder order);
@@ -66,6 +68,12 @@ public sealed record FieldWorkSnapshot(IReadOnlyList<FieldWorkPlace> Places, IRe
         }
         return places is null ? Empty : new(places, work ?? []);
     }
+
+    /// <summary>Why the gun of a position stays silent or does not reach as far as it could.</summary>
+    private static FieldWorkStatus? TroubleOf(EntityRegistry entities, EntityId position) =>
+        !entities.HasComponent<WeaponState>(position) ? null
+        : entities.TryGetComponent(position, out UnitSupplyState supply) && supply.Status == BattlefieldSupplyStatus.Unsupplied ? FieldWorkStatus.NoAmmunition
+        : RadarOperation.AimsBySight(entities, position) ? FieldWorkStatus.NoPower : null;
 
     private static bool IsLabelled(List<FieldWorkView> work, in FieldWorkView view)
     {
@@ -92,7 +100,7 @@ public sealed record FieldWorkSnapshot(IReadOnlyList<FieldWorkPlace> Places, IRe
     {
         ArgumentNullException.ThrowIfNull(draw);
         foreach (FieldWorkView item in Work)
-            draw.Label(item.Position + Vector3.UnitY * 2.6f, FieldWorkText.Status(item), item.Status is FieldWorkStatus.NeedsBuilder or FieldWorkStatus.NoSteel ? WaitingColor : WorkColor);
+            draw.Label(item.Position + Vector3.UnitY * 2.6f, FieldWorkText.Status(item), item.Status is FieldWorkStatus.NeedsBuilder or FieldWorkStatus.NoSteel or FieldWorkStatus.NoAmmunition or FieldWorkStatus.NoPower ? WaitingColor : WorkColor);
         if (hovered is not { } offer) return;
         ObstacleSnapshot.Frame(draw, offer.Place.Bounds, WorkColor);
         draw.Label(offer.Place.Bounds.Center + Vector3.UnitY * 3.4f, FieldWorkText.Offer(offer.Kind), WorkColor);
@@ -106,6 +114,10 @@ public static class FieldWorkText
 
     public static string Offer(FieldWorkKind kind) => Text("Offer" + kind);
     public static string Status(in FieldWorkView view) => Text(view.Status.ToString(), (int)(view.Progress * 100));
+
+    public static string AirRange(float meters) => Text("AirRange", (int)meters);
+    public static string AirRangeBySight(float meters) => Text("AirRangeBySight", (int)meters);
+    public static string NoAirCover => Text("NoAirCover");
 
     private static string Text(string name, params object[] numbers) =>
         string.Format(CultureInfo.InvariantCulture, Resources.GetString(name, CultureInfo.CurrentUICulture) ?? name, numbers);

@@ -226,7 +226,7 @@ public sealed class SectorControlTracker
         {
             if (entities.GetComponent<ControllableEntity>(entity).Owner != extraction.Player ||
                 entities.TryGetComponent(entity, out HealthState health) && health.IsDepleted ||
-                entities.TryGetComponent(entity, out Fortification fortification) && fortification.Kind != FortificationKind.WeaponPosition) continue;
+                entities.TryGetComponent(entity, out Fortification fortification) && !Fortification.HasGun(fortification.Kind)) continue;
             Vector3 position = entities.GetComponent<WorldTransform>(entity).Position;
             var point = new Vector2(position.X, position.Z);
             int sector = _sectors.Find(point.X, point.Y);
@@ -428,7 +428,7 @@ public sealed class SectorControlTracker
             _enemy.Add(point);
             _enemySum[sector] += point;
             _enemyCount[sector]++;
-            if (!building || contact.IdentityKey == BattlefieldContactIdentity.WeaponPosition) troops[sector]++;
+            if (!building || BattlefieldContactIdentity.IsGunPosition(contact.IdentityKey)) troops[sector]++;
         }
 
         for (int i = 0; i < _states.Length; i++)

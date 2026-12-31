@@ -29,6 +29,7 @@
   - [Mortar Team](#mortar-team)
   - [Recon Team](#recon-team)
   - [Marksman Team](#marksman-team)
+  - [Air-Defence Team](#air-defence-team)
   - [Assault Squad](#assault-squad)
   - [Infantry Fighting Vehicle](#infantry-fighting-vehicle)
   - [Patrol Vehicle](#patrol-vehicle)
@@ -240,6 +241,8 @@ The Vehicle Factory builds the `Flak Tank` after Industrial Standardization. It 
 - As soon as something flies in range, the guns leave a target on the ground.
 - One flak tank stops six attack drones that come from one direction, but not twelve. The same number from two sides keeps the guns turning, so many more of them get through.
 - Against infantry and light vehicles the guns are useful. At equal cost battle tanks win clearly.
+- The [Air-Defence Team](#air-defence-team) reaches 100 m farther with few missiles.
+- The fixed [Air-Defence Position](BuildingPlacementAndConstruction.md#air-defence-position) protects what does not move.
 - The Sensors overlay shows [how far known air defence reaches](RTSInformationLayer.md): the own one in green and the enemy's in red.
 
 ![The Sensors overlay with a red circle around an enemy flak tank and green ones around two own](evidence/flak-tank/reach.jpg)
@@ -603,6 +606,30 @@ Two soldiers with 45 health stop weapon crews and slow down the soldiers that a 
 In 50 battles with fixed seeds, one team in cover stopped a machine gun team that came over 300 m of open ground, and lost against a rifle squad that began 80 m away. `MarksmanTeamTests` plays them.
 
 The order of the targets is data of the weapon (`WeaponDefinition.PreferredTargets`), and so is the distance at which a shot is heard (`HeardMeters`). Other units can use both. The computer opponents do not build the team yet.
+
+### Air-Defence Team
+
+Two soldiers with 50 health bring down what flies low. The Barracks train them after Field Engineering for 40 Steel, 24 Electronics, 5 Fuel and 40 Ammunition.
+
+![An air-defence team has fired a missile at a drone](evidence/air-defence-team/launch.jpg)
+
+| | Value |
+| --- | --- |
+| Weapon | Seeking missiles, 30 to 450 m, up to 160 m above the ground. 110 damage |
+| Locks on | 2 seconds before every missile |
+| Next missile | after 8 more seconds |
+| Ammunition | 4 missiles |
+| Sight | 200 m. Other units have to find what is farther away |
+
+- **It has to stand still** and see the target while it locks on. A circle around the target closes until the missile leaves, and selected teams show a broken line to it. The enemy does not see this.
+- **After the launch the missile finds its way by itself.** The team can leave at once. Hills and houses stop the missile, and so does a target that turns away sharply close by.
+- `HOLD FOR AIR` waits until the target is in the inner two thirds of the range.
+- It fires from trenches, from houses and out of open vehicles such as the Troop Truck, as long as these stand still.
+- **Weakness:** it has nothing against the ground. A single rifle squad ends it. Many drones at once are cheaper than its missiles, so leave these to the [Flak Tank](#flak-tank).
+
+![The circle closes around the drone while the team locks on](evidence/air-defence-team/locking.jpg)
+
+`AirDefenceTeamTests` checks these rules. The computer opponents do not build the team yet.
 
 ### Assault Squad
 
