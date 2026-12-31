@@ -17,7 +17,7 @@ internal sealed class SurfaceMarkRenderer : IDisposable
 {
     private const float SquareMeters = GroundMarkField.ChunkSizeMeters;
     /// <summary>From here on a texel of the ground covers less than so many pixels, which is sharp enough.</summary>
-    private const float PixelsPerTexel = 2.2f, SoilShare = .5f, SoilShareUnderSnow = .8f, WetMeters = 1.2f;
+    private const float PixelsPerTexel = 2.2f, SoilShare = .5f, SoilShareUnderSnow = .8f, TrackShareInSnow = .5f, WetMeters = 1.2f;
     // A place under fire changes all the time. Close to the camera the new marks are visible anyway.
     private const double SecondsBetweenPaintings = .5;
     private const int PaintersAtOnce = 2;
@@ -285,7 +285,8 @@ internal sealed class SurfaceMarkRenderer : IDisposable
         if (!_terrain.TrySampleHeight(place.X, place.Y, out float height) || _ground.IsWater(new(place.X, height, place.Y))) return 0;
         Span<float> weights = stackalloc float[TerrainPresentationProfile.MaterialSlotCount];
         _profile.CalculateMaterialWeights(new(place.X, height, place.Y), Vector3.UnitY, weights);
-        return Math.Clamp(.3f + .7f * (weights[(int)TerrainMaterialSlot.GrassGround] + weights[(int)TerrainMaterialSlot.Dirt] + weights[(int)TerrainMaterialSlot.Mud]), 0, 1);
+        // Snow has its own, deeper tracks. What stays when it has covered them is fainter.
+        return (_profile.Biome.Traces ? TrackShareInSnow : 1) * Math.Clamp(.3f + .7f * (weights[(int)TerrainMaterialSlot.GrassGround] + weights[(int)TerrainMaterialSlot.Dirt] + weights[(int)TerrainMaterialSlot.Mud]), 0, 1);
     }
 
     /// <summary>Hands the textures and the marks near the camera to the frame.</summary>

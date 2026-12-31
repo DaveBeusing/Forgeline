@@ -66,7 +66,7 @@ Settings retain particles.quality and FORGELINE_PARTICLE_QUALITY; profile change
 
 ## Lasting ground marks
 
-Craters, burnt ground and the things that lie around after a fight stay for the whole match. `BattleTraces` in the game remembers them for every side in a `GroundMarkField` with chunks of 256 m; vehicle tracks and hit marks on units stay in DecalPool.
+Craters, burnt ground and the things that lie around after a fight stay for the whole match. `BattleTraces` in the game remembers them for every side in a `GroundMarkField` with chunks of 256 m, and the way of vehicles in a `GroundTrackField`. DecalPool only keeps hit marks on units and the fresh tracks right behind a vehicle.
 
 | Event | Mark |
 | --- | --- |
@@ -81,11 +81,13 @@ Craters, burnt ground and the things that lie around after a fight stay for the 
 | Lost squad | helmets, a pack, a rifle and bandages |
 | 30 shots of soldiers in a square of 16 m | cartridge cases, or empty crates behind machine guns, missiles and mortars; at most three times per square |
 
-**Limits:** a chunk holds at most 64 marks, at most 12 of them things that lie around, and a match at most 1,024 chunks. A hit close to an existing mark of the same kind merges into it: the mark grows by 6%, up to 1.6 times the radius of the hit, and gets a little darker. Two craters of similar size that touch become one mark with two bowls. In a full chunk a new mark replaces the smallest and faintest one, and the oldest of equal ones. Snapshots share the immutable chunk arrays; only a changed chunk is copied.
+**Limits:** a chunk holds at most 256 marks, at most 12 of them things that lie around, and a match at most 1,024 chunks. A hit close to an existing mark of the same kind merges into it: the mark grows by 6%, up to 1.6 times the radius of the hit, and gets a little darker. Two craters of similar size that touch become one mark with two bowls. With more than 224 marks in a chunk every new one takes an eighth of the strength of the eight smallest and faintest ones, so a mark disappears in small steps and never at once. Snapshots share the immutable chunk arrays; only a changed chunk is copied.
 
-**What a side knows:** a side gets a mark when it sees the place at that moment. All others wait, at most 512 of them, until somebody looks there. Marks then stay visible after sight is lost.
+**Tracks:** a ground vehicle leaves a piece of track for every four meters that it drives on open ground. Soldiers, drones and aircraft leave none, and neither does a vehicle on a bridge. Driving along an existing piece wears it down further, so a road that a column uses all match long takes no more room than one vehicle needs. A chunk holds 512 pieces of 12 bytes. The oldest 128 fade when it is nearly full.
 
-**Saves:** the marks belong to the state of the match (`world.battle_traces.v1`), so a loaded match shows the same ground. They do not change terrain height, movement, cover or selection. The cover that a crater gives comes from [derived cover](CoverAndVisualOcclusion.md).
+**What a side knows:** a side gets a mark when it sees the place at that moment. All others wait, at most 512 of them, until somebody looks there. Marks then stay visible after sight is lost. A side knows the tracks of its own vehicles, and those of others where it saw them drive. It never learns afterwards where an unseen vehicle has been.
+
+**Saves:** marks and tracks belong to the state of the match (`world.battle_traces.v1`), so a loaded match shows the same ground. They do not change terrain height, movement, cover or selection. The cover that a crater gives comes from [derived cover](CoverAndVisualOcclusion.md).
 
 **Shapes of craters:** there are eight, turned by their place. They differ in the height of the wall, the depth, the outline and the rays of thrown earth, which reach 1.5 times as far as the crater. A new crater takes a shape that no crater within 24 m has. The middle is burnt dark. Where the ground lies less than 1.2 m above the next water, water stands in the bowl. Grass is gone in the inner 60% of a crater and in the inner 85% of burnt ground.
 
@@ -109,14 +111,20 @@ Vehicles with a turret have several wrecks: a burnt-out shell, one with open hat
 
 ## Drawing marks
 
-The renderer draws marks in the existing particle draw, before all clouds. The pixel shader projects each mark onto the opaque depth, so it follows uneven ground and leaves units standing in a crater clean. Craters get a bowl, a wall and thrown earth, shaded by the scene light. Soil color comes from the terrain material below. The mark blends over the lit ground, so shadows that fall into it stay visible but lose some strength.
+Terrain, roads, buildings and light clusters draw the marks as part of their own surface, before the light falls on it. A mark changes color, relief, roughness and shading, so shadows and lamps lie on it as on everything else. [Lasting battle marks](adr/LastingBattleMarks.md) explains the choice.
 
-| | Low | Medium | High |
+| | Low | Medium | High and Ultra |
 | --- | ---: | ---: | ---: |
-| Marks drawn at once | 512 | 2,048 | 4,096 |
-| Summed quad area | 0.5 frames | 1 frame | 2 frames |
+| Sharp marks at once | 256 | 1,024 | 1,024 |
+| Ground textures (0.35 MB each) | 24 | 64 | 128 |
 
-With particles disabled there are no lasting marks. `EffectsBarrage` contains the impacts of a synthetic 45-minute battle around one place: [at 420 m](evidence/lasting-marks/battlefield-420m.jpg), [at 120 m](evidence/lasting-marks/battlefield-120m.jpg). Pass time on the reference machine has not been measured.
+- **Ground textures:** each chunk with marks or tracks in view gets one texture of 512 by 512 points. It holds everything that lies in the chunk, so the time for a picture does not depend on the number of marks. Up to two are painted beside the frame at once, and a frame takes over at most one. A place under fire gets a new texture twice a second at most.
+- **Sharp marks:** near the camera, craters and burnt ground are drawn one by one with their full shape. They stand in the same clusters as the [local lights](adr/ClusteredLocalLights.md). The border lies where a point of the texture covers 2.2 pixels, about 240 m away at 1080p with the usual camera. When more marks are in view than the limit allows, the border comes closer.
+- **Walls:** a mark is never drawn out over a steep surface. Walls near an impact get soot and earth that thin out with the distance.
+- **Units stay clean:** vehicles, soldiers, plants and effects ignore the marks.
+- **Soil:** gravel, rock and pavement show tracks at less than a third of the strength that grass and earth do. In snow the lasting tracks are half as strong, because [snow has its own tracks](MapClimates.md#winter).
+
+Without directional shadows the materials have no lists to read. Then the particle draw shows craters and burnt ground as before, without tracks. `EffectsBarrage` contains the impacts of a synthetic 45-minute battle around one place and the tracks of the vehicles that fought there. Pass time on the reference machine has not been measured.
 
 ## Verification and evidence
 
