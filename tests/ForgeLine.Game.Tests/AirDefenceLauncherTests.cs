@@ -51,6 +51,17 @@ public sealed class AirDefenceLauncherTests
     }
 
     [Fact]
+    public void ItTurnsItsTubesTowardTheTargetFirst()
+    {
+        using var field = new FortificationTests.Field();
+        EntityId launcher = Create(field, 0);
+        Plane(field, new(300, 80, 0), 10_000);
+        while (Ammunition(field, launcher) == 120) field.Run(1);
+        Vector3 aim = Vector3.Normalize(new Vector3(300, 0, 0));
+        Assert.InRange(MathF.Abs(MathF.IEEERemainder(field.Entities.GetComponent<GunMount>(launcher).HeadingRadians - MathF.Atan2(aim.X, aim.Z), MathF.Tau)), 0, .1f);
+    }
+
+    [Fact]
     public void FourLaunchersTakeFourAircraftWithOneMissileEach()
     {
         using var field = new FortificationTests.Field();

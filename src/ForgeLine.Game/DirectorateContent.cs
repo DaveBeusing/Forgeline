@@ -585,6 +585,7 @@ public static class DirectorateContent
             {
                 Seeker = new MissileSeeker(LockTicks: 20, TurnRadiansPerSecond: 1.2f, CeilingMeters: 2_000.0f),
                 SharesTargets = true,
+                TraverseRadiansPerSecond = 0.9f,
                 HeardMeters = 700.0f
             });
 

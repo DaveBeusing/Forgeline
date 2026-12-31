@@ -259,7 +259,8 @@ A long truck with six large missiles for the air. It protects a wide area from w
 | --- | --- |
 | Weapon | Seeking missiles, 100 to 900 m, up to 2000 m above the ground. 240 damage |
 | Sets up | 5 seconds after every halt |
-| Locks on | 1 second before every missile |
+| Launcher turns | 52° per second |
+| Locks on | 1 second before every missile, after it has turned |
 | Next missile | after 2 more seconds |
 | Ammunition | 6 missiles, then 10 seconds to load. A supply truck has to bring new ones |
 | Radar | finds what flies within 1000 m and identifies it within 900 m, sees nothing on the ground |
