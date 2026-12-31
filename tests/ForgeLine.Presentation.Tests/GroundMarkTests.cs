@@ -160,6 +160,19 @@ public sealed class GroundMarkTests
     }
 
     [Fact]
+    public void TheFirstShellsOfALongMatchAreStillVisibleAtItsEnd()
+    {
+        var field = new GroundMarkField();
+        for (int i = 0; i < 12; i++) field.Add(Crater(20 + i * 20, 60, strength: .95f));
+        // Half an hour with a hit of a tank gun every second, all over the same chunk.
+        var random = new Random(7);
+        for (int second = 0; second < 1_800; second++)
+            field.Add(new(GroundMarkKind.Scorch, new(random.NextSingle() * 255, 0, random.NextSingle() * 255), Vector3.UnitY, 2.2f, .7f));
+        Assert.Equal(12, field.Capture().Chunks[0].Marks.ToArray().Count(static mark => mark.Kind == GroundMarkKind.Crater && mark.Strength >= .95f));
+        Assert.InRange(field.Capture().Count, 200, GroundMarkField.MaximumMarksPerChunk);
+    }
+
+    [Fact]
     public void SnapshotsShareUnchangedChunksAndStayImmutable()
     {
         var field = new GroundMarkField();
