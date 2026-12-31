@@ -108,7 +108,7 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
 
     /// <summary>
     /// Sum of the squared sizes of the particles from first to end, against a particle of the initial size. Their ages lie
-    /// at equal distances, so the sum needs no loop.
+    /// at equal distances, so the sum needs no loop, except for staggered trails.
     /// </summary>
     internal float CoveredArea(int first, int end, int count, float elapsed, bool continuous)
     {
@@ -123,6 +123,13 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
         float age = elapsed - DelaySeconds;
         if (Trail == 0) return Sum(active, (age - first * StaggerSeconds) / life, -StaggerSeconds / life);
         float area = 0;
+        if (StaggerSeconds > 0)
+        {
+            // Every particle of a staggered trail has an age of its own. Such layers have few particles.
+            for (int i = first; i < end; i++)
+                area += Sum(1, Math.Clamp((age - i * StaggerSeconds - i % Trail * TrailSeconds) / life, 0, 1), 0);
+            return area;
+        }
         for (int i = 0; i < Trail; i++) area += Sum(1, Math.Clamp((age - i * TrailSeconds) / life, 0, 1), 0);
         return area * active / Trail;
 
