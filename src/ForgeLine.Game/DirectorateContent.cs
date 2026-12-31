@@ -1769,7 +1769,6 @@ public static class DirectorateContent
             WeaponId = WeaponIds.AircraftCannon,
             Loads = new AircraftLoads(WeaponIds.Bomb, WeaponIds.SmallBomb, WeaponIds.AircraftRocket),
             ServiceSeconds = 70.0,
-            Flares = 6,
             VisualSensorRangeMeters = 300.0f,
             FuelCapacity = 260.0,
             // One load below the wings and 300 rounds.
