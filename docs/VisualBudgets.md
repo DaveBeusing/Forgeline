@@ -66,7 +66,7 @@ A match of full length is measured on its own:
 pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -Theatre -LongMatch -Profiles Low,Medium,High -OutputRoot artifacts/long-match
 ```
 
-Two armies of 200 units each fight for 30 minutes of match time, on the same map and with the same industry. Every 20 seconds a new unit replaces each fallen one, so the load stays until the end. Ticks and pictures run side by side as in a match. The report for each quality, such as `match-Medium.json`, also names the ten slowest pictures and ticks with their time.
+Two armies of 200 units each fight for 30 minutes of match time, on the same map and with the same industry. The five fronts fight in turns of one minute, and after each turn a new unit replaces each fallen one, so the load stays until the end. Ticks and pictures run side by side as in a match. The report for each quality, such as `match-Medium.json`, also names the ten slowest pictures and ticks with their time.
 
 The live run computes one tick and then three frames on the same thread. It shows what each part costs, not how smooth the picture is in a match, where the simulation has its own thread.
 

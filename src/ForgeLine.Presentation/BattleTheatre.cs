@@ -130,21 +130,26 @@ public sealed class BattleTheatre : IDisposable
                 Attack(front, own, [.. front.Units.Where(unit => unit.Own == own && entities.IsAlive(unit.Entity)).Select(unit => unit.Entity)]);
     }
 
-    /// <summary>A new unit of the same kind attacks for each one that has fallen, from the place where that one started.</summary>
+    /// <summary>
+    /// Only one front fights, as in a long match, where the armies meet now here and now there. All others hold their fire,
+    /// and a new unit replaces each one that has fallen there, at the place where that one started.
+    /// </summary>
     /// <returns>The number of new units.</returns>
-    public int Reinforce()
+    public int FightOnly(int index)
     {
         EntityRegistry entities = Match.Simulation.Entities;
         int sent = 0;
         foreach (Front front in _fronts)
-            foreach (bool own in new[] { true, false })
-            {
-                Deployed[] fallen = [.. front.Units.Where(unit => unit.Own == own && !entities.IsAlive(unit.Entity))];
-                if (fallen.Length == 0) continue;
-                front.Units.RemoveAll(fallen.Contains);
-                Attack(front, own, [.. fallen.Select(unit => Deploy(front, unit.Id, own, unit.Position))]);
-                sent += fallen.Length;
-            }
+        {
+            Deployed[] fallen = [.. front.Units.Where(unit => !entities.IsAlive(unit.Entity))];
+            front.Units.RemoveAll(fallen.Contains);
+            foreach (Deployed unit in front.Units) entities.SetComponent(unit.Entity, new FirePolicyState(FirePolicy.HoldFire));
+            foreach (Deployed unit in fallen) Deploy(front, unit.Id, unit.Own, unit.Position);
+            sent += fallen.Length;
+        }
+        Front active = _fronts[index % _fronts.Length];
+        foreach (bool own in new[] { true, false })
+            Attack(active, own, [.. active.Units.Where(unit => unit.Own == own).Select(unit => unit.Entity)]);
         return sent;
     }
 

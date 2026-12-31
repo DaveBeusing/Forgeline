@@ -24,8 +24,8 @@ internal sealed record BattleTheatreLiveRequest
     /// <summary>Size of each army, or null for the full strength of the large battle.</summary>
     public int? UnitsPerSide { get; init; }
 
-    /// <summary>Replaces the fallen every 20 seconds, so a long battle keeps its strength to the end.</summary>
-    public bool KeepsStrength { get; init; }
+    /// <summary>The fronts fight in turns and the fallen are replaced after each turn, so a long battle keeps its strength to the end.</summary>
+    public bool FrontsInTurns { get; init; }
 
     /// <summary>Threads that help the render thread, or null for the number that a match uses.</summary>
     public int? FrameHelpers { get; init; }
@@ -60,7 +60,7 @@ internal sealed record BattleTheatreLiveRequest
 /// </summary>
 internal static class BattleTheatreLiveRun
 {
-    private const int FramesPerTick = 3, WarmupFrames = 32, ReinforcementSeconds = 20;
+    private const int FramesPerTick = 3, WarmupFrames = 32, TurnSeconds = 60;
 
     internal static int Run(string requestPath)
     {
@@ -154,14 +154,14 @@ internal static class BattleTheatreLiveRun
         ulong lastFence = graphics.Diagnostics.Frame?.GpuSubmissionFence ?? 0;
         int[] collections = [GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2)];
         double delta = 1.0 / (theatre.TicksPerSecond * FramesPerTick);
-        int reinforcements = 0, reinforcementTicks = (int)(ReinforcementSeconds * theatre.TicksPerSecond), fewestUnits = unitsAtStart;
-        theatre.StartFighting();
+        int reinforcements = 0, turnTicks = (int)(TurnSeconds * theatre.TicksPerSecond), fewestUnits = unitsAtStart;
+        if (!request.FrontsInTurns) theatre.StartFighting();
         for (int i = 0; i < ticks; i++)
         {
-            if (request.KeepsStrength && i > 0 && i % reinforcementTicks == 0)
+            if (request.FrontsInTurns && i % turnTicks == 0)
             {
                 fewestUnits = Math.Min(fewestUnits, theatre.CountUnits());
-                reinforcements += theatre.Reinforce();
+                reinforcements += theatre.FightOnly(i / turnTicks);
             }
             shownTick = theatre.CurrentTick;
             Task? beside = request.TicksBesidePictures ? Task.Run(Advance) : null;
@@ -194,7 +194,7 @@ internal static class BattleTheatreLiveRun
         {
             schemaVersion = 1, commit = request.Commit, adapter = diagnostics.Device, request.Software, request.Width, request.Height, request.Quality, shadows = profile.Shadows.Quality,
             matchSeconds = request.Seconds, ticks, framesPerTick = FramesPerTick, ticksBesidePictures = request.TicksBesidePictures, frameThreads = workers.Size,
-            processors = Environment.ProcessorCount, units = new { start = unitsAtStart, end = theatre.CountUnits(), fewestBeforeReinforcement = request.KeepsStrength ? fewestUnits : (int?)null, reinforcements },
+            processors = Environment.ProcessorCount, units = new { start = unitsAtStart, end = theatre.CountUnits(), fewestBeforeReinforcement = request.FrontsInTurns ? fewestUnits : (int?)null, reinforcements },
             tickMilliseconds = Distribution(tick), extractionMilliseconds = Distribution(extraction), preparationMilliseconds = Distribution(preparation),
             pictureAgeTicks = Distribution(pictureAge), skippedTicks = theatre.Snapshots.SkippedTicks,
             frameMilliseconds = Distribution(frame), longestFrames = Longest(frame, delta), longestTicks = Longest(tick, 1 / theatre.TicksPerSecond), gpuMilliseconds = Distribution(gpu), shadowGpuMilliseconds = Distribution(shadowGpu),

@@ -127,7 +127,7 @@ if ($Battle) {
                 software = [bool]$Software; width = [int]$size[0]; height = [int]$size[1]
                 quality = $(if ($LongMatch) { $live.Quality } else { @($battleRun.Profiles)[0] })
                 seconds = $(if ($LongMatch) { $live.Seconds } else { $LiveSeconds })
-                unitsPerSide = $(if ($LongMatch) { $live.Units } else { $null }); keepsStrength = [bool]$LongMatch }
+                unitsPerSide = $(if ($LongMatch) { $live.Units } else { $null }); frontsInTurns = [bool]$LongMatch }
             if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $livePath)) { throw 'The live battle failed; inspect the client output.' }
             Write-Output "Live battle: $livePath"
         }
