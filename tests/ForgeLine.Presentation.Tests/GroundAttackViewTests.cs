@@ -129,7 +129,7 @@ public sealed class GroundAttackViewTests
             {
                 System.Globalization.CultureInfo.CurrentUICulture = new(culture);
                 string[] items = ["LOAD BOMBS", "LOAD SMALL BOMBS", "LOAD ROCKETS"];
-                foreach (string label in items.Concat(items.Select(static item => "Ring." + item)).Concat(["BOMBS", "SMALL BOMBS", "BOMBS NEXT", "SMALL BOMBS NEXT", "ROCKETS NEXT", "STRKFTR"]))
+                foreach (string label in items.Concat(items.Select(static item => "Ring." + item)).Concat(["BOMBS", "SMALL BOMBS", "BOMBS NEXT", "SMALL BOMBS NEXT", "ROCKETS NEXT", "ATKJET"]))
                     Assert.NotEqual(label, HudText.Get(label));
             }
         }

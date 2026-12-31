@@ -2469,5 +2469,5 @@
   <data name="EVADES A MISSILE" xml:space="preserve"><value>evades a missile</value></data>
   <data name="Ground-Attack Aircraft" xml:space="preserve"><value>Ground-Attack Aircraft</value></data>
   <data name="FIGHTR" xml:space="preserve"><value>Fighters</value></data>
-  <data name="STRKFTR" xml:space="preserve"><value>Ground-attack aircraft</value></data>
+  <data name="ATKJET" xml:space="preserve"><value>Ground-attack aircraft</value></data>
 </root>
