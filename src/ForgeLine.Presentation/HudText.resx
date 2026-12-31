@@ -2375,6 +2375,7 @@
   <data name="Air Assault" xml:space="preserve"><value>Air Assault</value></data>
   <data name="Airfield" xml:space="preserve"><value>Airfield</value></data>
   <data name="Jet Power" xml:space="preserve"><value>Jet Power</value></data>
+  <data name="Ring.Jet Power" xml:space="preserve"><value>Jet power</value></data>
   <data name="AIR BASE" xml:space="preserve"><value>Air base</value></data>
   <data name="JET" xml:space="preserve"><value>Jets</value></data>
   <data name="RUNWAY FREE" xml:space="preserve"><value>Runway free</value></data>
