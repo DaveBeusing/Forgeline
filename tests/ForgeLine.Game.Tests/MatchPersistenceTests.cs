@@ -230,8 +230,10 @@ public sealed class MatchPersistenceTests
         Assert.Equal(0, original.Inventories.GetReservedQuantity(source, ResourceIds.Ammunition));
         Assert.All(trucks, truck => Assert.False(original.Simulation.Entities.HasComponent<CargoConvoyMember>(truck)));
         VerifyCheckpoint(continueTicks: true);
+        Assert.True(Tracks(original).Length > 10);
 
-
+        static GroundTrack[] Tracks(MatchRuntime match) =>
+            [.. match.Services.BattleTraces.TracksOf(new(1)).Capture().SelectMany(static chunk => chunk.Tracks.ToArray())];
         void VerifyCheckpoint(bool continueTicks)
         {
             var save = MatchPersistenceService.CaptureSave(original);
@@ -243,6 +245,10 @@ public sealed class MatchPersistenceTests
                 MatchPersistenceSerializer.SerializeReplay(replay)), Resolve);
             Assert.Equal(save.StateSha256, MatchAuthoritativeSnapshot.Capture(restored).ComputeSha256());
             Assert.Equal(save.StateSha256, MatchAuthoritativeSnapshot.Capture(playback).ComputeSha256());
+            // The way that the trucks drove is still on the ground after loading.
+            GroundTrack[] tracks = Tracks(original);
+            Assert.Equal(tracks, Tracks(restored));
+            Assert.Equal(tracks, Tracks(playback));
             if (!continueTicks) return;
             foreach (ulong ticks in new ulong[] { 1, 7, 12 })
             {

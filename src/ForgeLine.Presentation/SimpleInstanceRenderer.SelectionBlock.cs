@@ -378,8 +378,9 @@ public sealed partial class SimpleInstanceRenderer
                 Decal = textured && (decal || instance.WorldFeature.Kind == WorldPresentationKind.Decal),
                 Material = textured ? look.Material : -1, Color = color, Motion = motion, Diameter = diameter,
                 Team = owner._highlights.TeamOf(instance) + TeamSteps * MathF.Round(WearOf(instance) * WearSteps), Height = HeightOf(instance),
-                // On snow the shader has to know the units, even without a light for them.
-                Light = unit && instance.UnitFeature.Look != UnitPresentationDamageState.Wreck ? MathF.Max(owner._lighting.UnitLight, owner._lighting.Snow > 0 ? .001f : 0) :
+                // The shader has to know the units, even without a light for them: snow slides off, and no mark of the ground lies on them.
+                Light = unit && instance.UnitFeature.Look != UnitPresentationDamageState.Wreck ? MathF.Max(owner._lighting.UnitLight, owner._lighting.Snow > 0 || owner._marks ? .001f : 0) :
+                    effect && owner._marks ? .001f :
                     infrastructure && !instance.InfrastructureFeature.CastsShadow ? GroundLit : instance.Decoration.StableId != 0 ? OldThing : 0,
                 SkinDetail = skinDetail
             };

@@ -112,7 +112,7 @@ public sealed class AirfieldDisplayTests
     {
         var entities = new EntityRegistry();
         var marks = new RunwayCraterMarks();
-        GroundMarkSnapshot ground = new([new(0, 0, [new(GroundMarkKind.Scorch, Vector3.Zero, Vector3.UnitY, 2, .5f)])], 1);
+        GroundMarkSnapshot ground = new([new(0, 0, [new(GroundMarkKind.Scorch, Vector3.Zero, Vector3.UnitY, 2, .5f)])], 1) { Tracks = [new(0, 0, [])] };
         Assert.Same(ground, marks.With(ground, entities, static _ => true));
 
         EntityId field = entities.CreateEntity(), hole = entities.CreateEntity();
@@ -123,6 +123,8 @@ public sealed class AirfieldDisplayTests
         GroundMarkSnapshot first = marks.With(ground, entities, static _ => true);
         Assert.Equal(2, first.Count);
         Assert.Same(ground.Chunks[0], first.Chunks[0]);
+        Assert.Same(ground.Tracks, first.Tracks);
+        Assert.Equal(GroundMarkChunk.OnBuildings, first.Chunks[1].X);
         Assert.Same(first, marks.With(ground, entities, static _ => true));
         entities.SetComponent(hole, entities.GetComponent<RunwayCrater>(hole) with { Filled = .01 });
         Assert.Same(first, marks.With(ground, entities, static _ => true));

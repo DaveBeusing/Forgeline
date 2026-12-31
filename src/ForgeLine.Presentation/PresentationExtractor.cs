@@ -55,6 +55,20 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly DecalPool _decals = new();
     // A match remembers its own traces. These here belong to pictures without one.
     private readonly GroundMarkField _groundMarks = new();
+    private GroundMarkSnapshot? _marksWithTracks;
+    private (GroundMarkSnapshot Marks, IReadOnlyList<GroundTrackChunk> Tracks) _marksAndTracks;
+
+    // The same object as long as nothing has changed, because the renderers compare it.
+    private GroundMarkSnapshot CaptureGroundMarks()
+    {
+        GroundMarkSnapshot marks = GroundMarks.Capture();
+        if (!_viewingFaction.IsSpecified || _extraction?.Scenario.Services.BattleTraces is not { } traces) return marks;
+        IReadOnlyList<GroundTrackChunk> tracks = traces.TracksOf(_viewingFaction).Capture();
+        if (_marksWithTracks is null || !ReferenceEquals(_marksAndTracks.Marks, marks) || !ReferenceEquals(_marksAndTracks.Tracks, tracks))
+            (_marksWithTracks, _marksAndTracks) = (marks with { Tracks = tracks }, (marks, tracks));
+        return _marksWithTracks;
+    }
+
     private readonly RunwayCraterMarks _runwayMarks = new();
     private GroundMarkField GroundMarks => _viewingFaction.IsSpecified && _extraction?.Scenario.Services.BattleTraces is { } traces ? traces.Of(_viewingFaction) : _groundMarks;
     private readonly RenderInstance[] _decalScratch = new RenderInstance[128];
@@ -426,7 +440,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             ConstructionTemplate = frame.ConstructionTemplate,
             Conveyors = CaptureConveyors(frame, playerExperience?.Selection),
             DecalMetrics = _decals.Metrics,
-            GroundMarks = _runwayMarks.With(GroundMarks.Capture(), context.Entities, entity => _extraction is null || IsVisibleToViewer(context.Entities, entity)),
+            GroundMarks = _runwayMarks.With(CaptureGroundMarks(), context.Entities, entity => _extraction is null || IsVisibleToViewer(context.Entities, entity)),
             WorldAudio = _worldAudio?.Complete(playerExperience, this),
             SelectedOrders = frame.SelectedOrders,
             FireStatus = frame.FireStatus,

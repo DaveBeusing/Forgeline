@@ -21,7 +21,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Navigation design and diagnostics](#navigation-design-and-diagnostics) | 13 |
 | [Rendering lanes and source-bound records](#rendering-lanes-and-source-bound-records) | 53 |
 | [Qualification archives and integration records](#qualification-archives-and-integration-records) | 23 |
-| [Architecture decisions](#architecture-decisions) | 78 |
+| [Architecture decisions](#architecture-decisions) | 94 |
 | [Implementation plans](#implementation-plans) | 9 |
 | [Asset-source instructions](#asset-source-instructions) | 14 |
 | [Tooling and build documentation](#tooling-and-build-documentation) | 6 |
@@ -486,7 +486,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 ## Architecture decisions
 
 <details>
-<summary>Browse 76 documents</summary>
+<summary>Browse 94 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -523,6 +523,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Conservative snapshot culling and spatial reconstruction](adr/ConservativeSnapshotCullingAndSpatialReconstruction.md) | Decision | `docs/adr/ConservativeSnapshotCullingAndSpatialReconstruction.md` |
 | [Copied contextual information and local tooltip preferences](adr/CopiedContextualInformation.md) | Decision | `docs/adr/CopiedContextualInformation.md` |
 | [Dense smoke](adr/DenseSmoke.md) | Decision | `docs/adr/DenseSmoke.md` |
+| [Lasting battle marks](adr/LastingBattleMarks.md) | Decision | `docs/adr/LastingBattleMarks.md` |
 | [Quality levels, relief and recommended settings](adr/QualityLevels.md) | Decision | `docs/adr/QualityLevels.md` |
 | [Fine surfaces, contact shadows and calm highlights](adr/FineSurfaces.md) | Decision | `docs/adr/FineSurfaces.md` |
 | [Finish of the picture](adr/FinishOfThePicture.md) | Decision | `docs/adr/FinishOfThePicture.md` |

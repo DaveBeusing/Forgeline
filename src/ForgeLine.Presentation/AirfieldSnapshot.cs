@@ -136,9 +136,9 @@ internal sealed class RunwayCraterMarks
         if (_found.Count == 0) { (_chunks, _ground, _together) = ([], null, null); return ground; }
         bool same = _chunks.Length == 1 && _chunks[0].Marks.SequenceEqual(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_found));
         if (same && ReferenceEquals(ground, _ground)) return _together!;
-        if (!same) _chunks = [new(int.MinValue, int.MinValue, [.. _found])];
+        if (!same) _chunks = [new(GroundMarkChunk.OnBuildings, GroundMarkChunk.OnBuildings, [.. _found])];
         _ground = ground;
-        return _together = new([.. ground.Chunks, .. _chunks], ground.Count + _found.Count);
+        return _together = ground with { Chunks = [.. ground.Chunks, .. _chunks], Count = ground.Count + _found.Count };
     }
 }
 

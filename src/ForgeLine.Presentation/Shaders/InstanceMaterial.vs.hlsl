@@ -125,7 +125,7 @@ VertexOutput VSMain(VertexInput input)
     output.Material =
         input.Material.x;
     output.UnitLight =
-        max(input.Light.w, 0);
+        input.Light.w;
     output.SceneLight =
         SceneLightDirectionIntensity;
     output.SceneDirectionalAmbient =

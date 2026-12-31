@@ -1,6 +1,6 @@
 #include "ShadowReceiver.hlsli"
 #include "Clouds.hlsli"
-#if LOCAL_LIGHTS
+#if LOCAL_LIGHTS || SURFACE_MARKS
 #include "LocalLightFrame.hlsli"
 #endif
 Texture2D<float> DirectionalDepth : register(t15);
@@ -10,14 +10,14 @@ cbuffer ShadowFrame : register(b1) {
     float4 ShadowViews[4];     // offset x, offset y, scale, texel size in meters
     float4 ShadowParameters;   // texels per view, depth range in meters, contact strength, strength
     float4 ShadowLayout;       // number of views, filter radius in texels, start and end of the blend
-#if LOCAL_LIGHTS
+#if LOCAL_LIGHTS || SURFACE_MARKS
     LOCAL_LIGHT_FRAME
 #else
     float4 LocalLightRoom[5];
 #endif
     float4 CloudFrame;         // see Clouds.hlsli
 };
-#if LOCAL_LIGHTS
+#if LOCAL_LIGHTS || SURFACE_MARKS
 #include "LocalLightLists.hlsli"
 #endif
 struct ShadowPoint {

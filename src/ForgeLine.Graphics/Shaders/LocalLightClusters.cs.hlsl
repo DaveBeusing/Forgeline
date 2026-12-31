@@ -1,13 +1,16 @@
 #include "LocalLightFrame.hlsli"
-cbuffer Frame : register(b0) { LOCAL_LIGHT_FRAME };
+cbuffer Frame : register(b0) {
+    LOCAL_LIGHT_FRAME
+    uint4 List;   // address of the first light or mark, bytes from one to the next, address of the clusters, how many there are
+};
 RWByteAddressBuffer LocalLightBuffer : register(u0);
 
-// One thread per light enters it into every cluster it can reach. GraphicsLocalLightFrame.WriteClusters does the same.
+// One thread per light or mark enters it into every cluster it can reach. PictureClusters.Write does the same.
 [numthreads(32, 1, 1)]
 void CSMain(uint3 id : SV_DispatchThreadID) {
     uint number = id.x;
-    if (number >= (uint)LocalLightSlices.z) return;
-    float4 light = asfloat(LocalLightBuffer.Load4(number * 32));
+    if (number >= List.w) return;
+    float4 light = asfloat(LocalLightBuffer.Load4(List.x + number * List.y));
     float3 center = float3(
         dot(float4(light.xyz, 1), float4(LocalLightView[0].x, LocalLightView[1].x, LocalLightView[2].x, LocalLightView[3].x)),
         dot(float4(light.xyz, 1), float4(LocalLightView[0].y, LocalLightView[1].y, LocalLightView[2].y, LocalLightView[3].y)),
@@ -32,7 +35,7 @@ void CSMain(uint3 id : SV_DispatchThreadID) {
         int2 high2 = (int2)clamp(floor(float2(right.x * scale.x + 0.5, 0.5 - left.y * scale.y) * size), 0, size - 1);
         [loop] for (int y = low2.y; y <= high2.y; y++)
         [loop] for (int x = low2.x; x <= high2.x; x++) {
-            uint address = LocalLightLists + ((slice * LocalLightClusters.y + y) * LocalLightClusters.x + x) * (LocalLightWords + 1) * 4;
+            uint address = List.z + ((slice * LocalLightClusters.y + y) * LocalLightClusters.x + x) * (LocalLightWords + 1) * 4;
             LocalLightBuffer.InterlockedOr(address, 1u << (number / 32));
             LocalLightBuffer.InterlockedOr(address + 4 + number / 32 * 4, 1u << (number % 32));
         }

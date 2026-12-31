@@ -26,7 +26,7 @@ internal static class TerrainMaterialPipeline
             {
                 VertexConstantsInBuffer = graphics.DirectionalShadows.Enabled,
                 DirectionalShadowReceiver = graphics.DirectionalShadows.Enabled,
-                LocalLightReceiver = environment.ReceivesLocalLights,
+                LocalLightReceiver = environment.ReadsFrameLists,
                 TargetFormat = PresentationShaders.SceneFormat(graphics),
                 VertexElements = Patch(materials: true),
                 VertexRootConstantCount =
