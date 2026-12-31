@@ -188,6 +188,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
                 continue;
             }
             HelicopterRules.Interrupt(context, entity);
+            AirfieldRules.Interrupt(context, entity);
 
             if (company is not null)
             {
@@ -547,6 +548,7 @@ public sealed class StopMovementCommand : ISimulationCommand
             TacticalCommandUtilities.RemoveIfPresent<WithdrawOrder>(context, entity);
             DroneRules.Interrupt(context, entity);
             HelicopterRules.Interrupt(context, entity);
+            AirfieldRules.Interrupt(context, entity);
             TacticalCommandUtilities.ClearMovementIntent(
                 context,
                 entity);

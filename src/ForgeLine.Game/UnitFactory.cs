@@ -126,6 +126,7 @@ public sealed class UnitFactory
             _entities.AddComponent(entity, AirMovementState.At(position));
             if (definition.Link is null) _entities.AddComponent(entity, new AirHome(position));
             if (definition.IsHelicopter) _entities.AddComponent(entity, default(Helicopter));
+            if (definition.IsAircraft) _entities.AddComponent(entity, default(Aircraft));
         }
         else
         {
@@ -244,6 +245,13 @@ public sealed class UnitFactory
     {
         entities.AddComponent(entity, definition.Movement);
         entities.AddComponent(entity, new NavigationAgent(definition.MovementClass));
+        entities.AddComponent(entity, PresenceOf(definition, owner));
+        AttachCombatPresence(entities, entity, definition, ToFactionId(owner));
+    }
+
+    /// <summary>Puts an aircraft back into the world after it was outside the map.</summary>
+    internal static void AttachAirPresence(EntityRegistry entities, EntityId entity, UnitDefinition definition, PlayerId owner)
+    {
         entities.AddComponent(entity, PresenceOf(definition, owner));
         AttachCombatPresence(entities, entity, definition, ToFactionId(owner));
     }

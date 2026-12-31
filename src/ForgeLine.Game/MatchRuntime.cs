@@ -325,7 +325,7 @@ public sealed class MatchRuntime : IDisposable
             new BuildingConstructionSystem(
                 buildingDefinitions,
                 inventories,
-                spatialIndex) { CostPolicy = costPolicy };
+                spatialIndex) { CostPolicy = costPolicy, MapBounds = terrain.WorldBounds };
         var power =
             new PowerNetworkSystem();
         var production =
@@ -756,6 +756,7 @@ public sealed class MatchRuntime : IDisposable
             new ProtectSystem(),
             new JammingSystem(inventories),
             new HelipadSystem(inventories, combatRuntime, landingGround) { CostPolicy = costPolicy },
+            new AirfieldSystem(inventories, combatRuntime, terrain, unitDefinitions) { CostPolicy = costPolicy, HeadquartersOf = player => initialization.GetBase(player).CommandCore },
             new DroneSystem(unitFactory, unitDefinitions, intelligence, inventories, combatRuntime) { CostPolicy = costPolicy },
             tacticalPreparation,
             suppression,
@@ -801,6 +802,7 @@ public sealed class MatchRuntime : IDisposable
             damage,
             new SettlementBuildingDamageSystem(settlementBuildings, combatRuntime, weapons, artilleryWeapons),
             new SceneryDamageSystem(sceneryDamage, combatRuntime, weapons, artilleryWeapons, terrain),
+            new RunwayDamageSystem(inventories, combatRuntime, artilleryWeapons) { CostPolicy = costPolicy },
             battlefieldSupply,
             new SupplyCrateSystem(inventories, combatRuntime),
             repairRecovery,

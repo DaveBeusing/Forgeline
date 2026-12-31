@@ -7066,6 +7066,116 @@
       "sha256": "f8a2281ff3e6afb77de3eade6acb308fd0243820203fd58a834497e3fa0806fa"
     },
     {
+      "id": "ui.symbol.directorate.sign_airfield.p16",
+      "logicalRole": "symbol.sign_airfield",
+      "file": "sign_airfield_16.png",
+      "editableSource": "sign_airfield.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1c8a2042b2002cfb01bbfa27186ac05f5a9648d1741424330c6a8edc4cff1a5f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_airfield.p24",
+      "logicalRole": "symbol.sign_airfield",
+      "file": "sign_airfield_24.png",
+      "editableSource": "sign_airfield.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "04e0264a4dabed02f30034ce770b02e5827fadf8d8ef0a41f3fbcfbe259f8973"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_airfield.p32",
+      "logicalRole": "symbol.sign_airfield",
+      "file": "sign_airfield_32.png",
+      "editableSource": "sign_airfield.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "87bc53a7a78c4b1a36d8045292ee08cf1169d3121401fbb0063e545409ac2b62"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_airfield.p48",
+      "logicalRole": "symbol.sign_airfield",
+      "file": "sign_airfield_48.png",
+      "editableSource": "sign_airfield.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b6d4ff03ca4f5b34bb8e9d975e323e20def2150529c0810512b8f4ac332b2a1d"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_airfield.p64",
+      "logicalRole": "symbol.sign_airfield",
+      "file": "sign_airfield_64.png",
+      "editableSource": "sign_airfield.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a0c4a2e58f53cd3557c5db3030cbef5027422452866c87bef2a5015cbc4595f8"
+    },
+    {
       "id": "ui.symbol.directorate.order_attack.p24",
       "logicalRole": "symbol.order_attack",
       "file": "order_attack_24.png",

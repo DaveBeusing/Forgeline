@@ -193,6 +193,11 @@
       "sha256": "4d8f83100df6c0053061ef8c26cc1156c5d2a465a02bca4333d18844fd5eb7a8"
     },
     {
+      "id": "ui.symbol.directorate.sign_airfield.p64",
+      "source": "symbols/sign_airfield_64.png",
+      "sha256": "a0c4a2e58f53cd3557c5db3030cbef5027422452866c87bef2a5015cbc4595f8"
+    },
+    {
       "id": "ui.symbol.directorate.sign_ammunition.p64",
       "source": "symbols/sign_ammunition_64.png",
       "sha256": "059cb1824866b181dcc598974ae3cff9e7051df27a3c8eb9c3be1355928f8dec"
@@ -543,6 +548,11 @@
       "sha256": "5aab4bb4d913bd1ffedc07a636d6278039ca9059cf9f15704af0f824eb2cfc12"
     },
     {
+      "id": "ui.symbol.directorate.sign_airfield.p48",
+      "source": "symbols/sign_airfield_48.png",
+      "sha256": "b6d4ff03ca4f5b34bb8e9d975e323e20def2150529c0810512b8f4ac332b2a1d"
+    },
+    {
       "id": "ui.symbol.directorate.sign_ammunition.p48",
       "source": "symbols/sign_ammunition_48.png",
       "sha256": "2ac6ea1503bd51f4452e1e831454e06aedacb3e6da8ee0d04702bbdabbf6d92a"
@@ -866,6 +876,11 @@
       "id": "ui.symbol.directorate.sign_aircraft.p32",
       "source": "symbols/sign_aircraft_32.png",
       "sha256": "d68822c2559484f24d05acae2ec86bd1d55f915e01c073bec9393667585b49bc"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_airfield.p32",
+      "source": "symbols/sign_airfield_32.png",
+      "sha256": "87bc53a7a78c4b1a36d8045292ee08cf1169d3121401fbb0063e545409ac2b62"
     },
     {
       "id": "ui.symbol.directorate.sign_ammunition.p32",
@@ -1198,6 +1213,11 @@
       "sha256": "71164102e065b21feb52f913644929e2a5903c36b23c06d28ba01c5d645f021c"
     },
     {
+      "id": "ui.symbol.directorate.sign_airfield.p24",
+      "source": "symbols/sign_airfield_24.png",
+      "sha256": "04e0264a4dabed02f30034ce770b02e5827fadf8d8ef0a41f3fbcfbe259f8973"
+    },
+    {
       "id": "ui.symbol.directorate.sign_ammunition.p24",
       "source": "symbols/sign_ammunition_24.png",
       "sha256": "1cbbf04459cd32371a3a4590680b3ff014c8854bb428127c8ec6d1c6dede8011"
@@ -1526,6 +1546,11 @@
       "id": "ui.symbol.directorate.sign_aircraft.p16",
       "source": "symbols/sign_aircraft_16.png",
       "sha256": "7a57bb874e4851bea8874b8978368321cbc556a1413ff04cb9558bc2fec78285"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_airfield.p16",
+      "source": "symbols/sign_airfield_16.png",
+      "sha256": "1c8a2042b2002cfb01bbfa27186ac05f5a9648d1741424330c6a8edc4cff1a5f"
     },
     {
       "id": "ui.symbol.directorate.sign_ammunition.p16",
@@ -7566,6 +7591,11 @@
       "id": "ui.plan.directorate.building.air_defence_position",
       "source": "plans/building_air_defence_position.png",
       "sha256": "bdae1638511df68d41bfc70f7ca1ae8abf2d4cd2ddb791217cca1e4b0c4c0b38"
+    },
+    {
+      "id": "ui.plan.directorate.building.airfield",
+      "source": "plans/building_airfield.png",
+      "sha256": "c0abf1e384f8b25abcf1d0a4f50cda1e1ab189312e6e7af856648835df857107"
     },
     {
       "id": "ui.plan.directorate.building.ammunition_plant",

@@ -412,6 +412,7 @@ public static class TechnologyIds
     public static readonly TechnologyId UnmannedSystems = new(5);
     public static readonly TechnologyId RotorFlight = new(6);
     public static readonly TechnologyId AirAssault = new(8);
+    public static readonly TechnologyId JetPower = new(9);
 }
 
 public static class TechnologyCapabilityIds
@@ -424,6 +425,7 @@ public static class TechnologyCapabilityIds
     public static readonly TechnologyCapabilityId UnmannedSystems = new(5);
     public static readonly TechnologyCapabilityId RotorFlight = new(6);
     public static readonly TechnologyCapabilityId AirAssault = new(8);
+    public static readonly TechnologyCapabilityId JetPower = new(9);
 }
 
 public static class DirectorateTechnologyDefinitions
@@ -661,6 +663,25 @@ public static class DirectorateTechnologyDefinitions
                     RequiredFacility = BuildingIds.Radar,
                     RequiredPowerFraction = 1.0,
                     Unlocks = [TechnologyCapabilityIds.AirAssault]
+                },
+                new TechnologyDefinition
+                {
+                    Id = TechnologyIds.JetPower,
+                    EffectDescription = "Unlocks the Airfield.",
+                    Key = "directorate.technology.jet_power",
+                    DisplayName = "Jet Power",
+                    Domain = TechnologyDomain.Warfare,
+                    Phase = TechnologyPhase.MechanizedWarfare,
+                    ResearchTicks = 300,
+                    Costs =
+                    [
+                        new TechnologyResourceCost(ResourceIds.Steel, 160.0),
+                        new TechnologyResourceCost(ResourceIds.Electronics, 180.0)
+                    ],
+                    Prerequisites = [TechnologyIds.RotorFlight],
+                    RequiredFacility = BuildingIds.Radar,
+                    RequiredPowerFraction = 1.0,
+                    Unlocks = [TechnologyCapabilityIds.JetPower]
                 }
             ]);
 }

@@ -70,6 +70,7 @@ internal sealed class PresentationFrame
     internal StrikeSnapshot Strikes = StrikeSnapshot.Empty;
     internal JammingSnapshot Jamming = JammingSnapshot.Empty;
     internal HelipadView[] Helipads = [];
+    internal AirfieldView[] Airfields = [];
     internal RankSnapshot Ranks = RankSnapshot.Empty;
     internal CrewDetail? Crew;
     internal AimSnapshot? Aim;

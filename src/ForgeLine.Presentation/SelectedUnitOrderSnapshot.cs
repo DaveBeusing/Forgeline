@@ -109,6 +109,7 @@ internal static class SelectedUnitOrderSnapshotFactory
             string drone = DroneView.StatusOf(entities, id, context.Tick);
             if (drone.Length == 0) drone = StrikeSnapshot.StatusOf(entities, id);
             string flight = HelipadText.StatusOf(entities, id);
+            if (flight.Length == 0) flight = AirfieldText.StatusOf(entities, id);
             if (flight.Length != 0) drone = flight;
             string jamming = JammingSnapshot.StatusOf(entities, id, context.Tick);
             if (jamming.Length != 0) drone = drone.Length == 0 ? jamming : drone + " / " + jamming;

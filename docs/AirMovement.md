@@ -83,6 +83,8 @@ A unit with the role `Helicopter` has a `Helicopter` component. `HelipadSystem` 
 
 The [transport helicopter](AirLift.md) and the [gunship](Gunship.md) are in the build list. `HelipadTests` use one of their own.
 
+Aircraft that never stop use an [airfield](Airfield.md).
+
 ## The rest of the game
 
 - Flying units have `SpatialMobility.Airborne`. Placement, exits, traffic and ground collision skip them.

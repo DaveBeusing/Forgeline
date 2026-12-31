@@ -36250,6 +36250,13 @@
       "role": "unit_role.gunship",
       "availability": "runtime_required",
       "dynamicLabelRequired": true
+    },
+    {
+      "domain": "TechnologyId",
+      "member": "9",
+      "role": "building_role.factory",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
     }
   ],
   "referenceOnly": [
@@ -36464,6 +36471,11 @@
     {
       "domain": "BuildingId",
       "member": "24",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "BuildingId",
+      "member": "25",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     }
   ],

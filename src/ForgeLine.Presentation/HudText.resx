@@ -2373,4 +2373,39 @@
   <data name="ROUNDS" xml:space="preserve"><value>rounds</value></data>
   <data name="Gunship" xml:space="preserve"><value>Gunship</value></data>
   <data name="Air Assault" xml:space="preserve"><value>Air Assault</value></data>
+  <data name="Airfield" xml:space="preserve"><value>Airfield</value></data>
+  <data name="Unlocks the Airfield" xml:space="preserve"><value>Allows you to build airfields.</value></data>
+  <data name="Jet Power" xml:space="preserve"><value>Jet Power</value></data>
+  <data name="Ring.Jet Power" xml:space="preserve"><value>Jet power</value></data>
+  <data name="AIR BASE" xml:space="preserve"><value>Air base</value></data>
+  <data name="JET" xml:space="preserve"><value>Jets</value></data>
+  <data name="RUNWAY FREE" xml:space="preserve"><value>Runway free</value></data>
+  <data name="RUNWAY CLOSED" xml:space="preserve"><value>Runway closed</value></data>
+  <data name="# HOLES" xml:space="preserve"><value># holes</value></data>
+  <data name="# HOLE" xml:space="preserve"><value># hole</value></data>
+  <data name="AIRCRAFT LANDING" xml:space="preserve"><value>Aircraft landing</value></data>
+  <data name="AIRCRAFT STARTS" xml:space="preserve"><value>Aircraft starts</value></data>
+  <data name="ALL STANDS FREE" xml:space="preserve"><value>all stands free</value></data>
+  <data name="# OF # STANDS TAKEN" xml:space="preserve"><value># of # stands taken</value></data>
+  <data name="# READY TO START" xml:space="preserve"><value># ready to start</value></data>
+  <data name="# WAITING FOR A STAND" xml:space="preserve"><value># waiting for a stand</value></data>
+  <data name="CIRCLES AT THE AIRFIELD" xml:space="preserve"><value>Circles at the airfield</value></data>
+  <data name="ROLLS TO ITS STAND" xml:space="preserve"><value>Rolls to its stand</value></data>
+  <data name="ROLLS TO THE RUNWAY" xml:space="preserve"><value>Rolls to the runway</value></data>
+  <data name="STARTS" xml:space="preserve"><value>Starts</value></data>
+  <data name="LEAVES THE MAP FOR SERVICE" xml:space="preserve"><value>Leaves the map for service</value></data>
+  <data name="SERVED OUTSIDE THE MAP" xml:space="preserve"><value>Served outside the map</value></data>
+  <data name="STANDS TAKEN" xml:space="preserve"><value>all stands taken</value></data>
+  <data name="NO AIRFIELD" xml:space="preserve"><value>no airfield</value></data>
+  <data name="RUNWAY DAMAGED" xml:space="preserve"><value>runway damaged</value></data>
+  <data name="WAITS FOR THE RUNWAY" xml:space="preserve"><value>waits for the runway</value></data>
+  <data name="NO START WITHOUT FUEL" xml:space="preserve"><value>no start without fuel</value></data>
+  <data name="AIRFIELD WITHOUT POWER" xml:space="preserve"><value>airfield without power</value></data>
+  <data name="AIRFIELD WITHOUT AMMUNITION" xml:space="preserve"><value>airfield without ammunition</value></data>
+  <data name="GROUND NOT LEVEL" xml:space="preserve"><value>Ground not level</value></data>
+  <data name="TOO FAR FROM THE COMMAND CORE" xml:space="preserve"><value>Too far from the Command Core</value></data>
+  <data name="NO ROOM FOR THE APPROACH" xml:space="preserve"><value>No room for the approach</value></data>
+  <data name="USE ONE OF THE MARKED PLACES" xml:space="preserve"><value>Use one of the marked places</value></data>
+  <data name="Placement.Landing" xml:space="preserve"><value>Landing direction</value></data>
+  <data name="Placement.Suitable" xml:space="preserve"><value>Suitable place</value></data>
 </root>

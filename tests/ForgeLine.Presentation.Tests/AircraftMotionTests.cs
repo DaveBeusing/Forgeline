@@ -248,7 +248,7 @@ public sealed class AircraftMotionTests
         return body!;
     }
 
-    private static AircraftStep Step(int tick, Vector3 velocity) => new(default, velocity, 0, tick * Tick, Tick, 7, AircraftCondition.Sound, true, false);
+    private static AircraftMotionStep Step(int tick, Vector3 velocity) => new(default, velocity, 0, tick * Tick, Tick, 7, AircraftCondition.Sound, true, false);
 
     private static AircraftTraits Traits(UnitId unit) => AircraftTraits.TryGet(unit, out AircraftTraits traits) ? traits : throw new InvalidOperationException("The unit has no rotor.");
 }

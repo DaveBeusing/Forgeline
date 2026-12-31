@@ -33,7 +33,11 @@ public readonly record struct BuildingPlacementPreviewReadModel(
     BuildingPlacementPreview Preview,
     IReadOnlyList<BuildingPlacementPreview>? Line = null,
     FortificationRouteImpact RouteImpact = default,
-    AirCover? AirCover = null);
+    AirCover? AirCover = null)
+{
+    /// <summary>Only while the player looks for a place for an airfield.</summary>
+    public AirfieldPlacementHelp? Airfield { get; init; }
+}
 
 internal readonly record struct PresentationInteractionRequestSnapshot(
     IReadOnlyList<EntityId> SelectedEntities,

@@ -97,7 +97,8 @@ public static class DirectorateContent
                 new(BuildingIds.Bunker, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.Helipad, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.FieldHelipad, ContentAvailabilityTier.IndustrialFoundation),
-                new(BuildingIds.AirDefencePosition, ContentAvailabilityTier.IndustrialFoundation)
+                new(BuildingIds.AirDefencePosition, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.Airfield, ContentAvailabilityTier.MechanizedWarfare)
             ],
             Units =
             [

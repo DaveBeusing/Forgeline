@@ -145,7 +145,8 @@ public enum RtsUiIcon : byte
     SymbolMinefield,
     SymbolBunker,
     SymbolHelipad,
-    SymbolFieldHelipad
+    SymbolFieldHelipad,
+    SymbolAirfield
 }
 
 public enum RtsUiGlyph : byte

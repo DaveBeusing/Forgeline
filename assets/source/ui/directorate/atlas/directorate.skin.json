@@ -1034,7 +1034,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_ammunition.p64",
+      "id": "ui.symbol.directorate.sign_airfield.p64",
       "page": 0,
       "x": 138,
       "y": 302,
@@ -1060,7 +1060,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_anti_tank.p64",
+      "id": "ui.symbol.directorate.sign_ammunition.p64",
       "page": 0,
       "x": 738,
       "y": 322,
@@ -1086,7 +1086,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_armor.p64",
+      "id": "ui.symbol.directorate.sign_anti_tank.p64",
       "page": 0,
       "x": 806,
       "y": 322,
@@ -1112,7 +1112,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_artillery.p64",
+      "id": "ui.symbol.directorate.sign_armor.p64",
       "page": 0,
       "x": 874,
       "y": 322,
@@ -1138,7 +1138,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_assault.p64",
+      "id": "ui.symbol.directorate.sign_artillery.p64",
       "page": 0,
       "x": 942,
       "y": 322,
@@ -1164,7 +1164,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_attack_drone.p64",
+      "id": "ui.symbol.directorate.sign_assault.p64",
       "page": 0,
       "x": 402,
       "y": 338,
@@ -1190,7 +1190,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_barbed_wire.p64",
+      "id": "ui.symbol.directorate.sign_attack_drone.p64",
       "page": 0,
       "x": 470,
       "y": 338,
@@ -1216,7 +1216,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_bunker.p64",
+      "id": "ui.symbol.directorate.sign_barbed_wire.p64",
       "page": 0,
       "x": 538,
       "y": 338,
@@ -1242,7 +1242,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_cargo.p64",
+      "id": "ui.symbol.directorate.sign_bunker.p64",
       "page": 0,
       "x": 606,
       "y": 338,
@@ -1268,9 +1268,35 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_command.p64",
+      "id": "ui.symbol.directorate.sign_cargo.p64",
       "page": 0,
       "x": 206,
+      "y": 354,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_command.p64",
+      "page": 0,
+      "x": 274,
       "y": 354,
       "width": 64,
       "height": 64,
@@ -1296,8 +1322,8 @@
     {
       "id": "ui.symbol.directorate.sign_drone.p64",
       "page": 0,
-      "x": 274,
-      "y": 354,
+      "x": 2,
+      "y": 370,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -1322,7 +1348,7 @@
     {
       "id": "ui.symbol.directorate.sign_drone_team.p64",
       "page": 0,
-      "x": 2,
+      "x": 70,
       "y": 370,
       "width": 64,
       "height": 64,
@@ -1348,7 +1374,7 @@
     {
       "id": "ui.symbol.directorate.sign_electronics.p64",
       "page": 0,
-      "x": 70,
+      "x": 138,
       "y": 370,
       "width": 64,
       "height": 64,
@@ -1374,32 +1400,6 @@
     {
       "id": "ui.symbol.directorate.sign_engineer.p64",
       "page": 0,
-      "x": 138,
-      "y": 370,
-      "width": 64,
-      "height": 64,
-      "logicalWidth": 64,
-      "logicalHeight": 64,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_extraction.p64",
-      "page": 0,
       "x": 674,
       "y": 390,
       "width": 64,
@@ -1424,7 +1424,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_field_helipad.p64",
+      "id": "ui.symbol.directorate.sign_extraction.p64",
       "page": 0,
       "x": 742,
       "y": 390,
@@ -1450,7 +1450,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_flak_position.p64",
+      "id": "ui.symbol.directorate.sign_field_helipad.p64",
       "page": 0,
       "x": 810,
       "y": 390,
@@ -1476,7 +1476,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_fortification.p64",
+      "id": "ui.symbol.directorate.sign_flak_position.p64",
       "page": 0,
       "x": 878,
       "y": 390,
@@ -1502,7 +1502,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_gun_position.p64",
+      "id": "ui.symbol.directorate.sign_fortification.p64",
       "page": 0,
       "x": 946,
       "y": 390,
@@ -1528,9 +1528,35 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_gunship.p64",
+      "id": "ui.symbol.directorate.sign_gun_position.p64",
       "page": 0,
       "x": 342,
+      "y": 406,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gunship.p64",
+      "page": 0,
+      "x": 410,
       "y": 406,
       "width": 64,
       "height": 64,
@@ -1556,7 +1582,7 @@
     {
       "id": "ui.symbol.directorate.sign_heavy_armor.p64",
       "page": 0,
-      "x": 410,
+      "x": 478,
       "y": 406,
       "width": 64,
       "height": 64,
@@ -1582,7 +1608,7 @@
     {
       "id": "ui.symbol.directorate.sign_helicopter.p64",
       "page": 0,
-      "x": 478,
+      "x": 546,
       "y": 406,
       "width": 64,
       "height": 64,
@@ -1608,8 +1634,8 @@
     {
       "id": "ui.symbol.directorate.sign_helipad.p64",
       "page": 0,
-      "x": 546,
-      "y": 406,
+      "x": 206,
+      "y": 422,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -1634,7 +1660,7 @@
     {
       "id": "ui.symbol.directorate.sign_infantry.p64",
       "page": 0,
-      "x": 206,
+      "x": 274,
       "y": 422,
       "width": 64,
       "height": 64,
@@ -1660,8 +1686,8 @@
     {
       "id": "ui.symbol.directorate.sign_infantry_carrier.p64",
       "page": 0,
-      "x": 274,
-      "y": 422,
+      "x": 2,
+      "y": 438,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -1686,7 +1712,7 @@
     {
       "id": "ui.symbol.directorate.sign_infantry_production.p64",
       "page": 0,
-      "x": 2,
+      "x": 70,
       "y": 438,
       "width": 64,
       "height": 64,
@@ -1712,7 +1738,7 @@
     {
       "id": "ui.symbol.directorate.sign_jamming.p64",
       "page": 0,
-      "x": 70,
+      "x": 138,
       "y": 438,
       "width": 64,
       "height": 64,
@@ -1738,8 +1764,8 @@
     {
       "id": "ui.symbol.directorate.sign_light_armor.p64",
       "page": 0,
-      "x": 138,
-      "y": 438,
+      "x": 614,
+      "y": 458,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -1764,7 +1790,7 @@
     {
       "id": "ui.symbol.directorate.sign_logistics_hub.p64",
       "page": 0,
-      "x": 614,
+      "x": 682,
       "y": 458,
       "width": 64,
       "height": 64,
@@ -1790,7 +1816,7 @@
     {
       "id": "ui.symbol.directorate.sign_machine_gun.p64",
       "page": 0,
-      "x": 682,
+      "x": 750,
       "y": 458,
       "width": 64,
       "height": 64,
@@ -1816,7 +1842,7 @@
     {
       "id": "ui.symbol.directorate.sign_marksman.p64",
       "page": 0,
-      "x": 750,
+      "x": 818,
       "y": 458,
       "width": 64,
       "height": 64,
@@ -1842,7 +1868,7 @@
     {
       "id": "ui.symbol.directorate.sign_medic.p64",
       "page": 0,
-      "x": 818,
+      "x": 886,
       "y": 458,
       "width": 64,
       "height": 64,
@@ -1868,7 +1894,7 @@
     {
       "id": "ui.symbol.directorate.sign_minefield.p64",
       "page": 0,
-      "x": 886,
+      "x": 954,
       "y": 458,
       "width": 64,
       "height": 64,
@@ -1894,8 +1920,8 @@
     {
       "id": "ui.symbol.directorate.sign_missile_carrier.p64",
       "page": 0,
-      "x": 954,
-      "y": 458,
+      "x": 342,
+      "y": 474,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -1920,7 +1946,7 @@
     {
       "id": "ui.symbol.directorate.sign_mortar.p64",
       "page": 0,
-      "x": 342,
+      "x": 410,
       "y": 474,
       "width": 64,
       "height": 64,
@@ -1946,7 +1972,7 @@
     {
       "id": "ui.symbol.directorate.sign_observer.p64",
       "page": 0,
-      "x": 410,
+      "x": 478,
       "y": 474,
       "width": 64,
       "height": 64,
@@ -1972,7 +1998,7 @@
     {
       "id": "ui.symbol.directorate.sign_patrol_vehicle.p64",
       "page": 0,
-      "x": 478,
+      "x": 546,
       "y": 474,
       "width": 64,
       "height": 64,
@@ -1998,32 +2024,6 @@
     {
       "id": "ui.symbol.directorate.sign_power.p64",
       "page": 0,
-      "x": 546,
-      "y": 474,
-      "width": 64,
-      "height": 64,
-      "logicalWidth": 64,
-      "logicalHeight": 64,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_radar.p64",
-      "page": 0,
       "x": 206,
       "y": 490,
       "width": 64,
@@ -2048,7 +2048,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_reconnaissance.p64",
+      "id": "ui.symbol.directorate.sign_radar.p64",
       "page": 0,
       "x": 274,
       "y": 490,
@@ -2074,7 +2074,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_refinery.p64",
+      "id": "ui.symbol.directorate.sign_reconnaissance.p64",
       "page": 0,
       "x": 2,
       "y": 506,
@@ -2100,7 +2100,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_smelter.p64",
+      "id": "ui.symbol.directorate.sign_refinery.p64",
       "page": 0,
       "x": 70,
       "y": 506,
@@ -2126,7 +2126,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_storage.p64",
+      "id": "ui.symbol.directorate.sign_smelter.p64",
       "page": 0,
       "x": 138,
       "y": 506,
@@ -2152,7 +2152,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_supply.p64",
+      "id": "ui.symbol.directorate.sign_storage.p64",
       "page": 0,
       "x": 614,
       "y": 526,
@@ -2178,7 +2178,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_supply_depot.p64",
+      "id": "ui.symbol.directorate.sign_supply.p64",
       "page": 0,
       "x": 682,
       "y": 526,
@@ -2204,7 +2204,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_tank_traps.p64",
+      "id": "ui.symbol.directorate.sign_supply_depot.p64",
       "page": 0,
       "x": 750,
       "y": 526,
@@ -2230,7 +2230,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_transport_helicopter.p64",
+      "id": "ui.symbol.directorate.sign_tank_traps.p64",
       "page": 0,
       "x": 818,
       "y": 526,
@@ -2256,7 +2256,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_troop_carrier.p64",
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p64",
       "page": 0,
       "x": 886,
       "y": 526,
@@ -2282,7 +2282,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_troop_truck.p64",
+      "id": "ui.symbol.directorate.sign_troop_carrier.p64",
       "page": 0,
       "x": 954,
       "y": 526,
@@ -2308,7 +2308,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_vehicle_production.p64",
+      "id": "ui.symbol.directorate.sign_troop_truck.p64",
       "page": 0,
       "x": 342,
       "y": 542,
@@ -2334,7 +2334,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.soldier.p64",
+      "id": "ui.symbol.directorate.sign_vehicle_production.p64",
       "page": 0,
       "x": 410,
       "y": 542,
@@ -2360,9 +2360,35 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.structure.p64",
+      "id": "ui.symbol.directorate.soldier.p64",
       "page": 0,
       "x": 478,
+      "y": 542,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.structure.p64",
+      "page": 0,
+      "x": 546,
       "y": 542,
       "width": 64,
       "height": 64,
@@ -2648,8 +2674,8 @@
     {
       "id": "ui.symbol.directorate.frame_own.p48",
       "page": 0,
-      "x": 546,
-      "y": 542,
+      "x": 614,
+      "y": 594,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -2674,7 +2700,7 @@
     {
       "id": "ui.symbol.directorate.frame_own_reported.p48",
       "page": 0,
-      "x": 546,
+      "x": 666,
       "y": 594,
       "width": 48,
       "height": 48,
@@ -2700,7 +2726,7 @@
     {
       "id": "ui.symbol.directorate.frame_unknown.p48",
       "page": 0,
-      "x": 598,
+      "x": 718,
       "y": 594,
       "width": 48,
       "height": 48,
@@ -2726,7 +2752,7 @@
     {
       "id": "ui.symbol.directorate.frame_unknown_reported.p48",
       "page": 0,
-      "x": 650,
+      "x": 770,
       "y": 594,
       "width": 48,
       "height": 48,
@@ -2752,7 +2778,7 @@
     {
       "id": "ui.symbol.directorate.sign_aid_station.p48",
       "page": 0,
-      "x": 702,
+      "x": 822,
       "y": 594,
       "width": 48,
       "height": 48,
@@ -2778,7 +2804,7 @@
     {
       "id": "ui.symbol.directorate.sign_air_defence.p48",
       "page": 0,
-      "x": 754,
+      "x": 874,
       "y": 594,
       "width": 48,
       "height": 48,
@@ -2804,7 +2830,7 @@
     {
       "id": "ui.symbol.directorate.sign_air_defence_team.p48",
       "page": 0,
-      "x": 806,
+      "x": 926,
       "y": 594,
       "width": 48,
       "height": 48,
@@ -2830,84 +2856,6 @@
     {
       "id": "ui.symbol.directorate.sign_aircraft.p48",
       "page": 0,
-      "x": 858,
-      "y": 594,
-      "width": 48,
-      "height": 48,
-      "logicalWidth": 48,
-      "logicalHeight": 48,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_ammunition.p48",
-      "page": 0,
-      "x": 910,
-      "y": 594,
-      "width": 48,
-      "height": 48,
-      "logicalWidth": 48,
-      "logicalHeight": 48,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_anti_tank.p48",
-      "page": 0,
-      "x": 962,
-      "y": 594,
-      "width": 48,
-      "height": 48,
-      "logicalWidth": 48,
-      "logicalHeight": 48,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_armor.p48",
-      "page": 0,
       "x": 306,
       "y": 610,
       "width": 48,
@@ -2932,7 +2880,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_artillery.p48",
+      "id": "ui.symbol.directorate.sign_airfield.p48",
       "page": 0,
       "x": 358,
       "y": 610,
@@ -2958,7 +2906,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_assault.p48",
+      "id": "ui.symbol.directorate.sign_ammunition.p48",
       "page": 0,
       "x": 410,
       "y": 610,
@@ -2984,7 +2932,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_attack_drone.p48",
+      "id": "ui.symbol.directorate.sign_anti_tank.p48",
       "page": 0,
       "x": 462,
       "y": 610,
@@ -3010,7 +2958,33 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_barbed_wire.p48",
+      "id": "ui.symbol.directorate.sign_armor.p48",
+      "page": 0,
+      "x": 514,
+      "y": 610,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_artillery.p48",
       "page": 0,
       "x": 186,
       "y": 618,
@@ -3036,7 +3010,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_bunker.p48",
+      "id": "ui.symbol.directorate.sign_assault.p48",
       "page": 0,
       "x": 238,
       "y": 618,
@@ -3062,7 +3036,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_cargo.p48",
+      "id": "ui.symbol.directorate.sign_attack_drone.p48",
       "page": 0,
       "x": 2,
       "y": 626,
@@ -3088,7 +3062,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_command.p48",
+      "id": "ui.symbol.directorate.sign_barbed_wire.p48",
       "page": 0,
       "x": 54,
       "y": 626,
@@ -3114,7 +3088,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_drone.p48",
+      "id": "ui.symbol.directorate.sign_bunker.p48",
       "page": 0,
       "x": 106,
       "y": 626,
@@ -3140,33 +3114,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_drone_team.p48",
-      "page": 0,
-      "x": 514,
-      "y": 646,
-      "width": 48,
-      "height": 48,
-      "logicalWidth": 48,
-      "logicalHeight": 48,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_electronics.p48",
+      "id": "ui.symbol.directorate.sign_cargo.p48",
       "page": 0,
       "x": 566,
       "y": 646,
@@ -3192,7 +3140,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_engineer.p48",
+      "id": "ui.symbol.directorate.sign_command.p48",
       "page": 0,
       "x": 618,
       "y": 646,
@@ -3218,7 +3166,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_extraction.p48",
+      "id": "ui.symbol.directorate.sign_drone.p48",
       "page": 0,
       "x": 670,
       "y": 646,
@@ -3244,7 +3192,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_field_helipad.p48",
+      "id": "ui.symbol.directorate.sign_drone_team.p48",
       "page": 0,
       "x": 722,
       "y": 646,
@@ -3270,7 +3218,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_flak_position.p48",
+      "id": "ui.symbol.directorate.sign_electronics.p48",
       "page": 0,
       "x": 774,
       "y": 646,
@@ -3296,7 +3244,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_fortification.p48",
+      "id": "ui.symbol.directorate.sign_engineer.p48",
       "page": 0,
       "x": 826,
       "y": 646,
@@ -3322,7 +3270,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_gun_position.p48",
+      "id": "ui.symbol.directorate.sign_extraction.p48",
       "page": 0,
       "x": 878,
       "y": 646,
@@ -3348,7 +3296,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_gunship.p48",
+      "id": "ui.symbol.directorate.sign_field_helipad.p48",
       "page": 0,
       "x": 930,
       "y": 646,
@@ -3374,7 +3322,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_heavy_armor.p48",
+      "id": "ui.symbol.directorate.sign_flak_position.p48",
       "page": 0,
       "x": 290,
       "y": 662,
@@ -3400,7 +3348,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_helicopter.p48",
+      "id": "ui.symbol.directorate.sign_fortification.p48",
       "page": 0,
       "x": 342,
       "y": 662,
@@ -3426,7 +3374,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_helipad.p48",
+      "id": "ui.symbol.directorate.sign_gun_position.p48",
       "page": 0,
       "x": 394,
       "y": 662,
@@ -3452,7 +3400,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_infantry.p48",
+      "id": "ui.symbol.directorate.sign_gunship.p48",
       "page": 0,
       "x": 446,
       "y": 662,
@@ -3478,7 +3426,33 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_infantry_carrier.p48",
+      "id": "ui.symbol.directorate.sign_heavy_armor.p48",
+      "page": 0,
+      "x": 498,
+      "y": 662,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helicopter.p48",
       "page": 0,
       "x": 158,
       "y": 670,
@@ -3504,7 +3478,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_infantry_production.p48",
+      "id": "ui.symbol.directorate.sign_helipad.p48",
       "page": 0,
       "x": 210,
       "y": 670,
@@ -3530,7 +3504,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_jamming.p48",
+      "id": "ui.symbol.directorate.sign_infantry.p48",
       "page": 0,
       "x": 2,
       "y": 678,
@@ -3556,7 +3530,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_light_armor.p48",
+      "id": "ui.symbol.directorate.sign_infantry_carrier.p48",
       "page": 0,
       "x": 54,
       "y": 678,
@@ -3582,7 +3556,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_logistics_hub.p48",
+      "id": "ui.symbol.directorate.sign_infantry_production.p48",
       "page": 0,
       "x": 106,
       "y": 678,
@@ -3608,33 +3582,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_machine_gun.p48",
-      "page": 0,
-      "x": 498,
-      "y": 698,
-      "width": 48,
-      "height": 48,
-      "logicalWidth": 48,
-      "logicalHeight": 48,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_marksman.p48",
+      "id": "ui.symbol.directorate.sign_jamming.p48",
       "page": 0,
       "x": 550,
       "y": 698,
@@ -3660,7 +3608,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_medic.p48",
+      "id": "ui.symbol.directorate.sign_light_armor.p48",
       "page": 0,
       "x": 602,
       "y": 698,
@@ -3686,7 +3634,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_minefield.p48",
+      "id": "ui.symbol.directorate.sign_logistics_hub.p48",
       "page": 0,
       "x": 654,
       "y": 698,
@@ -3712,7 +3660,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_missile_carrier.p48",
+      "id": "ui.symbol.directorate.sign_machine_gun.p48",
       "page": 0,
       "x": 706,
       "y": 698,
@@ -3738,7 +3686,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_mortar.p48",
+      "id": "ui.symbol.directorate.sign_marksman.p48",
       "page": 0,
       "x": 758,
       "y": 698,
@@ -3764,7 +3712,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_observer.p48",
+      "id": "ui.symbol.directorate.sign_medic.p48",
       "page": 0,
       "x": 810,
       "y": 698,
@@ -3790,7 +3738,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_patrol_vehicle.p48",
+      "id": "ui.symbol.directorate.sign_minefield.p48",
       "page": 0,
       "x": 862,
       "y": 698,
@@ -3816,7 +3764,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_power.p48",
+      "id": "ui.symbol.directorate.sign_missile_carrier.p48",
       "page": 0,
       "x": 914,
       "y": 698,
@@ -3842,7 +3790,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_radar.p48",
+      "id": "ui.symbol.directorate.sign_mortar.p48",
       "page": 0,
       "x": 966,
       "y": 698,
@@ -3868,7 +3816,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_reconnaissance.p48",
+      "id": "ui.symbol.directorate.sign_observer.p48",
       "page": 0,
       "x": 262,
       "y": 714,
@@ -3894,7 +3842,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_refinery.p48",
+      "id": "ui.symbol.directorate.sign_patrol_vehicle.p48",
       "page": 0,
       "x": 314,
       "y": 714,
@@ -3920,7 +3868,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_smelter.p48",
+      "id": "ui.symbol.directorate.sign_power.p48",
       "page": 0,
       "x": 366,
       "y": 714,
@@ -3946,7 +3894,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_storage.p48",
+      "id": "ui.symbol.directorate.sign_radar.p48",
       "page": 0,
       "x": 418,
       "y": 714,
@@ -3972,7 +3920,33 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_supply.p48",
+      "id": "ui.symbol.directorate.sign_reconnaissance.p48",
+      "page": 0,
+      "x": 470,
+      "y": 714,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_refinery.p48",
       "page": 0,
       "x": 158,
       "y": 722,
@@ -3998,7 +3972,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_supply_depot.p48",
+      "id": "ui.symbol.directorate.sign_smelter.p48",
       "page": 0,
       "x": 210,
       "y": 722,
@@ -4024,7 +3998,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_tank_traps.p48",
+      "id": "ui.symbol.directorate.sign_storage.p48",
       "page": 0,
       "x": 2,
       "y": 730,
@@ -4050,7 +4024,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_transport_helicopter.p48",
+      "id": "ui.symbol.directorate.sign_supply.p48",
       "page": 0,
       "x": 54,
       "y": 730,
@@ -4076,7 +4050,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_troop_carrier.p48",
+      "id": "ui.symbol.directorate.sign_supply_depot.p48",
       "page": 0,
       "x": 106,
       "y": 730,
@@ -4102,33 +4076,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_troop_truck.p48",
-      "page": 0,
-      "x": 470,
-      "y": 750,
-      "width": 48,
-      "height": 48,
-      "logicalWidth": 48,
-      "logicalHeight": 48,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_vehicle_production.p48",
+      "id": "ui.symbol.directorate.sign_tank_traps.p48",
       "page": 0,
       "x": 522,
       "y": 750,
@@ -4154,7 +4102,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.soldier.p48",
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p48",
       "page": 0,
       "x": 574,
       "y": 750,
@@ -4180,7 +4128,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.structure.p48",
+      "id": "ui.symbol.directorate.sign_troop_carrier.p48",
       "page": 0,
       "x": 626,
       "y": 750,
@@ -4206,10 +4154,114 @@
       "hotspotY": -1
     },
     {
+      "id": "ui.symbol.directorate.sign_troop_truck.p48",
+      "page": 0,
+      "x": 678,
+      "y": 750,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_vehicle_production.p48",
+      "page": 0,
+      "x": 730,
+      "y": 750,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.soldier.p48",
+      "page": 0,
+      "x": 782,
+      "y": 750,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.structure.p48",
+      "page": 0,
+      "x": 834,
+      "y": 750,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
       "id": "ui.skin.directorate.control.toggle_thumb",
       "page": 0,
-      "x": 982,
-      "y": 646,
+      "x": 978,
+      "y": 594,
       "width": 40,
       "height": 40,
       "logicalWidth": 20.0,
@@ -4260,8 +4312,8 @@
     {
       "id": "ui.symbol.directorate.frame_enemy_reported.p32",
       "page": 0,
-      "x": 678,
-      "y": 750,
+      "x": 566,
+      "y": 610,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4286,8 +4338,8 @@
     {
       "id": "ui.symbol.directorate.frame_neutral.p32",
       "page": 0,
-      "x": 714,
-      "y": 750,
+      "x": 982,
+      "y": 638,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4312,7 +4364,7 @@
     {
       "id": "ui.symbol.directorate.frame_neutral_reported.p32",
       "page": 0,
-      "x": 750,
+      "x": 886,
       "y": 750,
       "width": 32,
       "height": 32,
@@ -4338,7 +4390,7 @@
     {
       "id": "ui.symbol.directorate.frame_own.p32",
       "page": 0,
-      "x": 786,
+      "x": 922,
       "y": 750,
       "width": 32,
       "height": 32,
@@ -4364,7 +4416,7 @@
     {
       "id": "ui.symbol.directorate.frame_own_reported.p32",
       "page": 0,
-      "x": 822,
+      "x": 958,
       "y": 750,
       "width": 32,
       "height": 32,
@@ -4390,110 +4442,6 @@
     {
       "id": "ui.symbol.directorate.frame_unknown.p32",
       "page": 0,
-      "x": 858,
-      "y": 750,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.frame_unknown_reported.p32",
-      "page": 0,
-      "x": 894,
-      "y": 750,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_aid_station.p32",
-      "page": 0,
-      "x": 930,
-      "y": 750,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_air_defence.p32",
-      "page": 0,
-      "x": 966,
-      "y": 750,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_air_defence_team.p32",
-      "page": 0,
       "x": 262,
       "y": 766,
       "width": 32,
@@ -4518,7 +4466,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_aircraft.p32",
+      "id": "ui.symbol.directorate.frame_unknown_reported.p32",
       "page": 0,
       "x": 298,
       "y": 766,
@@ -4544,7 +4492,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_ammunition.p32",
+      "id": "ui.symbol.directorate.sign_aid_station.p32",
       "page": 0,
       "x": 334,
       "y": 766,
@@ -4570,7 +4518,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_anti_tank.p32",
+      "id": "ui.symbol.directorate.sign_air_defence.p32",
       "page": 0,
       "x": 370,
       "y": 766,
@@ -4596,7 +4544,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_armor.p32",
+      "id": "ui.symbol.directorate.sign_air_defence_team.p32",
       "page": 0,
       "x": 406,
       "y": 766,
@@ -4622,7 +4570,59 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_artillery.p32",
+      "id": "ui.symbol.directorate.sign_aircraft.p32",
+      "page": 0,
+      "x": 442,
+      "y": 766,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_airfield.p32",
+      "page": 0,
+      "x": 478,
+      "y": 766,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ammunition.p32",
       "page": 0,
       "x": 158,
       "y": 774,
@@ -4648,7 +4648,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_assault.p32",
+      "id": "ui.symbol.directorate.sign_anti_tank.p32",
       "page": 0,
       "x": 194,
       "y": 774,
@@ -4674,9 +4674,87 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_attack_drone.p32",
+      "id": "ui.symbol.directorate.sign_armor.p32",
       "page": 0,
       "x": 2,
+      "y": 782,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_artillery.p32",
+      "page": 0,
+      "x": 38,
+      "y": 782,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_assault.p32",
+      "page": 0,
+      "x": 74,
+      "y": 782,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_attack_drone.p32",
+      "page": 0,
+      "x": 110,
       "y": 782,
       "width": 32,
       "height": 32,
@@ -4702,8 +4780,8 @@
     {
       "id": "ui.symbol.directorate.sign_barbed_wire.p32",
       "page": 0,
-      "x": 38,
-      "y": 782,
+      "x": 886,
+      "y": 786,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4728,8 +4806,8 @@
     {
       "id": "ui.symbol.directorate.sign_bunker.p32",
       "page": 0,
-      "x": 74,
-      "y": 782,
+      "x": 922,
+      "y": 786,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4754,8 +4832,8 @@
     {
       "id": "ui.symbol.directorate.sign_cargo.p32",
       "page": 0,
-      "x": 110,
-      "y": 782,
+      "x": 958,
+      "y": 786,
       "width": 32,
       "height": 32,
       "logicalWidth": 32,
@@ -4779,240 +4857,6 @@
     },
     {
       "id": "ui.symbol.directorate.sign_command.p32",
-      "page": 0,
-      "x": 678,
-      "y": 786,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_drone.p32",
-      "page": 0,
-      "x": 714,
-      "y": 786,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_drone_team.p32",
-      "page": 0,
-      "x": 750,
-      "y": 786,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_electronics.p32",
-      "page": 0,
-      "x": 786,
-      "y": 786,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_engineer.p32",
-      "page": 0,
-      "x": 822,
-      "y": 786,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_extraction.p32",
-      "page": 0,
-      "x": 858,
-      "y": 786,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_field_helipad.p32",
-      "page": 0,
-      "x": 894,
-      "y": 786,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_flak_position.p32",
-      "page": 0,
-      "x": 930,
-      "y": 786,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_fortification.p32",
-      "page": 0,
-      "x": 966,
-      "y": 786,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_gun_position.p32",
       "page": 0,
       "x": 230,
       "y": 802,
@@ -5038,7 +4882,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_gunship.p32",
+      "id": "ui.symbol.directorate.sign_drone.p32",
       "page": 0,
       "x": 266,
       "y": 802,
@@ -5064,7 +4908,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_heavy_armor.p32",
+      "id": "ui.symbol.directorate.sign_drone_team.p32",
       "page": 0,
       "x": 302,
       "y": 802,
@@ -5090,7 +4934,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_helicopter.p32",
+      "id": "ui.symbol.directorate.sign_electronics.p32",
       "page": 0,
       "x": 338,
       "y": 802,
@@ -5116,7 +4960,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_helipad.p32",
+      "id": "ui.symbol.directorate.sign_engineer.p32",
       "page": 0,
       "x": 374,
       "y": 802,
@@ -5142,7 +4986,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_infantry.p32",
+      "id": "ui.symbol.directorate.sign_extraction.p32",
       "page": 0,
       "x": 410,
       "y": 802,
@@ -5168,7 +5012,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_infantry_carrier.p32",
+      "id": "ui.symbol.directorate.sign_field_helipad.p32",
       "page": 0,
       "x": 446,
       "y": 802,
@@ -5194,7 +5038,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_infantry_production.p32",
+      "id": "ui.symbol.directorate.sign_flak_position.p32",
       "page": 0,
       "x": 482,
       "y": 802,
@@ -5220,7 +5064,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_jamming.p32",
+      "id": "ui.symbol.directorate.sign_fortification.p32",
       "page": 0,
       "x": 518,
       "y": 802,
@@ -5246,7 +5090,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_light_armor.p32",
+      "id": "ui.symbol.directorate.sign_gun_position.p32",
       "page": 0,
       "x": 554,
       "y": 802,
@@ -5272,7 +5116,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_logistics_hub.p32",
+      "id": "ui.symbol.directorate.sign_gunship.p32",
       "page": 0,
       "x": 590,
       "y": 802,
@@ -5298,7 +5142,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_machine_gun.p32",
+      "id": "ui.symbol.directorate.sign_heavy_armor.p32",
       "page": 0,
       "x": 626,
       "y": 802,
@@ -5324,7 +5168,163 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_marksman.p32",
+      "id": "ui.symbol.directorate.sign_helicopter.p32",
+      "page": 0,
+      "x": 662,
+      "y": 802,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helipad.p32",
+      "page": 0,
+      "x": 698,
+      "y": 802,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry.p32",
+      "page": 0,
+      "x": 734,
+      "y": 802,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_carrier.p32",
+      "page": 0,
+      "x": 770,
+      "y": 802,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_production.p32",
+      "page": 0,
+      "x": 806,
+      "y": 802,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_jamming.p32",
+      "page": 0,
+      "x": 842,
+      "y": 802,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_light_armor.p32",
       "page": 0,
       "x": 146,
       "y": 810,
@@ -5350,7 +5350,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_medic.p32",
+      "id": "ui.symbol.directorate.sign_logistics_hub.p32",
       "page": 0,
       "x": 182,
       "y": 810,
@@ -5376,7 +5376,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_minefield.p32",
+      "id": "ui.symbol.directorate.sign_machine_gun.p32",
       "page": 0,
       "x": 2,
       "y": 818,
@@ -5402,7 +5402,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_missile_carrier.p32",
+      "id": "ui.symbol.directorate.sign_marksman.p32",
       "page": 0,
       "x": 38,
       "y": 818,
@@ -5428,7 +5428,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_mortar.p32",
+      "id": "ui.symbol.directorate.sign_medic.p32",
       "page": 0,
       "x": 74,
       "y": 818,
@@ -5454,7 +5454,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_observer.p32",
+      "id": "ui.symbol.directorate.sign_minefield.p32",
       "page": 0,
       "x": 110,
       "y": 818,
@@ -5480,163 +5480,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_patrol_vehicle.p32",
-      "page": 0,
-      "x": 662,
-      "y": 822,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_power.p32",
-      "page": 0,
-      "x": 698,
-      "y": 822,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_radar.p32",
-      "page": 0,
-      "x": 734,
-      "y": 822,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_reconnaissance.p32",
-      "page": 0,
-      "x": 770,
-      "y": 822,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_refinery.p32",
-      "page": 0,
-      "x": 806,
-      "y": 822,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_smelter.p32",
-      "page": 0,
-      "x": 842,
-      "y": 822,
-      "width": 32,
-      "height": 32,
-      "logicalWidth": 32,
-      "logicalHeight": 32,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_storage.p32",
+      "id": "ui.symbol.directorate.sign_missile_carrier.p32",
       "page": 0,
       "x": 878,
       "y": 822,
@@ -5662,7 +5506,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_supply.p32",
+      "id": "ui.symbol.directorate.sign_mortar.p32",
       "page": 0,
       "x": 914,
       "y": 822,
@@ -5688,7 +5532,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_supply_depot.p32",
+      "id": "ui.symbol.directorate.sign_observer.p32",
       "page": 0,
       "x": 950,
       "y": 822,
@@ -5714,7 +5558,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_tank_traps.p32",
+      "id": "ui.symbol.directorate.sign_patrol_vehicle.p32",
       "page": 0,
       "x": 986,
       "y": 822,
@@ -5740,7 +5584,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_transport_helicopter.p32",
+      "id": "ui.symbol.directorate.sign_power.p32",
       "page": 0,
       "x": 218,
       "y": 838,
@@ -5766,7 +5610,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_troop_carrier.p32",
+      "id": "ui.symbol.directorate.sign_radar.p32",
       "page": 0,
       "x": 254,
       "y": 838,
@@ -5792,7 +5636,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_troop_truck.p32",
+      "id": "ui.symbol.directorate.sign_reconnaissance.p32",
       "page": 0,
       "x": 290,
       "y": 838,
@@ -5818,7 +5662,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_vehicle_production.p32",
+      "id": "ui.symbol.directorate.sign_refinery.p32",
       "page": 0,
       "x": 326,
       "y": 838,
@@ -5844,7 +5688,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.soldier.p32",
+      "id": "ui.symbol.directorate.sign_smelter.p32",
       "page": 0,
       "x": 362,
       "y": 838,
@@ -5870,7 +5714,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.structure.p32",
+      "id": "ui.symbol.directorate.sign_storage.p32",
       "page": 0,
       "x": 398,
       "y": 838,
@@ -5896,9 +5740,243 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.skin.directorate.control.slider_track",
+      "id": "ui.symbol.directorate.sign_supply.p32",
       "page": 0,
       "x": 434,
+      "y": 838,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply_depot.p32",
+      "page": 0,
+      "x": 470,
+      "y": 838,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_tank_traps.p32",
+      "page": 0,
+      "x": 506,
+      "y": 838,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p32",
+      "page": 0,
+      "x": 542,
+      "y": 838,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_carrier.p32",
+      "page": 0,
+      "x": 578,
+      "y": 838,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_truck.p32",
+      "page": 0,
+      "x": 614,
+      "y": 838,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_vehicle_production.p32",
+      "page": 0,
+      "x": 650,
+      "y": 838,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.soldier.p32",
+      "page": 0,
+      "x": 686,
+      "y": 838,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.structure.p32",
+      "page": 0,
+      "x": 722,
+      "y": 838,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.skin.directorate.control.slider_track",
+      "page": 0,
+      "x": 758,
       "y": 838,
       "width": 64,
       "height": 24,
@@ -5924,8 +6002,8 @@
     {
       "id": "ui.skin.directorate.progress.progress_track",
       "page": 0,
-      "x": 502,
-      "y": 838,
+      "x": 146,
+      "y": 846,
       "width": 64,
       "height": 24,
       "logicalWidth": 32.0,
@@ -5949,32 +6027,6 @@
     },
     {
       "id": "ui.symbol.directorate.frame_enemy.p24",
-      "page": 0,
-      "x": 514,
-      "y": 610,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.frame_enemy_reported.p24",
       "page": 0,
       "x": 158,
       "y": 626,
@@ -6000,7 +6052,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.frame_neutral.p24",
+      "id": "ui.symbol.directorate.frame_enemy_reported.p24",
       "page": 0,
       "x": 262,
       "y": 670,
@@ -6026,9 +6078,9 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.frame_neutral_reported.p24",
+      "id": "ui.symbol.directorate.frame_neutral.p24",
       "page": 0,
-      "x": 470,
+      "x": 522,
       "y": 714,
       "width": 24,
       "height": 24,
@@ -6052,10 +6104,10 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.frame_own.p24",
+      "id": "ui.symbol.directorate.frame_neutral_reported.p24",
       "page": 0,
-      "x": 442,
-      "y": 766,
+      "x": 994,
+      "y": 750,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -6078,7 +6130,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.frame_own_reported.p24",
+      "id": "ui.symbol.directorate.frame_own.p24",
       "page": 0,
       "x": 230,
       "y": 774,
@@ -6104,9 +6156,35 @@
       "hotspotY": -1
     },
     {
+      "id": "ui.symbol.directorate.frame_own_reported.p24",
+      "page": 0,
+      "x": 994,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
       "id": "ui.symbol.directorate.frame_unknown.p24",
       "page": 0,
-      "x": 570,
+      "x": 826,
       "y": 838,
       "width": 24,
       "height": 24,
@@ -6132,110 +6210,6 @@
     {
       "id": "ui.symbol.directorate.frame_unknown_reported.p24",
       "page": 0,
-      "x": 598,
-      "y": 838,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_aid_station.p24",
-      "page": 0,
-      "x": 626,
-      "y": 838,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_air_defence.p24",
-      "page": 0,
-      "x": 146,
-      "y": 846,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_air_defence_team.p24",
-      "page": 0,
-      "x": 174,
-      "y": 846,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_aircraft.p24",
-      "page": 0,
       "x": 2,
       "y": 854,
       "width": 24,
@@ -6260,7 +6234,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_ammunition.p24",
+      "id": "ui.symbol.directorate.sign_aid_station.p24",
       "page": 0,
       "x": 30,
       "y": 854,
@@ -6286,7 +6260,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_anti_tank.p24",
+      "id": "ui.symbol.directorate.sign_air_defence.p24",
       "page": 0,
       "x": 58,
       "y": 854,
@@ -6312,7 +6286,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_armor.p24",
+      "id": "ui.symbol.directorate.sign_air_defence_team.p24",
       "page": 0,
       "x": 86,
       "y": 854,
@@ -6338,7 +6312,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_artillery.p24",
+      "id": "ui.symbol.directorate.sign_aircraft.p24",
       "page": 0,
       "x": 114,
       "y": 854,
@@ -6364,9 +6338,139 @@
       "hotspotY": -1
     },
     {
+      "id": "ui.symbol.directorate.sign_airfield.p24",
+      "page": 0,
+      "x": 854,
+      "y": 858,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ammunition.p24",
+      "page": 0,
+      "x": 882,
+      "y": 858,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_anti_tank.p24",
+      "page": 0,
+      "x": 910,
+      "y": 858,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_armor.p24",
+      "page": 0,
+      "x": 938,
+      "y": 858,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_artillery.p24",
+      "page": 0,
+      "x": 966,
+      "y": 858,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
       "id": "ui.symbol.directorate.sign_assault.p24",
       "page": 0,
-      "x": 654,
+      "x": 994,
       "y": 858,
       "width": 24,
       "height": 24,
@@ -6392,8 +6496,8 @@
     {
       "id": "ui.symbol.directorate.sign_attack_drone.p24",
       "page": 0,
-      "x": 682,
-      "y": 858,
+      "x": 758,
+      "y": 866,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -6418,8 +6522,8 @@
     {
       "id": "ui.symbol.directorate.sign_barbed_wire.p24",
       "page": 0,
-      "x": 710,
-      "y": 858,
+      "x": 786,
+      "y": 866,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -6444,8 +6548,8 @@
     {
       "id": "ui.symbol.directorate.sign_bunker.p24",
       "page": 0,
-      "x": 738,
-      "y": 858,
+      "x": 814,
+      "y": 866,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -6469,422 +6573,6 @@
     },
     {
       "id": "ui.symbol.directorate.sign_cargo.p24",
-      "page": 0,
-      "x": 766,
-      "y": 858,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_command.p24",
-      "page": 0,
-      "x": 794,
-      "y": 858,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_drone.p24",
-      "page": 0,
-      "x": 822,
-      "y": 858,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_drone_team.p24",
-      "page": 0,
-      "x": 850,
-      "y": 858,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_electronics.p24",
-      "page": 0,
-      "x": 878,
-      "y": 858,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_engineer.p24",
-      "page": 0,
-      "x": 906,
-      "y": 858,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_extraction.p24",
-      "page": 0,
-      "x": 934,
-      "y": 858,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_field_helipad.p24",
-      "page": 0,
-      "x": 962,
-      "y": 858,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_flak_position.p24",
-      "page": 0,
-      "x": 990,
-      "y": 858,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_fortification.p24",
-      "page": 0,
-      "x": 434,
-      "y": 866,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_gun_position.p24",
-      "page": 0,
-      "x": 462,
-      "y": 866,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_gunship.p24",
-      "page": 0,
-      "x": 490,
-      "y": 866,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_heavy_armor.p24",
-      "page": 0,
-      "x": 518,
-      "y": 866,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_helicopter.p24",
-      "page": 0,
-      "x": 546,
-      "y": 866,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_helipad.p24",
-      "page": 0,
-      "x": 574,
-      "y": 866,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_infantry.p24",
-      "page": 0,
-      "x": 602,
-      "y": 866,
-      "width": 24,
-      "height": 24,
-      "logicalWidth": 24,
-      "logicalHeight": 24,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_infantry_carrier.p24",
       "page": 0,
       "x": 142,
       "y": 874,
@@ -6910,7 +6598,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_infantry_production.p24",
+      "id": "ui.symbol.directorate.sign_command.p24",
       "page": 0,
       "x": 170,
       "y": 874,
@@ -6936,7 +6624,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_jamming.p24",
+      "id": "ui.symbol.directorate.sign_drone.p24",
       "page": 0,
       "x": 198,
       "y": 874,
@@ -6962,7 +6650,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_light_armor.p24",
+      "id": "ui.symbol.directorate.sign_drone_team.p24",
       "page": 0,
       "x": 226,
       "y": 874,
@@ -6988,7 +6676,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_logistics_hub.p24",
+      "id": "ui.symbol.directorate.sign_electronics.p24",
       "page": 0,
       "x": 254,
       "y": 874,
@@ -7014,7 +6702,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_machine_gun.p24",
+      "id": "ui.symbol.directorate.sign_engineer.p24",
       "page": 0,
       "x": 282,
       "y": 874,
@@ -7040,7 +6728,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_marksman.p24",
+      "id": "ui.symbol.directorate.sign_extraction.p24",
       "page": 0,
       "x": 310,
       "y": 874,
@@ -7066,7 +6754,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_medic.p24",
+      "id": "ui.symbol.directorate.sign_field_helipad.p24",
       "page": 0,
       "x": 338,
       "y": 874,
@@ -7092,7 +6780,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_minefield.p24",
+      "id": "ui.symbol.directorate.sign_flak_position.p24",
       "page": 0,
       "x": 366,
       "y": 874,
@@ -7118,7 +6806,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_missile_carrier.p24",
+      "id": "ui.symbol.directorate.sign_fortification.p24",
       "page": 0,
       "x": 394,
       "y": 874,
@@ -7144,7 +6832,319 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_mortar.p24",
+      "id": "ui.symbol.directorate.sign_gun_position.p24",
+      "page": 0,
+      "x": 422,
+      "y": 874,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gunship.p24",
+      "page": 0,
+      "x": 450,
+      "y": 874,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_heavy_armor.p24",
+      "page": 0,
+      "x": 478,
+      "y": 874,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helicopter.p24",
+      "page": 0,
+      "x": 506,
+      "y": 874,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helipad.p24",
+      "page": 0,
+      "x": 534,
+      "y": 874,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry.p24",
+      "page": 0,
+      "x": 562,
+      "y": 874,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_carrier.p24",
+      "page": 0,
+      "x": 590,
+      "y": 874,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_production.p24",
+      "page": 0,
+      "x": 618,
+      "y": 874,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_jamming.p24",
+      "page": 0,
+      "x": 646,
+      "y": 874,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_light_armor.p24",
+      "page": 0,
+      "x": 674,
+      "y": 874,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_logistics_hub.p24",
+      "page": 0,
+      "x": 702,
+      "y": 874,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_machine_gun.p24",
+      "page": 0,
+      "x": 730,
+      "y": 874,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_marksman.p24",
       "page": 0,
       "x": 2,
       "y": 882,
@@ -7170,7 +7170,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_observer.p24",
+      "id": "ui.symbol.directorate.sign_medic.p24",
       "page": 0,
       "x": 30,
       "y": 882,
@@ -7196,7 +7196,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_patrol_vehicle.p24",
+      "id": "ui.symbol.directorate.sign_minefield.p24",
       "page": 0,
       "x": 58,
       "y": 882,
@@ -7222,7 +7222,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_power.p24",
+      "id": "ui.symbol.directorate.sign_missile_carrier.p24",
       "page": 0,
       "x": 86,
       "y": 882,
@@ -7248,7 +7248,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_radar.p24",
+      "id": "ui.symbol.directorate.sign_mortar.p24",
       "page": 0,
       "x": 114,
       "y": 882,
@@ -7274,9 +7274,113 @@
       "hotspotY": -1
     },
     {
+      "id": "ui.symbol.directorate.sign_observer.p24",
+      "page": 0,
+      "x": 842,
+      "y": 886,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_patrol_vehicle.p24",
+      "page": 0,
+      "x": 870,
+      "y": 886,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_power.p24",
+      "page": 0,
+      "x": 898,
+      "y": 886,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_radar.p24",
+      "page": 0,
+      "x": 926,
+      "y": 886,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
       "id": "ui.symbol.directorate.sign_reconnaissance.p24",
       "page": 0,
-      "x": 630,
+      "x": 954,
       "y": 886,
       "width": 24,
       "height": 24,
@@ -7302,7 +7406,7 @@
     {
       "id": "ui.symbol.directorate.sign_refinery.p24",
       "page": 0,
-      "x": 658,
+      "x": 982,
       "y": 886,
       "width": 24,
       "height": 24,
@@ -7328,8 +7432,8 @@
     {
       "id": "ui.symbol.directorate.sign_smelter.p24",
       "page": 0,
-      "x": 686,
-      "y": 886,
+      "x": 758,
+      "y": 894,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -7354,8 +7458,8 @@
     {
       "id": "ui.symbol.directorate.sign_storage.p24",
       "page": 0,
-      "x": 714,
-      "y": 886,
+      "x": 786,
+      "y": 894,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -7380,8 +7484,8 @@
     {
       "id": "ui.symbol.directorate.sign_supply.p24",
       "page": 0,
-      "x": 742,
-      "y": 886,
+      "x": 814,
+      "y": 894,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -7406,8 +7510,8 @@
     {
       "id": "ui.symbol.directorate.sign_supply_depot.p24",
       "page": 0,
-      "x": 770,
-      "y": 886,
+      "x": 142,
+      "y": 902,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -7432,8 +7536,8 @@
     {
       "id": "ui.symbol.directorate.sign_tank_traps.p24",
       "page": 0,
-      "x": 798,
-      "y": 886,
+      "x": 170,
+      "y": 902,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -7458,8 +7562,8 @@
     {
       "id": "ui.symbol.directorate.sign_transport_helicopter.p24",
       "page": 0,
-      "x": 826,
-      "y": 886,
+      "x": 198,
+      "y": 902,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -7484,8 +7588,8 @@
     {
       "id": "ui.symbol.directorate.sign_troop_carrier.p24",
       "page": 0,
-      "x": 854,
-      "y": 886,
+      "x": 226,
+      "y": 902,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -7510,8 +7614,8 @@
     {
       "id": "ui.symbol.directorate.sign_troop_truck.p24",
       "page": 0,
-      "x": 882,
-      "y": 886,
+      "x": 254,
+      "y": 902,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -7536,8 +7640,8 @@
     {
       "id": "ui.symbol.directorate.sign_vehicle_production.p24",
       "page": 0,
-      "x": 910,
-      "y": 886,
+      "x": 282,
+      "y": 902,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -7562,8 +7666,8 @@
     {
       "id": "ui.symbol.directorate.soldier.p24",
       "page": 0,
-      "x": 938,
-      "y": 886,
+      "x": 310,
+      "y": 902,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -7588,8 +7692,8 @@
     {
       "id": "ui.symbol.directorate.structure.p24",
       "page": 0,
-      "x": 966,
-      "y": 886,
+      "x": 338,
+      "y": 902,
       "width": 24,
       "height": 24,
       "logicalWidth": 24,
@@ -7614,8 +7718,8 @@
     {
       "id": "ui.skin.directorate.progress.progress_fill",
       "page": 0,
-      "x": 422,
-      "y": 894,
+      "x": 366,
+      "y": 902,
       "width": 64,
       "height": 16,
       "logicalWidth": 32.0,
@@ -7744,8 +7848,8 @@
     {
       "id": "ui.symbol.directorate.frame_own.p16",
       "page": 0,
-      "x": 1002,
-      "y": 750,
+      "x": 982,
+      "y": 674,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -7771,7 +7875,7 @@
       "id": "ui.symbol.directorate.frame_own_reported.p16",
       "page": 0,
       "x": 1002,
-      "y": 770,
+      "y": 674,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -7796,8 +7900,8 @@
     {
       "id": "ui.symbol.directorate.frame_unknown.p16",
       "page": 0,
-      "x": 1002,
-      "y": 790,
+      "x": 854,
+      "y": 838,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -7822,8 +7926,8 @@
     {
       "id": "ui.symbol.directorate.frame_unknown_reported.p16",
       "page": 0,
-      "x": 630,
-      "y": 866,
+      "x": 434,
+      "y": 902,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -7848,8 +7952,8 @@
     {
       "id": "ui.symbol.directorate.plate.p16",
       "page": 0,
-      "x": 994,
-      "y": 886,
+      "x": 454,
+      "y": 902,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -7874,8 +7978,8 @@
     {
       "id": "ui.symbol.directorate.sign_aid_station.p16",
       "page": 0,
-      "x": 490,
-      "y": 894,
+      "x": 474,
+      "y": 902,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -7900,8 +8004,8 @@
     {
       "id": "ui.symbol.directorate.sign_air_defence.p16",
       "page": 0,
-      "x": 510,
-      "y": 894,
+      "x": 494,
+      "y": 902,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -7926,8 +8030,8 @@
     {
       "id": "ui.symbol.directorate.sign_air_defence_team.p16",
       "page": 0,
-      "x": 530,
-      "y": 894,
+      "x": 514,
+      "y": 902,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -7952,8 +8056,34 @@
     {
       "id": "ui.symbol.directorate.sign_aircraft.p16",
       "page": 0,
-      "x": 550,
-      "y": 894,
+      "x": 534,
+      "y": 902,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_airfield.p16",
+      "page": 0,
+      "x": 554,
+      "y": 902,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -7978,8 +8108,8 @@
     {
       "id": "ui.symbol.directorate.sign_ammunition.p16",
       "page": 0,
-      "x": 570,
-      "y": 894,
+      "x": 574,
+      "y": 902,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -8004,8 +8134,8 @@
     {
       "id": "ui.symbol.directorate.sign_anti_tank.p16",
       "page": 0,
-      "x": 590,
-      "y": 894,
+      "x": 594,
+      "y": 902,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -8030,8 +8160,8 @@
     {
       "id": "ui.symbol.directorate.sign_armor.p16",
       "page": 0,
-      "x": 610,
-      "y": 894,
+      "x": 614,
+      "y": 902,
       "width": 16,
       "height": 16,
       "logicalWidth": 16,
@@ -8056,7 +8186,7 @@
     {
       "id": "ui.symbol.directorate.sign_artillery.p16",
       "page": 0,
-      "x": 142,
+      "x": 634,
       "y": 902,
       "width": 16,
       "height": 16,
@@ -8082,7 +8212,7 @@
     {
       "id": "ui.symbol.directorate.sign_assault.p16",
       "page": 0,
-      "x": 162,
+      "x": 654,
       "y": 902,
       "width": 16,
       "height": 16,
@@ -8108,7 +8238,7 @@
     {
       "id": "ui.symbol.directorate.sign_attack_drone.p16",
       "page": 0,
-      "x": 182,
+      "x": 674,
       "y": 902,
       "width": 16,
       "height": 16,
@@ -8134,7 +8264,7 @@
     {
       "id": "ui.symbol.directorate.sign_barbed_wire.p16",
       "page": 0,
-      "x": 202,
+      "x": 694,
       "y": 902,
       "width": 16,
       "height": 16,
@@ -8160,7 +8290,7 @@
     {
       "id": "ui.symbol.directorate.sign_bunker.p16",
       "page": 0,
-      "x": 222,
+      "x": 714,
       "y": 902,
       "width": 16,
       "height": 16,
@@ -8186,7 +8316,7 @@
     {
       "id": "ui.symbol.directorate.sign_cargo.p16",
       "page": 0,
-      "x": 242,
+      "x": 734,
       "y": 902,
       "width": 16,
       "height": 16,
@@ -8212,240 +8342,6 @@
     {
       "id": "ui.symbol.directorate.sign_command.p16",
       "page": 0,
-      "x": 262,
-      "y": 902,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_drone.p16",
-      "page": 0,
-      "x": 282,
-      "y": 902,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_drone_team.p16",
-      "page": 0,
-      "x": 302,
-      "y": 902,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_electronics.p16",
-      "page": 0,
-      "x": 322,
-      "y": 902,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_engineer.p16",
-      "page": 0,
-      "x": 342,
-      "y": 902,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_extraction.p16",
-      "page": 0,
-      "x": 362,
-      "y": 902,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_field_helipad.p16",
-      "page": 0,
-      "x": 382,
-      "y": 902,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_flak_position.p16",
-      "page": 0,
-      "x": 402,
-      "y": 902,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_fortification.p16",
-      "page": 0,
-      "x": 994,
-      "y": 906,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_gun_position.p16",
-      "page": 0,
       "x": 2,
       "y": 910,
       "width": 16,
@@ -8470,7 +8366,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_gunship.p16",
+      "id": "ui.symbol.directorate.sign_drone.p16",
       "page": 0,
       "x": 22,
       "y": 910,
@@ -8496,7 +8392,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_heavy_armor.p16",
+      "id": "ui.symbol.directorate.sign_drone_team.p16",
       "page": 0,
       "x": 42,
       "y": 910,
@@ -8522,7 +8418,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_helicopter.p16",
+      "id": "ui.symbol.directorate.sign_electronics.p16",
       "page": 0,
       "x": 62,
       "y": 910,
@@ -8548,7 +8444,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_helipad.p16",
+      "id": "ui.symbol.directorate.sign_engineer.p16",
       "page": 0,
       "x": 82,
       "y": 910,
@@ -8574,7 +8470,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_infantry.p16",
+      "id": "ui.symbol.directorate.sign_extraction.p16",
       "page": 0,
       "x": 102,
       "y": 910,
@@ -8600,7 +8496,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_infantry_carrier.p16",
+      "id": "ui.symbol.directorate.sign_field_helipad.p16",
       "page": 0,
       "x": 122,
       "y": 910,
@@ -8626,553 +8522,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_infantry_production.p16",
-      "page": 0,
-      "x": 422,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_jamming.p16",
-      "page": 0,
-      "x": 442,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_light_armor.p16",
-      "page": 0,
-      "x": 462,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_logistics_hub.p16",
-      "page": 0,
-      "x": 482,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_machine_gun.p16",
-      "page": 0,
-      "x": 502,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_marksman.p16",
-      "page": 0,
-      "x": 522,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_medic.p16",
-      "page": 0,
-      "x": 542,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_minefield.p16",
-      "page": 0,
-      "x": 562,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_missile_carrier.p16",
-      "page": 0,
-      "x": 582,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_mortar.p16",
-      "page": 0,
-      "x": 602,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_observer.p16",
-      "page": 0,
-      "x": 622,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_patrol_vehicle.p16",
-      "page": 0,
-      "x": 642,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_power.p16",
-      "page": 0,
-      "x": 662,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_radar.p16",
-      "page": 0,
-      "x": 682,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_reconnaissance.p16",
-      "page": 0,
-      "x": 702,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_refinery.p16",
-      "page": 0,
-      "x": 722,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_smelter.p16",
-      "page": 0,
-      "x": 742,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_storage.p16",
-      "page": 0,
-      "x": 762,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_supply.p16",
-      "page": 0,
-      "x": 782,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_supply_depot.p16",
-      "page": 0,
-      "x": 802,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_tank_traps.p16",
-      "page": 0,
-      "x": 822,
-      "y": 914,
-      "width": 16,
-      "height": 16,
-      "logicalWidth": 16,
-      "logicalHeight": 16,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.symbol.directorate.sign_transport_helicopter.p16",
+      "id": "ui.symbol.directorate.sign_flak_position.p16",
       "page": 0,
       "x": 842,
       "y": 914,
@@ -9198,7 +8548,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_troop_carrier.p16",
+      "id": "ui.symbol.directorate.sign_fortification.p16",
       "page": 0,
       "x": 862,
       "y": 914,
@@ -9224,7 +8574,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_troop_truck.p16",
+      "id": "ui.symbol.directorate.sign_gun_position.p16",
       "page": 0,
       "x": 882,
       "y": 914,
@@ -9250,7 +8600,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.sign_vehicle_production.p16",
+      "id": "ui.symbol.directorate.sign_gunship.p16",
       "page": 0,
       "x": 902,
       "y": 914,
@@ -9276,7 +8626,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.soldier.p16",
+      "id": "ui.symbol.directorate.sign_heavy_armor.p16",
       "page": 0,
       "x": 922,
       "y": 914,
@@ -9302,7 +8652,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.symbol.directorate.structure.p16",
+      "id": "ui.symbol.directorate.sign_helicopter.p16",
       "page": 0,
       "x": 942,
       "y": 914,
@@ -9328,10 +8678,790 @@
       "hotspotY": -1
     },
     {
+      "id": "ui.symbol.directorate.sign_helipad.p16",
+      "page": 0,
+      "x": 962,
+      "y": 914,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry.p16",
+      "page": 0,
+      "x": 982,
+      "y": 914,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_carrier.p16",
+      "page": 0,
+      "x": 1002,
+      "y": 914,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_production.p16",
+      "page": 0,
+      "x": 366,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_jamming.p16",
+      "page": 0,
+      "x": 386,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_light_armor.p16",
+      "page": 0,
+      "x": 406,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_logistics_hub.p16",
+      "page": 0,
+      "x": 426,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_machine_gun.p16",
+      "page": 0,
+      "x": 446,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_marksman.p16",
+      "page": 0,
+      "x": 466,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_medic.p16",
+      "page": 0,
+      "x": 486,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_minefield.p16",
+      "page": 0,
+      "x": 506,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_missile_carrier.p16",
+      "page": 0,
+      "x": 526,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_mortar.p16",
+      "page": 0,
+      "x": 546,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_observer.p16",
+      "page": 0,
+      "x": 566,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_patrol_vehicle.p16",
+      "page": 0,
+      "x": 586,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_power.p16",
+      "page": 0,
+      "x": 606,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_radar.p16",
+      "page": 0,
+      "x": 626,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_reconnaissance.p16",
+      "page": 0,
+      "x": 646,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_refinery.p16",
+      "page": 0,
+      "x": 666,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_smelter.p16",
+      "page": 0,
+      "x": 686,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_storage.p16",
+      "page": 0,
+      "x": 706,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply.p16",
+      "page": 0,
+      "x": 726,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply_depot.p16",
+      "page": 0,
+      "x": 746,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_tank_traps.p16",
+      "page": 0,
+      "x": 766,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p16",
+      "page": 0,
+      "x": 786,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_carrier.p16",
+      "page": 0,
+      "x": 806,
+      "y": 922,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_troop_truck.p16",
+      "page": 0,
+      "x": 2,
+      "y": 930,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_vehicle_production.p16",
+      "page": 0,
+      "x": 22,
+      "y": 930,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.soldier.p16",
+      "page": 0,
+      "x": 42,
+      "y": 930,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.structure.p16",
+      "page": 0,
+      "x": 62,
+      "y": 930,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
       "id": "ui.skin.directorate.control.separator",
       "page": 0,
-      "x": 142,
-      "y": 922,
+      "x": 82,
+      "y": 930,
       "width": 64,
       "height": 8,
       "logicalWidth": 32.0,
@@ -39384,9 +39514,35 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.plan.directorate.building.ammunition_plant",
+      "id": "ui.plan.directorate.building.airfield",
       "page": 6,
       "x": 134,
+      "y": 2,
+      "width": 128,
+      "height": 128,
+      "logicalWidth": 128,
+      "logicalHeight": 128,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.plan.directorate.building.ammunition_plant",
+      "page": 6,
+      "x": 266,
       "y": 2,
       "width": 128,
       "height": 128,
@@ -39412,7 +39568,7 @@
     {
       "id": "ui.plan.directorate.building.barbed_wire",
       "page": 6,
-      "x": 266,
+      "x": 398,
       "y": 2,
       "width": 128,
       "height": 128,
@@ -39438,7 +39594,7 @@
     {
       "id": "ui.plan.directorate.building.barracks",
       "page": 6,
-      "x": 398,
+      "x": 530,
       "y": 2,
       "width": 128,
       "height": 128,
@@ -39464,7 +39620,7 @@
     {
       "id": "ui.plan.directorate.building.barrier_wall",
       "page": 6,
-      "x": 530,
+      "x": 662,
       "y": 2,
       "width": 128,
       "height": 128,
@@ -39490,7 +39646,7 @@
     {
       "id": "ui.plan.directorate.building.bunker",
       "page": 6,
-      "x": 662,
+      "x": 794,
       "y": 2,
       "width": 128,
       "height": 128,
@@ -39516,8 +39672,8 @@
     {
       "id": "ui.plan.directorate.building.command_core",
       "page": 6,
-      "x": 794,
-      "y": 2,
+      "x": 2,
+      "y": 134,
       "width": 128,
       "height": 128,
       "logicalWidth": 128,
@@ -39542,7 +39698,7 @@
     {
       "id": "ui.plan.directorate.building.electronics_plant",
       "page": 6,
-      "x": 2,
+      "x": 134,
       "y": 134,
       "width": 128,
       "height": 128,
@@ -39568,7 +39724,7 @@
     {
       "id": "ui.plan.directorate.building.extractor",
       "page": 6,
-      "x": 134,
+      "x": 266,
       "y": 134,
       "width": 128,
       "height": 128,
@@ -39594,7 +39750,7 @@
     {
       "id": "ui.plan.directorate.building.field_helipad",
       "page": 6,
-      "x": 266,
+      "x": 398,
       "y": 134,
       "width": 128,
       "height": 128,
@@ -39620,7 +39776,7 @@
     {
       "id": "ui.plan.directorate.building.fuel_refinery",
       "page": 6,
-      "x": 398,
+      "x": 530,
       "y": 134,
       "width": 128,
       "height": 128,
@@ -39646,7 +39802,7 @@
     {
       "id": "ui.plan.directorate.building.helipad",
       "page": 6,
-      "x": 530,
+      "x": 662,
       "y": 134,
       "width": 128,
       "height": 128,
@@ -39672,7 +39828,7 @@
     {
       "id": "ui.plan.directorate.building.logistics_hub",
       "page": 6,
-      "x": 662,
+      "x": 794,
       "y": 134,
       "width": 128,
       "height": 128,
@@ -39698,8 +39854,8 @@
     {
       "id": "ui.plan.directorate.building.minefield",
       "page": 6,
-      "x": 794,
-      "y": 134,
+      "x": 2,
+      "y": 266,
       "width": 128,
       "height": 128,
       "logicalWidth": 128,
@@ -39724,7 +39880,7 @@
     {
       "id": "ui.plan.directorate.building.power_plant",
       "page": 6,
-      "x": 2,
+      "x": 134,
       "y": 266,
       "width": 128,
       "height": 128,
@@ -39750,7 +39906,7 @@
     {
       "id": "ui.plan.directorate.building.radar",
       "page": 6,
-      "x": 134,
+      "x": 266,
       "y": 266,
       "width": 128,
       "height": 128,
@@ -39776,7 +39932,7 @@
     {
       "id": "ui.plan.directorate.building.smelter",
       "page": 6,
-      "x": 266,
+      "x": 398,
       "y": 266,
       "width": 128,
       "height": 128,
@@ -39802,7 +39958,7 @@
     {
       "id": "ui.plan.directorate.building.storage_depot",
       "page": 6,
-      "x": 398,
+      "x": 530,
       "y": 266,
       "width": 128,
       "height": 128,
@@ -39828,7 +39984,7 @@
     {
       "id": "ui.plan.directorate.building.supply_depot",
       "page": 6,
-      "x": 530,
+      "x": 662,
       "y": 266,
       "width": 128,
       "height": 128,
@@ -39854,7 +40010,7 @@
     {
       "id": "ui.plan.directorate.building.tank_traps",
       "page": 6,
-      "x": 662,
+      "x": 794,
       "y": 266,
       "width": 128,
       "height": 128,
@@ -39880,8 +40036,8 @@
     {
       "id": "ui.plan.directorate.building.trench",
       "page": 6,
-      "x": 794,
-      "y": 266,
+      "x": 2,
+      "y": 398,
       "width": 128,
       "height": 128,
       "logicalWidth": 128,
@@ -39906,7 +40062,7 @@
     {
       "id": "ui.plan.directorate.building.vehicle_factory",
       "page": 6,
-      "x": 2,
+      "x": 134,
       "y": 398,
       "width": 128,
       "height": 128,
@@ -39932,7 +40088,7 @@
     {
       "id": "ui.plan.directorate.building.weapon_position",
       "page": 6,
-      "x": 134,
+      "x": 266,
       "y": 398,
       "width": 128,
       "height": 128,
@@ -40270,7 +40426,7 @@
     {
       "id": "ui.artwork.directorate.portrait.building_9.p96",
       "page": 6,
-      "x": 266,
+      "x": 398,
       "y": 398,
       "width": 96,
       "height": 96,
@@ -40296,7 +40452,7 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_1.p96",
       "page": 6,
-      "x": 366,
+      "x": 498,
       "y": 398,
       "width": 96,
       "height": 96,
@@ -40322,7 +40478,7 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_2.p96",
       "page": 6,
-      "x": 466,
+      "x": 598,
       "y": 398,
       "width": 96,
       "height": 96,
@@ -40348,7 +40504,7 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_3.p96",
       "page": 6,
-      "x": 566,
+      "x": 698,
       "y": 398,
       "width": 96,
       "height": 96,
@@ -40374,7 +40530,7 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_4.p96",
       "page": 6,
-      "x": 666,
+      "x": 798,
       "y": 398,
       "width": 96,
       "height": 96,
@@ -40400,8 +40556,8 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_5.p96",
       "page": 6,
-      "x": 766,
-      "y": 398,
+      "x": 898,
+      "y": 402,
       "width": 96,
       "height": 96,
       "logicalWidth": 96,
@@ -40426,8 +40582,8 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_6.p96",
       "page": 6,
-      "x": 866,
-      "y": 402,
+      "x": 398,
+      "y": 498,
       "width": 96,
       "height": 96,
       "logicalWidth": 96,
@@ -40452,7 +40608,7 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_7.p96",
       "page": 6,
-      "x": 266,
+      "x": 498,
       "y": 498,
       "width": 96,
       "height": 96,
@@ -40504,7 +40660,7 @@
     {
       "id": "ui.artwork.directorate.portrait.building_10.p64",
       "page": 6,
-      "x": 366,
+      "x": 598,
       "y": 498,
       "width": 64,
       "height": 64,
@@ -40530,7 +40686,7 @@
     {
       "id": "ui.artwork.directorate.portrait.building_11.p64",
       "page": 6,
-      "x": 434,
+      "x": 666,
       "y": 498,
       "width": 64,
       "height": 64,
@@ -40556,7 +40712,7 @@
     {
       "id": "ui.artwork.directorate.portrait.building_12.p64",
       "page": 6,
-      "x": 502,
+      "x": 734,
       "y": 498,
       "width": 64,
       "height": 64,
@@ -40582,7 +40738,7 @@
     {
       "id": "ui.artwork.directorate.portrait.building_13.p64",
       "page": 6,
-      "x": 570,
+      "x": 802,
       "y": 498,
       "width": 64,
       "height": 64,
@@ -40608,8 +40764,8 @@
     {
       "id": "ui.artwork.directorate.portrait.building_2.p64",
       "page": 6,
-      "x": 638,
-      "y": 498,
+      "x": 870,
+      "y": 502,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -40634,8 +40790,8 @@
     {
       "id": "ui.artwork.directorate.portrait.building_3.p64",
       "page": 6,
-      "x": 706,
-      "y": 498,
+      "x": 938,
+      "y": 502,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -40659,84 +40815,6 @@
     },
     {
       "id": "ui.artwork.directorate.portrait.building_4.p64",
-      "page": 6,
-      "x": 774,
-      "y": 498,
-      "width": 64,
-      "height": 64,
-      "logicalWidth": 64,
-      "logicalHeight": 64,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_5.p64",
-      "page": 6,
-      "x": 842,
-      "y": 502,
-      "width": 64,
-      "height": 64,
-      "logicalWidth": 64,
-      "logicalHeight": 64,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_6.p64",
-      "page": 6,
-      "x": 910,
-      "y": 502,
-      "width": 64,
-      "height": 64,
-      "logicalWidth": 64,
-      "logicalHeight": 64,
-      "padding": 2,
-      "insets": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "contentPadding": {
-        "left": 0,
-        "top": 0,
-        "right": 0,
-        "bottom": 0
-      },
-      "nineSlice": false,
-      "hotspotX": -1,
-      "hotspotY": -1
-    },
-    {
-      "id": "ui.artwork.directorate.portrait.building_7.p64",
       "page": 6,
       "x": 2,
       "y": 530,
@@ -40762,7 +40840,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.portrait.building_8.p64",
+      "id": "ui.artwork.directorate.portrait.building_5.p64",
       "page": 6,
       "x": 70,
       "y": 530,
@@ -40788,7 +40866,7 @@
       "hotspotY": -1
     },
     {
-      "id": "ui.artwork.directorate.portrait.building_9.p64",
+      "id": "ui.artwork.directorate.portrait.building_6.p64",
       "page": 6,
       "x": 138,
       "y": 530,
@@ -40814,9 +40892,87 @@
       "hotspotY": -1
     },
     {
+      "id": "ui.artwork.directorate.portrait.building_7.p64",
+      "page": 6,
+      "x": 206,
+      "y": 530,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_8.p64",
+      "page": 6,
+      "x": 274,
+      "y": 530,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.artwork.directorate.portrait.building_9.p64",
+      "page": 6,
+      "x": 598,
+      "y": 566,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
       "id": "ui.artwork.directorate.portrait.unit_1.p64",
       "page": 6,
-      "x": 366,
+      "x": 666,
       "y": 566,
       "width": 64,
       "height": 64,
@@ -40842,7 +40998,7 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_2.p64",
       "page": 6,
-      "x": 434,
+      "x": 734,
       "y": 566,
       "width": 64,
       "height": 64,
@@ -40868,7 +41024,7 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_3.p64",
       "page": 6,
-      "x": 502,
+      "x": 802,
       "y": 566,
       "width": 64,
       "height": 64,
@@ -40894,8 +41050,8 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_4.p64",
       "page": 6,
-      "x": 570,
-      "y": 566,
+      "x": 870,
+      "y": 570,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -40920,8 +41076,8 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_5.p64",
       "page": 6,
-      "x": 638,
-      "y": 566,
+      "x": 938,
+      "y": 570,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -40946,8 +41102,8 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_6.p64",
       "page": 6,
-      "x": 706,
-      "y": 566,
+      "x": 2,
+      "y": 598,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -40972,8 +41128,8 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_7.p64",
       "page": 6,
-      "x": 774,
-      "y": 566,
+      "x": 70,
+      "y": 598,
       "width": 64,
       "height": 64,
       "logicalWidth": 64,
@@ -41076,8 +41232,8 @@
     {
       "id": "ui.artwork.directorate.portrait.building_12.p48",
       "page": 6,
-      "x": 966,
-      "y": 402,
+      "x": 342,
+      "y": 530,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -41102,8 +41258,8 @@
     {
       "id": "ui.artwork.directorate.portrait.building_13.p48",
       "page": 6,
-      "x": 206,
-      "y": 530,
+      "x": 342,
+      "y": 582,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -41128,8 +41284,8 @@
     {
       "id": "ui.artwork.directorate.portrait.building_2.p48",
       "page": 6,
-      "x": 842,
-      "y": 570,
+      "x": 138,
+      "y": 598,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -41154,8 +41310,8 @@
     {
       "id": "ui.artwork.directorate.portrait.building_3.p48",
       "page": 6,
-      "x": 894,
-      "y": 570,
+      "x": 190,
+      "y": 598,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -41180,8 +41336,8 @@
     {
       "id": "ui.artwork.directorate.portrait.building_4.p48",
       "page": 6,
-      "x": 946,
-      "y": 570,
+      "x": 242,
+      "y": 598,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -41206,8 +41362,8 @@
     {
       "id": "ui.artwork.directorate.portrait.building_5.p48",
       "page": 6,
-      "x": 206,
-      "y": 582,
+      "x": 394,
+      "y": 598,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -41232,7 +41388,7 @@
     {
       "id": "ui.artwork.directorate.portrait.building_6.p48",
       "page": 6,
-      "x": 2,
+      "x": 446,
       "y": 598,
       "width": 48,
       "height": 48,
@@ -41258,7 +41414,7 @@
     {
       "id": "ui.artwork.directorate.portrait.building_7.p48",
       "page": 6,
-      "x": 54,
+      "x": 498,
       "y": 598,
       "width": 48,
       "height": 48,
@@ -41284,8 +41440,8 @@
     {
       "id": "ui.artwork.directorate.portrait.building_8.p48",
       "page": 6,
-      "x": 106,
-      "y": 598,
+      "x": 294,
+      "y": 634,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -41310,8 +41466,8 @@
     {
       "id": "ui.artwork.directorate.portrait.building_9.p48",
       "page": 6,
-      "x": 258,
-      "y": 598,
+      "x": 550,
+      "y": 634,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -41336,8 +41492,8 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_1.p48",
       "page": 6,
-      "x": 310,
-      "y": 598,
+      "x": 602,
+      "y": 634,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -41362,8 +41518,8 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_2.p48",
       "page": 6,
-      "x": 842,
-      "y": 622,
+      "x": 654,
+      "y": 634,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -41388,8 +41544,8 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_3.p48",
       "page": 6,
-      "x": 894,
-      "y": 622,
+      "x": 706,
+      "y": 634,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -41414,8 +41570,8 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_4.p48",
       "page": 6,
-      "x": 946,
-      "y": 622,
+      "x": 758,
+      "y": 634,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -41440,7 +41596,7 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_5.p48",
       "page": 6,
-      "x": 158,
+      "x": 810,
       "y": 634,
       "width": 48,
       "height": 48,
@@ -41466,8 +41622,8 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_6.p48",
       "page": 6,
-      "x": 362,
-      "y": 634,
+      "x": 862,
+      "y": 638,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
@@ -41492,8 +41648,8 @@
     {
       "id": "ui.artwork.directorate.portrait.unit_7.p48",
       "page": 6,
-      "x": 414,
-      "y": 634,
+      "x": 914,
+      "y": 638,
       "width": 48,
       "height": 48,
       "logicalWidth": 48,
