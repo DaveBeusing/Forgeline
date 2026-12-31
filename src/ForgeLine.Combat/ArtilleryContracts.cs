@@ -154,6 +154,10 @@ public sealed class ArtilleryWeaponDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ReachesBehindCover { get; init; }
 
+    /// <summary>Its burst leaves no hole that gives cover or closes a runway.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool LeavesNoHole { get; init; }
+
     /// <summary>Radius of the cloud of a smoke round. 0 means that the weapon has no smoke rounds.</summary>
     public float SmokeRadiusMeters { get; }
 

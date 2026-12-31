@@ -589,7 +589,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         }
     }
 
-    private static bool IsAhead(in WorldTransform source, Vector3 target)
+    internal static bool IsAhead(in WorldTransform source, Vector3 target)
     {
         Vector3 nose = Vector3.Transform(Vector3.UnitZ, source.Rotation), way = target - source.Position;
         Vector2 ahead = new(nose.X, nose.Z), wanted = new(way.X, way.Z);

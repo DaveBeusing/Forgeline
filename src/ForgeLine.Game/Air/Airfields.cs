@@ -480,6 +480,9 @@ public sealed class AirfieldSystem : ISimulationSystem
     private Aircraft Leave(SimulationContext context, EntityId unit, Aircraft state, Vector3 position, EntityId nearest)
     {
         EntityRegistry entities = context.Entities;
+        // It turns round for a new order while it has fuel for it.
+        if (state.Called && AirfieldRules.HasIntent(entities, unit) && !AirFlightRules.FillsUpFirst(entities, unit) && FlightSeconds(entities, unit) > AirfieldRules.ReserveSeconds)
+            return new(AircraftStep.Free, AircraftWait.None, EntityId.Invalid, 0, context.Tick, 0, 0, false, false);
         // A field is ready again before it has left.
         if (nearest.IsValid && entities.GetComponent<Airfield>(nearest) is { IsOpen: true } field && field.FreeStand() >= 0 && FlightSeconds(entities, unit) > AirfieldRules.ReserveSeconds) return state with { Step = AircraftStep.Queued, Since = context.Tick };
         Vector3 border = BorderNear(position);
@@ -671,8 +674,9 @@ public sealed class AirfieldSystem : ISimulationSystem
     private (bool Fueled, bool Armed) Fill(EntityRegistry entities, EntityId unit, InventoryId stock, double power, bool free, double price)
     {
         bool fueled = true, armed = true;
-        if (entities.TryGetComponent(unit, out UnitFuelState fuel)) fueled = Pump(stock, fuel.InventoryId, ResourceIds.Fuel, fuel.Capacity, power, free, price);
-        if (entities.TryGetComponent(unit, out AmmunitionState ammunition)) armed = Pump(stock, ammunition.InventoryId, ResourceIds.Ammunition, ammunition.Capacity, power, free, price);
+        double seconds = _definitions[entities.GetComponent<UnitIdentity>(unit).UnitId].ServiceSeconds ?? AirfieldRules.ServiceSeconds;
+        if (entities.TryGetComponent(unit, out UnitFuelState fuel)) fueled = Pump(stock, fuel.InventoryId, ResourceIds.Fuel, fuel.Capacity, power / seconds, free, price);
+        if (entities.TryGetComponent(unit, out AmmunitionState ammunition)) armed = Pump(stock, ammunition.InventoryId, ResourceIds.Ammunition, ammunition.Capacity, power / seconds, free, price);
         if (armed && power > Epsilon && entities.TryGetComponent(unit, out FlareLauncher flares) && flares.Charges < flares.MaximumCharges) entities.SetComponent(unit, flares with { Charges = flares.MaximumCharges });
         return (fueled, armed);
     }
@@ -694,14 +698,14 @@ public sealed class AirfieldSystem : ISimulationSystem
     }
 
     /// <summary>False when the stock is empty while something is missing.</summary>
-    private bool Pump(InventoryId stock, InventoryId tank, ResourceId resource, double capacity, double power, bool free, double price)
+    private bool Pump(InventoryId stock, InventoryId tank, ResourceId resource, double capacity, double part, bool free, double price)
     {
         if (!_inventories.Contains(tank)) return true;
         double missing = capacity - _inventories.GetQuantity(tank, resource);
         if (missing <= Epsilon) return true;
         double available = free ? missing : _inventories.Contains(stock) ? _inventories.GetAvailableQuantity(stock, resource) / price : 0;
         if (available <= Epsilon) return false;
-        double wanted = Math.Min(missing, capacity * power / (AirfieldRules.ServiceSeconds * FixedTickClock.DefaultTicksPerSecond));
+        double wanted = Math.Min(missing, capacity * part / FixedTickClock.DefaultTicksPerSecond);
         double quantity = _inventories.GetAddableQuantity(tank, resource, Math.Min(wanted, available));
         if (quantity <= Epsilon) return true;
         if (!free) _inventories.Remove(stock, resource, quantity * price);
