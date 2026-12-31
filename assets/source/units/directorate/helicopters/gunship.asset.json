@@ -34,7 +34,7 @@
       "parent": 0,
       "motion": "rotor",
       "socket": "motion_main_rotor",
-      "rate": 19,
+      "rate": 18,
       "travel": 0
     },
     {
@@ -44,7 +44,7 @@
       "parent": 0,
       "motion": "rotor",
       "socket": "motion_tail_rotor",
-      "rate": 21,
+      "rate": 20,
       "travel": 1
     }
   ],

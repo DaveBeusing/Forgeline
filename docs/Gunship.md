@@ -53,7 +53,7 @@ Without missiles, or without the weapon that the player chose, it flies to a fre
 
 | Fight | Result |
 | --- | --- |
-| Two gunships against three battle tanks | All three tanks lost, no gunship lost |
+| Two gunships attack four battle tanks | Three tanks lost, no gunship lost |
 | The same with a flak tank and an air-defence team among the tanks | No tank lost, one gunship shot down, the other one flees |
 
 `GunshipTests` checks both fights, the hill, the pad and the run.
