@@ -54,6 +54,8 @@ Simulation remains authoritative for movement, combat, health, supply, ownership
 | Jamming Vehicle | `unit.directorate.jamming_vehicle` | hull of the scout vehicle with a tall cabin behind, telescopic mast with guy wires, two long antennas across each other and a drum on top |
 | Transport Helicopter | `unit.directorate.transport_helicopter` | long round hull with a glass nose, a wide sliding door on each side, a four-bladed rotor and a tail rotor on the right |
 | Gunship | `unit.directorate.gunship` | narrow hull with two glass canopies one behind the other, a gun below the nose, stub wings with a pod of rockets and four missiles on each side, a five-bladed rotor |
+| Ground-Attack Aircraft | `unit.directorate.ground_attack_aircraft` | straight thick wings with bombs, containers or rocket pods below them, two engines above the hull, a tail like a V, a gun with six barrels in the nose, wheels that go in |
+| Fighter | `unit.directorate.fighter` | a sharp nose, wings like a cut diamond, small wings beside the pilot, the intake of its only engine on the back, two slanted fins, six missiles that disappear one by one, wheels that go in |
 | Mobile Artillery | `unit.directorate.self_propelled_artillery` | tracked chassis with rear weapon mass and dominant long artillery barrel |
 | Cargo Truck | `unit.directorate.cargo_truck` | heavy logistics chassis with general cargo module |
 | Troop Truck | `unit.directorate.troop_truck` | the logistics chassis with a curved canvas cover, two rows of benches and an open rear |
@@ -149,6 +151,8 @@ The LOD0 assets expose the anchors currently required by gameplay or near-term V
 | Jamming Vehicle | `sensor_origin` |
 | Transport Helicopter | `sensor_origin`, `weapon_muzzle` |
 | Gunship | `sensor_origin`, `weapon_muzzle` for the gun below the nose |
+| Ground-Attack Aircraft | `sensor_origin`, `weapon_muzzle` for the gun in the nose |
+| Fighter | `sensor_origin`, `weapon_muzzle` for the gun in the left shoulder |
 | Mobile Artillery | `gun_pivot`, `weapon_muzzle`, `recoil_anchor` |
 | Cargo Truck | `cargo_load` |
 | Supply Truck | `cargo_load`, `supply_transfer` |

@@ -253,6 +253,10 @@ public static class PlayerActionRequestDispatcher
                 receipt = gateway.SubmitAirCargo(player, request.TacticalEntities ?? [], request.AirCargo.Setting, request.AirCargo.Value, observedTick);
                 return true;
 
+            case PlayerActionRequestKind.SetAircraftLoad:
+                receipt = gateway.SubmitAircraftLoad(player, request.TacticalEntities ?? [], request.AircraftLoad, observedTick);
+                return true;
+
             case PlayerActionRequestKind.SetGunship:
                 receipt = gateway.SubmitGunship(player, request.TacticalEntities ?? [], request.Gunship.Weapon, request.Gunship.Attack, observedTick);
                 return true;

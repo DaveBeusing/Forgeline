@@ -23,7 +23,11 @@ public enum MechanicalMotionKind
     /// <summary>A missile on its launcher. Rate is its number, beginning with 1. While it is loaded it comes forward by travel.</summary>
     Missile,
     /// <summary>The blades of a rotor. They fade when they are fast, and an effect draws the disc that is left. Rate is radians per second at full speed. Travel is 0 for an upright axis and 1 for one from side to side.</summary>
-    Rotor
+    Rotor,
+    /// <summary>A leg with its wheel. In the air it turns by rate radians into the hull and disappears there.</summary>
+    Gear,
+    /// <summary>Something below the wings of an aircraft. Rate is 5 times the kind of the load, plus how many have to be left to see it. The missiles of a fighter follow from 15 on.</summary>
+    Store
 }
 
 /// <summary>A triangle range in the existing mesh, in mesh-local coordinates.</summary>

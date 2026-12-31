@@ -486,6 +486,30 @@
       "source": "Complete owned loop set; Helicopters on a pad with a slow rotor."
     },
     {
+      "clipAssetId": "audio.vehicles.jet_loop",
+      "loop": true,
+      "bus": "world",
+      "bound": true,
+      "unavailableReason": "",
+      "source": "Complete owned loop set; Aircraft in the air and on their start, close to the view."
+    },
+    {
+      "clipAssetId": "audio.vehicles.jet_far_loop",
+      "loop": true,
+      "bus": "world",
+      "bound": true,
+      "unavailableReason": "",
+      "source": "Complete owned loop set; Aircraft in the air, heard from far away."
+    },
+    {
+      "clipAssetId": "audio.vehicles.jet_idle_loop",
+      "loop": true,
+      "bus": "world",
+      "bound": true,
+      "unavailableReason": "",
+      "source": "Complete owned loop set; Aircraft that roll on an airfield."
+    },
+    {
       "clipAssetId": "audio.alerts.warning",
       "loop": false,
       "bus": "alerts",

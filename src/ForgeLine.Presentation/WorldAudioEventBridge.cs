@@ -15,7 +15,7 @@ internal readonly record struct WorldAudioEntityFacts(EntityId Entity, Vector3 P
     bool Owned, bool Working = false, CargoTransportLifecycleState Cargo = default,
     UnitSupplyState? Supply = null, double? HealthFraction = null, bool? Moving = null, RotorSound? Rotor = null);
 
-/// <summary>What the rotor of a helicopter does. Null for everything else.</summary>
+/// <summary>What the rotor of a helicopter or the engine of an aircraft does. Null for everything else.</summary>
 internal enum RotorSound : byte { Silent = 0, Idle = 1, Flying = 2 }
 
 /// <summary>Single extraction-owner writer. No live simulation reference, device access or simulation RNG.</summary>
@@ -85,7 +85,7 @@ internal sealed class WorldAudioEventBridge(Func<long>? clock = null)
         {
             // The far sound carries over the near one, so a helicopter that comes closer gets louder and clearer.
             if (rotor != RotorSound.Silent) AddLoop(Vehicle(facts.Unit.Unit, rotor == RotorSound.Flying), facts.Entity, facts.Position);
-            if (rotor == RotorSound.Flying) AddLoop(Cue.VehiclesRotorFarLoop, facts.Entity, facts.Position);
+            if (rotor == RotorSound.Flying) AddLoop(Vehicle(facts.Unit.Unit, true) == Cue.VehiclesJetLoop ? Cue.VehiclesJetFarLoop : Cue.VehiclesRotorFarLoop, facts.Entity, facts.Position);
             if (adjacent && old.Facts.Rotor is { } rotorBefore && (rotor == RotorSound.Silent) != (rotorBefore == RotorSound.Silent))
                 Add(rotor == RotorSound.Silent ? Cue.VehiclesEngineStop : Cue.VehiclesEngineStart, facts.Entity, facts.Position);
         }

@@ -94,6 +94,9 @@ public sealed class BattleTraces : ISimulationSystem
     {
         WeaponId weapon = impact.Weapon;
         if (weapon == DirectorateContent.WeaponIds.MobileArtillery) return (GroundMarkKind.Crater, 5, .95f);
+        if (weapon == DirectorateContent.WeaponIds.Bomb) return (GroundMarkKind.Crater, 6.5f, 1);
+        if (weapon == DirectorateContent.WeaponIds.SmallBomb) return (GroundMarkKind.Scorch, 1.8f, .7f);
+        if (weapon == DirectorateContent.WeaponIds.AircraftRocket) return (GroundMarkKind.Scorch, 2.8f, .8f);
         if (weapon == DirectorateContent.WeaponIds.Mortar) return (GroundMarkKind.Crater, 2.2f, .85f);
         if (weapon == DirectorateContent.WeaponIds.HandGrenade) return (GroundMarkKind.Scorch, 1.3f, .7f);
         bool missile = weapon == DirectorateContent.WeaponIds.AntiTankMissile || weapon == DirectorateContent.WeaponIds.VehicleMissile || weapon == DirectorateContent.WeaponIds.AttackDrone;

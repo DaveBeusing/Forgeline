@@ -1,0 +1,858 @@
+{
+  "meshes": {
+    "lod0": {
+      "vertices": 8362,
+      "triangles": 4376,
+      "minimum": [
+        -0.4932692348957062,
+        -0.49903321266174316,
+        -0.46772152185440063
+      ],
+      "maximum": [
+        0.4932692348957062,
+        0.4681818187236786,
+        0.49873417615890503
+      ],
+      "sha256": "3cc3d72b8d50af2cdbb904c53ac495d6f3c749f31c99fc44f54d40f9ab836dbd"
+    },
+    "lod1": {
+      "vertices": 2930,
+      "triangles": 1572,
+      "minimum": [
+        -0.4932692348957062,
+        -0.49688541889190674,
+        -0.45316454768180847
+      ],
+      "maximum": [
+        0.4932692348957062,
+        0.46477368474006653,
+        0.4873417615890503
+      ],
+      "sha256": "1fb83acdb8f85689b90cb3e73d535296cf6dcd407290fac5638648c73ed260ea"
+    },
+    "lod2": {
+      "vertices": 1186,
+      "triangles": 620,
+      "minimum": [
+        -0.4764423072338104,
+        -0.49147433042526245,
+        -0.452531635761261
+      ],
+      "maximum": [
+        0.4764423072338104,
+        0.46477368474006653,
+        0.4873417615890503
+      ],
+      "sha256": "ce911be3743fc28d8cdc366588ffc8ca7cfbaf33c5832ee4ff663098829eae43"
+    },
+    "damaged": {
+      "vertices": 142,
+      "triangles": 74,
+      "minimum": [
+        -0.08269231021404266,
+        -0.1818181872367859,
+        -0.40506330132484436
+      ],
+      "maximum": [
+        0.3076923191547394,
+        0.35094302892684937,
+        0.15189872682094574
+      ],
+      "sha256": "6737c08780d211035d6600b5a16fcb5e50456034c0f1bcb9def36a0a3fae0302"
+    },
+    "critical": {
+      "vertices": 308,
+      "triangles": 160,
+      "minimum": [
+        -0.3461538553237915,
+        -0.22727273404598236,
+        -0.40506330132484436
+      ],
+      "maximum": [
+        0.3076923191547394,
+        0.35094302892684937,
+        0.15189872682094574
+      ],
+      "sha256": "861625ef7aa6251444b0abf54b87ab5519aafc8eb28d8630a14a20230e2900a4"
+    },
+    "wreck": {
+      "vertices": 832,
+      "triangles": 450,
+      "minimum": [
+        -0.47121793031692505,
+        -0.4954545497894287,
+        -0.4518100619316101
+      ],
+      "maximum": [
+        0.42364218831062317,
+        0.029332252219319344,
+        0.46202531456947327
+      ],
+      "sha256": "29c7a4d93835282cfd3c2df7e6b8f6abf7f7776e6a457419192f5ab2918afc56"
+    },
+    "kit/fuselage": {
+      "vertices": 2098,
+      "triangles": 1088,
+      "minimum": [
+        -0.08942307531833649,
+        -0.28975045680999756,
+        -0.39240506291389465
+      ],
+      "maximum": [
+        0.08942307531833649,
+        0.2454545497894287,
+        0.49873417615890503
+      ],
+      "sha256": "c0d8e5db7ad9fc08d4221493e36427b0c2f16c90b23cd4cfca3b648492f6dcfa"
+    },
+    "kit/wings": {
+      "vertices": 1488,
+      "triangles": 760,
+      "minimum": [
+        -0.4615384638309479,
+        -0.1772727221250534,
+        -0.2414325475692749
+      ],
+      "maximum": [
+        0.4615384638309479,
+        -0.017089329659938812,
+        0.2594936788082123
+      ],
+      "sha256": "52e4f5ffb97f49c3f5400fc6f38aa838d3e5767df5c6126fb8763546620724e8"
+    },
+    "kit/engines": {
+      "vertices": 564,
+      "triangles": 292,
+      "minimum": [
+        -0.05288461595773697,
+        -0.21136364340782166,
+        -0.45316454768180847
+      ],
+      "maximum": [
+        0.05288461595773697,
+        0.03863636404275894,
+        -0.3860759437084198
+      ],
+      "sha256": "3d19ff031903a590a9ad7c37489aa98e46ca02ab771dd35ae055cd87c5beb931"
+    },
+    "kit/tail": {
+      "vertices": 732,
+      "triangles": 396,
+      "minimum": [
+        -0.18076923489570618,
+        -0.33441781997680664,
+        -0.46772152185440063
+      ],
+      "maximum": [
+        0.18076923489570618,
+        0.4681818187236786,
+        -0.2594936788082123
+      ],
+      "sha256": "45369cc4f7d36eeca4513922b57dcf91460e83ec30b1b07f3fde621e877f8c40"
+    },
+    "kit/gun": {
+      "vertices": 108,
+      "triangles": 64,
+      "minimum": [
+        0.045625291764736176,
+        -0.08242238312959671,
+        0.1068180724978447
+      ],
+      "maximum": [
+        0.08937470614910126,
+        -0.01757761836051941,
+        0.25021135807037354
+      ],
+      "sha256": "8c534dd29d8f2ec50376973d0397770994cd59f6b7cee2fc68f7aeecf10e049e"
+    },
+    "kit/nose_gear": {
+      "vertices": 372,
+      "triangles": 192,
+      "minimum": [
+        -0.008653846569359303,
+        -0.49903321266174316,
+        0.24533380568027496
+      ],
+      "maximum": [
+        0.008653846569359303,
+        -0.244449645280838,
+        0.29620254039764404
+      ],
+      "sha256": "340535fc805d3d7b3b5ac69f1515ae2707476f7a326b521044f3465a492d960a"
+    },
+    "kit/left_gear": {
+      "vertices": 372,
+      "triangles": 192,
+      "minimum": [
+        -0.14134615659713745,
+        -0.4986879527568817,
+        -0.09682647138834
+      ],
+      "maximum": [
+        -0.11826922744512558,
+        -0.13568438589572906,
+        -0.039240505546331406
+      ],
+      "sha256": "70a5110e1678ca615f356e3d3d82ea94cb62b9ac824b50c69fb6e96b5b20c85c"
+    },
+    "kit/right_gear": {
+      "vertices": 372,
+      "triangles": 192,
+      "minimum": [
+        0.11826922744512558,
+        -0.4986879527568817,
+        -0.09682647138834
+      ],
+      "maximum": [
+        0.14134615659713745,
+        -0.13568438589572906,
+        -0.039240505546331406
+      ],
+      "sha256": "ea306a42faab4a0bd913841bf897e8e76dd671a6fc263dfc56cbac83dd46a401"
+    },
+    "kit/missile_1": {
+      "vertices": 376,
+      "triangles": 200,
+      "minimum": [
+        0.17115384340286255,
+        -0.2659091055393219,
+        -0.0791139230132103
+      ],
+      "maximum": [
+        0.2230769246816635,
+        -0.14318181574344635,
+        0.07278481125831604
+      ],
+      "sha256": "46646c09f0dee8067017ae8d2b57150e0e59a3ae32341cf65282581fde953b69"
+    },
+    "kit/missile_2": {
+      "vertices": 376,
+      "triangles": 200,
+      "minimum": [
+        -0.2230769246816635,
+        -0.2659091055393219,
+        -0.0791139230132103
+      ],
+      "maximum": [
+        -0.17115384340286255,
+        -0.14318181574344635,
+        0.07278481125831604
+      ],
+      "sha256": "8a133fa8e716652dbc73ad97f86b3ef6813987c385909dc0a360f01db2dd1938"
+    },
+    "kit/missile_3": {
+      "vertices": 376,
+      "triangles": 200,
+      "minimum": [
+        0.29615384340286255,
+        -0.2613636255264282,
+        -0.12974683940410614
+      ],
+      "maximum": [
+        0.3480769097805023,
+        -0.13863636553287506,
+        0.022151898592710495
+      ],
+      "sha256": "789d126a25888ee2404724b23941d2c077b6da8e26226013b82c3e33049020e4"
+    },
+    "kit/missile_4": {
+      "vertices": 376,
+      "triangles": 200,
+      "minimum": [
+        -0.3480769097805023,
+        -0.2613636255264282,
+        -0.12974683940410614
+      ],
+      "maximum": [
+        -0.29615384340286255,
+        -0.13863636553287506,
+        0.022151898592710495
+      ],
+      "sha256": "f153beacd7a4d6f6a874ea0d10aba7458ea4c58ed6c24b827e0ab0c64bca1f77"
+    },
+    "kit/missile_5": {
+      "vertices": 376,
+      "triangles": 200,
+      "minimum": [
+        0.4413461685180664,
+        -0.17045454680919647,
+        -0.1835443079471588
+      ],
+      "maximum": [
+        0.4932692348957062,
+        -0.04772727191448212,
+        -0.03164556995034218
+      ],
+      "sha256": "a946a36c94deec318433e1d42f38886e15c6a45a1fab731ae8e4d76a41e86795"
+    },
+    "kit/missile_6": {
+      "vertices": 376,
+      "triangles": 200,
+      "minimum": [
+        -0.4932692348957062,
+        -0.17045454680919647,
+        -0.1835443079471588
+      ],
+      "maximum": [
+        -0.4413461685180664,
+        -0.04772727191448212,
+        -0.03164556995034218
+      ],
+      "sha256": "e7a04c60ebf6b291fee5e7deef3cbe3ace08ba0147ea87044a37a47c049da89d"
+    },
+    "kit/damaged_shell": {
+      "vertices": 198,
+      "triangles": 104,
+      "minimum": [
+        -0.08269231021404266,
+        -0.1818181872367859,
+        -0.40506330132484436
+      ],
+      "maximum": [
+        0.3076923191547394,
+        0.35094302892684937,
+        0.15189872682094574
+      ],
+      "sha256": "373567efb66e61eaee49d4ece12029313186c8b2f5eb32a701d6afc1f6919a63"
+    },
+    "kit/critical_frame": {
+      "vertices": 234,
+      "triangles": 124,
+      "minimum": [
+        -0.3461538553237915,
+        -0.22727273404598236,
+        -0.40506330132484436
+      ],
+      "maximum": [
+        0.09134615212678909,
+        0.2851133644580841,
+        0.012658228166401386
+      ],
+      "sha256": "bdb22cf67d450edb8436cc8521e87a08f31186299358984cd35e36cd6be358a5"
+    },
+    "kit/broken_frame": {
+      "vertices": 1450,
+      "triangles": 776,
+      "minimum": [
+        -0.47121793031692505,
+        -0.4954545497894287,
+        -0.4518030285835266
+      ],
+      "maximum": [
+        0.42364218831062317,
+        0.029332252219319344,
+        0.46202531456947327
+      ],
+      "sha256": "abd94ab2eae6bbce242e49f629bcf6518e0ac7777fc507a3ca158cde4b9aa9c3"
+    }
+  },
+  "bindings": {
+    "lod0": {
+      "mechanicalParts": [
+        {
+          "name": "body",
+          "firstIndex": 0,
+          "indexCount": 7800,
+          "parent": -1,
+          "motion": "static"
+        },
+        {
+          "name": "nose_gear",
+          "firstIndex": 7800,
+          "indexCount": 576,
+          "parent": 0,
+          "motion": "gear",
+          "socket": "motion_nose_gear",
+          "rate": -1.5,
+          "travel": 0
+        },
+        {
+          "name": "left_gear",
+          "firstIndex": 8376,
+          "indexCount": 576,
+          "parent": 0,
+          "motion": "gear",
+          "socket": "motion_left_gear",
+          "rate": 1.5,
+          "travel": 0
+        },
+        {
+          "name": "right_gear",
+          "firstIndex": 8952,
+          "indexCount": 576,
+          "parent": 0,
+          "motion": "gear",
+          "socket": "motion_right_gear",
+          "rate": 1.5,
+          "travel": 0
+        },
+        {
+          "name": "missile_1",
+          "firstIndex": 9528,
+          "indexCount": 600,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_1",
+          "rate": 20,
+          "travel": 0
+        },
+        {
+          "name": "missile_2",
+          "firstIndex": 10128,
+          "indexCount": 600,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_2",
+          "rate": 19,
+          "travel": 0
+        },
+        {
+          "name": "missile_3",
+          "firstIndex": 10728,
+          "indexCount": 600,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_3",
+          "rate": 18,
+          "travel": 0
+        },
+        {
+          "name": "missile_4",
+          "firstIndex": 11328,
+          "indexCount": 600,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_4",
+          "rate": 17,
+          "travel": 0
+        },
+        {
+          "name": "missile_5",
+          "firstIndex": 11928,
+          "indexCount": 600,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_5",
+          "rate": 16,
+          "travel": 0
+        },
+        {
+          "name": "missile_6",
+          "firstIndex": 12528,
+          "indexCount": 600,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_6",
+          "rate": 15,
+          "travel": 0
+        }
+      ],
+      "sockets": [
+        {
+          "name": "sensor_origin",
+          "x": 0.0,
+          "y": -0.14773,
+          "z": 0.48101
+        },
+        {
+          "name": "weapon_muzzle",
+          "x": 0.0585,
+          "y": -0.05,
+          "z": 0.25316
+        },
+        {
+          "name": "motion_nose_gear",
+          "x": 0.0,
+          "y": -0.24545454545454545,
+          "z": 0.28164556962025317
+        },
+        {
+          "name": "motion_left_gear",
+          "x": -0.12980769230769232,
+          "y": -0.13636363636363638,
+          "z": -0.06012658227848101
+        },
+        {
+          "name": "motion_right_gear",
+          "x": 0.12980769230769232,
+          "y": -0.13636363636363638,
+          "z": -0.06012658227848101
+        },
+        {
+          "name": "motion_missile_1",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        },
+        {
+          "name": "motion_missile_2",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        },
+        {
+          "name": "motion_missile_3",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        },
+        {
+          "name": "motion_missile_4",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        },
+        {
+          "name": "motion_missile_5",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        },
+        {
+          "name": "motion_missile_6",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        }
+      ]
+    },
+    "lod1": {
+      "mechanicalParts": [
+        {
+          "name": "body",
+          "firstIndex": 0,
+          "indexCount": 3096,
+          "parent": -1,
+          "motion": "static"
+        },
+        {
+          "name": "nose_gear",
+          "firstIndex": 3096,
+          "indexCount": 156,
+          "parent": 0,
+          "motion": "gear",
+          "socket": "motion_nose_gear",
+          "rate": -1.5,
+          "travel": 0
+        },
+        {
+          "name": "left_gear",
+          "firstIndex": 3252,
+          "indexCount": 156,
+          "parent": 0,
+          "motion": "gear",
+          "socket": "motion_left_gear",
+          "rate": 1.5,
+          "travel": 0
+        },
+        {
+          "name": "right_gear",
+          "firstIndex": 3408,
+          "indexCount": 156,
+          "parent": 0,
+          "motion": "gear",
+          "socket": "motion_right_gear",
+          "rate": 1.5,
+          "travel": 0
+        },
+        {
+          "name": "missile_1",
+          "firstIndex": 3564,
+          "indexCount": 192,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_1",
+          "rate": 20,
+          "travel": 0
+        },
+        {
+          "name": "missile_2",
+          "firstIndex": 3756,
+          "indexCount": 192,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_2",
+          "rate": 19,
+          "travel": 0
+        },
+        {
+          "name": "missile_3",
+          "firstIndex": 3948,
+          "indexCount": 192,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_3",
+          "rate": 18,
+          "travel": 0
+        },
+        {
+          "name": "missile_4",
+          "firstIndex": 4140,
+          "indexCount": 192,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_4",
+          "rate": 17,
+          "travel": 0
+        },
+        {
+          "name": "missile_5",
+          "firstIndex": 4332,
+          "indexCount": 192,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_5",
+          "rate": 16,
+          "travel": 0
+        },
+        {
+          "name": "missile_6",
+          "firstIndex": 4524,
+          "indexCount": 192,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_6",
+          "rate": 15,
+          "travel": 0
+        }
+      ],
+      "sockets": [
+        {
+          "name": "sensor_origin",
+          "x": 0.0,
+          "y": -0.14773,
+          "z": 0.48101
+        },
+        {
+          "name": "weapon_muzzle",
+          "x": 0.0585,
+          "y": -0.05,
+          "z": 0.25316
+        },
+        {
+          "name": "motion_nose_gear",
+          "x": 0.0,
+          "y": -0.24545454545454545,
+          "z": 0.28164556962025317
+        },
+        {
+          "name": "motion_left_gear",
+          "x": -0.12980769230769232,
+          "y": -0.13636363636363638,
+          "z": -0.06012658227848101
+        },
+        {
+          "name": "motion_right_gear",
+          "x": 0.12980769230769232,
+          "y": -0.13636363636363638,
+          "z": -0.06012658227848101
+        },
+        {
+          "name": "motion_missile_1",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        },
+        {
+          "name": "motion_missile_2",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        },
+        {
+          "name": "motion_missile_3",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        },
+        {
+          "name": "motion_missile_4",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        },
+        {
+          "name": "motion_missile_5",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        },
+        {
+          "name": "motion_missile_6",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        }
+      ]
+    },
+    "lod2": {
+      "mechanicalParts": [
+        {
+          "name": "body",
+          "firstIndex": 0,
+          "indexCount": 1140,
+          "parent": -1,
+          "motion": "static"
+        },
+        {
+          "name": "nose_gear",
+          "firstIndex": 1140,
+          "indexCount": 96,
+          "parent": 0,
+          "motion": "gear",
+          "socket": "motion_nose_gear",
+          "rate": -1.5,
+          "travel": 0
+        },
+        {
+          "name": "left_gear",
+          "firstIndex": 1236,
+          "indexCount": 96,
+          "parent": 0,
+          "motion": "gear",
+          "socket": "motion_left_gear",
+          "rate": 1.5,
+          "travel": 0
+        },
+        {
+          "name": "right_gear",
+          "firstIndex": 1332,
+          "indexCount": 96,
+          "parent": 0,
+          "motion": "gear",
+          "socket": "motion_right_gear",
+          "rate": 1.5,
+          "travel": 0
+        },
+        {
+          "name": "missile_1",
+          "firstIndex": 1428,
+          "indexCount": 72,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_1",
+          "rate": 20,
+          "travel": 0
+        },
+        {
+          "name": "missile_2",
+          "firstIndex": 1500,
+          "indexCount": 72,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_2",
+          "rate": 19,
+          "travel": 0
+        },
+        {
+          "name": "missile_3",
+          "firstIndex": 1572,
+          "indexCount": 72,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_3",
+          "rate": 18,
+          "travel": 0
+        },
+        {
+          "name": "missile_4",
+          "firstIndex": 1644,
+          "indexCount": 72,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_4",
+          "rate": 17,
+          "travel": 0
+        },
+        {
+          "name": "missile_5",
+          "firstIndex": 1716,
+          "indexCount": 72,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_5",
+          "rate": 16,
+          "travel": 0
+        },
+        {
+          "name": "missile_6",
+          "firstIndex": 1788,
+          "indexCount": 72,
+          "parent": 0,
+          "motion": "store",
+          "socket": "motion_missile_6",
+          "rate": 15,
+          "travel": 0
+        }
+      ],
+      "sockets": [
+        {
+          "name": "sensor_origin",
+          "x": 0.0,
+          "y": -0.14773,
+          "z": 0.48101
+        },
+        {
+          "name": "weapon_muzzle",
+          "x": 0.0585,
+          "y": -0.05,
+          "z": 0.25316
+        },
+        {
+          "name": "motion_nose_gear",
+          "x": 0.0,
+          "y": -0.24545454545454545,
+          "z": 0.28164556962025317
+        },
+        {
+          "name": "motion_left_gear",
+          "x": -0.12980769230769232,
+          "y": -0.13636363636363638,
+          "z": -0.06012658227848101
+        },
+        {
+          "name": "motion_right_gear",
+          "x": 0.12980769230769232,
+          "y": -0.13636363636363638,
+          "z": -0.06012658227848101
+        },
+        {
+          "name": "motion_missile_1",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        },
+        {
+          "name": "motion_missile_2",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        },
+        {
+          "name": "motion_missile_3",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        },
+        {
+          "name": "motion_missile_4",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        },
+        {
+          "name": "motion_missile_5",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        },
+        {
+          "name": "motion_missile_6",
+          "x": 0.0,
+          "y": -0.2272727272727273,
+          "z": 0.0
+        }
+      ]
+    }
+  }
+}

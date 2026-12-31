@@ -29,6 +29,7 @@ jobs:
             assets/source/branding
             assets/source/ui/fonts
             assets/source/audio
+            docs/evidence/unit-duels
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json

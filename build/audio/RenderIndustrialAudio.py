@@ -141,6 +141,14 @@ def loop(kind: str, seconds: float, rng: np.random.Generator) -> np.ndarray:
         x=np.tanh(x*.75)*.6+.62*periodic_noise(n,rng,120,2600)*push
         x+=.10*harmonic(1165)*(1+.2*harmonic(3))+.05*harmonic(2331.5,.7)+.03*harmonic(95.5)
         return x+.14*periodic_noise(n,rng,900,6500)*(1+.3*harmonic(blades))
+    if kind.startswith('jet'):
+        # Two engines that never run at quite the same speed. The air behind them roars, their fans whine, and from far away only
+        # the deep roar is left, which swells and fades with the wind.
+        roar=periodic_noise(n,rng,45,{'jet':1900,'jet_far':420,'jet_idle':900}[kind])
+        if kind=='jet_far': return np.tanh(1.5*roar)*(1+.25*harmonic(.5)+.15*harmonic(1.25,1))+.35*periodic_noise(n,rng,30,140)
+        whine=sum(a*harmonic(hz,p) for hz,a,p in ((2140,.10,0),(2163.5,.09,1),(4287,.03,.4),(1070.5,.05,2)))
+        if kind=='jet_idle': return .35*roar+.8*whine*(1+.15*harmonic(1.5))+.12*periodic_noise(n,rng,1500,7000)
+        return np.tanh(1.3*roar)*.75*(1+.12*harmonic(2.25))+.45*whine+.25*periodic_noise(n,rng,1200,8000)*(1+.2*harmonic(.75))
     f={'extractor':44,'smelter':61,'refinery':47,'factory':73,'power_plant':50,'depot':38,
        'wind':.25,'industrial':42,'battlefield':31}.get(kind,50)
     if kind=='wind':
@@ -320,6 +328,8 @@ def build(root: Path) -> list[dict]:
     add('vehicles','drone_loop',4,lambda s,r:loop('drone',s,r),-20,True,event='drone')
     for k in ['rotor','rotor_far','rotor_idle']:
         add('vehicles',k+'_loop',4,lambda s,r,k=k:loop(k,s,r),-17 if k=='rotor' else -18,True,event='rotor')
+    for k in ['jet','jet_far','jet_idle']:
+        add('vehicles',k+'_loop',4,lambda s,r,k=k:loop(k,s,r),-17 if k=='jet' else -19,True,event='jet')
     add('alerts','warning',.75,lambda s,r:alert('warning',s,r),LEVEL_PEAK['warning'],stereo=True,bus='alerts')
     manifest={'schema_version':1,'pack_name':'FORGELINE Industrial Sound Library','design_revision':'1.0.0',
               'reviewed_master':REVISION,'runtime_manifest_supported_by_master':False,

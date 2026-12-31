@@ -14,7 +14,7 @@ public sealed class UnitGalleryReferenceSceneTests
         TerrainWorld terrain = CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create());
         VisualReferenceScene scene = VisualReferenceScene.Create(VisualReferenceSceneKind.UnitGallery, terrain);
         RenderInstance[] near = [.. scene.Snapshot.Instances.ToArray().Where(instance =>
-            instance.UnitFeature.IsSpecified && Vector3.Distance(instance.Transform.Position, scene.Target) < 80)];
+            instance.UnitFeature.IsSpecified && Vector3.Distance(instance.Transform.Position, scene.Target) < 100)];
         foreach (UnitDefinition unit in CentralDivideScenario.CreateContent().Units.Definitions)
         {
             Assert.Contains(near, instance => instance.UnitFeature.Unit == unit.Id && !Wreck(instance));

@@ -108,9 +108,11 @@ Unit-production facilities expose real input inventories and register as logisti
 | Assault Tank | Vehicle Factory, after Heavy Armour | 546 Steel, 169 Electronics, 281 Fuel, 52 Ammunition | 560 | [opens mines, wire and walls](CombatOrdersAndReadiness.md#assault-tank) behind very strong front armour, slow and hungry |
 | Main Battle Tank | Vehicle Factory | 210 Steel, 65 Electronics, 108 Fuel, 20 Ammunition | 220 | heavily armored direct-fire breakthrough platform |
 | Flak Tank | Vehicle Factory, after Industrial Standardization | 132 Steel, 48 Electronics, 84 Fuel, 80 Ammunition | 170 | [protects columns from the air](CombatOrdersAndReadiness.md#flak-tank), loses to battle tanks |
-| Air-Defence Launcher | Vehicle Factory, after Sensor Fusion | 165 Steel, 125 Electronics, 95 Fuel, 120 Ammunition | 230 | [large missiles against aircraft at every height](CombatOrdersAndReadiness.md#air-defence-launcher), nothing against the ground |
 | Transport Helicopter | Helipad, after Rotor Flight | 220 Steel, 135 Electronics, 160 Fuel, 50 Ammunition | 280 | [lands four squads behind the front](AirLift.md), falls quickly to air defence |
 | Gunship | Helipad, after Air Assault | 380 Steel, 250 Electronics, 130 Fuel, 130 Ammunition | 420 | [stops tanks from the air](Gunship.md), loses to air defence |
+| Ground-Attack Aircraft | Airfield, after Jet Power | 480 Steel, 320 Electronics, 190 Fuel, 140 Ammunition | 520 | [one heavy blow from the air](GroundAttackAircraft.md), then a long service |
+| Fighter | Airfield, after Jet Power | 385 Steel, 310 Electronics, 160 Fuel, 115 Ammunition | 460 | [holds the airspace](Fighter.md), hunts aircraft and helicopters, no use against the ground |
+| Air-Defence Launcher | Vehicle Factory, after Sensor Fusion | 165 Steel, 125 Electronics, 95 Fuel, 120 Ammunition | 230 | [large missiles against aircraft at every height](CombatOrdersAndReadiness.md#air-defence-launcher), nothing against the ground |
 | Mobile Artillery | Vehicle Factory | 150 Steel, 55 Electronics, 90 Fuel, 18 Ammunition | 200 | intelligence-dependent indirect fire |
 | Cargo Truck | Vehicle Factory | 55 Steel, 12 Electronics, 120 Fuel | 100 | physical regional cargo transport; 220 cargo capacity |
 | Troop Truck | Vehicle Factory | 50 Steel, 10 Electronics, 110 Fuel | 90 | unarmed; [brings four squads to a goal and comes back](CombatOrdersAndReadiness.md#troop-truck), fast on roads |

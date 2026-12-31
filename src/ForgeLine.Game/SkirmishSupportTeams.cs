@@ -15,14 +15,14 @@ public sealed partial class SkirmishOpponentSystem
     /// <summary>A team stays where it is set up until the line has moved on by this much.</summary>
     private const float SupportFollowMeters = 40;
 
-    // Machine gun and anti-tank teams are slow, helpless on their way and lost in close combat. They do not join the attack groups,
+    // Machine gun, anti-tank and marksman teams are slow, helpless on their way and lost in close combat. They do not join the attack groups,
     // but set up behind the advancing squads, or in front of the base while nobody advances.
     private void PlaceSupportTeams(SimulationContext context, SkirmishOpponentController controller, OwnedState owned,
         FactionIntelligenceSnapshot intelligence, SkirmishOpponentConfiguration configuration)
     {
         if (!configuration.Tools.HasFlag(OpponentTools.SupportTeams)) return;
         EntityId[] teams = [.. owned.CombatUnits.Where(unit => owned.UnitByEntity.TryGetValue(unit, out UnitId type) &&
-            UnitRoles.Of(type).Has(UnitRole.SupportWeapon) && !context.Entities.HasComponent<ArtilleryCapability>(unit))];
+            UnitRoles.Of(type).Has(UnitRole.SupportWeapon | UnitRole.Marksman) && !context.Entities.HasComponent<ArtilleryCapability>(unit))];
         if (teams.Length == 0) return;
         owned.CombatUnits.RemoveAll(teams.Contains);
         HashSet<EntityId> firing = SuppressKnownPositions(context, controller, teams, intelligence, configuration);

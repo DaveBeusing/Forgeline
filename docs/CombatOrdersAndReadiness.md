@@ -611,7 +611,7 @@ Two soldiers with 50 health find the enemy without being seen and point out targ
 - The mark ends in the tick in which the team loses sight of the enemy, even when others still see it. The enemy never learns about it.
 - Woods that block the view still hide everybody beyond 32 m. Nets and standing still do not add up.
 
-The computer opponents do not build it yet.
+The computer opponents send one team ahead of their line ([special units of the opponent](SkirmishOpponent.md#special-units)).
 
 ### Marksman Team
 
@@ -635,7 +635,7 @@ Two soldiers with 45 health stop weapon crews and slow down the soldiers that a 
 
 In 50 battles with fixed seeds, one team in cover stopped a machine gun team that came over 300 m of open ground, and lost against a rifle squad that began 80 m away. `MarksmanTeamTests` plays them.
 
-The order of the targets is data of the weapon (`WeaponDefinition.PreferredTargets`), and so is the distance at which a shot is heard (`HeardMeters`). Other units can use both. The computer opponents do not build the team yet.
+The order of the targets is data of the weapon (`WeaponDefinition.PreferredTargets`), and so is the distance at which a shot is heard (`HeardMeters`). Other units can use both. The computer opponents build one against four or more identified squads ([special units of the opponent](SkirmishOpponent.md#special-units)).
 
 ### Air-Defence Team
 
@@ -680,7 +680,7 @@ Four soldiers in heavy armour take what riflemen only hold: houses, trenches and
 - **Charges:** right-click an enemy wall, tank trap, weapon position, bunker, wire or minefield. The squad walks there, sets the charge and opens the obstacle at once. One order is one charge, and one charge opens even an intact bunker. Every other order ends the work. An engineer takes longer for wire and mines, needs no ammunition and goes on with the next segment.
 - **Weakness:** open ground. Riflemen of the same cost who see it coming from 150 m win. Use smoke, vehicles or the cover of houses to get close.
 
-`UnitDefinition.Assault` (`AssaultKit`) holds the grenade, the skill inside and the charge, so other units can get them too. `ArtilleryWeaponDefinition.ReachesBehindCover` is what makes a grenade ignore cover. `AssaultSquadTests` plays the fights. The computer opponents do not build the squad yet.
+`UnitDefinition.Assault` (`AssaultKit`) holds the grenade, the skill inside and the charge, so other units can get them too. `ArtilleryWeaponDefinition.ReachesBehindCover` is what makes a grenade ignore cover. `AssaultSquadTests` plays the fights. The computer opponents build two against identified infantry and strongpoints ([special units of the opponent](SkirmishOpponent.md#special-units)).
 
 ### Patrol Vehicle
 
@@ -702,7 +702,7 @@ An open car with a machine gun on its roof brings one squad anywhere fast. The V
 - **Escort:** the [protect order](#protect) and the convoy escort work as for any other armed vehicle.
 - **Weakness:** one hit of a tank gun destroys it, and rifles do so within some seconds. It survives the splinters of a mortar shell that kill a small team. The squad inside loses 60% of its full health with the vehicle.
 
-`UnitDefinition.PassengerFire` holds how fast passengers fire. 0, the value of all closed vehicles, means not at all. The computer opponents do not build the vehicle yet.
+`UnitDefinition.PassengerFire` holds how fast passengers fire. 0, the value of all closed vehicles, means not at all. The computer opponents use it for raids on supply ([special units of the opponent](SkirmishOpponent.md#special-units)).
 
 ### Troop Truck
 
@@ -731,7 +731,7 @@ A truck without weapon and armor takes four squads far across the map. The Vehic
 
 Forty squads with twenty trucks need 187 s for a way of 2.7 km over the northern bridge of Central Divide. On foot it takes 489 s, and their supplies do not last that long.
 
-`RoadMap` finds the fastest way over the roads of the map and the streets of its settlements. `TroopShuttleSystem` runs in the order phase and holds each trip in `ShuttleOrder` and `RideOrder`. `TroopTruckTests` drives the trips. The computer opponents do not build the truck yet.
+`RoadMap` finds the fastest way over the roads of the map and the streets of its settlements. `TroopShuttleSystem` runs in the order phase and holds each trip in `ShuttleOrder` and `RideOrder`. `TroopTruckTests` drives the trips. The computer opponents build one once they have six squads, and let the squads get out 320 m in front of the goal ([special units of the opponent](SkirmishOpponent.md#special-units)).
 
 ### Armoured Carrier
 
@@ -764,7 +764,7 @@ Getting in, getting out under smoke and the loss of the vehicle follow the rules
 
 Six squads with two carriers took a village with three machine-gun teams in all of 30 battles and lost 0.03 squads on average. On foot the same squads took it 7 times and lost 4.9 of 6.
 
-`UnitDefinition.SideDoors` switches on the doors, the cover and the behaviour, so other vehicles can get them too. `CarrierConduct` finds the sheltered side and the way back. `DerivedCoverSystem` keeps the cover. `ArmouredCarrierTests` plays the battles. The computer opponents do not build the vehicle yet.
+`UnitDefinition.SideDoors` switches on the doors, the cover and the behaviour, so other vehicles can get them too. `CarrierConduct` finds the sheltered side and the way back. `DerivedCoverSystem` keeps the cover. `ArmouredCarrierTests` plays the battles. The computer opponents choose between it and the Infantry Fighting Vehicle ([special units of the opponent](SkirmishOpponent.md#special-units)).
 
 ### Missile Carrier
 
@@ -796,7 +796,7 @@ A light vehicle with four ready missiles that destroys tanks from far away and d
 
 Two carriers cost as much as one battle tank. From an ambush 330 m beside its way they destroyed it in all of 12 battles without a loss, with a recon team as their eyes. In the open at 150 m the tank won all of 12 battles.
 
-`UnitDefinition.ChangesPosition` switches on the behaviour and `WeaponDefinition.RoundReloadTicks` the loading one by one. `MissileCarrierSystem` runs in the order phase and keeps both in `MissileRack`. `MissileCarrierTests` plays the battles. The computer opponents do not build the vehicle yet.
+`UnitDefinition.ChangesPosition` switches on the behaviour and `WeaponDefinition.RoundReloadTicks` the loading one by one. `MissileCarrierSystem` runs in the order phase and keeps both in `MissileRack`. `MissileCarrierTests` plays the battles. The computer opponents build one or two against identified armored vehicles and keep them behind their line ([special units of the opponent](SkirmishOpponent.md#special-units)).
 
 ### Light Tank
 
@@ -822,7 +822,7 @@ A fast tank that turns flanks, uses gaps and hunts supply. The Vehicle Factory b
 - They never go farther than 250 m from the middle of the area. If the only way to a target leads out of it, they let it go. Only a supply trip leads them farther away, and they return afterwards.
 - Without a target they wait in the middle of the area. The hunt ends with the next order.
 
-`UnitDefinition.DrivingFire` switches on both. `HuntSystem` runs in the order phase and keeps its state in `HuntOrder`, which is part of a move command as `MoveShape.Hunt`. `LightTankTests` plays the battles. The computer opponents do not build the vehicle yet.
+`UnitDefinition.DrivingFire` switches on both. `HuntSystem` runs in the order phase and keeps its state in `HuntOrder`, which is part of a move command as `MoveShape.Hunt`. `LightTankTests` plays the battles. The computer opponents use it for raids when they know enemy vehicles ([special units of the opponent](SkirmishOpponent.md#special-units)).
 
 ### Assault Tank
 
@@ -845,7 +845,7 @@ The answer to bunkers, walls and minefields at the end of a long build-up. The V
 - **It opens a lane.** Its rollers set off mines without harm, and its tracks flatten wire. Whoever follows in its track finds the segment empty. A right click on known mines, wire, a wall or tank traps sends it there to clear that one obstacle: 3 seconds for mines and wire, 8 seconds for a wall. Bunkers and weapon positions need its gun.
 - **It is too heavy for some bridges.** A map can mark a crossing as weak with `IsWeak`. The way of the tank then leads around, and all other vehicles still use the bridge. The tooltip of a bridge says whether it carries all vehicles, and the preview of a move order crosses out the bridges that are too weak. On the existing maps every bridge carries it.
 
-`NavigationMovementClass.Heavy` is the weight class of the tank. `SecondGunSystem` fires the machine gun, `MineRoller` marks vehicles with rollers and `HeavyRepair` holds the factor of the repair. `AssaultTankTests` covers all of this. The computer opponents do not build the vehicle yet.
+`NavigationMovementClass.Heavy` is the weight class of the tank. `SecondGunSystem` fires the machine gun, `MineRoller` marks vehicles with rollers and `HeavyRepair` holds the factor of the repair. `AssaultTankTests` covers all of this. The computer opponents research and build one against two or more identified strongpoints ([special units of the opponent](SkirmishOpponent.md#special-units)).
 
 ### Recon Drone
 

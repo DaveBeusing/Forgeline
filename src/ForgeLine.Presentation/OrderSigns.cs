@@ -15,7 +15,8 @@ public enum OrderSign : byte
     LiftLand, LiftRope, LiftPickUp, LiftPressOn, LiftBreakOff,
     CargoAmmunition, CargoFuel, CargoReplacements, CargoMaterials, CargoOnce, CargoRoute, CargoFirst, CargoLater, CargoLimit,
     GunshipCrew, GunshipMissiles, GunshipRockets, GunshipGun, GunshipHover, GunshipRun,
-    FlightStrike, FlightRun, FlightPatrol, FlightEscort
+    FlightStrike, FlightRun, FlightPatrol, FlightEscort,
+    LoadBombs, LoadClusters, LoadRockets
 }
 
 internal static class OrderSigns
@@ -54,7 +55,8 @@ internal static class OrderSigns
         46 => OrderSign.CargoAmmunition, 47 => OrderSign.CargoFuel, 48 => OrderSign.CargoReplacements, 49 => OrderSign.CargoMaterials, 50 => OrderSign.CargoOnce, 51 => OrderSign.CargoRoute,
         52 => OrderSign.CargoFirst, 53 => OrderSign.CargoLater, 54 => OrderSign.CargoLimit,
         55 => OrderSign.GunshipCrew, 56 => OrderSign.GunshipMissiles, 57 => OrderSign.GunshipRockets, 58 => OrderSign.GunshipGun, 59 => OrderSign.GunshipHover, 60 => OrderSign.GunshipRun,
-        61 => OrderSign.FlightStrike, 62 => OrderSign.FlightRun, 63 => OrderSign.FlightPatrol, 64 => OrderSign.FlightEscort, _ => OrderSign.None
+        61 => OrderSign.FlightStrike, 62 => OrderSign.FlightRun, 63 => OrderSign.FlightPatrol, 64 => OrderSign.FlightEscort,
+        65 => OrderSign.LoadBombs, 66 => OrderSign.LoadClusters, 67 => OrderSign.LoadRockets, _ => OrderSign.None
     };
 
     /// <summary>The sign of a menu entry, or none if the entry has a picture of its own, such as a building or a unit.</summary>

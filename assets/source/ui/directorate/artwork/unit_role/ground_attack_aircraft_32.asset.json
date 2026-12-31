@@ -1,0 +1,9 @@
+{
+  "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p32",
+  "type": "texture",
+  "source": "ground_attack_aircraft_32.png",
+  "textureUsage": "displayImage",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": false,
+  "textureFormat": "rgba8Unorm"
+}
