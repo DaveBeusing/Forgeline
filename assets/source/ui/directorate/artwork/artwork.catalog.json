@@ -19962,6 +19962,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.gunship.p16",
+      "logicalRole": "unit_role.gunship",
+      "file": "unit_role/gunship_16.png",
+      "editableSource": "unit_role/gunship.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "db4587d83147c472c4e3a0532b5e38ba510b451a67b5fe65afb6c2e851bf09b1",
+      "editableSha256": "33d0e500e178285da4ebdb2e6e9e28d92462c2317d7b5bf2c78eadd86240a4f0",
+      "visibleBounds": [
+        1,
+        1,
+        15,
+        13
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.gunship.p24",
+      "logicalRole": "unit_role.gunship",
+      "file": "unit_role/gunship_24.png",
+      "editableSource": "unit_role/gunship.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "8c346d0f14cd18a307727e7223fd03dd3e9ab398b4a226cdd4a91ee6d4c6e116",
+      "editableSha256": "33d0e500e178285da4ebdb2e6e9e28d92462c2317d7b5bf2c78eadd86240a4f0",
+      "visibleBounds": [
+        1,
+        2,
+        23,
+        20
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.gunship.p32",
+      "logicalRole": "unit_role.gunship",
+      "file": "unit_role/gunship_32.png",
+      "editableSource": "unit_role/gunship.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "a5dac4e4804cfc294033a14aa4eb8a8e73567adc0f5e9af760340b06785250bf",
+      "editableSha256": "33d0e500e178285da4ebdb2e6e9e28d92462c2317d7b5bf2c78eadd86240a4f0",
+      "visibleBounds": [
+        1,
+        3,
+        31,
+        28
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.gunship.p48",
+      "logicalRole": "unit_role.gunship",
+      "file": "unit_role/gunship_48.png",
+      "editableSource": "unit_role/gunship.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "ef782e939e70765f255ed0fab2928a9119c91b8c6431e6fd17e2b2ea336641fd",
+      "editableSha256": "33d0e500e178285da4ebdb2e6e9e28d92462c2317d7b5bf2c78eadd86240a4f0",
+      "visibleBounds": [
+        1,
+        5,
+        47,
+        39
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.gunship.p64",
+      "logicalRole": "unit_role.gunship",
+      "file": "unit_role/gunship_64.png",
+      "editableSource": "unit_role/gunship.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "40858e76bb24b3110cfdf071a5f5d77c7932e51f4d7c9cc6956b662e5c78840b",
+      "editableSha256": "33d0e500e178285da4ebdb2e6e9e28d92462c2317d7b5bf2c78eadd86240a4f0",
+      "visibleBounds": [
+        1,
+        7,
+        63,
+        52
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.infantry.p16",
       "logicalRole": "unit_role.infantry",
       "file": "unit_role/infantry_16.png",
@@ -36010,6 +36195,13 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "RtsUiIcon",
+      "member": "UnitGunship",
+      "role": "unit_role.gunship",
+      "legacyAssetId": "ui.icon.unit_role.gunship",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "PlayerActionRequestKind",
       "member": "SwitchJammer",
       "role": "unit_role.jammer",
@@ -36037,6 +36229,12 @@
       "domain": "PlayerActionRequestKind",
       "member": "SetAirCargo",
       "role": "command.supply",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SetGunship",
+      "role": "command.attack",
       "availability": "runtime_required"
     },
     {
@@ -36196,6 +36394,11 @@
     {
       "domain": "UnitId",
       "member": "44",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "45",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {

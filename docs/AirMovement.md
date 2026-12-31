@@ -81,7 +81,7 @@ A unit with the role `Helicopter` has a `Helicopter` component. `HelipadSystem` 
 - **Loss:** a helicopter on a destroyed pad loses 60% of its full health. Everybody on the way there looks for another pad. Without any pad left, helicopters land before the tank is empty.
 - **Free ground:** `LandingGround` looks up to 220 m around for a level place without water, houses, buildings, units and loading lanes.
 
-The [transport helicopter](AirLift.md) is the first one in the build list. `HelipadTests` use one of their own.
+The [transport helicopter](AirLift.md) and the [gunship](Gunship.md) are in the build list. `HelipadTests` use one of their own.
 
 ## The rest of the game
 

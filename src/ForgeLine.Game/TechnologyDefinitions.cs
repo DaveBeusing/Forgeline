@@ -627,7 +627,7 @@ public static class DirectorateTechnologyDefinitions
                 new TechnologyDefinition
                 {
                     Id = TechnologyIds.RotorFlight,
-                    EffectDescription = "Unlocks the Helipad, the Field Helipad and all helicopters.",
+                    EffectDescription = "Unlocks the Helipad, the Field Helipad and the transport helicopter.",
                     Key = "directorate.technology.rotor_flight",
                     DisplayName = "Rotor Flight",
                     Domain = TechnologyDomain.Warfare,

@@ -2276,7 +2276,8 @@
   <data name="NO TAKE-OFF WITHOUT FUEL" xml:space="preserve"><value>no take-off without fuel</value></data>
   <data name="PAD WITHOUT POWER" xml:space="preserve"><value>pad without power</value></data>
   <data name="PAD WITHOUT AMMUNITION" xml:space="preserve"><value>pad without ammunition</value></data>
-  <data name="Unlocks the Helipad, the Field Helipad and all helicopters" xml:space="preserve"><value>Allows you to build helipads, field helipads and helicopters.</value></data>
+  <data name="Unlocks the Helipad, the Field Helipad and the transport helicopter" xml:space="preserve"><value>Allows you to build helipads, field helipads and transport helicopters.</value></data>
+  <data name="Unlocks Gunship production at the Helipad" xml:space="preserve"><value>Allows you to build gunships at a helipad.</value></data>
   <data name="RESERVED / HELICOPTER INBOUND" xml:space="preserve"><value>Helicopter on its way</value></data>
   <data name="LAND HERE" xml:space="preserve"><value>Land there</value></data>
   <data name="Ring.LAND HERE" xml:space="preserve"><value>Land</value></data>
@@ -2289,6 +2290,7 @@
   <data name="BREAK OFF UNDER FIRE" xml:space="preserve"><value>Turn back under fire</value></data>
   <data name="Ring.BREAK OFF UNDER FIRE" xml:space="preserve"><value>Turn back</value></data>
   <data name="NO TRANSPORT HELICOPTER" xml:space="preserve"><value>No transport helicopter</value></data>
+  <data name="NO GUNSHIP" xml:space="preserve"><value>No gunship</value></data>
   <data name="ALL PLACES TAKEN" xml:space="preserve"><value>All places are taken</value></data>
   <data name="NO PLACE FOR ALL HERE" xml:space="preserve"><value>No level and open ground here</value></data>
   <data name="UNDER ENEMY FIRE" xml:space="preserve"><value>Known enemies fire at this place</value></data>

@@ -1414,6 +1414,9 @@ internal static class PlayerActionDockHudModel
         if (index is >= 41 and <= 54 && tactical.LifterCount == 0)
             return PlayerActionDockItemState.Disabled("NO TRANSPORT HELICOPTER");
 
+        if (index is >= 55 and <= 60 && tactical.Gunships.All == 0)
+            return PlayerActionDockItemState.Disabled("NO GUNSHIP");
+
         if (index == 42 && tactical.LoadedLifterCount == 0)
             return PlayerActionDockItemState.Disabled("NOBODY INSIDE");
 
@@ -1429,7 +1432,7 @@ internal static class PlayerActionDockHudModel
         if (tactical.LifterCount > 0 && index is >= 50 and <= 53 && tactical.EligibleCount(index) == 0)
             return PlayerActionDockItemState.Disabled("ALREADY SET");
 
-        if (tactical.Gunships.All > 0 && index is >= 55 and <= 60 && tactical.EligibleCount(index) == 0)
+        if (index is >= 55 and <= 60 && tactical.EligibleCount(index) == 0)
             return PlayerActionDockItemState.Disabled("ALREADY SET");
 
         if (index is 23 or 24 && tactical.CarrierCount == 0)

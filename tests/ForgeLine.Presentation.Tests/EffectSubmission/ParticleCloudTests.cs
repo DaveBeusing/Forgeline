@@ -56,7 +56,8 @@ public sealed class ParticleCloudTests
                 }
             }
         }
-        foreach (ParticleVisualKind visual in Enum.GetValues<ParticleVisualKind>().Where(static visual => visual != ParticleVisualKind.Explosion))
+        // The discs of rotors belong to the aircraft and not to an effect, see RotorDiscs.
+        foreach (ParticleVisualKind visual in Enum.GetValues<ParticleVisualKind>().Where(static visual => visual is not (ParticleVisualKind.Explosion or ParticleVisualKind.RotorDisc)))
             Assert.Contains((float)visual, compared);
         Assert.Contains(compared, static kind => kind >= ParticlePicture.SheetKind);
     }

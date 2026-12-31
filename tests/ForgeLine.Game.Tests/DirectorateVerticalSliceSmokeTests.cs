@@ -237,7 +237,7 @@ public sealed class DirectorateVerticalSliceSmokeTests
         // A field unit comes from another unit and from no building. Helicopters have tests of their own with a pad.
         UnitDefinition[] built = units.Definitions.Where(static definition =>
             definition.RequiredProductionCapability is not (UnitProductionCapability.Field or UnitProductionCapability.Air)).ToArray();
-        Assert.Equal(24, built.Length);
+        Assert.Equal(25, built.Length);
         // The stock of a facility does not hold the price of every unit at once.
         foreach (UnitDefinition[] batch in built.Chunk(8))
         {

@@ -37,6 +37,7 @@ Rules ask for a role and never for a fixed ID. A new unit takes part in every ru
 | Drone Team | Infantry, support weapon | Its crew stays at one weapon |
 | Attack Drone | Drone | A drone team starts it. It does not count as a combat unit |
 | Transport Helicopter | Helicopter | Lands on pads, takes the orders of [air lifts](AirLift.md) |
+| Gunship | Helicopter | Lands on pads and flies [its own attacks](Gunship.md) (`UnitDefinition.Arms`) |
 | Jamming Vehicle | Jammer | Breaks radio links around it |
 | Scout Vehicle | Scout | Counts for the first reconnaissance |
 | Patrol Vehicle | Troop carrier | |
