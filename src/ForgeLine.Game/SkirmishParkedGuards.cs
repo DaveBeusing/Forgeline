@@ -54,8 +54,9 @@ public sealed partial class SkirmishOpponentSystem
         !context.Entities.HasComponent<StalledUnitDetour>(unit) &&
         !context.Entities.HasComponent<ResupplyOrder>(unit) &&
         !TacticalCommandUtilities.TryGetMovementIntent(context, unit, out _) &&
-        context.Entities.TryGetComponent(unit, out CombatOrderState order) &&
-        order.Kind is CombatOrderKind.HoldPosition or CombatOrderKind.Retreat &&
+        // A unit fresh from the factory has had no order at all and is just as much in the way.
+        (!context.Entities.TryGetComponent(unit, out CombatOrderState order) ||
+         order.Kind is CombatOrderKind.HoldPosition or CombatOrderKind.Retreat) &&
         (!context.Entities.TryGetComponent(unit, out UnitFuelState fuel) ||
          _inventories.Contains(fuel.InventoryId) &&
          _inventories.GetAvailableQuantity(fuel.InventoryId, ResourceIds.Fuel) >= fuel.Capacity * 0.15);
