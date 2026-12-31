@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-The transport helicopter carries four squads over walls, rivers and front lines. It lands them, lets them down on ropes or picks them up. Its rules are in `AirLift.cs`.
+The transport helicopter carries four squads over walls, rivers and front lines. It lands them, lets them down on ropes or picks them up. Without squads it carries [loads to the front](AirSupply.md). Its rules are in `AirLift.cs`.
 
 ![Two transport helicopters let their squads out](evidence/air-lift/landing.jpg)
 

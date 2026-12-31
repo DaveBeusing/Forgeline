@@ -351,6 +351,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Terrain Blender material qualification](TerrainPbrBlenderQualification.md) | Qualification / record | `docs/TerrainPbrBlenderQualification.md` |
 | [Rooted vegetation Blender sources](VegetationBlenderMasters.md) | Guide / contract | `docs/VegetationBlenderMasters.md` |
 | [Air lift](AirLift.md) | Guide / contract | `docs/AirLift.md` |
+| [Air supply](AirSupply.md) | Guide / contract | `docs/AirSupply.md` |
 | [Helicopter motion](HelicopterMotion.md) | Guide / contract | `docs/HelicopterMotion.md` |
 | [Vehicle motion](VehicleMotion.md) | Guide / contract | `docs/VehicleMotion.md` |
 | [World Asset Presentation](WorldAssetPresentation.md) | Guide / contract | `docs/WorldAssetPresentation.md` |
