@@ -2462,6 +2462,7 @@
   <data name="SMALL BOMBS NEXT" xml:space="preserve"><value>Small bombs next time</value></data>
   <data name="ROCKETS NEXT" xml:space="preserve"><value>Rockets next time</value></data>
   <data name="Fighter" xml:space="preserve"><value>Fighter</value></data>
+  <data name="Ring.Fighter" xml:space="preserve"><value>Fighter</value></data>
   <data name="INTERCEPTION" xml:space="preserve"><value>Intercept a target</value></data>
   <data name="CLOSES IN" xml:space="preserve"><value>closes in on its target</value></data>
   <data name="GAINS DISTANCE" xml:space="preserve"><value>gains distance to turn back</value></data>

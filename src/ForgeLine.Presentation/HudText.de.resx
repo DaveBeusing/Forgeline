@@ -2462,6 +2462,7 @@
   <data name="SMALL BOMBS NEXT" xml:space="preserve"><value>Beim nächsten Mal kleine Bomben</value></data>
   <data name="ROCKETS NEXT" xml:space="preserve"><value>Beim nächsten Mal Raketen</value></data>
   <data name="Fighter" xml:space="preserve"><value>Jagdflugzeug</value></data>
+  <data name="Ring.Fighter" xml:space="preserve"><value>Jagd­flugzeug</value></data>
   <data name="INTERCEPTION" xml:space="preserve"><value>Ziel abfangen</value></data>
   <data name="CLOSES IN" xml:space="preserve"><value>nähert sich dem Ziel</value></data>
   <data name="GAINS DISTANCE" xml:space="preserve"><value>holt für den nächsten Anflug aus</value></data>
