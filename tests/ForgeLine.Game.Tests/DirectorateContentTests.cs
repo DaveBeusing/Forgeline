@@ -75,7 +75,7 @@ public sealed class DirectorateContentTests
             artillery);
 
         Assert.Equal(24, buildings.Count);
-        Assert.Equal(26, units.Count);
+        Assert.Equal(27, units.Count);
         Assert.Equal(
             DirectorateContent.FactionId,
             faction.Id);
@@ -111,7 +111,7 @@ public sealed class DirectorateContentTests
                 ContentAvailabilityTier.MechanizedWarfare);
 
         Assert.Equal(
-            new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MachineGunTeam, UnitIds.MortarTeam, UnitIds.FieldMedic, UnitIds.ReconTeam, UnitIds.MarksmanTeam },
+            new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MachineGunTeam, UnitIds.MortarTeam, UnitIds.FieldMedic, UnitIds.ReconTeam, UnitIds.MarksmanTeam, UnitIds.AirDefenceTeam },
             barracks);
         Assert.Equal(
             new[]

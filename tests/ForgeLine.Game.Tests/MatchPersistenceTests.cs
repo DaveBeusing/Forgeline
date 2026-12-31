@@ -106,6 +106,15 @@ public sealed class MatchPersistenceTests
             MatchPersistenceSerializer.SerializeReplay(MatchPersistenceService.CaptureReplay(original))), Resolve);
         Assert.Equal(save.StateSha256, MatchAuthoritativeSnapshot.Capture(restored).ComputeSha256());
         Assert.Equal(save.StateSha256, MatchAuthoritativeSnapshot.Capture(replay).ComputeSha256());
+        if (casualty)
+        {
+            // The burnt ground below the lost vehicle comes back with the save.
+            GroundMark[] traces = Traces(original);
+            Assert.Contains(traces, static mark => mark.Kind == GroundMarkKind.Burnt);
+            Assert.Equal(traces, Traces(restored));
+            Assert.Equal(traces, Traces(replay));
+        }
+        static GroundMark[] Traces(MatchRuntime match) => [.. match.Services.BattleTraces.Of(new(1)).Capture().Chunks.SelectMany(static chunk => chunk.Marks.ToArray())];
         original.Simulation.RunTicks(10, TestContext.Current.CancellationToken);
         restored.Simulation.RunTicks(10, TestContext.Current.CancellationToken);
         replay.Simulation.RunTicks(10, TestContext.Current.CancellationToken);

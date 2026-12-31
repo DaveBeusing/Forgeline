@@ -417,7 +417,7 @@ public sealed partial class SceneryOnCardTests
         TestContext.Current.TestOutputHelper?.WriteLine($"{scenery.InstanceCount} plants, {diagnostics.Render.VisibleInstances} visible, preparation {times} ms, recording {diagnostics.SubmissionMilliseconds:F3} ms, {diagnostics.ResidentInstanceBytes / 1024 / 1024} MiB");
     }
 
-    private static SimpleInstanceRenderer Card(SelectionStage stage)
+    internal static SimpleInstanceRenderer Card(SelectionStage stage)
     {
         SimpleInstanceRenderer renderer = stage.CreateRenderer(Assets);
         renderer.ScenerySelectsOnCard = true;
@@ -425,12 +425,12 @@ public sealed partial class SceneryOnCardTests
         return renderer;
     }
 
-    private static string Describe(List<DrawnRow> rows) => string.Join(" | ", rows.Take(3).Select(static r => $"{r.IndexCount}: {string.Join(' ', r.Words)}"));
+    internal static string Describe(List<DrawnRow> rows) => string.Join(" | ", rows.Take(3).Select(static r => $"{r.IndexCount}: {string.Join(' ', r.Words)}"));
 
     private static RenderWorld World(ChunkDecorationSnapshot scenery) => ChunkDecorationFixture.World(scenery);
 
     /// <summary>Finds a partner for every row. The numbers of the materials differ between two devices.</summary>
-    private static (List<DrawnRow> Missing, List<DrawnRow> Extra) Compare(List<DrawnRow> expected, List<DrawnRow> actual)
+    internal static (List<DrawnRow> Missing, List<DrawnRow> Extra) Compare(List<DrawnRow> expected, List<DrawnRow> actual)
     {
         var open = actual.GroupBy(Cell).ToDictionary(static g => g.Key, static g => g.ToList());
         var missing = new List<DrawnRow>();

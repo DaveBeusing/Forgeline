@@ -25,7 +25,7 @@ public sealed class AirCombatTests
         Assert.False(new WeaponEffectiveness(TargetClassMask.Air, 10).CanEngage(TargetClass.Structure));
         // Rifles and machine guns only have a small chance against what is slow.
         WeaponId[] small = target == TargetClass.Aircraft ? [] : [DirectorateContent.WeaponIds.Rifle, DirectorateContent.WeaponIds.MachineGun];
-        Assert.Equal(small.Append(DirectorateContent.WeaponIds.TwinFlak).Append(DirectorateContent.WeaponIds.PositionFlak),
+        Assert.Equal(small.Append(DirectorateContent.WeaponIds.TwinFlak).Append(DirectorateContent.WeaponIds.PositionFlak).Append(DirectorateContent.WeaponIds.ShoulderMissile),
             DirectorateContent.CreateWeaponCatalog().Definitions.Where(weapon => weapon.Effectiveness.CanEngage(target)).Select(static weapon => weapon.Id));
         Assert.DoesNotContain(DirectorateContent.CreateArtilleryWeaponCatalog().Definitions, weapon => weapon.Effectiveness.CanEngage(target));
     }
@@ -101,6 +101,46 @@ public sealed class AirCombatTests
         Assert.True(hits >= 5, $"{hits} hits");
     }
 
+    [Theory]
+    [InlineData(60, 0)]
+    [InlineData(-60, 0)]
+    [InlineData(0, 60)]
+    [InlineData(0, -60)]
+    public void ASeekingMissileFollowsATargetThatCrosses(float speedX, float speedZ)
+    {
+        var battle = new Battle(Seeking);
+        EntityId target = battle.Fly(new(400, 60, 550), new(speedX, 0, speedZ), health: 10_000);
+        EntityId gun = battle.Gun(new(400, 0, 300), target);
+        battle.Entities.AddComponent(gun, default(SeekerLock));
+        int hits = 0;
+        for (int tick = 0; tick < 5 * TicksPerSecond; tick++)
+        {
+            battle.Tick();
+            hits += battle.Count(CombatEventType.DamageApplied);
+        }
+        Assert.Equal(1, hits);
+    }
+
+    [Fact]
+    public void ASeekingMissileWithoutATargetFallsToTheGround()
+    {
+        var battle = new Battle(Seeking);
+        EntityId target = battle.Fly(new(400, 60, 650), Vector3.Zero, health: 10_000), other = battle.Fly(new(400, 60, 690), Vector3.Zero, health: 10_000);
+        battle.Entities.AddComponent(battle.Gun(new(400, 0, 300), target), default(SeekerLock));
+        while (battle.Entities.GetComponentCount<SeekingMissile>() == 0) battle.Tick();
+        battle.Tick();
+        battle.Entities.DestroyEntity(target);
+        int impacts = 0;
+        for (int tick = 0; tick < 5 * TicksPerSecond; tick++)
+        {
+            battle.Tick();
+            impacts += battle.Count(CombatEventType.Impact);
+        }
+        Assert.Equal(1, impacts);
+        Assert.Equal(0, battle.Entities.GetComponentCount<SeekingMissile>());
+        Assert.Equal(10_000, battle.Entities.GetComponent<HealthState>(other).Current);
+    }
+
     [Fact]
     public void AWreckFallsInTheDirectionOfFlightAndHitsBothSides()
     {
@@ -172,6 +212,10 @@ public sealed class AirCombatTests
         }
         Assert.Equal(speed, fastest, .2f);
     }
+
+    private static WeaponDefinition Seeking => new(Gun, 450, 20, 10, new DamagePayload(110), WeaponDeliveryModel.SeekingMissile, magazineSize: 1, reloadTicks: 160,
+        projectileSpeedMetersPerSecond: 180, projectileRadiusMeters: 2, projectileLifetimeTicks: 90, effectiveness: new WeaponEffectiveness(TargetClassMask.Air, 50))
+        { Seeker = new MissileSeeker(40, 1.6f, 160) };
 
     private static WeaponDefinition HitscanGun(AirAccuracy? accuracy) =>
         new(Gun, 400, 5, 1, new DamagePayload(10), WeaponDeliveryModel.Hitscan) { AirAccuracy = accuracy };

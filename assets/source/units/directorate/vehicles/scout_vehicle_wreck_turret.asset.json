@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.scout_vehicle.wreck_turret",
+  "type": "mesh",
+  "source": "../sources/wrecks/scout_vehicle_wreck_turret.gltf",
+  "materialReferences": [
+    "material.directorate.unit.scout_vehicle"
+  ]
+}
