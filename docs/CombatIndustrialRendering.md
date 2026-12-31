@@ -120,11 +120,11 @@ Terrain, roads, buildings and light clusters draw the marks as part of their own
 
 - **Ground textures:** each chunk with marks or tracks in view gets one texture of 512 by 512 points. It holds everything that lies in the chunk, so the time for a picture does not depend on the number of marks. Up to two are painted beside the frame at once, and a frame takes over at most one. A place under fire gets a new texture twice a second at most.
 - **Sharp marks:** near the camera, craters and burnt ground are drawn one by one with their full shape. They stand in the same clusters as the [local lights](adr/ClusteredLocalLights.md). The border lies where a point of the texture covers 2.2 pixels, about 240 m away at 1080p with the usual camera. When more marks are in view than the limit allows, the border comes closer.
-- **Walls:** a mark is never drawn out over a steep surface. Walls near an impact get soot and earth that thin out with the distance.
+- **Walls:** a mark is never drawn out over a steep surface. Walls and foundations near an impact get soot and earth that thin out with the distance, and no crater.
 - **Units stay clean:** vehicles, soldiers, plants and effects ignore the marks.
 - **Soil:** gravel, rock and pavement show tracks at less than a third of the strength that grass and earth do. In snow the lasting tracks are half as strong, because [snow has its own tracks](MapClimates.md#winter).
 
-Without directional shadows the materials have no lists to read. Then the particle draw shows craters and burnt ground as before, without tracks. `EffectsBarrage` contains the impacts of a synthetic 45-minute battle around one place and the tracks of the vehicles that fought there. Pass time on the reference machine has not been measured.
+Without directional shadows the materials have no lists to read. Then the particle draw shows craters and burnt ground as before, without tracks. `EffectsBarrage` contains the impacts of a synthetic 45-minute battle around one place and the tracks of the vehicles that fought there: [before and after, from above](evidence/lasting-battle-marks/battlefield.jpg), [close](evidence/lasting-battle-marks/close.jpg). Pass time on the reference machine has not been measured.
 
 ## Verification and evidence
 
