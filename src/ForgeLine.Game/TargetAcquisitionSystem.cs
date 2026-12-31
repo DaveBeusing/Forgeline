@@ -508,6 +508,8 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
 
         // Shared crossing destruction is an explicit order, never automatic target acquisition.
         if (requireTargetable && context.Entities.HasComponent<BridgeCombat>(candidate)) return false;
+        // A crate is worth more than its wreck, so units fire at it only on order.
+        if (requireTargetable && context.Entities.HasComponent<SupplyCrate>(candidate)) return false;
 
         // Nor may a wall draw the fire away from the units behind it.
         if (requireTargetable && context.Entities.TryGetComponent(candidate, out Fortification fortification) &&

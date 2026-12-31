@@ -56,6 +56,7 @@ public static class BuildingIds
     public static readonly BuildingId AirDefencePosition = new(24);
     public static readonly BuildingId Helipad = new(22);
     public static readonly BuildingId FieldHelipad = new(23);
+    public static readonly BuildingId Airfield = new(25);
 }
 
 public enum BuildingOrientation : byte
@@ -82,7 +83,10 @@ public enum BuildingCapability : uint
     Radar = 1 << 9,
 
     /// <summary>Helicopters land here.</summary>
-    Helipad = 1 << 10
+    Helipad = 1 << 10,
+
+    /// <summary>Aircraft land here.</summary>
+    Airfield = 1 << 11
 }
 
 public readonly record struct BuildingFootprint
@@ -243,6 +247,14 @@ public sealed record BuildingDefinition
 
     /// <summary>Own combat troops nearby are enough to build it. It does not need a building area.</summary>
     public bool StandsInField { get; init; }
+
+    /// <summary>It may also stand outside a building area, this far from the own Command Core.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public float BaseRadiusMeters { get; init; }
+
+    /// <summary>The ground below it may not rise more than this from its lowest to its highest place. Zero means that only the slope counts.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public float MaximumReliefMeters { get; init; }
 
     /// <summary>Only for buildings that need a finished research project.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -439,6 +451,12 @@ public sealed record BuildingDefinition
             throw new InvalidOperationException(
                 $"Building '{Key}' needs a landing place to make helicopters, and a stock to serve them.");
         }
+
+        if (Capabilities.HasFlag(BuildingCapability.Airfield) != UnitProductionCapabilities.HasFlag(UnitProductionCapability.Runway))
+            throw new InvalidOperationException($"Building '{Key}' must make aircraft if, and only if, it has a runway.");
+
+        if (!float.IsFinite(BaseRadiusMeters) || BaseRadiusMeters < 0 || !float.IsFinite(MaximumReliefMeters) || MaximumReliefMeters < 0)
+            throw new InvalidOperationException($"Building '{Key}' contains invalid limits for its place.");
 
         bool radarEnabled =
             Capabilities.HasFlag(BuildingCapability.Radar);
@@ -1040,6 +1058,33 @@ public static class InitialBuildingDefinitions
                         BuildingCapability.Helipad,
                     PowerDemand = 10.0,
                     StorageCapacity = 1_500.0
+                },
+                new BuildingDefinition
+                {
+                    Id = BuildingIds.Airfield,
+                    MaximumHealth = 1_800.0,
+                    Key = "building.airfield",
+                    DisplayName = "Airfield",
+                    VisualId = 125,
+                    Footprint = new BuildingFootprint(72.0f, 224.0f, 3.0f),
+                    LoadingDock = new(new Vector3(AirfieldGeometry.WidthMeters * 0.5f + 6.0f, -3.0f * 0.5f, 95), Vector3.UnitZ, 12),
+                    ConstructionTicks = 500,
+                    Costs =
+                    [
+                        new BuildingResourceCost(ResourceIds.Steel, 520.0),
+                        new BuildingResourceCost(ResourceIds.Electronics, 260.0)
+                    ],
+                    MaximumSlopeDegrees = 6.0f,
+                    MaximumReliefMeters = AirfieldSites.ReliefMeters,
+                    BaseRadiusMeters = AirfieldSites.BaseRadiusMeters,
+                    RequiredTechnologyCapability = TechnologyCapabilityIds.JetPower,
+                    Capabilities =
+                        BuildingCapability.UnitProduction |
+                        BuildingCapability.PowerConsumption |
+                        BuildingCapability.Airfield,
+                    PowerDemand = 60.0,
+                    UnitProductionCapabilities = UnitProductionCapability.Runway,
+                    UnitProductionInputCapacity = 6_000.0
                 }
             ]);
     }

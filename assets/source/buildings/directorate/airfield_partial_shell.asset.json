@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.airfield.partial_shell",
+  "type": "mesh",
+  "source": "sources/airfield/airfield_partial_shell.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ]
+}

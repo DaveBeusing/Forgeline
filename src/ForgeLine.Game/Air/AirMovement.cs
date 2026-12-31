@@ -57,7 +57,8 @@ public readonly record struct AirMovement
         FuelPerSecond = fuelPerSecond;
     }
 
-    public float MaximumSpeed { get; }
+    /// <summary>A load on the rope lowers it.</summary>
+    public float MaximumSpeed { get; init; }
 
     public float MinimumSpeed { get; }
 
@@ -159,6 +160,9 @@ public readonly record struct LandingOrder(Vector3 Place)
 
     /// <summary>It lands at the height of the place, which is the deck of a building.</summary>
     public bool OnDeck { get; init; }
+
+    /// <summary>It stops at this height above sea level and hovers there instead of landing.</summary>
+    public float? HoverHeight { get; init; }
 }
 
 /// <summary>The speed that a flying group keeps, so that its members arrive together.</summary>

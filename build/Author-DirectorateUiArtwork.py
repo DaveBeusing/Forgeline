@@ -171,6 +171,19 @@ def draw(g, name):
             for side in (0, 180):
                 g.line([(32 + math.cos(math.radians(side + a)) * radius, 22 + math.sin(math.radians(side + a)) * radius) for a in range(-42, 43, 12)], width=4)
         g.line([(10, 46), (54, 4)], EDGE, 9); g.line([(10, 46), (54, 4)], width=4)
+    elif n == "transport_helicopter":
+        # From the side: a long cabin with windows under the rotor, the tail behind and skids below.
+        g.line([(5, 12), (55, 12)], width=4); g.line([(30, 12), (30, 22)], width=5)
+        g.polygon([(8, 34), (15, 22), (40, 22), (46, 28), (46, 42), (13, 42), (8, 39)]); g.polygon([(44, 26), (61, 23), (61, 28), (44, 34)])
+        g.line([(60, 15), (60, 34)], width=4); g.line([(11, 51), (47, 51)], width=4); g.line([(18, 42), (18, 51)], width=4); g.line([(38, 42), (38, 51)], width=4)
+        for x in (18, 27, 36): g.rect(x, 27, 6, 7, EDGE)
+    elif n == "gunship":
+        # From the side: a narrow hull with two stepped canopies, a gun below the nose and rockets below the wing.
+        g.line([(5, 11), (55, 11)], width=4); g.line([(31, 11), (31, 19)], width=5)
+        g.polygon([(5, 36), (10, 29), (16, 28), (20, 21), (38, 20), (62, 25), (62, 30), (40, 38), (10, 40)]); g.line([(60, 14), (60, 34)], width=4)
+        g.polygon([(9, 32), (12, 30), (17, 30), (17, 33)], EDGE); g.polygon([(20, 27), (23, 24), (29, 24), (29, 28)], EDGE)
+        g.rect(23, 42, 22, 8); g.line([(20, 46), (24, 46)], width=5); g.line([(33, 38), (33, 43)], width=5)
+        g.line([(12, 40), (12, 46)], width=4); g.line([(2, 47), (13, 47)], width=4)
     elif n == "observer":
         # Binoculars.
         g.polygon([(16, 13), (28, 13), (30, 36), (8, 36)]); g.polygon([(36, 13), (48, 13), (56, 36), (34, 36)]); g.rect(27, 20, 10, 10)
@@ -368,12 +381,13 @@ REQUESTS = dict(zip("BeginBuildingPlacement QueueProduction SetProductionPaused 
 REQUESTS.update({"RepeatUnitProduction":"utility.next_item"})
 REQUESTS["SubmitOperationsRule"] = "utility.settings"
 REQUESTS["RepairBridge"] = "command.repair"
+REQUESTS["SetGunship"] = "command.attack"
 REQUESTS["SetFirePolicy"] = "command.hold"
 REQUESTS.update({"BeginSuppressAreaTargeting":"command.fire_mission","SubmitSuppressArea":"command.fire_mission","UseCover":"command.hold","StayInPlace":"command.hold","LaunchSmoke":"command.retreat","BeginProtectTargeting":"command.hold","SubmitProtect":"command.hold"})
 REQUESTS.update({x:"command.attack_move" for x in ("AdvanceBalanced","AdvanceFast","AdvanceCareful")})
 REQUESTS.update({"SmokeWhenAimedAt":"command.retreat","SmokeOnOrder":"command.hold"})
 REQUESTS.update({x:"command.attack" for x in ("CrewsFirst","SpecialistsFirst","NearestFirst")})
-REQUESTS.update({"BoardVehicles":"command.attack_move","BeginUnloadTargeting":"command.attack_move","SubmitUnload":"command.attack_move","BeginBringTargeting":"command.attack_move","SubmitBring":"command.attack_move","BeginHuntTargeting":"command.attack_move","SubmitHunt":"command.attack_move"})
+REQUESTS.update({"BoardVehicles":"command.attack_move","BeginUnloadTargeting":"command.attack_move","SubmitUnload":"command.attack_move","BeginBringTargeting":"command.attack_move","SubmitBring":"command.attack_move","BeginHuntTargeting":"command.attack_move","SubmitHunt":"command.attack_move","BeginLiftTargeting":"command.move","SubmitLift":"command.move","SetLiftRisk":"command.hold","SetAirCargo":"command.supply"})
 REQUESTS["SetConveyorRouting"] = "command.priority"
 UTILITY = "settings controls audio muted pause play new_game load save save_return exit return_menu credits display general bindings group rotate research next_item primary_setting secondary_setting decrease increase expand collapse scroll_up scroll_down back forward info formation overlay minimap".split()
 STATUS = "health fuel ammunition power alert damaged maintenance warning critical pending accepted rejected invalid unavailable supplied low unsupplied activate operational construction idle unpowered destroyed partial".split()
@@ -478,7 +492,7 @@ def main():
         ('PauseMenuCommand','src/ForgeLine.UI/PauseMenuModel.cs',{'Resume':'utility.play','SaveGame':'utility.save','SaveAndReturnToMenu':'utility.save_return','ReturnToMenu':'utility.return_menu','Controls':'utility.controls','Settings':'utility.settings','RetryPractice':'utility.play'}),
         ('StrategicOverlayMode','src/ForgeLine.Presentation/RtsInformationLayer.cs',{'Conveyors':'unit_role.logistics','Cargo':'unit_role.logistics','FieldLogistics':'command.supply','Logistics':'unit_role.logistics','Supply':'command.supply','Sensors':'unit_role.reconnaissance','Navigation':'utility.overlay','Power':'building_role.power','All':'utility.overlay','Front':'command.attack'}),
         ('FrontendSettingsSection','src/ForgeLine.UI/FrontendInteraction.cs',{'General':'utility.general','Graphics':'utility.display','Audio':'utility.audio','Bindings':'utility.bindings'}),
-        ('TacticalTargetingMode','src/ForgeLine.Presentation/RtsTacticalTargetingController.cs',{'Attack':'command.attack','AttackMove':'command.attack_move','Retreat':'command.retreat','FireMission':'command.fire_mission','Rally':'command.move','SuppressArea':'command.fire_mission','Unload':'command.attack_move','Protect':'command.hold','Drone':'unit_role.drone','DroneCircle':'unit_role.drone','BringTo':'command.attack_move','Hunt':'command.attack_move'}),
+        ('TacticalTargetingMode','src/ForgeLine.Presentation/RtsTacticalTargetingController.cs',{'Attack':'command.attack','AttackMove':'command.attack_move','Retreat':'command.retreat','FireMission':'command.fire_mission','Rally':'command.move','SuppressArea':'command.fire_mission','Unload':'command.attack_move','Protect':'command.hold','Drone':'unit_role.drone','DroneCircle':'unit_role.drone','BringTo':'command.attack_move','Hunt':'command.attack_move','Land':'command.move','Rope':'command.move','PickUp':'command.move','Deliver':'command.supply'}),
         ('BattlefieldSupplyStatus','src/ForgeLine.Game/BattlefieldSupplyContracts.cs',{'Supplied':'status.supplied','LowSupply':'status.low','Critical':'status.critical','Unsupplied':'status.unsupplied'}),
         ('PlayerCommandFeedbackState','src/ForgeLine.Game/PlayerExperienceSnapshot.cs',{'Accepted':'status.accepted','Partial':'status.partial','Rejected':'status.rejected'}),
         ('UnitPresentationDamageState','src/ForgeLine.Presentation/UnitPresentationCatalog.cs',{'Intact':'status.operational','Damaged':'status.damaged','Critical':'status.critical','Wreck':'status.destroyed'}),

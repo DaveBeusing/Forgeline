@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.gunship.damaged",
+  "type": "mesh",
+  "source": "../sources/combat_support/gunship/damaged.gltf",
+  "materialReferences": [
+    "material.directorate.unit.gunship"
+  ]
+}

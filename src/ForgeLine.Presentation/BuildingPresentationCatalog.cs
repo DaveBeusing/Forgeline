@@ -253,7 +253,7 @@ public static class BuildingPresentationCatalog
             BuildingIds.StorageDepot, BuildingIds.SupplyDepot, BuildingIds.LogisticsHub,
             BuildingIds.Trench, BuildingIds.BarrierWall, BuildingIds.WeaponPosition, BuildingIds.AidStation,
             BuildingIds.BarbedWire, BuildingIds.TankTraps, BuildingIds.Minefield, BuildingIds.Bunker,
-            BuildingIds.Helipad, BuildingIds.FieldHelipad, BuildingIds.AirDefencePosition }
+            BuildingIds.Helipad, BuildingIds.FieldHelipad, BuildingIds.AirDefencePosition, BuildingIds.Airfield }
         .ToDictionary(building => building, building =>
         {
             string prefix = Get(building).MeshAssetId;
@@ -468,6 +468,7 @@ public static class BuildingPresentationCatalog
         Add(BuildingIds.AirDefencePosition, "air_defence_position", "supply", new Vector4(0.34f, 0.35f, 0.29f, 1.0f));
         Add(BuildingIds.Helipad, "helipad", "factory", new Vector4(0.31f, 0.32f, 0.30f, 1.0f));
         Add(BuildingIds.FieldHelipad, "field_helipad", "supply", new Vector4(0.34f, 0.35f, 0.28f, 1.0f));
+        Add(BuildingIds.Airfield, "airfield", "factory", new Vector4(0.31f, 0.32f, 0.30f, 1.0f));
 
         return result;
 

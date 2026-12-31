@@ -31,7 +31,7 @@ public sealed class MapSymbolTests
             new[] { UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.FieldMedic, UnitIds.InfantryFightingVehicle }.Select(MapSymbolCatalog.Unit));
         Assert.Equal([RtsUiIcon.SymbolAidStation, RtsUiIcon.SymbolBarbedWire, RtsUiIcon.SymbolTankTraps, RtsUiIcon.SymbolMinefield, RtsUiIcon.SymbolBunker],
             new[] { BuildingIds.AidStation, BuildingIds.BarbedWire, BuildingIds.TankTraps, BuildingIds.Minefield, BuildingIds.Bunker }.Select(MapSymbolCatalog.Building));
-        Assert.Equal([RtsUiIcon.SymbolHelipad, RtsUiIcon.SymbolFieldHelipad], new[] { BuildingIds.Helipad, BuildingIds.FieldHelipad }.Select(MapSymbolCatalog.Building));
+        Assert.Equal([RtsUiIcon.SymbolHelipad, RtsUiIcon.SymbolFieldHelipad, RtsUiIcon.SymbolAirfield], new[] { BuildingIds.Helipad, BuildingIds.FieldHelipad, BuildingIds.Airfield }.Select(MapSymbolCatalog.Building));
         Assert.Equal(RtsUiIcon.SymbolUnidentified, MapSymbolCatalog.Unit(default));
         Assert.Equal(RtsUiIcon.SymbolUnidentified, MapSymbolCatalog.Building(new(ConveyorGeometry.MenuBase)));
 

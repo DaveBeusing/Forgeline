@@ -87,6 +87,7 @@ public sealed class CombatEntityLifecycleSystem : ISimulationSystem
                 continue;
             }
             HelipadSystem.Collapse(context.Entities, _runtime, destruction.Entity);
+            AirfieldSystem.Collapse(context.Entities, _runtime, destruction.Entity);
             _buildings?.RemoveBeforeEntityDestruction(context, destruction.Entity);
             ReleaseUnitSupply(context, destruction.Entity);
             staticTopologyChanged |= context.Entities.TryGetComponent(
@@ -106,7 +107,10 @@ public sealed class CombatEntityLifecycleSystem : ISimulationSystem
 
     private void ReleaseUnitSupply(SimulationContext context, EntityId entity)
     {
-        if (_inventories is null || !context.Entities.HasComponent<UnitIdentity>(entity)) return;
+        if (_inventories is null) return;
+        if (context.Entities.TryGetComponent(entity, out SupplyCrate crate)) _inventories.DestroyInventory(crate.InventoryId);
+        if (context.Entities.TryGetComponent(entity, out SlungLoad load)) _inventories.DestroyInventory(load.InventoryId);
+        if (!context.Entities.HasComponent<UnitIdentity>(entity)) return;
         InventoryId fuel = context.Entities.TryGetComponent(entity, out UnitFuelState drive)
             ? drive.InventoryId : default;
         InventoryId ammunition = context.Entities.TryGetComponent(entity, out AmmunitionState weapon)
@@ -123,7 +127,9 @@ public sealed class CombatEntityLifecycleSystem : ISimulationSystem
         SimulationContext context,
         EntityId destroyedEntity)
     {
-        if (!context.Entities.TryGetComponent(
+        // Whoever died in a falling helicopter lies in its wreck.
+        if (context.Entities.HasComponent<Passenger>(destroyedEntity) ||
+            !context.Entities.TryGetComponent(
                 destroyedEntity,
                 out UnitIdentity unit) ||
             !context.Entities.TryGetComponent(

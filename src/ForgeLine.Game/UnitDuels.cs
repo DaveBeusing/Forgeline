@@ -14,7 +14,7 @@ namespace ForgeLine.Game;
 
 public enum DuelPlace : byte { Open = 1, Cover = 2, Wood = 3, Village = 4 }
 
-/// <summary>Which units to compare and how often. Null means all units of the game.</summary>
+/// <summary>Which units to compare and how often. Null means all units of the game that come from a barracks or a vehicle factory.</summary>
 public sealed record UnitDuelOptions
 {
     public IReadOnlyList<UnitId>? Units { get; init; }
@@ -103,7 +103,7 @@ public static class UnitDuels
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(options.Seeds);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(options.Workers);
         UnitDefinitionCatalog catalog = composition.Content.Units;
-        UnitDefinition[] units = [.. (options.Units ?? [.. catalog.Definitions.Where(static unit => unit.RequiredProductionCapability != UnitProductionCapability.Field).Select(static unit => unit.Id)]).Distinct().Order().Select(id => catalog[id])];
+        UnitDefinition[] units = [.. (options.Units ?? [.. catalog.Definitions.Where(static unit => unit.RequiredProductionCapability is not (UnitProductionCapability.Field or UnitProductionCapability.Air)).Select(static unit => unit.Id)]).Distinct().Order().Select(id => catalog[id])];
         Arena arena = Arena.Find(composition);
         var pairs = (from first in units
                      from second in units

@@ -61,6 +61,7 @@ public sealed class AttackCommand : ISimulationCommand
                 Issuer,
                 _units,
                 out int rejected);
+        int flying = AirFlightRules.Take(context, Issuer, accepted, FlightOrderKind.Strike, Target, Vector3.Zero);
 
         for (int index = 0; index < accepted.Count; index++)
         {
@@ -100,7 +101,7 @@ public sealed class AttackCommand : ISimulationCommand
                 FormationTemplate.Compact,
                 PursuitLeashMeters);
 
-        AcceptedTargetCount = accepted.Count;
+        AcceptedTargetCount = accepted.Count + flying;
         RejectedTargetCount = rejected;
     }
 }
@@ -167,6 +168,7 @@ public sealed class AttackMoveCommand : ISimulationCommand
                 Issuer,
                 _units,
                 out int rejected);
+        int flying = AirFlightRules.Take(context, Issuer, accepted, FlightOrderKind.Patrol, EntityId.Invalid, Destination);
 
         for (int index = 0; index < accepted.Count; index++)
         {
@@ -218,7 +220,7 @@ public sealed class AttackMoveCommand : ISimulationCommand
                 movement.CreatedMovementGroup;
         }
 
-        AcceptedTargetCount = accepted.Count;
+        AcceptedTargetCount = accepted.Count + flying;
         RejectedTargetCount = rejected;
     }
 }
@@ -592,6 +594,7 @@ internal static class TacticalCommandUtilities
         RemoveIfPresent<WithdrawOrder>(context, entity);
         DroneRules.Interrupt(context, entity);
         HelicopterRules.Interrupt(context, entity);
+        AirfieldRules.Interrupt(context, entity);
         MoveShapeState.Clear(context, entity);
         ClearCombatGroupMembership(
             context,

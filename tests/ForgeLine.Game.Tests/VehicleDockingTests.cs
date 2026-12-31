@@ -824,7 +824,8 @@ public sealed class VehicleDockingTests
         Assert.True(VehicleDockPose.TryCreate(Assert.IsType<BuildingLoadingDock>(building.LoadingDock), transform,
             WorldTransform.Identity with { Scale = new(3.4f, 2.5f, 6.8f) }, out var pose));
         Vector3 spawn = Vector3.Transform(building.UnitSpawnOffset, transform.Rotation);
-        foreach (var unit in DirectorateContent.CreateUnitCatalog().Definitions)
+        // Helicopters stand on their pad and never leave a factory.
+        foreach (var unit in DirectorateContent.CreateUnitCatalog().Definitions.Where(static unit => unit.RequiredProductionCapability != UnitProductionCapability.Air))
         {
             float radius = MathF.Sqrt(unit.VisualScale.X * unit.VisualScale.X + unit.VisualScale.Z * unit.VisualScale.Z) * 0.5f;
             Vector3 half = new(radius, unit.VisualScale.Y * 0.5f, radius);

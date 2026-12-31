@@ -626,6 +626,36 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected vehicles that take the order to hunt.</summary>
     public int HunterCount { get; init; }
 
+    /// <summary>Selected transport helicopters.</summary>
+    public int LifterCount { get; init; }
+
+    /// <summary>The same, with squads inside or on their way.</summary>
+    public int LoadedLifterCount { get; init; }
+
+    /// <summary>The same, with a free place.</summary>
+    public int RoomyLifterCount { get; init; }
+
+    /// <summary>The same, if they land under heavy fire too.</summary>
+    public int PressingLifterCount { get; init; }
+
+    /// <summary>The same, with nobody inside, so that they can carry a load.</summary>
+    public int EmptyLifterCount { get; init; }
+
+    /// <summary>The same, if they deliver only once.</summary>
+    public int OnceLifterCount { get; init; }
+
+    /// <summary>The same, if they load before the others.</summary>
+    public int FirstLifterCount { get; init; }
+
+    /// <summary>Selected gunships and how they are set.</summary>
+    public GunshipSelection Gunships { get; init; }
+
+    /// <summary>Selected aircraft that need a runway.</summary>
+    public int AircraftCount { get; init; }
+
+    /// <summary>What the stocks keep back from the first of them.</summary>
+    public int CargoLimit { get; init; }
+
     /// <summary>The same squads, or none while the player has no place that sends new soldiers.</summary>
     public int ReinforceableCount { get; init; }
 
@@ -654,6 +684,19 @@ public sealed class PlayerTacticalActionReadModel
         38 => JammerCount - JammerOnCount,
         39 => JammerOnCount,
         40 => HunterCount,
+        41 => LifterCount,
+        42 => LoadedLifterCount,
+        43 => RoomyLifterCount,
+        44 => LifterCount - PressingLifterCount,
+        45 => PressingLifterCount,
+        46 or 47 or 48 or 49 => EmptyLifterCount,
+        50 => LifterCount - OnceLifterCount,
+        51 => OnceLifterCount,
+        52 => LifterCount - FirstLifterCount,
+        53 => FirstLifterCount,
+        54 => LifterCount,
+        >= 55 and <= 60 => Gunships.NotSetTo(itemIndex - 55),
+        >= 61 and <= 64 => AircraftCount,
         _ => CombatEligibleCount
     };
 
@@ -1220,6 +1263,9 @@ internal static partial class PlayerActionSnapshotFactory
         int smokeLaunchers = 0;
         int smokeReady = 0;
         int carriers = 0, selfActing = 0, hunters = 0;
+        int lifters = 0, loadedLifters = 0, roomyLifters = 0, pressingLifters = 0, emptyLifters = 0, onceLifters = 0, firstLifters = 0, cargoLimit = 0;
+        GunshipSelection gunships = default;
+        int aircraft = 0;
         int hurtInfantry = 0;
         int airDefence = 0;
         int choosing = 0;
@@ -1307,7 +1353,24 @@ internal static partial class PlayerActionSnapshotFactory
                 if (FieldMedicineRules.IsHurtInfantry(entities, entity, out _)) hurtInfantry++;
                 if (entities.TryGetComponent(entity, out TroopCarrier doors) && doors.SideDoors || MissileCarrierSystem.Applies(entities, entity)) selfActing++;
                 if (HuntSystem.CanHunt(entities, entity)) hunters++;
-                if (entities.TryGetComponent(entity, out TroopCarrier carrier) && TransportRules.FreePlaces(entities, entity) < carrier.Capacity) carriers++;
+                if (entities.TryGetComponent(entity, out Gunship gunship)) gunships = gunships.With(gunship);
+                if (entities.HasComponent<Aircraft>(entity)) aircraft++;
+                if (entities.TryGetComponent(entity, out TroopCarrier carrier))
+                {
+                    int free = TransportRules.FreePlaces(entities, entity);
+                    if (entities.TryGetComponent(entity, out AirLifter lifter))
+                    {
+                        if (lifters == 0) cargoLimit = lifter.KeepsBack;
+                        lifters++;
+                        if (AirSupplyRules.CanCarry(entities, entity)) emptyLifters++;
+                        if (lifter.FliesOnce) onceLifters++;
+                        if (lifter.HasPriority) firstLifters++;
+                        if (free < carrier.Capacity) loadedLifters++;
+                        if (free > 0) roomyLifters++;
+                        if (lifter.PressesOn) pressingLifters++;
+                    }
+                    else if (free < carrier.Capacity) carriers++;
+                }
                 if (entities.HasComponent<WeaponState>(entity) && entities.HasComponent<FirePolicyState>(entity) &&
                     (!entities.TryGetComponent(entity, out HealthState policyHealth) || !policyHealth.IsDepleted)) firePolicyEligible++;
                 if (entities.TryGetComponent(entity, out WeaponState armed) &&
@@ -1605,6 +1668,16 @@ internal static partial class PlayerActionSnapshotFactory
             CarrierCount = carriers,
             SelfActingVehicleCount = selfActing,
             HunterCount = hunters,
+            LifterCount = lifters,
+            LoadedLifterCount = loadedLifters,
+            RoomyLifterCount = roomyLifters,
+            PressingLifterCount = pressingLifters,
+            EmptyLifterCount = emptyLifters,
+            OnceLifterCount = onceLifters,
+            FirstLifterCount = firstLifters,
+            CargoLimit = cargoLimit,
+            Gunships = gunships,
+            AircraftCount = aircraft,
             HurtInfantryCount = hurtInfantry,
             ReinforceableCount = hurtInfantry > 0 && FieldMedicineRules.CanReinforce(entities, player) ? hurtInfantry : 0
         };

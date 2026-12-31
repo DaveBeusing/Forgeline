@@ -48,6 +48,7 @@
 <data name="CoveredHint" xml:space="preserve"><value>ORDER IT TO ATTACK</value></data>
 <data name="MissileJammed" xml:space="preserve"><value>JAMMED</value></data>
 <data name="MissileLost" xml:space="preserve"><value>MISSILE LOST</value></data>
+<data name="MissileFlares" xml:space="preserve"><value>FLARES DREW IT AWAY</value></data>
 <data name="MissileSmoke" xml:space="preserve"><value>SMOKE IN BETWEEN</value></data>
 <data name="MissileObstacle" xml:space="preserve"><value>TARGET OUT OF SIGHT</value></data>
 <data name="MissileShooterPinned" xml:space="preserve"><value>CREW PINNED DOWN</value></data>
