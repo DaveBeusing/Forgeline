@@ -95,7 +95,7 @@ internal static class AirfieldReferenceScene
         for (int stand = 0; stand < units.Length; stand++)
         {
             units[stand] = match.UnitFactory.Create(aircraft, session.Ground(home) + Vector3.UnitY * 60, VisualReferenceScene.OwnSide);
-            entities.SetComponent(units[stand], default(AircraftPayload) with { Wanted = (AircraftLoad)stand });
+            entities.SetComponent(units[stand], default(AircraftPayload) with { Load = (AircraftLoad)stand, Wanted = (AircraftLoad)stand, Loaded = true });
             entities.SetComponent(units[stand], new Aircraft(AircraftStep.Ready, AircraftWait.None, field, stand, match.Simulation.CurrentTick, 0, 0, false, false));
         }
 

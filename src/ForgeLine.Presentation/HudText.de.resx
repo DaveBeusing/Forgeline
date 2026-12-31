@@ -2459,5 +2459,5 @@
   <data name="SMALL BOMBS NEXT" xml:space="preserve"><value>Beim nächsten Mal kleine Bomben</value></data>
   <data name="ROCKETS NEXT" xml:space="preserve"><value>Beim nächsten Mal Raketen</value></data>
   <data name="Ground-Attack Aircraft" xml:space="preserve"><value>Erdkampfflugzeug</value></data>
-  <data name="STRKFTR" xml:space="preserve"><value>Erdkampfflugzeuge</value></data>
+  <data name="ATKJET" xml:space="preserve"><value>Erdkampfflugzeuge</value></data>
 </root>
