@@ -34,6 +34,9 @@ public static class DirectorateContent
         public static readonly WeaponId ShoulderMissile = new(20_031);
         public static readonly WeaponId AttackDrone = new(20_060);
         public static readonly WeaponId DoorGuns = new(20_061);
+        public static readonly WeaponId AirMissile = new(20_062);
+        public static readonly WeaponId Rockets = new(20_063);
+        public static readonly WeaponId NoseGun = new(20_064);
         public static readonly WeaponId MobileArtillery = new(21_001);
         public static readonly WeaponId Mortar = new(21_002);
         public static readonly WeaponId HandGrenade = new(21_020);
@@ -59,6 +62,7 @@ public static class DirectorateContent
         public static readonly ArmorProfileId AssaultTank = new(20_023);
         public static readonly ArmorProfileId Drone = new(20_040);
         public static readonly ArmorProfileId TransportHelicopter = new(20_041);
+        public static readonly ArmorProfileId Gunship = new(20_042);
     }
 
     public static FactionContentDefinition CreateFactionDefinition() =>
@@ -122,6 +126,7 @@ public static class DirectorateContent
                 new(UnitIds.AttackDrone, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.JammingVehicle, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.TransportHelicopter, ContentAvailabilityTier.MechanizedWarfare),
+                new(UnitIds.Gunship, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.LightTank, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.AssaultTank, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.AirDefenceTeam, ContentAvailabilityTier.IndustrialFoundation)
@@ -159,6 +164,7 @@ public static class DirectorateContent
             CreateAttackDrone(),
             CreateJammingVehicle(),
             CreateTransportHelicopter(),
+            CreateGunship(),
             CreateLightTank(),
             CreateAssaultTank(),
             CreateAirDefenceTeam()
@@ -586,6 +592,77 @@ public static class DirectorateContent
                 HeardMeters = 450.0f
             });
 
+        // The three weapons of the gunship. It carries all rounds and gets new ones only on a pad.
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.AirMissile,
+                rangeMeters: 420.0f,
+                fireIntervalTicks: 40,
+                ammunitionPerShot: 12.0,
+                new DamagePayload(290.0),
+                WeaponDeliveryModel.GuidedMissile,
+                magazineSize: 8,
+                projectileSpeedMetersPerSecond: 150.0f,
+                projectileRadiusMeters: 0.2f,
+                projectileLifetimeTicks: 80,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.LightVehicle |
+                        TargetClassMask.ArmoredVehicle |
+                        TargetClassMask.Structure,
+                        penetration: 150.0),
+                minimumRangeMeters: 60.0f)
+            {
+                LoadedOnGround = true,
+                FiresAhead = true
+            });
+
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.Rockets,
+                rangeMeters: 240.0f,
+                fireIntervalTicks: 5,
+                ammunitionPerShot: 2.0,
+                new DamagePayload(45.0),
+                WeaponDeliveryModel.PhysicalProjectile,
+                magazineSize: 24,
+                projectileSpeedMetersPerSecond: 160.0f,
+                projectileRadiusMeters: 0.2f,
+                projectileLifetimeTicks: 40,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Ground,
+                        penetration: 55.0),
+                suppression: new WeaponSuppression(perShot: 0.35, radiusMeters: 14.0f),
+                minimumRangeMeters: 50.0f)
+            {
+                GroundBurst = new AirBurst(radiusMeters: 9.0f, edgeFraction: 0.3f),
+                LoadedOnGround = true,
+                FiresAhead = true
+            });
+
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.NoseGun,
+                rangeMeters: 200.0f,
+                fireIntervalTicks: 3,
+                ammunitionPerShot: 0.1,
+                new DamagePayload(9.0),
+                WeaponDeliveryModel.Hitscan,
+                magazineSize: 300,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry |
+                        TargetClassMask.LightVehicle |
+                        TargetClassMask.Helicopter |
+                        TargetClassMask.Drone,
+                        penetration: 48.0),
+                suppression: new WeaponSuppression(perShot: 0.12, radiusMeters: 8.0f))
+            {
+                AirAccuracy = new AirAccuracy(hitChance: 0.5f, trackingRadiansPerSecond: 0.4f, droneFraction: 0.15f),
+                LoadedOnGround = true
+            });
+
         return catalog;
     }
 
@@ -757,6 +834,13 @@ public static class DirectorateContent
                 side: 12.0,
                 rear: 10.0,
                 top: 8.0));
+        catalog.Add(
+            new ArmorProfileDefinition(
+                ArmorIds.Gunship,
+                front: 34.0,
+                side: 30.0,
+                rear: 26.0,
+                top: 26.0));
 
         return catalog;
     }
@@ -1452,6 +1536,70 @@ public static class DirectorateContent
             InitialFuelFraction = 0.5,
             InitialAmmunitionFraction = 0.5,
             TargetPriority = 80
+        };
+
+    private static UnitDefinition CreateGunship() =>
+        new()
+        {
+            Id = UnitIds.Gunship,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.AirAssault,
+            Faction = FactionId,
+            Key = "directorate.unit.gunship",
+            DisplayName = "Gunship",
+            RequiredProductionCapability = UnitProductionCapability.Air,
+            ProductionTicks = 420,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 380.0),
+                new UnitResourceCost(ResourceIds.Electronics, 250.0),
+                new UnitResourceCost(ResourceIds.Fuel, 130.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 130.0)
+            ],
+            MovementClass = NavigationMovementClass.Tracked,
+            // It never moves on the ground. The size still counts for clicks and hits.
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 1.0f,
+                    acceleration: 1.0f,
+                    deceleration: 1.0f,
+                    turnRateRadiansPerSecond: MathF.PI,
+                    radius: 2.6f,
+                    stopRadius: 1.0f,
+                    separationRadius: 7.0f,
+                    obstacleLookAhead: 4.0f,
+                    maximumSlopeDegrees: 20.0f,
+                    heightOffset: 2.1f),
+            Flight =
+                new AirMovement(
+                    maximumSpeed: 38.0f,
+                    minimumSpeed: 0.0f,
+                    acceleration: 9.0f,
+                    turnRateRadiansPerSecond: 1.6f,
+                    climbRate: 14.0f,
+                    radius: 6.0f,
+                    separationMeters: 20.0f,
+                    lowHeightMeters: 45.0f,
+                    highHeightMeters: 110.0f,
+                    fuelPerSecond: 0.55)
+                { NoiseRangeMeters = 420.0f },
+            VisualScale = new Vector3(12.8f, 4.2f, 15.6f),
+            VisualId = 245,
+            Roles = UnitRole.Helicopter,
+            TargetClass = TargetClass.Helicopter,
+            MaximumHealth = 340.0,
+            ArmorProfileId = ArmorIds.Gunship,
+            WeaponId = WeaponIds.AirMissile,
+            Arms = new GunshipArms(WeaponIds.AirMissile, WeaponIds.Rockets, WeaponIds.NoseGun),
+            SteersMissiles = true,
+            Flares = 6,
+            VisualSensorRangeMeters = 260.0f,
+            FuelCapacity = 220.0,
+            // Eight missiles, 24 rockets and 300 rounds.
+            AmmunitionCapacity = 174.0,
+            FuelConsumptionPerMeter = 0.0,
+            InitialFuelFraction = 0.5,
+            InitialAmmunitionFraction = 0.5,
+            TargetPriority = 90
         };
 
     private static UnitDefinition CreateJammingVehicle() =>

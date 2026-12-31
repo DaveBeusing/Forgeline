@@ -301,6 +301,12 @@ public sealed class UnitFactory
         }
 
         if (definition.Flares > 0) _entities.AddComponent(entity, new FlareLauncher(definition.Flares, definition.Flares, default));
+        if (definition.Arms is { } arms)
+        {
+            _entities.AddComponent(entity, arms);
+            _entities.AddComponent(entity, new Gunship(GunshipWeapon.Crew, GunshipAttack.Hover, GunshipWeapon.Missiles, GunshipStep.Free, EntityId.Invalid, default, default, 0, false, false, 0, 0, 0));
+        }
+
         if (definition.SmokeCharges > 0)
             _entities.AddComponent(entity, new SmokeLauncher(definition.SmokeCharges, definition.SmokeCharges, default));
 

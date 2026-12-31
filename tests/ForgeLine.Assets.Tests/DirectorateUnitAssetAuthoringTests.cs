@@ -29,6 +29,8 @@ public sealed class DirectorateUnitAssetAuthoringTests
         new("recon_drone", ["sensor_origin"]),
         new("attack_drone", ["sensor_origin"]),
         new("jamming_vehicle", ["sensor_origin"]),
+        new("transport_helicopter", ["sensor_origin", "weapon_muzzle"]),
+        new("gunship", ["sensor_origin", "weapon_muzzle"]),
         new(
             "cargo_truck",
             ["cargo_load"]),
@@ -167,7 +169,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
                     if (state == ".wreck") Assert.True(mesh.Vertices.Max(vertex => vertex.Y) < -.35f);
                 }
             }
-            foreach (string family in new[] { "scout_vehicle", "patrol_vehicle", "self_propelled_artillery", "infantry_fighting_vehicle", "flak_tank", "cargo_truck", "supply_truck", "troop_truck", "armoured_carrier", "missile_carrier", "recon_drone", "attack_drone", "jamming_vehicle", "light_tank", "assault_tank", "transport_helicopter" })
+            foreach (string family in new[] { "scout_vehicle", "patrol_vehicle", "self_propelled_artillery", "infantry_fighting_vehicle", "flak_tank", "cargo_truck", "supply_truck", "troop_truck", "armoured_carrier", "missile_carrier", "recon_drone", "attack_drone", "jamming_vehicle", "light_tank", "assault_tank", "transport_helicopter", "gunship" })
             {
                 var wreck = RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse("unit.directorate." + family + ".wreck")).Payload);
                 Assert.True(wreck.HasNormals && wreck.HasUv0 && wreck.HasTangents);

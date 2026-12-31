@@ -165,6 +165,9 @@ def sign(s, name):
         s.area((17, 21), (33, 32), (17, 43)); s.area((47, 21), (31, 32), (47, 43))
     elif name == "transport_helicopter":
         sign(s, "helicopter"); s.line((24, 49), (40, 49), width=4.5)
+    elif name == "gunship":
+        # The rotor of a helicopter above the point of an attack.
+        sign(s, "helicopter"); s.line((22, 45), (32, 53), (42, 45), width=4.5)
     elif name == "aircraft":
         s.arc(24, 32, 6, width=5); s.arc(40, 32, 6, width=5)
     elif name == "drone":
@@ -398,6 +401,17 @@ def order(s, name):
             for x in (14, 32, 50): s.dot(x, 50 if name == "cargo_first" else 14, 5)
             way(s, *(((32, 42), (32, 27)) if name == "cargo_first" else ((32, 22), (32, 37))), head=7, width=5)
         else: s.line((12, 12), (12, 56), (52, 56), (52, 12), width=5.5); s.box(17, 38, 47, 51); s.line((17, 28), (47, 28), width=4.5)
+    elif name.startswith("gunship_"):
+        if name in ("gunship_hover", "gunship_run"):
+            # The helicopter from the side: standing in the air, or across its target.
+            top = 12 if name == "gunship_hover" else 6
+            s.line((14, top), (50, top), width=5); s.area((18, top + 7), (38, top + 5), (46, top + 13), (40, top + 20), (24, top + 20)); s.line((20, top + 11), (6, top + 9), width=5)
+            if name == "gunship_hover": [s.line((x, 40), (x, 50), width=4.5) for x in (20, 32, 44)]; s.line((12, 57), (52, 57), width=5)
+            else: way(s, (6, 38), (58, 38), head=9, width=5.5); [s.dot(x, 54, 4.5) for x in (18, 32, 46)]
+        elif name == "gunship_crew": reticle(s, 32, 24, 13, 5); s.dot(32, 24, 3); s.area((12, 60), (14, 51), (24, 47), (40, 47), (50, 51), (52, 60))
+        elif name == "gunship_missiles": s.area((48, 8), (56, 8), (56, 16), (30, 42), (22, 34)); s.area((24, 28), (36, 40), (30, 54), (24, 47), (14, 50), (17, 40), (10, 34)); s.line((14, 50), (7, 57), width=5)
+        elif name == "gunship_rockets": [s.area((x - 5, 50), (x - 5, 20), (x, 9), (x + 5, 20), (x + 5, 50)) for x in (14, 32, 50)]; [s.line((x, 54), (x, 60), width=5) for x in (14, 32, 50)]
+        else: s.box(8, 10, 36, 28); s.line((34, 19), (58, 19), width=6); s.box(16, 28, 28, 36); [s.line((x, 44), (x, 57), width=6) for x in (14, 26, 38, 50)]
     elif name == "jam": s.dot(32, 32, 5); s.line((32, 34), (32, 55), width=5); [s.arc(32, 32, r, a, b, width=5) for r in (13, 22) for a, b in ((-48, 48), (132, 228))]
     elif name == "jam_off": order(s, "jam"); s.line((10, 54), (54, 10), width=11, color=(0, 0, 0, 0)); s.line((10, 54), (54, 10), width=5)
     elif name == "lock": s.box(14, 28, 50, 54); s.arc(32, 27, 11, 180, 360, width=6)
@@ -408,7 +422,7 @@ def order(s, name):
 
 ORDERS = ("attack attack_move move stop hold retreat fire_mission cease_fire recover repair hold_fire return_fire fire_at_will suppress cover exact smoke smoke_retreat "
           "smoke_rounds smoke_auto smoke_order advance_fast advance_balanced advance_careful board unload unload_smoke reinforce combat build process units transport "
-          "supply technology back next previous close remove settings more less priority repeat automatic limits apply pause resume list split select formation lock time protect air_only hold_for_air crews_first specialists_first nearest_first bring_to drone drone_circle drone_back fly_low fly_high jam jam_off hunt lift_land lift_rope lift_pick_up lift_press_on lift_break_off cargo_ammunition cargo_fuel cargo_replacements cargo_materials cargo_once cargo_route cargo_first cargo_later cargo_limit").split()
+          "supply technology back next previous close remove settings more less priority repeat automatic limits apply pause resume list split select formation lock time protect air_only hold_for_air crews_first specialists_first nearest_first bring_to drone drone_circle drone_back fly_low fly_high jam jam_off hunt lift_land lift_rope lift_pick_up lift_press_on lift_break_off cargo_ammunition cargo_fuel cargo_replacements cargo_materials cargo_once cargo_route cargo_first cargo_later cargo_limit gunship_crew gunship_missiles gunship_rockets gunship_gun gunship_hover gunship_run").split()
 def cursor(s, name):
     """Mouse pointers. The hot spot is the tip of the pointer, or the middle of a mark for a place."""
     tip = lambda k=1: s.area(*[(6 + (x - 6) * k, 6 + (y - 6) * k) for x, y in ((6, 6), (6, 48), (17, 38), (24, 54), (32, 50), (25, 35), (40, 34))])
@@ -458,7 +472,7 @@ def edged(image, size):
 
 
 UNITS = ("infantry machine_gun anti_tank mortar marksman medic engineer reconnaissance armor light_armor heavy_armor infantry_carrier artillery air_defence "
-         "cargo supply helicopter aircraft drone observer assault patrol_vehicle troop_truck troop_carrier missile_carrier drone_team air_defence_team attack_drone jamming transport_helicopter").split()
+         "cargo supply helicopter aircraft drone observer assault patrol_vehicle troop_truck troop_carrier missile_carrier drone_team air_defence_team attack_drone jamming transport_helicopter gunship").split()
 BUILDINGS = ("command radar extraction smelter refinery electronics ammunition vehicle_production infantry_production storage logistics_hub supply_depot power "
              "fortification gun_position flak_position aid_station barbed_wire tank_traps minefield bunker helipad field_helipad").split()
 SHAPES = {**{f"frame_{side}{suffix}": (lambda s, side=side, suffix=suffix: frame(s, side, bool(suffix))) for side in FRAMES for suffix in ("", "_reported")},

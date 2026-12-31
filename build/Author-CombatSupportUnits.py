@@ -13,7 +13,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'assets/source/units/directorate'
-FOLDERS = dict(scout_vehicle='vehicles', patrol_vehicle='vehicles', infantry_fighting_vehicle='vehicles', light_tank='vehicles', assault_tank='vehicles', flak_tank='vehicles', self_propelled_artillery='artillery', cargo_truck='logistics', supply_truck='logistics', troop_truck='logistics', armoured_carrier='vehicles', missile_carrier='vehicles', recon_drone='drones', attack_drone='drones', jamming_vehicle='vehicles', transport_helicopter='helicopters')
+FOLDERS = dict(scout_vehicle='vehicles', patrol_vehicle='vehicles', infantry_fighting_vehicle='vehicles', light_tank='vehicles', assault_tank='vehicles', flak_tank='vehicles', self_propelled_artillery='artillery', cargo_truck='logistics', supply_truck='logistics', troop_truck='logistics', armoured_carrier='vehicles', missile_carrier='vehicles', recon_drone='drones', attack_drone='drones', jamming_vehicle='vehicles', transport_helicopter='helicopters', gunship='helicopters')
 spec = importlib.util.spec_from_file_location('combat_support_geometry', Path(__file__).with_name('Author-MainBattleTank.py'))
 geometry = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(geometry)

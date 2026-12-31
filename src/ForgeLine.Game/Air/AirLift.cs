@@ -345,8 +345,8 @@ public sealed partial class AirLiftSystem : ISimulationSystem
     {
         ArgumentNullException.ThrowIfNull(context);
         EntityRegistry entities = context.Entities;
-        if (entities.GetComponentCount<AirLifter>() == 0) return;
         _threats.Clear();
+        if (entities.GetComponentCount<AirLifter>() == 0) return;
         SetDownBeforeLanding(entities);
         ContinueRoutes(context);
         _units.Clear();
@@ -670,7 +670,7 @@ public sealed partial class AirLiftSystem : ISimulationSystem
     }
 
     /// <summary>Enemies that its side knows and that can hit helicopters.</summary>
-    private (Vector3 Position, double DamagePerSecond, float Range, bool AirDefence)[] KnownThreats(EntityRegistry entities, EntityId unit)
+    internal (Vector3 Position, double DamagePerSecond, float Range, bool AirDefence)[] KnownThreats(EntityRegistry entities, EntityId unit)
     {
         if (_intelligence is null || !entities.TryGetComponent(unit, out Combatant combatant)) return [];
         if (_threats.TryGetValue(combatant.Faction, out (Vector3 Position, double DamagePerSecond, float Range, bool AirDefence)[]? threats)) return threats;

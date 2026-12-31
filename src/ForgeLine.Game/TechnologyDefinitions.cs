@@ -411,6 +411,7 @@ public static class TechnologyIds
     public static readonly TechnologyId HeavyArmour = new(7);
     public static readonly TechnologyId UnmannedSystems = new(5);
     public static readonly TechnologyId RotorFlight = new(6);
+    public static readonly TechnologyId AirAssault = new(8);
 }
 
 public static class TechnologyCapabilityIds
@@ -422,6 +423,7 @@ public static class TechnologyCapabilityIds
     public static readonly TechnologyCapabilityId HeavyArmour = new(7);
     public static readonly TechnologyCapabilityId UnmannedSystems = new(5);
     public static readonly TechnologyCapabilityId RotorFlight = new(6);
+    public static readonly TechnologyCapabilityId AirAssault = new(8);
 }
 
 public static class DirectorateTechnologyDefinitions
@@ -625,7 +627,7 @@ public static class DirectorateTechnologyDefinitions
                 new TechnologyDefinition
                 {
                     Id = TechnologyIds.RotorFlight,
-                    EffectDescription = "Unlocks the Helipad, the Field Helipad and all helicopters.",
+                    EffectDescription = "Unlocks the Helipad, the Field Helipad and the transport helicopter.",
                     Key = "directorate.technology.rotor_flight",
                     DisplayName = "Rotor Flight",
                     Domain = TechnologyDomain.Warfare,
@@ -640,6 +642,25 @@ public static class DirectorateTechnologyDefinitions
                     RequiredFacility = BuildingIds.Radar,
                     RequiredPowerFraction = 1.0,
                     Unlocks = [TechnologyCapabilityIds.RotorFlight]
+                },
+                new TechnologyDefinition
+                {
+                    Id = TechnologyIds.AirAssault,
+                    EffectDescription = "Unlocks Gunship production at the Helipad.",
+                    Key = "directorate.technology.air_assault",
+                    DisplayName = "Air Assault",
+                    Domain = TechnologyDomain.Warfare,
+                    Phase = TechnologyPhase.MechanizedWarfare,
+                    ResearchTicks = 240,
+                    Costs =
+                    [
+                        new TechnologyResourceCost(ResourceIds.Steel, 140.0),
+                        new TechnologyResourceCost(ResourceIds.Electronics, 140.0)
+                    ],
+                    Prerequisites = [TechnologyIds.RotorFlight],
+                    RequiredFacility = BuildingIds.Radar,
+                    RequiredPowerFraction = 1.0,
+                    Unlocks = [TechnologyCapabilityIds.AirAssault]
                 }
             ]);
 }

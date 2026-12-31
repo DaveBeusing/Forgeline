@@ -1683,6 +1683,7 @@
   <data name="Ring.Heavy Armour" xml:space="preserve"><value>Heavy Armour</value></data>
   <data name="Transport Helicopter" xml:space="preserve"><value>Transport Helicopter</value></data>
   <data name="LIFT" xml:space="preserve"><value>Transport helicopters</value></data>
+  <data name="GUNSHP" xml:space="preserve"><value>Gunships</value></data>
   <data name="Air-Defence Position" xml:space="preserve"><value>Air-Defence Position</value></data>
   <data name="Ring.Air-Defence Position" xml:space="preserve"><value>Flak position</value></data>
   <data name="Jamming Vehicle" xml:space="preserve"><value>Jamming Vehicle</value></data>
@@ -2275,7 +2276,8 @@
   <data name="NO TAKE-OFF WITHOUT FUEL" xml:space="preserve"><value>no take-off without fuel</value></data>
   <data name="PAD WITHOUT POWER" xml:space="preserve"><value>pad without power</value></data>
   <data name="PAD WITHOUT AMMUNITION" xml:space="preserve"><value>pad without ammunition</value></data>
-  <data name="Unlocks the Helipad, the Field Helipad and all helicopters" xml:space="preserve"><value>Allows you to build helipads, field helipads and helicopters.</value></data>
+  <data name="Unlocks the Helipad, the Field Helipad and the transport helicopter" xml:space="preserve"><value>Allows you to build helipads, field helipads and transport helicopters.</value></data>
+  <data name="Unlocks Gunship production at the Helipad" xml:space="preserve"><value>Allows you to build gunships at a helipad.</value></data>
   <data name="RESERVED / HELICOPTER INBOUND" xml:space="preserve"><value>Helicopter on its way</value></data>
   <data name="LAND HERE" xml:space="preserve"><value>Land there</value></data>
   <data name="Ring.LAND HERE" xml:space="preserve"><value>Land</value></data>
@@ -2288,6 +2290,7 @@
   <data name="BREAK OFF UNDER FIRE" xml:space="preserve"><value>Turn back under fire</value></data>
   <data name="Ring.BREAK OFF UNDER FIRE" xml:space="preserve"><value>Turn back</value></data>
   <data name="NO TRANSPORT HELICOPTER" xml:space="preserve"><value>No transport helicopter</value></data>
+  <data name="NO GUNSHIP" xml:space="preserve"><value>No gunship</value></data>
   <data name="ALL PLACES TAKEN" xml:space="preserve"><value>All places are taken</value></data>
   <data name="NO PLACE FOR ALL HERE" xml:space="preserve"><value>No level and open ground here</value></data>
   <data name="UNDER ENEMY FIRE" xml:space="preserve"><value>Known enemies fire at this place</value></data>
@@ -2348,4 +2351,26 @@
   <data name="ROUTE WAITS UNTIL THE PLACE IS SAFE" xml:space="preserve"><value>waits until the place is safe</value></data>
   <data name="SQUADS INSIDE" xml:space="preserve"><value>Squads are inside</value></data>
   <data name="ENEMIES TAKE IT" xml:space="preserve"><value>Enemies take the crate</value></data>
+  <data name="CREW CHOOSES THE WEAPON" xml:space="preserve"><value>The crew chooses the weapon</value></data>
+  <data name="Ring.CREW CHOOSES THE WEAPON" xml:space="preserve"><value>Crew chooses</value></data>
+  <data name="MISSILES ONLY" xml:space="preserve"><value>Use missiles only</value></data>
+  <data name="Ring.MISSILES ONLY" xml:space="preserve"><value>Missiles</value></data>
+  <data name="ROCKETS ONLY" xml:space="preserve"><value>Use rockets only</value></data>
+  <data name="Ring.ROCKETS ONLY" xml:space="preserve"><value>Rockets</value></data>
+  <data name="NOSE GUN ONLY" xml:space="preserve"><value>Use the nose gun only</value></data>
+  <data name="Ring.NOSE GUN ONLY" xml:space="preserve"><value>Nose gun</value></data>
+  <data name="ATTACK FROM HOVER" xml:space="preserve"><value>Attack from cover</value></data>
+  <data name="Ring.ATTACK FROM HOVER" xml:space="preserve"><value>From cover</value></data>
+  <data name="ATTACK IN RUNS" xml:space="preserve"><value>Attack in runs with rockets</value></data>
+  <data name="Ring.ATTACK IN RUNS" xml:space="preserve"><value>In runs</value></data>
+  <data name="RISES FOR THE SHOT" xml:space="preserve"><value>Rises for the shot</value></data>
+  <data name="BEHIND COVER" xml:space="preserve"><value>Behind cover</value></data>
+  <data name="FLIES A RUN" xml:space="preserve"><value>Flies a run</value></data>
+  <data name="LEAVES AIR DEFENCE" xml:space="preserve"><value>Leaves the reach of air defence</value></data>
+  <data name="AIR DEFENCE IN THE WAY" xml:space="preserve"><value>Air defence in the way</value></data>
+  <data name="MISSILES" xml:space="preserve"><value>missiles</value></data>
+  <data name="ROCKETS" xml:space="preserve"><value>rockets</value></data>
+  <data name="ROUNDS" xml:space="preserve"><value>rounds</value></data>
+  <data name="Gunship" xml:space="preserve"><value>Gunship</value></data>
+  <data name="Air Assault" xml:space="preserve"><value>Air Assault</value></data>
 </root>

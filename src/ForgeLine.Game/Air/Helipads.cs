@@ -109,7 +109,7 @@ public static class HelicopterRules
         AirLiftRules.Forget(context, unit);
         TacticalCommandUtilities.RemoveIfPresent<AirRoute>(context, unit);
         if (context.Entities.TryGetComponent(unit, out Helicopter state))
-            context.Entities.SetComponent(unit, state with { Called = state.Step != HelicopterStep.Free, Overruled = true });
+            context.Entities.SetComponent(unit, state with { Called = state.Step != HelicopterStep.Free, Overruled = !context.Entities.TryGetComponent(unit, out Gunship gunship) || gunship.IsSpent });
     }
 
     /// <summary>Sends it to the nearest free pad.</summary>
@@ -317,7 +317,7 @@ public sealed class HelipadSystem : ISimulationSystem
             if (!HasIntent(entities, unit)) return state with { Called = false };
         }
 
-        return Free(context, unit, state) with { Overruled = true };
+        return Free(context, unit, state) with { Overruled = !entities.TryGetComponent(unit, out Gunship gunship) || gunship.IsSpent };
     }
 
     private static Helicopter Free(SimulationContext context, EntityId unit, Helicopter state)
@@ -332,7 +332,7 @@ public sealed class HelipadSystem : ISimulationSystem
     private Helicopter Watch(SimulationContext context, EntityId unit, Helicopter state, in AirMovementState flight)
     {
         EntityRegistry entities = context.Entities;
-        bool turnsBack = flight.Status == FlightStatus.Returning || !state.Overruled && Ammunition(entities, unit) <= HelicopterRules.ReturnAmmunition;
+        bool turnsBack = flight.Status == FlightStatus.Returning || !state.Overruled && (entities.TryGetComponent(unit, out Gunship gunship) ? gunship.IsSpent : Ammunition(entities, unit) <= HelicopterRules.ReturnAmmunition);
         if (!turnsBack) return state;
         HelicopterRules.RequestService(context, unit);
         return entities.GetComponent<Helicopter>(unit);

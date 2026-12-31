@@ -67,6 +67,27 @@
       "sha256": "b20c4ec03452ae6ff6a9b743f55b1db82d5f3e904c07dc41e8c1546fc3985552"
     },
     {
+      "id": "ui.plan.directorate.unit.gunship",
+      "logicalRole": "plan",
+      "file": "unit_gunship.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c0bbf9584fc0ee9a7eafa1381458a02964aa3e18fe6c7da13161b132cdb46c87"
+    },
+    {
       "id": "ui.plan.directorate.unit.jamming_vehicle",
       "logicalRole": "plan",
       "file": "unit_jamming_vehicle.png",

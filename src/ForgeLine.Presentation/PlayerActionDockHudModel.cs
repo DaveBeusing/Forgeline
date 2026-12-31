@@ -215,6 +215,7 @@ internal static class PlayerActionDockHudModel
                     36 or 37 => RtsUiIcon.CommandMove,
                     38 or 39 => RtsUiIcon.UnitJammer,
                     >= 41 and <= 54 => RtsUiIcon.UnitTransportHelicopter,
+                    >= 55 and <= 60 => RtsUiIcon.UnitGunship,
                     _ =>
                         RtsUiIcon.CursorInvalid
                 };
@@ -387,6 +388,12 @@ internal static class PlayerActionDockHudModel
                     52 => "LOAD FIRST",
                     53 => "LOAD AFTER OTHERS",
                     54 => AirCargoText.LimitOf(actions.Tactical?.CargoLimit ?? 0),
+                    55 => "CREW CHOOSES THE WEAPON",
+                    56 => "MISSILES ONLY",
+                    57 => "ROCKETS ONLY",
+                    58 => "NOSE GUN ONLY",
+                    59 => "ATTACK FROM HOVER",
+                    60 => "ATTACK IN RUNS",
                     _ =>
                         string.Empty
                 };
@@ -1407,6 +1414,9 @@ internal static class PlayerActionDockHudModel
         if (index is >= 41 and <= 54 && tactical.LifterCount == 0)
             return PlayerActionDockItemState.Disabled("NO TRANSPORT HELICOPTER");
 
+        if (index is >= 55 and <= 60 && tactical.Gunships.All == 0)
+            return PlayerActionDockItemState.Disabled("NO GUNSHIP");
+
         if (index == 42 && tactical.LoadedLifterCount == 0)
             return PlayerActionDockItemState.Disabled("NOBODY INSIDE");
 
@@ -1420,6 +1430,9 @@ internal static class PlayerActionDockHudModel
             return PlayerActionDockItemState.Disabled("SQUADS INSIDE");
 
         if (tactical.LifterCount > 0 && index is >= 50 and <= 53 && tactical.EligibleCount(index) == 0)
+            return PlayerActionDockItemState.Disabled("ALREADY SET");
+
+        if (index is >= 55 and <= 60 && tactical.EligibleCount(index) == 0)
             return PlayerActionDockItemState.Disabled("ALREADY SET");
 
         if (index is 23 or 24 && tactical.CarrierCount == 0)

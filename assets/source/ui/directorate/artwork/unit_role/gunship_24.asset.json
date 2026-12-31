@@ -1,0 +1,9 @@
+{
+  "id": "ui.artwork.directorate.unit_role.gunship.p24",
+  "type": "texture",
+  "source": "gunship_24.png",
+  "textureUsage": "displayImage",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": false,
+  "textureFormat": "rgba8Unorm"
+}

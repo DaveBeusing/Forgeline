@@ -73,7 +73,8 @@ public enum PlayerActionRequestKind : byte
     BeginLiftTargeting = 74,
     SubmitLift = 75,
     SetLiftRisk = 76,
-    SetAirCargo = 77
+    SetAirCargo = 77,
+    SetGunship = 78
 }
 
 public readonly record struct PlayerActionRequest(
@@ -134,6 +135,8 @@ public readonly record struct PlayerActionRequest(
     public CargoLoad Load { get; init; }
 
     public (AirCargoSetting Setting, int Value) AirCargo { get; init; }
+
+    public (GunshipWeapon? Weapon, GunshipAttack? Attack) Gunship { get; init; }
 
     /// <summary>Transport helicopters also land under heavy known fire.</summary>
     public bool PressesOn { get; init; }
@@ -501,6 +504,9 @@ public readonly record struct PlayerActionRequest(
     /// <summary>Transport helicopters carry a load from an own stock to the place.</summary>
     public static PlayerActionRequest Deliver(IReadOnlyList<EntityId> entities, CargoLoad load, Vector3 place) =>
         SubmitLift(entities, LiftTask.Deliver, place) with { Load = load };
+
+    public static PlayerActionRequest SetGunship(IReadOnlyList<EntityId> entities, GunshipWeapon? weapon, GunshipAttack? attack) =>
+        CreateTactical(PlayerActionRequestKind.SetGunship, entities) with { Gunship = (weapon, attack) };
 
     public static PlayerActionRequest SetAirCargo(IReadOnlyList<EntityId> entities, AirCargoSetting setting, int value) =>
         CreateTactical(PlayerActionRequestKind.SetAirCargo, entities) with { AirCargo = (setting, value) };

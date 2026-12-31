@@ -334,10 +334,13 @@ public sealed class FactionIntelligenceStore
     }
 
     /// <summary>Where a faction identified an entity last, even if it cannot see it any more.</summary>
-    public bool TryGetLastIdentifiedPosition(FactionId faction, EntityId entity, out Vector3 position)
+    public bool TryGetLastIdentifiedPosition(FactionId faction, EntityId entity, out Vector3 position) =>
+        TryGetLastIdentifiedPosition(faction, entity, out position, out _);
+
+    public bool TryGetLastIdentifiedPosition(FactionId faction, EntityId entity, out Vector3 position, out SimulationTick seen)
     {
         bool known = TryGetRecord(faction, entity, out ContactRecord record) && record.State == IntelligenceState.Identified;
-        position = known ? record.LastKnownPosition : default;
+        (position, seen) = known ? (record.LastKnownPosition, record.LastSeenTick) : default;
         return known;
     }
 

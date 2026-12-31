@@ -150,6 +150,15 @@ public static partial class UnitPresentationCatalog
                 IdleSound = WorldAudioCue.VehiclesRotorIdleLoop, MoveSound = WorldAudioCue.VehiclesRotorLoop,
                 Aircraft = new(.42f, .62f, .55f, .085f, .36f, .38f, 2.4f, 1.75f, 7.0f) { Discs = [new(new(0, 1.62f, 1), 7), new(new(.34f, 1.32f, -7.55f), .94f, Sideways: true)] }
             };
+        yield return Vehicle(UnitIds.Gunship, "gunship", new Vector4(0.30f, 0.31f, 0.23f, 1.0f), 260, 700,
+            ["sensor_origin", "weapon_muzzle"])
+            with
+            {
+                Icon = RtsUiIcon.UnitGunship, Symbol = RtsUiIcon.SymbolGunship, ShortName = "GUNSHP", Group = UnitGroup.Helicopter,
+                ReadabilityScale = new Vector3(1.05f, 1.1f, 1.05f),
+                IdleSound = WorldAudioCue.VehiclesRotorIdleLoop, MoveSound = WorldAudioCue.VehiclesRotorLoop,
+                Aircraft = new(.46f, .72f, .7f, .08f, .36f, .34f, 2.1f, 1.55f, 6.2f) { Discs = [new(new(0, 1.46f, .8f), 6.2f), new(new(.32f, 1.25f, -7), .78f, Sideways: true)] }
+            };
         yield return Vehicle(UnitIds.CargoTruck, "cargo_truck", new Vector4(0.33f, 0.35f, 0.30f, 1.0f), 130, 360,
             ["cargo_load"])
             with

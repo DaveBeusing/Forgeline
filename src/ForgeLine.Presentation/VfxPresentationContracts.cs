@@ -199,7 +199,8 @@ public static class VfxPresentationCatalog
 
     public static bool IsCannon(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.MainBattleCannon || weapon == DirectorateContent.WeaponIds.LightCannon || weapon == DirectorateContent.WeaponIds.HeavyCannon;
 
-    public static bool IsMissile(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.AntiTankMissile || weapon == DirectorateContent.WeaponIds.VehicleMissile || weapon == DirectorateContent.WeaponIds.ShoulderMissile;
+    public static bool IsMissile(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.AntiTankMissile || weapon == DirectorateContent.WeaponIds.VehicleMissile || weapon == DirectorateContent.WeaponIds.ShoulderMissile ||
+        weapon == DirectorateContent.WeaponIds.AirMissile || weapon == DirectorateContent.WeaponIds.Rockets;
 
     /// <summary>Whether somebody throws it. A throw has no flash, no smoke and no bang.</summary>
     public static bool IsThrown(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.HandGrenade;
@@ -212,7 +213,7 @@ public static class VfxPresentationCatalog
                 VfxEffectKind.MuzzleInfantry,
             var id when id ==
                 DirectorateContent.WeaponIds.ScoutAutocannon ||
-                id == DirectorateContent.WeaponIds.InfantryAutocannon =>
+                id == DirectorateContent.WeaponIds.InfantryAutocannon || id == DirectorateContent.WeaponIds.NoseGun =>
                 VfxEffectKind.MuzzleMachineGun,
             var id when IsCannon(id) ||
                 IsMissile(id) =>
@@ -230,7 +231,7 @@ public static class VfxPresentationCatalog
         {
             var id when IsHandheld(id) =>
                 VfxEffectKind.ProjectileBulletTracer,
-            var id when id == DirectorateContent.WeaponIds.ScoutAutocannon || id == DirectorateContent.WeaponIds.InfantryAutocannon || DirectorateContent.WeaponIds.IsFlak(id) || id == DirectorateContent.WeaponIds.MachineGun || id == DirectorateContent.WeaponIds.PatrolMachineGun || id == DirectorateContent.WeaponIds.HeavyMachineGun || id == DirectorateContent.WeaponIds.TurretMachineGun || id == DirectorateContent.WeaponIds.DoorGuns => VfxEffectKind.ProjectileMachineGunTracer,
+            var id when id == DirectorateContent.WeaponIds.ScoutAutocannon || id == DirectorateContent.WeaponIds.InfantryAutocannon || DirectorateContent.WeaponIds.IsFlak(id) || id == DirectorateContent.WeaponIds.MachineGun || id == DirectorateContent.WeaponIds.PatrolMachineGun || id == DirectorateContent.WeaponIds.HeavyMachineGun || id == DirectorateContent.WeaponIds.TurretMachineGun || id == DirectorateContent.WeaponIds.DoorGuns || id == DirectorateContent.WeaponIds.NoseGun => VfxEffectKind.ProjectileMachineGunTracer,
             var id when IsCannon(id) =>
                 VfxEffectKind.ProjectileCannonShell,
             var id when IsMissile(id) || id == DirectorateContent.WeaponIds.Mortar || IsThrown(id) => VfxEffectKind.ProjectileCannonShell,
