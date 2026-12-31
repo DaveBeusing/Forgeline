@@ -58,7 +58,7 @@ Without missiles, or without the weapon that the player chose, it flies to a fre
 
 `GunshipTests` checks both fights, the hill, the pad and the run.
 
-The computer opponents do not use it yet.
+The computer opponents use it against breakthroughs and vehicles: [Attacks from the air](SkirmishOpponent.md#attacks-from-the-air).
 
 ## Saves and replays
 

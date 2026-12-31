@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using ForgeLine.Core;
+using ForgeLine.Economy;
 using ForgeLine.Ecs;
+using ForgeLine.Simulation;
 using Xunit;
 
 namespace ForgeLine.Game.Tests;
@@ -24,22 +26,36 @@ public sealed class OpponentAirSeriesTests
         }
     }
 
+    private const ulong MaximumTicks = 200_000;
+
     private static string Play(ulong seed, string mode, bool swap)
     {
         MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, seed);
+        // With the usual stores the first aircraft would need more than two hours.
+        double stock = double.Parse(Environment.GetEnvironmentVariable("FORGELINE_AIR_SERIES_STOCK") ?? "1", System.Globalization.CultureInfo.InvariantCulture);
+        settings = settings with { Scenario = settings.Scenario with { StartingStock = new(1_200 * stock, 6_000, 800 * stock, 3_000 * stock, 18_000, 1_500 * stock, 1_500 * stock) } };
         settings = settings with { Scenario = OpponentDifficultyProfiles.Apply(settings.Scenario, new Dictionary<ulong, OpponentDifficultyId> { [1] = OpponentDifficultyId.Hard, [2] = OpponentDifficultyId.Hard }) };
         var configurations = new Dictionary<ulong, SkirmishOpponentConfiguration>(settings.Scenario.OpponentConfigurations);
         ulong with = swap ? 2UL : 1UL, without = 3 - with;
+        // The seed alone hardly changes a match between two equal opponents. The commanders do.
+        foreach (ulong player in new[] { 1UL, 2UL }) configurations[player] = OpponentCommanders.Lead(configurations[player], (OpponentCommanderId)(1 + (player == 1 ? seed / 2 : seed / 2 / 4 + seed / 2) % 4));
         foreach (ulong player in mode == "none" ? [1UL, 2UL] : mode == "one" ? [without] : Array.Empty<ulong>())
             configurations[player] = configurations[player] with { Tools = configurations[player].Tools & ~Air };
         settings = settings with { Scenario = settings.Scenario with { OpponentConfigurations = configurations } };
         using MatchRuntime match = MatchRuntime.Create(settings, TestContext.Current.CancellationToken);
         EntityRegistry entities = match.Simulation.Entities;
+        if (Environment.GetEnvironmentVariable("FORGELINE_AIR_SERIES_RESEARCH") == "done")
+            foreach (TechnologyDefinition technology in match.Services.TechnologyDefinitions.Definitions)
+                foreach (PlayerId player in new PlayerId[] { new(1), new(2) })
+                {
+                    entities.AddComponent(entities.CreateEntity(), new CompletedTechnology(player, technology.Id, SimulationTick.Zero));
+                    foreach (TechnologyCapabilityId capability in technology.Unlocks) entities.AddComponent(entities.CreateEntity(), new TechnologyCapabilityUnlock(player, capability, technology.Id, SimulationTick.Zero));
+                }
         var idle = new Dictionary<EntityId, ulong>();
         var built = new SortedDictionary<string, HashSet<EntityId>>();
         ulong longest = 0;
         var time = Stopwatch.StartNew();
-        while (!match.GetMatchState().IsTerminal && match.Simulation.CurrentTick.Value < 80_000)
+        while (!match.GetMatchState().IsTerminal && match.Simulation.CurrentTick.Value < MaximumTicks)
         {
             match.Simulation.RunTicks(100, TestContext.Current.CancellationToken);
             if (match.Simulation.CurrentTick.Value % 10_000 == 0 && Environment.GetEnvironmentVariable("FORGELINE_AIR_SERIES_PROGRESS") is { } progress) File.AppendAllText(progress, Report() + Environment.NewLine);
@@ -61,19 +77,37 @@ public sealed class OpponentAirSeriesTests
 
         string Research(ulong player)
         {
-            int tanks = 0, guns = 0;
+            var units = new SortedDictionary<string, int>();
             foreach (EntityId unit in entities.Query<UnitIdentity, ControllableEntity>())
                 if (entities.GetComponent<ControllableEntity>(unit).Owner.Value == player)
                 {
                     UnitId kind = entities.GetComponent<UnitIdentity>(unit).UnitId;
-                    if (kind == UnitIds.MainBattleTank) tanks++;
-                    if (kind == UnitIds.MobileArtillery) guns++;
+                    string name = match.Services.UnitDefinitions[kind].DisplayName;
+                    units[name] = units.GetValueOrDefault(name) + 1;
                 }
             var known = new List<int>();
             foreach (EntityId item in entities.Query<CompletedTechnology>()) if (entities.GetComponent<CompletedTechnology>(item) is var done && done.Player.Value == player) known.Add((int)done.TechnologyId.Value);
             var buildings = new List<int>();
             foreach (EntityId item in entities.Query<CompletedBuilding>()) if (entities.GetComponent<CompletedBuilding>(item) is var done && done.Owner.Value == player) buildings.Add((int)done.BuildingId.Value);
-            return $"P{player} tanks {tanks} guns {guns} technologies {string.Join(',', known)} buildings {string.Join(',', buildings.Distinct().Order())} ";
+            return $"P{player} {string.Join(',', units.Select(static pair => $"{pair.Key} {pair.Value}"))} research {Planned(player)} technologies {string.Join(',', known)} buildings {string.Join(',', buildings.Distinct().Order())} bases {string.Join(' ', Bases(player))} ";
+        }
+
+        IEnumerable<string> Bases(ulong player)
+        {
+            foreach (EntityId item in (EntityId[])[.. entities.Query<UnitProductionFacility>(QueryIterationOrder.StableByEntityIndex)])
+            {
+                UnitProductionFacility facility = entities.GetComponent<UnitProductionFacility>(item);
+                if (facility.Owner.Value != player) continue;
+                string stock = string.Join('/', new[] { ResourceIds.Steel, ResourceIds.Electronics, ResourceIds.Fuel, ResourceIds.Ammunition }.Select(resource => match.Inventories.GetQuantity(facility.InputInventory, resource).ToString("F0", System.Globalization.CultureInfo.InvariantCulture)));
+                yield return $"{entities.GetComponent<CompletedBuilding>(item).BuildingId.Value}={facility.Status}:{facility.ActiveUnit.Value}:{stock}:{(entities.TryGetComponent(item, out PowerConsumer power) ? power.State : default)}";
+            }
+        }
+
+        string Planned(ulong player)
+        {
+            foreach (EntityId item in entities.Query<SkirmishOpponentController>())
+                if (entities.GetComponent<SkirmishOpponentController>(item).Player.Value == player && match.Opponents.CaptureResearch(item) is var plan) return $"{plan.Technology.Value}:{plan.Reason}:{plan.Block}:{entities.GetComponent<SkirmishOpponentState>(item).StrategicState}";
+            return "";
         }
 
         string Report()

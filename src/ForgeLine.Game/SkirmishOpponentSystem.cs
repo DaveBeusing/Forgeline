@@ -3942,7 +3942,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 owned.SupplyDepots.Count + (reserveForExpansion ? 1 : 0);
             maximum = 8;
         }
-        return Math.Max(configuration.MinimumCargoTrucks, Math.Clamp(demand, 2, maximum));
+        // Helipads and airfields need fuel and ammunition all the time, so each of them gets a truck of its own.
+        int airBases = GetBuildingCount(owned, BuildingIds.Helipad) + GetBuildingCount(owned, BuildingIds.Airfield);
+        return Math.Max(configuration.MinimumCargoTrucks, Math.Clamp(demand, 2, maximum) + airBases);
     }
     // Factories without material build nothing at all, so one more truck for waiting ore comes before other units. The first supply
     // truck comes before it, because research and every attack wait for that one, and a second one would only delay the first tank.

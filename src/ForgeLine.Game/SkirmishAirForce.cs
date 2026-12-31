@@ -63,15 +63,18 @@ public sealed partial class SkirmishOpponentSystem
     internal AirLiftSystem? AirLift { get; set; }
 
     private static bool MayBuildAirForce(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
-        (configuration.Tools & AirTools) != 0 && HasLiveCoreAssaultForce(owned, configuration) && HasFullBattery(owned);
+        (configuration.Tools & (OpponentTools.AirLift | OpponentTools.AirAttacks)) != 0 && HasLiveCoreAssaultForce(owned, configuration);
+
+    private static bool MayBuildDrones(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
+        configuration.Tools.HasFlag(OpponentTools.Drones) && HasLiveCoreAssaultForce(owned, configuration);
 
     /// <summary>Drones first, then helicopters, gunships and at last jets. Each step waits until the one before is in use.</summary>
     private TechnologyId[] AirResearch(SimulationContext context, EntityId controllerEntity, OwnedState owned, SkirmishOpponentConfiguration configuration)
     {
-        if (!MayBuildAirForce(owned, configuration)) return [];
         var needed = new List<TechnologyId>();
-        if (configuration.Tools.HasFlag(OpponentTools.Drones)) needed.Add(TechnologyIds.UnmannedSystems);
-        if ((configuration.Tools & (OpponentTools.AirLift | OpponentTools.AirAttacks)) != 0) needed.Add(TechnologyIds.RotorFlight);
+        if (MayBuildDrones(owned, configuration)) needed.Add(TechnologyIds.UnmannedSystems);
+        if (!MayBuildAirForce(owned, configuration)) return [.. needed];
+        needed.Add(TechnologyIds.RotorFlight);
         if (configuration.Tools.HasFlag(OpponentTools.AirAttacks) && GetBuildingCount(owned, BuildingIds.Helipad) > 0)
         {
             needed.Add(TechnologyIds.AirAssault);
@@ -152,12 +155,12 @@ public sealed partial class SkirmishOpponentSystem
     /// <summary>The next air unit of a facility: of two kinds always the one with fewer.</summary>
     private UnitId SelectAircraft(SimulationContext context, OwnedState owned, in UnitProductionFacility facility, SkirmishOpponentConfiguration configuration)
     {
-        if (!MayBuildAirForce(owned, configuration)) return UnitId.None;
+        if (facility.Supports(UnitProductionCapability.Infantry) ? !MayBuildDrones(owned, configuration) : !MayBuildAirForce(owned, configuration)) return UnitId.None;
         bool attacks = configuration.Tools.HasFlag(OpponentTools.AirAttacks);
         UnitId next = UnitId.None;
         if (facility.Supports(UnitProductionCapability.Infantry))
         {
-            if (configuration.Tools.HasFlag(OpponentTools.Drones) && Ordered(owned, UnitIds.DroneTeam) < DroneTeams + (owned.KnownEnemies.Armor >= 4 ? 1 : 0)) next = UnitIds.DroneTeam;
+            if (Ordered(owned, UnitIds.DroneTeam) < DroneTeams + (owned.KnownEnemies.Armor >= 4 ? 1 : 0)) next = UnitIds.DroneTeam;
         }
         else if (facility.Supports(UnitProductionCapability.Air))
         {

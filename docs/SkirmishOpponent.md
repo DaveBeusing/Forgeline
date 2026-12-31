@@ -208,6 +208,9 @@ The opponent may use what the player can use, at the same costs. `OpponentTools`
 | `SaveVeterans` | a unit with the rank of a veteran is damaged | leaves the fight earlier |
 | `HuntGuns` | an identified Mobile Artillery was seen less than a minute ago within 900 m of the base | the three nearest vehicles |
 | `SpecialUnits` | the main force and its artillery stand, and a [task](#special-units) needs a unit of its own | one or two units for each task |
+| `Drones` | a Drone Team and an identified vehicle or gun within 850 m | one team for each target, two or three teams |
+| `AirLift` | troops far from every depot lack fuel or ammunition, or a known building, bridge or gun behind the front has hardly any guards | two transport helicopters |
+| `AirAttacks` | [an attack from the air](#attacks-from-the-air) is worth more than it will probably cost | four gunships, three aircraft of each kind |
 
 Shells, smoke and suppressive fire stay 35 m away from the opponent's own troops. A squad stays in a house for at least 10 s, and steps out toward the base when it is calm.
 
@@ -238,6 +241,30 @@ An order needs one and a half times its price in the stores, for every resource.
 The material of an Assault Tank takes minutes to arrive at the factory. A lost Main Battle Tank does not push it out of production, because it does the same work. A truck that is badly needed still goes first. The Assault Tank then goes back into the queue in place of a waiting battle tank.
 
 Two or more tasks are open most of the time. What the commander prefers comes first, gets one more unit and does not wait for the second gun. `CaptureUnitChoices` says how often each unit was ordered and why. The reason names the kind of task and never an enemy or a place.
+
+### Attacks from the air
+
+Once the main force and its first Mobile Artillery stand, the opponent also goes into the air. It pays for everything like the player, and it takes one step after the other:
+
+1. **Research:** Unmanned Systems and Rotor Flight, after the Helipad Air Assault, and after the first gunship Jet Power. Without level ground for an [airfield](Airfield.md) near the base it leaves Jet Power out.
+2. **Buildings:** one Helipad and one airfield. Fuel and ammunition for the flights come with trucks, like for every factory.
+3. **Units:** two or three Drone Teams, one transport helicopter for two gunships, and ground-attack aircraft and fighters in turns. At most 40 % of the value of the army flies. The first one of each kind is always allowed.
+
+| Task | Units | Target |
+|---|---|---|
+| Drones | Drone Team | the vehicle that is worth most, with few others and no known air defence or jammer next to it. Artillery, launchers and Supply Trucks count more |
+| Breakthrough | gunships | enemies within 450 m of an own building come first, then whatever is worth most |
+| Strike | two ground-attack aircraft | located launchers and guns, weapon positions, bunkers, industry, and bridges with at least three enemies on them |
+| Escort and patrol | fighters | fly with a strike while the enemy has aircraft, and meet aircraft that are known |
+| Landing | transport helicopter with two or three squads | a building, bridge or gun more than 500 m from home with at most one known guard. Four squads always stay at home |
+| Supply flight | transport helicopter | troops more than 260 m away from the base and every depot that have less than 45 % fuel or ammunition |
+
+- **Value against danger:** a target counts with its price. Known weapons that reach it give the probable losses. Both together with the distance decide, and nobody flies when the losses would be higher.
+- **The way:** aircraft choose their way [around known air defence](AirFlights.md) themselves. Gunships fly one detour of up to 900 m. Transport helicopters only start when the straight way is free.
+- **Breaking off:** a task ends when it has cost more than its target is worth, or when air defence turns up that changes the sum. For five minutes the same kind of unit then leaves this place alone, so the opponent tries another target or other units.
+- **Waiting:** the longer a unit stands around with full tanks, the less it asks for. After two and a half minutes it flies a patrol over the own front.
+
+Only contacts of the own side count, and every start leaves a reason in `CaptureToolUses`. The rules are in `SkirmishAirForce.cs` and `SkirmishAirTasks.cs`, and the tasks are part of the match, so saves and replays continue them.
 
 ### Commanders
 

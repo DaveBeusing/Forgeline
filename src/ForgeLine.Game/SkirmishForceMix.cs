@@ -65,7 +65,7 @@ public sealed partial class SkirmishOpponentSystem
         SkirmishOpponentConfiguration configuration, out OpponentUnitReason reason)
     {
         reason = OpponentUnitReason.AttackFromTheAir;
-        if (facility.Supports(UnitProductionCapability.Infantry) && MachineGuns() >= 2 &&
+        if (facility.Supports(UnitProductionCapability.Infantry) &&
             SelectAircraft(context, owned, facility, configuration) is { IsSpecified: true } drones && CanAfford(owned, _units[drones])) return drones;
         reason = OpponentUnitReason.None;
         if (!configuration.Tools.HasFlag(OpponentTools.SpecialUnits) || !HasLiveCoreAssaultForce(owned, configuration)) return UnitId.None;

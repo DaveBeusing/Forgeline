@@ -58,7 +58,7 @@ A missile that comes within 160 m follows the flares instead. One charge burns f
 
 In 50 of 50 runs on generated maps, four helicopters carry 16 squads over three kilometres with one order, land all of them within 100 m of the goal and fly back. `AirLiftTests` repeats this with two of them.
 
-The computer opponents do not build it yet.
+The computer opponents land squads with it: [Attacks from the air](SkirmishOpponent.md#attacks-from-the-air).
 
 ## Saves and replays
 

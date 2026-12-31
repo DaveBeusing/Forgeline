@@ -183,6 +183,79 @@ public sealed class OpponentAirAttackTests
         Assert.Contains(Uses(match), static use => use is { Tool: OpponentTools.AirLift, Reason: OpponentToolReason.CutOff });
     }
 
+    [Fact]
+    public void GunshipsFlyAroundAirDefenceThatIsKnown()
+    {
+        using MatchRuntime match = Battle(new(), knownEnemies: false);
+        EntityRegistry entities = match.Simulation.Entities;
+        Vector3 home = Home(match, Computer), target = home + new Vector3(900, 0, 900), flak = home + new Vector3(450, 0, 450);
+        foreach (Vector3 place in new[] { target, flak }) Create(match, UnitIds.ReconTeam, place + new Vector3(-150, 0, 60));
+        foreach ((UnitId kind, Vector3 place) in new[] { (UnitIds.FlakTank, flak), (UnitIds.MobileArtillery, target) })
+        {
+            EntityId enemy = Create(match, kind, place, Enemy);
+            entities.SetComponent(enemy, new HealthState(100_000, 100_000));
+            if (entities.HasComponent<FirePolicyState>(enemy)) entities.SetComponent(enemy, new FirePolicyState(FirePolicy.HoldFire));
+        }
+
+        match.Simulation.RunTicks(20, TestContext.Current.CancellationToken);
+        EntityId gunship = Lift(match, UnitIds.Gunship, new(-60, 0, -60));
+        match.Simulation.RunTicks(40, TestContext.Current.CancellationToken);
+        OpponentAirTask? task = TaskOf(entities, gunship);
+        Assert.True(task is { Kind: OpponentAirTaskKind.Gunships, Way: not null }, Describe(match));
+        float nearest = float.PositiveInfinity;
+        for (int i = 0; i < 60 && TaskOf(entities, gunship) is { Way: not null }; i++)
+        {
+            match.Simulation.RunTicks(20, TestContext.Current.CancellationToken);
+            Vector3 way = entities.GetComponent<WorldTransform>(gunship).Position - flak;
+            nearest = MathF.Min(nearest, new Vector2(way.X, way.Z).Length());
+        }
+        Assert.InRange(nearest, 350, 5_000);
+    }
+
+    [Fact]
+    public void AnAttackFromTheAirSurvivesSaveAndReplay()
+    {
+        MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026);
+        MatchComposition basis = settings.Composition;
+        Vector3 west = default;
+        MatchComposition composition = basis with
+        {
+            Key = "opponent-air-attack",
+            CreateStartingBase = (entities, inventories, factory, terrain, start, content, stock) =>
+            {
+                SkirmishStartingBase result = basis.CreateStartingBase(entities, inventories, factory, terrain, start, content, stock);
+                if (start.Player == Computer)
+                {
+                    west = entities.GetComponent<WorldTransform>(result.CommandCore).Position;
+                    foreach ((UnitId kind, Vector3 place) in new[] { (UnitIds.Gunship, new Vector3(80, 0, 60)), (UnitIds.ReconTeam, new Vector3(300, 0, 0)) })
+                        factory.Create(content.Units[kind] with { InitialFuelFraction = 1, InitialAmmunitionFraction = 1 }, west + place, Computer);
+                }
+                else
+                {
+                    int parked = 0;
+                    foreach (EntityId unit in result.StartingUnits)
+                        if (entities.GetComponent<UnitIdentity>(unit).UnitId == UnitIds.CargoTruck) entities.SetComponent(unit, new WorldTransform(west + new Vector3(420, 0, parked++ * 12), Quaternion.Identity, Vector3.One));
+                }
+
+                return result;
+            }
+        };
+        settings = settings with { Composition = composition, Participants = CentralDivideScenario.CreateDefaultParticipants(true, false) };
+        using MatchRuntime original = MatchRuntime.Create(settings, TestContext.Current.CancellationToken);
+        Assert.True(original.RunUntil(static match => match.Simulation.Entities.GetComponentCount<OpponentAirTask>() > 0, 1_000, TestContext.Current.CancellationToken), Describe(original));
+        using MatchRuntime restored = MatchPersistenceService.Restore(MatchPersistenceSerializer.DeserializeSave(MatchPersistenceSerializer.SerializeSave(MatchPersistenceService.CaptureSave(original))), Resolve);
+        using MatchRuntime playback = MatchPersistenceService.PlayReplay(MatchPersistenceSerializer.DeserializeReplay(MatchPersistenceSerializer.SerializeReplay(MatchPersistenceService.CaptureReplay(original))), Resolve);
+        foreach (ulong ticks in new ulong[] { 0, 1, 60, 300 })
+        {
+            foreach (MatchRuntime match in new[] { original, restored, playback }) match.Simulation.RunTicks(ticks, TestContext.Current.CancellationToken);
+            string expected = MatchAuthoritativeSnapshot.Capture(original).ComputeSha256();
+            Assert.Equal(expected, MatchAuthoritativeSnapshot.Capture(restored).ComputeSha256());
+            Assert.Equal(expected, MatchAuthoritativeSnapshot.Capture(playback).ComputeSha256());
+        }
+
+        MatchComposition Resolve(string key) => key == composition.Key ? composition : throw new InvalidOperationException(key);
+    }
+
     // A battle with all research done and with a helipad and an airfield whose stores are full.
     private static MatchRuntime Prepared(SkirmishOpponentConfiguration configuration)
     {
