@@ -1658,7 +1658,7 @@
       "seed": 412,
       "width": 30,
       "depth": 20,
-      "storeys": 16,
+      "storeys": 10,
       "distance": 600,
       "open": 5
     },
@@ -1704,8 +1704,8 @@
       "width": 46,
       "depth": 20,
       "wall": "brick_yellow",
-      "storeys": 9,
-      "spire": 24,
+      "storeys": 6,
+      "spire": 14,
       "distance": 600,
       "wear": 0.08
     },
