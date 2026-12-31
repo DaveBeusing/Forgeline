@@ -85,8 +85,7 @@ internal static class AirfieldReferenceScene
     {
         MatchRuntime match = session.Match;
         EntityRegistry entities = match.Simulation.Entities;
-        UnitDefinition basis = match.Services.UnitDefinitions[UnitIds.ScoutVehicle];
-        UnitDefinition aircraft = basis with { RequiredProductionCapability = UnitProductionCapability.Runway, Roles = UnitRole.Aircraft, Flight = new AirMovement(85, 45, 12, 0.6f, 24, 7, 24, 60, 140, 1), FuelCapacity = 240, FuelConsumptionPerMeter = 0, InitialFuelFraction = 1, InitialAmmunitionFraction = 1 };
+        UnitDefinition aircraft = match.Services.UnitDefinitions[UnitIds.GroundAttackAircraft] with { InitialFuelFraction = 1, InitialAmmunitionFraction = 1 };
         Vector3 ahead = (match.Terrain.WorldBounds.Minimum + match.Terrain.WorldBounds.Maximum) / 2 - home, side;
         ahead = Vector3.Normalize(ahead with { Y = 0 });
         side = new(ahead.Z, 0, -ahead.X);
@@ -96,7 +95,7 @@ internal static class AirfieldReferenceScene
         for (int stand = 0; stand < units.Length; stand++)
         {
             units[stand] = match.UnitFactory.Create(aircraft, session.Ground(home) + Vector3.UnitY * 60, VisualReferenceScene.OwnSide);
-            entities.RemoveComponent<VisualIdentity>(units[stand]);
+            entities.SetComponent(units[stand], default(AircraftPayload) with { Wanted = (AircraftLoad)stand });
             entities.SetComponent(units[stand], new Aircraft(AircraftStep.Ready, AircraftWait.None, field, stand, match.Simulation.CurrentTick, 0, 0, false, false));
         }
 
