@@ -67,7 +67,7 @@ public sealed class BattlefieldProductionSkinTests
         using var device = GraphicsDeviceFactory.CreateForWindow(window, new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = true });
         var catalog = RuntimeAssetCatalog.Load(RuntimeRoot());
         var logicalSkin = RuntimeUiSkinData.FromPayload(catalog.Read(AssetId.Parse(UiSkinResources.AssetName)).Payload);
-        Assert.Equal(28 * 1024 * 1024, logicalSkin.PageBytes); // seven 1024-pixel pages
+        Assert.Equal(32 * 1024 * 1024, logicalSkin.PageBytes); // eight 1024-pixel pages
         for (int session = 0; session < 2; session++)
         {
             using (var hud = new GameplayHudRenderer(device, catalog))
