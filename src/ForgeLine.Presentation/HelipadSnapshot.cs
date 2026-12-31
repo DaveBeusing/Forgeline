@@ -64,7 +64,8 @@ public static class HelipadText
         // A route that waits or has just ended says why, also on the ground.
         if (text.Length == 0 || state.Step is HelicopterStep.Ready or HelicopterStep.Parked && LiftText.ReasonOf(entities, unit).Length > 0) text = LiftText.ReasonOf(entities, unit);
         string need = Needs(state.Wait);
-        return need.Length == 0 ? text : text.Length == 0 ? need : $"{text} / {need}";
+        string all = need.Length == 0 ? text : text.Length == 0 ? need : $"{text} / {need}", gunship = GunshipText.StatusOf(entities, unit);
+        return gunship.Length == 0 ? all : all.Length == 0 ? gunship : $"{all} / {gunship}";
     }
 
     private static string Needs(HelicopterWait wait) => wait switch

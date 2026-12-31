@@ -539,6 +539,14 @@ public sealed class SetGunshipCommand : ISimulationCommand
         (Issuer, Weapon, Attack, SubmittedAtTick, _units) = (issuer, weapon, attack, submittedAtTick, units.ToArray());
     }
 
+    /// <summary>Both settings in one number, as a replay keeps them. Zero stands for a setting that stays.</summary>
+    internal int Code => (Weapon is { } weapon ? (int)weapon + 1 : 0) * 10 + (Attack is { } attack ? (int)attack + 1 : 0);
+
+    internal static bool IsValid(int code) => code is > 0 and < 50 && code % 10 <= 2;
+
+    internal static SetGunshipCommand Decode(PlayerId issuer, ReadOnlySpan<EntityId> units, int code, SimulationTick submittedAtTick) =>
+        new(issuer, units, code / 10 > 0 ? (GunshipWeapon)(code / 10 - 1) : null, code % 10 > 0 ? (GunshipAttack)(code % 10 - 1) : null, submittedAtTick);
+
     public PlayerId Issuer { get; }
 
     public ReadOnlySpan<EntityId> Units => _units;

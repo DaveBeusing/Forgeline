@@ -1683,6 +1683,7 @@
   <data name="Ring.Heavy Armour" xml:space="preserve"><value>Schwere Panzerung</value></data>
   <data name="Transport Helicopter" xml:space="preserve"><value>Transporthubschrauber</value></data>
   <data name="LIFT" xml:space="preserve"><value>Transporthubschrauber</value></data>
+  <data name="GUNSHP" xml:space="preserve"><value>Kampfhubschrauber</value></data>
   <data name="Air-Defence Position" xml:space="preserve"><value>Flugabwehrstellung</value></data>
   <data name="Ring.Air-Defence Position" xml:space="preserve"><value>Flak­stellung</value></data>
   <data name="Jamming Vehicle" xml:space="preserve"><value>Störfahrzeug</value></data>
@@ -2348,4 +2349,26 @@
   <data name="ROUTE WAITS UNTIL THE PLACE IS SAFE" xml:space="preserve"><value>wartet, bis der Platz sicher ist</value></data>
   <data name="SQUADS INSIDE" xml:space="preserve"><value>Trupps sitzen im Hubschrauber</value></data>
   <data name="ENEMIES TAKE IT" xml:space="preserve"><value>Gegner nehmen die Kiste</value></data>
+  <data name="CREW CHOOSES THE WEAPON" xml:space="preserve"><value>Besatzung wählt die Waffe</value></data>
+  <data name="Ring.CREW CHOOSES THE WEAPON" xml:space="preserve"><value>Besatzung wählt</value></data>
+  <data name="MISSILES ONLY" xml:space="preserve"><value>Nur Lenkraketen einsetzen</value></data>
+  <data name="Ring.MISSILES ONLY" xml:space="preserve"><value>Lenk­raketen</value></data>
+  <data name="ROCKETS ONLY" xml:space="preserve"><value>Nur ungelenkte Raketen einsetzen</value></data>
+  <data name="Ring.ROCKETS ONLY" xml:space="preserve"><value>Raketen</value></data>
+  <data name="NOSE GUN ONLY" xml:space="preserve"><value>Nur die Bordkanone einsetzen</value></data>
+  <data name="Ring.NOSE GUN ONLY" xml:space="preserve"><value>Bord­kanone</value></data>
+  <data name="ATTACK FROM HOVER" xml:space="preserve"><value>Aus der Deckung angreifen</value></data>
+  <data name="Ring.ATTACK FROM HOVER" xml:space="preserve"><value>Aus der Deckung</value></data>
+  <data name="ATTACK IN RUNS" xml:space="preserve"><value>Mit Raketen im Anflug angreifen</value></data>
+  <data name="Ring.ATTACK IN RUNS" xml:space="preserve"><value>Im Anflug</value></data>
+  <data name="RISES FOR THE SHOT" xml:space="preserve"><value>Steigt für den Schuss</value></data>
+  <data name="BEHIND COVER" xml:space="preserve"><value>Hinter der Deckung</value></data>
+  <data name="FLIES A RUN" xml:space="preserve"><value>Fliegt einen Angriff</value></data>
+  <data name="LEAVES AIR DEFENCE" xml:space="preserve"><value>Verlässt den Bereich der Luftabwehr</value></data>
+  <data name="AIR DEFENCE IN THE WAY" xml:space="preserve"><value>Luftabwehr im Weg</value></data>
+  <data name="MISSILES" xml:space="preserve"><value>Lenkraketen</value></data>
+  <data name="ROCKETS" xml:space="preserve"><value>Raketen</value></data>
+  <data name="ROUNDS" xml:space="preserve"><value>Schuss</value></data>
+  <data name="Gunship" xml:space="preserve"><value>Kampfhubschrauber</value></data>
+  <data name="Air Assault" xml:space="preserve"><value>Luftangriff</value></data>
 </root>

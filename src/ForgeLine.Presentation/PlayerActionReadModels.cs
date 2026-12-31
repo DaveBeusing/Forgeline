@@ -644,6 +644,9 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>The same, if they load before the others.</summary>
     public int FirstLifterCount { get; init; }
 
+    /// <summary>Selected gunships and how they are set.</summary>
+    public GunshipSelection Gunships { get; init; }
+
     /// <summary>What the stocks keep back from the first of them.</summary>
     public int CargoLimit { get; init; }
 
@@ -686,6 +689,7 @@ public sealed class PlayerTacticalActionReadModel
         52 => LifterCount - FirstLifterCount,
         53 => FirstLifterCount,
         54 => LifterCount,
+        >= 55 and <= 60 => Gunships.NotSetTo(itemIndex - 55),
         _ => CombatEligibleCount
     };
 
@@ -1253,6 +1257,7 @@ internal static partial class PlayerActionSnapshotFactory
         int smokeReady = 0;
         int carriers = 0, selfActing = 0, hunters = 0;
         int lifters = 0, loadedLifters = 0, roomyLifters = 0, pressingLifters = 0, emptyLifters = 0, onceLifters = 0, firstLifters = 0, cargoLimit = 0;
+        GunshipSelection gunships = default;
         int hurtInfantry = 0;
         int airDefence = 0;
         int choosing = 0;
@@ -1333,6 +1338,7 @@ internal static partial class PlayerActionSnapshotFactory
                 if (FieldMedicineRules.IsHurtInfantry(entities, entity, out _)) hurtInfantry++;
                 if (entities.TryGetComponent(entity, out TroopCarrier doors) && doors.SideDoors || MissileCarrierSystem.Applies(entities, entity)) selfActing++;
                 if (HuntSystem.CanHunt(entities, entity)) hunters++;
+                if (entities.TryGetComponent(entity, out Gunship gunship)) gunships = gunships.With(gunship);
                 if (entities.TryGetComponent(entity, out TroopCarrier carrier))
                 {
                     int free = TransportRules.FreePlaces(entities, entity);
@@ -1653,6 +1659,7 @@ internal static partial class PlayerActionSnapshotFactory
             OnceLifterCount = onceLifters,
             FirstLifterCount = firstLifters,
             CargoLimit = cargoLimit,
+            Gunships = gunships,
             HurtInfantryCount = hurtInfantry,
             ReinforceableCount = hurtInfantry > 0 && FieldMedicineRules.CanReinforce(entities, player) ? hurtInfantry : 0
         };

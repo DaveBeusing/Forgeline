@@ -190,6 +190,61 @@ public sealed class GunshipTests
         else Assert.True(lostTanks >= 3 && lost == 0);
     }
 
+    [Fact]
+    public void ARunSurvivesSaveAndReplay()
+    {
+        MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 7714);
+        MatchComposition basis = settings.Composition;
+        EntityId unit = default, tank = default;
+        MatchComposition composition = basis with { Key = "gunship-persistence", CreateStartingBase = (entities, inventories, factory, terrain, start, content, stock) =>
+        {
+            var result = basis.CreateStartingBase(entities, inventories, factory, terrain, start, content, stock);
+            if (start.Player != Blue) return result;
+            Vector3 place = entities.GetComponent<WorldTransform>(result.StartingUnits[0]).Position;
+            unit = factory.Create(content.Units[UnitIds.Gunship], place, Blue);
+            entities.SetComponent(unit, default(Helicopter));
+            tank = factory.Create(content.Units[UnitIds.MainBattleTank], place + new Vector3(0, 0, 90), Red);
+            return result;
+        } };
+        using var original = MatchRuntime.Create(settings with { Composition = composition, Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) },
+            TestContext.Current.CancellationToken);
+        original.Simulation.RunTicks(4, TestContext.Current.CancellationToken);
+        SimulationTick now = original.Simulation.CurrentTick;
+        original.Simulation.SubmitCommand(new SetGunshipCommand(Blue, [unit], GunshipWeapon.Rockets, GunshipAttack.Run, now), now.Next());
+        original.Simulation.SubmitCommand(PlayerTacticalActionCommand.Attack(Blue, [unit], tank, now, original.Intelligence, original.Services.Weapons, original.Services.ArtilleryWeapons), now.Next());
+        for (int tick = 0; tick < 600 && !original.Simulation.Entities.GetComponent<Gunship>(unit).Runs; tick++) original.Simulation.RunTicks(1, TestContext.Current.CancellationToken);
+        Assert.True(original.Simulation.Entities.GetComponent<Gunship>(unit).Runs);
+        MatchComposition Resolve(string key) => key == composition.Key ? composition : throw new InvalidOperationException(key);
+        MatchSaveData save = MatchPersistenceSerializer.DeserializeSave(MatchPersistenceSerializer.SerializeSave(MatchPersistenceService.CaptureSave(original)));
+        using var restored = MatchPersistenceService.Restore(save, Resolve);
+        using var replayed = MatchPersistenceService.PlayReplay(MatchPersistenceService.CaptureReplay(original), Resolve);
+        foreach (MatchRuntime runtime in (MatchRuntime[])[original, restored, replayed])
+        {
+            Assert.Equal(save.StateSha256, MatchAuthoritativeSnapshot.Capture(runtime).ComputeSha256());
+            runtime.Simulation.RunTicks(200, TestContext.Current.CancellationToken);
+            Assert.Equal((GunshipWeapon.Rockets, GunshipAttack.Run), (runtime.Simulation.Entities.GetComponent<Gunship>(unit).Weapon, runtime.Simulation.Entities.GetComponent<Gunship>(unit).Attack));
+        }
+
+        Assert.Equal(MatchAuthoritativeSnapshot.Capture(original).ComputeSha256(), MatchAuthoritativeSnapshot.Capture(restored).ComputeSha256());
+        Assert.Equal(MatchAuthoritativeSnapshot.Capture(original).ComputeSha256(), MatchAuthoritativeSnapshot.Capture(replayed).ComputeSha256());
+    }
+
+    [Fact]
+    public void TheSettingsOfACommandFitInOneNumber()
+    {
+        foreach (GunshipWeapon? weapon in new GunshipWeapon?[] { null, GunshipWeapon.Crew, GunshipWeapon.Missiles, GunshipWeapon.Rockets, GunshipWeapon.Gun })
+            foreach (GunshipAttack? attack in new GunshipAttack?[] { null, GunshipAttack.Hover, GunshipAttack.Run })
+            {
+                if (weapon is null && attack is null) continue;
+                int code = new SetGunshipCommand(Blue, [new EntityId(1, 1)], weapon, attack, default).Code;
+                Assert.True(SetGunshipCommand.IsValid(code));
+                SetGunshipCommand read = SetGunshipCommand.Decode(Blue, [new EntityId(1, 1)], code, default);
+                Assert.Equal((weapon, attack), (read.Weapon, read.Attack));
+            }
+
+        Assert.All(new[] { -1, 0, 3, 13, 50, 100 }, code => Assert.False(SetGunshipCommand.IsValid(code)));
+    }
+
     public enum UnitIdName { Tank, Squad, Truck, AirDefence }
 
     private static Gunship State(FortificationTests.Field field, EntityId unit) => field.Entities.GetComponent<Gunship>(unit);

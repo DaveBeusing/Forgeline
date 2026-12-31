@@ -1,0 +1,77 @@
+{
+  "id": "unit.directorate.gunship",
+  "type": "mesh",
+  "source": "../sources/combat_support/gunship/lod0.gltf",
+  "materialReferences": [
+    "material.directorate.unit.gunship"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.gunship.lod1",
+      "maxDistance": 260
+    },
+    {
+      "level": 2,
+      "assetId": "unit.directorate.gunship.lod2",
+      "maxDistance": 700
+    }
+  ],
+  "collisionRequired": true,
+  "collisionReference": "unit.directorate.gunship.collision",
+  "mechanicalParts": [
+    {
+      "name": "body",
+      "firstIndex": 0,
+      "indexCount": 17124,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "main_rotor",
+      "firstIndex": 17124,
+      "indexCount": 1128,
+      "parent": 0,
+      "motion": "rotor",
+      "socket": "motion_main_rotor",
+      "rate": 19,
+      "travel": 0
+    },
+    {
+      "name": "tail_rotor",
+      "firstIndex": 18252,
+      "indexCount": 444,
+      "parent": 0,
+      "motion": "rotor",
+      "socket": "motion_tail_rotor",
+      "rate": 21,
+      "travel": 1
+    }
+  ],
+  "sockets": [
+    {
+      "name": "sensor_origin",
+      "x": 0.0,
+      "y": -0.09524,
+      "z": 0.39103
+    },
+    {
+      "name": "weapon_muzzle",
+      "x": 0.0,
+      "y": -0.35238,
+      "z": 0.41026
+    },
+    {
+      "name": "motion_main_rotor",
+      "x": 0.0,
+      "y": 0.3476190476190476,
+      "z": 0.05128205128205129
+    },
+    {
+      "name": "motion_tail_rotor",
+      "x": 0.024999999999999998,
+      "y": 0.2976190476190476,
+      "z": -0.44871794871794873
+    }
+  ]
+}
