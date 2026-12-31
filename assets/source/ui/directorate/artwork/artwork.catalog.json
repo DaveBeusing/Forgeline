@@ -36243,6 +36243,20 @@
       "role": "building_role.factory",
       "availability": "runtime_required",
       "dynamicLabelRequired": true
+    },
+    {
+      "domain": "TechnologyId",
+      "member": "8",
+      "role": "unit_role.gunship",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
+      "domain": "TechnologyId",
+      "member": "9",
+      "role": "building_role.factory",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
     }
   ],
   "referenceOnly": [
