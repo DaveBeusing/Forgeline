@@ -25,7 +25,8 @@ internal static class GunshipReferenceScene
         MatchRuntime match = session.Match;
         EntityRegistry entities = match.Simulation.Entities;
         bool run = kind == VisualReferenceSceneKind.GunshipRun;
-        EntityId[] gunships = [Unit(UnitIds.Gunship, new(-16, 0, -240), VisualReferenceScene.OwnSide), Unit(UnitIds.Gunship, new(20, 0, -252), VisualReferenceScene.OwnSide)];
+        float distance = run ? 240 : 95;
+        EntityId[] gunships = [Unit(UnitIds.Gunship, new(-16, 0, -distance), VisualReferenceScene.OwnSide), Unit(UnitIds.Gunship, new(20, 0, -distance - 12), VisualReferenceScene.OwnSide)];
         EntityId[] tanks = [Unit(UnitIds.MainBattleTank, new(-14, 0, 10), VisualReferenceScene.OtherSide), Unit(UnitIds.InfantryFightingVehicle, new(12, 0, 24), VisualReferenceScene.OtherSide),
             Unit(UnitIds.MainBattleTank, new(34, 0, 4), VisualReferenceScene.OtherSide)];
         Unit(UnitIds.ReconTeam, new(-20, 0, -120), VisualReferenceScene.OwnSide);
@@ -41,7 +42,7 @@ internal static class GunshipReferenceScene
 
         PresentationSnapshot snapshot = session.Capture();
         Vector3 place = entities.GetComponent<WorldTransform>(gunships[0]).Position;
-        Vector3 target = run ? Vector3.Lerp(place, session.Ground(Target), .35f) : place + new Vector3(8, -3, 6);
+        Vector3 target = Vector3.Lerp(place, session.Ground(Target), run ? .12f : .45f);
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { kind, version = 1, target, instances = snapshot.Instances.ToArray() }, JsonOptions)));
         return new(kind, target, snapshot, default, fingerprint);
 
