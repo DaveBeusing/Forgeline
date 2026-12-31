@@ -10,6 +10,8 @@ namespace ForgeLine.Presentation;
 public enum UiTextAlignment { Left, Center, Right }
 public readonly record struct UiTextDiagnostics(int Glyphs, int Vertices, int MissingGlyphs, int DroppedGlyphs, long UploadBytes, bool AtlasReady, string? FailureReason);
 
+/// <summary>One line as it was drawn, with the width that it needs and has.</summary>
+internal readonly record struct UiTextSample(string Text, float Size, bool Cut, float X, float Y);
 internal sealed class UiTextBatch : IDisposable
 {
     private const int MaximumGlyphs = 8192;
@@ -22,6 +24,8 @@ internal sealed class UiTextBatch : IDisposable
     private Vertex[] _vertices = new Vertex[384];
     private int _count, _missing, _dropped;
     private bool _disposed;
+    /// <summary>Collects every line that is drawn on this thread, so that a test can look for small and cut text.</summary>
+    [ThreadStatic] internal static List<UiTextSample>? Samples;
     internal HudRect? Clip { get; set; }
     internal bool HighContrast { get; set; }
     public bool Ready => _atlas is not null;
@@ -67,6 +71,7 @@ internal sealed class UiTextBatch : IDisposable
             bool truncate = measured > maximumWidth;
             float ellipsis = 0;
             int prefix = line.Length;
+            Samples?.Add(new(line.ToString(), size, truncate, x, y));
             if (truncate)
             {
                 ellipsis = font.Measure("\u2026", size, bold, mono);

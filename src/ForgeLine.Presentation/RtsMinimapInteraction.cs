@@ -15,14 +15,14 @@ internal static class RtsMinimapInteractionLayout
         in GameplayHudLayout layout) =>
         MathF.Min(
             layout.Minimap.Height,
-            24.0f *
+            42.0f *
             HudInformationLayout.MinimapScale(layout));
 
     public static float LegendHeight(
         in GameplayHudLayout layout) =>
         MathF.Min(
             layout.Minimap.Height,
-            30.0f *
+            38.0f *
             HudInformationLayout.MinimapScale(layout));
 
     public static HudRect GetSelectorRect(
@@ -45,30 +45,12 @@ internal static class RtsMinimapInteractionLayout
             return default;
         }
 
-        HudRect selector =
-            GetSelectorRect(
-                layout);
-        float gap =
-            2.0f *
-            HudInformationLayout.MinimapScale(layout);
-        float totalGap =
-            gap *
-            (RtsStrategicOverlayHudModel.SelectorButtonCount -
-             1);
-        float width =
-            MathF.Max(
-                0.0f,
-                (selector.Width -
-                 totalGap) /
-                RtsStrategicOverlayHudModel.SelectorButtonCount);
-
-        return new HudRect(
-            selector.X +
-                index *
-                (width + gap),
-            selector.Y,
-            width,
-            selector.Height);
+        // Two rows of four keys, so that each has room for a sign and a word.
+        const int Columns = RtsStrategicOverlayHudModel.SelectorButtonCount / 2;
+        HudRect selector = GetSelectorRect(layout);
+        float gap = 2 * HudInformationLayout.MinimapScale(layout);
+        float width = MathF.Max(0, (selector.Width - gap * (Columns - 1)) / Columns), height = MathF.Max(0, (selector.Height - gap) / 2);
+        return new HudRect(selector.X + index % Columns * (width + gap), selector.Y + index / Columns * (height + gap), width, height);
     }
 
     public static bool TryHitOverlay(

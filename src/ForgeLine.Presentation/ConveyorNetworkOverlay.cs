@@ -141,7 +141,7 @@ public static class ConveyorNetworkOverlay
 
     internal static void DrawAdaptableSocket(DebugDraw draw, Vector3 position, bool blocked = false)
     {
-        Vector4 color = blocked ? new(1, .25f, .2f, 1) : new(.8f, .86f, .95f, 1);
+        Vector4 color = blocked ? ForgeLineUiPalette.Critical : ForgeLineUiPalette.Accent;
         draw.Circle(position, .9f, color, 12);
         draw.Label(position + Vector3.UnitY * 1.3f,
             blocked ? "PORT BLOCKED" : "IN / OUT", color);

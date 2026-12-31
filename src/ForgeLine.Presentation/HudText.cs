@@ -92,9 +92,12 @@ internal static class HudText
 
     internal static string Say(string label)
     {
-        if (Current.Words.TryGetValue(label, out string? whole)) return whole;
-        Span<char> buffer = stackalloc char[512];
-        return label.Length > 400 ? label : Say(label, buffer).ToString();
+        var table = Current;
+        if (table.Words.TryGetValue(label, out string? whole)) return whole;
+        if (label.Length > 400) return label;
+        // Labels with numbers in them are new all the time.
+        if (table.Spoken.Count > 512) table.Spoken.Clear();
+        return table.Spoken.GetOrAdd(label, static label => { Span<char> buffer = stackalloc char[512]; return Say(label, buffer).ToString(); });
     }
 
     /// <summary>The name of a state from the simulation, such as "NoInput". A state without words is written as separate words.</summary>
@@ -162,6 +165,7 @@ internal static class HudText
     private sealed record Table(Dictionary<string, string> Words, Dictionary<string, string>.AlternateLookup<ReadOnlySpan<char>> Lookup, Dictionary<string, string> Short)
     {
         public ConcurrentDictionary<string, string> Menu { get; } = new(StringComparer.Ordinal);
+        public ConcurrentDictionary<string, string> Spoken { get; } = new(StringComparer.Ordinal);
         public Dictionary<string, string>.AlternateLookup<ReadOnlySpan<char>> ShortLookup { get; } = Short.GetAlternateLookup<ReadOnlySpan<char>>();
     }
 }

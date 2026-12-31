@@ -252,6 +252,9 @@ def encode(features):
 def build(folder):
     """Returns the files of a place source as a dictionary from name to bytes."""
     description = json.loads((folder / "description.json").read_text(encoding="utf-8"))
+    percent = description.get("heightPercent", 100)
+    if not isinstance(percent, int) or not 100 <= percent <= 200:
+        raise ValueError("heightPercent is a whole number from 100 to 200.")
     record = json.loads((folder / "inputs/record.json").read_text(encoding="utf-8"))
     frame, rows = geometry.Frame(description), {}
     for entry in record:
@@ -286,7 +289,7 @@ def build(folder):
         "projection": {"system": f"WGS84 / UTM zone {frame.zone}", "eastMeters": round(frame.east, 3), "northMeters": round(frame.north, 3),
                        "rotationDegrees": description.get("rotationDegrees", 0)},
         "units": "decimeters, x to the right, z down from the upper left corner of the map; pairs in one list",
-        "heights": {"spacingMeters": SPACING, "samplesPerSide": count, "firstSampleMeters": -frame.margin, "baseCentimeters": base,
+        "heights": {"spacingMeters": SPACING, "samplesPerSide": count, "firstSampleMeters": -frame.margin, "baseCentimeters": base, "percent": percent,
                     "format": "unsigned 16-bit little-endian centimeters above the base, row by row"},
         "files": summary,
         "sources": record,
