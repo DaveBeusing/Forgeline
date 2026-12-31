@@ -53,7 +53,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly KnownAirDefence _knownAirDefence = new();
     private readonly VfxEffectPool _vfxPool = new();
     private readonly DecalPool _decals = new();
+    // A match remembers its own traces. These here belong to pictures without one.
     private readonly GroundMarkField _groundMarks = new();
+    private GroundMarkField GroundMarks => _viewingFaction.IsSpecified && _extraction?.Scenario.Services.BattleTraces is { } traces ? traces.Of(_viewingFaction) : _groundMarks;
     private readonly RenderInstance[] _decalScratch = new RenderInstance[128];
     private EntityRegistry? _decalEntities;
     private ulong? _vfxTick;
@@ -245,6 +247,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.CollapsedHouses = _collapsedHouses;
         frame.MapObstacles = scenario.Services.Obstacles.Fixed;
         frame.SettlementDamage = scenario.Services.SettlementKnowledge.Capture(_viewingFaction);
+        frame.SceneryBreaks = scenario.Services.SceneryKnowledge.Capture(_viewingFaction);
         _cargoReader!.Read(context.Entities, scenario.Inventories, frame.Cargo);
 
         PlayerExperienceSnapshot experience = CapturePlayerExperience(context, interaction);
@@ -410,6 +413,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Changes = changes,
             ChunkDecorations = _decorations?.Capture(),
             SettlementDamage = frame.SettlementDamage,
+            SceneryBreaks = frame.SceneryBreaks,
             Diagnosis = frame.Diagnosis,
             Situation = frame.Situation,
             OperationsCauses = frame.Causes,
@@ -419,7 +423,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             ConstructionTemplate = frame.ConstructionTemplate,
             Conveyors = CaptureConveyors(frame, playerExperience?.Selection),
             DecalMetrics = _decals.Metrics,
-            GroundMarks = _groundMarks.Capture(),
+            GroundMarks = GroundMarks.Capture(),
             WorldAudio = _worldAudio?.Complete(playerExperience, this),
             SelectedOrders = frame.SelectedOrders,
             FireStatus = frame.FireStatus,
@@ -575,7 +579,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             UnitFeaturePresentationMetadata unitFeature =
                 ResolveUnitPresentationState(
                     entities,
-                    entity);
+                    entity,
+                    context.Tick);
             BuildingFeaturePresentationMetadata buildingFeature =
                 ResolveBuildingPresentationState(
                     entities,
@@ -680,6 +685,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
 
             if (unitFeature.IsSpecified || buildingFeature.IsSpecified)
                 QueuePersistentStateVfx(
+                    entities,
                     entity,
                     transform,
                     unitFeature,
@@ -786,7 +792,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
 
     private UnitFeaturePresentationMetadata ResolveUnitPresentationState(
         EntityRegistry entities,
-        EntityId entity)
+        EntityId entity,
+        SimulationTick tick)
     {
         if (entities.TryGetComponent(
                 entity,
@@ -796,7 +803,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 wreck.UnitId,
                 UnitPresentationDamageState.Wreck)
             {
-                IsAirborne = entities.HasComponent<FallingWreck>(entity)
+                IsAirborne = entities.HasComponent<FallingWreck>(entity),
+                WreckPhase = PhaseOf(WreckAge(entities, entity, tick)), WreckShape = UnitPresentationCatalog.ShapeOf(wreck)
             };
         }
 
@@ -843,6 +851,16 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Sling = SlingOf(entities, entity)
         };
     }
+
+    private static ulong WreckAge(EntityRegistry entities, EntityId wreck, SimulationTick tick)
+    {
+        ulong lost = entities.TryGetComponent(wreck, out UnitWreckPresentationIdentity unit) ? unit.DestroyedTick :
+            entities.TryGetComponent(wreck, out BuildingWreckPresentationIdentity building) ? building.DestroyedTick : tick.Value;
+        return tick.Value > lost ? tick.Value - lost : 0;
+    }
+
+    internal static WreckPhase PhaseOf(ulong age) =>
+        age < WreckFireTicks ? WreckPhase.Burning : age < WreckLightSmokeTicks ? WreckPhase.Smouldering : WreckPhase.Cold;
 
     private float ResolveAimYaw(
         EntityRegistry entities,
@@ -1565,7 +1583,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     {
         if (_extraction is null || !Vehicles.VehicleTraits.TryGet(feature.Unit, out Vehicles.VehicleTraits traits) ||
             !entities.TryGetComponent(entity, out WorldTransform place)) return default;
-        _vehicleGround ??= new(_extraction.Scenario.Terrain, _groundMarks, _surroundings);
+        _vehicleGround ??= new(_extraction.Scenario.Terrain, GroundMarks, _surroundings);
         bool aims = entities.TryGetComponent(entity, out WeaponState weapon) && weapon.Target.IsValid && IsVisibleToViewer(entities, weapon.Target) ||
             TryReadGroundAim(entities, entity, out _, out _);
         return new(_vehicleGround, traits, Vector3.Abs(place.Scale), feature.AimYawRadians, feature.IsWreck,
@@ -1822,9 +1840,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private void AdoptExistingWrecks(EntityRegistry entities)
     {
         foreach (EntityId entity in entities.Query<UnitWreckPresentationIdentity, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
-            _seenWrecks.TryAdd(entity, 0);
+            _seenWrecks.TryAdd(entity, entities.GetComponent<UnitWreckPresentationIdentity>(entity).DestroyedTick);
         foreach (EntityId entity in entities.Query<BuildingWreckPresentationIdentity, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
-            _seenWrecks.TryAdd(entity, 0);
+            _seenWrecks.TryAdd(entity, entities.GetComponent<BuildingWreckPresentationIdentity>(entity).DestroyedTick);
     }
 
     // The fight itself stays behind the walls. Grenades and shots flash out of the windows.
@@ -1907,7 +1925,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             if (IsPositionVisible(transform.Position))
             {
                 _worldAudio?.ObserveCombat(VfxEffectKind.ExplosionVehicle, entity, transform.Position, context.Tick);
-                MarkGround(GroundMarkKind.Scorch, transform.Position, 5.5f, .9f);
+                MarkGround(GroundMarkKind.Burnt, transform.Position, 6.5f, .9f);
             }
 
             SpawnAt(
@@ -1956,7 +1974,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             {
                 // A small depot must not sound like a vehicle factory.
                 _worldAudio?.ObserveCombat(size < 15 ? VfxEffectKind.ExplosionVehicle : VfxEffectKind.ExplosionBuilding, entity, transform.Position, context.Tick);
-                MarkGround(GroundMarkKind.Scorch, transform.Position,
+                MarkGround(GroundMarkKind.Burnt, transform.Position,
                     MathF.Max(6, size * .85f), .9f);
             }
             StartCollapse(entity, entities.GetComponent<BuildingWreckPresentationIdentity>(entity).BuildingId, transform, context.Tick);
@@ -2205,6 +2223,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     }
 
     private void QueuePersistentStateVfx(
+        EntityRegistry entities,
         EntityId entity,
         in WorldTransform transform,
         in UnitFeaturePresentationMetadata unit,
@@ -2249,7 +2268,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
 
                 case UnitPresentationDamageState.Wreck
                     when !UnitRoles.IsInfantry(unit.Unit):
-                    QueueSmoldering(VfxEffectKind.PersistentHeavySmoke, VfxEffectKind.PersistentFire, anchor, entity, tick, trail);
+                    QueueSmoldering(entities, VfxEffectKind.PersistentHeavySmoke, VfxEffectKind.PersistentFire, anchor, entity, tick, trail);
                     break;
             }
         }
@@ -2277,16 +2296,16 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     break;
 
                 case BuildingPresentationState.Destroyed:
-                    QueueSmoldering(VfxEffectKind.DestructionSmokePlume, VfxEffectKind.DestructionPersistentFire, anchor, entity, tick);
+                    QueueSmoldering(entities, VfxEffectKind.DestructionSmokePlume, VfxEffectKind.DestructionPersistentFire, anchor, entity, tick);
                     break;
             }
         }
     }
 
-    private void QueueSmoldering(VfxEffectKind smoke, VfxEffectKind fire, Vector3 anchor, EntityId wreck, SimulationTick tick, Vector3 trail = default)
+    private void QueueSmoldering(EntityRegistry entities, VfxEffectKind smoke, VfxEffectKind fire, Vector3 anchor, EntityId wreck, SimulationTick tick, Vector3 trail = default)
     {
-        ulong age = _seenWrecks.TryGetValue(wreck, out ulong since) && tick.Value > since ? tick.Value - since : 0;
-        if (age < WreckFireTicks) QueueAt(fire, anchor, wreck, since);
+        ulong age = WreckAge(entities, wreck, tick);
+        if (age < WreckFireTicks) QueueAt(fire, anchor, wreck, tick.Value - age);
         if (age < WreckHeavySmokeTicks) QueueAt(smoke, anchor, wreck, trail: trail);
         else if (age < WreckLightSmokeTicks) QueueAt(VfxEffectKind.PersistentLightSmoke, anchor, wreck);
     }
@@ -2407,13 +2426,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     /// <summary>Leaves a lasting trace. Callers have already checked that the viewer sees the event.</summary>
     private void MarkGround(GroundMarkKind kind, Vector3 position, float radius, float strength)
     {
-        Vector3 normal = Vector3.UnitY;
-        if (_extraction is not null)
-        {
-            if (_extraction.Scenario.Terrain.TrySampleHeight(position.X, position.Z, out float height)) position.Y = height;
-            if (_extraction.Scenario.Terrain.TrySampleNormal(position.X, position.Z, out Vector3 sampled) && sampled.Y > 0) normal = Vector3.Normalize(sampled);
-        }
-        _groundMarks.Add(new(kind, position, normal, MathF.Min(radius, GroundMark.MaximumRadiusMeters), strength));
+        if (ReferenceEquals(GroundMarks, _groundMarks))
+            _groundMarks.Add(new(kind, position, Vector3.UnitY, MathF.Min(radius, GroundMark.MaximumRadiusMeters), strength));
     }
 
     internal void QueueImpactDecal(EntityRegistry entities, in CombatEvent impact, TargetClass? targetClass)
@@ -2422,14 +2436,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private void QueueImpactDecal(in CombatEvent impact, in CombatPresentationFacts observed)
     {
         if (!observed.PositionVisible) return;
-        if (impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery || VfxPresentationCatalog.IsCannon(impact.Weapon) || VfxPresentationCatalog.IsMissile(impact.Weapon) || impact.Weapon == DirectorateContent.WeaponIds.Mortar ||
-            VfxPresentationCatalog.IsThrown(impact.Weapon))
+        if (BattleTraces.ImpactOf(impact) is { } mark)
         {
-            // A shell that bursts on a roof leaves nothing on the ground.
-            if (_extraction is not null && _extraction.Scenario.Terrain.TrySampleHeight(impact.Position.X, impact.Position.Z, out float ground) &&
-                impact.Position.Y > ground + 3) return;
-            bool artillery = impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery;
-            MarkGround(artillery ? GroundMarkKind.Crater : GroundMarkKind.Scorch, impact.Position, artillery ? 5 : VfxPresentationCatalog.IsThrown(impact.Weapon) ? 1.3f : 2.2f, artillery ? .95f : .7f);
+            MarkGround(mark.Kind, impact.Position, mark.Radius, mark.Strength);
             return;
         }
         if (observed.TargetClass is not (TargetClass.ArmoredVehicle or TargetClass.Structure) ||

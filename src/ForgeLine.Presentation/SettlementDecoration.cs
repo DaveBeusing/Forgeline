@@ -58,6 +58,11 @@ internal static class SettlementDecoration
         }
     }
 
+    /// <summary>The model of the settlement kit with this asset, or null.</summary>
+    internal static ushort? ModelOf(string assetId) => Models.TryGetValue(assetId, out ushort model) ? model : null;
+    private static readonly Dictionary<string, ushort> Models = SettlementCatalog.Models.Select(static (model, index) => (model.AssetId, index))
+        .ToDictionary(static item => item.AssetId, static item => (ushort)item.index, StringComparer.Ordinal);
+
     /// <summary>A crop that the ground cover grows again. Furrows keep their full depth.</summary>
     internal static bool IsCrop(string assetId) => assetId is SettlementCatalog.AssetPrefix + "field_wheat" or SettlementCatalog.AssetPrefix + "field_crop";
 

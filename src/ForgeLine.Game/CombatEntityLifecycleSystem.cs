@@ -154,7 +154,7 @@ public sealed class CombatEntityLifecycleSystem : ISimulationSystem
             wreck,
             new UnitWreckPresentationIdentity(
                 unit.UnitId,
-                unit.ContentFaction) { SourceEntity = destroyedEntity });
+                unit.ContentFaction) { SourceEntity = destroyedEntity, DestroyedTick = context.Tick.Value });
         if (FallingWreck.Of(context.Entities, destroyedEntity) is { } falling)
             context.Entities.AddComponent(wreck, falling);
 
@@ -198,7 +198,7 @@ public sealed class CombatEntityLifecycleSystem : ISimulationSystem
             wreck,
             new BuildingWreckPresentationIdentity(
                 building.BuildingId,
-                building.Owner));
+                building.Owner) { DestroyedTick = context.Tick.Value });
 
         if (context.Entities.TryGetComponent(
                 destroyedEntity,

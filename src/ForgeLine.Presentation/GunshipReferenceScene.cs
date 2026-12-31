@@ -42,7 +42,7 @@ internal static class GunshipReferenceScene
 
         PresentationSnapshot snapshot = session.Capture();
         Vector3 place = entities.GetComponent<WorldTransform>(gunships[0]).Position;
-        Vector3 target = Vector3.Lerp(place, session.Ground(Target), run ? .12f : .45f);
+        Vector3 target = Vector3.Lerp(place, session.Ground(Target), run ? .12f : .28f);
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { kind, version = 1, target, instances = snapshot.Instances.ToArray() }, JsonOptions)));
         return new(kind, target, snapshot, default, fingerprint);
 

@@ -13,6 +13,9 @@ public sealed class PresentationSnapshot
     public ChunkDecorationSnapshot? ChunkDecorations { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
     public SettlementBuildingKnowledgeSnapshot? SettlementDamage { get; init; }
+    /// <summary>Where vehicles and shells have broken plants and small objects, as far as the player has seen it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public SceneryBreakSnapshot? SceneryBreaks { get; init; }
 
     public NavigationDiagnosticSnapshot? NavigationDiagnosis { get; init; }
     public MatchDebriefSummary? MatchDebrief { get; init; }

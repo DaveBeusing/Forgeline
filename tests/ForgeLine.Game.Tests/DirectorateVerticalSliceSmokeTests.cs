@@ -274,7 +274,7 @@ public sealed class DirectorateVerticalSliceSmokeTests
         }
 
         Assert.Equal(
-            22L,
+            23L,
             unitProduction.Metrics.CompletedUnits);
 
         var createdUnits =
@@ -302,7 +302,7 @@ public sealed class DirectorateVerticalSliceSmokeTests
                 simulation.Entities.HasComponent<IntelligenceSignature>(entity));
         }
 
-        Assert.Equal(22, createdUnits.Count);
+        Assert.Equal(23, createdUnits.Count);
         Assert.True(
             simulation.Entities.HasComponent<WeaponState>(
                 createdUnits[UnitIds.RifleSquad]));
