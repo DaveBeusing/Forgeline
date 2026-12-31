@@ -26,6 +26,7 @@ internal sealed partial class LogisticsNavigationCoordinator
     internal const int MaximumVehicles = 128, MaximumBodies = 4 * SettlementPlan.MaximumObstacles + 4096, MaximumLocalBodies = 128;
     // Streets of a real city have far more walls beside them than those of any compiled map.
     private const int CityObstacles = SettlementPlan.MaximumObstacles, MaximumLocalCityBodies = 1024;
+    private const float CoarseCellMeters = 16, UnevenGroundMeters = 1;
     private const int MaximumHistory = 512, MaximumWaypoints = 4096;
     private readonly HierarchicalNavigationSystem _navigation;
     private readonly TerrainWorld _terrain;
@@ -36,7 +37,7 @@ internal sealed partial class LogisticsNavigationCoordinator
     private readonly IReadOnlyList<AxisAlignedBounds> _authoredSource;
     private readonly SettlementBuildingState? _settlementBuildings;
     private readonly PredictiveTrafficPlanner _traffic = new();
-    private readonly ContinuousNavigationMotionPlanner _motion = new(new(MaximumWaypoints, 16, 24, 2, 12));
+    private readonly ContinuousNavigationMotionPlanner _motion;
     private readonly NavigationMotionArbitrator _arbitrator = new(MaximumVehicles, MaximumBodies);
     private readonly Dictionary<EntityId, LogisticsNavigationActorState> _actors = new();
     private readonly List<EntityId> _active = new(MaximumVehicles);
@@ -80,6 +81,10 @@ internal sealed partial class LogisticsNavigationCoordinator
         _authoredSource = authoredObstacles;
         _settlementBuildings = settlementBuildings;
         TakeAuthored();
+        // The measured ground of a real place is never flat over a braking distance. Without a tolerance a truck there
+        // sees no farther than a few metres and crawls. Other maps keep the exact check that their balance rests on.
+        bool fine = navigation.World.Grid.Settings.CellSizeMeters < CoarseCellMeters;
+        _motion = new(new(MaximumWaypoints, 16, 24, 2, 12, fine ? UnevenGroundMeters : 0));
         _navigation = navigation; _terrain = terrain; _movementOptions = movementOptions;
         Limits.Validate();
     }

@@ -147,6 +147,7 @@ public sealed class NavigationVehicleGeometry : INavigationGeometryQuery
                 return Result(frame, NavigationGeometryStatus.BudgetExhausted, approved, NavigationBlockReason.SearchWork, null, work);
             NavigationCollisionBox swept = Enclose(movement, startRotation, endRotation,
                 angle, radius, approved, endFraction);
+            swept = swept with { HalfExtents = swept.HalfExtents + new Vector3(0, movement.GroundToleranceMeters, 0) };
             if (!Finite(swept.HalfExtents) || !Finite(swept.Center) || !FiniteBounds(swept))
                 return Result(frame, NavigationGeometryStatus.InvalidInput, 0, NavigationBlockReason.Unknown, null, work);
             // Terrain and coverage keep the conservative whole clearance envelope.
@@ -335,6 +336,7 @@ public sealed class NavigationVehicleGeometry : INavigationGeometryQuery
         movement.Start.IsValid && movement.End.IsValid && movement.Vehicle.IsValid &&
         movement.Mover.Generation != 0 && Enum.IsDefined(movement.Mover.Source) &&
         movement.Mover.Source != NavigationObstacleSource.Unspecified &&
+        float.IsFinite(movement.GroundToleranceMeters) && movement.GroundToleranceMeters >= 0 &&
         float.IsFinite(movement.DurationSeconds) && movement.DurationSeconds >= 0 &&
         (movement.DurationSeconds > 0 || movement.Start == movement.End);
 

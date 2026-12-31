@@ -11,6 +11,8 @@ public sealed record StrategicMapAuditRules
     public float LocalOpeningDistanceMeters { get; init; } = 450;
     public double AsymmetryWarningRatio { get; init; } = 1.25;
     public int MaximumRouteQueries { get; init; } = 20_000;
+    /// <summary>The streets of a real place need smaller cells than open country.</summary>
+    public float NavigationCellMeters { get; init; } = 16;
     public IReadOnlyList<ResourceId> VitalResources { get; init; } =
         Array.AsReadOnly(new[] { ResourceIds.FerrousOre, ResourceIds.Volatiles, ResourceIds.Silicates });
 
@@ -18,6 +20,7 @@ public sealed record StrategicMapAuditRules
     {
         if (!float.IsFinite(LocalOpeningDistanceMeters) || LocalOpeningDistanceMeters <= 0 ||
             !double.IsFinite(AsymmetryWarningRatio) || AsymmetryWarningRatio <= 1 ||
+            NavigationCellMeters is not (8 or 16) ||
             MaximumRouteQueries is < 1 or > 1_000_000 ||
             VitalResources is null || VitalResources.Count is < 1 or > 32 ||
             VitalResources.Any(r => !r.IsSpecified) || VitalResources.Distinct().Count() != VitalResources.Count)
@@ -95,7 +98,7 @@ public static class StrategicMapAudit
         var diagnostics = new List<StrategicMapDiagnostic>();
         var starts = map.Starts.OrderBy(s => s.Player.Value).ToArray();
         var resources = map.Resources.OrderBy(r => r.Key, StringComparer.Ordinal).ToArray();
-        var gridSettings = new NavigationGridSettings { CellSizeMeters = 16, StaticObstacleClearanceMeters = .5f };
+        var gridSettings = new NavigationGridSettings { CellSizeMeters = rules.NavigationCellMeters, StaticObstacleClearanceMeters = .5f, SteepestSpotCounts = rules.NavigationCellMeters < 16 };
         // Maps with a river or with bases in opposite corners are turned, not mirrored.
         bool turned = map.Rivers.Count > 0 || map.Starts.Count == 2 && MathF.Abs(map.Starts[0].Position.Z - map.Starts[1].Position.Z) > 800;
         var sectors = new NavigationSectorSettings { SectorSizeCells = 8, SplitSectors = map.Rivers.Count > 0 };
@@ -107,8 +110,9 @@ public static class StrategicMapAudit
                 state, movement, player, target, point.X, point.Z, message));
 
         var states = new List<(string Key, HashSet<string> Closed)> { ("Baseline", new(StringComparer.Ordinal)) };
-        foreach (var crossing in map.Crossings.OrderBy(c => c.Key, StringComparer.Ordinal))
-            states.Add(($"Closed:{crossing.Key}", new(StringComparer.Ordinal) { crossing.Key }));
+        // Any broken section closes the whole bridge, so all its sections together are one state.
+        foreach (var bridge in map.Crossings.GroupBy(c => Bridge(c.Key), StringComparer.Ordinal).OrderBy(c => c.Key, StringComparer.Ordinal))
+            states.Add(($"Closed:{bridge.Key}", bridge.Select(c => c.Key).ToHashSet(StringComparer.Ordinal)));
         if (map.Crossings.Count > 1)
             states.Add(("AllCrossingsClosed", map.Crossings.Select(c => c.Key).ToHashSet(StringComparer.Ordinal)));
 
@@ -216,7 +220,7 @@ public static class StrategicMapAudit
                             query.IsBuildable(start.Player, new(point - new Vector3(1, 0, 1), point + new Vector3(1, 0, 1))))
                             permitted++;
                     }
-                    areas.Add(new(movementName, start.Player.Value, permitted * 256.0));
+                    areas.Add(new(movementName, start.Player.Value, permitted * (double)(rules.NavigationCellMeters * rules.NavigationCellMeters)));
                     if (permitted == 0)
                         Diagnose("Error", "NoOpeningBuildArea", state.Key, movementName, start.Player.Value,
                             "yard", start.Position, "No reachable permitted 2 m footprint samples in the start yard.");
@@ -288,9 +292,12 @@ public static class StrategicMapAudit
                 diagnostics[index] = diagnostics[index] with { AcceptedReason = exception.Value };
             }
         }
-        return new(1, map.Metadata.Key, map.MapRevision, rules, 16, 8, queryCount,
+        return new(1, map.Metadata.Key, map.MapRevision, rules, rules.NavigationCellMeters, 8, queryCount,
             routes.AsReadOnly(), openings.AsReadOnly(), areas.AsReadOnly(), capacities.AsReadOnly(), expansionChoices.AsReadOnly(), diagnostics.AsReadOnly());
     }
+
+    private static string Bridge(string crossing) =>
+        crossing.IndexOf(".section", StringComparison.Ordinal) is > 0 and int end ? crossing[..end] : crossing;
 
     private static bool Contains(AxisAlignedBounds area, Vector3 point) =>
         point.X >= area.Minimum.X && point.X <= area.Maximum.X && point.Z >= area.Minimum.Z && point.Z <= area.Maximum.Z;

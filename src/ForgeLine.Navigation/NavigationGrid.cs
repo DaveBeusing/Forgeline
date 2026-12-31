@@ -15,6 +15,12 @@ public sealed record NavigationGridSettings
 
     public float StaticObstacleClearanceMeters { get; init; } = 0.5f;
 
+    /// <summary>
+    /// Whether a cell is as steep as its steepest spot instead of its middle. A river bank or a railway embankment of
+    /// a real place is narrower than a cell, and a vehicle that is sent across it stands still in front of it.
+    /// </summary>
+    public bool SteepestSpotCounts { get; init; }
+
     public void Validate(WorldGridSettings worldSettings)
     {
         ArgumentNullException.ThrowIfNull(worldSettings);
@@ -507,21 +513,45 @@ public static class NavigationGridBuilder
             height,
             resolvedSettings,
             terrain.Settings.ChunkSizeMeters,
-            GetGround(terrain, resolvedSettings.CellSizeMeters, width, height),
+            GetGround(terrain, resolvedSettings, width, height),
             staticBlocked, obstacles, barriers, postLayout, standing, vehicleObstacles, wireLines, weak);
     }
 
     // The heights of a terrain never change, and sampling them takes nearly all the time of a build. Each new
     // building needs a new grid, so the ground is kept as long as its terrain.
     private static readonly ConditionalWeakTable<
-        TerrainWorld, ConcurrentDictionary<float, Lazy<NavigationGroundSample[]>>> s_ground = [];
+        TerrainWorld, ConcurrentDictionary<(float CellSizeMeters, bool Steepest), Lazy<NavigationGroundSample[]>>> s_ground = [];
 
-    private static NavigationGroundSample[] GetGround(TerrainWorld terrain, float cellSizeMeters, int width, int height) =>
+    private static NavigationGroundSample[] GetGround(TerrainWorld terrain, NavigationGridSettings settings, int width, int height) =>
         s_ground.GetOrCreateValue(terrain).GetOrAdd(
-            cellSizeMeters,
-            size => new Lazy<NavigationGroundSample[]>(() => SampleGround(terrain, size, width, height))).Value;
+            (settings.CellSizeMeters, settings.SteepestSpotCounts),
+            key => new Lazy<NavigationGroundSample[]>(() =>
+                SampleGround(terrain, key.CellSizeMeters, key.Steepest, width, height))).Value;
 
-    private static NavigationGroundSample[] SampleGround(TerrainWorld terrain, float cellSizeMeters, int width, int height)
+    private static float SteepestSlopeDegrees(TerrainWorld terrain, float minimumX, float minimumZ, float size)
+    {
+        ChunkCoordinate coordinate = WorldCoordinateConverter.WorldToChunk(minimumX, minimumZ, terrain.Settings).Chunk;
+        if (!terrain.TryGetChunk(coordinate, out TerrainChunk chunk)) return 90;
+        TerrainHeightfield heights = chunk.Heightfield;
+        float spacing = heights.SampleSpacing;
+        float localX = minimumX - chunk.Bounds.Minimum.X, localZ = minimumZ - chunk.Bounds.Minimum.Z;
+        int firstX = (int)(localX / spacing), firstZ = (int)(localZ / spacing);
+        int endX = Math.Min((int)MathF.Ceiling((localX + size) / spacing), heights.SamplesPerSide - 1);
+        int endZ = Math.Min((int)MathF.Ceiling((localZ + size) / spacing), heights.SamplesPerSide - 1);
+        float steepest = 0;
+        for (int z = firstZ; z < endZ; z++)
+            for (int x = firstX; x < endX; x++)
+            {
+                float a = heights.GetHeight(x, z), b = heights.GetHeight(x + 1, z),
+                    c = heights.GetHeight(x, z + 1), d = heights.GetHeight(x + 1, z + 1);
+                // The same upper bound that the check of a driven step uses.
+                float alongX = MathF.Max(MathF.Abs(b - a), MathF.Abs(d - c)), alongZ = MathF.Max(MathF.Abs(c - a), MathF.Abs(d - b));
+                steepest = MathF.Max(steepest, alongX * alongX + alongZ * alongZ);
+            }
+        return MathF.Atan(MathF.Sqrt(steepest) / spacing) * (180 / MathF.PI);
+    }
+
+    private static NavigationGroundSample[] SampleGround(TerrainWorld terrain, float cellSizeMeters, bool steepest, int width, int height)
     {
         AxisAlignedBounds worldBounds = terrain.WorldBounds;
         var cells =
@@ -560,6 +590,8 @@ public static class NavigationGridBuilder
                             Math.Clamp(normal.Y, -1.0f, 1.0f)) *
                           (180.0f / MathF.PI)
                         : 90.0f;
+                if (steepest && hasNormal)
+                    slopeDegrees = SteepestSlopeDegrees(terrain, worldX - halfCell, worldZ - halfCell, cellSizeMeters);
 
                 cells[z * width + x] =
                     new NavigationGroundSample(

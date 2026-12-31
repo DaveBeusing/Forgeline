@@ -121,7 +121,7 @@ internal sealed class NavigationTerrainEnvelope
         double quadratic = -hxz * vx * vz;
         double length = to - from;
         double tolerance = Math.Max(NavigationCollisionBox.NumericalPadding(start, 0),
-            NavigationCollisionBox.NumericalPadding(end, 0));
+            NavigationCollisionBox.NumericalPadding(end, 0)) + movement.GroundToleranceMeters;
         if (!double.IsFinite(constant) || !double.IsFinite(linear) || !double.IsFinite(quadratic) ||
             Math.Abs(constant) > tolerance ||
             Math.Abs((quadratic * length + linear) * length + constant) > tolerance) return false;

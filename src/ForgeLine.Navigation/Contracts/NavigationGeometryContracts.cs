@@ -86,7 +86,10 @@ public enum NavigationBlockReason : byte
 }
 public readonly record struct NavigationSweep(
     NavigationObstacleIdentity Mover, NavigationPose Start, NavigationPose End,
-    NavigationVehicleProfile Vehicle, float DurationSeconds, bool PrefilterFixedBodies = false);
+    NavigationVehicleProfile Vehicle, float DurationSeconds, bool PrefilterFixedBodies = false,
+    // How far the ground may leave the straight line between both poses. Only a look ahead may allow more than nothing:
+    // the vehicle will follow the ground, and every step of it is checked exactly.
+    float GroundToleranceMeters = 0);
 public readonly record struct NavigationSweepResult(
     NavigationGeometryStatus Status, NavigationSnapshotRevision Revision, ulong FrameTick,
     float AllowedFraction, NavigationBlockReason Reason, NavigationObstacleIdentity? Blocker, int WorkConsumed);
