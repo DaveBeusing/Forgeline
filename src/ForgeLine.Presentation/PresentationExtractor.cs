@@ -671,6 +671,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
 
             if (unitFeature.IsSpecified || buildingFeature.IsSpecified)
                 QueuePersistentStateVfx(
+                    entities,
                     entity,
                     transform,
                     unitFeature,
@@ -788,7 +789,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 UnitPresentationDamageState.Wreck)
             {
                 IsAirborne = entities.HasComponent<FallingWreck>(entity),
-                WreckPhase = PhaseOf(WreckAge(entity, tick)), WreckShape = UnitPresentationCatalog.ShapeOf(wreck)
+                WreckPhase = PhaseOf(WreckAge(entities, entity, tick)), WreckShape = UnitPresentationCatalog.ShapeOf(wreck)
             };
         }
 
@@ -834,8 +835,12 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         };
     }
 
-    private ulong WreckAge(EntityId wreck, SimulationTick tick) =>
-        _seenWrecks.TryGetValue(wreck, out ulong since) && tick.Value > since ? tick.Value - since : 0;
+    private static ulong WreckAge(EntityRegistry entities, EntityId wreck, SimulationTick tick)
+    {
+        ulong lost = entities.TryGetComponent(wreck, out UnitWreckPresentationIdentity unit) ? unit.DestroyedTick :
+            entities.TryGetComponent(wreck, out BuildingWreckPresentationIdentity building) ? building.DestroyedTick : tick.Value;
+        return tick.Value > lost ? tick.Value - lost : 0;
+    }
 
     internal static WreckPhase PhaseOf(ulong age) =>
         age < WreckFireTicks ? WreckPhase.Burning : age < WreckLightSmokeTicks ? WreckPhase.Smouldering : WreckPhase.Cold;
@@ -2150,6 +2155,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     }
 
     private void QueuePersistentStateVfx(
+        EntityRegistry entities,
         EntityId entity,
         in WorldTransform transform,
         in UnitFeaturePresentationMetadata unit,
@@ -2194,7 +2200,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
 
                 case UnitPresentationDamageState.Wreck
                     when !UnitRoles.IsInfantry(unit.Unit):
-                    QueueSmoldering(VfxEffectKind.PersistentHeavySmoke, VfxEffectKind.PersistentFire, anchor, entity, tick, trail);
+                    QueueSmoldering(entities, VfxEffectKind.PersistentHeavySmoke, VfxEffectKind.PersistentFire, anchor, entity, tick, trail);
                     break;
             }
         }
@@ -2222,15 +2228,15 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     break;
 
                 case BuildingPresentationState.Destroyed:
-                    QueueSmoldering(VfxEffectKind.DestructionSmokePlume, VfxEffectKind.DestructionPersistentFire, anchor, entity, tick);
+                    QueueSmoldering(entities, VfxEffectKind.DestructionSmokePlume, VfxEffectKind.DestructionPersistentFire, anchor, entity, tick);
                     break;
             }
         }
     }
 
-    private void QueueSmoldering(VfxEffectKind smoke, VfxEffectKind fire, Vector3 anchor, EntityId wreck, SimulationTick tick, Vector3 trail = default)
+    private void QueueSmoldering(EntityRegistry entities, VfxEffectKind smoke, VfxEffectKind fire, Vector3 anchor, EntityId wreck, SimulationTick tick, Vector3 trail = default)
     {
-        ulong age = WreckAge(wreck, tick);
+        ulong age = WreckAge(entities, wreck, tick);
         if (age < WreckFireTicks) QueueAt(fire, anchor, wreck, tick.Value - age);
         if (age < WreckHeavySmokeTicks) QueueAt(smoke, anchor, wreck, trail: trail);
         else if (age < WreckLightSmokeTicks) QueueAt(VfxEffectKind.PersistentLightSmoke, anchor, wreck);
