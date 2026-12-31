@@ -21,13 +21,6 @@ public sealed partial class UnitRolesTests
         "UnitDefinitions.cs", "DirectorateContent.cs", "UnitPresentations.cs",
     ];
 
-    // The computer opponent still counts and orders units by ID. It follows with its own change.
-    private static readonly string[] StillToDo =
-    [
-        "SkirmishOpponentSystem.cs", "SkirmishAssaultAssembly.cs", "SkirmishAssaultEscort.cs", "SkirmishParkedGuards.cs",
-        "SkirmishProgressionDiagnostics.cs", "SkirmishRaidPlanner.cs", "SkirmishSiege.cs", "SkirmishTransports.cs",
-    ];
-
     [Fact]
     public void NoRuleComparesAUnitWithAFixedId()
     {
@@ -36,9 +29,7 @@ public sealed partial class UnitRolesTests
             .Where(static path => !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(static path => !path.EndsWith("ReferenceScene.cs", StringComparison.Ordinal) && !path.EndsWith("Capture.cs", StringComparison.Ordinal))
             .Where(static path => Comparison().IsMatch(File.ReadAllText(path))).Select(Path.GetFileName).OfType<string>().Except(MayName).Order(StringComparer.Ordinal)];
-        Assert.Equal([], found.Except(StillToDo));
-        // A file without a comparison leaves the list, so that it cannot come back unnoticed.
-        Assert.Equal([], StillToDo.Except(found));
+        Assert.Equal([], found);
     }
 
     [Fact]

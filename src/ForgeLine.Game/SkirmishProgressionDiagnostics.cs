@@ -177,11 +177,10 @@ public sealed class SkirmishProgressionDiagnostics : ISimulationSystem
                     .GetComponent<ControllableEntity>(
                         candidate)
                     .Owner != owner ||
-                context.Entities
+                !context.Entities
                     .GetComponent<UnitIdentity>(
                         candidate)
-                    .UnitId !=
-                    UnitIds.ScoutVehicle ||
+                    .Roles.Has(UnitRole.Scout) ||
                 !context.Entities.HasComponent<Combatant>(
                     candidate) ||
                 !context.Entities.HasComponent<HealthState>(
@@ -209,7 +208,7 @@ public sealed class SkirmishProgressionDiagnostics : ISimulationSystem
             }
 
             UnitId unit = context.Entities.GetComponent<UnitIdentity>(entity).UnitId;
-            if (unit == UnitIds.CargoTruck || unit == UnitIds.SupplyTruck ||
+            if (UnitRoles.Is(unit, UnitRole.Truck) ||
                 !context.Entities.HasComponent<Combatant>(entity) ||
                 !context.Entities.HasComponent<HealthState>(entity))
             {
@@ -449,8 +448,7 @@ public sealed class SkirmishProgressionDiagnostics : ISimulationSystem
                         entity).UnitId;
 
                 if (unitId is var value &&
-                    (value == UnitIds.CargoTruck ||
-                     value == UnitIds.SupplyTruck))
+                    UnitRoles.Is(value, UnitRole.Truck))
                 {
                     continue;
                 }

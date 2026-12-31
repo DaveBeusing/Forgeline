@@ -53,7 +53,7 @@ public sealed partial class SkirmishOpponentSystem
             if (entities.HasComponent<ResupplyOrder>(carrier) ||
                 entities.TryGetComponent(carrier, out UnitCombatReadiness readiness) && readiness.Fuel < CarrierFuelShare) return false;
             EntityId[] squads = [.. owned.CombatUnits
-                .Where(unit => owned.UnitByEntity.TryGetValue(unit, out UnitId type) && type == UnitIds.RifleSquad && HasFarToGo(unit) &&
+                .Where(unit => owned.UnitByEntity.TryGetValue(unit, out UnitId type) && UnitRoles.Is(type, UnitRole.LineInfantry) && HasFarToGo(unit) &&
                     HorizontalDistanceSquared(entities.GetComponent<WorldTransform>(unit).Position, position) <= TransportRules.SearchMeters * TransportRules.SearchMeters)
                 .OrderBy(unit => HorizontalDistanceSquared(entities.GetComponent<WorldTransform>(unit).Position, position)).ThenBy(static unit => unit)
                 .Take(entities.GetComponent<TroopCarrier>(carrier).Capacity)];

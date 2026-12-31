@@ -27,7 +27,7 @@ public sealed partial class SkirmishOpponentSystem
     // Rifles cannot damage buildings. Only these units can destroy a command core.
     private static bool IsSiegeUnit(OwnedState owned, EntityId unit) =>
         owned.UnitByEntity.TryGetValue(unit, out UnitId type) &&
-        (type == UnitIds.MainBattleTank || type == UnitIds.MobileArtillery);
+        UnitRoles.Is(type, UnitRole.BattleTank | UnitRole.Artillery);
 
     // Stopping for fuel just short of the firing position would waste the whole journey.
     private bool CanReachFiringPosition(
@@ -138,7 +138,7 @@ public sealed partial class SkirmishOpponentSystem
         SkirmishOpponentConfiguration configuration)
     {
         if (intelligence.Contacts.Any(IsScoutedCommandCore) ||
-            !owned.UnitByEntity.Any(pair => pair.Value == UnitIds.MobileArtillery &&
+            !owned.UnitByEntity.Any(pair => UnitRoles.Is(pair.Value, UnitRole.Artillery) &&
                 context.Entities.TryGetComponent(pair.Key, out WorldTransform transform) &&
                 !IsNearHome(controller, transform.Position)))
         {
@@ -153,7 +153,7 @@ public sealed partial class SkirmishOpponentSystem
 
         foreach (EntityId scout in owned.CombatUnits)
         {
-            if (!owned.UnitByEntity.TryGetValue(scout, out UnitId type) || type != UnitIds.ScoutVehicle ||
+            if (!owned.UnitByEntity.TryGetValue(scout, out UnitId type) || !UnitRoles.Is(type, UnitRole.Scout) ||
                 !context.Entities.TryGetComponent(scout, out UnitCombatReadiness readiness))
             {
                 continue;
@@ -207,7 +207,7 @@ public sealed partial class SkirmishOpponentSystem
         }
 
         foreach (EntityId gun in owned.UnitByEntity
-                     .Where(pair => pair.Value == UnitIds.MobileArtillery && context.Entities.IsAlive(pair.Key))
+                     .Where(pair => UnitRoles.Is(pair.Value, UnitRole.Artillery) && context.Entities.IsAlive(pair.Key))
                      .Select(static pair => pair.Key)
                      .OrderBy(static entity => entity)
                      .ToArray())
