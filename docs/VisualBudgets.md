@@ -76,36 +76,46 @@ On the reference machine, 95th percentile unless stated otherwise:
 
 | Value | Target | Measured |
 | --- | ---: | --- |
-| Frame interval, Medium at 1080p | 16.7 ms, p99 20 ms | open |
-| Render thread | 4 ms | open |
-| Graphics time | 11 ms | open |
-| Simulation tick | p99 40 ms | open |
-| Longest frame after the first one | 50 ms | open |
-| Video memory at Medium | 3 GB | open |
+| Frame interval, Medium at 1080p | 16.7 ms, p99 20 ms | 15.6 ms, p99 23.6 ms |
+| Render thread, including the wait for the graphics card | 4 ms | 5.3 ms |
+| Graphics time | 11 ms | 3.9 ms |
+| Simulation tick | p99 40 ms | 51 ms, median 6.8 ms |
+| Longest frame after the first one | 50 ms | 57.5 ms, three frames of 3,600 above 50 ms |
+| Video memory at Medium | 3 GB | 1.2 GB |
 
-The values on the reference machine are still open and are collected in [#623](https://github.com/davebeusing/forgeline/issues/623). A first run without a graphics card, on a shared server processor, gives no valid times for the table but shows where to look:
+Measured on build 732f2ff5 with driver 32.0.15.9653, on mains power, in one run each. The frame interval, graphics time, longest frame and memory come from the camera path, the other rows from the live battle of 120 seconds. That battle starts with 500 units on each side. After 120 seconds 173 units are left.
 
-- The simulation tick took a median of 632 ms while nothing else ran, 95 % stayed below 709 ms. That is far above the target even if the reference machine is several times faster. [#610](https://github.com/davebeusing/forgeline/issues/610) works on it.
-- The extraction for the picture took 23 ms, 95 % stayed below 29 ms.
-- A tick allocates about 14 MB of managed memory together with its extraction.
+| Camera path at 1080p | Low | Medium | High |
+| --- | ---: | ---: | ---: |
+| Frame interval, p95 / p99 | 10.5 / 17.0 ms | 15.6 / 23.6 ms | 14.4 / 20.9 ms |
+| Longest frame | 39.5 ms | 57.5 ms | 46.0 ms |
+| Graphics time, p95 / p99 | 2.1 / 2.9 ms | 3.9 / 4.0 ms | 4.5 / 4.7 ms |
+| Tick of the live battle, p95 / p99 | 16.6 / 34.7 ms | 21.1 / 51.2 ms | 22.4 / 47.3 ms |
+| Extraction inside the tick, p95 / p99 | 0.9 / 3.6 ms | 1.2 / 3.9 ms | 1.1 / 5.0 ms |
+| Video memory | 0.9 GB | 1.2 GB | 1.2 GB |
+| Memory of the whole process | 1.9 GB | 1.7 GB | 2.7 GB |
 
+- **The graphics card is never the limit.** It needs less than 6 ms in every single frame. The slow frames wait for the processor.
+- **The tick is short most of the time and has rare peaks.** Its median is 7 ms, but one tick in a hundred takes more than 50 ms.
+- The remaining targets for this battle are collected in [#623](https://github.com/davebeusing/forgeline/issues/623).
+
+LONGMATCH
 ## Budget
 
 GPU time in `BattleVillage`, 1920 x 1080, Medium, 95th percentile, on the reference machine (NVIDIA RTX PRO 5000 Blackwell Laptop):
 
 | Pass | Budget | Measured, 120 m |
 | --- | ---: | ---: |
-| Shadows | 2.0 ms | 0.8 to 1.3 ms |
-| Ambient occlusion | 1.0 ms | 0.5 ms |
-| Anti-aliasing | 0.8 ms | spatial: part of the composition, which takes 0.1 to 0.4 ms; temporal: 0.13 ms more |
-| Vegetation | 2.0 ms | 0.4 ms with ground cover |
-| Terrain and water | 1.5 ms | not measured alone |
-| Units and buildings | 2.0 ms | not measured alone |
-| Vegetation, terrain, units and buildings together | 5.5 ms | 2.2 to 2.8 ms |
-| Particles | 1.5 ms | 0.02 ms |
-| Everything together | 11 ms | 2.5 to 3.6 ms |
+| Shadows | 2.0 ms | plants 1.35 ms, ground 0.12 ms, units and buildings 0.12 ms |
+| Ambient occlusion | 1.0 ms | 0.07 ms |
+| Anti-aliasing | 0.8 ms | spatial: part of the composition, which takes 0.5 ms; temporal: 0.13 ms more |
+| Vegetation | 2.0 ms | 0.6 ms with ground cover |
+| Terrain and water | 1.5 ms | 0.8 ms |
+| Units and buildings | 2.0 ms | 0.4 ms |
+| Particles | 1.5 ms | 0.08 ms |
+| Everything together | 11 ms | 4.3 ms |
 
-Shadows, ambient occlusion, vegetation and the total are from 0.1.582, the other rows from 0.1.580. The renderer times the world as one pass, so terrain, units and buildings only have a common value.
+All values come from build 732f2ff5, except for the temporal anti-aliasing from 0.1.582. In `BattleStress`, the town, everything together takes 4.5 ms at 40 m and 3.9 ms at 120 m, and in `BattleOpenField` 3.2 and 4.7 ms.
 
 ## Baseline of 0.1.580
 
