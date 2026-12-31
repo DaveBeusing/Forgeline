@@ -41,6 +41,8 @@ The graphics card gets one word for each item in a group of 64 that has a broken
 
 Remains use models that exist: stumps and dead trees of the forest kit and the burnt car. Kept shadow maps follow falling things twice per second.
 
-![A garden and a wood before and after](evidence/breakable-scenery/before-after.jpg)
+![A garden before and after](evidence/breakable-scenery/before-after.jpg)
+
+![A wood before and after](evidence/breakable-scenery/forest.jpg)
 
 Fallen trunks do not block roads, and wood is no resource.
