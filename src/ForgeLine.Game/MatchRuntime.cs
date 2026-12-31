@@ -613,6 +613,7 @@ public sealed class MatchRuntime : IDisposable
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture
             };
+        var battleTraces = new BattleTraces(combatRuntime, intelligence, terrain, matchConfiguration.Participants.Select(participant => participant.Faction));
         var derivedCover = new DerivedCoverSystem(cover, battlefield, terrain, settlementBuildings, combatRuntime, artilleryWeapons, unitDefinitions) { Scenery = sceneryDamage };
         var garrisons = new GarrisonSystem(battlefield, settlementBuildings, navigation, terrain, combatRuntime);
         var transport = new TroopTransportSystem(navigation, terrain, combatRuntime, unitDefinitions, intelligence);
@@ -817,7 +818,8 @@ public sealed class MatchRuntime : IDisposable
             combatDebugSnapshots,
             new SettlementNavigationCommitSystem(strategicInfrastructure),
             settlementKnowledge,
-            sceneryKnowledge
+            sceneryKnowledge,
+            battleTraces
         ];
 
         systems = runtimeSettings.Composition.ConfigureSystems(systems).ToArray();
@@ -880,6 +882,7 @@ public sealed class MatchRuntime : IDisposable
         services.SettlementKnowledge = settlementKnowledge;
         services.Scenery = sceneryDamage;
         services.SceneryKnowledge = sceneryKnowledge;
+        services.BattleTraces = battleTraces;
         services.Conveyors = conveyors;
         services.CostPolicy = costPolicy;
         services.ConveyorFlow = conveyorFlow;

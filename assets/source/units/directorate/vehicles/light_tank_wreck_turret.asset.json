@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.light_tank.wreck_turret",
+  "type": "mesh",
+  "source": "../sources/wrecks/light_tank_wreck_turret.gltf",
+  "materialReferences": [
+    "material.directorate.unit.light_tank"
+  ]
+}

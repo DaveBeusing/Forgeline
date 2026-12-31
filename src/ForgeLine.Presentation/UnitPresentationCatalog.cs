@@ -91,6 +91,16 @@ public sealed record UnitPresentationDefinition(
 
     public string WreckAssetId { get; } = MeshAssetId + ".wreck";
 
+    /// <summary>
+    /// The looks of a wreck. The first one is a burnt-out shell. Vehicles with a turret also stand with open hatches or lose the
+    /// turret, tracked ones lose a track. build/Author-VehicleWrecks.py builds them from the parts of the intact vehicle.
+    /// </summary>
+    public IReadOnlyList<string> WreckAssetIds => _wrecks ??= !HasArticulatedTurret ? [WreckAssetId] : IsTracked
+        ? [WreckAssetId, MeshAssetId + ".wreck_open", MeshAssetId + ".wreck_turret", MeshAssetId + ".wreck_track"]
+        : [WreckAssetId, MeshAssetId + ".wreck_open", MeshAssetId + ".wreck_turret"];
+
+    private string[]? _wrecks;
+
     public bool HasArticulatedTurret =>
         !string.IsNullOrWhiteSpace(
             TurretMeshAssetId);
@@ -105,6 +115,17 @@ public sealed record UnitPresentationDefinition(
         };
 }
 
+/// <summary>What a wreck goes through after the hit.</summary>
+public enum WreckPhase : byte
+{
+    /// <summary>Stands in flames.</summary>
+    Burning = 0,
+    /// <summary>Black and smoking.</summary>
+    Smouldering = 1,
+    /// <summary>Rusty, without smoke.</summary>
+    Cold = 2
+}
+
 public readonly record struct UnitFeaturePresentationMetadata(
     UnitId Unit,
     UnitPresentationDamageState DamageState,
@@ -114,6 +135,11 @@ public readonly record struct UnitFeaturePresentationMetadata(
 
     /// <summary>In the air right now. A unit that has landed or fallen is not, but one that still falls is.</summary>
     public bool IsAirborne { get; init; }
+
+    public WreckPhase WreckPhase { get; init; }
+
+    /// <summary>A number that chooses one of the looks of a wreck. Zero is the burnt-out shell.</summary>
+    public byte WreckShape { get; init; }
 
     public bool IsSpecified =>
         Unit.IsSpecified;
@@ -192,7 +218,18 @@ public static partial class UnitPresentationCatalog
             Get(feature.Unit).FallbackTint);
 
     public static string ResolveWreckAssetId(in UnitFeaturePresentationMetadata feature) =>
-        Get(feature.Unit).WreckAssetId;
+        Get(feature.Unit).WreckAssetIds is { } looks ? looks[feature.WreckShape % looks.Count] : "";
+
+    /// <summary>The look of a wreck belongs to the unit that was lost, so it is the same in every picture and after loading.</summary>
+    public static byte ShapeOf(in UnitWreckPresentationIdentity wreck)
+    {
+        // Wrecks that belong to a map or a scene keep the shell.
+        if (wreck.DestroyedTick == 0) return 0;
+        uint value = (uint)wreck.SourceEntity.Index * 2_654_435_761u ^ (uint)wreck.DestroyedTick * 2_246_822_519u;
+        value ^= value >> 15;
+        // The shell is the rarest one.
+        return (byte)(value % 10 == 0 ? 0 : 1 + value / 10 % 3 + 3 * (value / 30 % 4));
+    }
 
     public static string? ResolveStateAttachmentAssetId(in UnitFeaturePresentationMetadata feature, UnitAssetLod lod) =>
         lod == UnitAssetLod.Lod2 && !UnitRoles.IsInfantry(feature.Unit)
@@ -224,7 +261,13 @@ public static partial class UnitPresentationCatalog
                     baseTint *
                     new Vector4(0.52f, 0.44f, 0.40f, 1.0f)),
             UnitPresentationDamageState.Wreck =>
-                new Vector4(0.12f, 0.13f, 0.12f, 1.0f),
+                feature.WreckPhase switch
+                {
+                    WreckPhase.Burning => new Vector4(0.12f, 0.115f, 0.11f, 1.0f),
+                    WreckPhase.Smouldering => new Vector4(0.6f, 0.59f, 0.57f, 1.0f),
+                    // Rust and pale ash after the fire.
+                    _ => new Vector4(1.0f, 0.58f, 0.36f, 1.0f)
+                },
             _ =>
                 baseTint
         };

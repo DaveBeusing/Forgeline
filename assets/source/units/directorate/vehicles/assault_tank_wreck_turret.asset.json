@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.assault_tank.wreck_turret",
+  "type": "mesh",
+  "source": "../sources/wrecks/assault_tank_wreck_turret.gltf",
+  "materialReferences": [
+    "material.directorate.unit.assault_tank"
+  ]
+}

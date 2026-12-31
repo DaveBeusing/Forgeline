@@ -107,6 +107,7 @@ public sealed class MatchRuntimeServices
     /// <summary>Where vehicles and explosions have broken plants and small objects.</summary>
     public SceneryDamage Scenery { get; internal set; } = null!;
     public SceneryKnowledge SceneryKnowledge { get; internal set; } = null!;
+    public BattleTraces BattleTraces { get; internal set; } = null!;
 
     public ConveyorSimulationSystem ConveyorFlow { get; internal set; } = null!;
 
