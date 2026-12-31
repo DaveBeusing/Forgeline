@@ -50,6 +50,8 @@ A unit beats another one when it wins at least 55 % of their battles. An empty f
 - **Units that nothing beats at equal cost** need a counter.
 - **Armed units that beat no other armed unit** are too expensive, too weak, or have another job, such as artillery.
 
+The section "Overall" shows the mean share of wins of each unit and who beats it. Units without a weapon do not count as opponents, and neither does a team that can only shoot at aircraft. No unit should win more than 70 %, and every unit should have at least two others that beat it, one of them perhaps only on some kinds of ground.
+
 ## What it does not show
 
 Drones that start from another unit have no price of their own. They fight as part of that unit and get no rows.

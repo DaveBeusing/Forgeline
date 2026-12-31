@@ -36,6 +36,18 @@ public sealed class UnitDuelTests
         Assert.Equal(UnitIds.InfantryFightingVehicle, Assert.Single(table.WithoutCounter).Id);
         Assert.Equal(UnitIds.RifleSquad, Assert.Single(table.WithoutVictory).Id);
         Assert.Contains("beat no other armed unit: Rifle Squad.", table.ToMarkdown(), StringComparison.Ordinal);
+        Assert.Equal((1.0, 0.0), (table.MeanShare(UnitIds.InfantryFightingVehicle), table.MeanShare(UnitIds.RifleSquad)));
+        Assert.Equal(UnitIds.InfantryFightingVehicle, Assert.Single(table.Counters(UnitIds.RifleSquad)).Id);
+        Assert.Contains("| Rifle Squad | 0 % | Infantry Fighting Vehicle |  |", table.ToMarkdown(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SomeoneWhoOnlyShootsAtAircraftDoesNotCountAsAnOpponent()
+    {
+        DuelTable table = UnitDuels.Run(Map, new() { Units = [UnitIds.AirDefenceTeam, UnitIds.ScoutVehicle], Places = [DuelPlace.Open], Distances = [UnitDuels.ShortMeters], Seeds = 1 },
+            TestContext.Current.CancellationToken);
+        Assert.Equal(1, table.WinShare(UnitIds.ScoutVehicle, UnitIds.AirDefenceTeam));
+        Assert.Null(table.MeanShare(UnitIds.ScoutVehicle));
     }
 
     [Fact]
