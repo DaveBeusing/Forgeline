@@ -2107,6 +2107,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     candidate) ||
                 context.Entities.HasComponent<SupplyLoadingOrder>(candidate) ||
                 context.Entities.HasComponent<AssaultSupplyEscort>(candidate) ||
+                IsMakingWay(context, candidate) ||
                 IsProtectingReconScout(context, candidate, scout) ||
                 !TacticalCommandUtilities.TryGetMovementIntent(
                     context,
@@ -2171,6 +2172,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         {
             return;
         }
+
+        ClearEscortAhead(context, controller, owned, scout);
 
         bool reconnaissanceEstablished =
             IsEnemyCommandCoreIdentified(context, controller.Faction, intelligence);
@@ -2239,6 +2242,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     candidate,
                     scout))
             {
+                HoldBesideScout(context, controller, candidate, scout);
                 return;
             }
         }
@@ -2502,6 +2506,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     candidate) ||
                 context.Entities.HasComponent<SupplyLoadingOrder>(candidate) ||
                 context.Entities.HasComponent<AssaultSupplyEscort>(candidate) ||
+                IsMakingWay(context, candidate) ||
                 IsProtectingReconScout(
                     context,
                     candidate,
@@ -2574,7 +2579,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             return;
         }
 
-        const float holdRadiusMeters = 12.0f;
+        float holdRadiusMeters = attackers.Length == 1 ? ScoutSupplyDistance(selectedTruck) : 12.0f;
         const float retargetDistanceMeters = 24.0f;
 
         if (selectedDistanceSquared <=

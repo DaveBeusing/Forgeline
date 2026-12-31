@@ -1,7 +1,9 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Ecs;
+using ForgeLine.Simulation;
 using ForgeLine.World;
 using Xunit;
 
@@ -132,6 +134,37 @@ public sealed class PlaceLayoutTests(ITestOutputHelper output)
         // Trucks that see only a few metres of uneven ground ahead crawl and bring 270 in this time.
         output.WriteLine($"{match.CargoTransport.Metrics.DeliveredQuantity} delivered");
         Assert.True(match.CargoTransport.Metrics.DeliveredQuantity >= 500);
+    }
+
+    [Fact]
+    public void AScoutGetsPastItsSupplyTruckInANarrowStreet()
+    {
+        using MatchRuntime match = Start(100);
+        EntityRegistry entities = match.Simulation.Entities;
+        var player = new PlayerId(1);
+        UnitDefinitionCatalog units = DirectorateContent.CreateUnitCatalog();
+        // Captured from a match: the truck came towards the scout, and both waited there for good.
+        EntityId scout = Place(UnitIds.ScoutVehicle, 1360.8f, 244, 0), truck = Place(UnitIds.SupplyTruck, 1372, 276, MathF.PI);
+        SupplyTruck supply = entities.GetComponent<SupplyTruck>(truck);
+        Assert.True(match.Inventories.Add(supply.InventoryId, ResourceIds.Fuel, supply.FuelTarget).Succeeded);
+        Assert.True(match.Inventories.Add(supply.InventoryId, ResourceIds.Ammunition, supply.AmmunitionTarget).Succeeded);
+        Vector3 goal = s_cologne.Value.Layout.Starts.Single(start => start.Player != player).Position;
+        match.Simulation.SubmitCommand(new AttackMoveCommand(player, [scout], goal, SimulationTick.Zero, FormationTemplate.Column), new(1));
+
+        while (match.Simulation.CurrentTick.Value < 2400 && Position(scout).Z < 340) match.Simulation.RunTicks(20, Token);
+        output.WriteLine($"tick {match.Simulation.CurrentTick.Value}: scout {Position(scout)}, truck {Position(truck)}");
+        Assert.True(Position(scout).Z >= 340);
+
+        Vector3 Position(EntityId unit) => entities.GetComponent<WorldTransform>(unit).Position;
+        EntityId Place(UnitId unit, float x, float z, float heading)
+        {
+            Assert.True(match.Terrain.TrySampleHeight(x, z, out float ground));
+            EntityId vehicle = match.UnitFactory.Create(units[unit], new(x, ground + 1.2f, z), player);
+            WorldTransform transform = entities.GetComponent<WorldTransform>(vehicle);
+            entities.SetComponent(vehicle, new WorldTransform(transform.Position, Quaternion.CreateFromAxisAngle(Vector3.UnitY, heading), transform.Scale));
+            entities.SetComponent(vehicle, GroundMovementState.Stationary(heading));
+            return vehicle;
+        }
     }
 
     private static BattlefieldDefinition Map(PlaceQualification place, BattlefieldResourceDepositDefinition[] deposits) =>
