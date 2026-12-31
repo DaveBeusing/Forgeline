@@ -237,7 +237,7 @@ public sealed class DirectorateVerticalSliceSmokeTests
         // A field unit comes from another unit and from no building.
         UnitDefinition[] built = units.Definitions.Where(static definition =>
             definition.RequiredProductionCapability != UnitProductionCapability.Field).ToArray();
-        Assert.Equal(24, built.Length);
+        Assert.Equal(25, built.Length);
         // The stock of a facility does not hold the price of every unit at once.
         foreach (UnitDefinition[] batch in built.Chunk(8))
         {
@@ -274,7 +274,7 @@ public sealed class DirectorateVerticalSliceSmokeTests
         }
 
         Assert.Equal(
-            22L,
+            23L,
             unitProduction.Metrics.CompletedUnits);
 
         var createdUnits =
