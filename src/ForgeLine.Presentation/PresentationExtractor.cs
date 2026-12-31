@@ -548,7 +548,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     ControllableEntityCategory.Building, false);
 
             // A player can order an attack on the crate of an enemy.
-            if (_extraction is not null && entities.TryGetComponent(entity, out SupplyCrate crate) && crate.Owner != _extraction.Player)
+            bool isCrate = entities.TryGetComponent(entity, out SupplyCrate crate) && _extraction is not null;
+            if (isCrate && crate.Owner != _extraction!.Player)
                 selectable = new(crate.Owner, ControllableEntityCategory.Logistics, false);
 
             WorldFeaturePresentationMetadata worldFeature =
@@ -598,6 +599,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             // Keep simulation transforms and mechanical travel untouched; adjust only the drawn copy.
             var renderTransform = ResourceDepositVisualTransform.Apply(
                 new RenderTransform(transform.Position, transform.Rotation, transform.Scale), worldFeature);
+            if (isCrate) ShowCrate(entity, crate, transform.Position, ref renderTransform, ref worldFeature);
             if (_crossingLayout is not null)
             {
                 // Terrain wear lies under the opaque intact deck; do not project soil through concrete.

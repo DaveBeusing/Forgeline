@@ -101,7 +101,7 @@ public sealed class RadialActionLayoutTests
                 tactical: new([new(1, 1)], 1, 1, 0, 0, 0, false, false, default, default, [], []));
             string[][] menus =
             [
-                [.. Enumerable.Range(0, 26).Select(i => PlayerActionDockHudModel.ResolveItemTitle(PlayerActionPanelMode.Tactical, i, actions))],
+                [.. Enumerable.Range(0, PlayerActionDockInteractionLayout.TacticalItemCount).Select(i => PlayerActionDockHudModel.ResolveItemTitle(PlayerActionPanelMode.Tactical, i, actions))],
                 [.. InitialBuildingDefinitions.CreateCatalog().Definitions.Select(definition => definition.DisplayName)],
                 [.. DirectorateContent.CreateUnitCatalog().Definitions.Select(definition => definition.DisplayName)],
                 [.. DirectorateTechnologyDefinitions.CreateCatalog().Definitions.Select(definition => definition.DisplayName)],

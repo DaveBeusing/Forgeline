@@ -71,10 +71,10 @@ internal static class AirCargoText
     {
         var parts = new List<string>(4);
         if (crate.IsTaken) parts.Add(HudText.Get("ENEMIES TAKE IT"));
-        Add("AMMUNITION", crate.Ammunition);
-        Add("FUEL", crate.Fuel);
-        Add("STEEL", crate.Steel);
-        Add("ELECTRONICS", crate.Electronics);
+        Add("Ammunition", crate.Ammunition);
+        Add("Fuel", crate.Fuel);
+        Add("Steel", crate.Steel);
+        Add("Electronics", crate.Electronics);
         return string.Join(" / ", parts);
 
         void Add(string name, double quantity)
@@ -133,30 +133,53 @@ public sealed partial class PresentationExtractor
             }
 
         if (entities.GetComponentCount<SupplyCrate>() == 0) return;
+        Span<CargoLoad> loads = stackalloc CargoLoad[SupplyCrate.MaximumLoads];
         foreach (EntityId crate in entities.Query<SupplyCrate, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
         {
             if (!IsVisibleToViewer(entities, crate)) continue;
-            InventoryStore stock = _extraction.Scenario.Inventories;
-            InventoryId inventory = entities.GetComponent<SupplyCrate>(crate).InventoryId;
-            if (!stock.Contains(inventory)) continue;
-            Vector3 middle = entities.GetComponent<WorldTransform>(crate).Position - Vector3.UnitY * SupplyCrate.HalfExtents.Y;
-            int shown = 0;
+            Vector3 middle = entities.GetComponent<WorldTransform>(crate).Position;
             // The crate itself is the first piece. Every further load lies next to it.
-            Pile(CargoLoad.Ammunition, stock.GetQuantity(inventory, ResourceIds.Ammunition));
-            Pile(CargoLoad.Fuel, stock.GetQuantity(inventory, ResourceIds.Fuel));
-            Pile(CargoLoad.Replacements, stock.GetQuantity(inventory, ResourceIds.Electronics) / .35);
-            Pile(CargoLoad.Materials, stock.GetQuantity(inventory, ResourceIds.Steel) - stock.GetQuantity(inventory, ResourceIds.Electronics) * .65 / .35);
-
-            void Pile(CargoLoad load, double quantity)
+            for (int piece = LoadsOf(entities.GetComponent<SupplyCrate>(crate), loads) - 1; piece > 0; piece--)
             {
-                for (; quantity > .5 && shown < SupplyCrate.MaximumLoads; quantity -= AirSupplyRules.LoadQuantity)
-                {
-                    Vector3 offset = shown == 0 ? default : new Vector3(MathF.Sin(shown * 2.1f), 0, MathF.Cos(shown * 2.1f)) * 2.7f, place = middle + offset;
-                    if (_extraction!.Scenario.Terrain.TrySampleHeight(place.X, place.Z, out float ground)) place.Y = ground;
-                    Show(crate, shown++, load, place + Vector3.UnitY * Goods[(int)load].Size.Y * .5f, Quaternion.CreateFromAxisAngle(Vector3.UnitY, crate.Index * .7f + shown));
-                }
+                RenderTransform place = PieceOf(crate, middle, piece, loads[piece]);
+                Show(crate, piece, loads[piece], place.Position, place.Rotation);
             }
         }
+    }
+
+    /// <summary>What lies there, one piece for every load that has begun.</summary>
+    private int LoadsOf(in SupplyCrate crate, Span<CargoLoad> loads)
+    {
+        InventoryStore stock = _extraction!.Scenario.Inventories;
+        if (!stock.Contains(crate.InventoryId)) return 0;
+        double equipment = stock.GetQuantity(crate.InventoryId, ResourceIds.Electronics) / AirSupplyRules.ContentsOf(CargoLoad.Replacements)[1].Share;
+        int count = 0;
+        Pile(loads, CargoLoad.Ammunition, stock.GetQuantity(crate.InventoryId, ResourceIds.Ammunition));
+        Pile(loads, CargoLoad.Fuel, stock.GetQuantity(crate.InventoryId, ResourceIds.Fuel));
+        Pile(loads, CargoLoad.Replacements, equipment);
+        Pile(loads, CargoLoad.Materials, stock.GetQuantity(crate.InventoryId, ResourceIds.Steel) - equipment * AirSupplyRules.ContentsOf(CargoLoad.Replacements)[0].Share);
+        return count;
+
+        void Pile(Span<CargoLoad> into, CargoLoad load, double quantity)
+        {
+            for (; quantity > .5 && count < into.Length; quantity -= AirSupplyRules.LoadQuantity) into[count++] = load;
+        }
+    }
+
+    private RenderTransform PieceOf(EntityId crate, Vector3 middle, int piece, CargoLoad load)
+    {
+        Vector3 place = middle + (piece == 0 ? default : new Vector3(MathF.Sin(piece * 2.1f), 0, MathF.Cos(piece * 2.1f)) * 2.7f), size = Goods[(int)load].Size;
+        place.Y = _extraction!.Scenario.Terrain.TrySampleHeight(place.X, place.Z, out float ground) ? ground : middle.Y - SupplyCrate.HalfExtents.Y;
+        return new(place + Vector3.UnitY * size.Y * .5f, Quaternion.CreateFromAxisAngle(Vector3.UnitY, crate.Index * .7f + piece), size);
+    }
+
+    /// <summary>The first piece of a crate, which the player can point at.</summary>
+    private void ShowCrate(EntityId entity, in SupplyCrate crate, Vector3 position, ref RenderTransform transform, ref WorldFeaturePresentationMetadata feature)
+    {
+        Span<CargoLoad> loads = stackalloc CargoLoad[SupplyCrate.MaximumLoads];
+        CargoLoad first = LoadsOf(crate, loads) > 0 ? loads[0] : CargoLoad.Ammunition;
+        transform = PieceOf(entity, position, 0, first);
+        feature = new(Goods[(int)first].Visual, WorldPresentationKind.Prop, default, false);
     }
 
     private void Show(EntityId owner, int piece, CargoLoad load, Vector3 position, Quaternion rotation)

@@ -1796,7 +1796,7 @@
   <data name="Ring.Flak Tank" xml:space="preserve"><value>Flak­panzer</value></data>
   <data name="Ring.Recon Drone" xml:space="preserve"><value>Späh­drohne</value></data>
   <data name="Ring.Attack Drone" xml:space="preserve"><value>Angriffs­drohne</value></data>
-  <data name="Ring.Transport Helicopter" xml:space="preserve"><value>Transport­hubschrauber</value></data>
+  <data name="Ring.Transport Helicopter" xml:space="preserve"><value>Transport­heli</value></data>
   <data name="Ring.Jamming Vehicle" xml:space="preserve"><value>Stör­fahrzeug</value></data>
   <data name="Ring.Troop Truck" xml:space="preserve"><value>Truppen­laster</value></data>
   <data name="Ring.Unmanned Systems" xml:space="preserve"><value>Drohnen, Störer</value></data>
@@ -2310,4 +2310,37 @@
   <data name="Menu.DISPLAY RESTORED" xml:space="preserve"><value>ANZEIGE ZURÜCKGESETZT</value></data>
   <data name="Menu.COULD NOT APPLY SETTINGS" xml:space="preserve"><value>DIE EINSTELLUNGEN LIESSEN SICH NICHT ÜBERNEHMEN</value></data>
   <data name="Menu.SAVE FAILED - PAUSE TIMEOUT" xml:space="preserve"><value>SPEICHERN FEHLGESCHLAGEN - DIE PARTIE HIELT NICHT RECHTZEITIG AN</value></data>
+  <data name="DELIVER AMMUNITION" xml:space="preserve"><value>Munition dorthin bringen</value></data>
+  <data name="Ring.DELIVER AMMUNITION" xml:space="preserve"><value>Munition bringen</value></data>
+  <data name="DELIVER FUEL" xml:space="preserve"><value>Treibstoff dorthin bringen</value></data>
+  <data name="Ring.DELIVER FUEL" xml:space="preserve"><value>Treib­stoff bringen</value></data>
+  <data name="DELIVER REPLACEMENTS" xml:space="preserve"><value>Ersatz für Verluste dorthin bringen</value></data>
+  <data name="Ring.DELIVER REPLACEMENTS" xml:space="preserve"><value>Ersatz bringen</value></data>
+  <data name="DELIVER STEEL" xml:space="preserve"><value>Stahl für Bauten dorthin bringen</value></data>
+  <data name="Ring.DELIVER STEEL" xml:space="preserve"><value>Stahl bringen</value></data>
+  <data name="FLY ONCE" xml:space="preserve"><value>Nur einmal liefern</value></data>
+  <data name="Ring.FLY ONCE" xml:space="preserve"><value>Einmal liefern</value></data>
+  <data name="KEEP FLYING" xml:space="preserve"><value>Immer wieder liefern</value></data>
+  <data name="Ring.KEEP FLYING" xml:space="preserve"><value>Weiter liefern</value></data>
+  <data name="LOAD FIRST" xml:space="preserve"><value>Vor den anderen laden</value></data>
+  <data name="Ring.LOAD FIRST" xml:space="preserve"><value>Zuerst laden</value></data>
+  <data name="LOAD AFTER OTHERS" xml:space="preserve"><value>Nach den anderen laden</value></data>
+  <data name="Ring.LOAD AFTER OTHERS" xml:space="preserve"><value>Später laden</value></data>
+  <data name="STOCKS KEEP NOTHING" xml:space="preserve"><value>Lager dürfen leer werden</value></data>
+  <data name="Ring.STOCKS KEEP NOTHING" xml:space="preserve"><value>Rest im Lager 0</value></data>
+  <data name="STOCKS KEEP 100" xml:space="preserve"><value>Lager behalten 100</value></data>
+  <data name="Ring.STOCKS KEEP 100" xml:space="preserve"><value>Rest im Lager 100</value></data>
+  <data name="STOCKS KEEP 200" xml:space="preserve"><value>Lager behalten 200</value></data>
+  <data name="Ring.STOCKS KEEP 200" xml:space="preserve"><value>Rest im Lager 200</value></data>
+  <data name="STOCKS KEEP 400" xml:space="preserve"><value>Lager behalten 400</value></data>
+  <data name="Ring.STOCKS KEEP 400" xml:space="preserve"><value>Rest im Lager 400</value></data>
+  <data name="FETCHES A LOAD" xml:space="preserve"><value>holt eine Last</value></data>
+  <data name="HOOKS UP THE LOAD" xml:space="preserve"><value>hängt die Last an</value></data>
+  <data name="SETS DOWN THE LOAD" xml:space="preserve"><value>setzt die Last ab</value></data>
+  <data name="NOTHING IN STOCK" xml:space="preserve"><value>kein Vorrat im Lager</value></data>
+  <data name="ROUTE ENDED BY AIR DEFENCE" xml:space="preserve"><value>Flugabwehr am Weg, Lieferung beendet</value></data>
+  <data name="ROUTE WAITS FOR STOCK" xml:space="preserve"><value>wartet auf Vorrat im Lager</value></data>
+  <data name="ROUTE WAITS UNTIL THE PLACE IS SAFE" xml:space="preserve"><value>wartet, bis der Platz sicher ist</value></data>
+  <data name="SQUADS INSIDE" xml:space="preserve"><value>Trupps sitzen im Hubschrauber</value></data>
+  <data name="ENEMIES TAKE IT" xml:space="preserve"><value>Gegner nehmen die Kiste</value></data>
 </root>

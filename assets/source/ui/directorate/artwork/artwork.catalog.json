@@ -35778,6 +35778,12 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "TacticalTargetingMode",
+      "member": "Deliver",
+      "role": "command.supply",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "GameplayAction",
       "member": "Drone",
       "role": "unit_role.drone",
@@ -35833,6 +35839,12 @@
       "domain": "PlayerActionRequestKind",
       "member": "SetLiftRisk",
       "role": "command.hold",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SetAirCargo",
+      "role": "command.supply",
       "availability": "runtime_required"
     },
     {

@@ -157,7 +157,7 @@ public sealed class AirLiftViewTests
         }
     }
 
-    private sealed class Scene : IDisposable
+    internal sealed class Scene : IDisposable
     {
         private readonly PresentationSnapshotBuffer _buffer;
         private readonly PlayerCommandGateway _gateway;
