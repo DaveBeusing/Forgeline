@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Numerics;
 using ForgeLine.Assets;
+using ForgeLine.Game;
 using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
@@ -17,7 +18,7 @@ public sealed partial class SimpleInstanceRenderer
     private readonly ConcurrentDictionary<(AssetId, float), Matrix4x4> _decorationNormalizations = [];
     internal void ResetDecorationBindings() { _decorationMeshes.Clear(); _forestMeshes.Clear(); _decorationNormalizations.Clear(); _worldLods.Clear(); InvalidateSelection(); }
     // The source palette remains fixed; derived visual states have a separately counted, explicit binding allowance.
-    private static int MaximumDecorationLooks => ChunkDecorationSnapshot.MaximumAssets + SettlementBuildingDamageCatalog.DerivedAssetCount;
+    private static int MaximumDecorationLooks => ChunkDecorationSnapshot.MaximumAssets + SettlementBuildingDamageCatalog.DerivedAssetCount + GroundMark.LitterVariants;
     private Func<SimpleInstanceRenderer>? _decorationFactory;
     internal SimpleInstanceRenderer CreateDecorationCompanion() => _decorationFactory!();
     private ChunkDecorationRenderer? _decorations;

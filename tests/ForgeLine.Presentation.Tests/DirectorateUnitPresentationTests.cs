@@ -45,6 +45,32 @@ public sealed class DirectorateUnitPresentationTests
     }
 
     [Fact]
+    public void AWreckBurnsSmouldersAndRustsAndKeepsItsLook()
+    {
+        Assert.Equal([WreckPhase.Burning, WreckPhase.Burning, WreckPhase.Smouldering, WreckPhase.Smouldering, WreckPhase.Cold, WreckPhase.Cold],
+            new ulong[] { 0, 599, 600, 2_999, 3_000, 100_000 }.Select(PresentationExtractor.PhaseOf));
+        var wreck = new UnitFeaturePresentationMetadata(UnitIds.MainBattleTank, UnitPresentationDamageState.Wreck);
+        float[] light = [.. Enum.GetValues<WreckPhase>().Select(phase => UnitPresentationCatalog.ApplyDamageTint(wreck with { WreckPhase = phase }, Vector4.One).X)];
+        Assert.True(light[0] * 1.5f < light[1] && light[1] * 1.5f < light[2]);
+
+        var shapes = new Dictionary<string, int>();
+        for (uint i = 1; i <= 1_000; i++)
+        {
+            var lost = new UnitWreckPresentationIdentity(UnitIds.MainBattleTank, new(1)) { SourceEntity = new(i, 1), DestroyedTick = i * 37 };
+            Assert.Equal(UnitPresentationCatalog.ShapeOf(lost), UnitPresentationCatalog.ShapeOf(lost));
+            string asset = UnitPresentationCatalog.ResolveWreckAssetId(wreck with { WreckShape = UnitPresentationCatalog.ShapeOf(lost) });
+            shapes[asset] = shapes.GetValueOrDefault(asset) + 1;
+        }
+        Assert.Equal(["unit.directorate.main_battle_tank.wreck", "unit.directorate.main_battle_tank.wreck_open",
+            "unit.directorate.main_battle_tank.wreck_track", "unit.directorate.main_battle_tank.wreck_turret"], shapes.Keys.Order(StringComparer.Ordinal));
+        Assert.All(shapes.Values, static count => Assert.InRange(count, 60, 450));
+        // Wrecks of a map have no moment of their loss and keep the shell. A truck has no turret to lose.
+        Assert.Equal(0, UnitPresentationCatalog.ShapeOf(new(UnitIds.MainBattleTank, new(1))));
+        Assert.Single(UnitPresentationCatalog.Get(UnitIds.CargoTruck).WreckAssetIds);
+        Assert.Equal(3, UnitPresentationCatalog.Get(UnitIds.PatrolVehicle).WreckAssetIds.Count);
+    }
+
+    [Fact]
     public void CatalogBindsStableAssetsLodsCollisionAndStrategicSymbols()
     {
         UnitId[] units =

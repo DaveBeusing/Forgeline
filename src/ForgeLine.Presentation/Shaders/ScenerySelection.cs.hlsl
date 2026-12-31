@@ -17,6 +17,7 @@ ByteAddressBuffer Looks : register(t2);
 ByteAddressBuffer Clusters : register(t3);
 ByteAddressBuffer Removed : register(t4);
 ByteAddressBuffer BuildingStages : register(t5);
+ByteAddressBuffer Rests : register(t6);
 RWByteAddressBuffer Choices : register(u0);
 RWByteAddressBuffer Totals : register(u1);
 #elif STEP == BUDGET
@@ -26,6 +27,7 @@ ByteAddressBuffer Items : register(t1);
 ByteAddressBuffer Looks : register(t2);
 ByteAddressBuffer Totals : register(t3);
 ByteAddressBuffer BuildingStages : register(t4);
+ByteAddressBuffer Rests : register(t5);
 RWByteAddressBuffer Choices : register(u0);
 RWByteAddressBuffer Counts : register(u1);
 #elif STEP == ARGUMENTS
@@ -38,6 +40,7 @@ ByteAddressBuffer Items : register(t1);
 ByteAddressBuffer Looks : register(t2);
 ByteAddressBuffer Choices : register(t3);
 ByteAddressBuffer BuildingStages : register(t4);
+ByteAddressBuffer Rests : register(t5);
 RWByteAddressBuffer Counts : register(u0);
 RWByteAddressBuffer Rows : register(u1);
 RWByteAddressBuffer MotionRows : register(u2);
@@ -58,14 +61,26 @@ uint FrameWord(uint index) { return Frame.Load(index * 4); }
 float FrameValue(uint index) { return asfloat(Frame.Load(index * 4)); }
 
 #if STEP == CHOOSE || STEP == COUNT || STEP == WRITE
+// What a vehicle or a shell has done to an item, see SceneryRest.
+static const uint Fallen = 1, Flattened = 2, Stump = 4, Trunk = 5;
+uint RestOf(uint number)
+{
+    uint first = Rests.Load((number >> 6) * 4);
+    return first == 0 ? 0 : Rests.Load((first + (number & 63)) * 4);
+}
+
 // All passes resolve the same copied state before choosing/counting/writing main, shadow and motion rows.
-uint BuildingLook(uint number, uint encodedLook)
+uint LookNow(uint number, uint encodedLook)
 {
     if (encodedLook == 0) return 0;
     uint packed = Items.Load(number * ItemBytes + 20);
     // Only mapped plan buildings repurpose their unused thinning rank. Arbitrary authored scatter keeps its original rank.
-    if ((packed >> 24 & 4) == 0) return encodedLook;
     uint first = Looks.Load((encodedLook - 1) * LookBytes + 28) >> 16;
+    if ((packed >> 24 & 4) == 0)
+    {
+        uint fate = first == 0 ? 0 : RestOf(number) & 7;
+        return fate < Stump ? encodedLook : fate == Trunk ? first + 1 : first;
+    }
     uint objectIndex = (packed & 65535) - 1;
     uint stage = BuildingStages.Load((objectIndex >> 4) * 4) >> ((objectIndex & 15) * 2) & 3;
     return first != 0 && stage != 0 ? first + stage - 1 : encodedLook;
@@ -82,7 +97,7 @@ struct Item
     float3 Position;
     float2 Turn;
     float Size, Rank, Tint;
-    uint Look, Marks;
+    uint Look, Marks, Rest;
 };
 
 Item ReadItem(uint number)
@@ -92,8 +107,9 @@ Item ReadItem(uint number)
     Item result;
     result.Position = asfloat(a.xyz);
     result.Turn = float2(int2(a.w << 16, a.w) >> 16) / 32767;
-    result.Size = (b.x & 0xFFFF) / 1000.0; result.Look = BuildingLook(number, b.x >> 16);
+    result.Size = (b.x & 0xFFFF) / 1000.0; result.Look = LookNow(number, b.x >> 16);
     result.Rank = (b.y & 0xFFFF) / 65536.0; result.Tint = (b.y >> 16 & 0xFF) / 255.0; result.Marks = b.y >> 24;
+    result.Rest = RestOf(number);
     return result;
 }
 
@@ -103,6 +119,15 @@ struct Shape
     float Radius, Sway, Pivot;
     uint Traits, Deepest, ShadowLevel;
 };
+
+// The way to which an item has fallen, for the angle of this picture or of the one before.
+float2 TowardOf(Item item)
+{
+    float2 toward;
+    sincos((item.Rest >> 3 & 15) * (6.28318531 / 16), toward.y, toward.x);
+    return toward;
+}
+float TiltOf(Item item, bool earlier) { return (item.Rest >> (earlier ? 19 : 7) & 4095) * (2.1 / 4095); }
 
 Shape ReadShape(uint look)
 {
@@ -233,6 +258,15 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
     float3 size = shape.Size * item.Size * scale;
     float side = length(size.xz) * .5, sweep = shape.Sway > 0 ? length(size) * .025 : 0;
     float3 center = item.Position + float3(0, size.y * (.5 - shape.Pivot), 0), halfSize = float3(side, size.y * .5, side) + sweep;
+    if (item.Rest != 0)
+    {
+        // Encloses the item at every angle of its fall.
+        shape.Sway = 0;
+        float tilt = TiltOf(item, false);
+        float2 toward = TowardOf(item) * sin(tilt);
+        center = item.Position + float3(toward.x, cos(tilt), toward.y) * (size.y * (.5 - shape.Pivot));
+        if (tilt > 0) halfSize = side + size.y * .5;
+    }
     bool casts = shape.Size.y * item.Size >= FrameValue(24);
     uint shown = 0;
     for (view = 0; view < RealViews; view++)
@@ -248,7 +282,7 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
         Totals.InterlockedAdd(0, fades ? 2 : 1, ignored);
         Totals.InterlockedAdd(VisibleTotal, 1, ignored);
         Totals.InterlockedAdd(LevelTotals + level * 4, 1, ignored);
-        if (shape.Sway > 0 && pixels > 18 && FrameWord(20) != 0 && !(shape.Traits & CardsAtTheEnd && level == 3))
+        if (FrameWord(20) != 0 && ((shape.Sway > 0 && pixels > 18 && !(shape.Traits & CardsAtTheEnd && level == 3)) || (item.Rest >> 7 & 4095) != item.Rest >> 19))
         {
             Totals.InterlockedAdd(MovingTotal, 1, ignored);
             if (FrameWord(21) != 0) choice |= 1u << MotionList;
@@ -305,7 +339,7 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
     if (choice != before) Choices.Store(id.x * 4, choice);
     if (choice == 0) return;
 
-    uint look = BuildingLook(id.x, Items.Load(id.x * ItemBytes + 16) >> 16) - 1, level = choice >> LevelShift & 3, groups = FrameWord(1), ignored;
+    uint look = LookNow(id.x, Items.Load(id.x * ItemBytes + 16) >> 16) - 1, level = choice >> LevelShift & 3, groups = FrameWord(1), ignored;
     uint near = GroupOf(look, level), shaded = GroupOf(look, max(level, Looks.Load(look * LookBytes + 52)));
     for (uint list = 0; list < Lists; list++)
     {
@@ -362,7 +396,7 @@ float CropHeight(float distance)
     return .2 + .8 * t * t * (3 - 2 * t);
 }
 
-Placement PlaceItem(Item item, Shape shape, float scale, float height, float2 wind)
+Placement PlaceItem(Item item, Shape shape, float scale, float height, float2 wind, bool earlier)
 {
     float3 size = shape.Size * item.Size;
     Placement whole;
@@ -370,12 +404,30 @@ Placement PlaceItem(Item item, Shape shape, float scale, float height, float2 wi
     whole.Y = float3(0, size.y, 0);
     whole.Z = size.z * float3(item.Turn.y, 0, item.Turn.x);
     whole.Origin = item.Position;
-    if (shape.Sway > 0 && FrameWord(20) != 0)
+    if (shape.Sway > 0 && FrameWord(20) != 0 && item.Rest == 0)
     {
         float phase = GustPhase(item.Position);
         whole = Sway(whole, float3(shape.Sway * cos(phase), shape.Sway * sin(phase), shape.Radius * item.Size), wind);
     }
+    if ((item.Rest & 7) == Flattened) height = .3;
     whole.X *= scale; whole.Y *= scale * height; whole.Z *= scale;
+    float tilt = TiltOf(item, earlier);
+    if (tilt > 0)
+    {
+        // Turns the upright direction to the side to which the item falls.
+        float2 toward = TowardOf(item);
+        float s, c;
+        sincos(tilt, s, c);
+        Placement turn;
+        turn.X = float3(1 + (c - 1) * toward.x * toward.x, -s * toward.x, (c - 1) * toward.x * toward.y);
+        turn.Y = float3(s * toward.x, c, s * toward.y);
+        turn.Z = float3((c - 1) * toward.x * toward.y, -s * toward.y, 1 + (c - 1) * toward.y * toward.y);
+        turn.Origin = 0;
+        float3 origin = whole.Origin;
+        whole.Origin = 0;
+        whole = Combine(whole, turn);
+        whole.Origin = origin;
+    }
     return whole;
 }
 
@@ -421,8 +473,8 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
     float height = shape.Traits & Crop ? CropHeight(distance(item.Position, asfloat(Frame.Load3(64)))) : 1;
     uint level = LevelOf(shape, item, pixels, next);
     float stays = choice & FadeBit ? 1 - next : 1, opacity = choice & FadeBit ? 2 + stays : 1;
-    Placement whole = PlaceItem(item, shape, scale, height, asfloat(Frame.Load2(48))), before = whole;
-    if (choice >> MotionList & 1) before = PlaceItem(item, shape, scale, height, asfloat(Frame.Load2(56)));
+    Placement whole = PlaceItem(item, shape, scale, height, asfloat(Frame.Load2(48)), false), before = whole;
+    if (choice >> MotionList & 1) before = PlaceItem(item, shape, scale, height, asfloat(Frame.Load2(56)), true);
     float3 color = shape.Color * item.Tint;
     for (uint list = 0; list < Lists; list++)
     {

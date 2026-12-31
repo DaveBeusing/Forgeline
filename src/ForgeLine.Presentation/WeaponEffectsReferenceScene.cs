@@ -60,7 +60,7 @@ internal static class WeaponEffectsReferenceScene
         var snapshot = new PresentationSnapshot(source.Tick, source.TickDuration, source.SimulationEntityCount, instances.ToArray(),
             source.Intelligence, source.SessionId, source.PlayerExperience, playerActions: source.PlayerActions,
             vfxMetrics: source.VfxMetrics, strategicOverlay: source.StrategicOverlay)
-        { ChunkDecorations = source.ChunkDecorations, SettlementDamage = source.SettlementDamage,
+        { ChunkDecorations = source.ChunkDecorations, SettlementDamage = source.SettlementDamage, SceneryBreaks = source.SceneryBreaks,
             DecalMetrics = source.DecalMetrics, GroundMarks = source.GroundMarks };
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         { Version, BaseScene = original.Fingerprint, Effects = instances.Where(x => x.Entity.Index >= 0xE547_0000).ToArray() },
