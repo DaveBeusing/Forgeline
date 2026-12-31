@@ -31,6 +31,7 @@ Rules ask for a role and never for a fixed ID. A new unit takes part in every ru
 | Field Medic | Infantry, medic | Follows and treats squads |
 | Recon Team | Infantry, scout | Counts for the first reconnaissance |
 | Marksman Team | Infantry | None. What it prefers to shoot at belongs to its weapon |
+| Air-Defence Team | Infantry, seeking missiles | None. How its missiles lock on and turn belongs to its weapon (`WeaponDefinition.Seeker`) |
 | Assault Squad | Infantry, line infantry | Holds ground, enters buildings and builds like riflemen |
 | Recon Drone | Drone, scout | A recon team starts it. It does not count as a combat unit |
 | Drone Team | Infantry, support weapon | Its crew stays at one weapon |

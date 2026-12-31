@@ -162,7 +162,7 @@ def equipment(family, state, material):
             place(shapes.missile_launcher(detail), -.05, -1.0, 1.3, .07)
             for x, z, yaw in ((.55, -.85, .5), (.70, -.72, .9)): place(shapes.missile_tube(detail, shapes.PELVIS), x, z, yaw, .07)
         elif family == 'air_defence_team':
-            place(shapes.seeker_launcher(detail), -.05, -1.0, 1.3, .06)
+            place(shapes.seeker_launcher(detail), -.05, -1.0, 1.3, .12, shapes.turn((0, 0, 1), -.5))
             for x, z, yaw in ((.55, -.85, .5), (.70, -.72, .9)): place(shapes.seeker_tube(detail, shapes.PELVIS), x, z, yaw, .055)
         elif family == 'mortar_team':
             place(shapes.fallen_mortar(detail), -.05, -1.0, 1.3)

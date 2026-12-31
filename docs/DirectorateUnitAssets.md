@@ -40,6 +40,7 @@ Simulation remains authoritative for movement, combat, health, supply, ownership
 | Field Medic | `unit.directorate.field_medic` | one soldier with a tall pack, a case in the hand and pale crosses, and a wounded soldier whom only the game shows |
 | Recon Team | `unit.directorate.recon_team` | two soldiers with soft wide hats: an observer with a ragged cape and a telescope on the carbine, a signaller with a radio and a long antenna |
 | Marksman Team | `unit.directorate.marksman_team` | two soldiers: a marksman with a ragged hood and cape and a very long rifle, a spotter with a telescope on folded legs across the back |
+| Air-Defence Team | `unit.directorate.air_defence_team` | two soldiers: one points a long thin tube with a flat aerial at the sky, the other carries three more across the back |
 | Assault Squad | `unit.directorate.assault_squad` | four soldiers with visors, thick plates and submachine guns; two carry a charge on a pole that stands out above the helmet |
 | Drone Team | `unit.directorate.drone_team` | three soldiers: a pilot with a screen before the eyes, controls at the chest and a square antenna, two carriers with two drones each on the back |
 | Scout Vehicle | `unit.directorate.scout_vehicle` | light 6×6-style reconnaissance silhouette with dominant sensor mast |
@@ -131,6 +132,7 @@ The LOD0 assets expose the anchors currently required by gameplay or near-term V
 | Field Medic | `weapon_muzzle`, at the case |
 | Recon Team | `weapon_muzzle` |
 | Marksman Team | `weapon_muzzle` |
+| Air-Defence Team | `weapon_muzzle`, at the end of the tube |
 | Assault Squad | `weapon_muzzle` |
 | Drone Team | `weapon_muzzle` |
 | Scout Vehicle | `weapon_muzzle`, `sensor_origin` |
