@@ -63,11 +63,9 @@ public sealed class PlaceMatchTests(ITestOutputHelper output)
         runtime.Simulation.RunTicks(3, Token);
         EntityId section = runtime.BattlefieldRuntime.CrossingEntities[Target(s_match.Value.Battlefield).Key];
         LogisticsEdgeId edge = entities.GetComponent<StrategicInfrastructure>(section).LogisticsEdge;
-        var guns = new List<EntityId>();
-        foreach (EntityId entity in entities.Query<UnitIdentity>())
-            if (entities.GetComponent<UnitIdentity>(entity).UnitId == UnitIds.MobileArtillery) guns.Add(entity);
-        Assert.Equal(Guns, guns.Count);
-        PlayerTacticalActionCommand fire = PlayerTacticalActionCommand.FireMissionCoordinate(new(1), [.. guns], entities.GetComponent<WorldTransform>(section).Position, 12, runtime.Simulation.CurrentTick,
+        EntityId[] guns = [.. AllGuns(runtime)];
+        Assert.Equal(Guns, guns.Length);
+        PlayerTacticalActionCommand fire = PlayerTacticalActionCommand.FireMissionCoordinate(new(1), guns, entities.GetComponent<WorldTransform>(section).Position, 12, runtime.Simulation.CurrentTick,
             runtime.Intelligence, runtime.Services.Weapons, runtime.Services.ArtilleryWeapons);
         runtime.Simulation.SubmitCommand(fire, runtime.Simulation.CurrentTick.Next());
         LogisticsEdge closed;
@@ -140,6 +138,94 @@ public sealed class PlaceMatchTests(ITestOutputHelper output)
         Assert.True(Distance(from) > 60);
 
         float Distance(Vector3 place) => Vector3.Distance(entities.GetComponent<WorldTransform>(truck).Position with { Y = 0 }, place with { Y = 0 });
+    }
+
+    [Fact]
+    public void AFallenBlockIsTheSameAsWithoutTheIndex()
+    {
+        const float radius = 70;
+        MatchComposition city = Compose(true);
+        using MatchRuntime runtime = Start(5, city, PlaceBuildings.NavigationCellMeters);
+        SettlementBuildingState houses = runtime.Services.SettlementBuildings;
+        runtime.Simulation.RunTicks(2, Token);
+        int untouched = SaveBytes();
+        Vector3 middle = houses.Buildings.MinBy(static house => Vector3.Distance(house.Bounds.Center with { Y = 0 }, new(2000, 0, 2600)))!.Bounds.Center;
+
+        int[] expected = [.. houses.Buildings.Where(house => Vector3.Distance(Vector3.Clamp(middle, house.Bounds.Minimum, house.Bounds.Maximum) with { Y = 0 }, middle with { Y = 0 }) < radius)
+            .Select(static house => house.ObjectIndex)];
+        Assert.True(expected.Length > 10);
+        Assert.Equal(expected.Length, houses.ApplyBlast(middle, radius, 1_000_000, 1));
+        Assert.Equal(expected, houses.CaptureChanges().Select(static change => change.ObjectIndex));
+        runtime.Simulation.RunTicks(2, Token);
+        output.WriteLine($"{expected.Length} fallen houses, a save grows from {untouched} to {SaveBytes()} bytes");
+        Assert.InRange(SaveBytes() - untouched, 1, 100_000);
+
+        // Every place and every line gives the answer that a look at all boxes gives.
+        NavigationGrid grid = runtime.Services.Navigation.World.Grid;
+        AxisAlignedBounds[] rubble = [.. houses.Buildings.Where(house => houses.GetCondition(house.ObjectIndex).Stage == SettlementBuildingStage.Rubble).Select(static house => house.Bounds)];
+        var random = new Random(3);
+        int open = 0, slow = 0;
+        for (int i = 0; i < 400; i++)
+        {
+            Vector3 from = Near(), to = Near();
+            float clearance = grid.Settings.StaticObstacleClearanceMeters;
+            bool free = !houses.StaticNavigationObstacles.Any(wall => Crosses(from, to, wall, clearance));
+            Assert.Equal(free, grid.IsOpenLine(from, to));
+            float speed = rubble.Any(area => from.X >= area.Minimum.X && from.X <= area.Maximum.X && from.Z >= area.Minimum.Z && from.Z <= area.Maximum.Z) ? .7f : 1;
+            Assert.Equal(speed, houses.MaximumSpeedScale(from, NavigationMovementClass.Tracked));
+            if (free) open++;
+            if (speed < 1) slow++;
+        }
+        Assert.InRange(open, 20, 380);
+        Assert.InRange(slow, 20, 380);
+
+        int SaveBytes() => MatchPersistenceSerializer.SerializeSave(MatchPersistenceService.CaptureSave(runtime)).Length;
+        static bool Crosses(Vector3 from, Vector3 to, in AxisAlignedBounds wall, float clearance)
+        {
+            Vector2 start = new(from.X, from.Z), way = new Vector2(to.X, to.Z) - start, room = new(clearance);
+            Vector2 one = (new Vector2(wall.Minimum.X, wall.Minimum.Z) - room - start) / way, two = (new Vector2(wall.Maximum.X, wall.Maximum.Z) + room - start) / way;
+            Vector2 near = Vector2.Min(one, two), far = Vector2.Max(one, two);
+            return MathF.Max(0, MathF.Max(near.X, near.Y)) < MathF.Min(1, MathF.Min(far.X, far.Y));
+        }
+
+        Vector3 Near() => middle + new Vector3(random.NextSingle() - .5f, 0, random.NextSingle() - .5f) * 2 * radius;
+    }
+
+    [Fact]
+    public void ShelledHousesOfTheCityAreTheSameInASaveAndAReplay()
+    {
+        MatchComposition city = Compose(true);
+        using MatchRuntime runtime = Start(9, city, PlaceBuildings.NavigationCellMeters);
+        runtime.Simulation.RunTicks(3, Token);
+        SettlementBuildingState houses = runtime.Services.SettlementBuildings;
+        Vector3 bridge = Target(city.Battlefield).Position;
+        Vector3 place = houses.Buildings.MinBy(house => Vector3.Distance(house.Bounds.Center, bridge + new Vector3(-60, 0, 0)))!.Bounds.Center;
+        Assert.True(runtime.Terrain.TrySampleHeight(place.X, place.Z, out place.Y));
+        PlayerTacticalActionCommand fire = PlayerTacticalActionCommand.FireMissionCoordinate(new(1), [.. AllGuns(runtime)], place, 12, runtime.Simulation.CurrentTick,
+            runtime.Intelligence, runtime.Services.Weapons, runtime.Services.ArtilleryWeapons);
+        runtime.Simulation.SubmitCommand(fire, runtime.Simulation.CurrentTick.Next());
+        while (runtime.Simulation.CurrentTick.Value < 1200 && houses.CaptureChanges().All(static change => change.Health > 0)) runtime.Simulation.RunTicks(20, Token);
+        Assert.Equal(PlayerTacticalActionFailureReason.None, fire.FailureReason);
+        SettlementBuildingChange[] changes = houses.CaptureChanges();
+        output.WriteLine($"{changes.Length} houses hit, {changes.Count(static change => change.Health == 0)} fallen at tick {runtime.Simulation.CurrentTick.Value}");
+        Assert.Contains(changes, static change => change.Health == 0);
+
+        using MatchRuntime restored = MatchPersistenceService.Restore(MatchPersistenceService.CaptureSave(runtime), _ => city);
+        using MatchRuntime replayed = MatchPersistenceService.PlayReplay(MatchPersistenceService.CaptureReplay(runtime), _ => city);
+        foreach (MatchRuntime other in (MatchRuntime[])[restored, replayed])
+        {
+            Assert.Equal(changes, other.Services.SettlementBuildings.CaptureChanges());
+            Assert.Equal(houses.StaticNavigationObstacles, other.Services.SettlementBuildings.StaticNavigationObstacles);
+            Assert.Equal(MatchAuthoritativeSnapshot.Capture(runtime).ComputeSha256(), MatchAuthoritativeSnapshot.Capture(other).ComputeSha256());
+        }
+    }
+
+    private static List<EntityId> AllGuns(MatchRuntime runtime)
+    {
+        var guns = new List<EntityId>();
+        foreach (EntityId entity in runtime.Simulation.Entities.Query<UnitIdentity>())
+            if (runtime.Simulation.Entities.GetComponent<UnitIdentity>(entity).UnitId == UnitIds.MobileArtillery) guns.Add(entity);
+        return guns;
     }
 
     /// <summary>The west end of the bridge at Deutz.</summary>

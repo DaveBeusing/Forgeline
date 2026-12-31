@@ -166,7 +166,7 @@ Tracks are scenery on their real lines, with a bed of gravel in stations and yar
 | :--- | ---: |
 | Real outlines from 25 m² | 4.04 km² |
 | Below a model | 85.1 % |
-| Buildings | 13,582 |
+| Buildings | 13,619 |
 | Road points that some unit cannot reach | 0 of 14,527 |
 | Time to place all houses | about 6 s |
 
@@ -174,6 +174,37 @@ Tracks are scenery on their real lines, with a bed of gravel in stations and yar
 - All houses follow the rules of the settlement kit: cover, damage, collapse and squads inside.
 - The facades are the ones of a German city: plaster, brick and tiled roofs. A place in another region needs its own list of models in `PlaceBuildings`.
 - The cathedral and the main station are ordinary churches and halls for now.
+
+### Speed of a dense city
+
+A house is not an entity. It lives in the plan of the map, and only the health of damaged houses is stored. Untouched houses therefore add nothing to a save. Lines of sight, routes, cover and explosions look up the walls near them in an index (`ObstacleIndex`).
+
+| Houses | 0 | 500 | 2,000 | 6,000 | 13,514 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Boxes of their walls | 0 | 3,634 | 14,632 | 43,938 | 99,981 |
+| Create the match | 120 ms | 142 ms | 166 ms | 327 ms | 328 ms |
+| Memory of the match | 19.6 MB | 21.5 MB | 26.9 MB | 39.3 MB | 57.8 MB |
+| Quiet tick | 1.4 ms | 2.2 ms | 2.3 ms | 2.5 ms | 2.5 ms |
+| Tick in which a house collapses | - | 17 ms | 18 ms | 21 ms | 33 ms |
+| Way from base to base | 5.7 ms | 5.1 ms | 4.9 ms | 4.4 ms | 3.4 ms |
+| Save | 9,034,283 bytes | the same | the same | the same | the same |
+
+Before the index, a collapse took 72 to 77 ms with all houses and 36 to 44 ms with 6,000. A battle of 500 units per side takes 41 ms per tick at the median with 6,000 houses and 44 ms without any. At p95 it is 215 ms and 191 ms. All values come from a virtual machine with four slow processors. `ForgeLine.Simulation.Benchmarks --dense-city <place folder> <report.json> [houses] [units per side] [ticks] [workers]` repeats them.
+
+**Picture.** Distant houses are [view cards](Graphics.md#view-cards) of two triangles, which the graphics card draws in groups. Merged blocks would save little and would have to be split when a house is hit. At a camera distance of 1,000 m the whole city takes 146 draw calls, and a generated map of the same size with towns and dense forest takes 280. Time of a frame in the software renderer, Medium, 1280 x 720:
+
+| Camera distance | Generated map | Cologne without houses | Cologne |
+| :--- | ---: | ---: | ---: |
+| 400 m | 12.9 s | 10.7 s | 14.0 s |
+| 1,000 m | 7.9 s | 9.8 s | 12.5 s |
+
+A software renderer pays for covered pixels, not for objects. These times say little about a graphics card, and the measurement on the reference machine is open.
+
+**Low.** Each picture on a view card has only 48 pixels. Quarter textures left 12 of them and turned houses into blots, so these sheets lose one level at most. That takes about 5 MB more graphics memory on Low.
+
+![Cologne from 1,100 m and 1,900 m on Low, before on the left and after on the right.](images/places/cologne-low-distance.jpg)
+
+Trucks follow streets more slowly than on open maps: about 80 m in 20 seconds from a standing start. It is the same without houses and comes from the cells of 8 m.
 
 ## Licences
 
