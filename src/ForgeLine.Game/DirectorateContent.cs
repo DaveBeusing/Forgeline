@@ -397,7 +397,7 @@ public static class DirectorateContent
                     new WeaponEffectiveness(
                         TargetClassMask.LightVehicle |
                         TargetClassMask.ArmoredVehicle,
-                        penetration: 150.0),
+                        penetration: 180.0),
                 minimumRangeMeters: 60.0f)
             {
                 RoundReloadTicks = 240,
@@ -858,7 +858,8 @@ public static class DirectorateContent
             WeaponId = WeaponIds.AntiTankMissile,
             Setup = new WeaponSetup(ticks: 40, arcDegrees: 120.0f),
             SteersMissiles = true,
-            VisualSensorRangeMeters = 200.0f,
+            // The sight of the launcher reaches as far as the missile.
+            VisualSensorRangeMeters = 300.0f,
             FuelCapacity = 8.0,
             AmmunitionCapacity = 40.0,
             FuelConsumptionPerMeter = 0.004,
@@ -1515,7 +1516,7 @@ public static class DirectorateContent
             Costs =
             [
                 new UnitResourceCost(ResourceIds.Steel, 62.0),
-                new UnitResourceCost(ResourceIds.Electronics, 44.0),
+                new UnitResourceCost(ResourceIds.Electronics, 20.0),
                 new UnitResourceCost(ResourceIds.Fuel, 30.0),
                 new UnitResourceCost(ResourceIds.Ammunition, 80.0)
             ],
@@ -1544,7 +1545,8 @@ public static class DirectorateContent
             HasGunMount = true,
             SteersMissiles = true,
             ChangesPosition = true,
-            VisualSensorRangeMeters = 220.0f,
+            // Its mast sees a battle tank before the tank sees it.
+            VisualSensorRangeMeters = 300.0f,
             FuelCapacity = 100.0,
             AmmunitionCapacity = 80.0,
             FuelConsumptionPerMeter = 0.05,
@@ -1564,7 +1566,7 @@ public static class DirectorateContent
             ProductionTicks = 180,
             Costs =
             [
-                new UnitResourceCost(ResourceIds.Steel, 154.0),
+                new UnitResourceCost(ResourceIds.Steel, 190.0),
                 new UnitResourceCost(ResourceIds.Electronics, 46.0),
                 new UnitResourceCost(ResourceIds.Fuel, 90.0),
                 new UnitResourceCost(ResourceIds.Ammunition, 90.0)
@@ -1586,7 +1588,8 @@ public static class DirectorateContent
             VisualId = 211,
             Roles = UnitRole.TroopCarrier,
             TargetClass = TargetClass.ArmoredVehicle,
-            MaximumHealth = 340.0,
+            // One hit by an anti-tank missile destroys it.
+            MaximumHealth = 285.0,
             ArmorProfileId = ArmorIds.InfantryFightingVehicle,
             WeaponId = WeaponIds.InfantryAutocannon,
             VisualSensorRangeMeters = 230.0f,
