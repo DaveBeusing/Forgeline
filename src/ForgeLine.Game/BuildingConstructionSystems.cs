@@ -429,6 +429,9 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
 {
     internal PlayerCostPolicy CostPolicy { get; init; } = PlayerCostPolicy.Normal;
 
+    /// <summary>The direction of a runway depends on them.</summary>
+    internal ForgeLine.World.AxisAlignedBounds? MapBounds { get; init; }
+
     /// <summary>What a scout recognizes a finished building by.</summary>
     public static uint IdentityKeyOf(BuildingId building) => 0x8000_0000u | checked((uint)building.Value);
 
@@ -825,6 +828,17 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
             CreateSupplyStockPolicy(entities, entity, ResourceIds.Fuel, desiredMinimum: 200.0, desiredTarget: 400.0, desiredMaximum: 600.0);
             CreateSupplyStockPolicy(entities, entity, ResourceIds.Ammunition, desiredMinimum: 150.0, desiredTarget: 300.0, desiredMaximum: 450.0);
             CreateSupplyStockPolicy(entities, entity, ResourceIds.Steel, desiredMinimum: 40.0, desiredTarget: 80.0, desiredMaximum: 160.0);
+        }
+
+        if (definition.Capabilities.HasFlag(BuildingCapability.Airfield))
+        {
+            entities.AddComponent(entity, new Airfield(entities.GetComponent<InventoryStorage>(entity).InventoryId, site.Owner, false, default, default, default, default, default)
+            {
+                Reversed = MapBounds is { } map && AirfieldRules.IsReversed(map, entities.GetComponent<WorldTransform>(entity))
+            });
+            CreateSupplyStockPolicy(entities, entity, ResourceIds.Fuel, desiredMinimum: 400.0, desiredTarget: 900.0, desiredMaximum: 1_400.0);
+            CreateSupplyStockPolicy(entities, entity, ResourceIds.Ammunition, desiredMinimum: 300.0, desiredTarget: 600.0, desiredMaximum: 1_000.0);
+            CreateSupplyStockPolicy(entities, entity, ResourceIds.Steel, desiredMinimum: 100.0, desiredTarget: 200.0, desiredMaximum: 400.0);
         }
 
         if (definition.Capabilities.HasFlag(BuildingCapability.Radar))

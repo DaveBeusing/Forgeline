@@ -49,6 +49,7 @@ public static class GameContentValidator
         BuildingIds.Bunker,
         BuildingIds.Helipad,
         BuildingIds.FieldHelipad,
+        BuildingIds.Airfield,
         BuildingIds.AirDefencePosition
     ];
 
@@ -538,7 +539,7 @@ public static class GameContentValidator
                     ContentAvailabilityTier.MechanizedWarfare);
 
             // A pad also serves without a unit of its own.
-            if (menu.Count == 0 && !building.Capabilities.HasFlag(BuildingCapability.Helipad))
+            if (menu.Count == 0 && !building.Capabilities.HasFlag(BuildingCapability.Helipad) && !building.Capabilities.HasFlag(BuildingCapability.Airfield))
             {
                 errors.Add(
                     $"Unit production building '{building.Key}' has an empty production menu.");

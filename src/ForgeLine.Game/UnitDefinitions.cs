@@ -72,9 +72,11 @@ public enum UnitProductionCapability : byte
     Logistics = 1 << 2,
     /// <summary>Helicopters. They start from the deck of the building.</summary>
     Air = 1 << 3,
+    /// <summary>Aircraft that need a runway. They start on a stand of the airfield.</summary>
+    Runway = 1 << 4,
     /// <summary>No building makes it. Another unit starts it in the field.</summary>
     Field = 1 << 7,
-    All = Infantry | Vehicle | Logistics | Air
+    All = Infantry | Vehicle | Logistics | Air | Runway
 }
 
 public readonly record struct UnitResourceCost
@@ -324,6 +326,10 @@ public sealed record UnitDefinition
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsHelicopter => Flight is { Hovers: true } && Link is null;
 
+    /// <summary>Cannot hover, burns fuel and needs a runway.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsAircraft => Flight is { Hovers: false } && Link is null;
+
     public bool HasDirectWeapon => WeaponId.IsSpecified;
 
     public bool HasArtilleryWeapon => ArtilleryWeaponId.IsSpecified;
@@ -356,6 +362,9 @@ public sealed record UnitDefinition
 
         if (Roles.Has(UnitRole.Helicopter) != IsHelicopter || RequiredProductionCapability == UnitProductionCapability.Air && !IsHelicopter)
             throw new InvalidOperationException($"Unit '{Key}' must hover without a link if, and only if, it is a helicopter.");
+
+        if (Roles.Has(UnitRole.Aircraft) != IsAircraft || RequiredProductionCapability == UnitProductionCapability.Runway && !IsAircraft)
+            throw new InvalidOperationException($"Unit '{Key}' must need a runway if, and only if, it is an aircraft.");
 
         if (RequiredProductionCapability == UnitProductionCapability.None ||
             (RequiredProductionCapability & ~(UnitProductionCapability.All | UnitProductionCapability.Field)) != 0 ||
