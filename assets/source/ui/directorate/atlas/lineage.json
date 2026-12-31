@@ -2203,6 +2203,11 @@
       "sha256": "455837cb0838452659b6770b0b891a6c50d8a17c2a06969489239eadb4d9166a"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.air_defence_team.p64",
+      "source": "artwork/unit_role/air_defence_team_64.png",
+      "sha256": "65f330e071f4f9e8370ea5f8e166d36e423adeebf994fa366fd415ef317651df"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.anti_tank.p64",
       "source": "artwork/unit_role/anti_tank_64.png",
       "sha256": "ced8e5edac15bf0be92fe390a9fca4e35121f84d0e0e9bf1352c87f7003faf74"
@@ -3016,6 +3021,11 @@
       "id": "ui.artwork.directorate.unit_role.air_defence.p48",
       "source": "artwork/unit_role/air_defence_48.png",
       "sha256": "49932825bc45f234effb419451d1958115b8a93ef72dd4ba7b72c71dc1b8a071"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence_team.p48",
+      "source": "artwork/unit_role/air_defence_team_48.png",
+      "sha256": "0e1094b42e950d03467fa5c78bfffd0d0afebda1a8c77bb8209b31b3db520a39"
     },
     {
       "id": "ui.artwork.directorate.unit_role.anti_tank.p48",
@@ -4213,6 +4223,11 @@
       "sha256": "236edde85779981513972b5cb9f2eefdbe011c51ebd4f96882ee2ee02c8f23e1"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.air_defence_team.p32",
+      "source": "artwork/unit_role/air_defence_team_32.png",
+      "sha256": "37f0334f1d4ea344ab1af1b541767e08518c6bab14b8d1cd0b0a5ee32e036399"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.anti_tank.p32",
       "source": "artwork/unit_role/anti_tank_32.png",
       "sha256": "912bff9b53aa0d2eea0fe75e2e5f784ca17a0f4b6103595962fef1857563262c"
@@ -5408,6 +5423,11 @@
       "sha256": "5b458c6fd46655763666306db4ef4270e25a89e2bd9453f91513e193997b3e80"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.air_defence_team.p24",
+      "source": "artwork/unit_role/air_defence_team_24.png",
+      "sha256": "878226e38f660c454fd2982285e531d87be4722789faa496a0b5115e896df927"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.anti_tank.p24",
       "source": "artwork/unit_role/anti_tank_24.png",
       "sha256": "d9a05989f47e7dc5a1cee540f073efaffec771d71c7197610718a5f0d1b8587e"
@@ -6601,6 +6621,11 @@
       "id": "ui.artwork.directorate.unit_role.air_defence.p16",
       "source": "artwork/unit_role/air_defence_16.png",
       "sha256": "b7802928b8e815c881adba1c04d05fb7506f6f9ac27197423a5608d98aa56378"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence_team.p16",
+      "source": "artwork/unit_role/air_defence_team_16.png",
+      "sha256": "1a536fc15b2b0073b5056db66184a8825f06eaa216cf25ca7f2c46eba10c1f59"
     },
     {
       "id": "ui.artwork.directorate.unit_role.anti_tank.p16",
