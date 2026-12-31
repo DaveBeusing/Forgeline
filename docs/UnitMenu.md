@@ -19,7 +19,7 @@ Units stand in groups by task: infantry, light vehicles, tanks and guns, transpo
 
 The key `M` and the button in the title switch between the two. The lines under the list describe the unit under the pointer: its price with the stock of the factory, what it is good and weak against, and the keys.
 
-Strengths and weaknesses are not written by hand. They come from the [measured battles at equal cost](UnitDuels.md): a unit is good against another when it won at least a quarter more of the battles than it lost, and the list names the three clearest ones. The table is part of the build, so new results change the menu after the next build. A test fails when a unit has no results.
+Strengths and weaknesses are not written by hand. They come from the [measured battles at equal cost](UnitDuels.md): a unit is good against another when it won at least a quarter more of the battles than it lost, and the list names the three clearest ones. Units without a weapon and those that can shoot at aircraft only do not count. The table is part of the build, so new results change the menu after the next build. A test fails when a unit has no results.
 
 ## Ordering
 
