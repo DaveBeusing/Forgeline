@@ -144,6 +144,7 @@ public static class AirfieldRules
     /// <summary>An order of the player ends what the aircraft does at the field as soon as that is safe.</summary>
     internal static void Interrupt(SimulationContext context, EntityId unit)
     {
+        AirFlightRules.Leave(context.Entities, unit);
         if (context.Entities.TryGetComponent(unit, out Aircraft state)) context.Entities.SetComponent(unit, state with { Called = state.Step != AircraftStep.Free });
     }
 
@@ -158,16 +159,22 @@ public static class AirfieldRules
         return true;
     }
 
-    internal static void ClearOrders(SimulationContext context, EntityId unit)
+    internal static void ClearOrders(SimulationContext context, EntityId unit, bool keepFlight = false)
     {
-        TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, unit);
+        // An aircraft that only fills up for a flight keeps its place in it.
+        if (!keepFlight || !AirFlightRules.FillsUpFirst(context.Entities, unit))
+        {
+            AirFlightRules.Leave(context.Entities, unit);
+            TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, unit);
+        }
+
         TacticalCommandUtilities.RemoveIfPresent<ProtectOrder>(context, unit);
         TacticalCommandUtilities.ClearMovementIntent(context, unit);
         MoveEntitiesCommand.ClearCombatIntent(context, unit);
     }
 
     internal static bool HasIntent(EntityRegistry entities, EntityId unit) =>
-        entities.HasComponent<MovementOrder>(unit) || entities.HasComponent<CombatOrderState>(unit) || entities.HasComponent<QueuedUnitOrders>(unit) || entities.HasComponent<ProtectOrder>(unit);
+        entities.HasComponent<MovementOrder>(unit) || entities.HasComponent<CombatOrderState>(unit) || entities.HasComponent<QueuedUnitOrders>(unit) || entities.HasComponent<ProtectOrder>(unit) || entities.HasComponent<FlightMember>(unit);
 
     /// <summary>Height of the runway.</summary>
     public static float DeckOf(EntityRegistry entities, EntityId field)
@@ -202,7 +209,7 @@ public sealed class AirfieldSystem : ISimulationSystem
 {
     private const float Second = 1f / FixedTickClock.DefaultTicksPerSecond;
     private const float TaxiSpeed = 10, TaxiAcceleration = 3, SpacingMeters = 30, HoldMeters = 420, HoldReachedMeters = 260, BorderMeters = 40;
-    private const float ClimbOutZ = 150, ClimbOutMeters = 18;
+    private const float ClimbOutZ = 150, ClimbOutMeters = 18, RunwayHoldMeters = 38, LiftMeters = 20;
     private const double Full = 0.999, Epsilon = 1e-9;
 
     private readonly InventoryStore _inventories;
@@ -309,7 +316,7 @@ public sealed class AirfieldSystem : ISimulationSystem
     {
         EntityRegistry entities = context.Entities;
         double left = FlightSeconds(entities, unit);
-        if (state.Called && AirfieldRules.HasIntent(entities, unit) && left > AirfieldRules.ReserveSeconds)
+        if (state.Called && AirfieldRules.HasIntent(entities, unit) && !AirFlightRules.FillsUpFirst(entities, unit) && left > AirfieldRules.ReserveSeconds)
         {
             ReleaseStand(entities, unit, state);
             Remove<FlightPace>(entities, unit);
@@ -422,6 +429,7 @@ public sealed class AirfieldSystem : ISimulationSystem
         Airfield field = entities.GetComponent<Airfield>(state.Field);
         TurnRound(entities, unit, state.Field, field.Reversed);
         if (!AirfieldRules.HasIntent(entities, unit)) return state with { Called = false, Wait = state.Wait == AircraftWait.Ammunition ? state.Wait : AircraftWait.None };
+        if (AirFlightRules.WaitsForOthers(entities, unit)) return state with { Wait = AircraftWait.None };
         if (!field.IsOpen) return state with { Wait = AircraftWait.Runway };
         // Nobody rolls out in front of somebody else.
         float z = AirfieldGeometry.StandZ(state.Stand);
@@ -436,7 +444,7 @@ public sealed class AirfieldSystem : ISimulationSystem
         Airfield field = entities.GetComponent<Airfield>(state.Field);
         TaxiRoute route = AirfieldGeometry.Out[state.Stand];
         // It waits in front of the runway until it is its turn.
-        float hold = route.Length - 38, speed = Roll(entities, unit, state, route, field.Runway == unit ? route.Length : hold), travelled = MathF.Min(route.Length, state.Travelled + speed * Second);
+        float hold = route.Length - RunwayHoldMeters, speed = Roll(entities, unit, state, route, field.Runway == unit ? route.Length : hold), travelled = MathF.Min(route.Length, state.Travelled + speed * Second);
         if (field.Runway == unit && travelled >= route.Length - 0.5f)
             return state with { Step = AircraftStep.TakeOff, Travelled = -AirfieldGeometry.TurnZ + AirfieldGeometry.TurnMeters, Speed = MathF.Max(speed, 2), Since = context.Tick, Wait = AircraftWait.None };
         Move(entities, unit, state.Field, field.Reversed, route, travelled, speed);
@@ -450,8 +458,8 @@ public sealed class AirfieldSystem : ISimulationSystem
         AirMovement movement = entities.GetComponent<AirMovement>(unit);
         WorldTransform ground = entities.GetComponent<WorldTransform>(state.Field);
         // It leaves the ground shortly before the end of the runway.
-        const float lift = AirfieldGeometry.TurnZ - 20;
-        float acceleration = MathF.Max(movement.Acceleration, movement.MinimumSpeed * movement.MinimumSpeed / (2 * (lift + AirfieldGeometry.TurnZ - AirfieldGeometry.TurnMeters)));
+        const float lift = AirfieldGeometry.TurnZ - LiftMeters;
+        float acceleration = StartAcceleration(movement);
         float speed = MathF.Min(movement.MaximumSpeed, state.Speed + acceleration * Second), z = state.Travelled + speed * Second;
         (Vector2 place, float heading) = OnRunway(ground, field.Reversed, z);
         float half = StandingHeight(entities, unit), deck = AirfieldRules.DeckOf(entities, state.Field) + half, above = MathF.Max(0, z - lift);
@@ -476,7 +484,7 @@ public sealed class AirfieldSystem : ISimulationSystem
         if (nearest.IsValid && entities.GetComponent<Airfield>(nearest) is { IsOpen: true } field && field.FreeStand() >= 0 && FlightSeconds(entities, unit) > AirfieldRules.ReserveSeconds) return state with { Step = AircraftStep.Queued, Since = context.Tick };
         Vector3 border = BorderNear(position);
         if (Distance(position, border) > entities.GetComponent<AirMovement>(unit).BorderMeters + BorderMeters) { Fly(context, unit, border); return state; }
-        AirfieldRules.ClearOrders(context, unit);
+        AirfieldRules.ClearOrders(context, unit, keepFlight: true);
         entities.SetComponent(unit, AirMovementState.At(border, entities.GetComponent<AirMovementState>(unit).HeadingRadians) with { Status = FlightStatus.Down });
         Remove<SpatialPresence>(entities, unit); Remove<Targetable>(entities, unit); Remove<CombatHitbox>(entities, unit); Remove<VisualSensorState>(entities, unit);
         Remove<IntelligenceSignature>(entities, unit); Remove<WeaponState>(entities, unit); Remove<AutoTargetState>(entities, unit);
@@ -543,7 +551,7 @@ public sealed class AirfieldSystem : ISimulationSystem
                 if (next.Step == AircraftStep.Queued)
                 {
                     if (!TryPlanApproach(entities, unit, field, state, context.Tick.Value >= next.Since.Value + 40 * FixedTickClock.DefaultTicksPerSecond, out TurnPath path)) continue;
-                    AirfieldRules.ClearOrders(context, unit);
+                    AirfieldRules.ClearOrders(context, unit, keepFlight: true);
                     Remove<FlightPace>(entities, unit);
                     AirMovementState flight = entities.GetComponent<AirMovementState>(unit);
                     next = next with
@@ -601,6 +609,42 @@ public sealed class AirfieldSystem : ISimulationSystem
         path = default;
         return false;
     }
+
+    /// <summary>Time for a way on the ground that begins and ends without speed. The end of it is slow, because it brakes for the place where it stops.</summary>
+    internal static float TaxiSeconds(float meters, float speed = 0) => meters <= 0 ? 0 : meters / TaxiSpeed + (TaxiSpeed * 2 - speed) / TaxiAcceleration * 0.5f;
+
+    /// <summary>How long an aircraft that is ready waits for its neighbour, which rolls past its stand.</summary>
+    internal static float BlockedSeconds(EntityRegistry entities, EntityId unit, in Aircraft state, in Airfield field)
+    {
+        const float gone = AirfieldGeometry.StandX + 42 + SpacingMeters - 5;
+        return Rolls(state.Stand, unit, field) is { } travelled ? MathF.Max(0, gone - travelled) / TaxiSpeed + (travelled > 0 ? 0 : TaxiSpeed / TaxiAcceleration * 0.5f) : 0;
+
+        // Those with the lower index start first, unless somebody blocks them too.
+        float? Rolls(int stand, EntityId self, in Airfield there)
+        {
+            if (stand == 0 || there.Stand(stand - 1) is not { IsValid: true } next || !entities.TryGetComponent(next, out Aircraft neighbour)) return null;
+            if (neighbour.Step == AircraftStep.TaxiOut) return neighbour.Travelled < gone ? neighbour.Travelled : null;
+            return neighbour.Step == AircraftStep.Ready && next.Index < self.Index && entities.HasComponent<FlightMember>(next) && Rolls(stand - 1, next, there) is null ? 0 : null;
+        }
+    }
+
+    /// <summary>Time from the place where it waits for the runway to the runway.</summary>
+    internal static readonly float LineUpSeconds = TaxiSeconds(RunwayHoldMeters);
+
+    /// <summary>Time on the runway until the aircraft flies by itself.</summary>
+    internal static float StartSeconds(in AirMovement movement) =>
+        StartSeconds(movement, new Aircraft { Travelled = -AirfieldGeometry.TurnZ + AirfieldGeometry.TurnMeters, Speed = 2 });
+
+    /// <summary>What is left of that time for an aircraft that already starts.</summary>
+    internal static float StartSeconds(in AirMovement movement, in Aircraft state)
+    {
+        float way = ClimbOutZ - state.Travelled, acceleration = StartAcceleration(movement), whole = (movement.MaximumSpeed * movement.MaximumSpeed - state.Speed * state.Speed) / (2 * acceleration);
+        return way <= whole ? (MathF.Sqrt(state.Speed * state.Speed + 2 * acceleration * way) - state.Speed) / acceleration
+            : (movement.MaximumSpeed - state.Speed) / acceleration + (way - whole) / movement.MaximumSpeed;
+    }
+
+    private static float StartAcceleration(in AirMovement movement) =>
+        MathF.Max(movement.Acceleration, movement.MinimumSpeed * movement.MinimumSpeed / (2 * (AirfieldGeometry.TurnZ - LiftMeters + AirfieldGeometry.TurnZ - AirfieldGeometry.TurnMeters)));
 
     // It keeps its distance from the one ahead of it and slows down before its stand.
     private float Roll(EntityRegistry entities, EntityId unit, Aircraft state, TaxiRoute route, float end)

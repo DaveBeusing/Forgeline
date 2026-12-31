@@ -104,11 +104,16 @@ public sealed class AirMovementSystem : ISimulationSystem
         }
 
         float fastest = PaceOf(context.Entities, entity, movement);
+        FlightCourse course = default;
+        bool led = !movement.Hovers && context.Entities.TryGetComponent(entity, out course);
         bool returning = NeedsReturn(context, entity, movement, state, position, fastest, fuelSeconds, out Vector3 home);
         if (returning && (!hasOrder || state.Status != FlightStatus.Returning || order.WorldTarget != home))
         {
+            led = false;
             hasOrder = OrderHome(context, entity, movement, position, home, state.Status == FlightStatus.Returning, out order);
         }
+
+        if (led) hasOrder = false;
 
         // An order that ended without an arrival leaves the unit where it is.
         if (!hasOrder && state.ObservedOrderTick != SimulationTick.Zero)
@@ -140,7 +145,11 @@ public sealed class AirMovementSystem : ISimulationSystem
         }
         else
         {
-            velocity = moves
+            velocity = led && !course.Circles
+                ? Follow(movement, position, course.Target, Math.Clamp(course.MetersPerSecond, movement.MinimumSpeed, fastest), seconds, ref heading, velocity.Length(), out arrived)
+                : led
+                ? Circle(movement, position, course.Target, seconds, ref heading, velocity.Length(), out arrived)
+                : moves
                 ? FlyThrough(movement, position, target, pace, seconds, ref heading, velocity.Length(), out arrived)
                 : Circle(movement, position, target, seconds, ref heading, velocity.Length(), out arrived);
             if (push != Vector2.Zero)
@@ -171,10 +180,10 @@ public sealed class AirMovementSystem : ISimulationSystem
         {
             Velocity = new Vector3(velocity.X, (next.Y - position.Y) / seconds, velocity.Y),
             HeadingRadians = heading,
-            Status = returning ? FlightStatus.Returning : moves && !arrived ? FlightStatus.Moving : FlightStatus.Holding,
+            Status = returning ? FlightStatus.Returning : led || moves && !arrived ? FlightStatus.Moving : FlightStatus.Holding,
             Layer = layer,
             HoldPoint = moves && arrived ? target : state.HoldPoint,
-            ObservedOrderTick = hasOrder && !(moves && arrived) ? order.AcceptedAtTick : SimulationTick.Zero
+            ObservedOrderTick = led ? context.Tick : hasOrder && !(moves && arrived) ? order.AcceptedAtTick : SimulationTick.Zero
         });
     }
 
@@ -241,6 +250,7 @@ public sealed class AirMovementSystem : ISimulationSystem
         order = default;
         if (already && Vector2.Distance(Horizontal(position), Horizontal(home)) < movement.BorderMeters + 4.0f * movement.SeparationMeters &&
             !context.Entities.HasComponent<MovementOrder>(entity)) return false;
+        AirFlightRules.Leave(context.Entities, entity);
         TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, entity);
         TacticalCommandUtilities.ClearMovementIntent(context, entity);
         MoveEntitiesCommand.ClearCombatIntent(context, entity);
@@ -368,6 +378,16 @@ public sealed class AirMovementSystem : ISimulationSystem
         Vector2 center = new Vector2(MathF.Cos(normal), -MathF.Sin(normal)) * (sign * radius);
         if (Vector2.DistanceSquared(way, center) >= radius * radius || distance <= step * 2.0f) heading = Turn(heading, bearing, turn);
         arrived = distance <= MathF.Max(step, ArrivalMeters);
+        return Direction(heading) * speed;
+    }
+
+    // The place moves on in front of it, so it only has to keep its nose on it.
+    private static Vector2 Follow(in AirMovement movement, Vector3 position, Vector3 target, float pace, float seconds, ref float heading, float speed, out bool arrived)
+    {
+        arrived = false;
+        speed = Approach(MathF.Max(speed, movement.MinimumSpeed), pace, movement.Acceleration * seconds);
+        Vector2 way = Horizontal(target - position);
+        if (way.LengthSquared() > 0.01f) heading = Turn(heading, MathF.Atan2(way.X, way.Y), movement.TurnRateRadiansPerSecond * seconds);
         return Direction(heading) * speed;
     }
 

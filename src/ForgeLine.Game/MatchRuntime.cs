@@ -756,6 +756,7 @@ public sealed class MatchRuntime : IDisposable
             new ProtectSystem(),
             new JammingSystem(inventories),
             new HelipadSystem(inventories, combatRuntime, landingGround) { CostPolicy = costPolicy },
+            new AirFlightSystem(inventories, intelligence, airLift, terrain),
             new AirfieldSystem(inventories, combatRuntime, terrain, unitDefinitions) { CostPolicy = costPolicy, HeadquartersOf = player => initialization.GetBase(player).CommandCore },
             new DroneSystem(unitFactory, unitDefinitions, intelligence, inventories, combatRuntime) { CostPolicy = costPolicy },
             tacticalPreparation,
