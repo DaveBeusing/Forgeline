@@ -37,6 +37,7 @@ internal static class AirSupplyReferenceScene
         for (int index = 0; index < loads.Length; index++)
             match.Simulation.SubmitCommand(new MoveEntitiesCommand(VisualReferenceScene.OwnSide, [helicopters[index]], goal, match.Simulation.CurrentTick,
                 shape: new MoveShape { Transport = TransportOrder.Deliver, Load = loads[index] }), match.Simulation.CurrentTick.Next());
+
         // The picture shows a load in the middle of its way, or the last one just before it stands on the ground.
         for (int tick = 0; tick < LongestWaitTicks && !(shows ? IsSettingDownTheLast() : IsOnTheWay(helicopters[0])); tick++) session.Run(1);
 
@@ -58,9 +59,10 @@ internal static class AirSupplyReferenceScene
 
         bool IsSettingDownTheLast()
         {
-            int loaded = entities.GetComponentCount<SlungLoad>();
-            foreach (EntityId unit in entities.Query<LiftOrder>(Ecs.QueryIterationOrder.StableByEntityIndex))
-                if (loaded == 1 && entities.GetComponentCount<SupplyCrate>() > 0 && entities.GetComponent<LiftOrder>(unit).Stage == LiftStage.Unloading) return true;
+            double lies = 0;
+            foreach (EntityId crate in entities.Query<SupplyCrate>()) lies += match.Inventories.GetTotalQuantity(entities.GetComponent<SupplyCrate>(crate).InventoryId);
+            if (lies < AirSupplyRules.LoadQuantity * (loads.Length - 1.5)) return false;
+            foreach (EntityId unit in entities.Query<LiftOrder>()) if (entities.GetComponent<LiftOrder>(unit).Stage == LiftStage.Unloading) return true;
             return false;
         }
 
