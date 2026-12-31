@@ -1669,6 +1669,9 @@
   <data name="Air-Defence Team" xml:space="preserve"><value>Air-Defence Team</value></data>
   <data name="Ring.Air-Defence Team" xml:space="preserve"><value>Flak Team</value></data>
   <data name="MANPAD" xml:space="preserve"><value>Air-defence teams</value></data>
+  <data name="Air-Defence Launcher" xml:space="preserve"><value>Air-Defence Launcher</value></data>
+  <data name="Ring.Air-Defence Launcher" xml:space="preserve"><value>SAM Launcher</value></data>
+  <data name="SAM" xml:space="preserve"><value>Air-defence launchers</value></data>
   <data name="Patrol Vehicle" xml:space="preserve"><value>Patrol Vehicle</value></data>
   <data name="Armoured Carrier" xml:space="preserve"><value>Armoured Carrier</value></data>
   <data name="Missile Carrier" xml:space="preserve"><value>Missile Carrier</value></data>
@@ -1707,6 +1710,10 @@
   <data name="FLY HIGH" xml:space="preserve"><value>Fly high</value></data>
   <data name="JAM RADIO LINKS" xml:space="preserve"><value>Jam radio links</value></data>
   <data name="STOP JAMMING" xml:space="preserve"><value>Stop jamming</value></data>
+  <data name="RADAR ON" xml:space="preserve"><value>Radar on</value></data>
+  <data name="RADAR OFF" xml:space="preserve"><value>Radar off</value></data>
+  <data name="TRANSMITTERS ON" xml:space="preserve"><value>Transmitters on</value></data>
+  <data name="TRANSMITTERS OFF" xml:space="preserve"><value>Transmitters off</value></data>
   <data name="ENGAGEMENT AIR ONLY" xml:space="preserve"><value>Fire at air targets only</value></data>
   <data name="ENGAGEMENT HOLD FOR AIR" xml:space="preserve"><value>Save the fire for air targets</value></data>
   <data name="ALREADY SET" xml:space="preserve"><value>Already set</value></data>
@@ -1717,7 +1724,7 @@
   <data name="NO FREE TRUCK NEARBY" xml:space="preserve"><value>No free truck nearby</value></data>
   <data name="NO DRONE" xml:space="preserve"><value>No drone</value></data>
   <data name="NO DRONE IN THE AIR" xml:space="preserve"><value>No drone in the air</value></data>
-  <data name="NO JAMMER" xml:space="preserve"><value>No jamming vehicle</value></data>
+  <data name="NO JAMMER" xml:space="preserve"><value>No unit with a jammer or a radar</value></data>
   <data name="NOTHING FLIES" xml:space="preserve"><value>Nothing is flying</value></data>
   <data name="DRONE NOT READY" xml:space="preserve"><value>The drone is not ready</value></data>
   <data name="DRONE LOST / NEEDS SUPPLY" xml:space="preserve"><value>The drone is lost, a new one needs supply</value></data>
@@ -1731,6 +1738,9 @@
   <data name="TARGET LOST" xml:space="preserve"><value>Target lost</value></data>
   <data name="JAMMER ACTIVE" xml:space="preserve"><value>Jammer on</value></data>
   <data name="JAMMER OFF" xml:space="preserve"><value>Jammer off</value></data>
+  <data name="RADAR ACTIVE" xml:space="preserve"><value>Radar on</value></data>
+  <data name="RADAR LINKED" xml:space="preserve"><value>Radar on, a radar building helps</value></data>
+  <data name="RADAR WAITS FOR HALT" xml:space="preserve"><value>The radar works when the launcher stands</value></data>
   <data name="JAMMER WAITS FOR HALT" xml:space="preserve"><value>The jammer works when the vehicle stands</value></data>
   <data name="JAMMER WITHOUT FUEL" xml:space="preserve"><value>The jammer has no fuel</value></data>
   <data name="OBSERVING" xml:space="preserve"><value>Observing</value></data>
@@ -1742,6 +1752,7 @@
   <data name="RANGES / RED FLAK / GREEN OWN" xml:space="preserve"><value>Ranges. Enemy air defence red, own green</value></data>
   <data name="Unlocks Drone Team production in the Barracks and Jamming Vehicle production in the Vehicle Factory" xml:space="preserve"><value>Allows you to train drone teams and to build jamming vehicles.</value></data>
   <data name="Unlocks Mobile Artillery and Missile Carrier production" xml:space="preserve"><value>Allows you to build mobile artillery and missile carriers.</value></data>
+  <data name="Unlocks Air-Defence Launcher production" xml:space="preserve"><value>Allows you to build air-defence launchers.</value></data>
   <data name="Crew.InTheAir" xml:space="preserve"><value>In the air</value></data>
   <data name="Crew.JammerStarts" xml:space="preserve"><value>Jammer starts</value></data>
   <data name="Crew.DroneFlies" xml:space="preserve"><value>The drone is in the air</value></data>
@@ -1776,6 +1787,10 @@
   <data name="Ring.DRONE: COME BACK" xml:space="preserve"><value>Drone back</value></data>
   <data name="Ring.JAM RADIO LINKS" xml:space="preserve"><value>Jam links</value></data>
   <data name="Ring.STOP JAMMING" xml:space="preserve"><value>Stop jamming</value></data>
+  <data name="Ring.TRANSMITTERS OFF" xml:space="preserve"><value>Senders off</value></data>
+  <data name="Ring.TRANSMITTERS ON" xml:space="preserve"><value>Senders on</value></data>
+  <data name="Ring.RADAR OFF" xml:space="preserve"><value>Radar off</value></data>
+  <data name="Ring.RADAR ON" xml:space="preserve"><value>Radar on</value></data>
   <data name="Ring.NO DRONE IN THE AIR" xml:space="preserve"><value>none in the air</value></data>
   <data name="Ring.DRONE NOT READY" xml:space="preserve"><value>not ready</value></data>
   <data name="Ring.DRONE LOST / NEEDS SUPPLY" xml:space="preserve"><value>needs supply</value></data>
@@ -1927,6 +1942,8 @@
   <data name="Menu.It shoots farther than it sees. Another unit has to find the target." xml:space="preserve"><value>It shoots farther than it sees. Another unit has to find the target.</value></data>
   <data name="Menu.It brings fuel and ammunition to the front. Without it an attack stops." xml:space="preserve"><value>It brings fuel and ammunition to the front. Without it an attack stops.</value></data>
   <data name="Menu.It waits for tanks from an ambush. Its first missile often decides." xml:space="preserve"><value>It waits for tanks from an ambush. Its first missile often decides.</value></data>
+  <data name="Menu.It waits in woods and houses for helicopters. It needs two seconds to lock on." xml:space="preserve"><value>It waits in woods and houses for helicopters. It needs two seconds to lock on.</value></data>
+  <data name="Menu.It fires only while it stands and its radar works. Aircraft hear the radar from far away." xml:space="preserve"><value>It fires only while it stands and its radar works. Aircraft hear the radar from far away.</value></data>
   <data name="Menu.It fires over hills and houses, but it has to set up first." xml:space="preserve"><value>It fires over hills and houses, but it has to set up first.</value></data>
   <data name="Menu.ON" xml:space="preserve"><value>ON</value></data>
   <data name="Menu.OFF" xml:space="preserve"><value>OFF</value></data>

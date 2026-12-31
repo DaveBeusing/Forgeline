@@ -42,6 +42,10 @@
 <data name="TooHighHint" xml:space="preserve"><value>WAIT UNTIL IT COMES LOWER</value></data>
 <data name="LockingOn" xml:space="preserve"><value>LOCKING ON</value></data>
 <data name="LockingOnHint" xml:space="preserve"><value>LET IT STAND STILL</value></data>
+<data name="RadarOff" xml:space="preserve"><value>ITS RADAR IS OFF</value></data>
+<data name="RadarOffHint" xml:space="preserve"><value>SWITCH IT ON</value></data>
+<data name="Covered" xml:space="preserve"><value>OTHERS ALREADY FIRE AT IT</value></data>
+<data name="CoveredHint" xml:space="preserve"><value>ORDER IT TO ATTACK</value></data>
 <data name="MissileJammed" xml:space="preserve"><value>JAMMED</value></data>
 <data name="MissileLost" xml:space="preserve"><value>MISSILE LOST</value></data>
 <data name="MissileSmoke" xml:space="preserve"><value>SMOKE IN BETWEEN</value></data>

@@ -28,6 +28,7 @@ RtsUiIcon,UnitDrone,unit_role.drone,runtime_required
 RtsUiIcon,UnitStrikeDrone,unit_role.strike_drone,runtime_required
 RtsUiIcon,UnitJammer,unit_role.jammer,runtime_required
 RtsUiIcon,UnitAirDefenceTeam,unit_role.air_defence_team,runtime_required
+RtsUiIcon,UnitAirDefenceLauncher,unit_role.air_defence_launcher,runtime_required
 RtsUiIcon,BuildingCommand,building_role.command,runtime_required
 RtsUiIcon,BuildingExtraction,building_role.extraction,runtime_required
 RtsUiIcon,BuildingProcessing,building_role.processing,runtime_required

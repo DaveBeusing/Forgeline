@@ -46,7 +46,7 @@ The initial Directorate catalog is:
 | Mechanized Systems | Warfare | Mechanized Warfare (T2) | Industrial Standardization | Vehicle Factory | 100 Steel, 50 Electronics | 160 | Mobile Artillery and Missile Carrier production |
 | Unmanned Systems | Warfare | Mechanized Warfare (T2) | Industrial Standardization | Radar | 50 Steel, 80 Electronics | 150 | Drone Team in the Barracks, Jamming Vehicle in the Vehicle Factory |
 | Rotor Flight | Warfare | Mechanized Warfare (T2) | Industrial Standardization | Radar | 100 Steel, 90 Electronics | 180 | Helipad, Field Helipad and all helicopters |
-| Sensor Fusion | Intelligence | Mechanized Warfare (T2) | Industrial Standardization | Radar | 60 Steel, 70 Electronics | 140 | Owned powered radar identification x1.25, capped at detection |
+| Sensor Fusion | Intelligence | Mechanized Warfare (T2) | Industrial Standardization | Radar | 60 Steel, 70 Electronics | 140 | Owned powered radar identification x1.25, capped at detection. Air-Defence Launcher in the Vehicle Factory |
 | Heavy Armour | Warfare | Mechanized Warfare (T2) | Mechanized Systems | Vehicle Factory | 260 Steel, 110 Electronics | 400 | Assault Tank production |
 
 All current definitions require full configured power availability at their facility. These entries exist to validate the progression architecture and do not represent the final production tree.

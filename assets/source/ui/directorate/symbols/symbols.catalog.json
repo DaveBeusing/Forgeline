@@ -4096,6 +4096,116 @@
       "sha256": "72510d87f9fc59b4122446560519d8df183581d3758508f0b013cd484e36bbc9"
     },
     {
+      "id": "ui.symbol.directorate.sign_air_defence_launcher.p16",
+      "logicalRole": "symbol.sign_air_defence_launcher",
+      "file": "sign_air_defence_launcher_16.png",
+      "editableSource": "sign_air_defence_launcher.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "7f04a321ce0096df384a8b7a1f881fd9cd5c8d32f8041b1846e9a2fb85a9eafe"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence_launcher.p24",
+      "logicalRole": "symbol.sign_air_defence_launcher",
+      "file": "sign_air_defence_launcher_24.png",
+      "editableSource": "sign_air_defence_launcher.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "8bf2f206181cea00a0981cb757ca81db76da2fd7c58496e22c3d0f7f503e2c9e"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence_launcher.p32",
+      "logicalRole": "symbol.sign_air_defence_launcher",
+      "file": "sign_air_defence_launcher_32.png",
+      "editableSource": "sign_air_defence_launcher.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6a3ec074bae42fc9bf76376bdd18fe1ab415d8f63812cd14fdc16a2bcf044dfb"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence_launcher.p48",
+      "logicalRole": "symbol.sign_air_defence_launcher",
+      "file": "sign_air_defence_launcher_48.png",
+      "editableSource": "sign_air_defence_launcher.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "fdcc165cfaa475ed9eefead174c9e1419bd52c5ad64896473bf910b29f2eaf63"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence_launcher.p64",
+      "logicalRole": "symbol.sign_air_defence_launcher",
+      "file": "sign_air_defence_launcher_64.png",
+      "editableSource": "sign_air_defence_launcher.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c73347b8d8444c6ebf711f4e2a8adcfd25f2d682506aa5b466dc1b2718738f28"
+    },
+    {
       "id": "ui.symbol.directorate.sign_attack_drone.p16",
       "logicalRole": "symbol.sign_attack_drone",
       "file": "sign_attack_drone_16.png",

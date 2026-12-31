@@ -213,7 +213,7 @@ internal static class PlayerActionDockHudModel
                         RtsUiIcon.CommandSupply,
                     33 or 34 or 35 => RtsUiIcon.UnitDrone,
                     36 or 37 => RtsUiIcon.CommandMove,
-                    38 or 39 => RtsUiIcon.UnitJammer,
+                    38 or 39 => actions.Tactical is { LauncherRadarCount: > 0 } ? RtsUiIcon.UnitAirDefenceLauncher : RtsUiIcon.UnitJammer,
                     _ =>
                         RtsUiIcon.CursorInvalid
                 };
@@ -372,8 +372,8 @@ internal static class PlayerActionDockHudModel
                     35 => "DRONE: COME BACK",
                     36 => "FLY LOW",
                     37 => "FLY HIGH",
-                    38 => "JAM RADIO LINKS",
-                    39 => "STOP JAMMING",
+                    38 => actions.Tactical is not { LauncherRadarCount: > 0 } on ? "JAM RADIO LINKS" : on.LauncherRadarCount == on.JammerCount ? "RADAR ON" : "TRANSMITTERS ON",
+                    39 => actions.Tactical is not { LauncherRadarCount: > 0 } off ? "STOP JAMMING" : off.LauncherRadarCount == off.JammerCount ? "RADAR OFF" : "TRANSMITTERS OFF",
                     40 => "HUNT",
                     _ =>
                         string.Empty

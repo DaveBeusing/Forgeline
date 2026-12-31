@@ -42,6 +42,10 @@
 <data name="TooHighHint" xml:space="preserve"><value>WARTEN BIS ES TIEFER FLIEGT</value></data>
 <data name="LockingOn" xml:space="preserve"><value>ZIEL WIRD ERFASST</value></data>
 <data name="LockingOnHint" xml:space="preserve"><value>STEHEN LASSEN</value></data>
+<data name="RadarOff" xml:space="preserve"><value>RADAR IST AUS</value></data>
+<data name="RadarOffHint" xml:space="preserve"><value>EINSCHALTEN</value></data>
+<data name="Covered" xml:space="preserve"><value>ANDERE FEUERN SCHON DARAUF</value></data>
+<data name="CoveredHint" xml:space="preserve"><value>ANGRIFF BEFEHLEN</value></data>
 <data name="MissileJammed" xml:space="preserve"><value>GESTOERT</value></data>
 <data name="MissileLost" xml:space="preserve"><value>RAKETE VERLOREN</value></data>
 <data name="MissileSmoke" xml:space="preserve"><value>NEBEL DAZWISCHEN</value></data>

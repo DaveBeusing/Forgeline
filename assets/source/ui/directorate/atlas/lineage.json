@@ -183,6 +183,11 @@
       "sha256": "7461c8ac20f794c9d20f8036b7977a0ffa9cac88378982c6464e83dc9d374ba8"
     },
     {
+      "id": "ui.symbol.directorate.sign_air_defence_launcher.p64",
+      "source": "symbols/sign_air_defence_launcher_64.png",
+      "sha256": "c73347b8d8444c6ebf711f4e2a8adcfd25f2d682506aa5b466dc1b2718738f28"
+    },
+    {
       "id": "ui.symbol.directorate.sign_air_defence_team.p64",
       "source": "symbols/sign_air_defence_team_64.png",
       "sha256": "72510d87f9fc59b4122446560519d8df183581d3758508f0b013cd484e36bbc9"
@@ -523,6 +528,11 @@
       "sha256": "95173fdd1cb7a0195413cbce9ffabf1bf51fbacf378706a6d6d8892b059eae38"
     },
     {
+      "id": "ui.symbol.directorate.sign_air_defence_launcher.p48",
+      "source": "symbols/sign_air_defence_launcher_48.png",
+      "sha256": "fdcc165cfaa475ed9eefead174c9e1419bd52c5ad64896473bf910b29f2eaf63"
+    },
+    {
       "id": "ui.symbol.directorate.sign_air_defence_team.p48",
       "source": "symbols/sign_air_defence_team_48.png",
       "sha256": "f5523a3d0e731c4b4804946dec7a13e6ef78a016f992ff3992d15b38a5cd3fbc"
@@ -836,6 +846,11 @@
       "id": "ui.symbol.directorate.sign_air_defence.p32",
       "source": "symbols/sign_air_defence_32.png",
       "sha256": "2d1a0d66f021d6b20372dd5f0f4bd4b2e1e357b363a9ab2f51eae2595c3f2b79"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence_launcher.p32",
+      "source": "symbols/sign_air_defence_launcher_32.png",
+      "sha256": "6a3ec074bae42fc9bf76376bdd18fe1ab415d8f63812cd14fdc16a2bcf044dfb"
     },
     {
       "id": "ui.symbol.directorate.sign_air_defence_team.p32",
@@ -1158,6 +1173,11 @@
       "sha256": "43e6d7bafe24508b0d7b87315f4c9505dd7925ed7e58fe8f9902a57730356c71"
     },
     {
+      "id": "ui.symbol.directorate.sign_air_defence_launcher.p24",
+      "source": "symbols/sign_air_defence_launcher_24.png",
+      "sha256": "8bf2f206181cea00a0981cb757ca81db76da2fd7c58496e22c3d0f7f503e2c9e"
+    },
+    {
       "id": "ui.symbol.directorate.sign_air_defence_team.p24",
       "source": "symbols/sign_air_defence_team_24.png",
       "sha256": "92412728066bea04685de47028ee13321a6c1ee7a5a93be8e811865ec87e1d76"
@@ -1476,6 +1496,11 @@
       "id": "ui.symbol.directorate.sign_air_defence.p16",
       "source": "symbols/sign_air_defence_16.png",
       "sha256": "0392e9622db6fa18971e2e3a91e4dc13a4ba8871f9e5b76ceb3c4b3d94356105"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence_launcher.p16",
+      "source": "symbols/sign_air_defence_launcher_16.png",
+      "sha256": "7f04a321ce0096df384a8b7a1f881fd9cd5c8d32f8041b1846e9a2fb85a9eafe"
     },
     {
       "id": "ui.symbol.directorate.sign_air_defence_team.p16",
@@ -2176,6 +2201,11 @@
       "id": "ui.artwork.directorate.unit_role.air_defence.p64",
       "source": "artwork/unit_role/air_defence_64.png",
       "sha256": "455837cb0838452659b6770b0b891a6c50d8a17c2a06969489239eadb4d9166a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence_launcher.p64",
+      "source": "artwork/unit_role/air_defence_launcher_64.png",
+      "sha256": "e3a2a47e65e8232b517d8d97bd3a7aa4bfbf04d82abb393387aa80ad518edbb9"
     },
     {
       "id": "ui.artwork.directorate.unit_role.air_defence_team.p64",
@@ -2991,6 +3021,11 @@
       "id": "ui.artwork.directorate.unit_role.air_defence.p48",
       "source": "artwork/unit_role/air_defence_48.png",
       "sha256": "49932825bc45f234effb419451d1958115b8a93ef72dd4ba7b72c71dc1b8a071"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence_launcher.p48",
+      "source": "artwork/unit_role/air_defence_launcher_48.png",
+      "sha256": "ed701816ecd7693144bac1469ae50a7e1de4186879567f00b896aedf97d2acf5"
     },
     {
       "id": "ui.artwork.directorate.unit_role.air_defence_team.p48",
@@ -4163,6 +4198,11 @@
       "sha256": "236edde85779981513972b5cb9f2eefdbe011c51ebd4f96882ee2ee02c8f23e1"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.air_defence_launcher.p32",
+      "source": "artwork/unit_role/air_defence_launcher_32.png",
+      "sha256": "8a644691c70ad2540ca6325609f3345d6d529443709ddd693afc264ec3a982a8"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.air_defence_team.p32",
       "source": "artwork/unit_role/air_defence_team_32.png",
       "sha256": "37f0334f1d4ea344ab1af1b541767e08518c6bab14b8d1cd0b0a5ee32e036399"
@@ -5331,6 +5371,11 @@
       "id": "ui.artwork.directorate.unit_role.air_defence.p24",
       "source": "artwork/unit_role/air_defence_24.png",
       "sha256": "5b458c6fd46655763666306db4ef4270e25a89e2bd9453f91513e193997b3e80"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence_launcher.p24",
+      "source": "artwork/unit_role/air_defence_launcher_24.png",
+      "sha256": "e1f21af77520fdd61b5d4b257601e1341601c77d8f0e370b82f2e85005677c93"
     },
     {
       "id": "ui.artwork.directorate.unit_role.air_defence_team.p24",
@@ -6503,6 +6548,11 @@
       "sha256": "b7802928b8e815c881adba1c04d05fb7506f6f9ac27197423a5608d98aa56378"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.air_defence_launcher.p16",
+      "source": "artwork/unit_role/air_defence_launcher_16.png",
+      "sha256": "df1d6e0911d65c2dec4068cb8ca09030f6531be3e725847348a3a980a9443ca0"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.air_defence_team.p16",
       "source": "artwork/unit_role/air_defence_team_16.png",
       "sha256": "1a536fc15b2b0073b5056db66184a8825f06eaa216cf25ca7f2c46eba10c1f59"
@@ -6916,6 +6966,16 @@
       "id": "ui.artwork.directorate.portrait.unit_7.p256",
       "source": "artwork/portrait/unit_7_256.png",
       "sha256": "a9b650265c43e4eb44906d9430ce59051ce54e6ae98f233842e9cea8bf56c59c"
+    },
+    {
+      "id": "ui.plan.directorate.unit.air_defence_launcher",
+      "source": "plans/unit_air_defence_launcher.png",
+      "sha256": "3307a4c0723c385adb4e167e9323fa3ccaf2e3ad5abd3cbe30ca18655b92db53"
+    },
+    {
+      "id": "ui.plan.directorate.unit.air_defence_launcher.turret",
+      "source": "plans/unit_air_defence_launcher_turret.png",
+      "sha256": "4cb77958839ee51485a95d9c5a65d649c80442d92e9ca28e66e80b63d75924d9"
     },
     {
       "id": "ui.plan.directorate.unit.armoured_carrier",

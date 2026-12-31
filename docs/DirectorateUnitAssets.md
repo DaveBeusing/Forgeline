@@ -48,6 +48,7 @@ Simulation remains authoritative for movement, combat, health, supply, ownership
 | Infantry Fighting Vehicle | `unit.directorate.infantry_fighting_vehicle` | high tracked hull with a sloped bow, small turret with a thin gun and a launcher box, rear ramp with a troop compartment behind it |
 | Main Battle Tank | `unit.directorate.main_battle_tank` | wide tracked chassis, angular turret, long cannon |
 | Flak Tank | `unit.directorate.flak_tank` | tracked chassis, wide turret with a thin gun on each side, tracking radar in front and a flat search radar behind |
+| Air-Defence Launcher | `unit.directorate.air_defence_launcher` | long truck on three axles with the cabin in front, six square tubes on a launcher that turns, a flat radar on a mast and legs for the halt |
 | Recon Drone | `unit.directorate.recon_drone` | flat body with four arms and turning rotors, battery on top, camera under the nose, landing skids |
 | Attack Drone | `unit.directorate.attack_drone` | slim body with four short arms, battery on top, long pointed charge below the body |
 | Jamming Vehicle | `unit.directorate.jamming_vehicle` | hull of the scout vehicle with a tall cabin behind, telescopic mast with guy wires, two long antennas across each other and a drum on top |
@@ -140,6 +141,7 @@ The LOD0 assets expose the anchors currently required by gameplay or near-term V
 | Infantry Fighting Vehicle | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor`, `ramp` |
 | Main Battle Tank | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor` |
 | Flak Tank | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor`, `sensor_origin` |
+| Air-Defence Launcher | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `sensor_origin` |
 | Recon Drone | `sensor_origin` |
 | Attack Drone | `sensor_origin` |
 | Jamming Vehicle | `sensor_origin` |

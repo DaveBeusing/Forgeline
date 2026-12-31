@@ -183,6 +183,12 @@ def draw(g, name):
         # A slim missile that climbs to the right, above the arc of a search head and a short tube.
         g.polygon([(20, 40), (43, 14), (54, 8), (50, 20), (27, 47)]); g.polygon([(17, 36), (24, 33), (17, 45), (12, 46)]); g.polygon([(27, 52), (35, 40), (33, 53), (28, 58)])
         g.line([(6, 60), (16, 50)], width=6); g.line([(36, 58), (47, 52), (54, 41), (56, 30)], width=4)
+    elif n == "air_defence_launcher":
+        # A long truck with a raised box of tubes on its back and a radar behind the cabin.
+        g.polygon([(3, 45), (3, 38), (42, 38), (42, 27), (54, 27), (61, 36), (61, 45)])
+        for x in (12, 24, 51): g.circle(x, 50, 6)
+        for i in (0, 1): g.polygon([(3 + i * 5, 26 + i * 8), (29 + i * 5, 4 + i * 8), (34 + i * 5, 10 + i * 8), (8 + i * 5, 32 + i * 8)])
+        g.rect(43, 12, 14, 7); g.line([(50, 19), (50, 27)], width=4)
     elif n == "marksman":
         # Long rifle with a telescope and two legs.
         g.polygon([(4, 34), (20, 30), (20, 40), (6, 48)]); g.rect(19, 30, 21, 8); g.line([(39, 33), (61, 33)], width=5); g.rect(15, 16, 22, 8); g.rect(36, 13, 7, 14)
