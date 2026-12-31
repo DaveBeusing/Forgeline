@@ -2452,7 +2452,7 @@
   <data name="LOAD SMALL BOMBS" xml:space="preserve"><value>Load many small bombs</value></data>
   <data name="Ring.LOAD SMALL BOMBS" xml:space="preserve"><value>Small bombs</value></data>
   <data name="LOAD ROCKETS" xml:space="preserve"><value>Load rockets</value></data>
-  <data name="Ring.LOAD ROCKETS" xml:space="preserve"><value>Rockets</value></data>
+  <data name="Ring.LOAD ROCKETS" xml:space="preserve"><value>Load rockets</value></data>
   <data name="BOMBS" xml:space="preserve"><value>bombs</value></data>
   <data name="SMALL BOMBS" xml:space="preserve"><value>small bombs</value></data>
   <data name="BOMBS NEXT" xml:space="preserve"><value>Bombs next time</value></data>

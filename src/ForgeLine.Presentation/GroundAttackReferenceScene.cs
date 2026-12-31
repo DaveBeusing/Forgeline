@@ -42,16 +42,23 @@ internal static class GroundAttackReferenceScene
             var now = match.Simulation.CurrentTick;
             match.Simulation.SubmitCommand(new MoveEntitiesCommand(VisualReferenceScene.OwnSide, aircraft, session.Ground(Target), now, shape: new MoveShape(0) { Flight = FlightOrderKind.AttackRun }), now.Next());
             for (int tick = 0; tick < LongestWaitTicks && !Shows(); tick++) session.Run(1);
+            // The bombs have left the wings and are on their way down.
+            if (load == AircraftLoad.Bombs) session.Run(18);
         }
 
         PresentationSnapshot snapshot = session.Capture();
         Vector3 place = entities.IsAlive(aircraft[0]) ? entities.GetComponent<WorldTransform>(aircraft[0]).Position : session.Ground(Target);
-        Vector3 target = kind == VisualReferenceSceneKind.GroundAttackWreck ? place : Vector3.Lerp(place, session.Ground(Target), .35f);
+        Vector3 target = kind switch
+        {
+            VisualReferenceSceneKind.GroundAttackBombs => place + new Vector3(0, -8, 6),
+            VisualReferenceSceneKind.GroundAttackRockets => place + new Vector3(0, -6, 26),
+            _ => place
+        };
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { kind, version = 1, target, instances = snapshot.Instances.ToArray() }, JsonOptions)));
         return new(kind, target, snapshot, default, fingerprint);
 
-        // The first load has left and the second aircraft still carries its own, or three rockets are on their way.
-        bool Shows() => 8 - entities.GetComponent<AircraftPayload>(aircraft[0]).Left >= (load == AircraftLoad.Rockets ? 3 : 7) && entities.GetComponent<AircraftPayload>(aircraft[0]).Loaded;
+        // All bombs have left, or the third rocket.
+        bool Shows() => entities.GetComponent<AircraftPayload>(aircraft[0]) is { Loaded: true } payload && payload.Left <= (load == AircraftLoad.Rockets ? 5 : 0);
 
         EntityId Aircraft(Vector3 offset)
         {
