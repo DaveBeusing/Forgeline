@@ -672,10 +672,15 @@ public sealed partial class AirLiftSystem : ISimulationSystem
     /// <summary>Enemies that its side knows and that can hit helicopters.</summary>
     internal (Vector3 Position, double DamagePerSecond, float Range, bool AirDefence)[] KnownThreats(EntityRegistry entities, EntityId unit)
     {
-        if (_intelligence is null || !entities.TryGetComponent(unit, out Combatant combatant)) return [];
-        if (_threats.TryGetValue(combatant.Faction, out (Vector3 Position, double DamagePerSecond, float Range, bool AirDefence)[]? threats)) return threats;
+        return entities.TryGetComponent(unit, out Combatant combatant) ? KnownThreats(combatant.Faction) : [];
+    }
+
+    internal (Vector3 Position, double DamagePerSecond, float Range, bool AirDefence)[] KnownThreats(FactionId faction)
+    {
+        if (_intelligence is null) return [];
+        if (_threats.TryGetValue(faction, out (Vector3 Position, double DamagePerSecond, float Range, bool AirDefence)[]? threats)) return threats;
         ulong now = _intelligence.CurrentTick.Value;
-        _threats.Add(combatant.Faction, threats = [.. _intelligence.CaptureContacts(combatant.Faction)
+        _threats.Add(faction, threats = [.. _intelligence.CaptureContacts(faction)
             .Where(contact => !contact.IsAir && contact.IsIdentified && contact.LastSeenTick.Value + KnownTicks >= now && _fire.ContainsKey(contact.IdentityKey))
             .Select(contact => (contact.LastKnownPosition, _fire[contact.IdentityKey].DamagePerSecond, _fire[contact.IdentityKey].Range, _fire[contact.IdentityKey].AirDefence))]);
         return threats;

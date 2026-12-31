@@ -263,6 +263,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 intelligence);
         owned.KnownEnemies = CountKnownEnemies(intelligence);
         owned.AirThreat = AssessAirThreat(context, intelligence);
+        CommandAirForce(context, controller, owned, intelligence, configuration);
         if (configuration.Tools.HasFlag(OpponentTools.Care)) SendForReplacements(context, controller, owned);
         SendEngineers(context, controller, owned);
         BuildAirDefencePosition(context, controller, owned, configuration);
@@ -298,7 +299,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             controller,
             owned,
             economy,
-            configuration);
+            configuration,
+            NextAirBase(context, controllerEntity, owned, configuration));
         EnsureProductionPrograms(
             context,
             owned,
@@ -452,6 +454,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             SkirmishStrategicState.Bootstrap or SkirmishStrategicState.Resupplying or SkirmishStrategicState.Expanding)
             _raids?.Evaluate(context, controllerEntity, controller, owned.Units, intelligence, configuration,
                 strategicState != SkirmishStrategicState.Expanding);
+        BuildAirBase(context, controllerEntity, controller, owned, configuration);
 
         if (context.Entities.TryGetComponent(controllerEntity, out SkirmishRaidState activeRaid) && activeRaid.IsActive)
             foreach (EntityId unit in owned.Units)
@@ -471,7 +474,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             GetUnitCount(owned, UnitIds.CargoTruck) < configuration.MinimumCargoTrucks ||
             (supplyEstablished && GetUnitCount(owned, UnitIds.SupplyTruck) < configuration.MinimumSupplyTrucks),
             GetUnitCount(owned, UnitIds.MobileArtillery) + GetPendingUnitCount(owned, UnitIds.MobileArtillery) < 2,
-            NeedsHeavyArmour(owned, configuration), NeedsUnmannedSystems(owned, configuration));
+            NeedsHeavyArmour(owned, configuration), NeedsUnmannedSystems(owned, configuration),
+            AirResearch(context, controllerEntity, owned, configuration));
 
         TryIssueArtilleryMission(
             context,
@@ -3323,7 +3327,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         SkirmishOpponentController controller,
         OwnedState owned,
         in SkirmishEconomyAssessment economy,
-        SkirmishOpponentConfiguration configuration)
+        SkirmishOpponentConfiguration configuration,
+        BuildingId? airBase)
     {
         bool powerRecoveryRequired = RequiresPowerConstruction(owned);
         bool electronicsRecoveryReady = !powerRecoveryRequired;
@@ -3354,6 +3359,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             else if (CountRemoteBuildings(context, owned, BuildingIds.LogisticsHub, controller.HomePosition, 500) < 2)
                 nextConstruction = _buildings[BuildingIds.LogisticsHub];
         }
+
+        if (nextConstruction is null && airBase is { } next) nextConstruction = _buildings[next];
 
         bool ammunitionRecoveryRequired = !powerRecoveryRequired && NeedsAmmunitionInputsFirst(context, controller, owned);
         bool mechanizedResearchFunding = _research is not null &&
@@ -3553,6 +3560,12 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             UnitProductionFacility facility =
                 context.Entities.GetComponent<UnitProductionFacility>(
                     entity);
+            if (IsAirBase(facility))
+            {
+                SupplyAirBase(context, owned, entity, facility, configuration);
+                continue;
+            }
+
             UnitId plannedUnit =
                 ResolveUnitProductionPlanningUnit(
                     context,
@@ -4239,6 +4252,11 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             }
 
             if (TryOrderAirDefence(context, owned, facilityEntity, facility, configuration)) continue;
+            if (IsAirBase(facility))
+            {
+                OrderAircraft(context, owned, facilityEntity, facility, configuration);
+                continue;
+            }
 
             if (EnsureCoreForceRecoveryProduction(
                     context,
@@ -5289,6 +5307,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         Vector3? requestedPosition,
         out Vector3 placement, out BuildingOrientation orientation)
     {
+        if (buildingId == BuildingIds.Airfield) return TryPlaceAirfield(context, controller.Player, out placement, out orientation);
         orientation = BuildingOrientation.North;
         BuildingPlacementResult? obstructing = null;
         if (requestedPosition.HasValue)

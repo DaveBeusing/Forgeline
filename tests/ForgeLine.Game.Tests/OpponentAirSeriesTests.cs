@@ -1,0 +1,87 @@
+using System.Diagnostics;
+using ForgeLine.Core;
+using ForgeLine.Ecs;
+using Xunit;
+
+namespace ForgeLine.Game.Tests;
+
+/// <summary>Whole matches between two hard opponents, for the numbers in the documentation. They run only on demand.</summary>
+public sealed class OpponentAirSeriesTests
+{
+    private const OpponentTools Air = OpponentTools.Drones | OpponentTools.AirLift | OpponentTools.AirAttacks;
+
+    /// <summary><c>FORGELINE_AIR_SERIES</c> names the seeds, such as <c>1-20</c>, and <c>FORGELINE_AIR_SERIES_MODE</c> who has air units: <c>both</c>, <c>one</c> or <c>none</c>.</summary>
+    [Fact]
+    public void AMatchSeriesShowsHowOftenAirUnitsFightAndWin()
+    {
+        if (Environment.GetEnvironmentVariable("FORGELINE_AIR_SERIES") is not { Length: > 0 } range) { Assert.Skip("Set FORGELINE_AIR_SERIES to the seeds, for example 1-20."); return; }
+        string mode = Environment.GetEnvironmentVariable("FORGELINE_AIR_SERIES_MODE") ?? "both", output = Environment.GetEnvironmentVariable("FORGELINE_AIR_SERIES_OUTPUT")!;
+        int[] ends = [.. range.Split('-').Select(int.Parse)];
+        for (int seed = ends[0]; seed <= ends[^1]; seed++)
+        {
+            string line = Play((ulong)seed, mode, seed % 2 == 0);
+            File.AppendAllText(output, line + Environment.NewLine);
+        }
+    }
+
+    private static string Play(ulong seed, string mode, bool swap)
+    {
+        MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, seed);
+        settings = settings with { Scenario = OpponentDifficultyProfiles.Apply(settings.Scenario, new Dictionary<ulong, OpponentDifficultyId> { [1] = OpponentDifficultyId.Hard, [2] = OpponentDifficultyId.Hard }) };
+        var configurations = new Dictionary<ulong, SkirmishOpponentConfiguration>(settings.Scenario.OpponentConfigurations);
+        ulong with = swap ? 2UL : 1UL, without = 3 - with;
+        foreach (ulong player in mode == "none" ? [1UL, 2UL] : mode == "one" ? [without] : Array.Empty<ulong>())
+            configurations[player] = configurations[player] with { Tools = configurations[player].Tools & ~Air };
+        settings = settings with { Scenario = settings.Scenario with { OpponentConfigurations = configurations } };
+        using MatchRuntime match = MatchRuntime.Create(settings, TestContext.Current.CancellationToken);
+        EntityRegistry entities = match.Simulation.Entities;
+        var idle = new Dictionary<EntityId, ulong>();
+        var built = new SortedDictionary<string, HashSet<EntityId>>();
+        ulong longest = 0;
+        var time = Stopwatch.StartNew();
+        while (!match.GetMatchState().IsTerminal && match.Simulation.CurrentTick.Value < 80_000)
+        {
+            match.Simulation.RunTicks(100, TestContext.Current.CancellationToken);
+            if (match.Simulation.CurrentTick.Value % 10_000 == 0 && Environment.GetEnvironmentVariable("FORGELINE_AIR_SERIES_PROGRESS") is { } progress) File.AppendAllText(progress, Report() + Environment.NewLine);
+            foreach (EntityId unit in entities.Query<UnitIdentity, ControllableEntity>())
+            {
+                bool drones = entities.HasComponent<StrikeLauncher>(unit), helicopter = entities.TryGetComponent(unit, out Helicopter pad), plane = entities.TryGetComponent(unit, out Aircraft stand);
+                if (!drones && !helicopter && !plane) continue;
+                string name = $"{entities.GetComponent<ControllableEntity>(unit).Owner.Value}:{match.Services.UnitDefinitions[entities.GetComponent<UnitIdentity>(unit).UnitId].DisplayName}";
+                if (!built.TryGetValue(name, out HashSet<EntityId>? known)) built[name] = known = [];
+                known.Add(unit);
+                bool waits = helicopter && pad.Step is HelicopterStep.Ready or HelicopterStep.Parked && !pad.WantsService || plane && stand.Step == AircraftStep.Ready && !entities.HasComponent<FlightMember>(unit);
+                if (!waits) { idle.Remove(unit); continue; }
+                idle.TryAdd(unit, match.Simulation.CurrentTick.Value);
+                longest = Math.Max(longest, match.Simulation.CurrentTick.Value - idle[unit]);
+            }
+        }
+
+        return Report();
+
+        string Research(ulong player)
+        {
+            int tanks = 0, guns = 0;
+            foreach (EntityId unit in entities.Query<UnitIdentity, ControllableEntity>())
+                if (entities.GetComponent<ControllableEntity>(unit).Owner.Value == player)
+                {
+                    UnitId kind = entities.GetComponent<UnitIdentity>(unit).UnitId;
+                    if (kind == UnitIds.MainBattleTank) tanks++;
+                    if (kind == UnitIds.MobileArtillery) guns++;
+                }
+            var known = new List<int>();
+            foreach (EntityId item in entities.Query<CompletedTechnology>()) if (entities.GetComponent<CompletedTechnology>(item) is var done && done.Player.Value == player) known.Add((int)done.TechnologyId.Value);
+            var buildings = new List<int>();
+            foreach (EntityId item in entities.Query<CompletedBuilding>()) if (entities.GetComponent<CompletedBuilding>(item) is var done && done.Owner.Value == player) buildings.Add((int)done.BuildingId.Value);
+            return $"P{player} tanks {tanks} guns {guns} technologies {string.Join(',', known)} buildings {string.Join(',', buildings.Distinct().Order())} ";
+        }
+
+        string Report()
+        {
+            MatchState state = match.GetMatchState();
+            return $"{seed} mode={mode} air={(mode == "one" ? with : 0)} winner={state.Winner.Value} tick={match.Simulation.CurrentTick.Value} s={time.Elapsed.TotalSeconds:F0} idle={longest} " +
+                string.Join(' ', built.Select(static pair => $"[{pair.Key} {pair.Value.Count}]")) + " | " +
+                string.Join(' ', match.Opponents.CaptureToolUses().Where(static use => (use.Tool & Air) != 0).Select(static use => $"{use.Player}:{use.Tool}={use.Uses}({use.Reason})")) + " | " + Research(1) + Research(2);
+        }
+    }
+}

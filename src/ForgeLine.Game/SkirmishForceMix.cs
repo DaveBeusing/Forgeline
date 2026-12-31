@@ -13,7 +13,7 @@ namespace ForgeLine.Game;
 [JsonConverter(typeof(JsonStringEnumConverter<OpponentUnitReason>))]
 public enum OpponentUnitReason : byte
 {
-    None, WatchTheFront, KnownArmor, KnownInfantry, KnownStrongpoints, RaidsOnSupply, LongWays, Preference, KnownAircraft, AircraftPossible, KnownDrones
+    None, WatchTheFront, KnownArmor, KnownInfantry, KnownStrongpoints, RaidsOnSupply, LongWays, Preference, KnownAircraft, AircraftPossible, KnownDrones, AttackFromTheAir
 }
 
 /// <summary>How often an opponent has ordered a unit since the start or the last load, and the reason of the last time.</summary>
@@ -64,11 +64,14 @@ public sealed partial class SkirmishOpponentSystem
     private UnitId SelectSpecialUnit(SimulationContext context, OwnedState owned, in UnitProductionFacility facility,
         SkirmishOpponentConfiguration configuration, out OpponentUnitReason reason)
     {
+        reason = OpponentUnitReason.AttackFromTheAir;
+        if (facility.Supports(UnitProductionCapability.Infantry) && MachineGuns() >= 2 &&
+            SelectAircraft(context, owned, facility, configuration) is { IsSpecified: true } drones && CanAfford(owned, _units[drones])) return drones;
         reason = OpponentUnitReason.None;
         if (!configuration.Tools.HasFlag(OpponentTools.SpecialUnits) || !HasLiveCoreAssaultForce(owned, configuration)) return UnitId.None;
         // The machine guns that belong to every force come out of the barracks first.
         bool ready = HasFullBattery(owned) && (!facility.Supports(UnitProductionCapability.Infantry) ||
-            !configuration.Tools.HasFlag(OpponentTools.SupportTeams) || CountOf(owned, static roles => roles.Has(UnitRole.SupportWeapon) && !roles.Has(UnitRole.AirDefence)) >= 2);
+            !configuration.Tools.HasFlag(OpponentTools.SupportTeams) || MachineGuns() >= 2);
         if (!owned.AirThreat.IsKnown && SelectAirDefence(context, owned, facility, configuration, out reason) is { IsSpecified: true } guard) return guard;
         reason = OpponentUnitReason.None;
         foreach (SpecialTask task in SpecialTasks(owned, configuration))
@@ -79,6 +82,10 @@ public sealed partial class SkirmishOpponentSystem
             return unit.Id;
         }
         return UnitId.None;
+
+        // Machine guns, anti-tank teams and mortars.
+        int MachineGuns() => !configuration.Tools.HasFlag(OpponentTools.SupportTeams) ? 2 :
+            CountOf(owned, static roles => roles.Has(UnitRole.SupportWeapon) && !roles.Has(UnitRole.AirDefence)) - Ordered(owned, UnitIds.DroneTeam);
     }
 
     // Among several units for the same task, the duels decide which one answers the known enemies.
