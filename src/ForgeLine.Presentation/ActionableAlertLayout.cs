@@ -35,6 +35,13 @@ public static class ActionableAlertLayout
     public const int MaximumCards = 3;
     internal const float HeaderHeight = 31, RowHeight = 44, Foot = 6;
     public static float Scale(in GameplayHudLayout layout) => MathF.Max(1, layout.NotificationScale);
+    /// <summary>The room of a title next to its one key.</summary>
+    internal static float TitleWidth(in GameplayHudLayout layout)
+    {
+        float scale = Scale(layout), width = layout.NotificationBounds(false).Width;
+        return width - (24 + 14 + 4) * scale - KeyWidth(width, scale);
+    }
+    private static float KeyWidth(float width, float scale) => MathF.Min(68 * scale, MathF.Max(28 * scale, width * .2f));
     public static NotificationStackLayout Resolve(PresentationSnapshot? snapshot, in GameplayHudLayout layout,
         bool expanded = false, string localFeedback = "", NotificationExpansion expansion = default) =>
         snapshot?.PlayerExperience is { } experience && experience.Tick == snapshot.Tick
@@ -73,7 +80,7 @@ public static class ActionableAlertLayout
             var item = i == ResourcePowerHudModel.ResolveNotificationCount(displayed) ? new AlertNotification(default, Local: true) : Ordered(displayed, i);
             var value = NotificationText.Title(displayed, alerts, item, text, localFeedback);
             float height = summary;
-            float icon = font, controlWidth = MathF.Min(68 * scale, MathF.Max(28 * scale, bounds.Width * .2f));
+            float icon = font, controlWidth = KeyWidth(bounds.Width, scale);
             float textStart = bounds.X + padding + icon + padding;
             float available = MathF.Max(1, bounds.Right - padding - textStart);
             bool actionRequired = !item.Feedback && !item.Local;

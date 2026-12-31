@@ -10,7 +10,7 @@
   <data name="Strip.Goal" xml:space="preserve"><value>Ziel: feindliche Zentrale</value></data>
   <data name="Strip.GoalHidden" xml:space="preserve"><value>Nicht gefunden</value></data>
   <data name="Strip.GoalFound" xml:space="preserve"><value>Gefunden</value></data>
-  <data name="Strip.Unknown" xml:space="preserve"><value>Keine Daten</value></data>
+  <data name="Strip.Unknown" xml:space="preserve"><value>Fehlt</value></data>
   <data name="Strip.WaitingMatch" xml:space="preserve"><value>Warten auf die Partie</value></data>
   <data name="Strip.WaitingPlayer" xml:space="preserve"><value>Warten auf Daten</value></data>
   <data name="Ferrous Ore" xml:space="preserve"><value>Eisenerz</value></data>
@@ -56,8 +56,8 @@
   <data name="CORE UNDER ATTACK" xml:space="preserve"><value>Zentrale wird angegriffen</value></data>
   <data name="CORE DAMAGED" xml:space="preserve"><value>Zentrale beschädigt</value></data>
   <data name="WORK COMPLETED" xml:space="preserve"><value>Fertig</value></data>
-  <data name="UNIT(S)" xml:space="preserve"><value>neue Einheiten</value></data>
-  <data name="BUILDING(S)" xml:space="preserve"><value>neue Gebäude</value></data>
+  <data name="UNIT(S)" xml:space="preserve"><value>Einheiten</value></data>
+  <data name="BUILDING(S)" xml:space="preserve"><value>Gebäude</value></data>
   <data name="SUPPLY CRITICAL" xml:space="preserve"><value>Einheiten geht der Nachschub aus</value></data>
   <data name="SUPPLY CRITICAL / UNSUPPLIED" xml:space="preserve"><value>Einheiten ohne Nachschub</value></data>
   <data name="PRODUCTION BLOCKED" xml:space="preserve"><value>Produktion steht</value></data>
@@ -191,7 +191,7 @@
   <data name="NO POWER" xml:space="preserve"><value>Kein Strom</value></data>
   <data name="NO INPUT" xml:space="preserve"><value>Material fehlt</value></data>
   <data name="NO SOURCE STOCK" xml:space="preserve"><value>Quelle ist leer</value></data>
-  <data name="NO ROUTE" xml:space="preserve"><value>Keine Verbindung</value></data>
+  <data name="NO ROUTE" xml:space="preserve"><value>Kein Weg</value></data>
   <data name="NO TRUCK" xml:space="preserve"><value>Kein freier Lkw</value></data>
   <data name="CAPACITY" xml:space="preserve"><value>Weg ist überlastet</value></data>
   <data name="WAITING FOR BAY" xml:space="preserve"><value>Wartet auf Ladeplatz</value></data>
@@ -267,7 +267,7 @@
   <data name="Depleted" xml:space="preserve"><value>Leer</value></data>
   <data name="SourceEmpty" xml:space="preserve"><value>Quelle leer</value></data>
   <data name="DestinationFull" xml:space="preserve"><value>Ziel voll</value></data>
-  <data name="NoRoute" xml:space="preserve"><value>Keine Verbindung</value></data>
+  <data name="NoRoute" xml:space="preserve"><value>Kein Weg</value></data>
   <data name="CapacitySaturated" xml:space="preserve"><value>Überlastet</value></data>
   <data name="NoSourceSurplus" xml:space="preserve"><value>Nichts übrig</value></data>
   <data name="NoTruckAvailable" xml:space="preserve"><value>Kein freier Lkw</value></data>
@@ -482,9 +482,6 @@
   <data name="ORDER ATTACK MOVE" xml:space="preserve"><value>Angriffsbewegung</value></data>
   <data name="View.Reduced" xml:space="preserve"><value>Reduzierte Ansicht</value></data>
   <data name="Layer.Updating" xml:space="preserve"><value>wird aktualisiert</value></data>
-  <data name="Layer.Sectors" xml:space="preserve"><value>Gebiete</value></data>
-  <data name="Layer.Marks" xml:space="preserve"><value>Zeichen</value></data>
-  <data name="Layer.More" xml:space="preserve"><value>und weitere</value></data>
   <data name="Layer.Key" xml:space="preserve"><value>Lagekarte</value></data>
   <data name="Layer.MapKey" xml:space="preserve"><value>Minimap</value></data>
   <data name="OVERLAYS OFF" xml:space="preserve"><value>Keine Ebene</value></data>
@@ -681,7 +678,7 @@
   <data name="Aim.Minimum" xml:space="preserve"><value>Min.</value></data>
   <data name="Aim.Maximum" xml:space="preserve"><value>Max.</value></data>
   <data name="Layer.Transport" xml:space="preserve"><value>Lkw</value></data>
-  <data name="Layer.Supply" xml:space="preserve"><value>Vers</value></data>
+  <data name="Layer.Supply" xml:space="preserve"><value>Vers.</value></data>
   <data name="Layer.Sight" xml:space="preserve"><value>Sicht</value></data>
   <data name="Layer.Movement" xml:space="preserve"><value>Weg</value></data>
   <data name="Layer.Energy" xml:space="preserve"><value>Netz</value></data>
@@ -833,7 +830,7 @@
   <data name="SELECT PROCESSOR" xml:space="preserve"><value>Verarbeitung auswählen</value></data>
   <data name="SELECT FACTORY" xml:space="preserve"><value>Fabrik auswählen</value></data>
   <data name="TECH REQUIRED" xml:space="preserve"><value>Forschung fehlt</value></data>
-  <data name="CANCEL ONLY" xml:space="preserve"><value>Nur abbrechen möglich</value></data>
+  <data name="CANCEL ONLY" xml:space="preserve"><value>Nur Abbruch</value></data>
   <data name="SELECT BRIDGE" xml:space="preserve"><value>Brücke auswählen</value></data>
   <data name="CAPACITY BELOW 50" xml:space="preserve"><value>Lager zu klein</value></data>
   <data name="READ ONLY" xml:space="preserve"><value>Nur zur Ansicht</value></data>
@@ -1577,8 +1574,8 @@
   <data name="Card.PREV" xml:space="preserve"><value>Zurück</value></data>
   <data name="Card.NEXT" xml:space="preserve"><value>Weiter</value></data>
   <data name="Card.READ" xml:space="preserve"><value>Gelesen</value></data>
-  <data name="Card.PAGE &lt;" xml:space="preserve"><value>Seite zurück</value></data>
-  <data name="Card.PAGE &gt;" xml:space="preserve"><value>Seite vor</value></data>
+  <data name="Card.PAGE &lt;" xml:space="preserve"><value>&lt; Seite</value></data>
+  <data name="Card.PAGE &gt;" xml:space="preserve"><value>Seite &gt;</value></data>
   <data name="Card.LATER" xml:space="preserve"><value>Später</value></data>
   <data name="Card.Section" xml:space="preserve"><value>Karte</value></data>
   <data name="Card.Page" xml:space="preserve"><value>Seite</value></data>
@@ -1745,7 +1742,7 @@
   <data name="WATCH" xml:space="preserve"><value>Beobachten</value></data>
   <data name="RADIO SIGNAL / POSITION ROUGH" xml:space="preserve"><value>Funksignal, ungefähre Position</value></data>
   <data name="SHOT HEARD / POSITION ROUGH" xml:space="preserve"><value>Schuss gehört, ungefähre Position</value></data>
-  <data name="RANGES / RED FLAK / GREEN OWN" xml:space="preserve"><value>Reichweiten, feindliche Flugabwehr rot, eigene grün</value></data>
+  <data name="RANGES / RED FLAK / GREEN OWN" xml:space="preserve"><value>Reichweiten. Flugabwehr: Gegner rot, eigene grün</value></data>
   <data name="Unlocks Drone Team production in the Barracks and Jamming Vehicle production in the Vehicle Factory" xml:space="preserve"><value>Erlaubt die Ausbildung von Drohnentrupps und den Bau von Störfahrzeugen.</value></data>
   <data name="Unlocks Mobile Artillery and Missile Carrier production" xml:space="preserve"><value>Erlaubt den Bau von Panzerhaubitzen und Raketenjagdpanzern.</value></data>
   <data name="Crew.InTheAir" xml:space="preserve"><value>In der Luft</value></data>
@@ -2300,4 +2297,17 @@
   <data name="NO PLACE TO LAND" xml:space="preserve"><value>kein Landeplatz gefunden</value></data>
   <data name="NOT ENOUGH FUEL" xml:space="preserve"><value>zu wenig Treibstoff</value></data>
   <data name="NOBODY TO CARRY" xml:space="preserve"><value>niemand zum Mitnehmen</value></data>
+  <data name="Link.Disabled" xml:space="preserve"><value>Verbindung aus</value></data>
+  <data name="Link.Loaded" xml:space="preserve"><value>Ladung unterwegs</value></data>
+  <data name="Link.Request" xml:space="preserve"><value>Transport angefordert</value></data>
+  <data name="Link.Conveyor" xml:space="preserve"><value>Förderband</value></data>
+  <data name="Link.Network" xml:space="preserve"><value>Verbindung</value></data>
+  <data name="Menu.BACK TO PAUSE" xml:space="preserve"><value>ZURÜCK ZUR PAUSE</value></data>
+  <data name="Menu.UP/DOWN / WHEEL SCROLL   ESC  BACK TO PAUSE" xml:space="preserve"><value>HOCH/RUNTER / MAUSRAD BLÄTTERN   ESC  ZURÜCK ZUR PAUSE</value></data>
+  <data name="Menu.SETTINGS APPLY NOW. KEY BINDINGS APPLY NEXT MATCH." xml:space="preserve"><value>EINSTELLUNGEN GELTEN SOFORT, TASTEN AB DER NÄCHSTEN PARTIE.</value></data>
+  <data name="Menu.SAVED. KEY BINDINGS APPLY NEXT MATCH." xml:space="preserve"><value>GESPEICHERT. TASTEN GELTEN AB DER NÄCHSTEN PARTIE.</value></data>
+  <data name="Menu.SETTINGS STORAGE UNAVAILABLE" xml:space="preserve"><value>DIE GESPEICHERTEN EINSTELLUNGEN SIND NICHT LESBAR</value></data>
+  <data name="Menu.DISPLAY RESTORED" xml:space="preserve"><value>ANZEIGE ZURÜCKGESETZT</value></data>
+  <data name="Menu.COULD NOT APPLY SETTINGS" xml:space="preserve"><value>DIE EINSTELLUNGEN LIESSEN SICH NICHT ÜBERNEHMEN</value></data>
+  <data name="Menu.SAVE FAILED - PAUSE TIMEOUT" xml:space="preserve"><value>SPEICHERN FEHLGESCHLAGEN - DIE PARTIE HIELT NICHT RECHTZEITIG AN</value></data>
 </root>

@@ -97,7 +97,7 @@ internal sealed class BattlefieldStatusOverlay
         }
     }
 
-    internal const float LabelScale = .85f;
+    internal const float LabelScale = 1;
 
     // The backing ends where its text does.
     private static float LabelWidth(string label, float scale) => MathF.Min(330,

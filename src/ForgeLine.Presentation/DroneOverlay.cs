@@ -80,7 +80,7 @@ public static class DroneOverlay
     private const int Segments = 72;
     private const int ConeEdges = 8;
     private const float TimeRadiusMeters = 9;
-    private static readonly Vector4 Link = new(.42f, .78f, .95f, .75f), Weak = new(.95f, .72f, .3f, .9f), Sight = new(.36f, .86f, .62f, .6f);
+    private static readonly Vector4 Link = ForgeLineUiPalette.Own with { W = .75f }, Weak = ForgeLineUiPalette.Warning with { W = .9f }, Sight = ForgeLineUiPalette.Accent with { W = .6f };
 
     /// <summary>From this share of the range on, the link shows that it ends soon. The last seconds do the same.</summary>
     private const float WeakLink = .9f, ShortTime = .2f;

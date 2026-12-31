@@ -41,6 +41,9 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         catch { _text.Dispose(); _pipeline.Dispose(); throw; }
     }
 
+    private (PresentationSnapshot? Snapshot, CultureInfo? Culture, SelectedCombatGroup? Group, FormationTemplate Formation, HoverTooltipView View, PlayerActionPanelView Panel) _resolvedFor;
+    private HoverTooltipContent? _resolved;
+
     public UiTextDiagnostics TextDiagnostics => _text.Diagnostics;
     public GameplayHudSkinDiagnostics SkinDiagnostics => _skin.Diagnostics;
     public GameplayHudRegion Regions => GameplayHudRegion.GlobalOverlay;
@@ -60,8 +63,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         if (context.Graphics.Width != view.ViewportWidth || context.Graphics.Height != view.ViewportHeight ||
             context.Layout.Scale != view.Scale || context.InformationLayer.IsDragSelecting ||
             context.TacticalTargeting.Mode != TacticalTargetingMode.None || AimReadoutSurface.Resolve(context) is not null) return;
-        var content = HoverTooltipResolver.Resolve(context.Snapshot, view, context.ActionPanel,
-            context.CombatGroups.Selection, context.ActiveFormation);
+        var content = Resolve(context, view);
         if (content is not { } resolved) return;
         _width = context.Graphics.Width;
         _height = context.Graphics.Height;
@@ -135,6 +137,17 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         LastBounds = _bounds;
     }
 
+    /// <summary>A card changes with the match and with its target. Between two steps of the match it stays the same.</summary>
+    private HoverTooltipContent? Resolve(in GameplayHudRenderContext context, in HoverTooltipView view)
+    {
+        var target = view with { PointerPosition = default };
+        if (ReferenceEquals(_resolvedFor.Snapshot, context.Snapshot) && ReferenceEquals(_resolvedFor.Culture, CultureInfo.CurrentUICulture) &&
+            ReferenceEquals(_resolvedFor.Group, context.CombatGroups.Selection) && _resolvedFor.Formation == context.ActiveFormation &&
+            _resolvedFor.View == target && _resolvedFor.Panel == context.ActionPanel) return _resolved;
+        _resolvedFor = (context.Snapshot, CultureInfo.CurrentUICulture, context.CombatGroups.Selection, context.ActiveFormation, target, context.ActionPanel);
+        return _resolved = HoverTooltipResolver.Resolve(context.Snapshot, view, context.ActionPanel, context.CombatGroups.Selection, context.ActiveFormation);
+    }
+
     private void EmitContent(in HoverTooltipContent resolved)
     {
         if (resolved.Selection is { } selection && resolved.ActionTitle.Length == 0)
@@ -163,7 +176,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
             if (resolved.Costs is { Count: > 0 } costs) EmitAmounts(costs, "Tip.Price", stock: true);
             if (resolved.Outputs is { Count: > 0 } outputs) EmitAmounts(outputs, "Tip.Gives", stock: false);
             if (resolved.ProductionTicks is { } ticks) Field("Tip.Time", ticks * _tickSeconds, "0.#", " s");
-            if (resolved.Fields is { } fields) foreach (HoverTooltipField field in fields) Field(field.Label, HudText.Say(field.Value), field.Warning);
+            if (resolved.Fields is { } fields) for (int i = 0; i < fields.Count; i++) Field(fields[i].Label, HudText.Say(fields[i].Value), fields[i].Warning);
             Note(resolved.Requirement);
             if (resolved.Prerequisites is { } prerequisites)
                 for (int i = 0; i < Math.Min(prerequisites.Count, 3); i++)
@@ -178,8 +191,9 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
     {
         Heading("Tip.Output");
         Span<char> buffer = stackalloc char[128];
-        foreach (var material in output.Materials)
+        for (int i = 0; i < output.Materials.Count; i++)
         {
+            var material = output.Materials[i];
             var text = new TooltipTextBuilder(buffer);
             text.Number(material.Quantity, "0.##");
             if (material.Reserved > 0) { text.Append(" ("); text.Append(HudText.Get("Prod.Held")); text.Append(" "); text.Number(material.Reserved, "0.##"); text.Append(")"); }
@@ -192,8 +206,9 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
     {
         Heading("Tip.MissingInput");
         Span<char> buffer = stackalloc char[128];
-        foreach (var amount in input.MissingMaterials)
+        for (int i = 0; i < input.MissingMaterials.Count; i++)
         {
+            var amount = input.MissingMaterials[i];
             var text = new TooltipTextBuilder(buffer);
             text.Number(amount.AvailableQuantity, "0.##"); text.Append(" "); text.Append(HudText.Get("Tip.Of")); text.Append(" "); text.Number(amount.RequiredQuantity, "0.##");
             Amount(amount.DisplayName, text.Written, true);

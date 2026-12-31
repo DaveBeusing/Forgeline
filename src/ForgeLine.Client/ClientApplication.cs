@@ -1146,12 +1146,7 @@ internal sealed class ClientApplication
             }
 
             PreAlphaUxView preAlphaUx =
-                CreatePreAlphaUxView(
-                    false,
-                    false,
-                    false,
-                    _settings.ShowOnboarding &&
-                    !smokeTest);
+                new(PreAlphaUxMode.None, _settings.ShowOnboarding && !smokeTest, Bindings: _gameplayBindings);
 
             if (inputMatchTerminal) preAlphaUx = preAlphaUx with { Debrief = debriefController.View };
 
@@ -3188,41 +3183,6 @@ internal sealed class ClientApplication
                 label,
                 color);
         }
-    }
-
-    private PreAlphaUxView CreatePreAlphaUxView(
-        bool matchSetupActive,
-        bool userPaused,
-        bool helpVisible,
-        bool showOnboarding)
-    {
-        PreAlphaUxMode mode =
-            helpVisible
-                ? PreAlphaUxMode.Help
-                : matchSetupActive
-                    ? PreAlphaUxMode.MatchSetup
-                    : userPaused
-                        ? PreAlphaUxMode.Paused
-                        : PreAlphaUxMode.None;
-        RtsCameraBindings bindings =
-            _settings.CameraBindings;
-
-        return new PreAlphaUxView(
-            mode,
-            showOnboarding,
-            "Central Divide",
-            "Directorate",
-            "Directorate AI",
-            bindings.PanForward.ToString(),
-            bindings.PanBackward.ToString(),
-            bindings.PanLeft.ToString(),
-            bindings.PanRight.ToString(),
-            bindings.RotateLeft.ToString(),
-            bindings.RotateRight.ToString(),
-            bindings.PitchUp.ToString(),
-            bindings.PitchDown.ToString(),
-            bindings.DragPanButton.ToString(),
-            _settingsPath, Bindings: _gameplayBindings);
     }
 
     internal static bool ConsumeKeyPress(
