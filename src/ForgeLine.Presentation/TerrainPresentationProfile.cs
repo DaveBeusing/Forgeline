@@ -189,6 +189,10 @@ public sealed class TerrainPresentationProfile
     public TerrainPresentationProfile WithWater(MapWater? water) => water is null ? this :
         new(_materials.Values, [.. _regions, .. water.Surface], _surfaceMarks, _biome) { FieldRows = FieldRows, Water = water, Place = Place, Surroundings = Surroundings, Biome = Biome };
 
+    /// <summary>The same ground with the survey of a real place, which the country around the map continues.</summary>
+    public TerrainPresentationProfile WithPlace(PlaceTerrainOutput? place) =>
+        new(_materials.Values, _regions, _surfaceMarks, _biome) { FieldRows = FieldRows, Water = Water, Place = place, Surroundings = Surroundings, Biome = Biome };
+
     /// <summary>The same ground with the country around the map.</summary>
     /// <param name="terrain">The ground of the simulation.</param>
     public TerrainPresentationProfile WithSurroundings(TerrainWorld terrain) =>

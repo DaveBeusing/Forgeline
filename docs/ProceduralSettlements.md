@@ -114,7 +114,7 @@ The values without and with the arrangement, for the authored maps and ten gener
 
 ## Models
 
-`python build/Author-Settlement.py` creates all 133 models and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials. A variant names another recipe with `like` and changes some values.
+`python build/Author-Settlement.py` creates all 134 models and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials. A variant names another recipe with `like` and changes some values.
 
 | Part of the generator | Contents |
 | --- | --- |

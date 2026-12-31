@@ -20,10 +20,11 @@ public sealed class PlaceSource
 
     private readonly ushort[] _heights;
 
-    private PlaceSource(string id, string identity, int edgeMeters, int marginMeters, int baseCentimeters, int heightPercent, ushort[] heights,
+    private PlaceSource(string id, string identity, int edgeMeters, int marginMeters, int baseCentimeters, int heightPercent, bool railwayBridges, ushort[] heights,
         PlaceLine[] roads, PlaceLine[] rails, PlaceLine[] watercourses, PlaceArea[] waters)
     {
-        (Id, Identity, EdgeMeters, MarginMeters, BaseCentimeters, HeightPercent, _heights) = (id, identity, edgeMeters, marginMeters, baseCentimeters, heightPercent, heights);
+        (Id, Identity, EdgeMeters, MarginMeters, BaseCentimeters, HeightPercent, RailwayBridgesCarryVehicles, _heights) =
+            (id, identity, edgeMeters, marginMeters, baseCentimeters, heightPercent, railwayBridges, heights);
         (Roads, Rails, Watercourses, Waters) = (roads, rails, watercourses, waters);
     }
 
@@ -38,6 +39,9 @@ public sealed class PlaceSource
 
     /// <summary>How high the place shall look in the game, in percent of the real heights.</summary>
     public int HeightPercent { get; }
+
+    /// <summary>Whether vehicles may use the railway bridges over wide water.</summary>
+    public bool RailwayBridgesCarryVehicles { get; }
 
     /// <summary>Samples in a row, with the margin on both sides.</summary>
     public int SamplesPerSide => (EdgeMeters + 2 * MarginMeters) / SpacingMeters + 1;
@@ -70,7 +74,8 @@ public sealed class PlaceSource
 
         using JsonDocument water = JsonDocument.Parse(Checked("water.json"));
         JsonElement[] waters = [.. water.RootElement.EnumerateArray()];
-        return new(place.GetProperty("id").GetString()!, Convert.ToHexStringLower(SHA256.HashData(manifest)), edge, margin, heights.GetProperty("baseCentimeters").GetInt32(), heights.GetProperty("percent").GetInt32(), samples,
+        return new(place.GetProperty("id").GetString()!, Convert.ToHexStringLower(SHA256.HashData(manifest)), edge, margin, heights.GetProperty("baseCentimeters").GetInt32(), heights.GetProperty("percent").GetInt32(),
+            place.GetProperty("railwayBridgesCarryVehicles").GetBoolean(), samples,
             Lines("roads.json"), Lines("rails.json"), [.. waters.Where(static item => item.TryGetProperty("line", out _)).Select(Line)],
             [.. waters.Where(static item => item.TryGetProperty("outline", out _)).Select(static item => new PlaceArea(Class(item), Points(item.GetProperty("outline")),
                 item.TryGetProperty("holes", out JsonElement holes) ? [.. holes.EnumerateArray().Select(Points)] : []))]);

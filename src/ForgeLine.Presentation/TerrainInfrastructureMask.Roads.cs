@@ -78,7 +78,18 @@ public sealed partial class TerrainInfrastructureMask
             .Concat(CrossingGround(map))
             .Concat(map.Resources.Select(r=>new TerrainBlendRegion(TerrainMaterialSlot.Dirt,new(r.Center.X,r.Center.Z),
                 new(r.HalfExtents.X*.4f,r.HalfExtents.Z*.3f),r.HalfExtents.X*.7f,.3f,.35f)))
-            .Concat(SettledGround(map.Settlement));
+            .Concat(SettledGround(map.Settlement)).Concat(RailwayGround(map.Settlement));
+    }
+
+    /// <summary>Gravel where many tracks lie side by side, as in stations and yards.</summary>
+    private static IEnumerable<TerrainBlendRegion> RailwayGround(SettlementPlan plan)
+    {
+        const float Cell=32;
+        const int Tracks=6;
+        ushort track=SettlementCatalog.IndexOf("rail_track");
+        return plan.Objects.Where(item=>item.Model==track).GroupBy(item=>(X:(int)(item.X/1000f/Cell),Z:(int)(item.Z/1000f/Cell))).Where(cell=>cell.Count()>=Tracks)
+            .OrderBy(cell=>cell.Key.Z).ThenBy(cell=>cell.Key.X)
+            .Select(cell=>new TerrainBlendRegion(TerrainMaterialSlot.Gravel,new((cell.Key.X+.5f)*Cell,(cell.Key.Z+.5f)*Cell),new(Cell*.4f,Cell*.4f),Cell*.5f,0,.8f));
     }
 
     private static TerrainBlendRegion Verge(Vector2 from,Vector2 to)=>

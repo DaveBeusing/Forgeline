@@ -1317,6 +1317,11 @@
       "form": "old_crater",
       "seed": 332,
       "distance": 200
+    },
+    "rail_track": {
+      "form": "rail_track",
+      "seed": 333,
+      "distance": 260
     }
   }
 }
