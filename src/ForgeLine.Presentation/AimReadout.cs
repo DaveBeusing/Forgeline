@@ -41,7 +41,7 @@ internal sealed record AimReadout(RtsUiIcon Symbol, string Title, IReadOnlyList<
         (string line, CrewLevel free) = fire.HoverObstacle switch
         {
             FireObstacle.None => fire.HoverSettled ? ("Aim.Clear", CrewLevel.Ready) : ("Aim.Checking", CrewLevel.Calm),
-            FireObstacle.Reloading => ("Aim.Clear", CrewLevel.Ready),
+            FireObstacle.Reloading or FireObstacle.LockingOn => ("Aim.Clear", CrewLevel.Ready),
             FireObstacle.NoLineOfFire => ("Aim.NotClear", CrewLevel.Warning),
             _ => ("Aim.NoLine", CrewLevel.Calm)
         };
@@ -56,7 +56,7 @@ internal sealed record AimReadout(RtsUiIcon Symbol, string Title, IReadOnlyList<
         lines.Add(new(HudText.Get("Aim.Effect"), HudText.Get(effect), level));
         string title = HudText.Get(enemy.DisplayName);
         if (enemy.EnemyRank != UnitRank.None) title += ", " + RankText.Of(enemy.EnemyRank);
-        return new(enemy.RoleIcon, title, lines, fire.Hover, fire.HoverObstacle == FireObstacle.Reloading ? CrewLevel.Calm : CrewLevel.Warning, marks);
+        return new(enemy.RoleIcon, title, lines, fire.Hover, fire.HoverObstacle is FireObstacle.Reloading or FireObstacle.LockingOn ? CrewLevel.Calm : CrewLevel.Warning, marks);
     }
 
     internal static AimReadout OfMission(in FireMissionPlan plan, in AxisAlignedBounds world)

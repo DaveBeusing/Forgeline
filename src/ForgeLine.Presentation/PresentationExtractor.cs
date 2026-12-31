@@ -293,6 +293,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             : SelectedUnitOrderSnapshotFactory.Capture(context, extraction, interaction.SelectedEntities);
         frame.Situation = interaction.MapOpen ? SituationSnapshot.Capture(context, extraction) : null;
         frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
+        frame.Seekers = SeekerSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
         frame.Racks = MissileRackSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
         frame.Marks = TargetMarkSnapshot.Capture(extraction.Scenario.Intelligence, extraction.Player);
         frame.Strikes = StrikeSnapshot.Capture(context.Entities, extraction.Player, entity => IsVisibleToViewer(context.Entities, entity));
@@ -420,6 +421,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             FireStatus = frame.FireStatus,
             Transports = frame.Transports,
             Racks = frame.Racks,
+            Seekers = frame.Seekers,
             Care = frame.Care,
             Marks = frame.Marks,
             Strikes = frame.Strikes,
@@ -1426,6 +1428,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     {
         if (_surroundings is null || !UnitRoles.IsInfantry(feature.Unit)) return default;
         CrewWeapon weapon = UnitPresentationCatalog.Get(feature.Unit).CrewWeapon;
+        bool hasTarget = entities.TryGetComponent(entity, out WeaponState aim) && aim.Target.IsValid;
         int crew = SquadSoldiers.CrewOf(feature.Unit), count = crew > 0 ? crew : SquadSoldiers.Count;
         int strength = entities.TryGetComponent(entity, out HealthState health) ? SquadSoldiers.Strength(health.Current, health.Maximum, count) : count;
         EntityId source = feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) ? wreck.SourceEntity : default;
@@ -1437,7 +1440,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             // Assault squads carry charges instead of a launcher.
             HasSupport = UnitRoles.Of(feature.Unit).Has(UnitRole.LineInfantry) && !UnitRoles.HasCharges(feature.Unit),
             Crew = crew,
-            SteersMissiles = weapon == CrewWeapon.GuidedMissile,
+            SteersMissiles = weapon is CrewWeapon.GuidedMissile or CrewWeapon.SeekingMissile,
             HasMortar = weapon == CrewWeapon.Mortar,
             SteersDrones = weapon == CrewWeapon.AttackDrones,
             MissileFlies = weapon == CrewWeapon.GuidedMissile && SteersNow(entities, entity),
@@ -1445,9 +1448,10 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Work = WorkOf(entities, entity),
             // Observers lie down behind their telescope like a crew behind its weapon.
             WeaponIsDown = entities.TryGetComponent(entity, out WeaponSetupState setup) && setup.Status != WeaponSetupStatus.Packed ||
+                entities.HasComponent<SeekerLock>(entity) && hasTarget ||
                 entities.TryGetComponent(entity, out ObservationPost post) && post.Still ||
                 entities.TryGetComponent(entity, out StrikeLauncher drones) && drones.InAir > 0,
-            AimsAtArmor = entities.TryGetComponent(entity, out WeaponState aim) && aim.Target.IsValid &&
+            AimsAtArmor = hasTarget &&
                 entities.TryGetComponent(aim.Target, out Targetable target) && target.Class != TargetClass.Infantry,
             Sunk = feature.IsWreck ? _fallen.SunkOf(entity, seconds) ?? 0 : 0
         };

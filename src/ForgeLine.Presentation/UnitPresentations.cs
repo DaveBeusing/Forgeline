@@ -22,6 +22,7 @@ public static partial class UnitPresentationCatalog
         yield return Squad(UnitIds.MarksmanTeam, "marksman_team", RtsUiIcon.UnitMarksman, "SNIPER") with { Symbol = RtsUiIcon.SymbolMarksman };
         yield return Squad(UnitIds.AssaultSquad, "assault_squad", RtsUiIcon.UnitAssault, "STORM") with { Symbol = RtsUiIcon.SymbolAssault };
         yield return Squad(UnitIds.DroneTeam, "drone_team", RtsUiIcon.UnitStrikeDrone, "DRONES") with { Symbol = RtsUiIcon.SymbolDroneTeam, CrewWeapon = CrewWeapon.AttackDrones };
+        yield return Squad(UnitIds.AirDefenceTeam, "air_defence_team", RtsUiIcon.UnitAirDefenceTeam, "MANPAD") with { Symbol = RtsUiIcon.SymbolAirDefenceTeam, CrewWeapon = CrewWeapon.SeekingMissile };
         yield return Vehicle(UnitIds.ScoutVehicle, "scout_vehicle", new Vector4(0.30f, 0.34f, 0.29f, 1.0f), 120, 340,
             ["weapon_muzzle", "sensor_origin"], turretPivot: new Vector3(0.0f, 0.2f, 0.22f))
             with

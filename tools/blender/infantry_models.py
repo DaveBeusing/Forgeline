@@ -20,7 +20,7 @@ FAMILIES = tuple(shapes.SQUADS)
 
 def bones(family, member):
     """Only one soldier carries a launcher, so only he has a joint for it."""
-    return tuple(bone for bone in shapes.BONES if bone != 'launcher' or shapes.SQUADS[family][member][0] in ('launcher', 'missile_gunner', 'mortar_gunner'))
+    return tuple(bone for bone in shapes.BONES if bone != 'launcher' or shapes.SQUADS[family][member][0] in ('launcher', 'missile_gunner', 'mortar_gunner', 'air_gunner'))
 
 
 def joints_of(family): return tuple(f'member_{member}_{bone}' for member in range(len(shapes.SQUADS[family])) for bone in bones(family, member))
@@ -161,6 +161,9 @@ def equipment(family, state, material):
         elif family == 'anti_tank_team':
             place(shapes.missile_launcher(detail), -.05, -1.0, 1.3, .07)
             for x, z, yaw in ((.55, -.85, .5), (.70, -.72, .9)): place(shapes.missile_tube(detail, shapes.PELVIS), x, z, yaw, .07)
+        elif family == 'air_defence_team':
+            place(shapes.seeker_launcher(detail), -.05, -1.0, 1.3, .06)
+            for x, z, yaw in ((.55, -.85, .5), (.70, -.72, .9)): place(shapes.seeker_tube(detail, shapes.PELVIS), x, z, yaw, .055)
         elif family == 'mortar_team':
             place(shapes.fallen_mortar(detail), -.05, -1.0, 1.3)
             for x, z, yaw in ((.55, -.85, .5), (.70, -.72, .9), (.42, -.66, 1.7)): place(shapes.mortar_bomb(detail, shapes.PELVIS), x, z, yaw, .04)

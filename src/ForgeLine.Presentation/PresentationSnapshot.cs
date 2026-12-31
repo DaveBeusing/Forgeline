@@ -163,6 +163,7 @@ public sealed class PresentationSnapshot
     public TransportSnapshot Transports { get; init; } = TransportSnapshot.Empty;
 
     public MissileRackSnapshot Racks { get; init; } = MissileRackSnapshot.Empty;
+    public SeekerSnapshot Seekers { get; init; } = SeekerSnapshot.Empty;
     public CareSnapshot Care { get; init; } = CareSnapshot.Empty;
 
     /// <summary>Enemies at which own observers point.</summary>

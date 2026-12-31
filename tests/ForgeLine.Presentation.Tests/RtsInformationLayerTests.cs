@@ -57,6 +57,7 @@ public sealed class RtsInformationLayerTests
         Assert.Equal(RtsUiIcon.UnitDrone, RtsUiIconCatalog.ResolveUnitRole(UnitIds.ReconDrone));
         Assert.Equal(RtsUiIcon.UnitStrikeDrone, RtsUiIconCatalog.ResolveUnitRole(UnitIds.DroneTeam));
         Assert.Equal(RtsUiIcon.UnitJammer, RtsUiIconCatalog.ResolveUnitRole(UnitIds.JammingVehicle));
+        Assert.Equal(RtsUiIcon.UnitAirDefenceTeam, RtsUiIconCatalog.ResolveUnitRole(UnitIds.AirDefenceTeam));
         Assert.Equal(
             RtsUiIcon.UnitAirDefence,
             RtsUiIconCatalog.ResolveUnitRole(

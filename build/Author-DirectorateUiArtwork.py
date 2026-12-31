@@ -179,6 +179,10 @@ def draw(g, name):
         # A block of explosive with a fuse, and a burst beside it.
         g.rect(8, 28, 26, 26); g.line([(8, 41), (34, 41)], EDGE, 3); g.line([(21, 27), (21, 18), (31, 11)], width=4)
         g.polygon([(45, 6), (48, 19), (60, 14), (53, 25), (62, 33), (50, 34), (51, 47), (42, 37), (37, 30), (40, 20)])
+    elif n == "air_defence_team":
+        # A slim missile that climbs to the right, above the arc of a search head and a short tube.
+        g.polygon([(20, 40), (43, 14), (54, 8), (50, 20), (27, 47)]); g.polygon([(17, 36), (24, 33), (17, 45), (12, 46)]); g.polygon([(27, 52), (35, 40), (33, 53), (28, 58)])
+        g.line([(6, 60), (16, 50)], width=6); g.line([(36, 58), (47, 52), (54, 41), (56, 30)], width=4)
     elif n == "marksman":
         # Long rifle with a telescope and two legs.
         g.polygon([(4, 34), (20, 30), (20, 40), (6, 48)]); g.rect(19, 30, 21, 8); g.line([(39, 33), (61, 33)], width=5); g.rect(15, 16, 22, 8); g.rect(36, 13, 7, 14)
