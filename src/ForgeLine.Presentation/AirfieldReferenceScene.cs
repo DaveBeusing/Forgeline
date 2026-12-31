@@ -91,7 +91,7 @@ internal static class AirfieldReferenceScene
         ahead = Vector3.Normalize(ahead with { Y = 0 });
         side = new(ahead.Z, 0, -ahead.X);
         Vector3 goal = session.Ground(home + ahead * 520 + side * 60);
-        middle = session.Ground(home + ahead * 260);
+        middle = session.Ground(home + ahead * 210 - side * 110);
         var units = new EntityId[3];
         for (int stand = 0; stand < units.Length; stand++)
         {
