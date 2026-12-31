@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.town_corner_b.collapse3_lod1",
+  "type": "mesh",
+  "source": "town_corner_b.collapse3_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.court_block.damaged",
+  "type": "mesh",
+  "source": "court_block.damaged.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.court_block.damaged_lod1",
+      "maxDistance": 420
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.court_block.damaged_lod2",
+      "maxDistance": 1260
+    }
+  ]
+}

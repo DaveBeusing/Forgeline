@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.town_plain.rubble_lod1",
+  "type": "mesh",
+  "source": "town_plain.rubble_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

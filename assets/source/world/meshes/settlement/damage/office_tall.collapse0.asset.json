@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.office_tall.collapse0",
+  "type": "mesh",
+  "source": "office_tall.collapse0.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.office_tall.collapse0_lod1",
+      "maxDistance": 600
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.office_tall.collapse0_lod2",
+      "maxDistance": 1800
+    }
+  ]
+}

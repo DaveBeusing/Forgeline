@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.town_row_low.collapse2",
+  "type": "mesh",
+  "source": "town_row_low.collapse2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.town_row_low.collapse2_lod1",
+      "maxDistance": 320
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.town_row_low.collapse2_lod2",
+      "maxDistance": 960
+    }
+  ]
+}

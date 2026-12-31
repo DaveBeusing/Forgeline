@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.court_block.rubble",
+  "type": "mesh",
+  "source": "court_block.rubble.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.court_block.rubble_lod1",
+      "maxDistance": 420
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.court_block.rubble_lod2",
+      "maxDistance": 1260
+    }
+  ]
+}

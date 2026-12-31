@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-A real place becomes a reproducible source for a battlefield. This page covers the import, the ground, roads, bridges and water. Buildings and the finished map follow in their own steps; no map of the game uses a place source yet.
+A real place becomes a reproducible source for a battlefield. This page covers the import, the ground, roads, bridges, water and houses. The finished map follows in its own step; no map of the game uses a place source yet.
 
 ![Imported layers of Cologne. The red frame is the map, the area around it is the margin.](images/places/cologne-layers.jpg)
 
@@ -145,6 +145,36 @@ Tracks are scenery on their real lines, with a bed of gravel in stations and yar
 | Tracks | 131 km |
 | Time to create everything | about 2 s |
 
+## Houses
+
+`PlaceBuildings.Create` fills the outlines of the real buildings with models of the [settlement kit](ProceduralSettlements.md#models). Pass the result to `CreateMap`. Areas that have to stay empty, such as a start, are further arguments.
+
+![The outlines of the old town of Cologne beside the houses of the game.](images/places/cologne-houses-plan.jpg)
+
+![The old town from the north, the quarters in the west, the north of the city and the right bank of the Rhine.](images/places/cologne-houses-views.jpg)
+
+*Outlines and roads: © OpenStreetMap contributors. Heights: Geobasis NRW, dl-de/zero-2-0.*
+
+1. **Storeys.** They come from the source, else from the height, else from the middle of the known buildings within about 200 m. About half of the buildings have neither value.
+2. **Class** by use, area and storeys: detached house, house in a closed row, block of flats, tower, office, public building, hall, church, shed.
+3. **Shapes.** Outlines that touch, stand at about the same angle and belong to one class become one shape. Recesses and light wells up to 4 m wide close. Shapes below 40 m² are dropped.
+4. **Keep the streets free.** Every road reserves the neighbouring cells of 8 m that cost the fewest square meters of houses. Where real fronts stand closer, they step back.
+5. **Fill.** The largest rectangle of a shape takes a row of one model, at 76 to 125 % of its size, at most 39 m high because aircraft fly from 40 m, and with its front to the nearest street. What remains gets smaller houses until no rectangle of 50 m² is left. Coverage counts most, then the number of storeys, then few large models.
+6. **Check.** A model stands only where it touches no water, road, track or other building, and where the ground below it falls by less than 4 m. Otherwise it moves by up to 1.2 m, shrinks by up to 12 % or is left out.
+
+| Cologne | Value |
+| :--- | ---: |
+| Real outlines from 25 m² | 4.04 km² |
+| Below a model | 85.1 % |
+| Buildings | 13,582 |
+| Road points that some unit cannot reach | 0 of 14,527 |
+| Time to place all houses | about 6 s |
+
+- **Cells of 8 m.** A match on a place with houses needs `NavigationCellSizeMeters` = `PlaceBuildings.NavigationCellMeters`. With the usual 16 m many streets are closed.
+- All houses follow the rules of the settlement kit: cover, damage, collapse and squads inside.
+- The facades are the ones of a German city: plaster, brick and tiled roofs. A place in another region needs its own list of models in `PlaceBuildings`.
+- The cathedral and the main station are ordinary churches and halls for now.
+
 ## Licences
 
 [LICENCES.md](../assets/source/maps/LICENCES.md) holds the notices, and the [text of the ODbL](../assets/source/maps/ODbL-1.0.txt) lies beside the data. The credits screen names all providers, and the game package contains both files. Whoever changes a place source and passes it on must offer it under the ODbL as well.
@@ -155,4 +185,4 @@ Google Maps is not a source: its terms do not allow building a product from its 
 
 `python -m unittest discover -s build/places -p "test_*.py"` compares the projection with reference values from PROJ, tests clipping and simplification, rebuilds every place from its inputs, and checks fields, sizes and licence entries. CI runs it.
 
-`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `PlaceInfrastructureTests` checks that all roads stay connected, also after any deck has fallen, and that water, blockers and bridges agree. `PlaceMatchTests` plays on Cologne: a fallen section sends convoys and tanks over another bridge, and a saved match goes on the same. `PlacePictureTests` compares decks, piers, water, roads and the minimap with the simulation. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.
+`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `PlaceInfrastructureTests` checks that all roads stay connected, also after any deck has fallen, and that water, blockers and bridges agree. `PlaceBuildingTests` checks coverage, free streets, overlap and classes, and lets a squad enter every new model, hold it against a tank and leave its ruin. `PlaceMatchTests` plays on Cologne: a fallen section sends convoys and tanks over another bridge, and a saved match goes on the same. `PlacePictureTests` compares decks, piers, water, roads and the minimap with the simulation. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.

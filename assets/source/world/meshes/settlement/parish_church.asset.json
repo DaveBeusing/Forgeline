@@ -1,0 +1,25 @@
+{
+  "id": "mesh.world.settlement.parish_church",
+  "type": "mesh",
+  "source": "parish_church.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.parish_church_lod1",
+      "maxDistance": 600
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.parish_church_lod2",
+      "maxDistance": 1800
+    },
+    {
+      "level": 3,
+      "assetId": "mesh.world.settlement.parish_church_lod3",
+      "maxDistance": 3600
+    }
+  ]
+}

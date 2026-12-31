@@ -99,7 +99,7 @@ The values without and with the arrangement, for the authored maps and ten gener
 
 ## Effect in a match
 
-- Intact, damaged and ruined buildings are navigation obstacles. Vehicles and infantry drive and walk around them. Opposite fronts in a town are 34 m apart, so a 16 m navigation cell always stays free between them. A turned building is split into short boxes.
+- Intact, damaged and ruined buildings are navigation obstacles. Vehicles and infantry drive and walk around them. Opposite fronts in a town are 34 m apart, so a 16 m navigation cell always stays free between them. A turned building is split into short boxes. On maps of real places each box is a strip of 3 m across the building, so the boxes hardly reach beyond its walls.
 - With more than 256 obstacles, vehicle navigation looks only at those near moving units.
 - Nothing can be built inside a building.
 - Infantry inside a village, town, estate or factory takes 15 % less damage. Farms give no cover.
@@ -114,11 +114,12 @@ The values without and with the arrangement, for the authored maps and ten gener
 
 ## Models
 
-`python build/Author-Settlement.py` creates all 134 models and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials. A variant names another recipe with `like` and changes some values.
+`python build/Author-Settlement.py` creates all 158 models and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials. A variant names another recipe with `like` and changes some values.
 
 | Part of the generator | Contents |
 | --- | --- |
 | `build/settlement/models.py` | the outline of every model and its reduced forms |
+| `build/settlement/city.py` | the houses of a big city: closed rows, corner houses, blocks around a courtyard, the parish church |
 | `build/settlement/details.py` | openings, doors, roof courses, gutters, balconies, stairs, railings |
 | `build/settlement/near.py` | the fittings of every kind of building in its near form |
 | `build/settlement/props.py` | the 26 things that stand in yards and on streets |
@@ -140,6 +141,10 @@ A building changes to its first reduced form when a meter covers fewer than five
 The triangles of the near form are sorted by part: walls, floors, roof, fittings. `exports.json` lists the range of each part, so that damage can use them later.
 
 `windows.json` lists where soldiers can look out of a model: the windows of each wall with their height, and the edge of a flat roof. [Infantry in buildings](CombatOrdersAndReadiness.md#infantry-in-buildings) uses it. The game contains the file, so commit it together with the models.
+
+![The 18 kinds of city houses, intact, damaged, ruined and as rubble. Offices and shops are among them, a large hall and the parish church.](images/places/city-models.jpg)
+
+The generator does not place the 24 models from `town_narrow` to `town_corner_b`. They stand on [maps of real places](RealPlaces.md#houses).
 
 After a change, copy the sizes from `exports.json` to `SettlementCatalog.cs`; a test compares both. Append new models at the end, because the order is part of the map identity. The trees of villages are drawn with plants of the [forest kit](Graphics.md#forests).
 

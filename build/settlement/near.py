@@ -196,6 +196,14 @@ def glass_front(m, a, b, y, h, cell):
                 face.rect(s + .2, s + width / 2, y + 1.2, top - .1, -.2, 'pane_blind')
 
 
+def painted_glass(m, a, b, y):
+    """High storeys keep their painted panes. Soldiers can look out of every third one."""
+    face = Facade(m, a, b)
+    count = round(face.length / 3.4)
+    for i in range(1, count, 3):
+        details.note(face, (i - .3) * face.length / count, (i + .3) * face.length / count, y + .9)
+
+
 def office_roof(m, w, d, top):
     m.part = 'roof'
     for x in (-w + 2.5, w - 3, w - 6):

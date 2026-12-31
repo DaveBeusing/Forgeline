@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Numerics;
 using ForgeLine.Combat;
 using ForgeLine.Core;
@@ -13,7 +14,7 @@ namespace ForgeLine.Game.Tests;
 /// <summary>A match on the ground of Cologne with one base on each bank of the Rhine.</summary>
 public sealed class PlaceMatchTests(ITestOutputHelper output)
 {
-    private static readonly Lazy<MatchComposition> s_match = new(Compose);
+    private static readonly Lazy<MatchComposition> s_match = new(static () => Compose(false));
     private const int Guns = 8;
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -85,19 +86,57 @@ public sealed class PlaceMatchTests(ITestOutputHelper output)
         Assert.Equal(MatchAuthoritativeSnapshot.Capture(runtime).ComputeSha256(), MatchAuthoritativeSnapshot.Capture(restored).ComputeSha256());
     }
 
+    [Fact]
+    public void AMatchBetweenTheHousesLetsTanksAndSquadsThrough()
+    {
+        MatchComposition city = Compose(true);
+        var clock = Stopwatch.StartNew();
+        using MatchRuntime runtime = Start(11, city, PlaceBuildings.NavigationCellMeters);
+        output.WriteLine($"{clock.Elapsed.TotalSeconds:0.0} s to create the match with {city.Battlefield.Settlement.Obstacles.Count} boxes");
+        clock.Restart();
+        var pathfinder = new HierarchicalPathfinder(runtime.Services.Navigation.World, maximumFallbackExpandedNodes: runtime.Services.Navigation.World.Grid.CellCount);
+        NavigationSearchResult path = pathfinder.FindPath(city.Battlefield.Starts[0].Position, city.Battlefield.Starts[1].Position, NavigationCapabilities.For(NavigationMovementClass.Heavy));
+        Assert.True(path.Succeeded);
+        output.WriteLine($"{path.Path!.Diagnostics.RouteLengthMeters:0} m for a heavy vehicle from base to base, found in {clock.Elapsed.TotalMilliseconds:0} ms");
+
+        // A squad walks into the next house of its street and leaves the ruin when it falls.
+        SettlementBuildingState houses = runtime.Services.SettlementBuildings;
+        EntityId squad = runtime.GetBase(new(1)).StartingUnits.First(unit => GarrisonRules.CanEnter(runtime.Simulation.Entities, unit));
+        Vector3 from = runtime.Simulation.Entities.GetComponent<WorldTransform>(squad).Position;
+        var house = houses.Buildings.Where(building => GarrisonRules.CapacityOf(SettlementCatalog.Models[city.Battlefield.Settlement.Objects[building.ObjectIndex].Model], 1000, out _) > 0)
+            .MinBy(building => Vector3.Distance(building.Bounds.Center, from))!;
+        runtime.Simulation.SubmitCommand(new MoveEntitiesCommand(new(1), [squad], house.Bounds.Center, runtime.Simulation.CurrentTick,
+            shape: new MoveShape { Enter = GarrisonPlace.OfHouse(house.ObjectIndex) }), runtime.Simulation.CurrentTick.Next());
+        clock.Restart();
+        int ticks = 0;
+        for (; ticks < 1500 && !runtime.Simulation.Entities.HasComponent<Garrison>(squad); ticks += 20) runtime.Simulation.RunTicks(20, Token);
+        output.WriteLine($"inside after {ticks} ticks, {clock.Elapsed.TotalMilliseconds / ticks:0.00} ms per tick");
+        Assert.True(runtime.Simulation.Entities.HasComponent<Garrison>(squad));
+        houses.ApplyDamage(house.ObjectIndex, int.MaxValue);
+        clock.Restart();
+        runtime.Simulation.RunTicks(3, Token);
+        output.WriteLine($"{clock.Elapsed.TotalMilliseconds:0} ms for the collapse");
+        Assert.False(runtime.Simulation.Entities.HasComponent<Garrison>(squad));
+        Assert.Equal(SettlementBuildingStage.Rubble, houses.GetCondition(house.ObjectIndex).Stage);
+    }
+
     /// <summary>The west end of the bridge at Deutz.</summary>
     private static BattlefieldCrossingDefinition Target(BattlefieldDefinition map) => map.Crossings.First(static crossing => crossing.Key.StartsWith("crossing.bridge4.", StringComparison.Ordinal));
 
     private static string Bridge(string crossing) => crossing[..crossing.LastIndexOf('.')];
 
-    private static MatchRuntime Start(ulong seed) =>
-        MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, seed, composition: s_match.Value), Token);
+    private static MatchRuntime Start(ulong seed, MatchComposition? composition = null, float cell = 16)
+    {
+        MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, seed, composition: composition ?? s_match.Value);
+        return MatchRuntime.Create(settings with { Scenario = settings.Scenario with { NavigationCellSizeMeters = cell } }, Token);
+    }
 
-    private static MatchComposition Compose()
+    private static MatchComposition Compose(bool houses)
     {
         PlaceInfrastructure place = PlaceInfrastructureTests.Cologne.Value;
         BattlefieldStartPosition[] starts = [Base(1, new(900, 0, 2700)), Base(2, new(3300, 0, 2600))];
-        BattlefieldDefinition map = place.CreateMap(new("test.cologne", "Cologne", 4096, 4096, 2), starts, [], []);
+        BattlefieldDefinition map = place.CreateMap(new("test.cologne", "Cologne", 4096, 4096, 2), starts, [], [],
+            houses ? PlaceBuildings.Create(PlaceSource.Load(Path.Combine(PlaceInfrastructureTests.Root(), "assets/source/maps/cologne")), place, [.. starts.Select(static start => start.BuildArea)]) : null);
         return new("test.cologne.v1", map, CentralDivideScenario.CreateContent(), _ => place.Ground.Terrain,
             (entities, inventories, factory, world, start, catalogs, stock) =>
             {

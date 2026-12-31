@@ -1073,7 +1073,14 @@
       "seed": 301,
       "wall": "clay",
       "blocks": [
-        [-4.5, -3.5, 4.5, 3.5, 0, 1]
+        [
+          -4.5,
+          -3.5,
+          4.5,
+          3.5,
+          0,
+          1
+        ]
       ],
       "leaf": "door_blue",
       "wear": 0.15
@@ -1083,8 +1090,22 @@
       "seed": 302,
       "wall": "clay",
       "blocks": [
-        [-5.5, -4, 5.5, 4, 0, 1],
-        [-5.5, -4, -0.5, 1, 1, 1]
+        [
+          -5.5,
+          -4,
+          5.5,
+          4,
+          0,
+          1
+        ],
+        [
+          -5.5,
+          -4,
+          -0.5,
+          1,
+          1,
+          1
+        ]
       ],
       "leaf": "door_brown",
       "stairs": true,
@@ -1095,7 +1116,14 @@
       "seed": 303,
       "wall": "lime",
       "blocks": [
-        [-7, -4, 7, 3, 0, 1]
+        [
+          -7,
+          -4,
+          7,
+          3,
+          0,
+          1
+        ]
       ],
       "arcade": true,
       "leaf": "door_blue",
@@ -1107,7 +1135,14 @@
       "seed": 304,
       "wall": "lime",
       "blocks": [
-        [-5, -4.5, 5, 4.5, 0, 2]
+        [
+          -5,
+          -4.5,
+          5,
+          4.5,
+          0,
+          2
+        ]
       ],
       "leaf": "door_green",
       "shutter": "shutter_green",
@@ -1118,8 +1153,22 @@
       "seed": 305,
       "wall": "clay",
       "blocks": [
-        [-6.5, -5, 6.5, 5, 0, 1],
-        [-6.5, -5, 2.5, 3, 1, 1]
+        [
+          -6.5,
+          -5,
+          6.5,
+          5,
+          0,
+          1
+        ],
+        [
+          -6.5,
+          -5,
+          2.5,
+          3,
+          1,
+          1
+        ]
       ],
       "leaf": "door_brown",
       "shutter": "shutter_brown",
@@ -1130,9 +1179,30 @@
       "seed": 306,
       "wall": "clay",
       "blocks": [
-        [-9, -6, 9, 0, 0, 1],
-        [-9, 0, -4, 6, 0, 1],
-        [4, 0, 9, 6, 0, 1]
+        [
+          -9,
+          -6,
+          9,
+          0,
+          0,
+          1
+        ],
+        [
+          -9,
+          0,
+          -4,
+          6,
+          0,
+          1
+        ],
+        [
+          4,
+          0,
+          9,
+          6,
+          0,
+          1
+        ]
       ],
       "leaf": "door_blue",
       "stairs": false,
@@ -1143,9 +1213,30 @@
       "seed": 307,
       "wall": "lime",
       "blocks": [
-        [-13, -6.5, 13, 0.5, 0, 2],
-        [-13, 0.5, -6, 6.5, 0, 1],
-        [6, 0.5, 13, 6.5, 0, 1]
+        [
+          -13,
+          -6.5,
+          13,
+          0.5,
+          0,
+          2
+        ],
+        [
+          -13,
+          0.5,
+          -6,
+          6.5,
+          0,
+          1
+        ],
+        [
+          6,
+          0.5,
+          13,
+          6.5,
+          0,
+          1
+        ]
       ],
       "leaf": "door_green",
       "shutter": "shutter_green",
@@ -1156,7 +1247,14 @@
       "seed": 308,
       "wall": "clay",
       "blocks": [
-        [-8, -5.5, 8, 5.5, 0, 2]
+        [
+          -8,
+          -5.5,
+          8,
+          5.5,
+          0,
+          2
+        ]
       ],
       "windows": 0.7,
       "awning": "awning_green",
@@ -1169,7 +1267,14 @@
       "seed": 309,
       "wall": "lime",
       "blocks": [
-        [-8, -6, 8, 6, 0, 3]
+        [
+          -8,
+          -6,
+          8,
+          6,
+          0,
+          3
+        ]
       ],
       "windows": 0.75,
       "awning": "awning_red",
@@ -1183,8 +1288,22 @@
       "seed": 310,
       "wall": "clay",
       "blocks": [
-        [-10, -6, 10, 6, 0, 3],
-        [-10, -6, 4, 6, 3, 1]
+        [
+          -10,
+          -6,
+          10,
+          6,
+          0,
+          3
+        ],
+        [
+          -10,
+          -6,
+          4,
+          6,
+          3,
+          1
+        ]
       ],
       "windows": 0.75,
       "awning": "awning_red",
@@ -1198,8 +1317,22 @@
       "seed": 311,
       "wall": "sandstone",
       "blocks": [
-        [-9, -6, 9, 6, 0, 4],
-        [-9, -6, 3, 2, 4, 1]
+        [
+          -9,
+          -6,
+          9,
+          6,
+          0,
+          4
+        ],
+        [
+          -9,
+          -6,
+          3,
+          2,
+          4,
+          1
+        ]
       ],
       "windows": 0.8,
       "awning": "awning_green",
@@ -1213,8 +1346,22 @@
       "seed": 312,
       "wall": "sandstone",
       "blocks": [
-        [-8, -5, 8, 4, 0, 1],
-        [2, -5, 8, 1, 1, 1]
+        [
+          -8,
+          -5,
+          8,
+          4,
+          0,
+          1
+        ],
+        [
+          2,
+          -5,
+          8,
+          1,
+          1,
+          1
+        ]
       ],
       "front": "roller_door",
       "windows": 0.3,
@@ -1227,8 +1374,22 @@
       "seed": 313,
       "wall": "sandstone",
       "blocks": [
-        [-9, -5, 9, 3, 0, 1],
-        [-3, -5, 3, 1, 1, 1]
+        [
+          -9,
+          -5,
+          9,
+          3,
+          0,
+          1
+        ],
+        [
+          -3,
+          -5,
+          3,
+          1,
+          1,
+          1
+        ]
       ],
       "arcade": true,
       "windows": 0.4,
@@ -1322,6 +1483,307 @@
       "form": "rail_track",
       "seed": 333,
       "distance": 260
+    },
+    "town_narrow": {
+      "form": "town",
+      "seed": 401,
+      "width": 9,
+      "depth": 12,
+      "storeys": 4,
+      "wall": "plaster_white",
+      "roof": "roof_slate",
+      "rise": 4.6,
+      "dormers": [
+        0
+      ],
+      "leaf": "door_green",
+      "distance": 320,
+      "wear": 0.1
+    },
+    "town_house": {
+      "form": "town",
+      "seed": 402,
+      "width": 12,
+      "depth": 12,
+      "storeys": 4,
+      "wall": "plaster_ochre",
+      "roof": "roof_tile_brown",
+      "rise": 4.6,
+      "dormers": [
+        -3,
+        3
+      ],
+      "leaf": "door_brown",
+      "distance": 320,
+      "wear": 0.12
+    },
+    "town_shop": {
+      "form": "town",
+      "seed": 403,
+      "width": 12,
+      "depth": 12,
+      "storeys": 5,
+      "wall": "brick_red",
+      "roof": "roof_slate",
+      "rise": 4.2,
+      "front": "shopfront",
+      "sign": "sign_blue",
+      "distance": 320,
+      "wear": 0.1
+    },
+    "town_plain": {
+      "form": "town",
+      "seed": 404,
+      "width": 15,
+      "depth": 12,
+      "storeys": 4,
+      "wall": "plaster_cream",
+      "roof": "roof_bitumen",
+      "front": "shopfront",
+      "sign": "sign_yellow",
+      "distance": 320,
+      "wear": 0.2
+    },
+    "town_row": {
+      "form": "town",
+      "seed": 405,
+      "width": 24,
+      "depth": 12,
+      "storeys": 4,
+      "wall": "plaster_cream",
+      "roof": "roof_tile_red",
+      "rise": 4.6,
+      "houses": 2,
+      "dormers": [
+        -3,
+        3
+      ],
+      "leaf": "door_blue",
+      "distance": 420,
+      "wear": 0.12
+    },
+    "town_row_long": {
+      "form": "town",
+      "seed": 406,
+      "width": 36,
+      "depth": 12,
+      "storeys": 4,
+      "wall": "brick_yellow",
+      "roof": "roof_slate",
+      "rise": 4.4,
+      "houses": 3,
+      "dormers": [
+        0
+      ],
+      "leaf": "door_green",
+      "distance": 420,
+      "wear": 0.12
+    },
+    "town_row_low": {
+      "form": "town",
+      "seed": 407,
+      "width": 24,
+      "depth": 10,
+      "storeys": 2,
+      "wall": "brick_red",
+      "roof": "roof_tile_brown",
+      "rise": 4,
+      "houses": 4,
+      "leaf": "door_blue",
+      "distance": 320,
+      "wear": 0.12
+    },
+    "town_row_flat": {
+      "form": "town",
+      "seed": 408,
+      "width": 30,
+      "depth": 12,
+      "storeys": 5,
+      "wall": "plaster_white",
+      "roof": "roof_gravel",
+      "houses": 2,
+      "leaf": "door_steel",
+      "distance": 420,
+      "wear": 0.15
+    },
+    "town_corner": {
+      "form": "corner_house",
+      "seed": 409,
+      "width": 15,
+      "depth": 15,
+      "storeys": 4,
+      "wall": "plaster_ochre",
+      "roof": "roof_slate",
+      "rise": 4.2,
+      "sign": "sign_red",
+      "distance": 420,
+      "wear": 0.1
+    },
+    "court_block": {
+      "form": "court_block",
+      "seed": 410,
+      "width": 45,
+      "depth": 39,
+      "wing": 12,
+      "storeys": 4,
+      "wall": "plaster_cream",
+      "roof": "roof_tile_brown",
+      "rise": 4.2,
+      "distance": 420,
+      "wear": 0.12
+    },
+    "civic": {
+      "form": "town",
+      "seed": 411,
+      "width": 36,
+      "depth": 15,
+      "storeys": 3,
+      "wall": "plaster_ochre",
+      "roof": "roof_slate",
+      "rise": 5.4,
+      "houses": 1,
+      "dormers": [
+        -12,
+        -6,
+        0,
+        6,
+        12
+      ],
+      "leaf": "door_brown",
+      "distance": 420,
+      "wear": 0.08
+    },
+    "office_tall": {
+      "form": "office",
+      "seed": 412,
+      "width": 30,
+      "depth": 20,
+      "storeys": 10,
+      "distance": 600,
+      "open": 5
+    },
+    "office_wide": {
+      "form": "office",
+      "seed": 413,
+      "width": 48,
+      "depth": 17,
+      "storeys": 5,
+      "distance": 420
+    },
+    "office_low": {
+      "form": "office",
+      "seed": 414,
+      "width": 40,
+      "depth": 30,
+      "storeys": 2,
+      "distance": 420
+    },
+    "hall_large": {
+      "form": "hall",
+      "seed": 415,
+      "width": 72,
+      "depth": 48,
+      "wall": "sheet_grey",
+      "roof": "roof_sheet",
+      "eaves": 9,
+      "rise": 2.4,
+      "spans": 2,
+      "gates": [
+        2,
+        5,
+        8,
+        11,
+        14
+      ],
+      "distance": 600,
+      "wear": 0.2
+    },
+    "parish_church": {
+      "form": "parish_church",
+      "seed": 416,
+      "width": 46,
+      "depth": 20,
+      "wall": "brick_yellow",
+      "storeys": 6,
+      "spire": 14,
+      "distance": 600,
+      "wear": 0.08
+    },
+    "town_rear": {
+      "form": "town",
+      "seed": 417,
+      "width": 18,
+      "depth": 7.5,
+      "storeys": 3,
+      "wall": "brick_red",
+      "roof": "roof_tile_brown",
+      "rise": 3,
+      "houses": 2,
+      "leaf": "door_brown",
+      "distance": 320,
+      "wear": 0.2
+    },
+    "town_store": {
+      "form": "town",
+      "seed": 418,
+      "width": 42,
+      "depth": 30,
+      "storeys": 4,
+      "wall": "plaster_white",
+      "roof": "roof_gravel",
+      "front": "shopfront",
+      "sign": "sign_blue",
+      "houses": 2,
+      "distance": 420,
+      "wear": 0.08
+    },
+    "town_narrow_b": {
+      "like": "town_narrow",
+      "seed": 421,
+      "wall": "brick_red",
+      "roof": "roof_tile_brown",
+      "leaf": "door_brown",
+      "wear": 0.2
+    },
+    "town_house_b": {
+      "like": "town_house",
+      "seed": 423,
+      "wall": "plaster_white",
+      "roof": "roof_slate",
+      "leaf": "door_green",
+      "wear": 0.1
+    },
+    "town_shop_b": {
+      "like": "town_shop",
+      "seed": 425,
+      "wall": "plaster_cream",
+      "roof": "roof_tile_brown",
+      "sign": "sign_green",
+      "wear": 0.15
+    },
+    "town_row_b": {
+      "like": "town_row",
+      "seed": 427,
+      "wall": "plaster_ochre",
+      "roof": "roof_slate_worn",
+      "leaf": "door_green",
+      "wear": 0.15
+    },
+    "town_row_long_b": {
+      "like": "town_row_long",
+      "seed": 429,
+      "wall": "plaster_white",
+      "roof": "roof_tile_red",
+      "leaf": "door_brown",
+      "wear": 0.15
+    },
+    "town_corner_b": {
+      "like": "town_corner",
+      "seed": 432,
+      "wall": "brick_red",
+      "roof": "roof_tile_grey",
+      "sign": "sign_blue",
+      "wear": 0.12
     }
   }
 }
