@@ -45,6 +45,7 @@ Rules ask for a role and never for a fixed ID. A new unit takes part in every ru
 | Mobile Artillery | Artillery | Shows its aim while a fire mission runs |
 | Infantry Fighting Vehicle | Troop carrier | |
 | Flak Tank | Air defence | |
+| Air-Defence Launcher | Air defence, seeking missiles | None. Its radar (`LauncherRadarSetup`) belongs to the definition, and that it shares targets to its weapon (`WeaponDefinition.SharesTargets`) |
 | Cargo Truck | Cargo truck | Uses the routes of the logistics network |
 | Armoured Carrier | Troop carrier | |
 | Missile Carrier | Tank hunter | |
@@ -61,7 +62,7 @@ All infantry can enter buildings, needs treatment instead of repairs and is draw
 2. Add a method such as `CreateFlakTank` to `DirectorateContent` and list it in `CreateUnitCatalog`. Set `Roles`, and `Soldiers` for infantry. A definition whose roles do not fit its values is rejected at the start.
 3. Give the unit a place in the faction in `CreateFactionDefinition`, with the tier in which the production menu shows it. `RequiredTechnologyCapability` decides which research it needs.
 
-Abilities follow from values. A unit with `PassengerCapacity` carries squads, `PassengerFire` lets them fire out of it, one with `OffRoadSlowdown` is slower beside roads, one with `SmokeCharges` launches smoke, one with `Setup` sets up its weapon, one with `StillDetectionFactor` hides while it stands still, one with `DrivingFire` fires while it drives and takes the order to hunt, one with `SecondWeaponId` fires a machine gun on its own, one with `HasMineRoller` opens mines, wire and walls, one with `RepairFactor` takes longer to repair, one with `Observation` sees far ahead and may mark targets, one with `Assault` storms buildings, throws grenades and sets charges, one with `Flight` flies, and one with `LaunchedDrone` starts a unit that has a `Link`. One with `Jammer` breaks the links of drones around it.
+Abilities follow from values. A unit with `PassengerCapacity` carries squads, `PassengerFire` lets them fire out of it, one with `OffRoadSlowdown` is slower beside roads, one with `SmokeCharges` launches smoke, one with `Setup` sets up its weapon, one with `StillDetectionFactor` hides while it stands still, one with `DrivingFire` fires while it drives and takes the order to hunt, one with `SecondWeaponId` fires a machine gun on its own, one with `HasMineRoller` opens mines, wire and walls, one with `RepairFactor` takes longer to repair, one with `Observation` sees far ahead and may mark targets, one with `Assault` storms buildings, throws grenades and sets charges, one with `Flight` flies, and one with `LaunchedDrone` starts a unit that has a `Link`. One with `Jammer` breaks the links of drones around it, and one with `LauncherRadar` can only fire while its radar works.
 
 A role is worth a new entry in `UnitRole` when a rule needs it. Do not compare IDs. An architecture test fails for each comparison outside the definitions.
 

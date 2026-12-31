@@ -7,6 +7,7 @@ hard to see.
 """
 import math
 import numpy as np
+import city
 import desert
 import details
 import near
@@ -451,9 +452,11 @@ def office(m, r, rng, fine):
         cell = 'shopfront' if level == 0 else 'glass_wall'
         for a, b in (((-w, d), (w, d)), ((w, d), (w, -d)), ((w, -d), (-w, -d)), ((-w, -d), (-w, d))):
             m.part = 'walls'
-            if fine == 2:
+            if fine == 2 and level < r.get('open', storeys):
                 near.glass_front(m, a, b, y, h, cell)
             else:
+                if fine == 2:
+                    near.painted_glass(m, a, b, y)
                 m.sheet((a[0], y, a[1]), (b[0], y, b[1]), (b[0], y + h, b[1]), (a[0], y + h, a[1]), cell, 3.4 if fine else 6.8)
         if fine:
             m.part = 'floors'
@@ -470,7 +473,7 @@ def hall(m, r, rng, fine):
     storey = y / max(1, round(y / 3))
     levels = max(1, round(y / 3))
     # Halls without eaves have no room for anything in front of their walls.
-    proud = 0 if r.get('saw') or r.get('broken') else .12
+    proud = 0 if r.get('saw') or r.get('broken') or spans > 1 else .12
     m.part = 'walls'
 
     def side(a, b, gate):
@@ -892,13 +895,14 @@ def tree(m, r, rng, fine):
 
 BUILDERS = {f.__name__: f for f in (house, apartment, shop, office, hall, barn, shed, shell, church, silo, water_tower,
                                    smokestack, tank, vehicle, container, power_pole, street_lamp, fence, strip, hedge,
-                                   hay_bale, tree)} | props.BUILDERS | desert.BUILDERS
+                                   hay_bale, tree)} | props.BUILDERS | desert.BUILDERS | city.BUILDERS
 
 
 # Buildings stand level on sloping ground. Their foundation continues this far below the entrance.
 FOUNDATION = 1.5
 FOUNDED = ('house', 'apartment', 'shop', 'office', 'hall', 'barn', 'shed', 'shell', 'church', 'silo', 'water_tower', 'smokestack', 'tank',
-           'adobe', 'landmark', 'cistern', 'yard_wall')
+           'adobe', 'landmark', 'cistern', 'yard_wall',
+           'town', 'corner_house', 'court_block', 'parish_church')
 
 
 def foundation(mesh):

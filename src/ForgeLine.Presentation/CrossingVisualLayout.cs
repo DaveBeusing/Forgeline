@@ -37,7 +37,8 @@ internal sealed class CrossingVisualLayout
     internal static CrossingVisualLayout Create(BattlefieldDefinition map,TerrainWorld terrain)
     {
         var result=new CrossingVisualLayout();
-        foreach(var crossing in map.Crossings)
+        if(RoadVisualNetwork.IsPlace(map))result.AddPlaceBridges(map,terrain);
+        else foreach(var crossing in map.Crossings)
         {
             var edge=map.RoadEdges.Single(x=>x.Key==crossing.LogisticsEdgeKey);
             Vector3 start=map.RoadNodes.Single(x=>x.Key==edge.SourceNodeKey).Position;
@@ -179,8 +180,11 @@ internal sealed class CrossingVisualLayout
         }
         if(RoadVisualNetwork.Create(map) is {} network)
         {
-            result.AddRoadNetwork(map,network,terrain);
-            result.AddStreets(map.Settlement,terrain);
+            result.AddRoadNetwork(network,terrain);
+            foreach(var edge in map.RoadEdges)result._roadKeys.UnionWith([edge.Key,edge.Key+".shoulder.left",edge.Key+".shoulder.right"]);
+            foreach(var node in map.RoadNodes)result._roadKeys.Add(node.Key+".surface");
+            if(RoadVisualNetwork.IsPlace(map))result.AddPlaceStreets(map.Settlement,terrain);
+            else result.AddStreets(map.Settlement,terrain);
             return result;
         }
         // Where streets join a road, its shoulder must not cover them.
@@ -217,6 +221,41 @@ internal sealed class CrossingVisualLayout
         }
     }
 
+    /// <summary>
+    /// The bridges of a real place: one deck for each section, end to end, with a pier under every joint that stands in the water. The ground
+    /// of the simulation has the height of the deck.
+    /// </summary>
+    private void AddPlaceBridges(BattlefieldDefinition map,TerrainWorld terrain)
+    {
+        const float DeckWidth=26,DeckHeight=4,DeckTop=.72f,PierWidth=20,PierLength=4,PierInset=1.2f,PierSlab=.08f;
+        var sheet=new PlaceWaterSheet(map,terrain);
+        var nodes=map.RoadNodes.ToDictionary(x=>x.Key,x=>x.Position,StringComparer.Ordinal);
+        var piers=new HashSet<string>(StringComparer.Ordinal);
+        foreach(var crossing in map.Crossings)
+        {
+            var edge=map.GetRoadEdge(crossing.LogisticsEdgeKey);
+            Vector3 start=Top(nodes[edge.SourceNodeKey]),end=Top(nodes[edge.DestinationNodeKey]),span=end-start;
+            Vector3 direction=Vector3.Normalize(new(span.X,0,span.Z));
+            float yaw=MathF.Atan2(direction.X,direction.Z),flat=new Vector2(span.X,span.Z).Length();
+            Quaternion rotation=Quaternion.CreateFromYawPitchRoll(yaw,-MathF.Atan2(span.Y,flat),0);
+            Vector3 normal=Vector3.Transform(Vector3.UnitY,rotation),middle=(start+end)*.5f;
+            Crossings.Add(crossing.Key,new(middle-normal*DeckTop,rotation,new(DeckWidth,DeckHeight,span.Length()+PieceOverlap)));
+            _surfaces.Add(new(middle,direction,normal,flat*.5f,true));
+            _corridors.Add(new(middle,direction,flat*.5f,true));
+            foreach(string key in new[]{edge.SourceNodeKey,edge.DestinationNodeKey})
+            {
+                Vector3 joint=Top(nodes[key]);
+                if(sheet.Level(joint.X,joint.Z) is not {} level||!sheet.Ground.TrySampleHeight(joint.X,joint.Z,out float bed)||bed>=level||!piers.Add(key))continue;
+                float top=joint.Y-PierInset,height=top-bed+1;
+                uint id=checked(0xE1000000u+(uint)Approaches.Count);
+                Approaches.Add(new(new EntityId(id,1),new(new(joint.X,top-height*.75f,joint.Z),Quaternion.CreateFromYawPitchRoll(yaw,0,0),new(PierWidth,height/PierSlab,PierLength)),
+                    new(1),RenderMaterialHandle.Default,RenderVisibilityMask.World,id,InfrastructureFeature:new(InfrastructurePresentationKind.RoadSegment,InfrastructurePresentationState.Operational)));
+            }
+        }
+
+        Vector3 Top(Vector3 point)=>terrain.TrySampleHeight(point.X,point.Z,out float height)?point with { Y=height+Clearance }:throw new InvalidOperationException("A bridge lies outside terrain.");
+    }
+
     // Village and town streets lie just below the main road where they meet it.
     private void AddStreets(SettlementPlan plan,TerrainWorld terrain)
     {
@@ -228,32 +267,42 @@ internal sealed class CrossingVisualLayout
         }
     }
 
-    private void AddRoadNetwork(BattlefieldDefinition map,RoadVisualNetwork network,TerrainWorld terrain)
+    // The streets of a real place bend like its roads.
+    private void AddPlaceStreets(SettlementPlan plan,TerrainWorld terrain)
+    {
+        foreach(var group in plan.Streets.GroupBy(street=>street.Width).OrderByDescending(group=>group.Key))
+            AddRoadNetwork(RoadVisualNetwork.CreateExact(group.Select(street=>(street.Start,street.End))),terrain,
+                FormattableString.Invariant($"street.{group.Key}"),group.Key/1000f,-RoadLevel);
+    }
+
+    private void AddRoadNetwork(RoadVisualNetwork network,TerrainWorld terrain,string name="network",float width=RoadWidth,float lift=0)
     {
         // Roads overlap where they meet. Different heights keep their surfaces from flickering, and every shoulder lies below them.
-        var levels=new List<(Vector2 Point,int Level)>();
+        var levels=new HashSet<(Vector2 Point,int Level)>();
+        float reach=width*(JunctionReach/RoadWidth);
         for(int index=0;index<network.Roads.Count;index++)
         {
             Vector2[] road=network.Roads[index];
             int level=0;
-            while(levels.Any(x=>x.Level==level&&(x.Point==road[0]||x.Point==road[^1])))level++;
+            while(levels.Contains((road[0],level))||levels.Contains((road[^1],level)))level++;
             levels.Add((road[0],level));levels.Add((road[^1],level));
             for(int i=1;i<road.Length;i++)
             {
                 Vector2 direction=Vector2.Normalize(road[i]-road[i-1]);
-                Vector2 start=road[i-1]-direction*(i==1?JunctionReach:Miter(road[i-1]-road[i-2],direction));
-                Vector2 end=road[i]+direction*(i==road.Length-1?JunctionReach:Miter(direction,road[i+1]-road[i]));
-                AddRoad(FormattableString.Invariant($"network.{index}.{i}"),new(start.X,0,start.Y),new(end.X,0,end.Y),terrain,level*RoadLevel,level*RoadLevel+ShoulderDrop);
+                Vector2 start=road[i-1]-direction*(i==1?reach:Miter(road[i-1]-road[i-2],direction));
+                Vector2 end=road[i]+direction*(i==road.Length-1?reach:Miter(direction,road[i+1]-road[i]));
+                // A road ends at the border.
+                if(!terrain.TrySampleHeight(start.X,start.Y,out _))start=road[i-1];
+                if(!terrain.TrySampleHeight(end.X,end.Y,out _))end=road[i];
+                AddRoad(FormattableString.Invariant($"{name}.{index}.{i}"),new(start.X,0,start.Y),new(end.X,0,end.Y),terrain,lift+level*RoadLevel,level*RoadLevel+ShoulderDrop,width);
             }
         }
-        foreach(var edge in map.RoadEdges)_roadKeys.UnionWith([edge.Key,edge.Key+".shoulder.left",edge.Key+".shoulder.right"]);
-        foreach(var node in map.RoadNodes)_roadKeys.Add(node.Key+".surface");
 
         // Lengthens both pieces at a bend until their outer edges meet.
-        static float Miter(Vector2 before,Vector2 after)
+        float Miter(Vector2 before,Vector2 after)
         {
             float cosine=Math.Clamp(Vector2.Dot(Vector2.Normalize(before),Vector2.Normalize(after)),-1,1);
-            return Math.Min(JunctionReach,10*MathF.Sqrt((1-cosine)/Math.Max(.0001f,1+cosine)));
+            return Math.Min(reach,width*(10/RoadWidth)*MathF.Sqrt((1-cosine)/Math.Max(.0001f,1+cosine)));
         }
     }
 

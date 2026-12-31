@@ -34,9 +34,10 @@ internal sealed class MechanicalPoseHistory
         _seconds = tick * tickSeconds;
     }
 
+    /// <param name="raiseRate">How many radians a second a slow launcher turns up and down. 0 follows the aim at once.</param>
     public MechanicalPose Capture(EntityId entity, Vector3 position, Quaternion rotation,
         bool active, bool shot, float elevation, bool openDoor, bool allowDoorMotion = true, InfantryActionInput infantry = default,
-        SquadInput squad = default, VehicleInput vehicle = default, AircraftInput aircraft = default, EntityId source = default)
+        SquadInput squad = default, VehicleInput vehicle = default, AircraftInput aircraft = default, EntityId source = default, float raiseRate = 0)
     {
         // A completed tick owns one cosmetic pose per full entity identity.
         // In particular, a second extraction must not lose a one-shot recoil.
@@ -44,6 +45,7 @@ internal sealed class MechanicalPoseHistory
         if (_current.Count >= Capacity) return default;
         bool found = _previous.TryGetValue(entity, out Entry previous);
         MechanicalPose pose = found ? previous.Pose : new MechanicalPose(true, 0, 0, _seconds, -1, elevation, 0);
+        if (found && raiseRate > 0) elevation = pose.Elevation + Math.Clamp(elevation - pose.Elevation, -raiseRate * (float)_step, raiseRate * (float)_step);
         double travel = 0, ahead = 0;
         bool travels = false;
         InfantryMotion motion = default;

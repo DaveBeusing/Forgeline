@@ -89,9 +89,13 @@ public sealed class UnitFactory
         if (SettlementBuildings is { } civil)
         {
             Vector3 half = definition.VisualScale * .5f + new Vector3(.5f, 0, .5f);
-            foreach (var obstacle in civil.StaticNavigationObstacles)
+            ObstacleIndex walls = civil.Walls;
+            foreach (int number in walls.Near(position.X - half.X, position.Z - half.Z, position.X + half.X, position.Z + half.Z))
+            {
+                ref readonly AxisAlignedBounds obstacle = ref walls.Boxes[number];
                 if (position.X + half.X >= obstacle.Minimum.X && position.X - half.X <= obstacle.Maximum.X &&
                     position.Z + half.Z >= obstacle.Minimum.Z && position.Z - half.Z <= obstacle.Maximum.Z) return false;
+            }
         }
         if (_terrain is null) return true;
         if (!_terrain.TrySampleHeight(position.X, position.Z, out float height) || !float.IsFinite(height)) return false;
@@ -333,6 +337,7 @@ public sealed class UnitFactory
             if (post.MarksTargets) _entities.AddComponent(entity, default(TargetMarker));
         }
 
+        if (definition.LauncherRadar is { } launcherRadar) _entities.AddComponent(entity, new LauncherRadar(launcherRadar, true, false));
         if (definition.Jammer is { } jammer) _entities.AddComponent(entity, new Jammer(jammer, false, JammerStatus.Off, default));
         if (definition.SteersMissiles)
             _entities.AddComponent(entity, default(MissileReport));

@@ -1,6 +1,6 @@
 namespace ForgeLine.Graphics;
 
-/// <summary>Creates the compute step that enters the lights of a frame into the clusters of the picture.</summary>
+/// <summary>Creates the compute step that enters the lights or the marks of a frame into the clusters of the picture.</summary>
 public static class LocalLightClusters
 {
     internal const int GroupSize = 32;
@@ -11,7 +11,7 @@ public static class LocalLightClusters
         return graphics.CreateComputePipeline(new(GraphicsShaders.Default.Compile(
             GraphicsShaderText.Read(typeof(LocalLightClusters).Assembly, "LocalLightClusters.cs.hlsl"), GraphicsShaderStage.Compute, "CSMain", "LocalLightClusters.cs.hlsl"))
         {
-            ConstantCount = GraphicsLocalLightFrame.HeaderBytes / 4, WritableBufferCount = 1
+            ConstantCount = GraphicsLocalLightFrame.DispatchBytes / 4, WritableBufferCount = 1
         });
     }
 }

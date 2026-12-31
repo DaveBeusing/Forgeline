@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.office_low_lod2",
+  "type": "mesh",
+  "source": "office_low_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

@@ -28,11 +28,11 @@ public static class SolidObstacles
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(terrain);
         ArgumentNullException.ThrowIfNull(houses);
-        var boxes = new List<SolidBox>();
+        var boxes = new List<SolidBox>(houses.Buildings.Count + map.WorldObjects.Count);
         foreach (SettlementBuildingDefinition house in houses.Buildings)
         {
-            SolidBox walls = Of(map.Settlement.Objects[house.ObjectIndex]);
-            if (houses.GetCondition(house.ObjectIndex).Stage != SettlementBuildingStage.Rubble) boxes.Add(walls);
+            SolidBox walls = house.Walls;
+            if (!houses.IsRubble(house.ObjectIndex)) boxes.Add(walls);
             else if (TryCore(walls, houses, house.ObjectIndex, out SolidBox core)) boxes.Add(core);
         }
         foreach (BattlefieldWorldObjectDefinition item in map.WorldObjects)
@@ -58,7 +58,7 @@ public static class SolidObstacles
     internal static bool TryCore(in SolidBox walls, SettlementBuildingState houses, int house, out SolidBox core)
     {
         core = walls with { Half = walls.Half * CoreShare, Top = walls.Bottom + (walls.Top - walls.Bottom) * CoreShare };
-        return houses.Buildings.First(item => item.ObjectIndex == house).RetainsCore;
+        return houses.GetBuilding(house).RetainsCore;
     }
 
     /// <summary>The walls of a house, which stand at any angle to the axes of the map.</summary>

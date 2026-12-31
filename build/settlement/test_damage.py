@@ -56,7 +56,7 @@ class DamageGeometryTests(unittest.TestCase):
                     self.assertGreater(len(section.indices), 0, name)
                     self.assertTrue(np.isfinite(section.positions).all(), name)
         self.assertEqual(set(models.FOUNDED), forms)
-        self.assertEqual(58 * 3 * 3, checked)
+        self.assertEqual(101 * 3 * 3, checked)
 
     def test_low_rubble_and_tall_core_keep_the_original_ground(self):
         for name in ('house_cottage', 'barn_red', 'apartment_brick', 'office', 'water_tower', 'smokestack'):

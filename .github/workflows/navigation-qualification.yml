@@ -74,6 +74,7 @@ jobs:
             src
             tests
             assets/maps
+            assets/source/maps
             build/navigation
             docs/evidence/unit-duels
       - uses: actions/setup-dotnet@v6

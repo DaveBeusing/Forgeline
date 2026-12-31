@@ -5,6 +5,17 @@ public enum GraphicsTextureFormat
     Rgba8Unorm = 1,
     Bc7Unorm = 2,
     R8Unorm = 3,
+    /// <summary>Two channels that do not depend on each other, one byte for each pixel.</summary>
+    Bc5Unorm = 4,
+}
+
+internal static class GraphicsTextureFormats
+{
+    /// <summary>Four by four pixels share 16 bytes.</summary>
+    internal static bool InBlocks(GraphicsTextureFormat format) => format is GraphicsTextureFormat.Bc7Unorm or GraphicsTextureFormat.Bc5Unorm;
+    internal static int Rows(GraphicsTextureFormat format, int height) => InBlocks(format) ? checked((height + 3) / 4) : height;
+    internal static int RowBytes(GraphicsTextureFormat format, int width) => InBlocks(format)
+        ? checked((width + 3) / 4 * 16) : checked(width * (format == GraphicsTextureFormat.R8Unorm ? 1 : 4));
 }
 
 public enum GraphicsTextureColorSpace
@@ -47,12 +58,12 @@ public sealed record GraphicsTextureDescription(
             throw new ArgumentOutOfRangeException(nameof(ColorSpace));
         }
 
-        if (Format == GraphicsTextureFormat.R8Unorm && ColorSpace != GraphicsTextureColorSpace.Linear)
+        if (Format is GraphicsTextureFormat.R8Unorm or GraphicsTextureFormat.Bc5Unorm && ColorSpace != GraphicsTextureColorSpace.Linear)
             throw new ArgumentException("Coverage textures require linear data.");
 
-        if (Format == GraphicsTextureFormat.Bc7Unorm && (Width % 4 != 0 || Height % 4 != 0))
+        if (GraphicsTextureFormats.InBlocks(Format) && (Width % 4 != 0 || Height % 4 != 0))
         {
-            throw new ArgumentException("BC7 top-level dimensions must be multiples of four.");
+            throw new ArgumentException("Block-compressed top-level dimensions must be multiples of four.");
         }
 
         if (MipCount <= 0 || MipCount > 32)
@@ -66,7 +77,6 @@ public sealed record GraphicsTextureDescription(
 
 public sealed class GraphicsTextureData
 {
-    private const int RgbaChannelCount = 4;
     private readonly GraphicsTextureMipData[] _mips;
 
     public GraphicsTextureData(
@@ -90,7 +100,7 @@ public sealed class GraphicsTextureData
             mip =>
                 checked((long)mip.RowPitch * GetRowCount(mip.Height)));
 
-    private int GetRowCount(int height) => Description.Format == GraphicsTextureFormat.Bc7Unorm ? (height + 3) / 4 : height;
+    private int GetRowCount(int height) => GraphicsTextureFormats.Rows(Description.Format, height);
 
     private void Validate()
     {
@@ -103,7 +113,7 @@ public sealed class GraphicsTextureData
                 nameof(_mips));
         }
 
-        if (Description.Format is not (GraphicsTextureFormat.Rgba8Unorm or GraphicsTextureFormat.Bc7Unorm or GraphicsTextureFormat.R8Unorm))
+        if (Description.Format is not (GraphicsTextureFormat.Rgba8Unorm or GraphicsTextureFormat.Bc7Unorm or GraphicsTextureFormat.R8Unorm or GraphicsTextureFormat.Bc5Unorm))
         {
             throw new NotSupportedException(
                 $"Texture format {Description.Format} is not supported.");
@@ -123,7 +133,7 @@ public sealed class GraphicsTextureData
                     nameof(_mips));
             }
 
-            int minimumRowPitch = Description.Format == GraphicsTextureFormat.Bc7Unorm ? checked(((mip.Width + 3) / 4) * 16) : checked(mip.Width * (Description.Format == GraphicsTextureFormat.R8Unorm ? 1 : RgbaChannelCount));
+            int minimumRowPitch = GraphicsTextureFormats.RowBytes(Description.Format, mip.Width);
             if (mip.RowPitch < minimumRowPitch)
             {
                 throw new ArgumentException(

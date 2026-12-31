@@ -104,7 +104,7 @@ internal sealed partial class LogisticsNavigationCoordinator
     {
         var bodies = _physicalBodies;
         bodies.Clear();
-        bool complete = !_authoredOverflow && _legacyComplete;
+        bool complete = _legacyComplete;
         int consumed = 0;
         float maximumSpeed = 0;
         _nearbyAuthored?.Clear();
@@ -125,7 +125,8 @@ internal sealed partial class LogisticsNavigationCoordinator
             if (context.Entities.TryGetComponent(entity, out GroundMovement movement))
             {
                 maximumSpeed = MathF.Max(maximumSpeed, movement.MaximumSpeed);
-                _nearbyAuthored?.Add(transform.Position);
+                // In a city the walls around all other units would use up the work of the step. Only trucks look at them.
+                if (!_inCity || IsLogisticsVehicle(context.Entities, entity)) _nearbyAuthored?.Add(transform.Position);
             }
             maximumSpeed = MathF.Max(maximumSpeed, body.Velocity.Length());
         }
@@ -135,12 +136,7 @@ internal sealed partial class LogisticsNavigationCoordinator
             if (!NavigationMotionCapture.Spend(allowance, ref consumed) || bodies.Count == MaximumBodies)
             { complete = false; break; }
             int i = nearby?[n] ?? n;
-            var authored = _authored[i];
-            float clearance = snapshot.Grid.Settings.StaticObstacleClearanceMeters;
-            var body = new NavigationCollisionBody(new(NavigationObstacleSource.AuthoredGeometry, (ulong)i + 1, snapshot.Revision.Geometry.Value),
-                NavigationObstacleKind.Structure, new(new Vector3(authored.Center.X, coverage.Center.Y, authored.Center.Z), Quaternion.Identity),
-                new Vector3(MathF.Max(0.001f, authored.Extents.X + clearance), coverage.Extents.Y,
-                    MathF.Max(0.001f, authored.Extents.Z + clearance)), Vector3.Zero);
+            NavigationCollisionBody body = AuthoredBody(snapshot, coverage, i);
             if (!NavigationMotionCapture.IsValid(body)) { complete = false; continue; }
             bodies.Add(body);
         }
@@ -152,6 +148,16 @@ internal sealed partial class LogisticsNavigationCoordinator
         }
         if (!float.IsFinite(maximumSpeed)) complete = false;
         return new(coverage, complete, maximumSpeed, consumed);
+    }
+
+    private NavigationCollisionBody AuthoredBody(NavigationWorldSnapshot snapshot, in AxisAlignedBounds coverage, int index)
+    {
+        AxisAlignedBounds authored = _authored[index];
+        float clearance = snapshot.Grid.Settings.StaticObstacleClearanceMeters;
+        return new(new(NavigationObstacleSource.AuthoredGeometry, (ulong)index + 1, snapshot.Revision.Geometry.Value),
+            NavigationObstacleKind.Structure, new(new Vector3(authored.Center.X, coverage.Center.Y, authored.Center.Z), Quaternion.Identity),
+            new Vector3(MathF.Max(0.001f, authored.Extents.X + clearance), coverage.Extents.Y,
+                MathF.Max(0.001f, authored.Extents.Z + clearance)), Vector3.Zero);
     }
 
     /// <summary>The bodies around a vehicle, standing where they are now. Null when the work of the step is used up.</summary>
@@ -168,8 +174,10 @@ internal sealed partial class LogisticsNavigationCoordinator
         bodies.Clear();
         float incoming = physical.MaximumSpeed * Limits.PlanningHorizonSeconds;
         bool complete = physical.IsComplete;
+        int most = _inCity ? MaximumLocalCityBodies : MaximumLocalBodies;
         foreach (ref readonly var body in CollectionsMarshal.AsSpan(_physicalBodies))
         {
+            if (_inCity && body.Identity.Source == NavigationObstacleSource.AuthoredGeometry) continue;
             if (!NavigationMotionCapture.Spend(Limits.WorkPerTick, ref consumed)) return null;
             // Most bodies are far away. A body never reaches further than this, however it is turned.
             float farthest = (body.HalfExtents.X + body.HalfExtents.Y + body.HalfExtents.Z) * 1.5f + incoming + .1f;
@@ -183,9 +191,16 @@ internal sealed partial class LogisticsNavigationCoordinator
             float reach = new Vector2(projected.X, projected.Z).Length() + (standing ? 0 : incoming);
             if (body.Pose.Position.X + reach < coverage.Minimum.X || body.Pose.Position.X - reach > coverage.Maximum.X ||
                 body.Pose.Position.Z + reach < coverage.Minimum.Z || body.Pose.Position.Z - reach > coverage.Maximum.Z) continue;
-            if (bodies.Count == MaximumLocalBodies) { complete = false; break; }
+            if (bodies.Count == most) { complete = false; break; }
             bodies.Add(body);
         }
+        if (_inCity)
+            foreach (int index in _nearbyAuthored!.Within(coverage))
+            {
+                if (!NavigationMotionCapture.Spend(Limits.WorkPerTick, ref consumed)) return null;
+                if (bodies.Count == most) { complete = false; break; }
+                bodies.Add(AuthoredBody(_snapshot!, whole, index));
+            }
         if (onlyComplete && !complete) return null;
         if (bodies.Count > Limits.WorkPerTick - consumed) { consumed = Limits.WorkPerTick; return null; }
         consumed += bodies.Count;

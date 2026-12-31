@@ -291,6 +291,8 @@ def build(folder):
         "units": "decimeters, x to the right, z down from the upper left corner of the map; pairs in one list",
         "heights": {"spacingMeters": SPACING, "samplesPerSide": count, "firstSampleMeters": -frame.margin, "baseCentimeters": base, "percent": percent,
                     "format": "unsigned 16-bit little-endian centimeters above the base, row by row"},
+        # Railway bridges carry vehicles only if the description says so.
+        "railwayBridgesCarryVehicles": description.get("railwayBridgesCarryVehicles") is True,
         "files": summary,
         "sources": record,
     }

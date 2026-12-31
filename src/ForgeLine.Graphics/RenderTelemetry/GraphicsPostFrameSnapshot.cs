@@ -131,14 +131,14 @@ public static class GraphicsPostFrameLimits
         texture.Validate();
         if (mip < 0 || mip >= texture.MipCount) throw new ArgumentOutOfRangeException(nameof(mip));
         int width = Math.Max(1, texture.Width >> mip), height = Math.Max(1, texture.Height >> mip);
-        int rows = texture.Format == GraphicsTextureFormat.Bc7Unorm ? checked((height + 3) / 4) : height;
+        int rows = GraphicsTextureFormats.Rows(texture.Format, height);
         return (width, height, rows, checked((ulong)GraphicsBoundFrozenTexture.RowBytes(texture.Format, width)));
     }
     internal static (int Width, int Height) NativeFootprintDimensions(GraphicsTextureDescription texture, int mip)
     {
         var logical = CanonicalMip(texture, mip);
         // Microsoft DirectX-Headers D3DX12GetCopyableFootprints aligns BC footprints to full blocks.
-        return texture.Format == GraphicsTextureFormat.Bc7Unorm
+        return GraphicsTextureFormats.InBlocks(texture.Format)
             ? (checked((logical.Width + 3) & ~3), checked((logical.Height + 3) & ~3))
             : (logical.Width, logical.Height);
     }

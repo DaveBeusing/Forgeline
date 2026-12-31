@@ -231,7 +231,7 @@ internal static class SettlementYards
         _ when name.StartsWith("desert_house", StringComparison.Ordinal) || name.StartsWith("desert_court_", StringComparison.Ordinal) => Yard.Compound,
         _ when name.StartsWith("house_", StringComparison.Ordinal) => Yard.House,
         _ when name.StartsWith("apartment_", StringComparison.Ordinal) => Yard.Block,
-        _ when name.StartsWith("shop_", StringComparison.Ordinal) || name == "office" => Yard.Shop,
+        _ when name.StartsWith("shop_", StringComparison.Ordinal) || name.StartsWith("town_", StringComparison.Ordinal) || name.StartsWith("office", StringComparison.Ordinal) || name == "civic" => Yard.Shop,
         _ when name.StartsWith("hall_", StringComparison.Ordinal) || name == "tank" => Yard.Works,
         _ => Yard.None
     };

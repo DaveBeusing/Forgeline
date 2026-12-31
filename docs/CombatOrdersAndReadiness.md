@@ -18,6 +18,7 @@
 - [Protect](#protect)
 - [Fire Policy](#fire-policy)
 - [Flak Tank](#flak-tank)
+- [Air-Defence Launcher](#air-defence-launcher)
 - [Combat Groups and Target Assignment](#combat-groups-and-target-assignment)
 - [Pursuit Leash](#pursuit-leash)
 - [Automatic Resupply](#automatic-resupply)
@@ -242,10 +243,39 @@ The Vehicle Factory builds the `Flak Tank` after Industrial Standardization. It 
 - One flak tank stops six attack drones that come from one direction, but not twelve. The same number from two sides keeps the guns turning, so many more of them get through.
 - Against infantry and light vehicles the guns are useful. At equal cost battle tanks win clearly.
 - The [Air-Defence Team](#air-defence-team) reaches 100 m farther with few missiles.
+- The [Air-Defence Launcher](#air-defence-launcher) reaches much farther and higher, but only while it stands.
 - The fixed [Air-Defence Position](BuildingPlacementAndConstruction.md#air-defence-position) protects what does not move.
 - The Sensors overlay shows [how far known air defence reaches](RTSInformationLayer.md): the own one in green and the enemy's in red.
 
 ![The Sensors overlay with a red circle around an enemy flak tank and green ones around two own](evidence/flak-tank/reach.jpg)
+
+## Air-Defence Launcher
+
+A long truck with six large missiles for the air. It protects a wide area from what flies high, but it has to stand and its radar gives it away. The Vehicle Factory builds it after the research `Sensor Fusion` for 165 Steel, 125 Electronics, 95 Fuel and 120 Ammunition, which is 1.2 times a battle tank.
+
+![An air-defence launcher that is set up next to trucks. Its tubes point up and its radar turns](evidence/air-defence-launcher/ready.jpg)
+
+| | Value |
+| --- | --- |
+| Weapon | Seeking missiles, 100 to 900 m, up to 2000 m above the ground. 240 damage |
+| Sets up | 5 seconds after every halt |
+| Launcher turns | 52° per second |
+| Locks on | 1 second before every missile, after it has turned |
+| Next missile | after 2 more seconds |
+| Ammunition | 6 missiles, then 10 seconds to load. A supply truck has to bring new ones |
+| Radar | finds what flies within 1000 m and identifies it within 900 m, sees nothing on the ground |
+| Health | 150, armor of a light vehicle |
+
+- **Several launchers share the sky.** Each one takes a target of its own. When the missiles on the way are enough for a target, nobody fires at it any more. An order to attack ignores this.
+- **The radar can be heard.** Aircraft of the other side get a contact without an identity from 1400 m, within a square of 40 m. Units on the ground hear nothing.
+- **Switch it** with `RADAR ON` and `RADAR OFF` in the combat ring. Without its radar the launcher does not fire and nobody hears it, so a launcher can wait in silence until the aircraft are close.
+- **A radar building with power** within 400 m lets it find targets half as far again. The missiles do not fly farther.
+- After the launch the missile finds its way by itself, as with the [Air-Defence Team](#air-defence-team).
+- **Weakness:** it has nothing against the ground and cannot fire while it drives. What flies closer than 100 m is the task of the [Flak Tank](#flak-tank).
+
+![Two launchers fire at different targets](evidence/air-defence-launcher/launch.jpg)
+
+`AirDefenceLauncherTests` checks these rules, also with 20 launchers against 60 targets. The computer opponents do not build it yet.
 
 ## Combat Groups and Target Assignment
 
@@ -745,13 +775,13 @@ A light vehicle with four ready missiles that destroys tanks from far away and d
 | | Value |
 | --- | --- |
 | Speed | 15 m/s on roads |
-| Health | 160, with the armor of a scout vehicle |
-| Range | 60 to 380 m. It sees 220 m far, so somebody else has to find targets beyond that |
+| Health | 190, with the armor of a scout vehicle |
+| Range | 60 to 380 m. It sees 310 m far, so somebody else has to find targets beyond that |
 | Damage | 290 per missile, like the anti-tank team. No use against infantry |
 | Missiles | 4 on the launcher and 4 in reserve, each costs 10 ammunition |
 | Loading | 12 seconds for each missile, one after the other |
 
-- **It fires from a halt.** 1.5 seconds after it has stopped the launcher is ready. The launcher turns to every side and the vehicle does not have to.
+- **It fires from a halt.** Three quarters of a second after it has stopped the launcher is ready. The launcher turns to every side and the vehicle does not have to.
 - **It loads while it stands** and has no target, or as soon as the launcher is empty. The badge above the selected vehicle shows `MISSILES 1/4, LOADING 40%`, and the missile comes forward on its rail. Missiles that are fired are missing on the vehicle.
 - **It changes its position by itself** after it has fired. It looks for the nearest place 60 to 150 m away that no known enemy can see, and never drives towards the target. If there is none, it simply drives farther away. `ADVANCE` in the command ring says when it leaves:
 

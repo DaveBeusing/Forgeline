@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.town_row_b.rubble",
+  "type": "mesh",
+  "source": "town_row_b.rubble.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.town_row_b.rubble_lod1",
+      "maxDistance": 420
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.town_row_b.rubble_lod2",
+      "maxDistance": 1260
+    }
+  ]
+}

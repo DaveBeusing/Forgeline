@@ -150,8 +150,13 @@ public readonly record struct RenderQualitySettings
                     // The temporal mode takes some detail, so there it is never left out by default.
                     Sharpness = input.Sharpness ?? (selected == RenderQuality.Low && aa != AntialiasingMode.Temporal ? 0 : .5f) } : GraphicsPostProcessingSettings.Neutral, fallback)
             {
-                LocalLights = linear && (input.LocalLights ?? true) && shadow != DirectionalShadowQuality.Disabled && selected != RenderQuality.Low
-                    ? new(GraphicsLocalLightSettings.MaximumLights, selected == RenderQuality.Medium ? 4 : GraphicsLocalLightSettings.MaximumShadows) : default,
+                LocalLights = (linear && (input.LocalLights ?? true) && shadow != DirectionalShadowQuality.Disabled && selected != RenderQuality.Low
+                    ? new GraphicsLocalLightSettings(GraphicsLocalLightSettings.MaximumLights, selected == RenderQuality.Medium ? 4 : GraphicsLocalLightSettings.MaximumShadows) : default) with
+                {
+                    // Craters and tracks are a part of the ground. Without shadows, particles draw the craters on top of it.
+                    Marks = linear && shadow != DirectionalShadowQuality.Disabled ? selected == RenderQuality.Low ? 256 : GraphicsSurfaceMarks.MaximumMarks : 0,
+                    MarkTextures = linear && shadow != DirectionalShadowQuality.Disabled ? selected switch { RenderQuality.Low => 24, RenderQuality.Medium => 64, _ => 128 } : 0
+                },
                 AmbientOcclusion = new(occlusion) { ContactShadows = occlusion != AmbientOcclusionQuality.Disabled && selected >= RenderQuality.High },
                 AirLight = air,
                 Reflections = linear && !software && selected >= RenderQuality.High,
@@ -237,7 +242,8 @@ public readonly record struct RenderQualityProfile(RenderQuality Requested, Rend
             // The colored picture, two sets of shrinking pictures for the glow, and the color table.
             (PostProcessing.InSteps ? (ulong)w * (ulong)h * 7 + 256 * 1024 : 0) +
             (ulong)GraphicsAirFrame.BytesFor(AirLight) + (ulong)Shadows.PayloadBytes + (ulong)Shadows.ConstantUploadPayloadBytes(buffers) +
-            (ulong)Particles.GroundMarkCapacity * GraphicsParticle.SizeInBytes * (ulong)buffers + 12 +
+            (LocalLights.Marks > 0 ? (ulong)LocalLights.MarkTextures * SurfaceMarks.SurfaceMarkRenderer.TextureBytes :
+                (ulong)Particles.GroundMarkCapacity * GraphicsParticle.SizeInBytes * (ulong)buffers) + 12 +
             (ulong)Particles.Capacity * GraphicsParticle.SizeInBytes);
     }
 }

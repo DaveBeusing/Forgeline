@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-A real place becomes a reproducible source for a battlefield. This page covers the import and the ground. Roads, water, buildings and the finished map follow in their own steps; no map of the game uses a place source yet.
+A real place becomes a reproducible source for a battlefield. This page covers the import, the ground, roads, bridges, water and houses. The finished map follows in its own step; no map of the game uses a place source yet.
 
 ![Imported layers of Cologne. The red frame is the map, the area around it is the margin.](images/places/cologne-layers.jpg)
 
@@ -17,7 +17,7 @@ python build/places/build_place_source.py cologne
 python build/places/draw_place.py cologne overview.png
 ```
 
-1. Write `assets/source/maps/<place>/description.json`: name, center in WGS84 as latitude and longitude, edge length and margin in meters, rotation in degrees clockwise, if wanted the stretch of the heights (`heightPercent`, 100 to 200), the Overture release and the source of the heights. Edge and margin are whole chunks of 256 m.
+1. Write `assets/source/maps/<place>/description.json`: name, center in WGS84 as latitude and longitude, edge length and margin in meters, rotation in degrees clockwise, if wanted the stretch of the heights (`heightPercent`, 100 to 200), whether railway bridges carry vehicles (`railwayBridgesCarryVehicles`), the Overture release and the source of the heights. Edge and margin are whole chunks of 256 m.
 2. `fetch_place_inputs.py` is the only step that needs the network. It reads the area out of the public files and stores it under `inputs/`, with a record of address, release, date, licence and SHA-256.
 3. `build_place_source.py` turns the inputs into the place source. It needs only the Python standard library and always gives the same bytes. `--verify` compares without writing.
 
@@ -74,7 +74,7 @@ python build/places/fetch_place_inputs.py cologne --only-heights --tiles D:/tile
 2. **Stretch.** `heightPercent` stretches the heights around their middle. Cologne stays at 100: embankments and the hill in the west already read well from the camera, and at 150 their sides turn into rock.
 3. **Level start areas.** Each area of the recipe becomes flat and passes into the surroundings over 96 m.
 4. **Lower the beds.** The survey knows only the surface of the water. The bed lies 5 m below it for rivers, 3 m for lakes, basins and canals, 1.5 m for ponds and other small waters, and 0.6 m for streams that are only a line. The banks slope down. `Waters` returns the level of each area.
-5. **Level roads and railways.** They are smoothed until no step between two samples is higher than 0.64 m, which is 16 % along an axis. Bridges are left out, the ground below them stays. Where a road touches a bank, the road wins.
+5. **Level roads and railways.** They are smoothed until no step between two samples is higher than 0.64 m, which is 16 % along an axis. Where a road touches a bank, the road wins. Bridges over water are part of the ground, see [below](#bridges).
 
 Beyond the border the ground continues with the real heights of the margin. Over the outer half of the margin it passes into the usual hills.
 
@@ -90,6 +90,213 @@ Beyond the border the ground continues with the real heights of the margin. Over
 
 *Heights: Geobasis NRW, dl-de/zero-2-0. Roads and water: © OpenStreetMap contributors.*
 
+## Roads, bridges and water
+
+`PlaceInfrastructure.Create` turns a place source into the ground, the road graph with its crossings, streets, tracks, rivers, water surfaces and blockers. `CreateMap` makes a battlefield of it once starts and deposits are chosen.
+
+![A tank column stops at the broken part of the Deutz Bridge, the bank of the Rhine, the motorway junction in the east and the tracks in front of the main station.](images/places/cologne-infrastructure-views.jpg)
+
+*Heights: Geobasis NRW, dl-de/zero-2-0. Roads, railways, bridges and water: © OpenStreetMap contributors.*
+
+### Roads
+
+| Class of the source | In the game |
+| :--- | :--- |
+| `motorway`, `trunk`, `primary`, `secondary`, `tertiary` | Main road: supply trucks plan with it. Capacity 80 to 160 per second by width |
+| `unclassified`, `residential`, `living_street`, `pedestrian` | Street: paved ground that everybody can use |
+| `service`, `track` | Left out |
+
+`PlaceRoadNetwork` cleans the lines in this order:
+
+1. **Join** the short pieces of the source to long lines and draw two carriageways of one road as one.
+2. **Close gaps** that tunnels or a dropped carriageway leave in the main roads: over opposite ends up to 320 m apart, otherwise along other roads of the source, up to 600 m.
+3. **Meet on the ground.** Every crossing of two roads is a junction, also where one passes over the other in reality. Junctions closer than 12 m become one.
+4. **Remove** stubs and parts without a connection to the rest.
+
+Cologne keeps 65 km of main roads and 130 km of streets. The map draws them with round corners; vehicles and supply use the original lines.
+
+### Bridges
+
+- Bridges of 32 m and more over water become crossings. A deck runs straight from bank to bank, at least 6 m above the water.
+- Every deck consists of sections of about 64 m. Each one is a crossing of its own: it takes damage, breaks, blocks the way and is repaired like the bridges of the other maps, while the rest of the deck stays.
+- Railway bridges carry vehicles only with `railwayBridgesCarryVehicles`. Cologne sets it, so the Hohenzollern Bridge is the fourth way over the Rhine beside the Zoo, Deutz and Severin bridges.
+- The simulation has the height of the deck as its ground. The picture cuts the river bed below and puts deck and piers on it.
+
+### Water
+
+- Rivers, harbours, lakes and ponds keep their real outline and level. The river runs in the direction of its line in the source; harbours and lakes stand still.
+- Water deeper than 0.6 m blocks everybody, in cells of 16 m. The way over a deck stays open.
+- Beyond the border the river goes on through the margin and from there through the hills.
+
+### Railways
+
+Tracks are scenery on their real lines, with a bed of gravel in stations and yards. They stop nobody. In a road they lie level with its surface. Where a railway crosses a road or water on a bridge of its own, the track has a gap.
+
+![The map of the place as the player sees it.](images/places/cologne-map.jpg)
+
+*© OpenStreetMap contributors, heights: Geobasis NRW, dl-de/zero-2-0.*
+
+| Cologne | Value |
+| :--- | ---: |
+| Road graph | 1143 nodes, 1242 links |
+| Crossings | 25 sections of 5 decks, 4 of the decks over the Rhine |
+| Road points that wheeled, tracked and heavy vehicles cannot reach | 0 of 14,527 |
+| The same after the middle of any single deck has fallen | 0 |
+| Tracks | 131 km |
+| Time to create everything | about 2 s |
+
+## Houses
+
+`PlaceBuildings.Create` fills the outlines of the real buildings with models of the [settlement kit](ProceduralSettlements.md#models). Pass the result to `CreateMap`. Areas that have to stay empty, such as a start, are further arguments.
+
+![The outlines of the old town of Cologne beside the houses of the game.](images/places/cologne-houses-plan.jpg)
+
+![The old town from the north, the quarters in the west, the north of the city and the right bank of the Rhine.](images/places/cologne-houses-views.jpg)
+
+*Outlines and roads: © OpenStreetMap contributors. Heights: Geobasis NRW, dl-de/zero-2-0.*
+
+1. **Storeys.** They come from the source, else from the height, else from the middle of the known buildings within about 200 m. About half of the buildings have neither value.
+2. **Class** by use, area and storeys: detached house, house in a closed row, block of flats, tower, office, public building, hall, church, shed.
+3. **Shapes.** Outlines that touch, stand at about the same angle and belong to one class become one shape. Recesses and light wells up to 4 m wide close. Shapes below 40 m² are dropped.
+4. **Keep the streets free.** Every road reserves the neighbouring cells of 8 m that cost the fewest square meters of houses. Where real fronts stand closer, they step back.
+5. **Fill.** The largest rectangle of a shape takes a row of one model, at 76 to 125 % of its size, at most 39 m high because aircraft fly from 40 m, and with its front to the nearest street. What remains gets smaller houses until no rectangle of 50 m² is left. Coverage counts most, then the number of storeys, then few large models.
+6. **Check.** A model stands only where it touches no water, road, track or other building, and where the ground below it falls by less than 4 m. Otherwise it moves by up to 1.2 m, shrinks by up to 12 % or is left out.
+
+| Cologne | Value |
+| :--- | ---: |
+| Real outlines from 25 m² | 4.04 km² |
+| Below a model | 85.1 % |
+| Buildings | 13,619 |
+| Road points that some unit cannot reach | 0 of 14,527 |
+| Time to place all houses | about 6 s |
+
+- **Cells of 8 m.** A match on a place with houses needs `NavigationCellSizeMeters` = `PlaceBuildings.NavigationCellMeters`. With the usual 16 m many streets are closed.
+- All houses follow the rules of the settlement kit: cover, damage, collapse and squads inside.
+- The facades are the ones of a German city: plaster, brick and tiled roofs. A place in another region needs its own list of models in `PlaceBuildings`.
+- The cathedral and the main station are ordinary churches and halls for now.
+
+### Speed of a dense city
+
+A house is not an entity. It lives in the plan of the map, and only the health of damaged houses is stored. Untouched houses therefore add nothing to a save. Lines of sight, routes, cover and explosions look up the walls near them in an index (`ObstacleIndex`).
+
+| Houses | 0 | 500 | 2,000 | 6,000 | 13,514 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Boxes of their walls | 0 | 3,634 | 14,632 | 43,938 | 99,981 |
+| Create the match | 120 ms | 142 ms | 166 ms | 327 ms | 328 ms |
+| Memory of the match | 19.6 MB | 21.5 MB | 26.9 MB | 39.3 MB | 57.8 MB |
+| Quiet tick | 1.4 ms | 2.2 ms | 2.3 ms | 2.5 ms | 2.5 ms |
+| Tick in which a house collapses | - | 17 ms | 18 ms | 21 ms | 33 ms |
+| Way from base to base | 5.7 ms | 5.1 ms | 4.9 ms | 4.4 ms | 3.4 ms |
+| Save | 9,034,283 bytes | the same | the same | the same | the same |
+
+Before the index, a collapse took 72 to 77 ms with all houses and 36 to 44 ms with 6,000. A battle of 500 units per side takes 41 ms per tick at the median with 6,000 houses and 44 ms without any. At p95 it is 215 ms and 191 ms. All values come from a virtual machine with four slow processors. `ForgeLine.Simulation.Benchmarks --dense-city <place folder> <report.json> [houses] [units per side] [ticks] [workers]` repeats them.
+
+**Picture.** Distant houses are [view cards](Graphics.md#view-cards) of two triangles, which the graphics card draws in groups. Merged blocks would save little and would have to be split when a house is hit. At a camera distance of 1,000 m the whole city takes 146 draw calls, and a generated map of the same size with towns and dense forest takes 280. Time of a frame in the software renderer, Medium, 1280 x 720:
+
+| Camera distance | Generated map | Cologne without houses | Cologne |
+| :--- | ---: | ---: | ---: |
+| 400 m | 12.9 s | 10.7 s | 14.0 s |
+| 1,000 m | 7.9 s | 9.8 s | 12.5 s |
+
+A software renderer pays for covered pixels, not for objects. These times say little about a graphics card, and the measurement on the reference machine is open.
+
+**Low.** Each picture on a view card has only 48 pixels. Quarter textures left 12 of them and turned houses into blots, so these sheets lose one level at most. That takes about 5 MB more graphics memory on Low.
+
+![Cologne from 1,100 m and 1,900 m on Low, before on the left and after on the right.](images/places/cologne-low-distance.jpg)
+
+Trucks follow streets more slowly than on open maps: about 80 m in 20 seconds from a standing start. It is the same without houses and comes from the cells of 8 m.
+
+## Land use, trees and street furniture
+
+`PlaceLandUse` turns the areas of the source into one ground for every 4 m. `PlaceScenery.Create` places the things of the source; pass its result to `CreateMap`, together with the climate if the map has one.
+
+![A wood in the green belt, a park with a pond, gardens beside the railway, and parking areas.](images/places/cologne-land-use.jpg)
+
+*Land use, trees, roads and outlines: © OpenStreetMap contributors. Heights: Geobasis NRW, dl-de/zero-2-0.*
+
+### Ground
+
+| Land use of the source | Ground | What it shows |
+| :--- | :--- | :--- |
+| `residential`, `school`, `university`, `hospital` and similar | paved within 3 m of houses and streets, else lawn | concrete, grass |
+| `commercial`, `retail`, `plaza`, `pedestrian`, `parking`, `platform`, `schoolyard` | Paved | concrete slabs |
+| `industrial` | Industrial | worn industrial ground |
+| `railway`, `shingle`, `track`, `substation` | Gravel | gravel |
+| `park`, `cemetery`, `zoo`, `recreation_ground`, `village_green`, `tree_row` | Park | grass with bushes and single trees |
+| `grass`, `pitch`, `dog_park` | Lawn | short grass |
+| `meadow`, `grassland`, `wetland`, `greenfield` | Meadow | grass and earth |
+| `farmland` | Field | earth with rows |
+| `allotments`, `garden`, `flowerbed`, `orchard`, `vineyard`, `plant_nursery` | Garden | grass and earth |
+| `forest`, `wood` | Wood | forest floor |
+| `scrub`, `shrubbery`, `heath` | Scrub | bushes |
+| `sand`, `beach`, `playground` | Sand | sand |
+| `construction`, `brownfield` | Soil | bare earth |
+| `bare_rock` | Rock | rock |
+
+- Areas overlap. Lawns, woods and squares win over parks, parks win over quarters, and within one of these groups the smaller area wins.
+- **Gaps.** Cells beside a house or a street are paved, cells beside a track are gravel. Up to 32 m around known ground a gap continues its neighbour, such as a park, or becomes lawn. What is left keeps the usual ground of the climate, so no spot is bare.
+- In the margin beyond the border the ground passes into the usual hills as before.
+
+| Cologne | Share |
+| :--- | ---: |
+| Ground from the source | 81.0 % |
+| Ground from a rule | 18.9 % |
+| Left to the climate | 0.1 % |
+
+### Woods
+
+Woods are cells of 8 m (`WoodMap`), of which at least half is wood and none holds a road, a track, a house or water. Groups below four cells become bushes. Cologne has 33 ha of them. The same cells decide all of this:
+
+| | In a wood |
+| :--- | :--- |
+| Picture | dense trees, bushes on the outer 3 m |
+| Sight | hides what is inside and behind, except within 32 m. Aircraft look over it, like over the woods of other maps |
+| Cover | a squad takes 75 % of the damage, as beside a row of trees |
+| Speed | infantry 85 %, tracked vehicles 65 %, wheeled vehicles 50 % |
+| Drones | trees catch some of them |
+
+Routes do not avoid woods. Other maps have no `WoodMap` and play as before.
+
+### Things
+
+| Source | In the game | Cologne |
+| :--- | :--- | ---: |
+| `tree`, `tree_row` | broad trees, slim ones where a house is close. A tree every 9 m in a row; trees up to 11 m apart give cover | 3,413 |
+| `street_lamp` | lamp that faces its street | 1,942 |
+| `parking` | cars in rows on two of five places, at most 2,400 | 2,400 |
+| `fence`, `wall`, `city_wall`, `hedge` | fence, stone wall, concrete wall, hedge | 5,791 |
+| `bench` | bench | 1,209 |
+| `allotments` | beds and greenhouses, at most 700 | 700 |
+| `playground` | sandbox, swing and slide | 227 |
+| `farmland` | rectangles of 8 m tiles along the longest side, one in three harvested, hedges on the real border | none on the map |
+
+Things stand on their real place. The streets of the game are wider than some real ones, so what would stand in a street moves to its side. Nothing stands in a house, a track, water or the start of a player. Vehicles crush these things, as on other maps. A place has at most 49,152 houses, pieces of track and things; if they were too many, benches would go first.
+
+Retaining walls, fountains, power towers and piers of the source are left out.
+
+### Cost
+
+Measured as in [Speed of a dense city](#speed-of-a-dense-city), with all houses:
+
+| | Before | With land use and things |
+| :--- | ---: | ---: |
+| Create the match | 329 ms | 323 ms |
+| Memory of the match | 57.8 MB | 61.7 MB |
+| Quiet tick | 2.5 ms | 1.9 ms |
+| Tick in which a house collapses | 34 ms | 26 ms |
+| Save | 9,034,283 bytes | 9,034,472 bytes |
+| Draw calls at a camera distance of 1,000 m, Medium | 146 | 228 |
+
+The differences between the times are noise. A generated map with towns and dense forest takes 280 draw calls. The time of a frame on a graphics card is not measured yet.
+
+### Climates
+
+All four [climates](MapClimates.md) work on a place. In winter snow also lies on yards, squares and gravel, and only a part of the stone looks out of it, because a white city with bare squares would look cleared.
+
+![The same wood and the same park in winter, autumn and desert.](images/places/cologne-climates.jpg)
+
+*Land use, trees, roads and outlines: © OpenStreetMap contributors. Heights: Geobasis NRW, dl-de/zero-2-0.*
+
 ## Licences
 
 [LICENCES.md](../assets/source/maps/LICENCES.md) holds the notices, and the [text of the ODbL](../assets/source/maps/ODbL-1.0.txt) lies beside the data. The credits screen names all providers, and the game package contains both files. Whoever changes a place source and passes it on must offer it under the ODbL as well.
@@ -100,4 +307,4 @@ Google Maps is not a source: its terms do not allow building a product from its 
 
 `python -m unittest discover -s build/places -p "test_*.py"` compares the projection with reference values from PROJ, tests clipping and simplification, rebuilds every place from its inputs, and checks fields, sizes and licence entries. CI runs it.
 
-`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.
+`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `PlaceInfrastructureTests` checks that all roads stay connected, also after any deck has fallen, and that water, blockers and bridges agree. `PlaceBuildingTests` checks coverage, free streets, overlap and classes, and lets a squad enter every new model, hold it against a tank and leave its ruin. `PlaceMatchTests` plays on Cologne: a fallen section sends convoys and tanks over another bridge, and a saved match goes on the same. `PlacePictureTests` compares decks, piers, water, roads and the minimap with the simulation. `PlaceLandUseTests`, `PlaceSceneryTests` and `PlaceGroundCoverTests` check the table of grounds, the share without gaps, that nothing stands in a house, a street or water, the rows and hedges of a field, that trees stand in the cells that hide and slow units, and the ground in all four climates. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.

@@ -1,0 +1,25 @@
+{
+  "id": "mesh.world.settlement.court_block",
+  "type": "mesh",
+  "source": "court_block.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.court_block_lod1",
+      "maxDistance": 420
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.court_block_lod2",
+      "maxDistance": 1260
+    },
+    {
+      "level": 3,
+      "assetId": "mesh.world.settlement.court_block_lod3",
+      "maxDistance": 2520
+    }
+  ]
+}

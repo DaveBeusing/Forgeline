@@ -17,6 +17,8 @@ internal sealed class PreparedAssetSet
     internal const long MaximumPayloadBytes = 512 * 1024 * 1024;
     // The largest asset is the atlas of the buildings with 4096 texels on each side.
     internal const long MaximumContainerBytes = 24 * 1024 * 1024;
+    // The houses of cities with their damage stages need more than 4,000 of them.
+    internal const int MaximumAssets = 8192;
     internal const long StepBytes = 4 * 1024 * 1024;
     internal static readonly TimeSpan StepTime = TimeSpan.FromMilliseconds(4);
     private readonly RuntimeAssetCatalog _catalog;
@@ -54,7 +56,7 @@ internal sealed class PreparedAssetSet
     private void Enqueue(AssetId id)
     {
         if (_planned.Contains(id)) return;
-        if (_planned.Count >= 4096) throw new InvalidDataException("Visual dependency plan exceeds 4096 assets.");
+        if (_planned.Count >= MaximumAssets) throw new InvalidDataException($"Visual dependency plan exceeds {MaximumAssets} assets.");
         _planned.Add(id); _pending.Enqueue(id);
     }
     internal bool PrepareStep(CancellationToken cancellationToken)
