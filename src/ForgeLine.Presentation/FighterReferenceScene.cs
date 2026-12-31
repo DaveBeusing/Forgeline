@@ -28,7 +28,8 @@ internal static class FighterReferenceScene
         EntityRegistry entities = match.Simulation.Entities;
         bool map = kind == VisualReferenceSceneKind.FighterAirspace;
         EntityId own = Fly(new(0, 0, -520), 0, VisualReferenceScene.OwnSide), wing = Fly(new(45, 0, -560), 0, VisualReferenceScene.OwnSide);
-        EntityId enemy = Fly(new(0, 0, map ? 900 : 420), MathF.PI, VisualReferenceScene.OtherSide);
+        bool chase = kind == VisualReferenceSceneKind.FighterChase;
+        EntityId enemy = Fly(new(0, 0, map ? 900 : chase ? -430 : 420), chase ? 0 : MathF.PI, VisualReferenceScene.OtherSide);
         EntityId other = enemy;
         Watch(Target);
         if (map)
@@ -44,7 +45,7 @@ internal static class FighterReferenceScene
         if (map) session.Interaction.SetStrategicOverlay(StrategicOverlayMode.Front);
         session.Run(4);
         Patrol(VisualReferenceScene.OwnSide, [own, wing], map ? new(-60, 0, 250) : default);
-        Patrol(VisualReferenceScene.OtherSide, [enemy], new(0, 0, map ? 900 : 0));
+        Patrol(VisualReferenceScene.OtherSide, [enemy], new(0, 0, map || chase ? 900 : 0));
         if (map) session.Run(160);
         else for (int tick = 0; tick < LongestWaitTicks && !Shows(); tick++) session.Run(1);
 
@@ -57,9 +58,12 @@ internal static class FighterReferenceScene
 
         Vector3 Place(EntityId unit) => entities.IsAlive(unit) ? entities.GetComponent<WorldTransform>(unit).Position : session.Ground(Target);
 
-        bool Shows() => kind == VisualReferenceSceneKind.FighterChase
-            ? entities.TryGetComponent(own, out AirFighter fighter) && fighter is { Step: AirCombatStep.Gun, FiresGun: true } && entities.IsAlive(enemy) && Vector3.Distance(Place(own), Place(enemy)) < ChaseMeters
+        bool Shows() => chase
+            ? entities.TryGetComponent(own, out AirFighter fighter) && fighter is { Step: AirCombatStep.Gun, FiresGun: true, Rounds: < 190 } && entities.IsAlive(enemy) && Vector3.Distance(Place(own), Place(enemy)) < ChaseMeters && Follows()
             : HasFired();
+
+        // It sits behind the other one and does not meet it head-on.
+        bool Follows() => Vector3.Dot(Vector3.Normalize(entities.GetComponent<AirMovementState>(own).Velocity), Vector3.Normalize(entities.GetComponent<AirMovementState>(enemy).Velocity)) > 0.6f;
 
         bool HasFired()
         {
