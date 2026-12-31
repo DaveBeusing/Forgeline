@@ -25,8 +25,9 @@ public sealed class AirCombatTests
         Assert.False(new WeaponEffectiveness(TargetClassMask.Air, 10).CanEngage(TargetClass.Structure));
         // Rifles and machine guns only have a small chance against what is slow.
         WeaponId[] small = target == TargetClass.Aircraft ? [] : [DirectorateContent.WeaponIds.Rifle, DirectorateContent.WeaponIds.MachineGun];
-        Assert.Equal(small.Append(DirectorateContent.WeaponIds.TwinFlak).Append(DirectorateContent.WeaponIds.PositionFlak).Append(DirectorateContent.WeaponIds.ShoulderMissile)
-            .Append(DirectorateContent.WeaponIds.LauncherMissile).Concat(target == TargetClass.Aircraft ? [] : [DirectorateContent.WeaponIds.NoseGun]),
+        Assert.Equal(small.Append(DirectorateContent.WeaponIds.TwinFlak).Append(DirectorateContent.WeaponIds.PositionFlak).Append(DirectorateContent.WeaponIds.ShoulderMissile).Append(DirectorateContent.WeaponIds.LauncherMissile)
+            .Concat(target == TargetClass.Aircraft ? [] : [DirectorateContent.WeaponIds.NoseGun])
+            .Concat(target == TargetClass.Drone ? [] : [DirectorateContent.WeaponIds.FighterMissile]).Append(DirectorateContent.WeaponIds.FighterGun),
             DirectorateContent.CreateWeaponCatalog().Definitions.Where(weapon => weapon.Effectiveness.CanEngage(target)).Select(static weapon => weapon.Id));
         Assert.DoesNotContain(DirectorateContent.CreateArtilleryWeaponCatalog().Definitions, weapon => weapon.Effectiveness.CanEngage(target));
     }

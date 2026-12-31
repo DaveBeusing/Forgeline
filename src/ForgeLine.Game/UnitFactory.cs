@@ -319,6 +319,12 @@ public sealed class UnitFactory
             _entities.AddComponent(entity, new Gunship(GunshipWeapon.Crew, GunshipAttack.Hover, GunshipWeapon.Missiles, GunshipStep.Free, EntityId.Invalid, default, default, 0, false, false, 0, 0, 0));
         }
 
+        if (definition.Loads is { } loads)
+        {
+            _entities.AddComponent(entity, loads);
+            _entities.AddComponent(entity, default(AircraftPayload));
+        }
+
         if (definition.SmokeCharges > 0)
             _entities.AddComponent(entity, new SmokeLauncher(definition.SmokeCharges, definition.SmokeCharges, default));
 
@@ -335,6 +341,12 @@ public sealed class UnitFactory
         {
             _entities.AddComponent(entity, new ObservationPost(post.Ticks, post.ArcDegrees, post.RangeMeters, Vector3.UnitZ, false, default));
             if (post.MarksTargets) _entities.AddComponent(entity, default(TargetMarker));
+        }
+
+        if (definition.Fighter is { } fighter)
+        {
+            _entities.AddComponent(entity, fighter);
+            _entities.AddComponent(entity, default(AirFighter));
         }
 
         if (definition.LauncherRadar is { } launcherRadar) _entities.AddComponent(entity, new LauncherRadar(launcherRadar, true, false));

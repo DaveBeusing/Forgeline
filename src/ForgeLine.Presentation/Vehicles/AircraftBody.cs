@@ -17,6 +17,8 @@ internal readonly record struct AircraftTraits(float Frequency, float Damping, f
 {
     /// <summary>What is left to see of its rotors when they turn fast. Without them the blades stay solid.</summary>
     internal RotorDisc[]? Discs { get; init; }
+    /// <summary>It flies on wings: it banks in a turn, points where it climbs to and has nothing that turns.</summary>
+    internal bool HasWings { get; init; }
 
     internal static bool TryGet(UnitId unit, out AircraftTraits traits)
     {
@@ -43,12 +45,32 @@ internal enum AircraftCondition : byte
 /// <summary>What an aircraft needs besides its place. Without <paramref name="Ground"/> it stays level.</summary>
 /// <param name="IsAirborne">It has left the ground.</param>
 /// <param name="EngineRuns">The rotor turns slowly on the ground.</param>
-internal readonly record struct AircraftInput(VehicleGround? Ground, AircraftTraits Traits, Vector3 Size, AircraftCondition Condition, bool IsAirborne, bool EngineRuns);
+internal readonly record struct AircraftInput(VehicleGround? Ground, AircraftTraits Traits, Vector3 Size, AircraftCondition Condition, bool IsAirborne, bool EngineRuns)
+{
+    /// <summary>The wheels are out for the landing.</summary>
+    internal bool IsLanding { get; init; }
+    /// <summary>What hangs below the wings, see <see cref="AircraftStores"/>.</summary>
+    internal int Stores { get; init; }
+}
+
+/// <summary>The load below the wings as one number: 5 times its kind, plus how many are left, 4 at most.</summary>
+internal static class AircraftStores
+{
+    internal static int Of(in AircraftPayload payload) => (int)payload.Load * 5 + Math.Clamp(payload.Left, 0, 4);
+    /// <summary>The missiles of a fighter follow after the loads, one number for each.</summary>
+    internal static int OfFighter(in AirFighter fighter) => Missiles + (fighter.Loaded ? fighter.Missiles : 0);
+    private const int Missiles = 14;
+    internal static bool Shows(int stores, float part) => part > Missiles ? stores >= part : stores / 5 == (int)part / 5 && stores % 5 >= (int)part % 5;
+}
 
 /// <param name="Velocity">Metres per second in the world.</param>
 /// <param name="Yaw">Heading in radians.</param>
 /// <param name="Seed">Gives each aircraft its own drift.</param>
-internal readonly record struct AircraftMotionStep(GroundBoard Ground, Vector3 Velocity, float Yaw, double Seconds, double Step, uint Seed, AircraftCondition Condition, bool IsAirborne, bool EngineRuns);
+internal readonly record struct AircraftMotionStep(GroundBoard Ground, Vector3 Velocity, float Yaw, double Seconds, double Step, uint Seed, AircraftCondition Condition, bool IsAirborne, bool EngineRuns)
+{
+    internal bool IsLanding { get; init; }
+    internal int Stores { get; init; }
+}
 
 /// <summary>
 /// How a helicopter hangs below its rotor after a completed tick. It follows from the way of the aircraft, its damage and
@@ -68,6 +90,7 @@ internal sealed record AircraftBody(float Pitch, float Roll, Vector2 Swing, Vect
     private const float TakeOffSeconds = 1.8f, StartSeconds = 6, StopSeconds = 9;
     private const float CalmSpeed = 14, HoverAngle = .020f, ShakyAngle = .075f, ShakyYaw = .16f;
     private const float TailSpin = 2.6f, FallPitch = .55f, FallRoll = .5f;
+    private const float GearSeconds = 2.2f, WingFallRoll = 1.9f, WingShake = .06f, NoseUp = .035f, MostClimb = .5f;
 
     /// <summary>Radians that it points to the left of its heading.</summary>
     internal float Yaw { get; init; }
@@ -75,23 +98,26 @@ internal sealed record AircraftBody(float Pitch, float Roll, Vector2 Swing, Vect
     internal Vector3 Drift { get; init; }
     /// <summary>Share of the flight in its swaying. It comes and goes slowly after a start and before a landing.</summary>
     internal float Afloat { get; init; }
+    /// <summary>Share of the way of the wheels into the hull.</summary>
+    internal float GearIn { get; init; }
+    internal int Stores { get; init; }
 
     internal static AircraftBody Advance(AircraftBody? before, in AircraftTraits traits, in AircraftMotionStep now)
     {
         float spun = now.Condition >= AircraftCondition.Falling ? 0 : now.IsAirborne ? 1 : now.EngineRuns ? IdleRotor : 0;
         bool afloat = now.IsAirborne && now.Condition < AircraftCondition.Falling;
-        before ??= new(now.Ground.Pitch, now.Ground.Roll, default, now.Velocity, spun, 0) { Afloat = afloat ? 1 : 0 };
+        before ??= new(now.Ground.Pitch, now.Ground.Roll, default, now.Velocity, spun, 0) { Afloat = afloat && !traits.HasWings ? 1 : 0, GearIn = afloat && traits.HasWings && !now.IsLanding ? 1 : 0 };
         float step = (float)now.Step;
         Vector2 target = new(now.Ground.Pitch, now.Ground.Roll), place = new(before.Pitch, before.Roll), swing = before.Swing;
         float yaw = before.Yaw;
         Vector3 drift = default;
-        float share = Approach(before.Afloat, afloat ? 1 : 0, step / 2);
+        float share = Approach(before.Afloat, afloat && !traits.HasWings ? 1 : 0, step / 2);
         if (now.Condition == AircraftCondition.Falling)
         {
-            // Without its tail rotor the body turns against the main rotor, and the nose drops.
             bool left = (now.Seed & 1) != 0;
-            target = new(FallPitch, left ? FallRoll : -FallRoll);
-            yaw += (left ? TailSpin : -TailSpin) * step;
+            // Without its tail rotor the body turns against the main rotor, and the nose drops. On wings it rolls over instead.
+            target = new(FallPitch, (left ? 1 : -1) * (traits.HasWings ? WingFallRoll : FallRoll));
+            if (!traits.HasWings) yaw += (left ? TailSpin : -TailSpin) * step;
         }
         else if (now.IsAirborne)
         {
@@ -100,8 +126,14 @@ internal sealed record AircraftBody(float Pitch, float Roll, Vector2 Swing, Vect
             (float sine, float cosine) = MathF.SinCos(now.Yaw);
             float ahead = Math.Clamp(pull.X * sine + pull.Z * cosine, -MostAcceleration, MostAcceleration);
             float left = Math.Clamp(pull.X * cosine - pull.Z * sine, -MostAcceleration, MostAcceleration);
+            if (traits.HasWings)
+            {
+                float climb = MathF.Atan2(now.Velocity.Y, MathF.Max(1, new Vector2(now.Velocity.X, now.Velocity.Z).Length()));
+                target = new(-Math.Clamp(climb, -MostClimb, MostClimb) - NoseUp, -Lean(MathF.Atan(left / Gravity) * traits.Lean, traits.Most));
+                if (now.Condition == AircraftCondition.Shaky) target += new Vector2(Wave(now, 0, .9) * .5f, Wave(now, 1, .7) * 1.6f) * WingShake;
+            }
             // The rotor pulls the aircraft where it leans to: nose down to speed up, into the turn like a bird.
-            target = new(Lean(ahead * traits.Lean / Gravity, traits.Most), -Lean(left * traits.Lean / Gravity, traits.Most));
+            else target = new(Lean(ahead * traits.Lean / Gravity, traits.Most), -Lean(left * traits.Lean / Gravity, traits.Most));
         }
         if (share > 0 && now.Condition < AircraftCondition.Falling)
         {
@@ -129,7 +161,8 @@ internal sealed record AircraftBody(float Pitch, float Roll, Vector2 Swing, Vect
         float rotor = now.Condition == AircraftCondition.Wreck ? 0 : Approach(before.Rotor, spun, step / (spun < before.Rotor ? StopSeconds : now.IsAirborne ? TakeOffSeconds : StartSeconds));
         var next = new AircraftBody(place.X, place.Y, swing, now.Velocity, rotor, before.Turned + (before.Rotor + rotor) * .5 * now.Step)
         {
-            Yaw = yaw, Drift = drift, Afloat = share
+            Yaw = yaw, Drift = drift, Afloat = share, Stores = now.Stores,
+            GearIn = !traits.HasWings || now.Condition >= AircraftCondition.Falling ? before.GearIn : Approach(before.GearIn, now.IsAirborne && !now.IsLanding ? 1 : 0, step / GearSeconds)
         };
         // An aircraft that stands with its engine off keeps its object, so that nothing has to be sent again.
         return next == before ? before : next;
@@ -163,6 +196,7 @@ internal readonly record struct AircraftPose(AircraftBody? Now)
         ? now : now with { Before = before.Now, Share = Math.Clamp(float.IsFinite(share) ? share : 1, 0, 1) };
 
     internal double Turned => Before is { } before ? before.Turned + (Now!.Turned - before.Turned) * Share : Now!.Turned;
+    internal float GearIn => Before is { } before ? before.GearIn + (Now!.GearIn - before.GearIn) * Share : Now!.GearIn;
     internal float Rotor => Before is { } before ? before.Rotor + (Now!.Rotor - before.Rotor) * Share : Now!.Rotor;
 
     /// <summary>0 shows single blades, 1 only the disc.</summary>

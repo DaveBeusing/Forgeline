@@ -36,7 +36,26 @@ public sealed partial class RtsInformationOverlayRenderer
             Vector4 color = SectorControlRules.Color(sector.State);
             if (!_text.AddCentered(mark, box, 11 * scale, color, width, height))
                 EmitText(mark, box.X + 3 * scale, box.Y + 2 * scale, box.Right, color, scale * .7f, width, height);
+            EmitAirspace(sector.Airspace, box, scale, width, height);
         }
+    }
+
+    /// <summary>A wing above the letter: upwards for the own airspace, downwards for the one of the enemy, both when nobody controls it.</summary>
+    private void EmitAirspace(AirspaceState state, in HudRect box, float scale, int width, int height)
+    {
+        if (state == AirspaceState.Open) return;
+        Vector4 color = AirspaceRules.Color(state);
+        float line = MathF.Max(1.5f, 1.5f * scale), rise = 4 * scale, bottom = box.Y - 2 * scale;
+        EmitQuad(box.X, bottom - rise - 2 * scale, box.Width, rise + 3 * scale, ForgeLineUiPalette.BackgroundDeep with { W = .85f }, width, height);
+        if (state != AirspaceState.Enemy) EmitWing(box, bottom, bottom - rise, line, color, width, height);
+        if (state != AirspaceState.Own) EmitWing(box, bottom - rise, bottom, line, color, width, height);
+    }
+
+    private void EmitWing(in HudRect box, float ends, float middle, float line, Vector4 color, int width, int height)
+    {
+        var top = new Vector2(box.X + box.Width * .5f, middle);
+        EmitPixelLine(new(box.X + line, ends), top, line, color, width, height);
+        EmitPixelLine(top, new(box.Right - line, ends), line, color, width, height);
     }
 
     private void EmitSectorPattern(SectorControlSnapshot sectors, in HudRect map, in AxisAlignedBounds bounds, int width, int height)

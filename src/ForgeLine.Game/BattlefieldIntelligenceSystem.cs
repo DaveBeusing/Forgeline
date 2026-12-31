@@ -39,6 +39,7 @@ public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
     private readonly VisualOcclusionPolicy? _visualOcclusion;
     public const int MaximumVisualTracesPerTick = 2048;
     public const int MaximumVisualTracesPerSensor = 128;
+    private const int FighterGroundScanTicks = 10;
     private int _visualTracesRemaining;
     private int _sensorSlots, _sensorOrdinal;
     private bool _anyConcealed;
@@ -327,6 +328,8 @@ public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
     {
         Vector3 sensorPosition = sight.From;
         ScanAir(context, sensorEntity, sensor, sight, ref sensorBudget);
+        // The pilot of a fighter watches the sky. What was found on the ground stays in view all the same.
+        if (_visualOcclusion is not null && context.Entities.HasComponent<AirFighter>(sensorEntity) && (context.Tick.Value + sensorEntity.Index) % FighterGroundScanTicks != 0) return;
         ForEachCandidate(
             context,
             sensorEntity,

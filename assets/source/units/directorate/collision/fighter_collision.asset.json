@@ -1,0 +1,5 @@
+{
+  "id": "unit.directorate.fighter.collision",
+  "type": "mesh",
+  "source": "../sources/collision_box.gltf"
+}

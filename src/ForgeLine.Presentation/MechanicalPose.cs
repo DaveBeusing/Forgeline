@@ -181,6 +181,7 @@ internal static class MechanicalTransforms
                     MechanicalMotionKind.Gate when vehicle.IsSpecified => Quaternion.CreateFromAxisAngle(Vector3.UnitY, vehicle.Spade * part.Travel),
                     MechanicalMotionKind.Rotor when pose.Aircraft.IsSpecified => Quaternion.CreateFromAxisAngle(part.Travel > 0 ? Vector3.UnitX : Vector3.UnitY,
                         (float)Math.IEEERemainder(pose.Aircraft.Turned * part.Rate, Math.Tau)),
+                    MechanicalMotionKind.Gear when pose.Aircraft.IsSpecified => Quaternion.CreateFromAxisAngle(Vector3.UnitX, pose.Aircraft.GearIn * part.Rate),
                     MechanicalMotionKind.Fan or MechanicalMotionKind.Radar => Quaternion.CreateFromAxisAngle(Vector3.UnitY, phase),
                     MechanicalMotionKind.Crane => Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.Sin(phase) * part.Travel),
                     _ => Quaternion.Identity
@@ -203,13 +204,16 @@ internal static class MechanicalTransforms
                 // An empty rail. The smallest size keeps the normals valid.
                 size = Math.Clamp(loaded * 12, .001f, 1);
             }
+            // The doors close behind the wheels, and an empty rack shows nothing.
+            if (enabled && pose.Aircraft.IsSpecified && (part.Motion == MechanicalMotionKind.Gear && pose.Aircraft.GearIn > .96f ||
+                part.Motion == MechanicalMotionKind.Store && !AircraftStores.Shows(pose.Aircraft.Now!.Stores, part.Rate))) size = .001f;
             if (enabled && clip is not null)
             {
                 if (binding.ClipTranslation is { } ct) { Vector4 v = ct.Evaluate(clipTime); translation = new(v.X, v.Y, v.Z); }
                 if (binding.ClipRotation is { } cr) { Vector4 v = cr.Evaluate(clipTime); rotation = new(v.X, v.Y, v.Z, v.W); }
             }
             // A rotor turns at every distance, because its disc comes and goes with its speed and not with its size.
-            if (part.Motion == MechanicalMotionKind.Rotor) { }
+            if (part.Motion is MechanicalMotionKind.Rotor or MechanicalMotionKind.Gear) { }
             else if (weight <= 0) { rotation = Quaternion.Identity; translation = Vector3.Zero; }
             else if (weight < 1) { rotation = Quaternion.Slerp(Quaternion.Identity, rotation, weight); translation *= weight; }
             Matrix4x4 motion = clip is null

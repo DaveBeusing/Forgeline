@@ -36,7 +36,7 @@ public sealed class RunwayDamageSystem : ISimulationSystem
         if (entities.GetComponentCount<Airfield>() == 0 && entities.GetComponentCount<RunwayCrater>() == 0) return;
 
         foreach (CombatEvent item in _combat.Events)
-            if (item.Type == CombatEventType.Impact && _artillery.TryGet(item.Weapon, out ArtilleryWeaponDefinition? shell) && !shell!.ReachesBehindCover) Hit(entities, item.Position, context.Tick);
+            if (item.Type == CombatEventType.Impact && _artillery.TryGet(item.Weapon, out ArtilleryWeaponDefinition? shell) && !shell!.ReachesBehindCover && !shell.LeavesNoHole) Hit(entities, item.Position, context.Tick);
 
         _craters.Clear();
         foreach (EntityId crater in entities.Query<RunwayCrater>(QueryIterationOrder.StableByEntityIndex)) _craters.Add(crater);

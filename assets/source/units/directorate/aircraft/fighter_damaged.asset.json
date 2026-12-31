@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.fighter.damaged",
+  "type": "mesh",
+  "source": "../sources/combat_support/fighter/damaged.gltf",
+  "materialReferences": [
+    "material.directorate.unit.fighter"
+  ]
+}

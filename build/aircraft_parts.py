@@ -79,5 +79,32 @@ def rotor(mesh, part, lod):
             mesh.face([p+pivot for p in turned(ring, angle, sideways)], part.get('tipCell', part['cell']) if way > 0 else part['cell'], outward)
 
 
+def wing(mesh, part, lod):
+    """A wing or a fin from its root to its tip. Each end has the place of its front edge, its depth and its thickness."""
+    ends = [(np.array(end[:3], float), end[3], end[4]) for end in (part['root'], part['tip'])]
+    along = ends[1][0]-ends[0][0]
+    up = np.cross([along[0], along[1], 0], [0, 0, 1])
+    up /= np.linalg.norm(up)
+    if up[1] < -1e-6 or abs(up[1]) <= 1e-6 and up[0] < 0: up = -up
+    # Share of the depth behind the front edge and height of both sides. It is thickest in the front third.
+    shape = [[(0, 0), (.06, .5), (.3, 1), (.65, .72), (1, .06)], [(0, 0), (.3, 1), (.7, .62), (1, .06)], [(0, .1), (.35, 1), (1, .1)]][lod]
+    ring = [(a, h) for a, h in shape]+[(a, -h*.7) for a, h in reversed(shape[1:] if shape[0][1] == 0 else shape)]
+    place = lambda end, point: end[0]+up*end[2]*.5*point[1]-np.array([0, 0, end[1]*point[0]])
+    rings = [[place(end, point) for point in ring] for end in ends]
+    count, normals = len(ring), []
+    for k in range(count):
+        # The rear edge is sharp, everything else is round.
+        n = np.cross(rings[0][(k+1) % count]-rings[0][k-1], along)
+        normals.append(n if np.dot(n, up*(ring[k][1] or 0)-np.array([0, 0, ring[k][0]-.4])) >= 0 else -n)
+    joints = part.get('joints', [3, 2, 1])[lod]
+    for j in range(joints):
+        a, b = ([p+(q-p)*t for p, q in zip(*rings)] for t in (j/joints, (j+1)/joints))
+        for k in range(count):
+            i = (k+1) % count
+            quad(mesh, [a[k], a[i], b[i], b[k]], [normals[k], normals[i], normals[i], normals[k]], part.get('lowCell', part['cell']) if ring[k][1] < 0 and ring[i][1] < 0 else part['cell'], (k % 2, j % 2))
+    for ring_, way, cell in ((rings[0], -1, part['cell']), (rings[1], 1, part.get('tipCell', part['cell']))):
+        mesh.face(ring_, cell, along*way)
+
+
 def draw(mesh, part, lod):
-    dict(shell=shell, rotor=rotor)[part['kind']](mesh, part, lod)
+    dict(shell=shell, rotor=rotor, wing=wing)[part['kind']](mesh, part, lod)

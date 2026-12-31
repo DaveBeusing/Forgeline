@@ -362,6 +362,24 @@
       "loop_end_frame_exclusive": 192000
     },
     {
+      "id": "audio.vehicles.jet_loop",
+      "sha256": "9640224191753456e71d4e1954f6dddf8044071516e69b3f8d1b29cdfd3ec798",
+      "loop_start_frame": 0,
+      "loop_end_frame_exclusive": 192000
+    },
+    {
+      "id": "audio.vehicles.jet_far_loop",
+      "sha256": "04bc1be450f985f7e7a4fddb9b8fde2771de408f1ea7c9cfe5a8c1c8ef718d4e",
+      "loop_start_frame": 0,
+      "loop_end_frame_exclusive": 192000
+    },
+    {
+      "id": "audio.vehicles.jet_idle_loop",
+      "sha256": "35e28acfd0024717cad1ab75746014cfc582abe15ed9c316fd18f92e0b922427",
+      "loop_start_frame": 0,
+      "loop_end_frame_exclusive": 192000
+    },
+    {
       "id": "audio.alerts.warning",
       "sha256": "89f035c74b1a14aa8f6a56e5ea43f003518a55db3d9d34b0f34c5ab94563e6cf",
       "loop_start_frame": null,

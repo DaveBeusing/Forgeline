@@ -49,7 +49,7 @@ are at most 2,048 square with a combined 32 MiB residency ceiling.
 
 `python build/Author-UiAtlas.py` verifies both existing source catalogs' hashes,
 then packs all runtime-required sprites, tall ones first and small ones into the
-gaps between them, isolating core, icons and portraits. It emits seven 1024-square PNG pages and ordinary
+gaps between them, isolating core, icons and portraits. It emits eight 1024-square PNG pages and ordinary
 texture definitions. `lineage.json` retains source identities. The compiler
 validates authored regions and page texture payloads; it does not import SVGs or
 reference boards. Source pixels are copied unchanged, with two-pixel boundary

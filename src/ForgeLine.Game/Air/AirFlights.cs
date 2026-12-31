@@ -90,6 +90,12 @@ public static class AirFlightRules
     /// <summary>A patrol that could stay for less than this fills up first.</summary>
     public const double LeastStationSeconds = 60;
 
+    /// <summary>Fighters hunt what flies and stay over everything else, because they carry nothing for the ground.</summary>
+    internal static FlightOrderKind KindFor(EntityRegistry entities, EntityId unit, FlightOrderKind kind, EntityId target) =>
+        kind is not (FlightOrderKind.Strike or FlightOrderKind.AttackRun) || !entities.HasComponent<AirFighter>(unit) ? kind : IsInTheAir(entities, target) ? FlightOrderKind.Intercept : FlightOrderKind.Patrol;
+
+    internal static bool IsInTheAir(EntityRegistry entities, EntityId target) => target.IsValid && entities.IsAlive(target) && entities.TryGetComponent(target, out AirMovementState air) && air.IsAirborne;
+
     /// <summary>Gives aircraft a common task. Returns how many of them take part.</summary>
     internal static int Order(SimulationContext context, PlayerId issuer, ReadOnlySpan<EntityId> units, FlightOrderKind kind, EntityId target, Vector3 place, float? heading)
     {
@@ -98,26 +104,28 @@ public static class AirFlightRules
         int accepted = 0;
         foreach (EntityId unit in units)
         {
+            FlightOrderKind own = KindFor(entities, unit, kind, target);
+            EntityId aim = own == FlightOrderKind.Patrol ? default : target;
             if (unit == target || !entities.IsAlive(unit) || !entities.HasComponent<Aircraft>(unit) || !entities.TryGetComponent(unit, out ControllableEntity control) || control.Owner != issuer || !control.IsControllable ||
-                entities.TryGetComponent(unit, out FlightMember already) && entities.IsAlive(already.Flight) && entities.GetComponent<AirFlight>(already.Flight) is var same && same.Ordered == context.Tick && IsSame(same)) continue;
+                entities.TryGetComponent(unit, out FlightMember already) && entities.IsAlive(already.Flight) && entities.GetComponent<AirFlight>(already.Flight) is var same && same.Ordered == context.Tick && IsSame(same, own, aim)) continue;
             TacticalCommandUtilities.RemoveIfPresent<FlightPace>(context, unit);
             AirfieldRules.ClearOrders(context, unit);
             AirfieldRules.Interrupt(context, unit);
-            entities.AddComponent(unit, new FlightMember(Join(unit), FlightMemberStep.Waiting, SimulationTick.Zero, default, 0, 0, false, false));
+            entities.AddComponent(unit, new FlightMember(Join(unit, own, aim), FlightMemberStep.Waiting, SimulationTick.Zero, default, 0, 0, false, false));
             accepted++;
         }
 
         return accepted;
 
-        bool IsSame(in AirFlight flight) => flight.Owner == issuer && flight.Kind == kind && flight.Target == target && flight.Place == place && (heading is null || flight.Heading == heading.Value);
+        bool IsSame(in AirFlight flight, FlightOrderKind own, EntityId aim) => flight.Owner == issuer && flight.Kind == own && flight.Target == aim && flight.Place == place && (heading is null || flight.Heading == heading.Value);
 
         // Orders from a queue reach every aircraft on its own.
-        EntityId Join(EntityId unit)
+        EntityId Join(EntityId unit, FlightOrderKind own, EntityId aim)
         {
             foreach (EntityId other in entities.Query<AirFlight>(QueryIterationOrder.StableByEntityIndex))
             {
                 AirFlight flight = entities.GetComponent<AirFlight>(other);
-                if (flight.Ordered != context.Tick || !IsSame(flight)) continue;
+                if (flight.Ordered != context.Tick || !IsSame(flight, own, aim)) continue;
                 for (int index = 1; index < FlightPlanner.MaximumAircraft; index++)
                 {
                     if (flight.Member(index).IsValid) continue;
@@ -127,7 +135,7 @@ public static class AirFlightRules
             }
 
             EntityId created = entities.CreateEntity();
-            entities.AddComponent(created, new AirFlight(issuer, kind, FlightStage.Preparing, target, place, heading ?? 0, context.Tick, SimulationTick.Zero, unit, default, default, default));
+            entities.AddComponent(created, new AirFlight(issuer, own, FlightStage.Preparing, aim, place, heading ?? 0, context.Tick, SimulationTick.Zero, unit, default, default, default));
             return created;
         }
     }
@@ -233,6 +241,8 @@ public sealed class AirFlightSystem(InventoryStore inventories, FactionIntellige
 
         bool known = intelligence.TryGetLastIdentifiedPosition(entities.GetComponent<Combatant>(_members[0]).Faction, flight.Target, out Vector3 place);
         if (known) flight = flight with { Place = place };
+        if (flight.Kind == FlightOrderKind.Intercept)
+            return known && AirFlightRules.IsInTheAir(entities, flight.Target) && !(entities.TryGetComponent(flight.Target, out HealthState hunted) && hunted.IsDepleted);
         // Nobody starts for a target that does not exist any more. Later the flight hits the place where it was.
         return flight.IsScheduled || known && entities.IsAlive(flight.Target);
     }
@@ -274,7 +284,7 @@ public sealed class AirFlightSystem(InventoryStore inventories, FactionIntellige
     {
         HealthState health = entities.GetComponent<HealthState>(unit);
         if (health.Fraction < AirFlightRules.LeastHealth) return true;
-        if (flight.IsAttack && entities.TryGetComponent(unit, out AmmunitionState ammunition) && ammunition.Capacity > 0 && inventories.Contains(ammunition.InventoryId) &&
+        if ((flight.IsAttack || entities.HasComponent<AirFighter>(unit)) && entities.TryGetComponent(unit, out AmmunitionState ammunition) && ammunition.Capacity > 0 && inventories.Contains(ammunition.InventoryId) &&
             inventories.GetQuantity(ammunition.InventoryId, ResourceIds.Ammunition) < ammunition.Capacity * AirFlightRules.LeastAmmunition) return true;
         AirMovement movement = entities.GetComponent<AirMovement>(unit);
         if (movement.FuelPerSecond <= 0 || !entities.TryGetComponent(unit, out UnitFuelState fuel) || !inventories.Contains(fuel.InventoryId)) return false;
@@ -287,7 +297,7 @@ public sealed class AirFlightSystem(InventoryStore inventories, FactionIntellige
     {
         double pace = movement.MaximumSpeed * FlightPlanner.PlannedPace, turn = Math.PI / movement.TurnRateRadiansPerSecond;
         return (Flat(from, place) + Flat(place, home) * 1.3) / pace + turn * 3 + AirfieldRules.ReserveSeconds + 15 +
-            (kind is FlightOrderKind.Patrol or FlightOrderKind.Escort ? AirFlightRules.LeastStationSeconds : FlightPlanner.RunInSeconds);
+            (kind is FlightOrderKind.Patrol or FlightOrderKind.Escort or FlightOrderKind.Intercept ? AirFlightRules.LeastStationSeconds : FlightPlanner.RunInSeconds);
     }
 
     /// <summary>Everybody is ready, so the time of the attack is known from now on.</summary>
@@ -384,11 +394,13 @@ public sealed class AirFlightSystem(InventoryStore inventories, FactionIntellige
         ArgumentNullException.ThrowIfNull(entities);
         ArgumentNullException.ThrowIfNull(units);
         var flights = new List<FlightForecast>();
-        foreach (EntityId[] group in units.Where(unit => unit != target && entities.IsAlive(unit) && entities.HasComponent<Aircraft>(unit)).Distinct().Chunk(FlightPlanner.MaximumAircraft))
+        // Fighters fly in flights of their own when their task differs from the one of the others.
+        foreach ((FlightOrderKind own, EntityId[] group) in units.Where(unit => unit != target && entities.IsAlive(unit) && entities.HasComponent<Aircraft>(unit)).Distinct()
+            .GroupBy(unit => AirFlightRules.KindFor(entities, unit, kind, target)).SelectMany(static group => group.Chunk(FlightPlanner.MaximumAircraft).Select(part => (group.Key, part))))
         {
             _members.Clear();
             _members.AddRange(group);
-            flights.Add(Forecast(entities, new AirFlight(default, kind, FlightStage.Preparing, target, place, heading ?? 0, default, default, default, default, default, default), heading));
+            flights.Add(Forecast(entities, new AirFlight(default, own, FlightStage.Preparing, target, place, heading ?? 0, default, default, default, default, default, default), heading));
         }
 
         _members.Clear();
@@ -525,6 +537,8 @@ public sealed class AirFlightSystem(InventoryStore inventories, FactionIntellige
                 member = member with { Step = FlightMemberStep.Flying, Path = way.Path, Attack = way.Attack, Travelled = 0 };
             }
 
+            // Whoever is badly hit breaks off and keeps what it carries.
+            if (member.Step == FlightMemberStep.Flying && entities.TryGetComponent(unit, out HealthState health) && health.Fraction < AirFlightRules.LeastHealth) member = member with { Step = FlightMemberStep.Passed };
             if (member.Step == FlightMemberStep.Flying) member = Fly(entities, unit, member, start, position, target, flight.Heading, fastest, left, map);
             if (member.Step == FlightMemberStep.Passed)
             {
@@ -594,6 +608,8 @@ public sealed class AirFlightSystem(InventoryStore inventories, FactionIntellige
         {
             EntityId unit = _members[slot];
             if (entities.GetComponent<Aircraft>(unit).Step != AircraftStep.Free) continue;
+            // In a fight it leads itself.
+            if (entities.TryGetComponent(unit, out AirFighter fighter) && fighter.Step != AirCombatStep.Free) continue;
             AirMovement movement = entities.GetComponent<AirMovement>(unit);
             float radius = FlightPlanner.OrbitMeters(movement, flight.Kind), fastest = AirMovementSystem.PaceOf(entities, unit, movement);
             if (along.Length() >= movement.MinimumSpeed)

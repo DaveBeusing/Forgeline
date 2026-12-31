@@ -238,9 +238,9 @@ public sealed class DirectorateVerticalSliceSmokeTests
                 Player, capability));
         }
 
-        // A field unit comes from another unit and from no building. Helicopters have tests of their own with a pad.
+        // A field unit comes from another unit and from no building. Helicopters and aircraft have tests of their own with a pad or an airfield.
         UnitDefinition[] built = units.Definitions.Where(static definition =>
-            definition.RequiredProductionCapability is not (UnitProductionCapability.Field or UnitProductionCapability.Air)).ToArray();
+            definition.RequiredProductionCapability is not (UnitProductionCapability.Field or UnitProductionCapability.Air or UnitProductionCapability.Runway)).ToArray();
         Assert.Equal(26, built.Length);
         // The stock of a facility does not hold the price of every unit at once.
         foreach (UnitDefinition[] batch in built.Chunk(8))
