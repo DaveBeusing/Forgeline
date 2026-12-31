@@ -346,7 +346,7 @@ public static class DirectorateContent
                 rangeMeters: 180.0f,
                 fireIntervalTicks: 4,
                 ammunitionPerShot: 1.0,
-                new DamagePayload(14.0),
+                new DamagePayload(13.0),
                 WeaponDeliveryModel.Hitscan,
                 magazineSize: 12,
                 reloadTicks: 20,
@@ -434,7 +434,7 @@ public static class DirectorateContent
                     new WeaponEffectiveness(
                         TargetClassMask.LightVehicle |
                         TargetClassMask.ArmoredVehicle,
-                        penetration: 150.0),
+                        penetration: 180.0),
                 minimumRangeMeters: 60.0f)
             {
                 RoundReloadTicks = 240,
@@ -1027,7 +1027,8 @@ public static class DirectorateContent
             WeaponId = WeaponIds.AntiTankMissile,
             Setup = new WeaponSetup(ticks: 40, arcDegrees: 120.0f),
             SteersMissiles = true,
-            VisualSensorRangeMeters = 200.0f,
+            // The sight of the launcher reaches as far as the missile.
+            VisualSensorRangeMeters = 300.0f,
             FuelCapacity = 8.0,
             AmmunitionCapacity = 40.0,
             FuelConsumptionPerMeter = 0.004,
@@ -1684,7 +1685,7 @@ public static class DirectorateContent
             VisualId = 203,
             Roles = UnitRole.Scout,
             TargetClass = TargetClass.LightVehicle,
-            MaximumHealth = 170.0,
+            MaximumHealth = 160.0,
             ArmorProfileId = ArmorIds.LightVehicle,
             WeaponId = WeaponIds.ScoutAutocannon,
             VisualSensorRangeMeters = 320.0f,
@@ -1879,15 +1880,16 @@ public static class DirectorateContent
             VisualId = 227,
             Roles = UnitRole.TankHunter,
             TargetClass = TargetClass.LightVehicle,
-            MaximumHealth = 160.0,
+            MaximumHealth = 190.0,
             ArmorProfileId = ArmorIds.LightVehicle,
             WeaponId = WeaponIds.VehicleMissile,
             // It stands, but its launcher turns to every side.
-            Setup = new WeaponSetup(ticks: 30, arcDegrees: 360.0f),
+            Setup = new WeaponSetup(ticks: 15, arcDegrees: 360.0f),
             HasGunMount = true,
             SteersMissiles = true,
             ChangesPosition = true,
-            VisualSensorRangeMeters = 220.0f,
+            // Its mast sees a battle tank before the tank sees it.
+            VisualSensorRangeMeters = 310.0f,
             FuelCapacity = 100.0,
             AmmunitionCapacity = 80.0,
             FuelConsumptionPerMeter = 0.05,
@@ -1907,7 +1909,7 @@ public static class DirectorateContent
             ProductionTicks = 180,
             Costs =
             [
-                new UnitResourceCost(ResourceIds.Steel, 154.0),
+                new UnitResourceCost(ResourceIds.Steel, 190.0),
                 new UnitResourceCost(ResourceIds.Electronics, 46.0),
                 new UnitResourceCost(ResourceIds.Fuel, 90.0),
                 new UnitResourceCost(ResourceIds.Ammunition, 90.0)
@@ -1929,7 +1931,8 @@ public static class DirectorateContent
             VisualId = 211,
             Roles = UnitRole.TroopCarrier,
             TargetClass = TargetClass.ArmoredVehicle,
-            MaximumHealth = 340.0,
+            // One hit by an anti-tank missile destroys it.
+            MaximumHealth = 245.0,
             ArmorProfileId = ArmorIds.InfantryFightingVehicle,
             WeaponId = WeaponIds.InfantryAutocannon,
             VisualSensorRangeMeters = 230.0f,

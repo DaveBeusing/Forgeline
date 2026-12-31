@@ -40,12 +40,12 @@ public sealed class WorldPresentationTests
         Assert.NotEqual("233C04BDCCB997546FEAD940CE4542A0FB2A2CA43936AEDA59A19CF9B32B2E6A", hash);
         // Independently captured without a presentation observer, seed 831 at tick 4.
         // The schema-23 projection preserves the historical pre-impact simulation state.
-        Assert.Equal("045E1C7CCA6F35AB61DC277784D4DC4A2F7917754837CAF60FA423D4374A1D6F",
+        Assert.Equal("020510B6244DC1C9B4D7D05248356C051460247D72EFFAEC1487FE6F89E5BF48",
             (MatchAuthoritativeSnapshot.Capture(reference) with { SchemaVersion = 23 }).ComputeSha256());
-        Assert.Equal("40C7FB248D334AE60D529CC2EC7D1F384D3714BBF018C689088C083D7132ACFA",
+        Assert.Equal("DFB459E074915E61051D15A5BEEBF19E49A3C69723C6993FA3D548CB66D15182",
             (MatchAuthoritativeSnapshot.Capture(reference) with { SchemaVersion = 24 }).ComputeSha256());
         // Schema 26 only changes the rules of maps with settlements and later ones only the cover in a fight and orders to enter buildings, so everything but the number is the same here.
-        Assert.Equal("2074E199D16E72AEB99AF35E8CD56F8245C55B335D0B21D7F9B2A319349F37BB",
+        Assert.Equal("E0ACE4479B07AD2D45689583544BBF7B9057ECC317F9682284FED04CAA02A4A4",
             (MatchAuthoritativeSnapshot.Capture(scenario) with { SchemaVersion = 25 }).ComputeSha256());
         Assert.True(buffer.TryReadLatest(out var snapshot));
         var dressing = snapshot.Instances.ToArray().Where(x => x.Entity.Index >= 0xE000_0000U && x.Entity.Index < 0xF000_0000U).ToArray();
