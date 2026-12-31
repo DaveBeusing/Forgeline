@@ -198,7 +198,7 @@ public static class AirSupplyRules
             [ResourceIds.Ammunition, ResourceIds.Fuel, ResourceIds.Steel, ResourceIds.Electronics]));
         EntityId crate = entities.CreateEntity();
         entities.AddComponent(crate, new WorldTransform(ground + Vector3.UnitY * SupplyCrate.HalfExtents.Y, Quaternion.Identity, SupplyCrate.HalfExtents * 2.0f));
-        entities.AddComponent(crate, new VisualIdentity((uint)WorldVisualId.PropCrate, 0));
+        entities.AddComponent(crate, new VisualIdentity((uint)WorldVisualId.PropCrate));
         entities.AddComponent(crate, new SupplyCrate(stock, owner, PlayerId.None, default));
         entities.AddComponent(crate, new InventoryStorage(stock));
         entities.AddComponent(crate, HealthState.Full(SupplyCrate.Health));

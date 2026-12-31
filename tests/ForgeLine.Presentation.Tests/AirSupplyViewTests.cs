@@ -108,7 +108,7 @@ public sealed class AirSupplyViewTests
         Assert.Equal(AirSupplyRules.LoadQuantity, load == CargoLoad.Fuel ? crate.Fuel : crate.Ammunition, 0);
         Assert.True(scene.Snapshot().Crates.ShowsRange);
         RenderInstance lying = scene.Find(crate.Crate)!.Value;
-        Assert.Equal(goods, lying.WorldFeature.Visual);
+        Assert.Equal((goods, RenderVisibilityMask.World), (lying.WorldFeature.Visual, lying.Visibility));
         Assert.False(lying.Selectable.IsSelectable);
         Assert.Contains("96", AirCargoText.Describe(crate), StringComparison.Ordinal);
         var draw = new DebugDraw { Enabled = true };
