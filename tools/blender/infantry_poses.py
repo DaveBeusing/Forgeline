@@ -330,6 +330,12 @@ def figure_pose(action, member, weapon, time, role=None):
         turned, foot = rotation(0, -.05), np.array((.12, 0, .86)); pose.tube = (foot + turned @ MORTAR_MIDDLE, turned @ MORTAR_CARRIED.T @ SLUNG)
         pose.hands = dict(left=foot + turned @ (.05, .50 + .004 * wave, -.03), right=foot + turned @ (-.10, .70 + .01 * wave, .08)); pose.elbows = dict(left=(.8, -.8, 0), right=(-.9, -.7, 0))
         pose.grip = np.array((.13, .74, .20)); pose.gun = turn(Z, .35) @ turn(X, 1.25)
+    elif action == 'launcher_aim' and role == 'air_gunner':
+        # He stands and points the tube at the sky. He leans back a little, and the rifle hangs on its sling.
+        pose.chest = rotation(-.14 + .008 * wave, -.14); pose.neck = rotation(-.16, -.05); pose.head = rotation(-.22, -.03, .14)
+        tube = rotation(-.62 + .010 * wave, .02 * wave); place = np.array((-.195, 1.545 + .003 * wave, .02)); pose.tube = (place, tube)
+        pose.hands = dict(right=place + tube @ (0, -.150, .03), left=place + tube @ (0, -.150, .23)); pose.elbows = dict(left=(.55, -1., .1), right=(-.6, -1., -.1))
+        pose.grip = np.array((.15, 1.10, .16)); pose.gun = turn(Z, .35) @ turn(X, 1.25)
     elif action == 'launcher_aim':
         # The tube lies on the right shoulder, both hands hold its grips and the rifle hangs on its sling.
         kneel(pose); pose.chest = rotation(.02 + .008 * wave, -.12); pose.neck = rotation(.10, -.08); pose.head = rotation(.05, -.05, .16)

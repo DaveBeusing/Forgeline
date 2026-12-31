@@ -210,7 +210,7 @@ The opponent may use what the player can use, at the same costs. `OpponentTools`
 
 Shells, smoke and suppressive fire stay 35 m away from the opponent's own troops. A squad stays in a house for at least 10 s, and steps out toward the base when it is calm.
 
-Field defences form one line 90 to 210 m in front of the base on the side of the enemy: four trenches, wire in front of them, a weapon position and a bunker. Contacts on another side get a second line. Nothing is built on roads or in front of loading docks. Engineers build. Squads that have not left yet only dig themselves when a known enemy is within 700 m of the base, otherwise they would be missing in the attack.
+Field defences form one line 90 to 210 m in front of the base on the side of the enemy: four trenches, wire in front of them, a weapon position and a bunker. Contacts on another side get a second line. The opponent does not build an Air-Defence Position yet, but it attacks and shells one that it has identified. Nothing is built on roads or in front of loading docks. Engineers build. Squads that have not left yet only dig themselves when a known enemy is within 700 m of the base, otherwise they would be missing in the attack.
 
 Artillery decides more matches than anything else. So Machine Gun and Anti-Tank Teams, mortars and medics are only trained once two Mobile Artillery exist or are in production.
 

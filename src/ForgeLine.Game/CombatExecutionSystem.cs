@@ -124,10 +124,16 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 context.Entities.SetComponent(projectile, missile);
             }
 
+            if (context.Entities.TryGetComponent(projectile, out SeekingMissile seeking) && _weapons.TryGet(state.Weapon, out WeaponDefinition? launcher) && launcher!.Seeker is { } head)
+            {
+                seeking = SeekingMissile.Fly(context, projectile, seeking, start, head, ref state);
+                context.Entities.SetComponent(projectile, seeking);
+            }
+
             Vector3 end =
                 start + state.Velocity * deltaSeconds;
 
-            bool lost = guided && missile.Loss != MissileLoss.None;
+            bool lost = guided && missile.Loss != MissileLoss.None || seeking.Loss != MissileLoss.None;
             EntityId target = EntityId.Invalid;
             Vector3 impactPosition = default;
             bool hits = !lost && TryFindProjectileHit(
@@ -342,7 +348,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 sourceTransform.Position;
             float distanceSquared =
                 delta.LengthSquared();
-            float range = definition.RangeAgainst(FirePolicyRules.ClassOf(context.Entities, target));
+            float range = RadarOperation.RangeOf(context.Entities, entity, definition, FirePolicyRules.ClassOf(context.Entities, target));
             float maximumRangeSquared = range * range;
 
             if (distanceSquared > maximumRangeSquared ||
@@ -363,6 +369,11 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                     target,
                     sourceTransform.Position,
                     targetTransform.Position))
+            {
+                continue;
+            }
+
+            if (definition.Seeker is { } seeker && (!SeekerLock.Reaches(_terrain, definition, targetTransform.Position) || !SeekerLock.Hold(context, entity, target, seeker)))
             {
                 continue;
             }
@@ -675,6 +686,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
 
             if (spawn.Definition.DeliveryModel == WeaponDeliveryModel.GuidedMissile)
                 context.Entities.AddComponent(projectile, new GuidedMissile(spawn.Target, context.Tick, MissileLoss.None, false));
+            if (spawn.Definition.DeliveryModel == WeaponDeliveryModel.SeekingMissile)
+                context.Entities.AddComponent(projectile, new SeekingMissile(spawn.Target, context.Tick, MissileLoss.None));
 
             if (context.Entities.HasComponent<BridgeCombat>(spawn.Target))
                 context.Entities.AddComponent(projectile, new BridgeProjectileTarget(spawn.Target));

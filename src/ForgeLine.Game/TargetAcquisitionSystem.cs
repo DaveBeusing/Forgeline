@@ -86,6 +86,9 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
 
     public bool DebugCaptureEnabled { get; set; }
 
+    /// <summary>Seeking missiles only find what flies low over it.</summary>
+    public ITerrainQuery? Terrain { get; init; }
+
     public IReadOnlyList<TargetRejectionDebugEntry> DebugRejections =>
         _debugRejections;
 
@@ -541,7 +544,7 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
             sourceTransform.Position;
         distanceSquared =
             delta.LengthSquared();
-        float range = weapon.RangeAgainst(hasTargetClass ? targetable.Class : null);
+        float range = RadarOperation.RangeOf(context.Entities, source, weapon, hasTargetClass ? targetable.Class : null);
         float rangeSquared = range * range;
 
         if (distanceSquared > rangeSquared)
@@ -558,6 +561,12 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
         if (distanceSquared < weapon.MinimumRangeMeters * weapon.MinimumRangeMeters)
         {
             Reject(source, candidate, candidatePosition, TargetRejectionReason.TooClose, recordRejection);
+            return false;
+        }
+
+        if (!SeekerLock.Reaches(Terrain, weapon, candidatePosition))
+        {
+            Reject(source, candidate, candidatePosition, TargetRejectionReason.TooHigh, recordRejection);
             return false;
         }
 

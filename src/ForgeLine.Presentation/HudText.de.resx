@@ -1666,6 +1666,9 @@
   <data name="Marksman Team" xml:space="preserve"><value>Scharfschützentrupp</value></data>
   <data name="Assault Squad" xml:space="preserve"><value>Sturmgruppe</value></data>
   <data name="Drone Team" xml:space="preserve"><value>Drohnentrupp</value></data>
+  <data name="Air-Defence Team" xml:space="preserve"><value>Flugabwehrtrupp</value></data>
+  <data name="Ring.Air-Defence Team" xml:space="preserve"><value>Flak­trupp</value></data>
+  <data name="MANPAD" xml:space="preserve"><value>Flugabwehrtrupps</value></data>
   <data name="Patrol Vehicle" xml:space="preserve"><value>Patrouillenfahrzeug</value></data>
   <data name="Armoured Carrier" xml:space="preserve"><value>Transportpanzer</value></data>
   <data name="Missile Carrier" xml:space="preserve"><value>Raketenjagdpanzer</value></data>
@@ -1680,6 +1683,8 @@
   <data name="Ring.Heavy Armour" xml:space="preserve"><value>Schwere Panzerung</value></data>
   <data name="Transport Helicopter" xml:space="preserve"><value>Transporthubschrauber</value></data>
   <data name="LIFT" xml:space="preserve"><value>Transporthubschrauber</value></data>
+  <data name="Air-Defence Position" xml:space="preserve"><value>Flugabwehrstellung</value></data>
+  <data name="Ring.Air-Defence Position" xml:space="preserve"><value>Flak­stellung</value></data>
   <data name="Jamming Vehicle" xml:space="preserve"><value>Störfahrzeug</value></data>
   <data name="Troop Truck" xml:space="preserve"><value>Truppenlaster</value></data>
   <data name="Unmanned Systems" xml:space="preserve"><value>Unbemannte Systeme</value></data>
@@ -2219,7 +2224,7 @@
   <data name="Menu.GAMEPLAY BINDING CONFLICTS WITH A SAVED CAMERA KEY; CHANGE THE GAMEPLAY KEY." xml:space="preserve"><value>DIESE TASTE STEUERT SCHON DIE KAMERA. NIMM EINE ANDERE.</value></data>
   <data name="Menu.CONFLICTS WITH" xml:space="preserve"><value>HAT DIESELBE TASTE WIE</value></data>
   <data name="Light Tank" xml:space="preserve"><value>Leichter Panzer</value></data>
-  <data name="Unlocks Combat Engineer, Flak Tank, Armoured Carrier and Light Tank production (Field Engineering)" xml:space="preserve"><value>Erlaubt die Ausbildung von Pionieren und den Bau von Flakpanzern, Transportpanzern und leichten Panzern.</value></data>
+  <data name="Unlocks Combat Engineer, Air-Defence Team, Flak Tank, Armoured Carrier and Light Tank production (Field Engineering)" xml:space="preserve"><value>Erlaubt die Ausbildung von Pionieren und Flugabwehrtrupps und den Bau von Flakpanzern, Transportpanzern und leichten Panzern.</value></data>
   <data name="LT" xml:space="preserve"><value>Leichte Panzer</value></data>
   <data name="HUNT" xml:space="preserve"><value>Gebiet durchkämmen</value></data>
   <data name="Ring.HUNT" xml:space="preserve"><value>Jagen</value></data>

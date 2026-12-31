@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using ForgeLine.Combat;
 using ForgeLine.Core;
@@ -126,11 +127,16 @@ public sealed class FortificationLineTests
         Assert.True(field.Controller.AwaitingResult);
     }
 
-    [Fact]
-    public void ABuiltGunTurnsTowardsItsTarget()
+    [Theory]
+    [InlineData(16)]
+    [InlineData(24)]
+    public void ABuiltGunTurnsTowardsItsTarget(uint kind)
     {
         using var field = new Field();
-        field.Controller.SelectBuilding(BuildingIds.WeaponPosition);
+        var position = new BuildingId(kind);
+        field.Match.Simulation.Entities.AddComponent(field.Match.Simulation.Entities.CreateEntity(), new TechnologyCapabilityUnlock(Field.Player,
+            TechnologyCapabilityIds.FieldEngineering, TechnologyIds.IndustrialStandardization, field.Match.Simulation.CurrentTick));
+        field.Controller.SelectBuilding(position);
         field.PointAt(field.Start);
         field.Press();
         field.Release();
@@ -144,7 +150,7 @@ public sealed class FortificationLineTests
 
         EntityId gun = default;
         foreach (EntityId building in entities.Query<CompletedBuilding>())
-            if (entities.GetComponent<CompletedBuilding>(building).BuildingId == BuildingIds.WeaponPosition) gun = building;
+            if (entities.GetComponent<CompletedBuilding>(building).BuildingId == position) gun = building;
         WorldTransform source = entities.GetComponent<WorldTransform>(gun);
         EntityId enemy = field.Match.GetBase(new PlayerId(2)).StartingUnits.First(unit => entities.HasComponent<SuppressionProfile>(unit));
         var sight = new TerrainLineOfFirePolicy(field.Match.Terrain);
@@ -153,7 +159,9 @@ public sealed class FortificationLineTests
             .Select(position => field.Match.Terrain.TrySampleHeight(position.X, position.Z, out float ground) ? position with { Y = ground + .9f } : position)
             .First(position => sight.HasLineOfFire(gun, enemy, source.Position, position));
         entities.SetComponent(enemy, entities.GetComponent<WorldTransform>(enemy) with { Position = place });
-        field.Match.Simulation.RunTicks(12, TestContext.Current.CancellationToken);
+        // The twin gun needs time to turn, and the squad has to survive that.
+        entities.SetComponent(enemy, new HealthState(100_000, 100_000));
+        field.Match.Simulation.RunTicks(position == BuildingIds.AirDefencePosition ? 70UL : 12, TestContext.Current.CancellationToken);
 
         RenderInstance instance = field.Instance(gun);
         Vector3 aim = Vector3.Transform(entities.GetComponent<WorldTransform>(enemy).Position - source.Position, Quaternion.Inverse(source.Rotation));
@@ -165,6 +173,106 @@ public sealed class FortificationLineTests
         Assert.True(supply.IsFixedGun);
         Assert.InRange(supply.AmmunitionFraction, .01, .99);
         Assert.DoesNotContain("TANK", LogisticsStatusCatalog.FieldSupply(supply), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("en-US", "No power, half range", "No ammunition")]
+    [InlineData("de-DE", "Kein Strom, halbe Reichweite", "Keine Munition")]
+    public void AnAirDefencePositionSaysThatPowerOrAmmunitionIsMissing(string culture, string power, string ammunition)
+    {
+        CultureInfo before = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        try
+        {
+            using var field = new Field();
+            EntityRegistry entities = field.Match.Simulation.Entities;
+            entities.AddComponent(entities.CreateEntity(), new TechnologyCapabilityUnlock(Field.Player, TechnologyCapabilityIds.FieldEngineering,
+                TechnologyIds.IndustrialStandardization, field.Match.Simulation.CurrentTick));
+            field.Controller.SelectBuilding(BuildingIds.AirDefencePosition);
+            field.PointAt(field.Start);
+            field.Press();
+            field.Release();
+            Assert.Equal(1, field.SubmitRequests());
+            field.Match.Simulation.RunTicks(2, TestContext.Current.CancellationToken);
+            EntityId[] sites = [.. entities.Query<ConstructionSite, Fortification>()];
+            foreach (EntityId site in sites)
+                entities.SetComponent(site, entities.GetComponent<ConstructionSite>(site).Advance(finish: true));
+            field.Match.Simulation.RunTicks(4, TestContext.Current.CancellationToken);
+            EntityId gun = default;
+            foreach (EntityId building in entities.Query<CompletedBuilding>())
+                if (entities.GetComponent<CompletedBuilding>(building).BuildingId == BuildingIds.AirDefencePosition) gun = building;
+
+            // The base has no spare power for it.
+            PowerConsumer consumer = entities.GetComponent<PowerConsumer>(gun);
+            entities.SetComponent(gun, new PowerConsumer(consumer.Demand, consumer.Priority, false, 0, consumer.State));
+            field.Tick();
+            Assert.Contains(field.Snapshot.FieldWork.Work, work => FieldWorkText.Status(work) == power);
+
+            // Without ammunition the gun is silent, and that matters more.
+            InventoryId magazine = entities.GetComponent<AmmunitionState>(gun).InventoryId, stock = entities.GetComponent<InventoryStorage>(field.Core).InventoryId;
+            foreach (InventoryId store in new[] { stock, magazine })
+                field.Match.Inventories.Remove(store, ResourceIds.Ammunition, field.Match.Inventories.GetQuantity(store, ResourceIds.Ammunition));
+            field.Tick();
+            field.Tick();
+            Assert.Contains(field.Snapshot.FieldWork.Work, work => FieldWorkText.Status(work) == ammunition);
+            Assert.DoesNotContain(field.Snapshot.FieldWork.Work, work => FieldWorkText.Status(work) == power);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
+    }
+
+    [Fact]
+    public void ANewAirDefencePositionShowsItsReachAndWhatNobodyProtects()
+    {
+        using var field = new Field();
+        EntityRegistry entities = field.Match.Simulation.Entities;
+        field.Controller.SelectBuilding(BuildingIds.BarrierWall);
+        field.PointAt(field.Start);
+        field.Tick();
+        Assert.Null(field.Snapshot.PlacementPreview!.Value.AirCover);
+
+        field.Controller.SelectBuilding(BuildingIds.AirDefencePosition);
+        field.PointAt(field.Start);
+        field.Tick();
+        Assert.Contains("TECH REQUIRED", $"{field.View}", StringComparison.Ordinal);
+        PlayerActionSnapshot actions = field.Snapshot.PlayerActions!;
+        int index = Enumerable.Range(0, actions.Construction.Count).First(item => actions.Construction[item].BuildingId == BuildingIds.AirDefencePosition);
+        Assert.Equal(TechnologyCapabilityIds.FieldEngineering, actions.Construction[index].MissingCapability);
+        Assert.Equal("TECH REQUIRED", PlayerActionDockHudModel.ResolveItemState(PlayerActionPanelMode.Construction, index, actions).DisabledReason);
+
+        entities.AddComponent(entities.CreateEntity(), new TechnologyCapabilityUnlock(Field.Player, TechnologyCapabilityIds.FieldEngineering,
+            TechnologyIds.IndustrialStandardization, field.Match.Simulation.CurrentTick));
+        field.Tick();
+        Assert.Empty(field.Snapshot.PlayerActions!.Construction[index].MissingTechnology);
+        AirCover cover = field.Snapshot.PlacementPreview!.Value.AirCover!;
+        Assert.NotNull(cover);
+        Assert.Equal(320, Assert.Single(cover.Planned).RangeMeters);
+        Assert.Equal(160, cover.RangeBySightMeters);
+        Assert.Empty(cover.Guards);
+        // The base lies open. What the new position would reach is no gap any more.
+        Assert.NotEmpty(cover.Gaps);
+        Assert.All(cover.Gaps, gap => Assert.Equal(cover.Planned[0].Covers(gap.Position), gap.CoveredByNew));
+
+        // A flak tank next to the core protects it. Without ammunition it does not.
+        Vector3 home = entities.GetComponent<WorldTransform>(field.Core).Position;
+        EntityId flak = new UnitFactory(entities, field.Match.Inventories, field.Match.CargoTransport, field.Match.Terrain)
+            .Create(field.Match.Services.UnitDefinitions[UnitIds.FlakTank], home + new Vector3(40, 0, 0), Field.Player);
+        field.Tick();
+        cover = field.Snapshot.PlacementPreview!.Value.AirCover!;
+        Assert.Equal(350, Assert.Single(cover.Guards).RangeMeters);
+        Assert.DoesNotContain(cover.Gaps, gap => Vector3.Distance(gap.Position, home) < 1);
+        var draw = new DebugDraw { Enabled = true };
+        cover.Draw(draw, field.Match.Terrain);
+        Assert.Contains(draw.Labels, label => label.Text == FieldWorkText.AirRange(320));
+
+        // The core would fill it up again.
+        foreach (InventoryId stock in new[] { entities.GetComponent<InventoryStorage>(field.Core).InventoryId, entities.GetComponent<AmmunitionState>(flak).InventoryId })
+            field.Match.Inventories.Remove(stock, ResourceIds.Ammunition, field.Match.Inventories.GetQuantity(stock, ResourceIds.Ammunition));
+        field.Tick();
+        field.Tick();
+        Assert.Empty(field.Snapshot.PlacementPreview!.Value.AirCover!.Guards);
     }
 
     private sealed class Field : IDisposable
@@ -192,6 +300,7 @@ public sealed class FortificationLineTests
 
         public MatchRuntime Match { get; }
         public EntityId Core { get; }
+        public PresentationSnapshot Snapshot => _snapshot!;
         public RtsBuildingPlacementController Controller { get; } = new(Player);
         public Vector3 Start { get; }
         public Vector3 End { get; }

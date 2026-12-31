@@ -33,6 +33,7 @@
   <data name="SymbolTroopCarrier" xml:space="preserve"><value>ARMOURED CARRIER</value></data>
   <data name="SymbolMissileCarrier" xml:space="preserve"><value>MISSILE CARRIER</value></data>
   <data name="SymbolDroneTeam" xml:space="preserve"><value>DRONE TEAM</value></data>
+  <data name="SymbolAirDefenceTeam" xml:space="preserve"><value>AIR-DEFENCE TEAM</value></data>
   <data name="SymbolAttackDrone" xml:space="preserve"><value>ATTACK DRONE</value></data>
   <data name="SymbolJamming" xml:space="preserve"><value>JAMMING VEHICLE</value></data>
   <data name="SymbolTransportHelicopter" xml:space="preserve"><value>TRANSPORT HELICOPTER</value></data>
@@ -51,6 +52,7 @@
   <data name="SymbolPower" xml:space="preserve"><value>POWER</value></data>
   <data name="SymbolFortification" xml:space="preserve"><value>FORTIFICATION</value></data>
   <data name="SymbolGunPosition" xml:space="preserve"><value>GUN POSITION</value></data>
+  <data name="SymbolFlakPosition" xml:space="preserve"><value>FLAK POSITION</value></data>
   <data name="SymbolAidStation" xml:space="preserve"><value>AID STATION</value></data>
   <data name="SymbolBarbedWire" xml:space="preserve"><value>BARBED WIRE</value></data>
   <data name="SymbolTankTraps" xml:space="preserve"><value>TANK TRAPS</value></data>

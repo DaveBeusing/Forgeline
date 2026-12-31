@@ -65,6 +65,7 @@ The first visual baseline intentionally uses compact modular geometry. Stable as
 | Trench | `building.directorate.trench` | wooden walls, sandbags on dug-out soil, duckboards |
 | Barrier Wall | `building.directorate.barrier_wall` | two rows of earth-filled baskets on a footing |
 | Weapon Position | `building.directorate.weapon_position` | open ring of baskets around an autocannon on a turntable |
+| Air-Defence Position | `building.directorate.air_defence_position` | raised ring of sandbags around a twin gun with a small radar |
 | Barbed Wire | `building.directorate.barbed_wire` | two picket fences with a coil between them |
 | Tank Traps | `building.directorate.tank_traps` | welded steel beams that cross in the middle |
 | Minefield | `building.directorate.minefield` | discs in loosened earth |
@@ -329,15 +330,15 @@ At operational qualification the catalog contained 401 assets (218 meshes, 56 te
 
 ## Field defence geometry
 
-`authoring/fortifications.kit.json` contains the trench, the barrier wall, the weapon position, the aid station, barbed wire, tank traps, the minefield and the bunker with three LODs and seven state meshes each. The families have a `size`, so their parts are authored in metres from the ground centre and the exporter converts them to the unit cube. Parts of a ring share one segment that is turned with `yaw`. The trenches and walls reach exactly to the end of their footprint, so that neighbouring segments close.
+`authoring/fortifications.kit.json` contains the trench, the barrier wall, the weapon position, the aid station, barbed wire, tank traps, the minefield, the bunker and the air-defence position with three LODs and seven state meshes each. The families have a `size`, so their parts are authored in metres from the ground centre and the exporter converts them to the unit cube. Parts of a ring share one segment that is turned with `yaw`. The trenches and walls reach exactly to the end of their footprint, so that neighbouring segments close.
 
-A family with `pieces` has only that many LODs and no states. The five pieces `trench_end`, `trench_straight`, `trench_corner`, `trench_tee` and `trench_cross` each fill one 4 m cell. `TrenchJoints` picks and turns two of them for every finished trench. The model `trench` itself is only used while the trench is built, after it is destroyed and where no neighbours are known. `trench_nets`, `weapon_position_nets` and `bunker_nets` lie over a camouflaged position. They have one LOD.
+A family with `pieces` has only that many LODs and no states. The five pieces `trench_end`, `trench_straight`, `trench_corner`, `trench_tee` and `trench_cross` each fill one 4 m cell. `TrenchJoints` picks and turns two of them for every finished trench. The model `trench` itself is only used while the trench is built, after it is destroyed and where no neighbours are known. `trench_nets`, `weapon_position_nets`, `air_defence_position_nets` and `bunker_nets` lie over a camouflaged position. They have one LOD.
 
 ```powershell
 python build/Author-OperationalBuildings.py --recipe assets/source/buildings/directorate/authoring/fortifications.kit.json --output assets/source/buildings/directorate/sources/fortifications --update-metadata
 ```
 
-The gun of the weapon position uses the existing `turretYaw` and `cannon` motions. `BuildingFeaturePresentationMetadata.AimYawRadians` carries its direction from a completed tick, and the muzzle flash starts at the end of the barrel. Only LOD0 turns. From 220 m on the gun points to the front of the position. On the minimap trenches, walls, wire, traps and mines are small marks, so that a long line does not look like a row of buildings.
+The guns of the weapon position and the air-defence position use the existing `turretYaw` and `cannon` motions. `BuildingFeaturePresentationMetadata.AimYawRadians` carries its direction from a completed tick, and the muzzle flash starts at the end of the barrel. Only LOD0 turns. From 220 m on the gun points to the front of the position. On the minimap trenches, walls, wire, traps and mines are small marks, so that a long line does not look like a row of buildings.
 
 ## Landing pad geometry
 

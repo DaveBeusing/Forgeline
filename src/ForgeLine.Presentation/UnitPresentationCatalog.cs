@@ -25,7 +25,9 @@ public enum CrewWeapon : byte
     MachineGun = 1,
     GuidedMissile = 2,
     Mortar = 3,
-    AttackDrones = 4
+    AttackDrones = 4,
+    /// <summary>A tube on the shoulder that points at the sky.</summary>
+    SeekingMissile = 5
 }
 
 /// <summary>Everything that the picture, the sound and the interface need to know about one kind of unit.</summary>

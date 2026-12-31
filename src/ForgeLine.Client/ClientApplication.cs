@@ -2003,12 +2003,14 @@ internal sealed class ClientApplication
                     camera.GetMatrices(Math.Max(1,window.ClientSize.Width),Math.Max(1,window.ClientSize.Height)).ViewProjection,
                     RtsOverviewDetail.ShowsSymbols(camera), prototypeBattlefield, aimedTarget, targetLock.Spread);
                 if (sightPreview.IsVisible) sightPreview.DrawRanges(gameplayDraw);
+                if (buildingPlacementController.IsActive) renderWorld.CurrentSnapshot?.PlacementPreview?.AirCover?.Draw(gameplayDraw, terrainWorld);
                 movePreview.Draw(gameplayDraw);
                 if (!RtsOverviewDetail.ShowsSymbols(camera))
                     AirGroundMarks.Draw(gameplayDraw, renderWorld, renderAlpha, terrainWorld, LocalPlayer, _settings.TacticalDisplay);
                 renderWorld.CurrentSnapshot?.Strikes.Draw(gameplayDraw, renderWorld, renderAlpha);
                 renderWorld.CurrentSnapshot?.Jamming.Draw(gameplayDraw, renderWorld, renderAlpha, terrainWorld);
                 if (LiftPreview.For(tacticalTargetingView) is not null) currentSnapshot?.Lift?.Draw(gameplayDraw);
+                renderWorld.CurrentSnapshot?.Seekers.Draw(gameplayDraw, renderWorld, renderAlpha);
                 if (selectedSight is not null)
                 {
                     WeaponArc.Draw(gameplayDraw, selectedSight.WeaponArcs, terrainWorld);
@@ -2688,6 +2690,7 @@ internal sealed class ClientApplication
             renderWorld.CurrentSnapshot?.Transports.Carriers.Count > 0 ||
             renderWorld.CurrentSnapshot?.Racks.Vehicles.Count > 0 ||
             renderWorld.CurrentSnapshot?.Crates.Crates.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Seekers.Locks.Count > 0 ||
             renderWorld.CurrentSnapshot?.Care.Squads.Count > 0 ||
             renderWorld.CurrentSnapshot?.Marks.Targets.Count > 0 ||
             renderWorld.CurrentSnapshot?.Strikes.Strikes.Count > 0 ||

@@ -295,6 +295,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Lift = interaction.Lift is { } lift ? new(lift.Task, lift.Goal, scenario.Services.AirLift.Preview(context.Entities, interaction.SelectedEntities, lift.Task, lift.Goal)) : null;
         frame.Crates = SupplyCrateSnapshot.Capture(context.Entities, scenario.Inventories, extraction.Player, interaction.SelectedEntities);
+        frame.Seekers = SeekerSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
         frame.Racks = MissileRackSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
         frame.Marks = TargetMarkSnapshot.Capture(extraction.Scenario.Intelligence, extraction.Player);
         frame.Strikes = StrikeSnapshot.Capture(context.Entities, extraction.Player, entity => IsVisibleToViewer(context.Entities, entity));
@@ -426,6 +427,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Lift = frame.Lift,
             Crates = frame.Crates,
             Racks = frame.Racks,
+            Seekers = frame.Seekers,
             Care = frame.Care,
             Marks = frame.Marks,
             Strikes = frame.Strikes,
@@ -578,7 +580,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 ResolveBuildingPresentationState(
                     entities,
                     entity);
-            if (buildingFeature.Building == BuildingIds.WeaponPosition && !buildingFeature.IsConstruction && !buildingFeature.IsDestroyed)
+            if ((buildingFeature.Building == BuildingIds.WeaponPosition || buildingFeature.Building == BuildingIds.AirDefencePosition) && !buildingFeature.IsConstruction && !buildingFeature.IsDestroyed)
                 buildingFeature = buildingFeature with { AimYawRadians = ResolveAimYaw(entities, entity) };
             if (buildingFeature.Building == BuildingIds.Trench && !buildingFeature.IsConstruction && !buildingFeature.IsDestroyed)
                 buildingFeature = buildingFeature with { Joints = _trenches.Resolve(entity, transform) };
@@ -1254,7 +1256,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             _routeImpactRequest = request.RequestId;
             _routeImpactTick = context.Tick.Value;
         }
-        return new(request.RequestId, context.Tick, line[0], line, _routeImpact);
+        return new(request.RequestId, context.Tick, line[0], line, _routeImpact,
+            AirCover.Capture(context.Entities, scenario.Services, request.Issuer, request.BuildingId, line));
     }
 
     private BuildingConstructionDebugSnapshot? CaptureConstruction(
@@ -1341,7 +1344,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             muzzle = passenger
                 ? source.Position + Vector3.Transform(new Vector3((item.Tick.Value / 4 % 2 == 0 ? .5f : -.5f) * source.Scale.X, .2f * source.Scale.Y, -.25f * source.Scale.Z), source.Rotation)
                 : ResolveSocketWorldPosition(entities, item.Source, "weapon_muzzle", source.Position, sight,
-                    otherBarrel: item.Weapon == DirectorateContent.WeaponIds.TwinFlak && item.Tick.Value % 2 == 1);
+                    otherBarrel: DirectorateContent.WeaponIds.IsFlak(item.Weapon) && item.Tick.Value % 2 == 1);
             if (entities.TryGetComponent(item.Source, out SecondGun gun) && gun.Weapon == item.Weapon)
             {
                 muzzle = SecondMuzzle(entities, item.Source, source, sight);
@@ -1443,6 +1446,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     {
         if (_surroundings is null || !UnitRoles.IsInfantry(feature.Unit)) return default;
         CrewWeapon weapon = UnitPresentationCatalog.Get(feature.Unit).CrewWeapon;
+        bool hasTarget = entities.TryGetComponent(entity, out WeaponState aim) && aim.Target.IsValid;
         int crew = SquadSoldiers.CrewOf(feature.Unit), count = crew > 0 ? crew : SquadSoldiers.Count;
         int strength = entities.TryGetComponent(entity, out HealthState health) ? SquadSoldiers.Strength(health.Current, health.Maximum, count) : count;
         EntityId source = feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) ? wreck.SourceEntity : default;
@@ -1454,7 +1458,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             // Assault squads carry charges instead of a launcher.
             HasSupport = UnitRoles.Of(feature.Unit).Has(UnitRole.LineInfantry) && !UnitRoles.HasCharges(feature.Unit),
             Crew = crew,
-            SteersMissiles = weapon == CrewWeapon.GuidedMissile,
+            SteersMissiles = weapon is CrewWeapon.GuidedMissile or CrewWeapon.SeekingMissile,
             HasMortar = weapon == CrewWeapon.Mortar,
             SteersDrones = weapon == CrewWeapon.AttackDrones,
             MissileFlies = weapon == CrewWeapon.GuidedMissile && SteersNow(entities, entity),
@@ -1463,9 +1467,10 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Ropes = _slides.TryGetValue(entity, out var slide) ? new(slide.Middle, slide.Yaw, slide.Meters, (float)seconds - slide.Start) : null,
             // Observers lie down behind their telescope like a crew behind its weapon.
             WeaponIsDown = entities.TryGetComponent(entity, out WeaponSetupState setup) && setup.Status != WeaponSetupStatus.Packed ||
+                entities.HasComponent<SeekerLock>(entity) && hasTarget ||
                 entities.TryGetComponent(entity, out ObservationPost post) && post.Still ||
                 entities.TryGetComponent(entity, out StrikeLauncher drones) && drones.InAir > 0,
-            AimsAtArmor = entities.TryGetComponent(entity, out WeaponState aim) && aim.Target.IsValid &&
+            AimsAtArmor = hasTarget &&
                 entities.TryGetComponent(aim.Target, out Targetable target) && target.Class != TargetClass.Infantry,
             Sunk = feature.IsWreck ? _fallen.SunkOf(entity, seconds) ?? 0 : 0
         };
@@ -1619,7 +1624,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     {
         if (_extraction is null) return;
         // Twenty shells a second would fill the sound queue. A few of them sound like the whole burst.
-        if (item.Weapon == DirectorateContent.WeaponIds.TwinFlak && item.Tick.Value % 4 != 0) return;
+        if (DirectorateContent.WeaponIds.IsFlak(item.Weapon) && item.Tick.Value % 4 != 0) return;
         if (item.Type == CombatEventType.ShotFired)
         {
             if (VfxPresentationCatalog.IsThrown(item.Weapon) || !observed.SourceAudioKnown && !observed.PositionVisible) return;
@@ -1729,7 +1734,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
 
     private const float AirburstMeters = 12;
 
-    private bool IsAirburst(in CombatEvent item) => item.Weapon == DirectorateContent.WeaponIds.TwinFlak && _extraction is not null &&
+    private bool IsAirburst(in CombatEvent item) => DirectorateContent.WeaponIds.IsFlak(item.Weapon) && _extraction is not null &&
         _extraction.Scenario.Terrain.TrySampleHeight(item.Position.X, item.Position.Z, out float below) &&
         item.Position.Y > below + AirburstMeters;
 
@@ -1797,7 +1802,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         Vector3 delta = end - start;
         float distance = delta.Length();
         if (!float.IsFinite(distance) || distance <= .001f) return;
-        bool flak = weapon == DirectorateContent.WeaponIds.TwinFlak, machineGun = flak || weapon == DirectorateContent.WeaponIds.ScoutAutocannon || weapon == DirectorateContent.WeaponIds.InfantryAutocannon ||
+        bool flak = DirectorateContent.WeaponIds.IsFlak(weapon), machineGun = flak || weapon == DirectorateContent.WeaponIds.ScoutAutocannon || weapon == DirectorateContent.WeaponIds.InfantryAutocannon ||
             weapon == DirectorateContent.WeaponIds.MachineGun || weapon == DirectorateContent.WeaponIds.PatrolMachineGun || weapon == DirectorateContent.WeaponIds.HeavyMachineGun || weapon == DirectorateContent.WeaponIds.TurretMachineGun || weapon == DirectorateContent.WeaponIds.DoorGuns;
         float spacing = MathF.Max(flak ? 16 : machineGun ? 8 : 14, distance / (flak ? 8 : 16));
         float streak = flak ? 7 : machineGun ? 3 : 4.5f;
@@ -2538,8 +2543,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         Vector3 fallback, PresentationSight? sight = null, bool otherBarrel = false)
     {
         if (socketName == "weapon_muzzle" && entities.TryGetComponent(entity, out CompletedBuilding emplacement) &&
-            emplacement.BuildingId == BuildingIds.WeaponPosition)
-            return ResolveEmplacementMuzzle(entities, entity, fallback, sight);
+            (emplacement.BuildingId == BuildingIds.WeaponPosition || emplacement.BuildingId == BuildingIds.AirDefencePosition))
+            return ResolveEmplacementMuzzle(entities, entity, emplacement.BuildingId, fallback, sight, otherBarrel);
 
         if (_runtimeAssets is null ||
             !entities.TryGetComponent(
@@ -2628,10 +2633,11 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     }
 
     /// <summary>The building mesh carries only its two bearings; the barrel length completes the muzzle.</summary>
-    private Vector3 ResolveEmplacementMuzzle(EntityRegistry entities, EntityId entity, Vector3 fallback, PresentationSight? sight = null)
+    private Vector3 ResolveEmplacementMuzzle(EntityRegistry entities, EntityId entity, BuildingId building, Vector3 fallback,
+        PresentationSight? sight = null, bool otherBarrel = false)
     {
         if (_runtimeAssets is null || !entities.TryGetComponent(entity, out WorldTransform transform) ||
-            !_runtimeAssets.TryGet(AssetId.Parse(BuildingPresentationCatalog.Get(BuildingIds.WeaponPosition).MeshAssetId),
+            !_runtimeAssets.TryGet(AssetId.Parse(BuildingPresentationCatalog.Get(building).MeshAssetId),
                 out RuntimeAssetRecord? record) || record is null) return fallback;
         Vector3 turret = default, gun = default;
         foreach (AssetSocket socket in record.Sockets)
@@ -2639,7 +2645,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             if (socket.Name == "motion_turret") turret = new Vector3(socket.X, socket.Y, socket.Z) * transform.Scale;
             if (socket.Name == "motion_gun") gun = new Vector3(socket.X, socket.Y, socket.Z) * transform.Scale;
         }
-        Vector3 barrel = Vector3.Transform(new Vector3(0, 0, WeaponPositionBarrelMeters),
+        Vector3 barrel = Vector3.Transform(building == BuildingIds.AirDefencePosition
+                ? new Vector3(otherBarrel ? -TwinBarrelMeters.X : TwinBarrelMeters.X, 0, TwinBarrelMeters.Y) : new Vector3(0, 0, WeaponPositionBarrelMeters),
             Quaternion.CreateFromAxisAngle(Vector3.UnitX, -ResolveAimElevation(entities, entity, sight)));
         Vector3 local = turret + Vector3.Transform(gun - turret + barrel,
             Quaternion.CreateFromAxisAngle(Vector3.UnitY, ResolveAimYaw(entities, entity, sight)));
@@ -2647,6 +2654,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     }
 
     private const float WeaponPositionBarrelMeters = 3.0f;
+
+    /// <summary>How far the two barrels of the air-defence position lie beside the middle, and how long they are.</summary>
+    private static readonly Vector2 TwinBarrelMeters = new(.29f, 2.85f);
 
     private bool IsCombatEffectVisible(
         EntityRegistry entities,

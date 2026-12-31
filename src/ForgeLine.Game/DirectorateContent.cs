@@ -30,6 +30,8 @@ public static class DirectorateContent
         public static readonly WeaponId LightCannon = new(20_027);
         public static readonly WeaponId HeavyCannon = new(20_028);
         public static readonly WeaponId TurretMachineGun = new(20_029);
+        public static readonly WeaponId PositionFlak = new(20_030);
+        public static readonly WeaponId ShoulderMissile = new(20_031);
         public static readonly WeaponId AttackDrone = new(20_060);
         public static readonly WeaponId DoorGuns = new(20_061);
         public static readonly WeaponId MobileArtillery = new(21_001);
@@ -37,6 +39,9 @@ public static class DirectorateContent
         public static readonly WeaponId HandGrenade = new(21_020);
         /// <summary>Not a weapon that fires. It names what a unit that falls from the sky destroys.</summary>
         public static readonly WeaponId FallingWreck = new(29_001);
+
+        /// <summary>Two barrels that fire in turn, with shells that burst next to aircraft.</summary>
+        public static bool IsFlak(WeaponId weapon) => weapon == TwinFlak || weapon == PositionFlak;
     }
 
     public static class ArmorIds
@@ -87,7 +92,8 @@ public static class DirectorateContent
                 new(BuildingIds.Minefield, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.Bunker, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.Helipad, ContentAvailabilityTier.IndustrialFoundation),
-                new(BuildingIds.FieldHelipad, ContentAvailabilityTier.IndustrialFoundation)
+                new(BuildingIds.FieldHelipad, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.AirDefencePosition, ContentAvailabilityTier.IndustrialFoundation)
             ],
             Units =
             [
@@ -117,7 +123,8 @@ public static class DirectorateContent
                 new(UnitIds.JammingVehicle, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.TransportHelicopter, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.LightTank, ContentAvailabilityTier.IndustrialFoundation),
-                new(UnitIds.AssaultTank, ContentAvailabilityTier.MechanizedWarfare)
+                new(UnitIds.AssaultTank, ContentAvailabilityTier.MechanizedWarfare),
+                new(UnitIds.AirDefenceTeam, ContentAvailabilityTier.IndustrialFoundation)
             ]
         };
 
@@ -153,7 +160,8 @@ public static class DirectorateContent
             CreateJammingVehicle(),
             CreateTransportHelicopter(),
             CreateLightTank(),
-            CreateAssaultTank()
+            CreateAssaultTank(),
+            CreateAirDefenceTeam()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -531,6 +539,53 @@ public static class DirectorateContent
                 AirBurst = new AirBurst(radiusMeters: 7.0f, edgeFraction: 0.35f)
             });
 
+        // The gun of the flak tank on a fixed mount: larger magazines and a slower turn, but a shorter reach.
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.PositionFlak,
+                rangeMeters: 320.0f,
+                fireIntervalTicks: 1,
+                ammunitionPerShot: 0.5,
+                new DamagePayload(2.5),
+                WeaponDeliveryModel.Hitscan,
+                magazineSize: 40,
+                reloadTicks: 30,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry |
+                        TargetClassMask.LightVehicle |
+                        TargetClassMask.ArmoredVehicle |
+                        TargetClassMask.Air,
+                        penetration: 42.0),
+                suppression: new WeaponSuppression(perShot: 0.05, radiusMeters: 8.0f))
+            {
+                GroundRangeMeters = 180.0f,
+                TraverseRadiansPerSecond = 1.2f,
+                AirAccuracy = new AirAccuracy(hitChance: 0.7f, trackingRadiansPerSecond: 0.5f, droneFraction: 0.21f),
+                AirBurst = new AirBurst(radiusMeters: 7.0f, edgeFraction: 0.35f)
+            });
+
+        // The team has four of these. Two hits bring down a helicopter or make it turn back.
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.ShoulderMissile,
+                rangeMeters: 450.0f,
+                fireIntervalTicks: 20,
+                ammunitionPerShot: 10.0,
+                new DamagePayload(110.0),
+                WeaponDeliveryModel.SeekingMissile,
+                magazineSize: 1,
+                reloadTicks: 160,
+                projectileSpeedMetersPerSecond: 180.0f,
+                projectileRadiusMeters: 2.0f,
+                projectileLifetimeTicks: 90,
+                effectiveness: new WeaponEffectiveness(TargetClassMask.Air, penetration: 50.0),
+                minimumRangeMeters: 30.0f)
+            {
+                Seeker = new MissileSeeker(LockTicks: 40, TurnRadiansPerSecond: 1.6f, CeilingMeters: 160.0f),
+                HeardMeters = 450.0f
+            });
+
         return catalog;
     }
 
@@ -887,6 +942,54 @@ public static class DirectorateContent
             WeaponId = WeaponIds.AntiTankMissile,
             Setup = new WeaponSetup(ticks: 40, arcDegrees: 120.0f),
             SteersMissiles = true,
+            VisualSensorRangeMeters = 200.0f,
+            FuelCapacity = 8.0,
+            AmmunitionCapacity = 40.0,
+            FuelConsumptionPerMeter = 0.004,
+            InitialFuelFraction = 0.5,
+            InitialAmmunitionFraction = 1.0,
+            TargetPriority = 50
+        };
+
+    private static UnitDefinition CreateAirDefenceTeam() =>
+        new()
+        {
+            Id = UnitIds.AirDefenceTeam,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.FieldEngineering,
+            Faction = FactionId,
+            Key = "directorate.unit.air_defence_team",
+            DisplayName = "Air-Defence Team",
+            RequiredProductionCapability = UnitProductionCapability.Infantry,
+            ProductionTicks = 130,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 40.0),
+                new UnitResourceCost(ResourceIds.Electronics, 24.0),
+                new UnitResourceCost(ResourceIds.Fuel, 5.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 40.0)
+            ],
+            MovementClass = NavigationMovementClass.Infantry,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 6.6f,
+                    acceleration: 7.0f,
+                    deceleration: 10.0f,
+                    turnRateRadiansPerSecond: MathF.PI * 1.5f,
+                    radius: 0.9f,
+                    stopRadius: 0.6f,
+                    separationRadius: 2.4f,
+                    obstacleLookAhead: 4.0f,
+                    maximumSlopeDegrees: 45.0f,
+                    heightOffset: 0.9f),
+            VisualScale = new Vector3(1.8f, 1.8f, 1.8f),
+            VisualId = 230,
+            Roles = UnitRole.Infantry | UnitRole.SupportWeapon | UnitRole.AirDefence,
+            Soldiers = 2,
+            TargetClass = TargetClass.Infantry,
+            MaximumHealth = 50.0,
+            ArmorProfileId = ArmorIds.Infantry,
+            WeaponId = WeaponIds.ShoulderMissile,
+            HasSeeker = true,
             VisualSensorRangeMeters = 200.0f,
             FuelCapacity = 8.0,
             AmmunitionCapacity = 40.0,

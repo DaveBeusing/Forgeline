@@ -63,6 +63,7 @@ internal sealed class PresentationFrame
     internal LiftPreview? Lift;
     internal SupplyCrateSnapshot Crates = SupplyCrateSnapshot.Empty;
     internal MissileRackSnapshot Racks = MissileRackSnapshot.Empty;
+    internal SeekerSnapshot Seekers = SeekerSnapshot.Empty;
     internal CareSnapshot Care = CareSnapshot.Empty;
     internal TargetMarkSnapshot Marks = TargetMarkSnapshot.Empty;
     internal StrikeSnapshot Strikes = StrikeSnapshot.Empty;
