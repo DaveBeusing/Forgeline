@@ -86,7 +86,7 @@ void ApplyCrater(SurfaceMark mark, float3 place, float3 right, float3 up, float 
     // The middle is burnt.
     float bowl = 1 - smoothstep(.1, .55, edge);
     float3 color = soil * (.78 + (fine - .5) * .4) * (1 - .55 * bowl);
-    float3 normal = normalize(surface.Normal - (along * slope.x + across * slope.y) * .8);
+    float3 normal = normalize(surface.Normal - (along * slope.x + across * slope.y) * .4);
     float roughness = .92, open = 1 - .35 * bowl;
     if (look.Wet > 0)
     {
@@ -146,7 +146,8 @@ void ApplySurfaceMarks(float3 position, float3 dx, float3 dy, float3 facing, flo
         float3 right = normalize(cross(mark.Normal, float3(0, 0, 1))), up = cross(right, mark.Normal);
         float3 place = float3(dot(from, right), dot(from, up), dot(from, mark.Normal)) / mark.Size;
         // A picture that lies on the ground would be drawn out on a wall.
-        float flat = smoothstep(.45, .7, dot(facing, mark.Normal)), alpha = mark.Strength * share;
+        // A foundation has no soil to dig in either, so it only gets dirty.
+        float flat = ground > 0 ? smoothstep(.45, .7, dot(facing, mark.Normal)) : 0, alpha = mark.Strength * share;
         [branch] if (flat < 1) ApplySplash(mark, from, alpha * (1 - flat), soil, surface);
         alpha *= flat * (1 - smoothstep(.12, .3, abs(place.z)));
         if (alpha <= 0 || dot(place.xy, place.xy) >= 1) continue;
