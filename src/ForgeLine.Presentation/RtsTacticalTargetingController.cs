@@ -33,7 +33,9 @@ public enum TacticalTargetingMode : byte
     /// <summary>A place where squads go down on ropes.</summary>
     Rope = 23,
     /// <summary>A place where transport helicopters fetch squads.</summary>
-    PickUp = 24
+    PickUp = 24,
+    /// <summary>A place to which transport helicopters bring a load.</summary>
+    Deliver = 25
 }
 
 public readonly record struct TacticalTargetingView(
@@ -86,6 +88,7 @@ public sealed class RtsTacticalTargetingController
 
     private EntityId[] _entities = [];
     private bool _smoke;
+    private CargoLoad _load;
     private PlayerActionRequest? _pendingRequest;
     private SimulationSessionId _sessionId;
     private ulong _leftPressSequence;
@@ -104,6 +107,9 @@ public sealed class RtsTacticalTargetingController
 
     /// <summary>The order being aimed is a retreat or unloading behind smoke, or a fire mission with smoke rounds.</summary>
     public bool IsSmoke => IsActive && _smoke;
+
+    /// <summary>What a delivery that is being aimed would bring.</summary>
+    public CargoLoad Load => _load;
 
     public bool PointerCaptured =>
         _pointerCaptured;
@@ -140,6 +146,7 @@ public sealed class RtsTacticalTargetingController
                 {
                     LiftTask.Rope => TacticalTargetingMode.Rope,
                     LiftTask.PickUp => TacticalTargetingMode.PickUp,
+                    LiftTask.Deliver => TacticalTargetingMode.Deliver,
                     _ => TacticalTargetingMode.Land
                 },
                 _ =>
@@ -158,6 +165,7 @@ public sealed class RtsTacticalTargetingController
         _sessionId = sessionId;
         Mode = mode;
         _smoke = request.Smoke;
+        _load = request.Load;
         _pendingRequest = null;
         CommandFeedback.Clear();
         _leftPressSequence = initiatingInput?.MousePressSequence(PlatformMouseButton.Left) ?? 0;
@@ -388,6 +396,7 @@ public sealed class RtsTacticalTargetingController
                 TacticalTargetingMode.Land or
                 TacticalTargetingMode.Rope or
                 TacticalTargetingMode.PickUp or
+                TacticalTargetingMode.Deliver or
                 TacticalTargetingMode.Retreat =>
                     _hasPointerTarget,
                 TacticalTargetingMode.FireMission =>
@@ -520,10 +529,10 @@ public sealed class RtsTacticalTargetingController
 
                 break;
 
-            case TacticalTargetingMode.Land or TacticalTargetingMode.Rope or TacticalTargetingMode.PickUp:
+            case TacticalTargetingMode.Land or TacticalTargetingMode.Rope or TacticalTargetingMode.PickUp or TacticalTargetingMode.Deliver:
                 if (TryResolveTerrainTarget(camera, terrain, pointer, viewportWidth, viewportHeight, out Vector3 landing))
                 {
-                    _pendingRequest = PlayerActionRequest.SubmitLift(_entities, LiftPreview.TaskOf(Mode)!.Value, landing);
+                    _pendingRequest = PlayerActionRequest.SubmitLift(_entities, LiftPreview.TaskOf(Mode)!.Value, landing) with { Load = _load };
                     Complete();
                 }
 

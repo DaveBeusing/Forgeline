@@ -290,7 +290,8 @@ public sealed class RtsMinimapInteractionController
         bool animateHover = false,
         bool presentationActive = true,
         HudRect ringBounds = default,
-        bool smokeTargeting = false)
+        bool smokeTargeting = false,
+        CargoLoad load = CargoLoad.Ammunition)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(camera);
@@ -428,6 +429,7 @@ public sealed class RtsMinimapInteractionController
                     mapLayout,
                     formation,
                     smokeTargeting,
+                    load,
                     out PlayerActionRequest request))
             {
                 _pendingAction =
@@ -621,7 +623,7 @@ public sealed class RtsMinimapInteractionController
             TacticalTargetingMode.AttackMove or TacticalTargetingMode.Hunt =>
                 RtsCursorKind.AttackMove,
             TacticalTargetingMode.Retreat or TacticalTargetingMode.Unload or TacticalTargetingMode.BringTo or TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle or
-                TacticalTargetingMode.Land or TacticalTargetingMode.Rope or TacticalTargetingMode.PickUp =>
+                TacticalTargetingMode.Land or TacticalTargetingMode.Rope or TacticalTargetingMode.PickUp or TacticalTargetingMode.Deliver =>
                 RtsCursorKind.Move,
             TacticalTargetingMode.SuppressArea =>
                 RtsCursorKind.Attack,
@@ -646,6 +648,7 @@ public sealed class RtsMinimapInteractionController
         in GameplayHudLayout layout,
         FormationTemplate formation,
         bool smoke,
+        CargoLoad load,
         out PlayerActionRequest request)
     {
         request = default;
@@ -704,8 +707,8 @@ public sealed class RtsMinimapInteractionController
                 request = PlayerActionRequest.Hunt(tactical.SelectedEntities, worldTarget, formation);
                 return true;
 
-            case TacticalTargetingMode.Land or TacticalTargetingMode.Rope or TacticalTargetingMode.PickUp:
-                request = PlayerActionRequest.SubmitLift(tactical.SelectedEntities, LiftPreview.TaskOf(targetingMode)!.Value, worldTarget);
+            case TacticalTargetingMode.Land or TacticalTargetingMode.Rope or TacticalTargetingMode.PickUp or TacticalTargetingMode.Deliver:
+                request = PlayerActionRequest.SubmitLift(tactical.SelectedEntities, LiftPreview.TaskOf(targetingMode)!.Value, worldTarget) with { Load = load };
                 return true;
 
             case TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle:

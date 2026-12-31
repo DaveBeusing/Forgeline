@@ -335,7 +335,7 @@ public static class RtsCursorResolver
                 TacticalTargetingMode.AttackMove or TacticalTargetingMode.Hunt => RtsCursorKind.AttackMove,
                 TacticalTargetingMode.FireMission or TacticalTargetingMode.SuppressArea => RtsCursorKind.AreaFire,
                 TacticalTargetingMode.Retreat or TacticalTargetingMode.Rally or TacticalTargetingMode.Unload or TacticalTargetingMode.BringTo or TacticalTargetingMode.Protect or
-                    TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle or TacticalTargetingMode.Land or TacticalTargetingMode.Rope or TacticalTargetingMode.PickUp => RtsCursorKind.Move,
+                    TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle or TacticalTargetingMode.Land or TacticalTargetingMode.Rope or TacticalTargetingMode.PickUp or TacticalTargetingMode.Deliver => RtsCursorKind.Move,
                 _ => RtsCursorKind.Default
             };
         }

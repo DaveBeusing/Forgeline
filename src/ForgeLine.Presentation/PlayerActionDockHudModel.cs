@@ -214,7 +214,7 @@ internal static class PlayerActionDockHudModel
                     33 or 34 or 35 => RtsUiIcon.UnitDrone,
                     36 or 37 => RtsUiIcon.CommandMove,
                     38 or 39 => RtsUiIcon.UnitJammer,
-                    >= 41 and <= 45 => RtsUiIcon.UnitTransportHelicopter,
+                    >= 41 and <= 54 => RtsUiIcon.UnitTransportHelicopter,
                     _ =>
                         RtsUiIcon.CursorInvalid
                 };
@@ -381,6 +381,12 @@ internal static class PlayerActionDockHudModel
                     43 => "PICK UP HERE",
                     44 => "LAND UNDER FIRE",
                     45 => "BREAK OFF UNDER FIRE",
+                    >= 46 and <= 49 => AirCargoText.NameOf((CargoLoad)(index - 46)),
+                    50 => "FLY ONCE",
+                    51 => "KEEP FLYING",
+                    52 => "LOAD FIRST",
+                    53 => "LOAD AFTER OTHERS",
+                    54 => AirCargoText.LimitOf(actions.Tactical?.CargoLimit ?? 0),
                     _ =>
                         string.Empty
                 };
@@ -1398,7 +1404,7 @@ internal static class PlayerActionDockHudModel
         if (index == 40 && tactical.HunterCount == 0)
             return PlayerActionDockItemState.Disabled("NO LIGHT TANK");
 
-        if (index is >= 41 and <= 45 && tactical.LifterCount == 0)
+        if (index is >= 41 and <= 54 && tactical.LifterCount == 0)
             return PlayerActionDockItemState.Disabled("NO TRANSPORT HELICOPTER");
 
         if (index == 42 && tactical.LoadedLifterCount == 0)
@@ -1408,6 +1414,12 @@ internal static class PlayerActionDockHudModel
             return PlayerActionDockItemState.Disabled("ALL PLACES TAKEN");
 
         if (index == 44 && tactical.PressingLifterCount == tactical.LifterCount || index == 45 && tactical.PressingLifterCount == 0)
+            return PlayerActionDockItemState.Disabled("ALREADY SET");
+
+        if (index is >= 46 and <= 49 && tactical.EmptyLifterCount == 0)
+            return PlayerActionDockItemState.Disabled("SQUADS INSIDE");
+
+        if (tactical.LifterCount > 0 && index is >= 50 and <= 53 && tactical.EligibleCount(index) == 0)
             return PlayerActionDockItemState.Disabled("ALREADY SET");
 
         if (index is 23 or 24 && tactical.CarrierCount == 0)

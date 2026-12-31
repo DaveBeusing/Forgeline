@@ -102,8 +102,9 @@ public static class AirSupplyRules
     }
 
     /// <summary>Only an empty cabin leaves enough power for a load.</summary>
-    internal static bool CanCarry(EntityRegistry entities, EntityId unit)
+    public static bool CanCarry(EntityRegistry entities, EntityId unit)
     {
+        ArgumentNullException.ThrowIfNull(entities);
         if (!AirLiftRules.Applies(entities, unit)) return false;
         foreach (EntityId squad in entities.Query<Passenger>())
             if (entities.GetComponent<Passenger>(squad).Vehicle == unit) return false;
@@ -197,6 +198,7 @@ public static class AirSupplyRules
             [ResourceIds.Ammunition, ResourceIds.Fuel, ResourceIds.Steel, ResourceIds.Electronics]));
         EntityId crate = entities.CreateEntity();
         entities.AddComponent(crate, new WorldTransform(ground + Vector3.UnitY * SupplyCrate.HalfExtents.Y, Quaternion.Identity, SupplyCrate.HalfExtents * 2.0f));
+        entities.AddComponent(crate, new VisualIdentity((uint)WorldVisualId.PropCrate, 0));
         entities.AddComponent(crate, new SupplyCrate(stock, owner, PlayerId.None, default));
         entities.AddComponent(crate, new InventoryStorage(stock));
         entities.AddComponent(crate, HealthState.Full(SupplyCrate.Health));

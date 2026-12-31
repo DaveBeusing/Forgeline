@@ -294,6 +294,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.Situation = interaction.MapOpen ? SituationSnapshot.Capture(context, extraction) : null;
         frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Lift = interaction.Lift is { } lift ? new(lift.Task, lift.Goal, scenario.Services.AirLift.Preview(context.Entities, interaction.SelectedEntities, lift.Task, lift.Goal)) : null;
+        frame.Crates = SupplyCrateSnapshot.Capture(context.Entities, scenario.Inventories, extraction.Player, interaction.SelectedEntities);
         frame.Racks = MissileRackSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
         frame.Marks = TargetMarkSnapshot.Capture(extraction.Scenario.Intelligence, extraction.Player);
         frame.Strikes = StrikeSnapshot.Capture(context.Entities, extraction.Player, entity => IsVisibleToViewer(context.Entities, entity));
@@ -350,6 +351,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         _vfxTick = context.Tick.Value; _vfxSession = session;
         CaptureNewWreckVfx(context);
         CaptureLifts(context.Entities, context.Tick, context.TickDuration.TotalSeconds);
+        CaptureCargo(context.Entities);
         CaptureCloseCombatVfx(context);
 
         // Both only read the frame and their own history, so they need not wait for the instances.
@@ -422,6 +424,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             FireStatus = frame.FireStatus,
             Transports = frame.Transports,
             Lift = frame.Lift,
+            Crates = frame.Crates,
             Racks = frame.Racks,
             Care = frame.Care,
             Marks = frame.Marks,
@@ -543,6 +546,10 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             if (entities.TryGetComponent(entity, out BridgeCombat bridgeCombat))
                 selectable = new SelectablePresentationMetadata(new PlayerId(bridgeCombat.Faction.Value),
                     ControllableEntityCategory.Building, false);
+
+            // A player can order an attack on the crate of an enemy.
+            if (_extraction is not null && entities.TryGetComponent(entity, out SupplyCrate crate) && crate.Owner != _extraction.Player)
+                selectable = new(crate.Owner, ControllableEntityCategory.Logistics, false);
 
             WorldFeaturePresentationMetadata worldFeature =
                 entities.TryGetComponent(
@@ -745,6 +752,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         _instances.EndSection();
         for (int index = 0; index < _collapses.Count; index++)
             _instances.Add(CaptureCollapse(_collapses[index], context.Tick, context.TickDuration));
+        foreach (RenderInstance goods in _cargo) _instances.Add(goods);
         _fallen.AddTo(_instances, _mechanicalHistory.Seconds, _isVisible ??= position => IsPositionVisible(position));
         return _instances.Finish();
     }
@@ -827,7 +835,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 entity))
         {
             IsAirborne = entities.TryGetComponent(entity, out AirMovementState flight) && flight.IsAirborne,
-            RopeMeters = RopesOf(entities, entity)
+            RopeMeters = RopesOf(entities, entity),
+            Sling = SlingOf(entities, entity)
         };
     }
 

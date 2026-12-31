@@ -19,6 +19,7 @@ public sealed record LiftPreview(LiftTask Task, Vector3 Goal, IReadOnlyList<Lift
         TacticalTargetingMode.Land => LiftTask.Land,
         TacticalTargetingMode.Rope => LiftTask.Rope,
         TacticalTargetingMode.PickUp => LiftTask.PickUp,
+        TacticalTargetingMode.Deliver => LiftTask.Deliver,
         _ => null
     };
 
@@ -56,6 +57,9 @@ internal static class LiftText
 {
     internal static string StageOf(EntityRegistry entities, EntityId unit) => !entities.TryGetComponent(unit, out LiftOrder order) ? string.Empty : order.Stage switch
     {
+        LiftStage.Gathering when order.Task == LiftTask.Deliver => "FETCHES A LOAD",
+        LiftStage.Boarding when order.Task == LiftTask.Deliver => "HOOKS UP THE LOAD",
+        LiftStage.Unloading when order.Task == LiftTask.Deliver => "SETS DOWN THE LOAD",
         LiftStage.Gathering => "FETCHES SQUADS",
         LiftStage.Boarding => "SQUADS GET IN",
         LiftStage.Flying => "ON ITS WAY",
@@ -64,12 +68,18 @@ internal static class LiftText
     };
 
     /// <summary>Why it turned around, until it is home again or gets another order.</summary>
-    internal static string ReasonOf(EntityRegistry entities, EntityId unit) => !entities.TryGetComponent(unit, out AirLifter lifter) ? string.Empty : lifter.Last switch
+    internal static string ReasonOf(EntityRegistry entities, EntityId unit) =>
+        entities.TryGetComponent(unit, out AirRoute route) && route.Waits != LiftBreak.None ? WhyItWaits(route.Waits) :
+        !entities.TryGetComponent(unit, out AirLifter lifter) ? string.Empty : lifter.Last switch
     {
         LiftBreak.EnemyFire => "TURNED BACK UNDER FIRE",
         LiftBreak.NoPlace => "NO PLACE TO LAND",
         LiftBreak.Fuel => "NOT ENOUGH FUEL",
         LiftBreak.Nobody => "NOBODY TO CARRY",
+        LiftBreak.NoStock => "NOTHING IN STOCK",
+        LiftBreak.AirDefence => "ROUTE ENDED BY AIR DEFENCE",
         _ => string.Empty
     };
+
+    private static string WhyItWaits(LiftBreak reason) => reason == LiftBreak.NoStock ? "ROUTE WAITS FOR STOCK" : "ROUTE WAITS UNTIL THE PLACE IS SAFE";
 }
