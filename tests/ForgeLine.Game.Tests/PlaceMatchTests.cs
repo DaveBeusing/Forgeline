@@ -273,7 +273,8 @@ public sealed class PlaceMatchTests(ITestOutputHelper output)
         BattlefieldStartPosition Base(uint player, Vector3 wish)
         {
             Vector3 centre = place.RoadNodes.MinBy(node => Vector3.Distance(node.Position with { Y = 0 }, wish)).Position;
-            return new(new(player), centre + new Vector3(player == 1 ? 40 : -40, 0, 0), centre, new(centre - new Vector3(120, 60, 120), centre + new Vector3(120, 60, 120)));
+            // West of the second one lies an embankment that is too steep for vehicles.
+            return new(new(player), centre + new Vector3(40, 0, 0), centre, new(centre - new Vector3(120, 60, 120), centre + new Vector3(120, 60, 120)));
         }
     }
 }

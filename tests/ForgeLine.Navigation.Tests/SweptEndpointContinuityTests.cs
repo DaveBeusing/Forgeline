@@ -6,6 +6,30 @@ namespace ForgeLine.Navigation.Tests;
 
 public sealed class SweptEndpointContinuityTests
 {
+    [Fact]
+    public void ALookAheadMayCrossUnevenGroundButNoWallAndNoSteepSlope()
+    {
+        // Gentle waves of 30 cm, as measured ground has them everywhere.
+        var heights = new float[289];
+        for (int index = 0; index < heights.Length; index++) heights[index] = index % 17 % 2 * .3f;
+        var terrain = new TerrainWorld(new WorldGridSettings { ChunkSizeMeters = 64, HeightSamplesPerSide = 17 }, [new TerrainChunk(new(0, 0), new TerrainHeightfield(17, 64, heights))]);
+        var world = NavigationWorld.Build(terrain, gridSettings: new NavigationGridSettings { CellSizeMeters = 4 });
+        var truck = NavigationCapabilities.For(NavigationMovementClass.Wheeled);
+        var snapshot = new NavigationWorldSnapshot(world, world.GetSectorGraph(truck), truck, terrain, 0, 1, NavigationModuleAvailability.NotConnected, [], []);
+        var geometry = new NavigationVehicleGeometry(snapshot, terrain, 256, 1);
+        var profile = new NavigationVehicleProfile(new(1.6f, 1.2f, 3.2f), .25f, 14.5f, 6.5f, 10, 2.35f);
+        var east = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 2);
+        var step = new NavigationSweep(new(NavigationObstacleSource.Entity, 2, 1), new(new(16, 1.2f, 32), east), new(new(40, 1.2f, 32), east), profile, 2);
+        var open = new NavigationCollisionFrame(snapshot, 1, new AxisAlignedBounds(new(0, -20, 0), new(64, 20, 64)), true, [], 4, bodyPosesAreFixed: true);
+
+        Assert.Equal(NavigationBlockReason.Terrain, geometry.Sweep(open, step, 100000).Reason);
+        Assert.Equal(NavigationGeometryStatus.Clear, geometry.Sweep(open, step with { GroundToleranceMeters = 1 }, 100000).Status);
+        Assert.Equal(NavigationGeometryStatus.InvalidInput, geometry.Sweep(open, step with { GroundToleranceMeters = -1 }, 100000).Status);
+        var wall = new NavigationCollisionBody(new(NavigationObstacleSource.Entity, 1, 1), NavigationObstacleKind.Structure, new(new(34, 1, 32), Quaternion.Identity), new(1, 1, 4), Vector3.Zero);
+        var closed = new NavigationCollisionFrame(snapshot, 1, open.Coverage, true, [wall], 4, bodyPosesAreFixed: true);
+        Assert.Equal(NavigationBlockReason.StaticObstacle, geometry.Sweep(closed, step with { GroundToleranceMeters = 1 }, 100000).Reason);
+    }
+
     [Theory]
     [InlineData(0, false, false)]
     [InlineData(.002f, true, false)]

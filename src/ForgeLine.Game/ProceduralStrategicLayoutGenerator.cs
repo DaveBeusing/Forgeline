@@ -174,7 +174,7 @@ public static partial class ProceduralStrategicLayoutGenerator
         var (starts, resources, sites, corridors) = placement;
         float width = terrain.WorldBounds.Maximum.X;
         float height = terrain.WorldBounds.Maximum.Z;
-        AxisAlignedBounds[] obstacles = [.. resources.Select(r => Bounds(r.Center.X, r.Center.Z, 44)), .. water?.Blockers ?? []];
+        AxisAlignedBounds[] obstacles = [.. resources.Select(r => DepositObstacle(r)), .. water?.Blockers ?? []];
         BattlefieldCrossingDefinition[] crossings = [.. water?.Crossings.Select(c => ToDefinition(c, terrain, water.Rivers.Length)) ?? []];
         // Roads never touch the water outside of their crossings.
         var world = NavigationWorld.Build(terrain, [.. obstacles, .. crossings.Select(c => c.PassageBounds)],
@@ -440,6 +440,8 @@ public static partial class ProceduralStrategicLayoutGenerator
 
     private static string Key(string kind, int x, int z) =>
         string.Create(CultureInfo.InvariantCulture, $"{kind}.{x}.{z}");
+    /// <summary>Nobody drives across a deposit.</summary>
+    internal static AxisAlignedBounds DepositObstacle(in BattlefieldResourceDepositDefinition deposit) => Bounds(deposit.Center.X, deposit.Center.Z, 44);
     private static AxisAlignedBounds Bounds(float x, float z, float radius) =>
         new(new(x - radius, -64, z - radius), new(x + radius, 128, z + radius));
     private static bool Overlap(AxisAlignedBounds a, AxisAlignedBounds b) =>

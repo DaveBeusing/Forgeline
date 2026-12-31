@@ -396,7 +396,7 @@ public sealed partial class ContinuousNavigationMotionPlanner : INavigationMotio
                 float heading = GroundMovementState.NormalizeAngle(input.Vehicle.Movement.HeadingRadians + Math.Clamp(change, -yaw, yaw));
                 NavigationPose end = new(candidate, straightClearance ? input.Vehicle.Pose.Rotation : Quaternion.CreateFromAxisAngle(Vector3.UnitY, heading));
                 var sweep = new NavigationSweep(NavigationReadAdapter.GetObstacleIdentity(input.Vehicle.Entity),
-                    input.Vehicle.Pose, end, input.Vehicle.Profile, duration);
+                    input.Vehicle.Pose, end, input.Vehicle.Profile, duration, GroundToleranceMeters: _options.LookaheadGroundToleranceMeters);
                 // Each retry starts at this tick's observed pose. No downstream
                 // sub-sweep is mislabeled as starting at the same mobile time0.
                 int horizonAllowance = (allowance - consumed) / 2;

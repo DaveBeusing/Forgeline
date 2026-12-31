@@ -138,6 +138,15 @@ class PlaceSources(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "heightPercent"):
                     builder.build(target)
 
+    def test_pins_are_complete_and_on_the_map(self):
+        frame = {**FRAME, "edgeMeters": 4096}
+        good = {"starts": [[1096, 280], [3832, 3448]], "sites": [[[900, 900], [3000, 3000]]]}
+        self.assertEqual({}, builder.pins(frame))
+        self.assertEqual(good, builder.pins({**frame, **good}))
+        for bad in ({"starts": [[1096, 280]]}, {"sites": good["sites"]}, {**good, "sites": [[[900, 900]]]}, {"starts": [[1096, 280], [3832, 4000]]}, {"starts": [[1096.5, 280], [3832, 3448]]}):
+            with self.assertRaises(ValueError):
+                builder.pins({**frame, **bad})
+
     def test_schema_size_and_licences(self):
         allowed = {"buildings.json": {"use", "floors", "heightMeters", "roof", "outline", "holes"},
                    "roads.json": {"class", "surface", "widthMeters", "bridge", "level", "disused", "line"},
