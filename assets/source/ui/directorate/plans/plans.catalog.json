@@ -4,6 +4,48 @@
   "provenance": "Drawn by build/Author-UnitPlans.py from the game models.",
   "sprites": [
     {
+      "id": "ui.plan.directorate.unit.air_defence_launcher",
+      "logicalRole": "plan",
+      "file": "unit_air_defence_launcher.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3307a4c0723c385adb4e167e9323fa3ccaf2e3ad5abd3cbe30ca18655b92db53"
+    },
+    {
+      "id": "ui.plan.directorate.unit.air_defence_launcher.turret",
+      "logicalRole": "plan",
+      "file": "unit_air_defence_launcher_turret.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4cb77958839ee51485a95d9c5a65d649c80442d92e9ca28e66e80b63d75924d9"
+    },
+    {
       "id": "ui.plan.directorate.unit.recon_drone",
       "logicalRole": "plan",
       "file": "unit_recon_drone.png",

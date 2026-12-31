@@ -456,9 +456,9 @@ internal static class StrategicOverlaySnapshotFactory
                 RadarOperation.IsOperational(entities, entity))
             {
                 radarRange =
-                    radar.DetectionRangeMeters;
+                    radar.DetectionRangeMeters * LauncherRadar.RangeFactor(entities, entity);
                 identificationRange =
-                    radar.IdentificationRangeMeters;
+                    radar.IdentificationRangeMeters * LauncherRadar.RangeFactor(entities, entity);
             }
 
             if (visualRange <= 0.0f &&

@@ -151,6 +151,10 @@ public sealed class UnitMenuTests
         Assert.True(tank.FrontArmour > 0 && tank.RangeMeters > 0 && tank.KilometersPerHour > 0);
         Assert.Equal(0, truck.RangeMeters);
 
+        // Nobody is praised for beating a unit that can shoot at aircraft only.
+        Assert.All(Facility(UnitProductionCapability.Infantry | UnitProductionCapability.Vehicle | UnitProductionCapability.Logistics, 0).Units, static row =>
+            Assert.DoesNotContain(row.Facts!.GoodAgainst, static name => name is "Air-Defence Launcher" or "Air-Defence Team"));
+
         static UnitFacts Facts(UnitId unit) => Facility(UnitProductionCapability.Infantry | UnitProductionCapability.Vehicle | UnitProductionCapability.Logistics, 0).Units.Single(row => row.UnitId == unit).Facts!;
     }
 

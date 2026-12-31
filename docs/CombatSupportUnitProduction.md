@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-Scout Vehicle, Patrol Vehicle, Self-Propelled Artillery, Flak Tank, Cargo Truck, Supply Truck, Troop Truck,
+Scout Vehicle, Patrol Vehicle, Self-Propelled Artillery, Flak Tank, Air-Defence Launcher, Cargo Truck, Supply Truck, Troop Truck,
 Armoured Carrier, Missile Carrier, Light Tank and Assault Tank use
 editable component kits, real glTF geometry, three distinct LODs and dedicated
 damaged/critical/wreck meshes. Stable primary/LOD/material/collision/symbol IDs,
@@ -61,6 +61,7 @@ No new material, texture, descriptor family or shader is required.
 | Patrol Vehicle | 2.4 × 2.0 × 4.6 m | 1.0 m | 7104 / 856 / 396 |
 | Infantry Fighting Vehicle | 3.6 × 2.9 × 6.8 m | 1.45 m | 13704 / 1412 / 652 |
 | Flak Tank | 3.6 × 3.2 × 6.8 m | 1.45 m | 12200 / 1660 / 636 |
+| Air-Defence Launcher | 3.1 × 2.7 × 7.4 m | 1.35 m | 10920 / 1680 / 536 |
 | Cargo Truck | 3.2 × 2.4 × 6.4 m | 1.1 m | 9516 / 1010 / 376 |
 | Supply Truck | 3.4 × 2.5 × 6.8 m | 1.1 m | 9816 / 1178 / 392 |
 | Troop Truck | 3.2 × 2.4 × 6.4 m | 1.1 m | 11170 / 1189 / 459 |

@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.air_defence_launcher.lod2",
+  "type": "mesh",
+  "source": "../sources/combat_support/air_defence_launcher/lod2.gltf",
+  "materialReferences": [
+    "material.directorate.unit.air_defence_launcher"
+  ]
+}

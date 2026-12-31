@@ -32,6 +32,7 @@ public static class DirectorateContent
         public static readonly WeaponId TurretMachineGun = new(20_029);
         public static readonly WeaponId PositionFlak = new(20_030);
         public static readonly WeaponId ShoulderMissile = new(20_031);
+        public static readonly WeaponId LauncherMissile = new(20_032);
         public static readonly WeaponId AttackDrone = new(20_060);
         public static readonly WeaponId DoorGuns = new(20_061);
         public static readonly WeaponId AirMissile = new(20_062);
@@ -130,7 +131,8 @@ public static class DirectorateContent
                 new(UnitIds.Gunship, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.LightTank, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.AssaultTank, ContentAvailabilityTier.MechanizedWarfare),
-                new(UnitIds.AirDefenceTeam, ContentAvailabilityTier.IndustrialFoundation)
+                new(UnitIds.AirDefenceTeam, ContentAvailabilityTier.IndustrialFoundation),
+                new(UnitIds.AirDefenceLauncher, ContentAvailabilityTier.MechanizedWarfare)
             ]
         };
 
@@ -168,7 +170,8 @@ public static class DirectorateContent
             CreateGunship(),
             CreateLightTank(),
             CreateAssaultTank(),
-            CreateAirDefenceTeam()
+            CreateAirDefenceTeam(),
+            CreateAirDefenceLauncher()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -591,6 +594,28 @@ public static class DirectorateContent
             {
                 Seeker = new MissileSeeker(LockTicks: 40, TurnRadiansPerSecond: 1.6f, CeilingMeters: 160.0f),
                 HeardMeters = 450.0f
+            });
+
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.LauncherMissile,
+                rangeMeters: 900.0f,
+                fireIntervalTicks: 40,
+                ammunitionPerShot: 20.0,
+                new DamagePayload(240.0),
+                WeaponDeliveryModel.SeekingMissile,
+                magazineSize: 6,
+                reloadTicks: 200,
+                projectileSpeedMetersPerSecond: 300.0f,
+                projectileRadiusMeters: 3.0f,
+                projectileLifetimeTicks: 90,
+                effectiveness: new WeaponEffectiveness(TargetClassMask.Air, penetration: 80.0),
+                minimumRangeMeters: 100.0f)
+            {
+                Seeker = new MissileSeeker(LockTicks: 20, TurnRadiansPerSecond: 1.2f, CeilingMeters: 2_000.0f),
+                SharesTargets = true,
+                TraverseRadiansPerSecond = 0.9f,
+                HeardMeters = 700.0f
             });
 
         // The three weapons of the gunship. It carries all rounds and gets new ones only on a pad.
@@ -1083,6 +1108,61 @@ public static class DirectorateContent
             InitialFuelFraction = 0.5,
             InitialAmmunitionFraction = 1.0,
             TargetPriority = 50
+        };
+
+    private static UnitDefinition CreateAirDefenceLauncher() =>
+        new()
+        {
+            Id = UnitIds.AirDefenceLauncher,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.SensorFusion,
+            Faction = FactionId,
+            Key = "directorate.unit.air_defence_launcher",
+            DisplayName = "Air-Defence Launcher",
+            RequiredProductionCapability = UnitProductionCapability.Vehicle,
+            ProductionTicks = 230,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 165.0),
+                new UnitResourceCost(ResourceIds.Electronics, 125.0),
+                new UnitResourceCost(ResourceIds.Fuel, 95.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 120.0)
+            ],
+            MovementClass = NavigationMovementClass.Wheeled,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 11.5f,
+                    acceleration: 5.0f,
+                    deceleration: 9.0f,
+                    turnRateRadiansPerSecond: 1.7f,
+                    radius: 2.3f,
+                    stopRadius: 1.1f,
+                    separationRadius: 6.5f,
+                    obstacleLookAhead: 11.0f,
+                    maximumSlopeDegrees: 24.0f,
+                    heightOffset: 1.35f),
+            VisualScale = new Vector3(3.1f, 2.7f, 7.4f),
+            VisualId = 231,
+            Roles = UnitRole.AirDefence,
+            TargetClass = TargetClass.LightVehicle,
+            MaximumHealth = 150.0,
+            ArmorProfileId = ArmorIds.LightVehicle,
+            WeaponId = WeaponIds.LauncherMissile,
+            HasSeeker = true,
+            HasGunMount = true,
+            Setup = new WeaponSetup(ticks: 5 * FixedTickClock.DefaultTicksPerSecond, arcDegrees: 360.0f),
+            LauncherRadar = new LauncherRadarSetup(LocatedFromMeters: 1_400.0f, LinkMeters: 400.0f, LinkFactor: 1.5f),
+            VisualSensorRangeMeters = 160.0f,
+            RadarDetectionRangeMeters = 1_000.0f,
+            RadarIdentificationRangeMeters = 900.0f,
+            RadarUpdateIntervalTicks = 1,
+            RadarSeesOnlyAir = true,
+            FuelCapacity = 120.0,
+            AmmunitionCapacity = 120.0,
+            FuelConsumptionPerMeter = 0.08,
+            InitialFuelFraction = 0.6,
+            InitialAmmunitionFraction = 1.0,
+            SupplyPriority = BattlefieldSupplyPriority.High,
+            TargetPriority = 75
         };
 
     private static UnitDefinition CreateMortarTeam() =>

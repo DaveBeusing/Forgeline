@@ -26,6 +26,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
             ["gun_pivot", "weapon_muzzle", "recoil_anchor"]),
         new("infantry_fighting_vehicle", ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor", "ramp"]),
         new("flak_tank", ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor"]),
+        new("air_defence_launcher", ["turret_pivot", "gun_pivot", "weapon_muzzle", "sensor_origin"]),
         new("recon_drone", ["sensor_origin"]),
         new("attack_drone", ["sensor_origin"]),
         new("jamming_vehicle", ["sensor_origin"]),
@@ -169,7 +170,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
                     if (state == ".wreck") Assert.True(mesh.Vertices.Max(vertex => vertex.Y) < -.35f);
                 }
             }
-            foreach (string family in new[] { "scout_vehicle", "patrol_vehicle", "self_propelled_artillery", "infantry_fighting_vehicle", "flak_tank", "cargo_truck", "supply_truck", "troop_truck", "armoured_carrier", "missile_carrier", "recon_drone", "attack_drone", "jamming_vehicle", "light_tank", "assault_tank", "transport_helicopter", "gunship" })
+            foreach (string family in new[] { "scout_vehicle", "patrol_vehicle", "self_propelled_artillery", "infantry_fighting_vehicle", "flak_tank", "air_defence_launcher", "cargo_truck", "supply_truck", "troop_truck", "armoured_carrier", "missile_carrier", "recon_drone", "attack_drone", "jamming_vehicle", "light_tank", "assault_tank", "transport_helicopter", "gunship" })
             {
                 var wreck = RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse("unit.directorate." + family + ".wreck")).Payload);
                 Assert.True(wreck.HasNormals && wreck.HasUv0 && wreck.HasTangents);
@@ -180,7 +181,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
             RuntimeMeshData ReadTank(string suffix) => RuntimeMeshData.FromPayload(
                 catalog.Read(AssetId.Parse("unit.directorate.main_battle_tank" + suffix)).Payload);
 
-            foreach (var (family, wheels) in new[] { ("scout_vehicle", 6), ("patrol_vehicle", 4), ("self_propelled_artillery", 10), ("infantry_fighting_vehicle", 12), ("flak_tank", 10), ("cargo_truck", 8), ("supply_truck", 8), ("troop_truck", 8), ("armoured_carrier", 8), ("missile_carrier", 4), ("recon_drone", 0), ("attack_drone", 0), ("jamming_vehicle", 6), ("light_tank", 10), ("assault_tank", 16) })
+            foreach (var (family, wheels) in new[] { ("scout_vehicle", 6), ("patrol_vehicle", 4), ("self_propelled_artillery", 10), ("infantry_fighting_vehicle", 12), ("flak_tank", 10), ("air_defence_launcher", 6), ("cargo_truck", 8), ("supply_truck", 8), ("troop_truck", 8), ("armoured_carrier", 8), ("missile_carrier", 4), ("recon_drone", 0), ("attack_drone", 0), ("jamming_vehicle", 6), ("light_tank", 10), ("assault_tank", 16) })
             {
                 string id = "unit.directorate." + family;
                 RuntimeMeshData Read(string suffix) => RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse(id + suffix)).Payload);
@@ -217,6 +218,17 @@ public sealed class DirectorateUnitAssetAuthoringTests
                         // They rise together with their rails.
                         Assert.All(missiles, p => Assert.Equal(MechanicalMotionKind.Cannon, parts[p.Parent].Motion));
                     }
+                }
+                if (family == "air_defence_launcher")
+                {
+                    // Six square tubes that end where the missiles leave, and an antenna that turns by itself.
+                    RuntimeMeshData launcher = Read(".turret");
+                    highIndices += launcher.Indices.Count;
+                    var muzzle = Assert.Single(catalog.Get(AssetId.Parse(id)).Sockets, x => x.Name == "weapon_muzzle");
+                    Assert.InRange(muzzle.Z - launcher.Vertices.Max(v => v.Z), 0, .01f);
+                    Assert.InRange(muzzle.Y, launcher.Vertices.Min(v => v.Y), launcher.Vertices.Max(v => v.Y));
+                    Assert.Contains(catalog.Get(AssetId.Parse(id + ".turret")).MechanicalParts, p => p.Motion == MechanicalMotionKind.Cannon);
+                    Assert.Contains(catalog.Get(AssetId.Parse(id)).MechanicalParts, p => p.Motion == MechanicalMotionKind.Radar);
                 }
                 Assert.True(highIndices > lods[0].Indices.Count && lods[0].Indices.Count > lods[1].Indices.Count);
                 var record = catalog.Get(AssetId.Parse(id));

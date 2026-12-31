@@ -200,7 +200,7 @@ public static class VfxPresentationCatalog
     public static bool IsCannon(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.MainBattleCannon || weapon == DirectorateContent.WeaponIds.LightCannon || weapon == DirectorateContent.WeaponIds.HeavyCannon;
 
     public static bool IsMissile(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.AntiTankMissile || weapon == DirectorateContent.WeaponIds.VehicleMissile || weapon == DirectorateContent.WeaponIds.ShoulderMissile ||
-        weapon == DirectorateContent.WeaponIds.AirMissile || weapon == DirectorateContent.WeaponIds.Rockets;
+        weapon == DirectorateContent.WeaponIds.AirMissile || weapon == DirectorateContent.WeaponIds.Rockets || weapon == DirectorateContent.WeaponIds.LauncherMissile;
 
     /// <summary>Whether somebody throws it. A throw has no flash, no smoke and no bang.</summary>
     public static bool IsThrown(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.HandGrenade;
