@@ -21,7 +21,9 @@ public enum MechanicalMotionKind
     /// <summary>A side door. It opens together with the spade, but around its upright edge.</summary>
     Gate,
     /// <summary>A missile on its launcher. Rate is its number, beginning with 1. While it is loaded it comes forward by travel.</summary>
-    Missile
+    Missile,
+    /// <summary>The blades of a rotor. They fade when they are fast, and an effect draws the disc that is left. Rate is radians per second at full speed. Travel is 0 for an upright axis and 1 for one from side to side.</summary>
+    Rotor
 }
 
 /// <summary>A triangle range in the existing mesh, in mesh-local coordinates.</summary>

@@ -111,7 +111,7 @@ public sealed class RtsCommandFeedback
         ArgumentNullException.ThrowIfNull(draw);
         if (!IsVisible) return;
         Vector4 color = State is RtsCommandMarkerState.Pending or RtsCommandMarkerState.Partial
-            || IsAttack ? RtsSelectionVisualStyle.Queued : new(0.2f, 0.95f, 0.85f, 1.0f);
+            || IsAttack ? RtsSelectionVisualStyle.Queued : ForgeLineUiPalette.Own;
         RtsWorldMarkerVisualization.DrawTarget(draw, Position, IsValid, color, RtsSelectionVisualStyle.Blocked);
         if (State == RtsCommandMarkerState.Accepted && IsAttack)
             draw.Circle(Position + Vector3.UnitY * 0.2f, 2.0f, color, 12);

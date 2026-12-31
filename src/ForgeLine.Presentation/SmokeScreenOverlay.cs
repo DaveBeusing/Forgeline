@@ -10,7 +10,7 @@ namespace ForgeLine.Presentation;
 public static class SmokeScreenOverlay
 {
     private const int Segments = 32;
-    private static readonly Vector4 Color = new(.8f, .84f, .86f, .55f);
+    private static readonly Vector4 Color = ForgeLineUiPalette.TextSecondary with { W = .6f };
 
     /// <summary>Returns the number of drawn clouds.</summary>
     public static int Draw(DebugDraw draw, ITerrainQuery terrain, PresentationSnapshot? snapshot)

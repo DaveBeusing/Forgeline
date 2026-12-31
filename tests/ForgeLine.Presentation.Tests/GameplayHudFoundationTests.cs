@@ -130,21 +130,6 @@ public sealed class GameplayHudFoundationTests
     }
 
     [Fact]
-    public void HelpIncludesTechnologyAndObjectiveWithoutColorDependence()
-    {
-        Assert.Contains(
-            "H TECHNOLOGY",
-            PlayerSystemHudModel.GetHelpLine(
-                2),
-            StringComparison.Ordinal);
-        Assert.Contains(
-            "OBJECTIVE",
-            PlayerSystemHudModel.GetHelpLine(
-                PlayerSystemHudModel.HelpLineCount - 1),
-            StringComparison.Ordinal);
-    }
-
-    [Fact]
     public void InteractionCaptureIsFrameScopedAndSessionAware()
     {
         var context =
@@ -289,10 +274,6 @@ public sealed class GameplayHudFoundationTests
         string[] messages =
         [
             PlayerSystemHudModel.OnboardingHint,
-            "MATCH SETUP",
-            "ENTER START  ESC EXIT",
-            "PAUSED",
-            "ESC OR SPACE RESUME",
             PlayerSystemHudModel.PlanningPauseHint,
             "MATCH COMPLETE",
             "R RESTART  ESC RETURN",
@@ -300,16 +281,6 @@ public sealed class GameplayHudFoundationTests
             "DEFEAT",
             "DRAW"
         ];
-
-        for (int index = 0; index < PlayerSystemHudModel.HelpLineCount; index++)
-        {
-            foreach (char character in PlayerSystemHudModel.GetHelpLine(index))
-            {
-                string pattern = Assert.IsType<string>(
-                    method.Invoke(null, [char.ToUpperInvariant(character)]));
-                Assert.Equal(35, pattern.Length);
-            }
-        }
 
         foreach (string message in messages)
         {

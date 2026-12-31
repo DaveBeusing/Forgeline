@@ -39,9 +39,9 @@ public sealed class UnitMenuTests
                     Assert.All(all, item => Assert.True(!item.IsEmpty && item.X >= places.Panel.X && item.Right <= places.Panel.Right + .1f && item.Y >= places.Panel.Y && item.Bottom <= places.Panel.Bottom + .1f, $"{item} in {places.Panel}"));
                     for (int one = 0; one < all.Length; one++)
                         for (int two = one + 1; two < all.Length; two++) Assert.False(Overlap(all[one], all[two]), $"{one} and {two}");
-                    Assert.False(Overlap(places.Panel, layout.Minimap) || Overlap(places.Panel, layout.TopStatusBar));
+                    Assert.False(Overlap(places.Panel, layout.Minimap) || Overlap(places.Panel, layout.TopStatusBar) || Overlap(places.Panel, layout.CrewBounds));
 
-                    float size = places.RowTextSize, scale = places.Scale;
+                    float size = places.TextSize, scale = places.Scale;
                     for (int index = 0; index < facility.Units.Count; index++)
                     {
                         PlayerUnitProductionActionReadModel unit = facility.Units[index];
@@ -51,26 +51,26 @@ public sealed class UnitMenuTests
                         Assert.InRange(unit.Costs.Count, 1, 4);
                         for (int item = 0; item < unit.Costs.Count; item++) Fits(UnitMenuText.Amount(unit.Costs[item]), UnitMenuLayout.Cost(row, item, out _), size);
                         Fits(UnitMenuText.Time(unit), UnitMenuLayout.Cell(row, UnitMenuLayout.TimeAt, 1), size);
-                        Fits(UnitMenuText.Text("Repeat"), places.Repeats[index], size * .85f, true);
+                        Fits(UnitMenuText.Text("Repeat"), places.Repeats[index], size, true);
                         string[] values = UnitMenuText.Values(unit.Facts), names = UnitMenuText.ValueNames;
                         for (int column = 0; column < values.Length; column++)
                         {
                             Fits(values[column], OperationsHudSurface.Column(row, column), size);
-                            Fits(names[column], OperationsHudSurface.Column(row, column), 10 * scale);
+                            Fits(names[column], OperationsHudSurface.Column(row, column), size);
                         }
 
                         string[] details = UnitMenuText.Details(unit, true, "M");
-                        for (int line = 0; line < details.Length; line++) Fits(details[line], places.Lines[line], 12 * scale, line == 0);
+                        for (int line = 0; line < details.Length; line++) Fits(details[line], places.Lines[line], size, line == 0);
                     }
 
-                    foreach (UnitMenuLayout.GroupHeading heading in places.Headings) Fits(UnitMenuText.Group(heading.Group), heading.Bounds with { Width = heading.Bounds.Width * UnitMenuLayout.ValuesAt }, 11 * scale, true);
+                    foreach (UnitMenuLayout.GroupHeading heading in places.Headings) Fits(UnitMenuText.Group(heading.Group), heading.Bounds with { Width = heading.Bounds.Width * UnitMenuLayout.ValuesAt }, size, true);
                     Fits(UnitMenuText.Text("Values"), places.Switch, size);
                     Fits(UnitMenuText.Text("Prices"), places.Switch, size);
 
                     void Fits(string text, HudRect place, float height, bool bold = false)
                     {
                         float room = place.Width - 6 * scale, used = OperationsHudSurface.FitText(text, room, height, bold);
-                        Assert.True(UiFontMetrics.Default.Measure(text, used, bold) <= room, $"'{text}' at {used:0.0} of {height:0.0} in {room:0}");
+                        Assert.True(UiFontMetrics.Default.Measure(text, used, bold) <= room && (height < 14 || width < 1920 || used >= 14), $"'{text}' at {used:0.0} of {height:0.0} in {room:0}");
                     }
                 }
             }

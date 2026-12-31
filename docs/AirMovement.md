@@ -107,6 +107,7 @@ There is no helicopter in the build list yet. The tests use one of their own.
 - A line leads from the unit straight down to the ground and ends in a circle, in the color of its side. In the overview the symbols replace both.
 - The preview of a move order shows the way in a straight line, the height at the target and, for units that never stop, the circle in which they wait there.
 - Smoke of a damaged unit stays behind it in a trail.
+- Helicopters lean, sway and stir up dust, see [Helicopter motion](HelicopterMotion.md).
 - On the map, on the minimap and on the unit markers of the tactical view a small roof above the symbol marks everything that flies. It is a shape and not a color, so it works in every color mode. Units in the air and on the ground form separate groups.
 - A contact without an identification shows the usual contact symbol with the roof, a circle on the ground and the tooltip `AIR CONTACT`. It has no line, because its height is not known. A contact that was only heard gets a circle of 64 m. When nobody sees or hears it any more, everything about it fades within three seconds.
 - `AIR ATTACK` warns about known enemies in the air. See [Air attack warning](ActionableAlertsAndStrategicMap.md#air-attack-warning).

@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.transport_helicopter.critical",
+  "type": "mesh",
+  "source": "../sources/combat_support/transport_helicopter/critical.gltf",
+  "materialReferences": [
+    "material.directorate.unit.transport_helicopter"
+  ]
+}

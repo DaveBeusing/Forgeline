@@ -34,7 +34,7 @@ public sealed class WorldAudioEventBridgeTests
         using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory.FullName, "assets/source/audio/library.json")));
         var expected = document.RootElement.GetProperty("assets").EnumerateArray()
             .Where(x => x.GetProperty("bus").GetString() != "ui").ToDictionary(x => x.GetProperty("id").GetString()!, StringComparer.Ordinal);
-        Assert.Equal(58, WorldAudioCatalog.All.Length);
+        Assert.Equal(61, WorldAudioCatalog.All.Length);
         var ids = new HashSet<string>(StringComparer.Ordinal);
         int missing = 0, loops = 0;
         foreach (var definition in WorldAudioCatalog.All)
@@ -48,7 +48,7 @@ public sealed class WorldAudioEventBridgeTests
         }
         using var ledger = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory.FullName, "docs/WorldAudioBindings.json")));
         var bindings = ledger.RootElement.GetProperty("bindings").EnumerateArray().ToDictionary(x => x.GetProperty("clipAssetId").GetString()!, StringComparer.Ordinal);
-        Assert.Equal(58, bindings.Count);
+        Assert.Equal(61, bindings.Count);
         foreach (var definition in WorldAudioCatalog.All)
         {
             var row = bindings[definition.AssetId];
@@ -56,7 +56,7 @@ public sealed class WorldAudioEventBridgeTests
             Assert.Equal(definition.Loop, row.GetProperty("loop").GetBoolean());
             Assert.Equal(definition.UnavailableReason, row.GetProperty("unavailableReason").GetString());
         }
-        Assert.Equal(4, missing); Assert.Equal(16, loops);
+        Assert.Equal(4, missing); Assert.Equal(19, loops);
         Assert.False(WorldAudioCatalog.Get(Cue.CombatRocketLaunch).Bound);
         Assert.False(WorldAudioCatalog.Get(Cue.CombatIncomingArtillery).Bound);
         Assert.False(WorldAudioCatalog.Get(Cue.AlertsResearchComplete).Bound);

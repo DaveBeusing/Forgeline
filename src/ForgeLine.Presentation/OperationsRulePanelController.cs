@@ -243,7 +243,7 @@ internal sealed class OperationsRulePanelController
         if (view.Draft.Template == OperationsRuleTemplate.EnsureInputStockPolicy)
         {
             bool found = false;
-            foreach (var input in view.Data.Inputs) found |= input.ResourceId == view.Draft.Resource;
+            foreach (var input in view.Data.Inputs.Each()) found |= input.ResourceId == view.Draft.Resource;
             if (!found) return "QUEUE MATCHING INPUT RECIPE";
             if (!LogisticsQuantityEditor.FitsCapacity(view.Draft.Maximum, view.Data.InputCapacity)) return "INPUT CAPACITY EXCEEDED";
         }

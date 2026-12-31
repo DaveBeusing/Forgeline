@@ -19,7 +19,7 @@ internal sealed class PausedSettingsController : IDisposable
     internal bool Visible { get; private set; }
     internal GraphicsAdvice? Advice { get; init; }
     internal FrontendSurfaceView Surface => FrontendPresentationAdapter.Settings(Model, Interaction,
-        _display.Active ? $"KEEP DISPLAY / {_display.RemainingSeconds}s" : _feedback, _display.Active)
+        _display.Active ? GraphicsSettingsText.Get("DisplayPreview") + $" / {_display.RemainingSeconds}s" : _feedback, _display.Active)
         with { SecondaryAction = "BACK TO PAUSE" };
 
     internal PausedSettingsController(IWindow window, ClientUserSettings current,

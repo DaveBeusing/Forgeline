@@ -10,6 +10,10 @@ cbuffer CoverFrame : register(b0)
     float WindTime;
     // Blades of a full patch, distance up to which all are drawn, distance of the last blade, strength of the wind.
     float4 Cover;
+#ifdef DOWNWASH
+    // Air below helicopters: place, radius of the rotor and strength, which is zero for unused ones.
+    float4 Downwash[6];
+#endif
 };
 
 struct VertexInput
@@ -132,6 +136,21 @@ VertexOutput VSMain(VertexInput input)
     float phase = .9 * sin(across * .021 + along * .004) - along * (2 * Pi / 112);
     float wind = sin(WindTime + phase) + .25 * sin(2 * WindTime + phase) + .45 * sin(3 * WindTime - along * .21 + across * .06 + random.y);
     float2 bend = float2(facing.y, -facing.x) * lean + Downwind * (wind + .4) * Cover.w * (plant.Rows > 0 ? .7 : 1);
+#ifdef DOWNWASH
+    for (int source = 0; source < 6; source++)
+    {
+        [branch]
+        if (Downwash[source].w > 0)
+        {
+            // Calm in the middle, strongest at the edge of the rotor, and gone three radii away. Rings of gusts run outward.
+            float2 outward = root.xz - Downwash[source].xy;
+            float away = length(outward) / Downwash[source].z;
+            float push = Downwash[source].w * smoothstep(.05, .9, away) * (1 - smoothstep(1.1, 3.2, away));
+            push *= .75 + .25 * sin(WindTime * 20 - away * 5 + random.x * 2);
+            bend = lerp(bend, outward / max(.01, length(outward)) * 1.7, saturate(push * 1.6));
+        }
+    }
+#endif
     float3 position = root;
     position.xz += broad * input.Blade.x * width + bend * height * t * t;
     // Roots start a little below the ground, because the drawn ground is not exactly as high as the patch.

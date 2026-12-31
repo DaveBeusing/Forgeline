@@ -93,13 +93,13 @@ Victory/Defeat transition once, and cannot resume from a stray Active packet.
 
 ## Binding coverage
 
-[Complete 58-clip ledger](WorldAudioBindings.json) matches the production manifest
-and C# catalog in tests: **54 explicit bindings, four unavailable sources**.
+[Complete 61-clip ledger](WorldAudioBindings.json) matches the production manifest
+and C# catalog in tests: **57 explicit bindings, four unavailable sources**.
 The latter are rocket launch (no current rocket weapon event), incoming artillery
 (no authorized telegraph read model), research completion (no completion event
 or counter), and the refused order, which the interface cue plays. They stay unavailable rather than borrowing an unrelated trigger.
 
-All 16 loop definitions are represented. Existing low-power/critical-supply/core
+All 19 loop definitions are represented. Existing low-power/critical-supply/core
 alerts and the general warning (production blocked, too few trucks, sector in danger,
 air attack) are condition edges; core damage is not a per-hit alarm. Unit-ready feedback
 comes from the owned production counter, not discovery of an unknown unit.

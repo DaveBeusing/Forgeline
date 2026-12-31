@@ -79,7 +79,7 @@ Operations remains in the left column while the right notification stack stays v
 
 ## Strategic layers
 
-The eight-button minimap selector has Off, Haul, Supp, Sight, Move, Pwr, Front and All. The selected legend gives the full layer name, local captured count and shape key. F10 opens the [situation map](GraphicalBattlefieldHud.md#situation-map), which shows any choice of layers together, and F11 still toggles the minimap. The buttons are the only way to change the layer of the minimap. Existing map click/drag, right-click orders and tactical targeting remain on their original paths.
+The minimap has eight layer keys in two rows: Off, Haul, Supp, Sight, Move, Pwr, Front and All. The line below explains the chosen layer in up to two lines. F10 opens the [situation map](GraphicalBattlefieldHud.md#situation-map), which shows any choice of layers together, and F11 still toggles the minimap. The buttons are the only way to change the layer of the minimap. Existing map click/drag, right-click orders and tactical targeting remain on their original paths.
 
 Strategic snapshots now copy read-only lists and carry player/session/tick/requested-mode identity. The legend says N/A - UPDATING and world strategic drawing is withheld while any identity differs or a match is terminal. Captured zero local items means zero captured items, not healthy global infrastructure. Unknown enemy infrastructure remains unknown: no markers, sensors or data are added to intelligence. Existing authorized local/observed extraction is reused.
 

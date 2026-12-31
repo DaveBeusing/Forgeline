@@ -22,7 +22,7 @@ public sealed partial class RtsInformationOverlayRenderer
         {
             var item = row.Item;
             var color = item.Priority == 0 ? new Vector4(1,.35f,.2f,.95f) : item.Priority == 1 ? new(1,.75f,.25f,.95f) :
-                item.State == StrategicLogisticsState.Unknown ? new(.7f,.75f,.8f,.85f) : new(.35f,.85f,.75f,.85f);
+                item.State == StrategicLogisticsState.Unknown ? ForgeLineUiPalette.TextSecondary with { W = .85f } : ForgeLineUiPalette.Ready with { W = .85f };
             if (item.IsLink)
             {
                 int parts = item.Network == StrategicLogisticsNetwork.Conveyor ? 1 : 12;
@@ -96,15 +96,11 @@ public sealed partial class RtsInformationOverlayRenderer
             }
             if(label.IsEmpty)continue;
             _logisticsLabels[labels]=label;
-            EmitQuad(label.X,label.Y,label.Width,label.Height,new(.025f,.035f,.04f,.88f),width,height);
+            EmitQuad(label.X,label.Y,label.Width,label.Height,ForgeLineUiPalette.BackgroundDeep with { W = .88f },width,height);
             EmitText(title.Written,label.X+3*scale,label.Y+2*scale,label.Right-3*scale,color,scale*.8f,width,height);
             EmitText(text.Written,label.X+3*scale,label.Y+17*scale,label.Right-3*scale,color,scale*.7f,width,height);
             labels++;
         }
-    }
-    private static int CountLogisticsSamples(StrategicLogisticsCapacitySnapshot? data,StrategicOverlayMode mode)
-    {
-        int count=0;if(data is not null)foreach(var item in data.Items)if(StrategicLogisticsCapacityFilters.Includes(mode,item.Network))count++;return count;
     }
     private static bool Intersects(HudRect a,HudRect b) => a.X < b.Right && a.Right > b.X && a.Y < b.Bottom && a.Bottom > b.Y;
     private static string CapacityState(in StrategicLogisticsCapacityItem item) => item.Network == StrategicLogisticsNetwork.Cargo && item.State == StrategicLogisticsState.Congested ? "! RESV SAT" : item.ConveyorReason switch
