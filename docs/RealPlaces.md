@@ -159,7 +159,7 @@ Tracks are scenery on their real lines, with a bed of gravel in stations and yar
 2. **Class** by use, area and storeys: detached house, house in a closed row, block of flats, tower, office, public building, hall, church, shed.
 3. **Shapes.** Outlines that touch, stand at about the same angle and belong to one class become one shape. Recesses and light wells up to 4 m wide close. Shapes below 40 m² are dropped.
 4. **Keep the streets free.** Every road reserves the neighbouring cells of 8 m that cost the fewest square meters of houses. Where real fronts stand closer, they step back.
-5. **Fill.** The largest rectangle of a shape takes a row of one model, at 76 to 125 % of its size and with its front to the nearest street. What remains gets smaller houses until no rectangle of 50 m² is left. Coverage counts most, then the number of storeys, then few large models.
+5. **Fill.** The largest rectangle of a shape takes a row of one model, at 76 to 125 % of its size, at most 39 m high because aircraft fly from 40 m, and with its front to the nearest street. What remains gets smaller houses until no rectangle of 50 m² is left. Coverage counts most, then the number of storeys, then few large models.
 6. **Check.** A model stands only where it touches no water, road, track or other building, and where the ground below it falls by less than 4 m. Otherwise it moves by up to 1.2 m, shrinks by up to 12 % or is left out.
 
 | Cologne | Value |
