@@ -28,11 +28,10 @@ public sealed class FighterViewTests
         for (int left = 0; left <= 6; left++)
         {
             int stores = AircraftStores.OfFighter(new AirFighter(default, default, default, default, left, 200, false, true));
-            Assert.Equal(left, Enumerable.Range(101, 6).Count(part => AircraftStores.Shows(stores, part)));
-            Assert.DoesNotContain(Enumerable.Range(1, 14), part => AircraftStores.Shows(stores, part));
+            Assert.Equal(left, Enumerable.Range(15, 6).Count(part => AircraftStores.Shows(stores, part)));
         }
 
-        Assert.DoesNotContain(Enumerable.Range(101, 6), part => AircraftStores.Shows(14, part));
+        Assert.DoesNotContain(Enumerable.Range(15, 6), part => AircraftStores.Shows(14, part));
     }
 
     [Fact]

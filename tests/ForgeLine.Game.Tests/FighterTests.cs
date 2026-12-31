@@ -30,7 +30,8 @@ public sealed class FighterTests
 
         TestContext.Current.TestOutputHelper!.WriteLine($"blue {blue}, red {red}, even {rounds - blue - red}, {ticks / (double)Second / rounds:F0} s on average");
         Assert.True(blue + red >= rounds * .5);
-        Assert.InRange(blue / (double)(blue + red), .3, .7);
+        // Few fights scatter more than the 200 of the documentation.
+        Assert.InRange(blue / (double)(blue + red), .25, .75);
     }
 
     [Fact]

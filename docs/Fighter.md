@@ -45,7 +45,15 @@ The [front layer](ActionableAlertsAndStrategicMap.md#airspace) shows who could s
 
 ## Numbers
 
-@@
+| Measured | Result |
+| --- | --- |
+| One to three fighters meet as many others, 200 fights of up to 150 seconds | 66 won, 55 lost, 79 without a winner |
+| The same with an own radar in reach of the place | 145 won, 55 lost: 73 % |
+| Two fighters on patrol, two ground-attack aircraft seen 10 seconds before the attack | hit before the attack in 8 of 8 cases |
+| One fighter hunts a transport helicopter | without an escort it lives in 0 of 6 cases, with two fighters in 6 of 6 |
+| Sixteen fighters in one fight | the flying, leading and firing cost about 0.3 ms per tick. The whole tick takes 1.1 to 1.4 ms longer, half of it for the sight of sixteen more units |
+
+A fight without a winner means that both sides still have as many fighters, or that both broke off.
 
 `FighterTests` checks the fights, the interception, the escort, the cost and a save in the middle of a fight. With `FORGELINE_ROUNDS=200` it runs the 200 fights of the table. `FighterViewTests` and `SectorControlTests` check the display.
 

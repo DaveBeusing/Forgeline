@@ -26,7 +26,7 @@ public enum MechanicalMotionKind
     Rotor,
     /// <summary>A leg with its wheel. In the air it turns by rate radians into the hull and disappears there.</summary>
     Gear,
-    /// <summary>Something below the wings of an aircraft. Rate is 5 times the kind of the load, plus how many have to be left to see it.</summary>
+    /// <summary>Something below the wings of an aircraft. Rate is 5 times the kind of the load, plus how many have to be left to see it. The missiles of a fighter follow from 15 on.</summary>
     Store
 }
 

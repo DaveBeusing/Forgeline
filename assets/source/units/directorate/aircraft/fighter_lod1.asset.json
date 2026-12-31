@@ -50,7 +50,7 @@
       "parent": 0,
       "motion": "store",
       "socket": "motion_missile_1",
-      "rate": 106,
+      "rate": 20,
       "travel": 0
     },
     {
@@ -60,7 +60,7 @@
       "parent": 0,
       "motion": "store",
       "socket": "motion_missile_2",
-      "rate": 105,
+      "rate": 19,
       "travel": 0
     },
     {
@@ -70,7 +70,7 @@
       "parent": 0,
       "motion": "store",
       "socket": "motion_missile_3",
-      "rate": 104,
+      "rate": 18,
       "travel": 0
     },
     {
@@ -80,7 +80,7 @@
       "parent": 0,
       "motion": "store",
       "socket": "motion_missile_4",
-      "rate": 103,
+      "rate": 17,
       "travel": 0
     },
     {
@@ -90,7 +90,7 @@
       "parent": 0,
       "motion": "store",
       "socket": "motion_missile_5",
-      "rate": 102,
+      "rate": 16,
       "travel": 0
     },
     {
@@ -100,7 +100,7 @@
       "parent": 0,
       "motion": "store",
       "socket": "motion_missile_6",
-      "rate": 101,
+      "rate": 15,
       "travel": 0
     }
   ],

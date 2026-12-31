@@ -57,10 +57,10 @@ internal readonly record struct AircraftInput(VehicleGround? Ground, AircraftTra
 internal static class AircraftStores
 {
     internal static int Of(in AircraftPayload payload) => (int)payload.Load * 5 + Math.Clamp(payload.Left, 0, 4);
-    /// <summary>The missiles of a fighter count from 100, one number for each.</summary>
+    /// <summary>The missiles of a fighter follow after the loads, one number for each.</summary>
     internal static int OfFighter(in AirFighter fighter) => Missiles + (fighter.Loaded ? fighter.Missiles : 0);
-    private const int Missiles = 100;
-    internal static bool Shows(int stores, float part) => part >= Missiles || stores >= Missiles ? part > Missiles && stores >= part : stores / 5 == (int)part / 5 && stores % 5 >= (int)part % 5;
+    private const int Missiles = 14;
+    internal static bool Shows(int stores, float part) => part > Missiles ? stores >= part : stores / 5 == (int)part / 5 && stores % 5 >= (int)part % 5;
 }
 
 /// <param name="Velocity">Metres per second in the world.</param>
