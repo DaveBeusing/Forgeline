@@ -23,7 +23,7 @@ internal static class AirSupplyReferenceScene
         MatchRuntime match = session.Match;
         EntityRegistry entities = match.Simulation.Entities;
         bool shows = kind == VisualReferenceSceneKind.HelicopterCrates;
-        CargoLoad[] loads = shows ? [CargoLoad.Fuel, CargoLoad.Ammunition, CargoLoad.Materials] : [CargoLoad.Ammunition, CargoLoad.Materials];
+        CargoLoad[] loads = shows ? [CargoLoad.Ammunition, CargoLoad.Materials, CargoLoad.Replacements] : [CargoLoad.Ammunition, CargoLoad.Materials];
         EntityId[] helicopters = [.. loads.Select((_, index) => Unit(UnitIds.TransportHelicopter, new(-70 + index * 30, 0, -70)))];
         if (shows)
         {
