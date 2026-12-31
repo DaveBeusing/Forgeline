@@ -22,8 +22,12 @@ public sealed class TacticalAreaSet
     public ReadOnlyCollection<TacticalAreaDefinition> Areas { get; }
     public static TacticalAreaSet Empty { get; } = new([]);
 
-    public TacticalAreaSet(IEnumerable<TacticalAreaDefinition> areas)
+    /// <summary>The real woods of a place. They hide and protect like the areas. Null on every other map.</summary>
+    public WoodMap? Woods { get; }
+
+    public TacticalAreaSet(IEnumerable<TacticalAreaDefinition> areas, WoodMap? woods = null)
     {
+        Woods = woods;
         ArgumentNullException.ThrowIfNull(areas);
         _areas = areas.Take(MaximumAreas + 1).OrderBy(a => a.Key, StringComparer.Ordinal).ToArray();
         if (_areas.Length > MaximumAreas) throw new ArgumentException("At most 32 tactical areas are supported.", nameof(areas));
@@ -48,6 +52,7 @@ public sealed class TacticalAreaSet
         foreach (var area in _areas)
             if (Contains(area.Bounds, position) && area.InfantryDamageMultiplier < best.DamageMultiplier)
                 best = new(area.Key, area.InfantryDamageMultiplier);
+        if (WoodMap.InfantryDamageMultiplier < best.DamageMultiplier && Woods?.Contains(position.X, position.Z) == true) best = new(WoodMap.Key, WoodMap.InfantryDamageMultiplier);
         return best;
     }
 
@@ -55,7 +60,7 @@ public sealed class TacticalAreaSet
     {
         foreach (var area in _areas)
             if (area.BlocksVisual && Contains(area.Bounds, position)) return area.Key;
-        return string.Empty;
+        return Woods?.Contains(position.X, position.Z) == true ? WoodMap.Key : string.Empty;
     }
 
     public bool BlocksVisual(Vector3 source, Vector3 target)
@@ -64,7 +69,7 @@ public sealed class TacticalAreaSet
         if (dx * dx + dz * dz <= CloseVisualRangeMeters * CloseVisualRangeMeters) return false;
         foreach (var area in _areas)
             if (area.BlocksVisual && Intersects(area.Bounds, source, target)) return true;
-        return false;
+        return Woods?.Crosses(source, target) == true;
     }
 
     public static bool Contains(AxisAlignedBounds bounds, Vector3 position) =>

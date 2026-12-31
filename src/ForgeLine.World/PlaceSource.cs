@@ -12,13 +12,16 @@ public sealed record PlaceLine(string Class, int[] Points, int WidthDecimeters, 
 /// <summary>An area of a real place with its holes, in the units of <see cref="PlaceLine"/>.</summary>
 public sealed record PlaceArea(string Class, int[] Outline, int[][] Holes);
 
+/// <summary>A tree, a lamp or another small thing at one point, in decimeters.</summary>
+public readonly record struct PlaceSpot(string Class, int X, int Z);
+
 /// <summary>The outline of a real building, in the units of <see cref="PlaceLine"/>.</summary>
 /// <param name="Use">What the data says about its use. Empty for about half of all buildings.</param>
 /// <param name="Floors">Zero if the data does not know.</param>
 /// <param name="HeightDecimeters">Zero if the data does not know.</param>
 public sealed record PlaceBuilding(string Use, int Floors, int HeightDecimeters, int[] Outline, int[][] Holes);
 
-/// <summary>The part of a place source that shapes the ground. The files come from <c>build/places</c>, see docs/RealPlaces.md.</summary>
+/// <summary>The survey of a real place. The files come from <c>build/places</c>, see docs/RealPlaces.md.</summary>
 public sealed class PlaceSource
 {
     public const int SpacingMeters = 4;
@@ -27,11 +30,13 @@ public sealed class PlaceSource
     private readonly ushort[] _heights;
 
     private PlaceSource(string id, string identity, int edgeMeters, int marginMeters, int baseCentimeters, int heightPercent, bool railwayBridges, ushort[] heights,
-        PlaceLine[] roads, PlaceLine[] rails, PlaceLine[] watercourses, PlaceArea[] waters, PlaceBuilding[] buildings)
+        PlaceLine[] roads, PlaceLine[] rails, PlaceLine[] watercourses, PlaceArea[] waters, PlaceBuilding[] buildings,
+        (PlaceLine[] Lines, PlaceArea[] Areas) land, (PlaceLine[] Lines, PlaceArea[] Areas) structures, PlaceSpot[] spots)
     {
         (Id, Identity, EdgeMeters, MarginMeters, BaseCentimeters, HeightPercent, RailwayBridgesCarryVehicles, _heights) =
             (id, identity, edgeMeters, marginMeters, baseCentimeters, heightPercent, railwayBridges, heights);
         (Roads, Rails, Watercourses, Waters, Buildings) = (roads, rails, watercourses, waters, buildings);
+        (LandUse, TreeRows, StructureAreas, StructureLines, Spots) = (land.Areas, land.Lines, structures.Areas, structures.Lines, spots);
     }
 
     public string Id { get; }
@@ -57,6 +62,16 @@ public sealed class PlaceSource
     public IReadOnlyList<PlaceLine> Watercourses { get; }
     public IReadOnlyList<PlaceArea> Waters { get; }
     public IReadOnlyList<PlaceBuilding> Buildings { get; }
+    /// <summary>What the land is used for, such as a park, a wood or a field. Areas may lie inside each other.</summary>
+    public IReadOnlyList<PlaceArea> LandUse { get; }
+    /// <summary>Rows of trees, and cliffs.</summary>
+    public IReadOnlyList<PlaceLine> TreeRows { get; }
+    /// <summary>Parking areas, platforms and what else is built without a roof.</summary>
+    public IReadOnlyList<PlaceArea> StructureAreas { get; }
+    /// <summary>Fences, walls and hedges.</summary>
+    public IReadOnlyList<PlaceLine> StructureLines { get; }
+    /// <summary>Single trees, lamps and benches.</summary>
+    public IReadOnlyList<PlaceSpot> Spots { get; }
 
     /// <summary>The height of the survey at a sample. Column and row count from the corner of the margin.</summary>
     public int HeightMillimeters(int column, int row) => (BaseCentimeters + _heights[row * SamplesPerSide + column]) * 10;
@@ -85,10 +100,25 @@ public sealed class PlaceSource
         return new(place.GetProperty("id").GetString()!, Convert.ToHexStringLower(SHA256.HashData(manifest)), edge, margin, heights.GetProperty("baseCentimeters").GetInt32(), heights.GetProperty("percent").GetInt32(),
             place.GetProperty("railwayBridgesCarryVehicles").GetBoolean(), samples,
             Lines("roads.json"), Lines("rails.json"), [.. waters.Where(static item => item.TryGetProperty("line", out _)).Select(Line)],
-            [.. waters.Where(static item => item.TryGetProperty("outline", out _)).Select(static item => new PlaceArea(Class(item), Points(item.GetProperty("outline")), Holes(item)))],
+            [.. waters.Where(static item => item.TryGetProperty("outline", out _)).Select(Area)],
             [.. buildings.RootElement.EnumerateArray().Select(static item => new PlaceBuilding(item.TryGetProperty("use", out JsonElement use) ? use.GetString() ?? "" : "",
                 item.TryGetProperty("floors", out JsonElement floors) ? floors.GetInt32() : 0,
-                item.TryGetProperty("heightMeters", out JsonElement height) ? (int)(height.GetDecimal() * 10) : 0, Points(item.GetProperty("outline")), Holes(item)))]);
+                item.TryGetProperty("heightMeters", out JsonElement height) ? (int)(height.GetDecimal() * 10) : 0, Points(item.GetProperty("outline")), Holes(item)))],
+            Mixed("landuse.json"), Mixed("structures.json"), LoadSpots());
+
+        // A file with lines and areas.
+        (PlaceLine[], PlaceArea[]) Mixed(string name)
+        {
+            using JsonDocument content = JsonDocument.Parse(Checked(name));
+            JsonElement[] items = [.. content.RootElement.EnumerateArray()];
+            return ([.. items.Where(static item => item.TryGetProperty("line", out _)).Select(Line)], [.. items.Where(static item => item.TryGetProperty("outline", out _)).Select(Area)]);
+        }
+
+        PlaceSpot[] LoadSpots()
+        {
+            using JsonDocument content = JsonDocument.Parse(Checked("objects.json"));
+            return [.. content.RootElement.EnumerateArray().Select(static item => new PlaceSpot(Class(item), item.GetProperty("at")[0].GetInt32(), item.GetProperty("at")[1].GetInt32()))];
+        }
 
         byte[] Checked(string name)
         {
@@ -109,6 +139,8 @@ public sealed class PlaceSource
         item.TryGetProperty("widthMeters", out JsonElement width) ? (int)(width.GetDecimal() * 10) : 0,
         item.TryGetProperty("level", out JsonElement level) ? level.GetInt32() : 0,
         item.TryGetProperty("bridge", out JsonElement bridge) && bridge.GetBoolean());
+
+    private static PlaceArea Area(JsonElement item) => new(Class(item), Points(item.GetProperty("outline")), Holes(item));
 
     private static int[][] Holes(JsonElement item) => item.TryGetProperty("holes", out JsonElement holes) ? [.. holes.EnumerateArray().Select(Points)] : [];
 

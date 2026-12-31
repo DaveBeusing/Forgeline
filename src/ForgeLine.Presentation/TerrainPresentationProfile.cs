@@ -290,6 +290,8 @@ public sealed class TerrainPresentationProfile
 
         }
 
+        if (Place is not null) PlaceGroundCover.Blend(Place.LandUse, position.X, position.Z, Biome.Snow > 0, weights);
+
         Vector2 point =
             new(
                 position.X,
@@ -332,7 +334,7 @@ public sealed class TerrainPresentationProfile
         Vector3 position,
         Vector3 normal)
     {
-        if (_biome is not null)
+        if (_biome is not null || Place is not null)
         {
             Span<float> weights = stackalloc float[MaterialSlotCount];
             CalculateMaterialWeights(position, normal, weights);

@@ -1,5 +1,15 @@
 namespace ForgeLine.World;
 
+/// <summary>What grows at a place, from nothing to the heart of a wood.</summary>
+public enum ScatterZone : byte { Bare, Open, Line, Edge, Core, Lawn, Park, Scrub }
+
+/// <summary>Decides where woods, parks and lawns are, instead of random fields. Real places know it.</summary>
+public interface IScatterZones
+{
+    string Sha256 { get; }
+    ScatterZone At(long xMillimeters, long zMillimeters);
+}
+
 /// <summary>Cell-owned candidates with local-priority thinning. All per-call scratch is private.</summary>
 public sealed class EnvironmentScatterGenerator
 {
@@ -8,6 +18,7 @@ public sealed class EnvironmentScatterGenerator
     private readonly EnvironmentScatterProfile _profile;
     private readonly IEnvironmentQuery _environment;
     private readonly IScatterClearance _clearance;
+    private readonly IScatterZones? _zones;
     private readonly WorldGenerationRandom _random;
     private readonly int _halo;
     private readonly long _minX, _minZ, _maxX, _maxZ;
@@ -16,8 +27,10 @@ public sealed class EnvironmentScatterGenerator
     private readonly ushort[] _families;
 
     public EnvironmentScatterGenerator(WorldGenerationRecipe recipe, EnvironmentScatterProfile profile,
-        IEnvironmentQuery environment, IScatterClearance clearance)
+        IEnvironmentQuery environment, IScatterClearance clearance, IScatterZones? zones = null)
     {
+        if (zones is not null && profile?.Woods is null) throw new ArgumentException("Only a profile with woods knows zones.", nameof(zones));
+        _zones = zones;
         ArgumentNullException.ThrowIfNull(recipe); ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(environment); ArgumentNullException.ThrowIfNull(clearance);
         recipe.Validate();
@@ -38,6 +51,7 @@ public sealed class EnvironmentScatterGenerator
         var writer = new WorldCanonicalWriter(); writer.WriteUInt32(0x31435453); // STC1.
         writer.WriteBytes(WorldGenerationFingerprint.Gameplay(recipe, []).GetCanonicalBytes());
         profile.WriteTo(writer); writer.WriteBytes(Convert.FromHexString(clearance.Sha256));
+        if (zones is not null) writer.WriteBytes(Convert.FromHexString(zones.Sha256));
         _header = writer.ToArray();
     }
 
@@ -130,7 +144,8 @@ public sealed class EnvironmentScatterGenerator
         for (; selected < weights.Length - 1; selected++) { if (pick < weights[selected]) break; pick -= weights[selected]; }
         var species = _profile.Species[selected]; int radius = species.RadiusMillimeters;
         if (x - radius < _minX || z - radius < _minZ || x + radius >= _maxX || z + radius >= _maxZ ||
-            _clearance.IsBlocked(x, z, radius) ||
+            // The edge of a real wood is known. Crowns reach over the path beside it.
+            _clearance.IsBlocked(x, z, dense && _zones is not null ? Math.Min(radius, TrunkClearanceMillimeters) : radius) ||
             (yard ? !_clearance.IsYard(x, z, radius) : _clearance.OverlapsYard(x, z, radius))) return default;
         ushort scale = (ushort)(species.MinimumScalePermille + (variation >> 16) %
             (ulong)(species.MaximumScalePermille - species.MinimumScalePermille + 1));
@@ -144,8 +159,7 @@ public sealed class EnvironmentScatterGenerator
             new(cx, cz), streamId: 0x534303), instance, dense);
     }
 
-    // The zones of version 2, from the open land to the heart of a wood.
-    private enum Zone { Open, Line, Edge, Core }
+    private const int TrunkClearanceMillimeters = 1500;
 
     private Candidate WoodCandidate(long cx, long cz, long x, long z, ulong random, ScatterWoods woods)
     {
@@ -153,23 +167,11 @@ public sealed class EnvironmentScatterGenerator
             _clearance.IsYard(x, z, 0)) return default;
         if (!Enum.IsDefined(sample.Surface) || sample.HeightMillimeters is < -1_000_000_000 or > 1_000_000_000 || sample.Weights.Sum != 65535)
             throw new InvalidOperationException("Invalid immutable environment sample.");
-        // Large shapes with a ragged outline. Forest soil moves the outline outwards, meadow, rock and steep ground move it inwards.
-        // The fields are turned against the map axes, because their own grid would show in long straight edges.
         long u = (3 * x + 4 * z) / 5, v = (4 * x - 3 * z) / 5;
-        long field = (Noise(u, v, woods.PeriodMillimeters, 0x534310) * 7L + Noise(v, u, woods.PeriodMillimeters / 3, 0x534311) * 3L +
-            Noise(x, z, woods.PeriodMillimeters / 12, 0x534314) * 2L) / 12 +
-            (sample.Weights.Forest - 26_000L) / 6 - (sample.Weights.Meadow + sample.Weights.Rock) / 12 - Math.Max(0, sample.Slope - 9_000) / 2;
-        long depth = field - woods.Threshold;
-        Zone zone = depth <= 0 ? Zone.Open : depth < woods.EdgeWidth ? Zone.Edge : Zone.Core;
-        if (zone == Zone.Core)
-        {
-            // A clearing has its own bushy edge.
-            int open = Noise(u, v, woods.ClearingPeriodMillimeters, 0x534312) - woods.ClearingThreshold;
-            if (open > 0) zone = open > woods.EdgeWidth / 2 ? Zone.Open : Zone.Edge;
-        }
-        if (zone == Zone.Open && woods.LineWidthMillimeters > 0 && Noise(u, v, woods.PeriodMillimeters / 2, 0x534313) > woods.LineThreshold) zone = Zone.Line;
+        ScatterZone zone = _zones is { } known ? known.At(x, z) : RandomZone(x, z, u, v, sample, woods);
+        if (zone == ScatterZone.Bare) return default;
         // Share of the cells that get a plant at all. The density of the map only thins the open land.
-        long share = zone switch { Zone.Core => 960, Zone.Edge => 900, Zone.Line => 850, _ => _profile.DensityPermille * 300L / 1000 };
+        long share = zone switch { ScatterZone.Core => 960, ScatterZone.Edge => 900, ScatterZone.Line => 850, ScatterZone.Scrub => 700, ScatterZone.Park => 420, ScatterZone.Lawn => 160, _ => _profile.DensityPermille * 300L / 1000 };
         if ((long)((random >> 32) % 1000) >= share) return default;
 
         Span<long> weights = stackalloc long[_profile.Species.Count];
@@ -179,11 +181,11 @@ public sealed class EnvironmentScatterGenerator
         {
             var s = _profile.Species[i];
             // Trees of a row stand right next to the road or field.
-            if (zone == Zone.Line && (s.Classification != ScatterClassification.Tree || !_clearance.IsBlocked(x, z, Math.Min(16_000, s.RadiusMillimeters + woods.LineWidthMillimeters)))) continue;
+            if (zone == ScatterZone.Line && (s.Classification != ScatterClassification.Tree || !_clearance.IsBlocked(x, z, Math.Min(16_000, s.RadiusMillimeters + woods.LineWidthMillimeters)))) continue;
             if (s.Classification == ScatterClassification.IndustrialProp || sample.Slope > s.MaximumSlope ||
                 sample.SoilFertility < s.MinimumSoil || sample.Moisture < s.MinimumMoisture || sample.Moisture > s.MaximumMoisture ||
                 sample.TemperatureMilliCelsius < s.MinimumTemperatureMilliCelsius || sample.TemperatureMilliCelsius > s.MaximumTemperatureMilliCelsius) continue;
-            long weight = ((long)s.Affinity.Forest * (zone == Zone.Open ? sample.Weights.Forest : Math.Max(sample.Weights.Forest, (ushort)32_768)) +
+            long weight = ((long)s.Affinity.Forest * (zone == ScatterZone.Open ? sample.Weights.Forest : Math.Max(sample.Weights.Forest, (ushort)32_768)) +
                 (long)s.Affinity.Meadow * sample.Weights.Meadow + (long)s.Affinity.DrySlope * sample.Weights.DrySlope +
                 (long)s.Affinity.Rock * sample.Weights.Rock + (long)s.Affinity.WetDepression * sample.Weights.WetDepression) / 65535;
             if (s.Classification is ScatterClassification.Tree or ScatterClassification.Shrub)
@@ -196,14 +198,36 @@ public sealed class EnvironmentScatterGenerator
             weights[i] = weight; sum += weight;
         }
         if (sum == 0) return default;
-        return Choose(cx, cz, x, z, false, sample, weights, sum, dense: zone != Zone.Open);
+        return Choose(cx, cz, x, z, false, sample, weights, sum, dense: zone is ScatterZone.Line or ScatterZone.Edge or ScatterZone.Core or ScatterZone.Scrub);
     }
 
-    private static long ZoneShare(Zone zone, ScatterClassification kind) => (zone, kind) switch
+    private ScatterZone RandomZone(long x, long z, long u, long v, in EnvironmentSample sample, ScatterWoods woods)
     {
-        (Zone.Core, ScatterClassification.Tree) => 100, (Zone.Core, ScatterClassification.Shrub) => 16, (Zone.Core, _) => 6,
-        (Zone.Edge, ScatterClassification.Tree) => 45, (Zone.Edge, ScatterClassification.Shrub) => 320, (Zone.Edge, _) => 20,
-        (Zone.Open, ScatterClassification.Tree) => 5, (Zone.Open, ScatterClassification.Shrub) => 30,
+        // Large shapes with a ragged outline. Forest soil moves the outline outwards, meadow, rock and steep ground move it inwards.
+        // The fields are turned against the map axes, because their own grid would show in long straight edges.
+        long field = (Noise(u, v, woods.PeriodMillimeters, 0x534310) * 7L + Noise(v, u, woods.PeriodMillimeters / 3, 0x534311) * 3L +
+            Noise(x, z, woods.PeriodMillimeters / 12, 0x534314) * 2L) / 12 +
+            (sample.Weights.Forest - 26_000L) / 6 - (sample.Weights.Meadow + sample.Weights.Rock) / 12 - Math.Max(0, sample.Slope - 9_000) / 2;
+        long depth = field - woods.Threshold;
+        ScatterZone zone = depth <= 0 ? ScatterZone.Open : depth < woods.EdgeWidth ? ScatterZone.Edge : ScatterZone.Core;
+        if (zone == ScatterZone.Core)
+        {
+            // A clearing has its own bushy edge.
+            int open = Noise(u, v, woods.ClearingPeriodMillimeters, 0x534312) - woods.ClearingThreshold;
+            if (open > 0) zone = open > woods.EdgeWidth / 2 ? ScatterZone.Open : ScatterZone.Edge;
+        }
+        if (zone == ScatterZone.Open && woods.LineWidthMillimeters > 0 && Noise(u, v, woods.PeriodMillimeters / 2, 0x534313) > woods.LineThreshold) zone = ScatterZone.Line;
+        return zone;
+    }
+
+    private static long ZoneShare(ScatterZone zone, ScatterClassification kind) => (zone, kind) switch
+    {
+        (ScatterZone.Core, ScatterClassification.Tree) => 100, (ScatterZone.Core, ScatterClassification.Shrub) => 16, (ScatterZone.Core, _) => 6,
+        (ScatterZone.Edge, ScatterClassification.Tree) => 45, (ScatterZone.Edge, ScatterClassification.Shrub) => 320, (ScatterZone.Edge, _) => 20,
+        (ScatterZone.Park, ScatterClassification.Tree) => 8, (ScatterZone.Park, ScatterClassification.Shrub) => 14,
+        (ScatterZone.Lawn, ScatterClassification.Tree) => 0, (ScatterZone.Lawn, ScatterClassification.Shrub) => 1,
+        (ScatterZone.Scrub, ScatterClassification.Tree) => 2, (ScatterZone.Scrub, ScatterClassification.Shrub) => 320, (ScatterZone.Scrub, _) => 40,
+        (ScatterZone.Open, ScatterClassification.Tree) => 5, (ScatterZone.Open, ScatterClassification.Shrub) => 30,
         _ => 100
     };
 

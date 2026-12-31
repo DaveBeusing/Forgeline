@@ -129,7 +129,7 @@ public sealed class PlaceTerrainTests(ITestOutputHelper output)
         Directory.CreateDirectory(copy);
         try
         {
-            foreach (string name in (string[])["place.json", "heights.bin", "roads.json", "rails.json", "water.json", "buildings.json"])
+            foreach (string name in (string[])["place.json", "heights.bin", "roads.json", "rails.json", "water.json", "buildings.json", "landuse.json", "structures.json", "objects.json"])
                 File.Copy(Path.Combine(Root(), "assets/source/maps/cologne", name), Path.Combine(copy, name));
             Assert.Equal(s_cologne.Value.Identity, PlaceSource.Load(copy).Identity);
             byte[] heights = File.ReadAllBytes(Path.Combine(copy, "heights.bin"));
@@ -236,7 +236,7 @@ public sealed class PlaceTerrainTests(ITestOutputHelper output)
                 visit((column - margin) * 4, (row - margin) * 4, source.HeightMillimeters(column, row) / 1000f);
     }
 
-    private static string Root()
+    internal static string Root()
     {
         string? folder = AppContext.BaseDirectory;
         while (folder is not null && !File.Exists(Path.Combine(folder, "ForgeLine.slnx")) && !Directory.Exists(Path.Combine(folder, ".github"))) folder = Path.GetDirectoryName(folder);

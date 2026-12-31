@@ -188,6 +188,7 @@ public sealed class CoverMap
     public string NameOf(string key)
     {
         if (key == BuiltKey) return BuiltName;
+        if (key == WoodMap.Key) return WoodMap.DisplayName;
         int spot = Array.IndexOf(SpotKeys, key);
         if (spot >= 0) return SpotNames[spot];
         foreach (TacticalAreaDefinition area in Areas.Areas) if (area.Key == key) return area.DisplayName;

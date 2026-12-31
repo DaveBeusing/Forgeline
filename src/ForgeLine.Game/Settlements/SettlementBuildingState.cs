@@ -39,6 +39,7 @@ public sealed class SettlementBuildingState
     private readonly HashSet<int> _rubble = [];
     private readonly List<int> _hit = [];
     private ObstacleIndex? _walls;
+    private readonly WoodMap? _woods;
     private ulong _builtGeometry;
     private ulong _tick;
 
@@ -49,6 +50,7 @@ public sealed class SettlementBuildingState
         if (permanentCount < 0) throw new ArgumentException("Settlement obstacles must belong to the map.", nameof(map));
         _permanent = map.StandingObstacles.Take(permanentCount).ToArray();
         _original = [.. map.Settlement.Obstacles];
+        _woods = map.TacticalAreas.Woods;
         var firstPiece = new List<int>();
         var buildings = new List<SettlementBuildingDefinition>();
         int obstacle = 0;
@@ -154,8 +156,10 @@ public sealed class SettlementBuildingState
         if (_builtGeometry != GeometryVersion) RebuildGeometry();
     }
 
+    /// <summary>Rubble slows vehicles, and the real woods of a place slow everybody.</summary>
     public float MaximumSpeedScale(Vector3 position, NavigationMovementClass movementClass)
     {
+        if (_woods?.Contains(position.X, position.Z) == true) return movementClass switch { NavigationMovementClass.Infantry => .85f, NavigationMovementClass.Wheeled => .5f, _ => .65f };
         if (movementClass == NavigationMovementClass.Infantry) return 1;
         if (_rubble.Count == 0) return 1;
         foreach (int number in _areas.Near(position.X, position.Z, position.X, position.Z))
