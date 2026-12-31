@@ -75,7 +75,7 @@ internal static class AirCargoText
         Add("Fuel", crate.Fuel);
         Add("Steel", crate.Steel);
         Add("Electronics", crate.Electronics);
-        return string.Join(" / ", parts);
+        return string.Join(", ", parts);
 
         void Add(string name, double quantity)
         {
