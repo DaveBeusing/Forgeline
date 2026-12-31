@@ -16,7 +16,8 @@ namespace ForgeLine.Presentation.Tests;
 [Collection("Native scene output")]
 public sealed class HelicopterFlightNativeTests
 {
-    private const int Width = 1600, Height = 900, Ticks = 100;
+    // A larger window is cut to a desktop of 1024 x 768, and the picture would have another size.
+    private const int Width = 1000, Height = 740, Ticks = 100;
     private double _seconds;
 
     [Theory]
