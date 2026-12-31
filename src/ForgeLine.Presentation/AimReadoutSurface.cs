@@ -55,7 +55,7 @@ internal sealed class AimReadoutSurface : IGameplayHudSurface
     {
         Vector3 place = context.InformationLayer.MinimapPointerWorldTarget;
         if (!smoke && RtsMinimapInteractionController.TryPickContact(context.Snapshot.Intelligence, place, context.WorldBounds, context.Layout, out var key))
-            foreach (var contact in context.Snapshot.Intelligence!.Contacts) if (contact.ContactKey == key) return contact.LastKnownPosition;
+            foreach (var contact in context.Snapshot.Intelligence!.Contacts.Each()) if (contact.ContactKey == key) return contact.LastKnownPosition;
         return place;
     }
 

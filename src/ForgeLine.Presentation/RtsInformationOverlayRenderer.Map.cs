@@ -5,7 +5,7 @@ namespace ForgeLine.Presentation;
 
 public sealed partial class RtsInformationOverlayRenderer
 {
-    private static readonly Vector4 GridColor = new(.72f, .80f, .78f, .16f), GridText = new(.80f, .86f, .84f, .80f);
+    private static readonly Vector4 GridColor = ForgeLineUiPalette.TextPrimary with { W = .16f }, GridText = ForgeLineUiPalette.TextPrimary with { W = .8f };
     private readonly MapChartLayer _chart;
     private HudRect _chartMap;
 
@@ -17,10 +17,10 @@ public sealed partial class RtsInformationOverlayRenderer
     {
         // The minimap is wider than high, so the squares of a square map are too.
         float across = MapGrid.SquareMeters(world) * map.Width / MathF.Max(1, world.Maximum.X - world.Minimum.X),
-            down = MapGrid.SquareMeters(world) * map.Height / MathF.Max(1, world.Maximum.Z - world.Minimum.Z), size = 9.5f * scale;
+            down = MapGrid.SquareMeters(world) * map.Height / MathF.Max(1, world.Maximum.Z - world.Minimum.Z), size = 14 * scale;
         var (columns, rows) = MapGrid.Count(world);
         int step = 1;
-        while (MathF.Min(across, down) * step < 20 * scale && step < Math.Max(columns, rows)) step *= 2;
+        while (MathF.Min(across, down) * step < 24 * scale && step < Math.Max(columns, rows)) step *= 2;
         Span<char> name = stackalloc char[4];
         for (int column = 0; column < columns; column += step)
         {

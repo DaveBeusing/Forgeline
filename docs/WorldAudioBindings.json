@@ -462,6 +462,30 @@
       "source": "Complete owned loop set; every visible drone, in flight and while it hovers."
     },
     {
+      "clipAssetId": "audio.vehicles.rotor_loop",
+      "loop": true,
+      "bus": "world",
+      "bound": true,
+      "unavailableReason": "",
+      "source": "Complete owned loop set; Helicopters in flight, close to the view."
+    },
+    {
+      "clipAssetId": "audio.vehicles.rotor_far_loop",
+      "loop": true,
+      "bus": "world",
+      "bound": true,
+      "unavailableReason": "",
+      "source": "Complete owned loop set; Helicopters in flight, heard from far away."
+    },
+    {
+      "clipAssetId": "audio.vehicles.rotor_idle_loop",
+      "loop": true,
+      "bus": "world",
+      "bound": true,
+      "unavailableReason": "",
+      "source": "Complete owned loop set; Helicopters on a pad with a slow rotor."
+    },
+    {
       "clipAssetId": "audio.alerts.warning",
       "loop": false,
       "bus": "alerts",

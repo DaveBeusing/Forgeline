@@ -126,6 +126,21 @@ def loop(kind: str, seconds: float, rng: np.random.Generator) -> np.ndarray:
         # Four small rotors that never turn at quite the same speed, so they beat against each other.
         x=sum((.55/(j**1.25))*harmonic(hz*j,.7*i+.4*j)*(1+.12*harmonic(3+i)) for i,hz in enumerate((186,191.5,197,203.25)) for j in range(1,9))
         return np.tanh(x*.8)*.55+.10*periodic_noise(n,rng,900,6200)*(1+.3*harmonic(5.5))
+    if kind.startswith('rotor'):
+        # Every blade pushes the air once per turn of the rotor. Close by the engines sing above it, far away only the push is
+        # left, and it comes back from hills and houses a moment later.
+        blades={'rotor':18.25,'rotor_far':18.25,'rotor_idle':5.5}[kind]
+        push=np.maximum(0,harmonic(blades))**6
+        if kind=='rotor_idle':
+            x=.55*periodic_noise(n,rng,140,1500)*push+.10*harmonic(710)+.05*harmonic(1420.25,.4)
+            return x+.16*periodic_noise(n,rng,500,4200)*(1+.2*harmonic(blades))
+        x=sum(.5/(j**.55)*harmonic(blades*j,.25*j*j) for j in range(1,15))
+        if kind=='rotor_far':
+            x=np.tanh(x*.7)*(1+.22*harmonic(.5)+.10*harmonic(1.25,1))+.5*periodic_noise(n,rng,50,420)*push
+            return x+.42*np.roll(x,int(.19*RATE))+.24*np.roll(x,int(.43*RATE))
+        x=np.tanh(x*.75)*.6+.62*periodic_noise(n,rng,120,2600)*push
+        x+=.10*harmonic(1165)*(1+.2*harmonic(3))+.05*harmonic(2331.5,.7)+.03*harmonic(95.5)
+        return x+.14*periodic_noise(n,rng,900,6500)*(1+.3*harmonic(blades))
     f={'extractor':44,'smelter':61,'refinery':47,'factory':73,'power_plant':50,'depot':38,
        'wind':.25,'industrial':42,'battlefield':31}.get(kind,50)
     if kind=='wind':
@@ -303,6 +318,8 @@ def build(root: Path) -> list[dict]:
     for k in ['victory','defeat']:
         add('events',k,2.7,lambda s,r,k=k:notification(k,s,r),-15,stereo=True,bus='alerts')
     add('vehicles','drone_loop',4,lambda s,r:loop('drone',s,r),-20,True,event='drone')
+    for k in ['rotor','rotor_far','rotor_idle']:
+        add('vehicles',k+'_loop',4,lambda s,r,k=k:loop(k,s,r),-17 if k=='rotor' else -18,True,event='rotor')
     add('alerts','warning',.75,lambda s,r:alert('warning',s,r),LEVEL_PEAK['warning'],stereo=True,bus='alerts')
     manifest={'schema_version':1,'pack_name':'FORGELINE Industrial Sound Library','design_revision':'1.0.0',
               'reviewed_master':REVISION,'runtime_manifest_supported_by_master':False,

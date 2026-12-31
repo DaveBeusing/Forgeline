@@ -147,7 +147,8 @@ public sealed class UiReferenceScenarioTests
             Assert.Same(original.Intelligence,snapshot.Intelligence);
             Assert.True(original.Instances.SequenceEqual(snapshot.Instances));
             Assert.Equal(original.SessionId,snapshot.SessionId);
-            Assert.Equal(original.Tick,snapshot.Tick);
+            // The report of a whole match shows its end, not the moment of the scene.
+            if (state is not (UiReferenceScenario.MatchReport or UiReferenceScenario.MatchReportLog)) Assert.Equal(original.Tick,snapshot.Tick);
             if(ObjectActionRingCapture.IsRing(state) && state < UiReferenceScenario.GroupRing &&
                 state is not (UiReferenceScenario.SelectedGroup or UiReferenceScenario.MixedSelection))
             {

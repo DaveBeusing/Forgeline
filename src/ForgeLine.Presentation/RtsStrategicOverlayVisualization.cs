@@ -460,7 +460,7 @@ public static class RtsStrategicOverlayVisualization
         ArgumentNullException.ThrowIfNull(spots);
         foreach (CoverSpot spot in spots)
         {
-            Vector4 color = spot.IsHeavy ? new(.36f, .86f, .62f, .9f) : new(.95f, .8f, .4f, .8f);
+            Vector4 color = spot.IsHeavy ? ForgeLineUiPalette.Ready with { W = .9f } : ForgeLineUiPalette.Warning with { W = .8f };
             Vector3 place = spot.Position + Vector3.UnitY * .25f;
             if (spot.ProtectsAllAround)
             {
@@ -488,7 +488,7 @@ public static class RtsStrategicOverlayVisualization
     {
         if (!frontOnly)
         {
-            foreach (SectorBorderLine border in sectors.Borders) draw.Line(border.Start, border.End, new(.75f, .8f, .82f, .45f));
+            foreach (SectorBorderLine border in sectors.Borders) draw.Line(border.Start, border.End, ForgeLineUiPalette.Edge with { W = .6f });
             foreach (SectorControlReadModel sector in sectors.Sectors)
                 draw.Label(sector.Position, sector.Caption, SectorControlRules.Color(sector.State));
         }
@@ -511,7 +511,7 @@ public static class RtsStrategicOverlayVisualization
         for (int index = 0; index < Math.Min(areas.Count, TacticalAreaSet.MaximumAreas); index++)
         {
             var area = areas[index];
-            var color = area.BlocksVisual ? new Vector4(1, .65f, .15f, .8f) : new Vector4(.25f, .9f, .35f, .8f);
+            var color = area.BlocksVisual ? ForgeLineUiPalette.Warning with { W = .8f } : ForgeLineUiPalette.Ready with { W = .8f };
             draw.Line(area.A, area.B, color); draw.Line(area.B, area.C, color);
             draw.Line(area.C, area.D, color); draw.Line(area.D, area.A, color);
             if (labels++ < (compact ? 8 : 16)) draw.Label((area.A + area.C) * .5f + Vector3.UnitY, area.Label, color);

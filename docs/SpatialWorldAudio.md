@@ -3,7 +3,7 @@
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
 The Windows player mixes the authorized [world event layer](WorldAudioEvents.md)
-into 48 kHz stereo PCM16 on a dedicated audio owner. It ships 58 world WAVs and
+into 48 kHz stereo PCM16 on a dedicated audio owner. It ships 61 world WAVs and
 `audio/playback.json` alongside the five interface cues. The separate
 studio intro stream and interface owner keep their behavior. The authoring
 `library.json` remains source metadata; the compiled graphics asset catalog is

@@ -1046,7 +1046,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     current.TacticalDisplay, RtsUiLayout.ScaleForDpi(current.Dpi) * current.UiScale * worldScale);
                 // Particles decide first which effects they draw themselves. The object selection depends on that.
                 particleRenderer.Prepare(renderWorld, renderCamera, worldWidth, worldHeight, particleDelta,
-                    _referenceFixture is not null || current.PreAlphaUx.Mode is PreAlphaUxMode.Paused or PreAlphaUxMode.Help || !current.MetricsActive);
+                    _referenceFixture is not null || current.PreAlphaUx.Mode is PreAlphaUxMode.Paused or PreAlphaUxMode.Help || !current.MetricsActive, renderAlpha);
                 long assetsStarted = Stopwatch.GetTimestamp();
                 if (_referenceFixture is null || !instanceRenderer.AssetsPrepared) instanceRenderer.Prepare(renderCamera, renderWorld, new(
                     worldWidth, worldHeight, renderAlpha, preparedShadow, shadowSettings.MaximumCasters,

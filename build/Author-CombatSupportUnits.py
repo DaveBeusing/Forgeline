@@ -13,13 +13,16 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'assets/source/units/directorate'
-FOLDERS = dict(scout_vehicle='vehicles', patrol_vehicle='vehicles', infantry_fighting_vehicle='vehicles', light_tank='vehicles', assault_tank='vehicles', flak_tank='vehicles', self_propelled_artillery='artillery', cargo_truck='logistics', supply_truck='logistics', troop_truck='logistics', armoured_carrier='vehicles', missile_carrier='vehicles', recon_drone='drones', attack_drone='drones', jamming_vehicle='vehicles')
+FOLDERS = dict(scout_vehicle='vehicles', patrol_vehicle='vehicles', infantry_fighting_vehicle='vehicles', light_tank='vehicles', assault_tank='vehicles', flak_tank='vehicles', self_propelled_artillery='artillery', cargo_truck='logistics', supply_truck='logistics', troop_truck='logistics', armoured_carrier='vehicles', missile_carrier='vehicles', recon_drone='drones', attack_drone='drones', jamming_vehicle='vehicles', transport_helicopter='helicopters')
 spec = importlib.util.spec_from_file_location('combat_support_geometry', Path(__file__).with_name('Author-MainBattleTank.py'))
 geometry = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(geometry)
 tracks_spec = importlib.util.spec_from_file_location('vehicle_parts', Path(__file__).with_name('vehicle_parts.py'))
 vehicle_parts = importlib.util.module_from_spec(tracks_spec)
 tracks_spec.loader.exec_module(vehicle_parts)
+aircraft_spec = importlib.util.spec_from_file_location('aircraft_parts', Path(__file__).with_name('aircraft_parts.py'))
+aircraft_parts = importlib.util.module_from_spec(aircraft_spec)
+aircraft_spec.loader.exec_module(aircraft_parts)
 
 
 def component(part, lod):
@@ -56,6 +59,8 @@ def component(part, lod):
                 x = (part['x0'], middle+.02) if side == 0 else (middle-.02, part['x1'])
                 place = (part['z']+part['radius']*np.sin(angle), part['y']+part['radius']*np.cos(angle), -angle)
                 vehicle_parts.block(mesh, x, place, (-part['length']/2, part['length']/2), (-part['height'], 0), cell)
+    elif kind in ('shell', 'rotor'):
+        aircraft_parts.draw(mesh, part, lod)
     elif kind == 'panel':
         mesh.face(part['points'], cell, part['outward'])
     else:
@@ -103,7 +108,8 @@ def export(kit, shared, names, lod, path, articulated=False):
             continue
         motion = kit['motions'].get(group)
         binding = dict(name=group, firstIndex=start, indexCount=len(mesh.indices)-start, parent=-1, motion='static')
-        if articulated and motion:
+        # A rotor turns at every distance, everything else rests on the simple models.
+        if motion and (articulated or motion['kind'].startswith('rotor')):
             binding.update(motion=motion['kind'], socket='motion_'+group, rate=motion.get('rate', 1), travel=motion.get('travel', 0))
             pivot = np.asarray(motion['pivot'], float)
             pivot[1] -= kit['heightOffsetMeters']
@@ -125,7 +131,8 @@ def export(kit, shared, names, lod, path, articulated=False):
     data['extras'] = dict(coordinates=kit['coordinates'], componentHierarchy=hierarchy, gameScaleMeters=kit['gameScaleMeters'], heightOffsetMeters=kit['heightOffsetMeters'])
     path.write_text(json.dumps(data, indent=2)+'\n', encoding='utf-8', newline='\n')
     report['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
-    return report, dict(mechanicalParts=bindings if articulated else [], sockets=sockets)
+    moves = articulated or any(b['motion'] != 'static' for b in bindings)
+    return report, dict(mechanicalParts=bindings if moves else [], sockets=sockets)
 
 
 def author(family, output, update):
@@ -150,8 +157,8 @@ def author(family, output, update):
             path = folder/f"{family}{'_lod'+str(lod) if lod else ''}.asset.json"
             record = json.loads(path.read_text(encoding='utf-8'))
             record['source'] = f'../sources/combat_support/{family}/lod{lod}.gltf'
-            if lod == 0:
-                record.update(metadata['lod0'])
+            if lod == 0 or metadata[f'lod{lod}']['mechanicalParts']:
+                record.update(metadata[f'lod{lod}'])
             path.write_text(json.dumps(record, indent=2)+'\n', encoding='utf-8', newline='\n')
         for name in list(kit['states']) + (['turret'] if kit.get('turretModules') else []):
             record = dict(id=f'unit.directorate.{family}.{name}', type='mesh', source=f'../sources/combat_support/{family}/{name}.gltf', materialReferences=[f'material.directorate.unit.{family}'])

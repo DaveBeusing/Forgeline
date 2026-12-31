@@ -93,7 +93,7 @@ internal sealed partial class ResourcePowerHudRenderer
             }
             if (light > 0) EmitQuad(cell.X, cell.Y, cell.Width, cell.Height, TextColor with { W = .3f * light }, width, height);
             float padding = 9 * _scale, line = UiFontMetrics.Default.Description.LineHeight / UiFontMetrics.Default.Description.PixelSize;
-            float captionSize = MathF.Max(11, StripCaption * _scale), valueSize = StripValue * _scale;
+            float captionSize = StripCaption * _scale, valueSize = StripValue * _scale;
             float top = cell.Y + (cell.Height - (captionSize + valueSize) * line) * .5f, x = cell.X + padding, right = cell.Right - padding;
             float captionX = x;
             if (attention)
@@ -222,7 +222,7 @@ internal sealed partial class ResourcePowerHudRenderer
                     EmitText(visible, title.X, title.Y, TextColor with { W = visibility }, width, height);
                 var detail = NotificationText.Detail(experience, alerts, item, buffer);
                 if (detail.Length > 0) detail = buffer[..(detail.Length + NotificationText.Age(buffer[detail.Length..], snapshot, item))];
-                if (detail.Length > 0 && !AddFitted(detail, title.X, title.Y + lineHeight, size * .93f, title.Width, MutedTextColor with { W = visibility }, width, height))
+                if (detail.Length > 0 && !AddFitted(detail, title.X, title.Y + lineHeight, size, title.Width, MutedTextColor with { W = visibility }, width, height))
                     EmitText(detail, title.X, title.Y + lineHeight, MutedTextColor with { W = visibility }, width, height);
             }
             if (!card.Action.IsEmpty && item.Hidden == 0)

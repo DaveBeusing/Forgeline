@@ -75,26 +75,4 @@ public static class RtsStrategicOverlayHudModel
             _ =>
                 "Layer.Off"
         };
-
-    public static RtsUiIcon ResolveIcon(
-        StrategicOverlayMode mode) =>
-        mode switch
-        {
-            StrategicOverlayMode.Logistics =>
-                RtsUiIcon.UnitLogistics,
-            StrategicOverlayMode.Supply =>
-                RtsUiIcon.CommandSupply,
-            StrategicOverlayMode.Sensors =>
-                RtsUiIcon.UnitReconnaissance,
-            StrategicOverlayMode.Navigation =>
-                RtsUiIcon.CommandMove,
-            StrategicOverlayMode.Power =>
-                RtsUiIcon.StatusPower,
-            StrategicOverlayMode.Front =>
-                RtsUiIcon.CommandAttack,
-            StrategicOverlayMode.All =>
-                RtsUiIcon.MinimapSelectedGroup,
-            _ =>
-                RtsUiIcon.CommandCancel
-        };
 }

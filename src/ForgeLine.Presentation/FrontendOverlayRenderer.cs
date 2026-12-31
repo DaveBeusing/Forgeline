@@ -17,6 +17,7 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
 
     private readonly IGraphicsDevice _graphics;
     private readonly UiTextBatch _text;
+    private readonly FrontendLabels _labels = new();
     public void ConfigureDisplay(TacticalDisplaySettings settings) => _text.HighContrast = settings.HighContrast;
     private readonly Dictionary<(string Text, float Width, float Size), string[]> _wrappedText = new();
     private readonly IGraphicsPipeline _pipeline;
@@ -168,7 +169,7 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
                 if (line.CanIncrease) Button("+", layout.Increase(i));
             }
             if (view.DetailLines.Count > count)
-                Text($"{start + 1}-{start + count} / {view.DetailLines.Count}  UP/DOWN / WHEEL", layout.Title with { X = layout.Title.X + layout.Title.Width * .42f, Width = layout.Title.Width * .58f }, ForgeLineUiPalette.TextMuted, .65f);
+                Text(_labels.Range(start + 1, start + count, view.DetailLines.Count, "  UP/DOWN / WHEEL"), layout.Title with { X = layout.Title.X + layout.Title.Width * .42f, Width = layout.Title.Width * .58f }, ForgeLineUiPalette.TextMuted, .65f);
             if (!string.IsNullOrEmpty(view.DisabledPrimaryAction))
             {
                 Panel(layout.PrimaryAction, ForgeLineUiPalette.SurfaceDisabled);
@@ -198,7 +199,7 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
             {
                 var r = layout.PrimaryAction;
                 EmitProgress(layout.Details.X, r.Y, layout.Details.Width, 8 * scale, view.Progress, width, height);
-                Text($"{Math.Clamp((int)(view.Progress * 100), 0, 100)}%", layout.Feedback, ForgeLineUiPalette.TextPrimary);
+                Text(FrontendLabels.Percent(view.Progress), layout.Feedback, ForgeLineUiPalette.TextPrimary);
             }
         }
         if (motion.Reveal < 1)
@@ -213,7 +214,7 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
             Text(view.Feedback, layout.Feedback,
                 view.IsError || view.LoadingIsError ? ForgeLineUiPalette.Warning : ForgeLineUiPalette.TextSecondary, .8f);
         if (!string.IsNullOrEmpty(view.ProductVersion))
-            Text($"VERSION {view.ProductVersion}", layout.Footer with { Y = height - 40 * scale }, ForgeLineUiPalette.TextMuted, .65f);
+            Text(_labels.Version(view.ProductVersion), layout.Footer with { Y = height - 40 * scale }, ForgeLineUiPalette.TextMuted, .65f);
         if (_skinFailure is not null)
             Text("UI SKIN ERROR - REINSTALL FORGELINE",
                 layout.Footer with { Y = layout.Footer.Bottom - 20 * scale },
