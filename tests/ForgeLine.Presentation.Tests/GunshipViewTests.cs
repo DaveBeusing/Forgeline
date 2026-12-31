@@ -55,7 +55,9 @@ public sealed class GunshipViewTests
     [Fact]
     public void TheDiscsStandWhereTheRotorsAre()
     {
-        using var file = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "../../../../../assets/source/units/directorate/helicopters/gunship.asset.json")));
+        string? root = AppContext.BaseDirectory;
+        while (root is not null && !File.Exists(Path.Combine(root, "ForgeLine.sln"))) root = Path.GetDirectoryName(root);
+        using var file = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(root!, "assets/source/units/directorate/helicopters/gunship.asset.json")));
         RotorDisc[] discs = UnitPresentationCatalog.Get(UnitIds.Gunship).Aircraft!.Value.Discs!;
         Vector3 size = DirectorateContent.CreateUnitCatalog()[UnitIds.Gunship].VisualScale;
         string[] rotors = ["motion_main_rotor", "motion_tail_rotor"];
