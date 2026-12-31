@@ -101,8 +101,8 @@ public sealed class VisualReferenceCaptureTests
         foreach (double time in new[] { -1d, 121d, double.NaN, double.PositiveInfinity })
             Assert.Throws<ArgumentOutOfRangeException>(() => (clipRequest with { MechanicalSeconds = time }).Validate());
         Assert.Throws<ArgumentOutOfRangeException>(() => (request with { MechanicalSeconds = 1 }).Validate());
-        foreach (float distance in new[] { 0f, 20f, 120f }) (request with { InspectionDistanceMeters = distance }).Validate();
-        foreach (float distance in new[] { -1f, 19f, 121f, float.NaN, float.PositiveInfinity })
+        foreach (float distance in new[] { 0f, 20f, 900f }) (request with { InspectionDistanceMeters = distance }).Validate();
+        foreach (float distance in new[] { -1f, 19f, 901f, float.NaN, float.PositiveInfinity })
             Assert.Throws<ArgumentOutOfRangeException>(() => (request with { InspectionDistanceMeters = distance }).Validate());
         foreach (float yaw in new[] { 0f, 45f, 225f, 360f }) (request with { YawDegrees = yaw }).Validate();
         foreach (float yaw in new[] { -1f, 361f, float.NaN, float.PositiveInfinity })

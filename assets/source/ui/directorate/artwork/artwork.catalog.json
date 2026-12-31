@@ -18667,6 +18667,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.air_defence_launcher.p16",
+      "logicalRole": "unit_role.air_defence_launcher",
+      "file": "unit_role/air_defence_launcher_16.png",
+      "editableSource": "unit_role/air_defence_launcher.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "df1d6e0911d65c2dec4068cb8ca09030f6531be3e725847348a3a980a9443ca0",
+      "editableSha256": "61eb6ee842e343bb9962720d0ca2010bdf8ef5926a03a70e86b5dc9b413f298b",
+      "visibleBounds": [
+        1,
+        1,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence_launcher.p24",
+      "logicalRole": "unit_role.air_defence_launcher",
+      "file": "unit_role/air_defence_launcher_24.png",
+      "editableSource": "unit_role/air_defence_launcher.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "e1f21af77520fdd61b5d4b257601e1341601c77d8f0e370b82f2e85005677c93",
+      "editableSha256": "61eb6ee842e343bb9962720d0ca2010bdf8ef5926a03a70e86b5dc9b413f298b",
+      "visibleBounds": [
+        1,
+        1,
+        23,
+        23
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence_launcher.p32",
+      "logicalRole": "unit_role.air_defence_launcher",
+      "file": "unit_role/air_defence_launcher_32.png",
+      "editableSource": "unit_role/air_defence_launcher.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "8a644691c70ad2540ca6325609f3345d6d529443709ddd693afc264ec3a982a8",
+      "editableSha256": "61eb6ee842e343bb9962720d0ca2010bdf8ef5926a03a70e86b5dc9b413f298b",
+      "visibleBounds": [
+        1,
+        1,
+        31,
+        30
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence_launcher.p48",
+      "logicalRole": "unit_role.air_defence_launcher",
+      "file": "unit_role/air_defence_launcher_48.png",
+      "editableSource": "unit_role/air_defence_launcher.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "ed701816ecd7693144bac1469ae50a7e1de4186879567f00b896aedf97d2acf5",
+      "editableSha256": "61eb6ee842e343bb9962720d0ca2010bdf8ef5926a03a70e86b5dc9b413f298b",
+      "visibleBounds": [
+        1,
+        2,
+        47,
+        45
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence_launcher.p64",
+      "logicalRole": "unit_role.air_defence_launcher",
+      "file": "unit_role/air_defence_launcher_64.png",
+      "editableSource": "unit_role/air_defence_launcher.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "e3a2a47e65e8232b517d8d97bd3a7aa4bfbf04d82abb393387aa80ad518edbb9",
+      "editableSha256": "61eb6ee842e343bb9962720d0ca2010bdf8ef5926a03a70e86b5dc9b413f298b",
+      "visibleBounds": [
+        1,
+        3,
+        63,
+        61
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.air_defence_team.p16",
       "logicalRole": "unit_role.air_defence_team",
       "file": "unit_role/air_defence_team_16.png",
@@ -19958,6 +20143,191 @@
         7,
         63,
         60
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.gunship.p16",
+      "logicalRole": "unit_role.gunship",
+      "file": "unit_role/gunship_16.png",
+      "editableSource": "unit_role/gunship.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "db4587d83147c472c4e3a0532b5e38ba510b451a67b5fe65afb6c2e851bf09b1",
+      "editableSha256": "33d0e500e178285da4ebdb2e6e9e28d92462c2317d7b5bf2c78eadd86240a4f0",
+      "visibleBounds": [
+        1,
+        1,
+        15,
+        13
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.gunship.p24",
+      "logicalRole": "unit_role.gunship",
+      "file": "unit_role/gunship_24.png",
+      "editableSource": "unit_role/gunship.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "8c346d0f14cd18a307727e7223fd03dd3e9ab398b4a226cdd4a91ee6d4c6e116",
+      "editableSha256": "33d0e500e178285da4ebdb2e6e9e28d92462c2317d7b5bf2c78eadd86240a4f0",
+      "visibleBounds": [
+        1,
+        2,
+        23,
+        20
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.gunship.p32",
+      "logicalRole": "unit_role.gunship",
+      "file": "unit_role/gunship_32.png",
+      "editableSource": "unit_role/gunship.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "a5dac4e4804cfc294033a14aa4eb8a8e73567adc0f5e9af760340b06785250bf",
+      "editableSha256": "33d0e500e178285da4ebdb2e6e9e28d92462c2317d7b5bf2c78eadd86240a4f0",
+      "visibleBounds": [
+        1,
+        3,
+        31,
+        28
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.gunship.p48",
+      "logicalRole": "unit_role.gunship",
+      "file": "unit_role/gunship_48.png",
+      "editableSource": "unit_role/gunship.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "ef782e939e70765f255ed0fab2928a9119c91b8c6431e6fd17e2b2ea336641fd",
+      "editableSha256": "33d0e500e178285da4ebdb2e6e9e28d92462c2317d7b5bf2c78eadd86240a4f0",
+      "visibleBounds": [
+        1,
+        5,
+        47,
+        39
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.gunship.p64",
+      "logicalRole": "unit_role.gunship",
+      "file": "unit_role/gunship_64.png",
+      "editableSource": "unit_role/gunship.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "40858e76bb24b3110cfdf071a5f5d77c7932e51f4d7c9cc6956b662e5c78840b",
+      "editableSha256": "33d0e500e178285da4ebdb2e6e9e28d92462c2317d7b5bf2c78eadd86240a4f0",
+      "visibleBounds": [
+        1,
+        7,
+        63,
+        52
       ],
       "availability": "runtime_required"
     },
@@ -22363,6 +22733,191 @@
         4,
         58,
         57
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p16",
+      "logicalRole": "unit_role.transport_helicopter",
+      "file": "unit_role/transport_helicopter_16.png",
+      "editableSource": "unit_role/transport_helicopter.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "414fbdab50e82a39edb4b1a3ac0581bf36ff8ac460b5057ff124883eab1ed1f2",
+      "editableSha256": "16d125e94f3bdd12382d6df52ec348a2324afb2cf661efa6939e18da982c834e",
+      "visibleBounds": [
+        1,
+        2,
+        15,
+        14
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p24",
+      "logicalRole": "unit_role.transport_helicopter",
+      "file": "unit_role/transport_helicopter_24.png",
+      "editableSource": "unit_role/transport_helicopter.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "13283cefeef96a4e51a0cf530d52a02ef3390b667b7fdbb00f25d7b21b9a13c4",
+      "editableSha256": "16d125e94f3bdd12382d6df52ec348a2324afb2cf661efa6939e18da982c834e",
+      "visibleBounds": [
+        1,
+        1,
+        23,
+        23
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p32",
+      "logicalRole": "unit_role.transport_helicopter",
+      "file": "unit_role/transport_helicopter_32.png",
+      "editableSource": "unit_role/transport_helicopter.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "a02cc48b2c250276a583cdc332a125c97e53fd9b647181d14e7ef49cb6b689b0",
+      "editableSha256": "16d125e94f3bdd12382d6df52ec348a2324afb2cf661efa6939e18da982c834e",
+      "visibleBounds": [
+        1,
+        2,
+        31,
+        30
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p48",
+      "logicalRole": "unit_role.transport_helicopter",
+      "file": "unit_role/transport_helicopter_48.png",
+      "editableSource": "unit_role/transport_helicopter.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "d1bbea506e0c06007a61fe37207a148514bdfde709a1de894547c197540f928c",
+      "editableSha256": "16d125e94f3bdd12382d6df52ec348a2324afb2cf661efa6939e18da982c834e",
+      "visibleBounds": [
+        3,
+        4,
+        47,
+        42
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p64",
+      "logicalRole": "unit_role.transport_helicopter",
+      "file": "unit_role/transport_helicopter_64.png",
+      "editableSource": "unit_role/transport_helicopter.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "69da84f8986279af1486eb224ce75f9b835d4d8465d139d5b04185b224de6021",
+      "editableSha256": "16d125e94f3bdd12382d6df52ec348a2324afb2cf661efa6939e18da982c834e",
+      "visibleBounds": [
+        4,
+        8,
+        63,
+        55
       ],
       "availability": "runtime_required"
     },
@@ -35760,6 +36315,54 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "TacticalTargetingMode",
+      "member": "Land",
+      "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "Rope",
+      "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "PickUp",
+      "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "Deliver",
+      "role": "command.supply",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "Strike",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "AttackRun",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "FlightPatrol",
+      "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "FlightEscort",
+      "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "GameplayAction",
       "member": "Drone",
       "role": "unit_role.drone",
@@ -35788,9 +36391,30 @@
     },
     {
       "domain": "RtsUiIcon",
+      "member": "UnitTransportHelicopter",
+      "role": "unit_role.transport_helicopter",
+      "legacyAssetId": "ui.icon.unit_role.transport_helicopter",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
       "member": "UnitAirDefenceTeam",
       "role": "unit_role.air_defence_team",
       "legacyAssetId": "ui.icon.unit_role.air_defence_team",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
+      "member": "UnitAirDefenceLauncher",
+      "role": "unit_role.air_defence_launcher",
+      "legacyAssetId": "ui.icon.unit_role.air_defence_launcher",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
+      "member": "UnitGunship",
+      "role": "unit_role.gunship",
+      "legacyAssetId": "ui.icon.unit_role.gunship",
       "availability": "runtime_required"
     },
     {
@@ -35800,8 +36424,64 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "PlayerActionRequestKind",
+      "member": "BeginLiftTargeting",
+      "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SubmitLift",
+      "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SetLiftRisk",
+      "role": "command.hold",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SetAirCargo",
+      "role": "command.supply",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SetGunship",
+      "role": "command.attack",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "BeginFlightTargeting",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SubmitFlight",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "TechnologyId",
       "member": "6",
+      "role": "building_role.factory",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
+      "domain": "TechnologyId",
+      "member": "8",
+      "role": "unit_role.gunship",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
+      "domain": "TechnologyId",
+      "member": "9",
       "role": "building_role.factory",
       "availability": "runtime_required",
       "dynamicLabelRequired": true
@@ -35935,6 +36615,11 @@
     },
     {
       "domain": "UnitId",
+      "member": "31",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
       "member": "40",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
@@ -35951,6 +36636,16 @@
     {
       "domain": "UnitId",
       "member": "43",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "44",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "45",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
@@ -36009,6 +36704,11 @@
     {
       "domain": "BuildingId",
       "member": "24",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "BuildingId",
+      "member": "25",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     }
   ],

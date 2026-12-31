@@ -19,7 +19,7 @@ public sealed partial class SkirmishOpponentSystem
     private readonly WeaponCatalog? _weapons;
 
     /// <summary>Trenches and walls are no threat and no use for artillery shells. They must not count as enemy forces.</summary>
-    internal static bool IsIgnoredIdentity(uint identityKey) => identityKey == BridgeCombat.IdentityKey ||
+    internal static bool IsIgnoredIdentity(uint identityKey) => identityKey == BridgeCombat.IdentityKey || identityKey == SupplyCrate.IdentityKey ||
         identityKey == BuildingConstructionSystem.IdentityKeyOf(BuildingIds.Trench) ||
         identityKey == BuildingConstructionSystem.IdentityKeyOf(BuildingIds.BarrierWall) ||
         identityKey == BuildingConstructionSystem.IdentityKeyOf(BuildingIds.BarbedWire) ||

@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Simulation;
@@ -128,7 +129,7 @@ public sealed partial class SkirmishOpponentSystem
         float farthest = float.NegativeInfinity;
         foreach ((EntityId unit, UnitId type) in owned.UnitByEntity)
         {
-            if (type != UnitIds.MobileArtillery ||
+            if (!UnitRoles.Is(type, UnitRole.Artillery) ||
                 !context.Entities.TryGetComponent(unit, out WorldTransform transform) ||
                 IsNearHome(controller, transform.Position) && !HasDeparted(context, controller, unit))
             {
@@ -195,7 +196,7 @@ public sealed partial class SkirmishOpponentSystem
         SkirmishOpponentController controller,
         OwnedState owned,
         EntityId unit) =>
-        owned.UnitByEntity.TryGetValue(unit, out UnitId type) && type == UnitIds.RifleSquad &&
+        owned.UnitByEntity.TryGetValue(unit, out UnitId type) && UnitRoles.Is(type, UnitRole.LineInfantry) &&
         context.Entities.TryGetComponent(unit, out WorldTransform transform) &&
         HorizontalDistanceSquared(transform.Position, controller.HomePosition) >
             EscortStartDistanceMeters * EscortStartDistanceMeters;

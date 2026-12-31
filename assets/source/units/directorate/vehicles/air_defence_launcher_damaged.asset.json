@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.air_defence_launcher.damaged",
+  "type": "mesh",
+  "source": "../sources/combat_support/air_defence_launcher/damaged.gltf",
+  "materialReferences": [
+    "material.directorate.unit.air_defence_launcher"
+  ]
+}

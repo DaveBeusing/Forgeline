@@ -163,6 +163,14 @@ public sealed class PresentationSnapshot
     /// <summary>Buildings that infantry can enter and the squads that are known to be inside.</summary>
     public StrongholdSnapshot Strongholds { get; init; } = StrongholdSnapshot.Empty;
 
+    /// <summary>Where transport helicopters would land for the order that the player is choosing.</summary>
+    public LiftPreview? Lift { get; init; }
+
+    /// <summary>The ways of the selected aircraft for the task that the player is planning.</summary>
+    public FlightPreview? Flight { get; init; }
+
+    /// <summary>Own supply crates in the field.</summary>
+    public SupplyCrateSnapshot Crates { get; init; } = SupplyCrateSnapshot.Empty;
     public TransportSnapshot Transports { get; init; } = TransportSnapshot.Empty;
 
     public MissileRackSnapshot Racks { get; init; } = MissileRackSnapshot.Empty;
@@ -177,6 +185,9 @@ public sealed class PresentationSnapshot
 
     /// <summary>Own helipads and what happens on them.</summary>
     public IReadOnlyList<HelipadView> Helipads { get; init; } = [];
+
+    /// <summary>Own airfields and what happens on them.</summary>
+    public IReadOnlyList<AirfieldView> Airfields { get; init; } = [];
 
     /// <summary>Own jammers and the links that are broken.</summary>
     public JammingSnapshot Jamming { get; init; } = JammingSnapshot.Empty;

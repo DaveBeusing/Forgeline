@@ -447,7 +447,7 @@ internal sealed partial class D3D12GraphicsDevice
                     cursor = GraphicsPostFrameLimits.Align(cursor, 512);
                     _device.GetCopyableFootprints(native, 0, checked((uint)texture.MipCount), cursor, footprints, rows, rowSizes, out ulong queriedBytes);
                     if (queriedBytes is 0 or ulong.MaxValue) throw new InvalidDataException("Invalid native snapshot footprints.");
-                    Format expectedFormat = texture.Format == GraphicsTextureFormat.R8Unorm ? Format.R8_UNorm :
+                    Format expectedFormat = texture.Format == GraphicsTextureFormat.R8Unorm ? Format.R8_UNorm : texture.Format == GraphicsTextureFormat.Bc5Unorm ? Format.BC5_UNorm :
                         texture.Format == GraphicsTextureFormat.Bc7Unorm ? (texture.ColorSpace == GraphicsTextureColorSpace.Srgb ? Format.BC7_UNorm_SRgb : Format.BC7_UNorm) :
                         (texture.ColorSpace == GraphicsTextureColorSpace.Srgb ? Format.R8G8B8A8_UNorm_SRgb : Format.R8G8B8A8_UNorm);
                     if (native.Format != expectedFormat) throw new NotSupportedException("Declared texture/native encoded format differs.");

@@ -309,13 +309,14 @@ public sealed class FieldWorkSystem(InventoryStore inventories, BuildingDefiniti
         HealthState health = entities.GetComponent<HealthState>(order.Target);
         double share = Math.Min(done / (double)(FieldWork.EngineerWork * definition.ConstructionTicks), 1 - health.Current / health.Maximum);
         double steel = CostPolicy.WaivesMaterials(order.Issuer) ? 0 : share * FieldWork.RepairPrice * definition.Costs.Where(static cost => cost.ResourceId == ResourceIds.Steel).Sum(static cost => cost.Quantity);
-        if (steel > 0 && (!TryFindStock(entities, order.Issuer, steel, out InventoryId stock) || !inventories.Remove(stock, ResourceIds.Steel, steel).Succeeded)) return false;
+        if (steel > 0 && (!TryFindStock(entities, order.Issuer, entities.GetComponent<WorldTransform>(order.Target).Position, steel, out InventoryId stock) || !inventories.Remove(stock, ResourceIds.Steel, steel).Succeeded)) return false;
         entities.SetComponent(order.Target, new HealthState(Math.Min(health.Maximum, health.Current + share * health.Maximum), health.Maximum));
         return true;
     }
 
-    private bool TryFindStock(EntityRegistry entities, PlayerId player, double steel, out InventoryId stock)
+    private bool TryFindStock(EntityRegistry entities, PlayerId player, Vector3 place, double steel, out InventoryId stock)
     {
+        if (AirSupplyRules.TryFindMaterial(entities, inventories, player, place, [(ResourceIds.Steel, steel)], out stock)) return true;
         foreach (EntityId core in entities.Query<CommandFacility, InventoryStorage>(QueryIterationOrder.StableByEntityIndex))
             if (entities.TryGetComponent(core, out ControllableEntity control) && control.Owner == player)
             {

@@ -133,7 +133,7 @@ public sealed class JammingSystem(InventoryStore inventories) : ISimulationSyste
     }
 }
 
-/// <summary>Switches the jammers among the units on or off. Their orders continue.</summary>
+/// <summary>Switches the jammers and the radars of launchers among the units on or off. Their orders continue.</summary>
 public sealed class SwitchJammerCommand : ISimulationCommand
 {
     private readonly EntityId[] _units;
@@ -166,13 +166,20 @@ public sealed class SwitchJammerCommand : ISimulationCommand
         foreach (EntityId unit in _units)
         {
             if (!context.Entities.TryGetComponent(unit, out ControllableEntity control) || control.Owner != Issuer ||
-                !control.IsControllable || !context.Entities.TryGetComponent(unit, out Jammer jammer))
+                !control.IsControllable)
             {
                 RejectedTargetCount++;
                 continue;
             }
 
-            context.Entities.SetComponent(unit, jammer with { Wanted = On });
+            if (context.Entities.TryGetComponent(unit, out Jammer jammer)) context.Entities.SetComponent(unit, jammer with { Wanted = On });
+            else if (context.Entities.TryGetComponent(unit, out LauncherRadar radar)) context.Entities.SetComponent(unit, radar with { On = On });
+            else
+            {
+                RejectedTargetCount++;
+                continue;
+            }
+
             AcceptedTargetCount++;
         }
     }

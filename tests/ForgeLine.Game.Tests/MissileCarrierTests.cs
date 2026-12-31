@@ -181,7 +181,7 @@ public sealed class MissileCarrierTests
             EntityId scouts = field.Unit(UnitIds.ReconTeam, new(130, 15), Blue, new(-1, 0));
             field.Entities.SetComponent(scouts, new FirePolicyState(FirePolicy.HoldFire));
             if (seen) field.Entities.SetComponent(field.Unit(UnitIds.RifleSquad, new(280, 10), Red, new(1, 0)), new FirePolicyState(FirePolicy.HoldFire));
-            field.Run(130);
+            field.Run(110);
             Assert.Equal(Tank.SmokeCharges - (seen ? 1 : 0), field.Entities.GetComponent<SmokeLauncher>(tank).Charges);
             Assert.Equal(seen, field.Left(tank) == 1);
         }

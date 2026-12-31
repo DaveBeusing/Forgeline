@@ -14,7 +14,7 @@ namespace ForgeLine.Game;
 
 public enum DuelPlace : byte { Open = 1, Cover = 2, Wood = 3, Village = 4 }
 
-/// <summary>Which units to compare and how often. Null means all units of the game.</summary>
+/// <summary>Which units to compare and how often. Null means all units of the game that come from a barracks or a vehicle factory.</summary>
 public sealed record UnitDuelOptions
 {
     public IReadOnlyList<UnitId>? Units { get; init; }
@@ -103,7 +103,7 @@ public static class UnitDuels
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(options.Seeds);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(options.Workers);
         UnitDefinitionCatalog catalog = composition.Content.Units;
-        UnitDefinition[] units = [.. (options.Units ?? [.. catalog.Definitions.Where(static unit => unit.RequiredProductionCapability != UnitProductionCapability.Field).Select(static unit => unit.Id)]).Distinct().Order().Select(id => catalog[id])];
+        UnitDefinition[] units = [.. (options.Units ?? [.. catalog.Definitions.Where(static unit => unit.RequiredProductionCapability is not (UnitProductionCapability.Field or UnitProductionCapability.Air)).Select(static unit => unit.Id)]).Distinct().Order().Select(id => catalog[id])];
         Arena arena = Arena.Find(composition);
         var pairs = (from first in units
                      from second in units
@@ -144,7 +144,7 @@ public static class UnitDuels
             rows[i] = new(first.Id, second.Id, place, distance, firstCount, secondCount, battles, wins, losses,
                 sum.Left / battles, sum.OtherLeft / battles, sum.Seconds / battles, sum.Ammunition / battles, sum.OtherAmmunition / battles);
         }
-        return new DuelTable(units, rows, options.Seeds);
+        return new DuelTable(composition.Content, units, rows, options.Seeds);
     }
 
     /// <summary>One group attacks another in every battle. For questions about a certain situation, so the groups may cost anything.</summary>
@@ -383,10 +383,14 @@ public sealed class DuelTable
     /// <summary>A unit beats another one when it wins at least this share of their battles.</summary>
     public const double BeatsShare = .55;
     private readonly UnitDefinition[] _units;
+    private readonly UnitDefinition[] _fighters;
 
-    internal DuelTable(UnitDefinition[] units, DuelRow[] rows, int seeds)
+    internal DuelTable(MatchContent content, UnitDefinition[] units, DuelRow[] rows, int seeds)
     {
         _units = units;
+        // Someone who can shoot at aircraft only is no opponent for the units on the ground.
+        UnitDefinition[] armed = [.. units.Where(UnitDuels.IsArmed)];
+        _fighters = [.. armed.Where(unit => armed.Any(other => UnitDuels.CanAttack(content, unit, other)))];
         Rows = Array.AsReadOnly(rows);
         Seeds = seeds;
     }
@@ -416,6 +420,16 @@ public sealed class DuelTable
     public IReadOnlyList<UnitDefinition> WithoutVictory => [.. _units.Where(unit => UnitDuels.IsArmed(unit) &&
         !_units.Any(other => UnitDuels.IsArmed(other) && WinShare(unit.Id, other.Id) >= BeatsShare))];
 
+    /// <summary>The mean share of wins against all units that can fight, or null when it met none of them.</summary>
+    public double? MeanShare(UnitId unit)
+    {
+        double[] shares = [.. _fighters.Where(other => other.Id != unit).Select(other => WinShare(unit, other.Id)).OfType<double>()];
+        return shares.Length == 0 ? null : shares.Average();
+    }
+
+    /// <summary>The armed units that beat a unit at equal cost.</summary>
+    public IReadOnlyList<UnitDefinition> Counters(UnitId unit) => [.. _fighters.Where(other => WinShare(other.Id, unit) >= BeatsShare)];
+
     public string ToCsv()
     {
         var text = new StringBuilder("first,second,place,distance_m,first_count,second_count,battles,first_wins,second_wins,draws,first_left,second_left,seconds,first_ammunition,second_ammunition\n");
@@ -432,10 +446,23 @@ public sealed class DuelTable
         text.Append("\n## Notes\n\n");
         List(text, "Units that nothing beats at equal cost", WithoutCounter);
         List(text, "Armed units that beat no other armed unit", WithoutVictory);
+        text.Append("\n## Overall\n\nThe mean share of wins against all units that can fight on the ground, who beats the unit, and who beats it only on some kinds of ground.\n\n| Unit | Wins | Beaten by | Beaten in places by |\n| --- | ---: | --- | --- |\n");
+        foreach ((UnitDefinition unit, double share) in _fighters.Select(unit => (unit, MeanShare(unit.Id) ?? 0)).OrderByDescending(static entry => entry.Item2).ThenBy(static entry => entry.unit.Id))
+            text.Append(CultureInfo.InvariantCulture, $"| {unit.DisplayName} | {share * 100:0} % | {string.Join(", ", Counters(unit.Id).Select(static other => other.DisplayName))} | {string.Join(", ", PartialCounters(unit.Id))} |\n");
         foreach (DuelPlace place in Rows.Select(static row => row.Place).Distinct().Order()) Matrix(text, char.ToUpperInvariant(Name(place)[0]) + Name(place)[1..], place);
         text.Append("\n## Units\n\n| Unit | Cost in raw materials |\n| --- | ---: |\n");
         foreach (UnitDefinition unit in _units) text.Append(CultureInfo.InvariantCulture, $"| {unit.DisplayName} | {UnitDuels.Cost(unit):0} |\n");
         return text.ToString();
+    }
+
+    private IEnumerable<string> PartialCounters(UnitId unit)
+    {
+        DuelPlace[] places = [.. Rows.Select(static row => row.Place).Distinct().Order()];
+        foreach (UnitDefinition other in _fighters.Except(Counters(unit)))
+        {
+            string[] won = [.. places.Where(place => WinShare(other.Id, unit, place) >= BeatsShare).Select(Name)];
+            if (won.Length > 0) yield return $"{other.DisplayName} ({string.Join(", ", won)})";
+        }
     }
 
     private void Matrix(StringBuilder text, string title, DuelPlace? place)

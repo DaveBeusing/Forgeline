@@ -129,6 +129,8 @@ All three are components, so they are part of every checkpoint. Which way a lost
 - A missile whose target is gone keeps the reason as `MissileLoss`, falls to the ground and hits nobody.
 - `TargetRejectionReason.TooHigh` rejects targets above `CeilingMeters`.
 - `SeekerLock` and `SeekingMissile` are components, so they are part of every checkpoint.
+- Shooters whose weapon has `SharesTargets` divide the targets among each other. Each one looks for a target that no missile flies to and no other launcher of its side aims at (`SharedAirTargets`). A target that is about to be destroyed by the missiles on the way is refused with `TargetRejectionReason.Covered`. An order to attack ignores both rules.
+- A shooter with a `LauncherRadar` fires only while the radar works. `TargetRejectionReason.RadarOff` names the reason if the player has switched it off.
 
 ## Hitscan
 

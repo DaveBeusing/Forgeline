@@ -56,4 +56,39 @@ public sealed class NavigationWaypointOwnershipTests
             Assert.Equal(replacement, simulation.Entities.GetComponent<NavigationPendingPath>(unit).OriginalOrder);
         }
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ARouteThatEndsItsLegBesideTheQueueLeavesTheRestToTheDock(bool stillDriving)
+    {
+        var settings = new WorldGridSettings { ChunkSizeMeters = 128, HeightSamplesPerSide = 17 };
+        var terrain = new TerrainWorld(settings,
+            [new TerrainChunk(new ChunkCoordinate(0, 0), new TerrainHeightfield(17, 128, new float[17 * 17]))]);
+        var world = NavigationWorld.Build(terrain, gridSettings: new NavigationGridSettings { CellSizeMeters = 4 });
+        var navigation = new HierarchicalNavigationSystem(new HierarchicalPathfinder(world));
+        var simulation = new SimulationCoordinator();
+        navigation.ConnectVehicleRouting(terrain, simulation, .25f);
+        simulation.RegisterSystem(navigation);
+        var entities = simulation.Entities;
+        EntityId truck = entities.CreateEntity();
+        entities.AddComponent(truck, new UnitIdentity(UnitIds.CargoTruck, new(1)));
+        entities.AddComponent(truck, new ControllableEntity(new(1), ControllableEntityCategory.Logistics));
+        entities.AddComponent(truck, new WorldTransform(new Vector3(30, .5f, 30), Quaternion.Identity, new(3.2f, 1, 6.4f)));
+        entities.AddComponent(truck, GroundMovement.CreateDefault(.5f));
+        entities.AddComponent(truck, GroundMovementState.Stationary());
+        entities.AddComponent(truck, new NavigationAgent(NavigationMovementClass.Wheeled));
+        entities.AddComponent(truck, new MovementOrder(new PlayerId(1), new Vector3(90, 0, 90),
+            SimulationTick.Zero, new SimulationTick(1)));
+        for (int tick = 0; tick < 200 && !entities.HasComponent<NavigationRouteState>(truck); tick++) simulation.AdvanceOneTick();
+        Assert.True(entities.HasComponent<NavigationRouteState>(truck));
+
+        // The queue has moved up: its place now lies right beside the truck.
+        entities.AddComponent(truck, new VehicleQueueEntry(entities.CreateEntity(), new(1), 1, SimulationTick.Zero,
+            VehicleQueueService.CargoPickup, Position: 1, WaitingCount: 1, Target: new(34, .5f, 30)));
+        if (!stillDriving) entities.RemoveComponent<MovementOrder>(truck);
+        simulation.AdvanceOneTick();
+        Assert.Equal(stillDriving, entities.HasComponent<NavigationRouteState>(truck));
+        Assert.Equal(stillDriving, entities.HasComponent<MovementOrder>(truck));
+    }
 }

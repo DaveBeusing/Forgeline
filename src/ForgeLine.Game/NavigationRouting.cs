@@ -147,6 +147,11 @@ public sealed partial class HierarchicalNavigationSystem : ISimulationSystem, ID
                 context.Entities.TryGetComponent(entity, out NavigationRouteState previousRoute) &&
                 !IsManagedWaypoint(preciseOrder, previousRoute))
                 RemoveRoute(context, entity, removeManagedOrder: false);
+            // The last leg ended inside the precise area. The dock owns the rest of the way and orders it only
+            // once the route is gone. A route kept here would hold the bay, and everybody behind it, for good.
+            if (precise.DirectOrder is null && precise.Pending is null &&
+                context.Entities.HasComponent<NavigationRouteState>(entity))
+                RemoveRoute(context, entity, removeManagedOrder: false);
             CancelPending(context, entity);
             // The normal GroundMovement queue/dock handoff runs in Movement.
             return;

@@ -321,7 +321,7 @@ public sealed class AirMovementTests
                     if (start.Player != LocalPlayer) return result;
                     position = entities.GetComponent<WorldTransform>(result.StartingUnits[0]).Position;
                     for (int index = 0; index < flyers.Length; index++)
-                        flyers[index] = factory.Create(content.Units[UnitIds.ScoutVehicle] with { Roles = content.Units[UnitIds.ScoutVehicle].Roles | (index < 2 ? UnitRole.Helicopter : UnitRole.None), Flight = index < 2 ? Hovering : new AirMovement(100, 55, 15, .6f, 25, 6, 24, 60, 200, .02) },
+                        flyers[index] = factory.Create(content.Units[UnitIds.ScoutVehicle] with { Roles = content.Units[UnitIds.ScoutVehicle].Roles | (index < 2 ? UnitRole.Helicopter : UnitRole.Aircraft), Flight = index < 2 ? Hovering : new AirMovement(100, 55, 15, .6f, 25, 6, 24, 60, 200, .02) },
                             position + new Vector3(index * 30, 0, 60), start.Player);
                     return result;
                 }

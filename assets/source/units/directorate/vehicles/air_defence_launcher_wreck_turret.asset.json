@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.air_defence_launcher.wreck_turret",
+  "type": "mesh",
+  "source": "../sources/wrecks/air_defence_launcher_wreck_turret.gltf",
+  "materialReferences": [
+    "material.directorate.unit.air_defence_launcher"
+  ]
+}

@@ -28,7 +28,10 @@ public enum ReplayCommandKind : byte
     BridgeRepair = 17,
     QueuedOrders = 18,
     FlightHeight = 19,
-    SwitchJammer = 25
+    SwitchJammer = 25,
+    LiftRisk = 26,
+    AirCargo = 27,
+    Gunship = 28
 }
 
 public sealed record RecordedSimulationCommand
@@ -325,6 +328,27 @@ public static class ReplayCommandCodec
                 {
                     Issuer = command.Issuer, Entities = command.Units.ToArray(),
                     SubmittedAtTick = command.SubmittedAtTick.Value, IntValue = command.On ? 1 : 0
+                };
+                return true;
+            case SetLiftRiskCommand command:
+                recorded = Base(ReplayCommandKind.LiftRisk) with
+                {
+                    Issuer = command.Issuer, Entities = command.Units.ToArray(),
+                    SubmittedAtTick = command.SubmittedAtTick.Value, IntValue = command.PressesOn ? 1 : 0
+                };
+                return true;
+            case SetGunshipCommand command:
+                recorded = Base(ReplayCommandKind.Gunship) with
+                {
+                    Issuer = command.Issuer, Entities = command.Units.ToArray(),
+                    SubmittedAtTick = command.SubmittedAtTick.Value, IntValue = command.Code
+                };
+                return true;
+            case SetAirCargoCommand command:
+                recorded = Base(ReplayCommandKind.AirCargo) with
+                {
+                    Issuer = command.Issuer, Entities = command.Units.ToArray(),
+                    SubmittedAtTick = command.SubmittedAtTick.Value, IntValue = (int)command.Setting * 1000 + command.Value
                 };
                 return true;
             case MoveEntitiesCommand command:
@@ -649,6 +673,12 @@ public static class ReplayCommandCodec
                 new SetFlightHeightCommand(command.Issuer, command.Entities, (FlightHeight)command.IntValue, submittedAtTick),
             ReplayCommandKind.SwitchJammer =>
                 new SwitchJammerCommand(command.Issuer, command.Entities, command.IntValue == 1, submittedAtTick),
+            ReplayCommandKind.Gunship =>
+                SetGunshipCommand.Decode(command.Issuer, command.Entities, command.IntValue, submittedAtTick),
+            ReplayCommandKind.AirCargo =>
+                new SetAirCargoCommand(command.Issuer, command.Entities, (AirCargoSetting)(command.IntValue / 1000), command.IntValue % 1000, submittedAtTick),
+            ReplayCommandKind.LiftRisk =>
+                new SetLiftRiskCommand(command.Issuer, command.Entities, command.IntValue == 1, submittedAtTick),
             ReplayCommandKind.Movement =>
                 new MoveEntitiesCommand(
                     command.Issuer,

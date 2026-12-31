@@ -82,7 +82,9 @@ public sealed class ParticleVfxRenderer : IDisposable
         }
         ParticleGround? ground = terrain is null ? null : new(terrain, terrainMaterials ?? TerrainPresentationProfile.CreateCentralDivide(catalog), _lighting);
         _submission = new(_settings, available, ground, _lighting.DirectionToLight, MatchDaylightPresets.CloudLight(_lighting), BiomeLook.Of(graphics).RisingDust);
-        _groundMarks = new(_settings.GroundMarkCapacity, _settings.MaximumScreenCoverage, ground);
+        // With marks in the materials of the ground there is nothing left to draw here.
+        int marks = graphics.LocalLights.Marks > 0 ? 0 : _settings.GroundMarkCapacity;
+        _groundMarks = new(marks, _settings.MaximumScreenCoverage, ground);
         if (!available.Contains(true)) return;
         _clouds = new(graphics, _settings.Capacity, ground?.Heights);
         bool leaves = BiomeLook.Of(graphics).Leaves;
@@ -91,7 +93,7 @@ public sealed class ParticleVfxRenderer : IDisposable
         int blown = ground is null ? 0 : DownwashDust.CapacityOf(_settings.Quality);
         if (blown > 0) (_downwash, _downwashDust) = (new(terrain), new(_settings.Quality, ground));
         _rotors = new(_settings.Quality, ground);
-        _first = new GraphicsParticle[_settings.GroundMarkCapacity + air + blown + RotorDiscs.CapacityOf(_settings.Quality)];
+        _first = new GraphicsParticle[Math.Max(1, marks + air + blown + RotorDiscs.CapacityOf(_settings.Quality))];
         try { _renderer = new(graphics, _first.Length, sheet); }
         catch { _clouds.Dispose(); throw; }
     }

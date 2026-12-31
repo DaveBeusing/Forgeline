@@ -137,7 +137,7 @@ public sealed class StrikeDroneTests
             // Only the first drone. It meets the smoke that the crew launches.
             EntityId drone = land.Drones()[0];
             while (land.Entities.IsAlive(drone)) land.Run(1);
-            if (land.Entities.GetComponent<HealthState>(target).Current < full) hits++;
+            if (!land.Entities.IsAlive(target) || land.Entities.GetComponent<HealthState>(target).Current < full) hits++;
             if (smoke) break;
         }
 

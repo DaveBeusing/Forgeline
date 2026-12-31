@@ -58,6 +58,7 @@ The initial construction slice supports:
 - Radar;
 - Helipad;
 - Field Helipad;
+- Airfield;
 - Air-Defence Position.
 
 Building definitions are data-driven and use stable `BuildingId` values rather than CLR type names.
@@ -95,6 +96,7 @@ The current durability values are shared by normal construction and starting bui
 | Minefield | 40 | 0 |
 | Helipad | 800 | 0 |
 | Field Helipad | 450 | 0 |
+| Airfield | 1,800 | 0 |
 | Air-Defence Position | 420 | 0 |
 
 All current definitions leave `ArmorProfileId` unspecified and retain the existing unarmored damage resolution. A content definition can declare an armor profile without changing the construction or damage pipeline.
@@ -375,6 +377,10 @@ Both need the research `Rotor Flight` in a powered Radar. Before that, the build
 A Helipad stands in the own building areas. A Field Helipad can also stand within 60 m of an own armed unit. Both builds go on by themselves, without a builder. Trucks use the loading dock on one side. Another building about 5 m next to a pad can block that lane, as with every other loading dock.
 
 What happens on a pad is in [Helicopters and landing pads](AirMovement.md#helicopters-and-landing-pads).
+
+## Airfield
+
+An airfield needs the research `Jet Power` and has rules of its own for its place: level ground, room to fly and the distance to the Command Core. `BuildingDefinition.MaximumReliefMeters` and `BaseRadiusMeters` hold the first and the last one. The values and the rules are in [Airfield](Airfield.md#where-it-can-stand).
 
 ## Field defences
 

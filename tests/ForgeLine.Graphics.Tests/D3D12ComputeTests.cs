@@ -161,6 +161,8 @@ public sealed class D3D12ComputeTests : IDisposable
         frame.WriteLists(lights);
         float[] header = new float[GraphicsLocalLightFrame.HeaderBytes / 4];
         frame.WriteHeader(header);
+        float[] sorting = new float[GraphicsLocalLightFrame.DispatchBytes / 4];
+        frame.WriteDispatch(sorting, marks: false);
         uint[] constants = MemoryMarshal.Cast<float, uint>(header).ToArray();
         string lookup = Text("LocalLightFrame.hlsli") + "cbuffer Constants : register(b0) { LOCAL_LIGHT_FRAME uint Places; };\n" +
             Text("LocalLightLists.hlsli").Replace("register(t0, space3)", "register(t0)", StringComparison.Ordinal);
@@ -175,7 +177,7 @@ public sealed class D3D12ComputeTests : IDisposable
             context.ClearBuffer(lists);
             context.CopyBuffer(upload, lists, GraphicsLocalLightFrame.UploadBytes);
             context.SetComputePipeline(enter);
-            context.SetComputeConstants(constants);
+            context.SetComputeConstants(MemoryMarshal.Cast<float, uint>(sorting));
             context.SetComputeWritableBuffer(0, lists);
             context.Dispatch((count + LocalLightClusters.GroupSize - 1) / LocalLightClusters.GroupSize);
             context.SetComputePipeline(add);
@@ -193,7 +195,106 @@ public sealed class D3D12ComputeTests : IDisposable
         }
         Assert.Contains(values, value => value > 0);
         Assert.InRange(steps / places.Length, 1, Math.Max(1, count / 5));
-        static string Text(string name) => GraphicsShaderText.Read(typeof(LocalLightClusters).Assembly, name);
+    }
+
+    private static string Text(string name) => GraphicsShaderText.Read(typeof(LocalLightClusters).Assembly, name);
+
+    // The marks around a place: through the lists, and all of them.
+    private const string CountMarks = """
+        ByteAddressBuffer Source : register(t1);
+        RWByteAddressBuffer Target : register(u0);
+        bool Reaches(uint number, float3 position)
+        {
+            float4 mark = asfloat(LocalLightBuffer.Load4(SurfaceMarks + number * 48));
+            return distance(mark.xyz, position) < mark.w;
+        }
+        [numthreads(32, 1, 1)]
+        void CSMain(uint3 id : SV_DispatchThreadID)
+        {
+            if (id.x >= Places) return;
+            float3 position = asfloat(Source.Load3(id.x * 12));
+            float4 frame = asfloat(LocalLightBuffer.Load4(SurfaceMarkFrame));
+            LocalLightWalk walk = FindInCluster(position, frame.xy, SurfaceMarkLists);
+            uint number, listed = 0, all = 0, steps = 0, i;
+            [loop] while (NextInCluster(walk, number)) { listed += Reaches(number, position) ? number + 1 : 0; steps++; }
+            [loop] for (i = 0; i < (uint)frame.z; i++) all += Reaches(i, position) ? i + 1 : 0;
+            Target.Store4(id.x * 16, uint4(listed, all, steps, LocalLightBuffer.Load(SurfaceMarkGround + 4)));
+        }
+        """;
+
+    [Fact]
+    public void EveryMarkIsInTheListsOfThePlacesThatItReachesBesideTheLights()
+    {
+        const int count = GraphicsSurfaceMarks.MaximumMarks;
+        var (balls, view) = LocalLightClusterTests.Create(count, 21);
+        var (frame, _) = LocalLightClusterTests.Create(64, 22);
+        foreach (GraphicsLocalLight ball in balls.Lights) frame.Marks.Add(new(ball.Position, ball.Radius, Vector3.UnitY, ball.Radius, 0, 0, 1, 0));
+        using IGraphicsTexture ground = _graphics.CreateTexture(new(new(4, 4, GraphicsTextureFormat.Bc5Unorm, GraphicsTextureColorSpace.Linear, 1), [new(4, 4, 16, new byte[16])]));
+        frame.Marks.BeginGround(-5, 7, 256);
+        Assert.True(frame.Marks.SetGround(-4, 7, ground));
+        Assert.False(frame.Marks.SetGround(-6, 7, ground));
+        Vector3[] places = [.. LocalLightClusterTests.VisiblePlaces(balls, view, 3, 21)];
+        byte[] data = new byte[GraphicsLocalLightFrame.UploadBytes];
+        frame.WriteLists(data);
+        float[] header = new float[GraphicsLocalLightFrame.HeaderBytes / 4], sorting = new float[GraphicsLocalLightFrame.DispatchBytes / 4];
+        frame.WriteHeader(header);
+        Assert.Equal(1, header[^1]);
+        string lookup = Text("LocalLightFrame.hlsli") + "cbuffer Constants : register(b0) { LOCAL_LIGHT_FRAME uint Places; };\n" +
+            Text("LocalLightLists.hlsli").Replace("register(t0, space3)", "register(t0)", StringComparison.Ordinal);
+        using IGraphicsComputePipeline enter = LocalLightClusters.CreatePipeline(_graphics);
+        using IGraphicsComputePipeline add = Pipeline(lookup + CountMarks, new(Empty) { ConstantCount = header.Length + 1, BufferCount = 2, WritableBufferCount = 1 });
+        using IGraphicsBuffer upload = Upload<byte>(data);
+        using IGraphicsBuffer source = Upload<Vector3>(places);
+        using IGraphicsBuffer lists = Writable(GraphicsLocalLightFrame.ByteCount);
+        using IGraphicsBuffer target = Writable(places.Length * 16);
+        uint[] values = Run(context =>
+        {
+            context.ClearBuffer(lists);
+            context.CopyBuffer(upload, lists, GraphicsLocalLightFrame.UploadBytes);
+            context.SetComputePipeline(enter);
+            foreach (bool marks in (bool[])[false, true])
+            {
+                frame.WriteDispatch(sorting, marks);
+                context.SetComputeConstants(MemoryMarshal.Cast<float, uint>(sorting));
+                context.SetComputeWritableBuffer(0, lists);
+                context.Dispatch(((marks ? count : frame.Count) + LocalLightClusters.GroupSize - 1) / LocalLightClusters.GroupSize);
+            }
+            context.SetComputePipeline(add);
+            context.SetComputeConstants([.. MemoryMarshal.Cast<float, uint>(header), (uint)places.Length]);
+            context.SetComputeBuffer(0, lists);
+            context.SetComputeBuffer(1, source);
+            context.SetComputeWritableBuffer(0, target);
+            context.Dispatch((places.Length + 31) / 32);
+        }, (target, places.Length * 16));
+        var clusters = new uint[GraphicsLocalLightFrame.ClusterBytes / 4];
+        frame.WriteMarkClusters(clusters);
+        double steps = 0;
+        for (int i = 0; i < places.Length; i++)
+        {
+            Assert.Equal(values[i * 4 + 1], values[i * 4]);
+            Assert.Equal((uint)ground.TableIndex + 1, values[i * 4 + 3]);
+            steps += values[i * 4 + 2];
+            // Frames that cannot compute get the same lists from the processor.
+            int start = frame.MarkClusterAt(places[i]) * GraphicsLocalLightFrame.WordsPerCluster;
+            Assert.Equal(values[i * 4 + 2], (uint)Enumerable.Range(1, GraphicsLocalLightFrame.WordsPerCluster - 1).Sum(word => BitOperations.PopCount(clusters[start + word])));
+        }
+        Assert.InRange(steps / places.Length, 1, count / 5);
+    }
+
+    [Fact]
+    public void InvalidMarksAreRejected()
+    {
+        var marks = new GraphicsSurfaceMarks();
+        GraphicsSurfaceMark good = new(Vector3.Zero, 2, Vector3.UnitY, 2, 0, 0, 1, 0);
+        for (int i = 0; i < GraphicsSurfaceMarks.MaximumMarks; i++) marks.Add(good);
+        Assert.Throws<InvalidOperationException>(() => marks.Add(good));
+        marks.Clear();
+        Assert.False(marks.Any);
+        Assert.Throws<ArgumentException>(() => marks.Add(good with { Normal = Vector3.Zero }));
+        Assert.Throws<ArgumentException>(() => marks.Add(good with { Reach = float.NaN }));
+        Assert.Throws<ArgumentException>(() => marks.Add(good with { Strength = 2 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new GraphicsLocalLightSettings(0) { Marks = GraphicsSurfaceMarks.MaximumMarks + 1 }.Validate());
+        Assert.True(new GraphicsLocalLightSettings(0) { Marks = 1 }.HasLists);
     }
 
     [Fact]

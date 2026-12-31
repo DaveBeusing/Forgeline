@@ -4,6 +4,48 @@
   "provenance": "Drawn by build/Author-UnitPlans.py from the game models.",
   "sprites": [
     {
+      "id": "ui.plan.directorate.unit.air_defence_launcher",
+      "logicalRole": "plan",
+      "file": "unit_air_defence_launcher.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3307a4c0723c385adb4e167e9323fa3ccaf2e3ad5abd3cbe30ca18655b92db53"
+    },
+    {
+      "id": "ui.plan.directorate.unit.air_defence_launcher.turret",
+      "logicalRole": "plan",
+      "file": "unit_air_defence_launcher_turret.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4cb77958839ee51485a95d9c5a65d649c80442d92e9ca28e66e80b63d75924d9"
+    },
+    {
       "id": "ui.plan.directorate.unit.recon_drone",
       "logicalRole": "plan",
       "file": "unit_recon_drone.png",
@@ -44,6 +86,48 @@
       ],
       "scaling": "fixed",
       "sha256": "bb35193efb0a42f7430b70c423bb413184e2b4e5f059ba902a05e96830230e7d"
+    },
+    {
+      "id": "ui.plan.directorate.unit.transport_helicopter",
+      "logicalRole": "plan",
+      "file": "unit_transport_helicopter.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b20c4ec03452ae6ff6a9b743f55b1db82d5f3e904c07dc41e8c1546fc3985552"
+    },
+    {
+      "id": "ui.plan.directorate.unit.gunship",
+      "logicalRole": "plan",
+      "file": "unit_gunship.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c0bbf9584fc0ee9a7eafa1381458a02964aa3e18fe6c7da13161b132cdb46c87"
     },
     {
       "id": "ui.plan.directorate.unit.jamming_vehicle",
@@ -1052,6 +1136,27 @@
       ],
       "scaling": "fixed",
       "sha256": "a3bad48ac0aa7ed231030fe70f6e42ad9f353eb1e9bb9de1a021119a0be38835"
+    },
+    {
+      "id": "ui.plan.directorate.building.airfield",
+      "logicalRole": "plan",
+      "file": "building_airfield.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c0abf1e384f8b25abcf1d0a4f50cda1e1ab189312e6e7af856648835df857107"
     }
   ]
 }

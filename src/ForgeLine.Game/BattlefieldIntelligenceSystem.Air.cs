@@ -124,6 +124,26 @@ public sealed partial class BattlefieldIntelligenceSystem
         }
     }
 
+    // Aircraft have receivers for radar signals. Nobody on the ground notices them.
+    private void LocateLaunchers(SimulationContext context)
+    {
+        EntityRegistry entities = context.Entities;
+        if (entities.GetComponentCount<LauncherRadar>() == 0 || _airTargets.Count == 0) return;
+        foreach (EntityId unit in entities.Query<LauncherRadar, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+        {
+            if (!LauncherRadar.Works(entities, unit) || !entities.TryGetComponent(unit, out IntelligenceSignature signature)) continue;
+            Vector3 place = entities.GetComponent<WorldTransform>(unit).Position;
+            float range = entities.GetComponent<LauncherRadar>(unit).Setup.LocatedFromMeters;
+            foreach (AirTarget aircraft in _airTargets)
+            {
+                if (aircraft.Signature.Faction == signature.Faction || !entities.TryGetComponent(aircraft.Entity, out VisualSensorState sensor) ||
+                    !IsSensorDue(context.Tick, aircraft.Entity, sensor.UpdateIntervalTicks) ||
+                    VehicleDockPose.HorizontalDistanceSquared(aircraft.Position, place) > range * range) continue;
+                _intelligence.Hear(sensor.Faction, unit, place, context.Tick, isAir: false, LauncherRadar.LocatedCellMeters);
+            }
+        }
+    }
+
     // The same rotation as on the ground, so that a small budget reaches every target in turn.
     private int FirstAirTarget(SimulationTick tick, EntityId sensor, int intervalTicks) => _airTargets.Count == 0
         ? 0

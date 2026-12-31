@@ -93,8 +93,8 @@ public sealed class QualityLevelSettingsTests
                 Assert.DoesNotContain("{", text, StringComparison.Ordinal);
                 Assert.InRange(text.Length, 0, 90);
             }
-            // Four pictures of 3072 x 3072, and the light in the air that needs them.
-            Assert.InRange(GraphicsSettingEffect.Megabytes(FrontendSettingsField.Shadows, ultra, 1920, 1080), 4 * 3072 * 3072 * 4 / 1024 / 1024, 220);
+            // Four pictures of 3072 x 3072, and what needs them: the light in the air and the marks that a battle leaves on the ground.
+            Assert.InRange(GraphicsSettingEffect.Megabytes(FrontendSettingsField.Shadows, ultra, 1920, 1080), 4 * 3072 * 3072 * 4 / 1024 / 1024, 260);
             Assert.Contains(" MB", GraphicsSettingEffect.Describe(FrontendSettingsField.Shadows, ultra, 1920, 1080), StringComparison.Ordinal);
             Assert.Contains("190", GraphicsSettingEffect.Describe(FrontendSettingsField.RenderQuality, ultra, 1920, 1080), StringComparison.Ordinal);
             Assert.True(GraphicsSettingEffect.Megabytes(FrontendSettingsField.Shadows, ultra, 1920, 1080) >

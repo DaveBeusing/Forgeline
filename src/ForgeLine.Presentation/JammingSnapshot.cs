@@ -115,10 +115,12 @@ public sealed record JammingSnapshot(IReadOnlyList<JammerView> Jammers, IReadOnl
         draw.Line(middle + along * .4f, middle + along * 1.6f, BrokenColor);
     }
 
-    /// <summary>One short text for a unit with a jammer or for one that is disturbed, or nothing.</summary>
+    /// <summary>One short text for a unit with a jammer or a radar of its own, or for one that is disturbed, or nothing.</summary>
     internal static string StatusOf(EntityRegistry entities, EntityId unit, SimulationTick now)
     {
         if (entities.HasComponent<Jammed>(unit)) return "LINK JAMMED";
+        if (entities.TryGetComponent(unit, out LauncherRadar radar))
+            return !radar.On ? "RADAR OFF" : !LauncherRadar.Works(entities, unit) ? "RADAR WAITS FOR HALT" : radar.IsLinked ? "RADAR LINKED" : "RADAR ACTIVE";
         if (!entities.TryGetComponent(unit, out Jammer jammer)) return string.Empty;
         return jammer.Status switch
         {
