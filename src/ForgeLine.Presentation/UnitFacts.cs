@@ -33,12 +33,16 @@ public sealed record UnitFacts(UnitGroup Group, float RangeMeters, double FrontA
         var units = new Dictionary<string, UnitDefinition>(StringComparer.Ordinal);
         foreach (UnitDefinition other in match.UnitDefinitions.Definitions) units[other.Key] = other;
         var armed = UnitMatchups.Of(unit.Key).Where(entry => units.TryGetValue(entry.Key, out UnitDefinition? other) && other is not null &&
-            (other.WeaponId.IsSpecified || other.ArtilleryWeaponId.IsSpecified)).ToArray();
+            (other.ArtilleryWeaponId.IsSpecified || HitsGround(other))).ToArray();
         return new(UnitGroups.Of(unit), range, match.Armor.TryGet(unit.ArmorProfileId, out ArmorProfileDefinition? armor) && armor is not null ? armor.Front : 0,
             (unit.Flight is { } flight ? flight.MaximumSpeed : unit.Movement.MaximumSpeed) * 3.6f, unit.MaximumHealth,
             [.. armed.Where(static entry => entry.Value >= Clear).Take(Names).Select(entry => units[entry.Key].DisplayName)],
             // Nobody measured battles between the air and the ground. Every helicopter has to fear air defence.
             unit.IsHelicopter ? [.. match.UnitDefinitions.Definitions.Where(static other => other.Roles.HasFlag(UnitRole.AirDefence)).Take(Names).Select(static other => other.DisplayName)]
                 : [.. armed.Reverse().Where(static entry => entry.Value <= -Clear).Take(Names).Select(entry => units[entry.Key].DisplayName)]);
+
+        // It says nothing about a unit that it beats someone who can shoot at aircraft only.
+        bool HitsGround(UnitDefinition other) => match.Weapons.TryGet(other.WeaponId, out WeaponDefinition? weapon) && weapon is not null &&
+            Enum.GetValues<TargetClass>().Any(target => !TargetClassRules.IsAir(target) && weapon.Effectiveness.CanEngage(target));
     }
 }
