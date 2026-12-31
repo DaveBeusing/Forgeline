@@ -34,6 +34,8 @@ internal readonly record struct SquadStep(Vector3 Position, Quaternion Rotation,
     internal (Vector2 Low, Vector2 High)? Work { get; init; }
     /// <summary>The crew has put its weapon down, or is doing so.</summary>
     internal bool WeaponIsDown { get; init; }
+    /// <summary>The ropes on which the squad has just come down, or null.</summary>
+    internal RopeSlide? Ropes { get; init; }
     internal float Speed => Step > 0 ? (float)(Way.Length() / Step) : 0;
 }
 
@@ -87,9 +89,23 @@ internal static class SquadMovement
 
         bool moves = squad.Speed > MovingSpeed;
         var soldiers = new Soldier[SquadSoldiers.Count];
+        float highest = 0;
         for (int i = 0; i < soldiers.Length; i++)
         {
             if (!SquadSoldiers.Stands(i, squad.Strength, squad.Seed)) continue;
+            if (squad.Ropes is { } ropes && ropes.HeightOf(i) is { } height)
+            {
+                // Before his turn he is still inside the helicopter.
+                if (!(height < ropes.Meters)) continue;
+                Vector2 rope = ropes.PlaceOf(i);
+                float inward = MathF.Atan2(ropes.Middle.X - rope.X, ropes.Middle.Y - rope.Y);
+                Soldier slider = Put(previous is { } above ? above[i] : default, squad with { Input = squad.Input with { Aiming = false, Posture = InfantryPosture.Standing } },
+                    center, yaw, rope, inward, default, surroundings, i, false, false);
+                soldiers[i] = slider with { Rise = slider.Rise + height, Alert = 0 };
+                highest = MathF.Max(highest, new Vector2(slider.Place.Length(), soldiers[i].Rise).Length());
+                continue;
+            }
+
             // Nobody has seen the squad before, so everyone is already in his place.
             if (previous is null || squad.Step <= 0)
             {
@@ -124,7 +140,9 @@ internal static class SquadMovement
             velocity += change;
             if (!moves && stays && velocity.Length() < .5f) velocity = Vector2.Zero;
             Vector2 next = places[i] + velocity * step, apart = next - center;
-            if (apart.Length() > SquadSoldiers.MostDistance) next = center + apart * (SquadSoldiers.MostDistance / apart.Length());
+            // Below the ropes he can stand farther away and walks over.
+            float away = Vector2.Distance(places[i], center), most = away > SquadSoldiers.MostDistance + 1 ? away : SquadSoldiers.MostDistance;
+            if (apart.Length() > most) next = center + apart * (most / apart.Length());
             next = surroundings.KeepOutside(next);
             velocity = (next - places[i]) / step;
             speed = velocity.Length();
@@ -143,7 +161,7 @@ internal static class SquadMovement
         }
         if (squad.Care is MedicPhase.Dragging or MedicPhase.Treating && soldiers[0].IsPresent)
             soldiers[Wounded] = Lay(previous is not null ? previous[Wounded] : default, soldiers[0], squad, center, yaw, before, places[Wounded], surroundings);
-        return new(soldiers);
+        return new(soldiers) { Reach = highest, OnRopes = highest > 0 };
     }
 
     /// <summary>The soldier whom a medic pulls behind himself, head first, or treats.</summary>
@@ -376,6 +394,7 @@ internal readonly record struct SquadInput(SquadSurroundings? Surroundings, int 
     internal bool MissileFlies { get; init; }
     internal bool WeaponIsDown { get; init; }
     internal MedicPhase Care { get; init; }
+    internal RopeSlide? Ropes { get; init; }
     /// <summary>The ground of the field defence on which the squad works, or null.</summary>
     internal (Vector2 Low, Vector2 High)? Work { get; init; }
     /// <summary>Metres that the soldiers of a wreck have sunk into the ground.</summary>

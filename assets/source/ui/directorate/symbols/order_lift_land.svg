@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<polyline points="12,9 52,9" fill="none" stroke="rgb(255, 255, 255)" stroke-opacity="1.0000" stroke-width="5.0"/>
+<circle cx="12.0" cy="9.0" r="2.5" fill="rgb(255, 255, 255)" fill-opacity="1.0000"/>
+<circle cx="52.0" cy="9.0" r="2.5" fill="rgb(255, 255, 255)" fill-opacity="1.0000"/>
+<polyline points="32,9 32,16" fill="none" stroke="rgb(255, 255, 255)" stroke-opacity="1.0000" stroke-width="5.0"/>
+<circle cx="32.0" cy="9.0" r="2.5" fill="rgb(255, 255, 255)" fill-opacity="1.0000"/>
+<circle cx="32.0" cy="16.0" r="2.5" fill="rgb(255, 255, 255)" fill-opacity="1.0000"/>
+<polygon points="22,16 42,16 46,23 41,31 23,31 18,23" fill="rgb(255, 255, 255)" fill-opacity="1.0000"/>
+<polyline points="32,34 32,50" fill="none" stroke="rgb(255, 255, 255)" stroke-opacity="1.0000" stroke-width="6.0"/>
+<circle cx="32.0" cy="34.0" r="3.0" fill="rgb(255, 255, 255)" fill-opacity="1.0000"/>
+<circle cx="32.0" cy="50.0" r="3.0" fill="rgb(255, 255, 255)" fill-opacity="1.0000"/>
+<polyline points="38.8576,42.1812 32,50 25.1424,42.1812" fill="none" stroke="rgb(255, 255, 255)" stroke-opacity="1.0000" stroke-width="6.0"/>
+<circle cx="38.85760058850332" cy="42.18122041693469" r="3.0" fill="rgb(255, 255, 255)" fill-opacity="1.0000"/>
+<circle cx="25.14239941149668" cy="42.18122041693469" r="3.0" fill="rgb(255, 255, 255)" fill-opacity="1.0000"/>
+<polyline points="12,57 52,57" fill="none" stroke="rgb(255, 255, 255)" stroke-opacity="1.0000" stroke-width="5.5"/>
+<circle cx="12.0" cy="57.0" r="2.75" fill="rgb(255, 255, 255)" fill-opacity="1.0000"/>
+<circle cx="52.0" cy="57.0" r="2.75" fill="rgb(255, 255, 255)" fill-opacity="1.0000"/>
+</svg>

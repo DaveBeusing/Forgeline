@@ -15,7 +15,7 @@ namespace ForgeLine.Presentation;
 public enum VisualReferenceSceneKind { DaylightTerrain, IndustrialBase, FormationConvoy, LogisticsCorridor, DamageDestruction, BattlefieldCombat, MechanicalIdle, MechanicalMoving, MechanicalFiring, MechanicalLoading, MechanicalUnpowered, MechanicalBroken, DirectorateUnits, DirectorateBuildingStates, CommandCoreProduction, MainBattleTankProduction, MainBattleTankFormation, EnvironmentKitYard, EnvironmentKitBridge, EnvironmentKitRepeated, ExtractorProduction, SmelterProduction, ElectronicsPlantProduction, FuelRefineryProduction, AmmunitionPlantProduction, StorageDepotProduction, SupplyDepotProduction, LogisticsHubProduction, LogisticsLoadingProduction, LogisticsTransitProduction, LogisticsUnloadingProduction, LogisticsSustainedProduction, VehicleFactoryProduction, PowerPlantProduction, BarracksProduction, RadarProduction, OperationalBuildingsRepeated, InfantryRifleProduction, InfantryEngineerProduction, InfantryRepeated, InfantryBattleProduction, BattlefieldVariantProduction, ScoutVehicleProduction, ArtilleryProduction, CargoTruckProduction, SupplyTruckProduction, CombatSupportRepeated, MaterialFoundation, EffectsBarrage, IndustrialEffects, InfantrySkinning, InfantrySkinningRepeated, InfantrySkinningEngineer, CommandCoreSingle, CommandCoreRepeated, VehicleFactorySingle, VehicleFactoryRepeated, PowerPlantSingle, PowerPlantRepeated, BarracksSingle, BarracksRepeated, RadarSingle, RadarRepeated, CargoTruckSingle, CargoTruckHundred, CargoTruckRepeated, SupplyTruckSingle, SupplyTruckHundred, SupplyTruckRepeated, ArtillerySingle, ArtilleryRepeated100, ArtilleryRepeated1000, StorageDepotRepeated, StorageDepotStress, SupplyDepotRepeated, SupplyDepotStress, LogisticsHubRepeated, LogisticsHubStress, StorageDepotSingle, SupplyDepotSingle, LogisticsHubSingle, MainBattleTankSingle, MainBattleTankHundred, MainBattleTankThousand, InfantryRifleSingle, InfantryRifleHundred, InfantryRifleThousand, InfantryEngineerSingle, InfantryEngineerHundred, InfantryEngineerThousand, ResourceDepositsGallery, ResourceDepositSingle, ResourceDeposits100, ResourceDeposits1000, ScoutSingle, ScoutActive, ScoutSelected, ScoutRepeated100, ScoutRepeated1000, VegetationSingle, VegetationGrove, VegetationRepeated100, VegetationRepeated1000, WorldPropsGallery, WorldPropSingle, WorldProps100, WorldProps1000, DecalAsphaltGallery, DecalConcreteGallery, DecalDirtGallery, DecalGravelGallery, DecalSingle, Decals100, Decals1000, DecalsOverlap, DecalSlopeGallery, InfrastructureRoadJunctions, InfrastructureCurveShort, InfrastructureCurveLong, InfrastructureTJunction, InfrastructureCrossJunction, InfrastructureBridgeStates, InfrastructureSingle, InfrastructureHundred, InfrastructureThousand, InfrastructureBridgeApproach, InfrastructureBridgeDeck, InfrastructureBridgeExit, InfrastructureFordApproach, InfrastructureFordDeck, InfrastructureFordExit, ResourceDepositVariantsGrass, ResourceDepositVariantsRock, ResourceDepositVariantsMud, ResourceDepositVariantLoad1000, Scaling1000High, Scaling1000Low, Scaling10000High, Scaling10000Low, Scaling100000High, Scaling100000Low, ScalingTerrainOnly, ConveyorModules, ConveyorStates, ConveyorUnpowered, ConveyorTrafficCargoTruck, ConveyorTrafficSupplyTruck, ConveyorTrafficTank,
     ConveyorPreviewRoad, ConveyorPreviewSlope, ConveyorPreviewOccupied, ConveyorOverlay, ConveyorBrownout,
     UnitContrast, MapCentralDivide, MapSplitBasin, MapGenerated,
-    BattleVillage, BattleOpenField, BattleStress, BattleTheatre, MapForest, MapFields, WeaponEffectsGalleryV1, SquadFormations, InfantryCombat, VehicleMotion, OccupiedHouses, AssaultedHouse, UnitGallery, ReconDrone, StrikeDrone, Jamming, MapRiver, Helipads, HelipadStates, FieldHelipadStates, HelicopterMotion, HelicopterFlight }
+    BattleVillage, BattleOpenField, BattleStress, BattleTheatre, MapForest, MapFields, WeaponEffectsGalleryV1, SquadFormations, InfantryCombat, VehicleMotion, OccupiedHouses, AssaultedHouse, UnitGallery, ReconDrone, StrikeDrone, Jamming, MapRiver, Helipads, HelipadStates, FieldHelipadStates, HelicopterMotion, HelicopterFlight, HelicopterLanding, HelicopterRopes, HelicopterPlaces, HelicopterLoad, HelicopterCrates, GunshipHover, GunshipRun, Airfield, AirfieldPlan, AirfieldStates, FlightPlan }
 
 /// <summary>World lines and labels, placement feedback and overlay mode of a scene that shows an interaction.</summary>
 public sealed record ReferenceOverlay(DebugDraw Draw, PlacementContextFeedbackView Placement, StrategicOverlayMode Mode);
@@ -75,9 +75,13 @@ public sealed record VisualReferenceScene(VisualReferenceSceneKind Kind, Vector3
         if (kind == VisualReferenceSceneKind.StrikeDrone) return StrikeDroneReferenceScene.Create(runtimeAssets);
         if (kind == VisualReferenceSceneKind.Jamming) return JammingReferenceScene.Create(runtimeAssets);
         if (kind == VisualReferenceSceneKind.Helipads) return HelipadReferenceScene.Create(runtimeAssets);
+        if (AirfieldReferenceScene.Contains(kind)) return AirfieldReferenceScene.Create(kind, runtimeAssets);
+        if (AirLiftReferenceScene.Contains(kind)) return AirLiftReferenceScene.Create(kind, runtimeAssets);
+        if (AirSupplyReferenceScene.Contains(kind)) return AirSupplyReferenceScene.Create(kind, runtimeAssets);
+        if (GunshipReferenceScene.Contains(kind)) return GunshipReferenceScene.Create(kind, runtimeAssets);
         if (Vehicles.HelicopterReferenceScene.Contains(kind)) return Vehicles.HelicopterReferenceScene.Create(kind, terrain);
         if (BattleReferenceScene.Contains(kind)) return BattleReferenceScene.Create(kind, runtimeAssets);
-        if (kind >= VisualReferenceSceneKind.MapCentralDivide && kind is not (VisualReferenceSceneKind.HelipadStates or VisualReferenceSceneKind.FieldHelipadStates))
+        if (kind >= VisualReferenceSceneKind.MapCentralDivide && kind is not (VisualReferenceSceneKind.HelipadStates or VisualReferenceSceneKind.FieldHelipadStates or VisualReferenceSceneKind.AirfieldStates))
             throw new ArgumentOutOfRangeException(nameof(kind), "The client loads whole-map scenes.");
         if (ConveyorReferenceScene.Contains(kind)) return ConveyorReferenceScene.Create(kind, runtimeAssets);
         if (kind == VisualReferenceSceneKind.UnitContrast) return UnitContrastReferenceScene.Create(runtimeAssets);
@@ -131,6 +135,7 @@ public sealed record VisualReferenceScene(VisualReferenceSceneKind Kind, Vector3
             VisualReferenceSceneKind.RadarProduction => BuildingIds.Radar,
             VisualReferenceSceneKind.HelipadStates => BuildingIds.Helipad,
             VisualReferenceSceneKind.FieldHelipadStates => BuildingIds.FieldHelipad,
+            VisualReferenceSceneKind.AirfieldStates => BuildingIds.Airfield,
             _ => default
         };
         bool operationalGallery = operationalReview.IsSpecified || kind == VisualReferenceSceneKind.OperationalBuildingsRepeated;
@@ -318,7 +323,7 @@ public sealed record VisualReferenceScene(VisualReferenceSceneKind Kind, Vector3
                 if (!repeated && i == 4 && !producer) continue;
                 var footprint = definitions[id].Footprint;
                 Vector3 offset = repeated ? new((i % 40 - 19.5f) * 28, footprint.Height * .5f, (i / 40 - 12) * 28)
-                    : new((i % 3 - 1) * 32, footprint.Height * .5f, (i / 3 - 1) * 32);
+                    : new((i % 3 - 1) * MathF.Max(32, footprint.Width + 8), footprint.Height * .5f, (i / 3 - 1) * MathF.Max(32, footprint.Depth + 8));
                 EntityId building = Add(offset, new(footprint.Width, footprint.Height, footprint.Depth));
                 if (!repeated && i < 3)
                     simulation.Entities.AddComponent(building, new ConstructionSite(id,

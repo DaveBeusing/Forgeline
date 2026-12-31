@@ -1,0 +1,432 @@
+{
+  "meshes": {
+    "lod0": {
+      "vertices": 11856,
+      "triangles": 6232,
+      "minimum": [
+        -0.484375,
+        -0.4986270070075989,
+        -0.48713287711143494
+      ],
+      "maximum": [
+        0.40095990896224976,
+        0.4523809552192688,
+        0.43318819999694824
+      ],
+      "sha256": "a8564859abf8e64f3679d4795d0c1c24f2ff402449d26eb3f580728effa14a44"
+    },
+    "lod1": {
+      "vertices": 4322,
+      "triangles": 2296,
+      "minimum": [
+        -0.484375,
+        -0.5,
+        -0.48713287711143494
+      ],
+      "maximum": [
+        0.40095990896224976,
+        0.4404761791229248,
+        0.43318819999694824
+      ],
+      "sha256": "b2f4bfc65b9d9c671d0fbcfab3d5a75273790d08154a5ea951e2ea049112a8eb"
+    },
+    "lod2": {
+      "vertices": 1810,
+      "triangles": 916,
+      "minimum": [
+        -0.484375,
+        -0.49266329407691956,
+        -0.48713287711143494
+      ],
+      "maximum": [
+        0.40095990896224976,
+        0.4404761791229248,
+        0.43318819999694824
+      ],
+      "sha256": "e52f429ab7c5050addc11e0d2eceb5d10cae9a2d339163f74b2895d34cd3a038"
+    },
+    "damaged": {
+      "vertices": 96,
+      "triangles": 48,
+      "minimum": [
+        -0.046875,
+        -0.2380952388048172,
+        -0.31410256028175354
+      ],
+      "maximum": [
+        0.08515624701976776,
+        0.1547619104385376,
+        0.2628205120563507
+      ],
+      "sha256": "31c879242d027080a1aaf890cc0c30b114838a9f69ebd32be659aefe85fcc801"
+    },
+    "critical": {
+      "vertices": 216,
+      "triangles": 108,
+      "minimum": [
+        -0.09619021415710449,
+        -0.38617461919784546,
+        -0.3205128312110901
+      ],
+      "maximum": [
+        0.202219620347023,
+        0.2705289423465729,
+        0.2628205120563507
+      ],
+      "sha256": "97478373e860379a32cb79691102d442f8181d0524af946413439f1e236aeec1"
+    },
+    "wreck": {
+      "vertices": 654,
+      "triangles": 336,
+      "minimum": [
+        -0.4347088634967804,
+        -0.49761849641799927,
+        -0.44871795177459717
+      ],
+      "maximum": [
+        0.38711705803871155,
+        -0.018586548045277596,
+        0.36538460850715637
+      ],
+      "sha256": "c9411464864ff547ba2a387821d0e2e7f4d2c5405d05227a149be7e3e78df9b3"
+    },
+    "kit/fuselage": {
+      "vertices": 3548,
+      "triangles": 1816,
+      "minimum": [
+        -0.06367187201976776,
+        -0.3226843476295471,
+        -0.44871795177459717
+      ],
+      "maximum": [
+        0.06367187201976776,
+        0.24285714328289032,
+        0.4006410241127014
+      ],
+      "sha256": "9ea238dd22c72db7dbd6affa02c723cc0c2c87908462a7da4fc33aab9efd6608"
+    },
+    "kit/wings": {
+      "vertices": 4148,
+      "triangles": 2232,
+      "minimum": [
+        -0.20937499403953552,
+        -0.33571428060531616,
+        -0.0525641031563282
+      ],
+      "maximum": [
+        0.20937499403953552,
+        -0.10000000149011612,
+        0.08653846383094788
+      ],
+      "sha256": "8b61c15688a4fd2ec98ca71960ff621335c34e423291d772ced2b9bcda34346f"
+    },
+    "kit/engines": {
+      "vertices": 1436,
+      "triangles": 788,
+      "minimum": [
+        -0.09039144963026047,
+        0.049017827957868576,
+        -0.14743590354919434
+      ],
+      "maximum": [
+        0.09039144963026047,
+        0.3333333432674408,
+        0.12179487198591232
+      ],
+      "sha256": "894fdbdea92bb5b4091f8d001729ebfe028925bfda8652df0febe9e88006e61a"
+    },
+    "kit/tail": {
+      "vertices": 584,
+      "triangles": 276,
+      "minimum": [
+        -0.11328125,
+        -0.4986270070075989,
+        -0.4839743673801422
+      ],
+      "maximum": [
+        0.11328125,
+        0.4523809552192688,
+        -0.3816877007484436
+      ],
+      "sha256": "96d21d64ffdac0a758cdf8c0d7b2d4a71ae6191708652a2110ed0ef7cd709fda"
+    },
+    "kit/landing_gear": {
+      "vertices": 768,
+      "triangles": 400,
+      "minimum": [
+        -0.08906249701976776,
+        -0.4986254572868347,
+        0.1487179547548294
+      ],
+      "maximum": [
+        0.08906249701976776,
+        -0.1617395132780075,
+        0.1974359005689621
+      ],
+      "sha256": "b4e51e006efdb65e6bc2c9a3e4aeb5ab430eb3917636bf82395c4da2db9783ed"
+    },
+    "kit/nose_gun": {
+      "vertices": 372,
+      "triangles": 196,
+      "minimum": [
+        -0.018279898911714554,
+        -0.380952388048172,
+        0.2788461446762085
+      ],
+      "maximum": [
+        0.02500000037252903,
+        -0.2666666805744171,
+        0.4089743494987488
+      ],
+      "sha256": "d376f166b9e0cbff7bb0dd76c8fde99035da32127e387f868fb16041454ac57e"
+    },
+    "kit/main_rotor": {
+      "vertices": 716,
+      "triangles": 376,
+      "minimum": [
+        -0.484375,
+        0.3047619163990021,
+        -0.3293167054653168
+      ],
+      "maximum": [
+        0.40095990896224976,
+        0.3857142925262451,
+        0.43318819999694824
+      ],
+      "sha256": "e831227baac0b94bd4fd072d9d04b40dd3a874d35e9f7ef78770ca89c97858f3"
+    },
+    "kit/tail_rotor": {
+      "vertices": 284,
+      "triangles": 148,
+      "minimum": [
+        0.02031249925494194,
+        0.15493500232696533,
+        -0.48713287711143494
+      ],
+      "maximum": [
+        0.03125,
+        0.44030308723449707,
+        -0.4103030264377594
+      ],
+      "sha256": "686e4f5d2827d792baab2288a84f4d10be9f12e67e621ae501c917ef85e2abd2"
+    },
+    "kit/damaged_shell": {
+      "vertices": 96,
+      "triangles": 48,
+      "minimum": [
+        -0.046875,
+        -0.2380952388048172,
+        -0.31410256028175354
+      ],
+      "maximum": [
+        0.08515624701976776,
+        0.1547619104385376,
+        0.2628205120563507
+      ],
+      "sha256": "5cce01985f6ae4bb16010522fb5643eb703a43c7dc99cc1c261796d1e967dcea"
+    },
+    "kit/critical_frame": {
+      "vertices": 144,
+      "triangles": 76,
+      "minimum": [
+        -0.09619021415710449,
+        -0.38547495007514954,
+        -0.3205128312110901
+      ],
+      "maximum": [
+        0.20266537368297577,
+        0.26937350630760193,
+        0.06410256773233414
+      ],
+      "sha256": "6735cf54a90fab58ccf61e384ed45f9f5dc029b31b492f6b19a3ed12dda48f4b"
+    },
+    "kit/broken_frame": {
+      "vertices": 912,
+      "triangles": 476,
+      "minimum": [
+        -0.4347088634967804,
+        -0.49761849641799927,
+        -0.44871795177459717
+      ],
+      "maximum": [
+        0.38711705803871155,
+        -0.019005926325917244,
+        0.36538460850715637
+      ],
+      "sha256": "759800d038a83634dbf923c16d0f4f5941968c667c8ca5f6840064c92b694738"
+    }
+  },
+  "bindings": {
+    "lod0": {
+      "mechanicalParts": [
+        {
+          "name": "body",
+          "firstIndex": 0,
+          "indexCount": 17124,
+          "parent": -1,
+          "motion": "static"
+        },
+        {
+          "name": "main_rotor",
+          "firstIndex": 17124,
+          "indexCount": 1128,
+          "parent": 0,
+          "motion": "rotor",
+          "socket": "motion_main_rotor",
+          "rate": 18,
+          "travel": 0
+        },
+        {
+          "name": "tail_rotor",
+          "firstIndex": 18252,
+          "indexCount": 444,
+          "parent": 0,
+          "motion": "rotor",
+          "socket": "motion_tail_rotor",
+          "rate": 20,
+          "travel": 1
+        }
+      ],
+      "sockets": [
+        {
+          "name": "sensor_origin",
+          "x": 0.0,
+          "y": -0.09524,
+          "z": 0.39103
+        },
+        {
+          "name": "weapon_muzzle",
+          "x": 0.0,
+          "y": -0.35238,
+          "z": 0.41026
+        },
+        {
+          "name": "motion_main_rotor",
+          "x": 0.0,
+          "y": 0.3476190476190476,
+          "z": 0.05128205128205129
+        },
+        {
+          "name": "motion_tail_rotor",
+          "x": 0.024999999999999998,
+          "y": 0.2976190476190476,
+          "z": -0.44871794871794873
+        }
+      ]
+    },
+    "lod1": {
+      "mechanicalParts": [
+        {
+          "name": "body",
+          "firstIndex": 0,
+          "indexCount": 5832,
+          "parent": -1,
+          "motion": "static"
+        },
+        {
+          "name": "main_rotor",
+          "firstIndex": 5832,
+          "indexCount": 756,
+          "parent": 0,
+          "motion": "rotor",
+          "socket": "motion_main_rotor",
+          "rate": 18,
+          "travel": 0
+        },
+        {
+          "name": "tail_rotor",
+          "firstIndex": 6588,
+          "indexCount": 300,
+          "parent": 0,
+          "motion": "rotor",
+          "socket": "motion_tail_rotor",
+          "rate": 20,
+          "travel": 1
+        }
+      ],
+      "sockets": [
+        {
+          "name": "sensor_origin",
+          "x": 0.0,
+          "y": -0.09524,
+          "z": 0.39103
+        },
+        {
+          "name": "weapon_muzzle",
+          "x": 0.0,
+          "y": -0.35238,
+          "z": 0.41026
+        },
+        {
+          "name": "motion_main_rotor",
+          "x": 0.0,
+          "y": 0.3476190476190476,
+          "z": 0.05128205128205129
+        },
+        {
+          "name": "motion_tail_rotor",
+          "x": 0.024999999999999998,
+          "y": 0.2976190476190476,
+          "z": -0.44871794871794873
+        }
+      ]
+    },
+    "lod2": {
+      "mechanicalParts": [
+        {
+          "name": "body",
+          "firstIndex": 0,
+          "indexCount": 2340,
+          "parent": -1,
+          "motion": "static"
+        },
+        {
+          "name": "main_rotor",
+          "firstIndex": 2340,
+          "indexCount": 228,
+          "parent": 0,
+          "motion": "rotor",
+          "socket": "motion_main_rotor",
+          "rate": 18,
+          "travel": 0
+        },
+        {
+          "name": "tail_rotor",
+          "firstIndex": 2568,
+          "indexCount": 180,
+          "parent": 0,
+          "motion": "rotor",
+          "socket": "motion_tail_rotor",
+          "rate": 20,
+          "travel": 1
+        }
+      ],
+      "sockets": [
+        {
+          "name": "sensor_origin",
+          "x": 0.0,
+          "y": -0.09524,
+          "z": 0.39103
+        },
+        {
+          "name": "weapon_muzzle",
+          "x": 0.0,
+          "y": -0.35238,
+          "z": 0.41026
+        },
+        {
+          "name": "motion_main_rotor",
+          "x": 0.0,
+          "y": 0.3476190476190476,
+          "z": 0.05128205128205129
+        },
+        {
+          "name": "motion_tail_rotor",
+          "x": 0.024999999999999998,
+          "y": 0.2976190476190476,
+          "z": -0.44871794871794873
+        }
+      ]
+    }
+  }
+}

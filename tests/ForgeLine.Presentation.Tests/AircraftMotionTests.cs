@@ -16,7 +16,7 @@ public sealed class AircraftMotionTests
 {
     private const double Tick = .05;
     private static readonly string[] Levels = ["", "_lod1", "_lod2"];
-    private static readonly AircraftTraits Lift = Traits(UnitPresentationCatalog.TransportHelicopter);
+    private static readonly AircraftTraits Lift = Traits(UnitIds.TransportHelicopter);
 
     [Fact]
     public void ItLeansWhereItSpeedsUpAndAgainstItsWayWhenItBrakes()
@@ -248,7 +248,7 @@ public sealed class AircraftMotionTests
         return body!;
     }
 
-    private static AircraftStep Step(int tick, Vector3 velocity) => new(default, velocity, 0, tick * Tick, Tick, 7, AircraftCondition.Sound, true, false);
+    private static AircraftMotionStep Step(int tick, Vector3 velocity) => new(default, velocity, 0, tick * Tick, Tick, 7, AircraftCondition.Sound, true, false);
 
     private static AircraftTraits Traits(UnitId unit) => AircraftTraits.TryGet(unit, out AircraftTraits traits) ? traits : throw new InvalidOperationException("The unit has no rotor.");
 }

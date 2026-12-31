@@ -53,6 +53,6 @@ These values come from `HelicopterMotionBenchmarks` in a Linux container with fo
 dotnet run -c Release --project benchmarks/ForgeLine.Rendering.Benchmarks -- --filter '*HelicopterMotion*'
 ```
 
-The reference scenes `HelicopterMotion` and `HelicopterFlight` show the situations above and twelve helicopters in formation.
+The transport helicopter flies like this in the match, see [Air lift](AirLift.md). The reference scenes `HelicopterMotion` and `HelicopterFlight` show the situations above and twelve helicopters in formation.
 
 ![Twelve helicopters in formation](evidence/helicopter-motion/flight.jpg)

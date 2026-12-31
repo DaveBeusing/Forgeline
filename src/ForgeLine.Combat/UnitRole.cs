@@ -33,6 +33,8 @@ public enum UnitRole : uint
     TankHunter = 1 << 15,
     /// <summary>Hovers, burns fuel and needs a pad.</summary>
     Helicopter = 1 << 16,
+    /// <summary>Cannot hover and needs a runway.</summary>
+    Aircraft = 1 << 17,
 
     /// <summary>Watches from a hidden place on foot and marks targets for the guns.</summary>
     Observer = 1 << 20,

@@ -167,6 +167,8 @@ public sealed class FrontLineSystem : ISimulationSystem
                 _inventories.GetQuantity(provider.InventoryId, ResourceIds.Fuel) <= 0 && _inventories.GetQuantity(provider.InventoryId, ResourceIds.Ammunition) <= 0) continue;
             var position = entities.GetComponent<WorldTransform>(entity).Position;
             int at = _map.Find(position.X, position.Z);
+            // What comes through the air needs no way on the ground, but it only reaches the troops around it.
+            if (entities.HasComponent<SupplyCrate>(entity)) { _supplied[player, at] = true; continue; }
             // A truck may already stand in the sector that its troops are about to take.
             bool connected = reached[at];
             for (int near = 0; near < count && !connected; near++) connected = _neighbours[at, near] && reached[near];
