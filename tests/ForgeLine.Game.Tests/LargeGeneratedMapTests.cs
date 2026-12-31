@@ -119,7 +119,7 @@ public sealed class LargeGeneratedMapTests
 
     private static double Delivered(MatchRuntime match) => match.CargoTransport.Metrics.DeliveredQuantity;
 
-    private static GeneratedMapPackage Compile(int side, ulong seed, string? settlement)
+    internal static GeneratedMapPackage Compile(int side, ulong seed, string? settlement)
     {
         var recipe = new GeneratedMapRecipe { ScatterDensityPermille = 0, SettlementProfileId = settlement }.WithSize(side, side);
         return GeneratedMapCompiler.Compile(recipe with { Terrain = recipe.Terrain with { Generation = recipe.Terrain.Generation with { Seed = seed } } },

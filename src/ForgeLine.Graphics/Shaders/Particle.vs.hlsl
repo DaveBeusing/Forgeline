@@ -62,7 +62,7 @@ Output Create(Particle p, uint vertex) {
     float3 right = Right.xyz, up = Up.xyz;
     float3 view = 0; float along = 0;
     bool grounded = (p.Shape.z >= 7.5 && p.Shape.z < 10.5) || p.Shape.z == 13;
-    if (p.Shape.z == 11) {
+    if (p.Shape.z == 11 || p.Shape.z == 14.5) {
         float3 segment = p.VelocityLife.xyz;
         float3 start = p.OriginAge.xyz;
         if (p.Shape.y != 0) {
@@ -111,7 +111,7 @@ Output Create(Particle p, uint vertex) {
     if (p.Shape.z == 4)
         o.Color.rgb = lerp(float3(1.1,.48,.12), float3(.22,.09,.035), fraction);
     if (p.Shape.z == 0) o.Color.rgb *= .7 + .3 * fraction;
-    if ((p.Shape.z > 8.5 && p.Shape.z < 10.5) || p.Shape.z == 13 || p.Shape.z == 15) o.Color = p.Color;
+    if ((p.Shape.z > 8.5 && p.Shape.z < 10.5) || p.Shape.z == 13 || p.Shape.z == 14.5 || p.Shape.z == 15) o.Color = p.Color;
     float3 sunDirection = float3(DepthSettings.w, 0, OutputSettings.w);
     sunDirection.y = sqrt(saturate(1 - dot(sunDirection, sunDirection)));
     o.Light = float4(dot(sunDirection, right), dot(sunDirection, up), dot(sunDirection, cross(right, up)), along);

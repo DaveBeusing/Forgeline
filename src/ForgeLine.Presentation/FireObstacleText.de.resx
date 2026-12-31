@@ -44,6 +44,7 @@
 <data name="LockingOnHint" xml:space="preserve"><value>STEHEN LASSEN</value></data>
 <data name="MissileJammed" xml:space="preserve"><value>GESTOERT</value></data>
 <data name="MissileLost" xml:space="preserve"><value>RAKETE VERLOREN</value></data>
+<data name="MissileFlares" xml:space="preserve"><value>VON TÄUSCHKÖRPERN ABGELENKT</value></data>
 <data name="MissileSmoke" xml:space="preserve"><value>NEBEL DAZWISCHEN</value></data>
 <data name="MissileObstacle" xml:space="preserve"><value>ZIEL AUSSER SICHT</value></data>
 <data name="MissileShooterPinned" xml:space="preserve"><value>SCHUETZE NIEDERGEHALTEN</value></data>

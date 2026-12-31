@@ -23,12 +23,12 @@ public sealed class BattlefieldProductionSkinTests
         foreach (string id in GameplayHudArtwork.RequiredIcons.Concat(GameplayHudArtwork.RequiredPortraits))
             Assert.Contains(packed.Sprites, sprite => sprite.Id == id);
         // These units and buildings still wait for a portrait capture and show their role icon.
-        var waitingUnits = new[] { UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.InfantryFightingVehicle, UnitIds.FieldMedic, UnitIds.FlakTank, UnitIds.ReconTeam, UnitIds.MarksmanTeam, UnitIds.PatrolVehicle, UnitIds.AssaultSquad, UnitIds.TroopTruck, UnitIds.ArmouredCarrier, UnitIds.MissileCarrier, UnitIds.ReconDrone, UnitIds.DroneTeam, UnitIds.AttackDrone, UnitIds.JammingVehicle, UnitIds.LightTank, UnitIds.AssaultTank, UnitIds.AirDefenceTeam };
+        var waitingUnits = new[] { UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.InfantryFightingVehicle, UnitIds.FieldMedic, UnitIds.FlakTank, UnitIds.ReconTeam, UnitIds.MarksmanTeam, UnitIds.PatrolVehicle, UnitIds.AssaultSquad, UnitIds.TroopTruck, UnitIds.ArmouredCarrier, UnitIds.MissileCarrier, UnitIds.ReconDrone, UnitIds.DroneTeam, UnitIds.AttackDrone, UnitIds.JammingVehicle, UnitIds.TransportHelicopter, UnitIds.Gunship, UnitIds.LightTank, UnitIds.AssaultTank, UnitIds.AirDefenceTeam };
         foreach (var id in waitingUnits)
             Assert.Null(GameplayHudArtwork.Portrait(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Unit, CommonUnitId = id }, 96));
         foreach (var definition in DirectorateContent.CreateUnitCatalog().Definitions.Where(d => !waitingUnits.Contains(d.Id)))
             Verify(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Unit, CommonUnitId = definition.Id }, "unit", definition.Id.Value);
-        var waiting = new[] { BuildingIds.Trench, BuildingIds.BarrierWall, BuildingIds.WeaponPosition, BuildingIds.AidStation, BuildingIds.BarbedWire, BuildingIds.TankTraps, BuildingIds.Minefield, BuildingIds.Bunker, BuildingIds.Helipad, BuildingIds.FieldHelipad, BuildingIds.AirDefencePosition };
+        var waiting = new[] { BuildingIds.Trench, BuildingIds.BarrierWall, BuildingIds.WeaponPosition, BuildingIds.AidStation, BuildingIds.BarbedWire, BuildingIds.TankTraps, BuildingIds.Minefield, BuildingIds.Bunker, BuildingIds.Helipad, BuildingIds.FieldHelipad, BuildingIds.AirDefencePosition, BuildingIds.Airfield };
         foreach (var id in waiting)
             Assert.Null(GameplayHudArtwork.Portrait(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Building, CommonBuildingId = id }, 96));
         foreach (var definition in DirectorateContent.CreateBuildingCatalog().Definitions.Where(d => !waiting.Contains(d.Id)))
@@ -73,8 +73,8 @@ public sealed class BattlefieldProductionSkinTests
             using (var hud = new GameplayHudRenderer(device, catalog))
             {
                 Assert.True(hud.SkinDiagnostics.Prepared);
-                Assert.Equal(17 * 1024 * 1024, hud.SkinDiagnostics.ResidentPageBytes); // three RGBA8 pages and five compressed ones for the crew display
-                Assert.Equal(5 * 1024 * 1024, hud.SkinDiagnostics.PortraitBytes);
+                Assert.Equal(20 * 1024 * 1024, hud.SkinDiagnostics.ResidentPageBytes); // four RGBA8 pages and four compressed ones for the crew display
+                Assert.Equal(4 * 1024 * 1024, hud.SkinDiagnostics.PortraitBytes);
                 Assert.Equal(9, device.Diagnostics.Resources.LoadedTextureCount); // eight shared atlas pages plus one shared font
                 Assert.Equal(19, hud.SkinDiagnostics.Batches); // map symbols: one batch each for the map, the action ring, the crew display and the panel for aiming; order signs: the ring and the hover card
                 Assert.Equal(76, hud.SkinDiagnostics.Buffers);

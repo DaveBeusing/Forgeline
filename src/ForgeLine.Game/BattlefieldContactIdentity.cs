@@ -19,7 +19,7 @@ public static class BattlefieldContactIdentity
     public static bool TryGetBuilding(uint identityKey, out BuildingId building)
     {
         building = CentralDivideStartingBaseFactory.IsCommandCoreIdentity(identityKey) ? BuildingIds.CommandCore :
-            identityKey == BridgeCombat.IdentityKey ? default : new(identityKey & 0x7fff_ffffu);
+            identityKey is BridgeCombat.IdentityKey or SupplyCrate.IdentityKey ? default : new(identityKey & 0x7fff_ffffu);
         return IsBuilding(identityKey);
     }
 }

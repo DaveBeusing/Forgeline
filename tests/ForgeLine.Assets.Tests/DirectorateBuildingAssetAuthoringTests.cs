@@ -32,6 +32,7 @@ public sealed class DirectorateBuildingAssetAuthoringTests
         "bunker",
         "helipad",
         "field_helipad",
+        "airfield",
         "air_defence_position"
     ];
 
@@ -97,7 +98,7 @@ public sealed class DirectorateBuildingAssetAuthoringTests
             RuntimeMeshData ReadCommandMesh(string suffix) => RuntimeMeshData.FromPayload(
                 catalog.Read(AssetId.Parse("building.directorate.command_core" + suffix)).Payload);
 
-            foreach (string family in new[] { "vehicle_factory", "power_plant", "barracks", "radar", "trench", "barrier_wall", "weapon_position", "aid_station", "barbed_wire", "tank_traps", "minefield", "bunker", "helipad", "field_helipad", "air_defence_position" })
+            foreach (string family in new[] { "vehicle_factory", "power_plant", "barracks", "radar", "trench", "barrier_wall", "weapon_position", "aid_station", "barbed_wire", "tank_traps", "minefield", "bunker", "helipad", "field_helipad", "airfield", "air_defence_position" })
             {
                 string id = "building.directorate." + family;
                 RuntimeMeshData Read(string suffix) => RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse(id + suffix)).Payload);
@@ -109,8 +110,10 @@ public sealed class DirectorateBuildingAssetAuthoringTests
                     Assert.True(mesh.HasNormals && mesh.HasUv0 && mesh.HasTangents);
                     Assert.Single(mesh.Sections);
                     Assert.Equal("material.directorate.building.structural", Assert.Single(mesh.MaterialIds));
-                    Assert.Equal(-.5f, mesh.Vertices.Min(v => v.Y), precision: 5);
-                    Assert.InRange(mesh.Vertices.Max(v => v.Y), .15f, .56f);
+                    // The airfield is as flat as its runway, but it has a bank below and a tower above.
+                    bool airfield = family == "airfield";
+                    Assert.Equal(airfield ? -1.6f / 3 - .5f : -.5f, mesh.Vertices.Min(v => v.Y), precision: 5);
+                    Assert.InRange(mesh.Vertices.Max(v => v.Y), airfield ? 3 : .15f, airfield ? 6 : .56f);
                     Assert.All(mesh.Vertices, v => Assert.True(float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z)));
                 });
                 foreach (string state in new[] { "foundation", "structural_frame", "partial_shell", "unpowered", "damaged", "critical", "destroyed" })

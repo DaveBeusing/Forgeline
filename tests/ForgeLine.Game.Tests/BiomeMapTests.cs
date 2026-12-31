@@ -69,7 +69,7 @@ public sealed class BiomeMapTests
         Assert.Throws<InvalidOperationException>(() => (visual with { BiomeProfileId = "biome.swamp.v1" }).Validate());
     }
 
-    private static GeneratedMapRecipe Recipe(ulong seed, string biome, string? settlements = null)
+    internal static GeneratedMapRecipe Recipe(ulong seed, string biome, string? settlements = null)
     {
         var recipe = new GeneratedMapRecipe { SettlementProfileId = settlements, BiomeProfileId = BiomeProfiles.ToChoice(biome) };
         return recipe with { Terrain = recipe.Terrain with { Generation = recipe.Terrain.Generation with { Seed = seed } } };

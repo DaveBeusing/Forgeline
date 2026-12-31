@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.airfield.structural_frame",
+  "type": "mesh",
+  "source": "sources/airfield/airfield_structural_frame.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ]
+}

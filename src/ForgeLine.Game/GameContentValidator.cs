@@ -49,6 +49,7 @@ public static class GameContentValidator
         BuildingIds.Bunker,
         BuildingIds.Helipad,
         BuildingIds.FieldHelipad,
+        BuildingIds.Airfield,
         BuildingIds.AirDefencePosition
     ];
 
@@ -362,6 +363,13 @@ public static class GameContentValidator
                 $"Unit '{definition.Key}' needs a valid seeker exactly if its missiles find the target by themselves.");
         }
 
+        if (definition.Arms is { } arms && (arms.Missiles != definition.WeaponId || definition.Flight is not { Hovers: true } ||
+                !new[] { arms.Missiles, arms.Rockets, arms.Gun }.All(id => weapons.TryGet(id, out WeaponDefinition? part) && part!.LoadedOnGround)))
+        {
+            errors.Add(
+                $"Unit '{definition.Key}' needs three weapons that are loaded on the ground, and it has to hover.");
+        }
+
         if (definition.SteersMissiles != guided)
         {
             errors.Add(
@@ -531,7 +539,7 @@ public static class GameContentValidator
                     ContentAvailabilityTier.MechanizedWarfare);
 
             // A pad also serves without a unit of its own.
-            if (menu.Count == 0 && !building.Capabilities.HasFlag(BuildingCapability.Helipad))
+            if (menu.Count == 0 && !building.Capabilities.HasFlag(BuildingCapability.Helipad) && !building.Capabilities.HasFlag(BuildingCapability.Airfield))
             {
                 errors.Add(
                     $"Unit production building '{building.Key}' has an empty production menu.");

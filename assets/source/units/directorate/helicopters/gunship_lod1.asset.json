@@ -1,0 +1,63 @@
+{
+  "id": "unit.directorate.gunship.lod1",
+  "type": "mesh",
+  "source": "../sources/combat_support/gunship/lod1.gltf",
+  "materialReferences": [
+    "material.directorate.unit.gunship"
+  ],
+  "mechanicalParts": [
+    {
+      "name": "body",
+      "firstIndex": 0,
+      "indexCount": 5832,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "main_rotor",
+      "firstIndex": 5832,
+      "indexCount": 756,
+      "parent": 0,
+      "motion": "rotor",
+      "socket": "motion_main_rotor",
+      "rate": 18,
+      "travel": 0
+    },
+    {
+      "name": "tail_rotor",
+      "firstIndex": 6588,
+      "indexCount": 300,
+      "parent": 0,
+      "motion": "rotor",
+      "socket": "motion_tail_rotor",
+      "rate": 20,
+      "travel": 1
+    }
+  ],
+  "sockets": [
+    {
+      "name": "sensor_origin",
+      "x": 0.0,
+      "y": -0.09524,
+      "z": 0.39103
+    },
+    {
+      "name": "weapon_muzzle",
+      "x": 0.0,
+      "y": -0.35238,
+      "z": 0.41026
+    },
+    {
+      "name": "motion_main_rotor",
+      "x": 0.0,
+      "y": 0.3476190476190476,
+      "z": 0.05128205128205129
+    },
+    {
+      "name": "motion_tail_rotor",
+      "x": 0.024999999999999998,
+      "y": 0.2976190476190476,
+      "z": -0.44871794871794873
+    }
+  ]
+}

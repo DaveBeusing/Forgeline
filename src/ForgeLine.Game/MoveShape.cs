@@ -27,6 +27,10 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public TransportOrder Transport { get; init; }
 
+    /// <summary>What transport helicopters bring to the place.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public CargoLoad Load { get; init; }
+
     /// <summary>The vehicle that all squads get into. Without it every squad takes the nearest one with a free place.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public EntityId? Vehicle { get; init; }
@@ -63,14 +67,27 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public EntityId? DroneTarget { get; init; }
 
-    public bool IsValid =>
+    /// <summary>A task for aircraft. With a heading they attack along it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public FlightOrderKind Flight { get; init; }
+
+    /// <summary>Whom aircraft attack or escort.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EntityId? FlightTarget { get; init; }
+
+    private bool IsFlightValid => Flight == FlightOrderKind.None ? FlightTarget is null
+        : Enum.IsDefined(Flight) && FlightTarget is not { IsValid: false } && HeadingRadians.HasValue == (Flight == FlightOrderKind.AttackRun) &&
+            (FlightTarget is null ? Flight != FlightOrderKind.Escort : Flight is FlightOrderKind.Strike or FlightOrderKind.Escort) &&
+            this == new MoveShape(HeadingRadians) { Flight = Flight, FlightTarget = FlightTarget };
+
+    public bool IsValid => IsFlightValid &&
         (!Hunt || Protect is null && Enter is null && Transport == TransportOrder.None && !Reinforce && Clear is null && Work is null && !Reverse) &&
         Enum.IsDefined(Drone) && (Drone == DroneOrderKind.Follow) == (DroneTarget is { IsValid: true }) && (Drone == DroneOrderKind.Follow || DroneTarget is null) &&
         (Protect is not { } unit || unit.IsValid && !HeadingRadians.HasValue && !Reverse) &&
         (!HeadingRadians.HasValue || float.IsFinite(HeadingRadians.Value)) &&
         float.IsFinite(WidthMeters) && WidthMeters is >= 0 and <= MaximumWidthMeters &&
         (WidthMeters == 0 || HeadingRadians.HasValue) && Enter is not { IsValid: false } && (!Assault || Enter is { IsHouse: true }) &&
-        Enum.IsDefined(Transport) && (Transport == TransportOrder.None || Enter is null) && (!Reinforce || Transport == TransportOrder.None && Enter is null) &&
+        Enum.IsDefined(Transport) && Enum.IsDefined(Load) && (Load == default || Transport == TransportOrder.Deliver) && (Transport == TransportOrder.None || Enter is null) && (!Reinforce || Transport == TransportOrder.None && Enter is null) &&
         (Work is { } place ? place.IsValid && !Reinforce && Transport == TransportOrder.None && Enter is null && Clear is null : !Camouflage) && (Clear is not { } obstacle || obstacle.IsValid && !Reinforce && Transport == TransportOrder.None && Enter is null) && (Vehicle is not { } vehicle || vehicle.IsValid && Transport == TransportOrder.Board);
 
     public static Vector3 Forward(float headingRadians) => new(MathF.Sin(headingRadians), 0, MathF.Cos(headingRadians));

@@ -1675,6 +1675,15 @@
   <data name="Flak Tank" xml:space="preserve"><value>Flakpanzer</value></data>
   <data name="Recon Drone" xml:space="preserve"><value>Aufklärungsdrohne</value></data>
   <data name="Attack Drone" xml:space="preserve"><value>Angriffsdrohne</value></data>
+  <data name="Heavy Armour" xml:space="preserve"><value>Schwere Panzerung</value></data>
+  <data name="Assault Tank" xml:space="preserve"><value>Sturmpanzer</value></data>
+  <data name="Unlocks Assault Tank production" xml:space="preserve"><value>Erlaubt den Bau von Sturmpanzern.</value></data>
+  <data name="HVY" xml:space="preserve"><value>Sturmpanzer</value></data>
+  <data name="Ring.Assault Tank" xml:space="preserve"><value>Sturm­panzer</value></data>
+  <data name="Ring.Heavy Armour" xml:space="preserve"><value>Schwere Panzerung</value></data>
+  <data name="Transport Helicopter" xml:space="preserve"><value>Transporthubschrauber</value></data>
+  <data name="LIFT" xml:space="preserve"><value>Transporthubschrauber</value></data>
+  <data name="GUNSHP" xml:space="preserve"><value>Kampfhubschrauber</value></data>
   <data name="Air-Defence Position" xml:space="preserve"><value>Flugabwehrstellung</value></data>
   <data name="Ring.Air-Defence Position" xml:space="preserve"><value>Flak­stellung</value></data>
   <data name="Jamming Vehicle" xml:space="preserve"><value>Störfahrzeug</value></data>
@@ -1793,6 +1802,7 @@
   <data name="Ring.Flak Tank" xml:space="preserve"><value>Flak­panzer</value></data>
   <data name="Ring.Recon Drone" xml:space="preserve"><value>Späh­drohne</value></data>
   <data name="Ring.Attack Drone" xml:space="preserve"><value>Angriffs­drohne</value></data>
+  <data name="Ring.Transport Helicopter" xml:space="preserve"><value>Transport­heli</value></data>
   <data name="Ring.Jamming Vehicle" xml:space="preserve"><value>Stör­fahrzeug</value></data>
   <data name="Ring.Troop Truck" xml:space="preserve"><value>Truppen­laster</value></data>
   <data name="Ring.Unmanned Systems" xml:space="preserve"><value>Drohnen, Störer</value></data>
@@ -2266,19 +2276,40 @@
   <data name="NO TAKE-OFF WITHOUT FUEL" xml:space="preserve"><value>kein Start ohne Treibstoff</value></data>
   <data name="PAD WITHOUT POWER" xml:space="preserve"><value>Platz ohne Strom</value></data>
   <data name="PAD WITHOUT AMMUNITION" xml:space="preserve"><value>Platz ohne Munition</value></data>
-  <data name="Unlocks the Helipad, the Field Helipad and all helicopters" xml:space="preserve"><value>Erlaubt den Bau von Landeplätzen, Feldlandeplätzen und Hubschraubern.</value></data>
+  <data name="Unlocks the Helipad, the Field Helipad and the transport helicopter" xml:space="preserve"><value>Erlaubt den Bau von Landeplätzen, Feldlandeplätzen und Transporthubschraubern.</value></data>
+  <data name="Unlocks Gunship production at the Helipad" xml:space="preserve"><value>Erlaubt den Bau von Kampfhubschraubern am Landeplatz.</value></data>
   <data name="RESERVED / HELICOPTER INBOUND" xml:space="preserve"><value>Hubschrauber im Anflug</value></data>
+  <data name="LAND HERE" xml:space="preserve"><value>Dort landen</value></data>
+  <data name="Ring.LAND HERE" xml:space="preserve"><value>Landen</value></data>
+  <data name="ROPE DOWN HERE" xml:space="preserve"><value>Dort abseilen</value></data>
+  <data name="Ring.ROPE DOWN HERE" xml:space="preserve"><value>Ab­seilen</value></data>
+  <data name="PICK UP HERE" xml:space="preserve"><value>Trupps dort abholen</value></data>
+  <data name="Ring.PICK UP HERE" xml:space="preserve"><value>Ab­holen</value></data>
+  <data name="LAND UNDER FIRE" xml:space="preserve"><value>Auch unter Feuer landen</value></data>
+  <data name="Ring.LAND UNDER FIRE" xml:space="preserve"><value>Durch­fliegen</value></data>
+  <data name="BREAK OFF UNDER FIRE" xml:space="preserve"><value>Unter Feuer umkehren</value></data>
+  <data name="Ring.BREAK OFF UNDER FIRE" xml:space="preserve"><value>Um­kehren</value></data>
+  <data name="NO TRANSPORT HELICOPTER" xml:space="preserve"><value>Kein Transporthubschrauber</value></data>
+  <data name="NO GUNSHIP" xml:space="preserve"><value>Kein Kampfhubschrauber</value></data>
+  <data name="ALL PLACES TAKEN" xml:space="preserve"><value>Alle Plätze sind belegt</value></data>
+  <data name="NO PLACE FOR ALL HERE" xml:space="preserve"><value>Hier ist kein ebener, freier Platz</value></data>
+  <data name="UNDER ENEMY FIRE" xml:space="preserve"><value>Bekannte Gegner beschießen diesen Platz</value></data>
+  <data name="ROPE DOWN" xml:space="preserve"><value>Abseilen</value></data>
+  <data name="PICK UP" xml:space="preserve"><value>Abholen</value></data>
+  <data name="LAND" xml:space="preserve"><value>Landung</value></data>
+  <data name="FETCHES SQUADS" xml:space="preserve"><value>holt Trupps ab</value></data>
+  <data name="SQUADS GET IN" xml:space="preserve"><value>Trupps steigen ein</value></data>
+  <data name="GOES DOWN" xml:space="preserve"><value>geht herunter</value></data>
+  <data name="SQUADS GET OUT" xml:space="preserve"><value>Trupps steigen aus</value></data>
+  <data name="TURNED BACK UNDER FIRE" xml:space="preserve"><value>unter Feuer umgekehrt</value></data>
+  <data name="NO PLACE TO LAND" xml:space="preserve"><value>kein Landeplatz gefunden</value></data>
+  <data name="NOT ENOUGH FUEL" xml:space="preserve"><value>zu wenig Treibstoff</value></data>
+  <data name="NOBODY TO CARRY" xml:space="preserve"><value>niemand zum Mitnehmen</value></data>
   <data name="Link.Disabled" xml:space="preserve"><value>Verbindung aus</value></data>
   <data name="Link.Loaded" xml:space="preserve"><value>Ladung unterwegs</value></data>
   <data name="Link.Request" xml:space="preserve"><value>Transport angefordert</value></data>
   <data name="Link.Conveyor" xml:space="preserve"><value>Förderband</value></data>
   <data name="Link.Network" xml:space="preserve"><value>Verbindung</value></data>
-  <data name="Heavy Armour" xml:space="preserve"><value>Schwere Panzerung</value></data>
-  <data name="Assault Tank" xml:space="preserve"><value>Sturmpanzer</value></data>
-  <data name="Unlocks Assault Tank production" xml:space="preserve"><value>Erlaubt den Bau von Sturmpanzern.</value></data>
-  <data name="HVY" xml:space="preserve"><value>Sturmpanzer</value></data>
-  <data name="Ring.Assault Tank" xml:space="preserve"><value>Sturm­panzer</value></data>
-  <data name="Ring.Heavy Armour" xml:space="preserve"><value>Schwere Panzerung</value></data>
   <data name="Menu.BACK TO PAUSE" xml:space="preserve"><value>ZURÜCK ZUR PAUSE</value></data>
   <data name="Menu.UP/DOWN / WHEEL SCROLL   ESC  BACK TO PAUSE" xml:space="preserve"><value>HOCH/RUNTER / MAUSRAD BLÄTTERN   ESC  ZURÜCK ZUR PAUSE</value></data>
   <data name="Menu.SETTINGS APPLY NOW. KEY BINDINGS APPLY NEXT MATCH." xml:space="preserve"><value>EINSTELLUNGEN GELTEN SOFORT, TASTEN AB DER NÄCHSTEN PARTIE.</value></data>
@@ -2287,4 +2318,115 @@
   <data name="Menu.DISPLAY RESTORED" xml:space="preserve"><value>ANZEIGE ZURÜCKGESETZT</value></data>
   <data name="Menu.COULD NOT APPLY SETTINGS" xml:space="preserve"><value>DIE EINSTELLUNGEN LIESSEN SICH NICHT ÜBERNEHMEN</value></data>
   <data name="Menu.SAVE FAILED - PAUSE TIMEOUT" xml:space="preserve"><value>SPEICHERN FEHLGESCHLAGEN - DIE PARTIE HIELT NICHT RECHTZEITIG AN</value></data>
+  <data name="DELIVER AMMUNITION" xml:space="preserve"><value>Munition dorthin bringen</value></data>
+  <data name="Ring.DELIVER AMMUNITION" xml:space="preserve"><value>Munition bringen</value></data>
+  <data name="DELIVER FUEL" xml:space="preserve"><value>Treibstoff dorthin bringen</value></data>
+  <data name="Ring.DELIVER FUEL" xml:space="preserve"><value>Treib­stoff bringen</value></data>
+  <data name="DELIVER REPLACEMENTS" xml:space="preserve"><value>Ersatz für Verluste dorthin bringen</value></data>
+  <data name="Ring.DELIVER REPLACEMENTS" xml:space="preserve"><value>Ersatz bringen</value></data>
+  <data name="DELIVER STEEL" xml:space="preserve"><value>Stahl für Bauten dorthin bringen</value></data>
+  <data name="Ring.DELIVER STEEL" xml:space="preserve"><value>Stahl bringen</value></data>
+  <data name="FLY ONCE" xml:space="preserve"><value>Nur einmal liefern</value></data>
+  <data name="Ring.FLY ONCE" xml:space="preserve"><value>Einmal liefern</value></data>
+  <data name="KEEP FLYING" xml:space="preserve"><value>Immer wieder liefern</value></data>
+  <data name="Ring.KEEP FLYING" xml:space="preserve"><value>Weiter liefern</value></data>
+  <data name="LOAD FIRST" xml:space="preserve"><value>Vor den anderen laden</value></data>
+  <data name="Ring.LOAD FIRST" xml:space="preserve"><value>Zuerst laden</value></data>
+  <data name="LOAD AFTER OTHERS" xml:space="preserve"><value>Nach den anderen laden</value></data>
+  <data name="Ring.LOAD AFTER OTHERS" xml:space="preserve"><value>Später laden</value></data>
+  <data name="STOCKS KEEP NOTHING" xml:space="preserve"><value>Lager dürfen leer werden</value></data>
+  <data name="Ring.STOCKS KEEP NOTHING" xml:space="preserve"><value>Rest im Lager 0</value></data>
+  <data name="STOCKS KEEP 100" xml:space="preserve"><value>Lager behalten 100</value></data>
+  <data name="Ring.STOCKS KEEP 100" xml:space="preserve"><value>Rest im Lager 100</value></data>
+  <data name="STOCKS KEEP 200" xml:space="preserve"><value>Lager behalten 200</value></data>
+  <data name="Ring.STOCKS KEEP 200" xml:space="preserve"><value>Rest im Lager 200</value></data>
+  <data name="STOCKS KEEP 400" xml:space="preserve"><value>Lager behalten 400</value></data>
+  <data name="Ring.STOCKS KEEP 400" xml:space="preserve"><value>Rest im Lager 400</value></data>
+  <data name="FETCHES A LOAD" xml:space="preserve"><value>holt eine Last</value></data>
+  <data name="HOOKS UP THE LOAD" xml:space="preserve"><value>hängt die Last an</value></data>
+  <data name="SETS DOWN THE LOAD" xml:space="preserve"><value>setzt die Last ab</value></data>
+  <data name="NOTHING IN STOCK" xml:space="preserve"><value>kein Vorrat im Lager</value></data>
+  <data name="ROUTE ENDED BY AIR DEFENCE" xml:space="preserve"><value>Flugabwehr am Weg, Lieferung beendet</value></data>
+  <data name="ROUTE WAITS FOR STOCK" xml:space="preserve"><value>wartet auf Vorrat im Lager</value></data>
+  <data name="ROUTE WAITS UNTIL THE PLACE IS SAFE" xml:space="preserve"><value>wartet, bis der Platz sicher ist</value></data>
+  <data name="SQUADS INSIDE" xml:space="preserve"><value>Trupps sitzen im Hubschrauber</value></data>
+  <data name="ENEMIES TAKE IT" xml:space="preserve"><value>Gegner nehmen die Kiste</value></data>
+  <data name="CREW CHOOSES THE WEAPON" xml:space="preserve"><value>Besatzung wählt die Waffe</value></data>
+  <data name="Ring.CREW CHOOSES THE WEAPON" xml:space="preserve"><value>Besatzung wählt</value></data>
+  <data name="MISSILES ONLY" xml:space="preserve"><value>Nur Lenkraketen einsetzen</value></data>
+  <data name="Ring.MISSILES ONLY" xml:space="preserve"><value>Lenk­raketen</value></data>
+  <data name="ROCKETS ONLY" xml:space="preserve"><value>Nur ungelenkte Raketen einsetzen</value></data>
+  <data name="Ring.ROCKETS ONLY" xml:space="preserve"><value>Raketen</value></data>
+  <data name="NOSE GUN ONLY" xml:space="preserve"><value>Nur die Bordkanone einsetzen</value></data>
+  <data name="Ring.NOSE GUN ONLY" xml:space="preserve"><value>Bord­kanone</value></data>
+  <data name="ATTACK FROM HOVER" xml:space="preserve"><value>Aus der Deckung angreifen</value></data>
+  <data name="Ring.ATTACK FROM HOVER" xml:space="preserve"><value>Aus der Deckung</value></data>
+  <data name="ATTACK IN RUNS" xml:space="preserve"><value>Mit Raketen im Anflug angreifen</value></data>
+  <data name="Ring.ATTACK IN RUNS" xml:space="preserve"><value>Im Anflug</value></data>
+  <data name="RISES FOR THE SHOT" xml:space="preserve"><value>Steigt für den Schuss</value></data>
+  <data name="BEHIND COVER" xml:space="preserve"><value>Hinter der Deckung</value></data>
+  <data name="FLIES A RUN" xml:space="preserve"><value>Fliegt einen Angriff</value></data>
+  <data name="LEAVES AIR DEFENCE" xml:space="preserve"><value>Verlässt den Bereich der Luftabwehr</value></data>
+  <data name="AIR DEFENCE IN THE WAY" xml:space="preserve"><value>Luftabwehr im Weg</value></data>
+  <data name="MISSILES" xml:space="preserve"><value>Lenkraketen</value></data>
+  <data name="ROCKETS" xml:space="preserve"><value>Raketen</value></data>
+  <data name="ROUNDS" xml:space="preserve"><value>Schuss</value></data>
+  <data name="Gunship" xml:space="preserve"><value>Kampfhubschrauber</value></data>
+  <data name="Air Assault" xml:space="preserve"><value>Luftangriff</value></data>
+  <data name="Airfield" xml:space="preserve"><value>Flugplatz</value></data>
+  <data name="Unlocks the Airfield" xml:space="preserve"><value>Erlaubt den Bau von Flugplätzen.</value></data>
+  <data name="Jet Power" xml:space="preserve"><value>Strahlantrieb</value></data>
+  <data name="Ring.Jet Power" xml:space="preserve"><value>Strahl­antrieb</value></data>
+  <data name="AIR BASE" xml:space="preserve"><value>Fliegerhorst</value></data>
+  <data name="JET" xml:space="preserve"><value>Jets</value></data>
+  <data name="RUNWAY FREE" xml:space="preserve"><value>Bahn frei</value></data>
+  <data name="RUNWAY CLOSED" xml:space="preserve"><value>Bahn gesperrt</value></data>
+  <data name="# HOLES" xml:space="preserve"><value># Löcher</value></data>
+  <data name="# HOLE" xml:space="preserve"><value># Loch</value></data>
+  <data name="AIRCRAFT LANDING" xml:space="preserve"><value>Flugzeug landet</value></data>
+  <data name="AIRCRAFT STARTS" xml:space="preserve"><value>Flugzeug startet</value></data>
+  <data name="ALL STANDS FREE" xml:space="preserve"><value>alle Stellplätze frei</value></data>
+  <data name="# OF # STANDS TAKEN" xml:space="preserve"><value># von # Stellplätzen belegt</value></data>
+  <data name="# READY TO START" xml:space="preserve"><value># startbereit</value></data>
+  <data name="# WAITING FOR A STAND" xml:space="preserve"><value># warten auf einen Stellplatz</value></data>
+  <data name="CIRCLES AT THE AIRFIELD" xml:space="preserve"><value>Kreist am Flugplatz</value></data>
+  <data name="ROLLS TO ITS STAND" xml:space="preserve"><value>Rollt zum Stellplatz</value></data>
+  <data name="ROLLS TO THE RUNWAY" xml:space="preserve"><value>Rollt zur Bahn</value></data>
+  <data name="STARTS" xml:space="preserve"><value>Startet</value></data>
+  <data name="LEAVES THE MAP FOR SERVICE" xml:space="preserve"><value>Fliegt zur Versorgung von der Karte</value></data>
+  <data name="SERVED OUTSIDE THE MAP" xml:space="preserve"><value>Wird außerhalb der Karte versorgt</value></data>
+  <data name="STANDS TAKEN" xml:space="preserve"><value>alle Stellplätze belegt</value></data>
+  <data name="NO AIRFIELD" xml:space="preserve"><value>kein Flugplatz</value></data>
+  <data name="RUNWAY DAMAGED" xml:space="preserve"><value>Bahn beschädigt</value></data>
+  <data name="WAITS FOR THE RUNWAY" xml:space="preserve"><value>wartet auf die Bahn</value></data>
+  <data name="NO START WITHOUT FUEL" xml:space="preserve"><value>kein Start ohne Treibstoff</value></data>
+  <data name="AIRFIELD WITHOUT POWER" xml:space="preserve"><value>Flugplatz ohne Strom</value></data>
+  <data name="AIRFIELD WITHOUT AMMUNITION" xml:space="preserve"><value>Flugplatz ohne Munition</value></data>
+  <data name="GROUND NOT LEVEL" xml:space="preserve"><value>Gelände ist nicht eben genug</value></data>
+  <data name="TOO FAR FROM THE COMMAND CORE" xml:space="preserve"><value>Zu weit von der Kommandozentrale</value></data>
+  <data name="NO ROOM FOR THE APPROACH" xml:space="preserve"><value>Kein Platz für den Anflug</value></data>
+  <data name="USE ONE OF THE MARKED PLACES" xml:space="preserve"><value>Nimm einen der markierten Plätze</value></data>
+  <data name="Placement.Landing" xml:space="preserve"><value>Landerichtung</value></data>
+  <data name="Placement.Suitable" xml:space="preserve"><value>Geeigneter Platz</value></data>
+  <data name="AIR STRIKE" xml:space="preserve"><value>Luftangriff</value></data>
+  <data name="Ring.AIR STRIKE" xml:space="preserve"><value>Angriff</value></data>
+  <data name="ATTACK ALONG A LINE" xml:space="preserve"><value>Angriff entlang einer Linie: erst der Ort, dann die Richtung</value></data>
+  <data name="Ring.ATTACK ALONG A LINE" xml:space="preserve"><value>Entlang Linie</value></data>
+  <data name="AIR PATROL" xml:space="preserve"><value>Über einem Ort kreisen</value></data>
+  <data name="Ring.AIR PATROL" xml:space="preserve"><value>Patrouille</value></data>
+  <data name="AIR ESCORT" xml:space="preserve"><value>Eine Einheit begleiten</value></data>
+  <data name="Ring.AIR ESCORT" xml:space="preserve"><value>Begleiten</value></data>
+  <data name="NO AIRCRAFT" xml:space="preserve"><value>Kein Flugzeug ausgewählt</value></data>
+  <data name="FILLS UP FIRST" xml:space="preserve"><value>tankt und lädt zuerst</value></data>
+  <data name="WAITS FOR THE FLIGHT" xml:space="preserve"><value>wartet auf die anderen Flugzeuge</value></data>
+  <data name="ON STATION" xml:space="preserve"><value>an seinem Platz</value></data>
+  <data name="HAS ATTACKED" xml:space="preserve"><value>hat angegriffen, fliegt zurück</value></data>
+  <data name="ATTACK IN # S" xml:space="preserve"><value>Angriff in # s</value></data>
+  <data name="THERE IN # S" xml:space="preserve"><value>Dort in # s</value></data>
+  <data name="CAN STAY # MIN" xml:space="preserve"><value>kann # min bleiben</value></data>
+  <data name="CAN STAY # S" xml:space="preserve"><value>kann # s bleiben</value></data>
+  <data name="# FILLING UP FIRST" xml:space="preserve"><value># tanken und laden zuerst</value></data>
+  <data name="TOO FAR FOR THE FUEL" xml:space="preserve"><value>Zu weit für den Treibstoff</value></data>
+  <data name="KNOWN AIR DEFENCE" xml:space="preserve"><value>bekannte Flugabwehr auf dem Weg</value></data>
+  <data name="LINE ATTACK" xml:space="preserve"><value>Angriff entlang einer Linie</value></data>
 </root>

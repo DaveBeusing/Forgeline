@@ -118,11 +118,13 @@ This catalog groups repository guides, contracts and retained records by topic. 
 ## World, maps and movement
 
 <details>
-<summary>Browse 30 documents</summary>
+<summary>Browse 32 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
 | [Actionable Alerts and Strategic Map](ActionableAlertsAndStrategicMap.md) | Guide / contract | `docs/ActionableAlertsAndStrategicMap.md` |
+| [Air flights](AirFlights.md) | Guide / contract | `docs/AirFlights.md` |
+| [Airfield](Airfield.md) | Guide / contract | `docs/Airfield.md` |
 | [Air movement](AirMovement.md) | Guide / contract | `docs/AirMovement.md` |
 | [Biome and ecology fields](BiomeAndEcologyFields.md) | Guide / contract | `docs/BiomeAndEcologyFields.md` |
 | [Biome terrain materials](BiomeTerrainMaterials.md) | Guide / contract | `docs/BiomeTerrainMaterials.md` |
@@ -351,6 +353,9 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Saved terrain PBR sources](TerrainPbrBlender.md) | Guide / contract | `docs/TerrainPbrBlender.md` |
 | [Terrain Blender material qualification](TerrainPbrBlenderQualification.md) | Qualification / record | `docs/TerrainPbrBlenderQualification.md` |
 | [Rooted vegetation Blender sources](VegetationBlenderMasters.md) | Guide / contract | `docs/VegetationBlenderMasters.md` |
+| [Air lift](AirLift.md) | Guide / contract | `docs/AirLift.md` |
+| [Air supply](AirSupply.md) | Guide / contract | `docs/AirSupply.md` |
+| [Gunship](Gunship.md) | Guide / contract | `docs/Gunship.md` |
 | [Helicopter motion](HelicopterMotion.md) | Guide / contract | `docs/HelicopterMotion.md` |
 | [Vehicle motion](VehicleMotion.md) | Guide / contract | `docs/VehicleMotion.md` |
 | [World Asset Presentation](WorldAssetPresentation.md) | Guide / contract | `docs/WorldAssetPresentation.md` |

@@ -48,7 +48,7 @@ internal readonly record struct AircraftInput(VehicleGround? Ground, AircraftTra
 /// <param name="Velocity">Metres per second in the world.</param>
 /// <param name="Yaw">Heading in radians.</param>
 /// <param name="Seed">Gives each aircraft its own drift.</param>
-internal readonly record struct AircraftStep(GroundBoard Ground, Vector3 Velocity, float Yaw, double Seconds, double Step, uint Seed, AircraftCondition Condition, bool IsAirborne, bool EngineRuns);
+internal readonly record struct AircraftMotionStep(GroundBoard Ground, Vector3 Velocity, float Yaw, double Seconds, double Step, uint Seed, AircraftCondition Condition, bool IsAirborne, bool EngineRuns);
 
 /// <summary>
 /// How a helicopter hangs below its rotor after a completed tick. It follows from the way of the aircraft, its damage and
@@ -76,7 +76,7 @@ internal sealed record AircraftBody(float Pitch, float Roll, Vector2 Swing, Vect
     /// <summary>Share of the flight in its swaying. It comes and goes slowly after a start and before a landing.</summary>
     internal float Afloat { get; init; }
 
-    internal static AircraftBody Advance(AircraftBody? before, in AircraftTraits traits, in AircraftStep now)
+    internal static AircraftBody Advance(AircraftBody? before, in AircraftTraits traits, in AircraftMotionStep now)
     {
         float spun = now.Condition >= AircraftCondition.Falling ? 0 : now.IsAirborne ? 1 : now.EngineRuns ? IdleRotor : 0;
         bool afloat = now.IsAirborne && now.Condition < AircraftCondition.Falling;
@@ -136,7 +136,7 @@ internal sealed record AircraftBody(float Pitch, float Roll, Vector2 Swing, Vect
     }
 
     /// <summary>Three waves that hardly ever repeat, between -1 and 1. The same moment always gives the same place.</summary>
-    private static float Wave(in AircraftStep now, uint channel, double perSecond)
+    private static float Wave(in AircraftMotionStep now, uint channel, double perSecond)
     {
         uint mixed = (now.Seed + channel * 0x9E3779B1u) * 0x85EBCA77u;
         double phase = ((mixed ^ (mixed >> 15)) & 0xFFFF) / 65536.0, turns = now.Seconds * perSecond;

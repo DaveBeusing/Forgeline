@@ -194,6 +194,14 @@ public sealed class WeaponDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? RoundReloadTicks { get; init; }
 
+    /// <summary>An aircraft fires what it carries and gets new rounds only on the ground.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool LoadedOnGround { get; init; }
+
+    /// <summary>The weapon is fixed to the aircraft and only fires ahead.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool FiresAhead { get; init; }
+
     /// <summary>How far away enemies hear where a single shot came from. Without it nobody takes notice of it.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public float? HeardMeters { get; init; }
