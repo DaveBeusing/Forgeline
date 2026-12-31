@@ -114,7 +114,8 @@ public sealed class GroundAttackTests
             foreach (EntityId unit in units)
                 if (!field.Entities.IsAlive(unit) || !field.Entities.TryGetComponent(unit, out AircraftPayload payload)) dead++;
                 else if (payload.Left == 0) bombs++;
-            if (bombs == 0) stopped++;
+            // One load is not enough for a bridge, so the flight has failed when one of them is stopped.
+            if (bombs < units.Length) stopped++;
             lost += dead;
             released += bombs;
             TestContext.Current.TestOutputHelper!.WriteLine($"round {round}: lost {dead}, released {bombs}, health {string.Join(' ', units.Select(unit => field.Entities.IsAlive(unit) && field.Entities.TryGetComponent(unit, out HealthState health) ? health.Current : 0))}");
