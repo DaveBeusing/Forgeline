@@ -60,6 +60,14 @@ One command makes four recordings:
 - `tour`: a camera path of 60 seconds that visits every front at 120 m and rises once to the whole map. It writes the times of 3,600 frames. `-Samples` changes that number.
 - `live.json`: the same armies fight. `-LiveSeconds` sets the length, 60 seconds by default. The report has p50, p95 and p99 of the simulation tick, the part of it that belongs to the picture, the preparation beside the tick, the age of the shown picture in ticks, the frame on the processor including the wait for the graphics card, the graphics time and the managed allocations.
 
+A match of full length is measured on its own:
+
+```powershell
+pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -Theatre -LongMatch -Profiles Low,Medium,High -OutputRoot artifacts/long-match
+```
+
+Two armies of 200 units each fight for 30 minutes of match time, on the same map and with the same industry. Every 20 seconds a new unit replaces each fallen one, so the load stays until the end. Ticks and pictures run side by side as in a match. The report for each quality, such as `match-Medium.json`, also names the ten slowest pictures and ticks with their time.
+
 The live run computes one tick and then three frames on the same thread. It shows what each part costs, not how smooth the picture is in a match, where the simulation has its own thread.
 
 ### Targets

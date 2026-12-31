@@ -49,6 +49,21 @@ public sealed class BattleTheatreTests
     }
 
     [Fact]
+    public void ASmallerBattleKeepsItsStrengthWithReinforcements()
+    {
+        using BattleTheatre theatre = BattleTheatreMap.Create(null, unitsPerSide: 200, token: TestContext.Current.CancellationToken);
+        Assert.Equal(400, theatre.CountUnits());
+        Assert.Equal(0, theatre.Reinforce());
+        theatre.StartFighting();
+        for (int i = 0; i < 100; i++) theatre.Advance();
+        int left = theatre.CountUnits();
+        Assert.InRange(left, 1, 399);
+        Assert.Equal(400 - left, theatre.Reinforce());
+        Assert.Equal(400, theatre.CountUnits());
+        theatre.Advance();
+    }
+
+    [Fact]
     public void TheTourVisitsEveryFrontShowsTheWholeMapOnceAndCloses()
     {
         RtsCameraSettings settings = BattleTheatreTour.CreateCameraSettings(Stops[0], Map, RtsReferenceZoom.CloseTactical, wholeMap: false);

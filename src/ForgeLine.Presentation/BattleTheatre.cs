@@ -15,7 +15,8 @@ namespace ForgeLine.Presentation;
 
 /// <summary>Size of the large battle. Everything grows with the area of the map, so the density stays the same.</summary>
 /// <param name="Scale">Map side in steps of 4,096 m.</param>
-public readonly record struct BattleTheatrePlan(int Scale)
+/// <param name="UnitsPerSide">Size of each army, or null for full strength. The industry stays the same.</param>
+public readonly record struct BattleTheatrePlan(int Scale, int? UnitsPerSide = null)
 {
     internal const int SquadsPerFront = 120, VehiclesPerFront = 80, EffectsPerFront = 60, PartsPerFront = 300;
 
@@ -26,6 +27,18 @@ public readonly record struct BattleTheatrePlan(int Scale)
     public int Effects => Fronts * EffectsPerFront;
     /// <summary>Buildings and conveyor parts together.</summary>
     public int IndustryParts => Fronts * PartsPerFront;
+
+    /// <summary>Units that stand on one front for one side.</summary>
+    private int UnitsPerFrontAndSide => UnitsPerSide is { } units ? units / Fronts : (SquadsPerFront + VehiclesPerFront) / 2;
+
+    internal BattleReferenceScene.Plan Armies
+    {
+        get
+        {
+            int squads = UnitsPerFrontAndSide * SquadsPerFront / (SquadsPerFront + VehiclesPerFront);
+            return Front with { Squads = squads * 2, Vehicles = (UnitsPerFrontAndSide - squads) * 2 };
+        }
+    }
 
     internal static BattleReferenceScene.Plan Front => new(SquadsPerFront, VehiclesPerFront, EffectsPerFront, 8, 0, 60, 105, 85);
 }
@@ -114,15 +127,35 @@ public sealed class BattleTheatre : IDisposable
         EntityRegistry entities = Match.Simulation.Entities;
         foreach (Front front in _fronts)
             foreach (bool own in new[] { true, false })
+                Attack(front, own, [.. front.Units.Where(unit => unit.Own == own && entities.IsAlive(unit.Entity)).Select(unit => unit.Entity)]);
+    }
+
+    /// <summary>A new unit of the same kind attacks for each one that has fallen, from the place where that one started.</summary>
+    /// <returns>The number of new units.</returns>
+    public int Reinforce()
+    {
+        EntityRegistry entities = Match.Simulation.Entities;
+        int sent = 0;
+        foreach (Front front in _fronts)
+            foreach (bool own in new[] { true, false })
             {
-                EntityId[] units = [.. front.Units.Where(unit => unit.Own == own && entities.IsAlive(unit.Entity)).Select(unit => unit.Entity)];
-                foreach (EntityId unit in units) entities.SetComponent(unit, new FirePolicyState(FirePolicy.FireAtWill));
-                PlayerId side = own ? Player : Opponent;
-                Match.Simulation.SubmitCommand(PlayerTacticalActionCommand.AttackMove(side, units,
-                    front.Ground.Target + BattleGround.Forward(own) * 60, Match.Simulation.CurrentTick, FormationTemplate.Line,
-                    Match.Intelligence, Match.Services.Weapons, Match.Services.ArtilleryWeapons),
-                    Match.Simulation.CurrentTick.Next(), new SimulationCommandSource(side.Value));
+                Deployed[] fallen = [.. front.Units.Where(unit => unit.Own == own && !entities.IsAlive(unit.Entity))];
+                if (fallen.Length == 0) continue;
+                front.Units.RemoveAll(fallen.Contains);
+                Attack(front, own, [.. fallen.Select(unit => Deploy(front, unit.Id, own, unit.Position))]);
+                sent += fallen.Length;
             }
+        return sent;
+    }
+
+    private void Attack(Front front, bool own, EntityId[] units)
+    {
+        foreach (EntityId unit in units) Match.Simulation.Entities.SetComponent(unit, new FirePolicyState(FirePolicy.FireAtWill));
+        PlayerId side = own ? Player : Opponent;
+        Match.Simulation.SubmitCommand(PlayerTacticalActionCommand.AttackMove(side, units,
+            front.Ground.Target + BattleGround.Forward(own) * 60, Match.Simulation.CurrentTick, FormationTemplate.Line,
+            Match.Intelligence, Match.Services.Weapons, Match.Services.ArtilleryWeapons),
+            Match.Simulation.CurrentTick.Next(), new SimulationCommandSource(side.Value));
     }
 
     /// <summary>Advances the match by one tick.</summary>
@@ -218,7 +251,7 @@ public sealed class BattleTheatre : IDisposable
     private void Deploy(Front front)
     {
         EntityRegistry entities = Match.Simulation.Entities;
-        BattleReferenceScene.Plan plan = BattleTheatrePlan.Front;
+        BattleReferenceScene.Plan plan = _plan.Armies;
         for (int i = 0; i < plan.Wrecks; i++)
         {
             UnitDefinition definition = Match.Services.UnitDefinitions[Family(i)];
@@ -238,16 +271,22 @@ public sealed class BattleTheatre : IDisposable
 
     private Vector3 Deploy(Front front, UnitId id, bool own, float clearance)
     {
-        EntityRegistry entities = Match.Simulation.Entities;
         Vector3 position = front.Ground.Scatter(own, BattleTheatrePlan.Front.Width, BattleTheatrePlan.Front.Depth, clearance);
+        Deploy(front, id, own, position);
+        return position;
+    }
+
+    private EntityId Deploy(Front front, UnitId id, bool own, Vector3 position)
+    {
+        EntityRegistry entities = Match.Simulation.Entities;
         EntityId entity = Match.UnitFactory.Create(Match.Services.UnitDefinitions[id], position, own ? Player : Opponent);
         entities.SetComponent(entity, entities.GetComponent<WorldTransform>(entity) with { Rotation = front.Ground.Facing(own, .5f) });
         // Nobody fires until the battle starts.
         var hold = new FirePolicyState(FirePolicy.HoldFire);
         if (entities.HasComponent<FirePolicyState>(entity)) entities.SetComponent(entity, hold);
         else entities.AddComponent(entity, hold);
-        front.Units.Add((entity, own));
-        return position;
+        front.Units.Add(new(entity, own, id, position));
+        return entity;
     }
 
     /// <summary>Rows of works, each pair joined by a belt of eight parts. Places that are taken stay empty.</summary>
@@ -331,8 +370,10 @@ public sealed class BattleTheatre : IDisposable
         internal BattleGround Ground { get; } = new(match, target, seed);
         internal List<Vector3> Wrecks { get; } = [];
         internal List<Vector3> Vehicles { get; } = [];
-        internal List<(EntityId Entity, bool Own)> Units { get; } = [];
+        internal List<Deployed> Units { get; } = [];
     }
+
+    private readonly record struct Deployed(EntityId Entity, bool Own, UnitId Id, Vector3 Position);
 
     private sealed class TimedExtractor(ISimulationTickObserver extractor) : ISimulationTickObserver
     {
