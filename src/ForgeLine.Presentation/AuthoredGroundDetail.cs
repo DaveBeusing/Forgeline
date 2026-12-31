@@ -42,11 +42,13 @@ public static class AuthoredGroundDetail
             WidthInChunks = terrain.Chunks.Max(c => c.Coordinate.X) - minX + 1,
             HeightInChunks = terrain.Chunks.Max(c => c.Coordinate.Z) - minZ + 1
         };
-        var generator = new EnvironmentScatterGenerator(recipe, Profile,
-            new GroundMaterials(ground, profile), new ScatterClearanceIndex(Clearance(map, profile.Water is not null)));
+        // A real place has its own woods and parks, which stay visible as far as those of a generated map.
+        PlaceGroundCover.Zones? zones = profile.Place is { } place && map.TacticalAreas.Woods is { } woods ? new(place.LandUse, woods) : null;
+        var generator = new EnvironmentScatterGenerator(recipe, zones is null ? Profile : PlaceGroundCover.Plants,
+            new GroundMaterials(ground, profile), new ScatterClearanceIndex(Clearance(map, profile.Water is not null)), zones);
         IReadOnlyList<TerrainChunk> chunks = terrain.Chunks;
         return new([.. ChunkWork.Run(chunks.Count, index => generator.GenerateChunk(chunks[index].Coordinate), cancellationToken), .. profile.CreateSurroundingPlants(terrain, cancellationToken)],
-            map.Settlement, keepSettlementTrees: true, ground, profile.Biome) { FadeStartMeters = FadeStartMeters, FadeEndMeters = FadeEndMeters };
+            map.Settlement, keepSettlementTrees: true, ground, profile.Biome) { FadeStartMeters = zones is null ? FadeStartMeters : 0, FadeEndMeters = zones is null ? FadeEndMeters : 0 };
     }
 
     /// <summary>
@@ -82,18 +84,28 @@ public static class AuthoredGroundDetail
             yield return new(ScatterAreaKind.Corridor, street.StartX, street.StartZ, street.EndX, street.EndZ, street.Width);
         foreach (var field in map.Settlement.Grounds.Where(g => g.Kind == SettlementGroundKind.Field))
         {
-            // A corridor along the middle covers a field except for its corners.
-            int radius = Math.Min(field.HalfWidth, field.HalfDepth), rest = Math.Max(field.HalfWidth, field.HalfDepth) - radius;
-            float yaw = field.YawCentidegrees * MathF.PI / 18000 + (field.HalfWidth > field.HalfDepth ? MathF.PI / 2 : 0);
-            int x = (int)(MathF.Sin(yaw) * rest), z = (int)(MathF.Cos(yaw) * rest);
-            yield return new(ScatterAreaKind.Corridor, field.X - x, field.Z - z, field.X + x, field.Z + z, radius);
+            yield return Along(field.X, field.Z, field.HalfWidth, field.HalfDepth, field.YawCentidegrees);
         }
         ushort track = SettlementCatalog.IndexOf("rail_track");
         foreach (var rail in map.Settlement.Objects)
             if (rail.Model == track) yield return new(ScatterAreaKind.Corridor, rail.X, rail.Z, rail.X, rail.Z, TrackClearanceMillimeters);
+        if (map.TacticalAreas.Woods is not null)
+            foreach (var house in map.Settlement.Objects)
+            {
+                SettlementModel model = SettlementCatalog.Models[house.Model];
+                if (model.Role == SettlementRole.Building) yield return Along(house.X, house.Z, model.Width * house.ScalePermille / 2000, model.Depth * house.ScalePermille / 2000, house.YawCentidegrees);
+            }
         foreach (var item in map.WorldObjects)
             yield return Corridor(item.Position, item.Position, Radius(item.Scale.X, item.Scale.Z));
 
+        // A corridor along the middle covers a rectangle except for its corners.
+        static ScatterArea Along(int x, int z, int halfWidth, int halfDepth, int yawCentidegrees)
+        {
+            int radius = Math.Min(halfWidth, halfDepth), rest = Math.Max(halfWidth, halfDepth) - radius;
+            float yaw = yawCentidegrees * MathF.PI / 18000 + (halfWidth > halfDepth ? MathF.PI / 2 : 0);
+            int right = (int)(MathF.Sin(yaw) * rest), down = (int)(MathF.Cos(yaw) * rest);
+            return new(ScatterAreaKind.Corridor, x - right, z - down, x + right, z + down, radius);
+        }
         static long Millimeters(float meters) => (long)MathF.Round(meters * 1000);
         static int Radius(float width, float depth) => Math.Min(120_000, (int)(new Vector2(width, depth).Length() * 500));
         static ScatterArea Corridor(Vector3 a, Vector3 b, int radius) => new(ScatterAreaKind.Corridor,

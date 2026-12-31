@@ -76,15 +76,15 @@ public sealed record PlaceInfrastructure(
     /// <summary>A map with this ground, for places of the starts and deposits that somebody else chose.</summary>
     /// <remarks>A map with houses needs navigation cells of <see cref="PlaceBuildings.NavigationCellMeters"/>, or its narrow streets are closed.</remarks>
     public BattlefieldDefinition CreateMap(BattlefieldMapMetadata metadata, BattlefieldStartPosition[] starts, BattlefieldResourceDepositDefinition[] deposits, BattlefieldSiteDefinition[] sites,
-        PlaceBuildings? houses = null)
+        PlaceBuildings? houses = null, PlaceScenery? scenery = null, string? biomeProfileId = null)
     {
         ArgumentNullException.ThrowIfNull(starts);
         var visual = new BattlefieldTerrainVisualDefinition("place.production.v1", BattlefieldTerrainControlEncoding.RgbaFourLayer, 4, 33,
-            ["material.world.terrain.grass_ground", "material.world.terrain.dirt", "material.world.terrain.rock", "material.world.terrain.gravel"]);
+            ["material.world.terrain.grass_ground", "material.world.terrain.dirt", "material.world.terrain.rock", "material.world.terrain.gravel"]) { BiomeProfileId = biomeProfileId };
         return new(metadata, starts, deposits, [], sites, RoadNodes, RoadEdges, Crossings,
             [.. starts.Select(static start => new BattlefieldObjectiveDefinition(string.Create(CultureInfo.InvariantCulture, $"objective.{start.Player.Value}"), start.Player, start.CommandCorePosition))], [.. WaterBlockers, .. houses?.Obstacles ?? []], visual)
         {
-            Rivers = Rivers, Waters = Waters, Settlement = new([.. Tracks, .. houses?.Objects ?? []], Streets, [], [], houses?.Obstacles ?? [], null) { ExactObstacles = true }
+            Rivers = Rivers, Waters = Waters, TacticalAreas = new([], Ground.LandUse.Woods), Settlement = new([.. Tracks, .. houses?.Objects ?? [], .. scenery?.Objects ?? []], Streets, scenery?.Fields ?? [], [], houses?.Obstacles ?? [], null) { ExactObstacles = true }
         };
     }
 

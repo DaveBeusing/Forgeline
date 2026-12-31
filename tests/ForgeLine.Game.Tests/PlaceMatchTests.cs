@@ -243,8 +243,10 @@ public sealed class PlaceMatchTests(ITestOutputHelper output)
     {
         PlaceInfrastructure place = PlaceInfrastructureTests.Cologne.Value;
         BattlefieldStartPosition[] starts = [Base(1, new(900, 0, 2700)), Base(2, new(3300, 0, 2600))];
-        BattlefieldDefinition map = place.CreateMap(new("test.cologne", "Cologne", 4096, 4096, 2), starts, [], [],
-            houses ? PlaceBuildings.Create(PlaceSource.Load(Path.Combine(PlaceInfrastructureTests.Root(), "assets/source/maps/cologne")), place, [.. starts.Select(static start => start.BuildArea)]) : null);
+        AxisAlignedBounds[] open = [.. starts.Select(static start => start.BuildArea)];
+        PlaceSource? source = houses ? PlaceSource.Load(Path.Combine(PlaceInfrastructureTests.Root(), "assets/source/maps/cologne")) : null;
+        PlaceBuildings? city = source is null ? null : PlaceBuildings.Create(source, place, open);
+        BattlefieldDefinition map = place.CreateMap(new("test.cologne", "Cologne", 4096, 4096, 2), starts, [], [], city, source is null ? null : PlaceScenery.Create(source, place, city, open));
         return new("test.cologne.v1", map, CentralDivideScenario.CreateContent(), _ => place.Ground.Terrain,
             (entities, inventories, factory, world, start, catalogs, stock) =>
             {

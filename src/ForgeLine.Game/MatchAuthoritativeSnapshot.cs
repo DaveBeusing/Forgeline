@@ -58,6 +58,7 @@ public sealed record MatchAuthoritativeSnapshot(
                     "logistics.edges",
                     scenario.Logistics.GetEdges())
             };
+        if (scenario.Battlefield.TacticalAreas.Woods is { } woods) domains.Add(CaptureDomain("world.woods", woods.Sha256));
 
         foreach (var participant in scenario.MatchConfiguration.Participants)
         {

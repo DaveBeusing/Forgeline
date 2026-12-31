@@ -50,13 +50,20 @@ public sealed class PlaceTerrainOutput
     private readonly int[] _heights;
     private readonly byte[] _water;
     private readonly PlaceSource _source;
+    private readonly Lazy<PlaceLandUse> _landUse;
 
-    internal PlaceTerrainOutput(PlaceSource source, int[] heights, byte[] water, TerrainWorld terrain, PlaceWaterLevel[] waters, PlaceTerrainDiagnostics diagnostics) =>
+    internal PlaceTerrainOutput(PlaceSource source, int[] heights, byte[] water, TerrainWorld terrain, PlaceWaterLevel[] waters, PlaceTerrainDiagnostics diagnostics)
+    {
         (_source, _heights, _water, Terrain, Waters, Diagnostics) = (source, heights, water, terrain, waters, diagnostics);
+        _landUse = new(() => PlaceLandUse.Create(source));
+    }
 
     public TerrainWorld Terrain { get; }
     public IReadOnlyList<PlaceWaterLevel> Waters { get; }
     public PlaceTerrainDiagnostics Diagnostics { get; }
+
+    /// <summary>What covers the ground of the map and its margin.</summary>
+    public PlaceLandUse LandUse => _landUse.Value;
 
     /// <summary>How far the real ground continues beyond the border of the map.</summary>
     public float MarginMeters => _source.MarginMeters;
