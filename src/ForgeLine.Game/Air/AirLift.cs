@@ -334,6 +334,9 @@ public sealed partial class AirLiftSystem : ISimulationSystem
             double seconds = (magazine * weapon.FireIntervalTicks + weapon.ReloadTicks) / FixedTickClock.DefaultTicksPerSecond;
             _fire[(uint)unit.Id.Value] = (magazine * weapon.Damage.Amount / seconds, weapon.RangeAgainst(TargetClass.Helicopter), unit.Roles.Has(UnitRole.AirDefence));
         }
+
+        if (weapons.TryGet(DirectorateContent.WeaponIds.PositionFlak, out WeaponDefinition? flak))
+            _fire[BattlefieldContactIdentity.AirDefencePosition] = (flak!.MagazineSize * flak.Damage.Amount * FixedTickClock.DefaultTicksPerSecond / (flak.MagazineSize * flak.FireIntervalTicks + flak.ReloadTicks), flak.RangeMeters, true);
     }
 
     public SimulationPhase Phase => SimulationPhase.OrderProcessing;

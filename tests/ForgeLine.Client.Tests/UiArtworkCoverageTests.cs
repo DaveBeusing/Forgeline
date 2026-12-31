@@ -78,7 +78,7 @@ public sealed class UiArtworkCoverageTests
             !waitingUnits.Contains(u.Id.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))))
             Verify("unit", unit.Id.Value, unit.Key, UnitPresentationCatalog.Get(unit.Id).MeshAssetId);
         string[] waiting = Waiting(nameof(BuildingId));
-        Assert.Equal(["14", "15", "16", "17", "18", "19", "20", "21", "22", "23"], waiting);
+        Assert.Equal(["14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"], waiting);
         Assert.DoesNotContain(portraits, p => p.GetProperty("gameplayKind").GetString() == "building" &&
             waiting.Contains(p.GetProperty("gameplayId").GetUInt32().ToString(System.Globalization.CultureInfo.InvariantCulture)));
         foreach (BuildingDefinition building in DirectorateContent.CreateBuildingCatalog().Definitions.Where(b =>

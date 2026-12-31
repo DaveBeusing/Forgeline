@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.air_defence_position.destroyed",
+  "type": "mesh",
+  "source": "sources/fortifications/air_defence_position_destroyed.gltf",
+  "materialReferences": [
+    "material.directorate.building.destroyed"
+  ]
+}

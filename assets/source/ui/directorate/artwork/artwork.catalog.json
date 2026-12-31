@@ -36037,6 +36037,11 @@
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
+      "domain": "BuildingId",
+      "member": "22",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
       "role": "command.patrol",
       "reason": "Legacy icon role exists; no implemented patrol submission; source-only, no texture registration."
     },
@@ -36046,12 +36051,12 @@
     },
     {
       "domain": "BuildingId",
-      "member": "22",
+      "member": "23",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
       "domain": "BuildingId",
-      "member": "23",
+      "member": "24",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     }
   ],

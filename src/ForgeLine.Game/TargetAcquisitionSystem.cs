@@ -541,7 +541,7 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
             sourceTransform.Position;
         distanceSquared =
             delta.LengthSquared();
-        float range = weapon.RangeAgainst(hasTargetClass ? targetable.Class : null);
+        float range = RadarOperation.RangeOf(context.Entities, source, weapon, hasTargetClass ? targetable.Class : null);
         float rangeSquared = range * range;
 
         if (distanceSquared > rangeSquared)

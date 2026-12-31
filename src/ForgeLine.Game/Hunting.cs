@@ -154,7 +154,7 @@ public sealed class HuntSystem(WeaponCatalog weapons, ArmorCatalog armor, UnitDe
     /// <summary>How far an enemy fires that destroys the unit from the front and is not a light vehicle itself. Null for all others.</summary>
     private float? ReachOfStronger(in IntelligenceContact contact, double front)
     {
-        if (contact.IdentityKey == BattlefieldContactIdentity.WeaponPosition) return null;
+        if (BattlefieldContactIdentity.IsGunPosition(contact.IdentityKey)) return null;
         if (!units.TryGet(new(contact.IdentityKey), out UnitDefinition? enemy) || !enemy!.HasDirectWeapon || enemy.TargetClass == TargetClass.LightVehicle) return null;
         WeaponDefinition weapon = weapons.GetRequired(enemy.WeaponId);
         return weapon.Effectiveness.CanEngage(TargetClass.ArmoredVehicle) && weapon.Effectiveness.Penetration >= front ? weapon.RangeMeters : null;

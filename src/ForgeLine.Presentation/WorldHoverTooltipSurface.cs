@@ -364,7 +364,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         {
             if (details.SupplyStatus != BattlefieldSupplyStatus.Supplied) Field("Strip.Supply", HudText.Get(SelectionInspectorHudModel.ResolveSupplyLabel(details.SupplyStatus)), true);
             // A gun in a fixed position has no tank.
-            if (details.CommonBuildingId != BuildingIds.WeaponPosition) Percent("Crew.Fuel", details.FuelFraction);
+            if (details.CommonBuildingId != BuildingIds.WeaponPosition && details.CommonBuildingId != BuildingIds.AirDefencePosition) Percent("Crew.Fuel", details.FuelFraction);
             Percent("Ammunition", details.AmmunitionFraction);
         }
         if (details.HasReadiness) Percent("Crew.Readiness", details.Readiness);

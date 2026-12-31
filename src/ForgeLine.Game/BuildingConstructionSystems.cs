@@ -835,12 +835,17 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
                     owner,
                     definition.RadarDetectionRangeMeters,
                     definition.RadarIdentificationRangeMeters,
-                    definition.RadarUpdateIntervalTicks));
+                    definition.RadarUpdateIntervalTicks) { AirOnly = definition.RadarSeesOnlyAir });
         }
 
         if (definition.WeaponId.IsSpecified)
         {
             entities.AddComponent(entity, new WeaponState(definition.WeaponId, EntityId.Invalid));
+            if (definition.Fortification == FortificationKind.AirDefencePosition)
+            {
+                Vector3 ahead = Vector3.Transform(Vector3.UnitZ, entities.GetComponent<WorldTransform>(entity).Rotation);
+                entities.AddComponent(entity, new GunMount(MathF.Atan2(ahead.X, ahead.Z)));
+            }
             entities.AddComponent(entity, FirePolicyState.FireAtWill);
             entities.AddComponent(entity, AutoTargetState.EnabledByDefault);
             entities.AddComponent(entity, new VisualSensorState(owner, definition.VisualSensorRangeMeters));

@@ -134,6 +134,7 @@ public enum RtsUiIcon : byte
     SymbolPower,
     SymbolFortification,
     SymbolGunPosition,
+    SymbolFlakPosition,
     SymbolAidStation,
     SymbolBarbedWire,
     SymbolTankTraps,

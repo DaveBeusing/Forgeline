@@ -342,7 +342,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 sourceTransform.Position;
             float distanceSquared =
                 delta.LengthSquared();
-            float range = definition.RangeAgainst(FirePolicyRules.ClassOf(context.Entities, target));
+            float range = RadarOperation.RangeOf(context.Entities, entity, definition, FirePolicyRules.ClassOf(context.Entities, target));
             float maximumRangeSquared = range * range;
 
             if (distanceSquared > maximumRangeSquared ||
