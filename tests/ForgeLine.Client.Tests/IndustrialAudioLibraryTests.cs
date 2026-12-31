@@ -54,7 +54,7 @@ public sealed class IndustrialAudioLibraryTests
             if (loop) loops++;
             total += entry.GetProperty("pcm_bytes").GetInt32(); count++;
         }
-        Assert.Equal(63, count); Assert.Equal(16, loops); Assert.Equal(5, ui); Assert.Equal(21288000, total);
+        Assert.Equal(66, count); Assert.Equal(19, loops); Assert.Equal(5, ui); Assert.Equal(22440000, total);
     }
 
     [Theory]

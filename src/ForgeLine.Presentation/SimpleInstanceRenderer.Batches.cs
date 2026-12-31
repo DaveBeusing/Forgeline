@@ -367,7 +367,7 @@ public sealed partial class SimpleInstanceRenderer
             ? MathF.Abs(instance.Transform.Scale.Y) : 0;
 
     // Ruins have burnt materials of their own. The share of 1 is kept for wrecks, see InstanceMaterial.ps.hlsl.
-    private static float WearOf(in RenderInstance instance) => instance.UnitFeature.IsSpecified ? instance.UnitFeature.DamageState switch
+    private static float WearOf(in RenderInstance instance) => instance.UnitFeature.IsSpecified ? instance.UnitFeature.Look switch
         {
             UnitPresentationDamageState.Damaged => .35f, UnitPresentationDamageState.Critical => .7f,
             UnitPresentationDamageState.Wreck => 1, _ => 0

@@ -8,9 +8,9 @@ namespace ForgeLine.Presentation;
 public static class LogisticsZoneOverlay
 {
     public const int MaximumVisibleStrokes = 512;
-    private static readonly Vector4 LoadingColor = new(.92f, .71f, .23f, .78f);
-    private static readonly Vector4 HoldingColor = new(.25f, .78f, .82f, .75f);
-    private static readonly Vector4 BlockedColor = new(.94f, .42f, .27f, .85f);
+    private static readonly Vector4 LoadingColor = ForgeLineUiPalette.Warning with { W = .78f };
+    private static readonly Vector4 HoldingColor = ForgeLineUiPalette.Own with { W = .75f };
+    private static readonly Vector4 BlockedColor = ForgeLineUiPalette.Critical with { W = .85f };
 
     public static int Draw(DebugDraw draw, PresentationSnapshot snapshot,
         IReadOnlyList<EntityId> selected, EntityId hovered = default, bool logisticsMode = false,

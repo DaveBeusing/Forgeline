@@ -30,7 +30,7 @@ internal static class Program
 
             bool splitBasin = options.Scenario == SplitBasinBattlefield.CompositionKey;
             bool settled = SettledBattlefields.IsSettled(options.Scenario);
-            if (settled) splitBasin = options.Scenario == SettledBattlefields.SplitBasinKey;
+            if (settled) splitBasin = options.Scenario is SettledBattlefields.SplitBasinKey or SettledBattlefields.ComposedSplitBasinKey;
             BattlefieldDefinition authored = settled ? SettledBattlefields.Create(options.Scenario) : splitBasin ? SplitBasinBattlefield.Create() : CentralDivideBattlefield.Create();
             BattlefieldMapArtifact artifact = BattlefieldMapArtifact.Capture(authored,
                 splitBasin ? SplitBasinBattlefield.CreateTerrainRecipe() : BattlefieldTerrainRecipe.CentralDivide());
@@ -38,7 +38,7 @@ internal static class Program
             BattlefieldMapArtifact loaded = BattlefieldMapArtifact.Deserialize(payload);
             BattlefieldDefinition definition = loaded.ToDefinition();
             loaded.ValidateMatches(authored);
-            string expected = settled ? splitBasin ? ScenarioRegistry.SettledSplitBasinMapSha256 : ScenarioRegistry.SettledCentralDivideMapSha256 : splitBasin ? ScenarioRegistry.SplitBasinMapSha256 : ScenarioRegistry.CentralDivideMapSha256;
+            string expected = settled && !SettledBattlefields.IsReplaced(options.Scenario) ? splitBasin ? ScenarioRegistry.ComposedSplitBasinMapSha256 : ScenarioRegistry.ComposedCentralDivideMapSha256 : settled ? splitBasin ? ScenarioRegistry.SettledSplitBasinMapSha256 : ScenarioRegistry.SettledCentralDivideMapSha256 : splitBasin ? ScenarioRegistry.SplitBasinMapSha256 : ScenarioRegistry.CentralDivideMapSha256;
             string digest = Convert.ToHexStringLower(SHA256.HashData(payload));
             // Object heights can differ by a millimeter between platforms. The stored map stays the reviewed one.
             if (settled && digest != expected)
@@ -203,6 +203,8 @@ internal static class Program
                             "split-basin" or SplitBasinBattlefield.CompositionKey => SplitBasinBattlefield.CompositionKey,
                             "central-divide-settled" or SettledBattlefields.CentralDivideKey => SettledBattlefields.CentralDivideKey,
                             "split-basin-settled" or SettledBattlefields.SplitBasinKey => SettledBattlefields.SplitBasinKey,
+                            "central-divide-composed" or SettledBattlefields.ComposedCentralDivideKey => SettledBattlefields.ComposedCentralDivideKey,
+                            "split-basin-composed" or SettledBattlefields.ComposedSplitBasinKey => SettledBattlefields.ComposedSplitBasinKey,
                             _ => throw new ArgumentException("Unknown registered authoring scenario.")
                         };
                         break;

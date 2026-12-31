@@ -130,6 +130,14 @@ class PlaceSources(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "differs from the record"):
                 builder.build(target)
 
+    def test_heights_stretch_only_within_limits(self):
+        for percent in (99, 201, 1.5, "150"):
+            with tempfile.TemporaryDirectory() as target:
+                target = pathlib.Path(target)
+                (target / "description.json").write_text(json.dumps({**FRAME, "heightPercent": percent}), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "heightPercent"):
+                    builder.build(target)
+
     def test_schema_size_and_licences(self):
         allowed = {"buildings.json": {"use", "floors", "heightMeters", "roof", "outline", "holes"},
                    "roads.json": {"class", "surface", "widthMeters", "bridge", "level", "disused", "line"},

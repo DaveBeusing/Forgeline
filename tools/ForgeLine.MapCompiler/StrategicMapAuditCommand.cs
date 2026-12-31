@@ -10,7 +10,7 @@ internal static class StrategicMapAuditCommand
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     internal sealed record MapEvidence(string Scenario, string MapSha256, string TerrainSha256,
-        string ContentSha256, int TerrainRecipeVersion, string GeometryRandomness, StrategicMapAuditReport Audit);
+        string ContentSha256, int TerrainRecipeVersion, string GeometryRandomness, StrategicMapAuditReport Audit, MapCompositionReport? Composition = null);
 
     internal static int Run(string[] args)
     {
@@ -40,9 +40,13 @@ internal static class StrategicMapAuditCommand
             accepted.TryGetValue(descriptor.Identity.MapKey, out var warnings);
             var audit = StrategicMapAudit.Analyze(composition.Battlefield, terrain, acceptedWarnings: warnings);
             reports.Add(Evidence(descriptor.Key, descriptor.Identity.MapSha256, descriptor.Identity.ContentSha256,
-                descriptor.Identity.TerrainVersion, terrain, audit));
+                descriptor.Identity.TerrainVersion, terrain, audit) with
+            {
+                // Only maps with places have an arrangement to measure.
+                Composition = composition.Battlefield.Settlement.Places.Count > 0 ? MapComposition.Measure(composition.Battlefield, terrain) : null
+            });
             if (previews is not null)
-                BattlefieldMapPreview.Write(Path.Combine(previews, descriptor.Identity.MapKey + (SettledBattlefields.IsSettled(descriptor.Key) ? ".settled" : string.Empty) + ".svg"), composition.Battlefield, terrain, audit);
+                BattlefieldMapPreview.Write(Path.Combine(previews, descriptor.Identity.MapKey + (SettledBattlefields.IsReplaced(descriptor.Key) ? ".settled" : SettledBattlefields.IsSettled(descriptor.Key) ? ".composed" : string.Empty) + ".svg"), composition.Battlefield, terrain, audit);
         }
         if (accepted.Keys.Any(key => reports.All(r => r.Audit.MapKey != key)))
             throw new ArgumentException("Exception file names an unregistered map.");
@@ -132,6 +136,16 @@ internal static class StrategicMapAuditCommand
             foreach (var capacity in audit.RoadCapacities)
                 text.AppendLine(System.FormattableString.Invariant($"| {capacity.State} | {capacity.FromPlayer} | {capacity.ToPlayer} | {capacity.WidestPathCapacityPerSecond:0.###} |"));
             text.AppendLine();
+            if (report.Composition is { } arranged)
+            {
+                text.AppendLine("| Player | Way to cover m | Open ground | Line of sight m |");
+                text.AppendLine("|---:|---:|---:|---:|");
+                foreach (var side in arranged.Sides)
+                    text.AppendLine(System.FormattableString.Invariant($"| {side.Player} | {side.CoverDistanceMeters:0.#} | {side.OpenShare:P0} | {side.SightMeters:0} |"));
+                text.AppendLine();
+                text.AppendLine(System.FormattableString.Invariant($"Sides of places with a covered way: {arranged.CoveredApproachShare:P0}; places for cover: {arranged.CoverSpots}; landmarks: {arranged.Landmarks}, on average {arranged.LandmarkDistanceMeters:0} m away; largest difference between the players: {arranged.LargestDifference:P1}."));
+                text.AppendLine();
+            }
             foreach (var diagnostic in audit.Diagnostics)
                 text.AppendLine($"- {diagnostic.Severity} [{diagnostic.Id}]: {diagnostic.Message}" +
                     (diagnostic.AcceptedReason is null ? string.Empty : $" Accepted: {diagnostic.AcceptedReason}"));

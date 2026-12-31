@@ -25,13 +25,13 @@ public sealed partial class RtsInformationOverlayRenderer
 
         if (!showStates) return;
         float size = 12 * scale;
-        foreach (SectorControlReadModel sector in sectors.Sectors)
+        foreach (SectorControlReadModel sector in sectors.Sectors.Each())
         {
             if (!showUnknown && sector.State == SectorState.Unknown) continue;
             Vector2 center = MapGrid.OnMap(sector.Position, map, bounds);
             var box = new HudRect(Math.Clamp(center.X - size * .5f, map.X, MathF.Max(map.X, map.Right - size)),
                 Math.Clamp(center.Y - size * .5f, map.Y, MathF.Max(map.Y, map.Bottom - size)), size, size);
-            EmitQuad(box.X, box.Y, box.Width, box.Height, new(.025f, .035f, .04f, .85f), width, height);
+            EmitQuad(box.X, box.Y, box.Width, box.Height, ForgeLineUiPalette.BackgroundDeep with { W = .85f }, width, height);
             string mark = SectorMarks[sector.State == SectorState.Lost && !sector.Held ? 5 : (int)sector.State];
             Vector4 color = SectorControlRules.Color(sector.State);
             if (!_text.AddCentered(mark, box, 11 * scale, color, width, height))

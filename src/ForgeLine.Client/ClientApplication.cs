@@ -1146,12 +1146,7 @@ internal sealed class ClientApplication
             }
 
             PreAlphaUxView preAlphaUx =
-                CreatePreAlphaUxView(
-                    false,
-                    false,
-                    false,
-                    _settings.ShowOnboarding &&
-                    !smokeTest);
+                new(PreAlphaUxMode.None, _settings.ShowOnboarding && !smokeTest, Bindings: _gameplayBindings);
 
             if (inputMatchTerminal) preAlphaUx = preAlphaUx with { Debrief = debriefController.View };
 
@@ -3186,41 +3181,6 @@ internal sealed class ClientApplication
         }
     }
 
-    private PreAlphaUxView CreatePreAlphaUxView(
-        bool matchSetupActive,
-        bool userPaused,
-        bool helpVisible,
-        bool showOnboarding)
-    {
-        PreAlphaUxMode mode =
-            helpVisible
-                ? PreAlphaUxMode.Help
-                : matchSetupActive
-                    ? PreAlphaUxMode.MatchSetup
-                    : userPaused
-                        ? PreAlphaUxMode.Paused
-                        : PreAlphaUxMode.None;
-        RtsCameraBindings bindings =
-            _settings.CameraBindings;
-
-        return new PreAlphaUxView(
-            mode,
-            showOnboarding,
-            "Central Divide",
-            "Directorate",
-            "Directorate AI",
-            bindings.PanForward.ToString(),
-            bindings.PanBackward.ToString(),
-            bindings.PanLeft.ToString(),
-            bindings.PanRight.ToString(),
-            bindings.RotateLeft.ToString(),
-            bindings.RotateRight.ToString(),
-            bindings.PitchUp.ToString(),
-            bindings.PitchDown.ToString(),
-            bindings.DragPanButton.ToString(),
-            _settingsPath, Bindings: _gameplayBindings);
-    }
-
     internal static bool ConsumeKeyPress(
         InputState inputState,
         PlatformKey key,
@@ -4007,6 +3967,7 @@ internal sealed class ClientApplication
 
     /// <summary>The maps with settlements come first. The same maps without them stay available at the end.</summary>
     internal static NewGameScenarioOption[] InspectScenarios() => ScenarioRegistry.Default.Inspect()
+        .Where(entry => !SettledBattlefields.IsReplaced(entry.Descriptor.Key))
         .Select(entry => new NewGameScenarioOption(entry.Descriptor.Key,
             entry.Descriptor.DisplayName + (IsPlain(entry.Descriptor.Key) ? " / Nature" : string.Empty),
             entry.Available, entry.Error, entry.Descriptor.Description))

@@ -252,6 +252,14 @@ float4 PSMain(Output input) : SV_Target0 {
         coverage = saturate((1 - radius * (1 + 2.2 * lump)) * 3);
         value *= 1.2 + .8 * input.Uv.y;
     }
+    if (input.Shape.z == 15) {
+        // Blades cover less of the way the further out they are. Four soft streaks follow them, and the tips draw a thin ring.
+        float out_ = sqrt(radius), turn = atan2(input.Uv.y, input.Uv.x) * 4 + input.Shape.w * 4;
+        float edge = max(fwidth(out_), .002) * 1.5;
+        coverage = lerp(1, .5, smoothstep(.1, 1, out_)) * (.55 + .5 * pow(.5 + .5 * cos(turn), 2)) + .2 * smoothstep(.93, .97, out_);
+        coverage = saturate(coverage) * smoothstep(.06, .12, out_) * saturate((1 - out_) / edge);
+        fade = 1;
+    }
     if (!grounded) fade *= smoothstep(.25, 1.25, particleZ);
     if (input.Shape.z < 1.5 || input.Shape.z == 11 || input.Shape.z == 12) value += input.Color.rgb * SmokeLighting(input.WorldPosition);
     float alpha = grounded ? mark.a : Together(input.Color.a, coverage, input.DepthSettings.w) * fade;

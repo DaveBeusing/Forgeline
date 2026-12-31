@@ -186,7 +186,7 @@ replacement files. Earlier interface files and their CC0 notice remain in histor
 [Industrial audio qualification](IndustrialAudioQualification.md) records the
 60-file source import, independent signal checks, exact hashes and remaining world
 integration gates. `assets/source/audio/library.json` is authoring metadata, not a
-player runtime manifest. The other 58 clips have a
+player runtime manifest. The other 61 clips have a
 separate `WorldPcmClip` mono/stereo/frame-loop contract and are played by the
 [world mixer](SpatialWorldAudio.md). `build/audio/RenderIndustrialAudio.py` (also
 reachable through the historical `Generate-UiAudio.py` entry point) is offline only.

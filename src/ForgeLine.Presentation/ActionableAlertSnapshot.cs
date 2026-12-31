@@ -48,7 +48,7 @@ public sealed class ActionableAlertSnapshot
     {
         if (causes is null || causes.Session != Session || causes.Tick != Tick || causes.Player != Player) return this;
         int powerGroups = 0;
-        foreach (var group in causes.Groups) if (group.Reason == OperationsDiagnosisReason.NoPower) powerGroups++;
+        foreach (var group in causes.Groups.Each()) if (group.Reason == OperationsDiagnosisReason.NoPower) powerGroups++;
         if (powerGroups == 0) return this;
         return new(Session, Tick, Player, Alerts.Select(alert => alert.Identity.Kind == PlayerAlertState.LowPower
             ? alert with { Label = FormattableString.Invariant($"{alert.Label} / {powerGroups} SHARED CAUSE(S){(causes.Limited ? " / LIMITED" : "")}"),

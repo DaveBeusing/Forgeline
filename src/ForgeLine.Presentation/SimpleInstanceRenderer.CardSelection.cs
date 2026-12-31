@@ -87,7 +87,7 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
             MechanicalPose = default, UnitFeature = instance.UnitFeature with { AimYawRadians = 0 }, BuildingFeature = instance.BuildingFeature with { AimYawRadians = 0 }
         };
         bool conveyor = still.ConveyorFeature.IsSpecified;
-        (float second, float third, int deepest) = still.UnitFeature.IsWreck ? (float.PositiveInfinity, float.PositiveInfinity, 2) :
+        (float second, float third, int deepest) = still.UnitFeature.Look == UnitPresentationDamageState.Wreck ? (float.PositiveInfinity, float.PositiveInfinity, 2) :
             still.BuildingFeature.IsConstruction || still.BuildingFeature.IsDestroyed ? (0f, 0f, 0) :
             still.UnitFeature.IsSpecified ? (90f, 28f, 2) : still.BuildingFeature.IsSpecified ? (150f, 45f, 2) :
             conveyor ? (-NearConveyor, -FarConveyor, 2) : still.InfrastructureFeature.IsSpecified || !still.WorldFeature.IsSpecified ? (0f, 0f, 0) : (65f, 18f, 1);
@@ -95,7 +95,7 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
         for (int level = 0; level <= deepest; level++)
         {
             // A size in the middle of the level, where the level before does not matter.
-            float diameter = (level == 0 || still.UnitFeature.IsWreck ? 1e6f : level == 1 ? (second + third) / 2 : third / 2) / _lodDiameterScale;
+            float diameter = (level == 0 || still.UnitFeature.Look == UnitPresentationDamageState.Wreck ? 1e6f : level == 1 ? (second + third) / 2 : third / 2) / _lodDiameterScale;
             for (int round = 0; ; round++)
             {
                 if (round == MaximumLookupRounds) throw new InvalidOperationException("The look asks for new resources without end.");

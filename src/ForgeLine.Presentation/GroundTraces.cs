@@ -65,7 +65,7 @@ internal sealed class GroundTraces : IDisposable
         _seconds = snapshot.Tick.Value * snapshot.TickDuration.TotalSeconds;
         foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
         {
-            bool unit = instance.UnitFeature.IsSpecified && !instance.UnitFeature.IsWreck, yard = !unit && GroundCoverTraces.IsBare(instance);
+            bool unit = instance.UnitFeature is { IsSpecified: true, IsWreck: false, IsAirborne: false }, yard = !unit && GroundCoverTraces.IsBare(instance);
             if (!unit && !yard) continue;
             RenderTransform now = instance.Transform;
             bool seen = _known.TryGetValue(instance.Entity, out RenderTransform before);

@@ -145,15 +145,15 @@ internal static class CommandDockCapture
         var entity = entityOverride.IsValid ? entityOverride : new EntityId(10, 1); var request = new EntityId(20, 1);
         bool blocked = state == "Blocked"; bool pending = state == "Pending"; bool empty = state == "Empty";
         PlayerActionResourceAmount[] cost = [new(ResourceIds.Steel, "Steel", 80, blocked ? 12 : 200), new(ResourceIds.Fuel, "Fuel", 20, 90)];
-        var recipes = new[] { new PlayerProductionRecipeActionReadModel(RecipeIds.Steel, "Steel / Directorate industrial processing recipe", cost,
+        var recipes = new[] { new PlayerProductionRecipeActionReadModel(RecipeIds.Steel, "Steel", cost,
             [new(ResourceIds.Steel, "Steel", 25, 0)]) };
         var production = new PlayerProductionFacilityActionReadModel(entity, request, RecipeIds.Steel, blocked ? ProductionStatus.NoInput : ProductionStatus.Running,
             blocked ? ProductionBlockReason.NoInput : ProductionBlockReason.None, .42, recipes,
             [new(request, RecipeIds.Steel, "Steel", ProductionPriority.Normal, ProductionRequestMode.Repeat, false, true),
-             new(new(21,1), RecipeIds.Steel, "Steel / waiting queue", ProductionPriority.Normal, ProductionRequestMode.OneShot, true, false)]);
+             new(new(21,1), RecipeIds.Steel, "Steel", ProductionPriority.Normal, ProductionRequestMode.OneShot, true, false)]);
         var units = new PlayerUnitProductionFacilityActionReadModel(entity, request, UnitIds.MainBattleTank, blocked ? UnitProductionStatus.NoInput : UnitProductionStatus.Running,
             blocked ? UnitProductionBlockReason.NoInput : UnitProductionBlockReason.None, .63,
-            [new(UnitIds.MainBattleTank, "Main Battle Tank / armored production", cost, 80),
+            [new(UnitIds.MainBattleTank, "Main Battle Tank", cost, 80),
              new(UnitIds.CombatEngineer, "Combat Engineer", cost, 40, false, TechnologyCapabilityIds.FieldEngineering)],
             [new(request, UnitIds.MainBattleTank, "Main Battle Tank", ProductionPriority.Normal, false, true)], new Vector3(500,0,500));
         var resources = InitialResourceDefinitions.CreateCatalog();
@@ -180,7 +180,7 @@ internal static class CommandDockCapture
             state == "Queue" ? request : default, [TechnologyCapabilityIds.MechanizedSystems]);
         var actions = new PlayerActionSnapshot(source.SessionId, source.Tick,
             empty ? [] : [new(BuildingIds.PowerPlant, "Power Plant", cost, false),
-                new(BuildingIds.VehicleFactory, "Vehicle Factory with a deliberately long qualification label", cost, false),
+                new(BuildingIds.VehicleFactory, "Vehicle Factory", cost, false),
                 new(BuildingIds.Extractor, "Extractor", cost, true)], pending ? 1 : 0,
             !empty && mode == PlayerActionPanelMode.Production ? production : null,
             !empty && mode == PlayerActionPanelMode.UnitProduction ? units : null,

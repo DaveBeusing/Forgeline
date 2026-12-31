@@ -11,7 +11,18 @@ internal enum ActionRingNavigation : byte { None, Back, Previous, Next, Paramete
 internal readonly record struct ActionRingKey(byte Kind, uint Id, uint Generation = 0, uint Revision = 0);
 internal readonly record struct ActionRingSlot(PlayerActionDockHitTarget Target, ActionRingKey Key,
     ActionRingNavigation Navigation = ActionRingNavigation.None, bool Present = true, bool Enabled = true);
-[InlineArray(8)] internal struct ActionRingSlots { private ActionRingSlot _first; }
+[InlineArray(8)] internal struct ActionRingSlots : IEquatable<ActionRingSlots>
+{
+    private ActionRingSlot _first;
+    public readonly bool Equals(ActionRingSlots other) => ((ReadOnlySpan<ActionRingSlot>)this).SequenceEqual(other);
+    public override readonly bool Equals(object? obj) => obj is ActionRingSlots other && Equals(other);
+    public override readonly int GetHashCode()
+    {
+        var hash = new HashCode();
+        foreach (ActionRingSlot slot in this) hash.Add(slot);
+        return hash.ToHashCode();
+    }
+}
 
 /// <summary>Copied menu state; no mutable collections cross the input/render boundary.</summary>
 public readonly record struct ObjectActionRingView(EntityId Entity, SimulationSessionId Session, ulong SelectionRevision,

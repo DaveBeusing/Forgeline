@@ -5,31 +5,52 @@ namespace ForgeLine.Presentation;
 
 internal sealed partial class OperationsHudSurface
 {
+    private static readonly string[] s_unitKeys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+    private UnitMenuLayout? _unitPlaces;
+    private UnitMenuWords? _unitWords;
+
+    /// <summary>Every text of the list. It stays the same until the stock, the language or the chosen unit changes.</summary>
+    private sealed record UnitMenuWords(PlayerUnitProductionFacilityActionReadModel Facility, System.Globalization.CultureInfo Culture, int Chosen, GameplayBindingRegistry Bindings)
+    {
+        internal string[] Obstacles { get; } = [.. Facility.Units.Select(UnitMenuText.Obstacle)];
+        internal string[][] Costs { get; } = [.. Facility.Units.Select(static unit => unit.Costs.Take(4).Select(UnitMenuText.Amount).ToArray())];
+        internal string[] Times { get; } = [.. Facility.Units.Select(UnitMenuText.Time)];
+        internal string[][] Values { get; } = [.. Facility.Units.Select(static unit => UnitMenuText.Values(unit.Facts))];
+        internal string[] ValueNames { get; } = UnitMenuText.ValueNames;
+        internal string[] Details { get; } = UnitMenuText.Details(Facility.Units[Chosen], Facility.RepeatedUnit == Facility.Units[Chosen].UnitId, Bindings.Prompt(GameplayAction.SecondarySetting));
+
+        internal bool Fits(PlayerUnitProductionFacilityActionReadModel facility, int chosen, GameplayBindingRegistry bindings) => ReferenceEquals(Facility, facility) &&
+            ReferenceEquals(Culture, System.Globalization.CultureInfo.CurrentUICulture) && Chosen == chosen && ReferenceEquals(Bindings, bindings);
+    }
+
     /// <summary>One row per unit under the heading of its group, and below what the chosen unit can do.</summary>
     private void RenderUnitMenu(in GameplayHudRenderContext context)
     {
         if (PlayerActionDockHudModel.ResolveActions(context.Snapshot)?.UnitProduction is not { Units.Count: > 0 } facility) return;
         UnitMenuView view = context.ActionPanel.UnitMenu;
-        UnitMenuLayout places = UnitMenuLayout.Create(context.Layout, facility.Units);
+        UnitMenuLayout places = UnitMenuLayout.Reuse(ref _unitPlaces, context.Layout, facility.Units);
         if (places.Scale <= 0) return;
         _scale = places.Scale;
         _panelOpacity = 1;
         _panelText = true;
-        LastPanelTextSize = places.RowTextSize;
+        LastPanelTextSize = places.TextSize;
         LastVisiblePanelBounds = places.Panel;
         Plate(places.Panel, "panel.primary", GameplayHudVisualStyle.PanelBackground);
         Vector4 normal = GameplayHudVisualStyle.TextPrimary, quiet = GameplayHudVisualStyle.TextSecondary, warning = GameplayHudVisualStyle.Warning;
         int chosen = Math.Clamp(context.ActionPanel.SelectedIndex, 0, facility.Units.Count - 1);
+        GameplayBindingRegistry bindings = context.ActionPanel.Bindings ?? GameplayBindingRegistry.Default;
+        if (_unitWords?.Fits(facility, chosen, bindings) != true) _unitWords = new(facility, System.Globalization.CultureInfo.CurrentUICulture, chosen, bindings);
+        UnitMenuWords words = _unitWords;
         Cell(UnitMenuText.Text("Title"),
-            new(places.Panel.X + 6 * _scale, places.Panel.Y, places.Panel.Width * .3f, 24 * _scale), 14 * _scale, normal, true);
+            new(places.Panel.X + 6 * _scale, places.Panel.Y, places.Panel.Width * .5f, 26 * _scale), 16 * _scale, normal, true);
         Plate(places.Switch, "control.button_compact", GameplayHudVisualStyle.PanelRaised);
-        Cell(UnitMenuText.Text(view.ShowsValues ? "Prices" : "Values"), places.Switch, places.RowTextSize, normal, centered: true);
-        foreach (UnitMenuLayout.GroupHeading heading in places.Headings) Cell(UnitMenuText.Group(heading.Group), heading.Bounds, MathF.Min(11 * _scale, heading.Bounds.Height * .85f), quiet, true);
+        Cell(UnitMenuText.Text(view.ShowsValues ? "Prices" : "Values"), places.Switch, places.TextSize, normal, centered: true);
+        foreach (UnitMenuLayout.GroupHeading heading in places.Headings) Cell(UnitMenuText.Group(heading.Group), view.ShowsValues ? heading.Bounds with { Width = heading.Bounds.Width * UnitMenuLayout.NameAt * 4 } : heading.Bounds, places.TextSize, quiet, true);
         if (view.ShowsValues && places.Headings.Length > 0)
         {
-            string[] names = UnitMenuText.ValueNames;
+            string[] names = words.ValueNames;
             for (int column = 0; column < names.Length; column++)
-                Cell(names[column], Column(places.Rows[0], column) with { Y = places.Headings[0].Bounds.Y, Height = places.Headings[0].Bounds.Height }, 10 * _scale, quiet, centered: true);
+                Cell(names[column], Column(places.Rows[0], column) with { Y = places.Headings[0].Bounds.Y, Height = places.Headings[0].Bounds.Height }, places.TextSize, quiet, centered: true);
         }
 
         for (int index = 0; index < places.Rows.Length; index++)
@@ -37,42 +58,41 @@ internal sealed partial class OperationsHudSurface
             PlayerUnitProductionActionReadModel unit = facility.Units[index];
             HudRect row = places.Rows[index];
             bool repeats = facility.RepeatedUnit == unit.UnitId;
-            string obstacle = UnitMenuText.Obstacle(unit);
+            string obstacle = words.Obstacles[index];
             bool blocked = obstacle.Length > 0;
             Vector4 color = blocked ? quiet : normal;
             Plate(row, "control.button_compact", index == chosen ? GameplayHudVisualStyle.PanelSelected : GameplayHudVisualStyle.PanelRaised);
             if (index == chosen) FocusFrame(row);
-            if (index < UnitMenuLayout.Keys) Cell(((index + 1) % UnitMenuLayout.Keys).ToString(System.Globalization.CultureInfo.InvariantCulture), UnitMenuLayout.Cell(row, 0, UnitMenuLayout.IconAt), places.RowTextSize, color, true, true);
+            if (index < UnitMenuLayout.Keys) Cell(s_unitKeys[index], UnitMenuLayout.Cell(row, 0, UnitMenuLayout.IconAt), places.TextSize, color, true, true);
             float icon = MathF.Min(16 * _scale, row.Height - 2 * _scale);
             _skin.Icon(RtsUiIconCatalog.ResolveUnitRole(unit.UnitId), row.X + row.Width * UnitMenuLayout.IconAt, row.Y + (row.Height - icon) / 2, icon);
-            Cell(HudText.Get(unit.DisplayName), UnitMenuLayout.Cell(row, UnitMenuLayout.NameAt, UnitMenuLayout.ValuesAt), places.RowTextSize, color, true);
+            Cell(HudText.Get(unit.DisplayName), UnitMenuLayout.Cell(row, UnitMenuLayout.NameAt, UnitMenuLayout.ValuesAt), places.TextSize, color, true);
             if (view.ShowsValues)
             {
-                string[] values = UnitMenuText.Values(unit.Facts);
-                for (int column = 0; column < values.Length; column++) Cell(values[column], Column(row, column), places.RowTextSize, color, centered: true);
+                string[] values = words.Values[index];
+                for (int column = 0; column < values.Length; column++) Cell(values[column], Column(row, column), places.TextSize, color, centered: true);
             }
             else
             {
-                if (blocked) Cell(obstacle, UnitMenuLayout.Cell(row, UnitMenuLayout.ValuesAt, UnitMenuLayout.TimeAt), places.RowTextSize, warning);
+                if (blocked) Cell(obstacle, UnitMenuLayout.Cell(row, UnitMenuLayout.ValuesAt, UnitMenuLayout.TimeAt), places.TextSize, warning);
                 for (int item = 0; !blocked && item < Math.Min(4, unit.Costs.Count); item++)
                 {
                     HudRect amount = UnitMenuLayout.Cost(row, item, out HudRect sign);
                     _skin.Icon(ResourcePowerHudModel.GetResourceIcon(unit.Costs[item].ResourceId), sign.X, sign.Y, sign.Width);
-                    Cell(UnitMenuText.Amount(unit.Costs[item]), amount, places.RowTextSize, normal);
+                    Cell(words.Costs[index][item], amount, places.TextSize, normal);
                 }
 
-                Cell(UnitMenuText.Time(unit), UnitMenuLayout.Cell(row, UnitMenuLayout.TimeAt, 1), places.RowTextSize, color);
+                Cell(words.Times[index], UnitMenuLayout.Cell(row, UnitMenuLayout.TimeAt, 1), places.TextSize, color);
             }
 
             HudRect again = places.Repeats[index];
             Plate(again, "control.button_compact", repeats ? GameplayHudVisualStyle.PanelSelected : GameplayHudVisualStyle.PanelRaised);
             if (repeats) Quad(new(again.X + _scale, again.Y + _scale, again.Width - 2 * _scale, again.Height - 2 * _scale), GameplayHudVisualStyle.Focus);
             else if (view.HoversRepeat && view.Hovered == index) FocusFrame(again);
-            Cell(UnitMenuText.Text("Repeat"), again, places.RowTextSize * .85f, repeats ? GameplayHudVisualStyle.TextInverse : unit.TechnologyUnlocked ? normal : quiet, repeats, true);
+            Cell(UnitMenuText.Text("Repeat"), again, places.TextSize, repeats ? GameplayHudVisualStyle.TextInverse : unit.TechnologyUnlocked ? normal : quiet, repeats, true);
         }
 
-        string[] details = UnitMenuText.Details(facility.Units[chosen], facility.RepeatedUnit == facility.Units[chosen].UnitId, (context.ActionPanel.Bindings ?? GameplayBindingRegistry.Default).Prompt(GameplayAction.SecondarySetting));
-        for (int line = 0; line < places.Lines.Length; line++) Cell(details[line], places.Lines[line], 12 * _scale, line is 1 or 4 ? quiet : normal, line == 0);
+        for (int line = 0; line < places.Lines.Length; line++) Cell(words.Details[line], places.Lines[line], places.TextSize, line is 1 or 2 or 5 ? quiet : normal, line == 0);
         _panelText = false;
     }
 

@@ -26,7 +26,9 @@ internal enum UiReferenceScenario
     OnboardingOpening25, OnboardingOpening50, OnboardingOpening75,
     OperationsRuleDraft, OperationsRulePending, OperationsRuleRejected, OperationsRuleManagedPause, OperationsRuleManualOverride,
     RingConstruction, RingProduction, RingUnits, RingLogistics, RingSupply, RingTactical, RingTechnology, RingParameters,
-    RingPending, RingEdge, RingTooltip, RingOpening50, RingClosing50, RingOffscreen, RingSelectionStatus, GroupRing, GroupRingTools, GroupRingPartial, GroupRingEdge, GroupRingStatus
+    RingPending, RingEdge, RingTooltip, RingOpening50, RingClosing50, RingOffscreen, RingSelectionStatus, GroupRing, GroupRingTools, GroupRingPartial, GroupRingEdge, GroupRingStatus,
+    SituationMap, PlanningPause, ProductionOverview, PolicyTemplates, MatchReport, MatchReportLog,
+    UnitMenu, UnitMenuValues
 }
 
 /// <summary>Named authored read models for the existing reference capture lane; never dispatches input.</summary>
@@ -79,11 +81,11 @@ internal static class UiReferenceStates
             UiReferenceScenario.SettingsBindings => Settings(FrontendSettingsSection.Bindings),
             UiReferenceScenario.BindingConflict => BindingConflict(),
             UiReferenceScenario.DisplayTrial => FrontendPresentationAdapter.Settings(new SettingsModel(ClientSettingsFrontendAdapter.ToSnapshot(new ClientUserSettings())),
-                displayFeedback:"KEEP DISPLAY / 14s",displayPreviewActive:true),
+                displayFeedback:GraphicsSettingsText.Get("DisplayPreview") + " / 14s",displayPreviewActive:true),
             UiReferenceScenario.PauseSettings => Settings(FrontendSettingsSection.General) with { PauseContext = true, SecondaryAction = "BACK TO PAUSE" },
             UiReferenceScenario.MenuReveal => menu with { Motion = new UiMotionView(.5f, .5f, 0) },
-            UiReferenceScenario.Loading => FrontendSurfaceView.Loading("LOADING SAVED MATCH / 75%", true, .75f),
-            UiReferenceScenario.LoadingError => FrontendSurfaceView.Loading("ERROR / SAVED MATCH COULD NOT BE READ / ESC BACK", false, 0) with { IsError = true },
+            UiReferenceScenario.Loading => FrontendSurfaceView.Loading("RESTORING TICK 750 / 1000", true, .75f),
+            UiReferenceScenario.LoadingError => FrontendSurfaceView.Loading("LOAD FAILED - SAVE DATA IS CORRUPT", false, 0) with { IsError = true },
             UiReferenceScenario.NewGame => FrontendPresentationAdapter.NewGame(new NewGameModel()),
             UiReferenceScenario.LoadEmpty => FrontendPresentationAdapter.LoadGame(new LoadGameModel([])),
             UiReferenceScenario.LoadGame or UiReferenceScenario.LoadBroken => FrontendPresentationAdapter.LoadGame(new LoadGameModel(
@@ -209,7 +211,7 @@ internal static class UiReferenceStates
                 { Kind = PlayerCommandFeedbackKind.Construction, State = PlayerCommandFeedbackState.Rejected,
                     RejectedTargets = 1, ResolvedAtTick = snapshot.Tick } };
             var captured = new AlertLifecycleTracker().Capture(snapshot.SessionId, experience, []);
-            var alerts = captured.Alerts.Select((alert, index) => index == 2 ? alert with
+            var alerts = captured.Alerts.Select((alert, index) => index == 2 && state is not UiReferenceScenario.NotificationsCollapsed ? alert with
                 { Label = "SUPPLY CRITICAL / Main Battle Tank formation: ammunition unavailable at the assigned depot. Restore the existing supply route before the next engagement." } : alert).ToArray();
             snapshot = new(snapshot.Tick, snapshot.TickDuration, snapshot.SimulationEntityCount, snapshot.Instances,
                 snapshot.Intelligence, snapshot.SessionId, experience, playerActions: snapshot.PlayerActions,
@@ -217,6 +219,16 @@ internal static class UiReferenceStates
                 alerts: new(snapshot.SessionId, snapshot.Tick, experience.Player, alerts));
             if (state != UiReferenceScenario.NotificationsExpanded) panel = default;
         }
+        if (state is UiReferenceScenario.ProductionOverview or UiReferenceScenario.PolicyTemplates)
+            snapshot = BattlefieldHudCapture.State(snapshot, state == UiReferenceScenario.ProductionOverview ? "Queues" : "Production");
+        if (state is UiReferenceScenario.MatchReport or UiReferenceScenario.MatchReportLog)
+        {
+            MatchDebriefSummary report = UiReferenceView.Report(snapshot);
+            var end = new SimulationTick(report.ObservedThroughTick);
+            snapshot = new(end, snapshot.TickDuration, snapshot.SimulationEntityCount, snapshot.Instances, snapshot.Intelligence, snapshot.SessionId,
+                snapshot.PlayerExperience!.Value with { Tick = end, MatchStatus = PlayerMatchStatus.Victory, Selection = PlayerSelectionSummary.Empty }) { MatchDebrief = report };
+        }
+        if (state >= UiReferenceScenario.SituationMap) panel = default;
         return (snapshot, panel);
     }
 

@@ -2,167 +2,103 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-The [integrated qualification](GraphicalInterfaceQualification.md) records all
-58 recorded states, native coverage, compact-layout repairs and pending acceptance.
-
-> [!NOTE]
-> This is the source-bound owner catalog for the audit revision recorded below. Its rectangular dock/inspector rows describe that earlier layout. [Graphical battlefield HUD](GraphicalBattlefieldHud.md) and [HUD surface consolidation](HudSurfaceConsolidation.md) define current live surfaces and retired hit regions.
+Every surface of the interface: who draws it, where its place comes from, and which of the 103 reference states show it. The look follows the [military interface](MilitaryInterface.md).
 
 <details>
 <summary>On this page</summary>
 
-- [Audit contract](#audit-contract)
-- [Frontend](#frontend)
-- [Battlefield HUD](#battlefield-hud)
-- [World, diagnostics and independent paths](#world-diagnostics-and-independent-paths)
-- [Evidence and maintenance](#evidence-and-maintenance)
-- [Graphical economic surface coverage](#graphical-economic-surface-coverage)
-- [Graphical tactical consumer coverage](#graphical-tactical-consumer-coverage)
+- [Pictures of all states](#pictures-of-all-states)
+- [Menus](#menus)
+- [Battlefield](#battlefield)
+- [World and separate paths](#world-and-separate-paths)
+- [Checks](#checks)
+- [Maintenance](#maintenance)
 
 </details>
 
-## Audit contract
+## Pictures of all states
 
-Production-owner audit updated against master `5bfd8a14ceaea60368ded7bad0b0a6e2f79a5be8` (0.1.379).
-All paths below are repository relative. Renderer owners are in
-`src/ForgeLine.Presentation/` unless another project is named. Input/layout owners
-remain authoritative for bounds; artwork never defines independent hit targets.
-`FrontendOverlayRenderer` and all six `GameplayHudRenderer` surfaces are covered.
+The names stand above each picture and belong to `UiReferenceScenario`. The values are invented, the drawing code is the one of the game. The plain background keeps the world out of the picture.
 
-**Frontend status:** all normal frontend rows now use the compiled skin through
-[graphical frontend integration](GraphicalFrontend.md). Bootstrap/recovery and
-studio playback remain intentional independent paths. Human acceptance is pending.
-**Battlefield status:** all six normal HUD owners now prepare compiled production
-skins, with the economic and tactical bindings detailed below. The historical
-HUD labels in the mapping table identify the owning integration, not pending
-source production. Human visual and physical-display acceptance remains pending.
+| Group | English | German |
+| :--- | :--- | :--- |
+| Menus, loading, new game, saves | [picture](evidence/interface-review/1-menus-english.jpg) | [picture](evidence/interface-review/1-menus-german.jpg) |
+| Settings and controls | [picture](evidence/interface-review/2-settings-english.jpg) | [picture](evidence/interface-review/2-settings-german.jpg) |
+| Status strip, warnings, pause, contacts | [picture](evidence/interface-review/3-status-and-warnings-english.jpg) | [picture](evidence/interface-review/3-status-and-warnings-german.jpg) |
+| Crew display, groups, aiming, hover card | [picture](evidence/interface-review/4-crew-display-and-groups-english.jpg) | [picture](evidence/interface-review/4-crew-display-and-groups-german.jpg) |
+| Orders for production, logistics, supply, technology | [picture](evidence/interface-review/5-orders-english.jpg) | [picture](evidence/interface-review/5-orders-german.jpg) |
+| Action ring, list of units | [picture](evidence/interface-review/6-action-ring-english.jpg) | [picture](evidence/interface-review/6-action-ring-german.jpg) |
+| First steps | [picture](evidence/interface-review/7-first-steps-english.jpg) | [picture](evidence/interface-review/7-first-steps-german.jpg) |
+| Operations, rules, templates, production overview | [picture](evidence/interface-review/8-pages-english.jpg) | [picture](evidence/interface-review/8-pages-german.jpg) |
+| Situation map, report after the match, event log | [picture](evidence/interface-review/9-map-and-report-english.jpg) | [picture](evidence/interface-review/9-map-and-report-german.jpg) |
 
-Skin names below abbreviate `ui.skin.directorate.`. Shared control states are
-normal/base, hover, pressed, focus, selected, disabled and applicable semantic
-warning/error/pending/accepted/rejected layers. Text is always dynamic `UiTextBatch`.
-No additional widget behavior is implied by a source sprite.
+![Status strip, warnings, pause and contacts](evidence/interface-review/3-status-and-warnings-english.jpg)
 
-## Frontend
+## Menus
 
-All ordinary frontend rows use compiled skin layers and the existing bundled
-text atlas. Shared geometry is `FrontendGeometry` in Presentation; interaction is
-`FrontendInteraction` in UI. The migration owner is the frontend integration lane.
+`FrontendOverlayRenderer` draws all pages from the prepared skin. `FrontendGeometry` holds the places for drawing and for clicks, `FrontendInteraction` the input. See [graphical frontend](GraphicalFrontend.md).
 
-| Surface / actual states | Render owner / existing graphics | Layout and hit geometry | Required production family / migration |
-| --- | --- | --- | --- |
-| Studio splash, regular/bootstrap/fade | `ForgeLine.Client/StudioSplashVideoRenderer`, `UndefinedBehaviorStudioSplash`; existing video/embedded fallback mark | Frontend splash composition; noninteractive | retain canonical mark; bootstrap remains independent |
-| Main menu backdrop, ready/loading/missing | `FrontendOverlayRenderer`, `FrontendMenuBackground`; compiled `branding.forgeline.menu.directorate`, plain gradient fallback | `Background`, `MenuArtwork` | retain image; panel.primary for navigation shell |
-| Product mark, tagline, version/footer | `FrontendOverlayRenderer`, `FrontendBrandMark`; embedded canonical wordmark | `Header`, `Footer` | retain marks/live text; control.separator |
-| Main menu entries, focus/disabled/hover/press | `FrontendOverlayRenderer`; compiled skin cards and state layers | `Navigation`, `MenuRow`, `MenuInfo`, `MainMenuModel` | control.button, shared overlays; panel with the newest save |
-| Loading progress, preparation, cancellation/error | `FrontendOverlayRenderer`; compiled progress and status skin | `Details`, `Info`, `PrimaryAction`, `SecondaryAction`, `FrontendLoadingController` | panel.dialog, progress.*, control.button, overlay.error; steps, map sheet and one unit |
-| New game scenario/seed/options, start/back | `FrontendOverlayRenderer`; detail rows | `DetailRow`, `DetailValue`, `SettingsTab`, `MapPreview`, `Info`, `NewGameModel` | panel.primary, control.row, control.button; map sheet and situation |
-| Load game list, selected/valid/empty/broken/incompatible/error | `FrontendOverlayRenderer`; detail rows | `Details`, `DetailRow`, `Info`, `LoadGameModel` | map sheet and situation of the save, control.row, panel.inset, overlays.selected/error/disabled |
-| Settings section tabs: General/Graphics/Audio/Bindings | `FrontendOverlayRenderer`; compiled tabs | `SettingsTab`, `SettingsInteractionModel` | control.tab, overlays.selected/focus |
-| General: OutputResolution, BorderlessFullscreen, UiScale | `FrontendOverlayRenderer`; typed skin value / compiled stepper | `DetailLabel`, `DetailValue`, `Decrease`, `Increase` | control.row, control.button_compact; dropdown/toggle/slider shells |
-| General: EdgeScroll, CameraSpeed, ZoomToPointer, CameraSmoothing, Onboarding, ReducedUiMotion | `FrontendOverlayRenderer`; typed skin value / compiled stepper | same shared detail regions | control.row, control.button_compact; toggle/slider |
-| Graphics: RenderQuality, ResolutionScale, Antialiasing, Shadows, Textures | `FrontendOverlayRenderer`; typed skin value / compiled stepper | same shared detail regions | control.row, control.button_compact; dropdown/slider |
-| Graphics: ObjectDetail, SurfaceDetail, VegetationMotion, Atmosphere, Particles | `FrontendOverlayRenderer`; typed skin value / compiled stepper | same shared detail regions | control.row, control.button_compact; dropdown/toggle |
-| Audio: UiSoundEnabled, UiSoundVolume | `FrontendOverlayRenderer`; typed skin value / compiled stepper | same shared detail regions | control.row, control.button_compact; toggle/slider; no invented music/master channels |
-| Bindings: BindingAction, BindingKey, capture/conflict/cancel | `FrontendOverlayRenderer`; typed skin value / compiled stepper | same shared detail regions; `SettingsInteractionModel` | control.row, control.input, overlays.focus/error |
-| Settings apply/cancel, invalid/display rollback | `FrontendOverlayRenderer`; compiled actions/feedback | `PrimaryAction`, `SecondaryAction`, `Feedback`; Client display transaction | control.button, panel.banner, overlays.disabled/warning/error |
-| Controls Action/Input table, long list/scroll | `FrontendOverlayRenderer`; live text / compiled table rows | `Details`, `DetailRow`, `DetailScroll`; Client controls scroll state and `FrontendHitTesting` | control.row, control.row_compact; visible scrollbar from published list extent |
-| Credits studio/developer/version/engine | `FrontendOverlayRenderer`; live detail text | `Details`, `SecondaryAction` | panel.primary, control.button; no extra credit content |
-| Pause resume/save/settings/main-menu/exit; feedback | `FrontendOverlayRenderer`; opaque backing and compiled skin over live world | `PauseBackdrop`, `MenuRow`, `PauseMenuModel` | panel.primary, control.button, panel.banner |
-| Settings opened from pause, all four sections | same frontend owners; current settings renderer | shared settings regions; UI return-state routing | same settings skin; keep world context/input suppression |
-| Detail primary/back actions and feedback | `FrontendOverlayRenderer`; control affordances | `PrimaryAction`, `SecondaryAction`, `Feedback` | control.button, panel.banner, shared overlays |
-| Scroll overflow, long values and disabled reasons | `FrontendOverlayRenderer`; fitted live text | `VisibleDetailRows`, `DetailScroll`, text clipping | control.row_compact, panel.tooltip; retain clipping/scroll semantics |
+| Surface | Place | States |
+| :--- | :--- | :--- |
+| Main menu with the newest save | `Navigation`, `MenuRow`, `MenuInfo` | `Menu`, `MenuFocus`, `MenuHover`, `MenuPressed`, `MenuDisabled`, `MenuReveal` |
+| Pause | `PauseBackdrop`, `MenuRow` | `Pause` |
+| Loading, cancelling, failure | `Details`, `Info` | `Loading`, `LoadingError` |
+| New game with map sheet and situation | `DetailRow`, `MapPreview`, `Info` | `NewGame` |
+| Load game | `DetailRow`, `Info` | `LoadGame`, `LoadEmpty`, `LoadBroken` |
+| Settings with four sections, also from the pause | `SettingsTab`, `DetailLabel`, `DetailValue`, `Decrease`, `Increase` | `SettingsGeneral`, `SettingsGraphics`, `SettingsAudio`, `SettingsBindings`, `BindingConflict`, `DisplayTrial`, `SettingsLong`, `PauseSettings` |
+| Controls | `DetailRow`, `DetailScroll` | `Controls`, `ControlsLong` |
+| Credits | `Details` | `Credits` |
 
-## Battlefield HUD
+## Battlefield
 
-The six surfaces below compose in `GameplayHudRenderer`. The normal resource,
-selection, group, command-shell, tooltip and guidance paths now use prepared
-production atlas layers and the existing live text atlas; see
-[graphical battlefield HUD](GraphicalBattlefieldHud.md). Their legacy bitmap
-geometry remains an independent bootstrap/debug path. [Domain cards, operations and alerts](GraphicalProductionAndOperations.md) now consume compiled production layers through the existing owners. Tactical map/cursor/world geometry retains its later migration owner. No new simulation/read-model authority is introduced.
+`GameplayHudRenderer` draws these surfaces in the order of the table. A later one covers an earlier one, so the action ring and its words lie above the signs of the units. See [graphical battlefield HUD](GraphicalBattlefieldHud.md).
 
-| Surface / actual states | Owner / existing graphics | Layout and hit geometry | Required production family / migration |
-| --- | --- | --- | --- |
-| WaitingForSnapshot, WaitingForPlayerData | `ResourcePowerHudSurface.RenderWaiting`; compiled resource panel and live waiting text | `GameplayHudLayout.TopStatusBar` | panel.resource; explicit required-asset failure and independent bootstrap; implemented |
-| Status strip: time, seven resources with trend, supply, goal; one row, two rows, reduced view | `ResourcePowerHudSurface.Station`; compiled panel and live readouts | `ResourceStripLayout.Create`, `Time`, `Resource(index)`, `Supply`, `Goal` | panel.resource; implemented |
-| Page keys ready/active | `OperationsHudSurface.RenderPageKeys` | `GameplayHudLayout.PageKey(index)`, `OperationsPages.KeyAt` | control.button_compact; implemented |
-| Crew display: unit, squad, carrier, building, construction site, table for several | `CrewDisplaySurface`; compiled panel, map symbols, drawings from above and live readouts | `GameplayHudLayout.CrewBounds`, `CrewDisplayLayout` | panel.primary, `ui.plan.*` in the portrait group; implemented |
-| Aiming: expected effect on an enemy, fire mission with danger to own units | `AimReadoutSurface`; compiled panel, map symbols and live words | `HoverTooltipPlacement.Resolve`, no input | panel.tooltip; implemented |
-| View notice for reduced and hidden view | `RtsInformationOverlayRenderer.EmitViewNotice` | bottom centre, no input | panel.raised; implemented |
-| Power generation/demand, low power | `ResourcePowerHudSurface`; compiled power cell and state overlay | `ResourceStripLayout.Power` | panel.resource, overlay.warning/error; HUD |
-| Command result feedback accepted/partial/rejected | `ResourcePowerHudSurface`; compiled cards, live labels/rails | `HudInformationLayout.Alerts` | panel.raised, severity overlays and live OK/PART/FAIL labels; implemented |
-| Warning panel: warning/caution/advice, acknowledged or not, details, summary | `ResourcePowerHudSurface.Station`; level marks and live words | `ActionableAlertLayout`, `GameplayHudLayout.AlertStack` | panel.raised, overlays.warning/error; implemented |
-| FPS/TPS and expanded runtime diagnostics | `ResourcePowerHudSurface`; independent text/quads | `GameplayHudLayout.RuntimeMetrics` | retain independent diagnostic path |
-| Empty selection, single owned unit/building, permitted enemy/contact | `SelectionInspectorHudSurface`; compiled shell and permitted roster portrait | `GameplayHudLayout.SelectionInspector`, `HudInformationLayout.InspectorScale` | panel.primary/portrait; mapped roster portraits for permitted single identities; implemented |
-| Health, ammunition, fuel, supply/readiness, copied work | `SelectionInspectorHudSurface`; clipped atlas fills/tracks and live text | inspector internal fitted bounds | progress.*, panel.inset; live quantities and permitted facts; HUD |
-| Multi-selection filters/summaries, damaged/critical focus, cycling | `SelectionInspectorHudSurface`; compiled controls | `CombatGroupCardLayout.Control` | control.row, control.button_compact, shared overlays; HUD |
-| Formation controls | `SelectionInspectorHudSurface`; compiled formation controls | `CombatGroupCardLayout.Control` | control.button_compact, selected/focus layers; HUD |
-| Primary RTS commands/targeting availability | `PlayerActionDockHudSurface`; compiled shell controls with shared hit targets | `GameplayHudLayout.PrimaryCommands`, `PlayerActionDockInteractionLayout` | control.button, shared overlays; HUD shell / tactical content |
-| Dock closed/collapsed/open; compact/scroll | `PlayerActionDockHudSurface`; compiled shell | `ActionDock`, `GetCollapsedRect`, `GetCardsRect`, `FirstVisibleItem` | panel.primary/compact, control.row_compact; HUD shell |
-| Mode tabs: Construction, Production, UnitProduction, Logistics, Supply, Tactical, Technology | `PlayerActionDockHudSurface`; compiled tabs | `GetModeBarRect`, `GetModeButtonRect` | control.tab, selected/focus layers; HUD shell |
-| Construction cards, costs, placement availability | `PlayerActionDockHudSurface`; live card data and icons | `GetCardRect`, `GetHeaderRect` | control.button_compact, panel.portrait, status overlays; actual building portraits; implemented |
-| Production recipes, stock/blocked/current work | same dock owner; compiled cards and live recipe/request data | same card/header geometry | control.button_compact, progress.*, status overlays; implemented |
-| UnitProduction roster/queue/cancel | same dock owner; actual roster portraits and live queue data | card/header/footer geometry | control.button_compact, progress.*, control.button_compact; implemented |
-| Logistics stock policy/distribution/cargo facts | same dock owner; live logistics data | card/header/footer geometry | control.button_compact, logistics artwork, warning/error; implemented |
-| Supply fuel/ammunition thresholds/provider, unavailable facts | same dock owner; live supply data | card/header/footer geometry | control.button_compact, fuel/ammunition/provider artwork, warning/error; implemented |
-| Tactical targeting and current order | same dock owner; live targeting facts | card/header/footer geometry | control.button_compact, command artwork, selected/focus/error; implemented cards; world targeting retains tactical owner |
-| Technology current/research/blocked | same dock owner; live technology data | card/header/footer geometry | control.button_compact, explicit TechnologyId artwork, progress.*, disabled/pending/accepted; implemented |
-| Dock pagination, six rebound-key footer actions | same dock owner; live hotkeys | `GetPageButtonRect`, `GetFooterButtonRect` | control.button_compact, shared overlays; implemented shell controls |
-| Dock focus/hover/press/pending/accepted/rejected | same dock owner; compiled shell/control state layers; compiled domain-card states and retained structural cues | shared dock hit regions and controller state | nine shared overlays; preserve command lifecycle; implemented |
-| Minimap frame and selectors/legend | `RtsInformationHudSurface` / `RtsInformationOverlayRenderer`; compiled panel/controls/glyphs | `GameplayHudLayout.Minimap`, `RtsMinimapInteractionLayout` | panel.minimap, control.tab, panel.inset; implemented |
-| Minimap terrain, fog, permitted contacts, objectives, camera footprint | same information owner; live geometry plus clipped permitted atlas symbols | `RtsMinimapInteractionLayout.MapWorldToPointer` / minimap layout | retain live terrain/fog/transform/camera rays; mapped contact/objective art; implemented |
-| Situation map on the whole screen: layers, chart, reports, balance of forces | `RtsInformationOverlayRenderer.SituationMap`; compiled panels and controls, map symbols, `MapChartLayer` | `SituationMapLayout`; `SituationMapController` | panel.primary, control.button; implemented |
-| Strategic information-layer tabs/legend | same information owner; live layer view | `GameplayHudLayout.SecondaryView`, information controls | control.tab, panel.inset, mapped layer glyphs; implemented |
-| Combat-group overview assigned/selected/mixed, empty omitted, keyboard shortcuts | same information owner; compiled group controls and live summaries | `SecondaryView`, `GameplayGuidanceLayout.Remaining`; group keyboard controller | control.button_compact, selected/focus; HUD |
-| Match setup/pause/terminal result/restart | same information owner; live `PreAlphaUxView` and match result | `EmitSystemPanel` fitted viewport bounds | panel.dialog, control.button; HUD |
-| Legacy help renderer (currently unreachable from F1) | same information owner; procedural help text | `EmitHelpPanel` fitted bounds | retain dormant compatibility path; no new help page |
-| Onboarding objective/context/hint/dismiss | same information owner; `EarlyGameGuidance`; compiled backplate | `GameplayGuidanceLayout.Resolve`, secondary bounds | panel.tooltip, control.button_compact; HUD |
-| World hover tooltip owned/visible/unknown, delay/clamp | `WorldHoverTooltipSurface`; compiled fitted backplate/live text | pointer-derived bounds clamped to viewport; no new hit region | panel.tooltip; omit unauthorized facts; HUD |
-| Operations entry/open/closed/suppressed/waiting | `OperationsHudSurface`; compiled shell with opaque backing | `OperationsLayout.Entry`, `Panel` | panel.primary/raised/inset, control.button_compact; implemented |
-| Operations resource totals, facilities/routes, no-flow-data | same operations owner; live text | `OperationsLayout.Panel` fitted internal bounds | panel.primary/inset, explicit N/A; implemented |
-| Operations filter/page/facility selection/blocked/details | same operations owner; compiled category rows/controls | `OperationsLayout.Control`, `Row`, `PageSize` | control.button_compact, category artwork, selected/warning/disabled; implemented |
-| Operations focus facility/open existing controls/close | same operations owner | `OperationsLayout.Control` indices 0,9,10 | control.button_compact, disabled/focus; implemented |
+| Surface | Owner | Place | States |
+| :--- | :--- | :--- | :--- |
+| Marks of the operations page in the world | `OperationsWorldOverlaySurface` | Projected from the world | `Operations` |
+| Status strip | `ResourcePowerHudSurface` | `TopStatusBar`, `ResourceStripLayout` | `ResourcePressure`, `LowPower`, `SupplyCritical`, `ResourceUnknown`, `MissingPlayerData` |
+| Warnings and advice | `ResourcePowerHudSurface` | `AlertStack`, `ActionableAlertLayout` | `NotificationsCollapsed`, `NotificationsExpanded`, `QueueBlocked` |
+| Crew display | `CrewDisplaySurface` | `CrewBounds`, `CrewDisplayLayout` | `SelectionUnit`, `SelectionBuilding`, `SelectionEmpty`, `SelectionLongName`, `MixedSelection`, `SelectedGroup` |
+| Minimap with eight layer keys and its key | `RtsInformationHudSurface` | `Minimap`, `RtsMinimapInteractionLayout` | `MinimapStrategic`, `Contacts` |
+| Groups | `RtsInformationHudSurface` | `SecondaryView`, `CombatGroupCardLayout` | `GroupSummary` |
+| First steps | `RtsInformationHudSurface` | `GameplayGuidanceLayout` | `Onboarding` and the seven steps of closing and opening |
+| Game speed, pause with planned orders | `RtsInformationHudSurface` | `GameSpeedBounds`, `PausedBannerBounds` | `PlanningPause` |
+| Situation map | `RtsInformationHudSurface` | `SituationMapLayout` | `SituationMap` |
+| Marks of units and targets | `RtsInformationHudSurface` | Projected from the world | `Targeting`, `Contacts` |
+| Action ring with production, stock, supply, orders, technology | `PlayerActionRingHudSurface` | `RadialActionLayout` | All `Ring…`, `GroupRing…`, `Dock…`, `Technology…`, `Logistics…`, `ProductionQueue`, `SupplyPolicy` |
+| Line for the running order | `SelectedUnitOrderStatusSurface` | Beside the unit | `SelectionUnit` |
+| Hover card | `WorldHoverTooltipSurface` | `HoverTooltipPlacement` | `GameplayTooltip`, `RingTooltip`, `DockQueueTooltip`, `DockTechnologyTooltip`, `LogisticsPolicyTooltip` |
+| Expected effect of a shot | `AimReadoutSurface` | `HoverTooltipPlacement` | `Targeting` |
+| Page keys and pages | `OperationsHudSurface` | `PageKey`, `OperationsLayout`, `OperationsRulePanelLayout`, `GlobalProductionLayout` | `Operations…`, `NotificationDetails`, `PolicyTemplates`, `ProductionOverview` |
+| List of the units of a factory | `OperationsHudSurface` | `UnitMenuLayout` | `UnitMenu`, `UnitMenuValues`, `RingUnits` |
+| Report after the match | `OperationsHudSurface` | `MatchDebriefLayout` | `MatchReport`, `MatchReportLog` |
 
-## World, diagnostics and independent paths
+`World` is the scene without any interface and has no picture here.
 
-| Surface | Owner / geometry | Disposition |
-| --- | --- | --- |
-| Selection outlines, drag box, orders and targeting | `RtsInformationOverlayRenderer`, `TacticalFootprint` and interaction owners; actual extents, rotation, camera and copied intent | projected corner/target/move art; terrain-sampled oriented group outlines and drag geometry retained |
-| Build placement footprint and valid/invalid preview | Client placement controller and presentation world overlays; actual placement footprint | retain authoritative validity and dynamic geometry; tactical migration |
-| Native pointer | Windows platform / `TacticalCursorSet` | single native pointer, thirteen roles, four sizes with authored hotspots; OS ownership restored on exit |
-| Debug primitives, development overlays | `DebugDrawRenderer`, `DebugOverlayState`; debug projection/layout | retain asset-independent diagnostics |
-| Early bootstrap and native fatal/startup failure | `ForgeLine.Platform.Windows/WindowsBootstrapSurface`, Client bootstrap/failure owners | retain independent native rendering; no required production art |
-| Studio/product identity | existing embedded marks and wordmark | retain approved branding; no reference insignia replacement |
+## World and separate paths
 
-## Evidence and maintenance
+| Surface | Owner | Why it is separate |
+| :--- | :--- | :--- |
+| Selection, drag box, orders, building preview | `RtsInformationOverlayRenderer`, placement controller | Follows real sizes and places in the world |
+| Mouse pointer | `TacticalCursorSet`, Windows | Drawn by the system without delay |
+| Frame rate and developer displays | `ResourcePowerHudSurface`, `DevelopmentOverlayRenderer`, `NavigationDiagnosticsHudSurface` | Must work without the skin |
+| Window before the skin is ready, failure at the start | `WindowsBootstrapSurface`, drawing with plain fields and the built-in letters | Must work when an asset is missing |
+| Studio picture and brand | `StudioSplashVideoRenderer`, `FrontendBrandMark` | Own artwork |
 
-The [semantic artwork catalog](UiIconArtwork.md) now supplies icon/portrait/cursor
-source mappings for these owners. Normal production UI uses the shared atlas
-renderer. Individual texture IDs remain compiled compatibility content; their
-presence does not imply an additional upload by the normal skinned owner.
-Source availability and completed integration do not grant human acceptance.
+## Checks
 
-[Skin contract](UiSkinArtwork.md) and `assets/source/ui/directorate/skin.catalog.json`
-define the available source families/states. [Qualification](UiSkinQualification.md)
-records exact validation status. Live migrations must update their rows with the
-actual runtime binding, candidate evidence identity and attributable review;
-source existence is never consumer acceptance. All controls use existing input
-contracts; catalog coverage does not authorize new gameplay or speculative widgets.
+| Check | How |
+| :--- | :--- |
+| No text below 14 pixels at 1080p and none cut off | `InterfaceTextTests` draws all states and looks at every line: English and German at 1920 × 1080; German also at 1280 × 720, 3440 × 1440, 3840 × 2160 with 200 %, and 1920 × 1080 with 150 %. At 720p only cut text counts. Seven states with invented overlong names may end with dots |
+| No new memory per frame | `InterfaceTextTests` draws every state repeatedly at 2560 × 1440 and allows 0 bytes |
+| One palette | All colours of the interface come from `ForgeLineUiPalette`. Only the tiles of the resources, the grey option for the sides, the replacement symbols of the start and the developer displays have their own |
+| Colour blindness and grey | `build/Inspect-MilitaryInterfaceColors.py` in CI. Where colours come close, the shape differs |
+| Reduced motion | `UiMotionTests` and `GameplayGuidanceInteractionTests` |
 
-## Graphical economic surface coverage
+The time of the graphics card for the interface at 1440p in the large battle has not been measured on the reference computer yet (issue #827). The limit is 1.0 ms.
 
-Build/processing/unit/logistics/supply/technology/tactical domain cards, actual queue work states, existing tooltip costs/prerequisites, Operations controls/rows/details and actionable alerts now use prepared production layers. Empty rows remain non-actions; cancel/priority/mode controls retain existing capabilities. See [exact roles and ownership](GraphicalProductionAndOperations.md) and [source-bound validation](GraphicalProductionAndOperationsQualification.md). No source artwork, new research, queue capacity, reordered gameplay, map or cursor mechanics are introduced.
+To draw the pictures again, set `FORGELINE_INTERFACE_PICTURES` to an empty folder and run `InterfaceTextTests`. `FORGELINE_INTERFACE_COST` names a file for bytes, processor time and corner points of every state.
 
-## Graphical tactical consumer coverage
+## Maintenance
 
-[Map, native cursor and world indicators](GraphicalTacticalInterface.md) now use production panels, selector/layer glyphs, permitted contact/objective/group art, projected primary/hover corner components, transient order/target art and current owned single-entity status frames. Dynamic fog, ranges, routes, placement and terrain-sampled group outlines remain intentional geometry. [Qualification](GraphicalTacticalInterfaceQualification.md) separates native repeatability, privacy/hotspot/resource contracts, unresolved gates and pending physical/human acceptance.
-
-## Frontend lifecycle status vocabulary
-
-The shared frontend presentation contract distinguishes pending, active,
-cancelling, completed, recoverable-error and fatal-error loading states.
-A percentage is visible only for finite progress reported by the owning
-loading operation, never for an indeterminate or cancellation phase.
-Existing interactive menu, pause, settings and save regions retain their
-common geometry and focus ownership. Session errors continue to return to
-the main menu with explicit failure feedback and a normal retry entry path;
-a separate modal error workflow has not been introduced.
+A new surface or state needs an entry in `UiReferenceScenario`, its data in `UiReferenceStates` or `UiReferenceView`, a line on this page and new pictures. A test that draws the states picks it up by itself.

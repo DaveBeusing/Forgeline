@@ -20,27 +20,9 @@ internal static class GameplayHudVisualStyle
 {
     public const float MinimumSafeMargin = 8.0f;
     public const float SafeMargin = 12.0f;
-    public const float TopStatusBarHeight = 36.0f;
     public const float MinimapSize = 220.0f;
-    public const float SelectionInspectorWidth = 360.0f;
-    public const float SelectionInspectorHeight = 112.0f;
-    public const float ActionDockWidth = 608.0f;
-    public const float ActionDockHeight = 360.0f;
-    public const float AlertStackHeight = 96.0f;
-    public const float PanelPadding = 7.0f;
-    public const float CompactPadding = 6.0f;
     public const float CompactGap = 6.0f;
-    public const float SmallIconSize = 12.0f;
-    public const float ActionIconSize = 13.0f;
-    public const float PrimaryIconSize = 18.0f;
-    public const float StateRailThickness = 3.0f;
-    public const float BorderThickness = 1.0f;
-    public const float ProgressBarThickness = 5.0f;
 
-    // Content hierarchy is local to each named HUD region; command-dock metrics stay independent.
-    public const float CaptionTextSize = 11.0f;
-    public const float ValueTextSize = 14.0f;
-    public const float BodyTextSize = 12.0f;
     public static readonly Vector4 PanelHeader = ForgeLineUiPalette.BackgroundRaised;
     public static readonly Vector4 QuietBorder = ForgeLineUiPalette.BorderSubtle;
 

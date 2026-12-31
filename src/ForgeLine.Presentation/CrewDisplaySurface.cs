@@ -219,7 +219,7 @@ internal sealed class CrewDisplaySurface : IGameplayHudSurface
         ReadOnlySpan<float> starts = [0, .34f, .43f, .66f, .83f, 1];
         ReadOnlySpan<string> captions = ["Crew.Type", "Crew.Number", "Crew.Health", "Crew.Shots", "Crew.Fuel"];
         HudRect head = layout.Row(0);
-        float size = MathF.Min(16 * s, head.Height * .80f), small = MathF.Min(14 * s, head.Height * .74f);
+        float size = MathF.Min(16 * s, head.Height * .81f), small = MathF.Min(14 * s, head.Height * .81f);
         for (int i = 0; i < captions.Length; i++)
             paint.Line(HudText.Get(captions[i]), head.X + starts[i] * head.Width, head.Y, small, (starts[i + 1] - starts[i]) * head.Width - 8 * s, ForgeLineUiPalette.TextSecondary);
         paint.Quad(new(head.X, head.Bottom - 1, head.Width, MathF.Max(1, s)), GameplayHudVisualStyle.QuietBorder);

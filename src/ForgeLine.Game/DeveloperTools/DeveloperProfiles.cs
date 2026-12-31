@@ -15,6 +15,8 @@ public sealed class DeveloperPresetMetadata
             SplitBasinBattlefield.CompositionKey => ScenarioRegistry.SplitBasinDescriptor,
             SettledBattlefields.CentralDivideKey => ScenarioRegistry.SettledCentralDivideDescriptor,
             SettledBattlefields.SplitBasinKey => ScenarioRegistry.SettledSplitBasinDescriptor,
+            SettledBattlefields.ComposedCentralDivideKey => ScenarioRegistry.ComposedCentralDivideDescriptor,
+            SettledBattlefields.ComposedSplitBasinKey => ScenarioRegistry.ComposedSplitBasinDescriptor,
             _ => throw new ArgumentException("Unknown canonical scenario.", nameof(compositionKey))
         };
         if (schema != CurrentSchema || baseIdentity != descriptor.Identity || !Enum.IsDefined(profile) || participants.Length != 2)

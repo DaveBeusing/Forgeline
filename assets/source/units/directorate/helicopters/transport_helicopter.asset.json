@@ -1,0 +1,77 @@
+{
+  "id": "unit.directorate.transport_helicopter",
+  "type": "mesh",
+  "source": "../sources/combat_support/transport_helicopter/lod0.gltf",
+  "materialReferences": [
+    "material.directorate.unit.transport_helicopter"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.transport_helicopter.lod1",
+      "maxDistance": 260
+    },
+    {
+      "level": 2,
+      "assetId": "unit.directorate.transport_helicopter.lod2",
+      "maxDistance": 700
+    }
+  ],
+  "collisionRequired": true,
+  "collisionReference": "unit.directorate.transport_helicopter.collision",
+  "mechanicalParts": [
+    {
+      "name": "body",
+      "firstIndex": 0,
+      "indexCount": 10500,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "main_rotor",
+      "firstIndex": 10500,
+      "indexCount": 960,
+      "parent": 0,
+      "motion": "rotor",
+      "socket": "motion_main_rotor",
+      "rate": 18,
+      "travel": 0
+    },
+    {
+      "name": "tail_rotor",
+      "firstIndex": 11460,
+      "indexCount": 444,
+      "parent": 0,
+      "motion": "rotor",
+      "socket": "motion_tail_rotor",
+      "rate": 20,
+      "travel": 1
+    }
+  ],
+  "sockets": [
+    {
+      "name": "sensor_origin",
+      "x": 0.0,
+      "y": -0.35417,
+      "z": 0.35588
+    },
+    {
+      "name": "weapon_muzzle",
+      "x": 0.10137,
+      "y": -0.15417,
+      "z": 0.24235
+    },
+    {
+      "name": "motion_main_rotor",
+      "x": 0.0,
+      "y": 0.33749999999999997,
+      "z": 0.058823529411764705
+    },
+    {
+      "name": "motion_tail_rotor",
+      "x": 0.023287671232876714,
+      "y": 0.2750000000000001,
+      "z": -0.4441176470588235
+    }
+  ]
+}

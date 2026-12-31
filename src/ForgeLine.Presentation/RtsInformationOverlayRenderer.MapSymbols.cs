@@ -66,7 +66,7 @@ public sealed partial class RtsInformationOverlayRenderer
         if (_displaySettings.MapSymbols == MapSymbolMode.Both && MapSymbolCatalog.IsType(type))
         {
             float picture = size * .6f;
-            EmitQuad(x + size, y + size * .25f, picture, picture, new(.025f, .03f, .04f, .82f * opacity), width, height);
+            EmitQuad(x + size, y + size * .25f, picture, picture, ForgeLineUiPalette.BackgroundDeep with { W = .82f * opacity }, width, height);
             EmitIcon(MapSymbolCatalog.Picture(type), x + size, y + size * .25f, picture, width, height, opacity);
         }
 
@@ -81,7 +81,7 @@ public sealed partial class RtsInformationOverlayRenderer
         if (health >= 1) return;
         float barWidth = size - 2 * scale, barY = y + size * .84f;
         Vector4 strength = health <= .25f ? ForgeLineUiPalette.Critical : health <= .5f ? ForgeLineUiPalette.Warning : ForgeLineUiPalette.Ready;
-        EmitQuad(x + scale, barY, barWidth, 4 * scale, new(.025f, .03f, .04f, .9f * opacity), width, height);
+        EmitQuad(x + scale, barY, barWidth, 4 * scale, ForgeLineUiPalette.BackgroundDeep with { W = .9f * opacity }, width, height);
         EmitQuad(x + 2 * scale, barY + scale, (barWidth - 2 * scale) * MathF.Max(0, health), 2 * scale, strength with { W = opacity }, width, height);
     }
 
@@ -96,7 +96,7 @@ public sealed partial class RtsInformationOverlayRenderer
         if (marks == 0) return;
         float markWidth = (strokes ? 2 : 3) * scale, markHeight = (strokes ? 6 : 3) * scale, step = markWidth + 2 * scale, edge = MathF.Max(1, scale);
         float left = center - (marks * step - 2 * scale) * .5f, top = bottom - markHeight;
-        EmitQuad(left - edge, top - edge, marks * step - 2 * scale + 2 * edge, markHeight + 2 * edge, new(.025f, .03f, .04f, .8f * opacity), width, height);
+        EmitQuad(left - edge, top - edge, marks * step - 2 * scale + 2 * edge, markHeight + 2 * edge, ForgeLineUiPalette.BackgroundDeep with { W = .8f * opacity }, width, height);
         for (int i = 0; i < marks; i++)
             EmitQuad(left + i * step, top, markWidth, markHeight, ForgeLineUiPalette.Accent with { W = opacity }, width, height);
     }
@@ -104,22 +104,9 @@ public sealed partial class RtsInformationOverlayRenderer
     private void EmitSymbolText(ReadOnlySpan<char> text, float center, float top, float scale, float opacity, int width, int height)
     {
         float pixels = 14 * scale, textWidth = UiFontMetrics.Default.Measure(text, pixels, true) + 4 * scale;
-        _skin.SymbolPlate(new(center - textWidth * .5f, top, textWidth, 15 * scale), new(.025f, .03f, .04f, .85f * opacity));
+        _skin.SymbolPlate(new(center - textWidth * .5f, top, textWidth, 15 * scale), ForgeLineUiPalette.BackgroundDeep with { W = .85f * opacity });
         _text.AddCentered(text, new(center - textWidth * .5f, top, textWidth, 15 * scale), pixels, ForgeLineUiPalette.TextPrimary with { W = opacity },
             width, height, bold: true);
-    }
-
-    /// <summary>Explains the frames in the help panel.</summary>
-    private void EmitSymbolLegend(float x, float y, float right, float scale, int width, int height)
-    {
-        float size = 24 * scale, step = (right - x) / 5;
-        for (int i = 0; i < 5; i++, x += step)
-        {
-            MapSide side = i < 4 ? (MapSide)i : MapSide.Enemy;
-            _skin.Symbol(x, y, size, side, RtsUiIcon.SymbolArmor, MapSymbolCatalog.Color(side, _displaySettings), reported: i == 4);
-            _text.Add(i < 4 ? MapSymbolCatalog.Label(side) : MapSymbolCatalog.Text("Report"), x + size + 6 * scale, y + 4 * scale, 14 * scale,
-                ForgeLineUiPalette.TextPrimary, width, height, step - size - 10 * scale);
-        }
     }
 
     /// <summary>The minimap shows frames only. A sign would not be readable at this size, except for the larger command core.</summary>

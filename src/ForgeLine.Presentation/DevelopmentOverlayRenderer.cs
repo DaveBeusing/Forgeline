@@ -382,172 +382,27 @@ public sealed class DevelopmentOverlayRenderer : IDisposable
         int width,
         int height)
     {
-        if (view.Mode == PreAlphaUxMode.None &&
-            !view.ShowOnboarding)
-        {
-            return;
-        }
+        if (view.Mode != PreAlphaUxMode.None || !view.ShowOnboarding) return;
 
         Span<char> buffer =
-            stackalloc char[4_096];
+            stackalloc char[128];
         var builder =
             new OverlayTextBuilder(buffer);
+        builder.Append("ESC CONTROLS  ESC PAUSE MENU  GOAL DESTROY ENEMY COMMAND CORE");
 
-        if (view.Mode == PreAlphaUxMode.MatchSetup)
-        {
-            builder.Append("FORGELINE PRE-ALPHA");
-            builder.NewLine();
-            builder.Append("MATCH SETUP");
-            builder.NewLine();
-            builder.NewLine();
-            builder.Append("MAP ");
-            builder.Append(view.MapName);
-            builder.NewLine();
-            builder.Append("PLAYER ");
-            builder.Append(view.PlayerFaction);
-            builder.NewLine();
-            builder.Append("OPPONENT ");
-            builder.Append(view.OpponentDescription);
-            builder.NewLine();
-            builder.NewLine();
-            builder.Append("ENTER START MATCH");
-            builder.NewLine();
-            builder.Append("ESC EXIT");
-            builder.NewLine();
-            builder.Append("ESC CONTROLS AND ONBOARDING");
-            builder.NewLine();
-            builder.NewLine();
-            builder.Append("SETTINGS ");
-            builder.Append(view.SettingsPath);
-
-            EmitReadableText(
-                builder.Written,
-                32.0f,
-                160.0f,
-                new Vector4(
-                    0.98f,
-                    0.86f,
-                    0.32f,
-                    1.0f),
-                width,
-                height);
-            return;
-        }
-
-        if (view.Mode == PreAlphaUxMode.Paused)
-        {
-            builder.Append("PAUSED");
-            builder.NewLine();
-            builder.Append(_bindings.Text("ESC OR SPACE RESUME"));
-            builder.NewLine();
-            builder.Append("ESC CONTROLS");
-
-            EmitReadableText(
-                builder.Written,
-                32.0f,
-                160.0f,
-                new Vector4(
-                    0.98f,
-                    0.86f,
-                    0.32f,
-                    1.0f),
-                width,
-                height);
-            return;
-        }
-
-        if (view.Mode == PreAlphaUxMode.Help)
-        {
-            builder.Append("CONTROLS");
-            builder.NewLine();
-            builder.Append("CAMERA ");
-            builder.Append(view.PanForwardBinding);
-            builder.Append("/");
-            builder.Append(view.PanLeftBinding);
-            builder.Append("/");
-            builder.Append(view.PanBackwardBinding);
-            builder.Append("/");
-            builder.Append(view.PanRightBinding);
-            builder.Append(" PAN  ");
-            builder.Append(view.RotateLeftBinding);
-            builder.Append("/");
-            builder.Append(view.RotateRightBinding);
-            builder.Append(" ROTATE  ");
-            builder.Append(view.PitchUpBinding);
-            builder.Append("/");
-            builder.Append(view.PitchDownBinding);
-            builder.Append(" PITCH");
-            builder.NewLine();
-            builder.Append("MOUSE WHEEL ZOOM  ");
-            builder.Append(view.DragPanBinding);
-            builder.Append(" DRAG PAN");
-            builder.NewLine();
-            builder.Append("LEFT CLICK SELECT  SHIFT LEFT CLICK MULTI SELECT");
-            builder.NewLine();
-            builder.Append(_bindings.Text("RIGHT CLICK MOVE  B BUILD  P PROCESS  U UNITS"));
-            builder.NewLine();
-            builder.Append(_bindings.Text("L LOGISTICS  Y SUPPLY  K COMBAT"));
-            builder.NewLine();
-            builder.Append(_bindings.Text("ESC CONTROLS / B BUILD / F10 SITUATION MAP / F11 MINIMAP"));
-            builder.NewLine();
-            builder.Append(_bindings.Text("B BUILD / CHOOSE COMMAND CORE, POWER OR EXTRACTOR"));
-            builder.NewLine();
-            builder.Append(_bindings.Text("B BUILD / CHOOSE STORAGE OR SMELTER / Q E ROTATE"));
-            builder.NewLine();
-            builder.Append(_bindings.Text("F10 SITUATION MAP  F11 MINIMAP  ESC PAUSE / CONTROLS"));
-            builder.NewLine();
-            builder.Append(_bindings.Text("ESC OR SPACE PAUSE MENU"));
-            builder.NewLine();
-            builder.NewLine();
-            builder.Append("QUICK START");
-            builder.NewLine();
-            builder.Append("1 MOVE CAMERA AND SELECT YOUR UNITS");
-            builder.NewLine();
-            builder.Append("2 RIGHT CLICK TO MOVE AND SCOUT");
-            builder.NewLine();
-            builder.Append(_bindings.Text("3 BUILD POWER AND INDUSTRY WITH B"));
-            builder.NewLine();
-            builder.Append(_bindings.Text("4 PROCESS MATERIALS WITH P AND PRODUCE UNITS WITH U"));
-            builder.NewLine();
-            builder.Append(_bindings.Text("5 USE L AND Y TO KEEP THE FRONT SUPPLIED"));
-            builder.NewLine();
-            builder.Append(_bindings.Text("6 USE K FOR ATTACK ATTACK-MOVE RETREAT AND ARTILLERY"));
-            builder.NewLine();
-            builder.Append("7 DESTROY THE ENEMY COMMAND CORE TO WIN");
-            builder.NewLine();
-
-            EmitReadableText(
-                builder.Written,
-                24.0f,
-                140.0f,
-                new Vector4(
-                    0.93f,
-                    0.95f,
-                    0.98f,
-                    1.0f),
-                width,
-                height);
-            return;
-        }
-
-        if (view.ShowOnboarding)
-        {
-            builder.Append("ESC CONTROLS  ESC PAUSE MENU  GOAL DESTROY ENEMY COMMAND CORE");
-
-            EmitReadableText(
-                builder.Written,
+        EmitReadableText(
+            builder.Written,
+            12.0f,
+            MathF.Max(
                 12.0f,
-                MathF.Max(
-                    12.0f,
-                    height - 28.0f * _uiScale),
-                new Vector4(
-                    0.93f,
-                    0.95f,
-                    0.98f,
-                    1.0f),
-                width,
-                height);
-        }
+                height - 28.0f * _uiScale),
+            new Vector4(
+                0.93f,
+                0.95f,
+                0.98f,
+                1.0f),
+            width,
+            height);
     }
 
     private void EmitStatisticsPicker(StatisticsOverlayPickerView picker, int width, int height)

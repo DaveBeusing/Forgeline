@@ -16,7 +16,7 @@ public sealed record UnitFacts(UnitGroup Group, float RangeMeters, double FrontA
     private const double Clear = .25;
     private static readonly ConditionalWeakTable<MatchRuntimeServices, Dictionary<UnitId, UnitFacts>> Known = new();
 
-    internal static UnitFacts Of(MatchRuntimeServices match, UnitDefinition unit)
+    public static UnitFacts Of(MatchRuntimeServices match, UnitDefinition unit)
     {
         Dictionary<UnitId, UnitFacts> table = Known.GetOrCreateValue(match);
         lock (table)
