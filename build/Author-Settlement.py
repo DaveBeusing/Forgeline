@@ -21,6 +21,8 @@ WORLD = ROOT / 'assets/source/world'
 PREFIX = 'mesh.world.settlement.'
 MATERIAL = 'material.world.settlement'
 LARGE = 9           # houses of this size in meters end with a card that shows pictures of them
+# From this size on a small picture is too blurred, and a map has only a few of them. They keep their reduced mesh.
+LANDMARK = 80
 SURFACE = dict(baseColorFactor=[1, 1, 1, 1], metallicFactor=1, roughnessFactor=1, baseColorTexture='texture.world.settlement.base',
                normalTexture='texture.world.settlement.normal', ormTexture='texture.world.settlement.orm', uvScale=[1, 1], fineSurfaces=surfaces.fine_rows())
 
@@ -173,7 +175,7 @@ def main():
             triangles.append(pack(mesh, path))
             definition = dict(id=PREFIX + name + suffix, type='mesh', source=path.name, materialReferences=[MATERIAL])
             if not level:
-                card = len(meshes) == 3 and (hi - lo).max() >= LARGE
+                card = len(meshes) == 3 and LARGE <= (hi - lo).max() < LANDMARK
                 distance = recipe.get('distance', 260)
                 definition['lods'] = [dict(level=i, assetId=f'{PREFIX}{name}_lod{i}', maxDistance=distance * (1, 3, 6)[i - 1])
                                       for i in range(1, len(meshes) + card)]

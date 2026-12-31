@@ -15,11 +15,6 @@
       "level": 2,
       "assetId": "mesh.world.settlement.station_hall_lod2",
       "maxDistance": 2700
-    },
-    {
-      "level": 3,
-      "assetId": "mesh.world.settlement.station_hall_lod3",
-      "maxDistance": 5400
     }
   ]
 }

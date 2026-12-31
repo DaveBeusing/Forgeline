@@ -2,7 +2,7 @@
   "id": "texture.world.settlement.views_orm",
   "textureUsage": "orm",
   "textureColorSpace": "linear",
-  "textureMaxDimension": 2016,
+  "textureMaxDimension": 1920,
   "type": "texture",
   "source": "settlement.views.json",
   "textureGenerateMipmaps": true,

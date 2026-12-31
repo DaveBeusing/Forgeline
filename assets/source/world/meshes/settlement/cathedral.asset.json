@@ -15,11 +15,6 @@
       "level": 2,
       "assetId": "mesh.world.settlement.cathedral_lod2",
       "maxDistance": 3600
-    },
-    {
-      "level": 3,
-      "assetId": "mesh.world.settlement.cathedral_lod3",
-      "maxDistance": 7200
     }
   ]
 }
