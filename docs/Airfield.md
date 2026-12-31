@@ -56,7 +56,7 @@ All aircraft land and start in the same direction and roll back on one taxiway, 
 | `TaxiOut`, `TakeOff` | It rolls to the runway and starts. |
 
 - **Who is first:** aircraft that are low on fuel land first. After that the one that has waited longest lands or starts.
-- **Orders:** an order during the service is kept until the aircraft is ready.
+- **Orders:** an order during the service is kept until the aircraft is ready. Attacks, patrols and escorts are [flights](AirFlights.md).
 - **Supply:** trucks bring Fuel, Ammunition and Steel to the loading dock next to the fuel store. Conveyors do not reach the field.
 - **Without power** the pumps stand still, and without fuel nobody starts. The tooltip and the status line name the reason.
 - **A destroyed field** takes 60% of the full health from every aircraft on it. Everybody else flies to the next one.

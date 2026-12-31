@@ -47,6 +47,8 @@ Move, queue, patrol, stop, formation, facing and line work as on the ground. A g
 
 `PROTECT` lets units stay with another one, on the ground and in the air.
 
+Aircraft that never stop attack, patrol and escort in [flights](AirFlights.md).
+
 ## Fuel
 
 Flying uses fuel by time (`FuelPerSecond`), also while waiting. When the fuel is just enough for the way to `AirHome` plus a reserve, the unit drops its orders and returns. An order on the way back is replaced by the return again. The home is the place where the unit was created. For a helicopter it is the nearest [landing pad](#helicopters-and-landing-pads) of its side.

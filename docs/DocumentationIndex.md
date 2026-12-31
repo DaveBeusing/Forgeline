@@ -118,11 +118,12 @@ This catalog groups repository guides, contracts and retained records by topic. 
 ## World, maps and movement
 
 <details>
-<summary>Browse 31 documents</summary>
+<summary>Browse 32 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
 | [Actionable Alerts and Strategic Map](ActionableAlertsAndStrategicMap.md) | Guide / contract | `docs/ActionableAlertsAndStrategicMap.md` |
+| [Air flights](AirFlights.md) | Guide / contract | `docs/AirFlights.md` |
 | [Airfield](Airfield.md) | Guide / contract | `docs/Airfield.md` |
 | [Air movement](AirMovement.md) | Guide / contract | `docs/AirMovement.md` |
 | [Biome and ecology fields](BiomeAndEcologyFields.md) | Guide / contract | `docs/BiomeAndEcologyFields.md` |
