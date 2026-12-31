@@ -12,6 +12,12 @@ public readonly record struct WaterPoint(Vector2 Position, float WidthMeters, fl
 /// </summary>
 public sealed record WaterCourse(string Key, WaterPoint[] Points, Vector3 Color)
 {
+    /// <summary>The height of the water of a real river, whose bed is part of the ground. Null where the picture cuts the bed.</summary>
+    public float? LevelMeters { get; init; }
+
+    /// <summary>Speed of a real river in meters per second, positive toward the north border.</summary>
+    public float Flow { get; init; }
+
     public void Validate()
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(Key);
@@ -21,7 +27,7 @@ public sealed record WaterCourse(string Key, WaterPoint[] Points, Vector3 Color)
         {
             WaterPoint point = Points[i];
             if (!float.IsFinite(point.Position.X) || !float.IsFinite(point.Position.Y) || !float.IsFinite(point.WidthMeters) || !float.IsFinite(point.DepthMeters) ||
-                point.WidthMeters is < 4 or > 200 || point.DepthMeters is <= 0 or > 20)
+                point.WidthMeters is < 4 or > 2_000 || point.DepthMeters is <= 0 or > 20)
                 throw new InvalidOperationException($"River '{Key}' has an invalid point {i}.");
             if (i > 0 && point.Position.Y <= Points[i - 1].Position.Y)
                 throw new InvalidOperationException($"The points of river '{Key}' must run from south to north.");
@@ -63,7 +69,7 @@ public static class AuthoredWater
     {
         ArgumentNullException.ThrowIfNull(map);
         if (map.Rivers.Count > 0)
-            return map.Rivers.Select(river => new WaterCourse(river.Key, [.. river.Points.Select(p => new WaterPoint(new(p.X, p.Z), p.WidthMeters, p.DepthMeters))], RiverColor));
+            return map.Rivers.Select(river => new WaterCourse(river.Key, [.. river.Points.Select(p => new WaterPoint(new(p.X, p.Z), p.WidthMeters, p.DepthMeters))], RiverColor) { LevelMeters = river.LevelMeters, Flow = river.Flow });
         return Find(map) is { } course ? [course] : [];
     }
 

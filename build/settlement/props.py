@@ -511,11 +511,26 @@ def field_camp(m, r, rng, fine):
     m.box((-1.1, .22, 2.9), (.9, .42, 3.15), 'bark')
 
 
+def rail_track(m, r, rng, fine):
+    """12 m of one railway track. The bed reaches below the ground, so that pieces follow a slope without gaps."""
+    half, low, top = 6, -.6, .3
+    for x, y0, x1, y1 in ((-2.3, low, -1.6, top), (-1.6, top, 1.6, top), (1.6, top, 2.3, low)):
+        for i in range(4):
+            z0, z1 = -half + i * 3, -half + (i + 1) * 3
+            m.quad((x, y0, z1), (x1, y1, z1), (x1, y1, z0), (x, y0, z0), 'roof_gravel')
+    if fine:
+        for i in range(18):
+            z = -half + (i + .5) * 2 * half / 18
+            m.box((-1.3, top, z - .13), (1.3, top + .05, z + .13), 'concrete')
+    for x in (-.75, .75):
+        m.box((x - .05, top, -half), (x + .05, top + .2, half), 'metal_rust', top='metal')
+
+
 def triangle(cell):
     u0, v0, u1, v1 = uv_rect(cell)
     return ((u0, v1), ((u0 + u1) / 2, v0), (u1, v1))
 
 
 BUILDERS = {f.__name__: f for f in (woodpile, swing, slide, sandbox, bench, dumpster, bins, well, greenhouse, antenna, laundry, lean_to,
-                                   vegetable_bed, dog_house, coop, barrels, pallets, pipes, cable_drum, scrap, bus_stop, kiosk,
+                                   vegetable_bed, dog_house, coop, barrels, pallets, pipes, rail_track, cable_drum, scrap, bus_stop, kiosk,
                                    transformer, carpet_rack, trough, cart, pumpkins, log_pile, field_camp)}

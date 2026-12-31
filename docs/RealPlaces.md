@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-A real place becomes a reproducible source for a battlefield. This page covers the import and the ground. Roads, water, buildings and the finished map follow in their own steps; no map of the game uses a place source yet.
+A real place becomes a reproducible source for a battlefield. This page covers the import, the ground, roads, bridges and water. Buildings and the finished map follow in their own steps; no map of the game uses a place source yet.
 
 ![Imported layers of Cologne. The red frame is the map, the area around it is the margin.](images/places/cologne-layers.jpg)
 
@@ -17,7 +17,7 @@ python build/places/build_place_source.py cologne
 python build/places/draw_place.py cologne overview.png
 ```
 
-1. Write `assets/source/maps/<place>/description.json`: name, center in WGS84 as latitude and longitude, edge length and margin in meters, rotation in degrees clockwise, if wanted the stretch of the heights (`heightPercent`, 100 to 200), the Overture release and the source of the heights. Edge and margin are whole chunks of 256 m.
+1. Write `assets/source/maps/<place>/description.json`: name, center in WGS84 as latitude and longitude, edge length and margin in meters, rotation in degrees clockwise, if wanted the stretch of the heights (`heightPercent`, 100 to 200), whether railway bridges carry vehicles (`railwayBridgesCarryVehicles`), the Overture release and the source of the heights. Edge and margin are whole chunks of 256 m.
 2. `fetch_place_inputs.py` is the only step that needs the network. It reads the area out of the public files and stores it under `inputs/`, with a record of address, release, date, licence and SHA-256.
 3. `build_place_source.py` turns the inputs into the place source. It needs only the Python standard library and always gives the same bytes. `--verify` compares without writing.
 
@@ -74,7 +74,7 @@ python build/places/fetch_place_inputs.py cologne --only-heights --tiles D:/tile
 2. **Stretch.** `heightPercent` stretches the heights around their middle. Cologne stays at 100: embankments and the hill in the west already read well from the camera, and at 150 their sides turn into rock.
 3. **Level start areas.** Each area of the recipe becomes flat and passes into the surroundings over 96 m.
 4. **Lower the beds.** The survey knows only the surface of the water. The bed lies 5 m below it for rivers, 3 m for lakes, basins and canals, 1.5 m for ponds and other small waters, and 0.6 m for streams that are only a line. The banks slope down. `Waters` returns the level of each area.
-5. **Level roads and railways.** They are smoothed until no step between two samples is higher than 0.64 m, which is 16 % along an axis. Bridges are left out, the ground below them stays. Where a road touches a bank, the road wins.
+5. **Level roads and railways.** They are smoothed until no step between two samples is higher than 0.64 m, which is 16 % along an axis. Where a road touches a bank, the road wins. Bridges over water are part of the ground, see [below](#bridges).
 
 Beyond the border the ground continues with the real heights of the margin. Over the outer half of the margin it passes into the usual hills.
 
@@ -90,6 +90,61 @@ Beyond the border the ground continues with the real heights of the margin. Over
 
 *Heights: Geobasis NRW, dl-de/zero-2-0. Roads and water: © OpenStreetMap contributors.*
 
+## Roads, bridges and water
+
+`PlaceInfrastructure.Create` turns a place source into the ground, the road graph with its crossings, streets, tracks, rivers, water surfaces and blockers. `CreateMap` makes a battlefield of it once starts and deposits are chosen.
+
+![A tank column stops at the broken part of the Deutz Bridge, the bank of the Rhine, the motorway junction in the east and the tracks in front of the main station.](images/places/cologne-infrastructure-views.jpg)
+
+*Heights: Geobasis NRW, dl-de/zero-2-0. Roads, railways, bridges and water: © OpenStreetMap contributors.*
+
+### Roads
+
+| Class of the source | In the game |
+| :--- | :--- |
+| `motorway`, `trunk`, `primary`, `secondary`, `tertiary` | Main road: supply trucks plan with it. Capacity 80 to 160 per second by width |
+| `unclassified`, `residential`, `living_street`, `pedestrian` | Street: paved ground that everybody can use |
+| `service`, `track` | Left out |
+
+`PlaceRoadNetwork` cleans the lines in this order:
+
+1. **Join** the short pieces of the source to long lines and draw two carriageways of one road as one.
+2. **Close gaps** that tunnels or a dropped carriageway leave in the main roads: over opposite ends up to 320 m apart, otherwise along other roads of the source, up to 600 m.
+3. **Meet on the ground.** Every crossing of two roads is a junction, also where one passes over the other in reality. Junctions closer than 12 m become one.
+4. **Remove** stubs and parts without a connection to the rest.
+
+Cologne keeps 65 km of main roads and 130 km of streets. The map draws them with round corners; vehicles and supply use the original lines.
+
+### Bridges
+
+- Bridges of 32 m and more over water become crossings. A deck runs straight from bank to bank, at least 6 m above the water.
+- Every deck consists of sections of about 64 m. Each one is a crossing of its own: it takes damage, breaks, blocks the way and is repaired like the bridges of the other maps, while the rest of the deck stays.
+- Railway bridges carry vehicles only with `railwayBridgesCarryVehicles`. Cologne sets it, so the Hohenzollern Bridge is the fourth way over the Rhine beside the Zoo, Deutz and Severin bridges.
+- The simulation has the height of the deck as its ground. The picture cuts the river bed below and puts deck and piers on it.
+
+### Water
+
+- Rivers, harbours, lakes and ponds keep their real outline and level. The river runs in the direction of its line in the source; harbours and lakes stand still.
+- Water deeper than 0.6 m blocks everybody, in cells of 16 m. The way over a deck stays open.
+- Beyond the border the river goes on through the margin and from there through the hills.
+
+### Railways
+
+Tracks are scenery on their real lines, with a bed of gravel in stations and yards. They stop nobody. In a road they lie level with its surface. Where a railway crosses a road or water on a bridge of its own, the track has a gap.
+
+![The map of the place as the player sees it.](images/places/cologne-map.jpg)
+
+*© OpenStreetMap contributors, heights: Geobasis NRW, dl-de/zero-2-0.*
+
+| Cologne | Value |
+| :--- | ---: |
+| Road graph | 1143 nodes, 1242 links |
+| Crossings | 25 sections of 5 decks, 4 of the decks over the Rhine |
+| Road points that wheeled, tracked and heavy vehicles cannot reach | 0 of 14,527 |
+| The same after the middle of any single deck has fallen | 0 |
+| Tracks | 131 km |
+| Time to create everything | about 2 s |
+
 ## Licences
 
 [LICENCES.md](../assets/source/maps/LICENCES.md) holds the notices, and the [text of the ODbL](../assets/source/maps/ODbL-1.0.txt) lies beside the data. The credits screen names all providers, and the game package contains both files. Whoever changes a place source and passes it on must offer it under the ODbL as well.
@@ -100,4 +155,4 @@ Google Maps is not a source: its terms do not allow building a product from its 
 
 `python -m unittest discover -s build/places -p "test_*.py"` compares the projection with reference values from PROJ, tests clipping and simplification, rebuilds every place from its inputs, and checks fields, sizes and licence entries. CI runs it.
 
-`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.
+`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `PlaceInfrastructureTests` checks that all roads stay connected, also after any deck has fallen, and that water, blockers and bridges agree. `PlaceMatchTests` plays on Cologne: a fallen section sends convoys and tanks over another bridge, and a saved match goes on the same. `PlacePictureTests` compares decks, piers, water, roads and the minimap with the simulation. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.

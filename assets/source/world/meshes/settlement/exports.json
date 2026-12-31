@@ -3665,5 +3665,21 @@
       37
     ],
     "sha256": "d4c0d7f04cb5dfef900d5ff3c6eb05a310bef3797a0a06119f747219c8e65900"
+  },
+  "rail_track": {
+    "sizeMeters": [
+      4.6,
+      1.1,
+      12.0
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      226,
+      46
+    ],
+    "sha256": "0360bc3c97c4ea568a4b4233a79bb872f5b62eef6e6cc0f3afbb5f68f2261fa6"
   }
 }
