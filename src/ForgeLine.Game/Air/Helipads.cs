@@ -107,6 +107,7 @@ public static class HelicopterRules
     internal static void Interrupt(SimulationContext context, EntityId unit)
     {
         AirLiftRules.Forget(context, unit);
+        TacticalCommandUtilities.RemoveIfPresent<AirRoute>(context, unit);
         if (context.Entities.TryGetComponent(unit, out Helicopter state))
             context.Entities.SetComponent(unit, state with { Called = state.Step != HelicopterStep.Free, Overruled = true });
     }
@@ -501,6 +502,8 @@ public sealed class HelipadSystem : ISimulationSystem
                 (entities.GetComponent<Helicopter>(unit).Step != HelicopterStep.Parked || FlightSeconds(entities, unit) > HelicopterRules.HopSeconds * 0.5)) _waiting.Add(unit);
         _waiting.Sort((left, right) =>
         {
+            bool first = entities.TryGetComponent(left, out AirLifter one) && one.HasPriority, second = entities.TryGetComponent(right, out AirLifter two) && two.HasPriority;
+            if (first != second) return first ? -1 : 1;
             int order = entities.GetComponent<Helicopter>(left).Since.CompareTo(entities.GetComponent<Helicopter>(right).Since);
             return order != 0 ? order : left.Index.CompareTo(right.Index);
         });

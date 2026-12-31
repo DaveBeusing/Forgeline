@@ -28,6 +28,7 @@ public static class PlayerActionRequestDispatcher
             {
                 Reinforce = request.Kind == PlayerActionRequestKind.ReinforceSquads,
                 Hunt = request.Kind == PlayerActionRequestKind.SubmitHunt,
+                Load = request.Kind == PlayerActionRequestKind.SubmitLift && request.Lift == LiftTask.Deliver ? request.Load : default,
                 Transport = request.Kind is PlayerActionRequestKind.ReinforceSquads or PlayerActionRequestKind.SubmitHunt ? TransportOrder.None
                     : request.Kind == PlayerActionRequestKind.BoardVehicles ? TransportOrder.Board
                     : request.Kind == PlayerActionRequestKind.SubmitLift ? AirLiftRules.OrderOf(request.Lift)
@@ -245,6 +246,10 @@ public static class PlayerActionRequestDispatcher
 
             case PlayerActionRequestKind.SwitchJammer:
                 receipt = gateway.SubmitJammer(player, request.TacticalEntities ?? [], request.JammerOn, observedTick);
+                return true;
+
+            case PlayerActionRequestKind.SetAirCargo:
+                receipt = gateway.SubmitAirCargo(player, request.TacticalEntities ?? [], request.AirCargo.Setting, request.AirCargo.Value, observedTick);
                 return true;
 
             case PlayerActionRequestKind.SetLiftRisk:

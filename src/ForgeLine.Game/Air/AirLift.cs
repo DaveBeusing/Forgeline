@@ -20,7 +20,10 @@ public enum LiftTask : byte
     Rope = 1,
 
     /// <summary>Lands and takes squads on board.</summary>
-    PickUp = 2
+    PickUp = 2,
+
+    /// <summary>Hooks up a load at an own stock and sets it down at the place.</summary>
+    Deliver = 3
 }
 
 public enum LiftStage : byte
@@ -50,7 +53,13 @@ public enum LiftBreak : byte
     Fuel = 3,
 
     /// <summary>Nobody was there to get in, or nobody was on board.</summary>
-    Nobody = 4
+    Nobody = 4,
+
+    /// <summary>No own stock has enough of the load.</summary>
+    NoStock = 5,
+
+    /// <summary>Known air defence on the way is too strong.</summary>
+    AirDefence = 6
 }
 
 /// <summary>The order of a transport helicopter.</summary>
@@ -65,11 +74,26 @@ public readonly record struct LiftOrder(LiftTask Task, PlayerId Issuer, Vector3 
 
     /// <summary>It stays where it lands, because nobody was on board.</summary>
     public bool Stays { get; init; }
+
+    public CargoLoad Load { get; init; }
+
+    /// <summary>The building from which it takes the load.</summary>
+    public EntityId Source { get; init; }
 }
 
 /// <summary>Belongs to every transport helicopter.</summary>
 /// <param name="PressesOn">Set by the player. It also lands under heavy known fire.</param>
-public readonly record struct AirLifter(bool PressesOn, LiftBreak Last, SimulationTick EndedAt);
+public readonly record struct AirLifter(bool PressesOn, LiftBreak Last, SimulationTick EndedAt)
+{
+    /// <summary>An order to deliver something ends after one flight.</summary>
+    public bool FliesOnce { get; init; }
+
+    /// <summary>It loads before the others and gets a pad before them.</summary>
+    public bool HasPriority { get; init; }
+
+    /// <summary>What every stock keeps back from it.</summary>
+    public int KeepsBack { get; init; }
+}
 
 public static class AirLiftRules
 {
@@ -114,6 +138,7 @@ public static class AirLiftRules
     {
         LiftTask.Rope => TransportOrder.Rope,
         LiftTask.PickUp => TransportOrder.PickUp,
+        LiftTask.Deliver => TransportOrder.Deliver,
         _ => TransportOrder.Land
     };
 
@@ -122,6 +147,7 @@ public static class AirLiftRules
         TransportOrder.Land or TransportOrder.Unload or TransportOrder.UnloadUnderSmoke or TransportOrder.BringTo => LiftTask.Land,
         TransportOrder.Rope => LiftTask.Rope,
         TransportOrder.PickUp => LiftTask.PickUp,
+        TransportOrder.Deliver => LiftTask.Deliver,
         _ => null
     };
 
@@ -136,6 +162,7 @@ public static class AirLiftRules
         var order = new LiftOrder(task, issuer, goal, under ? before.Home : position, LiftStage.Gathering, null, context.Tick) { FromPad = under ? before.FromPad : state.Pad.IsValid };
         if (!onPad) HelipadSystem.ReleasePad(entities, unit, state.Pad);
         if (entities.GetComponent<AirMovementState>(unit).Status != FlightStatus.Down) TacticalCommandUtilities.RemoveIfPresent<LandingOrder>(context, unit);
+        TacticalCommandUtilities.RemoveIfPresent<AirRoute>(context, unit);
         VehicleDockingService.Put(entities, unit, order);
         entities.SetComponent(unit, new Helicopter(HelicopterStep.Lifting, HelicopterWait.None, onPad ? state.Pad : EntityId.Invalid, context.Tick, position, false, false, true));
         entities.SetComponent(unit, entities.GetComponent<AirLifter>(unit) with { Last = LiftBreak.None });
@@ -239,7 +266,12 @@ public sealed class LiftPlaces
         task == LiftTask.Rope ? CanRope(place, room, taken) : _ground.IsFree(entities, place, room, taken, unit);
 
     /// <summary>The height at which it stays above the place, or nothing where it lands.</summary>
-    public float? HoverHeight(LiftTask task, Vector3 place) => task == LiftTask.Rope ? AirLiftRules.RopeHeight(_terrain, _obstacles, place) : null;
+    public float? HoverHeight(LiftTask task, Vector3 place) => task switch
+    {
+        LiftTask.Rope => AirLiftRules.RopeHeight(_terrain, _obstacles, place),
+        LiftTask.Deliver => place.Y + AirSupplyRules.HoverMeters,
+        _ => null
+    };
 
     private bool CanRope(Vector3 place, float room, IReadOnlyList<Vector3> taken)
     {
@@ -265,7 +297,7 @@ public sealed class LiftPlaces
 public readonly record struct LiftChoice(EntityId Unit, Vector3? Place, float? HoverHeight, float Room, bool IsDangerous);
 
 /// <summary>Leads transport helicopters through their orders.</summary>
-public sealed class AirLiftSystem : ISimulationSystem
+public sealed partial class AirLiftSystem : ISimulationSystem
 {
     private const float ReachedMeters = 8.0f;
     private const float WalkMeters = 60.0f;
@@ -280,8 +312,8 @@ public sealed class AirLiftSystem : ISimulationSystem
     private readonly ITerrainQuery _terrain;
     private readonly InventoryStore _inventories;
     private readonly FactionIntelligenceStore? _intelligence;
-    private readonly Dictionary<uint, (double DamagePerSecond, float Range)> _fire = [];
-    private readonly Dictionary<FactionId, (Vector3 Position, double DamagePerSecond, float Range)[]> _threats = [];
+    private readonly Dictionary<uint, (double DamagePerSecond, float Range, bool AirDefence)> _fire = [];
+    private readonly Dictionary<FactionId, (Vector3 Position, double DamagePerSecond, float Range, bool AirDefence)[]> _threats = [];
     private readonly List<EntityId> _units = [];
     private readonly List<Vector3> _taken = [];
 
@@ -300,7 +332,7 @@ public sealed class AirLiftSystem : ISimulationSystem
             if ((weapon.Effectiveness.ValidTargets & TargetClassMask.Helicopter) == 0) continue;
             double magazine = Math.Max(1, weapon.MagazineSize);
             double seconds = (magazine * weapon.FireIntervalTicks + weapon.ReloadTicks) / FixedTickClock.DefaultTicksPerSecond;
-            _fire[(uint)unit.Id.Value] = (magazine * weapon.Damage.Amount / seconds, weapon.RangeAgainst(TargetClass.Helicopter));
+            _fire[(uint)unit.Id.Value] = (magazine * weapon.Damage.Amount / seconds, weapon.RangeAgainst(TargetClass.Helicopter), unit.Roles.Has(UnitRole.AirDefence));
         }
     }
 
@@ -311,8 +343,10 @@ public sealed class AirLiftSystem : ISimulationSystem
         ArgumentNullException.ThrowIfNull(context);
         EntityRegistry entities = context.Entities;
         if (entities.GetComponentCount<AirLifter>() == 0) return;
-        _units.Clear();
         _threats.Clear();
+        SetDownBeforeLanding(entities);
+        ContinueRoutes(context);
+        _units.Clear();
         foreach (EntityId unit in entities.Query<LiftOrder, Helicopter>(QueryIterationOrder.StableByEntityIndex)) _units.Add(unit);
         foreach (EntityId unit in _units)
             if (!entities.TryGetComponent(unit, out HealthState health) || !health.IsDepleted) Advance(context, unit, entities.GetComponent<LiftOrder>(unit));
@@ -329,6 +363,45 @@ public sealed class AirLiftSystem : ISimulationSystem
 
         switch (order.Stage)
         {
+            case LiftStage.Gathering when order.Task == LiftTask.Deliver:
+                if (down && !HasFuelToStart(entities, unit))
+                {
+                    if (!entities.GetComponent<Helicopter>(unit).Pad.IsValid) BreakOff(context, unit, order, LiftBreak.Fuel);
+                    return;
+                }
+
+                if (entities.TryGetComponent(unit, out SlungLoad carried) && carried.Load == order.Load) { Enter(order with { Stage = LiftStage.Flying, Place = null }); return; }
+                if (order.Place is null || (context.Tick.Value + unit.Index) % LookIntervalTicks == 0)
+                {
+                    // The stock may be empty or lost by now.
+                    if (!TryFindSource(entities, unit, order.Issuer, order.Load, position, order.Goal, out EntityId source)) { BreakOff(context, unit, order, LiftBreak.NoStock); return; }
+                    if (IsWayTooDangerous(entities, unit, position, entities.GetComponent<WorldTransform>(source).Position, order.Goal)) { BreakOff(context, unit, order, LiftBreak.AirDefence); return; }
+                    if (source != order.Source) order = order with { Source = source, Place = null };
+                }
+
+                GoDown(LiftTask.Deliver, entities.GetComponent<WorldTransform>(order.Source).Position);
+                return;
+
+            case LiftStage.Boarding when order.Task == LiftTask.Deliver:
+                if (context.Tick.Value < order.Since.Value + AirSupplyRules.LoadingTicks) return;
+                if (TryHookUp(entities, unit, order)) Enter(order with { Stage = LiftStage.Flying, Place = null });
+                else Enter(order with { Stage = LiftStage.Gathering, Place = null });
+                return;
+
+            case LiftStage.Unloading when order.Task == LiftTask.Deliver:
+                if (context.Tick.Value < order.Since.Value + AirSupplyRules.SetDownTicks) return;
+                if (entities.TryGetComponent(unit, out SlungLoad load))
+                {
+                    AirSupplyRules.Unpack(entities, _inventories, load.InventoryId, order.Issuer, order.Place!.Value);
+                    Unhook(entities, unit, load);
+                }
+
+                if (!entities.HasComponent<QueuedUnitOrders>(unit) && entities.TryGetComponent(unit, out AirRoute route) &&
+                    TryNextFlight(context, unit, route, position, order.Home, out _)) { Enter(order with { Stage = LiftStage.Gathering, Place = null }); return; }
+                if (entities.HasComponent<QueuedUnitOrders>(unit)) TacticalCommandUtilities.RemoveIfPresent<AirRoute>(context, unit);
+                Finish(context, unit, order);
+                return;
+
             case LiftStage.Gathering:
                 bool expected = entities.HasComponent<AwaitsPassengers>(unit);
                 if (order.Task != LiftTask.PickUp && !expected)
@@ -379,6 +452,8 @@ public sealed class AirLiftSystem : ISimulationSystem
                 bool committed = order.Stage == LiftStage.Descending && Above(position) <= CommittedMeters;
                 if (!committed && order.Place is { } aim && !entities.GetComponent<AirLifter>(unit).PressesOn &&
                     (context.Tick.Value + unit.Index) % LookIntervalTicks == 0 && IsUnderHeavyFire(entities, unit, aim)) { BreakOff(context, unit, order, LiftBreak.EnemyFire); return; }
+                if (order.Task == LiftTask.Deliver && !committed && (context.Tick.Value + unit.Index) % LookIntervalTicks == 0 &&
+                    IsWayTooDangerous(entities, unit, position, position, order.Goal)) { BreakOff(context, unit, order, LiftBreak.AirDefence); return; }
                 GoDown(order.Task, order.Goal);
                 return;
 
@@ -399,7 +474,7 @@ public sealed class AirLiftSystem : ISimulationSystem
             if (order.Place is null || looks && !(order.Stage == LiftStage.Descending && Above(position) <= CommittedMeters) && !IsFree(entities, unit, task, order.Place.Value, room))
             {
                 CollectTaken(entities, unit);
-                if (!_places.TryFind(entities, task, goal, room, _taken, unit, out Vector3 found)) { BreakOff(context, unit, order, LiftBreak.NoPlace); return; }
+                if (!(ends && task == LiftTask.Deliver && TryCrate(entities, order.Issuer, goal, room, out Vector3 found)) && !_places.TryFind(entities, task, goal, room, _taken, unit, out found)) { BreakOff(context, unit, order, LiftBreak.NoPlace); return; }
                 TacticalCommandUtilities.RemoveIfPresent<LandingOrder>(context, unit);
                 order = order with { Place = found, Stage = ends ? LiftStage.Flying : order.Stage };
                 entities.SetComponent(unit, order);
@@ -414,11 +489,25 @@ public sealed class AirLiftSystem : ISimulationSystem
                 return;
             }
 
-            TacticalCommandUtilities.ClearMovementIntent(context, unit);
             float? hover = _places.HoverHeight(task, place);
+            if (down && hover is not null)
+            {
+                // It stands on the very place above which it wants to hover.
+                TacticalCommandUtilities.RemoveIfPresent<LandingOrder>(context, unit);
+                VehicleDockingService.Put(entities, unit, new MovementOrder(order.Issuer, place, context.Tick, context.Tick));
+                return;
+            }
+
+            TacticalCommandUtilities.ClearMovementIntent(context, unit);
             VehicleDockingService.Put(entities, unit, new LandingOrder(place) { HoverHeight = hover });
-            if (!ends) return;
+            if (!ends && task != LiftTask.Deliver) return;
             bool there = hover is { } height ? Distance(position, place) <= 1.0f && MathF.Abs(position.Y - height) <= RopeToleranceMeters : down;
+            if (!ends)
+            {
+                if (there) Enter(order with { Stage = LiftStage.Boarding });
+                return;
+            }
+
             if (!there)
             {
                 if (order.Stage == LiftStage.Flying) Enter(order with { Stage = LiftStage.Descending });
@@ -427,7 +516,7 @@ public sealed class AirLiftSystem : ISimulationSystem
 
             if (order.Stays) { Finish(context, unit, order); return; }
             Enter(order with { Stage = LiftStage.Unloading });
-            VehicleDockingService.Put(entities, unit, new UnloadOrder(false, order.Goal) { Ropes = task == LiftTask.Rope });
+            if (task != LiftTask.Deliver) VehicleDockingService.Put(entities, unit, new UnloadOrder(false, order.Goal) { Ropes = task == LiftTask.Rope });
         }
     }
 
@@ -443,6 +532,8 @@ public sealed class AirLiftSystem : ISimulationSystem
         EntityRegistry entities = context.Entities;
         entities.SetComponent(unit, entities.GetComponent<AirLifter>(unit) with { Last = reason, EndedAt = context.Tick });
         TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, unit);
+        // A route waits for fuel, for stock and until enemies at the goal are gone. Everything else ends it.
+        if (reason is LiftBreak.AirDefence or LiftBreak.NoPlace) TacticalCommandUtilities.RemoveIfPresent<AirRoute>(context, unit);
         AirLiftRules.LeaveBehind(context, unit);
         if (entities.GetComponent<AirMovementState>(unit).Status == FlightStatus.Down && Distance(entities.GetComponent<WorldTransform>(unit).Position, order.Home) <= ReachedMeters)
         {
@@ -515,7 +606,18 @@ public sealed class AirLiftSystem : ISimulationSystem
         // Squads that wait for it are no obstacle, and it looks again when it is close.
         if (entities.HasComponent<AwaitsPassengers>(unit)) return true;
         CollectTaken(entities, unit);
-        return _places.IsFree(entities, task, place, room, _taken, unit);
+        return task == LiftTask.Deliver && TryCrate(entities, entities.GetComponent<ControllableEntity>(unit).Owner, place, room, out Vector3 crate) && Distance(crate, place) <= 0.5f ||
+            _places.IsFree(entities, task, place, room, _taken, unit);
+    }
+
+    /// <summary>The place above an own crate that has room for one more load.</summary>
+    private bool TryCrate(EntityRegistry entities, PlayerId owner, Vector3 goal, float room, out Vector3 place)
+    {
+        place = default;
+        if (!AirSupplyRules.TryFindCrate(entities, _inventories, owner, goal, SupplyCrate.MergeMeters, out EntityId crate)) return false;
+        place = entities.GetComponent<WorldTransform>(crate).Position - Vector3.UnitY * SupplyCrate.HalfExtents.Y;
+        foreach (Vector3 other in _taken) if (Distance(other, place) < room * 2.0f) return false;
+        return true;
     }
 
     private void CollectTaken(EntityRegistry entities, EntityId except) => CollectTaken(entities, [except], _taken);
@@ -557,19 +659,23 @@ public sealed class AirLiftSystem : ISimulationSystem
 
     private bool IsUnderHeavyFire(EntityRegistry entities, EntityId unit, Vector3 place)
     {
-        if (_intelligence is null || !entities.TryGetComponent(unit, out Combatant combatant) || !entities.TryGetComponent(unit, out HealthState health)) return false;
-        if (!_threats.TryGetValue(combatant.Faction, out (Vector3 Position, double DamagePerSecond, float Range)[]? threats))
-        {
-            ulong now = _intelligence.CurrentTick.Value;
-            _threats.Add(combatant.Faction, threats = [.. _intelligence.CaptureContacts(combatant.Faction)
-                .Where(contact => !contact.IsAir && contact.IsIdentified && contact.LastSeenTick.Value + KnownTicks >= now && _fire.ContainsKey(contact.IdentityKey))
-                .Select(contact => (contact.LastKnownPosition, _fire[contact.IdentityKey].DamagePerSecond, _fire[contact.IdentityKey].Range))]);
-        }
-
+        if (!entities.TryGetComponent(unit, out HealthState health)) return false;
         double fire = 0.0;
-        foreach ((Vector3 enemy, double damage, float range) in threats)
+        foreach ((Vector3 enemy, double damage, float range, _) in KnownThreats(entities, unit))
             if (Distance(enemy, place) <= range) fire += damage;
         return fire * AirLiftRules.ExposedSeconds >= health.Maximum * AirLiftRules.HeavyFire;
+    }
+
+    /// <summary>Enemies that its side knows and that can hit helicopters.</summary>
+    private (Vector3 Position, double DamagePerSecond, float Range, bool AirDefence)[] KnownThreats(EntityRegistry entities, EntityId unit)
+    {
+        if (_intelligence is null || !entities.TryGetComponent(unit, out Combatant combatant)) return [];
+        if (_threats.TryGetValue(combatant.Faction, out (Vector3 Position, double DamagePerSecond, float Range, bool AirDefence)[]? threats)) return threats;
+        ulong now = _intelligence.CurrentTick.Value;
+        _threats.Add(combatant.Faction, threats = [.. _intelligence.CaptureContacts(combatant.Faction)
+            .Where(contact => !contact.IsAir && contact.IsIdentified && contact.LastSeenTick.Value + KnownTicks >= now && _fire.ContainsKey(contact.IdentityKey))
+            .Select(contact => (contact.LastKnownPosition, _fire[contact.IdentityKey].DamagePerSecond, _fire[contact.IdentityKey].Range, _fire[contact.IdentityKey].AirDefence))]);
+        return threats;
     }
 
     private bool HasFuelToStart(EntityRegistry entities, EntityId unit) =>

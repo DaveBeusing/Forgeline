@@ -796,6 +796,7 @@ public sealed class MatchRuntime : IDisposable
             damage,
             new SettlementBuildingDamageSystem(settlementBuildings, combatRuntime, weapons, artilleryWeapons),
             battlefieldSupply,
+            new SupplyCrateSystem(inventories, combatRuntime),
             repairRecovery,
             medicine,
             automatedDistribution,
