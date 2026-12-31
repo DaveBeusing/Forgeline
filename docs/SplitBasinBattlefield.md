@@ -36,9 +36,9 @@ Both crossings retain the fixed-tick infrastructure lifecycle (80 bridge ticks, 
 
 ## Identity and compatibility
 
-Map revision 2, artifact format 4 and terrain recipe version 1 reuse the existing Directorate content revision `directorate.v1`. The current content hash is `aa1833eb779ccf8b23e3076c887c018e438fc9437a9d9982ea4a7984fc424edd`.
+Map revision 2, artifact format 4 and terrain recipe version 1 reuse the existing Directorate content revision `directorate.v1`. The current content hash is `8ce5d84f79eed976df528299adce6c39e1386a2700309aa894c8db9ae147a9b1`.
 
-Map JSON SHA-256: `a64f5e3ba1eeac5ca7b694260fda762075b0ec7c78098b9e849168134389ad32`.
+Map JSON SHA-256: `399b9805f330b1007788a7474fa4c4cbf8c2f97af91116f11b4521648363700b`.
 
 Terrain SHA-256 over every little-endian height sample in chunk/Z/X order: `ee7f0c7e872c2e32528729eca98171ebbcbd9d0d4d846a007fb4d5eb0d9562cd`.
 
