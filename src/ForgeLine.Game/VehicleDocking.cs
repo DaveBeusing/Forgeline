@@ -403,10 +403,7 @@ public sealed partial class VehicleDockingService
         var position = entities.GetComponent<WorldTransform>(truck).Position;
         if (!entities.TryGetComponent(truck, out GroundMovement movement) ||
             !entities.TryGetComponent(truck, out GroundMovementState motion)) return false;
-        bool atEntry = VehicleDockPose.HorizontalDistanceSquared(position, visit.Pose.Entry) <= 0.25f * 0.25f &&
-            motion.Velocity.LengthSquared() <= 0.05f * 0.05f &&
-            MathF.Abs(GroundMovementState.NormalizeAngle(motion.HeadingRadians - visit.Pose.Heading)) <= MathF.PI / 60;
-        bool entered = atEntry || visit.SettledTicks > 0 || visit.LaneEntered && visit.Pose.Contains(position, 0);
+        bool entered = StandsAtEntry(visit.Pose, position, motion) || visit.SettledTicks > 0 || visit.LaneEntered && visit.Pose.Contains(position, 0);
         Vector3 approachStart = visit.Pose.ApproachStart ?? visit.Pose.Entry;
         float handoffRadius = movement.StopRadius + 0.5f;
         bool local = entered || (approached && visit.Pose.Contains(position, 0)) ||
@@ -475,6 +472,11 @@ public sealed partial class VehicleDockingService
             [vehicle.Pose, new NavigationPose(next.Position, next.Rotation)]);
     }
 
+    private static bool StandsAtEntry(in VehicleDockPose pose, Vector3 position, in GroundMovementState motion) =>
+        VehicleDockPose.HorizontalDistanceSquared(position, pose.Entry) <= 0.25f * 0.25f &&
+        motion.Velocity.LengthSquared() <= 0.05f * 0.05f &&
+        MathF.Abs(GroundMovementState.NormalizeAngle(motion.HeadingRadians - pose.Heading)) <= MathF.PI / 60;
+
     public bool Exit(SimulationContext context, EntityId truck)
     {
         var entities = context.Entities;
@@ -535,7 +537,16 @@ public sealed partial class VehicleDockingService
             else visit = visit with { ExitTurning = true };
             StopDockMotion(entities, truck);
         }
-        Vector3 target = visit.ExitTurning
+        // A visit can end while the truck still swings in from the side. It lines up at the entry like any other
+        // truck first. Straight from there to the exit it would scrape along the building and block the bay for good.
+        bool liningUp = !releasedDeparture && !visit.LaneEntered && !visit.ExitTurning && visit.SettledTicks == 0 &&
+            Vector3.Dot(position - visit.Pose.Service, forward) < 0;
+        if (liningUp && (!entities.TryGetComponent(truck, out GroundMovementState approach) || StandsAtEntry(visit.Pose, position, approach)))
+        {
+            liningUp = false;
+            visit = visit with { LaneEntered = true };
+        }
+        Vector3 target = liningUp ? visit.Pose.Entry : visit.ExitTurning
             ? visit.Pose.Exit + forward * clearance + outward * (visit.Pose.HalfWidth +
                 MathF.Sqrt(visit.Pose.HalfLength * visit.Pose.HalfLength + visit.Pose.HalfWidth * visit.Pose.HalfWidth) + 8)
             : visit.Pose.Exit + forward * clearance;
