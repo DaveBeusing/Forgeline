@@ -724,8 +724,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 identity.UnitId;
 
             // Medics look for their squads themselves.
-            if (unitId == UnitIds.FieldMedic || unitId == UnitIds.CargoTruck ||
-                unitId == UnitIds.SupplyTruck)
+            if (UnitRoles.Is(unitId, UnitRole.Medic | UnitRole.Truck))
             {
                 continue;
             }
@@ -1356,7 +1355,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 owned.UnitByEntity.TryGetValue(
                     unit,
                     out UnitId unitId) &&
-                unitId == UnitIds.ScoutVehicle;
+                UnitRoles.Is(unitId, UnitRole.Scout);
             bool savedVeteran = configuration.Tools.HasFlag(OpponentTools.SaveVeterans) && readiness.Health < VeteranHealthShare &&
                 UnitExperienceRules.RankOf(context.Entities, unit) >= UnitRank.Veteran;
             bool offensiveForceEstablished =
@@ -1798,8 +1797,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                         owned.UnitByEntity.TryGetValue(
                             unit,
                             out UnitId unitId) &&
-                        unitId ==
-                            UnitIds.MainBattleTank)
+                        UnitRoles.Is(unitId, UnitRole.BattleTank))
                 .ThenBy(
                     static unit =>
                         unit)
@@ -1813,8 +1811,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     owned.UnitByEntity.TryGetValue(
                         unit,
                         out UnitId unitId) &&
-                    unitId ==
-                        UnitIds.MainBattleTank);
+                    UnitRoles.Is(unitId, UnitRole.BattleTank));
 
         bool fullyEquipped =
             attackers.Length >=
@@ -2968,26 +2965,26 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 owned.UnitByEntity.TryGetValue(
                     unit,
                     out UnitId unitId);
-            bool reconnaissanceRecovering = hasIdentity && unitId == UnitIds.ScoutVehicle &&
+            bool reconnaissanceRecovering = hasIdentity && UnitRoles.Is(unitId, UnitRole.Scout) &&
                 owned.CombatUnits.Contains(unit) &&
                 context.Entities.TryGetComponent(unit, out CombatOrderState reconnaissanceOrder) &&
                 reconnaissanceOrder.Kind is CombatOrderKind.HoldPosition or CombatOrderKind.Retreat;
             AutomaticResupplyPolicy resupplyPolicy =
                 hasIdentity &&
-                unitId == UnitIds.SupplyTruck
+                UnitRoles.Is(unitId, UnitRole.SupplyTruck)
                     ? supplyTruckResupplyPolicy
                     : hasIdentity &&
-                      unitId == UnitIds.CargoTruck
+                      UnitRoles.Is(unitId, UnitRole.CargoTruck)
                         ? cargoResupplyPolicy
                         : hasIdentity &&
-                          unitId == UnitIds.ScoutVehicle
+                          UnitRoles.Is(unitId, UnitRole.Scout)
                             ? reconnaissanceRecovering ? combatResupplyPolicy : reconnaissanceResupplyPolicy
                             : combatResupplyPolicy;
             if (owned.FinishingUnits.Contains(unit))
                 resupplyPolicy = finishingResupplyPolicy;
-            else if (hasIdentity && (unitId == UnitIds.RifleSquad || unitId == UnitIds.MachineGunTeam) && IsEscorted(context, owned, unit))
+            else if (hasIdentity && UnitRoles.Is(unitId, UnitRole.LineInfantry | UnitRole.SupportWeapon) && IsEscorted(context, owned, unit))
                 resupplyPolicy = escortedResupplyPolicy;
-            else if (hasIdentity && unitId == UnitIds.MobileArtillery && IsEscorted(context, owned, unit))
+            else if (hasIdentity && UnitRoles.Is(unitId, UnitRole.Artillery) && IsEscorted(context, owned, unit))
                 resupplyPolicy = escortedGunResupplyPolicy;
             else if (IsAssembling(context, controller, owned, unit))
                 resupplyPolicy = assemblyResupplyPolicy;
@@ -3027,7 +3024,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             if (owned.UnitByEntity.TryGetValue(
                     unit,
                     out UnitId unitId) &&
-                unitId == UnitIds.ScoutVehicle)
+                UnitRoles.Is(unitId, UnitRole.Scout))
             {
                 if (context.Entities.HasComponent<TacticalTestOpponent>(
                         unit))
@@ -3069,7 +3066,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         if (cargoFuel <= 1e-9 && cargoAmmo <= 1e-9) return false;
         foreach (var unit in owned.UnitByEntity)
         {
-            if (unit.Value != UnitIds.ScoutVehicle ||
+            if (!UnitRoles.Is(unit.Value, UnitRole.Scout) ||
                 !context.Entities.TryGetComponent(unit.Key, out MovementGroupMember scoutMember) ||
                 scoutMember.Group != providerMember.Group ||
                 !context.Entities.TryGetComponent(unit.Key, out CombatOrderState order) ||
@@ -3558,8 +3555,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     facility,
                     configuration);
             bool matureReconnaissanceRecovery =
-                plannedUnit ==
-                    UnitIds.ScoutVehicle &&
+                UnitRoles.Is(plannedUnit, UnitRole.Scout) &&
                 GetUnitCount(
                     owned,
                     UnitIds.ScoutVehicle) == 0 &&
@@ -3583,13 +3579,12 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             bool formingInitialForce = facility.Supports(UnitProductionCapability.Infantry) && plannedUnit.IsSpecified &&
                 facility.Status == UnitProductionStatus.NoInput &&
                 context.Entities.TryGetComponent(entity, out PowerConsumer productionPower) && productionPower.State == PowerOperationalState.Powered &&
-                (plannedUnit != UnitIds.RifleSquad || GetUnitCount(owned, UnitIds.RifleSquad) < initialInfantry ||
+                (!UnitRoles.Is(plannedUnit, UnitRole.LineInfantry) || GetUnitCount(owned, UnitIds.RifleSquad) < initialInfantry ||
                  GetUnitCount(owned, UnitIds.MainBattleTank) >= configuration.MinimumObjectivePressureUnits);
             LogisticsStockPriority productionPriority =
                 ammunitionRecoveryRequired && !cargoFleetRecovery
                     ? LogisticsStockPriority.High
-                    : plannedUnit ==
-                    UnitIds.MainBattleTank ||
+                    : UnitRoles.Is(plannedUnit, UnitRole.BattleTank) ||
                 matureReconnaissanceRecovery || cargoFleetRecovery || blockedLogisticsProduction || formingInitialForce || initialVehiclePipeline
                     ? LogisticsStockPriority.Critical
                     : LogisticsStockPriority.High;
@@ -3617,8 +3612,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 productionPriority,
                 cargoFleetRecovery);
             LogisticsStockPriority fuelPriority =
-                plannedUnit ==
-                    UnitIds.MainBattleTank ||
+                UnitRoles.Is(plannedUnit, UnitRole.BattleTank) ||
                 matureReconnaissanceRecovery || cargoFleetRecovery || blockedLogisticsProduction || formingInitialForce || initialVehiclePipeline
                     ? LogisticsStockPriority.Critical
                     : LogisticsStockPriority.High;
@@ -3961,8 +3955,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
     {
         if (!facility.Supports(
                 UnitProductionCapability.Logistics) ||
-            candidate ==
-                UnitIds.CargoTruck ||
+            UnitRoles.Is(candidate, UnitRole.CargoTruck) ||
             !_units.TryGet(
                 candidate,
                 out UnitDefinition? candidateDefinition) ||
@@ -4410,8 +4403,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 out active) &&
             (active.Priority.CompareTo(ProductionPriority.High) > 0 ||
              (active.Priority == ProductionPriority.High &&
-              (candidate == UnitIds.CargoTruck ||
-               candidate == UnitIds.SupplyTruck && active.UnitId == UnitIds.CargoTruck))) &&
+              (UnitRoles.Is(candidate, UnitRole.CargoTruck) ||
+               UnitRoles.Is(candidate, UnitRole.SupplyTruck) && UnitRoles.Is(active.UnitId, UnitRole.CargoTruck)))) &&
             !context.Entities.HasComponent<
                 UnitProductionCancellationRequest>(
                     activeRequest);
@@ -4449,7 +4442,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     liveRequests - 1);
         }
 
-        bool firstSupplyWithHealthyHauling = candidate == UnitIds.SupplyTruck &&
+        bool firstSupplyWithHealthyHauling = UnitRoles.Is(candidate, UnitRole.SupplyTruck) &&
             GetUnitCount(owned, UnitIds.SupplyTruck) < configuration.MinimumSupplyTrucks &&
             GetUnitCount(owned, UnitIds.CargoTruck) >= ResolveEssentialCargoFleetTarget(owned, configuration);
         if (!candidateQueued &&
@@ -4605,10 +4598,10 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 out active) &&
             (active.Priority.CompareTo(ProductionPriority.High) > 0 ||
              active.Priority == ProductionPriority.High &&
-             (active.UnitId == UnitIds.ScoutVehicle && GetUnitCount(owned, UnitIds.ScoutVehicle) >= 1 ||
-              active.UnitId == UnitIds.MainBattleTank &&
+             (UnitRoles.Is(active.UnitId, UnitRole.Scout) && GetUnitCount(owned, UnitIds.ScoutVehicle) >= 1 ||
+              UnitRoles.Is(active.UnitId, UnitRole.BattleTank) &&
                   GetUnitCount(owned, UnitIds.MainBattleTank) >= configuration.MinimumObjectivePressureUnits ||
-              active.UnitId == UnitIds.MobileArtillery && GetUnitCount(owned, UnitIds.MobileArtillery) >= 1)) &&
+              UnitRoles.Is(active.UnitId, UnitRole.Artillery) && GetUnitCount(owned, UnitIds.MobileArtillery) >= 1)) &&
             !context.Entities.HasComponent<
                 UnitProductionCancellationRequest>(
                     activeRequest);
@@ -4970,7 +4963,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             UnitDefinition definition =
                 _units[unitId];
 
-            if (unitId == UnitIds.CombatEngineer && !HasLiveCoreAssaultForce(owned, configuration))
+            if (UnitRoles.Is(unitId, UnitRole.Engineer) && !HasLiveCoreAssaultForce(owned, configuration))
                 continue;
 
             if (!TechnologyStateQueries.IsCapabilityUnlocked(context.Entities, facility.Owner, definition.RequiredTechnologyCapability) || !facility.Supports(
@@ -5819,7 +5812,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         const float reachedRadiusMeters = 180.0f;
         foreach (EntityId unit in owned.CombatUnits)
         {
-            if (owned.UnitByEntity.TryGetValue(unit, out UnitId id) && id == UnitIds.MainBattleTank &&
+            if (owned.UnitByEntity.TryGetValue(unit, out UnitId id) && UnitRoles.Is(id, UnitRole.BattleTank) &&
                 context.Entities.TryGetComponent(unit, out WorldTransform transform) &&
                 HorizontalDistanceSquared(transform.Position, waypoint) <= reachedRadiusMeters * reachedRadiusMeters &&
                 context.Entities.TryGetComponent(unit, out CombatOrderState order) &&
@@ -5976,8 +5969,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         owned.UnitByEntity
             .Where(
                 pair =>
-                    pair.Value ==
-                        UnitIds.ScoutVehicle &&
+                    UnitRoles.Is(pair.Value, UnitRole.Scout) &&
                     owned.CombatUnits.Contains(
                         pair.Key))
             .Select(
@@ -6001,7 +5993,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         UnitId unitId,
         SkirmishOpponentConfiguration configuration)
     {
-        EntityId reconnaissance = unitId == UnitIds.ScoutVehicle
+        EntityId reconnaissance = UnitRoles.Is(unitId, UnitRole.Scout)
             ? ResolveReconReserveScout(context, owned) : EntityId.Invalid;
         foreach (var pair in
                  owned.UnitByEntity
@@ -6018,7 +6010,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
 
             // One assigned scout owns reconnaissance and its escort. A fresh
             // lower-index replacement must not start a second competing mission.
-            if ((unitId == UnitIds.ScoutVehicle && entity != reconnaissance) ||
+            if (UnitRoles.Is(unitId, UnitRole.Scout) && entity != reconnaissance ||
                 !context.Entities.IsAlive(entity))
             {
                 continue;
@@ -6451,8 +6443,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             if (owned.UnitByEntity.TryGetValue(
                     unit,
                     out UnitId unitId) &&
-                unitId ==
-                    UnitIds.MainBattleTank)
+                UnitRoles.Is(unitId, UnitRole.BattleTank))
             {
                 objectivePressureUnits++;
             }

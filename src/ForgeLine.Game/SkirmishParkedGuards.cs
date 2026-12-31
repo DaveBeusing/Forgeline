@@ -50,7 +50,7 @@ public sealed partial class SkirmishOpponentSystem
 
     private bool IsParkedGuard(SimulationContext context, EntityId unit) =>
         context.Entities.HasComponent<WorldTransform>(unit) &&
-        context.Entities.TryGetComponent(unit, out UnitIdentity identity) && identity.UnitId != UnitIds.CombatEngineer &&
+        context.Entities.TryGetComponent(unit, out UnitIdentity identity) && !identity.Roles.Has(UnitRole.Engineer) &&
         !context.Entities.HasComponent<StalledUnitDetour>(unit) &&
         !context.Entities.HasComponent<ResupplyOrder>(unit) &&
         !TacticalCommandUtilities.TryGetMovementIntent(context, unit, out _) &&

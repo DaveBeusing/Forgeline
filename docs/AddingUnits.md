@@ -101,4 +101,4 @@ Add the unit to the table on this page.
 ## What still names units
 
 - Lessons, the start base, the report of a match and staged pictures want one particular unit, so they name it.
-- The computer opponent still counts and orders units by ID. `UnitRolesTests` lists its files. It does not build a new unit until it learns to use it.
+- The computer opponent treats its units by role, but the list of units that it builds is fixed. It does not build a new unit until it learns to use it.
