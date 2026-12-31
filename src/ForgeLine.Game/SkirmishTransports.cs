@@ -13,6 +13,8 @@ public sealed partial class SkirmishOpponentSystem
     private const float RideDistanceMeters = 500;
     /// <summary>The squads get out so far in front of the goal, before the enemy there can reach the vehicle.</summary>
     private const float DropDistanceMeters = 180;
+    /// <summary>A troop truck has no armour, so its squads walk farther.</summary>
+    private const float TruckDropDistanceMeters = 320;
     private const float StoppingMeters = 15;
     private const double CarrierFuelShare = .4, DropHealthShare = .6;
 
@@ -34,7 +36,9 @@ public sealed partial class SkirmishOpponentSystem
     {
         EntityRegistry entities = context.Entities;
         if (entities.GetComponentCount<TroopCarrier>() == 0) return;
-        EntityId[] carriers = [.. owned.Units.Where(entities.HasComponent<TroopCarrier>).Order()];
+        EntityId[] carriers = [.. owned.Units.Where(unit => entities.TryGetComponent(unit, out TroopCarrier carrier) &&
+            // Raiders keep their places empty.
+            (!UnitRoles.Is(owned.UnitByEntity.GetValueOrDefault(unit), UnitRole.Raider) || TransportRules.FreePlaces(entities, unit) < carrier.Capacity)).Order()];
         foreach (EntityId carrier in carriers)
         {
             if (!entities.HasComponent<AwaitsPassengers>(carrier))
@@ -74,7 +78,8 @@ public sealed partial class SkirmishOpponentSystem
         void DriveToTheFront(EntityId carrier, Vector3 position)
         {
             Vector3 goal = SelectOffensiveWaypoint(controller, configuration.Aggression);
-            bool arrives = HorizontalDistanceSquared(position, goal) <= DropDistanceMeters * DropDistanceMeters ||
+            float drop = UnitRoles.Is(owned.UnitByEntity.GetValueOrDefault(carrier), UnitRole.TroopTruck) ? TruckDropDistanceMeters : DropDistanceMeters;
+            bool arrives = HorizontalDistanceSquared(position, goal) <= drop * drop ||
                 entities.TryGetComponent(carrier, out HealthState health) && health.Current < health.Maximum * DropHealthShare;
             Vector3 place = arrives ? position : goal;
             if (entities.TryGetComponent(carrier, out UnloadOrder order) &&

@@ -88,7 +88,9 @@ public sealed partial class SkirmishOpponentSystem
             EntityId[] squads = [.. owned.CombatUnits
                 .Where(unit => IsRifleSquad(owned, unit) && !entities.HasComponent<ResupplyOrder>(unit) && !entities.HasComponent<Garrison>(unit) &&
                     IsFitForHouse(entities, unit, configuration) && DistanceTo(house, PositionOf(entities, unit)) <= StormWalkMeters)
-                .OrderBy(unit => DistanceTo(house, PositionOf(entities, unit))).ThenBy(static unit => unit).Take(StormingSquads)];
+                // Assault squads go first.
+                .OrderBy(unit => UnitRoles.Is(owned.UnitByEntity[unit], UnitRole.CloseAssault) ? 0 : 1)
+                .ThenBy(unit => DistanceTo(house, PositionOf(entities, unit))).ThenBy(static unit => unit).Take(StormingSquads)];
             if (squads.Length < StormingSquads) continue;
             new MoveEntitiesCommand(controller.Player, squads, contact.LastKnownPosition, context.Tick,
                 shape: new() { Enter = garrison.Place, Assault = true }).Execute(context);

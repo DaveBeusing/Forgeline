@@ -207,6 +207,7 @@ The opponent may use what the player can use, at the same costs. `OpponentTools`
 | `Care` | a decimated squad is near a place with material, and a medic follows the troops | |
 | `SaveVeterans` | a unit with the rank of a veteran is damaged | leaves the fight earlier |
 | `HuntGuns` | an identified Mobile Artillery was seen less than a minute ago within 900 m of the base | the three nearest vehicles |
+| `SpecialUnits` | the main force and its artillery stand, and a [task](#special-units) needs a unit of its own | one or two units for each task |
 
 Shells, smoke and suppressive fire stay 35 m away from the opponent's own troops. A squad stays in a house for at least 10 s, and steps out toward the base when it is calm.
 
@@ -216,16 +217,36 @@ Artillery decides more matches than anything else. So Machine Gun and Anti-Tank 
 
 Every decision reads faction knowledge only. `CaptureToolUses` counts how often a tool was used and gives the reason of the last time. The reason never names an enemy or a place. The counts are for reports, no decision reads them, and they are not part of a save.
 
+### Special units
+
+Squads, tanks, artillery and trucks form the main force. Once a scout, a tank and two Mobile Artillery exist or are in production, the opponent also orders units for single tasks. A barracks trains two support teams before that:
+
+| Task | When | Units | What they do |
+|---|---|---|---|
+| Watch the front | always | one Recon Team | goes 90 m ahead of the line, hides and marks targets |
+| Hunt tanks | two identified armored vehicles, a second one from five | Missile Carrier | fires from 60 m behind the line, then finds its next place itself |
+| Close assault | four identified squads or a strongpoint | two Assault Squads | go first when a house is stormed |
+| Raid supply | raids are allowed | Patrol Vehicle or Light Tank | drive the raids, so the main tanks stay with the attack |
+| Reinforce | six squads | one Troop Truck | brings squads close to the front, 320 m from the goal |
+| Shoot from far away | four identified squads | one Marksman Team | sets up behind the line with the other teams |
+| Break strongpoints | two identified weapon positions or bunkers | one Assault Tank | opens the way for the others. The opponent researches Heavy Armour for it first |
+
+If several units fit a task, the results of the [unit duels](UnitDuels.md) decide. The opponent takes the cheapest unit that wins at least 55 % of its battles against the enemies it knows. If there is none, it takes the best one. For raids, trucks count as known enemies. In the same way it chooses between the Infantry Fighting Vehicle and the Armoured Carrier for the squads of an attack. `UnitMatchups` reads the table that lies below the evidence. A new unit with one of these roles is therefore used without a change to the opponent.
+
+An order needs one and a half times its price in the stores, for every resource. Without Electronics the opponent goes on with its main force.
+
+Two or more tasks are open most of the time. What the commander prefers comes first, gets one more unit and does not wait for the second gun. `CaptureUnitChoices` says how often each unit was ordered and why. The reason names the kind of task and never an enemy or a place.
+
 ### Commanders
 
 A commander is a style on top of the difficulty. `OpponentCommanders` holds one validated `SkirmishCommanderPolicy` for each of them. The reaction time, the production queue and the tools stay those of the difficulty.
 
 | Commander | Style | Differences |
 |---|---|---|
-| `Hammer` | gathers a large armored force | three more tanks, waits for 12 fit units, few raids |
-| `Fox` | raids and flanks | two more squads, the largest supporting group, raids twice as often and further away |
-| `Wall` | fortifies and wears down | digs in before the full force and its artillery stand, with less Steel and with all squads at home, one more artillery and support team, few raids |
-| `Foreman` | economy first, strong late | one more Cargo Truck, expands earlier, two more tanks, waits for 14 fit units, no raids |
+| `Hammer` | gathers a large armored force | three more tanks, waits for 12 fit units, few raids, an assault tank |
+| `Fox` | raids and flanks | two more squads, the largest supporting group, raids twice as often and further away, more raiders and recon teams |
+| `Wall` | fortifies and wears down | digs in before the full force and its artillery stand, with less Steel and with all squads at home, one more artillery and support team, few raids, missile carriers and marksmen |
+| `Foreman` | economy first, strong late | one more Cargo Truck, expands earlier, two more tanks, waits for 14 fit units, no raids, more troop trucks and assault squads |
 
 `New Game` offers all four and `RANDOM`, which is the default. Random draws from the seed, so the same seed always sends the same commander. The choice belongs to the match settings, so saves, replays and restarts keep it. The report after the match names the enemy commander, not before.
 

@@ -34,6 +34,17 @@ public enum UnitRole : uint
     /// <summary>Hovers, burns fuel and needs a pad.</summary>
     Helicopter = 1 << 16,
 
+    /// <summary>Watches from a hidden place on foot and marks targets for the guns.</summary>
+    Observer = 1 << 20,
+    /// <summary>Hits single soldiers from far away.</summary>
+    Marksman = 1 << 21,
+    /// <summary>Line infantry for houses, trenches and bunkers.</summary>
+    CloseAssault = 1 << 22,
+    /// <summary>Fast vehicles that hit supply behind the front.</summary>
+    Raider = 1 << 23,
+    /// <summary>The heaviest armour, made to break strong defences.</summary>
+    Breacher = 1 << 24,
+
     /// <summary>Trucks follow the routes of the logistics network.</summary>
     Truck = CargoTruck | SupplyTruck
 }

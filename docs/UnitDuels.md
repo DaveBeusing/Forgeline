@@ -24,7 +24,7 @@ The latest full table is [below the evidence](evidence/unit-duels/unit-duels.md)
 
 With 15 units and 3 seeds there are 4,464 battles. They take about four minutes on four cores. The same seeds always give the same table, no matter how many battles run at the same time.
 
-Write a new table after every change to a cost, a weapon or armor, and after every new unit.
+Write a new table after every change to a cost, a weapon or armor, and after every new unit. The game contains the file `unit-duels.csv`: the computer opponent reads there which unit answers the enemies that it knows ([special units](SkirmishOpponent.md#special-units)).
 
 ## How a battle works
 
