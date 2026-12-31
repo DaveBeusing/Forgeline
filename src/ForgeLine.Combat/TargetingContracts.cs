@@ -158,7 +158,9 @@ public enum TargetRejectionReason : byte
     MissingTransform = 10,
     /// <summary>The weapon is set up for another direction.</summary>
     OutsideArc = 11,
-    TooClose = 12
+    TooClose = 12,
+    /// <summary>It flies above the reach of a seeking missile.</summary>
+    TooHigh = 13
 }
 
 public interface ITargetAvailabilityPolicy

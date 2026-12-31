@@ -1,0 +1,31 @@
+{
+  "id": "unit.directorate.air_defence_team",
+  "type": "mesh",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.air_defence_team.lod1",
+      "maxDistance": 80
+    },
+    {
+      "level": 2,
+      "assetId": "unit.directorate.air_defence_team.lod2",
+      "maxDistance": 220
+    }
+  ],
+  "collisionRequired": true,
+  "collisionReference": "unit.directorate.rifle_squad.collision",
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.306298,
+      "y": 0.629006,
+      "z": 0.136139
+    }
+  ],
+  "source": "../authoring/infantry/air_defence_team.glb",
+  "skinReference": "skin.directorate.air_defence_team"
+}

@@ -356,6 +356,12 @@ public static class GameContentValidator
                 $"Unit '{definition.Key}' needs a valid jammer exactly if that is its role.");
         }
 
+        if (definition.HasSeeker != (weapon?.Seeker is not null) || (weapon?.Seeker is not null) != (weapon?.DeliveryModel == WeaponDeliveryModel.SeekingMissile) || weapon?.Seeker is { IsValid: false })
+        {
+            errors.Add(
+                $"Unit '{definition.Key}' needs a valid seeker exactly if its missiles find the target by themselves.");
+        }
+
         if (definition.SteersMissiles != guided)
         {
             errors.Add(

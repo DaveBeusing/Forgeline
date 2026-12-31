@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.air_defence_team.critical",
+  "type": "mesh",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "source": "../authoring/infantry/air_defence_team_critical.glb"
+}
