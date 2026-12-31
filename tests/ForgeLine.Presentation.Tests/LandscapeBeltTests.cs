@@ -167,4 +167,23 @@ public sealed class LandscapeBeltTests
             return draw.Lines.ToArray();
         }
     }
+
+    [Fact]
+    public void ARealPlaceContinuesWithItsRealGround()
+    {
+        string root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "ForgeLine.sln"))) root = Path.GetDirectoryName(root)!;
+        PlaceTerrainOutput place = PlaceTerrainFactory.Create(PlaceSource.Load(Path.Combine(root, "assets/source/maps/cologne")));
+        TerrainPresentationProfile plain = TerrainPresentationProfile.CreateCentralDivide();
+        LandscapeBelt belt = new TerrainPresentationProfile(plain.Materials, []) { Place = place }.WithSurroundings(place.Terrain).Surroundings!;
+        float edge = place.Terrain.WorldBounds.Maximum.X;
+        for (float along = 0; along <= edge; along += 64)
+            foreach (float outside in (ReadOnlySpan<float>)[0, 32, 128, place.MarginMeters / 2])
+            {
+                Assert.Equal(place.Height(-outside, along), belt.Height(-outside, along), .02f);
+                Assert.Equal(place.Height(edge + outside, along), belt.Height(edge + outside, along), .02f);
+                Assert.Equal(place.Height(along, -outside), belt.Height(along, -outside), .02f);
+                Assert.Equal(place.Height(along, edge + outside), belt.Height(along, edge + outside), .02f);
+            }
+    }
 }

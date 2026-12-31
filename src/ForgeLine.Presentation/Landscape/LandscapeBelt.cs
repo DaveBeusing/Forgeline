@@ -120,7 +120,10 @@ public sealed class LandscapeBelt
         float near = edge + Math.Clamp(edge - MapHeight(mirrored.X, mirrored.Y), -14, 14);
         float hills = Smooth(0, ReachMeters, outside);
         float far = _level + (Noise(new Vector2(x, z) / 760) - .5f) * float.Lerp(24, 130, hills) + (Noise(new Vector2(x, z) / 210 + new Vector2(7)) - .5f) * float.Lerp(7, 26, hills);
-        float height = float.Lerp(near, far, Smooth(40, 460, outside));
+        // A real place continues with its real ground, as far as the survey reaches.
+        float height = _materials.Place is { MarginMeters: > 0 } place
+            ? float.Lerp(edge + place.Height(x, z) - place.Height(border.X, border.Y), far, Smooth(place.MarginMeters * .5f, place.MarginMeters, outside))
+            : float.Lerp(near, far, Smooth(40, 460, outside));
         if (River(x, z) is not { } river) return height;
         // The valley of the river is as narrow as its gorge at the border and opens up outside.
         float half = river.Width / 2;

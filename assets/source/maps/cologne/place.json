@@ -20,6 +20,7 @@
     "samplesPerSide": 1281,
     "firstSampleMeters": -512,
     "baseCentimeters": 3733,
+    "percent": 100,
     "format": "unsigned 16-bit little-endian centimeters above the base, row by row"
   },
   "files": {
