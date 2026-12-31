@@ -38,6 +38,7 @@ public enum RtsUiIcon : byte
     UnitTransportHelicopter,
     UnitGunship,
     UnitGroundAttackAircraft,
+    UnitFighter,
     UnitLogistics,
     UnitRepair,
     UnitMachineGun,
@@ -127,6 +128,7 @@ public enum RtsUiIcon : byte
     SymbolTransportHelicopter,
     SymbolGunship,
     SymbolGroundAttackAircraft,
+    SymbolFighter,
     SymbolCommand,
     SymbolRadar,
     SymbolExtraction,
@@ -519,6 +521,7 @@ public static class RtsUiIconCatalog
         Add(RtsUiIcon.UnitTransportHelicopter, "ui.icon.unit_role.transport_helicopter", RtsUiGlyph.Reconnaissance, friendly, "TH");
         Add(RtsUiIcon.UnitGunship, "ui.icon.unit_role.gunship", RtsUiGlyph.Reconnaissance, friendly, "GS");
         Add(RtsUiIcon.UnitGroundAttackAircraft, "ui.icon.unit_role.ground_attack_aircraft", RtsUiGlyph.Reconnaissance, friendly, "CAS");
+        Add(RtsUiIcon.UnitFighter, "ui.icon.unit_role.fighter", RtsUiGlyph.Reconnaissance, friendly, "FTR");
         Add(RtsUiIcon.UnitLogistics, "ui.icon.unit_role.logistics", RtsUiGlyph.Truck, supply, "LOG");
         Add(RtsUiIcon.UnitRepair, "ui.icon.unit_role.repair", RtsUiGlyph.Repair, supply, "ENG");
         Add(RtsUiIcon.UnitMachineGun, "ui.icon.unit_role.machine_gun", RtsUiGlyph.Infantry, friendly, "MG");

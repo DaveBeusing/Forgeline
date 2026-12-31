@@ -14,7 +14,7 @@ The airfield is the base of everything that cannot hover. It is the largest buil
 | Size | 72 m × 224 m, with a runway of 220 m × 24 m and four stands |
 | Strength | 1,800 health |
 
-It builds the [ground-attack aircraft](GroundAttackAircraft.md). `AirfieldTests` use an aircraft of their own.
+It builds the [fighter](Fighter.md) and the [ground-attack aircraft](GroundAttackAircraft.md). `AirfieldTests` use an aircraft of their own.
 
 ## Where it can stand
 

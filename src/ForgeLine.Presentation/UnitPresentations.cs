@@ -178,6 +178,15 @@ public static partial class UnitPresentationCatalog
                 IdleSound = WorldAudioCue.VehiclesJetIdleLoop, MoveSound = WorldAudioCue.VehiclesJetLoop,
                 Aircraft = new(.55f, .9f, .85f, 0, 1.0f, 0, 2.2f, 0, 0) { HasWings = true }
             };
+        yield return Vehicle(UnitIds.Fighter, "fighter", new Vector4(0.27f, 0.31f, 0.30f, 1.0f), 300, 800,
+            ["sensor_origin", "weapon_muzzle"])
+            with
+            {
+                Icon = RtsUiIcon.UnitFighter, Symbol = RtsUiIcon.SymbolFighter, ShortName = "FIGHTR", Group = UnitGroup.Aircraft,
+                ReadabilityScale = new Vector3(1.0f, 1.05f, 1.0f),
+                IdleSound = WorldAudioCue.VehiclesJetIdleLoop, MoveSound = WorldAudioCue.VehiclesJetLoop,
+                Aircraft = new(.75f, .9f, 1.0f, 0, 1.25f, 0, 2.2f, 0, 0) { HasWings = true }
+            };
         yield return Vehicle(UnitIds.CargoTruck, "cargo_truck", new Vector4(0.33f, 0.35f, 0.30f, 1.0f), 130, 360,
             ["cargo_load"])
             with

@@ -1503,6 +1503,9 @@
   <data name="IN" xml:space="preserve"><value>Ein</value></data>
   <data name="OUT" xml:space="preserve"><value>Aus</value></data>
   <data name="IN / OUT" xml:space="preserve"><value>Ein oder aus</value></data>
+  <data name="OUR AIRSPACE" xml:space="preserve"><value>Eigener Luftraum</value></data>
+  <data name="AIRSPACE CONTESTED" xml:space="preserve"><value>Luftraum umkämpft</value></data>
+  <data name="ENEMY AIRSPACE" xml:space="preserve"><value>Feindlicher Luftraum</value></data>
   <data name="SECTOR CONTESTED" xml:space="preserve"><value>Sektor umkämpft</value></data>
   <data name="UNDERSTAND YOUR STARTING BASE" xml:space="preserve"><value>Deine Basis am Anfang</value></data>
   <data name="Guide.starting-base" xml:space="preserve"><value>Deine Kommandozentrale hält das Material für die ersten Gebäude. Sie versorgt auch Einheiten, die nah bei ihr stehen. Zwei Lastwagen stehen bereit und fahren Lieferungen von selbst. Wähle die Zentrale aus und sieh nach, was auf Lager ist. Ein neues Werk wird aus diesem Vorrat gebaut, sein eigenes Lager ist aber zuerst leer. Du kannst jederzeit bauen und Befehle geben, auch ohne diese Karten zu lesen.</value></data>
@@ -2391,7 +2394,7 @@
   <data name="Gunship" xml:space="preserve"><value>Kampfhubschrauber</value></data>
   <data name="Air Assault" xml:space="preserve"><value>Luftangriff</value></data>
   <data name="Airfield" xml:space="preserve"><value>Flugplatz</value></data>
-  <data name="Unlocks the Airfield and the Ground-Attack Aircraft" xml:space="preserve"><value>Erlaubt den Bau von Flugplätzen und Erdkampfflugzeugen.</value></data>
+  <data name="Unlocks the Airfield, the Fighter and the Ground-Attack Aircraft" xml:space="preserve"><value>Erlaubt den Bau von Flugplätzen, Jagdflugzeugen und Erdkampfflugzeugen.</value></data>
   <data name="Jet Power" xml:space="preserve"><value>Strahlantrieb</value></data>
   <data name="Ring.Jet Power" xml:space="preserve"><value>Strahl­antrieb</value></data>
   <data name="AIR BASE" xml:space="preserve"><value>Fliegerhorst</value></data>
@@ -2458,6 +2461,13 @@
   <data name="BOMBS NEXT" xml:space="preserve"><value>Beim nächsten Mal Bomben</value></data>
   <data name="SMALL BOMBS NEXT" xml:space="preserve"><value>Beim nächsten Mal kleine Bomben</value></data>
   <data name="ROCKETS NEXT" xml:space="preserve"><value>Beim nächsten Mal Raketen</value></data>
+  <data name="Fighter" xml:space="preserve"><value>Jagdflugzeug</value></data>
+  <data name="INTERCEPTION" xml:space="preserve"><value>Ziel abfangen</value></data>
+  <data name="CLOSES IN" xml:space="preserve"><value>nähert sich dem Ziel</value></data>
+  <data name="GAINS DISTANCE" xml:space="preserve"><value>holt für den nächsten Anflug aus</value></data>
+  <data name="FIRES THE GUN" xml:space="preserve"><value>schießt mit der Bordkanone</value></data>
+  <data name="EVADES A MISSILE" xml:space="preserve"><value>weicht einer Rakete aus</value></data>
   <data name="Ground-Attack Aircraft" xml:space="preserve"><value>Erdkampfflugzeug</value></data>
+  <data name="FIGHTR" xml:space="preserve"><value>Jagdflugzeuge</value></data>
   <data name="STRKFTR" xml:space="preserve"><value>Erdkampfflugzeuge</value></data>
 </root>

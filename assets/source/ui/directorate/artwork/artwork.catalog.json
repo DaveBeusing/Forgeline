@@ -20147,6 +20147,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.fighter.p16",
+      "logicalRole": "unit_role.fighter",
+      "file": "unit_role/fighter_16.png",
+      "editableSource": "unit_role/fighter.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "2cc95091537f7bcc5d98234bd1f046104f7f54cf73dcdfba3e12c7f569413288",
+      "editableSha256": "18be8eb91d1737db97701cc68b7bc99576a842a00e62151e9fb67bd0c9149cac",
+      "visibleBounds": [
+        1,
+        2,
+        15,
+        14
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.fighter.p24",
+      "logicalRole": "unit_role.fighter",
+      "file": "unit_role/fighter_24.png",
+      "editableSource": "unit_role/fighter.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "c22b7f0dcb5582129f4824d247ccdbe57af028e9d6ac31cfe114f3d76c173c2e",
+      "editableSha256": "18be8eb91d1737db97701cc68b7bc99576a842a00e62151e9fb67bd0c9149cac",
+      "visibleBounds": [
+        1,
+        1,
+        23,
+        21
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.fighter.p32",
+      "logicalRole": "unit_role.fighter",
+      "file": "unit_role/fighter_32.png",
+      "editableSource": "unit_role/fighter.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "38b67bd9da614f7ed58bf268917e4ff7f5e906ffd02982473786438ca9f9dc59",
+      "editableSha256": "18be8eb91d1737db97701cc68b7bc99576a842a00e62151e9fb67bd0c9149cac",
+      "visibleBounds": [
+        1,
+        4,
+        31,
+        28
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.fighter.p48",
+      "logicalRole": "unit_role.fighter",
+      "file": "unit_role/fighter_48.png",
+      "editableSource": "unit_role/fighter.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "8bd10ca16054a3e1ecfe8520a4caa1c2c1024a903d93d1276940c3a1da48bc66",
+      "editableSha256": "18be8eb91d1737db97701cc68b7bc99576a842a00e62151e9fb67bd0c9149cac",
+      "visibleBounds": [
+        1,
+        6,
+        47,
+        41
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.fighter.p64",
+      "logicalRole": "unit_role.fighter",
+      "file": "unit_role/fighter_64.png",
+      "editableSource": "unit_role/fighter.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "fa3494dcd40541dc514d8c83ad2cc6871694d9068434323f8f165c55065e108d",
+      "editableSha256": "18be8eb91d1737db97701cc68b7bc99576a842a00e62151e9fb67bd0c9149cac",
+      "visibleBounds": [
+        1,
+        9,
+        63,
+        54
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p16",
       "logicalRole": "unit_role.ground_attack_aircraft",
       "file": "unit_role/ground_attack_aircraft_16.png",
@@ -36610,6 +36795,13 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "RtsUiIcon",
+      "member": "UnitFighter",
+      "role": "unit_role.fighter",
+      "legacyAssetId": "ui.icon.unit_role.fighter",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "PlayerActionRequestKind",
       "member": "SwitchJammer",
       "role": "unit_role.jammer",
@@ -36849,6 +37041,11 @@
     {
       "domain": "UnitId",
       "member": "46",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "47",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {

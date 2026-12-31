@@ -1,0 +1,100 @@
+using System.Numerics;
+using System.Security.Cryptography;
+using System.Text.Json;
+using ForgeLine.Assets;
+using ForgeLine.Combat;
+using ForgeLine.Core;
+using ForgeLine.Economy;
+using ForgeLine.Ecs;
+using ForgeLine.Game;
+using ForgeLine.Intelligence;
+
+namespace ForgeLine.Presentation;
+
+/// <summary>Two patrols that meet: a missile on its way, a chase with the gun, or who controls the airspace over the sectors.</summary>
+internal static class FighterReferenceScene
+{
+    private const int LongestWaitTicks = 3_000;
+    private const float HighMeters = 190;
+    private static readonly Vector3 Target = new(312, 0, 1224), North = new(900, 0, 760), Junction = new(1080, 0, 1536);
+    private static readonly JsonSerializerOptions JsonOptions = new() { IncludeFields = true };
+
+    internal static bool Contains(VisualReferenceSceneKind kind) => kind is VisualReferenceSceneKind.FighterMissile or VisualReferenceSceneKind.FighterChase or VisualReferenceSceneKind.FighterAirspace;
+
+    internal static VisualReferenceScene Create(VisualReferenceSceneKind kind, RuntimeAssetCatalog? assets)
+    {
+        using var session = new ConveyorReferenceScene.Session(assets);
+        MatchRuntime match = session.Match;
+        EntityRegistry entities = match.Simulation.Entities;
+        bool map = kind == VisualReferenceSceneKind.FighterAirspace;
+        EntityId own = Fly(new(0, 0, -520), 0, VisualReferenceScene.OwnSide), wing = Fly(new(45, 0, -560), 0, VisualReferenceScene.OwnSide);
+        EntityId enemy = Fly(new(0, 0, map ? 900 : 420), MathF.PI, VisualReferenceScene.OtherSide);
+        Watch(Target);
+        if (map)
+        {
+            // Air defence of both sides around the junction, and of the enemy alone further north.
+            foreach (Vector3 post in new[] { North, North + new Vector3(50, 0, 0), Junction }) Stand(post, VisualReferenceScene.OtherSide);
+            Stand(Junction - new Vector3(120, 0, 0), VisualReferenceScene.OwnSide);
+            Watch(North);
+            Watch(Junction);
+        }
+
+        session.Interaction.SetSelection([own]);
+        if (map) session.Interaction.SetStrategicOverlay(StrategicOverlayMode.Front);
+        session.Run(4);
+        Patrol(VisualReferenceScene.OwnSide, [own, wing], map ? new(-60, 0, 250) : default);
+        Patrol(VisualReferenceScene.OtherSide, [enemy], new(0, 0, map ? 900 : 0));
+        if (map) session.Run(160);
+        else for (int tick = 0; tick < LongestWaitTicks && !Shows(); tick++) session.Run(1);
+        if (kind == VisualReferenceSceneKind.FighterMissile) session.Run(5);
+
+        PresentationSnapshot snapshot = session.Capture();
+        Vector3 place = map || !entities.IsAlive(own) ? session.Ground(map ? (North + Junction) / 2 : Target) : entities.GetComponent<WorldTransform>(own).Position;
+        Vector3 target = map ? place : place + Vector3.Transform(new Vector3(0, -4, 14), entities.GetComponent<WorldTransform>(own).Rotation);
+        string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { kind, version = 1, target, instances = snapshot.Instances.ToArray() }, JsonOptions)));
+        var scene = new VisualReferenceScene(kind, target, snapshot, default, fingerprint);
+        return map ? scene with { Overlay = new(new DebugDraw { Enabled = true }, default, StrategicOverlayMode.Front) } : scene;
+
+        bool Shows() => kind == VisualReferenceSceneKind.FighterChase
+            ? entities.TryGetComponent(own, out AirFighter fighter) && fighter is { Step: AirCombatStep.Gun, FiresGun: true, Rounds: < 200 }
+            : HasFired();
+
+        bool HasFired()
+        {
+            foreach (EntityId missile in entities.Query<SeekingMissile, ProjectileState>())
+                if (entities.GetComponent<ProjectileState>(missile).Source == own) return true;
+            return false;
+        }
+
+        EntityId Fly(Vector3 offset, float heading, PlayerId side)
+        {
+            Vector3 place = session.Ground(Target + offset) + Vector3.UnitY * HighMeters, ahead = new(MathF.Sin(heading), 0, MathF.Cos(heading));
+            EntityId made = match.UnitFactory.Create(match.Services.UnitDefinitions[UnitIds.Fighter], place, side);
+            entities.SetComponent(made, entities.GetComponent<WorldTransform>(made) with { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, heading) });
+            entities.SetComponent(made, AirMovementState.At(place) with { HeadingRadians = heading, Height = FlightHeight.High, Velocity = ahead * 100 });
+            foreach ((InventoryId stock, ResourceId resource) in new[] { (entities.GetComponent<UnitFuelState>(made).InventoryId, ResourceIds.Fuel), (entities.GetComponent<AmmunitionState>(made).InventoryId, ResourceIds.Ammunition) })
+                match.Inventories.Add(stock, resource, match.Inventories.GetAddableQuantity(stock, resource, 1000));
+            return made;
+        }
+
+        void Stand(Vector3 place, PlayerId side)
+        {
+            UnitDefinition flak = match.Services.UnitDefinitions[UnitIds.FlakTank];
+            match.UnitFactory.Create(flak, session.Ground(place) + Vector3.UnitY * flak.Movement.HeightOffset, side);
+        }
+
+        void Patrol(PlayerId side, EntityId[] units, Vector3 offset)
+        {
+            var now = match.Simulation.CurrentTick;
+            match.Simulation.SubmitCommand(new MoveEntitiesCommand(side, units, session.Ground(Target + offset), now, shape: new MoveShape { Flight = FlightOrderKind.Patrol }), now.Next());
+        }
+
+        // The own side sees everything in the air around the place.
+        void Watch(Vector3 around)
+        {
+            EntityId eyes = entities.CreateEntity();
+            entities.AddComponent(eyes, new WorldTransform(session.Ground(around) + Vector3.UnitY * 60, Quaternion.Identity, Vector3.One));
+            entities.AddComponent(eyes, new VisualSensorState(new((uint)VisualReferenceScene.OwnSide.Value), 1_600));
+        }
+    }
+}

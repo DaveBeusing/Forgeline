@@ -4756,6 +4756,116 @@
       "sha256": "6806d4c87065a7891c008a397e1681fc655d0f9710b883a56c2bce259bbeef78"
     },
     {
+      "id": "ui.symbol.directorate.sign_fighter.p16",
+      "logicalRole": "symbol.sign_fighter",
+      "file": "sign_fighter_16.png",
+      "editableSource": "sign_fighter.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "706452500f189c6fb99fd533f892c3678d613315d38e7cc040220bd1a36c21d9"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_fighter.p24",
+      "logicalRole": "symbol.sign_fighter",
+      "file": "sign_fighter_24.png",
+      "editableSource": "sign_fighter.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "29c6a7b3ef0d9bc04068cb0135329ebdbc01719daf3f345d472b67f3c24a69ca"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_fighter.p32",
+      "logicalRole": "symbol.sign_fighter",
+      "file": "sign_fighter_32.png",
+      "editableSource": "sign_fighter.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a8aa5eb4fdb6687b75b584fd97e6afc33adba008b231762de6f3cc500ffab377"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_fighter.p48",
+      "logicalRole": "symbol.sign_fighter",
+      "file": "sign_fighter_48.png",
+      "editableSource": "sign_fighter.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "60beea1248802515b2174d5a50d63394c7224e0cd9159ae0a2d0c9f4a185921e"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_fighter.p64",
+      "logicalRole": "symbol.sign_fighter",
+      "file": "sign_fighter_64.png",
+      "editableSource": "sign_fighter.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "59323129cfcf1205f2aed580639440b3b6e6e81bbeb309e6b59071c337a6f38c"
+    },
+    {
       "id": "ui.symbol.directorate.sign_command.p16",
       "logicalRole": "symbol.sign_command",
       "file": "sign_command_16.png",

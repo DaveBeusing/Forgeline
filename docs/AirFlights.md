@@ -62,4 +62,4 @@ The numbers come from `AirFlightTests`.
 
 A flight is part of the saved match, and its order travels in the movement command. `FlightsOfAMatchSurviveSaveAndReplay` compares a match with its save in every step.
 
-The [ground-attack aircraft](GroundAttackAircraft.md) flies these tasks. The reference scene `FlightPlan` shows the picture above.
+The [ground-attack aircraft](GroundAttackAircraft.md) and the [fighter](Fighter.md) fly these tasks. A fighter that gets the order to attack an aircraft in the air intercepts it. Over a target on the ground it patrols. The reference scene `FlightPlan` shows the picture above.

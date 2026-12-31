@@ -1503,6 +1503,9 @@
   <data name="IN" xml:space="preserve"><value>In</value></data>
   <data name="OUT" xml:space="preserve"><value>Out</value></data>
   <data name="IN / OUT" xml:space="preserve"><value>In or out</value></data>
+  <data name="OUR AIRSPACE" xml:space="preserve"><value>Our airspace</value></data>
+  <data name="AIRSPACE CONTESTED" xml:space="preserve"><value>Airspace contested</value></data>
+  <data name="ENEMY AIRSPACE" xml:space="preserve"><value>Enemy airspace</value></data>
   <data name="SECTOR CONTESTED" xml:space="preserve"><value>Sector contested</value></data>
   <data name="UNDERSTAND YOUR STARTING BASE" xml:space="preserve"><value>Your base at the start</value></data>
   <data name="Guide.starting-base" xml:space="preserve"><value>Your Command Core holds the material for the first buildings. It also supplies units that stand near it. Two Cargo Trucks are ready and drive deliveries on their own. Select the core and see what is in stock. A new factory is built from this stock, but its own store is empty at first. You can build and give orders at any time, whether you read these cards or not.</value></data>
@@ -2391,7 +2394,7 @@
   <data name="Gunship" xml:space="preserve"><value>Gunship</value></data>
   <data name="Air Assault" xml:space="preserve"><value>Air Assault</value></data>
   <data name="Airfield" xml:space="preserve"><value>Airfield</value></data>
-  <data name="Unlocks the Airfield and the Ground-Attack Aircraft" xml:space="preserve"><value>Allows you to build airfields and ground-attack aircraft.</value></data>
+  <data name="Unlocks the Airfield, the Fighter and the Ground-Attack Aircraft" xml:space="preserve"><value>Allows you to build airfields, fighters and ground-attack aircraft.</value></data>
   <data name="Jet Power" xml:space="preserve"><value>Jet Power</value></data>
   <data name="Ring.Jet Power" xml:space="preserve"><value>Jet power</value></data>
   <data name="AIR BASE" xml:space="preserve"><value>Air base</value></data>
@@ -2458,6 +2461,13 @@
   <data name="BOMBS NEXT" xml:space="preserve"><value>Bombs next time</value></data>
   <data name="SMALL BOMBS NEXT" xml:space="preserve"><value>Small bombs next time</value></data>
   <data name="ROCKETS NEXT" xml:space="preserve"><value>Rockets next time</value></data>
+  <data name="Fighter" xml:space="preserve"><value>Fighter</value></data>
+  <data name="INTERCEPTION" xml:space="preserve"><value>Intercept a target</value></data>
+  <data name="CLOSES IN" xml:space="preserve"><value>closes in on its target</value></data>
+  <data name="GAINS DISTANCE" xml:space="preserve"><value>gains distance to turn back</value></data>
+  <data name="FIRES THE GUN" xml:space="preserve"><value>fires the gun</value></data>
+  <data name="EVADES A MISSILE" xml:space="preserve"><value>evades a missile</value></data>
   <data name="Ground-Attack Aircraft" xml:space="preserve"><value>Ground-Attack Aircraft</value></data>
+  <data name="FIGHTR" xml:space="preserve"><value>Fighters</value></data>
   <data name="STRKFTR" xml:space="preserve"><value>Ground-attack aircraft</value></data>
 </root>

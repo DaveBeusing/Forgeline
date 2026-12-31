@@ -332,6 +332,31 @@ public sealed class SectorControlTests
     }
 
     [Fact]
+    public void TheAirspaceFollowsFromOwnUnitsAndIdentifiedContacts()
+    {
+        var course = new Match();
+        course.Own(0, 2);
+        course.Air.Add((Map.Sectors[0].Center, 200));
+        Assert.Equal([AirspaceState.Own, AirspaceState.Open], course.At(0).Select(sector => sector.Airspace));
+        Assert.Equal("WEST / SECURE / OUR AIRSPACE", course.Tracker.Current!.Sectors[0].Caption);
+
+        // A tank says nothing about the air, a flak tank and a fighter do.
+        Vector3 east = new(Map.Sectors[1].Center.X, 0, Map.Sectors[1].Center.Y);
+        ulong tick = 20;
+        for (; tick <= 100; tick += 20) { course.See(1, east, (uint)UnitIds.MainBattleTank.Value); course.At(tick); }
+        Assert.Equal(AirspaceState.Open, course.Tracker.Current!.Sectors[1].Airspace);
+        for (; tick <= 200; tick += 20) { course.See(2, east, (uint)UnitIds.FlakTank.Value); course.At(tick); }
+        Assert.Equal(AirspaceState.Enemy, course.Tracker.Current!.Sectors[1].Airspace);
+
+        // A fighter reaches both sectors, but nobody remembers it for long.
+        Vector3 west = new(Map.Sectors[0].Center.X, 0, Map.Sectors[0].Center.Y);
+        for (; tick <= 300; tick += 20) { course.See(3, west, (uint)UnitIds.Fighter.Value); course.At(tick); }
+        Assert.Equal(AirspaceState.Contested, course.Tracker.Current!.Sectors[0].Airspace);
+        for (; tick <= 600; tick += 20) course.At(tick);
+        Assert.Equal([AirspaceState.Own, AirspaceState.Enemy], course.Tracker.Current!.Sectors.Select(sector => sector.Airspace));
+    }
+
+    [Fact]
     public void TheAlertLeadsToTheSectorWithoutAnEntity()
     {
         var experience = default(PlayerExperienceSnapshot) with
@@ -369,6 +394,7 @@ public sealed class SectorControlTests
         public SimulationSessionId Session { get; set; } = new(1);
         public Vector3? LookAt { get; set; }
         public FrontLineReadModel? FrontLine { get; set; }
+        public List<(Vector2 Place, float Reach)> Air { get; } = [];
 
         public void Own(int sector, int troops)
         {
@@ -410,7 +436,7 @@ public sealed class SectorControlTests
                 _store.Observe(Faction, new((uint)entity, 1), new(new(2), _identity[entity]), position, IntelligenceState.Identified, new(tick));
             _seen.Clear();
             return Tracker.Update(Session, new(1), new(tick), 20, Map, new Flat(), _own, _present, _troops,
-                _store.Capture(Faction, Bounds), FrontLine).Sectors;
+                _store.Capture(Faction, Bounds), FrontLine, Air).Sectors;
         }
     }
 

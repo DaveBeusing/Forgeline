@@ -24,7 +24,11 @@ public enum SectorState : byte
 }
 
 /// <summary>What the player knows about one sector. Counts of troops do not include buildings without a weapon.</summary>
-public readonly record struct SectorObservation(bool OwnPresence, int OwnTroops, bool EnemyPresence, int EnemyTroops, float VisibleShare);
+public readonly record struct SectorObservation(bool OwnPresence, int OwnTroops, bool EnemyPresence, int EnemyTroops, float VisibleShare)
+{
+    /// <summary>Own fighters and air defence that reach the sector, and those of the enemy that are known.</summary>
+    public (int Own, int Enemy) Air { get; init; }
+}
 
 /// <summary>Who owns a sector in a Front Line match. Both sides always know this.</summary>
 public enum SectorHolder : byte { Nobody, Own, Enemy }
@@ -79,7 +83,9 @@ public readonly record struct SectorControlReadModel(string Name, Vector3 Positi
     /// <summary>The owner in a Front Line match and what the sector is worth. Nothing in every other match.</summary>
     public (SectorHolder Holder, int Points)? Front { get; init; }
     /// <summary>Name and state for the label in the world.</summary>
-    public string Caption => $"{Name.ToUpperInvariant()} / {Label}";
+    public string Caption => $"{Name.ToUpperInvariant()} / {Label}" + (Airspace == AirspaceState.Open ? "" : " / " + AirspaceRules.Label(Airspace));
+    /// <summary>Who could stop aircraft over the sector.</summary>
+    public AirspaceState Airspace { get; init; }
 }
 
 /// <summary>A piece of the front line. <paramref name="TowardsEnemy"/> has length one.</summary>
@@ -179,6 +185,9 @@ public sealed class SectorControlTracker
 
     private readonly Dictionary<IntelligenceContactKey, SimulationTick> _gone = [];
     private readonly List<Vector2> _own = [], _enemy = [];
+    private readonly List<(Vector2 Place, float Reach)> _ownAir = [], _enemyAir = [];
+    private AirspaceState[] _airspace = [];
+    private ulong[] _airDifferentSince = [];
     private readonly HashSet<VisibilityCellCoordinate> _visible = [];
     private SimulationSessionId _session;
     private PlayerId _player;
@@ -217,6 +226,7 @@ public sealed class SectorControlTracker
         if (_sectors is null || _session != session || _player != extraction.Player)
             _sectors = BattlefieldSectors.Create(scenario.Battlefield, scenario.Terrain.WorldBounds);
         _own.Clear();
+        _ownAir.Clear();
         Span<int> troops = stackalloc int[BattlefieldSectors.MaximumSectors];
         Span<bool> present = stackalloc bool[BattlefieldSectors.MaximumSectors];
         troops.Clear();
@@ -233,14 +243,17 @@ public sealed class SectorControlTracker
             present[sector] = true;
             if (entities.HasComponent<WeaponState>(entity)) troops[sector]++;
             _own.Add(point);
+            Vector2 watched = point;
+            if (AirspaceRules.ReachOf(entities, entity, ref watched) is > 0 and var reach) _ownAir.Add((watched, reach));
         }
-        return Update(session, extraction.Player, context.Tick, rate, _sectors, scenario.Terrain, _own, present, troops, intelligence, scenario.FrontLine?.Capture());
+        return Update(session, extraction.Player, context.Tick, rate, _sectors, scenario.Terrain, _own, present, troops, intelligence, scenario.FrontLine?.Capture(), _ownAir);
     }
 
     /// <summary>Evaluates one moment. The inputs hold everything the result depends on, besides the earlier evaluations.</summary>
     internal SectorControlSnapshot Update(SimulationSessionId session, PlayerId player, SimulationTick tick, int ticksPerSecond,
         BattlefieldSectors sectors, ITerrainQuery terrain, IReadOnlyList<Vector2> own, ReadOnlySpan<bool> ownPresence,
-        ReadOnlySpan<int> ownTroops, FactionIntelligenceSnapshot intelligence, FrontLineReadModel? frontLine = null)
+        ReadOnlySpan<int> ownTroops, FactionIntelligenceSnapshot intelligence, FrontLineReadModel? frontLine = null,
+        IReadOnlyList<(Vector2 Place, float Reach)>? ownAir = null)
     {
         bool first = _session != session || _player != player || tick.Value < _evaluated.Value || Current is null ||
             !ReferenceEquals(_sectors, sectors) || _states.Length != sectors.Sectors.Length;
@@ -248,6 +261,13 @@ public sealed class SectorControlTracker
         _evaluated = tick;
         ulong rate = (ulong)Math.Max(1, ticksPerSecond);
         Observe(tick, rate, sectors, ownPresence, ownTroops, intelligence);
+        for (int i = 0; i < _airspace.Length; i++)
+        {
+            _observations[i] = _observations[i] with { Air = (Reaching(ownAir ?? [], sectors, i), Reaching(_enemyAir, sectors, i)) };
+            AirspaceState next = AirspaceRules.Classify(_observations[i].Air.Own, _observations[i].Air.Enemy, _airspace[i]);
+            if (next == _airspace[i]) _airDifferentSince[i] = tick.Value;
+            else if (first || tick.Value - _airDifferentSince[i] >= HoldSeconds * rate) (_airspace[i], _airDifferentSince[i]) = (next, tick.Value);
+        }
 
         if (_alert is { } alert && (tick.Value >= _alertUntil)) _alert = null;
         int changed = 0;
@@ -276,9 +296,9 @@ public sealed class SectorControlTracker
 
         var rows = new SectorControlReadModel[_states.Length];
         for (int i = 0; i < rows.Length; i++)
-            rows[i] = frontLine is { } match && match.Owners.Count == rows.Length
+            rows[i] = (frontLine is { } match && match.Owners.Count == rows.Length
                 ? Owned(i, sectors.Sectors[i].Name, player, match)
-                : new(sectors.Sectors[i].Name, _positions[i], _states[i], _held[i], _observations[i]);
+                : new(sectors.Sectors[i].Name, _positions[i], _states[i], _held[i], _observations[i])) with { Airspace = _airspace[i] };
         FrontLineSegment[] front = rows.Length > 0 && rows[0].Front is not null
             ? CreateOwnedFront(rows, sectors, terrain) : CreateFront(own, sectors.WorldBounds, terrain);
         return Current = new(tick, rows, _borders, front, _cells, _columns, _rows);
@@ -340,6 +360,8 @@ public sealed class SectorControlTracker
         _states = new SectorState[count];
         _differentSince = new ulong[count];
         _held = new bool[count];
+        _airspace = new AirspaceState[count];
+        _airDifferentSince = new ulong[count];
         _observations = new SectorObservation[count];
         _visibleCells = new int[count];
         _knownCells = new int[count];
@@ -386,6 +408,7 @@ public sealed class SectorControlTracker
         Array.Clear(_enemyCount);
         _visible.Clear();
         _enemy.Clear();
+        _enemyAir.Clear();
         AxisAlignedBounds bounds = sectors.WorldBounds;
         float size = intelligence.CellSizeMeters;
         foreach (VisibilityCellSnapshot cell in intelligence.Cells)
@@ -426,6 +449,7 @@ public sealed class SectorControlTracker
             }
             int sector = sectors.Find(point.X, point.Y);
             _enemy.Add(point);
+            if (AirspaceRules.ReachOf(contact, age, rate) is > 0 and var reach) _enemyAir.Add((point, reach));
             _enemySum[sector] += point;
             _enemyCount[sector]++;
             if (!building || BattlefieldContactIdentity.IsGunPosition(contact.IdentityKey)) troops[sector]++;
@@ -434,6 +458,15 @@ public sealed class SectorControlTracker
         for (int i = 0; i < _states.Length; i++)
             _observations[i] = new(ownPresence[i], ownTroops[i], _enemyCount[i] > 0, troops[i],
                 _knownCells[i] == 0 ? 0 : _visibleCells[i] / (float)_knownCells[i]);
+    }
+
+    /// <summary>Everybody who stands in the sector or reaches its middle.</summary>
+    private static int Reaching(IReadOnlyList<(Vector2 Place, float Reach)> units, BattlefieldSectors sectors, int sector)
+    {
+        int count = 0;
+        for (int i = 0; i < units.Count; i++)
+            if (Vector2.DistanceSquared(units[i].Place, sectors.Sectors[sector].Center) <= units[i].Reach * units[i].Reach || sectors.Find(units[i].Place.X, units[i].Place.Y) == sector) count++;
+        return count;
     }
 
     private int SectorAt(in AxisAlignedBounds bounds, Vector2 point)

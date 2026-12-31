@@ -383,6 +383,13 @@ public static class GameContentValidator
                 $"Unit '{definition.Key}' needs three weapons that are loaded on the ground, and it has to hover.");
         }
 
+        if (definition.Fighter is { } fighter && (!definition.IsAircraft || definition.AmmunitionCapacity <= 0 || definition.WeaponId != fighter.Missiles || !weapons.TryGet(fighter.Missiles, out WeaponDefinition? seeking) || seeking!.Seeker is null ||
+            !weapons.TryGet(fighter.Gun, out WeaponDefinition? nose) || !nose!.LoadedOnGround || !seeking.LoadedOnGround))
+        {
+            errors.Add(
+                $"Unit '{definition.Key}' can only be a fighter if it is an aircraft with seeking missiles and a gun that are loaded on the ground.");
+        }
+
         if (definition.Loads is not null && (!definition.IsAircraft || definition.AmmunitionCapacity <= 0 || !weapons.TryGet(definition.WeaponId, out WeaponDefinition? cannon) || !cannon!.LoadedOnGround))
         {
             errors.Add(
