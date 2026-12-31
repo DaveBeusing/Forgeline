@@ -10,7 +10,7 @@ The fighter protects the own aircraft and helicopters and hunts those of the ene
 | --- | --- |
 | Built in | [Airfield](Airfield.md), after the research `Jet Power` |
 | Price | 385 Steel, 310 Electronics, 160 Fuel, 115 Ammunition: about 2.4 battle tanks |
-| Strength | 260 health, 120 m/s, 2 charges of flares, 6 minutes in the air |
+| Strength | 260 health, 120 m/s, 1 charge of flares, 6 minutes in the air |
 | Missiles | 6 with 170 damage each, 120 to 700 m, up to 35° beside the nose, after 0.8 seconds on the target |
 | Gun | 200 rounds with 14 damage each, up to 260 m straight ahead |
 | Service | 45 seconds on a stand |

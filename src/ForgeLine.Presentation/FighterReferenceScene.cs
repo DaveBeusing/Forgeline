@@ -15,7 +15,7 @@ namespace ForgeLine.Presentation;
 internal static class FighterReferenceScene
 {
     private const int LongestWaitTicks = 3_000;
-    private const float HighMeters = 190;
+    private const float HighMeters = 190, MissileMeters = 35, ChaseMeters = 95;
     private static readonly Vector3 Target = new(312, 0, 1224), North = new(900, 0, 760), Junction = new(1080, 0, 1536);
     private static readonly JsonSerializerOptions JsonOptions = new() { IncludeFields = true };
 
@@ -29,6 +29,7 @@ internal static class FighterReferenceScene
         bool map = kind == VisualReferenceSceneKind.FighterAirspace;
         EntityId own = Fly(new(0, 0, -520), 0, VisualReferenceScene.OwnSide), wing = Fly(new(45, 0, -560), 0, VisualReferenceScene.OwnSide);
         EntityId enemy = Fly(new(0, 0, map ? 900 : 420), MathF.PI, VisualReferenceScene.OtherSide);
+        EntityId other = enemy;
         Watch(Target);
         if (map)
         {
@@ -46,23 +47,29 @@ internal static class FighterReferenceScene
         Patrol(VisualReferenceScene.OtherSide, [enemy], new(0, 0, map ? 900 : 0));
         if (map) session.Run(160);
         else for (int tick = 0; tick < LongestWaitTicks && !Shows(); tick++) session.Run(1);
-        if (kind == VisualReferenceSceneKind.FighterMissile) session.Run(5);
 
         PresentationSnapshot snapshot = session.Capture();
-        Vector3 place = map || !entities.IsAlive(own) ? session.Ground(map ? (North + Junction) / 2 : Target) : entities.GetComponent<WorldTransform>(own).Position;
-        Vector3 target = map ? place : place + Vector3.Transform(new Vector3(0, -4, 14), entities.GetComponent<WorldTransform>(own).Rotation);
+        // The picture shows the fighter and what it fires at or what it fired.
+        Vector3 target = map ? session.Ground((North + Junction) / 2) : (Place(own) + Place(other)) / 2;
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { kind, version = 1, target, instances = snapshot.Instances.ToArray() }, JsonOptions)));
         var scene = new VisualReferenceScene(kind, target, snapshot, default, fingerprint);
         return map ? scene with { Overlay = new(new DebugDraw { Enabled = true }, default, StrategicOverlayMode.Front) } : scene;
 
+        Vector3 Place(EntityId unit) => entities.IsAlive(unit) ? entities.GetComponent<WorldTransform>(unit).Position : session.Ground(Target);
+
         bool Shows() => kind == VisualReferenceSceneKind.FighterChase
-            ? entities.TryGetComponent(own, out AirFighter fighter) && fighter is { Step: AirCombatStep.Gun, FiresGun: true, Rounds: < 200 }
+            ? entities.TryGetComponent(own, out AirFighter fighter) && fighter is { Step: AirCombatStep.Gun, FiresGun: true } && entities.IsAlive(enemy) && Vector3.Distance(Place(own), Place(enemy)) < ChaseMeters
             : HasFired();
 
         bool HasFired()
         {
             foreach (EntityId missile in entities.Query<SeekingMissile, ProjectileState>())
-                if (entities.GetComponent<ProjectileState>(missile).Source == own) return true;
+                if (entities.GetComponent<ProjectileState>(missile).Source == own && Vector3.Distance(Place(own), Place(missile)) > MissileMeters)
+                {
+                    other = missile;
+                    return true;
+                }
+
             return false;
         }
 
