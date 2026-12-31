@@ -159,6 +159,8 @@ public static class SettlementCatalog
         new("desert_gate", SettlementRole.Detail, 17240, 3550, 3231),
         new("desert_garden", SettlementRole.Detail, 7941, 763, 5200),
         new("desert_boulders", SettlementRole.Detail, 3959, 1707, 3370),
+        new("old_trench", SettlementRole.Detail, 11309, 800, 4049),
+        new("old_crater", SettlementRole.Detail, 6011, 800, 6142),
     ]);
 
     private static readonly Dictionary<string, ushort> Indices =
