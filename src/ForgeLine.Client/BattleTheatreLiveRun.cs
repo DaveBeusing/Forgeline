@@ -218,7 +218,7 @@ internal static class BattleTheatreLiveRun
             bool keepsShadows = request.KeepsShadows && graphics.MayUseEarlierFrames && profile.Shadows.CascadeCount > 1;
             GraphicsShadowCascades? shadow = profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera, width, height, lighting, profile.Shadows, keepsShadows) : null;
             double visualSeconds = (shownTick + alpha) / theatre.TicksPerSecond;
-            particles.Prepare(world, camera, width, height, elapsed);
+            particles.Prepare(world, camera, width, height, elapsed, share: alpha);
             ground.Prepare(camera, width, height);
             objects.Prepare(camera, world, new(width, height, alpha, shadow, profile.Shadows.MaximumCasters, visualSeconds, true) { KeepsShadows = keepsShadows }, particles);
             graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>

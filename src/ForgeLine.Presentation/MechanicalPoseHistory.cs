@@ -36,7 +36,7 @@ internal sealed class MechanicalPoseHistory
 
     public MechanicalPose Capture(EntityId entity, Vector3 position, Quaternion rotation,
         bool active, bool shot, float elevation, bool openDoor, bool allowDoorMotion = true, InfantryActionInput infantry = default,
-        SquadInput squad = default, VehicleInput vehicle = default)
+        SquadInput squad = default, VehicleInput vehicle = default, AircraftInput aircraft = default, EntityId source = default)
     {
         // A completed tick owns one cosmetic pose per full entity identity.
         // In particular, a second extraction must not lose a one-shot recoil.
@@ -84,8 +84,24 @@ internal sealed class MechanicalPoseHistory
             { Soldiers = Soldiers(entity, position, rotation, pose, infantry, squad, found && travels ? previous : null), SoldiersBefore = null } };
         if (vehicle.Ground is not null)
             pose = pose with { Vehicle = new(Body(position, rotation, travel, shot, vehicle, found && travels ? previous : null)) };
+        if (aircraft.Ground is not null)
+        {
+            // A wreck goes on with the lean and the turn of the aircraft that it was.
+            AircraftBody? last = found ? previous.Pose.Aircraft.Now : aircraft.Condition >= AircraftCondition.Falling && _previous.TryGetValue(source, out Entry flying) ? flying.Pose.Aircraft.Now : null;
+            pose = pose with { Aircraft = new(Hang(entity, position, rotation, aircraft, last, travels ? previous.Position : null)) { Hub = aircraft.Traits.Hub } };
+        }
         _current.Add(entity, new Entry(position, pose, rotation, ahead));
         return pose;
+    }
+
+    private AircraftBody Hang(EntityId entity, Vector3 position, Quaternion rotation, in AircraftInput input, AircraftBody? last, Vector3? before)
+    {
+        float yaw = SquadMovement.YawOf(rotation);
+        // In the air and on a deck this board is level.
+        GroundBoard ground = input.IsAirborne || input.Condition == AircraftCondition.Falling ? default : input.Ground!.Below(position - new Vector3(0, input.Traits.Lift, 0), yaw,
+            new Vector2(input.Size.X * VehiclePose.Side, input.Size.Z * VehiclePose.LastWheel) * .5f, 0);
+        Vector3 velocity = before is { } place && _step > 0 ? (position - place) / (float)_step : last?.Velocity ?? default;
+        return AircraftBody.Advance(last, input.Traits, new(ground, velocity, yaw, _seconds, _step, entity.Index * 0x9E3779B1u ^ entity.Generation, input.Condition, input.IsAirborne, input.EngineRuns));
     }
 
     private VehicleBody Body(Vector3 position, Quaternion rotation, double travel, bool shot, in VehicleInput input, Entry? before)

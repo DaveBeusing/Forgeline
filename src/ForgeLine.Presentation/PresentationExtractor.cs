@@ -654,7 +654,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                         ownedProductionMotion && entities.TryGetComponent(entity, out UnitProductionFacility motionFactory) ? motionFactory.Status : null,
                         ownedProductionMotion && entities.TryGetComponent(entity, out ProductionFacility motionProduction) ? motionProduction.Status : null),
                     ResolveInfantryAction(entities, entity, unitFeature, context.Tick, context.TickDuration.TotalSeconds), ResolveSquad(entities, entity, unitFeature, context.Tick.Value * context.TickDuration.TotalSeconds),
-                    ResolveVehicle(entities, entity, unitFeature)) : default;
+                    ResolveVehicle(entities, entity, unitFeature), ResolveAircraft(entities, entity, unitFeature, out EntityId flew), flew) : default;
             if (draft.MechanicalPose.Infantry.Soldiers is { } soldiers)
             {
                 if (!unitFeature.IsWreck) _fallen.Compare(draft, soldiers, _mechanicalHistory, entity, _infantryHits.GetValueOrDefault(entity), _surroundings);
@@ -674,7 +674,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     TrailOf(entities, entity));
             if (unitFeature.IsSpecified && !unitFeature.IsWreck &&
                 entities.TryGetComponent(entity, out UnitIdentity movingUnit) &&
-                !movingUnit.Roles.Has(UnitRole.Infantry) &&
+                !movingUnit.Roles.Has(UnitRole.Infantry) && !unitFeature.IsAirborne &&
                 _mechanicalHistory.HasMoved(entity))
             {
                 Vector3 dust = transform.Position - Vector3.Transform(Vector3.UnitZ * MathF.Abs(transform.Scale.Z) * .35f, transform.Rotation);
@@ -779,7 +779,10 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         {
             return new UnitFeaturePresentationMetadata(
                 wreck.UnitId,
-                UnitPresentationDamageState.Wreck);
+                UnitPresentationDamageState.Wreck)
+            {
+                IsAirborne = entities.HasComponent<FallingWreck>(entity)
+            };
         }
 
         if (!entities.TryGetComponent(
@@ -1502,6 +1505,19 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             entities.TryGetComponent(entity, out MissileRack rack) ? rack.Ready + Math.Min(.99f, MissileCarrierSystem.LoadedShare(entities, _extraction.Scenario.Services.Weapons, entity, _extraction.Scenario.Simulation.CurrentTick)) : 0);
     }
 
+    private Vehicles.AircraftInput ResolveAircraft(EntityRegistry entities, EntityId entity, UnitFeaturePresentationMetadata feature, out EntityId source)
+    {
+        source = default;
+        if (_extraction is null || !Vehicles.AircraftTraits.TryGet(feature.Unit, out Vehicles.AircraftTraits traits) ||
+            !entities.TryGetComponent(entity, out WorldTransform place)) return default;
+        _vehicleGround ??= new(_extraction.Scenario.Terrain, _groundMarks, _surroundings);
+        if (feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck)) source = wreck.SourceEntity;
+        // On a pad the engine runs on while the crew takes on fuel. Next to the pads it is off.
+        return new(_vehicleGround, traits, Vector3.Abs(place.Scale), feature.IsFalling ? Vehicles.AircraftCondition.Falling
+            : feature.IsWreck ? Vehicles.AircraftCondition.Wreck : feature.DamageState == UnitPresentationDamageState.Critical ? Vehicles.AircraftCondition.Shaky : Vehicles.AircraftCondition.Sound,
+            feature.IsAirborne, entities.TryGetComponent(entity, out Helicopter helicopter) && helicopter.Step is HelicopterStep.Service or HelicopterStep.Ready);
+    }
+
     private InfantryPosture ResolvePosture(EntityRegistry entities, EntityId entity)
     {
         if (entities.TryGetComponent(entity, out SuppressionState suppression) && suppression.Level != SuppressionLevel.Normal)
@@ -1526,7 +1542,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             entities.TryGetComponent(entity, out UnitSupplyState supply) ? supply : null,
             entities.TryGetComponent(entity, out HealthState health) ? health.Fraction : null,
             entities.TryGetComponent(entity, out GroundMovementState movement) ?
-                float.IsFinite(movement.Velocity.LengthSquared()) && movement.Velocity.LengthSquared() > .0025f : null));
+                float.IsFinite(movement.Velocity.LengthSquared()) && movement.Velocity.LengthSquared() > .0025f : null,
+            !entities.TryGetComponent(entity, out Helicopter helicopter) ? null : unit.IsAirborne ? RotorSound.Flying
+                : helicopter.Step is HelicopterStep.Service or HelicopterStep.Ready ? RotorSound.Idle : RotorSound.Silent));
     }
 
     bool IWorldAudioVisibility.Allows(EntityId entity, Vector3 position) =>

@@ -363,6 +363,12 @@ public sealed partial class SimpleInstanceRenderer
                 transform = hull * transform; place = hull * place;
             }
 
+            if (instance.MechanicalPose.Aircraft.IsSpecified)
+            {
+                Matrix4x4 hull = instance.MechanicalPose.Aircraft.Hull(Vector3.Abs(instance.Transform.Scale), instance.Transform.Rotation);
+                transform = hull * transform; place = hull * place;
+            }
+
             float motion = MechanicalDetailWeight(diameter, look.Building ? 150 : 90, owner._lodDiameterScale);
             _partSway = swayed;
             var part = new PartSource
@@ -373,7 +379,7 @@ public sealed partial class SimpleInstanceRenderer
                 Material = textured ? look.Material : -1, Color = color, Motion = motion, Diameter = diameter,
                 Team = owner._highlights.TeamOf(instance) + TeamSteps * MathF.Round(WearOf(instance) * WearSteps), Height = HeightOf(instance),
                 // On snow the shader has to know the units, even without a light for them.
-                Light = unit && !instance.UnitFeature.IsWreck ? MathF.Max(owner._lighting.UnitLight, owner._lighting.Snow > 0 ? .001f : 0) :
+                Light = unit && instance.UnitFeature.Look != UnitPresentationDamageState.Wreck ? MathF.Max(owner._lighting.UnitLight, owner._lighting.Snow > 0 ? .001f : 0) :
                     infrastructure && !instance.InfrastructureFeature.CastsShadow ? GroundLit : instance.Decoration.StableId != 0 ? OldThing : 0,
                 SkinDetail = skinDetail
             };
@@ -412,7 +418,7 @@ public sealed partial class SimpleInstanceRenderer
                 var lod = (UnitAssetLod)Level(SkinPresentationBounds.SelectLod(instance, diameter, previousLod, owner._lodDiameterScale));
                 UnitPresentationDefinition definition = UnitPresentationCatalog.Get(instance.UnitFeature.Unit);
                 material = definition.MaterialAssetId;
-                bool wreck = instance.UnitFeature.IsWreck;
+                bool wreck = instance.UnitFeature is { IsWreck: true, IsFalling: false };
                 look.Mesh = FindMesh(wreck && !SkinPresentationBounds.ShowsDeath(instance, diameter, owner._lodDiameterScale)
                     ? UnitPresentationCatalog.ResolveWreckAssetId(instance.UnitFeature) : definition.GetMeshAssetId(lod));
                 if (look.Mesh < 0 && !_unresolved && owner._runtimeAssets is not null && lod != UnitAssetLod.Lod0 && !wreck)
@@ -568,6 +574,15 @@ public sealed partial class SimpleInstanceRenderer
                 if (fitted && MechanicalGeometryBatching.IsFitting(parts[i])) continue;
                 if (fitted && i == 0) { AddPart(transforms[0], places[0], mesh, parts.Length, source); continue; }
                 Matrix4x4 offset = Matrix4x4.CreateTranslation(parts[i].GeometryOffset);
+                if (parts[i].Part.Motion == MechanicalMotionKind.Rotor)
+                {
+                    // Shadows come from the blades at every speed. The disc of a fast rotor belongs to the effects.
+                    float covers = MechanicalTransforms.Coverage(parts[i].Part.Motion, instance.MechanicalPose);
+                    int main = owner._selectionFrame.MainViews, views = (covers > .02f ? source.Views & main : 0) | (source.Views & ~main);
+                    if (views != 0) AddPart(offset * transforms[i], offset * places[i], mesh, parts[i].GeometryPartIndex >= 0 ? parts[i].GeometryPartIndex : i,
+                        source with { Views = (byte)views, Color = source.Color with { W = LevelFade.Covering(source.Color.W, covers) } });
+                    continue;
+                }
                 AddPart(offset * transforms[i], offset * places[i], mesh, parts[i].GeometryPartIndex >= 0 ? parts[i].GeometryPartIndex : i, source);
             }
         }

@@ -19,6 +19,10 @@ internal readonly record struct LevelFade(int Level, int From, uint Start)
     /// <summary>Opacity of the other level.</summary>
     internal static float Going(float share) => -share;
 
+    /// <summary>Opacity of something that covers only a share of the pixels that its object has.</summary>
+    internal static float Covering(float opacity, float share) => share >= 1 ? opacity : opacity > 1 ? Coming((opacity - 2) * share)
+        : opacity < 0 ? Going(1 - (1 + opacity) * share) : Coming(share);
+
     internal LevelFade Next(int level, uint clock) => level != Level ? new(level, Level, clock) : From != level && ShareAt(clock) >= 1 ? new(level, level, 0) : this;
 
     /// <summary>How much of the new level is visible.</summary>
