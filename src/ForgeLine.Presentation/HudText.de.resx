@@ -2374,6 +2374,7 @@
   <data name="Gunship" xml:space="preserve"><value>Kampfhubschrauber</value></data>
   <data name="Air Assault" xml:space="preserve"><value>Luftangriff</value></data>
   <data name="Airfield" xml:space="preserve"><value>Flugplatz</value></data>
+  <data name="Unlocks the Airfield" xml:space="preserve"><value>Erlaubt den Bau von Flugplätzen.</value></data>
   <data name="Jet Power" xml:space="preserve"><value>Strahlantrieb</value></data>
   <data name="Ring.Jet Power" xml:space="preserve"><value>Strahl­antrieb</value></data>
   <data name="AIR BASE" xml:space="preserve"><value>Fliegerhorst</value></data>
