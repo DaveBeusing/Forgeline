@@ -25,8 +25,8 @@
 <data name="Research" xml:space="preserve"><value>Forschung fehlt</value></data>
 <data name="Missing" xml:space="preserve"><value>{0} fehlt</value></data>
 <data name="Seconds" xml:space="preserve"><value>{0} s</value></data>
-<data name="Range" xml:space="preserve"><value>Weite m</value></data>
-<data name="Armour" xml:space="preserve"><value>Panzerung</value></data>
+<data name="Range" xml:space="preserve"><value>Weite</value></data>
+<data name="Armour" xml:space="preserve"><value>Panzer</value></data>
 <data name="Speed" xml:space="preserve"><value>km/h</value></data>
 <data name="Health" xml:space="preserve"><value>Leben</value></data>
 <data name="Good" xml:space="preserve"><value>Stark gegen: {0}</value></data>

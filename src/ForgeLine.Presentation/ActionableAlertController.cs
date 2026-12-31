@@ -298,7 +298,7 @@ public sealed class ActionableAlertController
         {
             var candidate = ActionableAlertLayout.Ordered(experience, (start + offset) % count);
             if (candidate.Feedback) continue;
-            foreach (var alert in alerts.Alerts)
+            foreach (var alert in alerts.Alerts.Each())
                 if (alert.Identity.Kind == candidate.Kind && alert.CanFocus)
                 {
                     Acknowledge(alerts, alert.Identity.Kind);
@@ -355,7 +355,7 @@ public sealed class ActionableAlertController
         if (item.Kind == PlayerAlertState.LowPower && causes is not null)
         {
             int members = 0;
-            foreach (var group in causes.Groups)
+            foreach (var group in causes.Groups.Each())
                 if (group.Reason == OperationsDiagnosisReason.NoPower) members += group.Members.Count;
             shared = members > 0;
             if (shared) Add("Alert.Affected", $"{members} {HudText.Get(members == 1 ? "Alert.Facility" : "Alert.Facilities")}");

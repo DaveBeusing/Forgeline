@@ -12,17 +12,20 @@ namespace ForgeLine.Presentation;
 /// <param name="ShowsValues">Shows what the units can do in place of the prices.</param>
 public readonly record struct UnitMenuView(bool Open, HudRect Bounds = default, int Hovered = -1, bool HoversRepeat = false, bool ShowsValues = false, bool IsPointerInside = false);
 
-/// <summary>Places of the list. The panel takes the place of the operations panel, which is never open at the same time.</summary>
+/// <summary>Places of the list. The panel takes the place of the operations panel, which is never open at the same time, and ends above the crew display.</summary>
 internal sealed class UnitMenuLayout
 {
     /// <summary>The number keys reach these rows.</summary>
     internal const int Keys = 10;
-    internal const int Details = 5;
-    private const float Header = 24, Heading = 14, Row = 24, SmallestRow = 17, Line = 15, Gap = 4;
+    internal const int Details = 6;
+    private const float Width = 520, Header = 26, Heading = 18, Row = 22, Line = 18, Gap = 4, Text = 14;
 
     internal readonly record struct GroupHeading(UnitGroup Group, HudRect Bounds);
 
-    private UnitMenuLayout() { }
+    private readonly GameplayHudLayout _layout;
+    private readonly IReadOnlyList<PlayerUnitProductionActionReadModel> _units;
+
+    private UnitMenuLayout(in GameplayHudLayout layout, IReadOnlyList<PlayerUnitProductionActionReadModel> units) => (_layout, _units) = (layout, units);
 
     internal HudRect Panel { get; private init; }
     internal float Scale { get; private init; }
@@ -31,16 +34,17 @@ internal sealed class UnitMenuLayout
     internal HudRect[] Repeats { get; private init; } = [];
     internal GroupHeading[] Headings { get; private init; } = [];
     internal HudRect[] Lines { get; private init; } = [];
-    internal float RowTextSize { get; private init; }
+    internal float TextSize { get; private init; }
 
     internal static UnitMenuLayout Create(in GameplayHudLayout layout, IReadOnlyList<PlayerUnitProductionActionReadModel> units)
     {
-        HudRect area = OperationsLayout.Panel(layout);
-        float scale = area.Height / OperationsLayout.DesignHeight;
+        HudRect area = layout.PageArea, crew = layout.CrewBounds;
+        float bottom = !crew.IsEmpty && crew.X < area.Right && crew.Right > area.X ? MathF.Min(area.Bottom, crew.Y - layout.Gap) : area.Bottom;
         int groups = units.Select(static unit => unit.Group).Distinct().Count();
-        float free = OperationsLayout.DesignHeight - Header - groups * Heading - Details * Line - 3 * Gap;
-        float row = Math.Clamp(free / Math.Max(1, units.Count), SmallestRow, Row) * scale;
-        float x = area.X + 6 * scale, width = MathF.Max(0, area.Width - 12 * scale), y = area.Y + Header * scale, repeat = 47 * MathF.Min(scale, area.Width / 450);
+        float needed = Header + groups * Heading + units.Count * Row + Details * Line + 2 * Gap;
+        float scale = MathF.Max(0, MathF.Min(layout.Scale, (bottom - area.Y) / needed)), wide = MathF.Min(scale, area.Width / Width), row = Row * scale;
+        area = area with { Width = MathF.Min(area.Width, Width * scale), Height = needed * scale };
+        float x = area.X + 6 * scale, width = MathF.Max(0, area.Width - 12 * scale), y = area.Y + Header * scale, repeat = 54 * wide;
         var rows = new HudRect[units.Count];
         var repeats = new HudRect[units.Count];
         var headings = new List<GroupHeading>();
@@ -60,13 +64,17 @@ internal sealed class UnitMenuLayout
         y += Gap * scale;
         var lines = new HudRect[Details];
         for (int index = 0; index < Details; index++, y += Line * scale) lines[index] = new(x, y, width, Line * scale);
-        float button = 96 * MathF.Min(scale, area.Width / 450);
-        return new()
+        float button = 96 * wide;
+        return new(layout, units)
         {
-            Panel = area with { Height = MathF.Min(area.Height, y + Gap * scale - area.Y) }, Scale = scale, Rows = rows, Repeats = repeats, Headings = [.. headings], Lines = lines,
-            Switch = new(area.Right - button - 6 * scale, area.Y + 3 * scale, button, (Header - 5) * scale), RowTextSize = MathF.Min(13 * scale, row * .72f)
+            Panel = area, Scale = scale, Rows = rows, Repeats = repeats, Headings = [.. headings], Lines = lines,
+            Switch = new(area.Right - button - 6 * scale, area.Y + 3 * scale, button, (Header - 5) * scale), TextSize = Text * scale
         };
     }
+
+    /// <summary>The same places again while neither the window nor the units change.</summary>
+    internal static UnitMenuLayout Reuse(ref UnitMenuLayout? last, in GameplayHudLayout layout, IReadOnlyList<PlayerUnitProductionActionReadModel> units) =>
+        last is not null && ReferenceEquals(last._units, units) && last._layout == layout ? last : last = Create(layout, units);
 
     /// <summary>Places inside a row, from the left edge as a share of its width.</summary>
     internal static HudRect Cell(in HudRect row, float from, float to) => new(row.X + row.Width * from, row.Y, row.Width * (to - from), row.Height);
@@ -82,7 +90,7 @@ internal sealed class UnitMenuLayout
         return cell with { X = cell.X + size * .8f, Width = cell.Width * 1.08f - size * .8f };
     }
 
-    internal const float IconAt = .055f, NameAt = .115f, ValuesAt = .5f, TimeAt = .9f;
+    internal const float IconAt = .05f, NameAt = .095f, ValuesAt = .48f, TimeAt = .92f;
 
     internal int RowAt(Vector2 point, out bool repeat)
     {
@@ -122,8 +130,9 @@ public static class UnitMenuText
 
     internal static string Amount(PlayerActionResourceAmount cost) => Number(cost.RequiredQuantity);
 
-    internal static string FullPrice(PlayerUnitProductionActionReadModel unit) =>
-        string.Join("  ", unit.Costs.Select(static cost => string.Create(CultureInfo.InvariantCulture, $"{Name(cost.DisplayName)} {cost.RequiredQuantity:0}/{Stock(cost.AvailableQuantity)}")));
+    /// <summary>Two materials of the price with the stock of the factory.</summary>
+    internal static string FullPrice(PlayerUnitProductionActionReadModel unit, int from) =>
+        string.Join("  ", unit.Costs.Skip(from).Take(2).Select(static cost => string.Create(CultureInfo.InvariantCulture, $"{Name(cost.DisplayName)} {cost.RequiredQuantity:0}/{Stock(cost.AvailableQuantity)}")));
 
     internal static string Time(PlayerUnitProductionActionReadModel unit) =>
         Text("Seconds", Math.Ceiling(unit.ProductionTicks / (double)Simulation.FixedTickClock.DefaultTicksPerSecond));
@@ -131,7 +140,7 @@ public static class UnitMenuText
     internal static string[] ValueNames => [Text("Range"), Text("Armour"), Text("Speed"), Text("Health")];
 
     internal static string[] Values(UnitFacts? facts) => facts is null ? ["", "", "", ""] :
-        [facts.RangeMeters > 0 ? Number(facts.RangeMeters) : "-", facts.FrontArmour > 0 ? Number(facts.FrontArmour) : "-", Number(facts.KilometersPerHour), Number(facts.Health)];
+        [facts.RangeMeters > 0 ? Number(facts.RangeMeters) + " m" : "-", facts.FrontArmour > 0 ? Number(facts.FrontArmour) : "-", Number(facts.KilometersPerHour), Number(facts.Health)];
 
     /// <summary>Price with stock, strengths, weaknesses and the keys for the unit that the player looks at.</summary>
     internal static string[] Details(PlayerUnitProductionActionReadModel unit, bool repeats, string valuesKey)
@@ -142,7 +151,7 @@ public static class UnitMenuText
         if (facts is { RangeMeters: <= 0 }) good = Text("Unarmed");
         else if (good.Length == 0 && weak.Length == 0) good = Text("Unmeasured");
         string name = Name(unit.DisplayName);
-        return [repeats ? Text("Repeats", name) : name, FullPrice(unit), good, weak, Text("Keys") + ", " + Text("RepeatKeys", valuesKey)];
+        return [repeats ? Text("Repeats", name) : name, FullPrice(unit, 0), FullPrice(unit, 2), good, weak, Text("Keys") + ", " + Text("RepeatKeys", valuesKey)];
     }
 
     /// <summary>The name of a unit or resource in the language of the player.</summary>
@@ -162,6 +171,7 @@ public static class UnitMenuText
 public sealed partial class PlayerActionPanelController
 {
     private UnitMenuView _unitMenu;
+    private UnitMenuLayout? _unitPlaces;
     private int _unitPress = -1;
     private bool _unitPressRepeats, _unitPressSwitches;
 
@@ -176,7 +186,7 @@ public sealed partial class PlayerActionPanelController
             return false;
         }
 
-        UnitMenuLayout places = UnitMenuLayout.Create(layout, facility.Units);
+        UnitMenuLayout places = UnitMenuLayout.Reuse(ref _unitPlaces, layout, facility.Units);
         bool inside = input.HasPointerPosition && places.Panel.Contains(input.PointerPosition), repeat = false;
         int hovered = inside ? places.RowAt(input.PointerPosition, out repeat) : -1;
         bool switches = inside && places.Switch.Contains(input.PointerPosition);

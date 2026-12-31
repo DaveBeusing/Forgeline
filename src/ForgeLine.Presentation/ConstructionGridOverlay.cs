@@ -27,7 +27,7 @@ public static class ConstructionGridOverlay
         {
             if (terrain.TrySampleHeight(ax, az, out float ay) && terrain.TrySampleHeight(bx, bz, out float by) &&
                 float.IsFinite(ay) && float.IsFinite(by))
-                draw.Line(new(ax, ay + .12f, az), new(bx, by + .12f, bz), new(.72f, .84f, .92f, .3f));
+                draw.Line(new(ax, ay + .12f, az), new(bx, by + .12f, bz), ForgeLineUiPalette.Edge with { W = .4f });
         }
     }
 }

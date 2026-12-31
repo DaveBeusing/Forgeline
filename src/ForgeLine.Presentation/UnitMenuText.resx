@@ -25,7 +25,7 @@
 <data name="Research" xml:space="preserve"><value>Needs research</value></data>
 <data name="Missing" xml:space="preserve"><value>{0} missing</value></data>
 <data name="Seconds" xml:space="preserve"><value>{0} s</value></data>
-<data name="Range" xml:space="preserve"><value>Range m</value></data>
+<data name="Range" xml:space="preserve"><value>Range</value></data>
 <data name="Armour" xml:space="preserve"><value>Armour</value></data>
 <data name="Speed" xml:space="preserve"><value>km/h</value></data>
 <data name="Health" xml:space="preserve"><value>Health</value></data>

@@ -46,7 +46,7 @@ Every kind of information has a fixed place, as at the crew station of a vehicle
 | Game speed, top centre | Four steps | As before |
 | Selection, bottom centre | See [crew display](#crew-display) | None, clicks there do not reach the world |
 | Groups, lower left | Assigned groups with condition, fuel and ammunition | As before |
-| Minimap, lower right | Map with chart, grid and one layer | As before; F10 opens the [situation map](#situation-map) |
+| Minimap, lower right | Map with chart, grid and one layer, eight layer keys in two rows | As before; F10 opens the [situation map](#situation-map) |
 
 - **Trends** compare the visible amounts over the last ten seconds. A resource gets the caution mark when it is empty or will be within 60 seconds.
 - **Goal** shows only what the own side knows about the enemy command core: not found, found, or its condition while it is in sight.
