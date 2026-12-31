@@ -1667,7 +1667,7 @@
   <data name="Assault Squad" xml:space="preserve"><value>Sturmgruppe</value></data>
   <data name="Drone Team" xml:space="preserve"><value>Drohnentrupp</value></data>
   <data name="Air-Defence Team" xml:space="preserve"><value>Flugabwehrtrupp</value></data>
-  <data name="Ring.Air-Defence Team" xml:space="preserve"><value>Flugabwehr­trupp</value></data>
+  <data name="Ring.Air-Defence Team" xml:space="preserve"><value>Flak­trupp</value></data>
   <data name="MANPAD" xml:space="preserve"><value>Flugabwehrtrupps</value></data>
   <data name="Patrol Vehicle" xml:space="preserve"><value>Patrouillenfahrzeug</value></data>
   <data name="Armoured Carrier" xml:space="preserve"><value>Transportpanzer</value></data>
