@@ -36154,6 +36154,30 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "TacticalTargetingMode",
+      "member": "Strike",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "AttackRun",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "FlightPatrol",
+      "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "FlightEscort",
+      "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "GameplayAction",
       "member": "Drone",
       "role": "unit_role.drone",
@@ -36235,6 +36259,18 @@
       "domain": "PlayerActionRequestKind",
       "member": "SetGunship",
       "role": "command.attack",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "BeginFlightTargeting",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SubmitFlight",
+      "role": "command.attack_move",
       "availability": "runtime_required"
     },
     {
