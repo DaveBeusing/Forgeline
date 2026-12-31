@@ -20147,6 +20147,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p16",
+      "logicalRole": "unit_role.ground_attack_aircraft",
+      "file": "unit_role/ground_attack_aircraft_16.png",
+      "editableSource": "unit_role/ground_attack_aircraft.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "3882a477f97731207d0ef298664505fc8b1c5091516b91f0469b256db2e129ca",
+      "editableSha256": "f0090db2cc2c6566160998b2766a82748ca55a2dc3b28ca0c8f82d51affac8b2",
+      "visibleBounds": [
+        1,
+        2,
+        15,
+        13
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p24",
+      "logicalRole": "unit_role.ground_attack_aircraft",
+      "file": "unit_role/ground_attack_aircraft_24.png",
+      "editableSource": "unit_role/ground_attack_aircraft.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "3186d7433ce1e244c2891877213b36e6b7b1936831979c634601bf7353d4f33d",
+      "editableSha256": "f0090db2cc2c6566160998b2766a82748ca55a2dc3b28ca0c8f82d51affac8b2",
+      "visibleBounds": [
+        1,
+        3,
+        23,
+        20
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p32",
+      "logicalRole": "unit_role.ground_attack_aircraft",
+      "file": "unit_role/ground_attack_aircraft_32.png",
+      "editableSource": "unit_role/ground_attack_aircraft.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "4fdf6e83c876062696e5efb6c5a19202c5f12f10c7e4507daaf00b2716dc6117",
+      "editableSha256": "f0090db2cc2c6566160998b2766a82748ca55a2dc3b28ca0c8f82d51affac8b2",
+      "visibleBounds": [
+        1,
+        5,
+        31,
+        28
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p48",
+      "logicalRole": "unit_role.ground_attack_aircraft",
+      "file": "unit_role/ground_attack_aircraft_48.png",
+      "editableSource": "unit_role/ground_attack_aircraft.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "0a7af19aafe506544f4257cf775eb393c729492d878dbc549bc91004a7e8e033",
+      "editableSha256": "f0090db2cc2c6566160998b2766a82748ca55a2dc3b28ca0c8f82d51affac8b2",
+      "visibleBounds": [
+        1,
+        7,
+        47,
+        39
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p64",
+      "logicalRole": "unit_role.ground_attack_aircraft",
+      "file": "unit_role/ground_attack_aircraft_64.png",
+      "editableSource": "unit_role/ground_attack_aircraft.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "e98df300dee50c13d6f15b7633b9faf5f9547e061137e4e7215ac04381af6019",
+      "editableSha256": "f0090db2cc2c6566160998b2766a82748ca55a2dc3b28ca0c8f82d51affac8b2",
+      "visibleBounds": [
+        1,
+        10,
+        63,
+        52
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.gunship.p16",
       "logicalRole": "unit_role.gunship",
       "file": "unit_role/gunship_16.png",
@@ -36418,6 +36603,13 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "RtsUiIcon",
+      "member": "UnitGroundAttackAircraft",
+      "role": "unit_role.ground_attack_aircraft",
+      "legacyAssetId": "ui.icon.unit_role.ground_attack_aircraft",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "PlayerActionRequestKind",
       "member": "SwitchJammer",
       "role": "unit_role.jammer",
@@ -36463,6 +36655,12 @@
       "domain": "PlayerActionRequestKind",
       "member": "SubmitFlight",
       "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SetAircraftLoad",
+      "role": "command.attack",
       "availability": "runtime_required"
     },
     {
@@ -36646,6 +36844,11 @@
     {
       "domain": "UnitId",
       "member": "45",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "46",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {

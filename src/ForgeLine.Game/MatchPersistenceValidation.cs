@@ -88,6 +88,8 @@ internal static class MatchPersistenceValidation
                 Require(command.Entities.Length > 0 && command.IntValue is 0 or 1, "Invalid command for transport helicopters.");
             if (command.Kind == ReplayCommandKind.Gunship)
                 Require(command.Entities.Length > 0 && SetGunshipCommand.IsValid(command.IntValue), "Invalid command for gunships.");
+            if (command.Kind == ReplayCommandKind.AircraftLoad)
+                Require(command.Entities.Length > 0 && command.IntValue is >= 0 and <= (int)AircraftLoad.Rockets, "Invalid load for aircraft.");
             if (command.Kind == ReplayCommandKind.AirCargo)
                 Require(command.Entities.Length > 0 && command.IntValue >= 0 && SetAirCargoCommand.IsValid((AirCargoSetting)(command.IntValue / 1000), command.IntValue % 1000), "Invalid command for loads of helicopters.");
             if (command.Kind == ReplayCommandKind.SwitchJammer)

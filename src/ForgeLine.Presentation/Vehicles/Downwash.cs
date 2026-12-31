@@ -58,7 +58,7 @@ internal sealed class Downwash(ITerrainQuery? terrain)
         _count = 0;
         foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
         {
-            if (instance.UnitFeature is not { IsSpecified: true, IsWreck: false } feature || !AircraftTraits.TryGet(feature.Unit, out AircraftTraits traits) ||
+            if (instance.UnitFeature is not { IsSpecified: true, IsWreck: false } feature || !AircraftTraits.TryGet(feature.Unit, out AircraftTraits traits) || traits.HasWings ||
                 instance.Motion?.Aircraft.Now is not { Rotor: > 0 } body) continue;
             Vector3 place = instance.Transform.Position;
             var at = new Vector2(place.X, place.Z);

@@ -293,6 +293,11 @@
       "sha256": "fac5a2e2bbfdab825fbe97db07b8296b10bbac2254bfd24ed50cf4e7b05734b3"
     },
     {
+      "id": "ui.symbol.directorate.sign_ground_attack_aircraft.p64",
+      "source": "symbols/sign_ground_attack_aircraft_64.png",
+      "sha256": "6806d4c87065a7891c008a397e1681fc655d0f9710b883a56c2bce259bbeef78"
+    },
+    {
       "id": "ui.symbol.directorate.sign_gun_position.p64",
       "source": "symbols/sign_gun_position_64.png",
       "sha256": "ee10b6e164a3b2d4cb969e5b75d7c290f0334c64393b27f4f1cdf4f596120dae"
@@ -653,6 +658,11 @@
       "sha256": "2e1c7bb8a458f555987adf3e7e7fb14d14fb79026be76797edb0c5a907a35bc6"
     },
     {
+      "id": "ui.symbol.directorate.sign_ground_attack_aircraft.p48",
+      "source": "symbols/sign_ground_attack_aircraft_48.png",
+      "sha256": "2d3d64e640eb47201c869217265732e803df93e41c0aaa680e74cc799eaf8173"
+    },
+    {
       "id": "ui.symbol.directorate.sign_gun_position.p48",
       "source": "symbols/sign_gun_position_48.png",
       "sha256": "7352e33dcdac36ea5931a9e1a71c582693229b7995cf60b8a7f47db6e9f6b15e"
@@ -986,6 +996,11 @@
       "id": "ui.symbol.directorate.sign_fortification.p32",
       "source": "symbols/sign_fortification_32.png",
       "sha256": "9e7ca4e25b5601e907751ba37a53b0e31cea3d4c2db4101becae5a36508109ec"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ground_attack_aircraft.p32",
+      "source": "symbols/sign_ground_attack_aircraft_32.png",
+      "sha256": "50d94b7e8016b8825833cf9e9a67a940da61dfa0693a62c526597945efcc7a6c"
     },
     {
       "id": "ui.symbol.directorate.sign_gun_position.p32",
@@ -1328,6 +1343,11 @@
       "sha256": "4b5f857c79c5af10d3243f233e2529be33950a509c8f5d295fbf1f1f507f33c9"
     },
     {
+      "id": "ui.symbol.directorate.sign_ground_attack_aircraft.p24",
+      "source": "symbols/sign_ground_attack_aircraft_24.png",
+      "sha256": "48554f811d396afbcd23e9ddfb7e6e344df41dec2e8289016f3c926c769754b0"
+    },
+    {
       "id": "ui.symbol.directorate.sign_gun_position.p24",
       "source": "symbols/sign_gun_position_24.png",
       "sha256": "d489cec0c780ffbaf407d6f2f7185e8f0321077f057722bb24f5d6e24d131743"
@@ -1666,6 +1686,11 @@
       "id": "ui.symbol.directorate.sign_fortification.p16",
       "source": "symbols/sign_fortification_16.png",
       "sha256": "6eba248cd559f07c6a8b5610f23a8996938d3e5f15f2375d9e278703832fec71"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ground_attack_aircraft.p16",
+      "source": "symbols/sign_ground_attack_aircraft_16.png",
+      "sha256": "709c86be9678ca5f6eb177f84f65dca96212db6fbb9a147985fdf336874bfe32"
     },
     {
       "id": "ui.symbol.directorate.sign_gun_position.p16",
@@ -2321,6 +2346,11 @@
       "id": "ui.artwork.directorate.unit_role.drone.p64",
       "source": "artwork/unit_role/drone_64.png",
       "sha256": "8ad950135f9cee3bdc92020ae0e835591ce2e5147b1d9ef92b13e728c1ed15ed"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p64",
+      "source": "artwork/unit_role/ground_attack_aircraft_64.png",
+      "sha256": "e98df300dee50c13d6f15b7633b9faf5f9547e061137e4e7215ac04381af6019"
     },
     {
       "id": "ui.artwork.directorate.unit_role.gunship.p64",
@@ -3153,6 +3183,11 @@
       "sha256": "a89bd9afb237473a8af2fd633ea3dfa1c168f357126f2d7b88a081681ad63cb3"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p48",
+      "source": "artwork/unit_role/ground_attack_aircraft_48.png",
+      "sha256": "0a7af19aafe506544f4257cf775eb393c729492d878dbc549bc91004a7e8e033"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.gunship.p48",
       "source": "artwork/unit_role/gunship_48.png",
       "sha256": "ef782e939e70765f255ed0fab2928a9119c91b8c6431e6fd17e2b2ea336641fd"
@@ -3796,6 +3831,21 @@
       "id": "ui.symbol.directorate.order_list.p48",
       "source": "symbols/order_list_48.png",
       "sha256": "7a11ee50264bf21c8ebbfe35efde2627dc2b6c3796c86c78f19c124942f61573"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_bombs.p48",
+      "source": "symbols/order_load_bombs_48.png",
+      "sha256": "179ff8e9733138a0d0b80c87547c2dd2a350efa8ff5d0e0b6683ecf190bc31e7"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_clusters.p48",
+      "source": "symbols/order_load_clusters_48.png",
+      "sha256": "4b0e09e30d09851fbf7e0ec3ed88d28a150cd5a7879e9e4ae0252468ac1cab04"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_rockets.p48",
+      "source": "symbols/order_load_rockets_48.png",
+      "sha256": "4482772f0161435d78ca1aa4877e0036d90370a644c9a3306216f969c997d726"
     },
     {
       "id": "ui.symbol.directorate.order_lock.p48",
@@ -4458,6 +4508,11 @@
       "sha256": "2195a690ec7309ee7a2c3953fafea3d0506ff77fa3cf81ec3648468434e8c9e6"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p32",
+      "source": "artwork/unit_role/ground_attack_aircraft_32.png",
+      "sha256": "4fdf6e83c876062696e5efb6c5a19202c5f12f10c7e4507daaf00b2716dc6117"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.gunship.p32",
       "source": "artwork/unit_role/gunship_32.png",
       "sha256": "a5dac4e4804cfc294033a14aa4eb8a8e73567adc0f5e9af760340b06785250bf"
@@ -5101,6 +5156,21 @@
       "id": "ui.symbol.directorate.order_list.p32",
       "source": "symbols/order_list_32.png",
       "sha256": "3821fb3193de9a952e9c7c4e6dbc8384dd1c724a483e7ded8645e50383d9bbc1"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_bombs.p32",
+      "source": "symbols/order_load_bombs_32.png",
+      "sha256": "96b8d1c74e767da3eb867bcc5f8a1b6fd7faee26f2d1978e02c69642cf485066"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_clusters.p32",
+      "source": "symbols/order_load_clusters_32.png",
+      "sha256": "563db1dce1b3e1ff96a013c8de0a63d460c379ebaca2b554e484871b8c21802a"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_rockets.p32",
+      "source": "symbols/order_load_rockets_32.png",
+      "sha256": "5e013ff06d9f0c3347f6fd23346dae783e89dc6af04797e2fd829bb0164a2926"
     },
     {
       "id": "ui.symbol.directorate.order_lock.p32",
@@ -5763,6 +5833,11 @@
       "sha256": "62ff66744ab27b1da2652ef6962e5f5d6719fa360ce43a7c767d183c3985cc55"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p24",
+      "source": "artwork/unit_role/ground_attack_aircraft_24.png",
+      "sha256": "3186d7433ce1e244c2891877213b36e6b7b1936831979c634601bf7353d4f33d"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.gunship.p24",
       "source": "artwork/unit_role/gunship_24.png",
       "sha256": "8c346d0f14cd18a307727e7223fd03dd3e9ab398b4a226cdd4a91ee6d4c6e116"
@@ -6406,6 +6481,21 @@
       "id": "ui.symbol.directorate.order_list.p24",
       "source": "symbols/order_list_24.png",
       "sha256": "f55688a80b69dfa6775c4061a4a911e43c747c278c21a6b99a94c5fb3a65a2b9"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_bombs.p24",
+      "source": "symbols/order_load_bombs_24.png",
+      "sha256": "30667f289d64b0d23a88903ef50839030bf7344ee7e014f7dae0b331e0e60f1c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_clusters.p24",
+      "source": "symbols/order_load_clusters_24.png",
+      "sha256": "3c85b781015454be51f4127af06640271a6a302404956e3f98649415eb9b59cc"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_rockets.p24",
+      "source": "symbols/order_load_rockets_24.png",
+      "sha256": "d8cef27e37b1719c8993454b067e426840ae36e64edf275309ff68dc7797c513"
     },
     {
       "id": "ui.symbol.directorate.order_lock.p24",
@@ -7068,6 +7158,11 @@
       "sha256": "836e827b105777cffbc98d5d1bd9d082c5881aa264438c21169b0c581a850e32"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p16",
+      "source": "artwork/unit_role/ground_attack_aircraft_16.png",
+      "sha256": "3882a477f97731207d0ef298664505fc8b1c5091516b91f0469b256db2e129ca"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.gunship.p16",
       "source": "artwork/unit_role/gunship_16.png",
       "sha256": "db4587d83147c472c4e3a0532b5e38ba510b451a67b5fe65afb6c2e851bf09b1"
@@ -7501,6 +7596,11 @@
       "id": "ui.plan.directorate.unit.flak_tank.turret",
       "source": "plans/unit_flak_tank_turret.png",
       "sha256": "d07cfc457f96df4c7f723bd965ec37a7962a2ffdce121f2875e6ed7447077aad"
+    },
+    {
+      "id": "ui.plan.directorate.unit.ground_attack_aircraft",
+      "source": "plans/unit_ground_attack_aircraft.png",
+      "sha256": "753fa0cfbb9b5db49f7df6c574a280a53d1512608644ef334bdace50e865daa9"
     },
     {
       "id": "ui.plan.directorate.unit.gunship",

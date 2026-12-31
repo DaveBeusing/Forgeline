@@ -2391,7 +2391,7 @@
   <data name="Gunship" xml:space="preserve"><value>Kampfhubschrauber</value></data>
   <data name="Air Assault" xml:space="preserve"><value>Luftangriff</value></data>
   <data name="Airfield" xml:space="preserve"><value>Flugplatz</value></data>
-  <data name="Unlocks the Airfield" xml:space="preserve"><value>Erlaubt den Bau von Flugplätzen.</value></data>
+  <data name="Unlocks the Airfield and the Ground-Attack Aircraft" xml:space="preserve"><value>Erlaubt den Bau von Flugplätzen und Erdkampfflugzeugen.</value></data>
   <data name="Jet Power" xml:space="preserve"><value>Strahlantrieb</value></data>
   <data name="Ring.Jet Power" xml:space="preserve"><value>Strahl­antrieb</value></data>
   <data name="AIR BASE" xml:space="preserve"><value>Fliegerhorst</value></data>
@@ -2446,4 +2446,18 @@
   <data name="TOO FAR FOR THE FUEL" xml:space="preserve"><value>Zu weit für den Treibstoff</value></data>
   <data name="KNOWN AIR DEFENCE" xml:space="preserve"><value>bekannte Flugabwehr auf dem Weg</value></data>
   <data name="LINE ATTACK" xml:space="preserve"><value>Angriff entlang einer Linie</value></data>
+  <data name="NO GROUND-ATTACK AIRCRAFT" xml:space="preserve"><value>Kein Erdkampfflugzeug</value></data>
+  <data name="LOAD BOMBS" xml:space="preserve"><value>Vier schwere Bomben laden</value></data>
+  <data name="Ring.LOAD BOMBS" xml:space="preserve"><value>Bomben</value></data>
+  <data name="LOAD SMALL BOMBS" xml:space="preserve"><value>Viele kleine Bomben laden</value></data>
+  <data name="Ring.LOAD SMALL BOMBS" xml:space="preserve"><value>Kleine Bom­ben</value></data>
+  <data name="LOAD ROCKETS" xml:space="preserve"><value>Raketen laden</value></data>
+  <data name="Ring.LOAD ROCKETS" xml:space="preserve"><value>Raketen laden</value></data>
+  <data name="BOMBS" xml:space="preserve"><value>Bomben</value></data>
+  <data name="SMALL BOMBS" xml:space="preserve"><value>kleine Bomben</value></data>
+  <data name="BOMBS NEXT" xml:space="preserve"><value>Beim nächsten Mal Bomben</value></data>
+  <data name="SMALL BOMBS NEXT" xml:space="preserve"><value>Beim nächsten Mal kleine Bomben</value></data>
+  <data name="ROCKETS NEXT" xml:space="preserve"><value>Beim nächsten Mal Raketen</value></data>
+  <data name="Ground-Attack Aircraft" xml:space="preserve"><value>Erdkampfflugzeug</value></data>
+  <data name="ATKJET" xml:space="preserve"><value>Erdkampfflugzeuge</value></data>
 </root>

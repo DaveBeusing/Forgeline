@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.ground_attack_aircraft.wreck",
+  "type": "mesh",
+  "source": "../sources/combat_support/ground_attack_aircraft/wreck.gltf",
+  "materialReferences": [
+    "material.directorate.unit.ground_attack_aircraft"
+  ]
+}

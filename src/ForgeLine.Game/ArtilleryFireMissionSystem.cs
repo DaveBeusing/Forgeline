@@ -581,15 +581,29 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
         _combat.RecordShot(source, EntityId.Invalid, definition.Id, from, definition.AmmunitionPerShot);
     }
 
+    /// <summary>Releases one bomb or rocket of an aircraft, which hits after this time. The caller pays for it.</summary>
+    /// <param name="falls">It has only the speed of the aircraft and falls freely.</param>
+    internal void Drop(SimulationContext context, EntityId source, ArtilleryWeaponDefinition definition, Vector3 from, Vector3 target, float seconds, bool falls)
+    {
+        target = ApplyDispersion(context.Random, target, definition.DispersionRadiusMeters);
+        if (_terrain.TrySampleHeight(target.X, target.Z, out float height)) target.Y = height;
+        // A parabola that starts level is a quarter of the height above the straight line at most.
+        SpawnProjectile(context, source, definition, from, OnRoof(target), smoke: false, (ulong)Math.Max(1, Math.Round(seconds / context.TickDuration.TotalSeconds)),
+            falls ? MathF.Max(0.01f, (from.Y - target.Y) / 4) : null);
+        _combat.RecordShot(source, EntityId.Invalid, definition.Id, from, definition.AmmunitionPerShot);
+    }
+
     private void SpawnProjectile(
         SimulationContext context,
         EntityId source,
         ArtilleryWeaponDefinition definition,
         Vector3 launchPosition,
         Vector3 targetPosition,
-        bool smoke)
+        bool smoke,
+        ulong? ticks = null,
+        float? apex = null)
     {
-        ulong flightTicks = definition.FlightTicks(launchPosition, targetPosition, context.TickDuration);
+        ulong flightTicks = ticks ?? definition.FlightTicks(launchPosition, targetPosition, context.TickDuration);
         SimulationTick impactTick =
             new(
                 checked(
@@ -623,7 +637,7 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
                 targetPosition,
                 context.Tick,
                 impactTick,
-                definition.ApexHeightMeters,
+                apex ?? definition.ApexHeightMeters,
                 definition.AreaRadiusMeters,
                 definition.MinimumDamageFraction,
                 definition.Damage) { SmokeRadiusMeters = smoke ? definition.SmokeRadiusMeters : 0 });

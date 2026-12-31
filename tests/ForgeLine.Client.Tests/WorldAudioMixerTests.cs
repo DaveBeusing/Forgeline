@@ -198,7 +198,7 @@ public sealed class WorldAudioMixerTests
     [Fact]
     public void RuntimeManifestLoadsAllClipsAndChecksSourceHashes()
     {
-        string root = RepositoryRoot(); var m = new WorldPcmMixer(); Assert.Equal(61, WorldAudioClips.Load(m, Path.Combine(root, "assets/source/audio")));
+        string root = RepositoryRoot(); var m = new WorldPcmMixer(); Assert.Equal(64, WorldAudioClips.Load(m, Path.Combine(root, "assets/source/audio")));
         using var manifest = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root, "assets/source/audio/playback.json")));
         using var source = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root, "assets/source/audio/library.json")));
         var originals = source.RootElement.GetProperty("assets").EnumerateArray().ToDictionary(x => x.GetProperty("id").GetString()!);
@@ -222,7 +222,7 @@ public sealed class WorldAudioMixerTests
                 string path = Path.Combine(directory, relative); Directory.CreateDirectory(Path.GetDirectoryName(path)!); File.Copy(Path.Combine(source, relative), path);
             }
             File.WriteAllBytes(Path.Combine(directory, "combat/rifle_fire_01.wav"), new byte[44]);
-            var mixer = new WorldPcmMixer(); Assert.Equal(60, WorldAudioClips.Load(mixer, directory)); mixer.Configure(Listener, Settings);
+            var mixer = new WorldPcmMixer(); Assert.Equal(63, WorldAudioClips.Load(mixer, directory)); mixer.Configure(Listener, Settings);
             mixer.Play(Source()); Assert.Equal(0, mixer.ActiveVoices);
         }
         finally { Directory.Delete(directory, true); }

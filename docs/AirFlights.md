@@ -62,4 +62,4 @@ The numbers come from `AirFlightTests`.
 
 A flight is part of the saved match, and its order travels in the movement command. `FlightsOfAMatchSurviveSaveAndReplay` compares a match with its save in every step.
 
-No aircraft is in the build list yet. The tests and the reference scene `FlightPlan` use one of their own, so the picture shows only the ways.
+The [ground-attack aircraft](GroundAttackAircraft.md) flies these tasks. The reference scene `FlightPlan` shows the picture above.

@@ -525,6 +525,8 @@ public sealed class AirFlightSystem(InventoryStore inventories, FactionIntellige
                 member = member with { Step = FlightMemberStep.Flying, Path = way.Path, Attack = way.Attack, Travelled = 0 };
             }
 
+            // Whoever is badly hit breaks off and keeps what it carries.
+            if (member.Step == FlightMemberStep.Flying && entities.TryGetComponent(unit, out HealthState health) && health.Fraction < AirFlightRules.LeastHealth) member = member with { Step = FlightMemberStep.Passed };
             if (member.Step == FlightMemberStep.Flying) member = Fly(entities, unit, member, start, position, target, flight.Heading, fastest, left, map);
             if (member.Step == FlightMemberStep.Passed)
             {

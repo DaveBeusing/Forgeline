@@ -39,6 +39,7 @@
   <data name="SymbolJamming" xml:space="preserve"><value>STÖRFAHRZEUG</value></data>
   <data name="SymbolTransportHelicopter" xml:space="preserve"><value>TRANSPORTHUBSCHRAUBER</value></data>
   <data name="SymbolGunship" xml:space="preserve"><value>KAMPFHUBSCHRAUBER</value></data>
+  <data name="SymbolGroundAttackAircraft" xml:space="preserve"><value>ERDKAMPFFLUGZEUG</value></data>
   <data name="SymbolCommand" xml:space="preserve"><value>FÜHRUNG</value></data>
   <data name="SymbolRadar" xml:space="preserve"><value>RADAR</value></data>
   <data name="SymbolExtraction" xml:space="preserve"><value>FÖRDERUNG</value></data>

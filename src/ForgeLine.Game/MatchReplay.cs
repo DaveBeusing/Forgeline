@@ -31,7 +31,8 @@ public enum ReplayCommandKind : byte
     SwitchJammer = 25,
     LiftRisk = 26,
     AirCargo = 27,
-    Gunship = 28
+    Gunship = 28,
+    AircraftLoad = 29
 }
 
 public sealed record RecordedSimulationCommand
@@ -342,6 +343,13 @@ public static class ReplayCommandCodec
                 {
                     Issuer = command.Issuer, Entities = command.Units.ToArray(),
                     SubmittedAtTick = command.SubmittedAtTick.Value, IntValue = command.Code
+                };
+                return true;
+            case SetAircraftLoadCommand command:
+                recorded = Base(ReplayCommandKind.AircraftLoad) with
+                {
+                    Issuer = command.Issuer, Entities = command.Units.ToArray(),
+                    SubmittedAtTick = command.SubmittedAtTick.Value, IntValue = (int)command.Load
                 };
                 return true;
             case SetAirCargoCommand command:
@@ -675,6 +683,8 @@ public static class ReplayCommandCodec
                 new SwitchJammerCommand(command.Issuer, command.Entities, command.IntValue == 1, submittedAtTick),
             ReplayCommandKind.Gunship =>
                 SetGunshipCommand.Decode(command.Issuer, command.Entities, command.IntValue, submittedAtTick),
+            ReplayCommandKind.AircraftLoad =>
+                new SetAircraftLoadCommand(command.Issuer, command.Entities, (AircraftLoad)command.IntValue, submittedAtTick),
             ReplayCommandKind.AirCargo =>
                 new SetAirCargoCommand(command.Issuer, command.Entities, (AirCargoSetting)(command.IntValue / 1000), command.IntValue % 1000, submittedAtTick),
             ReplayCommandKind.LiftRisk =>

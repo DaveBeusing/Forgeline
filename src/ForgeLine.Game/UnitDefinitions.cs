@@ -62,6 +62,7 @@ public static class UnitIds
     public static readonly UnitId JammingVehicle = new(43);
     public static readonly UnitId TransportHelicopter = new(44);
     public static readonly UnitId Gunship = new(45);
+    public static readonly UnitId GroundAttackAircraft = new(46);
 }
 
 [Flags]
@@ -226,6 +227,14 @@ public sealed record UnitDefinition
     /// <summary>The three weapons of a gunship. Its missiles are also its main weapon.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public GunshipArms? Arms { get; init; }
+
+    /// <summary>What an aircraft can carry below its wings besides its gun.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AircraftLoads? Loads { get; init; }
+
+    /// <summary>Seconds for a full tank and full weapons on an airfield, or nothing for the usual time.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? ServiceSeconds { get; init; }
 
     /// <summary>How many squads the vehicle can carry.</summary>
     public int PassengerCapacity { get; init; }

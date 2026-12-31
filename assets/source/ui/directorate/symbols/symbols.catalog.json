@@ -4646,6 +4646,116 @@
       "sha256": "e1e89cf37ce2d7191da26258ec123c5ee0182537e4c5cccb2711cc714634f116"
     },
     {
+      "id": "ui.symbol.directorate.sign_ground_attack_aircraft.p16",
+      "logicalRole": "symbol.sign_ground_attack_aircraft",
+      "file": "sign_ground_attack_aircraft_16.png",
+      "editableSource": "sign_ground_attack_aircraft.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "709c86be9678ca5f6eb177f84f65dca96212db6fbb9a147985fdf336874bfe32"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ground_attack_aircraft.p24",
+      "logicalRole": "symbol.sign_ground_attack_aircraft",
+      "file": "sign_ground_attack_aircraft_24.png",
+      "editableSource": "sign_ground_attack_aircraft.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "48554f811d396afbcd23e9ddfb7e6e344df41dec2e8289016f3c926c769754b0"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ground_attack_aircraft.p32",
+      "logicalRole": "symbol.sign_ground_attack_aircraft",
+      "file": "sign_ground_attack_aircraft_32.png",
+      "editableSource": "sign_ground_attack_aircraft.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "50d94b7e8016b8825833cf9e9a67a940da61dfa0693a62c526597945efcc7a6c"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ground_attack_aircraft.p48",
+      "logicalRole": "symbol.sign_ground_attack_aircraft",
+      "file": "sign_ground_attack_aircraft_48.png",
+      "editableSource": "sign_ground_attack_aircraft.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2d3d64e640eb47201c869217265732e803df93e41c0aaa680e74cc799eaf8173"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ground_attack_aircraft.p64",
+      "logicalRole": "symbol.sign_ground_attack_aircraft",
+      "file": "sign_ground_attack_aircraft_64.png",
+      "editableSource": "sign_ground_attack_aircraft.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6806d4c87065a7891c008a397e1681fc655d0f9710b883a56c2bce259bbeef78"
+    },
+    {
       "id": "ui.symbol.directorate.sign_command.p16",
       "logicalRole": "symbol.sign_command",
       "file": "sign_command_16.png",
@@ -13554,6 +13664,204 @@
       ],
       "scaling": "fixed",
       "sha256": "a3ca7ec97243f0e5f8fc7332be9804b07597320915d491932a68e978fd636f33"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_bombs.p24",
+      "logicalRole": "symbol.order_load_bombs",
+      "file": "order_load_bombs_24.png",
+      "editableSource": "order_load_bombs.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "30667f289d64b0d23a88903ef50839030bf7344ee7e014f7dae0b331e0e60f1c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_bombs.p32",
+      "logicalRole": "symbol.order_load_bombs",
+      "file": "order_load_bombs_32.png",
+      "editableSource": "order_load_bombs.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "96b8d1c74e767da3eb867bcc5f8a1b6fd7faee26f2d1978e02c69642cf485066"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_bombs.p48",
+      "logicalRole": "symbol.order_load_bombs",
+      "file": "order_load_bombs_48.png",
+      "editableSource": "order_load_bombs.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "179ff8e9733138a0d0b80c87547c2dd2a350efa8ff5d0e0b6683ecf190bc31e7"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_clusters.p24",
+      "logicalRole": "symbol.order_load_clusters",
+      "file": "order_load_clusters_24.png",
+      "editableSource": "order_load_clusters.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3c85b781015454be51f4127af06640271a6a302404956e3f98649415eb9b59cc"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_clusters.p32",
+      "logicalRole": "symbol.order_load_clusters",
+      "file": "order_load_clusters_32.png",
+      "editableSource": "order_load_clusters.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "563db1dce1b3e1ff96a013c8de0a63d460c379ebaca2b554e484871b8c21802a"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_clusters.p48",
+      "logicalRole": "symbol.order_load_clusters",
+      "file": "order_load_clusters_48.png",
+      "editableSource": "order_load_clusters.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4b0e09e30d09851fbf7e0ec3ed88d28a150cd5a7879e9e4ae0252468ac1cab04"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_rockets.p24",
+      "logicalRole": "symbol.order_load_rockets",
+      "file": "order_load_rockets_24.png",
+      "editableSource": "order_load_rockets.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d8cef27e37b1719c8993454b067e426840ae36e64edf275309ff68dc7797c513"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_rockets.p32",
+      "logicalRole": "symbol.order_load_rockets",
+      "file": "order_load_rockets_32.png",
+      "editableSource": "order_load_rockets.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "5e013ff06d9f0c3347f6fd23346dae783e89dc6af04797e2fd829bb0164a2926"
+    },
+    {
+      "id": "ui.symbol.directorate.order_load_rockets.p48",
+      "logicalRole": "symbol.order_load_rockets",
+      "file": "order_load_rockets_48.png",
+      "editableSource": "order_load_rockets.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4482772f0161435d78ca1aa4877e0036d90370a644c9a3306216f969c997d726"
     },
     {
       "id": "ui.symbol.directorate.cursor_default.p24",

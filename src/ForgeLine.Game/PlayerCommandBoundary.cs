@@ -37,7 +37,8 @@ public enum PlayerCommandKind : byte
     SwitchJammer = 25,
     LiftRisk = 26,
     AirCargo = 27,
-    Gunship = 28
+    Gunship = 28,
+    AircraftLoad = 29
 }
 
 public enum PlayerCommandSubmissionFailure : byte
@@ -337,6 +338,17 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
         _pending.Add(new(correlation, PlayerCommandKind.Gunship, envelope,
             null, null, null, null, null, null, null, GunshipCommand: command));
         return AcceptedReceipt(correlation, PlayerCommandKind.Gunship, source, observedTick, envelope);
+    }
+
+    public PlayerCommandSubmissionReceipt SubmitAircraftLoad(PlayerId issuer, ReadOnlySpan<EntityId> units, AircraftLoad load, SimulationTick observedTick)
+    {
+        if (!TryBeginSubmission(PlayerCommandKind.AircraftLoad, issuer, observedTick,
+            out var correlation, out var targetTick, out var source, out var rejected)) return rejected;
+        var command = new SetAircraftLoadCommand(issuer, units, load, observedTick);
+        var envelope = _simulation.SubmitCommand(command, targetTick, source);
+        _pending.Add(new(correlation, PlayerCommandKind.AircraftLoad, envelope,
+            null, null, null, null, null, null, null, LoadCommand: command));
+        return AcceptedReceipt(correlation, PlayerCommandKind.AircraftLoad, source, observedTick, envelope);
     }
 
     public PlayerCommandSubmissionReceipt SubmitBuild(
@@ -1583,6 +1595,15 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
                     command.AcceptedTargetCount, command.RejectedTargetCount,
                     BuildCommandRejectionReason.None, BuildingPlacementFailureReason.None, command.ExecutedAtTick);
             }
+            case PlayerCommandKind.AircraftLoad:
+            {
+                var command = pending.LoadCommand!;
+                if (command.ExecutedAtTick == SimulationTick.Zero) return null;
+                return new(SessionId, pending.CorrelationId, pending.Kind,
+                    ResolveState(command.AcceptedTargetCount, command.RejectedTargetCount),
+                    command.AcceptedTargetCount, command.RejectedTargetCount,
+                    BuildCommandRejectionReason.None, BuildingPlacementFailureReason.None, command.ExecutedAtTick);
+            }
             case PlayerCommandKind.FlightHeight:
             {
                 var command = pending.HeightCommand!;
@@ -1989,7 +2010,7 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
                     PlayerCommandFeedbackKind.Logistics,
                 PlayerCommandKind.Supply =>
                     PlayerCommandFeedbackKind.Supply,
-                PlayerCommandKind.Tactical or PlayerCommandKind.FlightHeight or PlayerCommandKind.SwitchJammer or PlayerCommandKind.LiftRisk or PlayerCommandKind.AirCargo or PlayerCommandKind.Gunship =>
+                PlayerCommandKind.Tactical or PlayerCommandKind.FlightHeight or PlayerCommandKind.SwitchJammer or PlayerCommandKind.LiftRisk or PlayerCommandKind.AirCargo or PlayerCommandKind.Gunship or PlayerCommandKind.AircraftLoad =>
                     PlayerCommandFeedbackKind.Tactical,
                 PlayerCommandKind.Artillery =>
                     PlayerCommandFeedbackKind.Artillery,
@@ -2034,7 +2055,8 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
         SwitchJammerCommand? JammerCommand = null,
         SetLiftRiskCommand? RiskCommand = null,
         SetAirCargoCommand? CargoCommand = null,
-        SetGunshipCommand? GunshipCommand = null)
+        SetGunshipCommand? GunshipCommand = null,
+        SetAircraftLoadCommand? LoadCommand = null)
     {
         public static PendingCommand ForOperationsRule(
             PlayerCommandCorrelationId correlation, in SimulationCommandEnvelope envelope,

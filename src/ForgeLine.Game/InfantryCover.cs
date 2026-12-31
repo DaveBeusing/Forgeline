@@ -2,6 +2,7 @@ using System.Numerics;
 using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
+using ForgeLine.Intelligence;
 using ForgeLine.Navigation;
 using ForgeLine.Simulation;
 using ForgeLine.World;
@@ -32,6 +33,9 @@ public sealed class InfantryCoverSystem(
 {
     public const float RadiusMeters = 30;
 
+    /// <summary>From this distance on squads hide from a ground-attack aircraft that comes towards them.</summary>
+    public const float RaidMeters = 600;
+
     /// <summary>Distance between two spots, so that squads in the same cover do not stand on each other.</summary>
     public const float SpotSpacingMeters = 6;
 
@@ -44,9 +48,11 @@ public sealed class InfantryCoverSystem(
     private const int ReactionTicks = 2 * FixedTickClock.DefaultTicksPerSecond;
     private const int RetryTicks = 5 * FixedTickClock.DefaultTicksPerSecond;
     private const int MaximumTravelTicks = 30 * FixedTickClock.DefaultTicksPerSecond;
+    private const ulong RaidTicks = 2 * FixedTickClock.DefaultTicksPerSecond;
     private const float EdgeMarginMeters = 2;
     private const float PathStepMeters = 4;
     private readonly List<EntityId> _units = [];
+    private readonly List<(EntityId Unit, FactionId Side, Vector3 Place, Vector2 Velocity)> _raiders = [];
     private readonly HashSet<EntityId> _repairing = [];
     private readonly HashSet<(int X, int Z)> _taken = [];
     private readonly List<(float Distance, Vector3 Spot)> _spots = [];
@@ -54,6 +60,9 @@ public sealed class InfantryCoverSystem(
     private readonly SpatialQueryBuffer _nearby = new();
     private readonly bool _mapHasCover = cover.Areas.Areas.Any(area => area.InfantryDamageMultiplier < 1);
     private ulong _totalMoves;
+
+    /// <summary>What a side knows about aircraft that attack ground targets. Without it nobody hides from them.</summary>
+    internal FactionIntelligenceStore? Intelligence { get; init; }
 
     public SimulationPhase Phase => SimulationPhase.OrderProcessing;
 
@@ -87,6 +96,7 @@ public sealed class InfantryCoverSystem(
             if (state.LastImpactTick.Value > 0 && state.Level != SuppressionLevel.Pinned &&
                 context.Tick.Value - state.LastImpactTick.Value <= ReactionTicks) _units.Add(unit);
         }
+        AddRaided(context);
         foreach (EntityId unit in _units)
         {
             if (!MaySearch(context, unit, out CoverReaction? previous)) continue;
@@ -107,6 +117,30 @@ public sealed class InfantryCoverSystem(
             moving++;
         }
         Metrics = new(Math.Min(evaluated, MaximumSearchesPerTick), moving, inCover, _totalMoves);
+    }
+
+    /// <summary>Squads that know of a ground-attack aircraft on its way to them do not wait for the first bomb.</summary>
+    private void AddRaided(SimulationContext context)
+    {
+        EntityRegistry entities = context.Entities;
+        if (Intelligence is null || entities.GetComponentCount<AircraftPayload>() == 0) return;
+        _raiders.Clear();
+        foreach (EntityId raider in entities.Query<AircraftPayload, AirMovementState>(QueryIterationOrder.StableByEntityIndex))
+            if (entities.GetComponent<AirMovementState>(raider) is { IsAirborne: true } flight && entities.TryGetComponent(raider, out Combatant side))
+                _raiders.Add((raider, side.Faction, entities.GetComponent<WorldTransform>(raider).Position, Flat(flight.Velocity)));
+        if (_raiders.Count == 0) return;
+        foreach (EntityId unit in entities.Query<SuppressionProfile, SuppressionState>(QueryIterationOrder.StableByEntityIndex))
+        {
+            if (!entities.TryGetComponent(unit, out Combatant own) || !entities.TryGetComponent(unit, out WorldTransform pose) || entities.GetComponent<SuppressionState>(unit).Level == SuppressionLevel.Pinned) continue;
+            foreach ((EntityId raider, FactionId side, Vector3 place, Vector2 velocity) in _raiders)
+            {
+                Vector2 way = Flat(pose.Position - place);
+                if (side == own.Faction || way.LengthSquared() > RaidMeters * RaidMeters || Vector2.Dot(way, velocity) <= 0 ||
+                    !Intelligence.TryGetContact(own.Faction, IntelligenceContactKey.FromEntity(raider), out IntelligenceContact contact) || context.Tick.Value > contact.LastSeenTick.Value + RaidTicks) continue;
+                if (!_units.Contains(unit)) _units.Add(unit);
+                break;
+            }
+        }
     }
 
     /// <summary>Ends a run into cover that is under way. Used when the player tells the unit to stay.</summary>

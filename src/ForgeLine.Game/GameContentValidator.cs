@@ -383,6 +383,12 @@ public static class GameContentValidator
                 $"Unit '{definition.Key}' needs three weapons that are loaded on the ground, and it has to hover.");
         }
 
+        if (definition.Loads is not null && (!definition.IsAircraft || definition.AmmunitionCapacity <= 0 || !weapons.TryGet(definition.WeaponId, out WeaponDefinition? cannon) || !cannon!.LoadedOnGround))
+        {
+            errors.Add(
+                $"Unit '{definition.Key}' can only carry loads if it is an aircraft with a gun that is loaded on the ground.");
+        }
+
         if (definition.SteersMissiles != guided)
         {
             errors.Add(
