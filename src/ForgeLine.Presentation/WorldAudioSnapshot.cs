@@ -72,6 +72,9 @@ public enum WorldAudioCue : byte
     VehiclesRotorLoop,
     VehiclesRotorFarLoop,
     VehiclesRotorIdleLoop,
+    VehiclesJetLoop,
+    VehiclesJetFarLoop,
+    VehiclesJetIdleLoop,
     AlertsWarning,
 }
 
@@ -147,6 +150,9 @@ public static class WorldAudioCatalog
         new(WorldAudioCue.VehiclesRotorLoop, "audio.vehicles.rotor_loop", WorldAudioBus.World, true, true, ""),
         new(WorldAudioCue.VehiclesRotorFarLoop, "audio.vehicles.rotor_far_loop", WorldAudioBus.World, true, true, "") { Reach = 2.5f },
         new(WorldAudioCue.VehiclesRotorIdleLoop, "audio.vehicles.rotor_idle_loop", WorldAudioBus.World, true, true, ""),
+        new(WorldAudioCue.VehiclesJetLoop, "audio.vehicles.jet_loop", WorldAudioBus.World, true, true, "") { Reach = 1.5f },
+        new(WorldAudioCue.VehiclesJetFarLoop, "audio.vehicles.jet_far_loop", WorldAudioBus.World, true, true, "") { Reach = 4 },
+        new(WorldAudioCue.VehiclesJetIdleLoop, "audio.vehicles.jet_idle_loop", WorldAudioBus.World, true, true, ""),
         new(WorldAudioCue.AlertsWarning, "audio.alerts.warning", WorldAudioBus.Alerts, false, true, ""),
     ];
     public static ReadOnlySpan<WorldAudioDefinition> All => Definitions;

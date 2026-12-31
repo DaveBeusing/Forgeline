@@ -1,0 +1,189 @@
+{
+  "id": "unit.directorate.ground_attack_aircraft",
+  "type": "mesh",
+  "source": "../sources/combat_support/ground_attack_aircraft/lod0.gltf",
+  "materialReferences": [
+    "material.directorate.unit.ground_attack_aircraft"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.ground_attack_aircraft.lod1",
+      "maxDistance": 260
+    },
+    {
+      "level": 2,
+      "assetId": "unit.directorate.ground_attack_aircraft.lod2",
+      "maxDistance": 700
+    }
+  ],
+  "collisionRequired": true,
+  "collisionReference": "unit.directorate.ground_attack_aircraft.collision",
+  "mechanicalParts": [
+    {
+      "name": "body",
+      "firstIndex": 0,
+      "indexCount": 11892,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "nose_gear",
+      "firstIndex": 11892,
+      "indexCount": 576,
+      "parent": 0,
+      "motion": "gear",
+      "socket": "motion_nose_gear",
+      "rate": -1.5,
+      "travel": 0
+    },
+    {
+      "name": "left_gear",
+      "firstIndex": 12468,
+      "indexCount": 576,
+      "parent": 0,
+      "motion": "gear",
+      "socket": "motion_left_gear",
+      "rate": -1.5,
+      "travel": 0
+    },
+    {
+      "name": "right_gear",
+      "firstIndex": 13044,
+      "indexCount": 576,
+      "parent": 0,
+      "motion": "gear",
+      "socket": "motion_right_gear",
+      "rate": -1.5,
+      "travel": 0
+    },
+    {
+      "name": "bomb_1",
+      "firstIndex": 13620,
+      "indexCount": 552,
+      "parent": 0,
+      "motion": "store",
+      "socket": "motion_bomb_1",
+      "rate": 4,
+      "travel": 0
+    },
+    {
+      "name": "bomb_2",
+      "firstIndex": 14172,
+      "indexCount": 552,
+      "parent": 0,
+      "motion": "store",
+      "socket": "motion_bomb_2",
+      "rate": 3,
+      "travel": 0
+    },
+    {
+      "name": "bomb_3",
+      "firstIndex": 14724,
+      "indexCount": 552,
+      "parent": 0,
+      "motion": "store",
+      "socket": "motion_bomb_3",
+      "rate": 2,
+      "travel": 0
+    },
+    {
+      "name": "bomb_4",
+      "firstIndex": 15276,
+      "indexCount": 552,
+      "parent": 0,
+      "motion": "store",
+      "socket": "motion_bomb_4",
+      "rate": 1,
+      "travel": 0
+    },
+    {
+      "name": "small_bombs",
+      "firstIndex": 15828,
+      "indexCount": 1008,
+      "parent": 0,
+      "motion": "store",
+      "socket": "motion_small_bombs",
+      "rate": 5,
+      "travel": 0
+    },
+    {
+      "name": "rockets",
+      "firstIndex": 16836,
+      "indexCount": 1608,
+      "parent": 0,
+      "motion": "store",
+      "socket": "motion_rockets",
+      "rate": 10,
+      "travel": 0
+    }
+  ],
+  "sockets": [
+    {
+      "name": "sensor_origin",
+      "x": 0.0,
+      "y": -0.13636,
+      "z": 0.46053
+    },
+    {
+      "name": "weapon_muzzle",
+      "x": 0.0,
+      "y": -0.26818,
+      "z": 0.49671
+    },
+    {
+      "name": "motion_nose_gear",
+      "x": 0.0,
+      "y": -0.26136363636363635,
+      "z": 0.3125
+    },
+    {
+      "name": "motion_left_gear",
+      "x": -0.12820512820512822,
+      "y": -0.2840909090909091,
+      "z": 0.026315789473684213
+    },
+    {
+      "name": "motion_right_gear",
+      "x": 0.12820512820512822,
+      "y": -0.2840909090909091,
+      "z": 0.026315789473684213
+    },
+    {
+      "name": "motion_bomb_1",
+      "x": 0.0,
+      "y": -0.2272727272727273,
+      "z": 0.01644736842105263
+    },
+    {
+      "name": "motion_bomb_2",
+      "x": 0.0,
+      "y": -0.2272727272727273,
+      "z": 0.01644736842105263
+    },
+    {
+      "name": "motion_bomb_3",
+      "x": 0.0,
+      "y": -0.2272727272727273,
+      "z": 0.01644736842105263
+    },
+    {
+      "name": "motion_bomb_4",
+      "x": 0.0,
+      "y": -0.2272727272727273,
+      "z": 0.01644736842105263
+    },
+    {
+      "name": "motion_small_bombs",
+      "x": 0.0,
+      "y": -0.2272727272727273,
+      "z": 0.01644736842105263
+    },
+    {
+      "name": "motion_rockets",
+      "x": 0.0,
+      "y": -0.2272727272727273,
+      "z": 0.01644736842105263
+    }
+  ]
+}

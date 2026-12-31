@@ -1,0 +1,5 @@
+{
+  "id": "unit.directorate.ground_attack_aircraft.collision",
+  "type": "mesh",
+  "source": "../sources/collision_box.gltf"
+}

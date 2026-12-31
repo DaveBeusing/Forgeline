@@ -101,7 +101,7 @@ internal sealed class MechanicalPoseHistory
         GroundBoard ground = input.IsAirborne || input.Condition == AircraftCondition.Falling ? default : input.Ground!.Below(position - new Vector3(0, input.Traits.Lift, 0), yaw,
             new Vector2(input.Size.X * VehiclePose.Side, input.Size.Z * VehiclePose.LastWheel) * .5f, 0);
         Vector3 velocity = before is { } place && _step > 0 ? (position - place) / (float)_step : last?.Velocity ?? default;
-        return AircraftBody.Advance(last, input.Traits, new(ground, velocity, yaw, _seconds, _step, entity.Index * 0x9E3779B1u ^ entity.Generation, input.Condition, input.IsAirborne, input.EngineRuns));
+        return AircraftBody.Advance(last, input.Traits, new(ground, velocity, yaw, _seconds, _step, entity.Index * 0x9E3779B1u ^ entity.Generation, input.Condition, input.IsAirborne, input.EngineRuns) { IsLanding = input.IsLanding, Stores = input.Stores });
     }
 
     private VehicleBody Body(Vector3 position, Quaternion rotation, double travel, bool shot, in VehicleInput input, Entry? before)

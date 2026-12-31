@@ -237,7 +237,7 @@ public sealed class GroundAttackSystem(InventoryStore inventories, WeaponCatalog
     /// <summary>The place below the wings, from the middle of the aircraft.</summary>
     internal static Vector3 Rack(AircraftLoad load, int index, Vector3 ahead)
     {
-        float side = index % 2 == 0 ? 1 : -1, outward = load switch { AircraftLoad.Bombs => index < 2 ? 3.6f : 2.2f, AircraftLoad.Rockets => 4.2f, _ => 2.4f };
+        float side = index % 2 == 0 ? 1 : -1, outward = load switch { AircraftLoad.Bombs => index < 2 ? 4.3f : 3.1f, AircraftLoad.Rockets => 4.3f, _ => 3.1f };
         return new Vector3(ahead.Z, 0, -ahead.X) * (side * outward) - Vector3.UnitY * 1.2f;
     }
 
