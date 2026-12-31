@@ -1,0 +1,127 @@
+using System.Numerics;
+using ForgeLine.Combat;
+using ForgeLine.Core;
+using ForgeLine.Ecs;
+using ForgeLine.Economy;
+using ForgeLine.Simulation;
+using Xunit;
+using static ForgeLine.Game.Tests.OpponentForceMixTests;
+
+namespace ForgeLine.Game.Tests;
+
+public sealed class OpponentAirDefenceTests
+{
+    private static readonly PlayerId Computer = new(1), Enemy = new(2);
+
+    [Fact]
+    public void KnownHelicoptersAreAnsweredWithUnitsAndPositionsAtTheBase()
+    {
+        using MatchRuntime match = Battle(new(), knownEnemies: false);
+        EntityId[] aircraft = [Fly(match, UnitIds.Gunship, new(260, 0, 150)), Fly(match, UnitIds.Gunship, new(300, 0, 150))];
+        match.Simulation.RunTicks(1_500, TestContext.Current.CancellationToken);
+        EntityRegistry entities = match.Simulation.Entities;
+        OpponentUnitChoice[] choices = Choices(match);
+        Assert.Contains(choices, static choice => choice.Reason == OpponentUnitReason.KnownAircraft && choice.Unit == "directorate.unit.air_defence_team");
+        Assert.Contains(choices, static choice => choice.Reason == OpponentUnitReason.KnownAircraft && choice.Unit == "directorate.unit.flak_tank");
+        // Tanks and guns do not run after something that they cannot hit.
+        foreach (EntityId unit in Own(entities).Where(unit => !Reaches(match.Services.UnitDefinitions[entities.GetComponent<UnitIdentity>(unit).UnitId])))
+            if (entities.TryGetComponent(unit, out CombatOrderState order)) Assert.True(!aircraft.Contains(order.ExplicitTarget), $"{match.Services.UnitDefinitions[entities.GetComponent<UnitIdentity>(unit).UnitId].Key} attacks an aircraft");
+        EntityId[] teams = [.. Own(entities).Where(unit => entities.GetComponent<UnitIdentity>(unit).UnitId == UnitIds.AirDefenceTeam)];
+        Assert.NotEmpty(teams);
+        Assert.All(teams, team => Assert.InRange(Vector3.Distance(entities.GetComponent<WorldTransform>(team).Position, Home(match, Computer)), 0, 450));
+        bool Reaches(UnitDefinition unit) => unit.WeaponId.IsSpecified && match.Services.Weapons.GetRequired(unit.WeaponId).Effectiveness.CanEngage(TargetClass.Helicopter);
+        // The army still consists of other units.
+        Assert.InRange(Share(match), .01, SkirmishOpponentSystem.HighestAirDefenceShare);
+    }
+
+    [Fact]
+    public void AircraftThatNobodyHasNoticedChangeNoDecision()
+    {
+        Assert.Equal(Decisions(aircraft: false), Decisions(aircraft: true));
+
+        static string Decisions(bool aircraft)
+        {
+            using MatchRuntime match = Battle(new(), knownEnemies: false);
+            // The same units on the ground in both cases, so that nothing but the aircraft differs.
+            for (int i = 0; i < 3 && aircraft; i++) Fly(match, UnitIds.Gunship, Home(match, Enemy) - Home(match, Computer) + new Vector3(i * 40, 0, 60));
+            match.Simulation.RunTicks(1_200, TestContext.Current.CancellationToken);
+            return string.Join('\n', match.Opponents.CaptureUnitChoices().Where(static choice => choice.Player == Computer.Value).Select(static choice => choice.ToString())
+                .Concat(match.Opponents.CaptureToolUses().Where(static use => use.Player == Computer.Value).Select(static use => use.ToString())));
+        }
+    }
+
+    [Fact]
+    public void WithTheToolSwitchedOffNobodyLooksUp()
+    {
+        using MatchRuntime match = Battle(new() { Tools = OpponentTools.All & ~OpponentTools.AirDefence & ~OpponentTools.EarlyAirDefence }, knownEnemies: false);
+        Fly(match, UnitIds.Gunship, new(260, 0, 150));
+        match.Simulation.RunTicks(800, TestContext.Current.CancellationToken);
+        Assert.DoesNotContain(Choices(match), static choice => choice.Reason is OpponentUnitReason.KnownAircraft or OpponentUnitReason.AircraftPossible);
+    }
+
+    [Fact]
+    public void DronesAreAnsweredWithAJammerThatIsSwitchedOn()
+    {
+        using MatchRuntime match = Battle(new(), knownEnemies: false);
+        for (int i = 0; i < 3; i++) Fly(match, UnitIds.ReconDrone, new(230 + i * 20, 0, 160));
+        EntityId jammer = Create(match, UnitIds.JammingVehicle, Home(match, Computer) + new Vector3(150, 0, 150));
+        match.Simulation.Entities.SetComponent(jammer, match.Simulation.Entities.GetComponent<Jammer>(jammer) with { Wanted = false });
+        match.Simulation.RunTicks(200, TestContext.Current.CancellationToken);
+        Assert.True(match.Simulation.Entities.GetComponent<Jammer>(jammer).Wanted);
+    }
+
+    [Fact]
+    public void ALauncherThatHasBeenLocatedLeavesItsPlace()
+    {
+        using MatchRuntime match = Battle(new(), knownEnemies: false);
+        EntityRegistry entities = match.Simulation.Entities;
+        EntityId launcher = Create(match, UnitIds.AirDefenceLauncher, Home(match, Computer) + new Vector3(60, 0, 190));
+        entities.SetComponent(launcher, new FirePolicyState(FirePolicy.HoldFire));
+        match.Simulation.RunTicks(600, TestContext.Current.CancellationToken);
+        Vector3 before = entities.GetComponent<WorldTransform>(launcher).Position;
+        match.Simulation.RunTicks(700, TestContext.Current.CancellationToken);
+        Assert.InRange(Vector3.Distance(before, entities.GetComponent<WorldTransform>(launcher).Position), 0, 5);
+        Fly(match, UnitIds.Gunship, new(260, 0, 150));
+        match.Simulation.RunTicks(500, TestContext.Current.CancellationToken);
+        Assert.True(Vector3.Distance(before, entities.GetComponent<WorldTransform>(launcher).Position) > 50);
+    }
+
+    // Aircraft that only fly there. They have so much health that nothing changes while the opponent decides.
+    private static EntityId Fly(MatchRuntime match, UnitId kind, Vector3 fromHome)
+    {
+        EntityRegistry entities = match.Simulation.Entities;
+        EntityId unit = Create(match, kind, Home(match, Computer) + fromHome, Enemy);
+        Vector3 place = entities.GetComponent<WorldTransform>(unit).Position + new Vector3(0, 60, 0);
+        entities.SetComponent(unit, new WorldTransform(place, Quaternion.Identity, Vector3.One));
+        entities.SetComponent(unit, AirMovementState.At(place));
+        entities.SetComponent(unit, new HealthState(1_000_000, 1_000_000));
+        if (entities.HasComponent<FirePolicyState>(unit)) entities.SetComponent(unit, new FirePolicyState(FirePolicy.HoldFire));
+        return unit;
+    }
+
+    private static OpponentUnitChoice[] Choices(MatchRuntime match) => [.. match.Opponents.CaptureUnitChoices().Where(static choice => choice.Player == Computer.Value)];
+
+    private static EntityId[] Own(EntityRegistry entities) => OwnUnits(entities).ToArray();
+
+    private static List<EntityId> OwnUnits(EntityRegistry entities)
+    {
+        var units = new List<EntityId>();
+        foreach (EntityId unit in entities.Query<UnitIdentity, ControllableEntity>(QueryIterationOrder.StableByEntityIndex))
+            if (entities.GetComponent<ControllableEntity>(unit).Owner == Computer) units.Add(unit);
+        return units;
+    }
+
+    private static double Share(MatchRuntime match)
+    {
+        double army = 0, defence = 0;
+        foreach (EntityId unit in Own(match.Simulation.Entities))
+        {
+            UnitDefinition definition = match.Services.UnitDefinitions[match.Simulation.Entities.GetComponent<UnitIdentity>(unit).UnitId];
+            if (definition.Roles.Has(UnitRole.Truck)) continue;
+            double price = definition.Costs.Sum(static cost => cost.Quantity);
+            army += price;
+            if (definition.Roles.Has(UnitRole.AirDefence)) defence += price;
+        }
+        return defence / army;
+    }
+}

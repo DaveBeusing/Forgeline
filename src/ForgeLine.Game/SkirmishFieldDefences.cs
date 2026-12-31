@@ -34,7 +34,7 @@ public sealed partial class SkirmishOpponentSystem
     {
         EntityRegistry entities = context.Entities;
         if (!configuration.Tools.HasFlag(OpponentTools.FieldDefences)) return;
-        SendWorkers(context, controller, owned, squads: configuration.Commander.DefendsEarly || intelligence.Contacts.Any(contact => !IsIgnoredIdentity(contact.IdentityKey) &&
+        SendWorkers(context, controller, owned, squads: configuration.Commander.DefendsEarly || intelligence.Contacts.Any(contact => !contact.IsAir && !IsIgnoredIdentity(contact.IdentityKey) &&
             HorizontalDistanceSquared(contact.LastKnownPosition, controller.HomePosition) <= SideThreatMeters * SideThreatMeters));
         if (owned.FieldSites.Count >= UnfinishedDefences || !configuration.Commander.DefendsEarly && !HasLiveCoreAssaultForce(owned, configuration) || HasPendingBuildRequest(context, controller.Player, fieldDefences: true)) return;
 
@@ -45,7 +45,7 @@ public sealed partial class SkirmishOpponentSystem
         foreach (IntelligenceContact contact in intelligence.Contacts)
         {
             Vector3 way = contact.LastKnownPosition - controller.HomePosition;
-            if (IsIgnoredIdentity(contact.IdentityKey) || way.X * way.X + way.Z * way.Z is < 100 * 100 or > SideThreatMeters * SideThreatMeters || Side(way) == Side(enemy)) continue;
+            if (contact.IsAir || IsIgnoredIdentity(contact.IdentityKey) || way.X * way.X + way.Z * way.Z is < 100 * 100 or > SideThreatMeters * SideThreatMeters || Side(way) == Side(enemy)) continue;
             Continue(Side(way), Side(way));
             return;
         }

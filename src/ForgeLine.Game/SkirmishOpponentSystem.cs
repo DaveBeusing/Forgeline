@@ -262,8 +262,10 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 owned,
                 intelligence);
         owned.KnownEnemies = CountKnownEnemies(intelligence);
+        owned.AirThreat = AssessAirThreat(context, intelligence);
         if (configuration.Tools.HasFlag(OpponentTools.Care)) SendForReplacements(context, controller, owned);
         SendEngineers(context, controller, owned);
+        BuildAirDefencePosition(context, controller, owned, configuration);
         DigIn(context, controller, owned, intelligence, economy, configuration);
         if (context.Entities.GetComponentCount<TroopCarrier>() + context.Entities.GetComponentCount<ReinforceOrder>() +
             context.Entities.GetComponentCount<ClearObstacleOrder>() + context.Entities.GetComponentCount<FieldWorkOrder>() > 0)
@@ -283,6 +285,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         ClearParkedGuard(context, controller, owned);
         HuntGuns(context, controller, owned, intelligence, configuration, raiding ? raid.Contains : null);
         DirectMortars(context, controller, owned, intelligence, configuration);
+        PlaceAirDefence(context, controller, owned, intelligence, configuration);
         PlaceSupportTeams(context, controller, owned, intelligence, configuration);
         PlaceSpecialUnits(context, controller, owned, configuration);
         LaunchSmokeForSquads(context, controller, owned, intelligence, configuration);
@@ -468,7 +471,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             GetUnitCount(owned, UnitIds.CargoTruck) < configuration.MinimumCargoTrucks ||
             (supplyEstablished && GetUnitCount(owned, UnitIds.SupplyTruck) < configuration.MinimumSupplyTrucks),
             GetUnitCount(owned, UnitIds.MobileArtillery) + GetPendingUnitCount(owned, UnitIds.MobileArtillery) < 2,
-            NeedsHeavyArmour(owned, configuration));
+            NeedsHeavyArmour(owned, configuration), NeedsUnmannedSystems(owned, configuration));
 
         TryIssueArtilleryMission(
             context,
@@ -4235,6 +4238,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 continue;
             }
 
+            if (TryOrderAirDefence(context, owned, facilityEntity, facility, configuration)) continue;
+
             if (EnsureCoreForceRecoveryProduction(
                     context,
                     owned,
@@ -5973,7 +5978,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             IntelligenceContact contact =
                 intelligence.Contacts[index];
 
-            if (!contact.IsCurrent)
+            // Most units cannot do anything about an aircraft. Those that can choose their targets themselves.
+            if (!contact.IsCurrent || contact.IsAir)
             {
                 continue;
             }
@@ -6738,6 +6744,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         public List<EntityId> FieldSites { get; } = new();
 
         public KnownEnemies KnownEnemies { get; set; }
+        public AirThreat AirThreat { get; set; }
 
         public HashSet<InventoryId> InventoryIds { get; } = new();
 
@@ -6786,6 +6793,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             Clear(ConstructionSites);
             Clear(FieldSites);
             KnownEnemies = default;
+            AirThreat = default;
             Clear(InventoryIds);
             Clear(ProductionFacilities);
             Clear(UnitProductionFacilities);
