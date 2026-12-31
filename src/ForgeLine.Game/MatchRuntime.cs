@@ -783,6 +783,7 @@ public sealed class MatchRuntime : IDisposable
             battlefieldIntelligence,
             targetAcquisition,
             tacticalCombat,
+            new GunshipSystem(inventories, weapons, intelligence, airLift, terrain, spatialIndex, intelligenceAvailability, terrainLineOfFire),
             new GrenadeSystem(artilleryWeapons, artillery, inventories, intelligence, spatialIndex, cover, obstacles),
             artillery,
             combatExecution,

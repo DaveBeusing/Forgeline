@@ -111,6 +111,7 @@ public sealed class TacticalOrderPreparationSystem : ISimulationSystem
                         entity,
                         enabled: false);
                     bool attackCanMove =
+                        GunshipSystem.LeadsItself(context.Entities, entity) ||
                         context.Entities.TryGetComponent(
                             entity,
                             out TacticalCombatState attackState) &&
@@ -133,6 +134,7 @@ public sealed class TacticalOrderPreparationSystem : ISimulationSystem
                         entity,
                         enabled: true);
                     bool attackMoveCanMove =
+                        GunshipSystem.LeadsItself(context.Entities, entity) ||
                         CoverAdvanceSystem.KeepsMoving(context.Entities, entity) ||
                         !context.Entities.TryGetComponent(
                             entity,
@@ -611,6 +613,9 @@ public sealed class TacticalCombatSystem : ISimulationSystem
     {
         EntityId target =
             order.ExplicitTarget;
+
+        // A gunship leads its attacks itself.
+        if (context.Entities.HasComponent<Gunship>(entity) && context.Entities.IsAlive(target)) return;
 
         if (!TryGetLegitimateTarget(
                 context,
@@ -1654,7 +1659,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
         }
     }
 
-    private static void SetTacticalState(
+    internal static void SetTacticalState(
         SimulationContext context,
         EntityId entity,
         CombatOrderStatus status,

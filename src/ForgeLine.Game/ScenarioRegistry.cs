@@ -5,14 +5,14 @@ namespace ForgeLine.Game;
 // Registrations are application-owned data. Files cannot name types or introduce executable rules.
 public sealed class ScenarioRegistry
 {
-    public const string SplitBasinMapSha256 = "552737f69f9bd9b87a525a77ae6af3de69447f9a1b38d5f622587b06d8624e6c";
-    public const string CentralDivideMapSha256 = "a25c7cdce900a95280bbc72f48a14408208f64d04ea0f2624c4cab213595216f";
-    public const string CentralDivideContentSha256 = "bf68939304aadec9b1fb6c2b2e098067d83bed7f5ae3e84189127902137e70d4";
+    public const string SplitBasinMapSha256 = "7ecbcaaa456b37178443c0d813f1ea6b6d6b2bcb4db2aa4273ab741b806ea5f0";
+    public const string CentralDivideMapSha256 = "97abf8caf59eb1c491113121d031efbe908806b03957374d3fd2d890b93d817e";
+    public const string CentralDivideContentSha256 = "ad9a73c108d6726098d66924c822caae8f65affe3c620992d595c4b024be4818";
     public const string CentralDivideMapPath = "central-divide.flmap.json";
-    public const string SettledCentralDivideMapSha256 = "b16425a9ed5a7476c2366c54e55d36d10121bd25772860784b4c7cdeb547f058";
-    public const string SettledSplitBasinMapSha256 = "4201ff2384a85379424b78a35bc591d265d72b0425c2c43b18433ab7a2f119cc";
-    public const string ComposedCentralDivideMapSha256 = "56c41baaa89f678dbaf8e21eb232e1d9a0840d2eaf308dabc04de4b8aa3454cc";
-    public const string ComposedSplitBasinMapSha256 = "2b2f1bd1892473fc1ea16d9264273755db6d734306c6cd410fe7261f713a0d8e";
+    public const string SettledCentralDivideMapSha256 = "cdddcb3c835d13ce85d6b7fa8d3e148464198c49dc70fa0e12fcd07c6da80f65";
+    public const string SettledSplitBasinMapSha256 = "63d507c83b5a5ccf90d7d7d5218b0ca0af06abc665574abce558fe872945abbe";
+    public const string ComposedCentralDivideMapSha256 = "d7f40c9a14106fa7bf4b31d71da8ab258b830e2c4ce7afe70a75a2c8ce4c0bba";
+    public const string ComposedSplitBasinMapSha256 = "87d147c8c828851099e1952b2890ecd846b49d81f5b02251420781999cc90ae6";
     private readonly string _contentRoot;
     private readonly ScenarioDescriptor[] _descriptors;
 

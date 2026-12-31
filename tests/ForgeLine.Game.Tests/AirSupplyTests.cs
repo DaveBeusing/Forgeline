@@ -307,7 +307,7 @@ public sealed class AirSupplyTests
     public void TheWayInRangeIsTheChordOfTheCircle(float from, float to, float range, float expected) =>
         Assert.Equal(expected, AirLiftSystem.Inside(new(from, 0, 0), new(to, 30, 0), Vector3.Zero, range), 3);
 
-    private sealed class Field : IDisposable
+    internal sealed class Field : IDisposable
     {
         private int _next;
 

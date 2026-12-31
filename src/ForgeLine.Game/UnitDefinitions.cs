@@ -60,6 +60,7 @@ public static class UnitIds
     public static readonly UnitId AttackDrone = new(42);
     public static readonly UnitId JammingVehicle = new(43);
     public static readonly UnitId TransportHelicopter = new(44);
+    public static readonly UnitId Gunship = new(45);
 }
 
 [Flags]
@@ -214,6 +215,10 @@ public sealed record UnitDefinition
     /// <summary>Burning lures that lead missiles away from an aircraft. A helipad refills them.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int Flares { get; init; }
+
+    /// <summary>The three weapons of a gunship. Its missiles are also its main weapon.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public GunshipArms? Arms { get; init; }
 
     /// <summary>How many squads the vehicle can carry.</summary>
     public int PassengerCapacity { get; init; }

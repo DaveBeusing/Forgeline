@@ -132,6 +132,8 @@ public sealed class AirMovementSystem : ISimulationSystem
         if (movement.Hovers)
         {
             velocity = Hover(movement, position, target, pace, push, crowded, seconds, ref heading, velocity, out arrived);
+            if (!moves && context.Entities.TryGetComponent(entity, out NosePoint nose) && Horizontal(nose.Position - position) is var aim && aim.LengthSquared() > 1.0f)
+                heading = Turn(state.HeadingRadians, MathF.Atan2(aim.X, aim.Y), movement.TurnRateRadiansPerSecond * seconds);
             // Units that wait give way for good. Otherwise two of them would fight for one place.
             if (!moves && crowded) state = state with { HoldPoint = position };
         }

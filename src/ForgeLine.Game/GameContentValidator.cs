@@ -362,6 +362,13 @@ public static class GameContentValidator
                 $"Unit '{definition.Key}' needs a valid seeker exactly if its missiles find the target by themselves.");
         }
 
+        if (definition.Arms is { } arms && (arms.Missiles != definition.WeaponId || definition.Flight is not { Hovers: true } ||
+                !new[] { arms.Missiles, arms.Rockets, arms.Gun }.All(id => weapons.TryGet(id, out WeaponDefinition? part) && part!.LoadedOnGround)))
+        {
+            errors.Add(
+                $"Unit '{definition.Key}' needs three weapons that are loaded on the ground, and it has to hover.");
+        }
+
         if (definition.SteersMissiles != guided)
         {
             errors.Add(
