@@ -345,6 +345,16 @@ The ground of a place is measured and never quite even. Maps with cells below 16
 - A cell is closed if its steepest spot is too steep, not only its middle. Before, trucks drove onto narrow banks and stood there for good.
 - When a vehicle looks ahead, the ground may differ by 1 m from a straight line. The step it really takes is still checked exactly. Before, trucks saw only a few meters ahead and crawled at 4 m/s on average instead of 6.3 m/s.
 
+### Opponents between the houses
+
+These rules hold on every map, but only narrow streets made them necessary:
+
+- The supply truck stops 16 m from its scout, where it can already hand over supplies. When both face each other in a street, the truck makes way. Before, they waited for each other for good.
+- Opponents keep the spot of an extractor and its ramp free on every deposit.
+- A squad that keeps a truck from leaving its loading bay steps aside.
+
+`dotnet run --project benchmarks/ForgeLine.Simulation.Benchmarks --configuration Release -- --place-matches assets/source/maps/cologne` plays 40 matches between opponents of the same level, every pair of commanders on both sides, and writes one line per match with the winner, the strength and the losses of both sides. Four more values pick the first match, the step, the number of matches and the longest match in ticks, for example `0 2 20 60000`.
+
 ## Licences
 
 [LICENCES.md](../assets/source/maps/LICENCES.md) holds the notices, and the [text of the ODbL](../assets/source/maps/ODbL-1.0.txt) lies beside the data. The credits screen names all providers, and the game package contains both files. Whoever changes a place source and passes it on must offer it under the ODbL as well.
@@ -355,4 +365,4 @@ Google Maps is not a source: its terms do not allow building a product from its 
 
 `python -m unittest discover -s build/places -p "test_*.py"` compares the projection with reference values from PROJ, tests clipping and simplification, rebuilds every place from its inputs, and checks fields, sizes and licence entries. CI runs it.
 
-`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `PlaceInfrastructureTests` checks that all roads stay connected, also after any deck has fallen, and that water, blockers and bridges agree. `PlaceBuildingTests` checks coverage, free streets, overlap and classes, and lets a squad enter every new model, hold it against a tank and leave its ruin. `PlaceLayoutTests` measures the ways of both sides, builds every building in both bases and lets two computer opponents set up their supply. `PlaceMatchTests` plays on Cologne: a fallen section sends convoys and tanks over another bridge, and a saved match goes on the same. `PlacePictureTests` compares decks, piers, water, roads and the minimap with the simulation. `PlaceLandUseTests`, `PlaceSceneryTests` and `PlaceGroundCoverTests` check the table of grounds, the share without gaps, that nothing stands in a house, a street or water, the rows and hedges of a field, that trees stand in the cells that hide and slow units, and the ground in all four climates. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.
+`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `PlaceInfrastructureTests` checks that all roads stay connected, also after any deck has fallen, and that water, blockers and bridges agree. `PlaceBuildingTests` checks coverage, free streets, overlap and classes, and lets a squad enter every new model, hold it against a tank and leave its ruin. `PlaceLayoutTests` measures the ways of both sides, builds every building in both bases, lets two computer opponents set up their supply and a scout get past its supply truck in a narrow street. `PlaceMatchTests` plays on Cologne: a fallen section sends convoys and tanks over another bridge, and a saved match goes on the same. `PlacePictureTests` compares decks, piers, water, roads and the minimap with the simulation. `PlaceLandUseTests`, `PlaceSceneryTests` and `PlaceGroundCoverTests` check the table of grounds, the share without gaps, that nothing stands in a house, a street or water, the rows and hedges of a field, that trees stand in the cells that hide and slow units, and the ground in all four climates. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.
