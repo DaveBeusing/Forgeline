@@ -102,8 +102,8 @@ internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, Simple
 
     public void Terrain(IGraphicsCommandContext context)
     {
-        // Terrain is the first receiver, so the lights of this frame go in right before it.
-        lights.Render(context, world, camera, alpha, visualSeconds);
+        // Terrain is the first receiver, so the lights and marks of this frame go in right before it.
+        lights.Render(context, world, camera, alpha, visualSeconds, terrain);
         clouds?.Prepare(context, visualSeconds);
         if (relief < ReliefStep.AirLight) air?.Render(context, world, camera, visualSeconds);
         context.MarkTiming(GraphicsTimingPass.Terrain);

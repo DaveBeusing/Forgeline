@@ -3,6 +3,7 @@
 #include "SceneShadow.hlsli"
 #include "PbrLighting.hlsli"
 #include "MaterialTable.hlsli"
+#include "SurfaceMarks.hlsli"
 
 struct PixelInput
 {
@@ -142,6 +143,15 @@ float4 PSMain(PixelInput input) : SV_Target0
 
     uint traces = input.Detail.x >> 12;
     [branch] if (traces != 0) ApplyTraces(traces - 1, share, worldXZ, dx.xz / input.Tile.z, dy.xz / input.Tile.z, footprint, ground);
+
+#if SURFACE_MARKS
+    [branch] if (LocalLightSlices.w > 0)
+    {
+        MarkedSurface marked = { ground.Color, normalize(ground.Normal), ground.Roughness, ground.Occlusion };
+        ApplySurfaceMarks(input.WorldPosition, dx, dy, normalize(ground.Geometric), 1, marked);
+        ground.Color = marked.Color; ground.Normal = marked.Normal; ground.Roughness = marked.Roughness; ground.Occlusion = marked.Occlusion;
+    }
+#endif
 
     // No ground is metal. The third channel of its textures holds the height instead.
     float3 color = ApplySceneLighting(ground.Color, normalize(ground.Normal), normalize(ground.Geometric), ground.Occlusion, ground.Roughness, 0, 0,

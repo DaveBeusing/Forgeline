@@ -1,6 +1,9 @@
 #include "SceneShadow.hlsli"
 #include "PbrLighting.hlsli"
 #include "MaterialTable.hlsli"
+#if !defined(FOLIAGE) && !defined(DECAL)
+#include "SurfaceMarks.hlsli"
+#endif
 
 struct PixelInput
 {
@@ -159,6 +162,16 @@ float4 PSMain(PixelInput input) : SV_Target0
         ambientOcclusion, length(input.WorldView), input.WorldPosition);
     albedo = fine.Color; worldNormal = fine.Normal; roughness = fine.Roughness; metallic = fine.Metallic;
 #endif
+#if SURFACE_MARKS && !defined(FOLIAGE) && !defined(DECAL)
+    // Units and effects always have a little light of their own. They drive through a crater and keep clean.
+    [branch] if (LocalLightSlices.w > 0 && input.UnitLight < .00075)
+    {
+        MarkedSurface marked = { albedo, worldNormal, roughness, ambientOcclusion };
+        // Things with a negative light lie flat on the ground, such as roads.
+        ApplySurfaceMarks(input.WorldPosition, ddx(input.WorldPosition), ddy(input.WorldPosition), normal, input.UnitLight < 0 ? .8 * saturate(normal.y) : 0, marked);
+        albedo = marked.Color; worldNormal = marked.Normal; roughness = marked.Roughness; ambientOcclusion = marked.Occlusion;
+    }
+#endif
     // Extra sky light that sets units apart from the ground, strongest along their upper outline.
     // Slightly warm, because the sky at dusk and night colors the ground blue.
     // Zero for everything else, and for all when the player turns it off.
@@ -166,7 +179,7 @@ float4 PSMain(PixelInput input) : SV_Target0
     // Things that belong to the map carry a trace of light that only marks them, see ScenerySelection.cs.hlsl.
     bool old = input.UnitLight > 0 && input.UnitLight < .00075;
     float3 unitLight =
-        (old ? 0 : input.UnitLight) * dot(input.SceneAmbientExposure.rgb, float3(0.2126f, 0.7152f, 0.0722f)) * float3(1.15f, 1.0f, 0.75f) *
+        (old ? 0 : max(input.UnitLight, 0)) * dot(input.SceneAmbientExposure.rgb, float3(0.2126f, 0.7152f, 0.0722f)) * float3(1.15f, 1.0f, 0.75f) *
         (0.2f * (0.25f + baseColor.rgb) * (0.35f + 0.65f * saturate(worldNormal.y)) +
             3.0f * rim * rim * rim * saturate(worldNormal.y + 0.5f));
 #ifdef DECAL

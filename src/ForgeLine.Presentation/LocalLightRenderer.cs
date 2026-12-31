@@ -29,11 +29,13 @@ public sealed class LocalLightRenderer
     public LocalLightDiagnostics Diagnostics { get; private set; }
 
     /// <summary>Call after the shadow pass and before the first world draw.</summary>
-    public void Render(IGraphicsCommandContext context, RenderWorld world, RtsCamera camera, float alpha, double visualSeconds)
+    /// <param name="ground">Knows the marks of the battle, which stand in the same lists.</param>
+    public void Render(IGraphicsCommandContext context, RenderWorld world, RtsCamera camera, float alpha, double visualSeconds, TerrainRenderer? ground = null)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (!_settings.Enabled) return;
+        if (!_settings.HasLists) return;
         _submission.Prepare(world, camera, context.Width, context.Height, alpha, visualSeconds, Steady);
+        ground?.Marks?.Fill(_submission.Frame.Marks, camera, context.Width, context.Height);
         context.SetLocalLights(_submission.Frame);
         Diagnostics = new(_settings.Capacity, _submission.Candidates, _submission.Frame.Count)
             { Grouped = _submission.Grouped, Shadows = _submission.Frame.ShadowCount };

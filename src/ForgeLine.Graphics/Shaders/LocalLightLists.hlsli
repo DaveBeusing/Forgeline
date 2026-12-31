@@ -5,29 +5,39 @@
 ByteAddressBuffer LocalLightBuffer : LOCAL_LIGHT_REGISTER;
 struct LocalLightWalk { uint Address, Group, Groups, Bits; };
 
-LocalLightWalk FindLocalLights(float3 position) {
+// Slices: slices per doubling of the distance, one over the nearest distance.
+LocalLightWalk FindInCluster(float3 position, float2 slices, uint lists) {
     LocalLightWalk walk = (LocalLightWalk)0;
-    if (LocalLightSlices.z < 1) return walk;
     float4 place = mul(float4(position, 1), LocalLightView);
-    float slice = log2(max(place.w * LocalLightSlices.y, 1e-6)) * LocalLightSlices.x;
+    float slice = log2(max(place.w * slices.y, 1e-6)) * slices.x;
     if (slice < 0 || slice >= LocalLightClusters.z) return walk;
     float2 tile = (place.xy / place.w * LocalLightPicture * float2(0.5, -0.5) + 0.5) * LocalLightClusters.xy;
     uint2 inside = (uint2)clamp(tile, 0, float2(LocalLightClusters.xy - 1));
     uint cluster = ((uint)slice * LocalLightClusters.y + inside.y) * LocalLightClusters.x + inside.x;
-    walk.Address = LocalLightLists + cluster * (LocalLightWords + 1) * 4;
+    walk.Address = lists + cluster * (LocalLightWords + 1) * 4;
     walk.Groups = LocalLightBuffer.Load(walk.Address);
     return walk;
 }
-bool NextLocalLight(inout LocalLightWalk walk, out LocalLight light) {
-    light = (LocalLight)0;
+bool NextInCluster(inout LocalLightWalk walk, out uint number) {
+    number = 0;
     if (walk.Bits == 0) {
         if (walk.Groups == 0) return false;
         walk.Group = firstbitlow(walk.Groups);
         walk.Groups &= walk.Groups - 1;
         walk.Bits = LocalLightBuffer.Load(walk.Address + 4 + walk.Group * 4);
     }
-    uint number = walk.Group * 32 + firstbitlow(walk.Bits);
+    number = walk.Group * 32 + firstbitlow(walk.Bits);
     walk.Bits &= walk.Bits - 1;
+    return true;
+}
+LocalLightWalk FindLocalLights(float3 position) {
+    if (LocalLightSlices.z < 1) return (LocalLightWalk)0;
+    return FindInCluster(position, LocalLightSlices.xy, LocalLightLists);
+}
+bool NextLocalLight(inout LocalLightWalk walk, out LocalLight light) {
+    light = (LocalLight)0;
+    uint number;
+    if (!NextInCluster(walk, number)) return false;
     float4 first = asfloat(LocalLightBuffer.Load4(number * 32)), second = asfloat(LocalLightBuffer.Load4(number * 32 + 16));
     light.Position = first.xyz; light.Radius = first.w;
     light.Color = second.rgb; light.Shadow = second.a;

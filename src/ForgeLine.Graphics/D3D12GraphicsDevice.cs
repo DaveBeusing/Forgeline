@@ -273,7 +273,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 })
             {
                 DirectionalShadows = ShadowDiagnostics,
-                LocalLights = new(_localLights.Capacity, _submittedLocalLights, _submittedLightShadows),
+                LocalLights = new(_localLights.Capacity, _submittedLocalLights, _submittedLightShadows, _submittedMarks),
                 Atmosphere = AtmosphereDiagnostics,
                 AmbientOcclusion = OcclusionDiagnostics,
                 Temporal = TemporalDiagnostics,
@@ -493,6 +493,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
 
         Format nativeFormat =
             description.Format == GraphicsTextureFormat.R8Unorm ? Format.R8_UNorm :
+            description.Format == GraphicsTextureFormat.Bc5Unorm ? Format.BC5_UNorm :
             description.Format == GraphicsTextureFormat.Bc7Unorm
                 ? (description.ColorSpace == GraphicsTextureColorSpace.Srgb ? Format.BC7_UNorm_SRgb : Format.BC7_UNorm)
                 : description.ColorSpace == GraphicsTextureColorSpace.Srgb
@@ -1302,9 +1303,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             for (int mipIndex = 0; mipIndex < count; mipIndex++)
             {
                 GraphicsTextureMipData mip = frozenSource is null ? texture.Mips[mipIndex] : frozenSource.Sources[mipIndex];
-                int rowBytes = texture.Description.Format == GraphicsTextureFormat.Bc7Unorm
-                    ? checked(((mip.Width + 3) / 4) * 16)
-                    : checked(mip.Width * (texture.Description.Format == GraphicsTextureFormat.R8Unorm ? 1 : 4));
+                int rowBytes = GraphicsTextureFormats.RowBytes(texture.Description.Format, mip.Width);
                 if (_uploadRowSizes[mipIndex] < (ulong)rowBytes)
                     throw new GraphicsDeviceException($"D3D12 footprint for mip {mipIndex} is smaller than its source row.");
                 for (int row = 0; row < checked((int)_uploadRows[mipIndex]); row++)

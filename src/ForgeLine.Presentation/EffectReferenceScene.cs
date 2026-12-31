@@ -50,7 +50,7 @@ internal static class EffectReferenceScene
         var source = original.Snapshot;
         var snapshot = new PresentationSnapshot(source.Tick, source.TickDuration, source.SimulationEntityCount, instances.ToArray(),
             source.Intelligence, source.SessionId, source.PlayerExperience, playerActions: source.PlayerActions,
-            vfxMetrics: source.VfxMetrics, strategicOverlay: source.StrategicOverlay) { DecalMetrics = pool.Metrics, GroundMarks = marks.Capture() };
+            vfxMetrics: source.VfxMetrics, strategicOverlay: source.StrategicOverlay) { DecalMetrics = pool.Metrics, GroundMarks = marks.Capture() with { Tracks = CreateLongDrive(terrain, original.Target).Capture() } };
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
             { version = 2, kind, original.Target, instances }, FingerprintOptions)));
         return original with { Kind = kind, Snapshot = snapshot, Fingerprint = fingerprint };
@@ -89,6 +89,28 @@ internal static class EffectReferenceScene
             state ^= state << 13; state ^= state >> 17; state ^= state << 5;
             return (state & 0xFFFF) / 65535f;
         }
+    }
+
+    /// <summary>The tracks of the same match: columns that drove to the front and tanks that turned there.</summary>
+    internal static GroundTrackField CreateLongDrive(ForgeLine.World.TerrainWorld terrain, Vector3 center)
+    {
+        var field = new GroundTrackField();
+        UnitId[] units = [DirectorateContent.UnitIds.MainBattleTank, DirectorateContent.UnitIds.LightTank, DirectorateContent.UnitIds.MobileArtillery];
+        for (int i = 0; i < 90; i++)
+        {
+            float turn = i * 2.4f;
+            Vector2 place = new Vector2(center.X, center.Z) + new Vector2(MathF.Cos(turn), MathF.Sin(turn)) * (40 + i * 2.6f);
+            float heading = i % 3 == 0 ? turn + 1.3f : .8f + i % 7 * .06f;
+            for (int step = 0; step < 40; step++)
+            {
+                heading += .07f * MathF.Sin(step * .31f + i);
+                Vector2 next = place + new Vector2(MathF.Cos(heading), MathF.Sin(heading)) * 4.5f;
+                if (!terrain.TrySampleHeight(next.X, next.Y, out _)) break;
+                field.Add(place, next, 1.25f, units[i % units.Length]);
+                place = next;
+            }
+        }
+        return field;
     }
 
     private sealed class VisibleFootprints : IDecalVisibility

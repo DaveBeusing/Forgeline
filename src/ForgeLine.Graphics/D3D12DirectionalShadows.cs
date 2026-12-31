@@ -316,6 +316,7 @@ internal sealed partial class D3D12GraphicsDevice
         _submittedShadowCasters = _shadowCasters;
         _submittedShadowCpu = _shadowCpu;
         _submittedLocalLights = _localLightCount;
+        _submittedMarks = _markCount;
         _submittedLightShadows = _lightShadowCount;
     }
 }
