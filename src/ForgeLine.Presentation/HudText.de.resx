@@ -1796,7 +1796,7 @@
   <data name="Ring.Flak Tank" xml:space="preserve"><value>Flak­panzer</value></data>
   <data name="Ring.Recon Drone" xml:space="preserve"><value>Späh­drohne</value></data>
   <data name="Ring.Attack Drone" xml:space="preserve"><value>Angriffs­drohne</value></data>
-  <data name="Ring.Transport Helicopter" xml:space="preserve"><value>Transport­hubschrauber</value></data>
+  <data name="Ring.Transport Helicopter" xml:space="preserve"><value>Transport­heli</value></data>
   <data name="Ring.Jamming Vehicle" xml:space="preserve"><value>Stör­fahrzeug</value></data>
   <data name="Ring.Troop Truck" xml:space="preserve"><value>Truppen­laster</value></data>
   <data name="Ring.Unmanned Systems" xml:space="preserve"><value>Drohnen, Störer</value></data>
