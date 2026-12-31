@@ -47,6 +47,8 @@ Move, queue, patrol, stop, formation, facing and line work as on the ground. A g
 
 `PROTECT` lets units stay with another one, on the ground and in the air.
 
+Aircraft that never stop attack, patrol and escort in [flights](AirFlights.md).
+
 ## Fuel
 
 Flying uses fuel by time (`FuelPerSecond`), also while waiting. When the fuel is just enough for the way to `AirHome` plus a reserve, the unit drops its orders and returns. An order on the way back is replaced by the return again. The home is the place where the unit was created. For a helicopter it is the nearest [landing pad](#helicopters-and-landing-pads) of its side.
@@ -81,7 +83,9 @@ A unit with the role `Helicopter` has a `Helicopter` component. `HelipadSystem` 
 - **Loss:** a helicopter on a destroyed pad loses 60% of its full health. Everybody on the way there looks for another pad. Without any pad left, helicopters land before the tank is empty.
 - **Free ground:** `LandingGround` looks up to 220 m around for a level place without water, houses, buildings, units and loading lanes.
 
-There is no helicopter in the build list yet. The tests use one of their own.
+The [transport helicopter](AirLift.md) and the [gunship](Gunship.md) are in the build list. `HelipadTests` use one of their own.
+
+Aircraft that never stop use an [airfield](Airfield.md).
 
 ## The rest of the game
 

@@ -67,7 +67,7 @@ internal static class ParticleEffectDefinitions
         VfxEffectKind.ArmorRicochet or VfxEffectKind.ArmorPenetration or
         VfxEffectKind.ProjectileArtilleryShell or VfxEffectKind.ProjectileGenericExplosive or
         VfxEffectKind.ImpactDirt or VfxEffectKind.ImpactMetal or VfxEffectKind.ImpactConcrete or VfxEffectKind.ImpactArmor or
-        VfxEffectKind.ImpactExplosive or VfxEffectKind.ExplosionSmall or VfxEffectKind.ExplosionMedium or VfxEffectKind.ExplosionAirburst or
+        VfxEffectKind.ImpactExplosive or VfxEffectKind.ExplosionSmall or VfxEffectKind.ExplosionMedium or VfxEffectKind.ExplosionAirburst or VfxEffectKind.Flares or
         VfxEffectKind.ExplosionVehicle or VfxEffectKind.ExplosionBuilding or VfxEffectKind.ExplosionAmmunitionSecondary or
         VfxEffectKind.DestructionVehicleBurst or VfxEffectKind.DestructionBuildingBurst => 0,
         VfxEffectKind.SmokeScreen or

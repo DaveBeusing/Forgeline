@@ -1,0 +1,59 @@
+{
+  "id": "unit.directorate.air_defence_launcher.turret",
+  "type": "mesh",
+  "source": "../sources/combat_support/air_defence_launcher/turret.gltf",
+  "materialReferences": [
+    "material.directorate.unit.air_defence_launcher"
+  ],
+  "mechanicalParts": [
+    {
+      "name": "turret_body",
+      "firstIndex": 0,
+      "indexCount": 1560,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "weapon",
+      "firstIndex": 1560,
+      "indexCount": 5628,
+      "parent": 0,
+      "motion": "cannon",
+      "socket": "motion_weapon",
+      "rate": 1,
+      "travel": 0.004
+    }
+  ],
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.0,
+      "y": 0.34815,
+      "z": 0.08784
+    },
+    {
+      "name": "gun_pivot",
+      "x": 0.0,
+      "y": 0.18889,
+      "z": -0.37162
+    },
+    {
+      "name": "turret_pivot",
+      "x": 0.0,
+      "y": -0.0037,
+      "z": -0.2973
+    },
+    {
+      "name": "sensor_origin",
+      "x": 0.0,
+      "y": 0.64815,
+      "z": 0.12703
+    },
+    {
+      "name": "motion_weapon",
+      "x": 0.0,
+      "y": 0.18888888888888888,
+      "z": -0.3716216216216216
+    }
+  ]
+}

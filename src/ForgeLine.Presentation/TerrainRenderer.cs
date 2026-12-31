@@ -55,6 +55,7 @@ public sealed partial class TerrainRenderer : IDisposable
 
     private readonly int _owner = Environment.CurrentManagedThreadId;
     private GroundTraces? _traces;
+    private SurfaceMarks.SurfaceMarkRenderer? _marks;
     private TerrainView? _view;
     private ViewFrustum _frustum;
     private long _surfaceBytes, _materialBytes, _surfaceUploadBytes, _materialUploadBytes, _surfaceEvictionBytes, _materialEvictionBytes;
@@ -95,7 +96,7 @@ public sealed partial class TerrainRenderer : IDisposable
         _graphics = graphics;
         _residency = residency ?? TerrainResidencySettings.Eager;
         _residency.Validate();
-        WorldEnvironmentSettings appearance = (environment ?? new()) with { ReceivesLocalLights = graphics.LocalLights.Enabled };
+        WorldEnvironmentSettings appearance = (environment ?? new()) with { ReceivesLocalLights = graphics.LocalLights.Enabled, ReceivesMarks = graphics.LocalLights.Marks > 0 };
         appearance.Validate();
         _lighting = lighting ?? SceneLightingSettings.Default;
         _lighting.Validate();
@@ -141,6 +142,7 @@ public sealed partial class TerrainRenderer : IDisposable
                         GraphicsTextureColorSpace.Linear);
             }
 
+            if (appearance.ReceivesMarks) _marks = new(graphics, world, _profile, _lighting);
             // Without detail on the ground there are no traces either.
             if (_profile.Biome.Traces && _surfaceDetail.Enabled) _traces = new(graphics, world, _profile);
             LoadLandscape(appearance);
@@ -231,22 +233,25 @@ public sealed partial class TerrainRenderer : IDisposable
         UploadMilliseconds = _uploadMilliseconds, MaterialMilliseconds = _materialMilliseconds, PrepareMilliseconds = _prepareMilliseconds
     };
 
-    /// <summary>Shows the way of everything that moves on soft ground, if the climate has such ground.</summary>
+    /// <summary>Shows what the battle has left on the ground, and in a snowy climate the way of everything that moves.</summary>
     public void Observe(PresentationSnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
+        _marks?.Observe(snapshot);
         _traces?.Observe(snapshot);
     }
 
     /// <summary>For a picture of one moment: the moments before it, with all of their traces at once.</summary>
     public void ObserveAll(IEnumerable<PresentationSnapshot> snapshots)
     {
-        if (_traces is null) return;
-        foreach (PresentationSnapshot snapshot in snapshots) _traces.Observe(snapshot);
-        _traces.Prepare(all: true);
+        if (_traces is null && _marks is null) return;
+        foreach (PresentationSnapshot snapshot in snapshots) Observe(snapshot);
+        _traces?.Prepare(all: true);
     }
 
     internal GroundTraces? Traces => _traces;
+    internal SurfaceMarks.SurfaceMarkRenderer? Marks => _marks;
+    public SurfaceMarks.SurfaceMarkDiagnostics MarkDiagnostics => _marks?.Diagnostics ?? default;
 
     public bool IsPrepared => !_disposed && _view is not null;
 
@@ -282,6 +287,7 @@ public sealed partial class TerrainRenderer : IDisposable
         _preparationSteps++;
         PrepareLandscapeHaze();
         _traces?.Prepare(all: maximumNewChunks == int.MaxValue);
+        _marks?.Prepare(camera, width, height, all: maximumNewChunks == int.MaxValue);
         See(camera, width, height);
         FollowCamera(maximumNewChunks);
         _prepareMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
@@ -437,6 +443,7 @@ public sealed partial class TerrainRenderer : IDisposable
     {
         ReleaseFineTiles();
         _traces?.Dispose();
+        _marks?.Dispose();
         foreach (CoarseTile[] level in _coarse)
         foreach (CoarseTile tile in level) { tile.Surface?.Dispose(); tile.Color?.Dispose(); }
         _indices?.Dispose();

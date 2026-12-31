@@ -60,13 +60,14 @@ public sealed class AirMovementSystem : ISimulationSystem
             if (!context.Entities.TryGetComponent(entity, out WorldTransform transform)) continue;
             AirMovement movement = context.Entities.GetComponent<AirMovement>(entity);
             AirMovementState state = context.Entities.GetComponent<AirMovementState>(entity);
-            _flyers.Add(Measure(new Flyer(entity, movement, state, transform.Position, 0.0f, 0.0f)));
+            _flyers.Add(Measure(new Flyer(entity, movement, state, transform.Position, 0.0f, 0.0f) { IsLed = context.Entities.TryGetComponent(entity, out Aircraft aircraft) && aircraft.IsLed }));
         }
 
-        // Those that climb slowly go first, because the others get out of the way more easily.
+        // Whoever lands or starts keeps its way. Then come those that climb slowly, because the others get out of the way more easily.
         _flyers.Sort(static (left, right) =>
         {
-            int order = left.Movement.ClimbRate.CompareTo(right.Movement.ClimbRate);
+            int order = right.IsLed.CompareTo(left.IsLed);
+            if (order == 0) order = left.Movement.ClimbRate.CompareTo(right.Movement.ClimbRate);
             return order != 0 ? order : left.Entity.Index.CompareTo(right.Entity.Index);
         });
 
@@ -84,7 +85,7 @@ public sealed class AirMovementSystem : ISimulationSystem
     {
         Flyer flyer = _flyers[index];
         EntityId entity = flyer.Entity;
-        if (context.Entities.HasComponent<Diving>(entity)) return;
+        if (flyer.IsLed || context.Entities.HasComponent<Diving>(entity)) return;
         AirMovement movement = flyer.Movement;
         AirMovementState state = flyer.State;
         Vector3 position = flyer.Position;
@@ -106,11 +107,16 @@ public sealed class AirMovementSystem : ISimulationSystem
         }
 
         float fastest = PaceOf(context.Entities, entity, movement);
+        FlightCourse course = default;
+        bool led = !movement.Hovers && context.Entities.TryGetComponent(entity, out course);
         bool returning = NeedsReturn(context, entity, movement, state, position, fastest, fuelSeconds, out Vector3 home);
         if (returning && (!hasOrder || state.Status != FlightStatus.Returning || order.WorldTarget != home))
         {
+            led = false;
             hasOrder = OrderHome(context, entity, movement, position, home, state.Status == FlightStatus.Returning, out order);
         }
+
+        if (led) hasOrder = false;
 
         // An order that ended without an arrival leaves the unit where it is.
         if (!hasOrder && state.ObservedOrderTick != SimulationTick.Zero)
@@ -135,12 +141,18 @@ public sealed class AirMovementSystem : ISimulationSystem
         if (movement.Hovers)
         {
             velocity = Hover(movement, position, target, pace, push, crowded, seconds, ref heading, velocity, out arrived);
+            if (!moves && context.Entities.TryGetComponent(entity, out NosePoint nose) && Horizontal(nose.Position - position) is var aim && aim.LengthSquared() > 1.0f)
+                heading = Turn(state.HeadingRadians, MathF.Atan2(aim.X, aim.Y), movement.TurnRateRadiansPerSecond * seconds);
             // Units that wait give way for good. Otherwise two of them would fight for one place.
             if (!moves && crowded) state = state with { HoldPoint = position };
         }
         else
         {
-            velocity = moves
+            velocity = led && !course.Circles
+                ? Follow(movement, position, course.Target, Math.Clamp(course.MetersPerSecond, movement.MinimumSpeed, fastest), seconds, ref heading, velocity.Length(), out arrived)
+                : led
+                ? Circle(movement, position, course.Target, seconds, ref heading, velocity.Length(), out arrived)
+                : moves
                 ? FlyThrough(movement, position, target, pace, seconds, ref heading, velocity.Length(), out arrived)
                 : Circle(movement, position, target, seconds, ref heading, velocity.Length(), out arrived);
             if (push != Vector2.Zero)
@@ -171,10 +183,10 @@ public sealed class AirMovementSystem : ISimulationSystem
         {
             Velocity = new Vector3(velocity.X, (next.Y - position.Y) / seconds, velocity.Y),
             HeadingRadians = heading,
-            Status = returning ? FlightStatus.Returning : moves && !arrived ? FlightStatus.Moving : FlightStatus.Holding,
+            Status = returning ? FlightStatus.Returning : led || moves && !arrived ? FlightStatus.Moving : FlightStatus.Holding,
             Layer = layer,
             HoldPoint = moves && arrived ? target : state.HoldPoint,
-            ObservedOrderTick = hasOrder && !(moves && arrived) ? order.AcceptedAtTick : SimulationTick.Zero
+            ObservedOrderTick = led ? context.Tick : hasOrder && !(moves && arrived) ? order.AcceptedAtTick : SimulationTick.Zero
         });
     }
 
@@ -224,11 +236,13 @@ public sealed class AirMovementSystem : ISimulationSystem
         // It already has a pad or waits for one.
         bool usesPads = context.Entities.TryGetComponent(entity, out Helicopter helicopter);
         if (usesPads && helicopter.Step != HelicopterStep.Free) return false;
+        bool usesRunways = context.Entities.TryGetComponent(entity, out Aircraft aircraft);
+        if (usesRunways && aircraft.Step != AircraftStep.Free) return false;
         home = KeepInside(station.Position, movement);
         // The turn and the first acceleration cost time as well.
         float turn = MathF.PI / movement.TurnRateRadiansPerSecond + movement.MaximumSpeed / movement.Acceleration;
         double needed = Vector2.Distance(Horizontal(position), Horizontal(home)) / pace * ReserveFactor +
-            turn + ReserveSeconds + (usesPads ? HelicopterRules.HopSeconds : 0.0);
+            turn + ReserveSeconds + (usesPads ? HelicopterRules.HopSeconds : usesRunways ? AirfieldRules.ReserveSeconds : 0.0);
         return fuelSeconds <= (state.Status == FlightStatus.Returning ? needed * 2.0 : needed);
     }
 
@@ -239,6 +253,7 @@ public sealed class AirMovementSystem : ISimulationSystem
         order = default;
         if (already && Vector2.Distance(Horizontal(position), Horizontal(home)) < movement.BorderMeters + 4.0f * movement.SeparationMeters &&
             !context.Entities.HasComponent<MovementOrder>(entity)) return false;
+        AirFlightRules.Leave(context.Entities, entity);
         TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, entity);
         TacticalCommandUtilities.ClearMovementIntent(context, entity);
         MoveEntitiesCommand.ClearCombatIntent(context, entity);
@@ -294,6 +309,8 @@ public sealed class AirMovementSystem : ISimulationSystem
         // Something heavy slows down before it touches the ground.
         if (known && context.Entities.HasComponent<Helicopter>(flyer.Entity))
             fall = MathF.Min(fall, 1.0f + 0.5f * MathF.Max(0.0f, position.Y - height - (order.OnDeck ? MathF.Max(ground, order.Place.Y) : ground)));
+        // It slows down for the height at which it stays, and rises to it if it is lower.
+        if (order.HoverHeight is { } stop) fall = Math.Clamp(position.Y - stop, -movement.ClimbRate, movement.ClimbRate);
         float vertical = Approach(flyer.State.Velocity.Y, above ? -fall : 0.0f, movement.ClimbRate * 2.0f * seconds);
         Vector3 next = ClampToMap(position + new Vector3(velocity.X, vertical, velocity.Y) * seconds, movement.Radius);
         bool down = false;
@@ -364,6 +381,16 @@ public sealed class AirMovementSystem : ISimulationSystem
         Vector2 center = new Vector2(MathF.Cos(normal), -MathF.Sin(normal)) * (sign * radius);
         if (Vector2.DistanceSquared(way, center) >= radius * radius || distance <= step * 2.0f) heading = Turn(heading, bearing, turn);
         arrived = distance <= MathF.Max(step, ArrivalMeters);
+        return Direction(heading) * speed;
+    }
+
+    // The place moves on in front of it, so it only has to keep its nose on it.
+    private static Vector2 Follow(in AirMovement movement, Vector3 position, Vector3 target, float pace, float seconds, ref float heading, float speed, out bool arrived)
+    {
+        arrived = false;
+        speed = Approach(MathF.Max(speed, movement.MinimumSpeed), pace, movement.Acceleration * seconds);
+        Vector2 way = Horizontal(target - position);
+        if (way.LengthSquared() > 0.01f) heading = Turn(heading, MathF.Atan2(way.X, way.Y), movement.TurnRateRadiansPerSecond * seconds);
         return Direction(heading) * speed;
     }
 
@@ -556,5 +583,9 @@ public sealed class AirMovementSystem : ISimulationSystem
     private static Vector2 Horizontal(Vector3 value) => new(value.X, value.Z);
 
     private readonly record struct Flyer(EntityId Entity, AirMovement Movement, AirMovementState State, Vector3 Position,
-        float Above, float Rise);
+        float Above, float Rise)
+    {
+        /// <summary>An airfield leads it.</summary>
+        public bool IsLed { get; init; }
+    }
 }

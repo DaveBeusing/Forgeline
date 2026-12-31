@@ -130,6 +130,7 @@ public sealed class UnitFactory
             _entities.AddComponent(entity, AirMovementState.At(position));
             if (definition.Link is null) _entities.AddComponent(entity, new AirHome(position));
             if (definition.IsHelicopter) _entities.AddComponent(entity, default(Helicopter));
+            if (definition.IsAircraft) _entities.AddComponent(entity, default(Aircraft));
         }
         else
         {
@@ -252,6 +253,13 @@ public sealed class UnitFactory
         AttachCombatPresence(entities, entity, definition, ToFactionId(owner));
     }
 
+    /// <summary>Puts an aircraft back into the world after it was outside the map.</summary>
+    internal static void AttachAirPresence(EntityRegistry entities, EntityId entity, UnitDefinition definition, PlayerId owner)
+    {
+        entities.AddComponent(entity, PresenceOf(definition, owner));
+        AttachCombatPresence(entities, entity, definition, ToFactionId(owner));
+    }
+
     private static SpatialPresence PresenceOf(UnitDefinition definition, PlayerId owner) =>
         new(definition.VisualScale * 0.5f, new SpatialEntryMetadata(owner.Value, (ulong)ControllableEntityCategory.Unit,
             definition.Flight is null ? SpatialMobility.Mobile : SpatialMobility.Airborne));
@@ -304,6 +312,13 @@ public sealed class UnitFactory
                     definition.ArmorProfileId));
         }
 
+        if (definition.Flares > 0) _entities.AddComponent(entity, new FlareLauncher(definition.Flares, definition.Flares, default));
+        if (definition.Arms is { } arms)
+        {
+            _entities.AddComponent(entity, arms);
+            _entities.AddComponent(entity, new Gunship(GunshipWeapon.Crew, GunshipAttack.Hover, GunshipWeapon.Missiles, GunshipStep.Free, EntityId.Invalid, default, default, 0, false, false, 0, 0, 0));
+        }
+
         if (definition.SmokeCharges > 0)
             _entities.AddComponent(entity, new SmokeLauncher(definition.SmokeCharges, definition.SmokeCharges, default));
 
@@ -322,6 +337,7 @@ public sealed class UnitFactory
             if (post.MarksTargets) _entities.AddComponent(entity, default(TargetMarker));
         }
 
+        if (definition.LauncherRadar is { } launcherRadar) _entities.AddComponent(entity, new LauncherRadar(launcherRadar, true, false));
         if (definition.Jammer is { } jammer) _entities.AddComponent(entity, new Jammer(jammer, false, JammerStatus.Off, default));
         if (definition.SteersMissiles)
             _entities.AddComponent(entity, default(MissileReport));
@@ -358,6 +374,7 @@ public sealed class UnitFactory
         AttachCombatPresence(_entities, entity, definition, ownerFaction);
         if (definition.PassengerCapacity > 0)
             _entities.AddComponent(entity, new TroopCarrier(definition.PassengerCapacity, false, default, default, definition.PassengerFire, definition.SideDoors));
+        if (definition.IsHelicopter && definition.PassengerCapacity > 0) _entities.AddComponent(entity, default(AirLifter));
         if (definition.OffRoadSlowdown > 0) _entities.AddComponent(entity, new RoadVehicle(1 - definition.OffRoadSlowdown));
         if (definition.ReplacementStock.Count > 0)
         {

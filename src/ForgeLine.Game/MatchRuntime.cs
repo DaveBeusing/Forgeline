@@ -325,7 +325,7 @@ public sealed class MatchRuntime : IDisposable
             new BuildingConstructionSystem(
                 buildingDefinitions,
                 inventories,
-                spatialIndex) { CostPolicy = costPolicy };
+                spatialIndex) { CostPolicy = costPolicy, MapBounds = terrain.WorldBounds };
         var power =
             new PowerNetworkSystem();
         var production =
@@ -563,6 +563,7 @@ public sealed class MatchRuntime : IDisposable
                 terrainLineOfFire)
             {
                 Terrain = terrain,
+                Inventories = inventories,
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture
             };
@@ -741,6 +742,10 @@ public sealed class MatchRuntime : IDisposable
 
         var conveyorFlow = new ConveyorSimulationSystem(inventories, automatedDistribution, recipes, unitDefinitions) { Progress = progress };
 
+        var landingGround = new LandingGround(terrain, spatialIndex, () => navigation.World.Grid);
+        var liftPlaces = new LiftPlaces(landingGround, terrain, () => navigation.World.Grid, obstacles);
+        var airLift = new AirLiftSystem(liftPlaces, terrain, inventories, intelligence, unitDefinitions, weapons);
+        var airFlights = new AirFlightSystem(inventories, intelligence, airLift, terrain);
         ISimulationSystem[] systems =
         [
             buildingCommands,
@@ -753,7 +758,9 @@ public sealed class MatchRuntime : IDisposable
             new QueuedOrderSystem(intelligence, weapons, artilleryWeapons),
             new ProtectSystem(),
             new JammingSystem(inventories),
-            new HelipadSystem(inventories, combatRuntime, new LandingGround(terrain, spatialIndex, () => navigation.World.Grid)) { CostPolicy = costPolicy },
+            new HelipadSystem(inventories, combatRuntime, landingGround) { CostPolicy = costPolicy },
+            airFlights,
+            new AirfieldSystem(inventories, combatRuntime, terrain, unitDefinitions) { CostPolicy = costPolicy, HeadquartersOf = player => initialization.GetBase(player).CommandCore },
             new DroneSystem(unitFactory, unitDefinitions, intelligence, inventories, combatRuntime) { CostPolicy = costPolicy },
             tacticalPreparation,
             suppression,
@@ -762,6 +769,7 @@ public sealed class MatchRuntime : IDisposable
             solidObstacles,
             derivedCover,
             garrisons,
+            airLift,
             transport,
             shuttles,
             missileCarriers,
@@ -783,6 +791,7 @@ public sealed class MatchRuntime : IDisposable
             battlefieldIntelligence,
             targetAcquisition,
             tacticalCombat,
+            new GunshipSystem(inventories, weapons, intelligence, airLift, terrain, spatialIndex, intelligenceAvailability, terrainLineOfFire),
             new GrenadeSystem(artilleryWeapons, artillery, inventories, intelligence, spatialIndex, cover, obstacles),
             artillery,
             combatExecution,
@@ -797,7 +806,9 @@ public sealed class MatchRuntime : IDisposable
             damage,
             new SettlementBuildingDamageSystem(settlementBuildings, combatRuntime, weapons, artilleryWeapons),
             new SceneryDamageSystem(sceneryDamage, combatRuntime, weapons, artilleryWeapons, terrain),
+            new RunwayDamageSystem(inventories, combatRuntime, artilleryWeapons) { CostPolicy = costPolicy },
             battlefieldSupply,
+            new SupplyCrateSystem(inventories, combatRuntime),
             repairRecovery,
             medicine,
             automatedDistribution,
@@ -894,6 +905,9 @@ public sealed class MatchRuntime : IDisposable
         services.InfantryCover = infantryCover;
         services.Cover = cover;
         services.Obstacles = obstacles;
+        services.LiftPlaces = liftPlaces;
+        services.AirLift = airLift;
+        services.AirFlights = airFlights;
         services.DerivedCover = derivedCover;
         services.Garrisons = garrisons;
 

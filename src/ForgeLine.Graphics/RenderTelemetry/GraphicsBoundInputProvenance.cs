@@ -163,7 +163,7 @@ internal sealed class GraphicsBoundFrozenTexture : IDisposable
             if (mip.Width != expectedWidth || mip.Height != expectedHeight)
                 throw new InvalidOperationException("Captured mip shape differs from immutable texture description.");
             int rowBytes = RowBytes(texture.Description.Format, mip.Width);
-            int rows = texture.Description.Format == GraphicsTextureFormat.Bc7Unorm ? checked((mip.Height + 3) / 4) : mip.Height;
+            int rows = GraphicsTextureFormats.Rows(texture.Description.Format, mip.Height);
             if (mip.RowPitch < rowBytes || mip.Pixels is null || mip.Pixels.LongLength != checked((long)mip.RowPitch * rows))
                 throw new InvalidOperationException("Captured mip pitch/length differs from its actual format dimensions.");
             expectedWidth = Math.Max(1, expectedWidth / 2); expectedHeight = Math.Max(1, expectedHeight / 2);
@@ -182,7 +182,7 @@ internal sealed class GraphicsBoundFrozenTexture : IDisposable
         {
             var mip = Sources[i];
             int rowBytes = RowBytes(texture.Description.Format, mip.Width);
-            int rows = texture.Description.Format == GraphicsTextureFormat.Bc7Unorm ? checked((mip.Height + 3) / 4) : mip.Height;
+            int rows = GraphicsTextureFormats.Rows(texture.Description.Format, mip.Height);
             var target = new byte[checked(rowBytes * rows)];
             for (int row = 0; row < rows; row++)
                 mip.Pixels.AsSpan(checked(row * mip.RowPitch), rowBytes).CopyTo(target.AsSpan(row * rowBytes, rowBytes));
@@ -193,8 +193,7 @@ internal sealed class GraphicsBoundFrozenTexture : IDisposable
         }
         catch { _rows = null; _scope?.ReturnFrozen(bytes); throw; }
     }
-    internal static int RowBytes(GraphicsTextureFormat format, int width) => format == GraphicsTextureFormat.Bc7Unorm
-        ? checked(((width + 3) / 4) * 16) : checked(width * (format == GraphicsTextureFormat.R8Unorm ? 1 : 4));
+    internal static int RowBytes(GraphicsTextureFormat format, int width) => GraphicsTextureFormats.RowBytes(format, width);
     internal ReadOnlySpan<byte> Bytes(int mip) => (_rows ?? throw new ObjectDisposedException(nameof(GraphicsBoundFrozenTexture)))[mip];
     public void Dispose()
     {

@@ -61,7 +61,7 @@ The vertical slice uses three bounded availability tiers.
 | --- | --- | --- |
 | Bootstrap | Command Core, Power Plant, Mine / Extractor, Storage Depot | none produced yet |
 | Industrial Foundation | Smelter, Refinery, Electronics Fabricator, Logistics Hub, Barracks, Vehicle Factory, Ammunition Plant, Supply Depot, Radar | Rifle Squad, Combat Engineer, Air-Defence Team, Scout Vehicle, Patrol Vehicle, Troop Truck, Armoured Carrier, Light Tank, Flak Tank, Cargo Truck, Supply Truck |
-| Mechanized Warfare | all previous structures | Main Battle Tank, Missile Carrier, Mobile Artillery, Assault Tank, plus all previous units |
+| Mechanized Warfare | all previous structures | Main Battle Tank, Missile Carrier, Mobile Artillery, Air-Defence Launcher, Assault Tank, plus all previous units |
 
 Availability is data-driven. Build menus are derived from faction building availability, while unit-production menus combine faction availability with the production capabilities of the selected facility.
 
@@ -103,11 +103,14 @@ Unit-production facilities expose real input inventories and register as logisti
 | Patrol Vehicle | Vehicle Factory | 50 Steel, 16 Electronics, 42 Fuel, 28 Ammunition | 90 | fastest ground unit; [carries one squad that fires on the move](CombatOrdersAndReadiness.md#patrol-vehicle) |
 | Armoured Carrier | Vehicle Factory, after Industrial Standardization | 96 Steel, 18 Electronics, 55 Fuel, 40 Ammunition | 130 | [carries three squads through machine-gun fire](CombatOrdersAndReadiness.md#armoured-carrier) and is cover for them |
 | Missile Carrier | Vehicle Factory, after Mechanized Systems | 62 Steel, 44 Electronics, 30 Fuel, 80 Ammunition | 140 | [destroys tanks from an ambush](CombatOrdersAndReadiness.md#missile-carrier) and loses an open fight |
-| Infantry Fighting Vehicle | Vehicle Factory, after Mechanized Systems | 154 Steel, 46 Electronics, 90 Fuel, 90 Ammunition | 180 | [carries two squads](CombatOrdersAndReadiness.md#infantry-fighting-vehicle), supports them with an autocannon and has material for one new squad on board |
+| Infantry Fighting Vehicle | Vehicle Factory, after Mechanized Systems | 190 Steel, 46 Electronics, 90 Fuel, 90 Ammunition | 180 | [carries two squads](CombatOrdersAndReadiness.md#infantry-fighting-vehicle), supports them with an autocannon and has material for one new squad on board |
 | Light Tank | Vehicle Factory, after Industrial Standardization | 124 Steel, 36 Electronics, 64 Fuel, 19 Ammunition | 150 | [fires while it drives and hunts light targets](CombatOrdersAndReadiness.md#light-tank), but loses to tanks from the front |
 | Assault Tank | Vehicle Factory, after Heavy Armour | 546 Steel, 169 Electronics, 281 Fuel, 52 Ammunition | 560 | [opens mines, wire and walls](CombatOrdersAndReadiness.md#assault-tank) behind very strong front armour, slow and hungry |
 | Main Battle Tank | Vehicle Factory | 210 Steel, 65 Electronics, 108 Fuel, 20 Ammunition | 220 | heavily armored direct-fire breakthrough platform |
 | Flak Tank | Vehicle Factory, after Industrial Standardization | 132 Steel, 48 Electronics, 84 Fuel, 80 Ammunition | 170 | [protects columns from the air](CombatOrdersAndReadiness.md#flak-tank), loses to battle tanks |
+| Air-Defence Launcher | Vehicle Factory, after Sensor Fusion | 165 Steel, 125 Electronics, 95 Fuel, 120 Ammunition | 230 | [large missiles against aircraft at every height](CombatOrdersAndReadiness.md#air-defence-launcher), nothing against the ground |
+| Transport Helicopter | Helipad, after Rotor Flight | 220 Steel, 135 Electronics, 160 Fuel, 50 Ammunition | 280 | [lands four squads behind the front](AirLift.md), falls quickly to air defence |
+| Gunship | Helipad, after Air Assault | 380 Steel, 250 Electronics, 130 Fuel, 130 Ammunition | 420 | [stops tanks from the air](Gunship.md), loses to air defence |
 | Mobile Artillery | Vehicle Factory | 150 Steel, 55 Electronics, 90 Fuel, 18 Ammunition | 200 | intelligence-dependent indirect fire |
 | Cargo Truck | Vehicle Factory | 55 Steel, 12 Electronics, 120 Fuel | 100 | physical regional cargo transport; 220 cargo capacity |
 | Troop Truck | Vehicle Factory | 50 Steel, 10 Electronics, 110 Fuel | 90 | unarmed; [brings four squads to a goal and comes back](CombatOrdersAndReadiness.md#troop-truck), fast on roads |
@@ -120,18 +123,18 @@ Initial unit Fuel and Ammunition quantities are never free. Any initial onboard 
 All units are composed from the existing ECS components and simulation systems.
 
 - Infantry uses the Infantry navigation movement class.
-- Scout, patrol, troop and logistics vehicles, the Armoured Carrier and the Missile Carrier use Wheeled navigation.
+- Scout, patrol, troop and logistics vehicles, the Armoured Carrier, the Missile Carrier and the Air-Defence Launcher use Wheeled navigation.
 - Main Battle Tank, Light Tank, Infantry Fighting Vehicle, Flak Tank and Mobile Artillery use Tracked navigation. The Assault Tank uses Heavy navigation.
 - Rifle Squad, Combat Engineer, Machine Gun Team, Scout Vehicle, Patrol Vehicle, Armoured Carrier, Infantry Fighting Vehicle, Flak Tank, Light Tank, Assault Tank, and Main Battle Tank use the existing direct-fire weapon pipeline.
 - Main Battle Tank, Light Tank and Assault Tank use physical projectile delivery.
 - Anti-Tank Team and Missile Carrier use [guided missiles](CombatExecution.md#guided-missiles).
-- The Air-Defence Team uses [seeking missiles](CombatExecution.md#seeking-missiles).
+- Air-Defence Team and Air-Defence Launcher use [seeking missiles](CombatExecution.md#seeking-missiles).
 - Mortar Team uses [indirect fire](ArtilleryAndIndirectFire.md#mortar-teams).
 - Mobile Artillery uses the existing fire-mission and ballistic indirect-fire pipeline.
 - Directorate vehicle and infantry definitions use existing directional armor profiles where configured.
 - Every unit owns physical Fuel/Ammunition supply state through the existing inventory-backed battlefield-supply system.
 - Scout Vehicle combines visual sensing with radar.
-- The radar of the Flak Tank finds only what flies.
+- The radars of the Flak Tank and of the Air-Defence Launcher find only what flies.
 - Radar structures use the existing faction-intelligence system.
 - Structures receive an intelligence signature when construction completes.
 

@@ -1,6 +1,7 @@
 using System.Numerics;
 using ForgeLine.Combat;
 using ForgeLine.Core;
+using ForgeLine.Ecs;
 using ForgeLine.Simulation;
 
 namespace ForgeLine.Game;
@@ -92,6 +93,14 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             return;
         }
 
+        if (Shape is { Flight: not FlightOrderKind.None } flight)
+        {
+            AcceptedTargetCount = AirFlightRules.Order(context, Issuer, _targets, flight.Flight, flight.FlightTarget ?? EntityId.Invalid, WorldTarget, flight.HeadingRadians);
+            RejectedTargetCount = _targets.Length - AcceptedTargetCount;
+            ExecutedAtTick = context.Tick;
+            return;
+        }
+
         int accepted = 0;
         int rejected = 0;
         var formationTargets = new List<EntityId>(_targets.Length);
@@ -100,18 +109,22 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         var flyingTargets = new List<EntityId>();
         EntityId[]? company = Shape?.Protect is { } anchor ? ProtectRules.Company(context.Entities, Issuer, anchor, _targets) : null;
 
+        // Helicopters take the squads of the same selection along.
+        HashSet<EntityId> lifted = Shape is { } air && AirLiftRules.TaskOf(air.Transport) is not (null or LiftTask.Deliver) ? BoardHelicopters(context) : [];
+
         // Whoever finds no place, and vehicles that nobody needs, keep their orders.
         HashSet<EntityId>? selfGuided = Shape is { Transport: TransportOrder.Board } board
             ? TransportRules.Board(context, Issuer, _targets, board.Vehicle, SubmittedAtTick)
-            : Shape is { Transport: TransportOrder.BringTo } ? ShuttleRules.Order(context, Issuer, _targets, WorldTarget, Formation, SubmittedAtTick)
+            : Shape is { Transport: TransportOrder.BringTo } ? ShuttleRules.Order(context, Issuer, [.. _targets.Where(unit => !lifted.Contains(unit) && !AirLiftRules.Applies(context.Entities, unit))], WorldTarget, Formation, SubmittedAtTick)
             : Shape is { Reinforce: true } ? FieldMedicineRules.Reinforce(context, Issuer, _targets, SubmittedAtTick)
             : Shape is { Clear: { } obstacle } ? ObstacleClearing.Order(context, Issuer, _targets, obstacle, SubmittedAtTick)
             : Shape is { Work: { } place } ? FieldWork.Order(context, Issuer, _targets, place, Shape is { Camouflage: true }, SubmittedAtTick) : null;
         for (int index = 0; index < _targets.Length; index++)
         {
             EntityId entity = _targets[index];
+            if (lifted.Contains(entity)) { accepted++; continue; }
             // Who gets no place in a vehicle walks to the same goal. Empty vehicles stay where they are.
-            if (selfGuided is not null && (selfGuided.Contains(entity) || Shape is not { Transport: TransportOrder.BringTo } || context.Entities.HasComponent<TroopCarrier>(entity)))
+            if (selfGuided is not null && (selfGuided.Contains(entity) || Shape is not { Transport: TransportOrder.BringTo } || context.Entities.HasComponent<TroopCarrier>(entity) && !AirLiftRules.Applies(context.Entities, entity)))
             {
                 if (!selfGuided.Contains(entity)) { rejected++; continue; }
                 TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, entity);
@@ -124,6 +137,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
                 if (Shape is not { Reinforce: true }) TacticalCommandUtilities.RemoveIfPresent<ReinforceOrder>(context, entity);
                 if (Shape is not { Clear: not null }) TacticalCommandUtilities.RemoveIfPresent<ClearObstacleOrder>(context, entity);
                 if (Shape is not { Work: not null }) TacticalCommandUtilities.RemoveIfPresent<FieldWorkOrder>(context, entity);
+                if (AirLiftRules.Applies(context.Entities, entity)) AirLiftRules.Await(context, entity, Issuer);
                 accepted++;
                 continue;
             }
@@ -135,6 +149,8 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
                 controllable.Owner != Issuer ||
                 controllable.Category ==
                     ControllableEntityCategory.Building ||
+                Shape is { Transport: TransportOrder.Land or TransportOrder.Rope or TransportOrder.PickUp } && !AirLiftRules.Applies(context.Entities, entity) ||
+                Shape is { Transport: TransportOrder.Deliver } && !AirSupplyRules.CanCarry(context.Entities, entity) ||
                 company is not null && !ProtectRules.CanProtect(context.Entities, entity, company) ||
                 Shape is { Hunt: true } && !HuntSystem.CanHunt(context.Entities, entity))
             {
@@ -171,7 +187,16 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             if (Shape is { Hunt: true })
                 context.Entities.AddComponent(entity, new HuntOrder(Issuer, WorldTarget, HuntSystem.PostOf(WorldTarget, accepted - 1)));
             DroneRules.Interrupt(context, entity);
+            if (Shape is { } lift && AirLiftRules.TaskOf(lift.Transport) is { } task && AirLiftRules.Applies(context.Entities, entity))
+            {
+                TacticalCommandUtilities.ClearMovementIntent(context, entity);
+                TacticalCommandUtilities.RemoveIfPresent<UnloadOrder>(context, entity);
+                if (task == LiftTask.Deliver) AirSupplyRules.Begin(context, entity, lift.Load, Issuer, WorldTarget, !context.Entities.GetComponent<AirLifter>(entity).FliesOnce);
+                else AirLiftRules.Begin(context, entity, task, Issuer, WorldTarget);
+                continue;
+            }
             HelicopterRules.Interrupt(context, entity);
+            AirfieldRules.Interrupt(context, entity);
 
             if (company is not null)
             {
@@ -244,6 +269,36 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         AcceptedTargetCount = accepted;
         RejectedTargetCount = rejected;
         ExecutedAtTick = context.Tick;
+    }
+
+    private HashSet<EntityId> BoardHelicopters(SimulationContext context)
+    {
+        EntityRegistry entities = context.Entities;
+        EntityId[] helicopters = [.. _targets.Where(unit => AirLiftRules.Applies(entities, unit))];
+        EntityId[] squads = [.. _targets.Where(unit => GarrisonRules.IsInfantry(entities, unit) && !entities.HasComponent<Passenger>(unit))];
+        if (helicopters.Length == 0 || squads.Length == 0) return [];
+        foreach (EntityId helicopter in helicopters) AirLiftRules.LeaveBehind(context, helicopter);
+        IReadOnlyList<(EntityId Squad, EntityId Vehicle)> pairs = TransportRules.Assign(entities, Issuer, [.. squads, .. helicopters], null);
+        foreach ((EntityId squad, _) in pairs) ForgetOrders(context, squad);
+        TransportRules.Board(context, Issuer, pairs, SubmittedAtTick);
+        return [.. pairs.Select(static pair => pair.Squad)];
+    }
+
+    /// <summary>Makes a squad free for a place in a helicopter.</summary>
+    internal static void ForgetOrders(SimulationContext context, EntityId squad)
+    {
+        TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, squad);
+        ClearCombatIntent(context, squad);
+        ClearFormationMembership(context, squad);
+        VehicleDockingService.Cancel(context.Entities, squad);
+        MoveShapeState.Clear(context, squad);
+        TacticalCommandUtilities.RemoveIfPresent<GarrisonOrder>(context, squad);
+        TacticalCommandUtilities.RemoveIfPresent<ProtectOrder>(context, squad);
+        TacticalCommandUtilities.RemoveIfPresent<HuntOrder>(context, squad);
+        TacticalCommandUtilities.RemoveIfPresent<ReinforceOrder>(context, squad);
+        TacticalCommandUtilities.RemoveIfPresent<ClearObstacleOrder>(context, squad);
+        TacticalCommandUtilities.RemoveIfPresent<FieldWorkOrder>(context, squad);
+        ShuttleRules.Forget(context, squad);
     }
 
     private Vector3 ApplyShape(
@@ -501,6 +556,7 @@ public sealed class StopMovementCommand : ISimulationCommand
             TacticalCommandUtilities.RemoveIfPresent<WithdrawOrder>(context, entity);
             DroneRules.Interrupt(context, entity);
             HelicopterRules.Interrupt(context, entity);
+            AirfieldRules.Interrupt(context, entity);
             TacticalCommandUtilities.ClearMovementIntent(
                 context,
                 entity);

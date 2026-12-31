@@ -51,6 +51,7 @@ public readonly record struct SeekingMissile(EntityId Target, SimulationTick Lau
         EntityRegistry entities = context.Entities;
         if (!entities.IsAlive(missile.Target) || !entities.TryGetComponent(missile.Target, out WorldTransform place) ||
             entities.TryGetComponent(missile.Target, out HealthState health) && health.IsDepleted) return missile.Lose(projectile, MissileLoss.TargetGone, ref state);
+        if (FlareLauncher.Deceives(entities, missile.Target, position, context.Tick)) return missile.Lose(projectile, MissileLoss.Flares, ref state);
         float speed = state.Velocity.Length();
         Vector3 way = place.Position - position;
         if (speed <= 0 || way.LengthSquared() < .0001f) return missile;

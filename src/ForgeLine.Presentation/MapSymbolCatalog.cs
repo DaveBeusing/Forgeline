@@ -82,6 +82,7 @@ internal static class MapSymbolCatalog
         var id when id == BuildingIds.Bunker => RtsUiIcon.SymbolBunker,
         var id when id == BuildingIds.Helipad => RtsUiIcon.SymbolHelipad,
         var id when id == BuildingIds.FieldHelipad => RtsUiIcon.SymbolFieldHelipad,
+        var id when id == BuildingIds.Airfield => RtsUiIcon.SymbolAirfield,
         _ => BuildingDefinitions.TryGet(building, out BuildingDefinition? definition) ? Purpose(definition) : RtsUiIcon.SymbolUnidentified
     };
 
@@ -135,13 +136,16 @@ internal static class MapSymbolCatalog
         RtsUiIcon.SymbolMissileCarrier => RtsUiIcon.UnitMissileCarrier,
         RtsUiIcon.SymbolDroneTeam => RtsUiIcon.UnitStrikeDrone,
         RtsUiIcon.SymbolAirDefenceTeam => RtsUiIcon.UnitAirDefenceTeam,
+        RtsUiIcon.SymbolAirDefenceLauncher => RtsUiIcon.UnitAirDefenceLauncher,
         RtsUiIcon.SymbolAttackDrone => RtsUiIcon.UnitStrikeDrone,
         RtsUiIcon.SymbolJamming => RtsUiIcon.UnitJammer,
+        RtsUiIcon.SymbolTransportHelicopter => RtsUiIcon.UnitTransportHelicopter,
+        RtsUiIcon.SymbolGunship => RtsUiIcon.UnitGunship,
         RtsUiIcon.SymbolDrone => RtsUiIcon.UnitDrone,
         RtsUiIcon.SymbolCommand or RtsUiIcon.SymbolRadar => RtsUiIcon.BuildingCommand,
         RtsUiIcon.SymbolExtraction => RtsUiIcon.BuildingExtraction,
         RtsUiIcon.SymbolSmelter or RtsUiIcon.SymbolRefinery or RtsUiIcon.SymbolElectronics or RtsUiIcon.SymbolAmmunition => RtsUiIcon.BuildingProcessing,
-        RtsUiIcon.SymbolVehicleProduction or RtsUiIcon.SymbolInfantryProduction or RtsUiIcon.SymbolHelipad => RtsUiIcon.BuildingFactory,
+        RtsUiIcon.SymbolVehicleProduction or RtsUiIcon.SymbolInfantryProduction or RtsUiIcon.SymbolHelipad or RtsUiIcon.SymbolAirfield => RtsUiIcon.BuildingFactory,
         RtsUiIcon.SymbolStorage => RtsUiIcon.BuildingStorage,
         RtsUiIcon.SymbolSupplyDepot or RtsUiIcon.SymbolLogisticsHub or RtsUiIcon.SymbolAidStation or RtsUiIcon.SymbolFieldHelipad => RtsUiIcon.BuildingSupply,
         RtsUiIcon.SymbolPower => RtsUiIcon.BuildingPower,

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<polygon points="3,45 3,38 42,38 42,27 54,27 61,36 61,45" fill="rgb(237, 245, 242)" fill-opacity="1.00000000"/>
+<polyline points="3,45 3,38 42,38 42,27 54,27 61,36 61,45 3,45" fill="none" stroke="rgb(4, 6, 8)" stroke-opacity="1.00000000" stroke-width="2" stroke-linecap="square"/>
+<polyline points="18,50 18,51 18,52 17,53 17,54 16,54 16,55 15,55 14,56 13,56 12,56 11,56 10,56 9,55 8,55 8,54 7,54 7,53 6,52 6,51 6,50 6,49 6,48 7,47 7,46 8,46 8,45 9,45 10,44 11,44 12,44 13,44 14,44 15,45 16,45 16,46 17,46 17,47 18,48 18,49 18,50" fill="none" stroke="rgb(4, 6, 8)" stroke-opacity="1.00000000" stroke-width="6" stroke-linecap="square"/>
+<polyline points="18,50 18,51 18,52 17,53 17,54 16,54 16,55 15,55 14,56 13,56 12,56 11,56 10,56 9,55 8,55 8,54 7,54 7,53 6,52 6,51 6,50 6,49 6,48 7,47 7,46 8,46 8,45 9,45 10,44 11,44 12,44 13,44 14,44 15,45 16,45 16,46 17,46 17,47 18,48 18,49 18,50" fill="none" stroke="rgb(237, 245, 242)" stroke-opacity="1.00000000" stroke-width="3" stroke-linecap="square"/>
+<polyline points="30,50 30,51 30,52 29,53 29,54 28,54 28,55 27,55 26,56 25,56 24,56 23,56 22,56 21,55 20,55 20,54 19,54 19,53 18,52 18,51 18,50 18,49 18,48 19,47 19,46 20,46 20,45 21,45 22,44 23,44 24,44 25,44 26,44 27,45 28,45 28,46 29,46 29,47 30,48 30,49 30,50" fill="none" stroke="rgb(4, 6, 8)" stroke-opacity="1.00000000" stroke-width="6" stroke-linecap="square"/>
+<polyline points="30,50 30,51 30,52 29,53 29,54 28,54 28,55 27,55 26,56 25,56 24,56 23,56 22,56 21,55 20,55 20,54 19,54 19,53 18,52 18,51 18,50 18,49 18,48 19,47 19,46 20,46 20,45 21,45 22,44 23,44 24,44 25,44 26,44 27,45 28,45 28,46 29,46 29,47 30,48 30,49 30,50" fill="none" stroke="rgb(237, 245, 242)" stroke-opacity="1.00000000" stroke-width="3" stroke-linecap="square"/>
+<polyline points="57,50 57,51 57,52 56,53 56,54 55,54 55,55 54,55 53,56 52,56 51,56 50,56 49,56 48,55 47,55 47,54 46,54 46,53 45,52 45,51 45,50 45,49 45,48 46,47 46,46 47,46 47,45 48,45 49,44 50,44 51,44 52,44 53,44 54,45 55,45 55,46 56,46 56,47 57,48 57,49 57,50" fill="none" stroke="rgb(4, 6, 8)" stroke-opacity="1.00000000" stroke-width="6" stroke-linecap="square"/>
+<polyline points="57,50 57,51 57,52 56,53 56,54 55,54 55,55 54,55 53,56 52,56 51,56 50,56 49,56 48,55 47,55 47,54 46,54 46,53 45,52 45,51 45,50 45,49 45,48 46,47 46,46 47,46 47,45 48,45 49,44 50,44 51,44 52,44 53,44 54,45 55,45 55,46 56,46 56,47 57,48 57,49 57,50" fill="none" stroke="rgb(237, 245, 242)" stroke-opacity="1.00000000" stroke-width="3" stroke-linecap="square"/>
+<polygon points="3,26 29,4 34,10 8,32" fill="rgb(237, 245, 242)" fill-opacity="1.00000000"/>
+<polyline points="3,26 29,4 34,10 8,32 3,26" fill="none" stroke="rgb(4, 6, 8)" stroke-opacity="1.00000000" stroke-width="2" stroke-linecap="square"/>
+<polygon points="8,34 34,12 39,18 13,40" fill="rgb(237, 245, 242)" fill-opacity="1.00000000"/>
+<polyline points="8,34 34,12 39,18 13,40 8,34" fill="none" stroke="rgb(4, 6, 8)" stroke-opacity="1.00000000" stroke-width="2" stroke-linecap="square"/>
+<polygon points="43,12 57,12 57,19 43,19" fill="rgb(237, 245, 242)" fill-opacity="1.00000000"/>
+<polyline points="43,12 57,12 57,19 43,19 43,12" fill="none" stroke="rgb(4, 6, 8)" stroke-opacity="1.00000000" stroke-width="2" stroke-linecap="square"/>
+<polyline points="50,19 50,27" fill="none" stroke="rgb(4, 6, 8)" stroke-opacity="1.00000000" stroke-width="7" stroke-linecap="square"/>
+<polyline points="50,19 50,27" fill="none" stroke="rgb(237, 245, 242)" stroke-opacity="1.00000000" stroke-width="4" stroke-linecap="square"/>
+</svg>

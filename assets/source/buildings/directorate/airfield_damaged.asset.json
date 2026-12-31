@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.airfield.damaged",
+  "type": "mesh",
+  "source": "sources/airfield/airfield_damaged.gltf",
+  "materialReferences": [
+    "material.directorate.building.damaged"
+  ]
+}

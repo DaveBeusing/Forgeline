@@ -25,7 +25,7 @@ public sealed record MatchAuthoritativeSnapshot(
     InventoryStoreSnapshot Inventories,
     IReadOnlyList<AuthoritativeDomainSnapshot> Domains)
 {
-    public const int CurrentSchemaVersion = 41;
+    public const int CurrentSchemaVersion = 42;
 
     private static readonly JsonSerializerOptions s_jsonOptions =
         new()
@@ -80,7 +80,7 @@ public sealed record MatchAuthoritativeSnapshot(
         if (scenario.Services.BattleTraces.HasTraces)
         {
             (BattleTraces.SavedMark[] marks, BattleTraces.SavedFight[] fights) = scenario.Services.BattleTraces.CaptureAuthoritative();
-            domains.Add(CaptureDomain("world.battle_traces.v1", new { Marks = marks, Fights = fights }));
+            domains.Add(CaptureDomain("world.battle_traces.v1", new { Marks = marks, Fights = fights, Tracks = scenario.Services.BattleTraces.CaptureTracks() }));
         }
         // Keep the legacy no-rules snapshot unchanged for existing save compatibility.
         if (operations.Count > 0)

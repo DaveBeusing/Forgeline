@@ -204,6 +204,36 @@ public sealed class VehicleDockingTests
         Assert.False(fixture.Simulation.Entities.HasComponent<VehicleDockSlot>(fixture.Building));
     }
 
+    [Fact]
+    public void ATruckWhoseVisitEndsBesideTheEntryLinesUpBeforeItDrivesThrough()
+    {
+        var fixture = new Fixture();
+        fixture.Simulation.RegisterSystem(new GroundMovementSystem());
+        var entities = fixture.Simulation.Entities;
+        var movement = GroundMovement.CreateDefault();
+        entities.AddComponent(fixture.Truck, movement);
+        // Swinging in from the side of the building, three and a half metres off the lane.
+        fixture.SetTruck(new(-26, movement.HeightOffset, 10.5f), MathF.PI / 2, 0);
+        VehicleDockPose pose = default;
+        fixture.Step(context =>
+        {
+            Assert.True(fixture.Docks.TryReserve(context, fixture.Truck, fixture.Building, new(1), out var visit));
+            pose = visit.Pose;
+            Assert.False(fixture.Docks.Exit(context, fixture.Truck));
+            Assert.Equal(pose.Entry, entities.GetComponent<MovementOrder>(fixture.Truck).WorldTarget);
+        });
+        bool exited = false;
+        for (int i = 0; i < 2000 && !exited; i++)
+        {
+            fixture.Step(context => exited = fixture.Docks.Exit(context, fixture.Truck));
+            var position = entities.GetComponent<WorldTransform>(fixture.Truck).Position;
+            if (position.X > pose.Entry.X + 1 && position.X < pose.Exit.X)
+                Assert.InRange(MathF.Abs(position.Z - pose.Entry.Z), 0, .5f);
+        }
+        Assert.True(exited);
+        Assert.False(entities.HasComponent<VehicleDockSlot>(fixture.Building));
+    }
+
     [Theory]
     [InlineData(40, 20)]
     [InlineData(100, 8)]
@@ -824,7 +854,8 @@ public sealed class VehicleDockingTests
         Assert.True(VehicleDockPose.TryCreate(Assert.IsType<BuildingLoadingDock>(building.LoadingDock), transform,
             WorldTransform.Identity with { Scale = new(3.4f, 2.5f, 6.8f) }, out var pose));
         Vector3 spawn = Vector3.Transform(building.UnitSpawnOffset, transform.Rotation);
-        foreach (var unit in DirectorateContent.CreateUnitCatalog().Definitions)
+        // Helicopters stand on their pad and never leave a factory.
+        foreach (var unit in DirectorateContent.CreateUnitCatalog().Definitions.Where(static unit => unit.RequiredProductionCapability != UnitProductionCapability.Air))
         {
             float radius = MathF.Sqrt(unit.VisualScale.X * unit.VisualScale.X + unit.VisualScale.Z * unit.VisualScale.Z) * 0.5f;
             Vector3 half = new(radius, unit.VisualScale.Y * 0.5f, radius);

@@ -10,7 +10,18 @@ using ForgeLine.World;
 namespace ForgeLine.Game;
 
 /// <summary>What a move does with squads and the vehicles that carry them.</summary>
-public enum TransportOrder : byte { None, Board, Unload, UnloadUnderSmoke, BringTo }
+public enum TransportOrder : byte
+{
+    None, Board, Unload, UnloadUnderSmoke, BringTo,
+    /// <summary>Helicopters land near the place and let their squads out.</summary>
+    Land,
+    /// <summary>Squads leave a hovering helicopter on ropes.</summary>
+    Rope,
+    /// <summary>Helicopters land near the place and take squads on board.</summary>
+    PickUp,
+    /// <summary>Helicopters carry a load from an own stock to the place.</summary>
+    Deliver
+}
 
 /// <summary>A vehicle with room for squads. It opens its ramp whenever somebody comes or goes.</summary>
 /// <param name="RampSince">When the ramp began to open or to close.</param>
@@ -37,11 +48,21 @@ public readonly record struct BoardOrder(EntityId Vehicle, PlayerId Issuer, Simu
 /// <param name="NextTick">When the next squad gets out. Zero until the vehicle stands.</param>
 /// <param name="Goal">Where it was sent.</param>
 /// <param name="StandingSince">Since when it has stood on its way.</param>
-public readonly record struct UnloadOrder(bool UnderSmoke, Vector3 Goal, SimulationTick NextTick = default, SimulationTick StandingSince = default);
+public readonly record struct UnloadOrder(bool UnderSmoke, Vector3 Goal, SimulationTick NextTick = default, SimulationTick StandingSince = default)
+{
+    /// <summary>The squads go down on ropes while the helicopter hovers.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Ropes { get; init; }
+}
 
 /// <summary>A squad inside a vehicle. It stays the same unit, but takes no part in anything outside. Only from an open vehicle it fires.</summary>
 /// <param name="Place">Its place inside, from 0 to the capacity.</param>
-public readonly record struct Passenger(EntityId Vehicle, int Place, SimulationTick BoardedAtTick);
+public readonly record struct Passenger(EntityId Vehicle, int Place, SimulationTick BoardedAtTick)
+{
+    /// <summary>Its vehicle flies.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ByAir { get; init; }
+}
 
 public static class TransportRules
 {
@@ -160,7 +181,7 @@ public static class TransportRules
 /// </summary>
 public sealed class TroopTransportSystem : ISimulationSystem
 {
-    private const float ReachMeters = 3, CrowdedReachMeters = 9, FollowMeters = 4, RampMeters = 1.5f, StandingSpeed = .3f, OpenRampMeters = 14, ExitSpreadMeters = 2.2f, SideExitSpreadMeters = 3.05f, NearGoalMeters = 25;
+    private const float ReachMeters = 3, CrowdedReachMeters = 9, FollowMeters = 4, RampMeters = 1.5f, StandingSpeed = .3f, OpenRampMeters = 14, ExitSpreadMeters = 2.2f, SideExitSpreadMeters = 3.05f, NearGoalMeters = 25, LandedMeters = 4;
     private const int RetryTicks = 40, MaximumAttempts = 8, LeaveIntervalTicks = 16, SideDoorIntervalTicks = 10, SmokeTicks = 30, CloseTicks = 30, PatienceTicks = 30, BlockedTicks = 200;
     private readonly HierarchicalNavigationSystem _navigation;
     private readonly ITerrainQuery _terrain;
@@ -227,7 +248,8 @@ public sealed class TroopTransportSystem : ISimulationSystem
     private static bool Works(EntityRegistry entities, EntityId vehicle) => entities.IsAlive(vehicle) && entities.HasComponent<TroopCarrier>(vehicle) &&
         entities.HasComponent<WorldTransform>(vehicle) && (!entities.TryGetComponent(vehicle, out HealthState health) || !health.IsDepleted);
 
-    private static bool Stands(EntityRegistry entities, EntityId vehicle) =>
+    private static bool Stands(EntityRegistry entities, EntityId vehicle) => entities.TryGetComponent(vehicle, out AirMovementState flight)
+        ? flight.Status == FlightStatus.Down || entities.TryGetComponent(vehicle, out UnloadOrder order) && order.Ropes :
         !entities.TryGetComponent(vehicle, out GroundMovementState state) || state.Velocity.LengthSquared() < StandingSpeed * StandingSpeed;
 
     /// <summary>The ramp is down when it began to open a second ago.</summary>
@@ -244,6 +266,12 @@ public sealed class TroopTransportSystem : ISimulationSystem
         WorldTransform pose = entities.GetComponent<WorldTransform>(vehicle);
         Vector3 ahead = Vector3.Transform(Vector3.UnitZ, pose.Rotation);
         Vector2 outward = -Vector2.Normalize(new(ahead.X, ahead.Z));
+        // Helicopters have their doors at the sides, away from the rotor at the tail.
+        if (entities.HasComponent<AirMovementState>(vehicle))
+        {
+            Vector2 side = new(-outward.Y, outward.X);
+            return (new Vector2(pose.Position.X, pose.Position.Z) + side * (pose.Scale.X * .5f + RampMeters), side, pose.Position);
+        }
         return (new Vector2(pose.Position.X, pose.Position.Z) + outward * (pose.Scale.Z * .5f + RampMeters), outward, pose.Position);
     }
 
@@ -268,6 +296,8 @@ public sealed class TroopTransportSystem : ISimulationSystem
         // Where a wall is behind the vehicle, the meeting place next to it counts as the ramp.
         bool near = Vector3.Distance(order.VehicleAt, vehicleAt) <= FollowMeters;
         float distance = Math.Min(Vector2.Distance(from, ramp), near ? Vector2.Distance(from, new(order.Meeting.X, order.Meeting.Z)) : float.MaxValue);
+        // A helicopter comes down right beside its squads. Who is already below the rotor stands at the door.
+        if (entities.HasComponent<AirMovementState>(order.Vehicle) && Vector2.Distance(from, new(vehicleAt.X, vehicleAt.Z)) <= Vector2.Distance(ramp, new(vehicleAt.X, vehicleAt.Z))) distance = 0;
         bool travels = TacticalCommandUtilities.TryGetMovementIntent(context, unit, out _), stands = Stands(entities, order.Vehicle);
         bool down = distance <= OpenRampMeters && stands && OpenRamp(context, order.Vehicle);
         // Others who wait at the ramp may keep a squad from reaching it exactly.
@@ -305,7 +335,7 @@ public sealed class TroopTransportSystem : ISimulationSystem
         else { Remove<WeaponState>(); Remove<AutoTargetState>(); }
         Remove<FireMissionRequest>(); Remove<FireMissionState>(); Remove<CoverReaction>();
         entities.SetComponent(unit, GroundMovementState.Stationary());
-        entities.AddComponent(unit, new Passenger(vehicle, place, context.Tick));
+        entities.AddComponent(unit, new Passenger(vehicle, place, context.Tick) { ByAir = entities.HasComponent<AirMovementState>(vehicle) });
 
         void Remove<T>() where T : unmanaged => TacticalCommandUtilities.RemoveIfPresent<T>(context, unit);
     }
@@ -327,7 +357,7 @@ public sealed class TroopTransportSystem : ISimulationSystem
         UnloadOrder order = entities.GetComponent<UnloadOrder>(vehicle);
         if (entities.HasComponent<CombatOrderState>(vehicle) || !Works(entities, vehicle)) { entities.RemoveComponent<UnloadOrder>(vehicle); return; }
         // A vehicle that cannot get any farther for some time lets the squads walk the rest.
-        bool blocked = entities.HasComponent<NavigationFailureState>(vehicle) || entities.GetComponent<GroundMovementState>(vehicle).Status == GroundMovementStatus.OutOfFuel;
+        bool blocked = entities.HasComponent<NavigationFailureState>(vehicle) || entities.TryGetComponent(vehicle, out GroundMovementState drive) && drive.Status == GroundMovementStatus.OutOfFuel;
         bool stands = Stands(entities, vehicle);
         bool travels = TacticalCommandUtilities.TryGetMovementIntent(context, vehicle, out _);
         if (order.NextTick == default && (blocked || travels || entities.HasComponent<MovementGroupMember>(vehicle)))
@@ -346,7 +376,7 @@ public sealed class TroopTransportSystem : ISimulationSystem
         if (!_inside.TryGetValue(vehicle, out List<EntityId>? squads) || squads.Count == 0)
         {
             entities.RemoveComponent<UnloadOrder>(vehicle);
-            if (order.NextTick != default && entities.GetComponent<TroopCarrier>(vehicle).SideDoors) _conduct.Begin(context, vehicle);
+            if (order.NextTick != default && !entities.HasComponent<AirMovementState>(vehicle) && entities.GetComponent<TroopCarrier>(vehicle).SideDoors) _conduct.Begin(context, vehicle);
             return;
         }
         bool down = OpenRamp(context, vehicle);
@@ -360,7 +390,7 @@ public sealed class TroopTransportSystem : ISimulationSystem
         EntityId next = squads.MinBy(squad => entities.GetComponent<Passenger>(squad).Place);
         squads.Remove(next);
         Leave(context, next, FindExit(entities, vehicle, entities.GetComponent<Passenger>(next).Place));
-        entities.SetComponent(vehicle, order with { NextTick = new(context.Tick.Value + (ulong)(entities.GetComponent<TroopCarrier>(vehicle).SideDoors ? SideDoorIntervalTicks : LeaveIntervalTicks)) });
+        entities.SetComponent(vehicle, order with { NextTick = new(context.Tick.Value + (ulong)(order.Ropes ? AirLiftRules.RopeTicks : entities.GetComponent<TroopCarrier>(vehicle).SideDoors ? SideDoorIntervalTicks : LeaveIntervalTicks)) });
     }
 
     private void Leave(SimulationContext context, EntityId unit, Vector3 exit)
@@ -383,11 +413,25 @@ public sealed class TroopTransportSystem : ISimulationSystem
     private void ThrowOut(SimulationContext context, EntityId unit)
     {
         EntityRegistry entities = context.Entities;
+        double share = TransportRules.WreckDamage;
+        if (entities.GetComponent<Passenger>(unit).ByAir)
+        {
+            // It is still where the helicopter was hit.
+            Vector3 position = entities.GetComponent<WorldTransform>(unit).Position;
+            float fall = _terrain.TrySampleHeight(position.X, position.Z, out float ground) ? position.Y - ground : 0;
+            if (fall >= AirLiftRules.DeadlyFallMeters)
+            {
+                if (entities.TryGetComponent(unit, out HealthState full))
+                    _combat.QueueDamage(EntityId.Invalid, unit, EntityId.Invalid, default, position, -Vector3.UnitY, new DamagePayload(full.Maximum * 10));
+                return;
+            }
+            if (fall >= LandedMeters) share = AirLiftRules.CrashDamage;
+        }
         // The squad followed the vehicle until the last tick.
         Leave(context, unit, FindExit(entities, unit, entities.GetComponent<Passenger>(unit).Place));
         if (entities.TryGetComponent(unit, out HealthState health))
             _combat.QueueDamage(EntityId.Invalid, unit, EntityId.Invalid, default, entities.GetComponent<WorldTransform>(unit).Position,
-                -Vector3.UnitY, new DamagePayload(health.Maximum * TransportRules.WreckDamage));
+                -Vector3.UnitY, new DamagePayload(health.Maximum * share));
         if (entities.TryGetComponent(unit, out SuppressionState suppression) && suppression.Level != SuppressionLevel.Pinned)
             entities.SetComponent(unit, new SuppressionState(1, SuppressionLevel.Pinned, context.Tick, context.Tick));
     }
@@ -395,7 +439,11 @@ public sealed class TroopTransportSystem : ISimulationSystem
     private Vector3 FindExit(EntityRegistry entities, EntityId vehicle, int? place)
     {
         (Vector2 ramp, Vector2 outward, Vector3 position) = RampOf(entities, vehicle);
-        bool sheltered = place.HasValue && entities.TryGetComponent(vehicle, out TroopCarrier carrier) && carrier.SideDoors;
+        bool flies = entities.HasComponent<AirMovementState>(vehicle), ropes = place.HasValue && entities.TryGetComponent(vehicle, out UnloadOrder order) && order.Ropes;
+        // They use both doors in turn. Below the ropes everybody comes down close together.
+        if (flies && place is { } door && door % 2 == 1) (ramp, outward) = (new Vector2(position.X, position.Z) * 2 - ramp, -outward);
+        if (ropes) ramp = new(position.X, position.Z);
+        bool sheltered = !flies && place.HasValue && entities.TryGetComponent(vehicle, out TroopCarrier carrier) && carrier.SideDoors;
         if (sheltered)
         {
             (ramp, outward) = _conduct.ShelteredDoor(entities, vehicle, RampMeters);
@@ -403,7 +451,7 @@ public sealed class TroopTransportSystem : ISimulationSystem
             ramp += new Vector2(-outward.Y, outward.X) * ((place!.Value % 3) switch { 0 => 0, 1 => SideExitSpreadMeters, _ => -SideExitSpreadMeters });
         }
         // Squads that leave one after the other turn to different sides, because the first may still stand there.
-        else if (place is { } side) ramp += new Vector2(-outward.Y, outward.X) * (side % 2 == 0 ? ExitSpreadMeters : -ExitSpreadMeters);
+        else if (place is { } side) ramp += new Vector2(-outward.Y, outward.X) * ((flies ? side / 2 : side) % 2 == 0 ? ExitSpreadMeters : -ExitSpreadMeters);
         // The vehicle got here, so its own place is always legal.
         Vector3 ground = _terrain.TrySampleHeight(position.X, position.Z, out float height) ? position with { Y = height } : position;
         if (!ExitSearch.TryFind(_navigation.World.Grid, _terrain, ramp, outward, null, _exits, out Vector3 exit, ground) &&

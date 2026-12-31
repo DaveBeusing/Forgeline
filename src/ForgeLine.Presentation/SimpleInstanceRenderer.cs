@@ -40,6 +40,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     private readonly SceneLightingSettings _lighting;
     // The low sides of a flat road take the light of the ground. Lit by themselves they turn into a broken dark line.
     private const float GroundLit = -1;
+    // Craters and stains are a part of the materials, see SurfaceMarks.hlsli.
+    private readonly bool _marks;
     /// <summary>Marks things of the map that moss may grow on. The shader never sees it as light.</summary>
     private const float OldThing = .0005f;
     private readonly float _lodDiameterScale;
@@ -84,7 +86,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         _lodDiameterScale = lodDiameterScale;
         _vegetationMotion = vegetationMotion;
         _clusterCulling = clusterCulling;
-        WorldEnvironmentSettings appearance = (environment ?? new()) with { ReceivesLocalLights = graphics.LocalLights.Enabled };
+        WorldEnvironmentSettings appearance = (environment ?? new()) with { ReceivesLocalLights = graphics.LocalLights.Enabled, ReceivesMarks = graphics.LocalLights.Marks > 0 };
+        _marks = appearance.ReceivesMarks;
         appearance.Validate();
         _vegetation = vegetation ?? new();
         _vegetation.Validate();

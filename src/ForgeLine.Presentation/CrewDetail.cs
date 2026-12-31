@@ -137,6 +137,8 @@ public sealed record CrewDetail(EntityId Entity, SimulationTick Tick)
                 StrikePhase.Landing => new("LANDING"),
                 _ => new("LINK LOST", IsProblem: true)
             };
+        if (entities.TryGetComponent(unit, out LauncherRadar radar))
+            return !radar.On ? new("RADAR OFF", IsProblem: true) : !LauncherRadar.Works(entities, unit) ? new("RADAR WAITS FOR HALT") : new(radar.IsLinked ? "RADAR LINKED" : "RADAR ACTIVE");
         if (entities.TryGetComponent(unit, out Jammer jammer))
             return jammer.Status switch
             {

@@ -19,7 +19,7 @@ The sectors are the ones of the [front layer](ActionableAlertsAndStrategicMap.md
 | Leave a sector | It stays with its owner as long as the owner supplies it. |
 | Cut off | Without supply the owner loses it after 45 seconds. Then it belongs to nobody. |
 
-A side supplies a sector when one of its supply providers stands in it or in a neighboring sector: the Command Core, a Refinery, a Supply Depot or a Supply Truck. The provider needs Fuel or Ammunition in stock. It also needs a way back to the Command Core that does not lead through enemy sectors. So a truck in a surrounded sector does not hold it for good.
+A side supplies a sector when one of its supply providers stands in it or in a neighboring sector: the Command Core, a Refinery, a Supply Depot or a Supply Truck. The provider needs Fuel or Ammunition in stock. A [supply point from the air](AirSupply.md) counts for the sector that it stands in, and needs no way back. It also needs a way back to the Command Core that does not lead through enemy sectors. So a truck in a surrounded sector does not hold it for good.
 
 ## Points
 

@@ -45,6 +45,9 @@ public readonly record struct GroundMark(GroundMarkKind Kind, Vector3 Position, 
 /// <summary>Immutable marks of one terrain chunk. A changed chunk is a new object, so consumers can cache by reference.</summary>
 public sealed class GroundMarkChunk
 {
+    /// <summary>Place of a chunk whose marks lie on buildings, such as the holes in a runway, and not on the ground.</summary>
+    public const int OnBuildings = int.MinValue;
+
     private readonly GroundMark[] _marks;
 
     public GroundMarkChunk(int x, int z, GroundMark[] marks) => (X, Z, _marks) = (x, z, marks);
@@ -56,18 +59,26 @@ public sealed class GroundMarkChunk
 
 public sealed record GroundMarkSnapshot(IReadOnlyList<GroundMarkChunk> Chunks, int Count)
 {
+    /// <summary>Where vehicles drove.</summary>
+    public IReadOnlyList<GroundTrackChunk> Tracks { get; init; } = [];
+
     public static GroundMarkSnapshot Empty { get; } = new([], 0);
 }
 
 /// <summary>
 /// Battle damage that stays for the whole match. Each terrain chunk holds a fixed number of marks: a new one merges
-/// into a mark that it mostly covers, grows together with a crater that it touches, and otherwise replaces the least visible
-/// one when the chunk is full.
+/// into a mark that it mostly covers, or grows together with a crater that it touches. When a chunk is nearly full, every new
+/// mark fades the least visible ones a little, until they are gone.
 /// </summary>
 public sealed class GroundMarkField
 {
     public const float ChunkSizeMeters = 256;
-    public const int MaximumMarksPerChunk = 64;
+    public const int MaximumMarksPerChunk = 256;
+    /// <summary>With more marks than this in a chunk the least visible ones begin to fade.</summary>
+    public const int FadingMarksPerChunk = 224;
+    // Together as much as one new mark brings, so that the number stays the same.
+    private const int MarksFadedAtOnce = 8;
+    private const float FadeStep = 1f / MarksFadedAtOnce;
     public const int MaximumChunks = 1_024;
     /// <summary>What lies around never takes the place of more than this many craters.</summary>
     public const int MaximumLitterPerChunk = 12;
@@ -188,6 +199,25 @@ public sealed class GroundMarkField
         _chunks.OrderBy(static x => x.Key.Z).ThenBy(static x => x.Key.X).Select(static x => x.Value).ToArray(),
         _chunks.Values.Sum(static x => x.Marks.Length));
 
+    // Takes some strength from the least visible marks, but never from the one that has just come.
+    private static GroundMark[] Fade(GroundMark[] marks)
+    {
+        Span<int> weakest = stackalloc int[MarksFadedAtOnce];
+        int count = 0;
+        for (int i = 0; i < marks.Length - 1; i++)
+        {
+            float weight = Weight(marks[i]);
+            int place = count;
+            while (place > 0 && Weight(marks[weakest[place - 1]]) > weight) place--;
+            if (place == weakest.Length) continue;
+            if (count < weakest.Length) count++;
+            weakest[place..(count - 1)].CopyTo(weakest[(place + 1)..]);
+            weakest[place] = i;
+        }
+        foreach (int i in weakest[..count]) marks[i] = marks[i] with { Strength = MathF.Max(0, marks[i].Strength - FadeStep) };
+        return Array.FindAll(marks, static mark => mark.Strength > .01f);
+    }
+
     // Marks are stored from old to new, so the first of equal weight is the oldest.
     private static float Weight(in GroundMark mark) => mark.RadiusMeters * mark.Strength * (mark.IsDouble ? 2 : 1);
 
@@ -198,6 +228,7 @@ public sealed class GroundMarkField
         marks[..index].CopyTo(next);
         if (index < marks.Length) marks[(index + 1)..].CopyTo(next.AsSpan(index));
         next[^1] = mark;
+        if (next.Length > marks.Length && next.Length > FadingMarksPerChunk) next = Fade(next);
         _chunks[key] = new(key.X, key.Z, next);
         _snapshot = null;
     }

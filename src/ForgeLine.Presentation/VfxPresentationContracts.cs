@@ -59,7 +59,8 @@ public enum VfxEffectKind : byte
     ArmorPenetration = 48,
     EjectedCasing = 49,
     MissileTrail = 50,
-    ExplosionAirburst = 51
+    ExplosionAirburst = 51,
+    Flares = 52
 }
 
 public readonly record struct VfxPresentationDefinition(
@@ -198,7 +199,8 @@ public static class VfxPresentationCatalog
 
     public static bool IsCannon(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.MainBattleCannon || weapon == DirectorateContent.WeaponIds.LightCannon || weapon == DirectorateContent.WeaponIds.HeavyCannon;
 
-    public static bool IsMissile(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.AntiTankMissile || weapon == DirectorateContent.WeaponIds.VehicleMissile || weapon == DirectorateContent.WeaponIds.ShoulderMissile;
+    public static bool IsMissile(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.AntiTankMissile || weapon == DirectorateContent.WeaponIds.VehicleMissile || weapon == DirectorateContent.WeaponIds.ShoulderMissile ||
+        weapon == DirectorateContent.WeaponIds.AirMissile || weapon == DirectorateContent.WeaponIds.Rockets || weapon == DirectorateContent.WeaponIds.LauncherMissile;
 
     /// <summary>Whether somebody throws it. A throw has no flash, no smoke and no bang.</summary>
     public static bool IsThrown(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.HandGrenade;
@@ -211,7 +213,7 @@ public static class VfxPresentationCatalog
                 VfxEffectKind.MuzzleInfantry,
             var id when id ==
                 DirectorateContent.WeaponIds.ScoutAutocannon ||
-                id == DirectorateContent.WeaponIds.InfantryAutocannon =>
+                id == DirectorateContent.WeaponIds.InfantryAutocannon || id == DirectorateContent.WeaponIds.NoseGun =>
                 VfxEffectKind.MuzzleMachineGun,
             var id when IsCannon(id) ||
                 IsMissile(id) =>
@@ -229,7 +231,7 @@ public static class VfxPresentationCatalog
         {
             var id when IsHandheld(id) =>
                 VfxEffectKind.ProjectileBulletTracer,
-            var id when id == DirectorateContent.WeaponIds.ScoutAutocannon || id == DirectorateContent.WeaponIds.InfantryAutocannon || DirectorateContent.WeaponIds.IsFlak(id) || id == DirectorateContent.WeaponIds.MachineGun || id == DirectorateContent.WeaponIds.PatrolMachineGun || id == DirectorateContent.WeaponIds.HeavyMachineGun || id == DirectorateContent.WeaponIds.TurretMachineGun => VfxEffectKind.ProjectileMachineGunTracer,
+            var id when id == DirectorateContent.WeaponIds.ScoutAutocannon || id == DirectorateContent.WeaponIds.InfantryAutocannon || DirectorateContent.WeaponIds.IsFlak(id) || id == DirectorateContent.WeaponIds.MachineGun || id == DirectorateContent.WeaponIds.PatrolMachineGun || id == DirectorateContent.WeaponIds.HeavyMachineGun || id == DirectorateContent.WeaponIds.TurretMachineGun || id == DirectorateContent.WeaponIds.DoorGuns || id == DirectorateContent.WeaponIds.NoseGun => VfxEffectKind.ProjectileMachineGunTracer,
             var id when IsCannon(id) =>
                 VfxEffectKind.ProjectileCannonShell,
             var id when IsMissile(id) || id == DirectorateContent.WeaponIds.Mortar || IsThrown(id) => VfxEffectKind.ProjectileCannonShell,
@@ -679,6 +681,7 @@ public static class VfxPresentationCatalog
         AddImpact(VfxEffectKind.ImpactWater, "vfx.combat.impact.dirt", "material.vfx.impact.dirt", new(.48f, .72f, .88f, .8f));
         Add(VfxEffectKind.ArmorRicochet, "vfx.combat.impact.armor", "material.vfx.impact.metal", new(2), 14, 650, new(1.8f, 1.1f, .22f, 1));
         Add(VfxEffectKind.ArmorPenetration, "vfx.combat.impact.armor", "material.vfx.impact.metal", new(1.5f), 12, 650, new(3.2f, .65f, .1f, 1));
+        Add(VfxEffectKind.Flares, "vfx.combat.persistent.sparks", "material.vfx.spark", new(1), 60, 1200, new(4, 2.9f, 1.4f, 1));
         AddExplosion(VfxEffectKind.ExplosionAirburst, "vfx.combat.explosion.small", new(1.6f), 6, 900);
         Add(VfxEffectKind.EjectedCasing, "vfx.destruction.debris", "material.vfx.impact.dirt", new(.12f), 30, 75, new(.48f, .31f, .09f, 1), true);
         Add(VfxEffectKind.ProjectileSmokeTrail, "vfx.combat.projectile.generic_explosive", "material.vfx.projectile",

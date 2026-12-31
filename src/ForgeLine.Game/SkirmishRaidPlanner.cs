@@ -119,16 +119,16 @@ public sealed class SkirmishRaidPlanner
             if (home < policy.HomeDefenders) { reason = SkirmishRaidReason.NoEligibleForce; continue; }
             int idleReady = owned.Count(e => IsReady(context.Entities, e, controller.Player, policy) && IsIdle(context.Entities, e));
             int pressure = owned.Count(e => context.Entities.TryGetComponent(e, out UnitIdentity identity) &&
-                identity.UnitId == UnitIds.MainBattleTank);
+                identity.Roles.Has(UnitRole.BattleTank));
             int reserve = idleReady >= configuration.MinimumAttackUnits && pressure >= configuration.MinimumObjectivePressureUnits
                 ? configuration.MinimumAttackUnits : policy.HomeDefenders;
             foreach (EntityId unit in owned.OrderBy(e => context.Entities.TryGetComponent(e, out UnitIdentity identity) &&
-                         identity.UnitId == UnitIds.MainBattleTank ? 1 : 0).ThenBy(e => e))
+                         identity.Roles.Has(UnitRole.BattleTank) ? 1 : 0).ThenBy(e => e))
             {
                 if (selected.Count == policy.MaximumUnits || idleReady - selected.Count <= reserve) break;
                 if (!IsReady(context.Entities, unit, controller.Player, policy) || !IsIdle(context.Entities, unit) ||
                     !TryWeapon(context.Entities, unit, out var weapon) || !weapon.Effectiveness.CanEngage(candidate.Class)) continue;
-                bool tank = context.Entities.GetComponent<UnitIdentity>(unit).UnitId == UnitIds.MainBattleTank;
+                bool tank = UnitRoles.Is(context.Entities.GetComponent<UnitIdentity>(unit).UnitId, UnitRole.BattleTank);
                 if (tank && pressure <= configuration.MinimumObjectivePressureUnits) continue;
                 bool atHome = Distance(Position(context.Entities, unit), controller.HomePosition) <= policy.HomeRadiusMeters;
                 if (atHome && home <= policy.HomeDefenders) continue;
@@ -309,7 +309,7 @@ public sealed class SkirmishRaidPlanner
         SkirmishRaidConfiguration policy, bool continuing = false) =>
         entities.IsAlive(entity) && entities.TryGetComponent(entity, out ControllableEntity controllable) &&
         controllable.IsControllable && controllable.Owner == owner && entities.TryGetComponent(entity, out UnitIdentity identity) &&
-        identity.UnitId != UnitIds.ScoutVehicle && identity.UnitId != UnitIds.MachineGunTeam && identity.UnitId != UnitIds.AntiTankTeam && identity.UnitId != UnitIds.CargoTruck && identity.UnitId != UnitIds.SupplyTruck &&
+        !identity.Roles.Has(UnitRole.Scout | UnitRole.SupportWeapon | UnitRole.Truck) &&
         entities.TryGetComponent(entity, out HealthState health) && !health.IsDepleted &&
         entities.HasComponent<WorldTransform>(entity) && entities.HasComponent<WeaponState>(entity) &&
         entities.HasComponent<Combatant>(entity) && entities.TryGetComponent(entity, out UnitCombatReadiness readiness) &&
@@ -341,7 +341,7 @@ public sealed class SkirmishRaidPlanner
     private static int TargetRank(EntityRegistry entities, EntityId target)
     {
         if (entities.TryGetComponent(target, out UnitIdentity unit))
-            return unit.UnitId == UnitIds.CargoTruck || unit.UnitId == UnitIds.SupplyTruck ? 6 : 0;
+            return unit.Roles.Has(UnitRole.Truck) ? 6 : 0;
         if (!entities.TryGetComponent(target, out CompletedBuilding building)) return 0;
         return building.BuildingId == BuildingIds.StorageDepot || building.BuildingId == BuildingIds.SupplyDepot ? 5 :
             building.BuildingId == BuildingIds.PowerPlant ? 4 :
@@ -360,7 +360,7 @@ public sealed class SkirmishRaidPlanner
             if (!contact.IsCurrent || !contact.IsIdentified || Distance(position, contact.LastKnownPosition) > policy.ThreatRadiusMeters ||
                 !_intelligence.TryResolveCurrentlyIdentifiedEntity(faction, contact.ContactKey, out var entity) ||
                 !entities.TryGetComponent(entity, out UnitIdentity unit) || !entities.HasComponent<WeaponState>(entity)) continue;
-            threat += unit.UnitId == UnitIds.MainBattleTank || unit.UnitId == UnitIds.MobileArtillery ? 3 : 1;
+            threat += unit.Roles.Has(UnitRole.BattleTank | UnitRole.Artillery) ? 3 : 1;
         }
         return threat;
     }

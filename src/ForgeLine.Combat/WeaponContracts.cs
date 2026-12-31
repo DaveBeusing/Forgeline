@@ -194,6 +194,14 @@ public sealed class WeaponDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? RoundReloadTicks { get; init; }
 
+    /// <summary>An aircraft fires what it carries and gets new rounds only on the ground.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool LoadedOnGround { get; init; }
+
+    /// <summary>The weapon is fixed to the aircraft and only fires ahead.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool FiresAhead { get; init; }
+
     /// <summary>How far away enemies hear where a single shot came from. Without it nobody takes notice of it.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public float? HeardMeters { get; init; }
@@ -201,6 +209,10 @@ public sealed class WeaponDefinition
     /// <summary>Only for <see cref="WeaponDeliveryModel.SeekingMissile"/>. Left out of the content identity while no weapon has it.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public MissileSeeker? Seeker { get; init; }
+
+    /// <summary>Launchers of one side take different targets and do not send more missiles than a target needs. Left out of the content identity while no weapon does it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SharesTargets { get; init; }
 
     /// <summary>A gun that is made for the air leaves targets on the ground as soon as something flies in range.</summary>
     public bool Prefers(TargetClass target) => AirBurst is not null && TargetClassRules.IsAir(target);

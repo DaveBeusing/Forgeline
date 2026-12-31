@@ -34,9 +34,10 @@ internal sealed class MechanicalPoseHistory
         _seconds = tick * tickSeconds;
     }
 
+    /// <param name="raiseRate">How many radians a second a slow launcher turns up and down. 0 follows the aim at once.</param>
     public MechanicalPose Capture(EntityId entity, Vector3 position, Quaternion rotation,
         bool active, bool shot, float elevation, bool openDoor, bool allowDoorMotion = true, InfantryActionInput infantry = default,
-        SquadInput squad = default, VehicleInput vehicle = default, AircraftInput aircraft = default, EntityId source = default)
+        SquadInput squad = default, VehicleInput vehicle = default, AircraftInput aircraft = default, EntityId source = default, float raiseRate = 0)
     {
         // A completed tick owns one cosmetic pose per full entity identity.
         // In particular, a second extraction must not lose a one-shot recoil.
@@ -44,6 +45,7 @@ internal sealed class MechanicalPoseHistory
         if (_current.Count >= Capacity) return default;
         bool found = _previous.TryGetValue(entity, out Entry previous);
         MechanicalPose pose = found ? previous.Pose : new MechanicalPose(true, 0, 0, _seconds, -1, elevation, 0);
+        if (found && raiseRate > 0) elevation = pose.Elevation + Math.Clamp(elevation - pose.Elevation, -raiseRate * (float)_step, raiseRate * (float)_step);
         double travel = 0, ahead = 0;
         bool travels = false;
         InfantryMotion motion = default;
@@ -129,9 +131,9 @@ internal sealed class MechanicalPoseHistory
         Vector3 way = before is { } last ? position - last.Position : Vector3.Zero;
         SquadSoldiers? soldiers = before?.Pose.Infantry.Soldiers;
         // Whoever leaves a building appears in front of it.
-        if (squad.Posts is null && soldiers is { Reach: > 0 }) (soldiers, before) = (null, null);
+        if (squad.Posts is null && soldiers is { Reach: > 0, OnRopes: false }) (soldiers, before) = (null, null);
         var step = new SquadStep(position - new Vector3(0, squad.MiddleHeight, 0), rotation, new(way.X, way.Z), _seconds, _step, squad.Strength, squad.IsCrew ? SquadSoldiers.CrewSeed(entity.Index * 0x9E3779B1u ^ entity.Generation, squad.Crew) : entity.Index * 0x9E3779B1u ^ entity.Generation, input,
-                pose.LastShotSeconds < 0 ? -1 : pose.Seconds - pose.LastShotSeconds) { Hit = squad.Hit, HasSupport = squad.HasSupport, AimsAtArmor = squad.AimsAtArmor, Crew = squad.Crew, WeaponIsDown = squad.WeaponIsDown, HasMortar = squad.HasMortar, SteersDrones = squad.SteersDrones, SteersMissiles = squad.SteersMissiles, MissileFlies = squad.MissileFlies, Care = squad.Care, Work = squad.Work };
+                pose.LastShotSeconds < 0 ? -1 : pose.Seconds - pose.LastShotSeconds) { Hit = squad.Hit, HasSupport = squad.HasSupport, AimsAtArmor = squad.AimsAtArmor, Crew = squad.Crew, WeaponIsDown = squad.WeaponIsDown, HasMortar = squad.HasMortar, SteersDrones = squad.SteersDrones, SteersMissiles = squad.SteersMissiles, MissileFlies = squad.MissileFlies, Care = squad.Care, Work = squad.Work, Ropes = squad.Ropes };
         return squad.Posts is { } posts ? SquadMovement.Hold(soldiers, before?.Rotation ?? rotation, posts, step)
             : SquadMovement.Advance(soldiers, before?.Position ?? position, before?.Rotation ?? rotation, step, squad.Surroundings!);
     }

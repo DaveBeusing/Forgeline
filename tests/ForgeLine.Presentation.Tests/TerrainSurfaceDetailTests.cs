@@ -87,8 +87,8 @@ public sealed class TerrainSurfaceDetailTests
         var terrain = new TerrainWorld(new WorldGridSettings { ChunkSizeMeters = 2048, HeightSamplesPerSide = 2 },
             [new TerrainChunk(new(0, 0), new TerrainHeightfield(2, 2048, new float[4]))]);
         var settings = TerrainSurfaceDetailSettings.Default with { MicroTileMeters = 1 };
-        // Both have detail, so the same instructions run. The software adapter rounds in a different way on some processors,
-        // so a channel may differ by one step. Detail that is still there differs by more, as the near picture shows.
+        // Both have detail, so the same instructions run. The software adapter still rounds in a different way on some processors, and
+        // the noise of the ground makes a few pixels out of that. Detail that is still there changes a large part of the picture.
         using var detailed = new TerrainRenderer(graphics, terrain, surfaceDetail: settings) { DebugChunksEnabled = false };
         using var weaker = new TerrainRenderer(graphics, terrain, surfaceDetail: settings with
         {
@@ -96,16 +96,18 @@ public sealed class TerrainSurfaceDetailTests
         }) { DebugChunksEnabled = false };
         for (int place = 0; place < 48; place++)
         {
-            int step = LargestStep(1000 + place * 9, place);
-            Assert.True(step <= 1, $"Place {place} differs by {step} steps, and two pictures with the same detail by {LargestStep(1000 + place * 9, place, detailed)}.");
+            float share = ChangedShare(1000 + place * 9, place);
+            Assert.True(share <= .002f, $"{share:P2} of place {place} differ.");
         }
-        Assert.True(LargestStep(20, 0) > 1);
+        Assert.InRange(ChangedShare(20, 0), .02f, 1);
 
-        int LargestStep(float distance, int place, TerrainRenderer? other = null)
+        // Share of the values that differ by more than the last step of rounding.
+        float ChangedShare(float distance, int place)
         {
-            byte[] first = Capture(other ?? weaker, distance, place), second = Capture(detailed, distance, place);
+            byte[] first = Capture(weaker, distance, place), second = Capture(detailed, distance, place);
             Assert.Equal(first.Length, second.Length);
-            return first.Zip(second, static (a, b) => Math.Abs(a - b)).Max();
+            int changed = first.Zip(second, static (a, b) => Math.Abs(a - b)).Count(static step => step > 1);
+            return changed / (float)first.Length;
         }
 
         byte[] Capture(TerrainRenderer renderer, float distance, int place)
