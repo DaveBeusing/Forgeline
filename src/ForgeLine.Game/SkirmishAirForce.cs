@@ -129,10 +129,15 @@ public sealed partial class SkirmishOpponentSystem
     private void SupplyAirBase(SimulationContext context, OwnedState owned, EntityId facilityEntity, in UnitProductionFacility facility, SkirmishOpponentConfiguration configuration)
     {
         UnitId next = facility.ActiveUnit.IsSpecified ? facility.ActiveUnit : PendingUnitOf(context, facilityEntity) is { IsSpecified: true } pending ? pending : SelectAircraft(context, owned, facility, configuration);
+        // An empty air base would wait behind every depot for good, so the material for its next unit comes first. The stock for
+        // refuelling and rearming follows once something flies from here.
+        bool waits = next.IsSpecified && facility.Status == UnitProductionStatus.NoInput;
+        bool flies = GetUnitCount(owned, UnitIds.TransportHelicopter) + GetUnitCount(owned, UnitIds.Gunship) + GetUnitCount(owned, UnitIds.GroundAttackAircraft) + GetUnitCount(owned, UnitIds.Fighter) > 0;
         foreach ((ResourceId resource, double least, double full) in new[] { (ResourceIds.Fuel, 220.0, 500.0), (ResourceIds.Ammunition, 160.0, 400.0), (ResourceIds.Steel, 0.0, 60.0), (ResourceIds.Electronics, 0.0, 0.0) })
         {
             double price = next.IsSpecified ? UnitCost(next, resource) : 0;
-            SetStockPolicy(context, owned.Player, facilityEntity, resource, least + price, full + price, (full + price) * 1.5 + 60, LogisticsStockPriority.High);
+            double minimum = price + (flies ? least : 0), desired = price + (flies ? full : 0);
+            SetStockPolicy(context, owned.Player, facilityEntity, resource, minimum, desired, (full + price) * 1.5 + 60, waits && price > 0 ? LogisticsStockPriority.Critical : LogisticsStockPriority.High);
         }
     }
 
