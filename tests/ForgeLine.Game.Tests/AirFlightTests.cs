@@ -183,6 +183,18 @@ public sealed class AirFlightTests
     }
 
     [Fact]
+    public void ItTurnsRoundForANewOrderOnItsWayOverTheBorder()
+    {
+        var match = new Match();
+        EntityId unit = match.Fly(Base, Tank, 40);
+        match.Follow(unit, AircraftStep.Leaving, 60);
+        Vector3 target = Base + new Vector3(600, 0, -900);
+        Order(match, [unit], new MoveShape { Flight = FlightOrderKind.Strike }, target);
+        Assert.Single(Passes(match, [unit], target, 120));
+        match.Follow(unit, AircraftStep.Leaving, 60);
+    }
+
+    [Fact]
     public void ItFillsUpFirstAndKeepsTheNextTarget()
     {
         var match = new Match();
