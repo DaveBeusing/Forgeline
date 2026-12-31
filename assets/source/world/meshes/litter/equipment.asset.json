@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.litter.equipment",
+  "type": "mesh",
+  "source": "../../sources/battle_litter/equipment.gltf",
+  "materialReferences": [
+    "material.world.litter"
+  ]
+}

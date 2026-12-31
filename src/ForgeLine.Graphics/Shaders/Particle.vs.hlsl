@@ -121,6 +121,7 @@ Output Create(Particle p, uint vertex) {
     if (grounded) {
         float3 light = float3(DepthSettings.w, 0, OutputSettings.w);
         o.Shape.xy = float2(dot(light, right), dot(light, up));
+        o.Light.w = p.Shape.y;
         o.DepthSettings.zw = view.xy; o.OutputSettings.w = view.z;
     }
     return o;

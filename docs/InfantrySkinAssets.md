@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-Rifle squads, combat engineers and assault squads consist of four modelled soldiers each, machine gun teams, mortar teams and drone teams of three, anti-tank, recon and marksman teams of two. A field medic is alone. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 38 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, collision and all gameplay values are the same as before.
+Rifle squads, combat engineers and assault squads consist of four modelled soldiers each, machine gun teams, mortar teams and drone teams of three, anti-tank, recon, marksman and air-defence teams of two. A field medic is alone. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 38 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, collision and all gameplay values are the same as before.
 
 ## The soldiers
 
@@ -22,6 +22,8 @@ Rifle squads, combat engineers and assault squads consist of four modelled soldi
 | Signaller of the recon team | Carbine | Soft wide hat, radio with a long antenna |
 | Marksman | Long rifle with a large telescope and a folded bipod | Ragged hood with a patch in the colour of the team, ragged cape over the back |
 | Spotter of the marksman team | Carbine | Telescope on three folded legs across the back, low pack |
+| Gunner of the air-defence team | Carbine, slung while he aims | Long thin tube with a flat aerial and a battery below it, on the back or pointed at the sky |
+| Loader of the air-defence team | Carbine | Three thin tubes with missiles across the back |
 | Leader of the assault squad | Submachine gun | Visor over the face, thick plates, radio with antenna |
 | Assault soldier | Submachine gun | Visor, thick plates, grenades across the chest, charge on a flat pack |
 | Assault soldier with a pole charge | Submachine gun | The same armour, a charge on a pole above the helmet |
@@ -39,6 +41,7 @@ Rifle squads, combat engineers and assault squads consist of four modelled soldi
 | Mortar team, triangles | 13,184 | 3,438 | 1,092 |
 | Recon team, triangles | 8,368 | 2,312 | 754 |
 | Marksman team, triangles | 8,564 | 2,384 | 749 |
+| Air-defence team, triangles | 8,828 | 2,432 | 720 |
 | Assault squad, triangles | 17,816 | 4,500 | 1,488 |
 | Drone team, triangles | 13,764 | 3,892 | 1,270 |
 | Field medic with the wounded soldier, triangles | 8,088 | 2,080 | 640 |
@@ -91,7 +94,7 @@ The graphics card moves the vertices. For every picture the processor only works
 
 The same formation [at 120 m](evidence/infantry-skinning/before-after-120m.jpg), enlarged three times, and [at 420 m](evidence/infantry-skinning/before-after-420m.jpg), enlarged six times.
 
-`Posing.hlsli` is the only place in the shaders that moves soldiers. The five pipelines that draw them are the usual ones, compiled with `POSED`. The mesh keeps its vertices, and a second stream adds joints and weights with 8 bytes per vertex. Weights have 8 bits and add up to 255. Skins on the processor stay within the limits of sixteen assets and 32 MiB, clips within 256 clips and 32 MiB. One kind of squad has three skins and 38 clips with about 5 MiB. The shot-socket reader still caches at most eight skins and fire clips. Diagnostics report posed squads, squads that stand still because of the limit, and the bytes of the joints.
+`Posing.hlsli` is the only place in the shaders that moves soldiers. The five pipelines that draw them are the usual ones, compiled with `POSED`. The mesh keeps its vertices, and a second stream adds joints and weights with 8 bytes per vertex. Weights have 8 bits and add up to 255. Skins on the processor stay within the limits of 36 assets and 48 MiB, clips within 448 clips and 32 MiB. One kind of squad has three skins and 38 clips with about 5 MiB. The shot-socket reader still caches at most eight skins and fire clips. Diagnostics report posed squads, squads that stand still because of the limit, and the bytes of the joints.
 
 The detail levels change at 90 and 28 pixels on screen with hysteresis. All of them have the same joints and play the same clips, so what a squad does stays readable at every playing distance. The far level uses 12 poses per second. Squads move down to 3 pixels, which is further away than the normal camera ever gets, and fade into the standing figures just before that. The `weapon_muzzle` socket sits at the tip of the first soldier's barrel and follows the weapon joint at the completed-tick fire pose, so the flash leaves the visible barrel. Authoritative hit trajectories remain independent. The clips keep the hands on the weapon and the feet on the ground when they are authored. At runtime only [changes of posture](#movement) place feet anew. Where each soldier stands follows from the [formation](#formation-and-losses). There is no ragdoll.
 

@@ -34,7 +34,9 @@ public enum WeaponDeliveryModel : byte
     /// <summary>A projectile that its shooter steers until it hits.</summary>
     GuidedMissile = 2,
     /// <summary>Starts a drone that flies to the target by itself. The drone is a unit and can be shot down.</summary>
-    AttackDrone = 3
+    AttackDrone = 3,
+    /// <summary>A missile that finds its target in the air by itself. The shooter has to hold the target in its seeker first.</summary>
+    SeekingMissile = 4
 }
 
 public sealed class WeaponDefinition
@@ -195,6 +197,10 @@ public sealed class WeaponDefinition
     /// <summary>How far away enemies hear where a single shot came from. Without it nobody takes notice of it.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public float? HeardMeters { get; init; }
+
+    /// <summary>Only for <see cref="WeaponDeliveryModel.SeekingMissile"/>. Left out of the content identity while no weapon has it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public MissileSeeker? Seeker { get; init; }
 
     /// <summary>A gun that is made for the air leaves targets on the ground as soon as something flies in range.</summary>
     public bool Prefers(TargetClass target) => AirBurst is not null && TargetClassRules.IsAir(target);

@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.litter.crates",
+  "type": "mesh",
+  "source": "../../sources/battle_litter/crates.gltf",
+  "materialReferences": [
+    "material.world.litter"
+  ]
+}

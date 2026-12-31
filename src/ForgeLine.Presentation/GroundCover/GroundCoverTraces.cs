@@ -13,7 +13,7 @@ internal sealed class GroundCoverTraces
     /// <summary>Bounds the memory to about 9 MB. Later traces on untouched ground are then ignored.</summary>
     internal const int MaximumCells = 8_192;
     private const int Side = GroundCoverCell.Side, Squares = GroundCoverPatch.Squares;
-    private const float StepMeters = .75f, MarginMeters = .4f, CraterShare = .6f;
+    private const float StepMeters = .75f, MarginMeters = .4f, CraterShare = .6f, BurntShare = .85f;
 
     internal sealed class Cell
     {
@@ -68,12 +68,15 @@ internal sealed class GroundCoverTraces
 
     private void Add(in GroundMark mark)
     {
-        Vector2 center = new(mark.Position.X, mark.Position.Z);
-        float radius = mark.RadiusMeters;
-        Add(center, new(radius), point => Vector2.DistanceSquared(point, center) <= radius * radius, flat: true);
-        if (mark.Kind != GroundMarkKind.Crater) return;
-        radius *= CraterShare;
-        Add(center, new(radius), point => Vector2.DistanceSquared(point, center) <= radius * radius, flat: false);
+        for (int bowl = mark.IsDouble ? 1 : 0; bowl >= 0; bowl--)
+        {
+            Vector2 center = mark.Bowl(bowl);
+            float radius = mark.RadiusMeters;
+            Add(center, new(radius), point => Vector2.DistanceSquared(point, center) <= radius * radius, flat: true);
+            if (mark.Kind is not (GroundMarkKind.Crater or GroundMarkKind.Burnt)) return;
+            float bare = radius * (mark.Kind == GroundMarkKind.Burnt ? BurntShare : CraterShare);
+            Add(center, new(bare), point => Vector2.DistanceSquared(point, center) <= bare * bare, flat: false);
+        }
     }
 
     private void Add(Vector2 center, Vector2 extent, Func<Vector2, bool> contains, bool flat)

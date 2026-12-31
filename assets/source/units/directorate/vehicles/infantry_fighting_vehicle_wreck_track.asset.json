@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.infantry_fighting_vehicle.wreck_track",
+  "type": "mesh",
+  "source": "../sources/wrecks/infantry_fighting_vehicle_wreck_track.gltf",
+  "materialReferences": [
+    "material.directorate.unit.infantry_fighting_vehicle"
+  ]
+}

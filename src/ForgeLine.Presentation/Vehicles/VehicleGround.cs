@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using ForgeLine.Presentation.Squads;
+using ForgeLine.Game;
 using ForgeLine.World;
 
 namespace ForgeLine.Presentation.Vehicles;

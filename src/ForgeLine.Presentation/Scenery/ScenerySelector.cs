@@ -56,7 +56,7 @@ internal sealed class ScenerySelector : IDisposable
     private readonly int[] _viewParts = new int[SceneryList.Views];
     private IGraphicsBuffer? _items, _clusters, _choices, _totals, _counts, _arguments, _rows, _motionRows;
     private SceneryField? _field;
-    private int _groups;
+    private int _groups, _restWords;
     private SettlementBuildingKnowledgeSnapshot? _buildingKnowledge;
 
     internal ScenerySelector(IGraphicsDevice graphics)
@@ -70,6 +70,11 @@ internal sealed class ScenerySelector : IDisposable
     internal MirroredTable<uint> Removed { get; } = new();
     /// <summary>Two copied faction-authorized bits per original settlement-plan slot, independent of plant population.</summary>
     internal MirroredTable<uint> BuildingStages { get; } = new();
+    /// <summary>
+    /// What has become of broken items. One word for every cluster names the first of 64 words that hold a
+    /// <see cref="SceneryRest"/> for each item. Zero means that nothing in the cluster is broken.
+    /// </summary>
+    internal MirroredTable<uint> Rests { get; } = new();
     internal MirroredTable<SceneryLook> Looks { get; } = new();
     internal MirroredTable<SceneryGroup> Groups { get; } = new();
     internal IGraphicsBuffer Arguments => _arguments!;
@@ -84,7 +89,7 @@ internal sealed class ScenerySelector : IDisposable
     {
         get
         {
-            long bytes = Removed.GraphicsBytes + BuildingStages.GraphicsBytes + Looks.GraphicsBytes + Groups.GraphicsBytes;
+            long bytes = Removed.GraphicsBytes + Rests.GraphicsBytes + BuildingStages.GraphicsBytes + Looks.GraphicsBytes + Groups.GraphicsBytes;
             foreach (IGraphicsBuffer? buffer in (IGraphicsBuffer?[])[_items, _clusters, _choices, _totals, _counts, _arguments, _rows, _motionRows]) bytes += (long)(buffer?.Description.SizeInBytes ?? 0);
             return bytes;
         }
@@ -102,6 +107,8 @@ internal sealed class ScenerySelector : IDisposable
             // Explicitly upload initial zeroes; newly allocated GPU memory is not a state value.
             BuildingStages.Set(--word, uint.MaxValue); BuildingStages.Set(word, 0);
         }
+        _restWords = Math.Max(field.Clusters.Length, 1);
+        for (int word = _restWords; word > 0;) { Rests.Set(--word, uint.MaxValue); Rests.Set(word, 0); }
     }
 
     internal void ObserveBuildings(SettlementBuildingKnowledgeSnapshot? knowledge)
@@ -116,6 +123,20 @@ internal sealed class ScenerySelector : IDisposable
         if (place >= 0) Removed.Set(place >> 5, Removed[place >> 5] | 1u << (place & 31));
     }
 
+    internal void Lay(int place, in SceneryRest rest)
+    {
+        if (place < 0) return;
+        int cluster = place / SceneryCluster.Items;
+        if (Rests[cluster] == 0)
+        {
+            int first = _restWords;
+            _restWords += SceneryCluster.Items;
+            for (int word = _restWords; word > first;) { Rests.Set(--word, uint.MaxValue); Rests.Set(word, 0); }
+            Rests.Set(cluster, (uint)first);
+        }
+        Rests.Set((int)Rests[cluster] + place % SceneryCluster.Items, rest.Packed);
+    }
+
     /// <param name="shadows">Shadow views of this picture, each with room for the given number of casters.</param>
     internal void Run(IGraphicsCommandContext context, UploadArena arena, TableChanges changes, int groups, int shadows, int casters, bool motion)
     {
@@ -124,7 +145,7 @@ internal sealed class ScenerySelector : IDisposable
         casters = Math.Clamp(casters, 0, field.Count);
         int main = Math.Min(MainRows, checked(field.Count * 2)), rows = checked(main + shadows * casters), motionRows = motion ? Math.Min(MotionRows, main) : 0;
         Reserve(context, field, groups, rows, motionRows);
-        Removed.Upload(context, arena, changes); BuildingStages.Upload(context, arena, changes);
+        Removed.Upload(context, arena, changes); BuildingStages.Upload(context, arena, changes); Rests.Upload(context, arena, changes);
         Looks.Upload(context, arena, changes); Groups.Upload(context, arena, changes);
 
         Frame[SceneryFrame.Clusters] = (uint)field.Clusters.Length; Frame[SceneryFrame.Groups] = (uint)_groups;
@@ -134,7 +155,7 @@ internal sealed class ScenerySelector : IDisposable
 
         Begin(Step.Choose);
         context.SetComputeBuffer(1, _items!); context.SetComputeBuffer(2, Looks.Buffer!); context.SetComputeBuffer(3, _clusters!); context.SetComputeBuffer(4, Removed.Buffer!);
-        context.SetComputeBuffer(5, BuildingStages.Buffer!);
+        context.SetComputeBuffer(5, BuildingStages.Buffer!); context.SetComputeBuffer(6, Rests.Buffer!);
         context.SetComputeWritableBuffer(0, _choices!); context.SetComputeWritableBuffer(1, _totals!);
         context.Dispatch(field.Clusters.Length);
 
@@ -144,7 +165,7 @@ internal sealed class ScenerySelector : IDisposable
 
         Begin(Step.Count);
         context.SetComputeBuffer(1, _items!); context.SetComputeBuffer(2, Looks.Buffer!); context.SetComputeBuffer(3, _totals!);
-        context.SetComputeBuffer(4, BuildingStages.Buffer!);
+        context.SetComputeBuffer(4, BuildingStages.Buffer!); context.SetComputeBuffer(5, Rests.Buffer!);
         context.SetComputeWritableBuffer(0, _choices!); context.SetComputeWritableBuffer(1, _counts!);
         context.Dispatch(field.Clusters.Length);
 
@@ -155,7 +176,7 @@ internal sealed class ScenerySelector : IDisposable
 
         Begin(Step.Write);
         context.SetComputeBuffer(1, _items!); context.SetComputeBuffer(2, Looks.Buffer!); context.SetComputeBuffer(3, _choices!);
-        context.SetComputeBuffer(4, BuildingStages.Buffer!);
+        context.SetComputeBuffer(4, BuildingStages.Buffer!); context.SetComputeBuffer(5, Rests.Buffer!);
         context.SetComputeWritableBuffer(0, _counts!); context.SetComputeWritableBuffer(1, _rows!); context.SetComputeWritableBuffer(2, _motionRows!);
         context.Dispatch(field.Clusters.Length);
         KeepCounts(context);
@@ -228,7 +249,7 @@ internal sealed class ScenerySelector : IDisposable
         _readbacks.Clear();
         foreach (IGraphicsBuffer? buffer in (IGraphicsBuffer?[])[_items, _clusters, _choices, _totals, _counts, _arguments, _rows, _motionRows]) buffer?.Dispose();
         _items = _clusters = _choices = _totals = _counts = _arguments = _rows = _motionRows = null;
-        Removed.Reset(); BuildingStages.Reset(); Looks.Reset(); Groups.Reset(); _buildingKnowledge = null;
+        Removed.Reset(); Rests.Reset(); BuildingStages.Reset(); Looks.Reset(); Groups.Reset(); _buildingKnowledge = null;
         _field = null; _groups = 0; Counts = default; Array.Clear(_viewParts);
         Frame.Clear();
     }
