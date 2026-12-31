@@ -240,6 +240,7 @@ The Vehicle Factory builds the `Flak Tank` after Industrial Standardization. It 
 - As soon as something flies in range, the guns leave a target on the ground.
 - One flak tank stops six attack drones that come from one direction, but not twelve. The same number from two sides keeps the guns turning, so many more of them get through.
 - Against infantry and light vehicles the guns are useful. At equal cost battle tanks win clearly.
+- The fixed [Air-Defence Position](BuildingPlacementAndConstruction.md#air-defence-position) protects what does not move.
 - The Sensors overlay shows [how far known air defence reaches](RTSInformationLayer.md): the own one in green and the enemy's in red.
 
 ![The Sensors overlay with a red circle around an enemy flak tank and green ones around two own](evidence/flak-tank/reach.jpg)

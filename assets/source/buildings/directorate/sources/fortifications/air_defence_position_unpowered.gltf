@@ -1,0 +1,134 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "ForgeLine operational building component exporter"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 1824,
+      "uri": "data:application/octet-stream;base64,iYiIvTMzUz4Ec209iYiIvQAAYD4Ec209iYiIvQAAYD7iZ5S9iYiIvTMzUz7iZ5S9iYiIPTMzUz7iZ5S9iYiIPQAAYD7iZ5S9iYiIPQAAYD4Ec209iYiIPTMzUz4Ec209iYiIvTMzUz7iZ5S9iYiIPTMzUz7iZ5S9iYiIPTMzUz4Ec209iYiIvTMzUz4Ec209iYiIvQAAYD4Ec209iYiIPQAAYD4Ec209iYiIPQAAYD7iZ5S9iYiIvQAAYD7iZ5S9iYiIvQAAYD7iZ5S9iYiIPQAAYD7iZ5S9iYiIPTMzUz7iZ5S9iYiIvTMzUz7iZ5S9iYiIvTMzUz4Ec209iYiIPTMzUz4Ec209iYiIPQAAYD4Ec209iYiIvQAAYD4Ec2096TamvZqZiT5dUvm96TamvTMz8z5dUvm96TamvTMz8z65Xxe+6TamvZqZiT65Xxe+6TamPZqZiT65Xxe+6TamPTMz8z65Xxe+6TamPTMz8z5dUvm96TamPZqZiT5dUvm96TamvZqZiT65Xxe+6TamPZqZiT65Xxe+6TamPZqZiT5dUvm96TamvZqZiT5dUvm96TamvTMz8z5dUvm96TamPTMz8z5dUvm96TamPTMz8z65Xxe+6TamvTMz8z65Xxe+6TamvTMz8z65Xxe+6TamPTMz8z65Xxe+6TamPZqZiT65Xxe+6TamvZqZiT65Xxe+6TamvZqZiT5dUvm96TamPZqZiT5dUvm96TamPTMz8z5dUvm96TamvTMz8z5dUvm9AACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/pptEP6abRD9aZHs/pptEP1pkez9aZHs/pptEP1pkez+mm0Q/pptEP1pkez+mm0Q/WmR7P1pkez+mm0Q/WmR7P6abRD+mm0Q/WmR7P6abRD9aZHs/WmR7P6abRD9aZHs/pptEP6abRD9aZHs/pptEP1pkez9aZHs/pptEP1pkez+mm0Q/pptEP1pkez+mm0Q/WmR7P1pkez+mm0Q/WmR7P6abRD+mm0Q/WmR7P6abRD9aZHs/WmR7P6abRD9aZHs/pptEP6abRD9aZHs/pptEP1pkez9aZHs/pptEP1pkez+mm0Q/pptEP1pkez+mm0Q/WmR7P1pkez+mm0Q/WmR7P6abRD+mm0Q/WmR7P6abRD9aZHs/WmR7P6abRD9aZHs/pptEP6abRD9aZHs/pptEP1pkez9aZHs/pptEP1pkez+mm0Q/pptEP1pkez+mm0Q/WmR7P1pkez+mm0Q/WmR7P6abRD+mm0Q/WmR7P6abRD9aZHs/WmR7P6abRD9aZHs/AAAAAAEAAAACAAAAAAAAAAIAAAADAAAABAAAAAUAAAAGAAAABAAAAAYAAAAHAAAACAAAAAkAAAAKAAAACAAAAAoAAAALAAAADAAAAA0AAAAOAAAADAAAAA4AAAAPAAAAEAAAABEAAAASAAAAEAAAABIAAAATAAAAFAAAABUAAAAWAAAAFAAAABYAAAAXAAAAGAAAABkAAAAaAAAAGAAAABoAAAAbAAAAHAAAAB0AAAAeAAAAHAAAAB4AAAAfAAAAIAAAACEAAAAiAAAAIAAAACIAAAAjAAAAJAAAACUAAAAmAAAAJAAAACYAAAAnAAAAKAAAACkAAAAqAAAAKAAAACoAAAArAAAALAAAAC0AAAAuAAAALAAAAC4AAAAvAAAA"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 576,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 576,
+      "byteLength": 576,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1152,
+      "byteLength": 384,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1536,
+      "byteLength": 288,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 48,
+      "type": "VEC3",
+      "min": [
+        -0.08115942031145096,
+        0.20624999701976776,
+        -0.14782609045505524
+      ],
+      "max": [
+        0.08115942031145096,
+        0.4749999940395355,
+        0.05797101557254791
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 48,
+      "type": "VEC3",
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 48,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 72,
+      "type": "SCALAR"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "air_defence_position_unpowered",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "extras": {
+    "componentHierarchy": [
+      {
+        "module": "closed_section",
+        "part": "gun_cover",
+        "group": "static",
+        "firstIndex": 0,
+        "indexCount": 36
+      },
+      {
+        "module": "closed_section",
+        "part": "radar_cover",
+        "group": "static",
+        "firstIndex": 36,
+        "indexCount": 36
+      }
+    ],
+    "axes": "+Y up, +Z forward",
+    "state": "unpowered",
+    "lod": 1
+  }
+}

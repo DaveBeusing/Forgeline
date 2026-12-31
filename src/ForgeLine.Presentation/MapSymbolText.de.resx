@@ -50,6 +50,7 @@
   <data name="SymbolPower" xml:space="preserve"><value>ENERGIE</value></data>
   <data name="SymbolFortification" xml:space="preserve"><value>BEFESTIGUNG</value></data>
   <data name="SymbolGunPosition" xml:space="preserve"><value>GESCHÜTZSTELLUNG</value></data>
+  <data name="SymbolFlakPosition" xml:space="preserve"><value>FLAKSTELLUNG</value></data>
   <data name="SymbolAidStation" xml:space="preserve"><value>SANITÄTSSTATION</value></data>
   <data name="SymbolBarbedWire" xml:space="preserve"><value>STACHELDRAHT</value></data>
   <data name="SymbolTankTraps" xml:space="preserve"><value>PANZERSPERREN</value></data>

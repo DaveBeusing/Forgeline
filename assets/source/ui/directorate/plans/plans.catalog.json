@@ -970,6 +970,27 @@
       "sha256": "8bdc7843f6c6ac9eaf0227006f7629f5c87c109a53369fd41cb8e0e96105d0d4"
     },
     {
+      "id": "ui.plan.directorate.building.air_defence_position",
+      "logicalRole": "plan",
+      "file": "building_air_defence_position.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "bdae1638511df68d41bfc70f7ca1ae8abf2d4cd2ddb791217cca1e4b0c4c0b38"
+    },
+    {
       "id": "ui.plan.directorate.building.aid_station",
       "logicalRole": "plan",
       "file": "building_aid_station.png",

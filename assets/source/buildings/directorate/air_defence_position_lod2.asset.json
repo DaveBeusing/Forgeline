@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.air_defence_position.lod2",
+  "type": "mesh",
+  "source": "sources/fortifications/air_defence_position_lod2.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ]
+}

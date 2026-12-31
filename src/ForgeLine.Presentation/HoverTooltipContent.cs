@@ -104,7 +104,7 @@ internal static class HoverTooltipResolver
         string role = world.Category switch
         {
             PlayerHoverCategory.Building when building == BuildingIds.Trench || building == BuildingIds.BarrierWall ||
-                building == BuildingIds.WeaponPosition || building == BuildingIds.BarbedWire || building == BuildingIds.TankTraps ||
+                building == BuildingIds.WeaponPosition || building == BuildingIds.AirDefencePosition || building == BuildingIds.BarbedWire || building == BuildingIds.TankTraps ||
                 building == BuildingIds.Minefield || building == BuildingIds.Bunker => "FIELD DEFENCE",
             PlayerHoverCategory.Building when building == BuildingIds.AidStation => "FIELD MEDICINE",
             PlayerHoverCategory.Building when building == BuildingIds.Helipad || building == BuildingIds.FieldHelipad => "HELICOPTER BASE",

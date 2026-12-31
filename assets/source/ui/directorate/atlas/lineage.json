@@ -268,6 +268,11 @@
       "sha256": "f8a2281ff3e6afb77de3eade6acb308fd0243820203fd58a834497e3fa0806fa"
     },
     {
+      "id": "ui.symbol.directorate.sign_flak_position.p64",
+      "source": "symbols/sign_flak_position_64.png",
+      "sha256": "4f05c3525ca71ddcec19f602fd1a9290e4b780523bba0a7a4d95bf4e1334b1d3"
+    },
+    {
       "id": "ui.symbol.directorate.sign_fortification.p64",
       "source": "symbols/sign_fortification_64.png",
       "sha256": "fac5a2e2bbfdab825fbe97db07b8296b10bbac2254bfd24ed50cf4e7b05734b3"
@@ -598,6 +603,11 @@
       "sha256": "2fa68053beb3d2ff12f7a3e00f520844276387078d725d4a653abb25d02f432e"
     },
     {
+      "id": "ui.symbol.directorate.sign_flak_position.p48",
+      "source": "symbols/sign_flak_position_48.png",
+      "sha256": "a326a3321782b533c4be1dce9ae76c81735bb38450e74e66ce248888b68047ec"
+    },
+    {
       "id": "ui.symbol.directorate.sign_fortification.p48",
       "source": "symbols/sign_fortification_48.png",
       "sha256": "2e1c7bb8a458f555987adf3e7e7fb14d14fb79026be76797edb0c5a907a35bc6"
@@ -901,6 +911,11 @@
       "id": "ui.symbol.directorate.sign_field_helipad.p32",
       "source": "symbols/sign_field_helipad_32.png",
       "sha256": "6ab1e2a59bb23c0d9c49b14dd6c04753ecc32587ef8d140cae288f8849e70a7f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_flak_position.p32",
+      "source": "symbols/sign_flak_position_32.png",
+      "sha256": "72dfb982ace7fc2d41a8dba443f9a02c839f455061a15f9de41fbb8ec7ed4179"
     },
     {
       "id": "ui.symbol.directorate.sign_fortification.p32",
@@ -1213,6 +1228,11 @@
       "sha256": "cf9d1961bd14863477adbf3631e894567bda7c7661d5417bae2baebe91aa6831"
     },
     {
+      "id": "ui.symbol.directorate.sign_flak_position.p24",
+      "source": "symbols/sign_flak_position_24.png",
+      "sha256": "88cbd4d5bbf0dce3bbb218205647d1bf1018e10c4dba9486b141ec69c98044c4"
+    },
+    {
       "id": "ui.symbol.directorate.sign_fortification.p24",
       "source": "symbols/sign_fortification_24.png",
       "sha256": "4b5f857c79c5af10d3243f233e2529be33950a509c8f5d295fbf1f1f507f33c9"
@@ -1521,6 +1541,11 @@
       "id": "ui.symbol.directorate.sign_field_helipad.p16",
       "source": "symbols/sign_field_helipad_16.png",
       "sha256": "53ac929fd2c4ce02dc3403554127b432bd904371f8135431bdf6ff0865916202"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_flak_position.p16",
+      "source": "symbols/sign_flak_position_16.png",
+      "sha256": "03334e823a555eed24c1e3acb2c4a103f8d98ac86f9d78c534cc456ca08631cf"
     },
     {
       "id": "ui.symbol.directorate.sign_fortification.p16",
@@ -7076,6 +7101,11 @@
       "id": "ui.plan.directorate.building.aid_station",
       "source": "plans/building_aid_station.png",
       "sha256": "cec76ae31b250e6e65a28cc0e1d106afbe6f505293e741e663b91b403811a1a7"
+    },
+    {
+      "id": "ui.plan.directorate.building.air_defence_position",
+      "source": "plans/building_air_defence_position.png",
+      "sha256": "bdae1638511df68d41bfc70f7ca1ae8abf2d4cd2ddb791217cca1e4b0c4c0b38"
     },
     {
       "id": "ui.plan.directorate.building.ammunition_plant",

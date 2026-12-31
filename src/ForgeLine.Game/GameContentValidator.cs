@@ -48,7 +48,8 @@ public static class GameContentValidator
         BuildingIds.Minefield,
         BuildingIds.Bunker,
         BuildingIds.Helipad,
-        BuildingIds.FieldHelipad
+        BuildingIds.FieldHelipad,
+        BuildingIds.AirDefencePosition
     ];
 
     public static void ValidateDirectorate(

@@ -5856,6 +5856,116 @@
       "sha256": "ee10b6e164a3b2d4cb969e5b75d7c290f0334c64393b27f4f1cdf4f596120dae"
     },
     {
+      "id": "ui.symbol.directorate.sign_flak_position.p16",
+      "logicalRole": "symbol.sign_flak_position",
+      "file": "sign_flak_position_16.png",
+      "editableSource": "sign_flak_position.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "03334e823a555eed24c1e3acb2c4a103f8d98ac86f9d78c534cc456ca08631cf"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_flak_position.p24",
+      "logicalRole": "symbol.sign_flak_position",
+      "file": "sign_flak_position_24.png",
+      "editableSource": "sign_flak_position.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "88cbd4d5bbf0dce3bbb218205647d1bf1018e10c4dba9486b141ec69c98044c4"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_flak_position.p32",
+      "logicalRole": "symbol.sign_flak_position",
+      "file": "sign_flak_position_32.png",
+      "editableSource": "sign_flak_position.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "72dfb982ace7fc2d41a8dba443f9a02c839f455061a15f9de41fbb8ec7ed4179"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_flak_position.p48",
+      "logicalRole": "symbol.sign_flak_position",
+      "file": "sign_flak_position_48.png",
+      "editableSource": "sign_flak_position.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a326a3321782b533c4be1dce9ae76c81735bb38450e74e66ce248888b68047ec"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_flak_position.p64",
+      "logicalRole": "symbol.sign_flak_position",
+      "file": "sign_flak_position_64.png",
+      "editableSource": "sign_flak_position.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4f05c3525ca71ddcec19f602fd1a9290e4b780523bba0a7a4d95bf4e1334b1d3"
+    },
+    {
       "id": "ui.symbol.directorate.sign_aid_station.p16",
       "logicalRole": "symbol.sign_aid_station",
       "file": "sign_aid_station_16.png",

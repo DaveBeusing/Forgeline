@@ -1672,6 +1672,8 @@
   <data name="Flak Tank" xml:space="preserve"><value>Flak Tank</value></data>
   <data name="Recon Drone" xml:space="preserve"><value>Recon Drone</value></data>
   <data name="Attack Drone" xml:space="preserve"><value>Attack Drone</value></data>
+  <data name="Air-Defence Position" xml:space="preserve"><value>Air-Defence Position</value></data>
+  <data name="Ring.Air-Defence Position" xml:space="preserve"><value>Flak position</value></data>
   <data name="Jamming Vehicle" xml:space="preserve"><value>Jamming Vehicle</value></data>
   <data name="Troop Truck" xml:space="preserve"><value>Troop Truck</value></data>
   <data name="Unmanned Systems" xml:space="preserve"><value>Unmanned Systems</value></data>

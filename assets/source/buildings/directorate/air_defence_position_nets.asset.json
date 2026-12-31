@@ -1,0 +1,10 @@
+{
+  "id": "building.directorate.air_defence_position_nets",
+  "type": "mesh",
+  "source": "sources/fortifications/air_defence_position_nets_lod0.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ],
+  "collisionRequired": true,
+  "collisionReference": "building.directorate.module.collision_box"
+}

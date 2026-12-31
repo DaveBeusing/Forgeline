@@ -2001,6 +2001,7 @@ internal sealed class ClientApplication
                     camera.GetMatrices(Math.Max(1,window.ClientSize.Width),Math.Max(1,window.ClientSize.Height)).ViewProjection,
                     RtsOverviewDetail.ShowsSymbols(camera), prototypeBattlefield, aimedTarget, targetLock.Spread);
                 if (sightPreview.IsVisible) sightPreview.DrawRanges(gameplayDraw);
+                if (buildingPlacementController.IsActive) renderWorld.CurrentSnapshot?.PlacementPreview?.AirCover?.Draw(gameplayDraw, terrainWorld);
                 movePreview.Draw(gameplayDraw);
                 if (!RtsOverviewDetail.ShowsSymbols(camera))
                     AirGroundMarks.Draw(gameplayDraw, renderWorld, renderAlpha, terrainWorld, LocalPlayer, _settings.TacticalDisplay);
