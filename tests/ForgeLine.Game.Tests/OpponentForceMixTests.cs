@@ -16,7 +16,9 @@ public sealed class OpponentForceMixTests
     [Fact]
     public void TheDuelsKnowEveryUnitThatHasAPrice()
     {
-        UnitDefinition[] units = [.. DirectorateContent.CreateUnitCatalog().Definitions.Where(static unit => !unit.Roles.Has(UnitRole.Drone))];
+        UnitDefinition[] units = [.. DirectorateContent.CreateUnitCatalog().Definitions.Where(static unit =>
+            // The duels take place on the ground.
+            !unit.Roles.Has(UnitRole.Drone) && !unit.IsHelicopter && !unit.IsAircraft)];
         // Every unit has at least one opponent that it can fight or that can fight it. Write the table of the duels again after a new unit.
         Assert.All(units, unit => Assert.Contains(units, enemy => UnitMatchups.Share(unit.Id, enemy.Id) is not null));
         Assert.True(UnitMatchups.Share(UnitIds.InfantryFightingVehicle, UnitIds.RifleSquad) > .9);

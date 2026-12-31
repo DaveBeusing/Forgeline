@@ -25,7 +25,7 @@ public sealed partial class SkirmishOpponentSystem
     internal static bool HasOwnTask(EntityRegistry entities, EntityId unit) =>
         entities.HasComponent<Passenger>(unit) || entities.HasComponent<BoardOrder>(unit) || entities.HasComponent<AwaitsPassengers>(unit) ||
         entities.HasComponent<ReinforceOrder>(unit) || entities.HasComponent<ClearObstacleOrder>(unit) || entities.HasComponent<FieldWorkOrder>(unit) || entities.HasComponent<MedicState>(unit) ||
-        entities.TryGetComponent(unit, out TroopCarrier carrier) && !AirLiftRules.Applies(entities, unit) && TransportRules.FreePlaces(entities, unit) < carrier.Capacity;
+        entities.TryGetComponent(unit, out TroopCarrier carrier) && TransportRules.FreePlaces(entities, unit) < carrier.Capacity;
 
     // Squads that set out for a distant goal ride there.
     private void CarrySquads(
@@ -36,7 +36,7 @@ public sealed partial class SkirmishOpponentSystem
     {
         EntityRegistry entities = context.Entities;
         if (entities.GetComponentCount<TroopCarrier>() == 0) return;
-        EntityId[] carriers = [.. owned.Units.Where(unit => entities.TryGetComponent(unit, out TroopCarrier carrier) &&
+        EntityId[] carriers = [.. owned.Units.Where(unit => entities.TryGetComponent(unit, out TroopCarrier carrier) && !AirLiftRules.Applies(entities, unit) &&
             // Raiders keep their places empty.
             (!UnitRoles.Is(owned.UnitByEntity.GetValueOrDefault(unit), UnitRole.Raider) || TransportRules.FreePlaces(entities, unit) < carrier.Capacity)).Order()];
         foreach (EntityId carrier in carriers)
