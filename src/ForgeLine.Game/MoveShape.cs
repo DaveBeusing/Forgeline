@@ -76,7 +76,7 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
     public EntityId? FlightTarget { get; init; }
 
     private bool IsFlightValid => Flight == FlightOrderKind.None ? FlightTarget is null
-        : Enum.IsDefined(Flight) && FlightTarget is not { IsValid: false } && HeadingRadians.HasValue == (Flight == FlightOrderKind.AttackRun) &&
+        : Enum.IsDefined(Flight) && Flight != FlightOrderKind.Intercept && FlightTarget is not { IsValid: false } && HeadingRadians.HasValue == (Flight == FlightOrderKind.AttackRun) &&
             (FlightTarget is null ? Flight != FlightOrderKind.Escort : Flight is FlightOrderKind.Strike or FlightOrderKind.Escort) &&
             this == new MoveShape(HeadingRadians) { Flight = Flight, FlightTarget = FlightTarget };
 

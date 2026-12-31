@@ -63,6 +63,7 @@ public static class UnitIds
     public static readonly UnitId TransportHelicopter = new(44);
     public static readonly UnitId Gunship = new(45);
     public static readonly UnitId GroundAttackAircraft = new(46);
+    public static readonly UnitId Fighter = new(47);
 }
 
 [Flags]
@@ -231,6 +232,10 @@ public sealed record UnitDefinition
     /// <summary>What an aircraft can carry below its wings besides its gun.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public AircraftLoads? Loads { get; init; }
+
+    /// <summary>The missiles and the gun of a fighter, which hunts other aircraft on its own.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public FighterArms? Fighter { get; init; }
 
     /// <summary>Seconds for a full tank and full weapons on an airfield, or nothing for the usual time.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

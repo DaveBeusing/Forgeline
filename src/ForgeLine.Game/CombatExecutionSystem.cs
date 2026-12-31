@@ -594,11 +594,11 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         }
     }
 
-    internal static bool IsAhead(in WorldTransform source, Vector3 target)
+    internal static bool IsAhead(in WorldTransform source, Vector3 target, float degrees = GunshipSystem.AheadDegrees)
     {
         Vector3 nose = Vector3.Transform(Vector3.UnitZ, source.Rotation), way = target - source.Position;
         Vector2 ahead = new(nose.X, nose.Z), wanted = new(way.X, way.Z);
-        return Vector2.Dot(ahead, wanted) >= ahead.Length() * wanted.Length() * MathF.Cos(GunshipSystem.AheadDegrees * MathF.PI / 180);
+        return Vector2.Dot(ahead, wanted) >= ahead.Length() * wanted.Length() * MathF.Cos(degrees * MathF.PI / 180);
     }
 
     private static Vector3 MissedPoint(Vector3 target, Vector3 delta, Vector3 flight)

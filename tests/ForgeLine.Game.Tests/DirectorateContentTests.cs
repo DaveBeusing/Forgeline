@@ -75,7 +75,7 @@ public sealed class DirectorateContentTests
             artillery);
 
         Assert.Equal(25, buildings.Count);
-        Assert.Equal(31, units.Count);
+        Assert.Equal(32, units.Count);
         Assert.Equal(
             DirectorateContent.FactionId,
             faction.Id);

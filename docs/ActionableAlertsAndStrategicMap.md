@@ -114,6 +114,23 @@ The state follows only from own units and buildings and from the own faction's c
 - States are evaluated twice per second. A new state shows after it held for three seconds. Threatened ends only when the enemy no longer has more troops, and a watched sector stays secure down to 40% in sight. So a unit at a border or a count at a threshold does not make a state flicker.
 - The first evaluation of a match or a loaded game takes the states as they are.
 
+### Airspace
+
+Every sector also shows who could stop aircraft over it. The label in the world names it, and the minimap draws wings above the letter of the sector.
+
+| Airspace | Minimap | Rule |
+| --- | --- | --- |
+| `OUR AIRSPACE` | wings that point up, green | Only the own side has something there, or more than 1.5 times as much as the enemy. |
+| `AIRSPACE CONTESTED` | both, yellow | Neither side has clearly more. |
+| `ENEMY AIRSPACE` | wings that point down, red | Like the first row, for the enemy. |
+| no mark | none | Nothing is known that could stop an aircraft. |
+
+- [Fighters](Fighter.md) in the air count within 800 m, on patrol around the place of the patrol. Air defence counts within its range. Both count for the sector they are in and for every sector whose center they reach.
+- The enemy side comes only from identified contacts of the own reconnaissance. A fighter counts for 10 seconds after it was last seen, air defence as long as other contacts.
+- A change shows after three seconds, as for the states.
+
+![Airspace over the sectors](evidence/fighter/airspace.jpg)
+
 ### Front line
 
 The line has the same distance to the nearest own and the nearest known enemy position. It is drawn where at least one point of the line's grid square is within 600 m of both. Its teeth point at the enemy. The ALL layer shows the line without sectors.

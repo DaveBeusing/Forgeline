@@ -122,8 +122,11 @@ public sealed class FactionIntelligenceStore
              z <= maximumZ;
              z++)
         {
-            // The circle covers one unbroken stretch of each row, so only its two ends need a closer look.
-            int first = minimumX;
+            // The circle covers one unbroken stretch of each row, so only its two ends need a closer look. They are
+            // calculated first and then checked, because the calculation can be off by one cell.
+            float away = Math.Max(Math.Max(z * cellSize - center.Z, center.Z - (z + 1) * cellSize), 0.0f);
+            float half = MathF.Sqrt(Math.Max(radiusSquared - away * away, 0.0f));
+            int first = Math.Clamp((int)MathF.Floor((center.X - half) / cellSize) - 1, minimumX, maximumX);
             while (first <= maximumX && !CircleIntersectsCell(center, radiusSquared, new(first, z)))
             {
                 first++;
@@ -134,7 +137,7 @@ public sealed class FactionIntelligenceStore
                 continue;
             }
 
-            int last = maximumX;
+            int last = Math.Clamp((int)MathF.Floor((center.X + half) / cellSize) + 1, first, maximumX);
             while (!CircleIntersectsCell(center, radiusSquared, new(last, z)))
             {
                 last--;

@@ -175,6 +175,9 @@ def sign(s, name):
     elif name == "ground_attack_aircraft":
         # The wings of an aircraft above the point of an attack.
         sign(s, "aircraft"); s.line((32, 36), (32, 47), width=4.5); s.area((24, 45), (40, 45), (32, 55))
+    elif name == "fighter":
+        # The wings of an aircraft below a point that looks up.
+        s.arc(24, 37, 6, width=5); s.arc(40, 37, 6, width=5); s.area((24, 25), (40, 25), (32, 14))
     elif name == "aircraft":
         s.arc(24, 32, 6, width=5); s.arc(40, 32, 6, width=5)
     elif name == "drone":
@@ -499,7 +502,7 @@ def edged(image, size):
 
 
 UNITS = ("infantry machine_gun anti_tank mortar marksman medic engineer reconnaissance armor light_armor heavy_armor infantry_carrier artillery air_defence "
-         "cargo supply helicopter aircraft drone observer assault patrol_vehicle troop_truck troop_carrier missile_carrier drone_team air_defence_team air_defence_launcher attack_drone jamming transport_helicopter gunship ground_attack_aircraft").split()
+         "cargo supply helicopter aircraft drone observer assault patrol_vehicle troop_truck troop_carrier missile_carrier drone_team air_defence_team air_defence_launcher attack_drone jamming transport_helicopter gunship ground_attack_aircraft fighter").split()
 BUILDINGS = ("command radar extraction smelter refinery electronics ammunition vehicle_production infantry_production storage logistics_hub supply_depot power "
              "fortification gun_position flak_position aid_station barbed_wire tank_traps minefield bunker helipad field_helipad airfield").split()
 SHAPES = {**{f"frame_{side}{suffix}": (lambda s, side=side, suffix=suffix: frame(s, side, bool(suffix))) for side in FRAMES for suffix in ("", "_reported")},

@@ -39,6 +39,8 @@ public static class DirectorateContent
         public static readonly WeaponId Rockets = new(20_063);
         public static readonly WeaponId NoseGun = new(20_064);
         public static readonly WeaponId AircraftCannon = new(20_065);
+        public static readonly WeaponId FighterMissile = new(20_066);
+        public static readonly WeaponId FighterGun = new(20_067);
         public static readonly WeaponId MobileArtillery = new(21_001);
         public static readonly WeaponId Mortar = new(21_002);
         public static readonly WeaponId HandGrenade = new(21_020);
@@ -69,6 +71,7 @@ public static class DirectorateContent
         public static readonly ArmorProfileId TransportHelicopter = new(20_041);
         public static readonly ArmorProfileId Gunship = new(20_042);
         public static readonly ArmorProfileId GroundAttackAircraft = new(20_043);
+        public static readonly ArmorProfileId Fighter = new(20_044);
     }
 
     public static FactionContentDefinition CreateFactionDefinition() =>
@@ -135,6 +138,7 @@ public static class DirectorateContent
                 new(UnitIds.TransportHelicopter, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.Gunship, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.GroundAttackAircraft, ContentAvailabilityTier.MechanizedWarfare),
+                new(UnitIds.Fighter, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.LightTank, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.AssaultTank, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.AirDefenceTeam, ContentAvailabilityTier.IndustrialFoundation),
@@ -175,6 +179,7 @@ public static class DirectorateContent
             CreateTransportHelicopter(),
             CreateGunship(),
             CreateGroundAttackAircraft(),
+            CreateFighter(),
             CreateLightTank(),
             CreateAssaultTank(),
             CreateAirDefenceTeam(),
@@ -695,6 +700,45 @@ public static class DirectorateContent
                 FiresAhead = true
             });
 
+        // Finds aircraft at every height. The fighter carries six of them.
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.FighterMissile,
+                rangeMeters: 700.0f,
+                fireIntervalTicks: 50,
+                ammunitionPerShot: 15.0,
+                new DamagePayload(170.0),
+                WeaponDeliveryModel.SeekingMissile,
+                magazineSize: 6,
+                projectileSpeedMetersPerSecond: 320.0f,
+                projectileRadiusMeters: 3.0f,
+                projectileLifetimeTicks: 70,
+                effectiveness: new WeaponEffectiveness(TargetClassMask.Aircraft | TargetClassMask.Helicopter, penetration: 80.0),
+                minimumRangeMeters: 120.0f)
+            {
+                Seeker = new MissileSeeker(LockTicks: 16, TurnRadiansPerSecond: 1.1f, CeilingMeters: 2_000.0f),
+                LoadedOnGround = true,
+            });
+
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.FighterGun,
+                rangeMeters: 260.0f,
+                fireIntervalTicks: 2,
+                ammunitionPerShot: 0.1,
+                new DamagePayload(14.0),
+                WeaponDeliveryModel.Hitscan,
+                magazineSize: 200,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Air,
+                        penetration: 60.0))
+            {
+                AirAccuracy = new AirAccuracy(hitChance: 0.45f, trackingRadiansPerSecond: 0.35f, droneFraction: 0.3f),
+                LoadedOnGround = true,
+                FiresAhead = true
+            });
+
         catalog.Add(
             new WeaponDefinition(
                 WeaponIds.LauncherMissile,
@@ -964,6 +1008,14 @@ public static class DirectorateContent
                 side: 50.0,
                 rear: 46.0,
                 top: 40.0));
+
+        catalog.Add(
+            new ArmorProfileDefinition(
+                ArmorIds.Fighter,
+                front: 14.0,
+                side: 12.0,
+                rear: 10.0,
+                top: 10.0));
 
         return catalog;
     }
@@ -1715,6 +1767,72 @@ public static class DirectorateContent
             InitialFuelFraction = 0.5,
             InitialAmmunitionFraction = 0.5,
             TargetPriority = 80
+        };
+
+    private static UnitDefinition CreateFighter() =>
+        new()
+        {
+            Id = UnitIds.Fighter,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.JetPower,
+            Faction = FactionId,
+            Key = "directorate.unit.fighter",
+            DisplayName = "Fighter",
+            RequiredProductionCapability = UnitProductionCapability.Runway,
+            ProductionTicks = 460,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 385.0),
+                new UnitResourceCost(ResourceIds.Electronics, 310.0),
+                new UnitResourceCost(ResourceIds.Fuel, 160.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 115.0)
+            ],
+            MovementClass = NavigationMovementClass.Tracked,
+            // It never drives across the map. The size still counts for clicks and hits.
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 1.0f,
+                    acceleration: 1.0f,
+                    deceleration: 1.0f,
+                    turnRateRadiansPerSecond: MathF.PI,
+                    radius: 3.0f,
+                    stopRadius: 1.0f,
+                    separationRadius: 8.0f,
+                    obstacleLookAhead: 4.0f,
+                    maximumSlopeDegrees: 20.0f,
+                    heightOffset: 2.2f),
+            Flight =
+                new AirMovement(
+                    maximumSpeed: 120.0f,
+                    minimumSpeed: 62.0f,
+                    acceleration: 20.0f,
+                    turnRateRadiansPerSecond: 0.75f,
+                    climbRate: 40.0f,
+                    radius: 7.0f,
+                    separationMeters: 24.0f,
+                    lowHeightMeters: 70.0f,
+                    highHeightMeters: 190.0f,
+                    fuelPerSecond: 1.0)
+                { NoiseRangeMeters = 700.0f },
+            VisualScale = new Vector3(10.4f, 4.4f, 15.8f),
+            VisualId = 247,
+            HasSeeker = true,
+            Roles = UnitRole.Aircraft,
+            TargetClass = TargetClass.Aircraft,
+            MaximumHealth = 260.0,
+            ArmorProfileId = ArmorIds.Fighter,
+            WeaponId = WeaponIds.FighterMissile,
+            Fighter = new FighterArms(WeaponIds.FighterMissile, WeaponIds.FighterGun),
+            Flares = 1,
+            ServiceSeconds = 45.0,
+            VisualSensorRangeMeters = 450.0f,
+            // Six minutes in the air.
+            FuelCapacity = 360.0,
+            // Six missiles and 200 rounds.
+            AmmunitionCapacity = 110.0,
+            FuelConsumptionPerMeter = 0.0,
+            InitialFuelFraction = 0.4,
+            InitialAmmunitionFraction = 0.5,
+            TargetPriority = 100
         };
 
     private static UnitDefinition CreateGroundAttackAircraft() =>

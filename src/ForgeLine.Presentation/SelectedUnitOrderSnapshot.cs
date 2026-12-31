@@ -113,6 +113,7 @@ internal static class SelectedUnitOrderSnapshotFactory
             string task = FlightText.StatusOf(entities, id, context.Tick);
             if (task.Length != 0) flight = flight.Length == 0 ? task : flight + " / " + task;
             string load = GroundAttackText.StatusOf(entities, id);
+            if (load.Length == 0) load = FlightText.ArmsOf(entities, id);
             if (load.Length != 0) flight = flight.Length == 0 ? load : flight + " / " + load;
             if (flight.Length != 0) drone = flight;
             string jamming = JammingSnapshot.StatusOf(entities, id, context.Tick);

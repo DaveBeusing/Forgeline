@@ -190,6 +190,11 @@ def draw(g, name):
         g.polygon([(9, 28), (15, 21), (23, 21), (27, 28)], EDGE); g.rect(30, 16, 19, 9); g.line([(39, 24), (39, 29)], width=6)
         g.rect(22, 32, 24, 5, EDGE); g.line([(2, 40), (11, 40)], width=4)
         for x in (20, 36): g.polygon([(x, 47), (x + 4, 44), (x + 11, 44), (x + 14, 47), (x + 11, 50), (x + 4, 50)]); g.line([(x + 7, 38), (x + 7, 45)], width=3)
+    elif n == "fighter":
+        # From the side: a sharp nose, the intake behind the pilot, a slanted fin and a missile below the wing.
+        g.polygon([(1, 35), (14, 28), (56, 27), (62, 30), (62, 36), (18, 39)]); g.polygon([(42, 28), (54, 10), (60, 10), (59, 30)])
+        g.polygon([(12, 29), (18, 22), (25, 21), (29, 28)], EDGE); g.polygon([(30, 21), (44, 23), (52, 28), (30, 28)])
+        g.polygon([(24, 35), (46, 31), (50, 35)], EDGE); g.polygon([(14, 47), (19, 44), (46, 44), (50, 41), (50, 53), (46, 50), (19, 50)]); g.line([(34, 38), (34, 45)], width=4)
     elif n == "observer":
         # Binoculars.
         g.polygon([(16, 13), (28, 13), (30, 36), (8, 36)]); g.polygon([(36, 13), (48, 13), (56, 36), (34, 36)]); g.rect(27, 20, 10, 10)

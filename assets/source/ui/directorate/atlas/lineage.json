@@ -283,6 +283,11 @@
       "sha256": "f8a2281ff3e6afb77de3eade6acb308fd0243820203fd58a834497e3fa0806fa"
     },
     {
+      "id": "ui.symbol.directorate.sign_fighter.p64",
+      "source": "symbols/sign_fighter_64.png",
+      "sha256": "59323129cfcf1205f2aed580639440b3b6e6e81bbeb309e6b59071c337a6f38c"
+    },
+    {
       "id": "ui.symbol.directorate.sign_flak_position.p64",
       "source": "symbols/sign_flak_position_64.png",
       "sha256": "4f05c3525ca71ddcec19f602fd1a9290e4b780523bba0a7a4d95bf4e1334b1d3"
@@ -648,6 +653,11 @@
       "sha256": "2fa68053beb3d2ff12f7a3e00f520844276387078d725d4a653abb25d02f432e"
     },
     {
+      "id": "ui.symbol.directorate.sign_fighter.p48",
+      "source": "symbols/sign_fighter_48.png",
+      "sha256": "60beea1248802515b2174d5a50d63394c7224e0cd9159ae0a2d0c9f4a185921e"
+    },
+    {
       "id": "ui.symbol.directorate.sign_flak_position.p48",
       "source": "symbols/sign_flak_position_48.png",
       "sha256": "a326a3321782b533c4be1dce9ae76c81735bb38450e74e66ce248888b68047ec"
@@ -986,6 +996,11 @@
       "id": "ui.symbol.directorate.sign_field_helipad.p32",
       "source": "symbols/sign_field_helipad_32.png",
       "sha256": "6ab1e2a59bb23c0d9c49b14dd6c04753ecc32587ef8d140cae288f8849e70a7f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_fighter.p32",
+      "source": "symbols/sign_fighter_32.png",
+      "sha256": "a8aa5eb4fdb6687b75b584fd97e6afc33adba008b231762de6f3cc500ffab377"
     },
     {
       "id": "ui.symbol.directorate.sign_flak_position.p32",
@@ -1333,6 +1348,11 @@
       "sha256": "cf9d1961bd14863477adbf3631e894567bda7c7661d5417bae2baebe91aa6831"
     },
     {
+      "id": "ui.symbol.directorate.sign_fighter.p24",
+      "source": "symbols/sign_fighter_24.png",
+      "sha256": "29c6a7b3ef0d9bc04068cb0135329ebdbc01719daf3f345d472b67f3c24a69ca"
+    },
+    {
       "id": "ui.symbol.directorate.sign_flak_position.p24",
       "source": "symbols/sign_flak_position_24.png",
       "sha256": "88cbd4d5bbf0dce3bbb218205647d1bf1018e10c4dba9486b141ec69c98044c4"
@@ -1676,6 +1696,11 @@
       "id": "ui.symbol.directorate.sign_field_helipad.p16",
       "source": "symbols/sign_field_helipad_16.png",
       "sha256": "53ac929fd2c4ce02dc3403554127b432bd904371f8135431bdf6ff0865916202"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_fighter.p16",
+      "source": "symbols/sign_fighter_16.png",
+      "sha256": "706452500f189c6fb99fd533f892c3678d613315d38e7cc040220bd1a36c21d9"
     },
     {
       "id": "ui.symbol.directorate.sign_flak_position.p16",
@@ -2346,6 +2371,11 @@
       "id": "ui.artwork.directorate.unit_role.drone.p64",
       "source": "artwork/unit_role/drone_64.png",
       "sha256": "8ad950135f9cee3bdc92020ae0e835591ce2e5147b1d9ef92b13e728c1ed15ed"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.fighter.p64",
+      "source": "artwork/unit_role/fighter_64.png",
+      "sha256": "fa3494dcd40541dc514d8c83ad2cc6871694d9068434323f8f165c55065e108d"
     },
     {
       "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p64",
@@ -3181,6 +3211,11 @@
       "id": "ui.artwork.directorate.unit_role.drone.p48",
       "source": "artwork/unit_role/drone_48.png",
       "sha256": "a89bd9afb237473a8af2fd633ea3dfa1c168f357126f2d7b88a081681ad63cb3"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.fighter.p48",
+      "source": "artwork/unit_role/fighter_48.png",
+      "sha256": "8bd10ca16054a3e1ecfe8520a4caa1c2c1024a903d93d1276940c3a1da48bc66"
     },
     {
       "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p48",
@@ -4508,6 +4543,11 @@
       "sha256": "2195a690ec7309ee7a2c3953fafea3d0506ff77fa3cf81ec3648468434e8c9e6"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.fighter.p32",
+      "source": "artwork/unit_role/fighter_32.png",
+      "sha256": "38b67bd9da614f7ed58bf268917e4ff7f5e906ffd02982473786438ca9f9dc59"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p32",
       "source": "artwork/unit_role/ground_attack_aircraft_32.png",
       "sha256": "4fdf6e83c876062696e5efb6c5a19202c5f12f10c7e4507daaf00b2716dc6117"
@@ -5831,6 +5871,11 @@
       "id": "ui.artwork.directorate.unit_role.drone.p24",
       "source": "artwork/unit_role/drone_24.png",
       "sha256": "62ff66744ab27b1da2652ef6962e5f5d6719fa360ce43a7c767d183c3985cc55"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.fighter.p24",
+      "source": "artwork/unit_role/fighter_24.png",
+      "sha256": "c22b7f0dcb5582129f4824d247ccdbe57af028e9d6ac31cfe114f3d76c173c2e"
     },
     {
       "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p24",
@@ -7158,6 +7203,11 @@
       "sha256": "836e827b105777cffbc98d5d1bd9d082c5881aa264438c21169b0c581a850e32"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.fighter.p16",
+      "source": "artwork/unit_role/fighter_16.png",
+      "sha256": "2cc95091537f7bcc5d98234bd1f046104f7f54cf73dcdfba3e12c7f569413288"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.ground_attack_aircraft.p16",
       "source": "artwork/unit_role/ground_attack_aircraft_16.png",
       "sha256": "3882a477f97731207d0ef298664505fc8b1c5091516b91f0469b256db2e129ca"
@@ -7586,6 +7636,11 @@
       "id": "ui.plan.directorate.unit.cargo_truck",
       "source": "plans/unit_cargo_truck.png",
       "sha256": "2e145023d8032e6ea97c94ec85cfdff0cece1eddd82cf7d1b0f41165f2db0a08"
+    },
+    {
+      "id": "ui.plan.directorate.unit.fighter",
+      "source": "plans/unit_fighter.png",
+      "sha256": "7972d8bc97b62734058d44c9a60a6de319004b8514e4590dcf4bd9686b3fbbda"
     },
     {
       "id": "ui.plan.directorate.unit.flak_tank",

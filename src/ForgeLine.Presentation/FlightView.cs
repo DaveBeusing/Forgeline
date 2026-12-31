@@ -113,12 +113,22 @@ internal static class FlightText
     internal static (string Title, Vector3 Place, EntityId Target)? OrderOf(EntityRegistry entities, EntityId unit)
     {
         if (!entities.TryGetComponent(unit, out FlightMember member) || !entities.IsAlive(member.Flight) || !entities.TryGetComponent(member.Flight, out AirFlight flight)) return null;
-        return (flight.Kind switch { FlightOrderKind.Strike => "AIR STRIKE", FlightOrderKind.AttackRun => "LINE ATTACK", FlightOrderKind.Patrol => "AIR PATROL", _ => "AIR ESCORT" }, flight.Place, flight.Target);
+        return (flight.Kind switch { FlightOrderKind.Strike => "AIR STRIKE", FlightOrderKind.AttackRun => "LINE ATTACK", FlightOrderKind.Patrol => "AIR PATROL", FlightOrderKind.Intercept => "INTERCEPTION", _ => "AIR ESCORT" }, flight.Place, flight.Target);
     }
+
+    private static string? StepOf(AirCombatStep step) => step switch
+    {
+        AirCombatStep.Approach => "CLOSES IN", AirCombatStep.Extend => "GAINS DISTANCE", AirCombatStep.Gun => "FIRES THE GUN", AirCombatStep.Evade => "EVADES A MISSILE", _ => null
+    };
+
+    /// <summary>What a fighter has left, or nothing for other units.</summary>
+    internal static string ArmsOf(EntityRegistry entities, EntityId unit) => entities.TryGetComponent(unit, out AirFighter fighter) && fighter.Loaded
+        ? string.Create(CultureInfo.InvariantCulture, $"{fighter.Missiles} MISSILES / {fighter.Rounds} ROUNDS") : string.Empty;
 
     /// <summary>The step of the flight. The steps on the ground come from the airfield.</summary>
     internal static string StatusOf(EntityRegistry entities, EntityId unit, SimulationTick now)
     {
+        if (entities.TryGetComponent(unit, out AirFighter fighter) && StepOf(fighter.Step) is { } step) return step;
         if (!entities.TryGetComponent(unit, out FlightMember member) || !entities.IsAlive(member.Flight) || !entities.TryGetComponent(member.Flight, out AirFlight flight)) return string.Empty;
         if (member.NeedsService) return "FILLS UP FIRST";
         if (!flight.IsScheduled) return "WAITS FOR THE FLIGHT";

@@ -111,6 +111,7 @@ Unit-production facilities expose real input inventories and register as logisti
 | Transport Helicopter | Helipad, after Rotor Flight | 220 Steel, 135 Electronics, 160 Fuel, 50 Ammunition | 280 | [lands four squads behind the front](AirLift.md), falls quickly to air defence |
 | Gunship | Helipad, after Air Assault | 380 Steel, 250 Electronics, 130 Fuel, 130 Ammunition | 420 | [stops tanks from the air](Gunship.md), loses to air defence |
 | Ground-Attack Aircraft | Airfield, after Jet Power | 480 Steel, 320 Electronics, 190 Fuel, 140 Ammunition | 520 | [one heavy blow from the air](GroundAttackAircraft.md), then a long service |
+| Fighter | Airfield, after Jet Power | 385 Steel, 310 Electronics, 160 Fuel, 115 Ammunition | 460 | [holds the airspace](Fighter.md), hunts aircraft and helicopters, no use against the ground |
 | Air-Defence Launcher | Vehicle Factory, after Sensor Fusion | 165 Steel, 125 Electronics, 95 Fuel, 120 Ammunition | 230 | [large missiles against aircraft at every height](CombatOrdersAndReadiness.md#air-defence-launcher), nothing against the ground |
 | Mobile Artillery | Vehicle Factory | 150 Steel, 55 Electronics, 90 Fuel, 18 Ammunition | 200 | intelligence-dependent indirect fire |
 | Cargo Truck | Vehicle Factory | 55 Steel, 12 Electronics, 120 Fuel | 100 | physical regional cargo transport; 220 cargo capacity |

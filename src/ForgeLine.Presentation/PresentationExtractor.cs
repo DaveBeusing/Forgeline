@@ -1407,7 +1407,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             muzzle = passenger
                 ? source.Position + Vector3.Transform(new Vector3((item.Tick.Value / 4 % 2 == 0 ? .5f : -.5f) * source.Scale.X, .2f * source.Scale.Y, -.25f * source.Scale.Z), source.Rotation)
                 // It leaves the rack below the wing, which is where the event happens.
-                : GroundAttackText.IsLoad(item.Weapon) ? item.Position
+                : GroundAttackText.IsLoad(item.Weapon) || item.Weapon == DirectorateContent.WeaponIds.FighterMissile ? item.Position
                 : entities.HasComponent<Gunship>(item.Source) && item.Weapon != DirectorateContent.WeaponIds.NoseGun
                 ? source.Position + Vector3.Transform(GunshipView.WingMuzzle(item.Weapon, item.Tick), source.Rotation)
                 : ResolveSocketWorldPosition(entities, item.Source, "weapon_muzzle", source.Position, sight,
@@ -1651,7 +1651,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             feature.IsAirborne, entities.TryGetComponent(entity, out Helicopter helicopter) && helicopter.Step is HelicopterStep.Service or HelicopterStep.Ready or HelicopterStep.Lifting)
         {
             IsLanding = entities.TryGetComponent(entity, out Aircraft aircraft) && aircraft.Step == AircraftStep.Landing,
-            Stores = entities.TryGetComponent(entity, out AircraftPayload payload) ? Vehicles.AircraftStores.Of(payload) : 0
+            Stores = entities.TryGetComponent(entity, out AircraftPayload payload) ? Vehicles.AircraftStores.Of(payload) : entities.TryGetComponent(entity, out AirFighter fighter) ? Vehicles.AircraftStores.OfFighter(fighter) : 0
         };
     }
 
@@ -1882,7 +1882,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         float distance = delta.Length();
         if (!float.IsFinite(distance) || distance <= .001f) return;
         bool flak = DirectorateContent.WeaponIds.IsFlak(weapon), machineGun = flak || weapon == DirectorateContent.WeaponIds.ScoutAutocannon || weapon == DirectorateContent.WeaponIds.InfantryAutocannon ||
-            weapon == DirectorateContent.WeaponIds.MachineGun || weapon == DirectorateContent.WeaponIds.PatrolMachineGun || weapon == DirectorateContent.WeaponIds.HeavyMachineGun || weapon == DirectorateContent.WeaponIds.TurretMachineGun || weapon == DirectorateContent.WeaponIds.DoorGuns || weapon == DirectorateContent.WeaponIds.NoseGun || weapon == DirectorateContent.WeaponIds.AircraftCannon;
+            weapon == DirectorateContent.WeaponIds.MachineGun || weapon == DirectorateContent.WeaponIds.PatrolMachineGun || weapon == DirectorateContent.WeaponIds.HeavyMachineGun || weapon == DirectorateContent.WeaponIds.TurretMachineGun || weapon == DirectorateContent.WeaponIds.DoorGuns || weapon == DirectorateContent.WeaponIds.NoseGun || weapon == DirectorateContent.WeaponIds.AircraftCannon || weapon == DirectorateContent.WeaponIds.FighterGun;
         float spacing = MathF.Max(flak ? 16 : machineGun ? 8 : 14, distance / (flak ? 8 : 16));
         float streak = flak ? 7 : machineGun ? 3 : 4.5f;
         // The streams of two fast guns never stop, so their streaks move on from shot to shot.

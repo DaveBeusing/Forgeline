@@ -343,6 +343,12 @@ public sealed class UnitFactory
             if (post.MarksTargets) _entities.AddComponent(entity, default(TargetMarker));
         }
 
+        if (definition.Fighter is { } fighter)
+        {
+            _entities.AddComponent(entity, fighter);
+            _entities.AddComponent(entity, default(AirFighter));
+        }
+
         if (definition.LauncherRadar is { } launcherRadar) _entities.AddComponent(entity, new LauncherRadar(launcherRadar, true, false));
         if (definition.Jammer is { } jammer) _entities.AddComponent(entity, new Jammer(jammer, false, JammerStatus.Off, default));
         if (definition.SteersMissiles)

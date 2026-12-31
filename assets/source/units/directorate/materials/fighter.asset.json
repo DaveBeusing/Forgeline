@@ -1,0 +1,5 @@
+{
+  "id": "material.directorate.unit.fighter",
+  "type": "material",
+  "source": "fighter.material.json"
+}
