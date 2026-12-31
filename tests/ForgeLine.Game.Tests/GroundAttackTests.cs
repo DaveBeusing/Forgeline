@@ -4,7 +4,9 @@ using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Ecs;
 using ForgeLine.Intelligence;
+using ForgeLine.Navigation;
 using ForgeLine.Simulation;
+using ForgeLine.World;
 using Xunit;
 
 namespace ForgeLine.Game.Tests;
@@ -123,6 +125,158 @@ public sealed class GroundAttackTests
 
         TestContext.Current.TestOutputHelper!.WriteLine($"{stopped} of {rounds} flights stopped, {lost} aircraft lost, {released} came home after the attack");
         Assert.True(stopped * 2 >= rounds);
+    }
+
+    [Fact]
+    public void TheCrewChangesTheLoadOnTheAirfieldAndPutsTheOldOneBack()
+    {
+        using var field = new FortificationTests.Field();
+        Vector3 middle = Middle(field), half = new(AirfieldGeometry.WidthMeters / 2, 1.5f, AirfieldGeometry.LengthMeters / 2);
+        InventoryId stock = field.Match.Inventories.CreateInventory(new InventorySpecification(1e6));
+        foreach (ResourceId resource in new[] { ResourceIds.Fuel, ResourceIds.Ammunition, ResourceIds.Steel }) field.Match.Inventories.Add(stock, resource, 10_000);
+        EntityId airfield = field.Entities.CreateEntity();
+        field.Entities.AddComponent(airfield, new WorldTransform(field.Ground(middle) + new Vector3(0, half.Y, 0), Quaternion.Identity, half * 2));
+        field.Entities.AddComponent(airfield, new ControllableEntity(Blue, ControllableEntityCategory.Building));
+        field.Entities.AddComponent(airfield, new Airfield(stock, Blue, false, default, default, default, default, default));
+        field.Entities.AddComponent(airfield, HealthState.Full(1800));
+        EntityId unit = Fly(field, middle + new Vector3(0, 0, 500));
+        Until(field, 120, () => Step() == AircraftStep.Ready);
+        AircraftPayload payload = field.Entities.GetComponent<AircraftPayload>(unit);
+        Assert.Equal((AircraftLoad.Bombs, 4, 300), (payload.Load, payload.Left, payload.Rounds));
+
+        double before = Ammunition();
+        field.Submit(new SetAircraftLoadCommand(Red, [unit], AircraftLoad.Rockets, field.Match.Simulation.CurrentTick));
+        Assert.Equal(AircraftLoad.Bombs, field.Entities.GetComponent<AircraftPayload>(unit).Wanted);
+        field.Submit(new SetAircraftLoadCommand(Blue, [unit], AircraftLoad.Rockets, field.Match.Simulation.CurrentTick));
+        field.Run(2);
+        Assert.Equal(AircraftStep.Service, Step());
+        payload = field.Entities.GetComponent<AircraftPayload>(unit);
+        Assert.Equal(AircraftLoad.Rockets, payload.Load);
+        Assert.InRange(payload.Left, 0, 7);
+        Assert.True(Ammunition() > before);
+        Until(field, 90, () => Step() == AircraftStep.Ready);
+        Assert.Equal(8, field.Entities.GetComponent<AircraftPayload>(unit).Left);
+        Assert.Equal(before, Ammunition(), 3);
+
+        // In the air it keeps what it has. It gets the other load after its return.
+        Strike(field, [unit], default, middle + new Vector3(300, 0, 300));
+        Until(field, 90, () => Step() == AircraftStep.Free && field.Position(unit).Y > field.Ground(field.Position(unit)).Y + 30);
+        field.Submit(new SetAircraftLoadCommand(Blue, [unit], AircraftLoad.Clusters, field.Match.Simulation.CurrentTick));
+        field.Run(5);
+        payload = field.Entities.GetComponent<AircraftPayload>(unit);
+        Assert.Equal((AircraftLoad.Rockets, 8, AircraftLoad.Clusters), (payload.Load, payload.Left, payload.Wanted));
+        Until(field, 240, () => Step() == AircraftStep.Ready);
+        payload = field.Entities.GetComponent<AircraftPayload>(unit);
+        Assert.Equal((AircraftLoad.Clusters, 20), (payload.Load, payload.Left));
+
+        AircraftStep Step() => field.Entities.GetComponent<Aircraft>(unit).Step;
+        double Ammunition() => field.Match.Inventories.GetQuantity(stock, ResourceIds.Ammunition);
+    }
+
+    [Theory]
+    [InlineData(AircraftLoad.Bombs, 4)]
+    [InlineData(AircraftLoad.Clusters, 0)]
+    [InlineData(AircraftLoad.Rockets, 0)]
+    public void OnlyLargeBombsLeaveCratersThatGiveCover(AircraftLoad load, int craters)
+    {
+        using var field = new FortificationTests.Field();
+        Vector3 middle = Middle(field);
+        EntityId unit = Fly(field, Away(field, middle, 600), load);
+        Strike(field, [unit], default, middle);
+        field.Run(50 * Second);
+        Assert.Equal(0, field.Entities.GetComponent<AircraftPayload>(unit).Left);
+        Vector3[] holes = field.Match.Services.DerivedCover.CaptureCraters();
+        Assert.Equal(craters, holes.Length);
+        Assert.All(holes, hole => Assert.True(field.Match.Services.Cover.ProtectionAt(hole).DamageMultiplier < 1));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ASquadThatSeesTheAircraftComeRunsIntoCoverUnlessItHasToStay(bool stays)
+    {
+        using var field = new FortificationTests.Field();
+        Vector3 middle = field.Center;
+        field.Match.Services.Cover.SetSpots((9_999, 0), [new CoverSpot(field.Ground(middle + new Vector3(12, 0, 0)), Vector2.Zero, CoverKind.Crater, 1)]);
+        EntityId squad = field.Place(Red, middle), unit = Fly(field, Away(field, middle, 700), AircraftLoad.Clusters);
+        if (stays) field.Entities.AddComponent(squad, default(StayInPlace));
+        Strike(field, [unit], default, middle);
+        bool ran = false;
+        for (int tick = 0; tick < 40 * Second && field.Entities.GetComponent<AircraftPayload>(unit).Left == 20; tick++)
+        {
+            field.Run(1);
+            ran |= field.Entities.TryGetComponent(squad, out CoverReaction reaction) && reaction.Status is CoverReactionStatus.Moving or CoverReactionStatus.InCover;
+        }
+
+        Assert.True(field.Entities.GetComponent<AircraftPayload>(unit).Left < 20);
+        Assert.Equal(!stays, ran);
+    }
+
+    [Fact]
+    public void ABadlyHitAircraftBreaksOffAndKeepsItsLoad()
+    {
+        using var field = new FortificationTests.Field();
+        Vector3 middle = Middle(field);
+        EntityId unit = Fly(field, Away(field, middle, 700));
+        Strike(field, [unit], default, middle);
+        field.Run(2 * Second);
+        field.Entities.SetComponent(unit, field.Entities.GetComponent<HealthState>(unit).ApplyDamage(new DamagePayload(Definition.MaximumHealth * .7), out _));
+        field.Run(2 * Second);
+        Assert.False(field.Entities.HasComponent<FlightMember>(unit));
+        field.Run(25 * Second);
+        Assert.Equal(4, field.Entities.GetComponent<AircraftPayload>(unit).Left);
+    }
+
+    [Fact]
+    public void AnAttackWithRocketsSurvivesSaveAndReplay()
+    {
+        MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 7717);
+        MatchComposition basis = settings.Composition;
+        EntityId unit = default;
+        Vector3 target = default;
+        MatchComposition composition = basis with { Key = "ground-attack-persistence", CreateStartingBase = (entities, inventories, factory, terrain, start, content, stock) =>
+        {
+            var result = basis.CreateStartingBase(entities, inventories, factory, terrain, start, content, stock);
+            if (start.Player != Blue) return result;
+            Vector3 middle = (terrain.WorldBounds.Minimum + terrain.WorldBounds.Maximum) / 2;
+            terrain.TrySampleHeight(middle.X, middle.Z, out float height);
+            target = middle with { Y = height };
+            Vector3 place = target + new Vector3(-500, 60, 0);
+            unit = factory.Create(content.Units[UnitIds.GroundAttackAircraft], place, Blue);
+            entities.SetComponent(unit, AirMovementState.At(place));
+            inventories.Add(entities.GetComponent<AmmunitionState>(unit).InventoryId, ResourceIds.Ammunition, Definition.AmmunitionCapacity - inventories.GetQuantity(entities.GetComponent<AmmunitionState>(unit).InventoryId, ResourceIds.Ammunition));
+            entities.SetComponent(unit, default(AircraftPayload) with { Wanted = AircraftLoad.Rockets });
+            return result;
+        } };
+        using var original = MatchRuntime.Create(settings with { Composition = composition, Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) },
+            TestContext.Current.CancellationToken);
+        original.Simulation.RunTicks(4, TestContext.Current.CancellationToken);
+        SimulationTick now = original.Simulation.CurrentTick;
+        original.Simulation.SubmitCommand(new MoveEntitiesCommand(Blue, [unit], target, now, shape: new MoveShape { Flight = FlightOrderKind.Strike }), now.Next());
+        original.Simulation.SubmitCommand(new SetAircraftLoadCommand(Blue, [unit], AircraftLoad.Clusters, now), now.Next());
+        for (int tick = 0; tick < 1200 && Of(original).Left == 8; tick++) original.Simulation.RunTicks(1, TestContext.Current.CancellationToken);
+        Assert.InRange(Of(original).Left, 1, 7);
+        MatchComposition Resolve(string key) => key == composition.Key ? composition : throw new InvalidOperationException(key);
+        MatchSaveData save = MatchPersistenceSerializer.DeserializeSave(MatchPersistenceSerializer.SerializeSave(MatchPersistenceService.CaptureSave(original)));
+        using var restored = MatchPersistenceService.Restore(save, Resolve);
+        using var replayed = MatchPersistenceService.PlayReplay(MatchPersistenceService.CaptureReplay(original), Resolve);
+        foreach (MatchRuntime runtime in (MatchRuntime[])[original, restored, replayed])
+        {
+            Assert.Equal(save.StateSha256, MatchAuthoritativeSnapshot.Capture(runtime).ComputeSha256());
+            runtime.Simulation.RunTicks(100, TestContext.Current.CancellationToken);
+            Assert.Equal((0, AircraftLoad.Rockets, AircraftLoad.Clusters), (Of(runtime).Left, Of(runtime).Load, Of(runtime).Wanted));
+        }
+
+        Assert.Equal(MatchAuthoritativeSnapshot.Capture(original).ComputeSha256(), MatchAuthoritativeSnapshot.Capture(restored).ComputeSha256());
+        Assert.Equal(MatchAuthoritativeSnapshot.Capture(original).ComputeSha256(), MatchAuthoritativeSnapshot.Capture(replayed).ComputeSha256());
+
+        AircraftPayload Of(MatchRuntime runtime) => runtime.Simulation.Entities.GetComponent<AircraftPayload>(unit);
+    }
+
+    private static void Until(FortificationTests.Field field, int seconds, Func<bool> reached)
+    {
+        for (int tick = 0; tick < seconds * Second && !reached(); tick++) field.Run(1);
+        Assert.True(reached());
     }
 
     private static double Least(FortificationTests.Field field, EntityId target, int seconds)
