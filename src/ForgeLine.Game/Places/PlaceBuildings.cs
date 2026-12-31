@@ -36,7 +36,8 @@ public sealed class PlaceBuildings
     private const double SmallestOutline = 25, SmallestAlone = 40, SameAngle = .15,  OverlapSlack = .25, OverhangMeters = 2.4;
     private const int NarrowestMeters = 5, SmallestRoom = 50;
     private const double SmallestShare = .3;
-    private const int SmallestScale = 760, LargestScale = 1250, HighestStep = 4, GapMeters = 2, GrowMeters = 2;
+    private const int SmallestScale = 760, LargestScale = 1250, HighestStep = 4, GapMeters = 2, GrowMeters = 2,
+        HighestMeters = (int)AirMovement.MinimumClearanceMeters - 1;
 
     private readonly PlaceSource _source;
     private readonly PlaceTerrainOutput _ground;
@@ -607,6 +608,8 @@ public sealed class PlaceBuildings
         foreach (int index in rest ? s_rest : s_models[shape.Class])
         {
             SettlementModel model = SettlementCatalog.Models[index];
+            // Aircraft expect every building below their lowest flight.
+            int largest = Math.Min(LargestScale, (int)(1e6 * HighestMeters / model.Height));
             foreach (bool turned in (ReadOnlySpan<bool>)[false, true])
             {
                 double wide = (turned ? model.Depth : model.Width) / 1000d, deep = (turned ? model.Width : model.Depth) / 1000d;
@@ -616,7 +619,7 @@ public sealed class PlaceBuildings
                     {
                         foreach (double over in (ReadOnlySpan<double>)[0, overhang])
                         {
-                            int scale = Math.Min(LargestScale, (int)(1000 * Math.Min((width + over) / (columns * wide), (height + over) / (rows * deep))));
+                            int scale = Math.Min(largest, (int)(1000 * Math.Min((width + over) / (columns * wide), (height + over) / (rows * deep))));
                             if (scale < SmallestScale) continue;
                             double share = Math.Min(1, columns * wide * scale / 1000 / width) * Math.Min(1, rows * deep * scale / 1000 / height), tall = model.Height * scale / 1e6;
                             // Doors and windows look right near the real size, and large models keep the number of buildings low.

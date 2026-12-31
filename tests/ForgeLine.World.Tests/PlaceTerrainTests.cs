@@ -129,7 +129,7 @@ public sealed class PlaceTerrainTests(ITestOutputHelper output)
         Directory.CreateDirectory(copy);
         try
         {
-            foreach (string name in (string[])["place.json", "heights.bin", "roads.json", "rails.json", "water.json"])
+            foreach (string name in (string[])["place.json", "heights.bin", "roads.json", "rails.json", "water.json", "buildings.json"])
                 File.Copy(Path.Combine(Root(), "assets/source/maps/cologne", name), Path.Combine(copy, name));
             Assert.Equal(s_cologne.Value.Identity, PlaceSource.Load(copy).Identity);
             byte[] heights = File.ReadAllBytes(Path.Combine(copy, "heights.bin"));

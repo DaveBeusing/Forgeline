@@ -104,7 +104,7 @@ public sealed class PlaceBuildingTests(ITestOutputHelper output)
         PlaceBuildings city = s_cologne.Value;
         // The cathedral, the tower at the Mediapark and the works in Deutz.
         Assert.Contains(Near("cathedral", 40), static item => item.Class == PlaceBuildingClass.Church);
-        Assert.All(city.Objects.Zip(city.Classes).Where(static pair => pair.Second == PlaceBuildingClass.Tower).Take(20), static pair => Assert.InRange(SettlementCatalog.Models[pair.First.Model].Height, 1, 60_000));
+        Assert.All(city.Objects, static house => Assert.InRange((long)SettlementCatalog.Models[house.Model].Height * house.ScalePermille / 1_000_000f, 1, AirMovement.MinimumClearanceMeters - 1));
         int apart = 0, tall = 0;
         foreach (PlaceBuilding real in s_source.Value.Buildings.Where(static item => item.Floors >= 12))
         {
