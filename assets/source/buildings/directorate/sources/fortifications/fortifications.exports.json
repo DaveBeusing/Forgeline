@@ -2370,5 +2370,289 @@
         "motion": "static"
       }
     ]
+  },
+  "air_defence_position.lod0": {
+    "vertices": 11208,
+    "triangles": 5516,
+    "minimum": [
+      -0.4905797243118286,
+      -0.5,
+      -0.45756983757019043
+    ],
+    "maximum": [
+      0.4905797243118286,
+      0.4625000059604645,
+      0.4905797243118286
+    ],
+    "sha256": "37f6422df0db16a9b033573a98d4a944140733cd4b09f388f442bbae289fc207",
+    "groups": [
+      {
+        "name": "body",
+        "firstIndex": 0,
+        "indexCount": 12072,
+        "parent": -1,
+        "motion": "static"
+      },
+      {
+        "name": "turret",
+        "firstIndex": 12072,
+        "indexCount": 2664,
+        "parent": -1,
+        "motion": "turretYaw",
+        "socket": "motion_turret",
+        "rate": 1,
+        "travel": 0.0
+      },
+      {
+        "name": "gun",
+        "firstIndex": 14736,
+        "indexCount": 1812,
+        "parent": 1,
+        "motion": "cannon",
+        "socket": "motion_gun",
+        "rate": 1,
+        "travel": 0.014493
+      }
+    ]
+  },
+  "air_defence_position.lod1": {
+    "vertices": 2140,
+    "triangles": 1152,
+    "minimum": [
+      -0.48695650696754456,
+      -0.5,
+      -0.45910701155662537
+    ],
+    "maximum": [
+      0.48695650696754456,
+      0.4625000059604645,
+      0.48695650696754456
+    ],
+    "sha256": "69cdf059eaeec21fdad93c052877a302e386691d9fe47e318e33fae167979939",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 3456,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "air_defence_position.lod2": {
+    "vertices": 972,
+    "triangles": 504,
+    "minimum": [
+      -0.48695650696754456,
+      -0.5,
+      -0.45910701155662537
+    ],
+    "maximum": [
+      0.48695650696754456,
+      0.4625000059604645,
+      0.48695650696754456
+    ],
+    "sha256": "3d5068790653884313f46101c71c0f6279157243e0c96e7205708adeaa932466",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 1512,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "air_defence_position.foundation": {
+    "vertices": 144,
+    "triangles": 88,
+    "minimum": [
+      -0.35323473811149597,
+      -0.5,
+      -0.36231884360313416
+    ],
+    "maximum": [
+      0.35323473811149597,
+      -0.34062498807907104,
+      0.36231884360313416
+    ],
+    "sha256": "fe3440314299b2a57a2c6a97dd5d3e6fa2001788b4ed588c032a2ccee5569b3b",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 264,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "air_defence_position.structural_frame": {
+    "vertices": 816,
+    "triangles": 424,
+    "minimum": [
+      -0.4840579628944397,
+      -0.5,
+      -0.4550078511238098
+    ],
+    "maximum": [
+      0.4840579628944397,
+      -0.171875,
+      0.4840579628944397
+    ],
+    "sha256": "64d680ec834fab5591bd0238dfa784c7edaf5b0087e08132ba8fce9d8e99f418",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 1272,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "air_defence_position.partial_shell": {
+    "vertices": 732,
+    "triangles": 408,
+    "minimum": [
+      -0.48695650696754456,
+      -0.5,
+      -0.45910701155662537
+    ],
+    "maximum": [
+      0.48695650696754456,
+      -0.11874999850988388,
+      0.48695650696754456
+    ],
+    "sha256": "8ac447bf924207ecf6fdc6dd3f90eca2fb54865d3883e2b47fecf9745a05fe5e",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 1224,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "air_defence_position.unpowered": {
+    "vertices": 48,
+    "triangles": 24,
+    "minimum": [
+      -0.08115942031145096,
+      0.20624999701976776,
+      -0.14782609045505524
+    ],
+    "maximum": [
+      0.08115942031145096,
+      0.4749999940395355,
+      0.05797101557254791
+    ],
+    "sha256": "2d1269b5bc4e317126f0564906ca2997af587b15dc7858aa77757f5ae96e0121",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 72,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "air_defence_position.damaged": {
+    "vertices": 72,
+    "triangles": 36,
+    "minimum": [
+      -0.4985507130622864,
+      -0.5,
+      -0.24637681245803833
+    ],
+    "maximum": [
+      0.24637681245803833,
+      -0.25,
+      0.2721933424472809
+    ],
+    "sha256": "4e57a81bfb595feb3d228aafc77559aab44ee31f987f6389c4c5ec216e14f72c",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 108,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "air_defence_position.critical": {
+    "vertices": 132,
+    "triangles": 72,
+    "minimum": [
+      -0.14492753148078918,
+      -0.5,
+      -0.05797101557254791
+    ],
+    "maximum": [
+      0.49275362491607666,
+      -0.022199885919690132,
+      0.4985507130622864
+    ],
+    "sha256": "b917697060ea82bad75cfd67396cb8ecef30548aa98c925da6d30246694dd010",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 216,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "air_defence_position.destroyed": {
+    "vertices": 480,
+    "triangles": 268,
+    "minimum": [
+      -0.47826087474823,
+      -0.5,
+      -0.4509086608886719
+    ],
+    "maximum": [
+      0.47826087474823,
+      -0.17988714575767517,
+      0.47826087474823
+    ],
+    "sha256": "b5134831d34735b832e232b1fa918cb78f1d676acc1e838116f55af770e2270f",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 804,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "air_defence_position_nets.lod0": {
+    "vertices": 3960,
+    "triangles": 1944,
+    "minimum": [
+      -0.49478259682655334,
+      -0.5,
+      -0.49406659603118896
+    ],
+    "maximum": [
+      0.49406659603118896,
+      0.16218750178813934,
+      0.49478259682655334
+    ],
+    "sha256": "1fdda1d01926364eeb98ea38182bccb7b11cdd453791bd9c5eb4242a6054abb9",
+    "groups": [
+      {
+        "name": "body",
+        "firstIndex": 0,
+        "indexCount": 5832,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
   }
 }

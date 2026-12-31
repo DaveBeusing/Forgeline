@@ -57,7 +57,8 @@ The initial construction slice supports:
 - Vehicle Factory;
 - Radar;
 - Helipad;
-- Field Helipad.
+- Field Helipad;
+- Air-Defence Position.
 
 Building definitions are data-driven and use stable `BuildingId` values rather than CLR type names.
 
@@ -94,6 +95,7 @@ The current durability values are shared by normal construction and starting bui
 | Minefield | 40 | 0 |
 | Helipad | 800 | 0 |
 | Field Helipad | 450 | 0 |
+| Air-Defence Position | 420 | 0 |
 
 All current definitions leave `ArmorProfileId` unspecified and retain the existing unarmored damage resolution. A content definition can declare an armor profile without changing the construction or damage pipeline.
 
@@ -376,13 +378,14 @@ What happens on a pad is in [Helicopters and landing pads](AirMovement.md#helico
 
 ## Field defences
 
-The build menu offers seven field defences and one place to recover. Field defences are [built by troops](#builders-repairs-and-nets), not by a timer alone.
+The build menu offers eight field defences and one place to recover. Field defences are [built by troops](#builders-repairs-and-nets), not by a timer alone.
 
 | Structure | Cost | Build time | Effect |
 | --- | --- | --- | --- |
 | Trench, 8 m × 4 m | free | 10 s | Infantry inside takes 40% less direct damage and suppression. Everyone can walk and drive across it. |
 | Barrier Wall, 14.9 m × 2.9 m | 20 Steel | 10 s | Closes the way for all ground units. Standing units shoot over it. On maps with settlements it [hides and protects infantry that ducks behind it](CoverAndVisualOcclusion.md#houses-rocks-and-buildings). |
 | Weapon Position, 6.9 m × 6.9 m | 60 Steel, 40 Ammunition | 15 s | An autocannon that turns by itself. Its magazine holds 120 rounds and starts with 40. |
+| Air-Defence Position, 6.9 m × 6.9 m | 160 Steel, 50 Electronics, 60 Ammunition | 20 s | [A twin gun against drones and helicopters](#air-defence-position). Its magazine holds 240 and starts with 60. |
 | Barbed Wire, 14.9 m × 3.9 m | 8 Steel | 4 s | [Slows down infantry and wheels](#wire-tank-traps-and-mines) to 30%. Tracks flatten it. |
 | Tank Traps, 14.9 m × 2.4 m | 30 Steel | 10 s | [Stop vehicles](#wire-tank-traps-and-mines). Infantry walks through. |
 | Minefield, 14.9 m × 3.9 m | 10 Steel, 20 Ammunition | 8 s | [Four hidden mines](#wire-tank-traps-and-mines). |
@@ -393,6 +396,30 @@ An Aid Station and a field defence can stand in the own building areas or within
 
 Weapons ignore trenches, walls and these obstacles until the player gives an explicit attack order. A group order does not pick them either. A damaged field defence can be demolished for a refund like any other building, or [repaired](#builders-repairs-and-nets).
 
+### Air-Defence Position
+
+The `Air-Defence Position` protects a base, a depot or a bridge from the air, so that no vehicle has to stay behind. It needs Industrial Standardization. The gun works like that of the [Flak Tank](CombatOrdersAndReadiness.md#flak-tank), with values of its own:
+
+![Two positions fire at drones. Their base has no power, so they reach only half as far](evidence/air-defence-position/fire.jpg)
+
+| Rule | Value |
+| --- | ---: |
+| Range against the air / the ground | 320 m / 180 m |
+| Range without power | 160 m |
+| Guns turn | 69° per second |
+| Search radar | finds what flies within 480 m and identifies it within 380 m, sees nothing on the ground |
+| Power | 6, among the last to be cut |
+
+- The radar needs power. Without it the crew aims by eye and reaches only half as far.
+- Three positions around a base stop eight attack drones.
+- Ammunition comes from the same suppliers as for the Weapon Position.
+- A label on the building says `No power, half range` or `No ammunition`. The alerts for power and supply name it as well.
+- For an enemy it is a target like the Weapon Position as soon as it is identified. A battle tank destroys it, a scout vehicle does not.
+
+During placement a circle shows the range, and a weaker one the range without power. Every own building that no known air defence protects has a mark: green where the new position would reach it, otherwise a warning color with `No air defence`.
+
+![Placement with both ranges and four buildings that the new position would protect](evidence/air-defence-position/placement.jpg)
+
 ### Builders, repairs and nets
 
 The build time in the table is for one Combat Engineer. An Infantry squad needs three times as long. Up to three units share the work on one site, so three engineers finish in a third of the time. Without anybody within 4 m the site waits and says `NEEDS A BUILDER`. It keeps what is done and what is paid, so the next builder goes on from there. An Aid Station still builds itself.
@@ -401,7 +428,7 @@ The build time in the table is for one Combat Engineer. An Infantry squad needs 
 | --- | --- | --- |
 | Build | right-click the site, or wait: idle units within 60 m go there by themselves | engineers and Infantry squads |
 | Repair | right-click a damaged field defence | engineers |
-| Camouflage nets | right-click a finished Trench, Weapon Position or Bunker with nothing but engineers selected | engineers |
+| Camouflage nets | right-click a finished Trench, Weapon Position, Air-Defence Position or Bunker with nothing but engineers selected | engineers |
 
 Idle engineers help first. A squad only helps where nobody works yet, and stops when somebody shoots at it. A builder goes on with the next site of the same line within 24 m. Every other order ends the work, and nobody works under fire.
 

@@ -1,3 +1,4 @@
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
 using ForgeLine.Economy;
@@ -20,6 +21,29 @@ public static class RadarOperation
     }
 
     public const double MinimumOperationalScale = 1.0;
+
+    /// <summary>What is left of the range of a gun whose radar is off.</summary>
+    public const float RangeBySight = .5f;
+
+    /// <summary>
+    /// How far a unit or building fires at a target of this class. A building that aims with its own radar has to aim by
+    /// eye without power and reaches only half as far.
+    /// </summary>
+    public static float RangeOf(EntityRegistry entities, EntityId shooter, WeaponDefinition weapon, TargetClass? target)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        ArgumentNullException.ThrowIfNull(weapon);
+        float range = weapon.RangeAgainst(target);
+        return AimsBySight(entities, shooter) ? Math.Min(range, weapon.RangeMeters * RangeBySight) : range;
+    }
+
+    /// <summary>A gun with a radar of its own that has no power.</summary>
+    public static bool AimsBySight(EntityRegistry entities, EntityId shooter)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        return entities.HasComponent<CompletedBuilding>(shooter) && entities.HasComponent<WeaponState>(shooter) &&
+            entities.HasComponent<RadarSensorState>(shooter) && !IsOperational(entities, shooter);
+    }
 
     public static bool IsOperational(EntityRegistry entities, EntityId sensor)
     {

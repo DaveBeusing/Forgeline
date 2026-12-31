@@ -11,4 +11,9 @@
 <data name="Repairing" xml:space="preserve"><value>REPARATUR {0} %</value></data>
 <data name="NoSteel" xml:space="preserve"><value>KEIN STAHL FUER DIE REPARATUR</value></data>
 <data name="Camouflaging" xml:space="preserve"><value>TARNNETZE {0} %</value></data>
+<data name="NoAmmunition" xml:space="preserve"><value>Keine Munition</value></data>
+<data name="NoPower" xml:space="preserve"><value>Kein Strom, halbe Reichweite</value></data>
+<data name="AirRange" xml:space="preserve"><value>Flugabwehr {0} m</value></data>
+<data name="AirRangeBySight" xml:space="preserve"><value>Ohne Strom {0} m</value></data>
+<data name="NoAirCover" xml:space="preserve"><value>Ohne Flugabwehr</value></data>
 </root>

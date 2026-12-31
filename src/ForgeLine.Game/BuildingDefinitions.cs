@@ -53,6 +53,7 @@ public static class BuildingIds
     public static readonly BuildingId TankTraps = new(19);
     public static readonly BuildingId Minefield = new(20);
     public static readonly BuildingId Bunker = new(21);
+    public static readonly BuildingId AirDefencePosition = new(24);
     public static readonly BuildingId Helipad = new(22);
     public static readonly BuildingId FieldHelipad = new(23);
 }
@@ -234,6 +235,10 @@ public sealed record BuildingDefinition
 
     public int RadarUpdateIntervalTicks { get; init; } = 4;
 
+    /// <summary>The radar only guides the gun. It finds nothing on the ground.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RadarSeesOnlyAir { get; init; }
+
     public FortificationKind Fortification { get; init; }
 
     /// <summary>Own combat troops nearby are enough to build it. It does not need a building area.</summary>
@@ -323,7 +328,7 @@ public sealed record BuildingDefinition
         }
 
         if (!Enum.IsDefined(Fortification) ||
-            WeaponId.IsSpecified != (Fortification == FortificationKind.WeaponPosition))
+            WeaponId.IsSpecified != Game.Fortification.HasGun(Fortification))
         {
             throw new InvalidOperationException(
                 $"Building '{Key}' has a fortification kind that does not match its weapon.");
@@ -934,6 +939,37 @@ public static class InitialBuildingDefinitions
                     MaximumSlopeDegrees = 15.0f,
                     ArmorProfileId = DirectorateContent.ArmorIds.Bunker,
                     Fortification = FortificationKind.Bunker
+                },
+                new BuildingDefinition
+                {
+                    Id = BuildingIds.AirDefencePosition,
+                    MaximumHealth = 420.0,
+                    TargetPriority = 55,
+                    Key = "building.air_defence_position",
+                    DisplayName = "Air-Defence Position",
+                    VisualId = 124,
+                    Footprint = new BuildingFootprint(6.9f, 6.9f, 3.2f),
+                    ConstructionTicks = 400,
+                    Costs =
+                    [
+                        new BuildingResourceCost(ResourceIds.Steel, 160.0),
+                        new BuildingResourceCost(ResourceIds.Electronics, 50.0),
+                        new BuildingResourceCost(ResourceIds.Ammunition, 60.0)
+                    ],
+                    MaximumSlopeDegrees = 15.0f,
+                    Capabilities = BuildingCapability.PowerConsumption | BuildingCapability.Radar,
+                    PowerDemand = 6.0,
+                    PowerPriority = PowerPriority.Critical,
+                    RequiredTechnologyCapability = TechnologyCapabilityIds.FieldEngineering,
+                    Fortification = FortificationKind.AirDefencePosition,
+                    WeaponId = DirectorateContent.WeaponIds.PositionFlak,
+                    AmmunitionCapacity = 240.0,
+                    InitialAmmunition = 60.0,
+                    VisualSensorRangeMeters = 220.0f,
+                    RadarDetectionRangeMeters = 480.0f,
+                    RadarIdentificationRangeMeters = 380.0f,
+                    RadarUpdateIntervalTicks = 1,
+                    RadarSeesOnlyAir = true
                 },
                 new BuildingDefinition
                 {

@@ -30,6 +30,7 @@ public static class DirectorateContent
         public static readonly WeaponId LightCannon = new(20_027);
         public static readonly WeaponId HeavyCannon = new(20_028);
         public static readonly WeaponId TurretMachineGun = new(20_029);
+        public static readonly WeaponId PositionFlak = new(20_030);
         public static readonly WeaponId AttackDrone = new(20_060);
         public static readonly WeaponId DoorGuns = new(20_061);
         public static readonly WeaponId MobileArtillery = new(21_001);
@@ -37,6 +38,9 @@ public static class DirectorateContent
         public static readonly WeaponId HandGrenade = new(21_020);
         /// <summary>Not a weapon that fires. It names what a unit that falls from the sky destroys.</summary>
         public static readonly WeaponId FallingWreck = new(29_001);
+
+        /// <summary>Two barrels that fire in turn, with shells that burst next to aircraft.</summary>
+        public static bool IsFlak(WeaponId weapon) => weapon == TwinFlak || weapon == PositionFlak;
     }
 
     public static class ArmorIds
@@ -87,7 +91,8 @@ public static class DirectorateContent
                 new(BuildingIds.Minefield, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.Bunker, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.Helipad, ContentAvailabilityTier.IndustrialFoundation),
-                new(BuildingIds.FieldHelipad, ContentAvailabilityTier.IndustrialFoundation)
+                new(BuildingIds.FieldHelipad, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.AirDefencePosition, ContentAvailabilityTier.IndustrialFoundation)
             ],
             Units =
             [
@@ -527,6 +532,32 @@ public static class DirectorateContent
             {
                 GroundRangeMeters = 200.0f,
                 TraverseRadiansPerSecond = 1.5f,
+                AirAccuracy = new AirAccuracy(hitChance: 0.7f, trackingRadiansPerSecond: 0.5f, droneFraction: 0.21f),
+                AirBurst = new AirBurst(radiusMeters: 7.0f, edgeFraction: 0.35f)
+            });
+
+        // The gun of the flak tank on a fixed mount: larger magazines and a slower turn, but a shorter reach.
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.PositionFlak,
+                rangeMeters: 320.0f,
+                fireIntervalTicks: 1,
+                ammunitionPerShot: 0.5,
+                new DamagePayload(2.5),
+                WeaponDeliveryModel.Hitscan,
+                magazineSize: 40,
+                reloadTicks: 30,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry |
+                        TargetClassMask.LightVehicle |
+                        TargetClassMask.ArmoredVehicle |
+                        TargetClassMask.Air,
+                        penetration: 42.0),
+                suppression: new WeaponSuppression(perShot: 0.05, radiusMeters: 8.0f))
+            {
+                GroundRangeMeters = 180.0f,
+                TraverseRadiansPerSecond = 1.2f,
                 AirAccuracy = new AirAccuracy(hitChance: 0.7f, trackingRadiansPerSecond: 0.5f, droneFraction: 0.21f),
                 AirBurst = new AirBurst(radiusMeters: 7.0f, edgeFraction: 0.35f)
             });
