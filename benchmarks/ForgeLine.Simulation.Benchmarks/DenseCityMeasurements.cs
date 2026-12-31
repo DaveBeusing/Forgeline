@@ -7,7 +7,7 @@ using ForgeLine.World;
 
 namespace ForgeLine.Simulation.Benchmarks;
 
-/// <summary>What the houses of a real city cost: creating the match, a way across the city, a save, falling houses and a battle in the streets.</summary>
+/// <summary>What the houses and trees of a real city cost: creating the match, a way across the city, a save, falling houses and a battle in the streets.</summary>
 internal static class DenseCityMeasurements
 {
     private const int Repeats = 9;
@@ -21,7 +21,7 @@ internal static class DenseCityMeasurements
         var clock = Stopwatch.StartNew();
         PlaceBuildings houses = PlaceBuildings.Create(outlines, place, open);
         double planning = clock.Elapsed.TotalMilliseconds;
-        BattlefieldDefinition map = place.CreateMap(new("measurement.city", "City", 4096, 4096, 2), starts, [], [], houses);
+        BattlefieldDefinition map = place.CreateMap(new("measurement.city", "City", 4096, 4096, 2), starts, [], [], houses, PlaceScenery.Create(outlines, place, houses, open));
         if (buildings < houses.Objects.Length) map = Thin(map, buildings);
         string terrain = place.Ground.Diagnostics.TerrainSha256;
         var composition = new MatchComposition("measurement.city.v1", map, CentralDivideScenario.CreateContent(), _ => place.Ground.Terrain,
@@ -98,7 +98,7 @@ internal static class DenseCityMeasurements
         return new(map.Metadata, [.. map.Starts], [.. map.Resources], [.. map.WorldObjects], [.. map.Sites], [.. map.RoadNodes], [.. map.RoadEdges], [.. map.Crossings], [.. map.Objectives],
             [.. map.StaticNavigationObstacles.Take(map.StaticNavigationObstacles.Count - city.Obstacles.Count), .. walls], map.TerrainVisual)
         {
-            Rivers = map.Rivers, Waters = map.Waters,
+            Rivers = map.Rivers, Waters = map.Waters, TacticalAreas = map.TacticalAreas,
             Settlement = new([.. city.Objects.Where((_, index) => !gone.Contains(index))], [.. city.Streets], [], [], walls, null) { ExactObstacles = true }
         };
     }
