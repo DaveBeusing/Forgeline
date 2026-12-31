@@ -168,7 +168,7 @@ float4 PSMain(PixelInput input) : SV_Target0
     {
         MarkedSurface marked = { albedo, worldNormal, roughness, ambientOcclusion };
         // Things with a negative light lie flat on the ground, such as roads.
-        ApplySurfaceMarks(input.WorldPosition, ddx(input.WorldPosition), ddy(input.WorldPosition), normal, input.UnitLight < 0 ? .8 * saturate(normal.y) : 0, marked);
+        ApplySurfaceMarks(input.WorldPosition, input.WorldView, ddx(input.WorldPosition), ddy(input.WorldPosition), normal, input.UnitLight < 0 ? .8 * saturate(normal.y) : 0, marked);
         albedo = marked.Color; worldNormal = marked.Normal; roughness = marked.Roughness; ambientOcclusion = marked.Occlusion;
     }
 #endif

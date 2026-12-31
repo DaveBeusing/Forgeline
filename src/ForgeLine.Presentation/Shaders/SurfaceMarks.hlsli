@@ -86,7 +86,8 @@ void ApplyCrater(SurfaceMark mark, float3 place, float3 right, float3 up, float 
     // The middle is burnt.
     float bowl = 1 - smoothstep(.1, .55, edge);
     float3 color = soil * (.78 + (fine - .5) * .4) * (1 - .55 * bowl);
-    float3 normal = normalize(surface.Normal - (along * slope.x + across * slope.y) * .4);
+    // Grass and stones are thrown out, so little of their relief is left.
+    float3 normal = normalize(lerp(surface.Normal, mark.Normal, .6) - (along * slope.x + across * slope.y) * .4);
     float roughness = .92, open = 1 - .35 * bowl;
     if (look.Wet > 0)
     {
@@ -122,18 +123,13 @@ void ApplySplash(SurfaceMark mark, float3 from, float alpha, float3 soil, inout 
     float2 side = float2(at.x + at.z, at.y) * 3 + mark.Turn;
     float away = length(at) * (.7 + .6 * Billow(side)) + .15 * (Billow(side * 3.1) - .5);
     alpha *= 1 - smoothstep(.25, .95, away);
-    surface.Color = lerp(surface.Color, soil * (mark.Kind > .5 ? .3 : .55), alpha * .85);
+    surface.Color = lerp(surface.Color, soil * (mark.Kind > .5 ? .3 : .55), alpha * lerp(.85, .4, saturate(surface.Normal.y)));
     surface.Roughness = lerp(surface.Roughness, .95, alpha);
 }
 
 // Facing: the direction of the surface without the relief of its material.
-// Ground: the share of the ground textures that shows here. Only the ground and what lies flat on it has them.
-void ApplySurfaceMarks(float3 position, float3 dx, float3 dy, float3 facing, float ground, inout MarkedSurface surface)
+void ApplySharpMarks(float3 position, float3 facing, float ground, float4 first, float3 soil, inout MarkedSurface surface)
 {
-    float4 first = asfloat(LocalLightBuffer.Load4(SurfaceMarkFrame)), second = asfloat(LocalLightBuffer.Load4(SurfaceMarkFrame + 16));
-    float3 soil = lerp(surface.Color, MarkSoil, second.z) * .42;
-    [branch] if (ground > 0) ApplyGroundMarks(position, dx, dy, second, soil, ground, surface);
-    if (first.z < 1) return;
     float distance = mul(float4(position, 1), LocalLightView).w, share = 1 - smoothstep(.75, 1, distance / first.w);
     [branch] if (share <= 0) return;
     LocalLightWalk walk = FindInCluster(position, first.xy, SurfaceMarkLists);
@@ -154,5 +150,18 @@ void ApplySurfaceMarks(float3 position, float3 dx, float3 dy, float3 facing, flo
         [branch] if (mark.Kind < .5) ApplyCrater(mark, place, right, up, alpha, soil, surface);
         else ApplyScorch(mark, place, alpha, soil, surface);
     }
+}
+
+// View: from the surface to the camera.
+// Ground: the share of the ground textures that shows here. Only the ground and what lies flat on it has them.
+void ApplySurfaceMarks(float3 position, float3 view, float3 dx, float3 dy, float3 facing, float ground, inout MarkedSurface surface)
+{
+    float4 first = asfloat(LocalLightBuffer.Load4(SurfaceMarkFrame)), second = asfloat(LocalLightBuffer.Load4(SurfaceMarkFrame + 16));
+    float3 soil = lerp(surface.Color, MarkSoil, second.z) * .42;
+    [branch] if (ground > 0) ApplyGroundMarks(position, dx, dy, second, soil, ground, surface);
+    [branch] if (first.z >= 1) ApplySharpMarks(position, facing, ground, first, soil, surface);
+    // A painted slope can face away from the viewer, which no visible ground does. It would become black.
+    view = normalize(view);
+    surface.Normal = normalize(surface.Normal + view * max(0, .15 - dot(surface.Normal, view)));
 }
 #endif

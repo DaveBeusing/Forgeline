@@ -148,7 +148,7 @@ float4 PSMain(PixelInput input) : SV_Target0
     [branch] if (LocalLightSlices.w > 0)
     {
         MarkedSurface marked = { ground.Color, normalize(ground.Normal), ground.Roughness, ground.Occlusion };
-        ApplySurfaceMarks(input.WorldPosition, dx, dy, normalize(ground.Geometric), 1, marked);
+        ApplySurfaceMarks(input.WorldPosition, input.WorldView, dx, dy, normalize(ground.Geometric), 1, marked);
         ground.Color = marked.Color; ground.Normal = marked.Normal; ground.Roughness = marked.Roughness; ground.Occlusion = marked.Occlusion;
     }
 #endif
