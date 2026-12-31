@@ -740,6 +740,9 @@ public sealed class MatchRuntime : IDisposable
 
         var conveyorFlow = new ConveyorSimulationSystem(inventories, automatedDistribution, recipes, unitDefinitions) { Progress = progress };
 
+        var landingGround = new LandingGround(terrain, spatialIndex, () => navigation.World.Grid);
+        var liftPlaces = new LiftPlaces(landingGround, terrain, () => navigation.World.Grid, obstacles);
+        var airLift = new AirLiftSystem(liftPlaces, terrain, inventories, intelligence, unitDefinitions, weapons);
         ISimulationSystem[] systems =
         [
             buildingCommands,
@@ -752,7 +755,7 @@ public sealed class MatchRuntime : IDisposable
             new QueuedOrderSystem(intelligence, weapons, artilleryWeapons),
             new ProtectSystem(),
             new JammingSystem(inventories),
-            new HelipadSystem(inventories, combatRuntime, new LandingGround(terrain, spatialIndex, () => navigation.World.Grid)) { CostPolicy = costPolicy },
+            new HelipadSystem(inventories, combatRuntime, landingGround) { CostPolicy = costPolicy },
             new DroneSystem(unitFactory, unitDefinitions, intelligence, inventories, combatRuntime) { CostPolicy = costPolicy },
             tacticalPreparation,
             suppression,
@@ -761,6 +764,7 @@ public sealed class MatchRuntime : IDisposable
             solidObstacles,
             derivedCover,
             garrisons,
+            airLift,
             transport,
             shuttles,
             missileCarriers,
@@ -893,6 +897,8 @@ public sealed class MatchRuntime : IDisposable
         services.InfantryCover = infantryCover;
         services.Cover = cover;
         services.Obstacles = obstacles;
+        services.LiftPlaces = liftPlaces;
+        services.AirLift = airLift;
         services.DerivedCover = derivedCover;
         services.Garrisons = garrisons;
 

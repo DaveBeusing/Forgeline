@@ -34,6 +34,7 @@ public enum RtsUiIcon : byte
     UnitStrikeDrone,
     UnitAirDefenceTeam,
     UnitJammer,
+    UnitTransportHelicopter,
     UnitLogistics,
     UnitRepair,
     UnitMachineGun,
@@ -119,6 +120,7 @@ public enum RtsUiIcon : byte
     SymbolAirDefenceTeam,
     SymbolAttackDrone,
     SymbolJamming,
+    SymbolTransportHelicopter,
     SymbolCommand,
     SymbolRadar,
     SymbolExtraction,
@@ -336,7 +338,7 @@ public static class RtsCursorResolver
                 TacticalTargetingMode.AttackMove or TacticalTargetingMode.Hunt => RtsCursorKind.AttackMove,
                 TacticalTargetingMode.FireMission or TacticalTargetingMode.SuppressArea => RtsCursorKind.AreaFire,
                 TacticalTargetingMode.Retreat or TacticalTargetingMode.Rally or TacticalTargetingMode.Unload or TacticalTargetingMode.BringTo or TacticalTargetingMode.Protect or
-                    TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle => RtsCursorKind.Move,
+                    TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle or TacticalTargetingMode.Land or TacticalTargetingMode.Rope or TacticalTargetingMode.PickUp => RtsCursorKind.Move,
                 _ => RtsCursorKind.Default
             };
         }
@@ -506,6 +508,7 @@ public static class RtsUiIconCatalog
         Add(RtsUiIcon.UnitStrikeDrone, "ui.icon.unit_role.strike_drone", RtsUiGlyph.Reconnaissance, friendly, "SD");
         Add(RtsUiIcon.UnitAirDefenceTeam, "ui.icon.unit_role.air_defence_team", RtsUiGlyph.Infantry, friendly, "AD");
         Add(RtsUiIcon.UnitJammer, "ui.icon.unit_role.jammer", RtsUiGlyph.Reconnaissance, friendly, "JM");
+        Add(RtsUiIcon.UnitTransportHelicopter, "ui.icon.unit_role.transport_helicopter", RtsUiGlyph.Reconnaissance, friendly, "TH");
         Add(RtsUiIcon.UnitLogistics, "ui.icon.unit_role.logistics", RtsUiGlyph.Truck, supply, "LOG");
         Add(RtsUiIcon.UnitRepair, "ui.icon.unit_role.repair", RtsUiGlyph.Repair, supply, "ENG");
         Add(RtsUiIcon.UnitMachineGun, "ui.icon.unit_role.machine_gun", RtsUiGlyph.Infantry, friendly, "MG");

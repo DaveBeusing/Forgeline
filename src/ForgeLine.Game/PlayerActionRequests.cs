@@ -65,11 +65,14 @@ public enum PlayerActionRequestKind : byte
     SubmitBring = 66,
     BeginHuntTargeting = 67,
     SubmitHunt = 68,
+    RepeatUnitProduction = 69,
     BeginDroneTargeting = 70,
     SubmitDrone = 71,
     SetFlightHeight = 72,
     SwitchJammer = 73,
-    RepeatUnitProduction = 69
+    BeginLiftTargeting = 74,
+    SubmitLift = 75,
+    SetLiftRisk = 76
 }
 
 public readonly record struct PlayerActionRequest(
@@ -123,6 +126,11 @@ public readonly record struct PlayerActionRequest(
     public FlightHeight FlightHeight { get; init; }
 
     public bool JammerOn { get; init; }
+
+    public LiftTask Lift { get; init; }
+
+    /// <summary>Transport helicopters also land under heavy known fire.</summary>
+    public bool PressesOn { get; init; }
 
     public bool AppendOrders { get; init; }
     public uint ExpectedInfrastructureRevision { get; init; }
@@ -473,6 +481,16 @@ public readonly record struct PlayerActionRequest(
 
     public static PlayerActionRequest SwitchJammer(IReadOnlyList<EntityId> entities, bool on) =>
         CreateTactical(PlayerActionRequestKind.SwitchJammer, entities) with { JammerOn = on };
+
+    public static PlayerActionRequest BeginLiftTargeting(IReadOnlyList<EntityId> entities, LiftTask task) =>
+        CreateTactical(PlayerActionRequestKind.BeginLiftTargeting, entities) with { Lift = task };
+
+    /// <summary>Transport helicopters land, let squads down on ropes or fetch them. Squads of the selection fly with them.</summary>
+    public static PlayerActionRequest SubmitLift(IReadOnlyList<EntityId> entities, LiftTask task, Vector3 place) =>
+        CreateTactical(PlayerActionRequestKind.SubmitLift, entities, tacticalWorldTarget: place) with { Lift = task };
+
+    public static PlayerActionRequest SetLiftRisk(IReadOnlyList<EntityId> entities, bool pressesOn) =>
+        CreateTactical(PlayerActionRequestKind.SetLiftRisk, entities) with { PressesOn = pressesOn };
 
     public static PlayerActionRequest SetFlightHeight(IReadOnlyList<EntityId> entities, FlightHeight height) =>
         CreateTactical(PlayerActionRequestKind.SetFlightHeight, entities) with { FlightHeight = height };

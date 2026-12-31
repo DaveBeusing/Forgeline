@@ -61,6 +61,7 @@ internal sealed class PresentationFrame
     internal SelectedUnitOrderSnapshot? SelectedOrders;
     internal FireStatusSnapshot? FireStatus;
     internal TransportSnapshot Transports = TransportSnapshot.Empty;
+    internal LiftPreview? Lift;
     internal MissileRackSnapshot Racks = MissileRackSnapshot.Empty;
     internal SeekerSnapshot Seekers = SeekerSnapshot.Empty;
     internal CareSnapshot Care = CareSnapshot.Empty;

@@ -418,6 +418,11 @@
       "sha256": "e1fbec98401becc4760be2ff685cfea1dffddb722631becf8d572f4899a0a42a"
     },
     {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p64",
+      "source": "symbols/sign_transport_helicopter_64.png",
+      "sha256": "c210dc363b346cd2f17e4a3907aa7b1a291b34df0073981c01b6761c45388baa"
+    },
+    {
       "id": "ui.symbol.directorate.sign_troop_carrier.p64",
       "source": "symbols/sign_troop_carrier_64.png",
       "sha256": "eed80d2274dc88c59ea5b854cb06d540f4a1cca07dcb784fe8f30d01ee2e0e80"
@@ -758,6 +763,11 @@
       "sha256": "54d2108cccce80efe05ef8d86a7592b30c7ccc91583879898d914d044715467a"
     },
     {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p48",
+      "source": "symbols/sign_transport_helicopter_48.png",
+      "sha256": "69516ae5ba80fc749173648b04578c4492aa4a463746b617cdc7b08c1ec0ce25"
+    },
+    {
       "id": "ui.symbol.directorate.sign_troop_carrier.p48",
       "source": "symbols/sign_troop_carrier_48.png",
       "sha256": "39d2f9eb8258083440000b0d70e5962ff8c52fe454118192539dc50237f368e8"
@@ -1071,6 +1081,11 @@
       "id": "ui.symbol.directorate.sign_tank_traps.p32",
       "source": "symbols/sign_tank_traps_32.png",
       "sha256": "adaab60957778bb26adfab35feba05776495390cdf92c9f827a02a23b2f35794"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p32",
+      "source": "symbols/sign_transport_helicopter_32.png",
+      "sha256": "1e2de5ebcc3da28487bd6fdd856b63482ec28e974dedebd522d909bc846a1e76"
     },
     {
       "id": "ui.symbol.directorate.sign_troop_carrier.p32",
@@ -1393,6 +1408,11 @@
       "sha256": "cda02fba0d5a7978389ec4cd083d1ab2d40f215273324f782bf1c9c11ab30b33"
     },
     {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p24",
+      "source": "symbols/sign_transport_helicopter_24.png",
+      "sha256": "6c695c2aa11cd380fec964892ab57ed26a821f8019d4c1cfc479ca0d102d0f62"
+    },
+    {
       "id": "ui.symbol.directorate.sign_troop_carrier.p24",
       "source": "symbols/sign_troop_carrier_24.png",
       "sha256": "f68e2953e32a5a43241dc14849c6770efdb29f8eab1a0c671f768c7e7adce729"
@@ -1711,6 +1731,11 @@
       "id": "ui.symbol.directorate.sign_tank_traps.p16",
       "source": "symbols/sign_tank_traps_16.png",
       "sha256": "836ffae771be4772544144bacaf96a2384f5baea0eb6c3635457cc8abaca0556"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p16",
+      "source": "symbols/sign_transport_helicopter_16.png",
+      "sha256": "399f140c908419fe583f1f59e4507d27027e7539991f47393f6e7b0044e441a7"
     },
     {
       "id": "ui.symbol.directorate.sign_troop_carrier.p16",
@@ -2291,6 +2316,11 @@
       "id": "ui.artwork.directorate.unit_role.strike_drone.p64",
       "source": "artwork/unit_role/strike_drone_64.png",
       "sha256": "b0f5a4a04bf0cf5a8ccc86e01d01d4264092686b3bcda6aac2d7b0d38dc8ddd7"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p64",
+      "source": "artwork/unit_role/transport_helicopter_64.png",
+      "sha256": "69da84f8986279af1486eb224ce75f9b835d4d8465d139d5b04185b224de6021"
     },
     {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p64",
@@ -3108,6 +3138,11 @@
       "sha256": "cc8b6988c66432fe0b0ad77ef798b9fff30f8d70fc13eca7c251d8fff19e532c"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p48",
+      "source": "artwork/unit_role/transport_helicopter_48.png",
+      "sha256": "d1bbea506e0c06007a61fe37207a148514bdfde709a1de894547c197540f928c"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p48",
       "source": "artwork/unit_role/troop_truck_48.png",
       "sha256": "1306747e1be1ed84fe5fa0080564630ace24c04e4435a7f6fbeb1ebf99cb6174"
@@ -3536,6 +3571,31 @@
       "id": "ui.symbol.directorate.order_less.p48",
       "source": "symbols/order_less_48.png",
       "sha256": "04069f683aa489a3df0b06b1610150b1379bf63d5f378b9b3871f55a676e2782"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_break_off.p48",
+      "source": "symbols/order_lift_break_off_48.png",
+      "sha256": "f3216ad86611ebd841167e3cb69dfeba93bf07a2928accf5e08a83014fe0d947"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_land.p48",
+      "source": "symbols/order_lift_land_48.png",
+      "sha256": "87f5be7d4174dad07d388b05c5cce8cb1b92eb37c93ebc9b96a8c027d8149a89"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_pick_up.p48",
+      "source": "symbols/order_lift_pick_up_48.png",
+      "sha256": "f38237fdf159a0ef1fe9235cd6d7d8467760bebae9075eb2ff862804305bbcff"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_press_on.p48",
+      "source": "symbols/order_lift_press_on_48.png",
+      "sha256": "5668ba45b8d9dbd6fd0c1acee5c6fbbc77f25a72ba886b79a23daa6d2bdaba1a"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_rope.p48",
+      "source": "symbols/order_lift_rope_48.png",
+      "sha256": "e4af2afa4f4253e635d5399ef144d73fa2c22cb378ce6f1103272aaa8cf87f48"
     },
     {
       "id": "ui.symbol.directorate.order_limits.p48",
@@ -4278,6 +4338,11 @@
       "sha256": "ceba9a829bcbe66e39b042ee4836def91f0489ed7a45840d21b8295252b98c7a"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p32",
+      "source": "artwork/unit_role/transport_helicopter_32.png",
+      "sha256": "a02cc48b2c250276a583cdc332a125c97e53fd9b647181d14e7ef49cb6b689b0"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p32",
       "source": "artwork/unit_role/troop_truck_32.png",
       "sha256": "6402373e71f5c16f125473d86fad9a4566a1b58a4996377407036477fa84efed"
@@ -4706,6 +4771,31 @@
       "id": "ui.symbol.directorate.order_less.p32",
       "source": "symbols/order_less_32.png",
       "sha256": "5dc4f3e15b62c693e292e649fe4d7ff2060fb8b8b32af3e67c0723ff25b1eb54"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_break_off.p32",
+      "source": "symbols/order_lift_break_off_32.png",
+      "sha256": "e295e53ade0ff5bcfc10aff61c5d2b72270b7b5c78e7828a1e52023699e81980"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_land.p32",
+      "source": "symbols/order_lift_land_32.png",
+      "sha256": "d0633c229b607ec6b4bfa92096a595ae5227bcf47813ebd2d9035596337f8e89"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_pick_up.p32",
+      "source": "symbols/order_lift_pick_up_32.png",
+      "sha256": "2b68a3e73625e8843edc13cf0dca585b1059b9e41e35ca8400f59c2a7edacb4c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_press_on.p32",
+      "source": "symbols/order_lift_press_on_32.png",
+      "sha256": "3b0a438d4b0355ab197be55f1535ae951cfc61b04f2eae0d868a11655bdec259"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_rope.p32",
+      "source": "symbols/order_lift_rope_32.png",
+      "sha256": "b16ba0205c2ea983ca8396cf42a96d52ae6bc0a0d4d8606175eadd3663ddfb38"
     },
     {
       "id": "ui.symbol.directorate.order_limits.p32",
@@ -5448,6 +5538,11 @@
       "sha256": "7d7ae4ef2a88754619cbcc8f0303c9a269b3ffe3a7d3ffe1d018a770b53c4698"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p24",
+      "source": "artwork/unit_role/transport_helicopter_24.png",
+      "sha256": "13283cefeef96a4e51a0cf530d52a02ef3390b667b7fdbb00f25d7b21b9a13c4"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p24",
       "source": "artwork/unit_role/troop_truck_24.png",
       "sha256": "cdbb6f4d1012d70d917a5e6482f78b338d99b2f30614d873c4fddb9806e4f4b2"
@@ -5876,6 +5971,31 @@
       "id": "ui.symbol.directorate.order_less.p24",
       "source": "symbols/order_less_24.png",
       "sha256": "a1b0e3296332ec6dc9bf6c375bb5106025f20e8ce07f2101ae63e4a459d2af02"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_break_off.p24",
+      "source": "symbols/order_lift_break_off_24.png",
+      "sha256": "b1e696d7b48583ea0902373eda6f24a2d3ba35b8b3ce7a6dbdffd65b18e8cbbe"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_land.p24",
+      "source": "symbols/order_lift_land_24.png",
+      "sha256": "f1f455f6769138a58404616c0709793f99b171e661a9a644590c01d24a8166cd"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_pick_up.p24",
+      "source": "symbols/order_lift_pick_up_24.png",
+      "sha256": "d38b2dc641a72ed5533f80ec20994773204f003185a3ec126eb49dbeadd5c82c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_press_on.p24",
+      "source": "symbols/order_lift_press_on_24.png",
+      "sha256": "b64ca5249c1df65fd51c65640320647ae0ce188a795c7ec6d973f0b31ef7750a"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_rope.p24",
+      "source": "symbols/order_lift_rope_24.png",
+      "sha256": "33a1565d2eaf80863ae735620aa84be6fa1ace311bb8d6124dec03b3687f07f7"
     },
     {
       "id": "ui.symbol.directorate.order_limits.p24",
@@ -6618,6 +6738,11 @@
       "sha256": "4790bc45a38dbdbfcf909ceca143491233ce651e90742f3f071aa061d896d41e"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p16",
+      "source": "artwork/unit_role/transport_helicopter_16.png",
+      "sha256": "414fbdab50e82a39edb4b1a3ac0581bf36ff8ac460b5057ff124883eab1ed1f2"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p16",
       "source": "artwork/unit_role/troop_truck_16.png",
       "sha256": "035cda65c304d34c0d0d4356f0a52b62650737d7c6eb7cd5a7cec61be128a170"
@@ -7041,6 +7166,11 @@
       "id": "ui.plan.directorate.unit.supply_truck",
       "source": "plans/unit_supply_truck.png",
       "sha256": "47581641e2b6acea2eec7d8d9e47afbe7967a001dc89378d4d55fa2feebedad2"
+    },
+    {
+      "id": "ui.plan.directorate.unit.transport_helicopter",
+      "source": "plans/unit_transport_helicopter.png",
+      "sha256": "b20c4ec03452ae6ff6a9b743f55b1db82d5f3e904c07dc41e8c1546fc3985552"
     },
     {
       "id": "ui.plan.directorate.unit.troop_truck",

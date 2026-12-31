@@ -296,6 +296,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             : SelectedUnitOrderSnapshotFactory.Capture(context, extraction, interaction.SelectedEntities);
         frame.Situation = interaction.MapOpen ? SituationSnapshot.Capture(context, extraction) : null;
         frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
+        frame.Lift = interaction.Lift is { } lift ? new(lift.Task, lift.Goal, scenario.Services.AirLift.Preview(context.Entities, interaction.SelectedEntities, lift.Task, lift.Goal)) : null;
         frame.Seekers = SeekerSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
         frame.Racks = MissileRackSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
         frame.Marks = TargetMarkSnapshot.Capture(extraction.Scenario.Intelligence, extraction.Player);
@@ -332,7 +333,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         _mechanicalHistory.Begin(session, context.Tick.Value, context.TickDuration.TotalSeconds, first.Value);
         if (_vfxTick.HasValue && (session != _vfxSession || first.Value < _vfxTick.Value))
         {
-            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _instances.Restart(); _replacedRoads.Clear(); _knownCrossings.Clear(); _collapses.Clear(); _fallen.Clear(); _posts.Clear(); _closeCombats.Clear(); _previousSupplyStates.Clear(); _vfxTick = _dustTick = null;
+            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _instances.Restart(); _replacedRoads.Clear(); _knownCrossings.Clear(); _collapses.Clear(); _fallen.Clear(); _posts.Clear(); _slides.Clear(); _ropeRiders.Clear(); _flaresSeen.Clear(); _closeCombats.Clear(); _previousSupplyStates.Clear(); _vfxTick = _dustTick = null;
             _projectileTrailPositions.Clear(); _visibleTrailProjectiles.Clear(); _retiredTrailProjectiles.Clear();
         }
         _decalEntities = context.Entities;
@@ -352,6 +353,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         LookWith(intelligenceSnapshot);
         _vfxTick = context.Tick.Value; _vfxSession = session;
         CaptureNewWreckVfx(context);
+        CaptureLifts(context.Entities, context.Tick, context.TickDuration.TotalSeconds);
         CaptureCloseCombatVfx(context);
 
         // Both only read the frame and their own history, so they need not wait for the instances.
@@ -424,6 +426,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             SelectedOrders = frame.SelectedOrders,
             FireStatus = frame.FireStatus,
             Transports = frame.Transports,
+            Lift = frame.Lift,
             Racks = frame.Racks,
             Seekers = frame.Seekers,
             Care = frame.Care,
@@ -833,7 +836,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 entities,
                 entity))
         {
-            IsAirborne = entities.TryGetComponent(entity, out AirMovementState flight) && flight.IsAirborne
+            IsAirborne = entities.TryGetComponent(entity, out AirMovementState flight) && flight.IsAirborne,
+            RopeMeters = RopesOf(entities, entity)
         };
     }
 
@@ -1467,6 +1471,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             MissileFlies = weapon == CrewWeapon.GuidedMissile && SteersNow(entities, entity),
             Care = entities.TryGetComponent(entity, out MedicState medic) ? medic.Phase : MedicPhase.None,
             Work = WorkOf(entities, entity),
+            Ropes = _slides.TryGetValue(entity, out var slide) ? new(slide.Middle, slide.Yaw, slide.Meters, (float)seconds - slide.Start) : null,
             // Observers lie down behind their telescope like a crew behind its weapon.
             WeaponIsDown = entities.TryGetComponent(entity, out WeaponSetupState setup) && setup.Status != WeaponSetupStatus.Packed ||
                 entities.HasComponent<SeekerLock>(entity) && hasTarget ||
@@ -1476,6 +1481,51 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 entities.TryGetComponent(aim.Target, out Targetable target) && target.Class != TargetClass.Infantry,
             Sunk = feature.IsWreck ? _fallen.SunkOf(entity, seconds) ?? 0 : 0
         };
+    }
+
+    private readonly Dictionary<EntityId, (Vector2 Middle, float Yaw, float Meters, float Start)> _slides = [];
+    private readonly HashSet<EntityId> _ropeRiders = [];
+    private readonly Dictionary<EntityId, ulong> _flaresSeen = [];
+    private const float RopeMetersPerTick = 1;
+
+    /// <summary>The length of the ropes below a helicopter. They fall down when the squads begin to leave it.</summary>
+    private float RopesOf(EntityRegistry entities, EntityId entity) =>
+        _extraction is not null && entities.TryGetComponent(entity, out UnloadOrder order) && order.Ropes && entities.TryGetComponent(entity, out WorldTransform place) &&
+        entities.TryGetComponent(entity, out LiftOrder lift) && _extraction.Scenario.Terrain.TrySampleHeight(place.Position.X, place.Position.Z, out float ground)
+            ? Math.Clamp(place.Position.Y + RopeSlide.DoorMeters - ground, 0, ((long)_vfxTick.GetValueOrDefault() - (long)lift.Since.Value + 1) * RopeMetersPerTick) : 0;
+
+    /// <summary>Finds the squads that have just left a helicopter on its ropes, and the flares that aircraft release.</summary>
+    private void CaptureLifts(EntityRegistry entities, SimulationTick tick, double tickSeconds)
+    {
+        foreach ((EntityId squad, var slide) in _slides)
+            if (!entities.IsAlive(squad) || tick.Value * tickSeconds - slide.Start > RopeSlide.LongestSeconds) _slides.Remove(squad);
+        foreach (EntityId squad in _ropeRiders)
+        {
+            if (!entities.IsAlive(squad) || entities.HasComponent<Passenger>(squad) || _extraction is null || !entities.TryGetComponent(squad, out WorldTransform there)) continue;
+            // It stands below the helicopter that it has left.
+            EntityId from = default; float nearest = float.MaxValue;
+            foreach (EntityId unit in entities.Query<AirLifter, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+                if (Vector3.DistanceSquared(entities.GetComponent<WorldTransform>(unit).Position, there.Position) is var away && away < nearest) (from, nearest) = (unit, away);
+            if (!from.IsValid) continue;
+            WorldTransform above = entities.GetComponent<WorldTransform>(from);
+            _slides[squad] = (new(above.Position.X, above.Position.Z), SquadMovement.YawOf(above.Rotation),
+                MathF.Max(0, above.Position.Y + RopeSlide.DoorMeters - there.Position.Y), (float)(tick.Value * tickSeconds));
+        }
+
+        _ropeRiders.Clear();
+        if (entities.GetComponentCount<UnloadOrder>() > 0 && entities.GetComponentCount<AirLifter>() > 0)
+            foreach (EntityId squad in entities.Query<Passenger>())
+                if (entities.TryGetComponent(entities.GetComponent<Passenger>(squad).Vehicle, out UnloadOrder order) && order.Ropes) _ropeRiders.Add(squad);
+
+        foreach (EntityId unit in entities.Query<FlareLauncher, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+        {
+            ulong last = entities.GetComponent<FlareLauncher>(unit).LastUseTick.Value;
+            if (last == 0 || _flaresSeen.GetValueOrDefault(unit) == last) continue;
+            _flaresSeen[unit] = last;
+            WorldTransform place = entities.GetComponent<WorldTransform>(unit);
+            if (tick.Value > last + FlareLauncher.BurnTicks || !IsVisibleToViewer(entities, unit)) continue;
+            SpawnAt(VfxEffectKind.Flares, place.Position - Vector3.UnitY, tick);
+        }
     }
 
     private static (Vector2 Low, Vector2 High)? WorkOf(EntityRegistry entities, EntityId entity)
@@ -1538,7 +1588,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         // On a pad the engine runs on while the crew takes on fuel. Next to the pads it is off.
         return new(_vehicleGround, traits, Vector3.Abs(place.Scale), feature.IsFalling ? Vehicles.AircraftCondition.Falling
             : feature.IsWreck ? Vehicles.AircraftCondition.Wreck : feature.DamageState == UnitPresentationDamageState.Critical ? Vehicles.AircraftCondition.Shaky : Vehicles.AircraftCondition.Sound,
-            feature.IsAirborne, entities.TryGetComponent(entity, out Helicopter helicopter) && helicopter.Step is HelicopterStep.Service or HelicopterStep.Ready);
+            feature.IsAirborne, entities.TryGetComponent(entity, out Helicopter helicopter) && helicopter.Step is HelicopterStep.Service or HelicopterStep.Ready or HelicopterStep.Lifting);
     }
 
     private InfantryPosture ResolvePosture(EntityRegistry entities, EntityId entity)
@@ -1567,7 +1617,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             entities.TryGetComponent(entity, out GroundMovementState movement) ?
                 float.IsFinite(movement.Velocity.LengthSquared()) && movement.Velocity.LengthSquared() > .0025f : null,
             !entities.TryGetComponent(entity, out Helicopter helicopter) ? null : unit.IsAirborne ? RotorSound.Flying
-                : helicopter.Step is HelicopterStep.Service or HelicopterStep.Ready ? RotorSound.Idle : RotorSound.Silent));
+                : helicopter.Step is HelicopterStep.Service or HelicopterStep.Ready or HelicopterStep.Lifting ? RotorSound.Idle : RotorSound.Silent));
     }
 
     bool IWorldAudioVisibility.Allows(EntityId entity, Vector3 position) =>
@@ -1760,7 +1810,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         float distance = delta.Length();
         if (!float.IsFinite(distance) || distance <= .001f) return;
         bool flak = DirectorateContent.WeaponIds.IsFlak(weapon), machineGun = flak || weapon == DirectorateContent.WeaponIds.ScoutAutocannon || weapon == DirectorateContent.WeaponIds.InfantryAutocannon ||
-            weapon == DirectorateContent.WeaponIds.MachineGun || weapon == DirectorateContent.WeaponIds.PatrolMachineGun || weapon == DirectorateContent.WeaponIds.HeavyMachineGun;
+            weapon == DirectorateContent.WeaponIds.MachineGun || weapon == DirectorateContent.WeaponIds.PatrolMachineGun || weapon == DirectorateContent.WeaponIds.HeavyMachineGun || weapon == DirectorateContent.WeaponIds.TurretMachineGun || weapon == DirectorateContent.WeaponIds.DoorGuns;
         float spacing = MathF.Max(flak ? 16 : machineGun ? 8 : 14, distance / (flak ? 8 : 16));
         float streak = flak ? 7 : machineGun ? 3 : 4.5f;
         // The streams of two fast guns never stop, so their streaks move on from shot to shot.

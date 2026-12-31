@@ -214,6 +214,7 @@ internal static class PlayerActionDockHudModel
                     33 or 34 or 35 => RtsUiIcon.UnitDrone,
                     36 or 37 => RtsUiIcon.CommandMove,
                     38 or 39 => RtsUiIcon.UnitJammer,
+                    >= 41 and <= 45 => RtsUiIcon.UnitTransportHelicopter,
                     _ =>
                         RtsUiIcon.CursorInvalid
                 };
@@ -375,6 +376,11 @@ internal static class PlayerActionDockHudModel
                     38 => "JAM RADIO LINKS",
                     39 => "STOP JAMMING",
                     40 => "HUNT",
+                    41 => "LAND HERE",
+                    42 => "ROPE DOWN HERE",
+                    43 => "PICK UP HERE",
+                    44 => "LAND UNDER FIRE",
+                    45 => "BREAK OFF UNDER FIRE",
                     _ =>
                         string.Empty
                 };
@@ -1391,6 +1397,18 @@ internal static class PlayerActionDockHudModel
 
         if (index == 40 && tactical.HunterCount == 0)
             return PlayerActionDockItemState.Disabled("NO LIGHT TANK");
+
+        if (index is >= 41 and <= 45 && tactical.LifterCount == 0)
+            return PlayerActionDockItemState.Disabled("NO TRANSPORT HELICOPTER");
+
+        if (index == 42 && tactical.LoadedLifterCount == 0)
+            return PlayerActionDockItemState.Disabled("NOBODY INSIDE");
+
+        if (index == 43 && tactical.RoomyLifterCount == 0)
+            return PlayerActionDockItemState.Disabled("ALL PLACES TAKEN");
+
+        if (index == 44 && tactical.PressingLifterCount == tactical.LifterCount || index == 45 && tactical.PressingLifterCount == 0)
+            return PlayerActionDockItemState.Disabled("ALREADY SET");
 
         if (index is 23 or 24 && tactical.CarrierCount == 0)
             return PlayerActionDockItemState.Disabled("NOBODY INSIDE");

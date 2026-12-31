@@ -291,6 +291,8 @@ public sealed class AirMovementSystem : ISimulationSystem
         // Something heavy slows down before it touches the ground.
         if (known && context.Entities.HasComponent<Helicopter>(flyer.Entity))
             fall = MathF.Min(fall, 1.0f + 0.5f * MathF.Max(0.0f, position.Y - height - (order.OnDeck ? MathF.Max(ground, order.Place.Y) : ground)));
+        // It slows down for the height at which it stays, and rises to it if it is lower.
+        if (order.HoverHeight is { } stop) fall = Math.Clamp(position.Y - stop, -movement.ClimbRate, movement.ClimbRate);
         float vertical = Approach(flyer.State.Velocity.Y, above ? -fall : 0.0f, movement.ClimbRate * 2.0f * seconds);
         Vector3 next = ClampToMap(position + new Vector3(velocity.X, vertical, velocity.Y) * seconds, movement.Radius);
         bool down = false;

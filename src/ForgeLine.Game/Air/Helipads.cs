@@ -40,7 +40,10 @@ public enum HelicopterStep : byte
     Parking = 6,
 
     /// <summary>Stands on free ground. Its engine is off.</summary>
-    Parked = 7
+    Parked = 7,
+
+    /// <summary>Carries out a transport order, in the air or on the ground.</summary>
+    Lifting = 8
 }
 
 /// <summary>What a helicopter waits for.</summary>
@@ -103,6 +106,7 @@ public static class HelicopterRules
     /// <summary>An order of the player ends what the helicopter does at a pad.</summary>
     internal static void Interrupt(SimulationContext context, EntityId unit)
     {
+        AirLiftRules.Forget(context, unit);
         if (context.Entities.TryGetComponent(unit, out Helicopter state))
             context.Entities.SetComponent(unit, state with { Called = state.Step != HelicopterStep.Free, Overruled = true });
     }
@@ -110,6 +114,7 @@ public static class HelicopterRules
     /// <summary>Sends it to the nearest free pad.</summary>
     internal static bool RequestService(SimulationContext context, EntityId unit)
     {
+        AirLiftRules.Forget(context, unit);
         if (!context.Entities.TryGetComponent(unit, out Helicopter state)) return false;
         if (state.Step is HelicopterStep.Inbound or HelicopterStep.Landing or HelicopterStep.Service or HelicopterStep.Queued)
         {
@@ -240,6 +245,12 @@ public sealed class HelipadSystem : ISimulationSystem
             if (!entities.TryGetComponent(unit, out AirHome known) || known != home) Put(entities, unit, home);
         }
 
+        if (state.Step == HelicopterStep.Lifting)
+        {
+            Lift(entities, unit, state, flight.Status == FlightStatus.Down, owner);
+            return;
+        }
+
         // The pad was destroyed or changed hands.
         if (state.Pad.IsValid && !(entities.TryGetComponent(state.Pad, out Helipad own) && own.Occupant == unit && own.Owner == owner))
         {
@@ -270,7 +281,7 @@ public sealed class HelipadSystem : ISimulationSystem
             HelicopterStep.Queued => Queue(context, unit, state, position, nearest),
             HelicopterStep.Inbound => Approach(context, unit, state, position),
             HelicopterStep.Landing => Land(entities, unit, state),
-            HelicopterStep.Service => Serve(context, unit, state),
+            HelicopterStep.Service => Serve(entities, unit, state, context.Tick),
             HelicopterStep.Ready => Release(context, unit, state, owner),
             HelicopterStep.Parking => Park(context, unit, state, position),
             _ => Rest(context, unit, state, position, nearest)
@@ -278,6 +289,20 @@ public sealed class HelipadSystem : ISimulationSystem
 
         if (state != before) entities.SetComponent(unit, state);
         StandOnGround(entities, unit, entities.GetComponent<AirMovementState>(unit).Status == FlightStatus.Down && !state.Pad.IsValid);
+    }
+
+    // It fills up while squads get in, and gives the pad back as soon as it flies.
+    private void Lift(EntityRegistry entities, EntityId unit, Helicopter state, bool down, PlayerId owner)
+    {
+        if (state.Pad.IsValid && !(down && entities.TryGetComponent(state.Pad, out Helipad own) && own.Occupant == unit && own.Owner == owner))
+        {
+            ReleasePad(entities, unit, state.Pad);
+            state = state with { Pad = EntityId.Invalid };
+        }
+
+        HelicopterWait wait = state.Pad.IsValid ? Serve(entities, unit, state).Wait : HelicopterWait.None;
+        entities.SetComponent(unit, state with { Wait = wait is HelicopterWait.Fuel or HelicopterWait.Power && Fuel(entities, unit) < HelicopterRules.TakeOffFuel ? wait : HelicopterWait.None });
+        StandOnGround(entities, unit, down && !state.Pad.IsValid);
     }
 
     // The order itself is kept while the helicopter cannot take off.
@@ -359,9 +384,8 @@ public sealed class HelipadSystem : ISimulationSystem
         return state;
     }
 
-    private Helicopter Serve(SimulationContext context, EntityId unit, Helicopter state)
+    private Helicopter Serve(EntityRegistry entities, EntityId unit, Helicopter state, SimulationTick tick = default)
     {
-        EntityRegistry entities = context.Entities;
         Helipad pad = entities.GetComponent<Helipad>(state.Pad);
         double power = !entities.TryGetComponent(state.Pad, out PowerConsumer consumer) ? 1.0 : consumer.Enabled ? Math.Clamp(consumer.SupplyFraction, 0.0, 1.0) : 0.0;
         bool free = CostPolicy.WaivesMaterials(pad.Owner);
@@ -371,6 +395,9 @@ public sealed class HelipadSystem : ISimulationSystem
         if (entities.TryGetComponent(unit, out AmmunitionState ammunition))
             armed = Pump(pad.InventoryId, ammunition.InventoryId, ResourceIds.Ammunition, ammunition.Capacity, power, free);
 
+        // New flares come with the ammunition.
+        if (armed && power > Epsilon && entities.TryGetComponent(unit, out FlareLauncher flares) && flares.Charges < flares.MaximumCharges)
+            entities.SetComponent(unit, flares with { Charges = flares.MaximumCharges });
         double tank = Fuel(entities, unit), weapons = Ammunition(entities, unit);
         bool refuels = tank < Full, rearms = weapons < Full;
         bool repairs = entities.TryGetComponent(unit, out RepairRecoveryState repair) && repair.Status == RepairRecoveryStatus.Repairing;
@@ -382,7 +409,7 @@ public sealed class HelipadSystem : ISimulationSystem
         return Done(state, rearms ? HelicopterWait.Ammunition : HelicopterWait.None);
 
         Helicopter Done(Helicopter served, HelicopterWait wait) =>
-            served with { Step = HelicopterStep.Ready, Wait = wait, WantsService = false, Overruled = wait == HelicopterWait.Ammunition, Since = context.Tick };
+            served with { Step = HelicopterStep.Ready, Wait = wait, WantsService = false, Overruled = wait == HelicopterWait.Ammunition, Since = tick };
     }
 
     /// <summary>False when the stock is empty while something is missing.</summary>
@@ -563,7 +590,7 @@ public sealed class HelipadSystem : ISimulationSystem
             entities.SetComponent(unit, new SpatialPresence(presence.HalfExtents, presence.Metadata with { Mobility = mobility }));
     }
 
-    private static void ReleasePad(EntityRegistry entities, EntityId unit, EntityId pad)
+    internal static void ReleasePad(EntityRegistry entities, EntityId unit, EntityId pad)
     {
         if (pad.IsValid && entities.TryGetComponent(pad, out Helipad state) && state.Occupant == unit)
             entities.SetComponent(pad, state with { Occupant = EntityId.Invalid });

@@ -951,6 +951,11 @@ public sealed partial class PlayerActionPanelController
                 38 => PlayerActionRequest.SwitchJammer(tactical.SelectedEntities, on: true),
                 39 => PlayerActionRequest.SwitchJammer(tactical.SelectedEntities, on: false),
                 40 => PlayerActionRequest.BeginHuntTargeting(tactical.SelectedEntities),
+                41 => PlayerActionRequest.BeginLiftTargeting(tactical.SelectedEntities, LiftTask.Land),
+                42 => PlayerActionRequest.BeginLiftTargeting(tactical.SelectedEntities, LiftTask.Rope),
+                43 => PlayerActionRequest.BeginLiftTargeting(tactical.SelectedEntities, LiftTask.PickUp),
+                44 => PlayerActionRequest.SetLiftRisk(tactical.SelectedEntities, pressesOn: true),
+                45 => PlayerActionRequest.SetLiftRisk(tactical.SelectedEntities, pressesOn: false),
                 _ =>
                     default
             };

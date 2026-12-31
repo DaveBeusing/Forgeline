@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<polygon points="17,21 33,32 17,43" fill="rgb(255, 255, 255)" fill-opacity="1.0000"/>
+<polygon points="47,21 31,32 47,43" fill="rgb(255, 255, 255)" fill-opacity="1.0000"/>
+<polyline points="24,49 40,49" fill="none" stroke="rgb(255, 255, 255)" stroke-opacity="1.0000" stroke-width="4.5"/>
+<circle cx="24.0" cy="49.0" r="2.25" fill="rgb(255, 255, 255)" fill-opacity="1.0000"/>
+<circle cx="40.0" cy="49.0" r="2.25" fill="rgb(255, 255, 255)" fill-opacity="1.0000"/>
+</svg>

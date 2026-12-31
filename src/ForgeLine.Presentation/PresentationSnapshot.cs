@@ -163,6 +163,8 @@ public sealed class PresentationSnapshot
     /// <summary>Buildings that infantry can enter and the squads that are known to be inside.</summary>
     public StrongholdSnapshot Strongholds { get; init; } = StrongholdSnapshot.Empty;
 
+    /// <summary>Where transport helicopters would land for the order that the player is choosing.</summary>
+    public LiftPreview? Lift { get; init; }
     public TransportSnapshot Transports { get; init; } = TransportSnapshot.Empty;
 
     public MissileRackSnapshot Racks { get; init; } = MissileRackSnapshot.Empty;

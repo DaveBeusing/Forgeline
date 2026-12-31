@@ -27,7 +27,13 @@ public enum TacticalTargetingMode : byte
     /// <summary>A place to watch, or a unit to follow.</summary>
     Drone = 20,
     /// <summary>A place to fly around.</summary>
-    DroneCircle = 21
+    DroneCircle = 21,
+    /// <summary>A place where transport helicopters land and let squads out.</summary>
+    Land = 22,
+    /// <summary>A place where squads go down on ropes.</summary>
+    Rope = 23,
+    /// <summary>A place where transport helicopters fetch squads.</summary>
+    PickUp = 24
 }
 
 public readonly record struct TacticalTargetingView(
@@ -130,6 +136,12 @@ public sealed class RtsTacticalTargetingController
                     TacticalTargetingMode.Hunt,
                 PlayerActionRequestKind.BeginDroneTargeting =>
                     request.Drone == DroneOrderKind.Circle ? TacticalTargetingMode.DroneCircle : TacticalTargetingMode.Drone,
+                PlayerActionRequestKind.BeginLiftTargeting => request.Lift switch
+                {
+                    LiftTask.Rope => TacticalTargetingMode.Rope,
+                    LiftTask.PickUp => TacticalTargetingMode.PickUp,
+                    _ => TacticalTargetingMode.Land
+                },
                 _ =>
                     TacticalTargetingMode.None
             };
@@ -273,7 +285,7 @@ public sealed class RtsTacticalTargetingController
                 viewportWidth,
                 viewportHeight,
                 formation);
-            if (_pendingRequest is { Kind: PlayerActionRequestKind.SubmitAttack or PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitHunt } queued &&
+            if (_pendingRequest is { Kind: PlayerActionRequestKind.SubmitAttack or PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitHunt or PlayerActionRequestKind.SubmitLift } queued &&
                 input.WasMousePressedWithShift(PlatformMouseButton.Left))
                 _pendingRequest = queued with { AppendOrders = true };
         }
@@ -373,6 +385,9 @@ public sealed class RtsTacticalTargetingController
                 TacticalTargetingMode.Hunt or
                 TacticalTargetingMode.Drone or
                 TacticalTargetingMode.DroneCircle or
+                TacticalTargetingMode.Land or
+                TacticalTargetingMode.Rope or
+                TacticalTargetingMode.PickUp or
                 TacticalTargetingMode.Retreat =>
                     _hasPointerTarget,
                 TacticalTargetingMode.FireMission =>
@@ -500,6 +515,15 @@ public sealed class RtsTacticalTargetingController
                 if (TryResolveTerrainTarget(camera, terrain, pointer, viewportWidth, viewportHeight, out Vector3 middle))
                 {
                     _pendingRequest = PlayerActionRequest.Hunt(_entities, middle, formation);
+                    Complete();
+                }
+
+                break;
+
+            case TacticalTargetingMode.Land or TacticalTargetingMode.Rope or TacticalTargetingMode.PickUp:
+                if (TryResolveTerrainTarget(camera, terrain, pointer, viewportWidth, viewportHeight, out Vector3 landing))
+                {
+                    _pendingRequest = PlayerActionRequest.SubmitLift(_entities, LiftPreview.TaskOf(Mode)!.Value, landing);
                     Complete();
                 }
 

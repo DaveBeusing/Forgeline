@@ -135,6 +135,9 @@ public sealed class AirDefencePositionTests
         field.Entities.AddComponent(eyes, new VisualSensorState(red, 100));
         field.Run(3);
         IntelligenceContact found = Assert.Single(field.Match.Intelligence.CaptureContacts(red), contact => contact.IdentityKey == BattlefieldContactIdentity.AirDefencePosition);
+        // Transport helicopters do not land in the fire of a position that their side knows.
+        EntityId lift = field.Unit(UnitIds.TransportHelicopter, field.Center + new Vector3(0, 0, 400), Red);
+        Assert.True(Assert.Single(field.Match.Services.AirLift.Preview(field.Entities, [lift], LiftTask.Land, field.Center)).IsDangerous);
         var mission = new FireMissionCommand(Red, [gun], found.ContactKey, requestedRounds: 6, field.Match.Simulation.CurrentTick);
         field.Submit(mission);
         field.Run(60 * Second);

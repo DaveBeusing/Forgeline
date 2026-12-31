@@ -34,7 +34,7 @@ public sealed partial class SkirmishOpponentSystem
     {
         EntityRegistry entities = context.Entities;
         if (entities.GetComponentCount<TroopCarrier>() == 0) return;
-        EntityId[] carriers = [.. owned.Units.Where(entities.HasComponent<TroopCarrier>).Order()];
+        EntityId[] carriers = [.. owned.Units.Where(unit => entities.HasComponent<TroopCarrier>(unit) && !AirLiftRules.Applies(entities, unit)).Order()];
         foreach (EntityId carrier in carriers)
         {
             if (!entities.HasComponent<AwaitsPassengers>(carrier))

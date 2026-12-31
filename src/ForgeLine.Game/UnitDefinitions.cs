@@ -59,6 +59,7 @@ public static class UnitIds
     public static readonly UnitId DroneTeam = new(41);
     public static readonly UnitId AttackDrone = new(42);
     public static readonly UnitId JammingVehicle = new(43);
+    public static readonly UnitId TransportHelicopter = new(44);
 }
 
 [Flags]
@@ -210,6 +211,10 @@ public sealed record UnitDefinition
     /// <summary>Smoke charges of the vehicle's launcher. 0 means that it has none.</summary>
     public int SmokeCharges { get; init; }
 
+    /// <summary>Burning lures that lead missiles away from an aircraft. A helipad refills them.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int Flares { get; init; }
+
     /// <summary>How many squads the vehicle can carry.</summary>
     public int PassengerCapacity { get; init; }
 
@@ -357,6 +362,8 @@ public sealed record UnitDefinition
         }
 
         ArgumentOutOfRangeException.ThrowIfNegative(PassengerCapacity);
+        ArgumentOutOfRangeException.ThrowIfNegative(Flares);
+        if (Flares > 0 && Flight is null) throw new InvalidOperationException($"Unit '{Key}' has flares, but does not fly.");
         if (!(OffRoadSlowdown is >= 0 and < 1)) throw new InvalidOperationException($"Unit '{Key}' can lose only a part of its speed beside the roads.");
         if (!(PassengerFire is >= 0 and <= 1) || PassengerFire > 0 && PassengerCapacity == 0)
             throw new InvalidOperationException($"Unit '{Key}' lets passengers fire at an invalid speed, or has no room for them.");

@@ -123,7 +123,9 @@ public sealed class CombatEntityLifecycleSystem : ISimulationSystem
         SimulationContext context,
         EntityId destroyedEntity)
     {
-        if (!context.Entities.TryGetComponent(
+        // Whoever died in a falling helicopter lies in its wreck.
+        if (context.Entities.HasComponent<Passenger>(destroyedEntity) ||
+            !context.Entities.TryGetComponent(
                 destroyedEntity,
                 out UnitIdentity unit) ||
             !context.Entities.TryGetComponent(

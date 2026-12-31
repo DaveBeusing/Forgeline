@@ -22367,6 +22367,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p16",
+      "logicalRole": "unit_role.transport_helicopter",
+      "file": "unit_role/transport_helicopter_16.png",
+      "editableSource": "unit_role/transport_helicopter.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "414fbdab50e82a39edb4b1a3ac0581bf36ff8ac460b5057ff124883eab1ed1f2",
+      "editableSha256": "16d125e94f3bdd12382d6df52ec348a2324afb2cf661efa6939e18da982c834e",
+      "visibleBounds": [
+        1,
+        2,
+        15,
+        14
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p24",
+      "logicalRole": "unit_role.transport_helicopter",
+      "file": "unit_role/transport_helicopter_24.png",
+      "editableSource": "unit_role/transport_helicopter.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "13283cefeef96a4e51a0cf530d52a02ef3390b667b7fdbb00f25d7b21b9a13c4",
+      "editableSha256": "16d125e94f3bdd12382d6df52ec348a2324afb2cf661efa6939e18da982c834e",
+      "visibleBounds": [
+        1,
+        1,
+        23,
+        23
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p32",
+      "logicalRole": "unit_role.transport_helicopter",
+      "file": "unit_role/transport_helicopter_32.png",
+      "editableSource": "unit_role/transport_helicopter.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "a02cc48b2c250276a583cdc332a125c97e53fd9b647181d14e7ef49cb6b689b0",
+      "editableSha256": "16d125e94f3bdd12382d6df52ec348a2324afb2cf661efa6939e18da982c834e",
+      "visibleBounds": [
+        1,
+        2,
+        31,
+        30
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p48",
+      "logicalRole": "unit_role.transport_helicopter",
+      "file": "unit_role/transport_helicopter_48.png",
+      "editableSource": "unit_role/transport_helicopter.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "d1bbea506e0c06007a61fe37207a148514bdfde709a1de894547c197540f928c",
+      "editableSha256": "16d125e94f3bdd12382d6df52ec348a2324afb2cf661efa6939e18da982c834e",
+      "visibleBounds": [
+        3,
+        4,
+        47,
+        42
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p64",
+      "logicalRole": "unit_role.transport_helicopter",
+      "file": "unit_role/transport_helicopter_64.png",
+      "editableSource": "unit_role/transport_helicopter.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "69da84f8986279af1486eb224ce75f9b835d4d8465d139d5b04185b224de6021",
+      "editableSha256": "16d125e94f3bdd12382d6df52ec348a2324afb2cf661efa6939e18da982c834e",
+      "visibleBounds": [
+        4,
+        8,
+        63,
+        55
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p16",
       "logicalRole": "unit_role.troop_truck",
       "file": "unit_role/troop_truck_16.png",
@@ -35760,6 +35945,24 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "TacticalTargetingMode",
+      "member": "Land",
+      "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "Rope",
+      "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "PickUp",
+      "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "GameplayAction",
       "member": "Drone",
       "role": "unit_role.drone",
@@ -35794,9 +35997,34 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "RtsUiIcon",
+      "member": "UnitTransportHelicopter",
+      "role": "unit_role.transport_helicopter",
+      "legacyAssetId": "ui.icon.unit_role.transport_helicopter",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "PlayerActionRequestKind",
       "member": "SwitchJammer",
       "role": "unit_role.jammer",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "BeginLiftTargeting",
+      "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SubmitLift",
+      "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SetLiftRisk",
+      "role": "command.hold",
       "availability": "runtime_required"
     },
     {
@@ -35951,6 +36179,11 @@
     {
       "domain": "UnitId",
       "member": "43",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "44",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
