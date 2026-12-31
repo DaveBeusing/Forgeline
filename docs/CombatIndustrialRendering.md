@@ -85,6 +85,8 @@ Craters, burnt ground and the things that lie around after a fight stay for the 
 
 **Tracks:** a ground vehicle leaves a piece of track for every four meters that it drives on open ground. Soldiers, drones and aircraft leave none, and neither does a vehicle on a bridge. Driving along an existing piece wears it down further, so a road that a column uses all match long takes no more room than one vehicle needs. A chunk holds 512 pieces of 12 bytes. The oldest 128 fade when it is nearly full.
 
+**Holes in runways** lie on the deck of an airfield and not on the ground, so no ground texture can show them. They are always drawn sharp, from any distance, until they are filled. They take at most a quarter of the marks that a frame can hold.
+
 **What a side knows:** a side gets a mark when it sees the place at that moment. All others wait, at most 512 of them, until somebody looks there. Marks then stay visible after sight is lost. A side knows the tracks of its own vehicles, and those of others where it saw them drive. It never learns afterwards where an unseen vehicle has been.
 
 **Saves:** marks and tracks belong to the state of the match (`world.battle_traces.v1`), so a loaded match shows the same ground. They do not change terrain height, movement, cover or selection. The cover that a crater gives comes from [derived cover](CoverAndVisualOcclusion.md).

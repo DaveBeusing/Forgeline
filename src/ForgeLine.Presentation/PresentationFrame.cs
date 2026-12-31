@@ -61,6 +61,9 @@ internal sealed class PresentationFrame
     internal SelectedUnitOrderSnapshot? SelectedOrders;
     internal FireStatusSnapshot? FireStatus;
     internal TransportSnapshot Transports = TransportSnapshot.Empty;
+    internal LiftPreview? Lift;
+    internal FlightPreview? Flight;
+    internal SupplyCrateSnapshot Crates = SupplyCrateSnapshot.Empty;
     internal MissileRackSnapshot Racks = MissileRackSnapshot.Empty;
     internal SeekerSnapshot Seekers = SeekerSnapshot.Empty;
     internal CareSnapshot Care = CareSnapshot.Empty;
@@ -68,6 +71,7 @@ internal sealed class PresentationFrame
     internal StrikeSnapshot Strikes = StrikeSnapshot.Empty;
     internal JammingSnapshot Jamming = JammingSnapshot.Empty;
     internal HelipadView[] Helipads = [];
+    internal AirfieldView[] Airfields = [];
     internal RankSnapshot Ranks = RankSnapshot.Empty;
     internal CrewDetail? Crew;
     internal AimSnapshot? Aim;

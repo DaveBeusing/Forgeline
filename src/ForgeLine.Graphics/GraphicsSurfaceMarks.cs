@@ -8,6 +8,7 @@ namespace ForgeLine.Graphics;
 /// <param name="Size">Radius of its picture.</param>
 /// <param name="Look">Shape, water and the distance of two bowls in one whole number.</param>
 /// <param name="Turn">Turns the shape, in radians.</param>
+/// <param name="Kind">0: crater in the ground. 1: burnt ground. 2: crater in the deck of a building, visible from any distance.</param>
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct GraphicsSurfaceMark(Vector3 Position, float Reach, Vector3 Normal, float Size, float Look, float Turn, float Strength, float Kind)
 {

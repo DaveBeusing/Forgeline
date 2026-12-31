@@ -45,8 +45,10 @@ internal sealed class SquadSoldiers(Soldier[] soldiers) : IEquatable<SquadSoldie
 
     internal ReadOnlySpan<Soldier> All => soldiers;
     internal Soldier this[int index] => soldiers[index];
-    /// <summary>Metres from the middle of the squad to the farthest soldier in a building. 0 in the open.</summary>
+    /// <summary>Metres from the middle of the squad to the farthest soldier in a building or on a rope. 0 in the open.</summary>
     internal float Reach { get; init; }
+    /// <summary>Somebody still slides down a rope.</summary>
+    internal bool OnRopes { get; init; }
 
     public bool Equals(SquadSoldiers? other) => ReferenceEquals(this, other) || other is not null && All.SequenceEqual(other.All);
     public override bool Equals(object? obj) => Equals(obj as SquadSoldiers);

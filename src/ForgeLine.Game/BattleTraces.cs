@@ -194,7 +194,7 @@ public sealed class BattleTraces : ISimulationSystem
         foreach (EntityId vehicle in entities.Query<UnitIdentity, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
         {
             UnitIdentity unit = entities.GetComponent<UnitIdentity>(vehicle);
-            if (unit.Roles.Has(UnitRole.Infantry | UnitRole.Drone) || entities.TryGetComponent(vehicle, out AirMovementState flight) && flight.IsAirborne) continue;
+            if (unit.Roles.Has(UnitRole.Infantry | UnitRole.Drone) || entities.HasComponent<AirMovementState>(vehicle)) continue;
             WorldTransform place = entities.GetComponent<WorldTransform>(vehicle);
             Vector2 now = new(place.Position.X, place.Position.Z);
             if (!_driving.TryGetValue(vehicle, out Vector2 before)) { _drove[vehicle] = now; continue; }

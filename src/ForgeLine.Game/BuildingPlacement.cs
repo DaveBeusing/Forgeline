@@ -22,7 +22,16 @@ public enum BuildingPlacementFailureReason
     ServiceLaneUnavailable = 10,
     FortificationLimitReached = 11,
     TroopsRequired = 12,
-    TechnologyRequired = 13
+    TechnologyRequired = 13,
+
+    /// <summary>The ground below the building rises or falls too much.</summary>
+    GroundNotLevel = 14,
+
+    /// <summary>Too far from the own Command Core.</summary>
+    TooFarFromBase = 15,
+
+    /// <summary>Aircraft need more free map before and behind the runway.</summary>
+    NoRoomToFly = 16
 }
 
 public readonly record struct BuildingPlacementResult(
@@ -199,6 +208,22 @@ public sealed class BuildingPlacementService
         };
     }
 
+    internal BuildingDefinition AirfieldDefinition => _definitions[BuildingIds.Airfield];
+
+    /// <summary>A quick look at nine places, before the whole ground below an airfield is measured.</summary>
+    internal bool MayBeLevel(Vector3 position, BuildingOrientation orientation)
+    {
+        Vector3 half = AirfieldDefinition.Footprint.GetHalfExtents(orientation);
+        (float lowest, float highest) = (float.PositiveInfinity, float.NegativeInfinity);
+        for (int place = 0; place < 9; place++)
+        {
+            if (!_terrain.TrySampleHeight(position.X + (place % 3 - 1) * half.X, position.Z + (place / 3 - 1) * half.Z, out float height)) return false;
+            (lowest, highest) = (MathF.Min(lowest, height), MathF.Max(highest, height));
+        }
+
+        return highest - lowest <= AirfieldDefinition.MaximumReliefMeters;
+    }
+
     /// <summary>
     /// Checks a line of segments between two points. The line runs along the longer axis and starts at the first point.
     /// Each segment is checked on its own, so that one blocked segment does not stop the others.
@@ -359,11 +384,33 @@ public sealed class BuildingPlacementService
                 EntityId.Invalid);
         }
 
+        // Its deck is as high as the highest ground below it.
+        if (definition.MaximumReliefMeters > 0)
+        {
+            if (!AirfieldSites.TryMeasure(_terrain, bounds, out float lowest, out float highest))
+                return BuildingPlacementResult.Invalid(BuildingPlacementFailureReason.TerrainUnavailable, buildingId, requestedPosition, orientation);
+            if (highest - lowest > definition.MaximumReliefMeters)
+                return new(false, BuildingPlacementFailureReason.GroundNotLevel, buildingId, groundPosition, orientation, bounds, EntityId.Invalid);
+            groundPosition.Y = highest;
+            center = groundPosition + new Vector3(0.0f, halfExtents.Y, 0.0f);
+            bounds = new(center - halfExtents, center + halfExtents);
+        }
+
+        if (definition.Capabilities.HasFlag(BuildingCapability.Airfield) && !AirfieldSites.HasRoomToFly(_terrain.WorldBounds, groundPosition, orientation))
+            return new(false, BuildingPlacementFailureReason.NoRoomToFly, buildingId, groundPosition, orientation, bounds, EntityId.Invalid);
+
         // Combat troops can also dig in outside the building areas, but not in the base of an enemy.
         bool isFieldDefence = definition.Fortification != FortificationKind.None || definition.StandsInField;
         AxisAlignedBounds site = gridEnvelope ?? bounds;
         bool inBuildArea = _buildableArea.IsBuildable(issuer, site);
-        if (!inBuildArea &&
+        if (!inBuildArea && definition.BaseRadiusMeters > 0)
+        {
+            if (_buildableArea.IsInForeignBase(issuer, site))
+                return new(false, BuildingPlacementFailureReason.OutsideBuildableArea, buildingId, groundPosition, orientation, bounds, EntityId.Invalid);
+            if (!IsNearCommandCore(entities, issuer, groundPosition, definition.BaseRadiusMeters))
+                return new(false, BuildingPlacementFailureReason.TooFarFromBase, buildingId, groundPosition, orientation, bounds, EntityId.Invalid);
+        }
+        else if (!inBuildArea &&
             (!isFieldDefence || _buildableArea.IsInForeignBase(issuer, site) || !HasTroopsNearby(entities, issuer, groundPosition)))
         {
             return new BuildingPlacementResult(
@@ -516,6 +563,14 @@ public sealed class BuildingPlacementService
             orientation,
             bounds,
             deposit) { LoadingCorridor = loadingCorridor, GridEnvelope = gridEnvelope };
+    }
+
+    private static bool IsNearCommandCore(EntityRegistry entities, PlayerId issuer, Vector3 position, float meters)
+    {
+        foreach (EntityId entity in entities.Query<CompletedBuilding, WorldTransform>())
+            if (entities.GetComponent<CompletedBuilding>(entity) is { BuildingId: var id, Owner: var owner } && id == BuildingIds.CommandCore && owner == issuer &&
+                entities.GetComponent<WorldTransform>(entity).Position is var core && Vector2.Distance(new(core.X, core.Z), new(position.X, position.Z)) <= meters) return true;
+        return false;
     }
 
     private bool HasTroopsNearby(EntityRegistry entities, PlayerId issuer, Vector3 position)

@@ -52,6 +52,8 @@ internal sealed class SurfaceMarkRenderer : IDisposable
     private readonly Dictionary<(int X, int Z), Square> _squares = [];
     private readonly List<(int X, int Z)> _order = [];
     private float[] _distances = [];
+    // Holes in the decks of buildings. No texture of the ground can show them.
+    private GraphicsSurfaceMark[] _decks = [];
     private PresentationSnapshot? _snapshot;
     private GroundMarkSnapshot? _source;
     private long _views, _painted;
@@ -76,8 +78,10 @@ internal sealed class SurfaceMarkRenderer : IDisposable
         _snapshot = snapshot;
         if (ReferenceEquals(_source, snapshot.GroundMarks)) return;
         _source = snapshot.GroundMarks;
+        _decks = [.. _source.Chunks.Where(static chunk => chunk.X == GroundMarkChunk.OnBuildings).SelectMany(chunk => chunk.Marks.ToArray()).Select(DescribeDeck)];
         foreach (GroundMarkChunk chunk in _source.Chunks)
         {
+            if (chunk.X == GroundMarkChunk.OnBuildings) continue;
             Square square = SquareAt((chunk.X, chunk.Z));
             if (ReferenceEquals(square.Marks, chunk)) continue;
             square.Marks = chunk;
@@ -122,6 +126,12 @@ internal sealed class SurfaceMarkRenderer : IDisposable
         for (int z = low.Y < 0 ? 0 : 1; z <= (high.Y > SquareMeters ? 2 : 1); z++)
         for (int x = low.X < 0 ? 0 : 1; x <= (high.X > SquareMeters ? 2 : 1); x++) reaches |= 1 << z * 3 + x;
         return reaches;
+    }
+
+    private static GraphicsSurfaceMark DescribeDeck(GroundMark mark)
+    {
+        GraphicsParticle look = GroundMarkSubmission.Draw(mark, default, 0);
+        return new(mark.Position, look.Shape.X * 1.05f, mark.Normal, look.Shape.X, look.Shape.Y, look.Shape.W, mark.Strength, 2);
     }
 
     private void Describe(Square square)
@@ -294,7 +304,7 @@ internal sealed class SurfaceMarkRenderer : IDisposable
     {
         frame.Clear();
         _sharp = 0;
-        if (_squares.Count == 0) return;
+        if (_squares.Count == 0 && _decks.Length == 0) return;
         frame.SoilShare = _lighting.Snow > 0 ? SoilShareUnderSnow : SoilShare;
         frame.BeginGround((int)MathF.Floor(camera.Target.X / SquareMeters) - GraphicsSurfaceMarks.GroundSide / 2,
             (int)MathF.Floor(camera.Target.Z / SquareMeters) - GraphicsSurfaceMarks.GroundSide / 2, SquareMeters);
@@ -304,7 +314,12 @@ internal sealed class SurfaceMarkRenderer : IDisposable
         CameraMatrices matrices = camera.GetMatrices(width, height);
         ViewFrustum frustum = ViewFrustum.FromViewProjection(matrices.ViewProjection);
         float reach = SharpMeters(height, matrices.Projection.M22) * (_settings.Enabled ? 1 : .6f);
-        frame.SharpMeters = Select(frustum, matrices, reach, out int near);
+        // Repairs keep their number low, but a quarter of the marks is enough in any case.
+        int limit = _settings.Marks;
+        foreach (ref readonly GraphicsSurfaceMark mark in _decks.AsSpan())
+            if (frame.Count < _settings.Marks / 4 && IsInPicture(frustum, mark)) { frame.Add(mark); limit--; }
+        _sharp = frame.Count;
+        frame.SharpMeters = Select(frustum, matrices, reach, limit, out int near);
         if (near == 0) return;
         foreach ((int X, int Z) key in _order)
         {
@@ -319,7 +334,7 @@ internal sealed class SurfaceMarkRenderer : IDisposable
     internal static float SharpMeters(int height, float zoom) => height * .5f * zoom * GroundMarkPainter.TexelMeters / PixelsPerTexel;
 
     // More marks than the frame can hold bring the border closer, so that none of them disappears at once.
-    private float Select(in ViewFrustum frustum, in CameraMatrices matrices, float reach, out int count)
+    private float Select(in ViewFrustum frustum, in CameraMatrices matrices, float reach, int limit, out int count)
     {
         count = 0;
         foreach (Square square in _squares.Values)
@@ -337,9 +352,9 @@ internal sealed class SurfaceMarkRenderer : IDisposable
                 _distances[count++] = away;
             }
         }
-        if (count <= _settings.Marks) return reach;
+        if (count <= limit) return reach;
         Array.Sort(_distances, 0, count);
-        return _distances[_settings.Marks];
+        return _distances[limit];
     }
 
     // Distance along the view to the nearest part of the mark.
@@ -357,6 +372,7 @@ internal sealed class SurfaceMarkRenderer : IDisposable
         }
         _squares.Clear(); _order.Clear();
         _source = null;
+        _decks = [];
         _textures = 0;
     }
 

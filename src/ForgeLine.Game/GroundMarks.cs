@@ -45,6 +45,9 @@ public readonly record struct GroundMark(GroundMarkKind Kind, Vector3 Position, 
 /// <summary>Immutable marks of one terrain chunk. A changed chunk is a new object, so consumers can cache by reference.</summary>
 public sealed class GroundMarkChunk
 {
+    /// <summary>Place of a chunk whose marks lie on buildings, such as the holes in a runway, and not on the ground.</summary>
+    public const int OnBuildings = int.MinValue;
+
     private readonly GroundMark[] _marks;
 
     public GroundMarkChunk(int x, int z, GroundMark[] marks) => (X, Z, _marks) = (x, z, marks);

@@ -91,6 +91,47 @@ public sealed class SurfaceMarkTests
         Assert.All(middle, at => Assert.InRange(Different(driven, parked, at), 0, 2));
     }
 
+    [Theory]
+    [InlineData(30)]
+    [InlineData(150)]
+    public void HolesInTheDeckOfABuildingShowFromAnyDistanceUntilTheyAreGone(float distance)
+    {
+        using var scene = new Scene(chunkRadius: 1, distance);
+        var deck = new RenderInstance(new EntityId(1, 1), new(scene.Ground(0, 0) + new Vector3(0, 1, 0), Quaternion.Identity, new(40, 6, 40)), new(1), RenderMaterialHandle.Default, RenderVisibilityMask.World,
+            BuildingFeature: new(BuildingIds.StorageDepot, BuildingPresentationState.Operational));
+        GroundMark hole = new(GroundMarkKind.Crater, scene.Ground(0, 0) + new Vector3(0, 4.04f, 0), Vector3.UnitY, 5, .95f);
+        GroundMarkSnapshot holes = new([new(GroundMarkChunk.OnBuildings, GroundMarkChunk.OnBuildings, [hole])], 1);
+        byte[] whole = scene.Capture(GroundMarkSnapshot.Empty, deck), hit = scene.Capture(holes, deck);
+        Assert.Equal((1, 0), (scene.LastMarks.Sharp, scene.LastMarks.Textures));
+        int[] changed = [.. Pixels(0).Where(at => Different(whole, hit, at) > 40)];
+        Assert.True(changed.Length > (distance < 100 ? 2_000 : 60), $"{changed.Length} pixels");
+        // The burnt middle is much darker than the deck, not just dirty.
+        Assert.Contains(changed, at => Light(hit, at) < Light(whole, at) * .7f);
+        // The same mark on the ground would only leave dirt on a building.
+        scene.Capture(new([new(0, 0, [hole])], 1), deck);
+        Assert.True(scene.LastMarks.Textures > 0);
+    }
+
+    [Fact]
+    public void FilledHolesDisappearFromTheDeck()
+    {
+        using var scene = new Scene(chunkRadius: 1, distance: 30);
+        using var ground = new TerrainRenderer(scene.Graphics, DevelopmentTerrainFactory.CreateRepresentativeWorld(chunkRadius: 1));
+        var frame = new GraphicsSurfaceMarks();
+        var camera = new RtsCamera(new() { InitialTarget = scene.Ground(0, 0), InitialDistance = 30 });
+        GroundMark hole = new(GroundMarkKind.Crater, scene.Ground(0, 0), Vector3.UnitY, 5, .95f);
+        Fill(new([new(GroundMarkChunk.OnBuildings, GroundMarkChunk.OnBuildings, [hole])], 1));
+        Assert.Equal(1, frame.Count);
+        Fill(GroundMarkSnapshot.Empty);
+        Assert.Equal(0, frame.Count);
+
+        void Fill(GroundMarkSnapshot marks)
+        {
+            ground.Marks!.Observe(new PresentationSnapshot(new SimulationTick(1), TimeSpan.FromMilliseconds(50), 0, []) { GroundMarks = marks });
+            ground.Marks.Fill(frame, camera, Width, Height);
+        }
+    }
+
     [Fact]
     public void TracksShowOnTheGroundAndStayOutOfTheParticles()
     {

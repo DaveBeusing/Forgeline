@@ -19,7 +19,7 @@ struct SurfaceMark
     float Look;
     float Turn;
     float Strength;
-    float Kind;      // 0: crater, 1: burnt or scorched
+    float Kind;      // 0: crater, 1: burnt or scorched, 2: crater in the deck of a building
 };
 
 static const float3 MarkSoil = float3(.23, .165, .1);
@@ -131,7 +131,6 @@ void ApplySplash(SurfaceMark mark, float3 from, float alpha, float3 soil, inout 
 void ApplySharpMarks(float3 position, float3 facing, float ground, float4 first, float3 soil, inout MarkedSurface surface)
 {
     float distance = mul(float4(position, 1), LocalLightView).w, share = 1 - smoothstep(.75, 1, distance / first.w);
-    [branch] if (share <= 0) return;
     LocalLightWalk walk = FindInCluster(position, first.xy, SurfaceMarkLists);
     uint number;
     [loop] while (NextInCluster(walk, number))
@@ -143,11 +142,13 @@ void ApplySharpMarks(float3 position, float3 facing, float ground, float4 first,
         float3 place = float3(dot(from, right), dot(from, up), dot(from, mark.Normal)) / mark.Size;
         // A picture that lies on the ground would be drawn out on a wall.
         // A foundation has no soil to dig in either, so it only gets dirty.
-        float flat = ground > 0 ? smoothstep(.45, .7, dot(facing, mark.Normal)) : 0, alpha = mark.Strength * share;
+        bool deck = mark.Kind > 1.5;
+        float flat = ground > 0 || deck ? smoothstep(.45, .7, dot(facing, mark.Normal)) : 0, alpha = mark.Strength * (deck ? 1 : share);
+        if (alpha <= 0) continue;
         [branch] if (flat < 1) ApplySplash(mark, from, alpha * (1 - flat), soil, surface);
         alpha *= flat * (1 - smoothstep(.12, .3, abs(place.z)));
         if (alpha <= 0 || dot(place.xy, place.xy) >= 1) continue;
-        [branch] if (mark.Kind < .5) ApplyCrater(mark, place, right, up, alpha, soil, surface);
+        [branch] if (deck || mark.Kind < .5) ApplyCrater(mark, place, right, up, alpha, soil, surface);
         else ApplyScorch(mark, place, alpha, soil, surface);
     }
 }

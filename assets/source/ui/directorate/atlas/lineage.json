@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packing": "shelves by height, then ordinal ID; group isolation; 1024 square RGBA; two-pixel extrusion; mipless",
+  "packing": "lowest free place, by height, then ordinal ID; group isolation; 1024 square RGBA; two-pixel extrusion; mipless",
   "sources": [
     {
       "id": "ui.skin.directorate.panel.dialog",
@@ -193,6 +193,11 @@
       "sha256": "4d8f83100df6c0053061ef8c26cc1156c5d2a465a02bca4333d18844fd5eb7a8"
     },
     {
+      "id": "ui.symbol.directorate.sign_airfield.p64",
+      "source": "symbols/sign_airfield_64.png",
+      "sha256": "a0c4a2e58f53cd3557c5db3030cbef5027422452866c87bef2a5015cbc4595f8"
+    },
+    {
       "id": "ui.symbol.directorate.sign_ammunition.p64",
       "source": "symbols/sign_ammunition_64.png",
       "sha256": "059cb1824866b181dcc598974ae3cff9e7051df27a3c8eb9c3be1355928f8dec"
@@ -286,6 +291,11 @@
       "id": "ui.symbol.directorate.sign_gun_position.p64",
       "source": "symbols/sign_gun_position_64.png",
       "sha256": "ee10b6e164a3b2d4cb969e5b75d7c290f0334c64393b27f4f1cdf4f596120dae"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gunship.p64",
+      "source": "symbols/sign_gunship_64.png",
+      "sha256": "e1e89cf37ce2d7191da26258ec123c5ee0182537e4c5cccb2711cc714634f116"
     },
     {
       "id": "ui.symbol.directorate.sign_heavy_armor.p64",
@@ -418,6 +428,11 @@
       "sha256": "e1fbec98401becc4760be2ff685cfea1dffddb722631becf8d572f4899a0a42a"
     },
     {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p64",
+      "source": "symbols/sign_transport_helicopter_64.png",
+      "sha256": "c210dc363b346cd2f17e4a3907aa7b1a291b34df0073981c01b6761c45388baa"
+    },
+    {
       "id": "ui.symbol.directorate.sign_troop_carrier.p64",
       "source": "symbols/sign_troop_carrier_64.png",
       "sha256": "eed80d2274dc88c59ea5b854cb06d540f4a1cca07dcb784fe8f30d01ee2e0e80"
@@ -533,6 +548,11 @@
       "sha256": "5aab4bb4d913bd1ffedc07a636d6278039ca9059cf9f15704af0f824eb2cfc12"
     },
     {
+      "id": "ui.symbol.directorate.sign_airfield.p48",
+      "source": "symbols/sign_airfield_48.png",
+      "sha256": "b6d4ff03ca4f5b34bb8e9d975e323e20def2150529c0810512b8f4ac332b2a1d"
+    },
+    {
       "id": "ui.symbol.directorate.sign_ammunition.p48",
       "source": "symbols/sign_ammunition_48.png",
       "sha256": "2ac6ea1503bd51f4452e1e831454e06aedacb3e6da8ee0d04702bbdabbf6d92a"
@@ -626,6 +646,11 @@
       "id": "ui.symbol.directorate.sign_gun_position.p48",
       "source": "symbols/sign_gun_position_48.png",
       "sha256": "7352e33dcdac36ea5931a9e1a71c582693229b7995cf60b8a7f47db6e9f6b15e"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gunship.p48",
+      "source": "symbols/sign_gunship_48.png",
+      "sha256": "74c0c40f66ee6e7e5fa9e07f636ece7df8c7c90fa58fcdd0af133bd986d0ae5f"
     },
     {
       "id": "ui.symbol.directorate.sign_heavy_armor.p48",
@@ -758,6 +783,11 @@
       "sha256": "54d2108cccce80efe05ef8d86a7592b30c7ccc91583879898d914d044715467a"
     },
     {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p48",
+      "source": "symbols/sign_transport_helicopter_48.png",
+      "sha256": "69516ae5ba80fc749173648b04578c4492aa4a463746b617cdc7b08c1ec0ce25"
+    },
+    {
       "id": "ui.symbol.directorate.sign_troop_carrier.p48",
       "source": "symbols/sign_troop_carrier_48.png",
       "sha256": "39d2f9eb8258083440000b0d70e5962ff8c52fe454118192539dc50237f368e8"
@@ -846,6 +876,11 @@
       "id": "ui.symbol.directorate.sign_aircraft.p32",
       "source": "symbols/sign_aircraft_32.png",
       "sha256": "d68822c2559484f24d05acae2ec86bd1d55f915e01c073bec9393667585b49bc"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_airfield.p32",
+      "source": "symbols/sign_airfield_32.png",
+      "sha256": "87bc53a7a78c4b1a36d8045292ee08cf1169d3121401fbb0063e545409ac2b62"
     },
     {
       "id": "ui.symbol.directorate.sign_ammunition.p32",
@@ -941,6 +976,11 @@
       "id": "ui.symbol.directorate.sign_gun_position.p32",
       "source": "symbols/sign_gun_position_32.png",
       "sha256": "888e7a54eccef9ab3b0bdf0db3a58067b48c8a681894760c49117340571541cd"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gunship.p32",
+      "source": "symbols/sign_gunship_32.png",
+      "sha256": "22d5c138d9d5ea1c435623cb251b15287b7abb2443243bee4b0f75de6099e212"
     },
     {
       "id": "ui.symbol.directorate.sign_heavy_armor.p32",
@@ -1073,6 +1113,11 @@
       "sha256": "adaab60957778bb26adfab35feba05776495390cdf92c9f827a02a23b2f35794"
     },
     {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p32",
+      "source": "symbols/sign_transport_helicopter_32.png",
+      "sha256": "1e2de5ebcc3da28487bd6fdd856b63482ec28e974dedebd522d909bc846a1e76"
+    },
+    {
       "id": "ui.symbol.directorate.sign_troop_carrier.p32",
       "source": "symbols/sign_troop_carrier_32.png",
       "sha256": "494ddcf25eec261b5de8f25bdecab2d3a1e8ea8fd4a0b60f6fb918b7dd2ecfcc"
@@ -1168,6 +1213,11 @@
       "sha256": "71164102e065b21feb52f913644929e2a5903c36b23c06d28ba01c5d645f021c"
     },
     {
+      "id": "ui.symbol.directorate.sign_airfield.p24",
+      "source": "symbols/sign_airfield_24.png",
+      "sha256": "04e0264a4dabed02f30034ce770b02e5827fadf8d8ef0a41f3fbcfbe259f8973"
+    },
+    {
       "id": "ui.symbol.directorate.sign_ammunition.p24",
       "source": "symbols/sign_ammunition_24.png",
       "sha256": "1cbbf04459cd32371a3a4590680b3ff014c8854bb428127c8ec6d1c6dede8011"
@@ -1261,6 +1311,11 @@
       "id": "ui.symbol.directorate.sign_gun_position.p24",
       "source": "symbols/sign_gun_position_24.png",
       "sha256": "d489cec0c780ffbaf407d6f2f7185e8f0321077f057722bb24f5d6e24d131743"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gunship.p24",
+      "source": "symbols/sign_gunship_24.png",
+      "sha256": "9e0f3b1767829df7388608b04c645ff8286737ec87581fb137fbeee72900427d"
     },
     {
       "id": "ui.symbol.directorate.sign_heavy_armor.p24",
@@ -1393,6 +1448,11 @@
       "sha256": "cda02fba0d5a7978389ec4cd083d1ab2d40f215273324f782bf1c9c11ab30b33"
     },
     {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p24",
+      "source": "symbols/sign_transport_helicopter_24.png",
+      "sha256": "6c695c2aa11cd380fec964892ab57ed26a821f8019d4c1cfc479ca0d102d0f62"
+    },
+    {
       "id": "ui.symbol.directorate.sign_troop_carrier.p24",
       "source": "symbols/sign_troop_carrier_24.png",
       "sha256": "f68e2953e32a5a43241dc14849c6770efdb29f8eab1a0c671f768c7e7adce729"
@@ -1488,6 +1548,11 @@
       "sha256": "7a57bb874e4851bea8874b8978368321cbc556a1413ff04cb9558bc2fec78285"
     },
     {
+      "id": "ui.symbol.directorate.sign_airfield.p16",
+      "source": "symbols/sign_airfield_16.png",
+      "sha256": "1c8a2042b2002cfb01bbfa27186ac05f5a9648d1741424330c6a8edc4cff1a5f"
+    },
+    {
       "id": "ui.symbol.directorate.sign_ammunition.p16",
       "source": "symbols/sign_ammunition_16.png",
       "sha256": "857642533989fe8c6311aaab6ca2af4a20fd26359003de80bf26f9d5e981dd21"
@@ -1581,6 +1646,11 @@
       "id": "ui.symbol.directorate.sign_gun_position.p16",
       "source": "symbols/sign_gun_position_16.png",
       "sha256": "d22142fb58af8e21a6b19c8463a3dc663f089c514d1ac74e602af50d2aa37a35"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gunship.p16",
+      "source": "symbols/sign_gunship_16.png",
+      "sha256": "b9898105fbb1793ddc2623b23c07d3f26c8f47d0946dab41e1f7dc50a8a9a88a"
     },
     {
       "id": "ui.symbol.directorate.sign_heavy_armor.p16",
@@ -1711,6 +1781,11 @@
       "id": "ui.symbol.directorate.sign_tank_traps.p16",
       "source": "symbols/sign_tank_traps_16.png",
       "sha256": "836ffae771be4772544144bacaf96a2384f5baea0eb6c3635457cc8abaca0556"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_transport_helicopter.p16",
+      "source": "symbols/sign_transport_helicopter_16.png",
+      "sha256": "399f140c908419fe583f1f59e4507d27027e7539991f47393f6e7b0044e441a7"
     },
     {
       "id": "ui.symbol.directorate.sign_troop_carrier.p16",
@@ -2218,6 +2293,11 @@
       "sha256": "8ad950135f9cee3bdc92020ae0e835591ce2e5147b1d9ef92b13e728c1ed15ed"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.gunship.p64",
+      "source": "artwork/unit_role/gunship_64.png",
+      "sha256": "40858e76bb24b3110cfdf071a5f5d77c7932e51f4d7c9cc6956b662e5c78840b"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.infantry.p64",
       "source": "artwork/unit_role/infantry_64.png",
       "sha256": "477905ef8121ef5861b11c889be59b689873ecf56a2263fd04977235e46c2514"
@@ -2291,6 +2371,11 @@
       "id": "ui.artwork.directorate.unit_role.strike_drone.p64",
       "source": "artwork/unit_role/strike_drone_64.png",
       "sha256": "b0f5a4a04bf0cf5a8ccc86e01d01d4264092686b3bcda6aac2d7b0d38dc8ddd7"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p64",
+      "source": "artwork/unit_role/transport_helicopter_64.png",
+      "sha256": "69da84f8986279af1486eb224ce75f9b835d4d8465d139d5b04185b224de6021"
     },
     {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p64",
@@ -3033,6 +3118,11 @@
       "sha256": "a89bd9afb237473a8af2fd633ea3dfa1c168f357126f2d7b88a081681ad63cb3"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.gunship.p48",
+      "source": "artwork/unit_role/gunship_48.png",
+      "sha256": "ef782e939e70765f255ed0fab2928a9119c91b8c6431e6fd17e2b2ea336641fd"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.infantry.p48",
       "source": "artwork/unit_role/infantry_48.png",
       "sha256": "27079746563dfc428b0fc49d14d9d6dcff6d26f0b782f9d1edf156bf3351d1f4"
@@ -3106,6 +3196,11 @@
       "id": "ui.artwork.directorate.unit_role.strike_drone.p48",
       "source": "artwork/unit_role/strike_drone_48.png",
       "sha256": "cc8b6988c66432fe0b0ad77ef798b9fff30f8d70fc13eca7c251d8fff19e532c"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p48",
+      "source": "artwork/unit_role/transport_helicopter_48.png",
+      "sha256": "d1bbea506e0c06007a61fe37207a148514bdfde709a1de894547c197540f928c"
     },
     {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p48",
@@ -3433,6 +3528,51 @@
       "sha256": "beca103aff19b426d1bd8f5737dd362b5d15a57cdbcbe76d89e94e6e2518c0ad"
     },
     {
+      "id": "ui.symbol.directorate.order_cargo_ammunition.p48",
+      "source": "symbols/order_cargo_ammunition_48.png",
+      "sha256": "8142f3396420fce837e186bc4df5d35b3eee135b4c436718717d3e9dfe6a942f"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_first.p48",
+      "source": "symbols/order_cargo_first_48.png",
+      "sha256": "2adba50f2669582887e7db70cb9f2de81a9713023de95c845eb65231fd8e2ced"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_fuel.p48",
+      "source": "symbols/order_cargo_fuel_48.png",
+      "sha256": "d313f8ae533479a53166c291ac2f36994a41265279ae17881962291d11fc59f7"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_later.p48",
+      "source": "symbols/order_cargo_later_48.png",
+      "sha256": "6e6380ce4639f1340c1c73ea076c6e9b2ae141d8ec3612262b5a8a7f78358492"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_limit.p48",
+      "source": "symbols/order_cargo_limit_48.png",
+      "sha256": "9ad1c33a23ce9d1a80816b8c09d77a6f6c0e9123ca07a68026810eebe9223713"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_materials.p48",
+      "source": "symbols/order_cargo_materials_48.png",
+      "sha256": "c2a04e2ef079cb4bf1c2be7dbc4e89175d67e23f2f826f53b052835f17e00023"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_once.p48",
+      "source": "symbols/order_cargo_once_48.png",
+      "sha256": "a639ff74b6f8a045a2eb16749146565c3a2d10c63f83bd801d3ab790bede9856"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_replacements.p48",
+      "source": "symbols/order_cargo_replacements_48.png",
+      "sha256": "881e8c90cfaea32de8c4e961f71994043a20c08799e964b8a69e559b92fb82c5"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_route.p48",
+      "source": "symbols/order_cargo_route_48.png",
+      "sha256": "f8606eb6041c45569c2ced8b5e6b44192f466fb0453d0ac04eb4fed226c1ce80"
+    },
+    {
       "id": "ui.symbol.directorate.order_cease_fire.p48",
       "source": "symbols/order_cease_fire_48.png",
       "sha256": "71b558212c751b02054d2102ce72338e137496e315191e8aa55b1a09df2feeda"
@@ -3488,6 +3628,26 @@
       "sha256": "b9c372aa0419a307c56831260b1db05a779fc1d4cd3e9b5fb0c59be2ca45650e"
     },
     {
+      "id": "ui.symbol.directorate.order_flight_escort.p48",
+      "source": "symbols/order_flight_escort_48.png",
+      "sha256": "a3ca7ec97243f0e5f8fc7332be9804b07597320915d491932a68e978fd636f33"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_patrol.p48",
+      "source": "symbols/order_flight_patrol_48.png",
+      "sha256": "77fe25f2903b8d44e7024f93d5d326afaaa2f99354d2c38c01dd66e5c95fddfb"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_run.p48",
+      "source": "symbols/order_flight_run_48.png",
+      "sha256": "931e2d1889b4e3e5fe4809ab4ad048f7044464bb1b1e98846c6809983083c250"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_strike.p48",
+      "source": "symbols/order_flight_strike_48.png",
+      "sha256": "c8d60cebb278f638f23cb8a0b5b2a9dc1a1aa6693ba7f92357844c5c706f26eb"
+    },
+    {
       "id": "ui.symbol.directorate.order_fly_high.p48",
       "source": "symbols/order_fly_high_48.png",
       "sha256": "41462cf6dc455236792f2f8bca90e0dec5a57d74076fecf85e6ae799bbc43866"
@@ -3501,6 +3661,36 @@
       "id": "ui.symbol.directorate.order_formation.p48",
       "source": "symbols/order_formation_48.png",
       "sha256": "61a5b9b2f9c47698bd1f90b9d0cbd28a0ea010ba4778276279dde2e83bdad6ca"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_crew.p48",
+      "source": "symbols/order_gunship_crew_48.png",
+      "sha256": "4d590cbacd05d8c836482ef74e1e925d15dd4c4326b6fa0153d7bec809e42d3d"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_gun.p48",
+      "source": "symbols/order_gunship_gun_48.png",
+      "sha256": "8e35bde701bd70713e6cb3a531b51dc4757be21602762ad00071a19c645a3b0e"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_hover.p48",
+      "source": "symbols/order_gunship_hover_48.png",
+      "sha256": "e73f1723f89ba100d817ce73b8da6df4a5ca7da9b0f9cb27852dd753de430a40"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_missiles.p48",
+      "source": "symbols/order_gunship_missiles_48.png",
+      "sha256": "b905bee27f3e334f95fdfa965603ed13f621d70e57cd2a053dc289c55a5bcb1d"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_rockets.p48",
+      "source": "symbols/order_gunship_rockets_48.png",
+      "sha256": "0c4ee741be127e0991efafe21bf4ecb61f23b40fac3608d5e6b3beb05934bf92"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_run.p48",
+      "source": "symbols/order_gunship_run_48.png",
+      "sha256": "c617d18632b98d6166fb7d27428aaa02b5f736fc8394d93060d96fd0f59282db"
     },
     {
       "id": "ui.symbol.directorate.order_hold.p48",
@@ -3536,6 +3726,31 @@
       "id": "ui.symbol.directorate.order_less.p48",
       "source": "symbols/order_less_48.png",
       "sha256": "04069f683aa489a3df0b06b1610150b1379bf63d5f378b9b3871f55a676e2782"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_break_off.p48",
+      "source": "symbols/order_lift_break_off_48.png",
+      "sha256": "f3216ad86611ebd841167e3cb69dfeba93bf07a2928accf5e08a83014fe0d947"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_land.p48",
+      "source": "symbols/order_lift_land_48.png",
+      "sha256": "87f5be7d4174dad07d388b05c5cce8cb1b92eb37c93ebc9b96a8c027d8149a89"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_pick_up.p48",
+      "source": "symbols/order_lift_pick_up_48.png",
+      "sha256": "f38237fdf159a0ef1fe9235cd6d7d8467760bebae9075eb2ff862804305bbcff"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_press_on.p48",
+      "source": "symbols/order_lift_press_on_48.png",
+      "sha256": "5668ba45b8d9dbd6fd0c1acee5c6fbbc77f25a72ba886b79a23daa6d2bdaba1a"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_rope.p48",
+      "source": "symbols/order_lift_rope_48.png",
+      "sha256": "e4af2afa4f4253e635d5399ef144d73fa2c22cb378ce6f1103272aaa8cf87f48"
     },
     {
       "id": "ui.symbol.directorate.order_limits.p48",
@@ -4203,6 +4418,11 @@
       "sha256": "2195a690ec7309ee7a2c3953fafea3d0506ff77fa3cf81ec3648468434e8c9e6"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.gunship.p32",
+      "source": "artwork/unit_role/gunship_32.png",
+      "sha256": "a5dac4e4804cfc294033a14aa4eb8a8e73567adc0f5e9af760340b06785250bf"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.infantry.p32",
       "source": "artwork/unit_role/infantry_32.png",
       "sha256": "8900937d662c782d13af1628f29fdc19f470573b8009426eadb6231a4613882d"
@@ -4276,6 +4496,11 @@
       "id": "ui.artwork.directorate.unit_role.strike_drone.p32",
       "source": "artwork/unit_role/strike_drone_32.png",
       "sha256": "ceba9a829bcbe66e39b042ee4836def91f0489ed7a45840d21b8295252b98c7a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p32",
+      "source": "artwork/unit_role/transport_helicopter_32.png",
+      "sha256": "a02cc48b2c250276a583cdc332a125c97e53fd9b647181d14e7ef49cb6b689b0"
     },
     {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p32",
@@ -4603,6 +4828,51 @@
       "sha256": "5935b8077c79d1cb5be4988220f8ff2491041da2ac87e6da147bec2b9ec684c5"
     },
     {
+      "id": "ui.symbol.directorate.order_cargo_ammunition.p32",
+      "source": "symbols/order_cargo_ammunition_32.png",
+      "sha256": "f7e026d1d2ca55cf7079a40e1ba067ae788f8eb406777e1b36d52e7c99ccda5f"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_first.p32",
+      "source": "symbols/order_cargo_first_32.png",
+      "sha256": "8eba8ba90eda847b725633a17545f94cb12a03f368113aa054b3be58cfcffc2b"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_fuel.p32",
+      "source": "symbols/order_cargo_fuel_32.png",
+      "sha256": "72397c50dc1071e4d5d9a0649b94f9e1545c07dd8975a7d925376d630d8eb17c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_later.p32",
+      "source": "symbols/order_cargo_later_32.png",
+      "sha256": "d7700b2cdfcc5c677833eaa4864db69d397559ca171d9cd0d0623e2c16e63619"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_limit.p32",
+      "source": "symbols/order_cargo_limit_32.png",
+      "sha256": "142062466dd1845995bc114991f2762f693085f63d27780605d04a924a39fc0e"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_materials.p32",
+      "source": "symbols/order_cargo_materials_32.png",
+      "sha256": "9ad8bf99e068665a81a0ea2b3ccbbbe85e30f81979d2aad9c6bb548e50fd586c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_once.p32",
+      "source": "symbols/order_cargo_once_32.png",
+      "sha256": "0b70aa60e3a5fe801611e5df0e8838081195236f1c634327c1d16287b985e009"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_replacements.p32",
+      "source": "symbols/order_cargo_replacements_32.png",
+      "sha256": "94238c8e5c87c536d76ae39bee844e10a4a2221d94e3a5e28da96f34925451b6"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_route.p32",
+      "source": "symbols/order_cargo_route_32.png",
+      "sha256": "72413c70680cde71120309729a1f4adbab73c60e02690cc728742712279b32b7"
+    },
+    {
       "id": "ui.symbol.directorate.order_cease_fire.p32",
       "source": "symbols/order_cease_fire_32.png",
       "sha256": "f485a01aa9a1242637f9ae764987576d4095807b0307f5cd2ea9def3e08b4547"
@@ -4658,6 +4928,26 @@
       "sha256": "7ade1856c589f079d063da55a85de5cec5a841a8d0f7aa4e0b60b343b2aa004b"
     },
     {
+      "id": "ui.symbol.directorate.order_flight_escort.p32",
+      "source": "symbols/order_flight_escort_32.png",
+      "sha256": "2a0c701995ee96dca28cc928ddec340e73ea2b829f8272a7ecd42cb3962dcd10"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_patrol.p32",
+      "source": "symbols/order_flight_patrol_32.png",
+      "sha256": "9da53a620b8e92233f7b7dbedb2806d30cb168918351bef76102cabc111d45b2"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_run.p32",
+      "source": "symbols/order_flight_run_32.png",
+      "sha256": "f3366b0104bea67a55b9cf0bfdaea5d079fb454887f46d2014e9b523892aef05"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_strike.p32",
+      "source": "symbols/order_flight_strike_32.png",
+      "sha256": "50278562a8381addba8f3307f462d46e789a3d5260bf976c87e661af1fccad13"
+    },
+    {
       "id": "ui.symbol.directorate.order_fly_high.p32",
       "source": "symbols/order_fly_high_32.png",
       "sha256": "f393c908d6ac393629287108036c74b46a2a3b56376ee7c26260011a325214ec"
@@ -4671,6 +4961,36 @@
       "id": "ui.symbol.directorate.order_formation.p32",
       "source": "symbols/order_formation_32.png",
       "sha256": "c27391fe41ca449d6bf423254927756413c7f84207069434e41aca094ddbd72c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_crew.p32",
+      "source": "symbols/order_gunship_crew_32.png",
+      "sha256": "6927c2576b223399e5d89c9d4baafd044bafea8da4acb1d4c7d5b902fdba4e27"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_gun.p32",
+      "source": "symbols/order_gunship_gun_32.png",
+      "sha256": "716d4cfb7172bb700cc2b40f8bea6ee66ab882d270ebfe79c1b0708665af063c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_hover.p32",
+      "source": "symbols/order_gunship_hover_32.png",
+      "sha256": "c66ccf6aecc56361be5740068774cc50efd63fddf796b132e6ea60c3cbe4f66e"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_missiles.p32",
+      "source": "symbols/order_gunship_missiles_32.png",
+      "sha256": "85731962d2c37dd006ce356453c488f14ddc0b1e848e8eb0c414190d69a966ca"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_rockets.p32",
+      "source": "symbols/order_gunship_rockets_32.png",
+      "sha256": "51ddfbc08de603107aedc246a0ba49418aaac95a842ae5b43a47a45cd1c21153"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_run.p32",
+      "source": "symbols/order_gunship_run_32.png",
+      "sha256": "95eaeab692ef34b9611f4ccf66e6a66d74acddbd70d062201d9cd3813c10ab15"
     },
     {
       "id": "ui.symbol.directorate.order_hold.p32",
@@ -4706,6 +5026,31 @@
       "id": "ui.symbol.directorate.order_less.p32",
       "source": "symbols/order_less_32.png",
       "sha256": "5dc4f3e15b62c693e292e649fe4d7ff2060fb8b8b32af3e67c0723ff25b1eb54"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_break_off.p32",
+      "source": "symbols/order_lift_break_off_32.png",
+      "sha256": "e295e53ade0ff5bcfc10aff61c5d2b72270b7b5c78e7828a1e52023699e81980"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_land.p32",
+      "source": "symbols/order_lift_land_32.png",
+      "sha256": "d0633c229b607ec6b4bfa92096a595ae5227bcf47813ebd2d9035596337f8e89"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_pick_up.p32",
+      "source": "symbols/order_lift_pick_up_32.png",
+      "sha256": "2b68a3e73625e8843edc13cf0dca585b1059b9e41e35ca8400f59c2a7edacb4c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_press_on.p32",
+      "source": "symbols/order_lift_press_on_32.png",
+      "sha256": "3b0a438d4b0355ab197be55f1535ae951cfc61b04f2eae0d868a11655bdec259"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_rope.p32",
+      "source": "symbols/order_lift_rope_32.png",
+      "sha256": "b16ba0205c2ea983ca8396cf42a96d52ae6bc0a0d4d8606175eadd3663ddfb38"
     },
     {
       "id": "ui.symbol.directorate.order_limits.p32",
@@ -5373,6 +5718,11 @@
       "sha256": "62ff66744ab27b1da2652ef6962e5f5d6719fa360ce43a7c767d183c3985cc55"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.gunship.p24",
+      "source": "artwork/unit_role/gunship_24.png",
+      "sha256": "8c346d0f14cd18a307727e7223fd03dd3e9ab398b4a226cdd4a91ee6d4c6e116"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.infantry.p24",
       "source": "artwork/unit_role/infantry_24.png",
       "sha256": "bda955c6ab93c8a623d1838fa2d268abb15f9f1a4b47bd5c403ea38eee2a573d"
@@ -5446,6 +5796,11 @@
       "id": "ui.artwork.directorate.unit_role.strike_drone.p24",
       "source": "artwork/unit_role/strike_drone_24.png",
       "sha256": "7d7ae4ef2a88754619cbcc8f0303c9a269b3ffe3a7d3ffe1d018a770b53c4698"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p24",
+      "source": "artwork/unit_role/transport_helicopter_24.png",
+      "sha256": "13283cefeef96a4e51a0cf530d52a02ef3390b667b7fdbb00f25d7b21b9a13c4"
     },
     {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p24",
@@ -5773,6 +6128,51 @@
       "sha256": "b5a709b722da5b2b31d8243a06a4ddcf3ff64fc6a84ea1e906f677d079e686ee"
     },
     {
+      "id": "ui.symbol.directorate.order_cargo_ammunition.p24",
+      "source": "symbols/order_cargo_ammunition_24.png",
+      "sha256": "ff648c5ab3385e219ef1fe9f44e845ebd5c4272478b90399d8625d7ed1582cf7"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_first.p24",
+      "source": "symbols/order_cargo_first_24.png",
+      "sha256": "ea382d9e9b7a8da32decca50639a6423d4aab300a14f216c54020fe7daca854c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_fuel.p24",
+      "source": "symbols/order_cargo_fuel_24.png",
+      "sha256": "0472b14cffebb92c6d6ca5b8872fdbbd22c2d549a59f16152500bd424cf3cab9"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_later.p24",
+      "source": "symbols/order_cargo_later_24.png",
+      "sha256": "4c4da243a19048f6d79a115ff325b231f6803523e7441bf29a10fb5befa4cd94"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_limit.p24",
+      "source": "symbols/order_cargo_limit_24.png",
+      "sha256": "e29ab948b1e342dbd2c3d1e7b4bdb6965844652067e0b7c3be013429d04462c0"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_materials.p24",
+      "source": "symbols/order_cargo_materials_24.png",
+      "sha256": "4cacbe8a2b366580669f6a2e08ddf7f2ea9e0d3b9aa5a5cc2c578ec4d962753c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_once.p24",
+      "source": "symbols/order_cargo_once_24.png",
+      "sha256": "c4dcece4b50e82a85dbc049be2ded446ce5cc6dfec1cd69d27d5b732545fa7ac"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_replacements.p24",
+      "source": "symbols/order_cargo_replacements_24.png",
+      "sha256": "9f40a8f8918735eee1f5a89589c9a39e0bd777ea93956869794fe0e6719fbfcb"
+    },
+    {
+      "id": "ui.symbol.directorate.order_cargo_route.p24",
+      "source": "symbols/order_cargo_route_24.png",
+      "sha256": "9462d6a7838b6ef857bd9c7e5f0c40696427c8cb0868d9b247543611b851a052"
+    },
+    {
       "id": "ui.symbol.directorate.order_cease_fire.p24",
       "source": "symbols/order_cease_fire_24.png",
       "sha256": "2cc90d068c03d03adc7456a62bbb2d1887f88c595030f75628c5105b32ff2d3a"
@@ -5828,6 +6228,26 @@
       "sha256": "75d20a1bcc466eeaf40036b62b1153ad79e41688b3328fcef88dc2dc613439d9"
     },
     {
+      "id": "ui.symbol.directorate.order_flight_escort.p24",
+      "source": "symbols/order_flight_escort_24.png",
+      "sha256": "ae6ca0d132e11a74ca06263626b0b65b9283af6b242f0086506ab97fc34d92d8"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_patrol.p24",
+      "source": "symbols/order_flight_patrol_24.png",
+      "sha256": "e4387665617332101a99e5effa0293ae06fa9eba2c35e4a46f1cc41817aa3a32"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_run.p24",
+      "source": "symbols/order_flight_run_24.png",
+      "sha256": "0658964b6f305124755463491e2b3258b9dfe5815d9938baa9cfb831ba3b9abb"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_strike.p24",
+      "source": "symbols/order_flight_strike_24.png",
+      "sha256": "71b6b9ddf4b3801d6670e72b6f43b9112abaa246c933fa222619452db9f0e539"
+    },
+    {
       "id": "ui.symbol.directorate.order_fly_high.p24",
       "source": "symbols/order_fly_high_24.png",
       "sha256": "1e8e801b9fbf6e3a85c6840401633f06fe6fb8001944f8581fe06210cc109362"
@@ -5841,6 +6261,36 @@
       "id": "ui.symbol.directorate.order_formation.p24",
       "source": "symbols/order_formation_24.png",
       "sha256": "70f7e40dd8e826bf8ccadfceeb90d2cda8330c8565e84295c299281764236c46"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_crew.p24",
+      "source": "symbols/order_gunship_crew_24.png",
+      "sha256": "b81c1628c7a06ce06609660336df3b27db9216328308f8d222b3a90e82e1177c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_gun.p24",
+      "source": "symbols/order_gunship_gun_24.png",
+      "sha256": "1833db909483aa5e59678c7fabd4e7d99c9b48bbfcb3dccb4a49e2dc4c11f2a3"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_hover.p24",
+      "source": "symbols/order_gunship_hover_24.png",
+      "sha256": "db1001ab0a2f2fa9cfee505408b53699bd3fa7605de1ae286b42c2dcced5c4c3"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_missiles.p24",
+      "source": "symbols/order_gunship_missiles_24.png",
+      "sha256": "36166470c9c9a91a39ed08d814e9fbadf21a5898b894b6541e70a94432b2fa5b"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_rockets.p24",
+      "source": "symbols/order_gunship_rockets_24.png",
+      "sha256": "4f604358ca3dad9095891a1a2ce6ccf6ed0ae61579b7a6f71918cd8fe18d2c5d"
+    },
+    {
+      "id": "ui.symbol.directorate.order_gunship_run.p24",
+      "source": "symbols/order_gunship_run_24.png",
+      "sha256": "e8442cfeb8bbc3619b99b55cfcf759ca1b3a4240f6456c0db8134abeb9e7dddb"
     },
     {
       "id": "ui.symbol.directorate.order_hold.p24",
@@ -5876,6 +6326,31 @@
       "id": "ui.symbol.directorate.order_less.p24",
       "source": "symbols/order_less_24.png",
       "sha256": "a1b0e3296332ec6dc9bf6c375bb5106025f20e8ce07f2101ae63e4a459d2af02"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_break_off.p24",
+      "source": "symbols/order_lift_break_off_24.png",
+      "sha256": "b1e696d7b48583ea0902373eda6f24a2d3ba35b8b3ce7a6dbdffd65b18e8cbbe"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_land.p24",
+      "source": "symbols/order_lift_land_24.png",
+      "sha256": "f1f455f6769138a58404616c0709793f99b171e661a9a644590c01d24a8166cd"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_pick_up.p24",
+      "source": "symbols/order_lift_pick_up_24.png",
+      "sha256": "d38b2dc641a72ed5533f80ec20994773204f003185a3ec126eb49dbeadd5c82c"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_press_on.p24",
+      "source": "symbols/order_lift_press_on_24.png",
+      "sha256": "b64ca5249c1df65fd51c65640320647ae0ce188a795c7ec6d973f0b31ef7750a"
+    },
+    {
+      "id": "ui.symbol.directorate.order_lift_rope.p24",
+      "source": "symbols/order_lift_rope_24.png",
+      "sha256": "33a1565d2eaf80863ae735620aa84be6fa1ace311bb8d6124dec03b3687f07f7"
     },
     {
       "id": "ui.symbol.directorate.order_limits.p24",
@@ -6543,6 +7018,11 @@
       "sha256": "836e827b105777cffbc98d5d1bd9d082c5881aa264438c21169b0c581a850e32"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.gunship.p16",
+      "source": "artwork/unit_role/gunship_16.png",
+      "sha256": "db4587d83147c472c4e3a0532b5e38ba510b451a67b5fe65afb6c2e851bf09b1"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.infantry.p16",
       "source": "artwork/unit_role/infantry_16.png",
       "sha256": "17f73fa15574935df0b61e669d035d407886f97c015dbce2d62dea5df1e7d3aa"
@@ -6616,6 +7096,11 @@
       "id": "ui.artwork.directorate.unit_role.strike_drone.p16",
       "source": "artwork/unit_role/strike_drone_16.png",
       "sha256": "4790bc45a38dbdbfcf909ceca143491233ce651e90742f3f071aa061d896d41e"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.transport_helicopter.p16",
+      "source": "artwork/unit_role/transport_helicopter_16.png",
+      "sha256": "414fbdab50e82a39edb4b1a3ac0581bf36ff8ac460b5057ff124883eab1ed1f2"
     },
     {
       "id": "ui.artwork.directorate.unit_role.troop_truck.p16",
@@ -6958,6 +7443,11 @@
       "sha256": "d07cfc457f96df4c7f723bd965ec37a7962a2ffdce121f2875e6ed7447077aad"
     },
     {
+      "id": "ui.plan.directorate.unit.gunship",
+      "source": "plans/unit_gunship.png",
+      "sha256": "c0bbf9584fc0ee9a7eafa1381458a02964aa3e18fe6c7da13161b132cdb46c87"
+    },
+    {
       "id": "ui.plan.directorate.unit.infantry_fighting_vehicle",
       "source": "plans/unit_infantry_fighting_vehicle.png",
       "sha256": "9fa3f981bdb31cdd14f6f3234ebf21e0770c623eb3bfb0a662ec356a49492986"
@@ -7041,6 +7531,11 @@
       "id": "ui.plan.directorate.unit.supply_truck",
       "source": "plans/unit_supply_truck.png",
       "sha256": "47581641e2b6acea2eec7d8d9e47afbe7967a001dc89378d4d55fa2feebedad2"
+    },
+    {
+      "id": "ui.plan.directorate.unit.transport_helicopter",
+      "source": "plans/unit_transport_helicopter.png",
+      "sha256": "b20c4ec03452ae6ff6a9b743f55b1db82d5f3e904c07dc41e8c1546fc3985552"
     },
     {
       "id": "ui.plan.directorate.unit.troop_truck",
@@ -7156,6 +7651,11 @@
       "id": "ui.plan.directorate.building.air_defence_position",
       "source": "plans/building_air_defence_position.png",
       "sha256": "bdae1638511df68d41bfc70f7ca1ae8abf2d4cd2ddb791217cca1e4b0c4c0b38"
+    },
+    {
+      "id": "ui.plan.directorate.building.airfield",
+      "source": "plans/building_airfield.png",
+      "sha256": "c0abf1e384f8b25abcf1d0a4f50cda1e1ab189312e6e7af856648835df857107"
     },
     {
       "id": "ui.plan.directorate.building.ammunition_plant",

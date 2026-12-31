@@ -460,8 +460,10 @@ public sealed partial class UnitProductionSystem : ISimulationSystem
         UnitDefinition definition)
     {
         bool onDeck = definition.IsHelicopter && context.Entities.HasComponent<Helipad>(facilityEntity);
+        bool onStand = definition.IsAircraft && context.Entities.HasComponent<Airfield>(facilityEntity);
         Vector3 spawnPosition = default;
-        if (onDeck ? !HelicopterRules.TryGetFreePad(context.Entities, facilityEntity, out _) : !TryFindSpawn(context.Entities, facilityEntity, facility, definition, out spawnPosition))
+        if (onStand ? context.Entities.GetComponent<Airfield>(facilityEntity).FreeStand() < 0 :
+            onDeck ? !HelicopterRules.TryGetFreePad(context.Entities, facilityEntity, out _) : !TryFindSpawn(context.Entities, facilityEntity, facility, definition, out spawnPosition))
         {
             facility.Status = UnitProductionStatus.OutputBlocked;
             facility.BlockReason = UnitProductionBlockReason.OutputBlocked;
@@ -490,12 +492,14 @@ public sealed partial class UnitProductionSystem : ISimulationSystem
         }
 
         if (onDeck) spawnPosition = HelicopterRules.DeckOf(context.Entities, facilityEntity);
+        if (onStand) spawnPosition = context.Entities.GetComponent<WorldTransform>(facilityEntity).Position;
         EntityId producedUnit =
             _unitFactory.Create(
                 definition,
                 spawnPosition,
                 facility.Owner);
         if (onDeck) HelicopterRules.PlaceOnDeck(context.Entities, producedUnit, facilityEntity, context.Tick);
+        if (onStand) AirfieldRules.PlaceOnStand(context.Entities, producedUnit, facilityEntity, context.Tick);
 
         if (context.Entities.TryGetComponent(
                 facilityEntity,
