@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-The design rules for HUD, maps and menus. They describe the target of the milestone "Military interface"; until its issues are merged, the running game follows the [current visual language](CommandInterfaceVisualLanguage.md). Where both differ, new work follows this page.
+The design rules for HUD, maps and menus. The game follows them; the [surface catalog](UiSurfaceCatalog.md) shows every state of it. Where the older [visual language](CommandInterfaceVisualLanguage.md) differs, this page counts.
 
 <details>
 <summary>On this page</summary>

@@ -32,11 +32,12 @@ public sealed class GameplayHudRenderer : IDisposable
             prepared.Add(new OperationsWorldOverlaySurface(graphics));
             _statusSurface = new ResourcePowerHudSurface(graphics, runtimeAssets);
             prepared.Add(_statusSurface);
-            prepared.Add(new PlayerActionRingHudSurface(graphics, runtimeAssets));
             // The enlarged map covers the crew display.
             prepared.Add(new CrewDisplaySurface(graphics, runtimeAssets));
             _information = new RtsInformationHudSurface(graphics, runtimeAssets);
             prepared.Add(_information);
+            // The signs of the units never cover the words of the ring.
+            prepared.Add(new PlayerActionRingHudSurface(graphics, runtimeAssets));
             prepared.Add(new SelectedUnitOrderStatusSurface(graphics));
             prepared.Add(new WorldHoverTooltipSurface(graphics, runtimeAssets));
             prepared.Add(new AimReadoutSurface(graphics, runtimeAssets));

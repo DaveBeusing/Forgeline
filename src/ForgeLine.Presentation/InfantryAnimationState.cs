@@ -264,6 +264,12 @@ internal static class SkinPresentationBounds
             float reach = Vector3.Abs(instance.Transform.Scale).Length() * .5f * MathF.Min(1, MathF.Abs(body.Pitch) + MathF.Abs(body.Roll)) + MathF.Abs(body.Rise);
             return new(level.Minimum - new Vector3(reach), level.Maximum + new Vector3(reach));
         }
+        if (instance.MechanicalPose.Aircraft.IsSpecified)
+        {
+            AxisAlignedBounds level = PresentationBounds.ResolveAxisAlignedBounds(instance);
+            var reach = new Vector3(instance.MechanicalPose.Aircraft.Reach(Vector3.Abs(instance.Transform.Scale).Length() * .5f));
+            return new(level.Minimum - reach, level.Maximum + reach);
+        }
         if (!instance.MechanicalPose.Infantry.IsSpecified) return PresentationBounds.ResolveAxisAlignedBounds(instance);
         float radius = Vector3.Abs(instance.Transform.Scale).Length() * RuntimeSkinData.CullingRadius + (instance.MechanicalPose.Infantry.Soldiers?.Reach ?? 0);
         return new(instance.Transform.Position - new Vector3(radius), instance.Transform.Position + new Vector3(radius));

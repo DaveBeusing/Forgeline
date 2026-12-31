@@ -108,10 +108,10 @@ public sealed partial class FrontendOverlayRenderer
                     Inverse(row, entry.IsPressed);
                     Triangle(row.X + 8 * scale, row.Y + row.Height * .5f, 10 * scale * reveal);
                 }
-                Row(entry.Label, row with { X = row.X + 24 * scale, Width = row.Width - 150 * scale },
+                Row(entry.Label, row with { X = row.X + 24 * scale, Width = row.Width - (entry.IsEnabled ? 150 : 186) * scale },
                     !entry.IsEnabled ? ForgeLineUiPalette.TextDisabled : focused ? ForgeLineUiPalette.TextInverse : ForgeLineUiPalette.TextSecondary, 22, focused);
                 if (focused || !entry.IsEnabled)
-                    Row(entry.IsEnabled ? "ENTER" : "N/A", row with { X = row.Right - 120 * scale, Width = 100 * scale },
+                    Row(entry.IsEnabled ? "ENTER" : "N/A", row with { X = row.Right - 156 * scale, Width = 136 * scale },
                         entry.IsEnabled ? ForgeLineUiPalette.TextInverse : ForgeLineUiPalette.TextDisabled, 14, true, UiTextAlignment.Right);
             }
             if (view.Info is { } start) InfoPanel(start, view.Kind == FrontendSurfaceKind.MainMenu ? layout.MenuInfo : default);
@@ -143,7 +143,7 @@ public sealed partial class FrontendOverlayRenderer
                 Panel(track, "progress.progress_track");
                 skin.Draw("ui.skin.directorate.progress.progress_fill", Rect(track), ForgeLineUiPalette.Accent, true, view.Progress);
                 Ticks(track);
-                Row($"{Math.Clamp((int)(view.Progress * 100), 0, 100)}%", new(track.Right, track.Y - 9 * scale, 84 * scale, 32 * scale), ForgeLineUiPalette.TextPrimary, 20, true, UiTextAlignment.Right);
+                Row(FrontendLabels.Percent(view.Progress), new(track.Right, track.Y - 9 * scale, 84 * scale, 32 * scale), ForgeLineUiPalette.TextPrimary, 20, true, UiTextAlignment.Right);
             }
             if (view.Info is { } brief) InfoPanel(brief, layout.Info);
         }
@@ -214,7 +214,7 @@ public sealed partial class FrontendOverlayRenderer
                 Panel(track, "control.scrollbar_track");
                 float thumb = MathF.Max(20 * scale, track.Height * count / totalRows);
                 Panel(track with { Y = track.Y + (track.Height - thumb) * displayedStart / Math.Max(1, totalRows - count), Height = thumb }, "control.scrollbar_thumb");
-                Row($"{displayedStart + 1}-{displayedStart + count} / {totalRows}", layout.Title with { X = layout.Title.X + layout.Title.Width * .62f, Width = layout.Title.Width * .38f }, ForgeLineUiPalette.TextMuted, 14, false, UiTextAlignment.Right);
+                Row(_labels.Range(displayedStart + 1, displayedStart + count, totalRows, ""), layout.Title with { X = layout.Title.X + layout.Title.Width * .62f, Width = layout.Title.Width * .38f }, ForgeLineUiPalette.TextMuted, 14, false, UiTextAlignment.Right);
             }
             if (!string.IsNullOrEmpty(view.DisabledPrimaryAction))
             {
@@ -247,7 +247,7 @@ public sealed partial class FrontendOverlayRenderer
         if (!string.IsNullOrEmpty(view.ProductVersion))
         {
             var identifier = UiTypography.Style(UiTextRole.Identifier);
-            _text.Add(HudText.Menu("VERSION") + " " + view.ProductVersion, layout.Footer.X, height - 40 * scale, identifier.Size * scale, ForgeLineUiPalette.TextDisabled,
+            _text.Add(_labels.Version(view.ProductVersion), layout.Footer.X, height - 40 * scale, identifier.Size * scale, ForgeLineUiPalette.TextDisabled,
                 width, height, MathF.Max(1, layout.Footer.Width), identifier.Bold, mono: identifier.Mono);
         }
 
@@ -317,8 +317,9 @@ public sealed partial class FrontendOverlayRenderer
                 Fill(new(place.X, y, place.Width, 1), line, line);
                 if (y + 18 * scale < place.Bottom) Row(GridNumbers[row], new(place.X + 3 * scale, y + 2 * scale, 24 * scale, 18 * scale), ForgeLineUiPalette.TextSecondary, 14);
             }
-            foreach (MapPreviewMark mark in picture.Marks)
+            for (int index = 0; index < picture.Marks.Count; index++)
             {
+                MapPreviewMark mark = picture.Marks[index];
                 bool labeled = mark.Label.Length > 0;
                 float size = MathF.Max((labeled ? 18 : 7) * scale, mark.Size * place.Width);
                 var square = new FrontendRegion(Math.Clamp(place.X + mark.Position.X * place.Width - size / 2, place.X + 1, place.Right - size - 1),
@@ -331,7 +332,7 @@ public sealed partial class FrontendOverlayRenderer
         // The code of a page or a panel, as on the panels of the battlefield interface.
         float Code(string code, float x, float y, float side)
         {
-            float letters = side * .56f / scale, wide = UiFontMetrics.Default.Measure(code, letters * scale, true) + side * .6f;
+            float letters = side * .6f / scale, wide = UiFontMetrics.Default.Measure(code, letters * scale, true) + side * .6f;
             var region = new FrontendRegion(x, y, wide, side);
             Fill(region, ForgeLineUiPalette.Accent, ForgeLineUiPalette.Accent);
             float line = UiFontMetrics.Default.Description.LineHeight / UiFontMetrics.Default.Description.PixelSize * letters * scale;
@@ -352,8 +353,9 @@ public sealed partial class FrontendOverlayRenderer
                 float side = MathF.Floor(MathF.Min(wide, place.Height * .52f));
                 y = MapPreview(map, new(MathF.Round(left + (wide - side) / 2), MathF.Round(y + 4 * scale), side, side), false) + 12 * scale;
             }
-            foreach (var line in panel.Lines)
+            for (int index = 0; index < panel.Lines.Count; index++)
             {
+                var line = panel.Lines[index];
                 var tone = line.IsWarning ? ForgeLineUiPalette.Warning : ForgeLineUiPalette.TextPrimary;
                 if (line.Label.Length == 0)
                 {

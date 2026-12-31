@@ -121,7 +121,8 @@ public static partial class UnitPresentationCatalog
             {
                 Icon = RtsUiIcon.UnitDrone, Symbol = RtsUiIcon.SymbolDrone, ShortName = "DRONE", Group = UnitGroup.Drone,
                 ReadabilityScale = new Vector3(2.0f, 3.0f, 2.0f),
-                IdleSound = WorldAudioCue.VehiclesDroneLoop, MoveSound = WorldAudioCue.VehiclesDroneLoop
+                IdleSound = WorldAudioCue.VehiclesDroneLoop, MoveSound = WorldAudioCue.VehiclesDroneLoop,
+                Aircraft = new(1.6f, .55f, .75f, .16f, .38f, .12f, .4f, .1f, .35f)
             };
         yield return Vehicle(UnitIds.AttackDrone, "attack_drone", new Vector4(0.30f, 0.33f, 0.29f, 1.0f), 90, 240,
             ["sensor_origin"])
@@ -139,6 +140,15 @@ public static partial class UnitPresentationCatalog
                 ReadabilityScale = new Vector3(1.15f, 1.25f, 1.15f),
                 IdleSound = WorldAudioCue.VehiclesTruckIdleLoop, MoveSound = WorldAudioCue.VehiclesScoutMoveLoop,
                 Vehicle = new(1.45f, .32f, .0065f, .0065f, .088f, 0, .16f, 1.15f)
+            };
+        yield return Vehicle(TransportHelicopter, "transport_helicopter", new Vector4(0.31f, 0.33f, 0.24f, 1.0f), 260, 700,
+            ["sensor_origin", "weapon_muzzle"])
+            with
+            {
+                IsOnlyModel = true, Icon = RtsUiIcon.UnitDrone, ShortName = "LIFT", Group = UnitGroup.Helicopter,
+                ReadabilityScale = new Vector3(1.05f, 1.1f, 1.05f),
+                IdleSound = WorldAudioCue.VehiclesRotorIdleLoop, MoveSound = WorldAudioCue.VehiclesRotorLoop,
+                Aircraft = new(.42f, .62f, .55f, .085f, .36f, .38f, 2.4f, 1.75f, 7.0f) { Discs = [new(new(0, 1.62f, 1), 7), new(new(.34f, 1.32f, -7.55f), .94f, Sideways: true)] }
             };
         yield return Vehicle(UnitIds.CargoTruck, "cargo_truck", new Vector4(0.33f, 0.35f, 0.30f, 1.0f), 130, 360,
             ["cargo_load"])

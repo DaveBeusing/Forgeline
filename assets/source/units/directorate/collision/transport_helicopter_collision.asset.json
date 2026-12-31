@@ -1,0 +1,5 @@
+{
+  "id": "unit.directorate.transport_helicopter.collision",
+  "type": "mesh",
+  "source": "../sources/collision_box.gltf"
+}

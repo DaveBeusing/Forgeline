@@ -56,8 +56,8 @@
   <data name="CORE UNDER ATTACK" xml:space="preserve"><value>Command core under attack</value></data>
   <data name="CORE DAMAGED" xml:space="preserve"><value>Command core damaged</value></data>
   <data name="WORK COMPLETED" xml:space="preserve"><value>Finished</value></data>
-  <data name="UNIT(S)" xml:space="preserve"><value>new units</value></data>
-  <data name="BUILDING(S)" xml:space="preserve"><value>new buildings</value></data>
+  <data name="UNIT(S)" xml:space="preserve"><value>units</value></data>
+  <data name="BUILDING(S)" xml:space="preserve"><value>buildings</value></data>
   <data name="SUPPLY CRITICAL" xml:space="preserve"><value>Units run out of supplies</value></data>
   <data name="SUPPLY CRITICAL / UNSUPPLIED" xml:space="preserve"><value>Units without supplies</value></data>
   <data name="PRODUCTION BLOCKED" xml:space="preserve"><value>Production stopped</value></data>
@@ -482,9 +482,6 @@
   <data name="ORDER ATTACK MOVE" xml:space="preserve"><value>Attack-move</value></data>
   <data name="View.Reduced" xml:space="preserve"><value>Reduced view</value></data>
   <data name="Layer.Updating" xml:space="preserve"><value>being updated</value></data>
-  <data name="Layer.Sectors" xml:space="preserve"><value>areas</value></data>
-  <data name="Layer.Marks" xml:space="preserve"><value>marks</value></data>
-  <data name="Layer.More" xml:space="preserve"><value>and more</value></data>
   <data name="Layer.Key" xml:space="preserve"><value>situation map</value></data>
   <data name="Layer.MapKey" xml:space="preserve"><value>minimap</value></data>
   <data name="OVERLAYS OFF" xml:space="preserve"><value>No layer</value></data>
@@ -681,10 +678,10 @@
   <data name="Aim.Minimum" xml:space="preserve"><value>Min</value></data>
   <data name="Aim.Maximum" xml:space="preserve"><value>Max</value></data>
   <data name="Layer.Transport" xml:space="preserve"><value>Haul</value></data>
-  <data name="Layer.Supply" xml:space="preserve"><value>Supp</value></data>
+  <data name="Layer.Supply" xml:space="preserve"><value>Supply</value></data>
   <data name="Layer.Sight" xml:space="preserve"><value>Sight</value></data>
   <data name="Layer.Movement" xml:space="preserve"><value>Move</value></data>
-  <data name="Layer.Energy" xml:space="preserve"><value>Pwr</value></data>
+  <data name="Layer.Energy" xml:space="preserve"><value>Power</value></data>
   <data name="Layer.Front" xml:space="preserve"><value>Front</value></data>
   <data name="Layer.All" xml:space="preserve"><value>All</value></data>
   <data name="Layer.Off" xml:space="preserve"><value>Off</value></data>
@@ -833,7 +830,7 @@
   <data name="SELECT PROCESSOR" xml:space="preserve"><value>Select a processing facility</value></data>
   <data name="SELECT FACTORY" xml:space="preserve"><value>Select a factory</value></data>
   <data name="TECH REQUIRED" xml:space="preserve"><value>Research missing</value></data>
-  <data name="CANCEL ONLY" xml:space="preserve"><value>Can only be cancelled</value></data>
+  <data name="CANCEL ONLY" xml:space="preserve"><value>Cancel only</value></data>
   <data name="SELECT BRIDGE" xml:space="preserve"><value>Select a bridge</value></data>
   <data name="CAPACITY BELOW 50" xml:space="preserve"><value>Storage too small</value></data>
   <data name="READ ONLY" xml:space="preserve"><value>Only for information</value></data>
@@ -865,7 +862,7 @@
   <data name="FIELD" xml:space="preserve"><value>Which value</value></data>
   <data name="AUTO" xml:space="preserve"><value>By itself</value></data>
   <data name="INVALID" xml:space="preserve"><value>Not possible</value></data>
-  <data name="PREREQUISITE" xml:space="preserve"><value>Earlier research missing</value></data>
+  <data name="PREREQUISITE" xml:space="preserve"><value>Research missing</value></data>
   <data name="NO FACILITY" xml:space="preserve"><value>Building missing</value></data>
   <data name="NO INVENTORY" xml:space="preserve"><value>Storage missing</value></data>
   <data name="MATERIALS" xml:space="preserve"><value>Material missing</value></data>
@@ -1678,12 +1675,6 @@
   <data name="Flak Tank" xml:space="preserve"><value>Flak Tank</value></data>
   <data name="Recon Drone" xml:space="preserve"><value>Recon Drone</value></data>
   <data name="Attack Drone" xml:space="preserve"><value>Attack Drone</value></data>
-  <data name="Heavy Armour" xml:space="preserve"><value>Heavy Armour</value></data>
-  <data name="Assault Tank" xml:space="preserve"><value>Assault Tank</value></data>
-  <data name="Unlocks Assault Tank production" xml:space="preserve"><value>Allows you to build assault tanks.</value></data>
-  <data name="HVY" xml:space="preserve"><value>Assault tanks</value></data>
-  <data name="Ring.Assault Tank" xml:space="preserve"><value>Assault Tank</value></data>
-  <data name="Ring.Heavy Armour" xml:space="preserve"><value>Heavy Armour</value></data>
   <data name="Air-Defence Position" xml:space="preserve"><value>Air-Defence Position</value></data>
   <data name="Ring.Air-Defence Position" xml:space="preserve"><value>Flak position</value></data>
   <data name="Jamming Vehicle" xml:space="preserve"><value>Jamming Vehicle</value></data>
@@ -1748,7 +1739,7 @@
   <data name="WATCH" xml:space="preserve"><value>Watch</value></data>
   <data name="RADIO SIGNAL / POSITION ROUGH" xml:space="preserve"><value>Radio signal, rough position</value></data>
   <data name="SHOT HEARD / POSITION ROUGH" xml:space="preserve"><value>Shot heard, rough position</value></data>
-  <data name="RANGES / RED FLAK / GREEN OWN" xml:space="preserve"><value>Ranges, enemy air defence red, own green</value></data>
+  <data name="RANGES / RED FLAK / GREEN OWN" xml:space="preserve"><value>Ranges. Enemy air defence red, own green</value></data>
   <data name="Unlocks Drone Team production in the Barracks and Jamming Vehicle production in the Vehicle Factory" xml:space="preserve"><value>Allows you to train drone teams and to build jamming vehicles.</value></data>
   <data name="Unlocks Mobile Artillery and Missile Carrier production" xml:space="preserve"><value>Allows you to build mobile artillery and missile carriers.</value></data>
   <data name="Crew.InTheAir" xml:space="preserve"><value>In the air</value></data>
@@ -2277,4 +2268,23 @@
   <data name="PAD WITHOUT AMMUNITION" xml:space="preserve"><value>pad without ammunition</value></data>
   <data name="Unlocks the Helipad, the Field Helipad and all helicopters" xml:space="preserve"><value>Allows you to build helipads, field helipads and helicopters.</value></data>
   <data name="RESERVED / HELICOPTER INBOUND" xml:space="preserve"><value>Helicopter on its way</value></data>
+  <data name="Link.Disabled" xml:space="preserve"><value>Connection off</value></data>
+  <data name="Link.Loaded" xml:space="preserve"><value>Load on its way</value></data>
+  <data name="Link.Request" xml:space="preserve"><value>Transport asked for</value></data>
+  <data name="Link.Conveyor" xml:space="preserve"><value>Belt</value></data>
+  <data name="Link.Network" xml:space="preserve"><value>Connection</value></data>
+  <data name="Heavy Armour" xml:space="preserve"><value>Heavy Armour</value></data>
+  <data name="Assault Tank" xml:space="preserve"><value>Assault Tank</value></data>
+  <data name="Unlocks Assault Tank production" xml:space="preserve"><value>Allows you to build assault tanks.</value></data>
+  <data name="HVY" xml:space="preserve"><value>Assault tanks</value></data>
+  <data name="Ring.Assault Tank" xml:space="preserve"><value>Assault Tank</value></data>
+  <data name="Ring.Heavy Armour" xml:space="preserve"><value>Heavy Armour</value></data>
+  <data name="Menu.BACK TO PAUSE" xml:space="preserve"><value>BACK TO PAUSE</value></data>
+  <data name="Menu.UP/DOWN / WHEEL SCROLL   ESC  BACK TO PAUSE" xml:space="preserve"><value>UP/DOWN / WHEEL SCROLL   ESC  BACK TO PAUSE</value></data>
+  <data name="Menu.SETTINGS APPLY NOW. KEY BINDINGS APPLY NEXT MATCH." xml:space="preserve"><value>SETTINGS APPLY NOW. KEY BINDINGS APPLY NEXT MATCH.</value></data>
+  <data name="Menu.SAVED. KEY BINDINGS APPLY NEXT MATCH." xml:space="preserve"><value>SAVED. KEY BINDINGS APPLY NEXT MATCH.</value></data>
+  <data name="Menu.SETTINGS STORAGE UNAVAILABLE" xml:space="preserve"><value>THE SAVED SETTINGS CANNOT BE READ</value></data>
+  <data name="Menu.DISPLAY RESTORED" xml:space="preserve"><value>DISPLAY RESTORED</value></data>
+  <data name="Menu.COULD NOT APPLY SETTINGS" xml:space="preserve"><value>COULD NOT APPLY SETTINGS</value></data>
+  <data name="Menu.SAVE FAILED - PAUSE TIMEOUT" xml:space="preserve"><value>SAVE FAILED - THE MATCH DID NOT STOP IN TIME</value></data>
 </root>

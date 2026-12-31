@@ -5,7 +5,7 @@ namespace ForgeLine.Presentation;
 public static class GuidanceCardLayout
 {
     public const float Header = 110;
-    public const float Footer = 76;
+    public const float Footer = 81;
     // A low screen keeps the smaller size, so that a lesson does not break into too many pages.
     public static float TextSize(in GameplayHudLayout layout) =>
         Math.Clamp(16 * MathF.Min(MathF.Min(layout.Scale, 1.25f), layout.SafeArea.Height / 720), 14, 20);
