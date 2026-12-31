@@ -301,6 +301,7 @@ public sealed class MatchRuntime : IDisposable
         var inventories =
             new InventoryStore();
         var settlementBuildings = new SettlementBuildingState(battlefield);
+        var sceneryDamage = new SceneryDamage();
         var buildingPlacement =
             new BuildingPlacementService(
                 buildingDefinitions,
@@ -416,6 +417,7 @@ public sealed class MatchRuntime : IDisposable
                 });
         var settlementKnowledge = new SettlementBuildingKnowledge(settlementBuildings, battlefield.Settlement,
             intelligence, matchConfiguration.Participants.Select(participant => participant.Faction));
+        var sceneryKnowledge = new SceneryKnowledge(sceneryDamage, intelligence, matchConfiguration.Participants.Select(participant => participant.Faction));
         var tacticalAreas = battlefield.TacticalAreas;
         var cover = new CoverMap(tacticalAreas);
         var smokeScreens = new SmokeScreenSet();
@@ -611,7 +613,7 @@ public sealed class MatchRuntime : IDisposable
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture
             };
-        var derivedCover = new DerivedCoverSystem(cover, battlefield, terrain, settlementBuildings, combatRuntime, artilleryWeapons, unitDefinitions);
+        var derivedCover = new DerivedCoverSystem(cover, battlefield, terrain, settlementBuildings, combatRuntime, artilleryWeapons, unitDefinitions) { Scenery = sceneryDamage };
         var garrisons = new GarrisonSystem(battlefield, settlementBuildings, navigation, terrain, combatRuntime);
         var transport = new TroopTransportSystem(navigation, terrain, combatRuntime, unitDefinitions, intelligence);
         var shuttles = new TroopShuttleSystem(battlefield, battlefieldRuntime, roads, navigation, terrain, intelligence, unitDefinitions, weapons);
@@ -791,6 +793,7 @@ public sealed class MatchRuntime : IDisposable
             new FallingWreckSystem(combatRuntime, terrain, spatialIndex),
             damage,
             new SettlementBuildingDamageSystem(settlementBuildings, combatRuntime, weapons, artilleryWeapons),
+            new SceneryDamageSystem(sceneryDamage, combatRuntime, weapons, artilleryWeapons, terrain),
             battlefieldSupply,
             repairRecovery,
             medicine,
@@ -813,7 +816,8 @@ public sealed class MatchRuntime : IDisposable
             matchObjectives,
             combatDebugSnapshots,
             new SettlementNavigationCommitSystem(strategicInfrastructure),
-            settlementKnowledge
+            settlementKnowledge,
+            sceneryKnowledge
         ];
 
         systems = runtimeSettings.Composition.ConfigureSystems(systems).ToArray();
@@ -874,6 +878,8 @@ public sealed class MatchRuntime : IDisposable
         services.SettlementBuildings = settlementBuildings;
         services.Armor = armor;
         services.SettlementKnowledge = settlementKnowledge;
+        services.Scenery = sceneryDamage;
+        services.SceneryKnowledge = sceneryKnowledge;
         services.Conveyors = conveyors;
         services.CostPolicy = costPolicy;
         services.ConveyorFlow = conveyorFlow;

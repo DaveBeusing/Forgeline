@@ -28,6 +28,8 @@ public sealed class ChunkDecorationSnapshot
     /// <summary>The clothes of all plants of the forest kit.</summary>
     public ForestSeason Season { get; init; }
     internal SettlementPlan Settlement { get; }
+    /// <summary>The ground below, on which broken plants come to rest.</summary>
+    internal ITerrainQuery? Ground { get; }
     public long CompactInstanceBytes => (long)InstanceCount * 28;
 
     /// <param name="chunks">Wild plants and rocks.</param>
@@ -46,6 +48,7 @@ public sealed class ChunkDecorationSnapshot
         var identities = new HashSet<ulong>();
         var assets = new HashSet<string>(StringComparer.Ordinal);
         Settlement = settlement ?? SettlementPlan.Empty;
+        Ground = ground;
         var built = SettlementDecoration.CreateChunks(Settlement, keepSettlementTrees, ground, climate.Harvest);
         foreach (var chunk in chunks)
         {
@@ -149,6 +152,9 @@ public readonly record struct DecorationRenderMetadata(ulong StableId, string? M
     /// <summary>A model of the settlement kit. It changes its form by the pixels that a meter covers.</summary>
     public bool IsSettlement { get; init; }
     public bool IsCrop { get; init; }
+    /// <summary>Broken by a vehicle or a shell. The wind no longer moves it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsBroken { get; init; }
     /// <summary>A bounded visual part whose copied transform changes between ticks, such as a falling wall section.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool HasTransformMotion { get; init; }

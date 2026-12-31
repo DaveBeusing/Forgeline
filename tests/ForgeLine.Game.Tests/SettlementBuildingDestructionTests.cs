@@ -249,6 +249,8 @@ public sealed class SettlementBuildingDestructionTests
         var known = runtime.Services.SettlementKnowledge.Capture(new(1)).Get(0);
         Assert.Equal(SettlementBuildingStage.Rubble, known.Stage);
         Assert.NotNull(known.WitnessedAtTick);
+        Assert.Equal(SceneryBreak.Blasted, runtime.Services.Scenery.At(new(position.X, position.Z)).Breaks);
+        Assert.NotEmpty(runtime.Services.SceneryKnowledge.Capture(new(1)).Chunks);
         var save = MatchPersistenceSerializer.DeserializeSave(MatchPersistenceSerializer.SerializeSave(MatchPersistenceService.CaptureSave(runtime)));
         var replay = MatchPersistenceSerializer.DeserializeReplay(MatchPersistenceSerializer.SerializeReplay(MatchPersistenceService.CaptureReplay(runtime)));
         using var restored = MatchPersistenceService.Restore(save, _ => composition);

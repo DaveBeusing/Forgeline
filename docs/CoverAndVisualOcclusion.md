@@ -47,6 +47,7 @@ Besides the outlined areas and trenches, a squad finds cover beside almost every
 - A spot protects against shots that come within 60 degrees of the direction of its obstacle. Fire from the side or from behind does full damage, so flanking works. Areas, trenches and craters protect on all sides.
 - A squad uses a spot within 3.2 m. The strongest protection counts and nothing adds up.
 - Artillery shells that burst on the ground leave craters. New ones within 4 m of an old one do not count, and at most 256 are kept: the oldest is forgotten first. Only the crater positions are saved, in the domain `world.craters.v1`, and only if there are any. All other spots follow from the map and from what is saved already.
+- A hedge, fence or tree that a tracked vehicle or a shell [has broken](BreakableScenery.md) gives no cover any more.
 - Houses block whole cells of the navigation grid. A route on foot now ends at the requested place if the ground there is free and nothing stands between it and the middle of the next free cell. Before, it ended in that middle, up to 16 m away from the wall. Vehicles are not affected.
 - Idle squads under fire look for spots like for any other cover, but only for those on the right side. A squad whose wall is on the wrong side looks again after five seconds.
 - A squad [inside a building](CombatOrdersAndReadiness.md#infantry-in-buildings) has the protection of its walls (40 % damage) instead.
