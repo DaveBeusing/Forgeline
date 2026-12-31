@@ -337,6 +337,87 @@ public sealed class AirfieldTests
         }
     }
 
+    [Fact]
+    public void ItNeedsResearchLevelGroundNearTheBaseAndRoomToFly()
+    {
+        using var field = new FortificationTests.Field();
+        BuildingPlacementService placement = field.Match.Services.BuildingPlacement;
+        BuildingDefinition definition = field.Match.Services.BuildingDefinitions[BuildingIds.Airfield];
+        Assert.Equal((520.0, 260.0, 60.0), (definition.Costs[0].Quantity, definition.Costs[1].Quantity, definition.PowerDemand));
+        Assert.Equal(TechnologyIds.JetPower, field.Match.Services.TechnologyDefinitions.Definitions.Single(item => item.Unlocks.Contains(definition.RequiredTechnologyCapability)).Id);
+        Assert.Empty(AirfieldSites.Find(placement, field.Entities, Blue, 1));
+        field.Entities.AddComponent(field.Entities.CreateEntity(), new TechnologyCapabilityUnlock(Blue, TechnologyCapabilityIds.JetPower, TechnologyIds.JetPower, field.Match.Simulation.CurrentTick));
+
+        Vector3 home = field.Position(field.Match.GetBase(Blue).CommandCore);
+        IReadOnlyList<BuildingPlacementResult> sites = AirfieldSites.Find(placement, field.Entities, Blue, 3);
+        TestContext.Current.TestOutputHelper!.WriteLine(string.Join(", ", sites.Select(site => $"{site.GroundPosition} {site.Orientation}")));
+        Assert.NotEmpty(sites);
+        Assert.All(sites, site => Assert.InRange(Vector2.Distance(Flat(site.GroundPosition), Flat(home)), 0, AirfieldSites.BaseRadiusMeters));
+
+        var reasons = new HashSet<BuildingPlacementFailureReason>();
+        AxisAlignedBounds map = field.Match.Terrain.WorldBounds;
+        for (float x = map.Minimum.X + 60; x < map.Maximum.X; x += 60)
+            for (float z = map.Minimum.Z + 60; z < map.Maximum.Z; z += 60)
+                reasons.Add(placement.Evaluate(field.Entities, Blue, BuildingIds.Airfield, ConstructionGrid.Snap(field.Ground(new(x, 0, z)), definition, BuildingOrientation.North), BuildingOrientation.North, playerGrid: true).Failure);
+        Assert.Contains(BuildingPlacementFailureReason.GroundNotLevel, reasons);
+        Assert.Contains(BuildingPlacementFailureReason.TooFarFromBase, reasons);
+        Assert.Contains(BuildingPlacementFailureReason.NoRoomToFly, reasons);
+    }
+
+    [Fact]
+    public void ABuiltFieldServesAircraftIsHitByArtilleryAndSurvivesSaveAndReplay()
+    {
+        MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 7715);
+        MatchComposition basis = settings.Composition;
+        EntityId unit = default, gun = default;
+        MatchComposition composition = basis with
+        {
+            Key = "airfield-persistence",
+            Content = basis.Content with { Units = new UnitDefinitionCatalog([.. basis.Content.Units.Definitions, TestAircraft]) },
+            CreateStartingBase = (entities, inventories, factory, terrain, start, content, stock) =>
+            {
+                var result = basis.CreateStartingBase(entities, inventories, factory, terrain, start, content, stock);
+                if (start.Player != Blue) return result;
+                Vector3 place = entities.GetComponent<WorldTransform>(result.StartingUnits[0]).Position;
+                entities.AddComponent(entities.CreateEntity(), new TechnologyCapabilityUnlock(Blue, TechnologyCapabilityIds.JetPower, TechnologyIds.JetPower, default));
+                unit = factory.Create(TestAircraft with { InitialFuelFraction = 1 }, place, Blue);
+                gun = factory.Create(content.Units[UnitIds.MobileArtillery], place, Blue);
+                return result;
+            }
+        };
+        using var original = MatchRuntime.Create(settings with { Composition = composition, Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) }, TestContext.Current.CancellationToken);
+        EntityRegistry entities = original.Simulation.Entities;
+        void Run(int ticks) => original.Simulation.RunTicks((ulong)ticks, TestContext.Current.CancellationToken);
+        void Submit(ISimulationCommand command) => original.Simulation.SubmitCommand(command, original.Simulation.CurrentTick.Next());
+        BuildingPlacementResult site = AirfieldSites.Find(original.Services.BuildingPlacement, entities, Blue, 1).Single();
+        Submit(new BuildCommand(Blue, BuildingIds.Airfield, site.GroundPosition, site.Orientation, original.GetBase(Blue).CommandCore, original.Simulation.CurrentTick, playerGrid: true));
+        Run(2);
+        Assert.True(original.Services.BuildingCommands.TryGetLastResult(Blue, out BuildCommandResult built));
+        Assert.True(built.Accepted, $"{built.RejectionReason} {built.PlacementFailure}");
+        EntityId field = built.CreatedSite;
+        for (int tick = 0; tick < 120 * Second && !entities.HasComponent<Airfield>(field); tick++) Run(1);
+        // Without an order it lands by itself.
+        for (int tick = 0; tick < 240 * Second && !entities.GetComponent<Aircraft>(unit).IsOnGround; tick++) Run(1);
+        Assert.True(entities.GetComponent<Aircraft>(unit).IsOnGround);
+
+        // Real shells, one after the other. The own gun is the only one that nobody shoots at here.
+        for (int shot = 0; shot < 30 && entities.GetComponent<Airfield>(field).IsOpen; shot++)
+        {
+            Submit(PlayerTacticalActionCommand.FireMissionCoordinate(Blue, [gun], AirfieldGeometry.ToWorld(entities.GetComponent<WorldTransform>(field), false, new(AirfieldGeometry.RunwayX, shot % 5 * 20 - 40), site.GroundPosition.Y), 1, original.Simulation.CurrentTick, original.Intelligence, original.Services.Weapons, original.Services.ArtilleryWeapons));
+            Run(10 * Second);
+        }
+
+        Assert.False(entities.GetComponent<Airfield>(field).IsOpen);
+        MatchComposition Resolve(string key) => key == composition.Key ? composition : throw new InvalidOperationException(key);
+        MatchSaveData save = MatchPersistenceSerializer.DeserializeSave(MatchPersistenceSerializer.SerializeSave(MatchPersistenceService.CaptureSave(original)));
+        using var restored = MatchPersistenceService.Restore(save, Resolve);
+        Assert.Equal(save.StateSha256, MatchAuthoritativeSnapshot.Capture(restored).ComputeSha256());
+        Assert.Equal(entities.GetComponent<Airfield>(field), restored.Simulation.Entities.GetComponent<Airfield>(field));
+        Run(20 * Second);
+        restored.Simulation.RunTicks(20 * Second, TestContext.Current.CancellationToken);
+        Assert.Equal(MatchAuthoritativeSnapshot.Capture(original).ComputeSha256(), MatchAuthoritativeSnapshot.Capture(restored).ComputeSha256());
+    }
+
     private static Vector2 Flat(Vector3 value) => new(value.X, value.Z);
 
     internal sealed class Match
