@@ -5434,15 +5434,23 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             turned ? definition.Footprint.Width : definition.Footprint.Depth) * .5f;
         var body = new AxisAlignedBounds(place.GroundPosition - half, place.GroundPosition + half);
         if (buildingId != BuildingIds.Extractor)
+        {
+            var mine = _buildings[BuildingIds.Extractor];
+            var room = new Vector3(mine.Footprint.Width, 0, mine.Footprint.Depth) * .5f;
             foreach (var deposit in _battlefield.Resources)
-                if (Overlap(body, new(deposit.Center - deposit.HalfExtents, deposit.Center + deposit.HalfExtents))) return true;
+            {
+                Vector3 site = ResolveExtractorServiceSite(deposit);
+                if (Overlap(body, new(site - room, site + room)) ||
+                    mine.LoadingDock is { } ramp && Overlap(body, DockRoom(ramp, site, Quaternion.Identity))) return true;
+            }
+        }
         AxisAlignedBounds? ownDock = definition.LoadingDock is { } dock
             ? DockRoom(dock, place.GroundPosition, BuildingFootprint.GetRotation(place.Orientation)) : null;
         foreach (EntityId building in entities.Query<WorldTransform>(QueryIterationOrder.StableByEntityIndex))
         {
             if (!entities.HasComponent<CompletedBuilding>(building) && !entities.HasComponent<ConstructionSite>(building)) continue;
             var other = entities.GetComponent<WorldTransform>(building);
-            if (ownDock is { } room && Overlap(room, BuildingBounds(other))) return true;
+            if (ownDock is { } bay && Overlap(bay, BuildingBounds(other))) return true;
             if (entities.TryGetComponent(building, out BuildingLoadingDock theirs) &&
                 entities.TryGetComponent(building, out CompletedBuilding completed) && completed.Owner == owner &&
                 Overlap(DockRoom(theirs, other.Position, other.Rotation), body)) return true;
