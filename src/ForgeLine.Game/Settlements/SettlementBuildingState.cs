@@ -72,7 +72,8 @@ public sealed class SettlementBuildingState
             SettlementMaterialClass material = Material(model.Name);
             int basis = material switch { SettlementMaterialClass.Wood => 180, SettlementMaterialClass.Brick => 360,
                 SettlementMaterialClass.Concrete => 720, _ => 420 };
-            int areaScale = (int)Math.Clamp((long)model.Width * model.Depth / 200_000_000, 1, 4);
+            // A cathedral outlasts everything else, but not a whole battle around it.
+            int areaScale = model.Name == "cathedral" ? 16 : (int)Math.Clamp((long)model.Width * model.Depth / 200_000_000, 1, 4);
             var definition = new SettlementBuildingDefinition(index, material, basis * areaScale,
                 new(minimum, maximum), (long)model.Height * item.ScalePermille >= 18_000_000, Array.AsReadOnly(pieces)) { Walls = SolidObstacles.Of(item) };
             buildings.Add(definition); _byObject.Add(index, definition);
@@ -198,5 +199,5 @@ public sealed class SettlementBuildingState
         name is "shed_wood" or "hall_saw" ? SettlementMaterialClass.Wood :
         name.StartsWith("apartment_", StringComparison.Ordinal) || name.StartsWith("office", StringComparison.Ordinal) ? SettlementMaterialClass.Concrete :
         name.StartsWith("hall_", StringComparison.Ordinal) || name.StartsWith("garage_", StringComparison.Ordinal) ||
-        name is "silo" or "water_tower" or "smokestack" or "tank" ? SettlementMaterialClass.Metal : SettlementMaterialClass.Brick;
+        name is "silo" or "water_tower" or "smokestack" or "tank" or "station_hall" ? SettlementMaterialClass.Metal : SettlementMaterialClass.Brick;
 }

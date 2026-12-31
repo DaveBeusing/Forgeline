@@ -34,6 +34,12 @@ DRY_WALLS = {
     'lime': ('plaster', (214, 202, 178), (112, 132, 138)),
     'sandstone': ('brick', (188, 158, 116), (206, 186, 150)),
 }
+# Large churches. Their windows fill a whole bay, so they have cells of their own.
+CHURCH_WALLS = {
+    'gothic': ((104, 98, 88), (132, 125, 112)),
+    'tuff': ((178, 160, 126), (202, 190, 164)),
+}
+CHURCH_PARTS = ('plain', 'window', 'tracery', 'trim')
 WALL_PARTS = ('plain', 'window', 'window_dark', 'door')
 SURFACES = (
     'roof_tile_red', 'roof_tile_brown', 'roof_slate', 'roof_sheet', 'roof_sheet_rust', 'roof_bitumen', 'roof_gravel',
@@ -52,12 +58,13 @@ ADDITIONS = (
     'shutter_green', 'shutter_blue', 'shutter_brown', 'door_green', 'door_blue', 'door_brown', 'door_steel',
     'pane_broken', 'pane_boarded', 'pane_blind', 'gutter', 'grille', 'sign_red', 'sign_blue', 'sign_green', 'sign_yellow',
     'cloth_white', 'cloth_red', 'cloth_blue', 'firewood', 'soil', 'sand', 'greenhouse', 'mesh_wire', 'clock', 'louvre',
-    'pumpkin', 'canvas', *(f'{wall}.{part}' for wall in DRY_WALLS for part in (*WALL_PARTS, 'trim', 'worn')), 'roof_clay', 'dome')
+    'pumpkin', 'canvas', *(f'{wall}.{part}' for wall in DRY_WALLS for part in (*WALL_PARTS, 'trim', 'worn')), 'roof_clay', 'dome',
+    *(f'{wall}.{part}' for wall in CHURCH_WALLS for part in CHURCH_PARTS), 'glass_vault', 'roof_lead', 'steel_green')
 CELLS |= {name: len(CELLS) + index for index, name in enumerate(ADDITIONS)}
 # Which fine surface covers a cell: paint, metal, concrete, brick, wood, fabric and rubber. Glass, leaves, crops and loose ground have none.
 FINE = dict(plaster='c', panel='c', concrete='c', stone='c', interior='c', rubble='c', brick='b', roof_tile='b', roof_slate='b', wood='w', timber='w',
             floorboards='w', shutter='w', door='w', firewood='w', bark='w', pane_boarded='w', sheet='p', roof_sheet='p', container='p', paint='p', shopfront='p',
-            roller='p', sign='p', louvre='p', door_steel='p', gutter='m', metal='m', grille='m', awning='f', cloth='f', roof_bitumen='r', rubber='r')
+            roller='p', sign='p', louvre='p', door_steel='p', gutter='m', metal='m', gothic='c', tuff='c', steel_green='p', roof_lead='p', grille='m', awning='f', cloth='f', roof_bitumen='r', rubber='r')
 
 
 def fine_rows():
@@ -273,6 +280,60 @@ def wall_cell(name, part):
     return cell
 
 
+def church_cell(name, part):
+    """Weathered stone with one window for a whole bay. Gothic windows are pointed, the older ones round."""
+    colour, trim = CHURCH_WALLS[name]
+    cell = Cell(f'{name}.{part}', trim if part == 'trim' else colour)
+    pointed = name == 'gothic'
+    if part != 'trim':
+        bricks(cell, 8, 18, tuple(c * .8 for c in colour), .015)
+    weather(cell, .14)
+    # Rain washes the edges and leaves soot below them.
+    soot = np.clip(cell.noise(10, 3) + .15, 0, 1) * np.clip(1.1 - cell.y, 0, 1)
+    cell.shade(1 - (.5 if pointed else .25) * soot)
+    if part in ('plain', 'trim'):
+        if part == 'plain' and pointed:
+            # Blind tracery: thin ribs that end in pointed arches.
+            u = cell.x * 4 % 1
+            rib = np.minimum(u, 1 - u) < .07
+            cell.blend(rib * .55, trim)
+            cell.height += np.where(rib, .05, 0)
+        return cell
+    # The cell covers a bay that is much higher than wide, so arches and circles are drawn flat.
+    tall = 2.4 if pointed else 1.7
+    x0, x1, top, low = (.14, .86, .05, .95) if part == 'window' else (.24, .76, .12, .9)
+
+    def light(left, right, crown, foot, grow=0.):
+        """The inside of an arch, grown on all sides."""
+        half, middle = (right - left) / 2, (left + right) / 2
+        across = np.abs(cell.x - middle) / half
+        arch = np.sqrt(np.clip(4 - (across + 1) ** 2, 0, None)) if pointed else np.sqrt(np.clip(1 - across ** 2, 0, None))
+        springing = crown + half * (np.sqrt(3) if pointed else 1) / tall
+        across = np.abs(cell.x - middle) - grow
+        return ((across < half) & (cell.y > springing - half * arch / tall - grow * (1.4 if pointed else 1) / tall) & (cell.y < foot + grow / tall)).astype(float)
+    cell.patch(light(x0, x1, top, low, .07), trim, .07, .85, 0)
+    whole = light(x0, x1, top, low)
+    cell.patch(whole, (30, 34, 42), -.1, .3, 0)
+    count = (4 if part == 'window' else 2) if pointed else 1 if part == 'window' else 2
+    if count > 1:
+        # Stone fills the arch. Narrow lights with a circle above each pair leave holes in it.
+        cell.patch(whole, trim, -.02, .85, 0)
+        wide, bar = (x1 - x0) / count, .018
+        crown = top + (x1 - x0) * (.95 if pointed else .35) / tall
+        for k in range(count):
+            cell.patch(light(x0 + wide * k + bar, x0 + wide * (k + 1) - bar, crown, low - .01) * whole, (30, 34, 42), -.1, .3, 0)
+        circles = [((x0 + x1) / 2, top + (x1 - x0) * .52 / tall, (x1 - x0) * .19)] if pointed else []
+        if count == 4:
+            circles += [((x0 + x1) / 2 + side * wide, crown - wide * .1 / tall, wide * .42) for side in (-1, 1)]
+        for x, y, radius in circles:
+            cell.patch((np.hypot(cell.x - x, (cell.y - y) * tall) < radius).astype(float) * whole, (30, 34, 42), -.1, .3, 0)
+    glass = (cell.height < -.09).astype(float)
+    tint = np.clip(cell.noise(14, 2), 0, 1) * glass
+    cell.blend(tint * .35, (96, 70, 62))
+    cell.occlusion[glass > .5] = .6
+    return cell
+
+
 def roof(name, cell):
     if 'tile' in name or 'slate' in name:
         rows, columns = (14, 18) if 'tile' in name else (18, 14)
@@ -345,6 +406,8 @@ def letters(cell, colour):
 
 
 def addition(name):
+    if name.partition('.')[0] in CHURCH_WALLS:
+        return church_cell(*name.split('.'))
     if name.endswith('_worn'):
         return worn_roof(name[:-5])
     colours = {
@@ -355,7 +418,8 @@ def addition(name):
         'sign_yellow': (188, 150, 62), 'cloth_white': (212, 210, 202), 'cloth_red': (160, 62, 54), 'cloth_blue': (92, 118, 152),
         'firewood': (92, 68, 46), 'soil': (78, 60, 44), 'sand': (184, 164, 122), 'greenhouse': (150, 168, 164),
         'mesh_wire': (92, 94, 92), 'clock': (196, 190, 172), 'louvre': (76, 66, 54), 'pumpkin': (204, 108, 34), 'canvas': (118, 112, 82),
-        'roof_clay': (190, 160, 118), 'dome': (74, 128, 132)}
+        'roof_clay': (190, 160, 118), 'dome': (74, 128, 132), 'glass_vault': (92, 112, 118),
+        'roof_lead': (98, 106, 104), 'steel_green': (86, 112, 98)}
     cell = Cell(name, colours[name])
     if name == 'roof_tile_grey':
         roof(name, cell)
@@ -428,6 +492,25 @@ def addition(name):
         cell.blend((draw > .93) * .8, (186, 168, 132))
         cell.blend(((cell.y * rows) % 1 < .08) * .6, (52, 84, 88))
         cell.rough[:] = .42
+    elif name == 'glass_vault':
+        # Dirty glass between slim bars, brighter towards the ridge.
+        weather(cell, .16)
+        cell.rough[:] = .22
+        cell.blend(np.clip(cell.noise(5, 3), 0, 1) * .5, (52, 62, 66))
+        bars = ((cell.x * 6) % 1 < .09) | ((cell.y * 3) % 1 < .07)
+        cell.patch(bars.astype(float), (70, 86, 78), .03, .6, .2)
+    elif name == 'roof_lead':
+        weather(cell, .14)
+        seam = (cell.x * 5) % 1 < .08
+        cell.shade(np.where(seam, .7, 1))
+        cell.height += np.where(seam, .03, 0)
+        cell.blend(np.clip((cell.noise(6, 3) - .1) * 2, 0, 1) * .4, (128, 146, 134))
+        cell.rough[:], cell.metal[:] = .6, .3
+    elif name == 'steel_green':
+        weather(cell, .1)
+        rust = np.clip((cell.noise(6, 4) - .3) * 4, 0, 1)
+        cell.blend(rust * .7, (112, 70, 48))
+        cell.rough[:], cell.metal[:] = .55, .3
     elif name == 'canvas':
         cell.shade(1 + .10 * cell.noise(6, 4) - .10 * (np.abs(((cell.x * 4) % 1) - .5) > .47))
         cell.height += .004 * cell.noise(60, 1)
@@ -566,7 +649,7 @@ def build():
     orm = np.full((size, size, 3), (255, 220, 0), np.uint8)
     for name, index in CELLS.items():
         wall, _, part = name.partition('.')
-        cell = wall_cell(wall, part) if part else addition(name) if name in ADDITIONS else surface_cell(name)
+        cell = church_cell(wall, part) if wall in CHURCH_WALLS else wall_cell(wall, part) if part else addition(name) if name in ADDITIONS else surface_cell(name)
         row, column = divmod(index, GRID)
         area = np.s_[row * CELL:(row + 1) * CELL, column * CELL:(column + 1) * CELL]
 

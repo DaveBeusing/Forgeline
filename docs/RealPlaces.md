@@ -17,7 +17,7 @@ python build/places/build_place_source.py cologne
 python build/places/draw_place.py cologne overview.png
 ```
 
-1. Write `assets/source/maps/<place>/description.json`: name, center in WGS84 as latitude and longitude, edge length and margin in meters, rotation in degrees clockwise, if wanted the stretch of the heights (`heightPercent`, 100 to 200), whether railway bridges carry vehicles (`railwayBridgesCarryVehicles`), if wanted the [starts and expansion sites](#starts-and-deposits), the Overture release and the source of the heights. Edge and margin are whole chunks of 256 m.
+1. Write `assets/source/maps/<place>/description.json`: name, center in WGS84 as latitude and longitude, edge length and margin in meters, rotation in degrees clockwise, if wanted the stretch of the heights (`heightPercent`, 100 to 200), whether railway bridges carry vehicles (`railwayBridgesCarryVehicles`), if wanted the [starts and expansion sites](#starts-and-deposits) and the [famous buildings](#landmarks), the Overture release and the source of the heights. Edge and margin are whole chunks of 256 m.
 2. `fetch_place_inputs.py` is the only step that needs the network. It reads the area out of the public files and stores it under `inputs/`, with a record of address, release, date, licence and SHA-256.
 3. `build_place_source.py` turns the inputs into the place source. It needs only the Python standard library and always gives the same bytes. `--verify` compares without writing.
 
@@ -140,7 +140,7 @@ Tracks are scenery on their real lines, with a bed of gravel in stations and yar
 | :--- | ---: |
 | Road graph | 1143 nodes, 1242 links |
 | Crossings | 25 sections of 5 decks, 4 of the decks over the Rhine |
-| Road points that wheeled, tracked and heavy vehicles cannot reach | 0 of 14,527 |
+| Road points that wheeled, tracked and heavy vehicles cannot reach | 0 of 14,525 |
 | The same after the middle of any single deck has fallen | 0 |
 | Tracks | 131 km |
 | Time to create everything | about 2 s |
@@ -166,14 +166,41 @@ Tracks are scenery on their real lines, with a bed of gravel in stations and yar
 | :--- | ---: |
 | Real outlines from 25 m² | 4.04 km² |
 | Below a model | 85.1 % |
-| Buildings | 13,619 |
-| Road points that some unit cannot reach | 0 of 14,527 |
+| Buildings | 13,587 |
+| Road points that some unit cannot reach | 0 of 14,525 |
 | Time to place all houses | about 6 s |
 
 - **Cells of 8 m.** A match on a place with houses needs `NavigationCellSizeMeters` = `PlaceBuildings.NavigationCellMeters`. With the usual 16 m many streets are closed.
 - All houses follow the rules of the settlement kit: cover, damage, collapse and squads inside.
 - The facades are the ones of a German city: plaster, brick and tiled roofs. A place in another region needs its own list of models in `PlaceBuildings`.
-- The cathedral and the main station are ordinary churches and halls for now.
+- Famous buildings can have [models of their own](#landmarks).
+
+### Landmarks
+
+A few buildings make a city recognizable. They have models of their own, which are original work from `build/settlement/landmarks.py` and only follow the real size and outline.
+
+| Model | Stands for | Size | Triangles near / middle / far |
+| :--- | :--- | ---: | ---: |
+| `cathedral` | Cologne Cathedral | 146 x 86 m, 157 m high | 8,036 / 5,132 / 2,160 |
+| `station_hall` | The hall of the main station | 255 x 64 m, 26 m high | 9,912 / 4,428 / 998 |
+| `romanesque_church` | Great St. Martin | 55 x 37 m, 80 m high | 2,310 / 1,174 / 738 |
+| `fair_tower` | The tower of the trade fair | 10 x 10 m, 85 m high | 2,762 / 1,496 / 504 |
+| `rail_arch` | An arch of the Hohenzollern Bridge | 129 x 26 m, 22 m high | 1,130 / 378 |
+
+`description.json` places them, and `build_place_source.py` copies the list:
+
+```json
+"landmarks": [{ "model": "cathedral", "at": [1638.7, 1891.5], "degrees": 0 }]
+```
+
+`at` is the middle in meters on the map. `degrees` is the turn of the long side from the right edge towards the lower edge. The model has to exist in the settlement kit.
+
+- A landmark keeps its place and size. It comes before all other houses, which then fill only what is left of the real outlines.
+- Its walls are one rectangle for units, sight and shots. The corners between the arms of the cathedral are therefore closed. Small paths that cross the rectangle end there, and the ways of all units lead around it.
+- It takes damage, collapses and lets squads in like every other house. The cathedral takes about 5,800 points of damage, twice as much as the largest block of flats.
+- The cathedral stands on a hill that falls away towards the Rhine. A stone wall of 4.5 m below its floor closes the gap there. Elsewhere the wall is in the ground.
+- Aircraft fly over a building above 40 m. The [flight surface](AirMovement.md) rises towards it and stays like that after a collapse.
+- **Arches.** A railway bridge of at least four sections gets steel arches without an entry in the list. Each arch spans two sections and disappears when either of them falls. A repaired deck has none. Arches stop neither units nor shots.
 
 ### Speed of a dense city
 
@@ -355,4 +382,4 @@ Google Maps is not a source: its terms do not allow building a product from its 
 
 `python -m unittest discover -s build/places -p "test_*.py"` compares the projection with reference values from PROJ, tests clipping and simplification, rebuilds every place from its inputs, and checks fields, sizes and licence entries. CI runs it.
 
-`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `PlaceInfrastructureTests` checks that all roads stay connected, also after any deck has fallen, and that water, blockers and bridges agree. `PlaceBuildingTests` checks coverage, free streets, overlap and classes, and lets a squad enter every new model, hold it against a tank and leave its ruin. `PlaceLayoutTests` measures the ways of both sides, builds every building in both bases and lets two computer opponents set up their supply. `PlaceMatchTests` plays on Cologne: a fallen section sends convoys and tanks over another bridge, and a saved match goes on the same. `PlacePictureTests` compares decks, piers, water, roads and the minimap with the simulation. `PlaceLandUseTests`, `PlaceSceneryTests` and `PlaceGroundCoverTests` check the table of grounds, the share without gaps, that nothing stands in a house, a street or water, the rows and hedges of a field, that trees stand in the cells that hide and slow units, and the ground in all four climates. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.
+`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `PlaceInfrastructureTests` checks that all roads stay connected, also after any deck has fallen, and that water, blockers and bridges agree. `PlaceBuildingTests` checks coverage, free streets, overlap and classes, and lets a squad enter every new model, hold it against a tank and leave its ruin. For the landmarks it checks that no building stands inside them, that all streets around them stay open, and that three double arches stand on the railway bridge. `PlaceLayoutTests` measures the ways of both sides, builds every building in both bases and lets two computer opponents set up their supply. `PlaceMatchTests` plays on Cologne: a fallen section sends convoys and tanks over another bridge, and a saved match goes on the same. `PlacePictureTests` compares decks, piers, water, roads and the minimap with the simulation. `PlaceLandUseTests`, `PlaceSceneryTests` and `PlaceGroundCoverTests` check the table of grounds, the share without gaps, that nothing stands in a house, a street or water, the rows and hedges of a field, that trees stand in the cells that hide and slow units, and the ground in all four climates. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.

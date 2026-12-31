@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.cathedral.rubble",
+  "type": "mesh",
+  "source": "cathedral.rubble.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.cathedral.rubble_lod1",
+      "maxDistance": 1200
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.cathedral.rubble_lod2",
+      "maxDistance": 3600
+    }
+  ]
+}

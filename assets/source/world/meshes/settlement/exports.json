@@ -4545,5 +4545,165 @@
         148
       ]
     }
+  },
+  "cathedral": {
+    "sizeMeters": [
+      146.1,
+      163.4,
+      86.2
+    ],
+    "centreMeters": [
+      -0.35,
+      0.0
+    ],
+    "triangles": [
+      8036,
+      5132,
+      2160,
+      2
+    ],
+    "sha256": "c05f97be3f6c4b364e64513e95cfcd5cf4b29559181a98a645d3a95bc4d73b01",
+    "parts": {
+      "walls": [
+        0,
+        2663
+      ],
+      "floors": [
+        2663,
+        1450
+      ],
+      "roof": [
+        4113,
+        1279
+      ],
+      "fittings": [
+        5392,
+        2644
+      ]
+    }
+  },
+  "station_hall": {
+    "sizeMeters": [
+      255.2,
+      27.1,
+      64.728
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      9912,
+      4428,
+      998,
+      2
+    ],
+    "sha256": "f9afc74f7c52c6e308c152b2db313d94dbf73df6b4cb263d6e21cdec2d6f37f4",
+    "parts": {
+      "walls": [
+        0,
+        272
+      ],
+      "floors": [
+        272,
+        1926
+      ],
+      "roof": [
+        2198,
+        2854
+      ],
+      "fittings": [
+        5052,
+        4860
+      ]
+    }
+  },
+  "romanesque_church": {
+    "sizeMeters": [
+      55.0,
+      81.5,
+      37.0
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      2310,
+      1174,
+      738,
+      2
+    ],
+    "sha256": "54da825649fb7e4ed13d8147f02029cd5bd0a10af0ab176ad52f0f2a51b62011",
+    "parts": {
+      "walls": [
+        0,
+        740
+      ],
+      "floors": [
+        740,
+        208
+      ],
+      "roof": [
+        948,
+        316
+      ],
+      "fittings": [
+        1264,
+        1046
+      ]
+    }
+  },
+  "fair_tower": {
+    "sizeMeters": [
+      11.2,
+      86.5,
+      11.2
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      2762,
+      1496,
+      504,
+      2
+    ],
+    "sha256": "5b902de193b67b3039f9da85116136a8b9cc2644e62644f62875225ff06d1d3a",
+    "parts": {
+      "walls": [
+        0,
+        2648
+      ],
+      "floors": [
+        2648,
+        66
+      ],
+      "roof": [
+        2714,
+        48
+      ],
+      "fittings": [
+        2762,
+        0
+      ]
+    }
+  },
+  "rail_arch": {
+    "sizeMeters": [
+      128.582,
+      22.45,
+      26.0
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      1130,
+      378
+    ],
+    "sha256": "21a544a5d76bcf0ab18ae81f9b9ac7ef44853b7eea03f6d50d2acf3df24cc58a"
   }
 }

@@ -203,7 +203,7 @@ def main():
         (arguments.output / 'windows.json').write_text('{\n' + lines + '\n}\n', encoding='utf-8', newline='\n')
     if not arguments.models_only and not arguments.damage_only:
         write_textures()
-        write_views(WORLD, 'settlement', 48, 5, views, [(MATERIAL, f'{MATERIAL}.views', SURFACE)], 'texture.world.settlement.', lambda stem: f'{PREFIX}{stem}_lod3')
+        write_views(WORLD, 'settlement', 48, 5, views, [(MATERIAL, f'{MATERIAL}.views', {k: v for k, v in SURFACE.items() if k != 'fineSurfaces'})], 'texture.world.settlement.', lambda stem: f'{PREFIX}{stem}_lod3')
     for name, entry in report.items():
         print(f"{name:22} {entry['triangles']}  {entry['sizeMeters']}")
 

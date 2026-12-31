@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.fair_tower.rubble",
+  "type": "mesh",
+  "source": "fair_tower.rubble.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.fair_tower.rubble_lod1",
+      "maxDistance": 900
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.fair_tower.rubble_lod2",
+      "maxDistance": 2700
+    }
+  ]
+}

@@ -185,7 +185,12 @@ public static class SettlementCatalog
         new("town_shop_b", SettlementRole.Building, 12000, 22200, 12600),
         new("town_row_b", SettlementRole.Building, 24000, 19500, 12600),
         new("town_row_long_b", SettlementRole.Building, 36000, 19300, 12600),
-        new("town_corner_b", SettlementRole.Building, 15300, 20400, 15300)
+        new("town_corner_b", SettlementRole.Building, 15300, 20400, 15300),
+        new("cathedral", SettlementRole.Building, 146100, 163400, 86200),
+        new("station_hall", SettlementRole.Building, 255200, 27100, 64728),
+        new("romanesque_church", SettlementRole.Building, 55000, 81500, 37000),
+        new("fair_tower", SettlementRole.Building, 11200, 86500, 11200),
+        new("rail_arch", SettlementRole.Detail, 128582, 22450, 26000)
     ]);
 
     private static readonly Dictionary<string, ushort> Indices =

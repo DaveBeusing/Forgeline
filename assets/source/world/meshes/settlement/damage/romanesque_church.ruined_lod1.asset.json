@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.romanesque_church.ruined_lod1",
+  "type": "mesh",
+  "source": "romanesque_church.ruined_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

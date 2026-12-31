@@ -13,9 +13,11 @@ namespace ForgeLine.Presentation;
 /// </summary>
 internal sealed class SceneryRemovals
 {
-    private const float MarginMeters = .4f, CraterShare = .6f, ChunkMeters = 256;
+    private const string ArchAsset = SettlementCatalog.AssetPrefix + PlaceRailways.ArchModel;
+    private const float ArchMeters = 4, MarginMeters = .4f, CraterShare = .6f, ChunkMeters = 256;
 
     private readonly Dictionary<EntityId, RenderTransform> _known = [];
+    private readonly HashSet<EntityId> _fallen = [];
     private readonly Dictionary<(int, int), GroundMarkChunk> _marks = [];
     private readonly Dictionary<(int X, int Z), int> _chunks = [];
     private readonly List<(int Chunk, int Item)> _gone = [];
@@ -75,9 +77,12 @@ internal sealed class SceneryRemovals
         int before = _gone.Count, broken = _broken.Count;
         foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
         {
+            // An arch stands across two sections of a bridge and falls with the first of them. A repaired deck has none.
+            if (instance.InfrastructureFeature is { Kind: InfrastructurePresentationKind.RoadBridge, State: InfrastructurePresentationState.Disabled } && _fallen.Add(instance.Entity))
+                Remove(GroundCoverTraces.Footprint(instance.Transform, ArchMeters), static species => species.AssetId == ArchAsset);
             if (!GroundCoverTraces.IsBare(instance) || _known.TryGetValue(instance.Entity, out RenderTransform known) && known == instance.Transform) continue;
             _known[instance.Entity] = instance.Transform;
-            Remove(GroundCoverTraces.Footprint(instance.Transform, MarginMeters), crater: false);
+            Remove(GroundCoverTraces.Footprint(instance.Transform, MarginMeters), static species => Goes(species, crater: false));
         }
         foreach (GroundMarkChunk chunk in snapshot.GroundMarks.Chunks)
         {
@@ -85,7 +90,7 @@ internal sealed class SceneryRemovals
             _marks[(chunk.X, chunk.Z)] = chunk;
             foreach (ref readonly GroundMark mark in chunk.Marks)
                 for (int bowl = mark.Kind != GroundMarkKind.Crater ? -1 : mark.IsDouble ? 1 : 0; bowl >= 0; bowl--)
-                    Remove(new(mark.Bowl(bowl), mark.RadiusMeters * CraterShare, mark.RadiusMeters * CraterShare, 0), crater: true);
+                    Remove(new(mark.Bowl(bowl), mark.RadiusMeters * CraterShare, mark.RadiusMeters * CraterShare, 0), static species => Goes(species, crater: true), round: true);
         }
         if (!ReferenceEquals(breaks, _breakSnapshot)) Break(breaks, snapshot);
         if (_gone.Count != before) { State = new(); ShadowState = new(); }
@@ -225,7 +230,7 @@ internal sealed class SceneryRemovals
 
     private void Restart(ChunkDecorationSnapshot scenery, SimulationSessionId session)
     {
-        _known.Clear(); _marks.Clear(); _chunks.Clear(); _gone.Clear();
+        _known.Clear(); _fallen.Clear(); _marks.Clear(); _chunks.Clear(); _gone.Clear();
         _rests.Clear(); _broken.Clear(); _falls.Clear(); _breaks.Clear(); _breakSnapshot = null; _shadowsOld = false; _shadowTick = 0; ShadowState = new();
         _scenery = scenery; _session = session; State = new(); Match = new();
         _removed = new ulong[scenery.Chunks.Length][]; _buckets = new SceneryBuckets[scenery.Chunks.Length];
@@ -233,7 +238,7 @@ internal sealed class SceneryRemovals
     }
 
     /// <summary>A crater leaves trees and rocks standing.</summary>
-    private void Remove(in GroundFootprint footprint, bool crater)
+    private void Remove(in GroundFootprint footprint, Func<World.ScatterSpecies, bool> goes, bool round = false)
     {
         Vector2 lowest = footprint.Center - footprint.Extent, highest = footprint.Center + footprint.Extent;
         // Reaches beyond the numbers of any map only come from broken input.
@@ -249,8 +254,8 @@ internal sealed class SceneryRemovals
                 {
                     ref readonly var instance = ref chunk.Instances[item];
                     Vector2 place = origin + new Vector2(instance.LocalXMillimeters, instance.LocalZMillimeters) / 1000;
-                    if (crater ? Vector2.DistanceSquared(place, footprint.Center) > footprint.HalfWidth * footprint.HalfWidth : !footprint.Contains(place)) continue;
-                    if (!Goes(chunk.Species[instance.SpeciesIndex], crater)) continue;
+                    if (round ? Vector2.DistanceSquared(place, footprint.Center) > footprint.HalfWidth * footprint.HalfWidth : !footprint.Contains(place)) continue;
+                    if (!goes(chunk.Species[instance.SpeciesIndex])) continue;
                     ulong[] bits = _removed[number] ??= new ulong[(chunk.Instances.Length + 63) / 64];
                     if ((bits[item >> 6] >> item & 1) != 0) continue;
                     bits[item >> 6] |= 1UL << item;

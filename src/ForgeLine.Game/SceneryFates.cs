@@ -83,7 +83,7 @@ public static class SceneryFates
             "car_sedan" or "car_hatch" or "car_wagon" or "van" => (SceneryFate.Flattened, SceneryFate.Burnt),
             "car_burnt" => (SceneryFate.Flattened, SceneryFate.Stands),
             "lorry" or "bus" => (SceneryFate.Stands, SceneryFate.Burnt),
-            "container" or "desert_gate" or "desert_boulders" or "old_trench" or "old_crater" => default,
+            "container" or "desert_gate" or "desert_boulders" or "old_trench" or "old_crater" or "rail_arch" => default,
             _ => (SceneryFate.Flattened, SceneryFate.Gone)
         },
         _ => default
