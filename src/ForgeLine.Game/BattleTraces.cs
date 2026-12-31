@@ -202,7 +202,7 @@ public sealed class BattleTraces : ISimulationSystem
             if (way < TrackMeters * TrackMeters) { _drove[vehicle] = before; continue; }
             _drove[vehicle] = now;
             // On a bridge the vehicle is above the ground.
-            if (way > LongestTrackMeters * LongestTrackMeters || !_terrain.TrySampleHeight(now.X, now.Y, out float ground) || MathF.Abs(place.Position.Y - ground) > .6f) continue;
+            if (way > LongestTrackMeters * LongestTrackMeters || !_terrain.TrySampleHeight(now.X, now.Y, out float ground) || place.Position.Y - ground > MathF.Abs(place.Scale.Y) / 2 + .6f) continue;
             bool known = entities.TryGetComponent(vehicle, out IntelligenceSignature signature);
             // Tracks end below the vehicle and not in front of it.
             Vector2 back = Vector2.Normalize(now - before) * (MathF.Abs(place.Scale.Z) * .3f);

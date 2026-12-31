@@ -142,7 +142,7 @@ public sealed class BattleTracesTests
             field.Traces.Execute(field.Context(tick));
         }
         GroundTrack[] own = Tracks(Seeing), others = Tracks(Blind);
-        Assert.InRange(own.Length, 10, 16);
+        Assert.InRange(own.Length, 9, 12);
         Assert.InRange(others.Length, 1, 3);
         Assert.Equal(others, own[..others.Length]);
         Assert.All(own, static track => Assert.Equal((UnitIds.MainBattleTank, 0f), (track.UnitId, track.Along.Y)));
@@ -164,7 +164,9 @@ public sealed class BattleTracesTests
         void Move(EntityId entity, Vector3 way)
         {
             Vector3 place = Place + way;
+            // The place of a vehicle is its middle, and on a bridge it is higher.
             field.Terrain.TrySampleHeight(place.X, place.Z, out place.Y);
+            place.Y += place.X > Place.X + 48 ? 4 : 1;
             field.Entities.SetComponent(entity, new WorldTransform(place, Quaternion.Identity, new(3, 2, 6)));
         }
     }
