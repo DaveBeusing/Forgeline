@@ -580,7 +580,9 @@ public sealed class RtsTacticalTargetingController
 
             // The place, the unit and the direction are those that the preview has just shown.
             case TacticalTargetingMode.AttackRun when _runStart is null:
-                if (_pointerTargetValid) _runStart = _pointerWorldTarget;
+                if (!_pointerTargetValid) break;
+                _runStart = _pointerWorldTarget;
+                _pointerTargetValid = false;
                 break;
 
             case TacticalTargetingMode.Strike or TacticalTargetingMode.AttackRun or TacticalTargetingMode.FlightPatrol or TacticalTargetingMode.FlightEscort:
