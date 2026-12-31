@@ -245,10 +245,10 @@ public static partial class UnitPresentationCatalog
             UnitPresentationDamageState.Wreck =>
                 feature.WreckPhase switch
                 {
-                    WreckPhase.Burning => new Vector4(0.12f, 0.13f, 0.12f, 1.0f),
-                    WreckPhase.Smouldering => new Vector4(0.2f, 0.18f, 0.165f, 1.0f),
+                    WreckPhase.Burning => new Vector4(0.12f, 0.115f, 0.11f, 1.0f),
+                    WreckPhase.Smouldering => new Vector4(0.42f, 0.41f, 0.4f, 1.0f),
                     // Rust and pale ash after the fire.
-                    _ => new Vector4(0.5f, 0.37f, 0.27f, 1.0f)
+                    _ => new Vector4(0.85f, 0.44f, 0.25f, 1.0f)
                 },
             _ =>
                 baseTint

@@ -366,10 +366,11 @@ public sealed partial class SimpleInstanceRenderer
         instance.UnitFeature.IsSpecified || instance.BuildingFeature.IsSpecified || instance.InfrastructureFeature.IsSpecified
             ? MathF.Abs(instance.Transform.Scale.Y) : 0;
 
-    // Wrecks and ruins have burnt materials of their own.
+    // Ruins have burnt materials of their own. The share of 1 is kept for wrecks, see InstanceMaterial.ps.hlsl.
     private static float WearOf(in RenderInstance instance) => instance.UnitFeature.IsSpecified ? instance.UnitFeature.DamageState switch
         {
-            UnitPresentationDamageState.Damaged => .35f, UnitPresentationDamageState.Critical => .7f, _ => 0
+            UnitPresentationDamageState.Damaged => .35f, UnitPresentationDamageState.Critical => .7f,
+            UnitPresentationDamageState.Wreck => 1, _ => 0
         }
         : instance.BuildingFeature.State switch
         {
