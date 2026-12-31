@@ -75,7 +75,7 @@ public sealed class BattlefieldProductionSkinTests
                 Assert.True(hud.SkinDiagnostics.Prepared);
                 Assert.Equal(20 * 1024 * 1024, hud.SkinDiagnostics.ResidentPageBytes); // four RGBA8 pages and four compressed ones for the crew display
                 Assert.Equal(4 * 1024 * 1024, hud.SkinDiagnostics.PortraitBytes);
-                Assert.Equal(8, device.Diagnostics.Resources.LoadedTextureCount); // seven shared atlas pages plus one shared font
+                Assert.Equal(9, device.Diagnostics.Resources.LoadedTextureCount); // eight shared atlas pages plus one shared font
                 Assert.Equal(19, hud.SkinDiagnostics.Batches); // map symbols: one batch each for the map, the action ring, the crew display and the panel for aiming; order signs: the ring and the hover card
                 Assert.Equal(76, hud.SkinDiagnostics.Buffers);
                 long uploads = device.Diagnostics.Resources.TextureUploadCount;
