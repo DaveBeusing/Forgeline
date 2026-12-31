@@ -55,6 +55,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly DecalPool _decals = new();
     // A match remembers its own traces. These here belong to pictures without one.
     private readonly GroundMarkField _groundMarks = new();
+    private readonly RunwayCraterMarks _runwayMarks = new();
     private GroundMarkField GroundMarks => _viewingFaction.IsSpecified && _extraction?.Scenario.Services.BattleTraces is { } traces ? traces.Of(_viewingFaction) : _groundMarks;
     private readonly RenderInstance[] _decalScratch = new RenderInstance[128];
     private EntityRegistry? _decalEntities;
@@ -303,6 +304,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.Marks = TargetMarkSnapshot.Capture(extraction.Scenario.Intelligence, extraction.Player);
         frame.Strikes = StrikeSnapshot.Capture(context.Entities, extraction.Player, entity => IsVisibleToViewer(context.Entities, entity));
         frame.Helipads = HelipadText.Capture(context.Entities, extraction.Player);
+        frame.Airfields = AirfieldText.Capture(context.Entities, extraction.Player);
         frame.Jamming = JammingSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities, entity => IsVisibleToViewer(context.Entities, entity));
         frame.Care = CareSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Ranks = RankSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
@@ -423,7 +425,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             ConstructionTemplate = frame.ConstructionTemplate,
             Conveyors = CaptureConveyors(frame, playerExperience?.Selection),
             DecalMetrics = _decals.Metrics,
-            GroundMarks = GroundMarks.Capture(),
+            GroundMarks = _runwayMarks.With(GroundMarks.Capture(), context.Entities, entity => _extraction is null || IsVisibleToViewer(context.Entities, entity)),
             WorldAudio = _worldAudio?.Complete(playerExperience, this),
             SelectedOrders = frame.SelectedOrders,
             FireStatus = frame.FireStatus,
@@ -437,6 +439,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Strikes = frame.Strikes,
             Jamming = frame.Jamming,
             Helipads = frame.Helipads,
+            Airfields = frame.Airfields,
             Ranks = frame.Ranks,
             Crew = frame.Crew,
             Aim = frame.Aim,
@@ -1250,7 +1253,26 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         return new BuildingPlacementPreviewReadModel(
             request.RequestId,
             context.Tick,
-            preview);
+            preview) { Airfield = CaptureAirfieldHelp(context, preview) };
+    }
+
+    // Suitable places change only when somebody builds or destroys something, and the search looks at many of them.
+    private const ulong AirfieldSearchTicks = 100;
+    private const int AirfieldSiteCount = 4;
+    private IReadOnlyList<BuildingPlacementResult> _airfieldSites = [];
+    private (EntityRegistry? Match, ulong Tick) _airfieldSearch;
+
+    private AirfieldPlacementHelp? CaptureAirfieldHelp(SimulationContext context, in BuildingPlacementPreview preview)
+    {
+        if (preview.BuildingId != BuildingIds.Airfield) return null;
+        MatchRuntime scenario = _extraction!.Scenario;
+        if (!ReferenceEquals(_airfieldSearch.Match, context.Entities) || context.Tick.Value >= _airfieldSearch.Tick + AirfieldSearchTicks || context.Tick.Value < _airfieldSearch.Tick)
+        {
+            _airfieldSites = AirfieldSites.Find(scenario.Services.BuildingPlacement, context.Entities, _extraction.Player, AirfieldSiteCount);
+            _airfieldSearch = (context.Entities, context.Tick.Value);
+        }
+
+        return new(AirfieldRules.IsReversed(scenario.Terrain.WorldBounds, new WorldTransform(preview.GroundPosition, BuildingFootprint.GetRotation(preview.Orientation), Vector3.One)), _airfieldSites);
     }
 
     // Which ground stays connected changes slowly and costs a search over the whole map.

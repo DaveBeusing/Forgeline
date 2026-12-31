@@ -1066,7 +1066,7 @@ public static class InitialBuildingDefinitions
                     Key = "building.airfield",
                     DisplayName = "Airfield",
                     VisualId = 125,
-                    Footprint = new BuildingFootprint(AirfieldGeometry.WidthMeters, AirfieldGeometry.LengthMeters, 3.0f),
+                    Footprint = new BuildingFootprint(72.0f, 224.0f, 3.0f),
                     LoadingDock = new(new Vector3(AirfieldGeometry.WidthMeters * 0.5f + 6.0f, -3.0f * 0.5f, 95), Vector3.UnitZ, 12),
                     ConstructionTicks = 500,
                     Costs =

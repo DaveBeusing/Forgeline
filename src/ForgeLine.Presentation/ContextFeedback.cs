@@ -88,7 +88,8 @@ public static class PlacementContextFeedback
                 current.Failure == BuildingPlacementFailureReason.TechnologyRequired
                     ? "H TECHNOLOGY / RESEARCH " + (action?.MissingTechnology ?? "THE REQUIRED UNLOCK").ToUpperInvariant() :
                 current.Failure == BuildingPlacementFailureReason.ResourceDepositRequired
-                    ? "PLACE THE EXTRACTOR ON A RESOURCE DEPOSIT" : "CHOOSE ANOTHER LOCATION / Q E ROTATE");
+                    ? "PLACE THE EXTRACTOR ON A RESOURCE DEPOSIT" :
+                building == BuildingIds.Airfield ? "USE ONE OF THE MARKED PLACES / Q E ROTATE" : "CHOOSE ANOTHER LOCATION / Q E ROTATE");
         if (action is { HasRequiredResources: false })
             return new(PlacementContextState.MissingMaterials, title, "MISSING CORE MATERIALS", "REPLENISH COMMAND CORE CONSTRUCTION STOCK", action.Costs);
         (string power, bool enough) = Power(building, snapshot);

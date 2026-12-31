@@ -187,7 +187,7 @@ public static class AirfieldRules
     }
 
     /// <summary>It lands and starts towards the side of the map that is nearer, so that the approach has more room.</summary>
-    internal static bool IsReversed(in AxisAlignedBounds map, in WorldTransform field)
+    public static bool IsReversed(in AxisAlignedBounds map, in WorldTransform field)
     {
         Vector3 ahead = Vector3.Transform(Vector3.UnitZ, field.Rotation), middle = (map.Minimum + map.Maximum) * 0.5f;
         return Vector3.Dot(ahead, field.Position - middle) < 0;

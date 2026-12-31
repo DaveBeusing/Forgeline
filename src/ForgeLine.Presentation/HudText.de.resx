@@ -2373,4 +2373,37 @@
   <data name="ROUNDS" xml:space="preserve"><value>Schuss</value></data>
   <data name="Gunship" xml:space="preserve"><value>Kampfhubschrauber</value></data>
   <data name="Air Assault" xml:space="preserve"><value>Luftangriff</value></data>
+  <data name="Airfield" xml:space="preserve"><value>Flugplatz</value></data>
+  <data name="Jet Power" xml:space="preserve"><value>Strahlantrieb</value></data>
+  <data name="AIR BASE" xml:space="preserve"><value>Fliegerhorst</value></data>
+  <data name="JET" xml:space="preserve"><value>Jets</value></data>
+  <data name="RUNWAY FREE" xml:space="preserve"><value>Bahn frei</value></data>
+  <data name="RUNWAY CLOSED" xml:space="preserve"><value>Bahn gesperrt</value></data>
+  <data name="# HOLES" xml:space="preserve"><value># Löcher</value></data>
+  <data name="# HOLE" xml:space="preserve"><value># Loch</value></data>
+  <data name="AIRCRAFT LANDING" xml:space="preserve"><value>Flugzeug landet</value></data>
+  <data name="AIRCRAFT STARTS" xml:space="preserve"><value>Flugzeug startet</value></data>
+  <data name="ALL STANDS FREE" xml:space="preserve"><value>alle Stellplätze frei</value></data>
+  <data name="# OF # STANDS TAKEN" xml:space="preserve"><value># von # Stellplätzen belegt</value></data>
+  <data name="# READY TO START" xml:space="preserve"><value># startbereit</value></data>
+  <data name="# WAITING FOR A STAND" xml:space="preserve"><value># warten auf einen Stellplatz</value></data>
+  <data name="CIRCLES AT THE AIRFIELD" xml:space="preserve"><value>Kreist am Flugplatz</value></data>
+  <data name="ROLLS TO ITS STAND" xml:space="preserve"><value>Rollt zum Stellplatz</value></data>
+  <data name="ROLLS TO THE RUNWAY" xml:space="preserve"><value>Rollt zur Bahn</value></data>
+  <data name="STARTS" xml:space="preserve"><value>Startet</value></data>
+  <data name="LEAVES THE MAP FOR SERVICE" xml:space="preserve"><value>Fliegt zur Versorgung von der Karte</value></data>
+  <data name="SERVED OUTSIDE THE MAP" xml:space="preserve"><value>Wird außerhalb der Karte versorgt</value></data>
+  <data name="STANDS TAKEN" xml:space="preserve"><value>alle Stellplätze belegt</value></data>
+  <data name="NO AIRFIELD" xml:space="preserve"><value>kein Flugplatz</value></data>
+  <data name="RUNWAY DAMAGED" xml:space="preserve"><value>Bahn beschädigt</value></data>
+  <data name="WAITS FOR THE RUNWAY" xml:space="preserve"><value>wartet auf die Bahn</value></data>
+  <data name="NO START WITHOUT FUEL" xml:space="preserve"><value>kein Start ohne Treibstoff</value></data>
+  <data name="AIRFIELD WITHOUT POWER" xml:space="preserve"><value>Flugplatz ohne Strom</value></data>
+  <data name="AIRFIELD WITHOUT AMMUNITION" xml:space="preserve"><value>Flugplatz ohne Munition</value></data>
+  <data name="GROUND NOT LEVEL" xml:space="preserve"><value>Gelände ist nicht eben genug</value></data>
+  <data name="TOO FAR FROM THE COMMAND CORE" xml:space="preserve"><value>Zu weit von der Kommandozentrale</value></data>
+  <data name="NO ROOM FOR THE APPROACH" xml:space="preserve"><value>Kein Platz für den Anflug</value></data>
+  <data name="USE ONE OF THE MARKED PLACES" xml:space="preserve"><value>Nimm einen der markierten Plätze</value></data>
+  <data name="Placement.Landing" xml:space="preserve"><value>Landerichtung</value></data>
+  <data name="Placement.Suitable" xml:space="preserve"><value>Geeigneter Platz</value></data>
 </root>

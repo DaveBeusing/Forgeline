@@ -1094,6 +1094,27 @@
       ],
       "scaling": "fixed",
       "sha256": "a3bad48ac0aa7ed231030fe70f6e42ad9f353eb1e9bb9de1a021119a0be38835"
+    },
+    {
+      "id": "ui.plan.directorate.building.airfield",
+      "logicalRole": "plan",
+      "file": "building_airfield.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c0abf1e384f8b25abcf1d0a4f50cda1e1ab189312e6e7af856648835df857107"
     }
   ]
 }

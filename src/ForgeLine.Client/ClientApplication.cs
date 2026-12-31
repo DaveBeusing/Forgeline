@@ -2745,6 +2745,8 @@ internal sealed class ClientApplication
                 placementValidColor,
                 placementInvalidColor);
             PlacementSurvey.Draw(gameplayDraw, placementPreview, battlefield.RoadNodes, terrain, camera, minimumMarkerRadius);
+            if (placementPreview.BuildingId == BuildingIds.Airfield && renderWorld.CurrentSnapshot?.PlacementPreview?.Airfield is { } airfield)
+                AirfieldPlacementView.Draw(gameplayDraw, placementPreview, airfield, placementPreview.IsValid ? placementValidColor : placementInvalidColor);
         }
 
         if (buildingPlacementController.IsDrawingLines)

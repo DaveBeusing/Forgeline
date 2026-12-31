@@ -183,6 +183,9 @@ public sealed class PresentationSnapshot
     /// <summary>Own helipads and what happens on them.</summary>
     public IReadOnlyList<HelipadView> Helipads { get; init; } = [];
 
+    /// <summary>Own airfields and what happens on them.</summary>
+    public IReadOnlyList<AirfieldView> Airfields { get; init; } = [];
+
     /// <summary>Own jammers and the links that are broken.</summary>
     public JammingSnapshot Jamming { get; init; } = JammingSnapshot.Empty;
 

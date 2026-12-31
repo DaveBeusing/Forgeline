@@ -920,6 +920,12 @@ internal static class PlayerActionDockHudModel
                 "FIELD DEFENCE LIMIT REACHED",
             BuildingPlacementFailureReason.TroopsRequired =>
                 "OWN TROOPS REQUIRED NEARBY",
+            BuildingPlacementFailureReason.GroundNotLevel =>
+                "GROUND NOT LEVEL",
+            BuildingPlacementFailureReason.TooFarFromBase =>
+                "TOO FAR FROM THE COMMAND CORE",
+            BuildingPlacementFailureReason.NoRoomToFly =>
+                "NO ROOM FOR THE APPROACH",
             BuildingPlacementFailureReason.TechnologyRequired =>
                 "TECH REQUIRED",
             _ =>
