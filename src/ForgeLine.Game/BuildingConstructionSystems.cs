@@ -180,6 +180,9 @@ public sealed class BuildingCommandProcessingSystem : ISimulationSystem
         }
 
         bool materialsWaived = CostPolicy.WaivesMaterials(request.Issuer);
+        // Material that a helicopter brought to the place comes first.
+        if (!materialsWaived && AirSupplyRules.TryFindMaterial(context.Entities, _inventories, request.Issuer, placement.Bounds.Center,
+                [.. definition.Costs.Select(static cost => (cost.ResourceId, cost.Quantity))], out InventoryId nearby)) inventoryId = nearby;
         if (!materialsWaived && !TryReserveCosts(inventoryId, definition))
         {
             Reject(

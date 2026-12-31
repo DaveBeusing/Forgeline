@@ -297,6 +297,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.Situation = interaction.MapOpen ? SituationSnapshot.Capture(context, extraction) : null;
         frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Lift = interaction.Lift is { } lift ? new(lift.Task, lift.Goal, scenario.Services.AirLift.Preview(context.Entities, interaction.SelectedEntities, lift.Task, lift.Goal)) : null;
+        frame.Crates = SupplyCrateSnapshot.Capture(context.Entities, scenario.Inventories, extraction.Player, interaction.SelectedEntities);
         frame.Seekers = SeekerSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
         frame.Racks = MissileRackSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
         frame.Marks = TargetMarkSnapshot.Capture(extraction.Scenario.Intelligence, extraction.Player);
@@ -354,6 +355,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         _vfxTick = context.Tick.Value; _vfxSession = session;
         CaptureNewWreckVfx(context);
         CaptureLifts(context.Entities, context.Tick, context.TickDuration.TotalSeconds);
+        CaptureCargo(context.Entities);
         CaptureCloseCombatVfx(context);
 
         // Both only read the frame and their own history, so they need not wait for the instances.
@@ -427,6 +429,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             FireStatus = frame.FireStatus,
             Transports = frame.Transports,
             Lift = frame.Lift,
+            Crates = frame.Crates,
             Racks = frame.Racks,
             Seekers = frame.Seekers,
             Care = frame.Care,
@@ -550,6 +553,11 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 selectable = new SelectablePresentationMetadata(new PlayerId(bridgeCombat.Faction.Value),
                     ControllableEntityCategory.Building, false);
 
+            // A player can order an attack on the crate of an enemy.
+            bool isCrate = entities.TryGetComponent(entity, out SupplyCrate crate) && _extraction is not null;
+            if (isCrate && crate.Owner != _extraction!.Player)
+                selectable = new(crate.Owner, ControllableEntityCategory.Logistics, false);
+
             WorldFeaturePresentationMetadata worldFeature =
                 entities.TryGetComponent(
                     entity,
@@ -598,6 +606,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             // Keep simulation transforms and mechanical travel untouched; adjust only the drawn copy.
             var renderTransform = ResourceDepositVisualTransform.Apply(
                 new RenderTransform(transform.Position, transform.Rotation, transform.Scale), worldFeature);
+            if (isCrate) ShowCrate(entity, crate, transform.Position, ref renderTransform, ref worldFeature);
             if (_crossingLayout is not null)
             {
                 // Terrain wear lies under the opaque intact deck; do not project soil through concrete.
@@ -753,6 +762,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         _instances.EndSection();
         for (int index = 0; index < _collapses.Count; index++)
             _instances.Add(CaptureCollapse(_collapses[index], context.Tick, context.TickDuration));
+        foreach (RenderInstance goods in _cargo) _instances.Add(goods);
         _fallen.AddTo(_instances, _mechanicalHistory.Seconds, _isVisible ??= position => IsPositionVisible(position));
         return _instances.Finish();
     }
@@ -837,7 +847,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 entity))
         {
             IsAirborne = entities.TryGetComponent(entity, out AirMovementState flight) && flight.IsAirborne,
-            RopeMeters = RopesOf(entities, entity)
+            RopeMeters = RopesOf(entities, entity),
+            Sling = SlingOf(entities, entity)
         };
     }
 

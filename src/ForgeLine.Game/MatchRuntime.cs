@@ -801,6 +801,7 @@ public sealed class MatchRuntime : IDisposable
             new SettlementBuildingDamageSystem(settlementBuildings, combatRuntime, weapons, artilleryWeapons),
             new SceneryDamageSystem(sceneryDamage, combatRuntime, weapons, artilleryWeapons, terrain),
             battlefieldSupply,
+            new SupplyCrateSystem(inventories, combatRuntime),
             repairRecovery,
             medicine,
             automatedDistribution,

@@ -635,6 +635,18 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>The same, if they land under heavy fire too.</summary>
     public int PressingLifterCount { get; init; }
 
+    /// <summary>The same, with nobody inside, so that they can carry a load.</summary>
+    public int EmptyLifterCount { get; init; }
+
+    /// <summary>The same, if they deliver only once.</summary>
+    public int OnceLifterCount { get; init; }
+
+    /// <summary>The same, if they load before the others.</summary>
+    public int FirstLifterCount { get; init; }
+
+    /// <summary>What the stocks keep back from the first of them.</summary>
+    public int CargoLimit { get; init; }
+
     /// <summary>The same squads, or none while the player has no place that sends new soldiers.</summary>
     public int ReinforceableCount { get; init; }
 
@@ -668,6 +680,12 @@ public sealed class PlayerTacticalActionReadModel
         43 => RoomyLifterCount,
         44 => LifterCount - PressingLifterCount,
         45 => PressingLifterCount,
+        46 or 47 or 48 or 49 => EmptyLifterCount,
+        50 => LifterCount - OnceLifterCount,
+        51 => OnceLifterCount,
+        52 => LifterCount - FirstLifterCount,
+        53 => FirstLifterCount,
+        54 => LifterCount,
         _ => CombatEligibleCount
     };
 
@@ -1234,7 +1252,7 @@ internal static partial class PlayerActionSnapshotFactory
         int smokeLaunchers = 0;
         int smokeReady = 0;
         int carriers = 0, selfActing = 0, hunters = 0;
-        int lifters = 0, loadedLifters = 0, roomyLifters = 0, pressingLifters = 0;
+        int lifters = 0, loadedLifters = 0, roomyLifters = 0, pressingLifters = 0, emptyLifters = 0, onceLifters = 0, firstLifters = 0, cargoLimit = 0;
         int hurtInfantry = 0;
         int airDefence = 0;
         int choosing = 0;
@@ -1320,7 +1338,11 @@ internal static partial class PlayerActionSnapshotFactory
                     int free = TransportRules.FreePlaces(entities, entity);
                     if (entities.TryGetComponent(entity, out AirLifter lifter))
                     {
+                        if (lifters == 0) cargoLimit = lifter.KeepsBack;
                         lifters++;
+                        if (AirSupplyRules.CanCarry(entities, entity)) emptyLifters++;
+                        if (lifter.FliesOnce) onceLifters++;
+                        if (lifter.HasPriority) firstLifters++;
                         if (free < carrier.Capacity) loadedLifters++;
                         if (free > 0) roomyLifters++;
                         if (lifter.PressesOn) pressingLifters++;
@@ -1627,6 +1649,10 @@ internal static partial class PlayerActionSnapshotFactory
             LoadedLifterCount = loadedLifters,
             RoomyLifterCount = roomyLifters,
             PressingLifterCount = pressingLifters,
+            EmptyLifterCount = emptyLifters,
+            OnceLifterCount = onceLifters,
+            FirstLifterCount = firstLifters,
+            CargoLimit = cargoLimit,
             HurtInfantryCount = hurtInfantry,
             ReinforceableCount = hurtInfantry > 0 && FieldMedicineRules.CanReinforce(entities, player) ? hurtInfantry : 0
         };

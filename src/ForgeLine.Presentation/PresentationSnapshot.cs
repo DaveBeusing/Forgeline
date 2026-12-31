@@ -165,6 +165,9 @@ public sealed class PresentationSnapshot
 
     /// <summary>Where transport helicopters would land for the order that the player is choosing.</summary>
     public LiftPreview? Lift { get; init; }
+
+    /// <summary>Own supply crates in the field.</summary>
+    public SupplyCrateSnapshot Crates { get; init; } = SupplyCrateSnapshot.Empty;
     public TransportSnapshot Transports { get; init; } = TransportSnapshot.Empty;
 
     public MissileRackSnapshot Racks { get; init; } = MissileRackSnapshot.Empty;

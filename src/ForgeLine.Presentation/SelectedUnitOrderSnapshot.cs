@@ -272,7 +272,7 @@ internal static class SelectedUnitOrderSnapshotFactory
         }
 
         if (entities.TryGetComponent(id, out LiftOrder lift))
-            return View(SelectedUnitOrderKind.Lift, lift.Task switch { LiftTask.Rope => "ROPE DOWN", LiftTask.PickUp => "PICK UP", _ => "LAND" }, lift.Place ?? lift.Goal, true);
+            return View(SelectedUnitOrderKind.Lift, lift.Task switch { LiftTask.Rope => "ROPE DOWN", LiftTask.PickUp => "PICK UP", LiftTask.Deliver => "DELIVERY", _ => "LAND" }, lift.Place ?? lift.Goal, true);
 
         if (entities.TryGetComponent(id, out HuntOrder hunt)) return View(SelectedUnitOrderKind.Hunt, "HUNT — " + (hunt.Status switch
         {

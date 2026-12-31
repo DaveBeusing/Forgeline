@@ -1619,7 +1619,7 @@ internal sealed class ClientApplication
                 presentationActive: window.IsFocused && !window.IsMinimized &&
                     !simulationPaused && !modalFrame,
                 ringBounds: actionPanel.PresentedRingBounds,
-                smokeTargeting: tacticalTargetingController.IsSmoke);
+                smokeTargeting: tacticalTargetingController.IsSmoke, load: tacticalTargetingController.Load);
             hudInteraction.CapturePointer(
                 minimapInteraction.PointerCaptured);
 
@@ -2689,6 +2689,7 @@ internal sealed class ClientApplication
             renderWorld.CurrentSnapshot?.Strongholds.Occupied.Count > 0 ||
             renderWorld.CurrentSnapshot?.Transports.Carriers.Count > 0 ||
             renderWorld.CurrentSnapshot?.Racks.Vehicles.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Crates.Crates.Count > 0 ||
             renderWorld.CurrentSnapshot?.Seekers.Locks.Count > 0 ||
             renderWorld.CurrentSnapshot?.Care.Squads.Count > 0 ||
             renderWorld.CurrentSnapshot?.Marks.Targets.Count > 0 ||
@@ -2714,6 +2715,7 @@ internal sealed class ClientApplication
         {
             renderWorld.CurrentSnapshot?.Care.Draw(gameplayDraw);
             renderWorld.CurrentSnapshot?.Racks.Draw(gameplayDraw);
+            renderWorld.CurrentSnapshot?.Crates.Draw(gameplayDraw);
         }
         renderWorld.CurrentSnapshot?.Marks.Draw(gameplayDraw);
         if (!overviewSymbols)

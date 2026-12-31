@@ -138,6 +138,12 @@ public readonly record struct UnitFeaturePresentationMetadata(
     /// <summary>Length of the ropes that hang from it, in meters.</summary>
     public float RopeMeters { get; init; }
 
+    /// <summary>From its belly to the load on its rope, in the world. Zero without one.</summary>
+    public System.Numerics.Vector3 Sling { get; init; }
+
+    /// <summary>The rope for loads hangs this far below the middle.</summary>
+    internal const float SlingMeters = 1.0f;
+
     public WreckPhase WreckPhase { get; init; }
 
     /// <summary>A number that chooses one of the looks of a wreck. Zero is the burnt-out shell.</summary>

@@ -57,7 +57,8 @@ public readonly record struct AirMovement
         FuelPerSecond = fuelPerSecond;
     }
 
-    public float MaximumSpeed { get; }
+    /// <summary>A load on the rope lowers it.</summary>
+    public float MaximumSpeed { get; init; }
 
     public float MinimumSpeed { get; }
 

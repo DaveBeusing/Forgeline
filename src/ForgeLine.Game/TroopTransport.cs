@@ -18,7 +18,9 @@ public enum TransportOrder : byte
     /// <summary>Squads leave a hovering helicopter on ropes.</summary>
     Rope,
     /// <summary>Helicopters land near the place and take squads on board.</summary>
-    PickUp
+    PickUp,
+    /// <summary>Helicopters carry a load from an own stock to the place.</summary>
+    Deliver
 }
 
 /// <summary>A vehicle with room for squads. It opens its ramp whenever somebody comes or goes.</summary>

@@ -12,7 +12,8 @@ public enum OrderSign : byte
     Back, Next, Previous, Close, Remove, Settings, More, Less, Priority, Repeat, Automatic, Limits, Apply, Pause, Resume, List, Split, Select, Formation, Lock, Time,
     Protect, AirOnly, HoldForAir, CrewsFirst, SpecialistsFirst, NearestFirst, BringTo,
     Drone, DroneCircle, DroneBack, FlyLow, FlyHigh, Jam, JamOff, Hunt,
-    LiftLand, LiftRope, LiftPickUp, LiftPressOn, LiftBreakOff
+    LiftLand, LiftRope, LiftPickUp, LiftPressOn, LiftBreakOff,
+    CargoAmmunition, CargoFuel, CargoReplacements, CargoMaterials, CargoOnce, CargoRoute, CargoFirst, CargoLater, CargoLimit
 }
 
 internal static class OrderSigns
@@ -47,7 +48,9 @@ internal static class OrderSigns
         26 => OrderSign.Protect, 27 => OrderSign.AirOnly, 28 => OrderSign.HoldForAir, 29 => OrderSign.CrewsFirst, 30 => OrderSign.SpecialistsFirst,
         31 => OrderSign.NearestFirst, 32 => OrderSign.BringTo, 33 => OrderSign.Drone, 34 => OrderSign.DroneCircle, 35 => OrderSign.DroneBack,
         36 => OrderSign.FlyLow, 37 => OrderSign.FlyHigh, 38 => OrderSign.Jam, 39 => OrderSign.JamOff, 40 => OrderSign.Hunt,
-        41 => OrderSign.LiftLand, 42 => OrderSign.LiftRope, 43 => OrderSign.LiftPickUp, 44 => OrderSign.LiftPressOn, 45 => OrderSign.LiftBreakOff, _ => OrderSign.None
+        41 => OrderSign.LiftLand, 42 => OrderSign.LiftRope, 43 => OrderSign.LiftPickUp, 44 => OrderSign.LiftPressOn, 45 => OrderSign.LiftBreakOff,
+        46 => OrderSign.CargoAmmunition, 47 => OrderSign.CargoFuel, 48 => OrderSign.CargoReplacements, 49 => OrderSign.CargoMaterials, 50 => OrderSign.CargoOnce, 51 => OrderSign.CargoRoute,
+        52 => OrderSign.CargoFirst, 53 => OrderSign.CargoLater, 54 => OrderSign.CargoLimit, _ => OrderSign.None
     };
 
     /// <summary>The sign of a menu entry, or none if the entry has a picture of its own, such as a building or a unit.</summary>

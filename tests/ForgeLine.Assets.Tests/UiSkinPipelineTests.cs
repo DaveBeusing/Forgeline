@@ -64,7 +64,7 @@ public sealed class UiSkinPipelineTests
             Assert.Equal(a.Manifest.ContentSignature,b.Manifest.ContentSignature);
             var id = AssetId.Parse("ui.skin.directorate.compiled");
             var data = RuntimeUiSkinData.FromPayload(a.Read(id).Payload);
-            Assert.Equal(1539,data.Sprites.Count); Assert.Equal(8,data.Pages.Count); Assert.Equal(32*1024*1024,data.PageBytes);
+            Assert.Equal(1566,data.Sprites.Count); Assert.Equal(8,data.Pages.Count); Assert.Equal(32*1024*1024,data.PageBytes);
             Assert.DoesNotContain(data.Sprites,s=>s.Id.Contains("command.patrol",StringComparison.Ordinal));
             Assert.Equal(data.Pages.Select(p=>p.Id).Order(StringComparer.Ordinal), a.Get(id).Dependencies.Order(StringComparer.Ordinal));
             Assert.True(RuntimeAssetQualification.Run(Path.Combine(root,"a"),true).Success);

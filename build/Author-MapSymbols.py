@@ -382,6 +382,22 @@ def order(s, name):
         elif name == "lift_pick_up": way(s, (32, 56), (32, 36), head=8); s.dot(16, 49, 5); s.dot(48, 49, 5)
         elif name == "lift_press_on": way(s, (8, 50), (56, 50), head=9, width=6); [s.line((x, 36), (x, 42), width=4) for x in (20, 32, 44)]
         else: way(s, (52, 39), (52, 54), (12, 54), head=9, width=6)
+    elif name.startswith("cargo_"):
+        if name in ("cargo_ammunition", "cargo_fuel", "cargo_replacements", "cargo_materials"):
+            # The helicopter from the front with its load on a rope.
+            s.line((14, 7), (50, 7), width=5); s.area((23, 9), (41, 9), (45, 15), (40, 22), (24, 22), (19, 15)); s.line((32, 22), (32, 33), width=4)
+            if name == "cargo_ammunition": [s.area((x - 4, 60), (x - 4, 43), (x, 34), (x + 4, 43), (x + 4, 60)) for x in (19, 32, 45)]
+            elif name == "cargo_fuel": s.area((32, 32), (42, 46), (42, 53), (37, 59), (27, 59), (22, 53), (22, 46))
+            elif name == "cargo_replacements": s.box(28, 33, 36, 60); s.box(18, 42, 46, 51)
+            else: s.box(12, 35, 52, 42); s.box(12, 45, 52, 51); s.box(12, 54, 52, 60)
+        elif name == "cargo_once": way(s, (8, 32), (46, 32), head=10, width=6); s.line((54, 16), (54, 48), width=6)
+        elif name == "cargo_route": way(s, (10, 26), (10, 14), (52, 14), head=9, width=5.5); way(s, (54, 38), (54, 50), (12, 50), head=9, width=5.5)
+        elif name in ("cargo_first", "cargo_later"):
+            # The own load before or behind the others.
+            s.box(24, 6, 40, 22) if name == "cargo_first" else s.box(24, 42, 40, 58)
+            for x in (14, 32, 50): s.dot(x, 50 if name == "cargo_first" else 14, 5)
+            way(s, *(((32, 42), (32, 27)) if name == "cargo_first" else ((32, 22), (32, 37))), head=7, width=5)
+        else: s.line((12, 12), (12, 56), (52, 56), (52, 12), width=5.5); s.box(17, 38, 47, 51); s.line((17, 28), (47, 28), width=4.5)
     elif name == "jam": s.dot(32, 32, 5); s.line((32, 34), (32, 55), width=5); [s.arc(32, 32, r, a, b, width=5) for r in (13, 22) for a, b in ((-48, 48), (132, 228))]
     elif name == "jam_off": order(s, "jam"); s.line((10, 54), (54, 10), width=11, color=(0, 0, 0, 0)); s.line((10, 54), (54, 10), width=5)
     elif name == "lock": s.box(14, 28, 50, 54); s.arc(32, 27, 11, 180, 360, width=6)
@@ -392,7 +408,7 @@ def order(s, name):
 
 ORDERS = ("attack attack_move move stop hold retreat fire_mission cease_fire recover repair hold_fire return_fire fire_at_will suppress cover exact smoke smoke_retreat "
           "smoke_rounds smoke_auto smoke_order advance_fast advance_balanced advance_careful board unload unload_smoke reinforce combat build process units transport "
-          "supply technology back next previous close remove settings more less priority repeat automatic limits apply pause resume list split select formation lock time protect air_only hold_for_air crews_first specialists_first nearest_first bring_to drone drone_circle drone_back fly_low fly_high jam jam_off hunt lift_land lift_rope lift_pick_up lift_press_on lift_break_off").split()
+          "supply technology back next previous close remove settings more less priority repeat automatic limits apply pause resume list split select formation lock time protect air_only hold_for_air crews_first specialists_first nearest_first bring_to drone drone_circle drone_back fly_low fly_high jam jam_off hunt lift_land lift_rope lift_pick_up lift_press_on lift_break_off cargo_ammunition cargo_fuel cargo_replacements cargo_materials cargo_once cargo_route cargo_first cargo_later cargo_limit").split()
 def cursor(s, name):
     """Mouse pointers. The hot spot is the tip of the pointer, or the middle of a mark for a place."""
     tip = lambda k=1: s.area(*[(6 + (x - 6) * k, 6 + (y - 6) * k) for x, y in ((6, 6), (6, 48), (17, 38), (24, 54), (32, 50), (25, 35), (40, 34))])

@@ -956,6 +956,10 @@ public sealed partial class PlayerActionPanelController
                 43 => PlayerActionRequest.BeginLiftTargeting(tactical.SelectedEntities, LiftTask.PickUp),
                 44 => PlayerActionRequest.SetLiftRisk(tactical.SelectedEntities, pressesOn: true),
                 45 => PlayerActionRequest.SetLiftRisk(tactical.SelectedEntities, pressesOn: false),
+                >= 46 and <= 49 => PlayerActionRequest.BeginDeliveryTargeting(tactical.SelectedEntities, (CargoLoad)(index - 46)),
+                50 or 51 => PlayerActionRequest.SetAirCargo(tactical.SelectedEntities, AirCargoSetting.Once, index == 50 ? 1 : 0),
+                52 or 53 => PlayerActionRequest.SetAirCargo(tactical.SelectedEntities, AirCargoSetting.Priority, index == 52 ? 1 : 0),
+                54 => PlayerActionRequest.SetAirCargo(tactical.SelectedEntities, AirCargoSetting.KeepsBack, AirCargoText.NextLimit(tactical.CargoLimit)),
                 _ =>
                     default
             };

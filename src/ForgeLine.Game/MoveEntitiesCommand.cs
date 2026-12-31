@@ -102,7 +102,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         EntityId[]? company = Shape?.Protect is { } anchor ? ProtectRules.Company(context.Entities, Issuer, anchor, _targets) : null;
 
         // Helicopters take the squads of the same selection along.
-        HashSet<EntityId> lifted = Shape is { } air && AirLiftRules.TaskOf(air.Transport) is not null ? BoardHelicopters(context) : [];
+        HashSet<EntityId> lifted = Shape is { } air && AirLiftRules.TaskOf(air.Transport) is not (null or LiftTask.Deliver) ? BoardHelicopters(context) : [];
 
         // Whoever finds no place, and vehicles that nobody needs, keep their orders.
         HashSet<EntityId>? selfGuided = Shape is { Transport: TransportOrder.Board } board
@@ -142,6 +142,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
                 controllable.Category ==
                     ControllableEntityCategory.Building ||
                 Shape is { Transport: TransportOrder.Land or TransportOrder.Rope or TransportOrder.PickUp } && !AirLiftRules.Applies(context.Entities, entity) ||
+                Shape is { Transport: TransportOrder.Deliver } && !AirSupplyRules.CanCarry(context.Entities, entity) ||
                 company is not null && !ProtectRules.CanProtect(context.Entities, entity, company) ||
                 Shape is { Hunt: true } && !HuntSystem.CanHunt(context.Entities, entity))
             {
@@ -182,7 +183,8 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             {
                 TacticalCommandUtilities.ClearMovementIntent(context, entity);
                 TacticalCommandUtilities.RemoveIfPresent<UnloadOrder>(context, entity);
-                AirLiftRules.Begin(context, entity, task, Issuer, WorldTarget);
+                if (task == LiftTask.Deliver) AirSupplyRules.Begin(context, entity, lift.Load, Issuer, WorldTarget, !context.Entities.GetComponent<AirLifter>(entity).FliesOnce);
+                else AirLiftRules.Begin(context, entity, task, Issuer, WorldTarget);
                 continue;
             }
             HelicopterRules.Interrupt(context, entity);

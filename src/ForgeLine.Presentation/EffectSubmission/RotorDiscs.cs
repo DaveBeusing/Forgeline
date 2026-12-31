@@ -64,16 +64,23 @@ internal sealed class RotorDiscs(ParticleQuality quality, ParticleGround? ground
 
     private void Ropes(in RenderInstance instance, in AircraftPose pose, in CameraMatrices matrices, int height)
     {
+        Vector3 sling = instance.UnitFeature.Sling;
+        if (sling != Vector3.Zero && _count < _particles.Length) Rope(instance.Transform.Position - Vector3.UnitY * UnitFeaturePresentationMetadata.SlingMeters, sling, matrices, height);
         float length = instance.UnitFeature.RopeMeters;
         if (length <= 0) return;
         Matrix4x4 hull = pose.Hull(Vector3.One, instance.Transform.Rotation) * Matrix4x4.CreateFromQuaternion(instance.Transform.Rotation) * Matrix4x4.CreateTranslation(instance.Transform.Position);
         for (int side = -1; side <= 1 && _count < _particles.Length; side += 2)
         {
             Vector3 top = Vector3.Transform(new Vector3(RopeSlide.SideMeters * side, RopeSlide.DoorMeters, RopeSlide.AheadMeters), hull);
-            float depth = MathF.Max(1, -Vector3.Transform(top, matrices.View).Z), pixels = height * matrices.Projection.M22 / depth * .5f * RopeRadius;
-            // A rope far away stays a faint line instead of a row of dots.
-            float thicker = MathF.Max(1, ThinnestPixels / MathF.Max(.01f, pixels));
-            _particles[_count++] = new(new(top, 0), new(0, -length, 0, 1), new(.03f, .027f, .022f, MathF.Max(.5f, 1 / thicker)), new(RopeRadius * thicker, 0, RopeVisual, 0));
+            Rope(top, new(0, -length, 0), matrices, height);
         }
+    }
+
+    private void Rope(Vector3 top, Vector3 way, in CameraMatrices matrices, int height)
+    {
+        float depth = MathF.Max(1, -Vector3.Transform(top, matrices.View).Z), pixels = height * matrices.Projection.M22 / depth * .5f * RopeRadius;
+        // A rope far away stays a faint line instead of a row of dots.
+        float thicker = MathF.Max(1, ThinnestPixels / MathF.Max(.01f, pixels));
+        _particles[_count++] = new(new(top, 0), new(way, 1), new(.03f, .027f, .022f, MathF.Max(.5f, 1 / thicker)), new(RopeRadius * thicker, 0, RopeVisual, 0));
     }
 }

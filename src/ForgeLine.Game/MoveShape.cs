@@ -27,6 +27,10 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public TransportOrder Transport { get; init; }
 
+    /// <summary>What transport helicopters bring to the place.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public CargoLoad Load { get; init; }
+
     /// <summary>The vehicle that all squads get into. Without it every squad takes the nearest one with a free place.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public EntityId? Vehicle { get; init; }
@@ -70,7 +74,7 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
         (!HeadingRadians.HasValue || float.IsFinite(HeadingRadians.Value)) &&
         float.IsFinite(WidthMeters) && WidthMeters is >= 0 and <= MaximumWidthMeters &&
         (WidthMeters == 0 || HeadingRadians.HasValue) && Enter is not { IsValid: false } && (!Assault || Enter is { IsHouse: true }) &&
-        Enum.IsDefined(Transport) && (Transport == TransportOrder.None || Enter is null) && (!Reinforce || Transport == TransportOrder.None && Enter is null) &&
+        Enum.IsDefined(Transport) && Enum.IsDefined(Load) && (Load == default || Transport == TransportOrder.Deliver) && (Transport == TransportOrder.None || Enter is null) && (!Reinforce || Transport == TransportOrder.None && Enter is null) &&
         (Work is { } place ? place.IsValid && !Reinforce && Transport == TransportOrder.None && Enter is null && Clear is null : !Camouflage) && (Clear is not { } obstacle || obstacle.IsValid && !Reinforce && Transport == TransportOrder.None && Enter is null) && (Vehicle is not { } vehicle || vehicle.IsValid && Transport == TransportOrder.Board);
 
     public static Vector3 Forward(float headingRadians) => new(MathF.Sin(headingRadians), 0, MathF.Cos(headingRadians));

@@ -2315,4 +2315,37 @@
   <data name="Menu.DISPLAY RESTORED" xml:space="preserve"><value>DISPLAY RESTORED</value></data>
   <data name="Menu.COULD NOT APPLY SETTINGS" xml:space="preserve"><value>COULD NOT APPLY SETTINGS</value></data>
   <data name="Menu.SAVE FAILED - PAUSE TIMEOUT" xml:space="preserve"><value>SAVE FAILED - THE MATCH DID NOT STOP IN TIME</value></data>
+  <data name="DELIVER AMMUNITION" xml:space="preserve"><value>Bring ammunition there</value></data>
+  <data name="Ring.DELIVER AMMUNITION" xml:space="preserve"><value>Bring ammo</value></data>
+  <data name="DELIVER FUEL" xml:space="preserve"><value>Bring fuel there</value></data>
+  <data name="Ring.DELIVER FUEL" xml:space="preserve"><value>Bring fuel</value></data>
+  <data name="DELIVER REPLACEMENTS" xml:space="preserve"><value>Bring replacements for losses there</value></data>
+  <data name="Ring.DELIVER REPLACEMENTS" xml:space="preserve"><value>Bring spares</value></data>
+  <data name="DELIVER STEEL" xml:space="preserve"><value>Bring steel for buildings there</value></data>
+  <data name="Ring.DELIVER STEEL" xml:space="preserve"><value>Bring steel</value></data>
+  <data name="FLY ONCE" xml:space="preserve"><value>Deliver only once</value></data>
+  <data name="Ring.FLY ONCE" xml:space="preserve"><value>Deliver once</value></data>
+  <data name="KEEP FLYING" xml:space="preserve"><value>Deliver again and again</value></data>
+  <data name="Ring.KEEP FLYING" xml:space="preserve"><value>Keep going</value></data>
+  <data name="LOAD FIRST" xml:space="preserve"><value>Load before the others</value></data>
+  <data name="Ring.LOAD FIRST" xml:space="preserve"><value>Load first</value></data>
+  <data name="LOAD AFTER OTHERS" xml:space="preserve"><value>Load after the others</value></data>
+  <data name="Ring.LOAD AFTER OTHERS" xml:space="preserve"><value>Load later</value></data>
+  <data name="STOCKS KEEP NOTHING" xml:space="preserve"><value>Stocks may run empty</value></data>
+  <data name="Ring.STOCKS KEEP NOTHING" xml:space="preserve"><value>Stock keeps 0</value></data>
+  <data name="STOCKS KEEP 100" xml:space="preserve"><value>Stocks keep 100</value></data>
+  <data name="Ring.STOCKS KEEP 100" xml:space="preserve"><value>Stock keeps 100</value></data>
+  <data name="STOCKS KEEP 200" xml:space="preserve"><value>Stocks keep 200</value></data>
+  <data name="Ring.STOCKS KEEP 200" xml:space="preserve"><value>Stock keeps 200</value></data>
+  <data name="STOCKS KEEP 400" xml:space="preserve"><value>Stocks keep 400</value></data>
+  <data name="Ring.STOCKS KEEP 400" xml:space="preserve"><value>Stock keeps 400</value></data>
+  <data name="FETCHES A LOAD" xml:space="preserve"><value>fetches a load</value></data>
+  <data name="HOOKS UP THE LOAD" xml:space="preserve"><value>hooks up the load</value></data>
+  <data name="SETS DOWN THE LOAD" xml:space="preserve"><value>sets down the load</value></data>
+  <data name="NOTHING IN STOCK" xml:space="preserve"><value>nothing in stock</value></data>
+  <data name="ROUTE ENDED BY AIR DEFENCE" xml:space="preserve"><value>air defence on the way, delivery ended</value></data>
+  <data name="ROUTE WAITS FOR STOCK" xml:space="preserve"><value>waits for stock</value></data>
+  <data name="ROUTE WAITS UNTIL THE PLACE IS SAFE" xml:space="preserve"><value>waits until the place is safe</value></data>
+  <data name="SQUADS INSIDE" xml:space="preserve"><value>Squads are inside</value></data>
+  <data name="ENEMIES TAKE IT" xml:space="preserve"><value>Enemies take the crate</value></data>
 </root>
