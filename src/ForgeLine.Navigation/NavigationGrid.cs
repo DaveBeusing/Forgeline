@@ -67,7 +67,9 @@ public sealed class NavigationGrid
     // Empty while nothing is blocked.
     private readonly bool[] _blocked;
     private readonly NavigationPosts? _postLayout;
-    private readonly Vector128<float>[] _obstacleSides;
+    // Both are made at the first question, because every new building and every fallen house needs a new grid.
+    private readonly Lazy<Vector128<float>[]> _obstacleSides;
+    private readonly Lazy<ObstacleIndex> _index;
 
     internal NavigationGrid(
         Vector2 origin,
@@ -77,7 +79,7 @@ public sealed class NavigationGrid
         float chunkSizeMeters,
         NavigationGroundSample[] ground,
         bool[] blocked,
-        IReadOnlyList<AxisAlignedBounds>? staticObstacles = null,
+        AxisAlignedBounds[]? staticObstacles = null,
         NavigationBarriers? barriers = null,
         NavigationPosts? postLayout = null,
         AxisAlignedBounds[]? posts = null,
@@ -99,17 +101,25 @@ public sealed class NavigationGrid
         _ground = ground;
         _blocked = blocked;
         HasExactObstacleGeometry = staticObstacles is not null;
-        StaticObstacles = Array.AsReadOnly(staticObstacles?.ToArray() ?? []);
+        StaticObstacles = Array.AsReadOnly(staticObstacles ?? []);
+        _index = new(() => new ObstacleIndex(staticObstacles ?? []));
         ObstaclesOfVehicles = vehicleObstacles is null ? StaticObstacles : [.. StaticObstacles, .. vehicleObstacles.Bounds];
-        float padding = settings.StaticObstacleClearanceMeters;
-        _obstacleSides = new Vector128<float>[ObstaclesOfVehicles.Count];
-        for (int index = 0; index < _obstacleSides.Length; index++)
+        _obstacleSides = new(PadObstacles);
+    }
+
+    private Vector128<float>[] PadObstacles()
+    {
+        float padding = Settings.StaticObstacleClearanceMeters;
+        var sides = new Vector128<float>[ObstaclesOfVehicles.Count];
+        for (int index = 0; index < sides.Length; index++)
         {
             AxisAlignedBounds obstacle = ObstaclesOfVehicles[index];
-            _obstacleSides[index] = Vector128.Create(
+            sides[index] = Vector128.Create(
                 obstacle.Minimum.X - padding, obstacle.Minimum.Z - padding,
                 -(obstacle.Maximum.X + padding), -(obstacle.Maximum.Z + padding));
         }
+
+        return sides;
     }
 
     public bool HasExactObstacleGeometry { get; }
@@ -147,7 +157,10 @@ public sealed class NavigationGrid
     public IReadOnlyList<AxisAlignedBounds> ObstaclesOfVehicles { get; }
 
     /// <summary>The padded sides of each obstacle of vehicles: lowest X and Z, then the negated highest X and Z.</summary>
-    internal ReadOnlySpan<Vector128<float>> ObstacleSides => _obstacleSides;
+    internal ReadOnlySpan<Vector128<float>> ObstacleSides => _obstacleSides.Value;
+
+    /// <summary>Finds the <see cref="StaticObstacles"/> near a place. The tank traps are not part of it.</summary>
+    internal ObstacleIndex ObstacleIndex => _index.Value;
 
     public Vector2 Origin { get; }
 
@@ -210,8 +223,10 @@ public sealed class NavigationGrid
     public bool IsOpenLine(Vector3 start, Vector3 end, bool vehicle = false)
     {
         float clearance = Settings.StaticObstacleClearanceMeters;
-        foreach (AxisAlignedBounds obstacle in StaticObstacles)
-            if (Crosses(obstacle)) return false;
+        ObstacleIndex index = ObstacleIndex;
+        foreach (int number in index.Near(MathF.Min(start.X, end.X) - clearance, MathF.Min(start.Z, end.Z) - clearance,
+            MathF.Max(start.X, end.X) + clearance, MathF.Max(start.Z, end.Z) + clearance))
+            if (Crosses(index.Boxes[number])) return false;
         if (vehicle && VehicleObstacles is { } traps)
             foreach (AxisAlignedBounds trap in traps.Bounds)
                 if (Crosses(trap)) return false;
@@ -589,29 +604,15 @@ public static class NavigationGridBuilder
         float origin, int count, float cellSize, float minimum, float maximum,
         out int first, out int end)
     {
-        // Search the exact float cell edges used by the original overlap test.
-        // Division/floor rounding at a boundary can otherwise omit touching
-        // cells, especially with negative origins or non-binary cell sizes.
+        // The first cell whose far edge reaches the obstacle, and the first one whose near edge lies behind it. Both start
+        // from a division and then compare the exact edges, because rounding can otherwise omit touching cells.
         float half = cellSize * 0.5f;
-        int lower = 0;
-        int upper = count;
-        while (lower < upper)
-        {
-            int middle = lower + (upper - lower) / 2;
-            float center = origin + middle * cellSize + half;
-            if (center + half < minimum) lower = middle + 1;
-            else upper = middle;
-        }
-        first = lower;
-        upper = count;
-        while (lower < upper)
-        {
-            int middle = lower + (upper - lower) / 2;
-            float center = origin + middle * cellSize + half;
-            if (center - half <= maximum) lower = middle + 1;
-            else upper = middle;
-        }
-        end = lower;
+        first = (int)Math.Clamp((minimum - origin) / cellSize, 0, count);
+        while (first > 0 && origin + (first - 1) * cellSize + half + half >= minimum) first--;
+        while (first < count && origin + first * cellSize + half + half < minimum) first++;
+        end = (int)Math.Clamp((maximum - origin) / cellSize, first, count);
+        while (end > first && origin + (end - 1) * cellSize + half - half > maximum) end--;
+        while (end < count && origin + end * cellSize + half - half <= maximum) end++;
     }
 
     private static void ValidateObstacles(

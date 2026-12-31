@@ -497,6 +497,7 @@ public sealed partial class StrategicInfrastructureSystem
         if (SettlementBuildings is { } civil)
         {
             civil.FlushGeometry();
+            blockers.EnsureCapacity(civil.StaticNavigationObstacles.Count + _liveObstacles.Count + 64);
             blockers.AddRange(civil.StaticNavigationObstacles);
             if (_settlementGeometry != civil.GeometryVersion) SettlementNavigationPublications++;
             _settlementGeometry = civil.GeometryVersion;

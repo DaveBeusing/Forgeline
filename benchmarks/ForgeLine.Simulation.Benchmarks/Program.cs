@@ -36,6 +36,13 @@ internal static class Program
             LargeBattleMeasurements.Run(args[1], args[2], unitsPerSide: Number(3, 500), ticks: Number(4, 36_000), workers: Number(5, 0));
             return;
         }
+        if (args.Length is >= 3 and <= 7 && args[0] == "--dense-city")
+        {
+            int Number(int index, int fallback) => args.Length > index
+                ? int.Parse(args[index], System.Globalization.CultureInfo.InvariantCulture) : fallback;
+            DenseCityMeasurements.Run(args[1], args[2], buildings: Number(3, int.MaxValue), unitsPerSide: Number(4, 500), ticks: Number(5, 1_200), workers: Number(6, 0));
+            return;
+        }
         BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
     }
 }

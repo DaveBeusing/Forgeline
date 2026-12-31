@@ -24,12 +24,14 @@ internal sealed partial class LogisticsNavigationCoordinator
 {
     // Four times the houses of a small map, which is what an 8 km map may have, and the units and buildings of a match.
     internal const int MaximumVehicles = 128, MaximumBodies = 4 * SettlementPlan.MaximumObstacles + 4096, MaximumLocalBodies = 128;
+    // Streets of a real city have far more walls beside them than those of any compiled map.
+    private const int CityObstacles = SettlementPlan.MaximumObstacles, MaximumLocalCityBodies = 1024;
     private const int MaximumHistory = 512, MaximumWaypoints = 4096;
     private readonly HierarchicalNavigationSystem _navigation;
     private readonly TerrainWorld _terrain;
     private readonly GroundMovementSystemOptions _movementOptions;
     private AxisAlignedBounds[] _authored;
-    private bool _authoredOverflow;
+    private bool _inCity;
     private NearbyObstacles? _nearbyAuthored;
     private readonly IReadOnlyList<AxisAlignedBounds> _authoredSource;
     private readonly SettlementBuildingState? _settlementBuildings;
@@ -77,9 +79,7 @@ internal sealed partial class LogisticsNavigationCoordinator
         ArgumentNullException.ThrowIfNull(authoredObstacles);
         _authoredSource = authoredObstacles;
         _settlementBuildings = settlementBuildings;
-        _authoredOverflow = authoredObstacles.Count > MaximumBodies;
-        _authored = authoredObstacles.Take(MaximumBodies).ToArray();
-        _nearbyAuthored = _authored.Length > NearbyObstacles.Threshold ? new(_authored) : null;
+        TakeAuthored();
         _navigation = navigation; _terrain = terrain; _movementOptions = movementOptions;
         Limits.Validate();
     }
@@ -152,14 +152,20 @@ internal sealed partial class LogisticsNavigationCoordinator
         return PrepareCaptured(context);
     }
 
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_authored))]
+    private void TakeAuthored()
+    {
+        _authored = _authoredSource.ToArray();
+        _nearbyAuthored = _authored.Length > NearbyObstacles.Threshold ? new(_authored) : null;
+        _inCity = _authored.Length > CityObstacles;
+    }
+
     private void EnsureWorld()
     {
         var world = _navigation.World;
         if (ReferenceEquals(world, _sourceWorld)) return;
         // A collapsed civil building must leave the collision snapshot as well as the route grid.
-        _authoredOverflow = _authoredSource.Count > MaximumBodies;
-        _authored = _authoredSource.Take(MaximumBodies).ToArray();
-        _nearbyAuthored = _authored.Length > NearbyObstacles.Threshold ? new(_authored) : null;
+        TakeAuthored();
         var capabilities = NavigationCapabilities.For(NavigationMovementClass.Wheeled);
         _snapshot = new(world, world.GetSectorGraph(capabilities), capabilities, _terrain,
             0, 1, NavigationModuleAvailability.NotConnected, [], []);

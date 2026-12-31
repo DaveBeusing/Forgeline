@@ -120,6 +120,28 @@ public sealed class PlaceMatchTests(ITestOutputHelper output)
         Assert.Equal(SettlementBuildingStage.Rubble, houses.GetCondition(house.ObjectIndex).Stage);
     }
 
+    [Fact]
+    public void ATruckDrivesThroughTheStreets()
+    {
+        MatchComposition city = Compose(true);
+        using MatchRuntime runtime = Start(11, city, PlaceBuildings.NavigationCellMeters);
+        EntityRegistry entities = runtime.Simulation.Entities;
+        BattlefieldDefinition map = city.Battlefield;
+        Vector3 from = map.RoadNodes.MinBy(node => Vector3.Distance(node.Position, map.Starts[0].Position + new Vector3(0, 0, 160))).Position;
+        Vector3 to = map.RoadNodes.MinBy(node => Vector3.Distance(node.Position, from + new Vector3(0, 0, 500))).Position;
+        EntityId truck = runtime.UnitFactory.Create(DirectorateContent.CreateUnitCatalog()[UnitIds.CargoTruck], from, new(1));
+        runtime.Simulation.SubmitCommand(new MoveEntitiesCommand(new(1), [truck], to, runtime.Simulation.CurrentTick), runtime.Simulation.CurrentTick.Next());
+        int ticks = 0;
+        for (; ticks < 60 && Distance(from) < 2; ticks++) runtime.Simulation.AdvanceOneTick();
+        output.WriteLine($"starts after {ticks} ticks");
+        Assert.True(ticks < 60);
+        for (; ticks < 400; ticks++) runtime.Simulation.AdvanceOneTick();
+        output.WriteLine($"{Distance(from):0} m in {ticks} ticks");
+        Assert.True(Distance(from) > 60);
+
+        float Distance(Vector3 place) => Vector3.Distance(entities.GetComponent<WorldTransform>(truck).Position with { Y = 0 }, place with { Y = 0 });
+    }
+
     /// <summary>The west end of the bridge at Deutz.</summary>
     private static BattlefieldCrossingDefinition Target(BattlefieldDefinition map) => map.Crossings.First(static crossing => crossing.Key.StartsWith("crossing.bridge4.", StringComparison.Ordinal));
 

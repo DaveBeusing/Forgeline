@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Runtime.Intrinsics;
 using System.Text.Json;
+using ForgeLine.World;
 
 namespace ForgeLine.Navigation;
 
@@ -412,6 +413,8 @@ public sealed class VehicleRoutingKernel : INavigationSearchKernel<VehicleRoutin
             _state.CellsChecked = false; _state.Obstacle = 0;
         }
         private const int ManyObstacles = 256, ObstaclesPerStep = 64;
+        // More than any compiled map had before real cities. Those look up the obstacles near the way in a single step.
+        private const int CityObstacles = 4096;
         private bool InspectClearance(out bool complete)
         {
             complete = false;
@@ -426,6 +429,20 @@ public sealed class VehicleRoutingKernel : INavigationSearchKernel<VehicleRoutin
                 if (scan.X == scan.MaximumX && scan.Z == scan.MaximumZ) _state.CellsChecked = true;
                 else _state.Clearance = scan.X == scan.MaximumX
                     ? scan with { X = MinimumScanX(), Z = scan.Z + 1 } : scan with { X = scan.X + 1 };
+                return true;
+            }
+            if (_state.Obstacle == 0 && _grid.StaticObstacles.Count > CityObstacles)
+            {
+                float reach = _grid.Settings.StaticObstacleClearanceMeters;
+                ObstacleIndex obstacles = _grid.ObstacleIndex;
+                foreach (int index in obstacles.Near(_state.SweepMinimum.X - reach, _state.SweepMinimum.Y - reach, _state.SweepMaximum.X + reach, _state.SweepMaximum.Y + reach))
+                {
+                    ref readonly AxisAlignedBounds wall = ref obstacles.Boxes[index];
+                    if (wall.Minimum.X - reach <= _state.SweepMaximum.X && wall.Maximum.X + reach >= _state.SweepMinimum.X &&
+                        wall.Minimum.Z - reach <= _state.SweepMaximum.Y && wall.Maximum.Z + reach >= _state.SweepMinimum.Y && !IsDepartureFrom(wall, reach)) return false;
+                }
+                // The tank traps follow after them, a few in each step.
+                _state.Obstacle = _grid.StaticObstacles.Count;
                 return true;
             }
             if (_state.Obstacle < _grid.ObstaclesOfVehicles.Count)
