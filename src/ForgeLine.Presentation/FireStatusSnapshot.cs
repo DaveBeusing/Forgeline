@@ -111,7 +111,7 @@ internal sealed class FireStatusCapture
             {
                 Count(order.Report, orderCounts, orderMeters);
                 if (order.Closing) closing++;
-                if (order.Report.Obstacle != FireObstacle.Reloading) units[unit] = order.Report.Obstacle;
+                if (order.Report.Obstacle is not (FireObstacle.Reloading or FireObstacle.LockingOn)) units[unit] = order.Report.Obstacle;
             }
             if (!hover.IsValid) continue;
             if (!_hovers.TryGetValue(unit, out Memory before) || due)
@@ -120,7 +120,7 @@ internal sealed class FireStatusCapture
             _hovers[unit] = before;
             if (before.Report.Obstacle == FireObstacle.None) continue;
             if (tick - before.Since >= settle) Count(before.Report, hoverCounts, hoverMeters);
-            else settled &= before.Report.Obstacle == FireObstacle.Reloading;
+            else settled &= before.Report.Obstacle is FireObstacle.Reloading or FireObstacle.LockingOn;
         }
         Forget(_orders, tick);
         Forget(_hovers, tick);

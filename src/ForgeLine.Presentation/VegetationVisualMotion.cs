@@ -9,7 +9,7 @@ internal static class VegetationVisualMotion
     internal const float MaximumAngle = .025f;
 
     internal static bool Applies(in RenderInstance instance) =>
-        instance.WorldFeature.Kind == WorldPresentationKind.Vegetation &&
+        !instance.Decoration.IsBroken && instance.WorldFeature.Kind == WorldPresentationKind.Vegetation &&
         instance.WorldFeature.Visual is WorldVisualId.VegetationConifer or WorldVisualId.VegetationScrub or WorldVisualId.VegetationGrassClump or WorldVisualId.VegetationBroadleaf;
 
     /// <summary>The gusts repeat every eight seconds. Trees and ground cover share them.</summary>

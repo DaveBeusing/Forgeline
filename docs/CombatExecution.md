@@ -12,6 +12,7 @@
 - [Ammunition](#ammunition)
 - [Hitscan](#hitscan)
 - [Guided Missiles](#guided-missiles)
+- [Seeking Missiles](#seeking-missiles)
 - [Physical Projectiles](#physical-projectiles)
 - [Damage Resolution](#damage-resolution)
 - [Destruction and Lifecycle](#destruction-and-lifecycle)
@@ -118,6 +119,16 @@ Supply therefore changes future combat endurance through the same inventory stat
 - `MissileWarningSystem` lets the target launch smoke after one second. `KeepsSmoke` on a vehicle turns that off.
 
 All three are components, so they are part of every checkpoint. Which way a lost missile turns depends only on its identity.
+
+## Seeking Missiles
+
+`WeaponDeliveryModel.SeekingMissile` is a physical projectile that finds its target in the air by itself. The weapon needs a speed and a `Seeker` (`MissileSeeker`): how long it locks on, how fast the missile turns, and up to which height over the ground it finds something.
+
+- The shooter first keeps the target in sight for `LockTicks` (`SeekerLock`). It has to stand still, may not be pinned and needs a clear line. If one of these fails, or it takes another target, it begins again. Ammunition is used when the missile leaves.
+- After the launch the missile no longer needs its shooter. Every tick `SeekingMissile` turns it toward the target by at most `TurnRadiansPerSecond`.
+- A missile whose target is gone keeps the reason as `MissileLoss`, falls to the ground and hits nobody.
+- `TargetRejectionReason.TooHigh` rejects targets above `CeilingMeters`.
+- `SeekerLock` and `SeekingMissile` are components, so they are part of every checkpoint.
 
 ## Hitscan
 

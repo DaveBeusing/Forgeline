@@ -54,6 +54,7 @@ public static class UnitIds
     public static readonly UnitId MissileCarrier = new(27);
     public static readonly UnitId LightTank = new(28);
     public static readonly UnitId AssaultTank = new(29);
+    public static readonly UnitId AirDefenceTeam = new(30);
     public static readonly UnitId ReconDrone = new(40);
     public static readonly UnitId DroneTeam = new(41);
     public static readonly UnitId AttackDrone = new(42);
@@ -281,6 +282,10 @@ public sealed record UnitDefinition
     /// <summary>Only for squads that throw grenades and place charges. Left out of the content identity while no unit does.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public AssaultKit? Assault { get; init; }
+
+    /// <summary>Must be set exactly for units whose missiles find the target by themselves. Left out of the content identity while it is not set.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HasSeeker { get; init; }
 
     /// <summary>Must be set exactly for units whose weapon fires guided missiles.</summary>
     public bool SteersMissiles { get; init; }

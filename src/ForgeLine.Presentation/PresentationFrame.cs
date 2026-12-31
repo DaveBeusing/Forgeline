@@ -37,6 +37,7 @@ internal sealed class PresentationFrame
     /// <summary>Houses and rocks that stop sight and shots. The same list until one of them changes.</summary>
     internal IReadOnlyList<SolidBox> MapObstacles = [];
     internal SettlementBuildingKnowledgeSnapshot? SettlementDamage;
+    internal SceneryBreakSnapshot? SceneryBreaks;
     internal PlayerExperienceSnapshot? Experience;
     internal CargoFleetCapacityObservation? CargoFleet;
     internal PlayerActionSnapshot? Actions;
@@ -63,6 +64,7 @@ internal sealed class PresentationFrame
     internal LiftPreview? Lift;
     internal SupplyCrateSnapshot Crates = SupplyCrateSnapshot.Empty;
     internal MissileRackSnapshot Racks = MissileRackSnapshot.Empty;
+    internal SeekerSnapshot Seekers = SeekerSnapshot.Empty;
     internal CareSnapshot Care = CareSnapshot.Empty;
     internal TargetMarkSnapshot Marks = TargetMarkSnapshot.Empty;
     internal StrikeSnapshot Strikes = StrikeSnapshot.Empty;
@@ -91,7 +93,7 @@ internal sealed class PresentationFrame
         Events.Clear();
         CombatFacts.Clear();
         Cargo.Clear();
-        SettlementDamage = null;
+        SettlementDamage = null; SceneryBreaks = null;
     }
 
     internal void AddStep(SimulationTick tick, IReadOnlyList<CombatEvent>? events, FactionIntelligenceSnapshot? intelligence)

@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.air_defence_team.step_left",
+  "type": "animation",
+  "source": "../authoring/infantry/air_defence_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "step_left"
+}

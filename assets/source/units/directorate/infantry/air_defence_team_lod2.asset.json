@@ -1,0 +1,17 @@
+{
+  "id": "unit.directorate.air_defence_team.lod2",
+  "type": "mesh",
+  "source": "../authoring/infantry/air_defence_team_lod2.glb",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "skinReference": "skin.directorate.air_defence_team.lod2",
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.306298,
+      "y": 0.629006,
+      "z": 0.136139
+    }
+  ]
+}

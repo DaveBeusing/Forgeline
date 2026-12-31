@@ -10,7 +10,7 @@ namespace ForgeLine.Assets.Tests;
 public sealed class InfantrySkinPipelineTests
 {
     [Theory]
-    [InlineData("rifle_squad")][InlineData("combat_engineer")][InlineData("machine_gun_team")][InlineData("anti_tank_team")][InlineData("mortar_team")][InlineData("field_medic")][InlineData("recon_team")][InlineData("marksman_team")][InlineData("assault_squad")][InlineData("drone_team")]
+    [InlineData("rifle_squad")][InlineData("combat_engineer")][InlineData("machine_gun_team")][InlineData("anti_tank_team")][InlineData("mortar_team")][InlineData("field_medic")][InlineData("recon_team")][InlineData("marksman_team")][InlineData("assault_squad")][InlineData("drone_team")][InlineData("air_defence_team")]
     public void SavedBlenderRigMatchesRuntimeAndDeploysWithoutSources(string family)
     {
         using var fixture = new Workspace(family);

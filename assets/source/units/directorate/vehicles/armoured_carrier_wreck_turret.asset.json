@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.armoured_carrier.wreck_turret",
+  "type": "mesh",
+  "source": "../sources/wrecks/armoured_carrier_wreck_turret.gltf",
+  "materialReferences": [
+    "material.directorate.unit.armoured_carrier"
+  ]
+}

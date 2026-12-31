@@ -323,6 +323,9 @@ public sealed class UnitFactory
         if (definition.SteersMissiles)
             _entities.AddComponent(entity, default(MissileReport));
 
+        if (definition.HasSeeker)
+            _entities.AddComponent(entity, default(SeekerLock));
+
         if (definition.ChangesPosition)
             _entities.AddComponent(entity, default(MissileRack));
 

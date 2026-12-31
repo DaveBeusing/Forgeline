@@ -81,9 +81,32 @@ float4 ShadeSheet(Output input, float2 at, float edgeLight) {
     return float4(value * (first.a / max(cover, .001)) + fire / max(cover, .02), cover * input.Color.a);
 }
 #endif
-float CraterHeight(float r) {
+// Eight shapes of craters: how high the wall is, how deep the bowl, how long the outline, and how many rays of earth fly how far.
+static const float4 CraterShapes[8] = {
+    float4(.30, .50, 1.00, 0), float4(.24, .42, 1.28, 5), float4(.34, .58, .92, 9), float4(.16, .30, 1.10, 0),
+    float4(.28, .52, 1.04, 13), float4(.22, .46, 1.18, 3), float4(.38, .44, .96, 7), float4(.20, .56, 1.08, 11)
+};
+struct CraterLook { int Variant; float Wet, Apart; };
+CraterLook ReadCrater(float packed) {
+    uint value = (uint)(packed + .5);
+    CraterLook result;
+    result.Variant = value & 7; result.Wet = ((value >> 3) & 7) / 7.0; result.Apart = (value >> 6) / 32.0;
+    return result;
+}
+float CraterHeight(float r, float4 shape) {
     float rim = (r - .66) / .13;
-    return .3 * exp(-rim * rim) - .5 * (1 - smoothstep(.05, .62, r));
+    return shape.x * exp(-rim * rim) - shape.y * (1 - smoothstep(.05, .62, r));
+}
+// Distance from the middle in shares of the radius. Two bowls flow into each other.
+float CraterDistance(float2 at, CraterLook look, float4 shape, float2 seed) {
+    float bowl = (1 - look.Apart) / 1.5;
+    float2 first = (at - float2(look.Apart, 0)) / bowl, second = (at + float2(look.Apart, 0)) / bowl;
+    float r = length(first * float2(1, shape.z));
+    if (look.Apart > 0) {
+        float other = length(second * float2(shape.z, 1)), share = saturate(.5 + .5 * (other - r) / .3);
+        r = lerp(other, r, share) - .3 * share * (1 - share);
+    }
+    return r * (.82 + .36 * Billow(at * 3.9 + seed));
 }
 // Shadows, craters and scorch marks: projected onto the surface that the scene shows at this pixel.
 float4 Ground(Output input, float depth, float sceneZ, float particleZ) {
@@ -103,17 +126,37 @@ float4 Ground(Output input, float depth, float sceneZ, float particleZ) {
     // A mark is many times wider than a shadow, so the same share of it would reach up to the top of a wheel.
     alpha = input.Color.a * (1 - smoothstep(.05, .12, abs(place.z)));
     float2 seed = input.Shape.w * float2(5.3, 2.9);
-    float coarse = Billow(place.xy * 2.6 + seed), fine = Billow(place.xy * 9 + seed);
-    float edge = r * (.82 + .36 * coarse);
+    float fine = Billow(place.xy * 9 + seed);
     if (input.Shape.z > 9.5) {
-        alpha *= (1 - smoothstep(.25, .95, edge)) * (.75 + .25 * fine);
-        return float4(input.Color.rgb * (.22 + .2 * fine), alpha);
+        float edge = r * (.82 + .36 * Billow(place.xy * 2.6 + seed));
+        // Around a fire the grass is burnt in tongues, with pale ash close to the middle.
+        bool burnt = input.Light.w > .5;
+        if (burnt) edge = r * (.7 + .6 * Billow(place.xy * 4.2 + seed));
+        alpha *= (1 - smoothstep(burnt ? .5 : .25, .95, edge)) * (.75 + .25 * fine);
+        float ash = burnt ? smoothstep(.5, .15, edge) * smoothstep(.45, .8, fine) : 0;
+        return float4(lerp(input.Color.rgb * (.22 + .2 * fine), input.Color.ggg * 1.5, ash * .6), alpha);
     }
-    float slope = (CraterHeight(edge + .03) - CraterHeight(edge - .03)) / .06;
-    float relief = -slope * dot(place.xy / max(r, .001), input.Shape.xy);
-    float soil = (1 - smoothstep(.6, .98, edge + (fine - .5) * .25));
-    float3 color = input.Color.rgb * max(.12, .62 + (fine - .5) * .35 + relief * .75) ;
-    return float4(color, alpha * soil);
+    CraterLook look = ReadCrater(input.Light.w);
+    float4 shape = CraterShapes[look.Variant];
+    float sine, cosine; sincos(input.Shape.w, sine, cosine);
+    float2 at = float2(dot(place.xy, float2(cosine, sine)), dot(place.xy, float2(-sine, cosine)));
+    float2 light = float2(dot(input.Shape.xy, float2(cosine, sine)), dot(input.Shape.xy, float2(-sine, cosine)));
+    float edge = CraterDistance(at, look, shape, seed), apart = .03;
+    float2 slope = float2(CraterHeight(CraterDistance(at + float2(apart, 0), look, shape, seed), shape), CraterHeight(CraterDistance(at + float2(0, apart), look, shape, seed), shape)) - CraterHeight(edge, shape);
+    float relief = -dot(slope, light) / apart * (1 - look.Apart) / 1.5;
+    // Thrown earth lies in rays outside the wall and thins out.
+    float turn = atan2(at.y, at.x);
+    float rays = shape.w > 0 ? .5 + .5 * cos(turn * shape.w + 5 * Billow(at * 2 + seed.yx)) : .55;
+    float thrown = saturate(1 - (edge - .8) / (.25 + .45 * rays)) * smoothstep(.25, .75, fine + .35 * rays);
+    float soil = max(1 - smoothstep(.72, .98, edge + (fine - .5) * .25), thrown * .75);
+    // The middle is burnt and lies in its own shadow.
+    float dark = 1 - .6 * (1 - smoothstep(.1, .55, edge));
+    float3 color = input.Color.rgb * max(.12, (.66 + (fine - .5) * .35 + relief * .75) * dark);
+    if (look.Wet > 0) {
+        float level = .52 * look.Wet, water = 1 - smoothstep(level - .05, level + .02, edge);
+        color = lerp(color * (1 - .35 * look.Wet), input.Color.bbb * float3(.75, .95, 1.1) + .02, water * .85);
+    }
+    return float4(color, alpha * soil * (1 - smoothstep(.93, 1, r)));
 }
 float4 ToOutput(float3 value, float alpha, float4 settings) {
     if (settings.z < .5) {

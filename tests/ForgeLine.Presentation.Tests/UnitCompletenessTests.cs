@@ -35,7 +35,7 @@ public sealed class UnitCompletenessTests
         Assert.Equal(unit.SteersMissiles && infantry, look.CrewWeapon == CrewWeapon.GuidedMissile);
 
         string?[] needed = [look.MeshAssetId, look.Lod1AssetId, look.Lod2AssetId, look.TurretMeshAssetId, look.DamagedAssetId, look.CriticalAssetId,
-            look.WreckAssetId, look.MaterialAssetId, look.CollisionAssetId, look.StrategicSymbolAssetId];
+            .. look.WreckAssetIds, look.MaterialAssetId, look.CollisionAssetId, look.StrategicSymbolAssetId];
         Assert.Equal([], needed.OfType<string>().Where(static asset => !SourceAssets.Value.Contains(asset)));
         Assert.Contains($"| {unit.DisplayName} |", File.ReadAllText(Path.Combine(Root, "docs", "AddingUnits.md")), StringComparison.Ordinal);
     }

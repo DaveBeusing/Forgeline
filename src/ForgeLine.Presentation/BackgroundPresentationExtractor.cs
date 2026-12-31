@@ -155,7 +155,7 @@ public sealed class BackgroundPresentationExtractor : IPresentationSource, IDisp
             lock (_gate)
             {
                 _failure ??= failure;
-                frame.SettlementDamage = null;
+                frame.SettlementDamage = null; frame.SceneryBreaks = null;
                 _free.Push(frame);
                 _working = false;
                 Monitor.PulseAll(_gate);

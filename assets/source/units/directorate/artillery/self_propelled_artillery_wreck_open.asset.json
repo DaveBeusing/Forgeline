@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.self_propelled_artillery.wreck_open",
+  "type": "mesh",
+  "source": "../sources/wrecks/self_propelled_artillery_wreck_open.gltf",
+  "materialReferences": [
+    "material.directorate.unit.self_propelled_artillery"
+  ]
+}

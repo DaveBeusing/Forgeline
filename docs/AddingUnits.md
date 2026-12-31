@@ -31,6 +31,7 @@ Rules ask for a role and never for a fixed ID. A new unit takes part in every ru
 | Field Medic | Infantry, medic | Follows and treats squads |
 | Recon Team | Infantry, scout | Counts for the first reconnaissance |
 | Marksman Team | Infantry | None. What it prefers to shoot at belongs to its weapon |
+| Air-Defence Team | Infantry, seeking missiles | None. How its missiles lock on and turn belongs to its weapon (`WeaponDefinition.Seeker`) |
 | Assault Squad | Infantry, line infantry | Holds ground, enters buildings and builds like riflemen |
 | Recon Drone | Drone, scout | A recon team starts it. It does not count as a combat unit |
 | Drone Team | Infantry, support weapon | Its crew stays at one weapon |
@@ -65,7 +66,7 @@ A role is worth a new entry in `UnitRole` when a rule needs it. Do not compare I
 
 ## 2. Make the model and the icon
 
-1. Vehicles are written as a kit in `assets/source/units/directorate/authoring/`. `build/Author-CombatSupportUnits.py --family <name> --update-metadata` turns it into the model with its three levels of detail, the damaged states and the wreck. [Unit production](CombatSupportUnitProduction.md) explains the kit, and [Directorate unit assets](DirectorateUnitAssets.md) the sockets.
+1. Vehicles are written as a kit in `assets/source/units/directorate/authoring/`. `build/Author-CombatSupportUnits.py --family <name> --update-metadata` turns it into the model with its three levels of detail, the damaged states and the wreck. [Unit production](CombatSupportUnitProduction.md) explains the kit, and [Directorate unit assets](DirectorateUnitAssets.md) the sockets. `build/Author-VehicleWrecks.py --family <name> --update-metadata` then builds the other wrecks of an armoured vehicle with a turret; add the family to its list first.
 2. Infantry shares the body, the material and the map symbol of the rifle squad. Only the model and its poses are new.
 3. A new icon is drawn in `build/Author-DirectorateUiArtwork.py`. `--add-role unit_role.<name> <member of RtsUiIcon>` adds it to the set, and `build/Author-UiAtlas.py` packs the atlas. `Symbol` in `UnitPresentations.cs` names the sign on the map. A unit without one carries the sign of its branch. The portrait needs a capture on real graphics hardware. Until then, list the unit under the exceptions of the artwork catalog.
 
