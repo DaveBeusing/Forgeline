@@ -163,7 +163,7 @@ public static partial class UnitPresentationCatalog
             ["sensor_origin", "weapon_muzzle"])
             with
             {
-                Icon = RtsUiIcon.UnitGroundAttackAircraft, Symbol = RtsUiIcon.SymbolGroundAttackAircraft, ShortName = "ATTACK", Group = UnitGroup.Aircraft,
+                Icon = RtsUiIcon.UnitGroundAttackAircraft, Symbol = RtsUiIcon.SymbolGroundAttackAircraft, ShortName = "STRKFTR", Group = UnitGroup.Aircraft,
                 ReadabilityScale = new Vector3(1.0f, 1.05f, 1.0f),
                 IdleSound = WorldAudioCue.VehiclesJetIdleLoop, MoveSound = WorldAudioCue.VehiclesJetLoop,
                 Aircraft = new(.55f, .9f, .85f, 0, 1.0f, 0, 2.2f, 0, 0) { HasWings = true }

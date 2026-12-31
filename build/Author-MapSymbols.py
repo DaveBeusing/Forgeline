@@ -170,7 +170,7 @@ def sign(s, name):
         sign(s, "helicopter"); s.line((22, 45), (32, 53), (42, 45), width=4.5)
     elif name == "ground_attack_aircraft":
         # The wings of an aircraft above the point of an attack.
-        sign(s, "aircraft"); s.line((22, 45), (32, 53), (42, 45), width=4.5)
+        sign(s, "aircraft"); s.line((32, 36), (32, 47), width=4.5); s.area((24, 45), (40, 45), (32, 55))
     elif name == "aircraft":
         s.arc(24, 32, 6, width=5); s.arc(40, 32, 6, width=5)
     elif name == "drone":

@@ -2374,6 +2374,7 @@
   <data name="Gunship" xml:space="preserve"><value>Gunship</value></data>
   <data name="Air Assault" xml:space="preserve"><value>Air Assault</value></data>
   <data name="Airfield" xml:space="preserve"><value>Airfield</value></data>
+  <data name="Unlocks the Airfield and the Ground-Attack Aircraft" xml:space="preserve"><value>Allows you to build airfields and ground-attack aircraft.</value></data>
   <data name="Jet Power" xml:space="preserve"><value>Jet Power</value></data>
   <data name="Ring.Jet Power" xml:space="preserve"><value>Jet power</value></data>
   <data name="AIR BASE" xml:space="preserve"><value>Air base</value></data>
@@ -2428,4 +2429,18 @@
   <data name="TOO FAR FOR THE FUEL" xml:space="preserve"><value>Too far for the fuel</value></data>
   <data name="KNOWN AIR DEFENCE" xml:space="preserve"><value>known air defence on the way</value></data>
   <data name="LINE ATTACK" xml:space="preserve"><value>Attack along a line</value></data>
+  <data name="NO GROUND-ATTACK AIRCRAFT" xml:space="preserve"><value>No ground-attack aircraft</value></data>
+  <data name="LOAD BOMBS" xml:space="preserve"><value>Load four heavy bombs</value></data>
+  <data name="Ring.LOAD BOMBS" xml:space="preserve"><value>Bombs</value></data>
+  <data name="LOAD SMALL BOMBS" xml:space="preserve"><value>Load many small bombs</value></data>
+  <data name="Ring.LOAD SMALL BOMBS" xml:space="preserve"><value>Small bombs</value></data>
+  <data name="LOAD ROCKETS" xml:space="preserve"><value>Load rockets</value></data>
+  <data name="Ring.LOAD ROCKETS" xml:space="preserve"><value>Rockets</value></data>
+  <data name="BOMBS" xml:space="preserve"><value>bombs</value></data>
+  <data name="SMALL BOMBS" xml:space="preserve"><value>small bombs</value></data>
+  <data name="BOMBS NEXT" xml:space="preserve"><value>Bombs next time</value></data>
+  <data name="SMALL BOMBS NEXT" xml:space="preserve"><value>Small bombs next time</value></data>
+  <data name="ROCKETS NEXT" xml:space="preserve"><value>Rockets next time</value></data>
+  <data name="Ground-Attack Aircraft" xml:space="preserve"><value>Ground-Attack Aircraft</value></data>
+  <data name="STRKFTR" xml:space="preserve"><value>Ground-attack aircraft</value></data>
 </root>
