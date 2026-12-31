@@ -37,6 +37,10 @@ The crew hangs one load below the wings. Choose it in the combat ring.
 
 ![Rockets on their way to a convoy](evidence/ground-attack/rockets.jpg)
 
+![Bombs at night](evidence/ground-attack/bombs-night.jpg)
+
+![The wreck of a ground-attack aircraft after it has hit the ground](evidence/ground-attack/wreck.jpg)
+
 ## On the ground below
 
 The player gets the usual warning `AIR ATTACK` with the direction. Squads that know of an aircraft on its way to them run into cover when it is closer than 600 m, before the first bomb falls. A squad that has to stay in its place does not run.
