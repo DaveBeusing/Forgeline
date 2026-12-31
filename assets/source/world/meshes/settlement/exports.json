@@ -3681,5 +3681,869 @@
       46
     ],
     "sha256": "0360bc3c97c4ea568a4b4233a79bb872f5b62eef6e6cc0f3afbb5f68f2261fa6"
+  },
+  "town_narrow": {
+    "sizeMeters": [
+      9.0,
+      19.5,
+      12.6
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      894,
+      226,
+      162,
+      2
+    ],
+    "sha256": "bf6ea54d76a6132bb8e938f36e55f19472bb14d681b458e76a89c78ae64a96e8",
+    "parts": {
+      "walls": [
+        0,
+        618
+      ],
+      "floors": [
+        618,
+        44
+      ],
+      "roof": [
+        662,
+        88
+      ],
+      "fittings": [
+        750,
+        144
+      ]
+    }
+  },
+  "town_house": {
+    "sizeMeters": [
+      12.0,
+      19.5,
+      12.6
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      1138,
+      280,
+      186,
+      2
+    ],
+    "sha256": "471b5a7f9262a1f98c61457d7282c892c3803cb5a7c32e6120fca8643a9694e3",
+    "parts": {
+      "walls": [
+        0,
+        794
+      ],
+      "floors": [
+        794,
+        54
+      ],
+      "roof": [
+        848,
+        146
+      ],
+      "fittings": [
+        994,
+        144
+      ]
+    }
+  },
+  "town_shop": {
+    "sizeMeters": [
+      12.0,
+      22.2,
+      12.6
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      1264,
+      272,
+      218,
+      2
+    ],
+    "sha256": "c8ebcbed6b7e1a98c0f34e2275e3a7f54e02c0064f395ce5408e57b6a81c5d13",
+    "parts": {
+      "walls": [
+        0,
+        1020
+      ],
+      "floors": [
+        1020,
+        54
+      ],
+      "roof": [
+        1074,
+        36
+      ],
+      "fittings": [
+        1110,
+        154
+      ]
+    }
+  },
+  "town_plain": {
+    "sizeMeters": [
+      15.0,
+      16.3,
+      12.3
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      1382,
+      312,
+      252,
+      2
+    ],
+    "sha256": "48a879fbd16887a8969baed5157faed6c920f83216647877bcfb55fd9c6c2439",
+    "parts": {
+      "walls": [
+        0,
+        1016
+      ],
+      "floors": [
+        1016,
+        70
+      ],
+      "roof": [
+        1086,
+        244
+      ],
+      "fittings": [
+        1330,
+        52
+      ]
+    }
+  },
+  "town_row": {
+    "sizeMeters": [
+      24.0,
+      19.5,
+      12.6
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      2094,
+      470,
+      308,
+      2
+    ],
+    "sha256": "b6cc2c89f400aa01c650be5b068a27b8ee6c8f3854cbc109b4218052c3ce2e0d",
+    "parts": {
+      "walls": [
+        0,
+        1498
+      ],
+      "floors": [
+        1498,
+        96
+      ],
+      "roof": [
+        1594,
+        280
+      ],
+      "fittings": [
+        1874,
+        220
+      ]
+    }
+  },
+  "town_row_long": {
+    "sizeMeters": [
+      36.0,
+      19.3,
+      12.6
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      2894,
+      594,
+      418,
+      2
+    ],
+    "sha256": "615e5b1210caaa52f6bc30f9c2b71c2b96cf3987fe9ed51b203cf05019584c47",
+    "parts": {
+      "walls": [
+        0,
+        2202
+      ],
+      "floors": [
+        2202,
+        132
+      ],
+      "roof": [
+        2334,
+        264
+      ],
+      "fittings": [
+        2598,
+        296
+      ]
+    }
+  },
+  "town_row_low": {
+    "sizeMeters": [
+      24.0,
+      12.7,
+      10.6
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      1322,
+      326,
+      224,
+      2
+    ],
+    "sha256": "67326fd902c6c484c62091fd83633a59155be142328b015e859400ed16561568",
+    "parts": {
+      "walls": [
+        0,
+        754
+      ],
+      "floors": [
+        754,
+        96
+      ],
+      "roof": [
+        850,
+        60
+      ],
+      "fittings": [
+        910,
+        412
+      ]
+    }
+  },
+  "town_row_flat": {
+    "sizeMeters": [
+      30.0,
+      19.4,
+      12.3
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      2780,
+      558,
+      440,
+      2
+    ],
+    "sha256": "7e2de2b8afce9acec4349ef430c0b691f5bbaf62d0819b29866b657885e145bb",
+    "parts": {
+      "walls": [
+        0,
+        2304
+      ],
+      "floors": [
+        2304,
+        116
+      ],
+      "roof": [
+        2420,
+        308
+      ],
+      "fittings": [
+        2728,
+        52
+      ]
+    }
+  },
+  "town_corner": {
+    "sizeMeters": [
+      15.3,
+      20.4,
+      15.3
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      1580,
+      350,
+      300,
+      2
+    ],
+    "sha256": "1fd54d8566904747d140b7715fff2ae664b9dcc8d050ca34a08963c540fd3e9f",
+    "parts": {
+      "walls": [
+        0,
+        1262
+      ],
+      "floors": [
+        1262,
+        90
+      ],
+      "roof": [
+        1352,
+        80
+      ],
+      "fittings": [
+        1432,
+        148
+      ]
+    }
+  },
+  "court_block": {
+    "sizeMeters": [
+      45.3,
+      19.2,
+      39.3
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      2966,
+      1258,
+      1088,
+      2
+    ],
+    "sha256": "f8c9719690585046f60c1a4b2140cdf896584a2d139842181e41a2a88ff01dd0",
+    "parts": {
+      "walls": [
+        0,
+        2044
+      ],
+      "floors": [
+        2044,
+        250
+      ],
+      "roof": [
+        2294,
+        288
+      ],
+      "fittings": [
+        2582,
+        384
+      ]
+    }
+  },
+  "civic": {
+    "sizeMeters": [
+      36.0,
+      17.2,
+      15.6
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      2324,
+      576,
+      370,
+      2
+    ],
+    "sha256": "c33e1e9eb763a72b1658eb0419f5e18e7f6948298049b2240de9f8f090ea45a6",
+    "parts": {
+      "walls": [
+        0,
+        1670
+      ],
+      "floors": [
+        1670,
+        166
+      ],
+      "roof": [
+        1836,
+        344
+      ],
+      "fittings": [
+        2180,
+        144
+      ]
+    }
+  },
+  "office_tall": {
+    "sizeMeters": [
+      30.3,
+      58.7,
+      20.3
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      5128,
+      1904,
+      640,
+      2
+    ],
+    "sha256": "c5dae43402e407984aeb17c354c7d5a5b4c3c79622f99a7fa632545785fcae93",
+    "parts": {
+      "walls": [
+        0,
+        3830
+      ],
+      "floors": [
+        3830,
+        738
+      ],
+      "roof": [
+        4568,
+        560
+      ],
+      "fittings": [
+        5128,
+        0
+      ]
+    }
+  },
+  "office_wide": {
+    "sizeMeters": [
+      48.3,
+      21.3,
+      17.3
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      4912,
+      878,
+      426,
+      2
+    ],
+    "sha256": "3e06085d60569165bdb11e753c823334dfcf292d209c1beb07ff596d978be90e",
+    "parts": {
+      "walls": [
+        0,
+        4004
+      ],
+      "floors": [
+        4004,
+        230
+      ],
+      "roof": [
+        4234,
+        678
+      ],
+      "fittings": [
+        4912,
+        0
+      ]
+    }
+  },
+  "office_low": {
+    "sizeMeters": [
+      40.3,
+      11.1,
+      30.3
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      2478,
+      666,
+      374,
+      2
+    ],
+    "sha256": "c83fa94929035b554317da070b7876d2987fb4a17b17bd6ef2ef65aad8275b0c",
+    "parts": {
+      "walls": [
+        0,
+        1598
+      ],
+      "floors": [
+        1598,
+        174
+      ],
+      "roof": [
+        1772,
+        706
+      ],
+      "fittings": [
+        2478,
+        0
+      ]
+    }
+  },
+  "hall_large": {
+    "sizeMeters": [
+      72.04,
+      12.9,
+      48.04
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      1962,
+      930,
+      930,
+      2
+    ],
+    "sha256": "0da4a1d65958f877d48bc0a874d58c408ca47d7061805ba1e8b9d4dbcc9240f0",
+    "parts": {
+      "walls": [
+        0,
+        1396
+      ],
+      "floors": [
+        1396,
+        134
+      ],
+      "roof": [
+        1530,
+        432
+      ],
+      "fittings": [
+        1962,
+        0
+      ]
+    }
+  },
+  "parish_church": {
+    "sizeMeters": [
+      46.15,
+      58.1,
+      20.3
+    ],
+    "centreMeters": [
+      0.075,
+      0.0
+    ],
+    "triangles": [
+      3984,
+      854,
+      664,
+      2
+    ],
+    "sha256": "9fbdcdaa922889c072dc124dd37876a93d4024711a43d72eb17824e18afdfce4",
+    "parts": {
+      "walls": [
+        0,
+        3102
+      ],
+      "floors": [
+        3102,
+        174
+      ],
+      "roof": [
+        3276,
+        190
+      ],
+      "fittings": [
+        3466,
+        518
+      ]
+    }
+  },
+  "town_rear": {
+    "sizeMeters": [
+      18.0,
+      14.8,
+      8.1
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      1168,
+      224,
+      168,
+      2
+    ],
+    "sha256": "67265e4b00467f39a134236388d66e2ac00e0e4bce0e39e7f9db23aa9fef3f4f",
+    "parts": {
+      "walls": [
+        0,
+        842
+      ],
+      "floors": [
+        842,
+        58
+      ],
+      "roof": [
+        900,
+        28
+      ],
+      "fittings": [
+        928,
+        240
+      ]
+    }
+  },
+  "town_store": {
+    "sizeMeters": [
+      42.0,
+      16.3,
+      30.3
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      3692,
+      1000,
+      758,
+      2
+    ],
+    "sha256": "77777da56f87868958330a31e79d3232111e3f1a3e3f2ed5cf52795549884e14",
+    "parts": {
+      "walls": [
+        0,
+        2822
+      ],
+      "floors": [
+        2822,
+        296
+      ],
+      "roof": [
+        3118,
+        522
+      ],
+      "fittings": [
+        3640,
+        52
+      ]
+    }
+  },
+  "town_narrow_b": {
+    "sizeMeters": [
+      9.0,
+      19.5,
+      12.6
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      894,
+      226,
+      162,
+      2
+    ],
+    "sha256": "524dc446f3a497c0467419596270ee20d60400f1bcca7cf7fd37232a886e4257",
+    "parts": {
+      "walls": [
+        0,
+        618
+      ],
+      "floors": [
+        618,
+        44
+      ],
+      "roof": [
+        662,
+        88
+      ],
+      "fittings": [
+        750,
+        144
+      ]
+    }
+  },
+  "town_house_b": {
+    "sizeMeters": [
+      12.0,
+      19.5,
+      12.6
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      1138,
+      280,
+      186,
+      2
+    ],
+    "sha256": "bf725f18e8370f14fa67dcd45bb3836c4dfba8e29b27500d40878cfed08f2328",
+    "parts": {
+      "walls": [
+        0,
+        794
+      ],
+      "floors": [
+        794,
+        54
+      ],
+      "roof": [
+        848,
+        146
+      ],
+      "fittings": [
+        994,
+        144
+      ]
+    }
+  },
+  "town_shop_b": {
+    "sizeMeters": [
+      12.0,
+      22.2,
+      12.6
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      1264,
+      272,
+      218,
+      2
+    ],
+    "sha256": "dc79a3e9ce6a6cad60ddf7866edfe2b6fd83b07159f690f748a01b058ad2cab7",
+    "parts": {
+      "walls": [
+        0,
+        1020
+      ],
+      "floors": [
+        1020,
+        54
+      ],
+      "roof": [
+        1074,
+        36
+      ],
+      "fittings": [
+        1110,
+        154
+      ]
+    }
+  },
+  "town_row_b": {
+    "sizeMeters": [
+      24.0,
+      19.5,
+      12.6
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      2094,
+      470,
+      308,
+      2
+    ],
+    "sha256": "b65aeb90d3bca8d1f60475c7f7532bfee16d540be20dd14e52ab6d860b557e3f",
+    "parts": {
+      "walls": [
+        0,
+        1498
+      ],
+      "floors": [
+        1498,
+        96
+      ],
+      "roof": [
+        1594,
+        280
+      ],
+      "fittings": [
+        1874,
+        220
+      ]
+    }
+  },
+  "town_row_long_b": {
+    "sizeMeters": [
+      36.0,
+      19.3,
+      12.6
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      2894,
+      594,
+      418,
+      2
+    ],
+    "sha256": "7c94642d2e8057aa0dfb01659cad4473152c292c877935f0195de87aa7b2134b",
+    "parts": {
+      "walls": [
+        0,
+        2202
+      ],
+      "floors": [
+        2202,
+        132
+      ],
+      "roof": [
+        2334,
+        264
+      ],
+      "fittings": [
+        2598,
+        296
+      ]
+    }
+  },
+  "town_corner_b": {
+    "sizeMeters": [
+      15.3,
+      20.4,
+      15.3
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      1580,
+      350,
+      300,
+      2
+    ],
+    "sha256": "2dedbd5387f8613b9a87710fd8a0c1a5f1ee0dc1efa0d06efe1922454cd845bc",
+    "parts": {
+      "walls": [
+        0,
+        1262
+      ],
+      "floors": [
+        1262,
+        90
+      ],
+      "roof": [
+        1352,
+        80
+      ],
+      "fittings": [
+        1432,
+        148
+      ]
+    }
   }
 }

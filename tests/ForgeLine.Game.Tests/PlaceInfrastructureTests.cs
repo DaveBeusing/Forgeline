@@ -7,7 +7,7 @@ namespace ForgeLine.Game.Tests;
 
 public sealed class PlaceInfrastructureTests(ITestOutputHelper output)
 {
-    private static readonly NavigationMovementClass[] s_vehicles = [NavigationMovementClass.Wheeled, NavigationMovementClass.Tracked, NavigationMovementClass.Heavy];
+    internal static readonly NavigationMovementClass[] s_vehicles = [NavigationMovementClass.Wheeled, NavigationMovementClass.Tracked, NavigationMovementClass.Heavy];
     internal static readonly Lazy<PlaceInfrastructure> Cologne = new(static () => PlaceInfrastructure.Create(PlaceSource.Load(Path.Combine(Root(), "assets/source/maps/cologne"))));
 
     [Fact]
@@ -105,11 +105,11 @@ public sealed class PlaceInfrastructureTests(ITestOutputHelper output)
         Assert.Equal(first.Tracks, second.Tracks);
     }
 
-    private static NavigationGrid Grid(PlaceInfrastructure place, AxisAlignedBounds[] fallen) =>
-        NavigationWorld.Build(place.Ground.Terrain, [.. place.WaterBlockers, .. fallen], new NavigationGridSettings { CellSizeMeters = 16, StaticObstacleClearanceMeters = .5f }).Grid;
+    internal static NavigationGrid Grid(PlaceInfrastructure place, AxisAlignedBounds[] more, int cell = 16) =>
+        NavigationWorld.Build(place.Ground.Terrain, [.. place.WaterBlockers, .. more], new NavigationGridSettings { CellSizeMeters = cell, StaticObstacleClearanceMeters = .5f }).Grid;
 
     /// <summary>All cells that a vehicle reaches from the longest road, moving along the axes and across open corners.</summary>
-    private static HashSet<NavigationCellCoordinate> Reach(PlaceInfrastructure place, NavigationGrid grid, NavigationMovementClass movement)
+    internal static HashSet<NavigationCellCoordinate> Reach(PlaceInfrastructure place, NavigationGrid grid, NavigationMovementClass movement)
     {
         NavigationCapabilities capabilities = NavigationCapabilities.For(movement);
         Assert.True(grid.TryWorldToCell(place.RoadNodes[0].Position, out NavigationCellCoordinate start));
@@ -121,7 +121,7 @@ public sealed class PlaceInfrastructureTests(ITestOutputHelper output)
         return reached;
     }
 
-    private static bool Near(NavigationGrid grid, HashSet<NavigationCellCoordinate> reached, Vector2 point) =>
+    internal static bool Near(NavigationGrid grid, HashSet<NavigationCellCoordinate> reached, Vector2 point) =>
         grid.TryWorldToCell(new(point.X, 0, point.Y), out NavigationCellCoordinate cell) &&
         (reached.Contains(cell) || reached.Contains(new(cell.X + 1, cell.Z)) || reached.Contains(new(cell.X - 1, cell.Z)) || reached.Contains(new(cell.X, cell.Z + 1)) || reached.Contains(new(cell.X, cell.Z - 1)));
 
@@ -129,7 +129,7 @@ public sealed class PlaceInfrastructureTests(ITestOutputHelper output)
         point.X >= box.Minimum.X - margin && point.X <= box.Maximum.X + margin && point.Y >= box.Minimum.Z - margin && point.Y <= box.Maximum.Z + margin;
 
     /// <summary>A point every 16 m on all roads and streets.</summary>
-    private static IEnumerable<Vector2> Roads(PlaceInfrastructure place)
+    internal static IEnumerable<Vector2> Roads(PlaceInfrastructure place)
     {
         var nodes = place.RoadNodes.ToDictionary(static node => node.Key, static node => new Vector2(node.Position.X, node.Position.Z));
         foreach ((Vector2 a, Vector2 b) in place.RoadEdges.Select(edge => (nodes[edge.SourceNodeKey], nodes[edge.DestinationNodeKey])).Concat(place.Streets.Select(static street => (street.Start, street.End))))
@@ -148,7 +148,7 @@ public sealed class PlaceInfrastructureTests(ITestOutputHelper output)
         return seen;
     }
 
-    private static string Root()
+    internal static string Root()
     {
         string folder = AppContext.BaseDirectory;
         while (!Directory.Exists(Path.Combine(folder, "assets/source/maps"))) folder = Path.GetDirectoryName(folder)!;

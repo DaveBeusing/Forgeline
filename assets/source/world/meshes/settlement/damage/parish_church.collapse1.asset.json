@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.parish_church.collapse1",
+  "type": "mesh",
+  "source": "parish_church.collapse1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.parish_church.collapse1_lod1",
+      "maxDistance": 600
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.parish_church.collapse1_lod2",
+      "maxDistance": 1800
+    }
+  ]
+}

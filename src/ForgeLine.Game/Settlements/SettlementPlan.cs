@@ -54,6 +54,8 @@ public sealed class SettlementPlan
     public IReadOnlyList<SettlementPlace> Places { get; }
     /// <summary>Areas that vehicles cannot cross, in meters.</summary>
     public IReadOnlyList<AxisAlignedBounds> Obstacles { get; }
+    /// <summary>Whether the obstacles follow the walls as in <see cref="SettlementFootprint"/>. Older maps have coarser ones.</summary>
+    internal bool ExactObstacles { get; init; }
     public string Sha256 { get; }
     internal SettlementRaster? Raster { get; }
 

@@ -46,7 +46,7 @@ public sealed class SettlementBuildingState
             if (model.Role != SettlementRole.Building) continue;
             long halfU = (long)model.Width * item.ScalePermille / 2000;
             long halfV = (long)model.Depth * item.ScalePermille / 2000;
-            int count = item.YawCentidegrees % 9000 == 0 ? 1 : (int)((Math.Max(halfU, halfV) * 2 + 7999) / 8000);
+            int count = map.Settlement.ExactObstacles ? SettlementFootprint.CountPieces(item) : item.YawCentidegrees % 9000 == 0 ? 1 : (int)((Math.Max(halfU, halfV) * 2 + 7999) / 8000);
             if (obstacle + count > map.Settlement.Obstacles.Count)
                 throw new ArgumentException("Settlement building geometry does not match its stored plan.", nameof(map));
             AxisAlignedBounds[] pieces = map.Settlement.Obstacles.Skip(obstacle).Take(count).ToArray();
@@ -161,7 +161,7 @@ public sealed class SettlementBuildingState
     private static SettlementMaterialClass Material(string name) =>
         name.StartsWith("house_log", StringComparison.Ordinal) || name.StartsWith("barn_", StringComparison.Ordinal) ||
         name is "shed_wood" or "hall_saw" ? SettlementMaterialClass.Wood :
-        name.StartsWith("apartment_", StringComparison.Ordinal) || name == "office" ? SettlementMaterialClass.Concrete :
+        name.StartsWith("apartment_", StringComparison.Ordinal) || name.StartsWith("office", StringComparison.Ordinal) ? SettlementMaterialClass.Concrete :
         name.StartsWith("hall_", StringComparison.Ordinal) || name.StartsWith("garage_", StringComparison.Ordinal) ||
         name is "silo" or "water_tower" or "smokestack" or "tank" ? SettlementMaterialClass.Metal : SettlementMaterialClass.Brick;
 }

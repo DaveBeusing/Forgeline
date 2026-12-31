@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.parish_church.rubble",
+  "type": "mesh",
+  "source": "parish_church.rubble.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.parish_church.rubble_lod1",
+      "maxDistance": 600
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.parish_church.rubble_lod2",
+      "maxDistance": 1800
+    }
+  ]
+}

@@ -22,7 +22,7 @@ public sealed class SettlementBuildingDamageRenderingTests
         using var derived = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "damage/damage-exports.json")));
         JsonElement models = derived.RootElement.GetProperty("models");
         int meshes = 0;
-        Assert.Equal(77, models.EnumerateObject().Count());
+        Assert.Equal(101, models.EnumerateObject().Count());
         foreach (SettlementModel model in SettlementCatalog.Models.Where(model => model.Role == SettlementRole.Building))
         {
             JsonElement intactHashes = derived.RootElement.GetProperty("originalMeshesSha256").GetProperty(model.Name);
@@ -49,7 +49,7 @@ public sealed class SettlementBuildingDamageRenderingTests
                 CheckEveryLod(SettlementBuildingDamageCatalog.SectionAssetFor(model.AssetId, section), model.Name + ".collapse" + section,
                     report.GetProperty("collapseSections")[section], intactLods);
         }
-        Assert.Equal(1005, meshes);
+        Assert.Equal(1485, meshes);
 
         void CheckEveryLod(string baseId, string baseStem, JsonElement report, JsonElement intactLods)
         {
@@ -97,7 +97,7 @@ public sealed class SettlementBuildingDamageRenderingTests
                 Assert.True(assets.Add(derived));
             }
         }
-        Assert.Equal(77 * 3, assets.Count);
+        Assert.Equal(101 * 3, assets.Count);
         Assert.Equal(original, SettlementCatalog.Models.Select(model => model.AssetId));
     }
 

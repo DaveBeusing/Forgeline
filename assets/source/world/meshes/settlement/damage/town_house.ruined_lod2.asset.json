@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.town_house.ruined_lod2",
+  "type": "mesh",
+  "source": "town_house.ruined_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

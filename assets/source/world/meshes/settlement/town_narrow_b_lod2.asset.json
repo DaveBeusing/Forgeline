@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.town_narrow_b_lod2",
+  "type": "mesh",
+  "source": "town_narrow_b_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}
