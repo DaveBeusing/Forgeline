@@ -24,6 +24,8 @@ internal sealed class SceneryField
     internal ChunkDecorationSnapshot Source { get; }
     /// <summary>First of three damage looks, or -1. Original looks and item identities retain their ordering.</summary>
     internal int[] BuildingDamageLooks { get; }
+    /// <summary>The look of the remains of a tree or a vehicle, or -1. The look after it is a fallen trunk.</summary>
+    internal int[] RuinLooks { get; }
     internal IReadOnlyDictionary<int, int> BuildingPlaces { get; }
     internal int BuildingStageWordCount => Math.Max(1, (Source.Settlement.Objects.Count + 15) / 16);
 
@@ -120,12 +122,34 @@ internal sealed class SceneryField
                 damageLooks.Add(-1);
             }
         }
+        // Remains are shared, because many kinds of trees leave the same ones.
+        int withBuildings = looks.Count;
+        var ruinLooks = Enumerable.Repeat(-1, withBuildings).ToList();
+        var ruins = new Dictionary<(string Asset, ForestSeason Season, float Tint), int>();
+        for (int index = 0; index < originalLooks; index++)
+        {
+            RenderInstance original = looks[index];
+            if (!SceneryRuins.Has(original)) continue;
+            RenderInstance rest = SceneryRuins.Replace(original, SceneryFate.Stump, 1), trunk = SceneryRuins.Replace(original, SceneryFate.Trunk, 1);
+            var key = (rest.Decoration.MeshAssetId!, rest.Decoration.Season, rest.Decoration.Tint);
+            if (!ruins.TryGetValue(key, out int ruin))
+            {
+                if (looks.Count + 2 > ushort.MaxValue) throw new InvalidOperationException("The scenery has too many looks of remains.");
+                ruins.Add(key, ruin = looks.Count);
+                looks.Add(rest); looks.Add(trunk);
+                damageLooks.Add(-1); damageLooks.Add(-1); ruinLooks.Add(-1); ruinLooks.Add(-1);
+            }
+            ruinLooks[index] = ruin;
+        }
+        foreach (ChunkLook chunk in chunkLooks.ToArray())
+            if (ruinLooks[chunk.Look] is >= 0 and var ruin)
+                for (int part = 0; part < 2; part++) chunkLooks.Add(chunk with { Look = ruin + part });
         // Request the derived geometry through the same bounded material/mesh residency path as intact scenery.
         foreach (ChunkLook chunk in chunkLooks.ToArray())
             if (damageLooks[chunk.Look] is >= 0 and var firstDamage)
                 for (int stage = 0; stage < 3; stage++) chunkLooks.Add(chunk with { Look = firstDamage + stage });
         Items = [.. items]; Clusters = [.. clusters]; Looks = [.. looks]; ChunkLooks = [.. chunkLooks];
-        BuildingDamageLooks = [.. damageLooks]; BuildingPlaces = buildingPlaces;
+        BuildingDamageLooks = [.. damageLooks]; RuinLooks = [.. ruinLooks]; BuildingPlaces = buildingPlaces;
 
         int LookOf(ChunkDecorationChunk chunk, in ScatterInstance item, ForestSeason season)
         {

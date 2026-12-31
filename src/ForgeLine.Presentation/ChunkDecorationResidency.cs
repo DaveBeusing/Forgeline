@@ -186,6 +186,8 @@ internal sealed class ChunkDecorationResidency
             ref readonly var item = ref chunk.Instances[index];
             if (!ChunkDecorationChunk.IncludedAt(level, item) || removals?.Contains(number, index) == true) continue;
             RenderInstance original = Describe(chunk, item, chunk.FirstOrdinal + (uint)index, snapshot.Season);
+            if (removals?.RestOf(number, index) is { Fate: not SceneryFate.Stands } rest)
+                original = SceneryRuins.Lay(SceneryRuins.Replace(original, rest.Fate, item.ScalePermille / 1000f), rest);
             result[written++] = SettlementBuildingDamageRendering.Project(original, snapshot.Settlement, buildings);
         }
         if (written < result.Length) Array.Resize(ref result, written);

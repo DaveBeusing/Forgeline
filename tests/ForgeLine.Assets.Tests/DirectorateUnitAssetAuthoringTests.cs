@@ -122,7 +122,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
                 if (state == ".wreck") Assert.True(mesh.Vertices.Max(v => v.Y) < tankLods[1].Vertices.Max(v => v.Y));
             }
 
-            foreach (string family in new[] { "rifle_squad", "combat_engineer", "machine_gun_team", "anti_tank_team", "mortar_team", "field_medic", "recon_team", "marksman_team", "assault_squad", "drone_team" })
+            foreach (string family in new[] { "rifle_squad", "combat_engineer", "machine_gun_team", "anti_tank_team", "mortar_team", "field_medic", "recon_team", "marksman_team", "assault_squad", "drone_team", "air_defence_team" })
             {
                 string id = "unit.directorate." + family;
                 var primary = catalog.Get(AssetId.Parse(id));
@@ -143,7 +143,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
                         Assert.Equal(joints, level.Bind(RuntimeAnimationData.FromPayload(catalog.Read(AssetId.Parse(clipId)).Payload)).Length);
                 }
                 // The muzzle sits at the tip of the first weapon.
-                var weapon = skin.Joints.ToList().FindIndex(j => j.Name == (family is "anti_tank_team" or "mortar_team" ? "member_0_launcher" : "member_0_weapon"));
+                var weapon = skin.Joints.ToList().FindIndex(j => j.Name == (family is "anti_tank_team" or "mortar_team" or "air_defence_team" ? "member_0_launcher" : "member_0_weapon"));
                 var muzzle = Assert.Single(skin.Sockets, s => s.Name == "weapon_muzzle");
                 Assert.Equal(weapon, muzzle.Joint);
                 Assert.Contains(skin.Mesh.Vertices, v => Vector3.Distance(new(v.X, v.Y, v.Z), muzzle.BindPosition) < .012f);

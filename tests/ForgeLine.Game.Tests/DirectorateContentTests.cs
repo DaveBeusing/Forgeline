@@ -111,7 +111,7 @@ public sealed class DirectorateContentTests
                 ContentAvailabilityTier.MechanizedWarfare);
 
         Assert.Equal(
-            new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MachineGunTeam, UnitIds.MortarTeam, UnitIds.FieldMedic, UnitIds.ReconTeam, UnitIds.MarksmanTeam },
+            new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MachineGunTeam, UnitIds.MortarTeam, UnitIds.FieldMedic, UnitIds.ReconTeam, UnitIds.MarksmanTeam, UnitIds.AirDefenceTeam },
             barracks);
         Assert.Equal(
             new[]

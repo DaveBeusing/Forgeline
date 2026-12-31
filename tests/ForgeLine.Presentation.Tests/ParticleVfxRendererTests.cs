@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using ForgeLine.Assets;
 using ForgeLine.Core;
+using ForgeLine.Game;
 using ForgeLine.Graphics;
 using ForgeLine.Platform;
 using ForgeLine.Platform.Windows;

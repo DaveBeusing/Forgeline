@@ -38,6 +38,10 @@
 <data name="DroneLimitHint" xml:space="preserve"><value>WARTEN</value></data>
 <data name="Jammed" xml:space="preserve"><value>FUNK GESTOERT</value></data>
 <data name="JammedHint" xml:space="preserve"><value>STOERER ZERSTOEREN</value></data>
+<data name="TooHigh" xml:space="preserve"><value>ZIEL FLIEGT ZU HOCH</value></data>
+<data name="TooHighHint" xml:space="preserve"><value>WARTEN BIS ES TIEFER FLIEGT</value></data>
+<data name="LockingOn" xml:space="preserve"><value>ZIEL WIRD ERFASST</value></data>
+<data name="LockingOnHint" xml:space="preserve"><value>STEHEN LASSEN</value></data>
 <data name="MissileJammed" xml:space="preserve"><value>GESTOERT</value></data>
 <data name="MissileLost" xml:space="preserve"><value>RAKETE VERLOREN</value></data>
 <data name="MissileFlares" xml:space="preserve"><value>VON TÄUSCHKÖRPERN ABGELENKT</value></data>

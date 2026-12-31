@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.light_tank.wreck_track",
+  "type": "mesh",
+  "source": "../sources/wrecks/light_tank_wreck_track.gltf",
+  "materialReferences": [
+    "material.directorate.unit.light_tank"
+  ]
+}
