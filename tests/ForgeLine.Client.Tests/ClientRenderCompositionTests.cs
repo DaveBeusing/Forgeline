@@ -1,5 +1,6 @@
 using ForgeLine.Graphics;
 using ForgeLine.Presentation;
+using ForgeLine.Presentation.SurfaceMarks;
 using Xunit;
 
 namespace ForgeLine.Client.Tests;
@@ -63,8 +64,8 @@ public sealed class ClientRenderCompositionTests
     [Fact]
     public void ActualSwapchainBufferCountDeterminesTargetAdmission()
     {
-        // Targets exist once. The constants of the shadow pass exist once per buffer.
-        using var device = new CompositionDevice { Buffers = 2, AvailableMemoryBudgetBytes = 34UL * 1024 * 1024 };
+        // Targets and the textures of the marks on the ground exist once. The constants of the shadow pass exist once per buffer.
+        using var device = new CompositionDevice { Buffers = 2, AvailableMemoryBudgetBytes = 34UL * 1024 * 1024 + 128 * (ulong)SurfaceMarkRenderer.TextureBytes };
         var requested = new RenderQualitySettings
         {
             Quality = RenderQuality.High, Shadows = DirectionalShadowQuality.Low,
