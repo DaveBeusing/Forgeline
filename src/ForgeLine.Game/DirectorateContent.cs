@@ -393,7 +393,7 @@ public static class DirectorateContent
             new WeaponDefinition(
                 WeaponIds.VehicleMissile,
                 rangeMeters: 380.0f,
-                fireIntervalTicks: 40,
+                fireIntervalTicks: 50,
                 ammunitionPerShot: 10.0,
                 new DamagePayload(290.0),
                 WeaponDeliveryModel.GuidedMissile,
@@ -1644,12 +1644,12 @@ public static class DirectorateContent
             ArmorProfileId = ArmorIds.LightVehicle,
             WeaponId = WeaponIds.VehicleMissile,
             // It stands, but its launcher turns to every side.
-            Setup = new WeaponSetup(ticks: 20, arcDegrees: 360.0f),
+            Setup = new WeaponSetup(ticks: 15, arcDegrees: 360.0f),
             HasGunMount = true,
             SteersMissiles = true,
             ChangesPosition = true,
             // Its mast sees a battle tank before the tank sees it.
-            VisualSensorRangeMeters = 300.0f,
+            VisualSensorRangeMeters = 310.0f,
             FuelCapacity = 100.0,
             AmmunitionCapacity = 80.0,
             FuelConsumptionPerMeter = 0.05,

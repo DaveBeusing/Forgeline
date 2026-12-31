@@ -746,12 +746,12 @@ A light vehicle with four ready missiles that destroys tanks from far away and d
 | --- | --- |
 | Speed | 15 m/s on roads |
 | Health | 190, with the armor of a scout vehicle |
-| Range | 60 to 380 m. It sees 300 m far, so somebody else has to find targets beyond that |
+| Range | 60 to 380 m. It sees 310 m far, so somebody else has to find targets beyond that |
 | Damage | 290 per missile, like the anti-tank team. No use against infantry |
 | Missiles | 4 on the launcher and 4 in reserve, each costs 10 ammunition |
 | Loading | 12 seconds for each missile, one after the other |
 
-- **It fires from a halt.** One second after it has stopped the launcher is ready. The launcher turns to every side and the vehicle does not have to.
+- **It fires from a halt.** Three quarters of a second after it has stopped the launcher is ready. The launcher turns to every side and the vehicle does not have to.
 - **It loads while it stands** and has no target, or as soon as the launcher is empty. The badge above the selected vehicle shows `MISSILES 1/4, LOADING 40%`, and the missile comes forward on its rail. Missiles that are fired are missing on the vehicle.
 - **It changes its position by itself** after it has fired. It looks for the nearest place 60 to 150 m away that no known enemy can see, and never drives towards the target. If there is none, it simply drives farther away. `ADVANCE` in the command ring says when it leaves:
 
