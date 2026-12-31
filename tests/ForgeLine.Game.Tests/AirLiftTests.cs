@@ -294,6 +294,29 @@ public sealed class AirLiftTests
     }
 
     [Fact]
+    public void FlaresAlsoLeadSeekingMissilesAway()
+    {
+        using var field = new FortificationTests.Field();
+        Vector3 place = field.Center + new Vector3(0, 60, 0);
+        EntityId unit = field.Unit(UnitIds.TransportHelicopter, place, Blue);
+        field.Entities.SetComponent(unit, new WorldTransform(place, Quaternion.Identity, Vector3.One));
+        field.Entities.SetComponent(unit, AirMovementState.At(place));
+        field.Unit(UnitIds.AirDefenceTeam, field.Center + new Vector3(0, 0, -200), Red);
+        int most = field.Entities.GetComponent<FlareLauncher>(unit).Charges;
+        double full = field.Entities.GetComponent<HealthState>(unit).Current;
+        bool lost = false;
+        for (int tick = 0; tick < 30 * FixedTickClock.DefaultTicksPerSecond && !lost; tick++)
+        {
+            field.Run(1);
+            foreach (EntityId missile in field.Entities.Query<SeekingMissile>()) lost |= field.Entities.GetComponent<SeekingMissile>(missile).Loss == MissileLoss.Flares;
+        }
+
+        Assert.True(lost);
+        Assert.Equal(most - 1, field.Entities.GetComponent<FlareLauncher>(unit).Charges);
+        Assert.Equal(full, field.Entities.GetComponent<HealthState>(unit).Current);
+    }
+
+    [Fact]
     public void EveryStageSurvivesSaveAndReplay()
     {
         MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 7712);
