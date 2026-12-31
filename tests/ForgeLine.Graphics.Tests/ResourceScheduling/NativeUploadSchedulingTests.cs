@@ -48,6 +48,7 @@ public sealed class NativeUploadSchedulingTests
     [InlineData(GraphicsTextureFormat.Rgba8Unorm)]
     [InlineData(GraphicsTextureFormat.R8Unorm)]
     [InlineData(GraphicsTextureFormat.Bc7Unorm)]
+    [InlineData(GraphicsTextureFormat.Bc5Unorm)]
     public void DeferredOddRowsAndSmallMipsConsumeInputBeforeReturn(GraphicsTextureFormat format)
     {
         using var fixture = new NativeFixture(true);
@@ -72,6 +73,7 @@ public sealed class NativeUploadSchedulingTests
                     for (int channel = 0; channel < 4; channel++)
                     {
                         byte value = format == GraphicsTextureFormat.Bc7Unorm ? (byte)255
+                            : format == GraphicsTextureFormat.Bc5Unorm ? (channel == 2 ? (byte)0 : (byte)255)
                             : format == GraphicsTextureFormat.R8Unorm && channel > 0 ? (channel == 3 ? (byte)255 : (byte)0)
                             : expected.Pixels[sourceOffset + channel];
                         Assert.Equal(value, actual[destinationOffset + channel]);
@@ -291,23 +293,24 @@ public sealed class NativeUploadSchedulingTests
 
     private static GraphicsTextureData Texture(GraphicsTextureFormat format, bool defer)
     {
-        int width = format == GraphicsTextureFormat.Bc7Unorm ? 8 : 13;
-        int height = format == GraphicsTextureFormat.Bc7Unorm ? 4 : 7;
+        bool blocks = format is GraphicsTextureFormat.Bc7Unorm or GraphicsTextureFormat.Bc5Unorm;
+        int width = blocks ? 8 : 13;
+        int height = blocks ? 4 : 7;
         var mips = new List<GraphicsTextureMipData>();
         for (int level = 0; level < 3; level++)
         {
-            int rows = format == GraphicsTextureFormat.Bc7Unorm ? (height + 3) / 4 : height;
-            int rowBytes = format == GraphicsTextureFormat.Bc7Unorm ? (width + 3) / 4 * 16 : width * (format == GraphicsTextureFormat.R8Unorm ? 1 : 4);
-            int pitch = rowBytes + (format == GraphicsTextureFormat.Bc7Unorm ? 0 : 5);
+            int rows = blocks ? (height + 3) / 4 : height;
+            int rowBytes = blocks ? (width + 3) / 4 * 16 : width * (format == GraphicsTextureFormat.R8Unorm ? 1 : 4);
+            int pitch = rowBytes + (blocks ? 0 : 5);
             byte[] pixels = new byte[pitch * rows];
             for (int row = 0; row < rows; row++)
                 for (int col = 0; col < rowBytes; col++) pixels[row * pitch + col] = (byte)(37 + (row * 29 + col * 17 + level * 31) % 211);
-            if (format == GraphicsTextureFormat.Bc7Unorm) Array.Fill(pixels, (byte)255);
+            if (blocks) Array.Fill(pixels, (byte)255);
             mips.Add(new(width, height, pitch, pixels));
             width = Math.Max(1, width / 2); height = Math.Max(1, height / 2);
         }
-        return new(new(format == GraphicsTextureFormat.Bc7Unorm ? 8 : 13,
-            format == GraphicsTextureFormat.Bc7Unorm ? 4 : 7, format, GraphicsTextureColorSpace.Linear, 3) { DeferUploadWait = defer }, mips);
+        return new(new(blocks ? 8 : 13,
+            blocks ? 4 : 7, format, GraphicsTextureColorSpace.Linear, 3) { DeferUploadWait = defer }, mips);
     }
 
     internal sealed class NativeFixture : IDisposable

@@ -95,7 +95,7 @@ internal static class EffectReferenceScene
     internal static GroundTrackField CreateLongDrive(ForgeLine.World.TerrainWorld terrain, Vector3 center)
     {
         var field = new GroundTrackField();
-        UnitId[] units = [DirectorateContent.UnitIds.MainBattleTank, DirectorateContent.UnitIds.LightTank, DirectorateContent.UnitIds.MobileArtillery];
+        UnitId[] units = [UnitIds.MainBattleTank, UnitIds.LightTank, UnitIds.MobileArtillery];
         for (int i = 0; i < 90; i++)
         {
             float turn = i * 2.4f;

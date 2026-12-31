@@ -128,6 +128,47 @@ public sealed class BattleTracesTests
         Assert.InRange(field.Known(Blind).Length, 100, BattleTraces.MaximumUnseen);
     }
 
+    [Fact]
+    public void VehiclesLeaveTracksForTheirOwnSideAndForThoseWhoSeeThem()
+    {
+        var field = new Field();
+        EntityId tank = Unit(UnitIds.MainBattleTank, Place), squad = Unit(UnitIds.RifleSquad, Place + new Vector3(0, 0, 20));
+        for (ulong tick = 8; tick <= 800; tick += 8)
+        {
+            // Only at the start somebody else is watching.
+            if (tick <= 80) field.See(Blind, tick); else field.Combat.BeginTick(new(tick));
+            if (tick == 88) field.Hide(tick);
+            Move(tank, new(tick * .08f, 0, 0)); Move(squad, new(tick * .08f, 0, 20));
+            field.Traces.Execute(field.Context(tick));
+        }
+        GroundTrack[] own = Tracks(Seeing), others = Tracks(Blind);
+        Assert.InRange(own.Length, 10, 16);
+        Assert.InRange(others.Length, 1, 3);
+        Assert.Equal(others, own[..others.Length]);
+        Assert.All(own, static track => Assert.Equal((UnitIds.MainBattleTank, 0f), (track.UnitId, track.Along.Y)));
+        // One piece begins where the one before it ends.
+        for (int i = 1; i < own.Length; i++)
+            if (own[i].FromX > own[i - 1].FromX) Assert.Equal(own[i - 1].From.X + own[i - 1].Along.X, own[i].From.X, .02f);
+        Assert.True(field.Traces.HasTraces);
+        Assert.Equal(field.Traces.CaptureTracks().Sum(static saved => saved.Pieces.Length), (own.Length + others.Length) * 12);
+
+        GroundTrack[] Tracks(FactionId side) => [.. field.Traces.TracksOf(side).Capture().SelectMany(static chunk => chunk.Tracks.ToArray())];
+        EntityId Unit(UnitId unit, Vector3 place)
+        {
+            EntityId entity = field.Entities.CreateEntity();
+            field.Entities.AddComponent(entity, new UnitIdentity(unit, Seeing));
+            field.Entities.AddComponent(entity, new IntelligenceSignature(Seeing, 1));
+            field.Entities.AddComponent(entity, new WorldTransform(place, Quaternion.Identity, new(3, 2, 6)));
+            return entity;
+        }
+        void Move(EntityId entity, Vector3 way)
+        {
+            Vector3 place = Place + way;
+            field.Terrain.TrySampleHeight(place.X, place.Z, out place.Y);
+            field.Entities.SetComponent(entity, new WorldTransform(place, Quaternion.Identity, new(3, 2, 6)));
+        }
+    }
+
     private sealed class Field
     {
         private readonly FactionIntelligenceStore _sight = new(new IntelligenceGridSettings { CellSizeMeters = 16 });
@@ -143,6 +184,7 @@ public sealed class BattleTracesTests
         }
 
         internal void See(FactionId side, ulong tick, float radius = 80) { _sight.BeginTick(new(tick)); _sight.MarkVisibleCircle(side, Place, radius); Combat.BeginTick(new(tick)); }
+        internal void Hide(ulong tick) { _sight.BeginTick(new(tick)); Combat.BeginTick(new(tick)); }
         internal GroundMark[] Known(FactionId side) => [.. Traces.Of(side).Capture().Chunks.SelectMany(static chunk => chunk.Marks.ToArray())];
         internal SimulationContext Context(ulong tick) => SimulationContext.ForObservation(Entities, new(tick), TimeSpan.FromMilliseconds(50));
 
