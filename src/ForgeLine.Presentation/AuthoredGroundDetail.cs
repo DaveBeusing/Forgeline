@@ -44,17 +44,9 @@ public static class AuthoredGroundDetail
         };
         var generator = new EnvironmentScatterGenerator(recipe, Profile,
             new GroundMaterials(ground, profile), new ScatterClearanceIndex(Clearance(map, profile.Water is not null)));
-        return new(Chunks(), map.Settlement, keepSettlementTrees: true, ground, profile.Biome) { FadeStartMeters = FadeStartMeters, FadeEndMeters = FadeEndMeters };
-
-        IEnumerable<EnvironmentScatterChunk> Chunks()
-        {
-            foreach (var chunk in terrain.Chunks)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                yield return generator.GenerateChunk(chunk.Coordinate);
-            }
-            foreach (EnvironmentScatterChunk chunk in profile.CreateSurroundingPlants(terrain, cancellationToken)) yield return chunk;
-        }
+        IReadOnlyList<TerrainChunk> chunks = terrain.Chunks;
+        return new([.. ChunkWork.Run(chunks.Count, index => generator.GenerateChunk(chunks[index].Coordinate), cancellationToken), .. profile.CreateSurroundingPlants(terrain, cancellationToken)],
+            map.Settlement, keepSettlementTrees: true, ground, profile.Biome) { FadeStartMeters = FadeStartMeters, FadeEndMeters = FadeEndMeters };
     }
 
     /// <summary>

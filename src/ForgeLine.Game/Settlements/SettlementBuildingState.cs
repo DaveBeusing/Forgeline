@@ -10,7 +10,11 @@ public enum SettlementMaterialClass : byte { Wood, Brick, Concrete, Metal }
 
 /// <summary>Identity is the object's existing index in the immutable settlement plan, not an ECS entity.</summary>
 public sealed record SettlementBuildingDefinition(int ObjectIndex, SettlementMaterialClass Material,
-    int MaximumHealth, AxisAlignedBounds Bounds, bool RetainsCore, IReadOnlyList<AxisAlignedBounds> OriginalObstacles);
+    int MaximumHealth, AxisAlignedBounds Bounds, bool RetainsCore, IReadOnlyList<AxisAlignedBounds> OriginalObstacles)
+{
+    /// <summary>The walls as they stop sight and shots.</summary>
+    public SolidBox Walls { get; init; }
+}
 
 public readonly record struct SettlementBuildingChange(int ObjectIndex, int Health)
 {
@@ -27,7 +31,14 @@ public sealed class SettlementBuildingState
     private readonly AxisAlignedBounds[] _permanent;
     private readonly List<AxisAlignedBounds> _static = new();
     private readonly List<AxisAlignedBounds> _scenery = new();
-    private readonly List<AxisAlignedBounds> _rubble = new();
+    // The boxes of all standing houses as the map has them, and where those of each house begin.
+    private readonly AxisAlignedBounds[] _original;
+    private readonly int[] _firstPiece;
+    private readonly ObstacleIndex _areas;
+    // Numbers in Buildings, as of the last rebuild.
+    private readonly HashSet<int> _rubble = [];
+    private readonly List<int> _hit = [];
+    private ObstacleIndex? _walls;
     private ulong _builtGeometry;
     private ulong _tick;
 
@@ -37,6 +48,8 @@ public sealed class SettlementBuildingState
         int permanentCount = map.StandingObstacles.Count - map.Settlement.Obstacles.Count;
         if (permanentCount < 0) throw new ArgumentException("Settlement obstacles must belong to the map.", nameof(map));
         _permanent = map.StandingObstacles.Take(permanentCount).ToArray();
+        _original = [.. map.Settlement.Obstacles];
+        var firstPiece = new List<int>();
         var buildings = new List<SettlementBuildingDefinition>();
         int obstacle = 0;
         for (int index = 0; index < map.Settlement.Objects.Count; index++)
@@ -49,7 +62,8 @@ public sealed class SettlementBuildingState
             int count = map.Settlement.ExactObstacles ? SettlementFootprint.CountPieces(item) : item.YawCentidegrees % 9000 == 0 ? 1 : (int)((Math.Max(halfU, halfV) * 2 + 7999) / 8000);
             if (obstacle + count > map.Settlement.Obstacles.Count)
                 throw new ArgumentException("Settlement building geometry does not match its stored plan.", nameof(map));
-            AxisAlignedBounds[] pieces = map.Settlement.Obstacles.Skip(obstacle).Take(count).ToArray();
+            AxisAlignedBounds[] pieces = _original[obstacle..(obstacle + count)];
+            firstPiece.Add(obstacle);
             obstacle += count;
             Vector3 minimum = pieces[0].Minimum, maximum = pieces[0].Maximum;
             foreach (var piece in pieces) { minimum = Vector3.Min(minimum, piece.Minimum); maximum = Vector3.Max(maximum, piece.Maximum); }
@@ -58,25 +72,31 @@ public sealed class SettlementBuildingState
                 SettlementMaterialClass.Concrete => 720, _ => 420 };
             int areaScale = (int)Math.Clamp((long)model.Width * model.Depth / 200_000_000, 1, 4);
             var definition = new SettlementBuildingDefinition(index, material, basis * areaScale,
-                new(minimum, maximum), (long)model.Height * item.ScalePermille >= 18_000_000, Array.AsReadOnly(pieces));
+                new(minimum, maximum), (long)model.Height * item.ScalePermille >= 18_000_000, Array.AsReadOnly(pieces)) { Walls = SolidObstacles.Of(item) };
             buildings.Add(definition); _byObject.Add(index, definition);
         }
         if (obstacle != map.Settlement.Obstacles.Count)
             throw new ArgumentException("Settlement geometry contains unowned building obstacles.", nameof(map));
         Buildings = buildings.AsReadOnly();
+        _firstPiece = [.. firstPiece, obstacle];
+        _areas = new([.. buildings.Select(static building => building.Bounds)]);
         RebuildGeometry();
     }
 
     public IReadOnlyList<SettlementBuildingDefinition> Buildings { get; }
     public IReadOnlyList<AxisAlignedBounds> StaticNavigationObstacles => _static;
     public IReadOnlyList<AxisAlignedBounds> SceneryObstacles => _scenery;
+    /// <summary>Finds the <see cref="StaticNavigationObstacles"/> near a place. It is a new one after every collapse.</summary>
+    public ObstacleIndex Walls => _walls ??= new([.. _static]);
     public int ChangedCount => _health.Count;
     public ulong GeometryVersion { get; private set; }
 
+    public SettlementBuildingDefinition GetBuilding(int objectIndex) => _byObject.TryGetValue(objectIndex, out var item) ? item :
+        throw new ArgumentOutOfRangeException(nameof(objectIndex));
+
     public SettlementBuildingCondition GetCondition(int objectIndex)
     {
-        var definition = _byObject.TryGetValue(objectIndex, out var item) ? item :
-            throw new ArgumentOutOfRangeException(nameof(objectIndex));
+        var definition = GetBuilding(objectIndex);
         int health = _health.GetValueOrDefault(objectIndex, definition.MaximumHealth);
         SettlementBuildingStage stage = health == definition.MaximumHealth ? SettlementBuildingStage.Intact : health == 0 ?
             SettlementBuildingStage.Rubble : health * 100L <= definition.MaximumHealth * 35L ?
@@ -87,6 +107,7 @@ public sealed class SettlementBuildingState
     public SettlementBuildingChange[] CaptureChanges() => _health.Select(pair => new SettlementBuildingChange(pair.Key, pair.Value)
         { StageChangedAtTick = _stageTicks.GetValueOrDefault(pair.Key) }).ToArray();
 
+    internal bool IsRubble(int objectIndex) => _health.Count > 0 && _health.TryGetValue(objectIndex, out int health) && health == 0;
     internal void BeginDamageTick(SimulationTick tick) => _tick = tick.Value;
     internal ulong StageChangedAtTick(int objectIndex) => _stageTicks.GetValueOrDefault(objectIndex);
 
@@ -109,8 +130,13 @@ public sealed class SettlementBuildingState
             !double.IsFinite(minimumFraction) || minimumFraction < 0 || minimumFraction > 1)
             throw new ArgumentOutOfRangeException(nameof(damage), "Building damage needs a finite bounded blast.");
         int changed = 0;
-        foreach (var building in Buildings)
+        _hit.Clear();
+        foreach (int number in _areas.Near(position.X - radius, position.Z - radius, position.X + radius, position.Z + radius))
+            if (!_hit.Contains(number)) _hit.Add(number);
+        _hit.Sort();
+        foreach (int number in _hit)
         {
+            var building = Buildings[number];
             if (_health.GetValueOrDefault(building.ObjectIndex, building.MaximumHealth) == 0) continue;
             float x = Math.Clamp(position.X, building.Bounds.Minimum.X, building.Bounds.Maximum.X);
             float z = Math.Clamp(position.Z, building.Bounds.Minimum.Z, building.Bounds.Maximum.Z);
@@ -131,30 +157,35 @@ public sealed class SettlementBuildingState
     public float MaximumSpeedScale(Vector3 position, NavigationMovementClass movementClass)
     {
         if (movementClass == NavigationMovementClass.Infantry) return 1;
-        foreach (var rubble in _rubble)
-            if (position.X >= rubble.Minimum.X && position.X <= rubble.Maximum.X &&
-                position.Z >= rubble.Minimum.Z && position.Z <= rubble.Maximum.Z)
+        if (_rubble.Count == 0) return 1;
+        foreach (int number in _areas.Near(position.X, position.Z, position.X, position.Z))
+        {
+            ref readonly AxisAlignedBounds area = ref _areas.Boxes[number];
+            if (position.X >= area.Minimum.X && position.X <= area.Maximum.X &&
+                position.Z >= area.Minimum.Z && position.Z <= area.Maximum.Z && _rubble.Contains(number))
                 return movementClass == NavigationMovementClass.Wheeled ? .55f : .7f;
+        }
         return 1;
     }
 
     private void RebuildGeometry()
     {
-        _static.Clear(); _static.AddRange(_permanent); _scenery.Clear(); _rubble.Clear();
-        foreach (var building in Buildings)
+        _static.Clear(); _static.AddRange(_permanent); _scenery.Clear(); _rubble.Clear(); _walls = null;
+        int copied = 0;
+        for (int number = 0; number < Buildings.Count && _health.Count > 0; number++)
         {
-            if (GetCondition(building.ObjectIndex).Stage != SettlementBuildingStage.Rubble)
-                _scenery.AddRange(building.OriginalObstacles);
-            else
-            {
-                _rubble.Add(building.Bounds);
-                if (!building.RetainsCore) continue;
-                Vector3 middle = (building.Bounds.Minimum + building.Bounds.Maximum) * .5f;
-                Vector3 half = (building.Bounds.Maximum - building.Bounds.Minimum) * .2f;
-                _scenery.Add(new(new(middle.X - half.X, building.Bounds.Minimum.Y, middle.Z - half.Z),
-                    new(middle.X + half.X, building.Bounds.Minimum.Y + half.Y * 2, middle.Z + half.Z)));
-            }
+            SettlementBuildingDefinition building = Buildings[number];
+            if (!_health.TryGetValue(building.ObjectIndex, out int health) || health != 0) continue;
+            _scenery.AddRange(_original.AsSpan(copied.._firstPiece[number]));
+            copied = _firstPiece[number + 1];
+            _rubble.Add(number);
+            if (!building.RetainsCore) continue;
+            Vector3 middle = (building.Bounds.Minimum + building.Bounds.Maximum) * .5f;
+            Vector3 half = (building.Bounds.Maximum - building.Bounds.Minimum) * .2f;
+            _scenery.Add(new(new(middle.X - half.X, building.Bounds.Minimum.Y, middle.Z - half.Z),
+                new(middle.X + half.X, building.Bounds.Minimum.Y + half.Y * 2, middle.Z + half.Z)));
         }
+        _scenery.AddRange(_original.AsSpan(copied..));
         _static.AddRange(_scenery); _builtGeometry = GeometryVersion;
     }
 

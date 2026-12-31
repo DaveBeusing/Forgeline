@@ -6,6 +6,22 @@ namespace ForgeLine.Presentation.Tests.AssetResidency;
 
 public sealed class AssetResidencyTests
 {
+    [Theory]
+    [InlineData(TextureDetailQuality.Full, false, 8)]
+    [InlineData(TextureDetailQuality.Quarter, false, 2)]
+    [InlineData(TextureDetailQuality.Half, true, 4)]
+    [InlineData(TextureDetailQuality.Quarter, true, 4)]
+    public void ThePicturesOfDistantHousesLoseAtMostOneLevel(TextureDetailQuality quality, bool views, int width)
+    {
+        using var fixture = new ResidencyFixture();
+        if (views) fixture.Add("material.residency.views", RuntimeAssetType.Material,
+            """{"baseColorTexture":"texture.residency.color","baseColorFactor":[1,1,1,1],"metallicFactor":0,"roughnessFactor":1,"emissiveMultiplier":0,"uvScale":[1,1],"views":true}"""u8.ToArray(), ["texture.residency.color"]);
+        using var device = new ResidencyDevice();
+        using var resources = new RuntimeWorldAssetResources(device, fixture.Catalog(), quality);
+        resources.PrepareRequiredAssets(TestContext.Current.CancellationToken);
+        Assert.Equal(width, device.Textures.Max(static texture => texture.Description.Width));
+    }
+
     [Fact]
     public void DerivedTextureEntriesPublishTogetherKeepOverridesAndUnregisterBeforeTheirOwnerLeaves()
     {
