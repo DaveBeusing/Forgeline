@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Text.Json.Serialization;
+using ForgeLine.Combat;
 using ForgeLine.Simulation;
 
 namespace ForgeLine.Game;
@@ -33,6 +34,9 @@ public sealed record SkirmishCommanderPolicy
     /// <summary>Field defences come before the full force.</summary>
     public bool DefendsEarly { get; init; }
 
+    /// <summary>Tasks that this commander likes. They come first, get one unit more and do not wait for the second gun.</summary>
+    public UnitRole Favours { get; init; }
+
     public void Validate()
     {
         if (!Enum.IsDefined(Id)) throw new ArgumentOutOfRangeException(nameof(Id));
@@ -60,13 +64,13 @@ public static class OpponentCommanders
     private static readonly OpponentCommanderProfile[] Profiles =
     [
         new(OpponentCommanderId.Hammer, "commander.hammer.v1", "Hammer", new()
-            { Id = OpponentCommanderId.Hammer, ExtraTanks = 3, GatheredUnits = 12, OpeningWaits = true, SupportingUnits = 3 }),
+            { Id = OpponentCommanderId.Hammer, ExtraTanks = 3, GatheredUnits = 12, OpeningWaits = true, SupportingUnits = 3, Favours = UnitRole.Breacher }),
         new(OpponentCommanderId.Fox, "commander.fox.v1", "Fox", new()
-            { Id = OpponentCommanderId.Fox, ExtraInfantry = 2, SupportingUnits = 5 }),
+            { Id = OpponentCommanderId.Fox, ExtraInfantry = 2, SupportingUnits = 5, Favours = UnitRole.Raider | UnitRole.Observer }),
         new(OpponentCommanderId.Wall, "commander.wall.v1", "Wall", new()
-            { Id = OpponentCommanderId.Wall, ExtraArtillery = 1, ExtraSupportTeams = 1, GatheredUnits = 10, SupportingUnits = 2, DefenceSteel = 120, DefendsEarly = true }),
+            { Id = OpponentCommanderId.Wall, ExtraArtillery = 1, ExtraSupportTeams = 1, GatheredUnits = 10, SupportingUnits = 2, DefenceSteel = 120, DefendsEarly = true, Favours = UnitRole.TankHunter | UnitRole.Marksman }),
         new(OpponentCommanderId.Foreman, "commander.foreman.v1", "Foreman", new()
-            { Id = OpponentCommanderId.Foreman, ExtraTanks = 2, ExtraInfantry = 2, ExtraArtillery = 1, GatheredUnits = 14, OpeningWaits = true, SupportingUnits = 4 })
+            { Id = OpponentCommanderId.Foreman, ExtraTanks = 2, ExtraInfantry = 2, ExtraArtillery = 1, GatheredUnits = 14, OpeningWaits = true, SupportingUnits = 4, Favours = UnitRole.TroopTruck | UnitRole.CloseAssault })
     ];
 
     public static IReadOnlyList<OpponentCommanderProfile> All { get; } = Array.AsReadOnly(Profiles);

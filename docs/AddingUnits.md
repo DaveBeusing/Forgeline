@@ -29,10 +29,10 @@ Rules ask for a role and never for a fixed ID. A new unit takes part in every ru
 | Anti-Tank Team | Infantry, support weapon | Its crew stays at one weapon |
 | Mortar Team | Infantry, support weapon | Its crew stays at one weapon |
 | Field Medic | Infantry, medic | Follows and treats squads |
-| Recon Team | Infantry, scout | Counts for the first reconnaissance |
-| Marksman Team | Infantry | None. What it prefers to shoot at belongs to its weapon |
+| Recon Team | Infantry, scout, observer | Counts for the first reconnaissance |
+| Marksman Team | Infantry, marksman | None. What it prefers to shoot at belongs to its weapon |
 | Air-Defence Team | Infantry, seeking missiles | None. How its missiles lock on and turn belongs to its weapon (`WeaponDefinition.Seeker`) |
-| Assault Squad | Infantry, line infantry | Holds ground, enters buildings and builds like riflemen |
+| Assault Squad | Infantry, line infantry, close assault | Holds ground, enters buildings and builds like riflemen |
 | Recon Drone | Drone, scout | A recon team starts it. It does not count as a combat unit |
 | Drone Team | Infantry, support weapon | Its crew stays at one weapon |
 | Attack Drone | Drone | A drone team starts it. It does not count as a combat unit |
@@ -40,7 +40,7 @@ Rules ask for a role and never for a fixed ID. A new unit takes part in every ru
 | Gunship | Helicopter | Lands on pads and flies [its own attacks](Gunship.md) (`UnitDefinition.Arms`) |
 | Jamming Vehicle | Jammer | Breaks radio links around it |
 | Scout Vehicle | Scout | Counts for the first reconnaissance |
-| Patrol Vehicle | Troop carrier | |
+| Patrol Vehicle | Troop carrier, raider | |
 | Main Battle Tank | Battle tank | Counts for the first tank |
 | Mobile Artillery | Artillery | Shows its aim while a fire mission runs |
 | Infantry Fighting Vehicle | Troop carrier | |
@@ -49,12 +49,12 @@ Rules ask for a role and never for a fixed ID. A new unit takes part in every ru
 | Cargo Truck | Cargo truck | Uses the routes of the logistics network |
 | Armoured Carrier | Troop carrier | |
 | Missile Carrier | Tank hunter | |
-| Light Tank | Battle tank | Counts for the first tank |
-| Assault Tank | Battle tank | Counts for the first tank |
+| Light Tank | Battle tank, raider | Counts for the first tank |
+| Assault Tank | Battle tank, breacher | Counts for the first tank |
 | Troop Truck | Troop carrier, troop truck | Is offered to every group nearby and brings squads from a barracks to a rally point far away |
 | Supply Truck | Supply truck | Uses the routes of the logistics network and supplies units |
 
-All infantry can enter buildings, needs treatment instead of repairs and is drawn as single soldiers. Roles that have no rule yet are there for the computer opponent.
+All infantry can enter buildings, needs treatment instead of repairs and is drawn as single soldiers. Roles that have no rule here are there for the computer opponent. They are the tasks for which it [orders units](SkirmishOpponent.md#special-units): observer, tank hunter, close assault, raider, troop truck, marksman and breacher.
 
 ## 1. Define the rules
 
@@ -102,4 +102,4 @@ Add the unit to the table on this page.
 ## What still names units
 
 - Lessons, the start base, the report of a match and staged pictures want one particular unit, so they name it.
-- The computer opponent treats its units by role, but the list of units that it builds is fixed. It does not build a new unit until it learns to use it.
+- The main force of the computer opponent is a fixed list: Rifle Squad, Main Battle Tank, Mobile Artillery, scout, trucks and the first support teams. All other units need the role of a task and a row in the table of the duels, then it builds them.

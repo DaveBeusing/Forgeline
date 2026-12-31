@@ -31,7 +31,9 @@ public enum OpponentTools
     SaveVeterans = 1 << 9,
     /// <summary>Vehicles drive at identified artillery that threatens the base.</summary>
     HuntGuns = 1 << 10,
-    All = (1 << 11) - 1
+    /// <summary>Recon and marksman teams, assault squads, raiders, missile carriers, troop trucks and assault tanks for tasks that need them.</summary>
+    SpecialUnits = 1 << 11,
+    All = (1 << 12) - 1
 }
 
 /// <summary>Why a tool was used. It never names an enemy unit or its place.</summary>
@@ -39,7 +41,7 @@ public enum OpponentTools
 public enum OpponentToolReason : byte
 {
     None, BehindTheLine, InFrontOfTheBase, EnemyNearby, EnemyInside, UnidentifiedContact, OutOfSight, IdentifiedEnemy,
-    PinnedInTheOpen, ThreatenedSide, LongWay, DecimatedSquad, DamagedVeteran
+    PinnedInTheOpen, ThreatenedSide, LongWay, DecimatedSquad, DamagedVeteran, UnitForATask
 }
 
 /// <summary>How often an opponent has used a tool since the start or the last load, and the reason of the last time.</summary>

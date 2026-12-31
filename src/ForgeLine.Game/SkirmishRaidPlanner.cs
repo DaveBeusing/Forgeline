@@ -119,16 +119,16 @@ public sealed class SkirmishRaidPlanner
             if (home < policy.HomeDefenders) { reason = SkirmishRaidReason.NoEligibleForce; continue; }
             int idleReady = owned.Count(e => IsReady(context.Entities, e, controller.Player, policy) && IsIdle(context.Entities, e));
             int pressure = owned.Count(e => context.Entities.TryGetComponent(e, out UnitIdentity identity) &&
-                identity.Roles.Has(UnitRole.BattleTank));
+                IsMainTank(identity.Roles));
             int reserve = idleReady >= configuration.MinimumAttackUnits && pressure >= configuration.MinimumObjectivePressureUnits
                 ? configuration.MinimumAttackUnits : policy.HomeDefenders;
-            foreach (EntityId unit in owned.OrderBy(e => context.Entities.TryGetComponent(e, out UnitIdentity identity) &&
-                         identity.Roles.Has(UnitRole.BattleTank) ? 1 : 0).ThenBy(e => e))
+            foreach (EntityId unit in owned.OrderBy(e => !context.Entities.TryGetComponent(e, out UnitIdentity identity) ? 1 :
+                         identity.Roles.Has(UnitRole.Raider) ? 0 : IsMainTank(identity.Roles) ? 2 : 1).ThenBy(e => e))
             {
                 if (selected.Count == policy.MaximumUnits || idleReady - selected.Count <= reserve) break;
                 if (!IsReady(context.Entities, unit, controller.Player, policy) || !IsIdle(context.Entities, unit) ||
                     !TryWeapon(context.Entities, unit, out var weapon) || !weapon.Effectiveness.CanEngage(candidate.Class)) continue;
-                bool tank = UnitRoles.Is(context.Entities.GetComponent<UnitIdentity>(unit).UnitId, UnitRole.BattleTank);
+                bool tank = IsMainTank(context.Entities.GetComponent<UnitIdentity>(unit).Roles);
                 if (tank && pressure <= configuration.MinimumObjectivePressureUnits) continue;
                 bool atHome = Distance(Position(context.Entities, unit), controller.HomePosition) <= policy.HomeRadiusMeters;
                 if (atHome && home <= policy.HomeDefenders) continue;
@@ -305,11 +305,14 @@ public sealed class SkirmishRaidPlanner
         return affordable;
     }
 
+    /// <summary>Raiders are meant for this. The other tanks belong to the attack on the base.</summary>
+    private static bool IsMainTank(UnitRole roles) => roles.Has(UnitRole.BattleTank) && !roles.Has(UnitRole.Raider);
+
     private static bool IsReady(EntityRegistry entities, EntityId entity, PlayerId owner,
         SkirmishRaidConfiguration policy, bool continuing = false) =>
         entities.IsAlive(entity) && entities.TryGetComponent(entity, out ControllableEntity controllable) &&
         controllable.IsControllable && controllable.Owner == owner && entities.TryGetComponent(entity, out UnitIdentity identity) &&
-        !identity.Roles.Has(UnitRole.Scout | UnitRole.SupportWeapon | UnitRole.Truck) &&
+        !identity.Roles.Has(UnitRole.Scout | UnitRole.SupportWeapon | UnitRole.Marksman | UnitRole.TankHunter | UnitRole.Truck) &&
         entities.TryGetComponent(entity, out HealthState health) && !health.IsDepleted &&
         entities.HasComponent<WorldTransform>(entity) && entities.HasComponent<WeaponState>(entity) &&
         entities.HasComponent<Combatant>(entity) && entities.TryGetComponent(entity, out UnitCombatReadiness readiness) &&

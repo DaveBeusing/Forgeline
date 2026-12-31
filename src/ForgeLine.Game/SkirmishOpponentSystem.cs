@@ -133,7 +133,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         !DebugCaptureEnabled ? Array.Empty<OpponentDecisionDiagnostic>() :
         Array.AsReadOnly(_debug.OrderBy(d => d.Player.Value).Take(16)
             .Select(d => OpponentDecisionDiagnostic.From(d, ResolveConfiguration(d.Player), _qualificationTick) with
-                { Tools = [.. _toolUses.Values.Where(use => use.Player == d.Player.Value)] }).ToArray());
+                { Tools = [.. _toolUses.Values.Where(use => use.Player == d.Player.Value)], Units = [.. _unitChoices.Values.Where(use => use.Player == d.Player.Value)] }).ToArray());
 
     public SkirmishOpponentWorkMetrics WorkMetrics =>
         new(
@@ -284,6 +284,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         HuntGuns(context, controller, owned, intelligence, configuration, raiding ? raid.Contains : null);
         DirectMortars(context, controller, owned, intelligence, configuration);
         PlaceSupportTeams(context, controller, owned, intelligence, configuration);
+        PlaceSpecialUnits(context, controller, owned, configuration);
         LaunchSmokeForSquads(context, controller, owned, intelligence, configuration);
         StormHouses(context, controller, owned, intelligence, configuration);
         HoldHouses(context, controller, owned, intelligence, configuration);
@@ -466,7 +467,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             strategicState is SkirmishStrategicState.Defending or SkirmishStrategicState.Recovering or SkirmishStrategicState.Bootstrap ||
             GetUnitCount(owned, UnitIds.CargoTruck) < configuration.MinimumCargoTrucks ||
             (supplyEstablished && GetUnitCount(owned, UnitIds.SupplyTruck) < configuration.MinimumSupplyTrucks),
-            GetUnitCount(owned, UnitIds.MobileArtillery) + GetPendingUnitCount(owned, UnitIds.MobileArtillery) < 2);
+            GetUnitCount(owned, UnitIds.MobileArtillery) + GetPendingUnitCount(owned, UnitIds.MobileArtillery) < 2,
+            NeedsHeavyArmour(owned, configuration));
 
         TryIssueArtilleryMission(
             context,
@@ -3832,7 +3834,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             context,
             owned,
             facility,
-            configuration);
+            configuration, out _);
     }
 
     private void ApplyUnitCostMinimum(
@@ -4261,7 +4263,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     context,
                     owned,
                     facility,
-                    configuration);
+                    configuration, out OpponentUnitReason reason);
 
             if (!candidate.IsSpecified)
             {
@@ -4286,6 +4288,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 candidate,
                 ProductionPriority.Normal,
                 queued);
+            RecordChoice(context, facility.Owner, candidate, reason);
         }
     }
 
@@ -4409,6 +4412,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 UnitProductionCancellationRequest>(
                     activeRequest);
 
+        bool interruptedBreacher = false;
         if (activeBlocksRecovery &&
             CancelUnitProduction(
                 context,
@@ -4422,6 +4426,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 Math.Max(
                     0,
                     liveRequests - 1);
+            interruptedBreacher = UnitRoles.Is(active.UnitId, UnitRole.Breacher);
+            if (interruptedBreacher && CancelPendingBattleTank(context, owned, facilityEntity, facility.Owner))
+                liveRequests = Math.Max(0, liveRequests - 1);
         }
 
         if (!candidateQueued &&
@@ -4459,7 +4466,12 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 candidate,
                 ProductionPriority.High,
                 liveRequests);
+            liveRequests++;
         }
+
+        // The truck goes first, but the material that already lies in the factory is not wasted.
+        if (interruptedBreacher && liveRequests < configuration.MaximumQueuedUnitsPerFacility)
+            QueueUnitProduction(context, owned, facilityEntity, facility.Owner, active.UnitId, active.Priority, liveRequests);
 
         // A missing core logistics vehicle owns this facility's next available
         // production slot. Normal combat expansion resumes after the target is
@@ -4591,6 +4603,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             activeRequest.IsValid &&
             facility.ActiveUnit !=
                 candidate &&
+            !ReplacesBattleTank(candidate, facility.ActiveUnit) &&
             facility.Status ==
                 UnitProductionStatus.NoInput &&
             context.Entities.TryGetComponent(
@@ -4720,6 +4733,23 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         return UnitId.None;
     }
 
+    // An assault tank does the work of the battle tank that is missing. Its material takes long to arrive,
+    // so giving it up halfway would mean that it is never finished at all.
+    private static bool ReplacesBattleTank(UnitId wanted, UnitId active) =>
+        UnitRoles.Is(wanted, UnitRole.BattleTank) && UnitRoles.Is(active, UnitRole.BattleTank);
+
+    private static bool CancelPendingBattleTank(SimulationContext context, OwnedState owned, EntityId facility, PlayerId owner)
+    {
+        foreach (EntityId entity in context.Entities.Query<UnitProductionRequest>(QueryIterationOrder.StableByEntityIndex))
+        {
+            var request = context.Entities.GetComponent<UnitProductionRequest>(entity);
+            if (request.Facility == facility && UnitRoles.Is(request.UnitId, UnitRole.BattleTank) &&
+                !context.Entities.HasComponent<UnitProductionCancellationRequest>(entity))
+                return CancelUnitProduction(context, owned, facility, owner, entity, request);
+        }
+        return false;
+    }
+
     private static bool CancelUnitProduction(
         SimulationContext context,
         OwnedState owned,
@@ -4841,8 +4871,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         SimulationContext context,
         OwnedState owned,
         in UnitProductionFacility facility,
-        SkirmishOpponentConfiguration configuration)
+        SkirmishOpponentConfiguration configuration, out OpponentUnitReason reason)
     {
+        reason = OpponentUnitReason.None;
         if (facility.Supports(
                 UnitProductionCapability.Vehicle))
         {
@@ -4908,6 +4939,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             }
         }
 
+        if (SelectSpecialUnit(context, owned, facility, configuration, out reason) is { IsSpecified: true } special) return special;
+
+        UnitId carrier = configuration.Tools.HasFlag(OpponentTools.SpecialUnits) ? SelectCarrier(context, owned, facility) : UnitIds.InfantryFightingVehicle;
         UnitId[] priority =
         [
             UnitIds.RifleSquad,
@@ -4916,7 +4950,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             UnitIds.ScoutVehicle,
             UnitIds.MainBattleTank,
             UnitIds.MobileArtillery,
-            UnitIds.InfantryFightingVehicle,
+            carrier,
             UnitIds.AntiTankTeam,
             UnitIds.MachineGunTeam,
             UnitIds.MortarTeam,
@@ -4934,7 +4968,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 [UnitIds.AntiTankTeam] = Grown(OpponentTools.SupportTeams, AntiTankTarget(owned.KnownEnemies)),
                 [UnitIds.MortarTeam] = Grown(OpponentTools.Mortars, MortarTarget(owned.KnownEnemies)),
                 [UnitIds.FieldMedic] = Grown(OpponentTools.Care, 1),
-                [UnitIds.InfantryFightingVehicle] = Grown(OpponentTools.Transports, TroopCarriers),
+                [carrier] = Grown(OpponentTools.Transports, TroopCarriers),
                 [UnitIds.CombatEngineer] = 1,
                 [UnitIds.ScoutVehicle] = HasLiveCoreAssaultForce(owned, configuration) ? 2 : 1,
                 [UnitIds.CargoTruck] = HasLiveCoreAssaultForce(owned, configuration)
@@ -4960,6 +4994,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         {
             UnitId unitId =
                 priority[index];
+            // Nobody carries squads until a factory can build such a vehicle.
+            if (!unitId.IsSpecified || unitId == carrier && configuration.Tools.HasFlag(OpponentTools.SpecialUnits) &&
+                CountOf(owned, IsAssaultCarrier) >= targets[unitId]) continue;
             UnitDefinition definition =
                 _units[unitId];
 

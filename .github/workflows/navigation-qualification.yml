@@ -40,6 +40,7 @@ jobs:
             tests
             assets/maps
             build/navigation
+            docs/evidence/unit-duels
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
@@ -75,6 +76,7 @@ jobs:
             assets/maps
             assets/source/maps
             build/navigation
+            docs/evidence/unit-duels
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
