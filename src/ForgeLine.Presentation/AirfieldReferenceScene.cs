@@ -8,7 +8,7 @@ using ForgeLine.Game;
 
 namespace ForgeLine.Presentation;
 
-/// <summary>An airfield with two holes in its runway, or the plan of one with the places that suit it.</summary>
+/// <summary>An airfield with two holes in its runway and engineers next to it, or the plan of one with the places that suit it.</summary>
 internal static class AirfieldReferenceScene
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { IncludeFields = true };
@@ -27,9 +27,25 @@ internal static class AirfieldReferenceScene
         if (kind == VisualReferenceSceneKind.Airfield)
         {
             EntityId field = session.Build(BuildingIds.Airfield, site.GroundPosition, site.Orientation);
+            session.Build(BuildingIds.PowerPlant, FindPowerPlant());
+            UnitDefinition engineer = match.Services.UnitDefinitions[UnitIds.CombatEngineer];
+            Vector3 helper = AirfieldGeometry.ToWorld(entities.GetComponent<WorldTransform>(field), false, new(AirfieldGeometry.RunwayX - 22, -4), 0);
+            match.UnitFactory.Create(engineer, session.Ground(helper) + Vector3.UnitY * engineer.Movement.HeightOffset, VisualReferenceScene.OwnSide);
             Crater(new(AirfieldGeometry.RunwayX + 4, 34), 0);
             Crater(new(AirfieldGeometry.RunwayX - 5, -6), .6);
-            session.Run(2);
+            session.Run(40);
+
+            Vector3 FindPowerPlant()
+            {
+                for (int step = 0; step < 32; step++)
+                {
+                    (float x, float z) = MathF.SinCos(step * MathF.Tau / 32);
+                    Vector3 place = session.Ground(site.GroundPosition + new Vector3(x, 0, z) * 150);
+                    if (match.Services.BuildingPlacement.Evaluate(entities, VisualReferenceScene.OwnSide, BuildingIds.PowerPlant, place, BuildingOrientation.North).IsValid) return place;
+                }
+
+                throw new InvalidOperationException("The base has no room for a power plant.");
+            }
 
             void Crater(Vector2 place, double filled)
             {
