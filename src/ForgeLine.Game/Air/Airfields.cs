@@ -480,6 +480,9 @@ public sealed class AirfieldSystem : ISimulationSystem
     private Aircraft Leave(SimulationContext context, EntityId unit, Aircraft state, Vector3 position, EntityId nearest)
     {
         EntityRegistry entities = context.Entities;
+        // It turns round for a new order while it has fuel for it.
+        if (state.Called && AirfieldRules.HasIntent(entities, unit) && !AirFlightRules.FillsUpFirst(entities, unit) && FlightSeconds(entities, unit) > AirfieldRules.ReserveSeconds)
+            return new(AircraftStep.Free, AircraftWait.None, EntityId.Invalid, 0, context.Tick, 0, 0, false, false);
         // A field is ready again before it has left.
         if (nearest.IsValid && entities.GetComponent<Airfield>(nearest) is { IsOpen: true } field && field.FreeStand() >= 0 && FlightSeconds(entities, unit) > AirfieldRules.ReserveSeconds) return state with { Step = AircraftStep.Queued, Since = context.Tick };
         Vector3 border = BorderNear(position);
