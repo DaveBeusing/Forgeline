@@ -363,6 +363,12 @@ public static class GameContentValidator
                 $"Unit '{definition.Key}' needs a radar for the air exactly if its weapon shares targets.");
         }
 
+        if (definition.HasGunMount != (weapon?.TraverseRadiansPerSecond is not null))
+        {
+            errors.Add(
+                $"Unit '{definition.Key}' needs a gun mount exactly if its weapon takes time to turn.");
+        }
+
         if (definition.HasSeeker != (weapon?.Seeker is not null) || (weapon?.Seeker is not null) != (weapon?.DeliveryModel == WeaponDeliveryModel.SeekingMissile) || weapon?.Seeker is { IsValid: false })
         {
             errors.Add(
