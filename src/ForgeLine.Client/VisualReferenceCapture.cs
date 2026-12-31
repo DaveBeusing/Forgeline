@@ -131,7 +131,7 @@ internal sealed record VisualReferenceCaptureRequest
         if (SequenceFrames is < 0 or > 256 || SequenceFrames != 0 && CameraPath == ReferenceCameraPath.Fixed) throw new ArgumentOutOfRangeException(nameof(SequenceFrames));
         if (RepeatCaptures is < 2 or > 128) throw new ArgumentOutOfRangeException(nameof(RepeatCaptures));
         if (RasterDpi is not (0 or 96 or 120 or 144 or 192)) throw new ArgumentOutOfRangeException(nameof(RasterDpi));
-        if (!float.IsFinite(InspectionDistanceMeters) || InspectionDistanceMeters != 0 && InspectionDistanceMeters is < 20 or > 320)
+        if (!float.IsFinite(InspectionDistanceMeters) || InspectionDistanceMeters != 0 && InspectionDistanceMeters is < 20 or > 900)
             throw new ArgumentOutOfRangeException(nameof(InspectionDistanceMeters));
         if ((WholeMap || CameraPath == ReferenceCameraPath.Fronts) && Scenes is not [VisualReferenceSceneKind.BattleTheatre] ||
             WholeMap && (Zooms is not [RtsReferenceZoom.Strategic] || CameraPath != ReferenceCameraPath.Fixed) ||

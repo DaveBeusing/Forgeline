@@ -9,7 +9,7 @@ namespace ForgeLine.Presentation;
 
 public enum SelectedUnitOrderKind : byte
 {
-    Idle, Move, Attack, AttackMove, Retreat, Hold, Cargo, Resupply, Patrol, SuppressArea, Protect, Hunt, Lift
+    Idle, Move, Attack, AttackMove, Retreat, Hold, Cargo, Resupply, Patrol, SuppressArea, Protect, Hunt, Lift, Flight
 }
 
 public readonly record struct SelectedUnitOrderView(
@@ -110,6 +110,8 @@ internal static class SelectedUnitOrderSnapshotFactory
             if (drone.Length == 0) drone = StrikeSnapshot.StatusOf(entities, id);
             string flight = HelipadText.StatusOf(entities, id);
             if (flight.Length == 0) flight = AirfieldText.StatusOf(entities, id);
+            string task = FlightText.StatusOf(entities, id, context.Tick);
+            if (task.Length != 0) flight = flight.Length == 0 ? task : flight + " / " + task;
             if (flight.Length != 0) drone = flight;
             string jamming = JammingSnapshot.StatusOf(entities, id, context.Tick);
             if (jamming.Length != 0) drone = drone.Length == 0 ? jamming : drone + " / " + jamming;
@@ -271,6 +273,9 @@ internal static class SelectedUnitOrderSnapshotFactory
                     return View(SelectedUnitOrderKind.Idle, "STOPPED");
             }
         }
+
+        if (FlightText.OrderOf(entities, id) is { } flight)
+            return View(SelectedUnitOrderKind.Flight, flight.Title, flight.Place, true, flight.Target);
 
         if (entities.TryGetComponent(id, out LiftOrder lift))
             return View(SelectedUnitOrderKind.Lift, lift.Task switch { LiftTask.Rope => "ROPE DOWN", LiftTask.PickUp => "PICK UP", LiftTask.Deliver => "DELIVERY", _ => "LAND" }, lift.Place ?? lift.Goal, true);

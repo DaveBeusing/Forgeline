@@ -1940,6 +1940,7 @@ internal sealed class ClientApplication
                     currentSnapshot);
 
             presentationInteraction.SetLiftPreview(LiftPreview.For(tacticalTargetingView));
+            presentationInteraction.SetFlightPreview(FlightPreview.For(tacticalTargetingView));
 
             NavigationDiagnosticsView navigationView = navigationDiagnostics.Update(
                 developerSessionActive && window.IsFocused && !window.IsMinimized && !simulationPaused && !modalFrame && !operationsController.View.Open,
@@ -2010,6 +2011,7 @@ internal sealed class ClientApplication
                 renderWorld.CurrentSnapshot?.Strikes.Draw(gameplayDraw, renderWorld, renderAlpha);
                 renderWorld.CurrentSnapshot?.Jamming.Draw(gameplayDraw, renderWorld, renderAlpha, terrainWorld);
                 if (LiftPreview.For(tacticalTargetingView) is not null) currentSnapshot?.Lift?.Draw(gameplayDraw);
+                if (FlightPreview.For(tacticalTargetingView) is not null) currentSnapshot?.Flight?.Draw(gameplayDraw);
                 renderWorld.CurrentSnapshot?.Seekers.Draw(gameplayDraw, renderWorld, renderAlpha);
                 if (selectedSight is not null)
                 {
@@ -2397,6 +2399,7 @@ internal sealed class ClientApplication
             case PlayerActionRequestKind.BeginBringTargeting:
             case PlayerActionRequestKind.BeginHuntTargeting:
             case PlayerActionRequestKind.BeginLiftTargeting:
+            case PlayerActionRequestKind.BeginFlightTargeting:
             case PlayerActionRequestKind.BeginProtectTargeting:
             case PlayerActionRequestKind.BeginDroneTargeting:
                 if (buildingPlacementController.IsActive)
@@ -2421,11 +2424,11 @@ internal sealed class ClientApplication
         RtsCommandFeedback? marker = request.Kind is PlayerActionRequestKind.SubmitAttack or
             PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
             PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitFireMissionContact or
-            PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitHunt or PlayerActionRequestKind.SubmitLift or PlayerActionRequestKind.SubmitProtect or
+            PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitHunt or PlayerActionRequestKind.SubmitLift or PlayerActionRequestKind.SubmitFlight or PlayerActionRequestKind.SubmitProtect or
             PlayerActionRequestKind.SubmitDrone
             ? tacticalTargetingController.CommandFeedback : null;
         if (request.Kind is PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
-            PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitHunt or PlayerActionRequestKind.SubmitLift)
+            PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitHunt or PlayerActionRequestKind.SubmitLift or PlayerActionRequestKind.SubmitFlight)
             marker!.Show(request.TacticalWorldTarget, true,
                 request.Kind is not (PlayerActionRequestKind.SubmitRetreat or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitLift),
                 request.Kind == PlayerActionRequestKind.SubmitAttackMove);

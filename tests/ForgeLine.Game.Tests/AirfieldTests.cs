@@ -3,6 +3,7 @@ using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Ecs;
+using ForgeLine.Intelligence;
 using ForgeLine.Logistics;
 using ForgeLine.Navigation;
 using ForgeLine.Simulation;
@@ -432,6 +433,8 @@ public sealed class AirfieldTests
             WeaponCatalog weapons = DirectorateContent.CreateWeaponCatalog();
             var units = new UnitDefinitionCatalog([.. DirectorateContent.CreateUnitCatalog().Definitions, TestAircraft]);
             _factory = new UnitFactory(Entities, Inventories, new CargoTransportSystem(new LogisticsNetwork(), Inventories), terrain);
+            Simulation.RegisterSystem(new QueuedOrderSystem(Intelligence, weapons, DirectorateContent.CreateArtilleryWeaponCatalog()));
+            Simulation.RegisterSystem(Flights = new AirFlightSystem(Inventories, Intelligence, null, terrain));
             Simulation.RegisterSystem(new AirfieldSystem(Inventories, Runtime, terrain, units) { HeadquartersOf = _ => _headquarters });
             Simulation.RegisterSystem(new AirMovementSystem(terrain, Inventories));
             Simulation.RegisterSystem(new SpatialIndexSystem(new SpatialIndexSynchronizer(index)));
@@ -443,6 +446,8 @@ public sealed class AirfieldTests
             Entities.AddComponent(Entities.CreateEntity(), new TechnologyCapabilityUnlock(Blue, TechnologyCapabilityIds.JetPower, TechnologyIds.JetPower, Now));
         }
 
+        internal AirFlightSystem Flights { get; }
+        internal FactionIntelligenceStore Intelligence { get; } = new();
         internal InventoryStore Inventories { get; } = new();
         internal CombatRuntime Runtime { get; } = new();
         internal SimulationCoordinator Simulation { get; } = new(ticksPerSecond: Second);

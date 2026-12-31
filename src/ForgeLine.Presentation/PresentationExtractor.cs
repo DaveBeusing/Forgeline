@@ -298,6 +298,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.Situation = interaction.MapOpen ? SituationSnapshot.Capture(context, extraction) : null;
         frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Lift = interaction.Lift is { } lift ? new(lift.Task, lift.Goal, scenario.Services.AirLift.Preview(context.Entities, interaction.SelectedEntities, lift.Task, lift.Goal)) : null;
+        frame.Flight = interaction.Flight is { } planned ? FlightPreview.Capture(context.Entities, scenario.Services.AirFlights, interaction.SelectedEntities, planned) : null;
         frame.Crates = SupplyCrateSnapshot.Capture(context.Entities, scenario.Inventories, extraction.Player, interaction.SelectedEntities);
         frame.Seekers = SeekerSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
         frame.Racks = MissileRackSnapshot.Capture(context.Entities, scenario.Services.Weapons, extraction.Player, interaction.SelectedEntities, context.Tick);
@@ -431,6 +432,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             FireStatus = frame.FireStatus,
             Transports = frame.Transports,
             Lift = frame.Lift,
+            Flight = frame.Flight,
             Crates = frame.Crates,
             Racks = frame.Racks,
             Seekers = frame.Seekers,

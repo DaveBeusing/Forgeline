@@ -93,6 +93,14 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             return;
         }
 
+        if (Shape is { Flight: not FlightOrderKind.None } flight)
+        {
+            AcceptedTargetCount = AirFlightRules.Order(context, Issuer, _targets, flight.Flight, flight.FlightTarget ?? EntityId.Invalid, WorldTarget, flight.HeadingRadians);
+            RejectedTargetCount = _targets.Length - AcceptedTargetCount;
+            ExecutedAtTick = context.Tick;
+            return;
+        }
+
         int accepted = 0;
         int rejected = 0;
         var formationTargets = new List<EntityId>(_targets.Length);

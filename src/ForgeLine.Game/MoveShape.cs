@@ -67,7 +67,20 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public EntityId? DroneTarget { get; init; }
 
-    public bool IsValid =>
+    /// <summary>A task for aircraft. With a heading they attack along it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public FlightOrderKind Flight { get; init; }
+
+    /// <summary>Whom aircraft attack or escort.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EntityId? FlightTarget { get; init; }
+
+    private bool IsFlightValid => Flight == FlightOrderKind.None ? FlightTarget is null
+        : Enum.IsDefined(Flight) && FlightTarget is not { IsValid: false } && HeadingRadians.HasValue == (Flight == FlightOrderKind.AttackRun) &&
+            (FlightTarget is null ? Flight != FlightOrderKind.Escort : Flight is FlightOrderKind.Strike or FlightOrderKind.Escort) &&
+            this == new MoveShape(HeadingRadians) { Flight = Flight, FlightTarget = FlightTarget };
+
+    public bool IsValid => IsFlightValid &&
         (!Hunt || Protect is null && Enter is null && Transport == TransportOrder.None && !Reinforce && Clear is null && Work is null && !Reverse) &&
         Enum.IsDefined(Drone) && (Drone == DroneOrderKind.Follow) == (DroneTarget is { IsValid: true }) && (Drone == DroneOrderKind.Follow || DroneTarget is null) &&
         (Protect is not { } unit || unit.IsValid && !HeadingRadians.HasValue && !Reverse) &&
