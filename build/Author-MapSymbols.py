@@ -415,6 +415,15 @@ def order(s, name):
         elif name == "gunship_missiles": s.area((48, 8), (56, 8), (56, 16), (30, 42), (22, 34)); s.area((24, 28), (36, 40), (30, 54), (24, 47), (14, 50), (17, 40), (10, 34)); s.line((14, 50), (7, 57), width=5)
         elif name == "gunship_rockets": [s.area((x - 5, 50), (x - 5, 20), (x, 9), (x + 5, 20), (x + 5, 50)) for x in (14, 32, 50)]; [s.line((x, 54), (x, 60), width=5) for x in (14, 32, 50)]
         else: s.box(8, 10, 36, 28); s.line((34, 19), (58, 19), width=6); s.box(16, 28, 28, 36); [s.line((x, 44), (x, 57), width=6) for x in (14, 26, 38, 50)]
+    elif name.startswith("flight_"):
+        # An aircraft from above, with its nose up.
+        def jet(x, y, size, tilt=0.0):
+            turn = lambda a, b: (x + size * (a * math.cos(tilt) - b * math.sin(tilt)), y + size * (a * math.sin(tilt) + b * math.cos(tilt)))
+            s.area(*(turn(*p) for p in ((0, -1.1), (.2, -.45), (1, .25), (1, .5), (.2, .35), (.2, .65), (.5, .9), (.5, 1.05), (-.5, 1.05), (-.5, .9), (-.2, .65), (-.2, .35), (-1, .5), (-1, .25), (-.2, -.45))))
+        if name == "flight_strike": jet(32, 46, 14); reticle(s, 32, 16, 9, 4.5); s.dot(32, 16, 3)
+        elif name == "flight_run": jet(32, 45, 14); way(s, (32, 26), (32, 4), head=9, width=5.5); [s.dot(x, 14, 4) for x in (14, 50)]
+        elif name == "flight_patrol": [s.arc(32, 32, 24, a, b, width=5) for a, b in ((20, 160), (200, 340))]; jet(32, 33, 14)
+        else: jet(20, 24, 13); jet(44, 42, 13)
     elif name == "jam": s.dot(32, 32, 5); s.line((32, 34), (32, 55), width=5); [s.arc(32, 32, r, a, b, width=5) for r in (13, 22) for a, b in ((-48, 48), (132, 228))]
     elif name == "jam_off": order(s, "jam"); s.line((10, 54), (54, 10), width=11, color=(0, 0, 0, 0)); s.line((10, 54), (54, 10), width=5)
     elif name == "lock": s.box(14, 28, 50, 54); s.arc(32, 27, 11, 180, 360, width=6)
@@ -425,7 +434,7 @@ def order(s, name):
 
 ORDERS = ("attack attack_move move stop hold retreat fire_mission cease_fire recover repair hold_fire return_fire fire_at_will suppress cover exact smoke smoke_retreat "
           "smoke_rounds smoke_auto smoke_order advance_fast advance_balanced advance_careful board unload unload_smoke reinforce combat build process units transport "
-          "supply technology back next previous close remove settings more less priority repeat automatic limits apply pause resume list split select formation lock time protect air_only hold_for_air crews_first specialists_first nearest_first bring_to drone drone_circle drone_back fly_low fly_high jam jam_off hunt lift_land lift_rope lift_pick_up lift_press_on lift_break_off cargo_ammunition cargo_fuel cargo_replacements cargo_materials cargo_once cargo_route cargo_first cargo_later cargo_limit gunship_crew gunship_missiles gunship_rockets gunship_gun gunship_hover gunship_run").split()
+          "supply technology back next previous close remove settings more less priority repeat automatic limits apply pause resume list split select formation lock time protect air_only hold_for_air crews_first specialists_first nearest_first bring_to drone drone_circle drone_back fly_low fly_high jam jam_off hunt lift_land lift_rope lift_pick_up lift_press_on lift_break_off cargo_ammunition cargo_fuel cargo_replacements cargo_materials cargo_once cargo_route cargo_first cargo_later cargo_limit gunship_crew gunship_missiles gunship_rockets gunship_gun gunship_hover gunship_run flight_strike flight_run flight_patrol flight_escort").split()
 def cursor(s, name):
     """Mouse pointers. The hot spot is the tip of the pointer, or the middle of a mark for a place."""
     tip = lambda k=1: s.area(*[(6 + (x - 6) * k, 6 + (y - 6) * k) for x, y in ((6, 6), (6, 48), (17, 38), (24, 54), (32, 50), (25, 35), (40, 34))])

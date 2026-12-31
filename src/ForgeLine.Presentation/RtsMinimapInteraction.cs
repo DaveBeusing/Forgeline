@@ -605,10 +605,11 @@ public sealed class RtsMinimapInteractionController
             TacticalTargetingMode.AttackMove or TacticalTargetingMode.Hunt =>
                 RtsCursorKind.AttackMove,
             TacticalTargetingMode.Retreat or TacticalTargetingMode.Unload or TacticalTargetingMode.BringTo or TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle or
-                TacticalTargetingMode.Land or TacticalTargetingMode.Rope or TacticalTargetingMode.PickUp or TacticalTargetingMode.Deliver =>
+                TacticalTargetingMode.Land or TacticalTargetingMode.Rope or TacticalTargetingMode.PickUp or TacticalTargetingMode.Deliver or TacticalTargetingMode.FlightPatrol =>
                 RtsCursorKind.Move,
-            TacticalTargetingMode.SuppressArea =>
+            TacticalTargetingMode.SuppressArea or TacticalTargetingMode.Strike or TacticalTargetingMode.AttackRun =>
                 RtsCursorKind.Attack,
+            TacticalTargetingMode.FlightEscort => RtsCursorKind.Invalid,
             TacticalTargetingMode.FireMission =>
                 HasFireMissionTarget(
                     snapshot,
@@ -691,6 +692,12 @@ public sealed class RtsMinimapInteractionController
 
             case TacticalTargetingMode.Land or TacticalTargetingMode.Rope or TacticalTargetingMode.PickUp or TacticalTargetingMode.Deliver:
                 request = PlayerActionRequest.SubmitLift(tactical.SelectedEntities, LiftPreview.TaskOf(targetingMode)!.Value, worldTarget) with { Load = load };
+                return true;
+
+            // The map is too small for a direction, so the crews choose it.
+            case TacticalTargetingMode.Strike or TacticalTargetingMode.AttackRun or TacticalTargetingMode.FlightPatrol:
+                request = PlayerActionRequest.SubmitFlight(tactical.SelectedEntities, targetingMode == TacticalTargetingMode.FlightPatrol ? FlightOrderKind.Patrol : FlightOrderKind.Strike, worldTarget,
+                    targetingMode == TacticalTargetingMode.Strike && TryPickIdentifiedTarget(tactical, worldTarget, worldBounds, layout, out EntityId struck) ? struck : default);
                 return true;
 
             case TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle:

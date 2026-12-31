@@ -14,7 +14,8 @@ public enum OrderSign : byte
     Drone, DroneCircle, DroneBack, FlyLow, FlyHigh, Jam, JamOff, Hunt,
     LiftLand, LiftRope, LiftPickUp, LiftPressOn, LiftBreakOff,
     CargoAmmunition, CargoFuel, CargoReplacements, CargoMaterials, CargoOnce, CargoRoute, CargoFirst, CargoLater, CargoLimit,
-    GunshipCrew, GunshipMissiles, GunshipRockets, GunshipGun, GunshipHover, GunshipRun
+    GunshipCrew, GunshipMissiles, GunshipRockets, GunshipGun, GunshipHover, GunshipRun,
+    FlightStrike, FlightRun, FlightPatrol, FlightEscort
 }
 
 internal static class OrderSigns
@@ -52,7 +53,8 @@ internal static class OrderSigns
         41 => OrderSign.LiftLand, 42 => OrderSign.LiftRope, 43 => OrderSign.LiftPickUp, 44 => OrderSign.LiftPressOn, 45 => OrderSign.LiftBreakOff,
         46 => OrderSign.CargoAmmunition, 47 => OrderSign.CargoFuel, 48 => OrderSign.CargoReplacements, 49 => OrderSign.CargoMaterials, 50 => OrderSign.CargoOnce, 51 => OrderSign.CargoRoute,
         52 => OrderSign.CargoFirst, 53 => OrderSign.CargoLater, 54 => OrderSign.CargoLimit,
-        55 => OrderSign.GunshipCrew, 56 => OrderSign.GunshipMissiles, 57 => OrderSign.GunshipRockets, 58 => OrderSign.GunshipGun, 59 => OrderSign.GunshipHover, 60 => OrderSign.GunshipRun, _ => OrderSign.None
+        55 => OrderSign.GunshipCrew, 56 => OrderSign.GunshipMissiles, 57 => OrderSign.GunshipRockets, 58 => OrderSign.GunshipGun, 59 => OrderSign.GunshipHover, 60 => OrderSign.GunshipRun,
+        61 => OrderSign.FlightStrike, 62 => OrderSign.FlightRun, 63 => OrderSign.FlightPatrol, 64 => OrderSign.FlightEscort, _ => OrderSign.None
     };
 
     /// <summary>The sign of a menu entry, or none if the entry has a picture of its own, such as a building or a unit.</summary>

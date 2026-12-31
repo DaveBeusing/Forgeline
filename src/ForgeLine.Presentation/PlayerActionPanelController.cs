@@ -961,6 +961,7 @@ public sealed partial class PlayerActionPanelController
                 52 or 53 => PlayerActionRequest.SetAirCargo(tactical.SelectedEntities, AirCargoSetting.Priority, index == 52 ? 1 : 0),
                 >= 55 and <= 58 => PlayerActionRequest.SetGunship(tactical.SelectedEntities, (GunshipWeapon)(index - 55), null),
                 59 or 60 => PlayerActionRequest.SetGunship(tactical.SelectedEntities, null, (GunshipAttack)(index - 59)),
+                >= 61 and <= 64 => PlayerActionRequest.BeginFlightTargeting(tactical.SelectedEntities, (FlightOrderKind)(index - 60)),
                 54 => PlayerActionRequest.SetAirCargo(tactical.SelectedEntities, AirCargoSetting.KeepsBack, AirCargoText.NextLimit(tactical.CargoLimit)),
                 _ =>
                     default

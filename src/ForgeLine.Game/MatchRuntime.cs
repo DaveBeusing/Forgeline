@@ -743,6 +743,7 @@ public sealed class MatchRuntime : IDisposable
         var landingGround = new LandingGround(terrain, spatialIndex, () => navigation.World.Grid);
         var liftPlaces = new LiftPlaces(landingGround, terrain, () => navigation.World.Grid, obstacles);
         var airLift = new AirLiftSystem(liftPlaces, terrain, inventories, intelligence, unitDefinitions, weapons);
+        var airFlights = new AirFlightSystem(inventories, intelligence, airLift, terrain);
         ISimulationSystem[] systems =
         [
             buildingCommands,
@@ -756,7 +757,7 @@ public sealed class MatchRuntime : IDisposable
             new ProtectSystem(),
             new JammingSystem(inventories),
             new HelipadSystem(inventories, combatRuntime, landingGround) { CostPolicy = costPolicy },
-            new AirFlightSystem(inventories, intelligence, airLift, terrain),
+            airFlights,
             new AirfieldSystem(inventories, combatRuntime, terrain, unitDefinitions) { CostPolicy = costPolicy, HeadquartersOf = player => initialization.GetBase(player).CommandCore },
             new DroneSystem(unitFactory, unitDefinitions, intelligence, inventories, combatRuntime) { CostPolicy = costPolicy },
             tacticalPreparation,
@@ -904,6 +905,7 @@ public sealed class MatchRuntime : IDisposable
         services.Obstacles = obstacles;
         services.LiftPlaces = liftPlaces;
         services.AirLift = airLift;
+        services.AirFlights = airFlights;
         services.DerivedCover = derivedCover;
         services.Garrisons = garrisons;
 

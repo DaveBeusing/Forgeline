@@ -2406,4 +2406,25 @@
   <data name="USE ONE OF THE MARKED PLACES" xml:space="preserve"><value>Use one of the marked places</value></data>
   <data name="Placement.Landing" xml:space="preserve"><value>Landing direction</value></data>
   <data name="Placement.Suitable" xml:space="preserve"><value>Suitable place</value></data>
+  <data name="AIR STRIKE" xml:space="preserve"><value>Air strike</value></data>
+  <data name="Ring.AIR STRIKE" xml:space="preserve"><value>Strike</value></data>
+  <data name="ATTACK ALONG A LINE" xml:space="preserve"><value>Attack along a line: first the place, then the direction</value></data>
+  <data name="Ring.ATTACK ALONG A LINE" xml:space="preserve"><value>Along a line</value></data>
+  <data name="AIR PATROL" xml:space="preserve"><value>Patrol over a place</value></data>
+  <data name="Ring.AIR PATROL" xml:space="preserve"><value>Patrol</value></data>
+  <data name="AIR ESCORT" xml:space="preserve"><value>Escort a unit</value></data>
+  <data name="Ring.AIR ESCORT" xml:space="preserve"><value>Escort</value></data>
+  <data name="NO AIRCRAFT" xml:space="preserve"><value>No aircraft that needs a runway</value></data>
+  <data name="FILLS UP FIRST" xml:space="preserve"><value>fills up first</value></data>
+  <data name="WAITS FOR THE FLIGHT" xml:space="preserve"><value>waits for the other aircraft</value></data>
+  <data name="ON STATION" xml:space="preserve"><value>at its place</value></data>
+  <data name="HAS ATTACKED" xml:space="preserve"><value>has attacked, flies home</value></data>
+  <data name="ATTACK IN # S" xml:space="preserve"><value>Attack in # s</value></data>
+  <data name="THERE IN # S" xml:space="preserve"><value>There in # s</value></data>
+  <data name="CAN STAY # MIN" xml:space="preserve"><value>can stay for # min</value></data>
+  <data name="CAN STAY # S" xml:space="preserve"><value>can stay for # s</value></data>
+  <data name="# FILLING UP FIRST" xml:space="preserve"><value># filling up first</value></data>
+  <data name="TOO FAR FOR THE FUEL" xml:space="preserve"><value>Too far for the fuel</value></data>
+  <data name="KNOWN AIR DEFENCE" xml:space="preserve"><value>known air defence on the way</value></data>
+  <data name="LINE ATTACK" xml:space="preserve"><value>Attack along a line</value></data>
 </root>

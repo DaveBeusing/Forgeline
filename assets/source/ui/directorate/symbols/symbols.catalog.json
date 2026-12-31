@@ -13182,6 +13182,270 @@
       "sha256": "c617d18632b98d6166fb7d27428aaa02b5f736fc8394d93060d96fd0f59282db"
     },
     {
+      "id": "ui.symbol.directorate.order_flight_strike.p24",
+      "logicalRole": "symbol.order_flight_strike",
+      "file": "order_flight_strike_24.png",
+      "editableSource": "order_flight_strike.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "71b6b9ddf4b3801d6670e72b6f43b9112abaa246c933fa222619452db9f0e539"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_strike.p32",
+      "logicalRole": "symbol.order_flight_strike",
+      "file": "order_flight_strike_32.png",
+      "editableSource": "order_flight_strike.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "50278562a8381addba8f3307f462d46e789a3d5260bf976c87e661af1fccad13"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_strike.p48",
+      "logicalRole": "symbol.order_flight_strike",
+      "file": "order_flight_strike_48.png",
+      "editableSource": "order_flight_strike.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c8d60cebb278f638f23cb8a0b5b2a9dc1a1aa6693ba7f92357844c5c706f26eb"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_run.p24",
+      "logicalRole": "symbol.order_flight_run",
+      "file": "order_flight_run_24.png",
+      "editableSource": "order_flight_run.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "0658964b6f305124755463491e2b3258b9dfe5815d9938baa9cfb831ba3b9abb"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_run.p32",
+      "logicalRole": "symbol.order_flight_run",
+      "file": "order_flight_run_32.png",
+      "editableSource": "order_flight_run.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f3366b0104bea67a55b9cf0bfdaea5d079fb454887f46d2014e9b523892aef05"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_run.p48",
+      "logicalRole": "symbol.order_flight_run",
+      "file": "order_flight_run_48.png",
+      "editableSource": "order_flight_run.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "931e2d1889b4e3e5fe4809ab4ad048f7044464bb1b1e98846c6809983083c250"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_patrol.p24",
+      "logicalRole": "symbol.order_flight_patrol",
+      "file": "order_flight_patrol_24.png",
+      "editableSource": "order_flight_patrol.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e4387665617332101a99e5effa0293ae06fa9eba2c35e4a46f1cc41817aa3a32"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_patrol.p32",
+      "logicalRole": "symbol.order_flight_patrol",
+      "file": "order_flight_patrol_32.png",
+      "editableSource": "order_flight_patrol.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "9da53a620b8e92233f7b7dbedb2806d30cb168918351bef76102cabc111d45b2"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_patrol.p48",
+      "logicalRole": "symbol.order_flight_patrol",
+      "file": "order_flight_patrol_48.png",
+      "editableSource": "order_flight_patrol.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "77fe25f2903b8d44e7024f93d5d326afaaa2f99354d2c38c01dd66e5c95fddfb"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_escort.p24",
+      "logicalRole": "symbol.order_flight_escort",
+      "file": "order_flight_escort_24.png",
+      "editableSource": "order_flight_escort.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ae6ca0d132e11a74ca06263626b0b65b9283af6b242f0086506ab97fc34d92d8"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_escort.p32",
+      "logicalRole": "symbol.order_flight_escort",
+      "file": "order_flight_escort_32.png",
+      "editableSource": "order_flight_escort.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2a0c701995ee96dca28cc928ddec340e73ea2b829f8272a7ecd42cb3962dcd10"
+    },
+    {
+      "id": "ui.symbol.directorate.order_flight_escort.p48",
+      "logicalRole": "symbol.order_flight_escort",
+      "file": "order_flight_escort_48.png",
+      "editableSource": "order_flight_escort.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a3ca7ec97243f0e5f8fc7332be9804b07597320915d491932a68e978fd636f33"
+    },
+    {
       "id": "ui.symbol.directorate.cursor_default.p24",
       "logicalRole": "symbol.cursor_default",
       "file": "cursor_default_24.png",

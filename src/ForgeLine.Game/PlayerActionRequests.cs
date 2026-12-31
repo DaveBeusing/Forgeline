@@ -74,7 +74,9 @@ public enum PlayerActionRequestKind : byte
     SubmitLift = 75,
     SetLiftRisk = 76,
     SetAirCargo = 77,
-    SetGunship = 78
+    SetGunship = 78,
+    BeginFlightTargeting = 79,
+    SubmitFlight = 80
 }
 
 public readonly record struct PlayerActionRequest(
@@ -130,6 +132,11 @@ public readonly record struct PlayerActionRequest(
     public bool JammerOn { get; init; }
 
     public LiftTask Lift { get; init; }
+
+    public FlightOrderKind Flight { get; init; }
+
+    /// <summary>Direction of an attack that the player chose.</summary>
+    public float? FlightHeading { get; init; }
 
     /// <summary>What transport helicopters bring to the place.</summary>
     public CargoLoad Load { get; init; }
@@ -504,6 +511,13 @@ public readonly record struct PlayerActionRequest(
     /// <summary>Transport helicopters carry a load from an own stock to the place.</summary>
     public static PlayerActionRequest Deliver(IReadOnlyList<EntityId> entities, CargoLoad load, Vector3 place) =>
         SubmitLift(entities, LiftTask.Deliver, place) with { Load = load };
+
+    public static PlayerActionRequest BeginFlightTargeting(IReadOnlyList<EntityId> entities, FlightOrderKind kind) =>
+        CreateTactical(PlayerActionRequestKind.BeginFlightTargeting, entities) with { Flight = kind };
+
+    /// <summary>Gives aircraft a common task at a place, or with a unit that they attack or escort.</summary>
+    public static PlayerActionRequest SubmitFlight(IReadOnlyList<EntityId> entities, FlightOrderKind kind, Vector3 place, EntityId target = default, float? heading = null) =>
+        CreateTactical(PlayerActionRequestKind.SubmitFlight, entities, tacticalWorldTarget: place, tacticalTarget: target) with { Flight = kind, FlightHeading = heading };
 
     public static PlayerActionRequest SetGunship(IReadOnlyList<EntityId> entities, GunshipWeapon? weapon, GunshipAttack? attack) =>
         CreateTactical(PlayerActionRequestKind.SetGunship, entities) with { Gunship = (weapon, attack) };

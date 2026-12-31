@@ -65,6 +65,20 @@ public enum FlightMemberStep : byte
 /// <param name="MayStart">All others are ready too.</param>
 public readonly record struct FlightMember(EntityId Flight, FlightMemberStep Step, SimulationTick Due, TurnPath Path, float Attack, float Travelled, bool NeedsService, bool MayStart);
 
+/// <summary>The way of one aircraft before the player gives the order.</summary>
+/// <param name="Way">To the target and past it, or to the circle.</param>
+/// <param name="Back">Home after an attack.</param>
+/// <param name="FillsUpFirst">It lands or stays on its stand before it can start.</param>
+/// <param name="IsOutOfReach">Even with full tanks it does not come back.</param>
+public readonly record struct AircraftForecast(EntityId Unit, Vector3[] Way, Vector3[] Back, bool FillsUpFirst, bool IsOutOfReach);
+
+/// <summary>What one flight would do.</summary>
+/// <param name="Orbit">Radius of the circle on which it stays, or zero for an attack.</param>
+/// <param name="Seconds">Time until the first one is there. Unknown while somebody has to fill up.</param>
+/// <param name="StationSeconds">How long it can stay.</param>
+/// <param name="Threats">Known air defence that reaches the way.</param>
+public sealed record FlightForecast(IReadOnlyList<AircraftForecast> Aircraft, Vector3 Center, float Orbit, float? Heading, float? Seconds, double? StationSeconds, IReadOnlyList<FlightThreat> Threats);
+
 /// <summary>Leads an aircraft to a place at a speed, or around it on a circle. It replaces every other movement order.</summary>
 public readonly record struct FlightCourse(Vector3 Target, float MetersPerSecond, bool Circles);
 
@@ -118,6 +132,15 @@ public static class AirFlightRules
         }
     }
 
+    /// <summary>Takes the aircraft out of a group that attacks, because they do it in a flight.</summary>
+    internal static int Take(SimulationContext context, PlayerId issuer, List<EntityId> units, FlightOrderKind kind, EntityId target, Vector3 place)
+    {
+        EntityId[] aircraft = [.. units.Where(context.Entities.HasComponent<Aircraft>)];
+        if (aircraft.Length == 0) return 0;
+        units.RemoveAll(context.Entities.HasComponent<Aircraft>);
+        return Order(context, issuer, aircraft, kind, target, place, null);
+    }
+
     /// <summary>The aircraft has no part in a flight any more.</summary>
     internal static void Leave(EntityRegistry entities, EntityId unit)
     {
@@ -140,7 +163,7 @@ public sealed class AirFlightSystem(InventoryStore inventories, FactionIntellige
 {
     private const int TicksPerSecond = FixedTickClock.DefaultTicksPerSecond, CheckTicks = 10, StuckTicks = 60 * TicksPerSecond;
     private const float SlackSeconds = 1, LookAheadSeconds = 0.8f, LookAheadMeters = 25, NewWayMeters = 8, AimRadians = 0.35f, ClimbOutMeters = 150;
-    private const float RunwaySeconds = 12, BesideMeters = 90, BehindMeters = 50, NearMeters = 300;
+    private const float RunwaySeconds = 12, BesideMeters = 90, BehindMeters = 50, NearMeters = 300, PreviewStepMeters = 20;
 
     private readonly List<EntityId> _flights = [];
     private readonly List<EntityId> _members = [];
@@ -296,7 +319,8 @@ public sealed class AirFlightSystem(InventoryStore inventories, FactionIntellige
     }
 
     /// <summary>Where and when every aircraft can begin its way to the target.</summary>
-    private FlightStart[] Starts(EntityRegistry entities)
+    /// <param name="served">They have to fill up first and then start from their airfield.</param>
+    private FlightStart[] Starts(EntityRegistry entities, ReadOnlySpan<bool> served = default)
     {
         var starts = new FlightStart[_members.Count];
         var ground = new List<(int Index, float Left, EntityId Field)>();
@@ -308,9 +332,12 @@ public sealed class AirFlightSystem(InventoryStore inventories, FactionIntellige
             Aircraft state = entities.GetComponent<Aircraft>(unit);
             AirMovementState air = entities.GetComponent<AirMovementState>(unit);
             starts[index] = FlightPlanner.Start(movement, fastest, entities.GetComponent<WorldTransform>(unit).Position, air.HeadingRadians, 0);
-            if (state.Step is not (AircraftStep.Ready or AircraftStep.TaxiOut or AircraftStep.TakeOff) || !entities.TryGetComponent(state.Field, out Airfield field)) continue;
+            bool later = !served.IsEmpty && served[index];
+            if (later) state = state with { Field = FieldOf(entities, unit, state) };
+            if (!later && state.Step is not (AircraftStep.Ready or AircraftStep.TaxiOut or AircraftStep.TakeOff) || !entities.TryGetComponent(state.Field, out Airfield field)) continue;
             WorldTransform place = entities.GetComponent<WorldTransform>(state.Field);
             starts[index] = FlightPlanner.Start(movement, fastest, AirfieldGeometry.ToWorld(place, field.Reversed, new(AirfieldGeometry.RunwayX, ClimbOutMeters), 0), AirfieldGeometry.Heading(place, field.Reversed, Vector2.UnitY), 0);
+            if (later) continue;
             if (state.Step == AircraftStep.TakeOff) { starts[index] = starts[index] with { Seconds = MathF.Max(0.05f, AirfieldSystem.StartSeconds(movement, state)) }; continue; }
             bool rolls = state.Step == AircraftStep.TaxiOut;
             float left = AirfieldGeometry.Out[state.Stand].Length - (rolls ? state.Travelled : 0);
@@ -330,6 +357,127 @@ public sealed class AirFlightSystem(InventoryStore inventories, FactionIntellige
         }
 
         return starts;
+    }
+
+    private static EntityId FieldOf(EntityRegistry entities, EntityId unit, in Aircraft state)
+    {
+        if (entities.IsAlive(state.Field) && entities.HasComponent<Airfield>(state.Field)) return state.Field;
+        EntityId nearest = EntityId.Invalid;
+        float least = float.PositiveInfinity;
+        Vector3 position = entities.GetComponent<WorldTransform>(unit).Position;
+        PlayerId owner = entities.GetComponent<ControllableEntity>(unit).Owner;
+        foreach (EntityId field in entities.Query<Airfield>(QueryIterationOrder.StableByEntityIndex))
+        {
+            if (entities.GetComponent<Airfield>(field).Owner != owner) continue;
+            float distance = Flat(position, entities.GetComponent<WorldTransform>(field).Position);
+            if (distance < least) (nearest, least) = (field, distance);
+        }
+
+        return nearest;
+    }
+
+    /// <summary>
+    /// What the selected aircraft would do with this order. It uses the same planner as the flight itself.
+    /// </summary>
+    public FlightForecast[] Preview(EntityRegistry entities, IReadOnlyList<EntityId> units, FlightOrderKind kind, EntityId target, Vector3 place, float? heading)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        ArgumentNullException.ThrowIfNull(units);
+        var flights = new List<FlightForecast>();
+        foreach (EntityId[] group in units.Where(unit => unit != target && entities.IsAlive(unit) && entities.HasComponent<Aircraft>(unit)).Distinct().Chunk(FlightPlanner.MaximumAircraft))
+        {
+            _members.Clear();
+            _members.AddRange(group);
+            flights.Add(Forecast(entities, new AirFlight(default, kind, FlightStage.Preparing, target, place, heading ?? 0, default, default, default, default, default, default), heading));
+        }
+
+        _members.Clear();
+        return [.. flights];
+    }
+
+    private FlightForecast Forecast(EntityRegistry entities, in AirFlight flight, float? heading)
+    {
+        var served = new bool[_members.Count];
+        for (int index = 0; index < served.Length; index++)
+            served[index] = entities.GetComponent<Aircraft>(_members[index]).Step is AircraftStep.Landing or AircraftStep.TaxiIn or AircraftStep.Service or AircraftStep.Leaving or AircraftStep.Away ||
+                entities.GetComponent<Aircraft>(_members[index]).Step != AircraftStep.Ready && NeedsService(entities, _members[index], flight);
+        FlightStart[] starts = Starts(entities, served);
+        AxisAlignedBounds map = terrain.WorldBounds;
+        Vector2 goal = new(flight.Place.X, flight.Place.Z);
+        FindThreats(entities);
+        Span<FlightThreat> threats = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_threats);
+        var aircraft = new AircraftForecast[starts.Length];
+        AirMovement first = entities.GetComponent<AirMovement>(_members[0]);
+        float orbit = flight.IsAttack ? 0 : FlightPlanner.OrbitMeters(first, flight.Kind), seconds = float.PositiveInfinity;
+        Vector2 center = flight.IsAttack ? goal : FlightPlanner.KeepRoom(goal, orbit, map);
+        FlightPlan plan = flight.IsAttack ? FlightPlanner.Attack(starts, goal, heading, map, threats) : default;
+        double station = double.PositiveInfinity;
+        for (int index = 0; index < starts.Length; index++)
+        {
+            EntityId unit = _members[index];
+            AirMovement movement = entities.GetComponent<AirMovement>(unit);
+            FlightStart start = starts[index];
+            EntityId field = FieldOf(entities, unit, entities.GetComponent<Aircraft>(unit));
+            Vector3 position = new(start.Place.X, 0, start.Place.Y);
+            Vector3 home = field.IsValid ? entities.GetComponent<WorldTransform>(field).Position : entities.TryGetComponent(unit, out AirHome at) ? at.Position : position;
+            float height = movement.HeightOf(entities.GetComponent<AirMovementState>(unit).Height);
+            Vector2 back = new(home.X, home.Z), end = center;
+            TurnPath path;
+            float attack;
+            if (flight.IsAttack)
+            {
+                (path, attack) = (plan.Ways[index].Path, plan.Ways[index].Attack);
+                float direction;
+                (end, direction) = path.At(path.Length);
+                // It turns towards the airfield on the shorter side.
+                Vector2 way = back - end;
+                TurnPath turned = TurnPath.Between(end, direction, back, MathF.Atan2(way.X, way.Y), start.TurnRadius)[0];
+                aircraft[index] = new(unit, Points(path, height), Points(turned, height), served[index], false);
+            }
+            else
+            {
+                // Straight to the circle.
+                Vector2 way = center - start.Place;
+                float distance = MathF.Max(0, way.Length() - orbit);
+                attack = distance;
+                seconds = MathF.Min(seconds, start.Seconds + distance / start.Speed);
+                path = new(start.Place, way == Vector2.Zero ? start.Heading : MathF.Atan2(way.X, way.Y), start.TurnRadius, 0, distance, 0);
+                aircraft[index] = new(unit, Points(path, height), [], served[index], false);
+            }
+
+            if (movement.FuelPerSecond <= 0 || !entities.TryGetComponent(unit, out UnitFuelState tank)) continue;
+            Vector3 from = served[index] ? home : entities.GetComponent<WorldTransform>(unit).Position;
+            double needed = NeededSeconds(movement, flight.Kind, from, flight.Place, home), most = tank.Capacity / movement.FuelPerSecond;
+            double left = served[index] || !inventories.Contains(tank.InventoryId) ? most : inventories.GetQuantity(tank.InventoryId, ResourceIds.Fuel) / movement.FuelPerSecond;
+            aircraft[index] = aircraft[index] with { IsOutOfReach = most < needed };
+            station = Math.Min(station, Math.Max(0, left - needed + AirFlightRules.LeastStationSeconds));
+        }
+
+        // Only what the ways touch is worth a warning.
+        var touched = new List<FlightThreat>();
+        foreach (FlightThreat threat in threats)
+        {
+            bool near = !flight.IsAttack && Vector2.Distance(center, new(threat.Position.X, threat.Position.Z)) < orbit + threat.Range;
+            foreach (AircraftForecast one in aircraft) near |= one.Way.Any(point => Flat(point, threat.Position) <= threat.Range) || one.Back.Any(point => Flat(point, threat.Position) <= threat.Range);
+            if (near) touched.Add(threat);
+        }
+
+        return new(aircraft, Ground(center), orbit, flight.IsAttack ? plan.Heading : null, Array.Exists(served, static later => later) ? null : flight.IsAttack ? plan.Seconds : seconds,
+            flight.IsAttack || !double.IsFinite(station) ? null : station, [.. touched]);
+    }
+
+    private Vector3[] Points(in TurnPath path, float height)
+    {
+        int count = Math.Max(1, (int)MathF.Ceiling(path.Length / PreviewStepMeters));
+        var points = new Vector3[count + 1];
+        for (int index = 0; index <= count; index++) points[index] = Ground(path.At(path.Length * index / count).Place) + Vector3.UnitY * height;
+        return points;
+    }
+
+    private Vector3 Ground(Vector2 place)
+    {
+        AxisAlignedBounds map = terrain.WorldBounds;
+        return new(place.X, terrain.TrySampleHeight(Math.Clamp(place.X, map.Minimum.X, map.Maximum.X), Math.Clamp(place.Y, map.Minimum.Z, map.Maximum.Z), out float height) ? height : 0, place.Y);
     }
 
     /// <summary>Moves the attack of the whole flight when somebody on the ground cannot be there in time. In the air they hurry instead.</summary>

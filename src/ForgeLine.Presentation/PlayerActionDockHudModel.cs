@@ -216,6 +216,8 @@ internal static class PlayerActionDockHudModel
                     38 or 39 => RtsUiIcon.UnitJammer,
                     >= 41 and <= 54 => RtsUiIcon.UnitTransportHelicopter,
                     >= 55 and <= 60 => RtsUiIcon.UnitGunship,
+                    61 or 62 => RtsUiIcon.CommandAttack,
+                    63 or 64 => RtsUiIcon.CommandMove,
                     _ =>
                         RtsUiIcon.CursorInvalid
                 };
@@ -394,6 +396,10 @@ internal static class PlayerActionDockHudModel
                     58 => "NOSE GUN ONLY",
                     59 => "ATTACK FROM HOVER",
                     60 => "ATTACK IN RUNS",
+                    61 => "AIR STRIKE",
+                    62 => "ATTACK ALONG A LINE",
+                    63 => "AIR PATROL",
+                    64 => "AIR ESCORT",
                     _ =>
                         string.Empty
                 };
@@ -1422,6 +1428,9 @@ internal static class PlayerActionDockHudModel
 
         if (index is >= 55 and <= 60 && tactical.Gunships.All == 0)
             return PlayerActionDockItemState.Disabled("NO GUNSHIP");
+
+        if (index is >= 61 and <= 64 && tactical.AircraftCount == 0)
+            return PlayerActionDockItemState.Disabled("NO AIRCRAFT");
 
         if (index == 42 && tactical.LoadedLifterCount == 0)
             return PlayerActionDockItemState.Disabled("NOBODY INSIDE");

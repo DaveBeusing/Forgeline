@@ -2,6 +2,7 @@ using System.Numerics;
 using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
+using ForgeLine.Intelligence;
 using ForgeLine.Simulation;
 using ForgeLine.World;
 using Xunit;
@@ -231,6 +232,150 @@ public sealed class AirFlightTests
         Assert.True(straight.Exposed > 700, $"{straight.Exposed}");
         Assert.True(around.Exposed < straight.Exposed, $"{around.Exposed}");
         Assert.True(around.Seconds >= open.Seconds);
+    }
+
+    [Theory]
+    [InlineData(false, 900, 700, null)]
+    [InlineData(true, -900, -600, null)]
+    [InlineData(true, 500, -900, 1.2f)]
+    public void ThePreviewShowsWhatTheFlightDoes(bool ground, float x, float z, float? heading)
+    {
+        var match = new Match();
+        match.Field(Base);
+        EntityId[] units = ground ? Ready(match, 3) : [.. Enumerable.Range(0, 3).Select(index => match.Fly(Base + new Vector3(index * 300 - 300, 0, -700), Tank, 40))];
+        Vector3 target = Base + new Vector3(x, 0, z);
+        FlightOrderKind kind = heading.HasValue ? FlightOrderKind.AttackRun : FlightOrderKind.Strike;
+        FlightForecast shown = Assert.Single(match.Flights.Preview(match.Entities, units, kind, default, target, heading));
+        SimulationTick now = match.Now;
+        Order(match, units, new MoveShape(heading) { Flight = kind }, target);
+        match.Run(2);
+        AirFlight flight = FlightOf(match, units[0]);
+        Assert.InRange((flight.Due.Value - now.Value) / 20.0 - shown.Seconds!.Value, 0, 1.5);
+        Assert.InRange(MathF.Abs(GroundMovementState.NormalizeAngle(flight.Heading - shown.Heading!.Value)), 0, .01f);
+        // Every aircraft flies along the line that the player saw. Before that it may fly circles until it is time.
+        float widest = 0;
+        for (int tick = 0; tick < 200 * Second && units.Any(unit => match.Entities.TryGetComponent(unit, out FlightMember member) && member.Step != FlightMemberStep.Passed); tick++)
+        {
+            match.Run(1);
+            for (int index = 0; index < units.Length; index++)
+                if (match.Of(units[index]).Step == AircraftStep.Free && match.Entities.TryGetComponent(units[index], out FlightMember member) && member.Step == FlightMemberStep.Flying && member.Attack - member.Travelled < 500)
+                    widest = MathF.Max(widest, shown.Aircraft[index].Way.Min(point => Flat(point, match.Position(units[index]))));
+        }
+
+        TestContext.Current.TestOutputHelper!.WriteLine($"{shown.Seconds:0.0} s, widest {widest:0.0} m");
+        Assert.InRange(widest, 0, 30);
+        Assert.All(shown.Aircraft, static one => Assert.True(!one.FillsUpFirst && !one.IsOutOfReach && one.Back.Length > 1));
+        Assert.Equal(0, shown.Orbit);
+    }
+
+    [Fact]
+    public void ThePreviewWarnsBeforeTheOrder()
+    {
+        var match = new Match();
+        EntityId field = match.Field(Base);
+        EntityId full = match.Fly(Base + new Vector3(0, 0, -600), Tank, 40), empty = match.Fly(Base + new Vector3(200, 0, -600), 70, 40);
+        FlightForecast shown = Assert.Single(match.Flights.Preview(match.Entities, [full, empty], FlightOrderKind.Strike, default, new(600, 0, 600), null));
+        Assert.Equal([false, true], shown.Aircraft.Select(static one => one.FillsUpFirst));
+        Assert.Null(shown.Seconds);
+        Assert.True(Flat(shown.Aircraft[1].Way[0], match.Entities.GetComponent<WorldTransform>(field).Position) < 260);
+        Assert.True(Assert.Single(match.Flights.Preview(match.Entities, [full], FlightOrderKind.Strike, default, new(-12_000, 0, 600), null)).Aircraft[0].IsOutOfReach);
+
+        // Two flights of four and one.
+        EntityId[] more = [full, .. Enumerable.Range(0, 4).Select(index => match.Fly(Base + new Vector3(index * 80, 0, 500), Tank, 40))];
+        Assert.Equal([4, 1], match.Flights.Preview(match.Entities, more, FlightOrderKind.Patrol, default, new(600, 0, 600), null).Select(static flight => flight.Aircraft.Count));
+
+        FlightForecast patrol = Assert.Single(match.Flights.Preview(match.Entities, [full], FlightOrderKind.Patrol, default, new(900, 0, 900), null));
+        Order(match, [full], new MoveShape { Flight = FlightOrderKind.Patrol }, new(900, 0, 900));
+        int stayed = 0;
+        for (int tick = 0; tick < 300 * Second && match.Of(full).Step == AircraftStep.Free; tick++)
+        {
+            match.Run(1);
+            if (match.Entities.TryGetComponent(full, out FlightMember member) && member.Step == FlightMemberStep.Flying) stayed++;
+        }
+
+        TestContext.Current.TestOutputHelper!.WriteLine($"stays {stayed / 20.0:0} s, shown {patrol.StationSeconds:0} s");
+        Assert.InRange(stayed / 20.0, patrol.StationSeconds!.Value - 10, patrol.StationSeconds.Value + 40);
+    }
+
+    [Fact]
+    public void OrdinaryAttacksBecomeFlights()
+    {
+        var match = new Match();
+        match.Field(Base);
+        EntityId[] units = [match.Fly(Base + new Vector3(0, 0, -600), Tank, 40), match.Fly(Base + new Vector3(200, 0, -600), Tank, 40)];
+        var move = new AttackMoveCommand(Blue, units, new(700, 0, 900), match.Now);
+        match.Simulation.SubmitCommand(move, match.Now.Next());
+        match.Run(2);
+        Assert.Equal((2, 0), (move.AcceptedTargetCount, move.RejectedTargetCount));
+        Assert.Equal((FlightOrderKind.Patrol, new Vector3(700, 0, 900)), (FlightOf(match, units[0]).Kind, FlightOf(match, units[1]).Place));
+        EntityId enemy = match.Fly(new(500, 0, 2000), Tank, 40);
+        match.Entities.SetComponent(enemy, new Combatant(new FactionId(2)));
+        match.Intelligence.BeginTick(match.Now.Next());
+        match.Intelligence.Observe(new FactionId(1), enemy, new IntelligenceSignature(new FactionId(2), identityKey: 1), match.Position(enemy), IntelligenceState.Identified, match.Now.Next(), isAir: true);
+        match.Simulation.SubmitCommand(new AttackCommand(Blue, units, enemy, match.Now), match.Now.Next());
+        match.Run(2);
+        Assert.Equal((FlightOrderKind.Strike, enemy), (FlightOf(match, units[0]).Kind, FlightOf(match, units[1]).Target));
+        Assert.False(match.Entities.HasComponent<CombatOrderState>(units[0]) || match.Entities.HasComponent<CombatGroupMember>(units[0]));
+    }
+
+    [Fact]
+    public void FlightsOfAMatchSurviveSaveAndReplay()
+    {
+        MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 7716);
+        MatchComposition basis = settings.Composition;
+        var units = new EntityId[3];
+        MatchComposition composition = basis with
+        {
+            Key = "flight-persistence",
+            Content = basis.Content with { Units = new UnitDefinitionCatalog([.. basis.Content.Units.Definitions, AirfieldTests.TestAircraft]) },
+            CreateStartingBase = (entities, inventories, factory, terrain, start, content, stock) =>
+            {
+                var result = basis.CreateStartingBase(entities, inventories, factory, terrain, start, content, stock);
+                if (start.Player != Blue) return result;
+                Vector3 place = entities.GetComponent<WorldTransform>(result.StartingUnits[0]).Position;
+                for (int index = 0; index < units.Length; index++) units[index] = factory.Create(AirfieldTests.TestAircraft with { InitialFuelFraction = 1, InitialAmmunitionFraction = 1 }, place + new Vector3(index * 40, 0, 0), Blue);
+                return result;
+            }
+        };
+        using var original = MatchRuntime.Create(settings with { Composition = composition, Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) }, TestContext.Current.CancellationToken);
+        EntityRegistry entities = original.Simulation.Entities;
+        void Run(int ticks) => original.Simulation.RunTicks((ulong)ticks, TestContext.Current.CancellationToken);
+        var gateway = new PlayerCommandGateway(original.Simulation, original.Services.BuildingCommands, original.BattlefieldRuntime.MatchStateEntity, 8,
+            intelligence: original.Intelligence, weapons: original.Services.Weapons, artilleryWeapons: original.Services.ArtilleryWeapons);
+        original.Simulation.RegisterTickObserver(gateway);
+        AxisAlignedBounds map = original.Terrain.WorldBounds;
+        Vector3 middle = ((map.Minimum + map.Maximum) / 2) with { Y = 0 };
+        Send(PlayerActionRequest.SubmitFlight(units[..2], FlightOrderKind.AttackRun, middle, heading: .7f));
+        Send(PlayerActionRequest.SubmitFlight(units[2..], FlightOrderKind.Escort, default, units[0]));
+        Send(PlayerActionRequest.SubmitFlight(units[..2], FlightOrderKind.Patrol, middle + new Vector3(150, 0, 80)) with { AppendOrders = true });
+        Assert.Equal(FlightOrderKind.AttackRun, Of(units[1]).Kind);
+        Assert.Equal((FlightOrderKind.Escort, units[0]), (Of(units[2]).Kind, Of(units[2]).Target));
+
+        for (int tick = 0; tick < 200 * Second && Of(units[1]).Stage != FlightStage.Attack; tick++) Run(1);
+        Same();
+        for (int tick = 0; tick < 200 * Second && Of(units[1]) is not { Kind: FlightOrderKind.Patrol, Stage: FlightStage.OnStation }; tick++) Run(1);
+        Assert.Equal((FlightOrderKind.Patrol, FlightStage.OnStation), (Of(units[1]).Kind, Of(units[1]).Stage));
+        Same();
+
+        AirFlight Of(EntityId unit) => entities.TryGetComponent(unit, out FlightMember member) ? entities.GetComponent<AirFlight>(member.Flight) : default;
+
+        void Send(PlayerActionRequest request)
+        {
+            Assert.True(PlayerActionRequestDispatcher.TryDispatch(request, Blue, gateway, original.Simulation.CurrentTick, out PlayerCommandSubmissionReceipt receipt));
+            Assert.True(receipt.Accepted);
+            Run(2);
+        }
+
+        void Same()
+        {
+            MatchComposition Resolve(string key) => key == composition.Key ? composition : throw new InvalidOperationException(key);
+            MatchSaveData save = MatchPersistenceSerializer.DeserializeSave(MatchPersistenceSerializer.SerializeSave(MatchPersistenceService.CaptureSave(original)));
+            using var restored = MatchPersistenceService.Restore(save, Resolve);
+            Assert.Equal(save.StateSha256, MatchAuthoritativeSnapshot.Capture(restored).ComputeSha256());
+            Run(5 * Second);
+            restored.Simulation.RunTicks(5 * Second, TestContext.Current.CancellationToken);
+            Assert.Equal(MatchAuthoritativeSnapshot.Capture(original).ComputeSha256(), MatchAuthoritativeSnapshot.Capture(restored).ComputeSha256());
+        }
     }
 
     [Fact]

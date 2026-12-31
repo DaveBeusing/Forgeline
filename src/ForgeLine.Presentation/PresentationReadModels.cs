@@ -49,7 +49,7 @@ internal readonly record struct PresentationInteractionRequestSnapshot(
     EntityId HoveredEntity,
     SimulationSessionId HoverSessionId,
     bool OperationsOpen = false, bool NavigationDiagnosticsOpen = false, NotificationPreferences? Notifications = null,
-    ulong Revision = 0, bool MapOpen = false, LiftPreviewRequest? Lift = null);
+    ulong Revision = 0, bool MapOpen = false, LiftPreviewRequest? Lift = null, FlightPreviewRequest? Flight = null);
 
 public sealed class PresentationInteractionState
 {
@@ -91,6 +91,10 @@ public sealed class PresentationInteractionState
     /// <summary>The place under the pointer while the player chooses where helicopters land.</summary>
     public void SetLiftPreview(LiftPreviewRequest? request)
     { lock (_gate) Assign(ref _lift, request); }
+    private FlightPreviewRequest? _flight;
+    /// <summary>The task and the place while the player plans what aircraft do.</summary>
+    public void SetFlightPreview(FlightPreviewRequest? request)
+    { lock (_gate) Assign(ref _flight, request); }
     private bool _navigationDiagnosticsOpen;
     public void SetNavigationDiagnosticsOpen(bool open)
     { lock (_gate) Assign(ref _navigationDiagnosticsOpen, open); }
@@ -264,7 +268,7 @@ public sealed class PresentationInteractionState
                 _strategicOverlay,
                 _hoveredEntity,
                 _hoverSessionId,
-                _operationsOpen, _navigationDiagnosticsOpen, _notifications, _revision, _mapOpen, _lift);
+                _operationsOpen, _navigationDiagnosticsOpen, _notifications, _revision, _mapOpen, _lift, _flight);
         }
     }
 }

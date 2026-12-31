@@ -120,11 +120,12 @@ public static class FlightPlanner
         foreach (TurnPath candidate in TurnPath.Between(start.Place, start.Heading, target - ahead * before, heading, start.TurnRadius))
         {
             TurnPath path = candidate with { Final = before + after };
-            float circle = MathF.Tau * start.TurnRadius, early = left * start.Speed - (path.Length - after);
+            // Without the waiting time, so that it takes the way that the player saw.
+            float circle = MathF.Tau * start.TurnRadius, early = left * start.Speed - (path.Length - after), direct = path.Length;
             // The speed makes up for what is less than half a circle.
             if (early > circle * 0.5f) path = path with { First = path.First + (path.First < 0 ? -MathF.Tau : MathF.Tau) * MathF.Round(early / circle) };
             (bool inside, float exposed) = Check(path, map, threats);
-            float cost = path.Length + exposed * ExposedCost + (inside ? 0 : OutsideCost);
+            float cost = direct + exposed * ExposedCost + (inside ? 0 : OutsideCost);
             if (cost < least) (best, least) = (new(path, path.Length - after, inside, exposed), cost);
         }
 

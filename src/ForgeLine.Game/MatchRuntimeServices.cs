@@ -126,6 +126,7 @@ public sealed class MatchRuntimeServices
 
     public LiftPlaces LiftPlaces { get; internal set; } = null!;
     public AirLiftSystem AirLift { get; internal set; } = null!;
+    public AirFlightSystem AirFlights { get; internal set; } = null!;
     public DerivedCoverSystem DerivedCover { get; internal set; } = null!;
 
     public GarrisonSystem Garrisons { get; internal set; } = null!;
