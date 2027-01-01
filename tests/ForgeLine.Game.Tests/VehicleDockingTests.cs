@@ -106,6 +106,23 @@ public sealed class VehicleDockingTests
         });
     }
 
+    [Fact]
+    public void ADepartedTruckThatIsLedBackIntoTheLaneDrivesOnInsteadOfWaitingForItself()
+    {
+        var fixture = new Fixture();
+        fixture.Step(context =>
+        {
+            Assert.True(fixture.Docks.TryReserve(context, fixture.OtherTruck, fixture.Building, new(1), out var owner));
+            context.Entities.AddComponent(fixture.Truck, new VehicleDockVisit(fixture.Building, 0, VehicleDockStatus.Exiting,
+                VehicleDockBlockReason.None, owner.Pose) { ExitTurning = true, LaneEntered = true, DepartureDistance = 18 });
+            context.Entities.AddComponent(fixture.Truck, new ControllableEntity(new(1), ControllableEntityCategory.Unit));
+            fixture.SetTruck(owner.Pose.Exit, MathF.PI / 4, 0);
+            Assert.True(fixture.Docks.Exit(context, fixture.Truck));
+            Assert.False(context.Entities.HasComponent<VehicleDockVisit>(fixture.Truck));
+            Assert.Equal(fixture.OtherTruck, context.Entities.GetComponent<VehicleDockSlot>(fixture.Building).Truck);
+        });
+    }
+
     [Theory]
     [InlineData(true, false, true)]
     [InlineData(false, false, false)]
