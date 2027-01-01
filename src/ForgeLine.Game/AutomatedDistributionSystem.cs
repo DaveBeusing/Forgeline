@@ -328,7 +328,7 @@ public sealed class AutomatedDistributionSystem
                 continue;
             }
 
-            RequestState? existing = FindActiveRequest(policyState.PolicyEntity);
+            RequestState? existing = FindActiveRequest(policyState.PolicyEntity, out int trucksUnderway, out double underway);
             // A new policy class changes only unassigned demand. A committed
             // truck and its physical cargo keep the priority accepted at dispatch.
             if (existing is not null &&
@@ -350,7 +350,7 @@ public sealed class AutomatedDistributionSystem
                 // Pending/retrying quantity is a desired target, not committed
                 // inbound stock. Reconcile it against the live policy without
                 // resetting RequestId, CreatedAtTick, or WaitingSinceTick.
-                double required = Math.Max(0.0, effectiveTarget - currentQuantity);
+                double required = Math.Max(0.0, effectiveTarget - currentQuantity - underway);
                 if (required <= QuantityEpsilon)
                     RetireUnneededRequest(existing, context.Tick);
                 else
@@ -362,46 +362,13 @@ public sealed class AutomatedDistributionSystem
                 continue;
             }
 
-            double outstandingQuantity =
-                GetOutstandingQuantity(policyState.PolicyEntity);
-            double projectedQuantity =
-                currentQuantity + outstandingQuantity;
-
-            if (projectedQuantity + QuantityEpsilon >=
-                effectiveMinimum)
-            {
-                continue;
-            }
-
-            double requestedQuantity = Math.Max(
-                0.0,
-                effectiveTarget - projectedQuantity);
-
-            if (requestedQuantity <= QuantityEpsilon)
-            {
-                continue;
-            }
-
-            if (existing is not null)
-            {
-                if (existing.State == LogisticsTransportRequestState.Pending ||
-                    existing.State == LogisticsTransportRequestState.RetryPending)
-                {
-                    existing.RequestedQuantity = Math.Max(
-                        existing.RequestedQuantity,
-                        requestedQuantity);
-                    existing.Destination = destinationNodeId;
-                    existing.Priority = policy.Priority;
-                }
-
-                if (existing.State != LogisticsTransportRequestState.Assigned &&
-                    existing.State != LogisticsTransportRequestState.InTransit)
-                {
-                    _unservedDeficitCount++;
-                }
-
-                continue;
-            }
+            double requestedQuantity = Math.Max(0.0, effectiveTarget - currentQuantity - underway);
+            // A truck on its way suffices for a small rest. While half of the target is still missing, a side with many
+            // trucks sends the next one. Otherwise more trucks would never bring more of the one material everything waits for.
+            bool sufficient = trucksUnderway == 0
+                ? currentQuantity + QuantityEpsilon >= effectiveMinimum
+                : requestedQuantity * 2 < effectiveTarget || trucksUnderway >= GetTruckLimit(context.Entities, destinationNode.Entity);
+            if (sufficient || requestedQuantity <= QuantityEpsilon) continue;
 
             var request = new RequestState(
                 AllocateRequestId(),
@@ -443,6 +410,7 @@ public sealed class AutomatedDistributionSystem
             ReleaseCapacityReservationIfPresent(best);
             best.State = LogisticsTransportRequestState.InTransit;
             best.AssignedTruck = truck;
+            best.DispatchedQuantity = _inventories.GetQuantity(transport.CargoInventory, resource);
             best.FailureReason = LogisticsTransportRequestFailureReason.None;
             best.StateChangedAtTick = context.Tick;
         }
@@ -639,6 +607,7 @@ public sealed class AutomatedDistributionSystem
         request.AssignedTruck = selection.TruckEntity;
         request.ReservedSourceInventory = selection.SourceInventory;
         request.ReservedQuantity = selection.Quantity;
+        request.DispatchedQuantity = selection.Quantity;
         request.AttemptCount++;
         request.State = LogisticsTransportRequestState.Assigned;
         request.FailureReason = LogisticsTransportRequestFailureReason.None;
@@ -1096,38 +1065,34 @@ public sealed class AutomatedDistributionSystem
         return quantity;
     }
 
-    private double GetOutstandingQuantity(EntityId policyEntity)
+    /// <summary>The request of a policy that still waits for a truck, and what the other ones already bring.</summary>
+    private RequestState? FindActiveRequest(EntityId policyEntity, out int trucksUnderway, out double underway)
     {
-        double quantity = 0.0;
-
-        for (int index = 0; index < _requests.Count; index++)
+        RequestState? waiting = null;
+        trucksUnderway = 0;
+        underway = 0;
+        foreach (RequestState request in _requests)
         {
-            RequestState request = _requests[index];
-
-            if (request.PolicyEntity == policyEntity &&
-                !IsTerminal(request.State))
+            if (request.PolicyEntity != policyEntity || IsTerminal(request.State)) continue;
+            if (request.State is LogisticsTransportRequestState.Pending or LogisticsTransportRequestState.RetryPending)
             {
-                quantity += request.RequestedQuantity;
+                waiting ??= request;
+                continue;
             }
+            trucksUnderway++;
+            underway += request.DispatchedQuantity;
         }
-
-        return quantity;
+        return waiting;
     }
 
-    private RequestState? FindActiveRequest(EntityId policyEntity)
+    /// <summary>How many trucks may bring the same material to the same place at once: one of a small fleet, half of a larger one.</summary>
+    private static int GetTruckLimit(EntityRegistry entities, EntityId destination)
     {
-        for (int index = 0; index < _requests.Count; index++)
-        {
-            RequestState request = _requests[index];
-
-            if (request.PolicyEntity == policyEntity &&
-                !IsTerminal(request.State))
-            {
-                return request;
-            }
-        }
-
-        return null;
+        if (!TryResolveOwner(entities, destination, out PlayerId owner)) return 1;
+        int trucks = 0;
+        foreach (EntityId truck in entities.Query<CargoTransport>())
+            if (!entities.HasComponent<SupplyTruck>(truck) && entities.GetComponent<CargoTransport>(truck).Owner == owner) trucks++;
+        return Math.Max(1, trucks / 2);
     }
 
     private int GetEffectivePriority(
@@ -1278,7 +1243,11 @@ public sealed class AutomatedDistributionSystem
                 0.0,
                 policy.DesiredTarget - currentQuantity);
 
-        if (remaining <= QuantityEpsilon)
+        RequestState? successor = FindActiveRequest(request.PolicyEntity, out _, out double underway);
+        if (request.State is LogisticsTransportRequestState.Assigned or LogisticsTransportRequestState.InTransit)
+            underway -= request.DispatchedQuantity;
+        remaining -= underway;
+        if (remaining <= QuantityEpsilon || successor is not null && successor != request)
         {
             MarkCompleted(request, context.Tick);
             return;
@@ -1864,6 +1833,8 @@ public sealed class AutomatedDistributionSystem
         public ResourceId ResourceId { get; }
 
         public double RequestedQuantity { get; set; }
+
+        public double DispatchedQuantity { get; set; }
 
         public LogisticsStockPriority Priority { get; set; }
 

@@ -131,6 +131,9 @@ nearby and continues its journey afterwards. If it cannot turn there, it rolls
 straight ahead or back for up to three seconds before it tries to turn again.
 The same is true for a truck that something stops on the way to its place in a
 queue. A truck that already stands in its place waits as long as it takes.
+The time goes on while a truck that finds no way to its dock briefly loses its order.
+A truck on its way out that is led back into the lane of the bay it has left gives up
+the visit and drives on. It would otherwise wait for itself.
 A unit without any journey that stands in the lane another vehicle waits for also
 moves away. If there is no room to turn beside the building, for example because
 its job ended in the bay, it rolls straight out of the lane.

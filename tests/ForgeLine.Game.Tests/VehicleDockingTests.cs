@@ -570,6 +570,29 @@ public sealed class VehicleDockingTests
     }
 
     [Fact]
+    public void ATruckThatBrieflyLosesItsOrderOnTheWayToItsDockStillCountsAsStalled()
+    {
+        var fixture = new Fixture();
+        var entities = fixture.Simulation.Entities;
+        fixture.SetTruck(new(200, 0, 200), 0, 0);
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        VehicleDockingService.Put(entities, fixture.Truck, new VehicleDockVisit(fixture.Building, 0, VehicleDockStatus.Approaching,
+            VehicleDockBlockReason.None, default));
+        entities.AddComponent(fixture.Truck, new SupplyTruck(new InventoryId(1), new(1), 10, 10, 100, 100));
+        var approach = new MovementOrder(new(1), new(300, 0, 200), SimulationTick.Zero, SimulationTick.Zero);
+
+        // The planner withdraws the order and gives the same one again.
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks; tick++)
+        {
+            if (tick % 100 == 99) entities.RemoveComponent<MovementOrder>(fixture.Truck);
+            else VehicleDockingService.Put(entities, fixture.Truck, approach);
+            fixture.Step(fixture.Docks.RelieveStalledUnits);
+        }
+
+        Assert.True(entities.HasComponent<StalledUnitDetour>(fixture.Truck));
+    }
+
+    [Fact]
     public void ATruckThatLostItsJobInTheBayLeavesItAhead()
     {
         var spatial = new SpatialGridIndex();
