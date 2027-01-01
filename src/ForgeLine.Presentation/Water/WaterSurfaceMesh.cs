@@ -82,14 +82,15 @@ internal sealed class WaterSurfaceMesh
     /// </summary>
     private static (Vertex[], ushort[], Part[]) CreateSheet(MapWater water, PlaceWaterSheet sheet, Vector3 light, LandscapeBelt? belt)
     {
-        const int stretch = 128;
+        const int stretch = PlaceWaterSheet.StretchMeters;
         int cell = 8;
         while (sheet.CountSquares(cell) > ushort.MaxValue / 2) cell *= 2;
         var vertices = new List<Vertex>();
         var indices = new List<ushort>();
         var parts = new List<Part>();
-        for (int top = 0; top < sheet.Height; top += stretch)
-            for (int left = 0; left < sheet.Width; left += stretch)
+        int beyond = belt is null ? 0 : sheet.Beyond;
+        for (int top = -beyond; top < sheet.Height + beyond; top += stretch)
+            for (int left = -beyond; left < sheet.Width + beyond; left += stretch)
             {
                 int first = indices.Count, firstVertex = vertices.Count;
                 var corners = new Dictionary<(int, int, float), ushort>();
@@ -111,11 +112,11 @@ internal sealed class WaterSurfaceMesh
                     Vector2 ahead = water.Course.At(z + 16).Position - water.Course.At(z - 16).Position;
                     Vector2 flow = across > 1.1f || !sheet.Flows(x, z) ? default : Vector2.Normalize(ahead) * water.Speed(z) * (1 - .6f * MathF.Min(1, across * across));
                     corners.Add((x, z, level), known = checked((ushort)vertices.Count));
-                    vertices.Add(new(new(x, level, z, Sunlight(water.Ground, new(x, level, z), light)), new(flow, 0, 0)));
+                    vertices.Add(new(new(x, level, z, Sunlight(water.Ground, new(x, level, z), light)), new(flow, 0, beyond > 0 ? belt!.Haze(x, z) : 0)));
                     return known;
                 }
             }
-        if (belt is not null)
+        if (belt is not null && !water.Course.IsStill)
             foreach (bool south in (ReadOnlySpan<bool>)[true, false])
             {
                 const int step = 16;

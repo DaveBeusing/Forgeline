@@ -101,7 +101,7 @@ public static class StrategicMapAudit
         var gridSettings = new NavigationGridSettings { CellSizeMeters = rules.NavigationCellMeters, StaticObstacleClearanceMeters = .5f, SteepestSpotCounts = rules.NavigationCellMeters < 16 };
         // Maps with a river or with bases in opposite corners are turned, not mirrored.
         bool turned = map.Rivers.Count > 0 || map.Starts.Count == 2 && MathF.Abs(map.Starts[0].Position.Z - map.Starts[1].Position.Z) > 800;
-        var sectors = new NavigationSectorSettings { SectorSizeCells = 8, SplitSectors = map.Rivers.Count > 0 };
+        var sectors = new NavigationSectorSettings { SectorSizeCells = 8, SplitSectors = map.HasSplitSectors };
         int queryCount = 0;
 
         void Diagnose(string severity, string code, string state, string movement, ulong player,

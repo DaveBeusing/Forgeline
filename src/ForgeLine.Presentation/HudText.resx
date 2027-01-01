@@ -1895,6 +1895,8 @@
   <data name="Menu.Country" xml:space="preserve"><value>Country</value></data>
   <data name="Menu.Usual length" xml:space="preserve"><value>Usual length</value></data>
   <data name="Menu.Cologne" xml:space="preserve"><value>Cologne</value></data>
+  <data name="Menu.Duisburg-Ruhrort" xml:space="preserve"><value>Duisburg-Ruhrort</value></data>
+  <data name="Menu.Rur Reservoir" xml:space="preserve"><value>Rur Reservoir</value></data>
   <data name="Menu.Germany" xml:space="preserve"><value>Germany</value></data>
   <data name="Menu.Crossings" xml:space="preserve"><value>Crossings</value></data>
   <data name="Menu.Houses" xml:space="preserve"><value>Houses</value></data>

@@ -88,7 +88,7 @@ public sealed class GroundCoverRenderer : IDisposable
     public GroundCoverDiagnostics Diagnostics { get; private set; }
 
     /// <summary>Waits for every cell of the picture instead of drawing those that are ready.</summary>
-    public bool Complete { get; init; }
+    public bool Complete { get; set; }
 
     public void Render(IGraphicsCommandContext context, RtsCamera camera, RenderWorld world, double seconds)
     {
@@ -153,7 +153,7 @@ public sealed class GroundCoverRenderer : IDisposable
             _cells.Clear(); _cellVersion++;
             _field = Task.Run(() => new GroundCoverField(_terrain, _materials, source.Settlement));
         }
-        Take(wait: false);
+        Take(wait: Complete);
         _use++;
         List<(int X, int Z)> missing = [];
         // The camera looks down on its target, so nothing on the ground behind it is needed.

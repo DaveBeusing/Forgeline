@@ -4701,5 +4701,184 @@
       378
     ],
     "sha256": "21a544a5d76bcf0ab18ae81f9b9ac7ef44853b7eea03f6d50d2acf3df24cc58a"
+  },
+  "blast_furnace": {
+    "sizeMeters": [
+      70.0,
+      81.5,
+      46.0
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      5188,
+      3290,
+      1018
+    ],
+    "sha256": "1ed261e5cad942f106b333185df1104b9c6bb9470b1d640fd400a9aa417b8129",
+    "parts": {
+      "walls": [
+        0,
+        1834
+      ],
+      "floors": [
+        1834,
+        494
+      ],
+      "roof": [
+        2328,
+        564
+      ],
+      "fittings": [
+        2892,
+        2296
+      ]
+    }
+  },
+  "gas_holder": {
+    "sizeMeters": [
+      52.6,
+      39.5,
+      52.6
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      2914,
+      1076,
+      414,
+      2
+    ],
+    "sha256": "eccd83137cacefe5b5afb3a7db7b8b98217db83f1a6165f23dff4e0efc195712",
+    "parts": {
+      "walls": [
+        0,
+        512
+      ],
+      "floors": [
+        512,
+        404
+      ],
+      "roof": [
+        916,
+        156
+      ],
+      "fittings": [
+        1072,
+        1842
+      ]
+    }
+  },
+  "container_crane": {
+    "sizeMeters": [
+      46.0,
+      26.5,
+      23.2
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      4960,
+      1540,
+      688,
+      2
+    ],
+    "sha256": "ac4c87bda9aa9169cd48def2a8442bb6cdd17a6af2bb8f62bf59eb5db97d12a1",
+    "parts": {
+      "walls": [
+        0,
+        4140
+      ],
+      "floors": [
+        4140,
+        64
+      ],
+      "roof": [
+        4204,
+        0
+      ],
+      "fittings": [
+        4204,
+        756
+      ]
+    }
+  },
+  "container_stack": {
+    "sizeMeters": [
+      37.8,
+      11.9,
+      14.04
+    ],
+    "centreMeters": [
+      0.0,
+      -0.03
+    ],
+    "triangles": [
+      2742,
+      762,
+      366,
+      2
+    ],
+    "sha256": "7ed6099acfab6f7cf0b266289aebf098edfaa38a8184fdb5bc187611b914226a",
+    "parts": {
+      "walls": [
+        0,
+        2700
+      ],
+      "floors": [
+        2700,
+        42
+      ],
+      "roof": [
+        2742,
+        0
+      ],
+      "fittings": [
+        2742,
+        0
+      ]
+    }
+  },
+  "weir": {
+    "sizeMeters": [
+      46.0,
+      12.9,
+      11.0
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      1306,
+      666,
+      172,
+      2
+    ],
+    "sha256": "4428b49503c6dfe2b648322b609b4fc6356d359be3cdc69915bdc198670ef892",
+    "parts": {
+      "walls": [
+        0,
+        190
+      ],
+      "floors": [
+        190,
+        212
+      ],
+      "roof": [
+        402,
+        0
+      ],
+      "fittings": [
+        402,
+        904
+      ]
+    }
   }
 }

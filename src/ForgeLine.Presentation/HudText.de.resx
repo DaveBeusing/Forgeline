@@ -1895,6 +1895,8 @@
   <data name="Menu.Country" xml:space="preserve"><value>Land</value></data>
   <data name="Menu.Usual length" xml:space="preserve"><value>Übliche Dauer</value></data>
   <data name="Menu.Cologne" xml:space="preserve"><value>Köln</value></data>
+  <data name="Menu.Duisburg-Ruhrort" xml:space="preserve"><value>Duisburg-Ruhrort</value></data>
+  <data name="Menu.Rur Reservoir" xml:space="preserve"><value>Rurtalsperre</value></data>
   <data name="Menu.Germany" xml:space="preserve"><value>Deutschland</value></data>
   <data name="Menu.Crossings" xml:space="preserve"><value>Übergänge</value></data>
   <data name="Menu.Houses" xml:space="preserve"><value>Häuser</value></data>

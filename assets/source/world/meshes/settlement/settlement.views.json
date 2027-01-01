@@ -99,13 +99,17 @@
     "mesh.world.settlement.office_low_lod1",
     "mesh.world.settlement.hall_large_lod1",
     "mesh.world.settlement.parish_church_lod1",
+    "mesh.world.settlement.town_rear_lod1",
+    "mesh.world.settlement.town_store_lod1",
     "mesh.world.settlement.town_narrow_b_lod1",
     "mesh.world.settlement.town_house_b_lod1",
     "mesh.world.settlement.town_shop_b_lod1",
     "mesh.world.settlement.town_row_b_lod1",
     "mesh.world.settlement.town_row_long_b_lod1",
     "mesh.world.settlement.town_corner_b_lod1",
-    "mesh.world.settlement.town_rear_lod1",
-    "mesh.world.settlement.town_store_lod1"
+    "mesh.world.settlement.gas_holder_lod1",
+    "mesh.world.settlement.container_crane_lod1",
+    "mesh.world.settlement.container_stack_lod1",
+    "mesh.world.settlement.weir_lod1"
   ]
 }

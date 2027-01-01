@@ -277,8 +277,8 @@ def build(folder):
     """Returns the files of a place source as a dictionary from name to bytes."""
     description = json.loads((folder / "description.json").read_text(encoding="utf-8"))
     percent = description.get("heightPercent", 100)
-    if not isinstance(percent, int) or not 100 <= percent <= 200:
-        raise ValueError("heightPercent is a whole number from 100 to 200.")
+    if not isinstance(percent, int) or not 50 <= percent <= 200:
+        raise ValueError("heightPercent is a whole number from 50 to 200.")
     pinned = {**pins(description), **landmarks(description)}
     record = json.loads((folder / "inputs/record.json").read_text(encoding="utf-8"))
     frame, rows = geometry.Frame(description), {}

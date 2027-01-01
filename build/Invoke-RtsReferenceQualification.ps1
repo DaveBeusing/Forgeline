@@ -97,12 +97,22 @@ if ($Battle) {
         @{ Name = 'near'; Zooms = @('CloseTactical'); InspectionDistanceMeters = 40 }
         @{ Name = 'far'; Zooms = @('CloseTactical','NormalGameplay','Strategic') }
     }
+    $unequalParts = [Collections.Generic.List[string]]::new()
     foreach ($daylight in $Daylights) {
         foreach ($part in $parts) {
             $run = @{} + $battleRun; $name = "$daylight-$($part.Name)"
             foreach ($key in $part.Keys) { if ($key -ne 'Name') { $run[$key] = $part[$key] } }
             if ($BaselineRoot) { $run.BaselineRoot = Join-Path ([IO.Path]::GetFullPath($BaselineRoot)) $name }
-            & $PSCommandPath @run -Daylights $daylight -OutputRoot (Join-Path $referenceRoot $name)
+            $partRoot = Join-Path $referenceRoot $name
+            try { & $PSCommandPath @run -Daylights $daylight -OutputRoot $partRoot }
+            catch {
+                # Only a finished part names its unequal pictures in failure.json. Every other failure ends the run.
+                $failure = Join-Path $partRoot 'failure.json'
+                if (-not $ContinueAfterMismatch -or -not (Test-Path -LiteralPath $failure) -or
+                    -not (Get-Content -LiteralPath $failure -Raw | ConvertFrom-Json).PSObject.Properties['failedCaptures']) { throw }
+                Write-Warning "${name}: two renderings of a picture differ. The run goes on; this part is not compared with a baseline."
+                $unequalParts.Add($name)
+            }
         }
     }
     if (-not $LongMatch) { & "$PSScriptRoot/Export-VisualReferenceContactSheet.ps1" -EvidenceRoot $referenceRoot }
@@ -132,6 +142,7 @@ if ($Battle) {
             Write-Output "Live battle: $livePath"
         }
     }
+    if ($unequalParts.Count) { throw "Two renderings of a picture differ in $($unequalParts -join ', '); the contact sheet marks the pictures." }
     return
 }
 if ($Capture) {

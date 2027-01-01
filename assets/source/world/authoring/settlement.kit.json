@@ -1822,6 +1822,45 @@
       "depth": 26,
       "height": 22,
       "distance": 900
+    },
+    "blast_furnace": {
+      "form": "blast_furnace",
+      "seed": 511,
+      "width": 70,
+      "depth": 46,
+      "height": 80,
+      "distance": 900
+    },
+    "gas_holder": {
+      "form": "gas_holder",
+      "seed": 512,
+      "width": 52.6,
+      "depth": 52.6,
+      "height": 38,
+      "distance": 900
+    },
+    "container_crane": {
+      "form": "container_crane",
+      "seed": 513,
+      "width": 46,
+      "depth": 24,
+      "height": 25,
+      "distance": 600
+    },
+    "container_stack": {
+      "form": "container_stack",
+      "seed": 514,
+      "width": 37.8,
+      "depth": 14.1,
+      "distance": 420
+    },
+    "weir": {
+      "form": "weir",
+      "seed": 515,
+      "width": 46,
+      "depth": 11,
+      "height": 9,
+      "distance": 500
     }
   }
 }

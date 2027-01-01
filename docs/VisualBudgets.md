@@ -31,6 +31,7 @@ It renders the three battles at all four distances in 1920 x 1080 with Medium qu
 - All daylight presets: add `-Daylights ClearDay,Overcast,Dusk,Night`.
 - Other settings: `-Scenes`, `-Profiles`, `-Displays`, `-Samples` and the graphics options work as with `-Capture`.
 - Compare with an earlier run: add `-BaselineRoot` with its output folder.
+- Render every picture even if some differ between their renderings: add `-ContinueAfterMismatch`. The contact sheet marks those pictures, and the run fails at the very end. A part with such a picture is not compared with an earlier run.
 - Without a graphics card: add `-Software -Displays 640x360`. These pictures show the content, but give no timing.
 
 See [Native visual reference evidence](VisualReferenceEvidence.md) for what a capture records.
@@ -57,7 +58,7 @@ One command makes four recordings:
 
 - `bookmarks`: a front from 120, 420 and 1,000 m. Every picture is rendered twice and must not differ in a single pixel.
 - `map`: the whole map in one picture, also rendered twice.
-- `tour`: a camera path of 60 seconds that visits every front at 120 m and rises once to the whole map. It writes the times of 3,600 frames. `-Samples` changes that number.
+- `tour`: a camera path of 60 seconds that visits every front at 120 m and rises once to the whole map. It writes the times of 3,600 frames. `-Samples` changes that number. The flight draws like a match: with the same helper threads, kept shadows and objects that the graphics card chooses. `renderThread` in the manifest says how long the render thread prepares the ground, prepares the objects, records and waits, and lists the 32 slowest frames.
 - `live.json`: the same armies fight. `-LiveSeconds` sets the length, 60 seconds by default. The report has p50, p95 and p99 of the simulation tick, the part of it that belongs to the picture, the preparation beside the tick, the age of the shown picture in ticks, the frame on the processor including the wait for the graphics card, the graphics time and the managed allocations.
 
 A match of full length is measured on its own:
@@ -99,9 +100,54 @@ Measured on build 732f2ff5 with driver 32.0.15.9653, on mains power, in one run 
 - **The tick is short most of the time and has rare peaks.** Its median is 7 ms, but one tick in a hundred takes more than 50 ms.
 - The remaining targets for this battle are collected in [#623](https://github.com/davebeusing/forgeline/issues/623).
 
+### The same battle on a desktop computer
+
+Medium at 1920 x 1080, 95th percentile unless stated otherwise. Measured at commit `2c1023b5` on a desktop computer with an NVIDIA GeForce RTX 5070 (12 GB), an Intel Core Ultra 9 285K and 128 GB of memory, power plan "Balanced":
+
+| Value | Target | Measured |
+| --- | ---: | --- |
+| Time per frame without vertical sync, camera path | 16.7 ms, p99 20 ms | 8.4 ms, p99 12.2 ms |
+| Render thread without waiting for the graphics card | 4 ms | 2.9 to 3.1 ms at commit `9bd92937`, 8.3 ms before |
+| Graphics time | 11 ms | 4.9 ms |
+| Simulation tick alone | p99 40 ms | p99 32.1 ms |
+| Simulation tick beside the pictures, as in a match | p99 40 ms | **p99 40.7 to 44.6 ms**, [#861](https://github.com/davebeusing/forgeline/issues/861) |
+| Extraction | 1.5 ms | 1.0 ms |
+| Part of the extraction inside the tick | 0.5 ms | **1.0 ms**, [#861](https://github.com/davebeusing/forgeline/issues/861) |
+| Shadows | 2 ms | 1.7 ms |
+| First view complete | 500 ms | **533 to 614 ms**, [#862](https://github.com/davebeusing/forgeline/issues/862) |
+| Longest frame of the camera path | 50 ms | 18.7 ms |
+| Video memory at Medium | 3 GB | 1.2 GB |
+
+The same camera path, 3,600 frames in each level, in milliseconds:
+
+| Level | Frame p50 / p95 / p99 / longest | Render thread p50 / p95 / p99 | Graphics p50 / p95 / p99 | Video memory |
+| --- | --- | --- | --- | ---: |
+| Low, 1920 x 1080 | 2.9 / 6.1 / 10.5 / 17.8 | 2.9 / 6.1 / 10.5 | 1.7 / 2.1 / 2.2 | 993 MB |
+| Medium, 1920 x 1080 | 4.3 / 8.4 / 12.2 / 18.7 | 4.1 / 8.3 / 12.2 | 3.3 / 4.9 / 5.5 | 1,230 MB |
+| High, 2560 x 1440 | 5.9 / 9.4 / 13.1 / 29.2 | 4.3 / 9.0 / 12.4 | 5.3 / 7.5 / 8.2 | 1,340 MB |
+| Ultra, 1920 x 1080 | 5.4 / 10.8 / 14.5 / 33.6 | 4.6 / 10.5 / 13.5 | 4.5 / 6.4 / 7.1 | 1,421 MB |
+
+That camera path prepared every frame on one thread, chose every object twice and never reused shadows. A match does none of that. Since [#860](https://github.com/davebeusing/forgeline/issues/860) the path works like a match, with seven helpers. Measured at commit `9bd92937` on the same computer, in milliseconds:
+
+| Level | Render thread p50 / p95 / p99 | Frames above 4 ms | Graphics p50 / p95 / p99 |
+| --- | --- | ---: | --- |
+| Medium, 1920 x 1080, first run | 2.2 / 3.1 / 4.3 | 47 of 3,600 | 3.6 / 5.2 / 5.7 |
+| Medium, 1920 x 1080, second run | 2.2 / 2.9 / 3.7 | 26 of 3,600 | 3.6 / 5.3 / 5.8 |
+| High, 2560 x 1440 | 2.4 / 3.1 / 4.1 | 41 of 3,600 | 5.6 / 8.0 / 8.5 |
+
+The render thread therefore keeps its 4 ms. The slowest frames are among the first 35, with 14 to 20 ms. After them no frame needs more than 12 ms, and the three that return in every run prepare the ground for 6 to 8 ms.
+
+What these values do not say:
+
+- The time per frame is measured without vertical sync. It is not the interval between two pictures on a screen.
+- In the live run the number of units falls from 1,000 to 182 within 60 seconds, so its load falls too.
+- Somebody used the computer during the first run in Ultra. A second run confirmed its values, and those of Low.
+- Five pictures in Medium differed slightly between their two renderings, so those runs count as failed although their times are complete. [#841](https://github.com/davebeusing/forgeline/issues/841) works on it.
+- A map of 8,192 m in the picture, High with upscaling, ten matches in a row, an HDR display, the debug layer and cards of AMD and Intel are still open in [#623](https://github.com/davebeusing/forgeline/issues/623).
+
 ### A match of 30 minutes
 
-Two armies of 200 units each fight for 30 minutes of match time at 1920 x 1080. Measured on build ed118de8 on the same machine and driver, on mains power, in one run for each quality:
+Two armies of 200 units each fight for 30 minutes of match time at 1920 x 1080. Measured on build ed118de8 on the reference machine with the same driver as above, on mains power, in one run for each quality:
 
 | Long match | Target at Medium | Low | Medium | High |
 | --- | ---: | ---: | ---: | ---: |

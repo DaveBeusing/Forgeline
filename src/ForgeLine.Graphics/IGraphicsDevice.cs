@@ -124,6 +124,10 @@ public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
         GraphicsColor clearColor,
         Action<IGraphicsCommandContext>? recordCommands = null);
 
+    /// <summary>Keeps the driver from exchanging shaders for better ones in the background, which can round the last bit of a
+    /// color differently. False if the driver or the system does not allow it. Windows asks for its developer mode.</summary>
+    bool HoldShaders(bool hold) => false;
+
     // Explicit qualification readback on the creating thread; never part of ordinary frames.
     byte[] CaptureFrame(GraphicsColor clearColor, Action<IGraphicsCommandContext> recordCommands, bool captureShadowDepth = false) =>
         throw new NotSupportedException("Native frame capture is unsupported.");

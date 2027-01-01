@@ -16,6 +16,12 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
     internal const int SmallestCardWorld = 1024;
     private const float NearConveyor = 140, FarConveyor = 420;
 
+    /// <summary>
+    /// For frames that nobody sees: the graphics card chooses even a small scene. That creates its pipelines and memory now.
+    /// Otherwise it would happen when the camera first shows many objects, and hold that picture up.
+    /// </summary>
+    public bool WarmsUp { get; set; }
+
     private CardSelector? _selector;
     private readonly ObjectSelection? _cardObjects;
     private readonly SelectionBlock? _describer;
@@ -52,6 +58,7 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
 
     private bool HasCardWorkload(int roots)
     {
+        if (WarmsUp) return true;
         if (roots < SmallestCardWorld) return false;
         // Indirect draws bind every mesh used anywhere in the world, including empty groups. A small main view
         // is cheaper to batch on the processor even when a large world or shadow view lies outside the camera.

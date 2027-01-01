@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.weir_lod2",
+  "type": "mesh",
+  "source": "weir_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

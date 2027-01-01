@@ -1,0 +1,25 @@
+{
+  "id": "mesh.world.settlement.container_stack",
+  "type": "mesh",
+  "source": "container_stack.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.container_stack_lod1",
+      "maxDistance": 420
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.container_stack_lod2",
+      "maxDistance": 1260
+    },
+    {
+      "level": 3,
+      "assetId": "mesh.world.settlement.container_stack_lod3",
+      "maxDistance": 2520
+    }
+  ]
+}
