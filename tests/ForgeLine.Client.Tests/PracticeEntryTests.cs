@@ -9,7 +9,7 @@ public sealed class PracticeEntryTests
     [Fact]
     public void PracticeChoicesAreOptionalAndNormalSkirmishRemainsFirst()
     {
-        var choices=ScenarioRegistry.Default.Inspect().Select(x=>new NewGameScenarioOption(x.Descriptor.Key,x.Descriptor.DisplayName,x.Available,x.Error)).ToArray();
+        var choices=ScenarioRegistry.Default.Inspect().Where(x=>x.Descriptor.Place is null).Select(x=>new NewGameScenarioOption(x.Descriptor.Key,x.Descriptor.DisplayName,x.Available,x.Error)).ToArray();
         var model=new NewGameModel(choices);
         Assert.Equal(CentralDivideScenario.CompositionKey,model.SelectedScenario.Key);
         Assert.True(model.CanStartSelectedScenario);

@@ -138,7 +138,7 @@ function Publish-Client {
         configuration = $Configuration; sdk = $sdk; sourceTreeClean = ($dirty.Count -eq 0)
         buildVariant = $BuildVariant; developerToolsEnabled = $developerTools
         runtimeAssetSignature = $runtimeManifest.contentSignature; runtimeAssetCompiler = $runtimeManifest.compilerVersion
-        scenarioMaps = @(Get-ChildItem -LiteralPath (Join-Path $Destination 'maps') -Filter '*.flmap.json' -File | Sort-Object Name | ForEach-Object {
+        scenarioMaps = @(Get-ChildItem -LiteralPath (Join-Path $Destination 'maps') -File | Where-Object { $_.Name -like '*.flmap.json' -or $_.Name -like '*.flplace' } | Sort-Object Name | ForEach-Object {
             @{ file = $_.Name; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
         })
         scenarioMapSha256 = (Get-FileHash -LiteralPath (Join-Path $Destination "maps/central-divide.flmap.json") -Algorithm SHA256).Hash.ToLowerInvariant()

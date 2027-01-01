@@ -7,7 +7,7 @@ namespace ForgeLine.World.Tests;
 
 public sealed class PlaceTerrainTests(ITestOutputHelper output)
 {
-    private const string CologneSha256 = "11a79efa75cba7697948d4eba3989f9d827fe5c872d9598690c39156eae29609";
+    private const string CologneSha256 = "4ca4b496f9d794450578a500d24e77b096c8115d7bfe2ca3c399731149938caa";
     /// <summary>The steepest ground that heavy vehicles drive on.</summary>
     private const double VehicleSlopeDegrees = 24;
 

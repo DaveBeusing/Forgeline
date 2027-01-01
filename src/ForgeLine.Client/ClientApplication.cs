@@ -127,7 +127,7 @@ internal sealed class ClientApplication
                 window.ClientSize.IsEmpty);
 
         var newGame =
-            new NewGameModel(InspectScenarios());
+            new NewGameModel(InspectScenarios(), InspectPlaces());
         if (SettledBattlefields.ResolveAlias(scenario) is { } requested)
             for (int i = 0; i < newGame.Scenarios.Count && newGame.SelectedScenario.Key != requested; i++) newGame.MoveScenario(1);
         RuntimeAssetCatalog runtimeAssets;
@@ -3675,7 +3675,7 @@ internal sealed class ClientApplication
             if (shell.Screen != transitionScreen)
             {
                 transitionScreen = shell.Screen;
-                if (shell.Screen == GameFrontendScreen.NewGame) newGame.RefreshScenarios(InspectScenarios());
+                if (shell.Screen == GameFrontendScreen.NewGame) { newGame.RefreshScenarios(InspectScenarios()); newGame.RefreshPlaces(InspectPlaces()); }
                 frontendFeedback = string.Empty;
                 detailScroll = 0;
             }
@@ -3995,12 +3995,18 @@ internal sealed class ClientApplication
 
     /// <summary>The maps with settlements come first. The same maps without them stay available at the end.</summary>
     internal static NewGameScenarioOption[] InspectScenarios() => ScenarioRegistry.Default.Inspect()
-        .Where(entry => !SettledBattlefields.IsReplaced(entry.Descriptor.Key))
+        .Where(entry => entry.Descriptor.Place is null && !SettledBattlefields.IsReplaced(entry.Descriptor.Key))
         .Select(entry => new NewGameScenarioOption(entry.Descriptor.Key,
             entry.Descriptor.DisplayName + (IsPlain(entry.Descriptor.Key) ? " / Nature" : string.Empty),
             entry.Available, entry.Error, entry.Descriptor.Description))
         .OrderBy(option => SettledBattlefields.IsSettled(option.Key) ? 0 : IsPlain(option.Key) ? 2 : 1)
         .ToArray();
+
+    internal static NewGamePlaceOption[] InspectPlaces() => [.. RealPlaces.All.Select(static place =>
+    {
+        string? error = ScenarioRegistry.Default.Check(place);
+        return new NewGamePlaceOption(place.Id, place.Name, place.Country, place.Minutes, place.Credit, [.. place.Climates.Select(climate => (climate, place.KeyFor(climate)))], error is null, error);
+    })];
 
     private static bool IsPlain(string key) => key is CentralDivideScenario.CompositionKey or SplitBasinBattlefield.CompositionKey;
 

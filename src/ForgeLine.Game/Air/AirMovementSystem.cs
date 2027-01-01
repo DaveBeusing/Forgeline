@@ -33,11 +33,14 @@ public sealed class AirMovementSystem : ISimulationSystem
 
     private readonly ITerrainQuery _terrain;
     private readonly InventoryStore? _inventories;
+    private readonly IReadOnlyList<AxisAlignedBounds>? _buildings;
     private readonly List<Flyer> _flyers = new();
     private FlightSurface? _surface;
 
-    public AirMovementSystem(ITerrainQuery terrain, InventoryStore? inventories = null)
+    /// <param name="buildings">The houses of the map. Units fly over those that are higher than the lowest flight.</param>
+    public AirMovementSystem(ITerrainQuery terrain, InventoryStore? inventories = null, IReadOnlyList<AxisAlignedBounds>? buildings = null)
     {
+        _buildings = buildings;
         _terrain = terrain ?? throw new ArgumentNullException(nameof(terrain));
         _inventories = inventories;
     }
@@ -50,7 +53,7 @@ public sealed class AirMovementSystem : ISimulationSystem
         float seconds = (float)context.TickDuration.TotalSeconds;
         if (seconds <= 0.0f || context.Entities.GetComponentCount<AirMovement>() == 0) return;
 
-        _surface ??= new FlightSurface(_terrain);
+        _surface ??= new FlightSurface(_terrain, _buildings);
         _flyers.Clear();
         foreach (EntityId entity in context.Entities.Query<AirMovement, AirMovementState>(QueryIterationOrder.StableByEntityIndex))
         {

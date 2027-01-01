@@ -225,7 +225,7 @@ The existing New Game setup displays registered scenario names. Up/Down selects 
 
 Headless accepts `--scenario central-divide`, its existing `vertical-slice` alias, and the stable `central-divide.directorate.v1` key. `--scenario-root <path>` overrides the compiled-map root for registered data; integrity and content checks remain mandatory. The same resolver is passed through new match creation, save restoration and replay. Client new/owned/load/restart paths preserve selected identity; a match restart retains seed and participants and reloads/verifies the registered revision with fresh scheduler ownership.
 
-Publish-PreAlpha qualifies the map through MapCompiler before export. Validate-ScenarioPackage requires exactly the eight registered map files and runs `dotnet ForgeLine.Client.dll --validate-scenarios` from the exported folder. That installed-client entry point constructs the real runtime and validates save/replay reconstruction using deployed files only, without source files or the compiler. The package provenance includes its map digest. See [save compatibility](SaveLoadReplayAndRecovery.md) for payload identity rules.
+Publish-PreAlpha qualifies the map through MapCompiler before export. Validate-ScenarioPackage requires exactly the registered map files, including the compiled [real places](RealPlaces.md), and runs `dotnet ForgeLine.Client.dll --validate-scenarios` from the exported folder. That installed-client entry point constructs the real runtime and validates save/replay reconstruction using deployed files only, without source files or the compiler. The package provenance includes its map digest. See [save compatibility](SaveLoadReplayAndRecovery.md) for payload identity rules.
 
 ## CI
 

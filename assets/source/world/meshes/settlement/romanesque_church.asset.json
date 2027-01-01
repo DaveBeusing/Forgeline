@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.romanesque_church",
+  "type": "mesh",
+  "source": "romanesque_church.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.romanesque_church_lod1",
+      "maxDistance": 900
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.romanesque_church_lod2",
+      "maxDistance": 2700
+    }
+  ]
+}

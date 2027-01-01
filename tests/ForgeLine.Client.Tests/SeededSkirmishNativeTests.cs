@@ -31,6 +31,10 @@ public sealed class SeededSkirmishNativeTests
             renderer.PrepareSkin(RuntimeAssetCatalog.Load(assets));
             Assert.True(renderer.SkinReady, renderer.SkinFailure);
         }
+        // The page of a real place shows its finished sheet.
+        var sheets = new ClientMapSheets(null);
+        string cologne = ClientApplication.InspectPlaces()[0].Climates[0].Key;
+        Assert.True(SpinWait.SpinUntil(() => sheets.Find(cologne) is not null, TimeSpan.FromMinutes(3)));
         string? output = Environment.GetEnvironmentVariable("FORGELINE_SEEDED_CAPTURE_ROOT");
         if (output is not null) Directory.CreateDirectory(output);
         var reports = new List<object>();
@@ -42,18 +46,19 @@ public sealed class SeededSkirmishNativeTests
         foreach (var display in new[] { (1280,720,1f,96f), (1280,720,2f,192f), (3440,1440,1f,96f) })
         {
             graphics.WaitForIdle(); graphics.Resize(display.Item1, display.Item2);
-            var layout = FrontendDesign.ResolveLayout(display.Item1, display.Item2, display.Item3, display.Item4);
-            foreach (string state in new[] { "authored", "seed", "choices", "progress", "error", "ready", "hash" })
+            var plain = FrontendDesign.ResolveLayout(display.Item1, display.Item2, display.Item3, display.Item4);
+            foreach (string state in new[] { "authored", "place", "seed", "choices", "progress", "error", "ready", "hash" })
             {
-                var model = new NewGameModel { VisibleCapacity = layout.Geometry.VisibleDetailRows };
-                if (state != "authored") model.SelectMapKind(SkirmishMapKind.Generated);
+                var layout = state == "place" ? FrontendDesign.ResolveLayout(display.Item1, display.Item2, display.Item3, display.Item4, order: true) : plain;
+                var model = new NewGameModel(places: ClientApplication.InspectPlaces()) { VisibleCapacity = layout.Geometry.VisibleDetailRows };
+                if (state != "authored") model.SelectMapKind(state == "place" ? SkirmishMapKind.Places : SkirmishMapKind.Generated);
                 if (state == "seed") model.Generated.SetSeedText("0xffffffffffffffff");
                 if (state is "choices" or "ready") { model.Generated.AdjustPreset(1); model.Generated.AdjustPreset(1); model.FocusRow(NewGameModel.SettlementsRow); }
                 if (state == "progress") model.Generated.Begin();
                 if (state == "error") model.Generated.SetSeedText("18446744073709551616");
                 if (state is "ready" or "hash") model.Generated.Complete(new(1,package.Manifest.GameplaySha256,package.Manifest.VisualSha256), GeneratedMapPreview.Create(package, TestContext.Current.CancellationToken));
                 if (state == "hash") model.FocusRow(NewGameModel.FirstHashRow + 3);
-                var view = FrontendPresentationAdapter.NewGame(model) with { Layout = layout.Geometry };
+                var view = FrontendPresentationAdapter.NewGame(model, sheets) with { Layout = layout.Geometry };
                 void Draw(IGraphicsCommandContext c) { c.BeginPass(GraphicsFramePass.Overlay); renderer.Render(c,view); }
                 for (int warmup=0;warmup<3;warmup++) graphics.RenderFrame(GraphicsColor.ForgeLineClear,Draw);
                 byte[] pixels = graphics.CaptureFrame(GraphicsColor.ForgeLineClear,Draw);

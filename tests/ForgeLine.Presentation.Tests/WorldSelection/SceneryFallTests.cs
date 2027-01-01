@@ -18,6 +18,30 @@ public sealed class SceneryFallTests
     private static readonly string[] Things = ["hedge", "fence_timber", "car_sedan", "bus", "street_lamp", "tree_summer", "tree_poplar"];
 
     [Fact]
+    public void AnArchFallsWithEitherSectionOfItsBridgeAndTheOthersStand()
+    {
+        ChunkDecorationSnapshot scenery = ChunkDecorationFixture.Settlement(new([.. Enumerable.Range(0, 3).Select(static arch =>
+            new SettlementObject(SettlementCatalog.IndexOf(PlaceRailways.ArchModel), 65_000 + arch * 128_000, 0, 60_000, 0, 1000, 255))], [], [], [], [], null));
+        foreach (int fallen in (ReadOnlySpan<int>)[0, 1, 4])
+        {
+            var removals = new SceneryRemovals();
+            removals.Observe(Look(1, null), scenery);
+            Assert.Empty(removals.Gone);
+            removals.Observe(Look(2, fallen), scenery);
+            (int chunk, int item) = Assert.Single(removals.Gone);
+            Assert.Equal(65_000 + fallen / 2 * 128_000, scenery.Chunks[chunk].Coordinate.X * 256_000 + scenery.Chunks[chunk].Instances[item].LocalXMillimeters);
+            removals.Observe(Look(3, null), scenery);
+            Assert.Single(removals.Gone);
+        }
+
+        PresentationSnapshot Look(ulong tick, int? fallen) => new(new(tick), TimeSpan.FromMilliseconds(50), 0,
+            [.. Enumerable.Range(0, 6).Select(section => new RenderInstance(new((uint)section + 1, 1), new(new(33 + section * 64, 0, 60), Quaternion.CreateFromYawPitchRoll(MathF.PI / 2, 0, 0), new(26, 4, 64)),
+                new(1), RenderMaterialHandle.Default, RenderVisibilityMask.World, (uint)section + 1,
+                InfrastructureFeature: new(InfrastructurePresentationKind.RoadBridge, section == fallen ? InfrastructurePresentationState.Disabled : InfrastructurePresentationState.Operational)))],
+            sessionId: new(1)) { ChunkDecorations = scenery, SceneryBreaks = SceneryBreakSnapshot.Empty with { Faction = Blue } };
+    }
+
+    [Fact]
     public void AWitnessedFenceFallsOnceAndStays()
     {
         var battle = new Battle();

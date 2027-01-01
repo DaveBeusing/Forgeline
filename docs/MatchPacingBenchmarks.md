@@ -64,3 +64,25 @@ Source-bound local evidence and limits are recorded under qualification/match-pa
 ## Simulation faults
 
 A managed simulation fault writes a separate <telemetry-output>.failure.json with status SimulationFault and the last completed bounded observation, then returns a nonzero process result. It never captures the failed tick as a normal match snapshot or treats the failure as a successful baseline. The qualification report distinguishes historical starting-master failures from results after upstream gameplay repairs.
+
+## Matches before and after the new battlefield
+
+Two computer opponents of the level Hard played the same maps before destruction, cover and the new units were added (build 7423c4bc), and after all of them were balanced (branch of pull request 840). A match ends without a winner after 100,000 ticks, which are 83 minutes.
+
+| Map, seed | Before | After |
+|---|---|---|
+| Settled Split Basin, 1 | side 2 wins after 27.0 min | side 1 wins after 26.2 min |
+| Settled Split Basin, 2 | side 2 wins after 27.0 min | side 1 wins after 26.2 min |
+| Settled Central Divide, 1 | no winner, most units at once 45 | no winner, most units at once 48 |
+| Composed Split Basin, 1 | did not exist | side 2 wins after 28.4 min |
+| Composed Split Basin, 2 | did not exist | side 2 wins after 33.1 min |
+| Composed Central Divide, 1 | did not exist | side 1 wins after 62.4 min |
+
+| Units that both sides had together, first seed | Before | After |
+|---|---|---|
+| Settled Split Basin | 20 rifle squads, 2 battle tanks, 2 mobile artillery, 3 scout vehicles, 2 engineers | 13 rifle squads, otherwise the same |
+| Settled Central Divide | 26 rifle squads, 5 battle tanks, 3 mobile artillery, 5 scout vehicles, 3 engineers | 35 rifle squads, 8 battle tanks, 8 mobile artillery, 9 scout vehicles, 5 engineers |
+
+- **The length stays the same.** On the smaller map a match takes 26 to 33 minutes.
+- **The settled large map has no winner before or after.** Two equal opponents stop each other there. On the composed large map one of them wins after an hour.
+- **The opponent hardly uses the new units.** That is the work of [#719](https://github.com/davebeusing/forgeline/issues/719), so these matches say little about the balance of the new units. The [unit duels](UnitDuels.md) do.

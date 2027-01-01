@@ -116,10 +116,12 @@ public sealed class CommandPostPageTests
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
             var generated = new NewGameModel(ClientApplication.InspectScenarios());
             generated.SelectMapKind(SkirmishMapKind.Generated);
+            var places = new NewGameModel(places: ClientApplication.InspectPlaces());
+            places.SelectMapKind(SkirmishMapKind.Places);
             FrontendSurfaceView[] pages =
             [
                 FrontendPresentationAdapter.MainMenu(new MainMenuModel(true)), FrontendPresentationAdapter.PauseMenu(new PauseMenuModel()),
-                FrontendPresentationAdapter.NewGame(new NewGameModel()), FrontendPresentationAdapter.NewGame(generated), FrontendPresentationAdapter.LoadGame(new([])),
+                FrontendPresentationAdapter.NewGame(new NewGameModel()), FrontendPresentationAdapter.NewGame(generated), FrontendPresentationAdapter.NewGame(places), FrontendPresentationAdapter.LoadGame(new([])),
                 FrontendPresentationAdapter.LoadGame(new([new("a", "1", "a", 9, LoadGameEntryState.Incompatible)])), FrontendPresentationAdapter.Controls(new RtsCameraBindings()),
                 FrontendPresentationAdapter.Units(new UnitLibraryModel(DirectorateContent.CreateUnitCatalog().Definitions)) with { Info = null },
                 .. Enum.GetValues<ClientSessionLoadPhase>().Select(static phase => ClientSessionLoadingLoop.Surface(new(phase, 1, 2)))

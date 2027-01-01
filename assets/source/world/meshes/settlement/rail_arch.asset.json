@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.rail_arch",
+  "type": "mesh",
+  "source": "rail_arch.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.rail_arch_lod1",
+      "maxDistance": 900
+    }
+  ]
+}

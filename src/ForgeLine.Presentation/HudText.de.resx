@@ -1941,6 +1941,11 @@
   <data name="Menu.Buildings now" xml:space="preserve"><value>Gebäude</value></data>
   <data name="Menu.Lost so far" xml:space="preserve"><value>Bisher verloren</value></data>
   <data name="Menu.Size" xml:space="preserve"><value>Größe</value></data>
+  <data name="Menu.City" xml:space="preserve"><value>Stadtfläche</value></data>
+  <data name="Menu.Country" xml:space="preserve"><value>Land</value></data>
+  <data name="Menu.Usual length" xml:space="preserve"><value>Übliche Dauer</value></data>
+  <data name="Menu.Cologne" xml:space="preserve"><value>Köln</value></data>
+  <data name="Menu.Germany" xml:space="preserve"><value>Deutschland</value></data>
   <data name="Menu.Crossings" xml:space="preserve"><value>Übergänge</value></data>
   <data name="Menu.Houses" xml:space="preserve"><value>Häuser</value></data>
   <data name="Menu.Deposits" xml:space="preserve"><value>Vorkommen</value></data>

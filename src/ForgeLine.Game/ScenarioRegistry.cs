@@ -18,7 +18,7 @@ public sealed class ScenarioRegistry
 
     public static ScenarioRegistry Default => new(Path.Combine(AppContext.BaseDirectory, "maps"),
         [CentralDivideDescriptor, SplitBasinDescriptor, .. PracticeLessons.All.Select(PracticeLessons.Descriptor), SettledCentralDivideDescriptor, SettledSplitBasinDescriptor,
-            ComposedCentralDivideDescriptor, ComposedSplitBasinDescriptor]);
+            ComposedCentralDivideDescriptor, ComposedSplitBasinDescriptor, .. RealPlaces.Descriptors]);
 
     public static ScenarioDescriptor CentralDivideDescriptor => new(
         CentralDivideScenario.CompositionKey, "Central Divide", CentralDivideMapPath,
@@ -64,7 +64,7 @@ public sealed class ScenarioRegistry
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(contentRoot);
         ArgumentNullException.ThrowIfNull(descriptors);
-        if (descriptors.Count is < 1 or > 16 || descriptors.Any(d => d is null || string.IsNullOrWhiteSpace(d.Key)) ||
+        if (descriptors.Count is < 1 or > 64 || descriptors.Any(d => d is null || string.IsNullOrWhiteSpace(d.Key)) ||
             descriptors.Select(d => d.Key).Distinct(StringComparer.Ordinal).Count() != descriptors.Count)
             throw new ArgumentException("Scenario registrations must have unique keys and a bounded count.", nameof(descriptors));
         _contentRoot = Path.GetFullPath(contentRoot);
@@ -76,10 +76,34 @@ public sealed class ScenarioRegistry
 
     public IReadOnlyList<ScenarioAvailability> Inspect() => _descriptors.Select(descriptor =>
     {
-        try { Resolve(descriptor.Key); return new ScenarioAvailability(descriptor, true, null); }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Text.Json.JsonException)
+        try
+        {
+            if (descriptor.Place is { } place) { if (Check(place) is { } damage) return new(descriptor, false, damage); }
+            else Resolve(descriptor.Key);
+            return new ScenarioAvailability(descriptor, true, null);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or InvalidDataException or System.Text.Json.JsonException)
         { return new ScenarioAvailability(descriptor, false, error.Message); }
     }).ToArray();
+
+    /// <summary>What is wrong with the file of a real place, or null. Building the whole city for that would hold up the menu.</summary>
+    public string? Check(RealPlace place)
+    {
+        ArgumentNullException.ThrowIfNull(place);
+        try
+        {
+            var file = new FileInfo(ResolvePath(place.Id + PlacePackage.Extension));
+            var state = (file.FullName, file.Exists ? file.Length : -1, file.Exists ? file.LastWriteTimeUtc : default, place.Sha256);
+            if (s_checked.ContainsKey(state)) return null;
+            PlacePackage.Verify(ReadBounded(file.FullName, PlacePackage.MaximumFileBytes), place.Sha256);
+            s_checked[state] = true;
+            return null;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or InvalidDataException) { return error.Message; }
+    }
+
+    /// <summary>Files that were right once. The menu asks every time it opens.</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Path, long Length, DateTime Written, string Sha256), bool> s_checked = new();
 
     public MatchComposition Resolve(string key)
     {
@@ -92,6 +116,7 @@ public sealed class ScenarioRegistry
                 throw new InvalidOperationException($"Practice scenario '{key}' has an incompatible registration.");
             return PracticeLessons.Compose(Resolve(CentralDivideScenario.CompositionKey), practice!);
         }
+        if (descriptor.Place is not null) return ResolvePlace(descriptor);
         var identity = descriptor.Identity;
         string path = ResolvePath(descriptor.MapPath);
         string integrityPath = ResolvePath(descriptor.MapPath + ".sha256");
@@ -117,6 +142,19 @@ public sealed class ScenarioRegistry
             static (entities, inventories, factory, world, start, catalogs, stock) =>
                 CentralDivideStartingBaseFactory.Create(entities, inventories, factory, world, start, stock, catalogs.Units, catalogs.Buildings),
             static systems => systems) { Identity = identity };
+    }
+
+    private MatchComposition ResolvePlace(ScenarioDescriptor descriptor)
+    {
+        ScenarioIdentity identity = descriptor.Identity;
+        PlacePackage package = PlacePackage.FromFile(ReadBounded(ResolvePath(descriptor.MapPath), PlacePackage.MaximumFileBytes), identity.MapSha256);
+        MatchContent content = CentralDivideScenario.CreateContent();
+        if (package.Map.Metadata.Key != identity.MapKey || identity.ContentSha256 != ScenarioContentIdentity.ComputeSha256(content))
+            throw new InvalidOperationException($"Scenario '{descriptor.Key}' does not fit this version of the game.");
+        return new(descriptor.Key, PlacePackage.InClimate(package.Map, descriptor.BiomeProfileId), content, _ => package.Ground.Terrain,
+            static (entities, inventories, factory, world, start, catalogs, stock) =>
+                CentralDivideStartingBaseFactory.Create(entities, inventories, factory, world, start, stock, catalogs.Units, catalogs.Buildings),
+            static systems => systems) { Identity = identity, Place = package.Ground, NavigationCellMeters = PlaceBuildings.NavigationCellMeters };
     }
 
     private string ResolvePath(string relative)

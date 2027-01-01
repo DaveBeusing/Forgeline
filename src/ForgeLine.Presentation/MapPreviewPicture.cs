@@ -7,7 +7,11 @@ public readonly record struct MapPreviewMark(Vector2 Position, float Size, Vecto
 
 /// <summary>The sheet of a map before the match, with the signs that lie on it and the numbers that describe the place.</summary>
 public sealed record MapPreviewPicture(MapChart Chart, float WidthMeters, float DepthMeters, IReadOnlyList<MapPreviewMark> Marks, int Crossings, int Buildings, int Deposits,
-    string? BiomeProfileId = null);
+    string? BiomeProfileId = null)
+{
+    /// <summary>The share of a real place that is city. Null for every other map.</summary>
+    public float? CityShare { get; init; }
+}
 
 /// <summary>The place for the picture of a map, with or without a picture.</summary>
 public readonly record struct MapPreviewView(MapPreviewPicture? Picture, string Hint, IReadOnlyList<(string Name, Vector4 Color)> Legend);

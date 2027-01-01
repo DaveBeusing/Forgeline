@@ -38,7 +38,8 @@ internal static class StrategicMapAuditCommand
             var composition = registry.Resolve(descriptor.Key);
             var terrain = composition.CreateTerrain(composition.Battlefield);
             accepted.TryGetValue(descriptor.Identity.MapKey, out var warnings);
-            var audit = StrategicMapAudit.Analyze(composition.Battlefield, terrain, acceptedWarnings: warnings);
+            var audit = StrategicMapAudit.Analyze(composition.Battlefield, terrain,
+                new StrategicMapAuditRules { NavigationCellMeters = composition.NavigationCellMeters }, warnings);
             reports.Add(Evidence(descriptor.Key, descriptor.Identity.MapSha256, descriptor.Identity.ContentSha256,
                 descriptor.Identity.TerrainVersion, terrain, audit) with
             {
