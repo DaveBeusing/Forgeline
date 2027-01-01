@@ -254,7 +254,7 @@ Once the main force and its first Mobile Artillery stand, the opponent also goes
 Then it takes one step after the other:
 
 1. **Research:** Unmanned Systems and Rotor Flight, after the Helipad Air Assault, and after the first gunship Jet Power. Without level ground for an [airfield](Airfield.md) near the base it leaves Jet Power out.
-2. **Buildings:** one Helipad, and one airfield after the first helicopter. Each of them raises the number of Cargo Trucks by one. Material for the first unit comes before everything else, the stock for refuelling follows once something flies. When less than half of that stock is left, fuel and ammunition for the base come first again.
+2. **Buildings:** one Helipad, and one airfield after the first helicopter. Each of them raises the number of Cargo Trucks by one. Material for the first unit comes before everything else, the stock for refuelling follows once something flies. When less than half of that stock is left, fuel, ammunition and steel for repairs come first again.
 3. **Units:** two or three Drone Teams, a gunship first and then one transport helicopter for every two gunships, and ground-attack aircraft and fighters in turns. At most 40 % of the value of the army flies. The first one of each kind is always allowed.
 
 | Task | Units | Target |

@@ -16,7 +16,7 @@ public sealed partial class SkirmishOpponentSystem
     private const ulong StrikeMemoryTicks = 1_200, AttackMemoryTicks = 200, DroneMemoryTicks = 40, PatrolTicks = 1_200, AttackTicks = 3_600, LandingTicks = 3_600, WarningTicks = 6_000, AskAgainTicks = 400;
     private const float DroneReachMeters = 850, WarningMeters = 260, BlastMeters = 40, NearBuildingMeters = 450, AirMarginMeters = 40, WayReachedMeters = 90;
     private const float LandingBeforeTargetMeters = 90, LandingFromHomeMeters = 500, SquadPickUpMeters = 350, DepotMeters = 260, NeedyMeters = 45;
-    private const double FuelForTask = .45, AirHealthShare = .5, NeedySupply = .45, StockForFlights = 260;
+    private const double FuelForTask = .45, AirHealthShare = AirFlightRules.LeastHealth, NeedySupply = .45, StockForFlights = 260;
     /// <summary>For so many seconds known weapons fire at a unit over its target.</summary>
     private const float GunshipReachMeters = 200;
     private const double GunshipSeconds = 14, StrikeSeconds = 5, LiftSeconds = 12;

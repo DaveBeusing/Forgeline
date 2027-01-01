@@ -122,7 +122,7 @@ public sealed class OpponentAirSeriesTests
                 if (step is null) continue;
                 entities.TryGetComponent(unit, out UnitCombatReadiness readiness);
                 bool spent = entities.TryGetComponent(unit, out Gunship gunship) && gunship.IsSpent;
-                text.Append(System.Globalization.CultureInfo.InvariantCulture, $"<{entities.GetComponent<UnitIdentity>(unit).UnitId.Value} {step} fuel {readiness.Fuel:F2}{(spent ? " spent" : "")}{(entities.HasComponent<OpponentAirTask>(unit) ? " task" : "")}> ");
+                text.Append(System.Globalization.CultureInfo.InvariantCulture, $"<{entities.GetComponent<UnitIdentity>(unit).UnitId.Value} {step} fuel {readiness.Fuel:F2} ammunition {readiness.Ammunition:F2}{(spent ? " spent" : "")}{(entities.HasComponent<FlightMember>(unit) ? " flight" : "")}{(idle.TryGetValue(unit, out ulong since) ? $" idle {match.Simulation.CurrentTick.Value - since}" : "")}> ");
             }
 
             return text.ToString();

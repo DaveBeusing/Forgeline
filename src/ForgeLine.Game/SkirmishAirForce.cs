@@ -148,7 +148,8 @@ public sealed partial class SkirmishOpponentSystem
         // refuelling and rearming follows once something flies from here.
         bool waits = next.IsSpecified && facility.Status == UnitProductionStatus.NoInput;
         bool flies = Flies(owned);
-        foreach ((ResourceId resource, double least, double full) in new[] { (ResourceIds.Fuel, 220.0, 500.0), (ResourceIds.Ammunition, 160.0, 400.0), (ResourceIds.Steel, 0.0, 60.0), (ResourceIds.Electronics, 0.0, 0.0) })
+        // The steel is for repairs. A damaged aircraft never flies again without it.
+        foreach ((ResourceId resource, double least, double full) in new[] { (ResourceIds.Fuel, 220.0, 500.0), (ResourceIds.Ammunition, 160.0, 400.0), (ResourceIds.Steel, 40.0, 120.0), (ResourceIds.Electronics, 0.0, 0.0) })
         {
             double price = next.IsSpecified ? UnitCost(next, resource) : 0;
             double minimum = price + (flies ? least : 0), desired = minimum + (flies ? full - least : price > 0 ? 60 : 0);
