@@ -35,7 +35,7 @@ Pictures with software rendering at Low: [120 m](evidence/settlement-damage/stat
 - All four states can be told apart in every family and at both distances.
 - Walls break from the top. Every bay of 3 m has a slanted break of its own, and everything below it stays. A few narrow strips of window frames and ledges still stand out from a broken wall.
 - A ruin has no roof left. Its pieces lie on the floor.
-- The upper floors of a ruined office break as well. Every 6 m they end at a height of their own, so the ruin has steps instead of a new flat roof. The pictures above still show the earlier, whole floors.
+- The upper floors of a ruined office break as well. Every 6 m they end at a height of their own, so the ruin has steps instead of a new flat roof.
 - Towers (`water_tower`, `smokestack`) break at about one height all around. Damage takes the top of the chimney and opens one side of the water tank. Rubble leaves a stump.
 - `house_shell` is a ruin from the start, so each state lowers its walls further.
 
