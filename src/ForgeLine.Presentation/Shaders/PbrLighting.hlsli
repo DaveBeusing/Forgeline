@@ -68,11 +68,29 @@ float3 LeafLight(float3 albedo,float3 n,float3 v,float3 l,float shadow) {
 #ifndef GROUND_SURFACE
 // Set by the material: uniforms stay free of snow and vehicles shake off a part of it.
 static float SnowShare = 1;
+// Only what stands still has thin places, because they belong to the place and not to the object.
+static float SnowWorn = 0;
 static const float3 SnowColor = float3(.66,.70,.76);
-// Snow lies on what faces up. The relief of the material breaks its edge.
-void ApplySnow(float ground,float3 n,float ao,inout float3 albedo,inout float roughness,inout float metallic) {
+float SnowNoise(float2 p) {
+    float2 cell=floor(p), f=frac(p); f=f*f*(3-2*f);
+    uint2 c=(uint2)(int2)cell; uint4 h=uint4(c.x,c.x+1,c.x,c.x+1)*0x9e3779b1u^uint4(c.y,c.y,c.y+1,c.y+1)*0x85ebca77u;
+    h=(h^(h>>15))*0x2c1b3c6du; h^=h>>13;
+    float4 v=(h&0xffff)/65535.0;
+    return lerp(lerp(v.x,v.y,f.x),lerp(v.z,v.w,f.x),f.y);
+}
+// Snow lies on what faces up. The relief of the material breaks its edge, and wind and wheels wear thin places into it.
+void ApplySnow(float ground,float3 n,float ao,float3 p,inout float3 albedo,inout float roughness,inout float metallic) {
     float snow=SceneSnow(ground)*SnowShare*smoothstep(.42,.80,n.y-(1-ao)*.25);
-    albedo=lerp(albedo,SnowColor,snow);
+    float3 white=SnowColor;
+    [branch] if(SnowWorn>0) {
+        float2 at=p.xz+p.y*.6;
+        // Turned against each other, so that no row or square shows.
+        float drifts=SnowNoise(float2(at.x*.8-at.y*.6,at.x*.6+at.y*.8)*.9);
+        float patches=SnowNoise(float2(at.x*.6+at.y*.8,at.y*.6-at.x*.8)*.16+drifts*.25)*.72+drifts*.28;
+        snow*=1-SnowWorn*smoothstep(.45,.73,patches);
+        white*=.90+.14*drifts;
+    }
+    albedo=lerp(albedo,white,snow);
     roughness=lerp(roughness,.8,snow);
     metallic*=1-snow;
 }
@@ -101,7 +119,7 @@ float3 ApplySceneLighting(float3 albedo,float3 worldNormal,float3 geometricNorma
     albedo=saturate(albedo); metallic=saturate(metallic); roughness=saturate(roughness);
 #ifndef GROUND_SURFACE
     [branch] if(groundTone.x>=2) {
-        ApplySnow(groundTone.x,n,saturate(ao),albedo,roughness,metallic);
+        ApplySnow(groundTone.x,n,saturate(ao),worldPosition,albedo,roughness,metallic);
         ApplyMoss(groundTone.x,n,saturate(ao),worldPosition,albedo,roughness,metallic);
     }
 #endif

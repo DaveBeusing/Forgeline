@@ -377,6 +377,24 @@ public sealed class InventoryStore
         return InventoryOperationResult.Success;
     }
 
+    /// <summary>The sum of <see cref="GetResourceQuantities"/> in the same order, so it is equal to the last bit.</summary>
+    public double GetTotalOfResources(InventoryId inventoryId)
+    {
+        Dictionary<ResourceId, double> quantities = GetRequiredState(inventoryId).Quantities;
+        double total = 0;
+        uint added = 0;
+        for (int i = 0; i < quantities.Count; i++)
+        {
+            uint next = uint.MaxValue;
+            double quantity = 0;
+            foreach ((ResourceId resource, double value) in quantities)
+                if (resource.Value <= next && (i == 0 || resource.Value > added)) { next = resource.Value; quantity = value; }
+            total += quantity;
+            added = next;
+        }
+        return total;
+    }
+
     public InventoryResourceQuantity[] GetResourceQuantities(
         InventoryId inventoryId)
     {

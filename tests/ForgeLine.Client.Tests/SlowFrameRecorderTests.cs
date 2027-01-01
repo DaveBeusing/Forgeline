@@ -65,7 +65,8 @@ public sealed class SlowFrameRecorderTests : IDisposable
     [Fact]
     public void ARecordShowsWhichFramesHadToTranslateCode()
     {
-        using (var recorder = new SlowFrameRecorder(_graphics, 40, _directory))
+        var recorder = new SlowFrameRecorder(_graphics, 40, _directory);
+        using (recorder)
         {
             for (int i = 0; i < 20; i++)
             {
@@ -74,6 +75,7 @@ public sealed class SlowFrameRecorderTests : IDisposable
                 Add(recorder, FramePhase.Prepare, i == 10 ? 60 : 1);
             }
         }
+        AwaitRecords(recorder);
         using JsonDocument record = Read(_directory);
         JsonElement work = record.RootElement.GetProperty("frames").EnumerateArray().Single(frame => frame.GetProperty("number").GetInt32() == 10).GetProperty("work");
         Assert.True(work.GetProperty("methodsCompiled").GetInt64() > 0);

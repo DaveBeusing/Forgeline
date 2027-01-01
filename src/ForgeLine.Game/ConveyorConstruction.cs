@@ -66,9 +66,12 @@ public readonly record struct ConveyorPlacement(ConveyorModule Module, Vector3 P
     {
         get
         {
-            ConveyorPlacement placement=this;
-            return ConveyorGeometry.Sockets(Module).Select(s => new ConveyorSocket(
-                placement.Point(s.Position), Vector3.Transform(s.Facing, BuildingFootprint.GetRotation(placement.Orientation)), s.Input)).ToArray();
+            // Asked for every attached adapter in every step, so it makes one array and nothing else.
+            ConveyorSocket[] sockets = ConveyorGeometry.Sockets(Module);
+            Quaternion facing = BuildingFootprint.GetRotation(Orientation);
+            for (int i = 0; i < sockets.Length; i++)
+                sockets[i] = new(Point(sockets[i].Position), Vector3.Transform(sockets[i].Facing, facing), sockets[i].Input);
+            return sockets;
         }
     }
     public AxisAlignedBounds Bounds
