@@ -122,7 +122,7 @@ Faction-wide inventory totals are an assessment, not a substitute for the consum
 
 Expansion is considered after bootstrap when the configured economy readiness threshold is met or the economy is raw-resource constrained, provided the force and pending-construction checks permit it.
 
-After the live core assault force is established, the controller evaluates known static expansion sites, requests normal Logistics Hub construction, and can add a nearby contested-resource extractor when construction and placement rules allow it. Unsupported remote hubs are candidates for a nearby Supply Depot. Placement is validated by the same building-placement service used for player construction.
+After the live core assault force is established, the controller evaluates known static expansion sites, requests normal Logistics Hub construction, and can add a nearby contested-resource extractor when construction and placement rules allow it. Unsupported remote hubs are candidates for a nearby Supply Depot. A side builds at most three hubs, wherever they stand, and never more depots than hubs. On a small place every site can lie close to the base, and the opponent would otherwise build one hub after another. Placement is validated by the same building-placement service used for player construction.
 
 Economic buildings are connected to the canonical prototype road corridor through the shared road-access and logistics-registration systems. No remote resource transfer is introduced by the opponent.
 

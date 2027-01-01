@@ -896,8 +896,10 @@ public sealed class SkirmishSupplyPolicyTests
         scenario.Simulation.RunTicks(12, TestContext.Current.CancellationToken);
         Assert.Equal(useCore ? side.CommandCore : depot, entities.GetComponent<SupplyLoadingOrder>(truck).Source);
     }
-    [Fact]
-    public void ExpansionFundingKeepsPartialHubCostsAheadOfOptionalExtractors()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ExpansionFundingKeepsPartialHubCostsAheadOfOptionalExtractors(bool enoughHubs)
     {
         using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation), seed: 2026);
         var entities = scenario.Simulation.Entities;
@@ -947,6 +949,17 @@ public sealed class SkirmishSupplyPolicyTests
             return result;
         }
         var costs = scenario.Services.BuildingDefinitions[BuildingIds.LogisticsHub].Costs;
+        if (enoughHubs)
+        {
+            // They stand close to the base, as on a small place where no site is far away.
+            AddBuilding(scenario, side.Player, BuildingIds.LogisticsHub, out _);
+            AddBuilding(scenario, side.Player, BuildingIds.LogisticsHub, out _);
+            foreach (var cost in costs) SetAvailable(cost.ResourceId, cost.Quantity);
+            scenario.Simulation.RunTicks(24, TestContext.Current.CancellationToken);
+            Assert.DoesNotContain(Sites(), site => site.BuildingId == BuildingIds.LogisticsHub);
+            return;
+        }
+
         double oreRequired = costs.Single(cost => cost.ResourceId == ResourceIds.FerrousOre).Quantity;
         double partial = scenario.Services.BuildingDefinitions[BuildingIds.Extractor].Costs.Single(cost => cost.ResourceId == ResourceIds.FerrousOre).Quantity;
         Assert.True(partial < oreRequired);
