@@ -5,6 +5,9 @@ Texture2D<float> SceneDepth : register(t15);
 #ifdef PARTICLE_HALF
 #include "SmokeDepth.hlsli"
 #endif
+// At dusk and night the exposure is raised for the dark ground. Fire gives its own light and would burn out.
+static const float DayExposure = 1.2;
+float FireExposure(Output input) { return min(1, DayExposure / input.OutputSettings.x); }
 float DepthBehind(Output input) {
     int2 size; SceneDepth.GetDimensions(size.x, size.y);
 #ifdef PARTICLE_HALF
@@ -44,7 +47,7 @@ Texture2D SheetFirst : register(t0);  // light from the right, from above and fr
 Texture2D SheetSecond : register(t1); // light from the left, from below and from behind, glow
 Texture2D SheetMotion : register(t2);
 SamplerState LinearClamp : register(s1);
-static const float SheetColumns = 16, MotionRange = .08, GlowRange = 2;
+static const float FireFrames = 72, SheetColumns = 16, MotionRange = .08, GlowRange = 2;
 float2 SheetPlace(float2 local, float frame) {
     return (float2(fmod(frame, SheetColumns), floor(frame / SheetColumns)) + clamp(local, .012, .988)) / SheetColumns;
 }
@@ -60,8 +63,19 @@ void ReadSheet(float2 at, float mirror, float moment, out float4 first, out floa
     float inside = all(abs(at) < 1) ? 1 : 0;
     first.a *= inside; second.a *= inside;
 }
+// From dark red over orange to pale yellow. Brightness grows ever more slowly with the heat, so that the folds
+// of a fireball stay visible in its first moments, when all of it is hot.
+float3 FireColor(float heat) {
+    float red = 4.2 * heat / (1 + heat);
+    return red * float3(1, lerp(.13, .52, smoothstep(.2, 1.9, heat)), .02 + .25 * smoothstep(1.1, 2, heat));
+}
 float4 ShadeSheet(Output input, float2 at, float edgeLight) {
     float4 first, second;
+    // Flames lick out of the round clouds of a fireball.
+    if (input.Light.w < FireFrames) {
+        float2 place = at * 5 + input.Shape.w * float2(5.3, 2.9) - float2(0, input.DepthSettings.z * 3);
+        at += (float2(Billow(place), Billow(place + 7.3)) - .5) * .11 + (float2(Billow(place * 2.7), Billow(place * 2.7 + 3.1)) - .5) * .05;
+    }
     ReadSheet(at, input.Shape.x, input.Light.w, first, second);
     float3 side = input.Light.xyz, share = side * side;
     float sun = dot(share, select(side >= 0, first.rgb, second.rgb));
@@ -72,7 +86,7 @@ float4 ShadeSheet(Output input, float2 at, float edgeLight) {
     value += input.Color.rgb * SmokeLighting(input.WorldPosition);
     float glow = second.a * second.a * GlowRange;
     float cover = max(first.a, saturate(glow * 1.4));
-    float3 fire = glow * float3(4.2, .5 + 2.2 * saturate(glow * .45), .06 + 1.1 * pow(saturate(glow * .35), 2));
+    float3 fire = FireColor(glow) * FireExposure(input);
     return float4(value * (first.a / max(cover, .001)) + fire / max(cover, .02), cover * input.Color.a);
 }
 #endif
@@ -215,6 +229,13 @@ float4 PSMain(Output input) : SV_Target0 {
         value = lerp(value, picture.rgb, smoothstep(.3, 1, picture.a / max(input.Color.a, .001)));
     }
 #endif
+    if (input.Shape.z == 6) {
+        // A flash tears open in short tongues and cools toward its edge. Without that it is a plain white disc.
+        float tongues = Billow(input.Uv * 2.6 + input.Shape.w * float2(5.3, 2.9)) * .65 + Billow(input.Uv * 6 + input.Shape.w + 4.1) * .35;
+        float core = saturate((1 - radius) * 1.1 + (tongues - .5) * 1.1);
+        coverage = smoothstep(.05, .8, core) * saturate((1 - radius) * 4);
+        value *= lerp(float3(.3, .2, .12), 1, core * core) * FireExposure(input);
+    }
     if (input.Shape.z == 7) {
         // A broken lump, lighter on its upper side.
         float lump = Billow(input.Uv * 1.5 + input.Shape.w * float2(5.3, 2.9) + 7);

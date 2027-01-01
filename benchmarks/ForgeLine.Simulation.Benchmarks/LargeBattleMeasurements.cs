@@ -94,7 +94,15 @@ internal static class LargeBattleMeasurements
                     MeanMilliseconds = pair.Value.Milliseconds.Average(),
                     Timing = ScalabilityMeasurement.Summarize([.. pair.Value.Milliseconds]),
                     BytesPerTick = pair.Value.Bytes / ticks
-                })
+                }),
+                SlowestTicks = Enumerable.Range(0, ticks).Select(tick => (Tick: tick, Sum: systems.Values.Sum(cost => cost.Before(ticks - tick))))
+                    .OrderByDescending(static entry => entry.Sum).Take(20).Select(entry => new
+                    {
+                        entry.Tick,
+                        Milliseconds = entry.Sum,
+                        Systems = systems.OrderByDescending(pair => pair.Value.Before(ticks - entry.Tick)).Take(4)
+                            .ToDictionary(static pair => pair.Key, pair => pair.Value.Before(ticks - entry.Tick))
+                    })
             }
         }, [typeof(SimulationCoordinator).Assembly.Location, typeof(MatchRuntime).Assembly.Location]);
     }
@@ -180,6 +188,9 @@ internal static class LargeBattleMeasurements
         public double Current { get; set; }
 
         public long Bytes { get; set; }
+
+        /// <summary>A system that runs for the first time later than others has nothing for the ticks before.</summary>
+        public double Before(int ticksBeforeTheEnd) => Milliseconds.Count >= ticksBeforeTheEnd ? Milliseconds[^ticksBeforeTheEnd] : 0;
 
         public void EndTick()
         {

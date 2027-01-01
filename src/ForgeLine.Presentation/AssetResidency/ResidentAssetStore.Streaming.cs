@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using ForgeLine.Assets;
 using ForgeLine.Graphics;
 
@@ -43,13 +42,7 @@ internal sealed partial class ResidentAssetStore
     internal void SettleStreaming(TimeSpan limit)
     {
         ThrowIfDisposed();
-        if (_streamer is null) return;
-        long started = Stopwatch.GetTimestamp();
-        while (!_streamer.Settled && Stopwatch.GetElapsedTime(started) < limit)
-        {
-            AssetPreparationScope.ThrowIfStopped();
-            if (!_streamer.Advance(ShowTexture, ShowMesh, behindScreen: true)) Thread.Sleep(1);
-        }
+        _streamer?.Settle(limit, ShowTexture, ShowMesh);
     }
 
     // A coarser model can only take the place of a mesh that has no parts of its own and the same surface.

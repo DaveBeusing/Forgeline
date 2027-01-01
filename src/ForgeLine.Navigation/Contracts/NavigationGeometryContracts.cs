@@ -39,15 +39,24 @@ public sealed class NavigationCollisionFrame
             throw new ArgumentException("Collision frame exceeds its configured bound.", nameof(bodies));
         if (!Finite(coverage.Minimum) || !Finite(coverage.Maximum))
             throw new ArgumentException("Coverage bounds must be finite.", nameof(coverage));
-        HashSet<NavigationObstacleIdentity> identities = s_identities ??= new(ReusedIdentities);
-        if (bodies.Length > ReusedIdentities) identities = new(bodies.Length); else identities.Clear();
-        foreach (ref readonly NavigationCollisionBody body in bodies)
+        // Bodies nearly always come in the order of their identities, and then no two of them can be the same.
+        HashSet<NavigationObstacleIdentity>? identities = null;
+        for (int index = 0; index < bodies.Length; index++)
         {
+            ref readonly NavigationCollisionBody body = ref bodies[index];
+            if (identities is null && index > 0 && !Precedes(bodies[index - 1].Identity, body.Identity))
+            {
+                identities = s_identities ??= new(ReusedIdentities);
+                if (bodies.Length > ReusedIdentities) identities = new(bodies.Length); else identities.Clear();
+                // Everything before this one is in order.
+                foreach (ref readonly NavigationCollisionBody earlier in bodies[..index]) identities.Add(earlier.Identity);
+            }
             if (!body.Pose.IsValid || !Finite(body.HalfExtents) ||
                 body.HalfExtents.X <= 0 || body.HalfExtents.Y <= 0 || body.HalfExtents.Z <= 0 ||
                 !Finite(body.Velocity) || bodyPosesAreFixed && body.Velocity != Vector3.Zero || body.Identity.Generation == 0 ||
                 !Enum.IsDefined(body.Identity.Source) || body.Identity.Source == NavigationObstacleSource.Unspecified ||
-                !Enum.IsDefined(body.Kind) || body.Kind == NavigationObstacleKind.Unspecified || !identities.Add(body.Identity))
+                !Enum.IsDefined(body.Kind) || body.Kind == NavigationObstacleKind.Unspecified ||
+                identities is not null && !identities.Add(body.Identity))
                 throw new ArgumentException("Collision bodies require unique valid identities and finite physical geometry.", nameof(bodies));
         }
         World = world;
@@ -58,6 +67,10 @@ public sealed class NavigationCollisionFrame
         _bodies = bodies.ToArray();
         Bodies = Array.AsReadOnly(_bodies);
     }
+
+    private static bool Precedes(in NavigationObstacleIdentity first, in NavigationObstacleIdentity second) =>
+        first.Source != second.Source ? first.Source < second.Source :
+        first.Value != second.Value ? first.Value < second.Value : first.Generation < second.Generation;
 
     // Moving vehicles build a small frame several times per step.
     private const int ReusedIdentities = 128;

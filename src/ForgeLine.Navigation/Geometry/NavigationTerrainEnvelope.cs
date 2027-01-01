@@ -68,9 +68,8 @@ internal sealed class NavigationTerrainEnvelope
                     (float)(chunk.Bounds.Minimum.Z + (z + 0.5) * spacing));
                 // The prism contains the entire body's Y range, so this is an
                 // oriented projected-footprint test, not a center-cell test.
-                var cell = NavigationCollisionBox.AxisAligned(center,
-                    new Vector3((float)(spacing * 0.5), bounds.Extents.Y + 1, (float)(spacing * 0.5)));
-                if (!NavigationCollisionBox.Intersects(swept, cell)) continue;
+                if (!NavigationCollisionBox.IntersectsAxisAligned(swept, center,
+                    new Vector3((float)(spacing * 0.5), bounds.Extents.Y + 1, (float)(spacing * 0.5)))) continue;
 
                 double h00 = heights.GetHeight(x, z);
                 double h10 = heights.GetHeight(x + 1, z);
