@@ -39,7 +39,7 @@ To add a climate, add its profile to `BiomeProfiles`, its look to `BiomeLook`, a
 
 ## Winter
 
-**Ground.** `build/Author-GroundSurfaces.py` writes fresh snow for meadows, trampled snow for earth and frozen mud for wet ground. Rock, concrete and gravel keep their summer material, so roads stay visible. The furrows of a field show dark soil between white ridges, and puddles are frozen.
+**Ground.** `build/Author-GroundSurfaces.py` writes fresh snow for meadows, trampled snow for earth and frozen mud for wet ground. Rock, concrete and gravel keep their summer material, so roads stay visible. The snow on roads, bridges and roofs has thin places (`SnowNoise` in `PbrLighting.hlsli`), and the dry stalks in the meadow keep their color. The furrows of a field show dark soil between white ridges, and puddles are frozen.
 
 **Snow on objects.** One number of the climate, `Snow`, puts snow on everything that faces up: roofs, walls, wrecks, conifers and vehicles. The shader does it by the direction of the surface, so no model exists twice. Leaves and decals take less snow, units about half as much and uniforms none. The number travels in the same constant as the light from the ground. Selection and team marks are drawn without snow.
 

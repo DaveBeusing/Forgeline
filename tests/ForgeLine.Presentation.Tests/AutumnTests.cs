@@ -80,6 +80,7 @@ public sealed class AutumnTests
             int leaves = Count(quality, SceneLightingSettings.Default, true), rain = Count(quality, rainy, false);
             Assert.InRange(leaves, 10, rain / 4);
             Assert.Equal(leaves + rain, Count(quality, rainy, true));
+            Count(quality, SceneLightingSettings.Default with { Snow = 1 }, false);
         }
 
         int Count(ParticleQuality quality, SceneLightingSettings lighting, bool leaves)
@@ -87,6 +88,7 @@ public sealed class AutumnTests
             var air = new ClimateAir(quality, lighting, leaves);
             air.Prepare(null, camera, 2.5);
             Assert.InRange(air.Particles.Length, 1, ClimateAir.CapacityOf(quality, lighting, leaves));
+            foreach (GraphicsParticle particle in air.Particles) particle.Validate();
             return air.Particles.Length;
         }
     }

@@ -374,6 +374,30 @@ public sealed class AutomatedDistributionSystemTests
             fixture.Distribution.Metrics.CompletedRequestCount);
     }
 
+    [Theory]
+    [InlineData(3, 1)]
+    [InlineData(4, 2)]
+    [InlineData(6, 3)]
+    public void UpToHalfOfTheTrucksBringTheSameMaterialWhileMuchOfItIsMissing(int trucks, int together)
+    {
+        DistributionFixture fixture = CreateFixture(sourceQuantity: 900);
+        fixture.Connect(fixture.SourceNode, fixture.DestinationNode);
+        fixture.AddPolicy(fixture.DestinationEntity, minimum: 20, target: 800, maximum: 900, LogisticsStockPriority.Normal);
+        EntityId[] fleet = Enumerable.Range(0, trucks).Select(_ => fixture.CreateTruck(fixture.SourcePosition)).ToArray();
+
+        int most = 0;
+        for (int tick = 0; tick < 6_000; tick++)
+        {
+            fixture.Simulation.AdvanceOneTick();
+            most = Math.Max(most, fleet.Count(truck => fixture.Simulation.Entities.HasComponent<CargoTransportOrder>(truck)));
+        }
+
+        Assert.Equal(together, most);
+        // The goods on the road count, so the last trucks bring no more than the rest.
+        Assert.Equal(800, fixture.Inventories.GetQuantity(fixture.DestinationInventory, ResourceIds.FerrousOre));
+        Assert.Equal(100, fixture.Inventories.GetQuantity(fixture.SourceInventory, ResourceIds.FerrousOre));
+    }
+
     [Fact]
     public void RepeatedDeficitDetectionCoalescesWithoutDuplicateRequests()
     {

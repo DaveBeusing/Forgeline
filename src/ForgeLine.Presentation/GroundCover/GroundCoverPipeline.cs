@@ -15,6 +15,8 @@ internal static class GroundCoverPipeline
 
     internal static IGraphicsPipeline Create(IGraphicsPipelineFactory graphics, WorldEnvironmentSettings environment)
     {
+        // The blades show no marks. The renderer and PipelineCatalog have to ask for the same shader.
+        environment = environment with { ReceivesLocalLights = graphics.LocalLights.Enabled, ReceivesMarks = false };
         return graphics.CreateGraphicsPipeline(new GraphicsPipelineDescription(
             PresentationShaders.Vertex("GroundCover.vs.hlsl", "GroundCoverVertex.hlsl", HasDownwash(graphics) ? "#define DOWNWASH 1\n" : ""),
             PresentationShaders.Pixel("GroundCover.ps.hlsl", "GroundCoverPixel.hlsl", environment.ShaderConstants() + PresentationShaders.SceneDefines(graphics)))
