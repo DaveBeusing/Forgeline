@@ -118,7 +118,8 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             : Shape is { Transport: TransportOrder.BringTo } ? ShuttleRules.Order(context, Issuer, [.. _targets.Where(unit => !lifted.Contains(unit) && !AirLiftRules.Applies(context.Entities, unit))], WorldTarget, Formation, SubmittedAtTick)
             : Shape is { Reinforce: true } ? FieldMedicineRules.Reinforce(context, Issuer, _targets, SubmittedAtTick)
             : Shape is { Clear: { } obstacle } ? ObstacleClearing.Order(context, Issuer, _targets, obstacle, SubmittedAtTick)
-            : Shape is { Work: { } place } ? FieldWork.Order(context, Issuer, _targets, place, Shape is { Camouflage: true }, SubmittedAtTick) : null;
+            : Shape is { Work: { } place } ? FieldWork.Order(context, Issuer, _targets, place, Shape is { Camouflage: true }, SubmittedAtTick)
+            : Shape is { Recover: { } wreck } ? WreckRecovery.Order(context, Issuer, _targets, wreck, SubmittedAtTick) : null;
         for (int index = 0; index < _targets.Length; index++)
         {
             EntityId entity = _targets[index];
@@ -137,6 +138,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
                 if (Shape is not { Reinforce: true }) TacticalCommandUtilities.RemoveIfPresent<ReinforceOrder>(context, entity);
                 if (Shape is not { Clear: not null }) TacticalCommandUtilities.RemoveIfPresent<ClearObstacleOrder>(context, entity);
                 if (Shape is not { Work: not null }) TacticalCommandUtilities.RemoveIfPresent<FieldWorkOrder>(context, entity);
+                if (Shape is not { Recover: not null }) TacticalCommandUtilities.RemoveIfPresent<RecoverWreckOrder>(context, entity);
                 if (AirLiftRules.Applies(context.Entities, entity)) AirLiftRules.Await(context, entity, Issuer);
                 accepted++;
                 continue;
@@ -177,6 +179,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             TacticalCommandUtilities.RemoveIfPresent<ReinforceOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<ClearObstacleOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<FieldWorkOrder>(context, entity);
+            TacticalCommandUtilities.RemoveIfPresent<RecoverWreckOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<UnloadOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<WithdrawOrder>(context, entity);
             if (Shape is { Transport: TransportOrder.Unload or TransportOrder.UnloadUnderSmoke } unload && context.Entities.HasComponent<TroopCarrier>(entity))
@@ -298,6 +301,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         TacticalCommandUtilities.RemoveIfPresent<ReinforceOrder>(context, squad);
         TacticalCommandUtilities.RemoveIfPresent<ClearObstacleOrder>(context, squad);
         TacticalCommandUtilities.RemoveIfPresent<FieldWorkOrder>(context, squad);
+        TacticalCommandUtilities.RemoveIfPresent<RecoverWreckOrder>(context, squad);
         ShuttleRules.Forget(context, squad);
     }
 

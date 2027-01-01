@@ -164,7 +164,7 @@ public static class AirSupplyRules
         {
             SupplyCrate state = entities.GetComponent<SupplyCrate>(candidate);
             float distance = Distance(entities.GetComponent<WorldTransform>(candidate).Position, place);
-            if (state.Owner != owner || distance > nearest || crate.IsValid && distance == nearest || inventories.GetRemainingCapacity(state.InventoryId) < LoadQuantity) continue;
+            if (state.Owner != owner || entities.HasComponent<SalvagePile>(candidate) || distance > nearest || crate.IsValid && distance == nearest || inventories.GetRemainingCapacity(state.InventoryId) < LoadQuantity) continue;
             (nearest, crate) = (distance, candidate);
         }
 
@@ -192,9 +192,10 @@ public static class AirSupplyRules
         return all;
     }
 
-    private static EntityId Create(EntityRegistry entities, InventoryStore inventories, PlayerId owner, Vector3 ground)
+    /// <param name="least">A crate for a larger quantity than usual has room for it.</param>
+    internal static EntityId Create(EntityRegistry entities, InventoryStore inventories, PlayerId owner, Vector3 ground, double least = 0)
     {
-        InventoryId stock = inventories.CreateInventory(new InventorySpecification(LoadQuantity * SupplyCrate.MaximumLoads,
+        InventoryId stock = inventories.CreateInventory(new InventorySpecification(Math.Max(least, LoadQuantity * SupplyCrate.MaximumLoads),
             [ResourceIds.Ammunition, ResourceIds.Fuel, ResourceIds.Steel, ResourceIds.Electronics]));
         EntityId crate = entities.CreateEntity();
         entities.AddComponent(crate, new WorldTransform(ground + Vector3.UnitY * SupplyCrate.HalfExtents.Y, Quaternion.Identity, SupplyCrate.HalfExtents * 2.0f));
@@ -229,7 +230,7 @@ public static class AirSupplyRules
 public sealed class SupplyCrateSystem(InventoryStore inventories, CombatRuntime runtime) : ISimulationSystem
 {
     private const int IntervalTicks = 10;
-    private const double Empty = 1e-6;
+    internal const double Empty = 1e-6;
     private readonly List<EntityId> _crates = [];
 
     public SimulationPhase Phase => SimulationPhase.Supply;
@@ -244,7 +245,12 @@ public sealed class SupplyCrateSystem(InventoryStore inventories, CombatRuntime 
         foreach (EntityId crate in _crates)
         {
             SupplyCrate state = entities.GetComponent<SupplyCrate>(crate);
-            if (inventories.GetTotalQuantity(state.InventoryId) <= Empty) { runtime.QueueRemoval(crate); continue; }
+            if (inventories.GetTotalQuantity(state.InventoryId) <= Empty)
+            {
+                // The steel of wrecks belongs to WreckRecoverySystem.
+                if (!entities.HasComponent<SalvagePile>(crate)) runtime.QueueRemoval(crate);
+                continue;
+            }
             if ((context.Tick.Value + crate.Index) % IntervalTicks != 0) continue;
             PlayerId captor = CaptorOf(entities, state, entities.GetComponent<WorldTransform>(crate).Position);
             if (captor != state.Captor) entities.SetComponent(crate, state with { Captor = captor, Since = context.Tick });

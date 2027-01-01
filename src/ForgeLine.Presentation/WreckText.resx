@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<data name="Offer" xml:space="preserve"><value>RECOVER FOR {0:0} STEEL</value></data>
+<data name="Work" xml:space="preserve"><value>RECOVERY {0} %</value></data>
+</root>

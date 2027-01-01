@@ -245,7 +245,7 @@ public sealed class FieldWorkSystem(InventoryStore inventories, BuildingDefiniti
 
     private static bool HasOtherOrder(EntityRegistry entities, EntityId unit) =>
         entities.HasComponent<Passenger>(unit) || entities.HasComponent<Garrison>(unit) || entities.HasComponent<GarrisonOrder>(unit) || entities.HasComponent<BoardOrder>(unit) ||
-        entities.HasComponent<ReinforceOrder>(unit) || entities.HasComponent<ClearObstacleOrder>(unit) || entities.HasComponent<ResupplyOrder>(unit) || entities.HasComponent<RetreatRecoveryState>(unit) ||
+        entities.HasComponent<ReinforceOrder>(unit) || entities.HasComponent<ClearObstacleOrder>(unit) || entities.HasComponent<RecoverWreckOrder>(unit) || entities.HasComponent<ResupplyOrder>(unit) || entities.HasComponent<RetreatRecoveryState>(unit) ||
         entities.HasComponent<MovementGroupMember>(unit) || entities.TryGetComponent(unit, out CombatOrderState order) && order.Kind != CombatOrderKind.Stop;
 
     private void Work(SimulationContext context, EntityId unit)

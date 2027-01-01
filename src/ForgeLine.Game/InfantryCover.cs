@@ -193,7 +193,7 @@ public sealed class InfantryCoverSystem(
     {
         EntityRegistry entities = context.Entities;
         if (entities.TryGetComponent(unit, out CombatOrderState order) && !IsDone(entities, unit, order.Kind)) return true;
-        return entities.HasComponent<Garrison>(unit) || entities.HasComponent<Passenger>(unit) || entities.HasComponent<BoardOrder>(unit) || entities.HasComponent<ReinforceOrder>(unit) || entities.HasComponent<ClearObstacleOrder>(unit) || entities.HasComponent<FieldWorkOrder>(unit) || entities.HasComponent<GarrisonOrder>(unit) || entities.HasComponent<StayInPlace>(unit) || entities.HasComponent<MovementGroupMember>(unit) ||
+        return entities.HasComponent<Garrison>(unit) || entities.HasComponent<Passenger>(unit) || entities.HasComponent<BoardOrder>(unit) || entities.HasComponent<ReinforceOrder>(unit) || entities.HasComponent<ClearObstacleOrder>(unit) || entities.HasComponent<RecoverWreckOrder>(unit) || entities.HasComponent<FieldWorkOrder>(unit) || entities.HasComponent<GarrisonOrder>(unit) || entities.HasComponent<StayInPlace>(unit) || entities.HasComponent<MovementGroupMember>(unit) ||
             entities.HasComponent<QueuedUnitOrders>(unit) || entities.HasComponent<ResupplyOrder>(unit) ||
             entities.HasComponent<RetreatRecoveryState>(unit) || _repairing.Contains(unit) ||
             !ignoreMovement && TacticalCommandUtilities.TryGetMovementIntent(context, unit, out _);

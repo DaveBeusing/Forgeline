@@ -39,7 +39,7 @@ Besides the outlined areas and trenches, a squad finds cover beside almost every
 | Obstacle | Direct damage | Notes |
 | --- | ---: | --- |
 | Houses, finished buildings of all players, barrier walls | 55 % | every side that is at least 2.4 m long |
-| Stone and concrete fences from 1.2 m height, large rocks, wrecks of vehicles and burnt cars | 55 % | wrecks stay until the end of the match |
+| Stone and concrete fences from 1.2 m height, large rocks, wrecks of vehicles and burnt cars | 55 % | wrecks stay until [engineers recover them](CombatOrdersAndReadiness.md#recovering-wrecks) |
 | Rubble of a collapsed house, hedges, rows of trees, lower fences | 75 % | a row has trees at most 11 m apart |
 | Craters | 75 % | against fire from all sides, and shell fragments too |
 | Old trenches of the [battlefield arrangement](ProceduralSettlements.md#arrangement-of-the-battlefield) | 75 % | against fire from all sides |

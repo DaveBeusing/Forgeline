@@ -46,7 +46,7 @@ public sealed partial class VehicleDockingService
             // One without a job makes way like everybody else.
             if (!entities.TryGetComponent(unit, out UnitIdentity identity) || !identity.Roles.Has(UnitRole.Engineer) ||
                 entities.HasComponent<StalledUnitDetour>(unit) ||
-                !entities.HasComponent<FieldWorkOrder>(unit) && HasArrived(context, unit))
+                !entities.HasComponent<FieldWorkOrder>(unit) && !entities.HasComponent<RecoverWreckOrder>(unit) && HasArrived(context, unit))
                 _relieved.Add(unit);
         _blockedLanes.Clear();
         foreach (EntityId truck in entities.Query<VehicleDockVisit>(QueryIterationOrder.StableByEntityIndex))

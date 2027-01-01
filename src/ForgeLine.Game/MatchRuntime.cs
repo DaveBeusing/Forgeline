@@ -746,6 +746,7 @@ public sealed class MatchRuntime : IDisposable
         var landingGround = new LandingGround(terrain, spatialIndex, () => navigation.World.Grid);
         var liftPlaces = new LiftPlaces(landingGround, terrain, () => navigation.World.Grid, obstacles);
         var airLift = new AirLiftSystem(liftPlaces, terrain, inventories, intelligence, unitDefinitions, weapons);
+        var wreckRecovery = new WreckRecoverySystem(inventories, unitDefinitions, intelligence, logistics, battlefieldRuntime.RoadNodes, combatRuntime, navigation, terrain, cargoTransport, automatedDistribution);
         var airFlights = new AirFlightSystem(inventories, intelligence, airLift, terrain);
         ISimulationSystem[] systems =
         [
@@ -815,6 +816,7 @@ public sealed class MatchRuntime : IDisposable
             new SupplyCrateSystem(inventories, combatRuntime),
             repairRecovery,
             medicine,
+            wreckRecovery,
             automatedDistribution,
             cargoTransport,
             power,
@@ -910,6 +912,7 @@ public sealed class MatchRuntime : IDisposable
         services.Cover = cover;
         services.Obstacles = obstacles;
         services.LiftPlaces = liftPlaces;
+        services.WreckRecovery = wreckRecovery;
         services.AirLift = airLift;
         services.AirFlights = airFlights;
         services.DerivedCover = derivedCover;

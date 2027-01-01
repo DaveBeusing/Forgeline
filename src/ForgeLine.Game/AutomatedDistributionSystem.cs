@@ -1787,6 +1787,12 @@ public sealed class AutomatedDistributionSystem
             return true;
         }
 
+        if (entities.HasComponent<SalvagePile>(entity) && entities.TryGetComponent(entity, out SupplyCrate pile))
+        {
+            owner = pile.Owner;
+            return true;
+        }
+
         owner = PlayerId.None;
         return false;
     }

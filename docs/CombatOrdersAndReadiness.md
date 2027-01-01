@@ -1019,6 +1019,24 @@ figure of the picture. In the simulation the squad stays one unit and only its h
 
 Combat Engineers remove [barbed wire and mines](BuildingPlacementAndConstruction.md#wire-tank-traps-and-mines) of an enemy with a right click. An [assault squad](#assault-squad) blows up one of them, or a wall, tank trap, weapon position or bunker.
 
+### Recovering Wrecks
+
+A lost vehicle or aircraft leaves steel on the field. Combat Engineers of either side take a wreck apart with a right click. The pointer shows how much steel the wreck gives.
+
+| Rule | Value |
+| --- | --- |
+| Steel | 20% of the steel in the price of the lost unit, 42 for a battle tank |
+| Time | 15 seconds of work at the wreck, no matter how many squads stand there |
+| Next wreck | the nearest visible one within 60 m, up to 140 m from the first |
+
+- **Automatic mode:** after the first wreck the squad goes on by itself. Several squads share the wrecks. Every other order ends the work.
+- **Under fire** the squad stops and defends itself. What is done stays done, and the work goes on as soon as it is calm. Another squad can finish it too.
+- **Afterwards** the wreck and its cover are gone. The steel lies there as a pile. Piles within 40 m of each other become one.
+- **Transport:** Cargo Trucks fetch the steel as soon as a store or a plant wants steel, like goods from any other place. Nobody gets it without transport. An enemy can [take or destroy the pile](AirSupply.md), and engineers can build field defences from it.
+- Soldiers, small drones and buildings leave no steel. An aircraft can be recovered once its wreck has come down.
+
+Players now see every wreck on ground that they see, also those of the enemy.
+
 ### Experience and Ranks
 
 Units that survive become more valuable. Every unit has a `UnitExperience` component. `UnitExperienceRules` is the only place that hands out points and adds up bonuses.

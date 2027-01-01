@@ -306,9 +306,16 @@ public sealed class DerivedCoverSystem : ISimulationSystem
         }
     }
 
-    // Wrecks stay for the rest of the match.
+    // Wrecks stay until somebody recovers them.
     private void FollowWrecks(EntityRegistry entities)
     {
+        _gone.Clear();
+        foreach (EntityId wreck in _wrecks) if (!entities.IsAlive(wreck)) _gone.Add(wreck);
+        foreach (EntityId wreck in _gone)
+        {
+            _wrecks.Remove(wreck);
+            _cover.SetSpots((Wreck, wreck.Index), []);
+        }
         if (entities.GetComponentCount<UnitWreckPresentationIdentity>() == _wrecks.Count) return;
         foreach (EntityId entity in entities.Query<UnitWreckPresentationIdentity, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
         {

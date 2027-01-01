@@ -40,6 +40,11 @@ public sealed class BuildingCombatDestruction
     internal void RemoveBeforeEntityDestruction(SimulationContext context, EntityId building)
     {
         EntityRegistry entities = context.Entities;
+        if (entities.HasComponent<SalvagePile>(building) && entities.TryGetComponent(building, out InventoryStorage steel) && _inventories.GetTotalQuantity(steel.InventoryId) > SupplyCrateSystem.Empty)
+        {
+            _cargo.InvalidateBuilding(context, building);
+            _distribution.InvalidateBuilding(context, building);
+        }
         if (!entities.HasComponent<CompletedBuilding>(building)) return;
 
         _ownedInventories.Clear();

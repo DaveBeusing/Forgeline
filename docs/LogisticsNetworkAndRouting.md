@@ -124,6 +124,8 @@ Physical transport systems must treat the route's Version as part of its validit
 
 CargoTransportSystem enforces this contract for ground cargo vehicles. It rejects stale routes, returns the vehicle to its last physically confirmed logistics-node anchor when needed, and requests a new route before continuing. See `CargoTransportOperations.md`.
 
+`AddDeadEnd` is the exception. It adds a place with a single one-way edge to a road, such as the steel of a recovered wreck. No other route can lead through it, so neither adding nor removing it changes the version, and trucks that are on their way keep their routes.
+
 ## Economic Building Registration
 
 BuildingLogisticsRegistrationSystem bridges completed economic structures into the logistics graph while leaving graph ownership in ForgeLine.Logistics.
