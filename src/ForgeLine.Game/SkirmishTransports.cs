@@ -24,7 +24,7 @@ public sealed partial class SkirmishOpponentSystem
     /// </summary>
     internal static bool HasOwnTask(EntityRegistry entities, EntityId unit) =>
         entities.HasComponent<Passenger>(unit) || entities.HasComponent<BoardOrder>(unit) || entities.HasComponent<AwaitsPassengers>(unit) ||
-        entities.HasComponent<ReinforceOrder>(unit) || entities.HasComponent<ClearObstacleOrder>(unit) || entities.HasComponent<FieldWorkOrder>(unit) || entities.HasComponent<MedicState>(unit) ||
+        entities.HasComponent<ReinforceOrder>(unit) || entities.HasComponent<ClearObstacleOrder>(unit) || entities.HasComponent<RecoverWreckOrder>(unit) || entities.HasComponent<FieldWorkOrder>(unit) || entities.HasComponent<MedicState>(unit) ||
         entities.TryGetComponent(unit, out TroopCarrier carrier) && TransportRules.FreePlaces(entities, unit) < carrier.Capacity;
 
     // Squads that set out for a distant goal ride there.

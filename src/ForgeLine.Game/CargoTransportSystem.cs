@@ -1813,6 +1813,9 @@ public sealed class CargoTransportSystem : ISimulationSystem
             return false;
         }
 
+        // A pile stands in the way itself, so the crew loads from beside it.
+        if (entities.HasComponent<SalvagePile>(node.Entity) && AirSupplyRules.Distance(node.WorldPosition, transform.Position) <= SalvagePile.LoadingMeters) return true;
+
         if (IsWithinLogicalTransitNodeApproachRange(
                 entities,
                 node,

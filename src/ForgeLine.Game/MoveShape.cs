@@ -51,6 +51,10 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Camouflage { get; init; }
 
+    /// <summary>Engineers take this wreck apart and go on with the wrecks near it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EntityId? Recover { get; init; }
+
     /// <summary>The units stay with this unit and its group. Absent for plain orders, so that existing replays keep their exact text.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public EntityId? Protect { get; init; }
@@ -81,6 +85,7 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
             this == new MoveShape(HeadingRadians) { Flight = Flight, FlightTarget = FlightTarget };
 
     public bool IsValid => IsFlightValid &&
+        (Recover is not { } wreck || wreck.IsValid && this == new MoveShape { Recover = Recover }) &&
         (!Hunt || Protect is null && Enter is null && Transport == TransportOrder.None && !Reinforce && Clear is null && Work is null && !Reverse) &&
         Enum.IsDefined(Drone) && (Drone == DroneOrderKind.Follow) == (DroneTarget is { IsValid: true }) && (Drone == DroneOrderKind.Follow || DroneTarget is null) &&
         (Protect is not { } unit || unit.IsValid && !HeadingRadians.HasValue && !Reverse) &&

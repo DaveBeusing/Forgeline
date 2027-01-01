@@ -2086,7 +2086,7 @@ internal sealed class ClientApplication
                         PointerCaptured: !gameplayActive || simulationPaused || !window.IsFocused || uiPointerCaptured || buildingPlacementController.AwaitingResult,
                         MovementSelectionSupported: RtsCursorResolver.CanMoveSelection(currentSnapshot, selectionController.Selection, LocalPlayer),
                         EnterOffered: selectionController.HoveredCarrier is not null || selectionController.HoveredStronghold is not null,
-                        WorkOffered: selectionController.HoveredObstacle is not null || selectionController.HoveredWork is not null));
+                        WorkOffered: selectionController.HoveredObstacle is not null || selectionController.HoveredWork is not null || selectionController.HoveredWreck is not null));
             tacticalCursors.Update(cursor, window.Dpi, _settings.UiScale,
                 gameplayActive && !simulationPaused && window.IsFocused && !window.IsMinimized && !uiPointerCaptured && inputState.HasPointerPosition);
             var informationView =
@@ -2699,6 +2699,7 @@ internal sealed class ClientApplication
             renderWorld.CurrentSnapshot?.Strikes.Strikes.Count > 0 ||
             renderWorld.CurrentSnapshot?.Jamming.IsEmpty == false ||
             renderWorld.CurrentSnapshot?.FieldWork.Work.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Wrecks.HasWork == true ||
             renderWorld.CurrentSnapshot?.Obstacles is { } known && known.Obstacles.Count + known.Clearing.Count > 0 ||
             strategicOverlayMode !=
                 StrategicOverlayMode.None;
@@ -2725,6 +2726,8 @@ internal sealed class ClientApplication
             renderWorld.CurrentSnapshot?.Obstacles.Draw(gameplayDraw, tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredObstacle, selectionController.ObstaclesNeedCharge);
         if (!overviewSymbols)
             renderWorld.CurrentSnapshot?.FieldWork.Draw(gameplayDraw, buildingPlacementController.IsActive || tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredWork);
+        if (!overviewSymbols)
+            renderWorld.CurrentSnapshot?.Wrecks.Draw(gameplayDraw, buildingPlacementController.IsActive || tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredWreck);
         if (!overviewSymbols && !buildingPlacementController.IsActive)
             renderWorld.CurrentSnapshot?.Transports.Draw(gameplayDraw, tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredCarrier);
         if (!overviewSymbols && !buildingPlacementController.IsActive && !tacticalTargeting.IsActive)

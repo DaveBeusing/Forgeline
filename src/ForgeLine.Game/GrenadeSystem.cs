@@ -55,7 +55,7 @@ public sealed class GrenadeSystem(
 
     private static bool CanThrow(EntityRegistry entities, EntityId unit) =>
         entities.TryGetComponent(unit, out HealthState health) && !health.IsDepleted && !entities.HasComponent<Passenger>(unit) && !entities.HasComponent<Garrison>(unit) &&
-        !(entities.TryGetComponent(unit, out ClearObstacleOrder work) && work.Working) &&
+        !(entities.TryGetComponent(unit, out ClearObstacleOrder work) && work.Working) && !(entities.TryGetComponent(unit, out RecoverWreckOrder salvage) && salvage.Working) &&
         !(entities.TryGetComponent(unit, out SuppressionState suppression) && suppression.Level == SuppressionLevel.Pinned) &&
         FirePolicyRules.PolicyOf(entities, unit).Policy == FirePolicy.FireAtWill;
 
