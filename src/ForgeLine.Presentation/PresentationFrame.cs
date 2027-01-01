@@ -76,18 +76,23 @@ internal sealed class PresentationFrame
     internal CrewDetail? Crew;
     internal AimSnapshot? Aim;
 
-    /// <summary>Starts to collect the completed tick. <paramref name="merge"/> keeps the ticks that nobody prepared.</summary>
+    /// <summary>
+    /// Starts to collect the completed tick. <paramref name="merge"/> keeps the ticks that nobody prepared. A copy is
+    /// complete after every part of <see cref="CopyEntities"/>.
+    /// </summary>
     internal void Begin(SimulationContext live, bool copy, bool merge)
     {
         if (!merge) Discard();
 
         if (copy)
         {
-            live.Entities.CopyTo(_copy);
+            live.Entities.PrepareCopyTo(_copy);
             Context = SimulationContext.ForObservation(_copy, live.Tick, live.TickDuration);
         }
         else Context = live;
     }
+
+    internal void CopyEntities(SimulationContext live, int part, int parts) => live.Entities.CopyComponentsTo(_copy, part, parts);
 
     internal void Discard()
     {
