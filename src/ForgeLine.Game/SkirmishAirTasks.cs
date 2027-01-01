@@ -18,6 +18,7 @@ public sealed partial class SkirmishOpponentSystem
     private const float LandingBeforeTargetMeters = 90, LandingFromHomeMeters = 500, SquadPickUpMeters = 350, DepotMeters = 260, NeedyMeters = 45;
     private const double AirHealthShare = .5, NeedySupply = .45, StockForFlights = 260;
     /// <summary>For so many seconds known weapons fire at a unit over its target.</summary>
+    private const float GunshipReachMeters = 200;
     private const double GunshipSeconds = 14, StrikeSeconds = 5, LiftSeconds = 12;
     private const int LandingGuards = 1, SquadsAtHome = 4;
 
@@ -132,7 +133,7 @@ public sealed partial class SkirmishOpponentSystem
         {
             case OpponentAirTaskKind.Gunships when !done:
                 // Air defence that was found on the way counts as well.
-                if (target is { } victim && Gain(weapons, victim.LastKnownPosition, GunshipSeconds, units, task.Value, entities, owned) < 0) (failed, done) = (true, true);
+                if (target is { } victim && Gain(weapons, FiringPlace(entities, units[0], victim.LastKnownPosition), GunshipSeconds, units, task.Value, entities, owned) < 0) (failed, done) = (true, true);
                 else if (target is null || age > AttackTicks || units.All(unit => entities.GetComponent<Gunship>(unit).IsSpent)) done = true;
                 else if (task.Way is { } corner)
                 {
@@ -214,6 +215,13 @@ public sealed partial class SkirmishOpponentSystem
         double health = units.Sum(unit => entities.TryGetComponent(unit, out HealthState state) ? state.Current : 0);
         double loss = health <= 0 ? 1 : Math.Min(1, damage * .5 / health);
         return value * (1 - loss) - WorthOf(entities, owned, units) * loss;
+    }
+
+    /// <summary>Gunships fire from this far away, so weapons with less reach cost them little.</summary>
+    private static Vector3 FiringPlace(EntityRegistry entities, EntityId gunship, Vector3 target)
+    {
+        Vector3 way = (PositionOf(entities, gunship) - target) with { Y = 0 };
+        return way.Length() <= GunshipReachMeters ? target + way : target + Vector3.Normalize(way) * GunshipReachMeters;
     }
 
     private static bool Reaches(in AirWeapon weapon, Vector3 place) => HorizontalDistanceSquared(weapon.Position, place) <= weapon.Range * weapon.Range;
@@ -401,7 +409,7 @@ public sealed partial class SkirmishOpponentSystem
                 if (other.ContactKey != contact.ContactKey && other.LastSeenTick.Value + AttackMemoryTicks >= context.Tick.Value && HorizontalDistanceSquared(other.LastKnownPosition, place) < 100 * 100) value += .3 * ValueOf(other);
             bool breakthrough = owned.Buildings.Exists(building => entities.HasComponent<WorldTransform>(building) && HorizontalDistanceSquared(PositionOf(entities, building), place) < NearBuildingMeters * NearBuildingMeters);
             if (breakthrough) value *= 2;
-            double net = Gain(weapons, place, GunshipSeconds, gunships, value, entities, owned) / (1 + Vector3.Distance(place, start) / 3_000);
+            double net = Gain(weapons, FiringPlace(entities, gunships[0], place), GunshipSeconds, gunships, value, entities, owned) / (1 + Vector3.Distance(place, start) / 3_000);
             if (net < Demand(price, waited) || best is { } known && known.Net >= net || !TryFindWay(weapons, start, place, out Vector3? way)) continue;
             best = new(contact, value, net, breakthrough ? OpponentToolReason.Breakthrough : OpponentToolReason.IdentifiedEnemy, way);
         }
