@@ -49,14 +49,17 @@ public sealed class PlaceTerrainOutput
 {
     private readonly int[] _heights;
     private readonly byte[] _water;
-    private readonly PlaceSource _source;
+    private readonly int _edge, _margin;
     private readonly Lazy<PlaceLandUse> _landUse;
 
     internal PlaceTerrainOutput(PlaceSource source, int[] heights, byte[] water, TerrainWorld terrain, PlaceWaterLevel[] waters, PlaceTerrainDiagnostics diagnostics)
     {
-        (_source, _heights, _water, Terrain, Waters, Diagnostics) = (source, heights, water, terrain, waters, diagnostics);
+        (_edge, _margin, _heights, _water, Terrain, Waters, Diagnostics) = (source.EdgeMeters, source.MarginMeters, heights, water, terrain, waters, diagnostics);
         _landUse = new(() => PlaceLandUse.Create(source));
     }
+
+    private PlaceTerrainOutput(int edge, int margin, int[] heights, byte[] water, PlaceWaterLevel[] waters, TerrainWorld terrain, PlaceTerrainDiagnostics diagnostics, PlaceLandUse land) =>
+        (_edge, _margin, _heights, _water, Waters, Terrain, Diagnostics, _landUse) = (edge, margin, heights, water, waters, terrain, diagnostics, new(land));
 
     public TerrainWorld Terrain { get; }
     public IReadOnlyList<PlaceWaterLevel> Waters { get; }
@@ -66,12 +69,14 @@ public sealed class PlaceTerrainOutput
     public PlaceLandUse LandUse => _landUse.Value;
 
     /// <summary>How far the real ground continues beyond the border of the map.</summary>
-    public float MarginMeters => _source.MarginMeters;
+    public float MarginMeters => _margin;
+
+    private int SamplesPerSide => (_edge + 2 * _margin) / PlaceSource.SpacingMeters + 1;
 
     /// <summary>How deep the water is at the nearest sample. Zero on land and under roads and decks.</summary>
     public float WaterDepth(float x, float z)
     {
-        int side = _source.SamplesPerSide, column = (int)MathF.Round((x + _source.MarginMeters) / PlaceSource.SpacingMeters), row = (int)MathF.Round((z + _source.MarginMeters) / PlaceSource.SpacingMeters);
+        int side = SamplesPerSide, column = (int)MathF.Round((x + _margin) / PlaceSource.SpacingMeters), row = (int)MathF.Round((z + _margin) / PlaceSource.SpacingMeters);
         if (column < 0 || row < 0 || column >= side || row >= side || _water[row * side + column] is not (> 0 and var area)) return 0;
         return MathF.Max(0, (Waters[area - 1].LevelMillimeters - _heights[row * side + column]) / 1000f);
     }
@@ -79,11 +84,72 @@ public sealed class PlaceTerrainOutput
     /// <summary>The height at a point of the map or of its margin. Points farther out take the height of the outer edge.</summary>
     public float Height(float x, float z)
     {
-        int side = _source.SamplesPerSide;
-        float column = Math.Clamp((x + _source.MarginMeters) / PlaceSource.SpacingMeters, 0, side - 1), row = Math.Clamp((z + _source.MarginMeters) / PlaceSource.SpacingMeters, 0, side - 1);
+        int side = SamplesPerSide;
+        float column = Math.Clamp((x + _margin) / PlaceSource.SpacingMeters, 0, side - 1), row = Math.Clamp((z + _margin) / PlaceSource.SpacingMeters, 0, side - 1);
         int left = Math.Min((int)column, side - 2), top = Math.Min((int)row, side - 2);
         float At(int right, int down) => _heights[(top + down) * side + left + right] / 1000f;
         return float.Lerp(float.Lerp(At(0, 0), At(1, 0), column - left), float.Lerp(At(0, 1), At(1, 1), column - left), row - top);
+    }
+
+    internal static TerrainWorld CreateTerrain(int[] heights, int edge, int margin)
+    {
+        int width = edge / 256, side = (edge + 2 * margin) / PlaceSource.SpacingMeters + 1, first = margin / PlaceSource.SpacingMeters;
+        return new(new WorldGridSettings(), ChunkWork.Run(width * width, index =>
+        {
+            int chunkX = index % width, chunkZ = index / width;
+            var samples = new float[65 * 65];
+            for (int z = 0; z < 65; z++)
+                for (int x = 0; x < 65; x++) samples[z * 65 + x] = heights[(first + chunkZ * 64 + z) * side + first + chunkX * 64 + x] / 1000f;
+            return new TerrainChunk(new(chunkX, chunkZ), new(65, 256, samples));
+        }));
+    }
+
+    /// <summary>Everything that the game needs of the ground. <see cref="Read"/> restores it without the source.</summary>
+    public void Write(BinaryWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.Write(_edge);
+        writer.Write(_margin);
+        // Neighbours are almost equal, and small steps take one or two bytes.
+        int side = SamplesPerSide;
+        for (int index = 0; index < _heights.Length; index++)
+        {
+            int step = _heights[index] - (index % side > 0 ? _heights[index - 1] : index > 0 ? _heights[index - side] : 0);
+            writer.Write7BitEncodedInt((step << 1) ^ (step >> 31));
+        }
+        writer.Write(_water);
+        writer.Write(Waters.Count);
+        foreach (PlaceWaterLevel water in Waters) { writer.Write(water.Class); writer.Write(water.Area); writer.Write(water.LevelMillimeters); }
+        writer.Write(Diagnostics.RoadSamples);
+        writer.Write(Diagnostics.SteepRoadEdges);
+        writer.Write(Diagnostics.ClearedSamples);
+        writer.Write(Diagnostics.UnbridgedMeters);
+        writer.Write(Diagnostics.TerrainSha256);
+        LandUse.Write(writer);
+    }
+
+    public static PlaceTerrainOutput Read(BinaryReader reader)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        int edge = reader.ReadInt32(), margin = reader.ReadInt32();
+        if (edge is < 1024 or > 8192 || margin is < 0 or > 1024 || edge % 256 != 0 || margin % 256 != 0) throw new InvalidDataException("A compiled place has an unknown size.");
+        int side = (edge + 2 * margin) / PlaceSource.SpacingMeters + 1;
+        var heights = new int[side * side];
+        for (int index = 0; index < heights.Length; index++)
+        {
+            uint step = (uint)reader.Read7BitEncodedInt();
+            heights[index] = (int)(step >> 1) ^ -(int)(step & 1);
+            heights[index] += index % side > 0 ? heights[index - 1] : index > 0 ? heights[index - side] : 0;
+        }
+        byte[] water = reader.ReadBytes(heights.Length);
+        var waters = new PlaceWaterLevel[reader.ReadInt32()];
+        for (int index = 0; index < waters.Length; index++) waters[index] = new(reader.ReadString(), reader.ReadInt32(), reader.ReadInt32());
+        int roads = reader.ReadInt32(), steep = reader.ReadInt32(), cleared = reader.ReadInt32(), unbridged = reader.ReadInt32();
+        string hash = reader.ReadString();
+        PlaceLandUse land = PlaceLandUse.Read(reader, edge, margin);
+        TerrainWorld terrain = CreateTerrain(heights, edge, margin);
+        return new(edge, margin, heights, water, waters, terrain,
+            new(terrain.Chunks.Count, terrain.WorldBounds.Minimum.Y, terrain.WorldBounds.Maximum.Y, roads, steep, cleared, unbridged, 0, hash), land);
     }
 }
 
@@ -123,11 +189,10 @@ public static class PlaceTerrainFactory
         field.RaiseDecks(recipe.Network, levels);
         int steep = field.LevelRoads(roads, decks);
 
-        int width = source.EdgeMeters / 256, first = source.MarginMeters / PlaceSource.SpacingMeters;
-        var terrain = new TerrainWorld(new WorldGridSettings(), ChunkWork.Run(width * width, index => field.Chunk(index % width, index / width, first)));
+        TerrainWorld terrain = PlaceTerrainOutput.CreateTerrain(field.Heights, source.EdgeMeters, source.MarginMeters);
         string hash = Hash(source, recipe, percent, field.Heights);
         timer.Stop();
-        return new(source, field.Heights, water, terrain, levels, new(width * width, terrain.WorldBounds.Minimum.Y, terrain.WorldBounds.Maximum.Y,
+        return new(source, field.Heights, water, terrain, levels, new(terrain.Chunks.Count, terrain.WorldBounds.Minimum.Y, terrain.WorldBounds.Maximum.Y,
             roads.Length, steep, cleared, unbridged, timer.Elapsed.TotalMilliseconds, hash));
     }
 
@@ -194,14 +259,6 @@ public static class PlaceTerrainFactory
         }
 
         internal int[] Heights { get; private set; }
-
-        internal TerrainChunk Chunk(int chunkX, int chunkZ, int first)
-        {
-            var heights = new float[65 * 65];
-            for (int z = 0; z < 65; z++)
-                for (int x = 0; x < 65; x++) heights[z * 65 + x] = Heights[(first + chunkZ * 64 + z) * _side + first + chunkX * 64 + x] / 1000f;
-            return new(new(chunkX, chunkZ), new(65, 256, heights));
-        }
 
         /// <summary>Compares every sample with the middle value of the 25 around it. Dikes, quays and embankments are wide enough to stay.</summary>
         internal int ClearSpikes()

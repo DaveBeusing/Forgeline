@@ -54,7 +54,7 @@ Every page carries a short code beside its title, like the panels of the HUD.
 | Page | Code | Beside the rows |
 | --- | --- | --- |
 | Main menu | CMD | the save that Continue opens: map, playing time, date, units, buildings, losses |
-| New Game (operation order) | OPO | the map as a military sheet with grid, bases and deposits, and the situation: size, climate, crossings, houses, deposits, forces, enemy, light and goal |
+| New Game (operation order) | OPO | the map as a military sheet with grid, bases and deposits, and the situation: size, climate, crossings, houses, deposits, forces, enemy, light and goal; for a [real place](RealPlaces.md#play-on-a-place) also country, share of the city, usual length and the credit for its data |
 | Load Game | REC | the map and the situation of the selected save |
 | Loading | LDG | the steps with their state, the map and one unit with its real numbers and a tip |
 | Settings, Controls, Credits, Pause | SET, KEY, INF, HLD | nothing |

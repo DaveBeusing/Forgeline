@@ -1,0 +1,108 @@
+using System.Diagnostics;
+using ForgeLine.World;
+using Xunit;
+
+namespace ForgeLine.Game.Tests;
+
+/// <summary>The places that ship with the game, as New Game and a save use them.</summary>
+public sealed class RealPlaceTests(ITestOutputHelper output)
+{
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+    public static TheoryData<string> Places => [.. RealPlaces.All.Select(static place => place.Id)];
+
+    [Theory]
+    [MemberData(nameof(Places))]
+    public void TheShippedPlaceIsTheOneFromTheSource(string id)
+    {
+        RealPlace place = Find(id);
+        PlacePackage shipped = PlacePackage.FromFile(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "maps", id + PlacePackage.Extension)), place.Sha256);
+        PlacePackage made = PlacePackage.Compile(PlaceSource.Load(Path.Combine(Root(), "assets", "source", "maps", id)), Token);
+        output.WriteLine($"shipped {shipped.Sha256}, made {made.Sha256}");
+
+        Assert.Equal(place.Name, shipped.Map.Metadata.DisplayName);
+        Assert.Equal(made.Map.Metadata, shipped.Map.Metadata);
+        Assert.Equal(made.Ground.Diagnostics.TerrainSha256, shipped.Ground.Diagnostics.TerrainSha256);
+        Assert.Equal(made.Map.Starts, shipped.Map.Starts);
+        Assert.Equal(made.Map.Resources, shipped.Map.Resources);
+        Assert.Equal(made.Map.Sites, shipped.Map.Sites);
+        Assert.Equal(made.Map.RoadEdges, shipped.Map.RoadEdges);
+        Assert.Equal(made.Map.Crossings, shipped.Map.Crossings);
+        Assert.Equal(made.Map.Waters.Count, shipped.Map.Waters.Count);
+        Assert.Equal(made.Map.StaticNavigationObstacles.Count, shipped.Map.StaticNavigationObstacles.Count);
+        Assert.Equal(made.Map.TacticalAreas.Woods!.Sha256, shipped.Map.TacticalAreas.Woods!.Sha256);
+        Assert.Equal(made.Map.Settlement.Streets, shipped.Map.Settlement.Streets);
+        // Turned positions can differ by a millimeter between platforms. The shipped place stays the reviewed one.
+        Assert.Equal(made.Map.Settlement.Objects.Count, shipped.Map.Settlement.Objects.Count);
+        Assert.All(made.Map.Settlement.Objects.Zip(shipped.Map.Settlement.Objects), static pair =>
+            Assert.True(pair.First.Model == pair.Second.Model && Math.Abs(pair.First.X - pair.Second.X) <= 1 && Math.Abs(pair.First.Y - pair.Second.Y) <= 1 && Math.Abs(pair.First.Z - pair.Second.Z) <= 1));
+    }
+
+    [Theory]
+    [MemberData(nameof(Places))]
+    public void EveryMatchTypeOfAPlaceIsTheSameInASaveAndAReplay(string id)
+    {
+        RealPlace place = Find(id);
+        var clock = Stopwatch.StartNew();
+        MatchComposition composition = ScenarioRegistry.Default.Resolve(place.KeyFor(place.Climates[0]));
+        output.WriteLine($"{clock.Elapsed.TotalSeconds:0.0} s to load {place.Name}");
+        foreach (SkirmishMatchType type in new[] { SkirmishMatchType.Annihilation, SkirmishMatchType.FrontLine, SkirmishMatchType.HoldTheLine })
+        {
+            MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026, composition: composition);
+            Assert.Equal(PlaceBuildings.NavigationCellMeters, settings.Scenario.NavigationCellSizeMeters);
+            settings = settings with
+            {
+                Participants = CentralDivideScenario.CreateDefaultParticipants(false, true),
+                Scenario = settings.Scenario with { MatchType = type, PointGoal = type == SkirmishMatchType.FrontLine ? FrontLineRules.PointGoals[0] : 0, HoldTheLineDifficulty = type == SkirmishMatchType.HoldTheLine ? HoldTheLineRules.Difficulties[0] : (OpponentDifficultyId?)null }
+            };
+            clock.Restart();
+            using MatchRuntime match = MatchRuntime.Create(settings, Token);
+            output.WriteLine($"{type}: {clock.Elapsed.TotalSeconds:0.0} s to create the match");
+            match.Simulation.RunTicks(200, Token);
+            MatchSaveData save = MatchPersistenceSerializer.DeserializeSave(MatchPersistenceSerializer.SerializeSave(MatchPersistenceService.CaptureSave(match)));
+            Assert.Equal(place.Sha256, save.Configuration.Identity!.MapSha256);
+            using MatchRuntime restored = MatchPersistenceService.Restore(save, _ => composition);
+            match.Simulation.RunTicks(60, Token);
+            restored.Simulation.RunTicks(60, Token);
+            Assert.Equal(MatchAuthoritativeSnapshot.Capture(match).ComputeSha256(), MatchAuthoritativeSnapshot.Capture(restored).ComputeSha256());
+            MatchReplayData replay = MatchPersistenceSerializer.DeserializeReplay(MatchPersistenceSerializer.SerializeReplay(MatchPersistenceService.CaptureReplay(match)));
+            using MatchRuntime played = MatchPersistenceService.PlayReplay(replay, _ => composition);
+            Assert.Equal(match.Simulation.CurrentTick, played.Simulation.CurrentTick);
+        }
+    }
+
+    [Fact]
+    public void EveryClimateIsAMatchOfItsOwnOnTheSameGround()
+    {
+        foreach (RealPlace place in RealPlaces.All)
+        {
+            Assert.Equal(BiomeProfiles.Temperate, place.Climates[0]);
+            Assert.Equal(place.Climates.Count, place.Climates.Select(place.KeyFor).Distinct().Count());
+        }
+        RealPlace cologne = Find("cologne");
+        MatchComposition winter = ScenarioRegistry.Default.Resolve(cologne.KeyFor(BiomeProfiles.Winter));
+        Assert.Equal(BiomeProfiles.Winter, winter.Battlefield.TerrainVisual.BiomeProfileId);
+        Assert.Equal(cologne.Sha256, winter.Identity!.MapSha256);
+        Assert.NotNull(winter.Place);
+        Assert.All(ScenarioRegistry.Default.Inspect(), static entry => Assert.True(entry.Available, entry.Error));
+    }
+
+    [Fact]
+    public void ADamagedPlaceIsRefused()
+    {
+        RealPlace place = Find("cologne");
+        byte[] file = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "maps", "cologne" + PlacePackage.Extension));
+        Assert.Throws<InvalidDataException>(() => PlacePackage.FromFile(file, new string('0', 64)));
+        Assert.Throws<InvalidDataException>(() => PlacePackage.FromFile(file.AsSpan(1), place.Sha256));
+        file[file.Length / 2] ^= 64;
+        Assert.ThrowsAny<Exception>(() => PlacePackage.Verify(file, place.Sha256));
+    }
+
+    private static RealPlace Find(string id) => RealPlaces.All.Single(place => place.Id == id);
+
+    private static string Root()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+            if (File.Exists(Path.Combine(directory.FullName, "ForgeLine.sln"))) return directory.FullName;
+        throw new DirectoryNotFoundException("The repository was not found.");
+    }
+}

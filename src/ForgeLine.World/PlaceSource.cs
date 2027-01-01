@@ -47,6 +47,9 @@ public sealed class PlaceSource
 
     public string Id { get; }
 
+    /// <summary>The English name.</summary>
+    public string Name { get; private init; } = "";
+
     /// <summary>SHA-256 of <c>place.json</c>, which names the SHA-256 of all other files.</summary>
     public string Identity { get; }
 
@@ -121,6 +124,7 @@ public sealed class PlaceSource
                 item.TryGetProperty("heightMeters", out JsonElement height) ? (int)(height.GetDecimal() * 10) : 0, Points(item.GetProperty("outline")), Holes(item)))],
             Mixed("landuse.json"), Mixed("structures.json"), LoadSpots())
         {
+            Name = place.GetProperty("name").GetProperty("en").GetString()!,
             Starts = place.TryGetProperty("starts", out JsonElement starts) ? [.. starts.EnumerateArray().Select(Pin)] : [],
             Sites = place.TryGetProperty("sites", out JsonElement sites) ? [.. sites.EnumerateArray().Select(static pair => (Pin(pair[0]), Pin(pair[1])))] : [],
             Landmarks = place.TryGetProperty("landmarks", out JsonElement landmarks) ? [.. landmarks.EnumerateArray().Select(static item => new PlaceLandmark(item.GetProperty("model").GetString()!,

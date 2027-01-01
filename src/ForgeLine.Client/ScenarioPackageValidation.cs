@@ -22,7 +22,7 @@ internal static class ScenarioPackageValidation
             }
             return 0;
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or MatchPersistenceException or System.Text.Json.JsonException)
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or MatchPersistenceException or System.Text.Json.JsonException)
         {
             Console.Error.WriteLine($"Scenario package validation failed: {error.Message}");
             return 1;

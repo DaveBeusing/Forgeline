@@ -2,11 +2,41 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-A real place becomes a reproducible source for a battlefield. This page covers the import, the ground, roads, bridges, water, houses and fair starts. The finished map follows in its own step; no map of the game uses a place source yet.
+A real place becomes a reproducible source for a battlefield. This page covers the import, the ground, roads, bridges, water, houses and fair starts, and how a place gets into the game. Cologne is the first one.
 
 ![Imported layers of Cologne. The red frame is the map, the area around it is the margin.](images/places/cologne-layers.jpg)
 
 *© OpenStreetMap contributors, heights: Geobasis NRW, dl-de/zero-2-0.*
+
+## Play on a place
+
+`New Game` > `MAP SOURCE` > `REAL PLACE` lists the places. Every row works as on the other pages.
+
+| Row | Choice |
+| :--- | :--- |
+| `PLACE` | Cologne |
+| `CLIMATE` | Summer, autumn or winter |
+| `MATCH TYPE` and the rest | as on every other map |
+
+Beside the rows stand the finished map with both bases and all deposits, and the facts: country, size, climate, share of the city, crossings, houses, deposits and usual length of a match. The share of the city counts squares of 64 m with at least one house. The usual length is an estimate until full matches are measured. The credit for the data stands below the rows, in every window size.
+
+![New Game with Cologne, in German and in English at 200 % interface size.](images/places/new-game-place.jpg)
+
+*© OpenStreetMap contributors (ODbL), Overture Maps, Geobasis NRW.*
+
+### Add a place to the game
+
+The game ships a compiled file, not the place source. Computing Cologne from its source takes many seconds, loading the compiled file less than one.
+
+```powershell
+dotnet run --project tools/ForgeLine.MapCompiler --configuration Release -- --compile-place assets/source/maps/cologne assets/maps/runtime/cologne.flplace
+```
+
+1. Compile the place. The command prints the SHA-256 of the content.
+2. Enter name, country, SHA-256, climates, usual length and credit in `RealPlaces.All`. The game never searches folders for places.
+3. Add the file to the list in `build/Validate-ScenarioPackage.ps1`, and the German names (`Menu.<name>`) to `HudText.de.resx`.
+
+A `.flplace` file holds the map, the heights, the grounds and the houses, compressed with Brotli. The SHA-256 covers the unpacked content, and a damaged or changed file does not load. Every climate is a match key of its own (`place.cologne.v1`, `place.cologne.autumn.v1`, `place.cologne.winter.v1`), so saves and replays need no new field. A change to the source or to the layout rules needs a new compiled file, and a test compares both.
 
 ## Import a place
 
@@ -404,4 +434,4 @@ Google Maps is not a source: its terms do not allow building a product from its 
 
 `python -m unittest discover -s build/places -p "test_*.py"` compares the projection with reference values from PROJ, tests clipping and simplification, rebuilds every place from its inputs, and checks fields, sizes and licence entries. CI runs it.
 
-`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `PlaceInfrastructureTests` checks that all roads stay connected, also after any deck has fallen, and that water, blockers and bridges agree. `PlaceBuildingTests` checks coverage, free streets, overlap and classes, and lets a squad enter every new model, hold it against a tank and leave its ruin. For the landmarks it checks that no building stands inside them, that all streets around them stay open, and that three double arches stand on the railway bridge. `PlaceLayoutTests` measures the ways of both sides, builds every building in both bases, lets two computer opponents set up their supply and a scout get past its supply truck in a narrow street. `PlaceMatchTests` plays on Cologne: a fallen section sends convoys and tanks over another bridge, and a saved match goes on the same. `PlacePictureTests` compares decks, piers, water, roads and the minimap with the simulation. `PlaceLandUseTests`, `PlaceSceneryTests` and `PlaceGroundCoverTests` check the table of grounds, the share without gaps, that nothing stands in a house, a street or water, the rows and hedges of a field, that trees stand in the cells that hide and slow units, and the ground in all four climates. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.
+`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `PlaceInfrastructureTests` checks that all roads stay connected, also after any deck has fallen, and that water, blockers and bridges agree. `PlaceBuildingTests` checks coverage, free streets, overlap and classes, and lets a squad enter every new model, hold it against a tank and leave its ruin. For the landmarks it checks that no building stands inside them, that all streets around them stay open, and that three double arches stand on the railway bridge. `PlaceLayoutTests` measures the ways of both sides, builds every building in both bases, lets two computer opponents set up their supply and a scout get past its supply truck in a narrow street. `PlaceMatchTests` plays on Cologne: a fallen section sends convoys and tanks over another bridge, and a saved match goes on the same. `PlacePictureTests` compares decks, piers, water, roads and the minimap with the simulation. `PlaceLandUseTests`, `PlaceSceneryTests` and `PlaceGroundCoverTests` check the table of grounds, the share without gaps, that nothing stands in a house, a street or water, the rows and hedges of a field, that trees stand in the cells that hide and slow units, and the ground in all four climates. `RealPlaceTests` compares the shipped file with its source, rejects a damaged file, and saves, loads and replays every match type on every place. `PlaceChoiceTests` and `SeededSkirmishNativeTests` check the page in New Game, its preview and both languages. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.
