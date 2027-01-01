@@ -178,6 +178,8 @@ public sealed partial class SkirmishOpponentSystem
         else if (HorizontalDistanceSquared(position, place) <= (NewPostMeters + 2 * GuardPostMeters) * (NewPostMeters + 2 * GuardPostMeters)) return;
         if (entities.TryGetComponent(unit, out CombatOrderState order) && order.HasDestination && (HorizontalDistanceSquared(order.Destination, post) <= SupportFollowMeters * SupportFollowMeters ||
             !located && HorizontalDistanceSquared(order.Destination, place) <= (NewPostMeters + 2 * GuardPostMeters) * (NewPostMeters + 2 * GuardPostMeters))) return;
+        // Between the buildings it must not stand in a loading dock. A vehicle there stops every truck.
+        if (_docking is not null && _docking.TryFindGuardPlace(entities, unit, post, out Vector3 free)) post = free;
         new AttackMoveCommand(controller.Player, [unit], post, context.Tick).Execute(context);
         Record(context, controller.Player, OpponentTools.AirDefence, located ? OpponentToolReason.Located : OpponentToolReason.GuardThePlace);
     }
