@@ -349,20 +349,39 @@ How far units stand out from the ground, measured with the reference scene `Unit
 | 420 m, rock | 23.8 | 26.1 | 17.0 | 20.6 | 18.5 | 25.3 | 15.3 | 29.7 |
 | 420 m, concrete | 29.2 | 32.0 | 21.9 | 26.1 | 23.7 | 31.7 | 20.9 | 37.2 |
 
-Since then night and overcast have a [darker ground](Graphics.md#match-daylight), so their "after" columns describe an earlier state. Both states compared at 120 m with software rendering at 640 x 360, where the values are a little lower than on a graphics card:
+Since then night and overcast have a [darker ground](Graphics.md#match-daylight), and the models and materials of the scene have changed too, so this table describes an earlier state. Measured again on the reference machine with commit `dcb01896`:
 
-| Ground | Overcast earlier | Overcast now | Night earlier | Night now | Brightness overcast | Brightness night |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Grass | 23.5 | 24.5 | 27.1 | 26.7 | 106 → 79 % | 82 → 57 % |
-| Dirt | 25.8 | 26.6 | 27.4 | 26.2 | 107 → 82 % | 89 → 62 % |
-| Rock | 29.0 | 29.3 | 31.6 | 30.8 | | |
-| Concrete | 33.4 | 35.3 | 38.1 | 37.4 | 109 → 85 % | 90 → 66 % |
-| Village street, `BattleVillage` | | | | | 106 → 80 % | 88 → 62 % |
+| Distance, ground | Clear day | Overcast | Dusk | Night |
+| --- | ---: | ---: | ---: | ---: |
+| 120 m, grass | 30.2 | 25.6 | 33.1 | 30.7 |
+| 120 m, dirt | 31.1 | 26.9 | 33.3 | 29.6 |
+| 120 m, rock | 29.7 | 27.3 | 32.0 | 31.7 |
+| 120 m, concrete | 37.0 | 35.3 | 40.0 | 41.4 |
+| 420 m, grass | 22.5 | 19.0 | 23.5 | 27.2 |
+| 420 m, dirt | 24.2 | 21.1 | 25.9 | 28.3 |
+| 420 m, rock | 23.8 | 21.6 | 25.2 | 30.7 |
+| 420 m, concrete | 27.8 | 25.7 | 29.8 | 34.9 |
 
-Brightness is the average of the same open place against a clear day.
+Overcast was up to 2.0 below its earlier values on dirt, rock and concrete. It got more contrast and color after that. Both states with software rendering at 640 x 360:
+
+| Ground | 120 m before | 120 m now | 420 m before | 420 m now |
+| --- | ---: | ---: | ---: | ---: |
+| Grass | 24.5 | 26.9 | 27.0 | 28.4 |
+| Dirt | 26.6 | 29.0 | 30.5 | 32.3 |
+| Rock | 29.3 | 30.9 | 34.9 | 35.7 |
+| Concrete | 35.3 | 37.4 | 41.3 | 41.9 |
+
+The brightness of the same open place against a clear day, with software rendering:
+
+| Ground | Overcast earlier | Overcast now | Night earlier | Night now |
+| --- | ---: | ---: | ---: | ---: |
+| Grass | 106 % | 78 % | 82 % | 57 % |
+| Dirt | 107 % | 81 % | 89 % | 62 % |
+| Concrete | 109 % | 84 % | 90 % | 66 % |
+| Village street, `BattleVillage` | 106 % | 80 % | 88 % | 62 % |
 
 - The goal is met everywhere. Dusk on grass at 420 m is the closest case.
-- Overcast had no goal at first. With the darker ground it is a little better than before.
+- Overcast had no goal at first. It should not fall below its earlier values. The gain of the last change, added to the values of the reference machine, reaches all of them; that is not measured there yet.
 - The composition takes 0.05 ms longer (median 0.11 ms before, 0.16 ms after, one run each).
 - The metric counts pixels. It says nothing about the shape of a unit or about symbols and owner marks.
 - At night fires no longer burn out the ground: in `BattleStress` at 40 m, 13 % of the pixels have a color channel at its limit, in `BattleVillage` at 120 m 0.7 %. Up to 3.1 % of the pixels are almost black, mostly roofs in shadow.
