@@ -455,11 +455,11 @@ Real roads often lie in a cutting or behind a wall. The air distance then says l
 - **Longer searches.** The search for a way may use four times as much memory as on maps with 16 m cells. In Ruhrort it gave up before, and the trucks stood still with their load.
 - **Steep ground beside a truck.** A truck that stands at the edge of a steep cell finds its way out.
 
-| First 27 minutes, two opponents on Hard | Deliveries before | after | Typical delivery |
+| First 27 minutes, two opponents on Hard | Deliveries before | after | Typical delivery after |
 | :--- | ---: | ---: | ---: |
-| Cologne | 34 / 49 | 47 / 52 | 480 m in 75 s |
-| Duisburg-Ruhrort | 2 / 2 | 53 / 46 | 530 m in 80 s |
-| Rur reservoir | 20 / 25 | 34 / 43 | 430 m in 85 s |
+| Cologne | 34 / 49 | 48 / 43 | 480 m in 73 s |
+| Duisburg-Ruhrort | 2 / 2 | 48 / 38 | 510 m in 83 s |
+| Rur reservoir | 20 / 25 | 33 / 42 | 420 m in 85 s |
 
 On every map, a truck that came to a halt some millimeters above or below its height can now make way again. Before, each of its steps was refused.
 

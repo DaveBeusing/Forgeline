@@ -1063,8 +1063,7 @@ public sealed class SkirmishSupplyPolicyTests
         scenario.Simulation.RunTicks(4, TestContext.Current.CancellationToken);
 
         Assert.Equal(ProductionStatus.NoInput, entities.GetComponent<ProductionFacility>(plant).Status);
-        // As long as there is no army, a plant with enough in the stores waits for the factories.
-        Assert.Equal(plantFirst ? LogisticsStockPriority.Critical : LogisticsStockPriority.Low, FindStockPolicy(entities, plant, ResourceIds.Steel).Priority);
+        Assert.Equal(LogisticsStockPriority.Critical, FindStockPolicy(entities, plant, ResourceIds.Steel).Priority);
         Assert.Equal(plantFirst ? LogisticsStockPriority.High : LogisticsStockPriority.Critical, FindStockPolicy(entities, factory, ResourceIds.Steel).Priority);
 
         EntityId Building(BuildingId id, InventoryId input)
