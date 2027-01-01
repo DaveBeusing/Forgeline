@@ -35,8 +35,8 @@ public sealed class SettlementDamageRuntimeReadinessTests
         }
         RuntimeAssetCatalog catalog = RuntimeAssetCatalog.Load(Path.Combine(root, "assets/runtime"));
         Derivation[] expected = ExpectedAssets();
-        Assert.Equal(1569, expected.Length);
-        Assert.Equal(1569, expected.Select(value => value.Derived).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(1674, expected.Length);
+        Assert.Equal(1674, expected.Select(value => value.Derived).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(expected.Select(value => value.Derived).Order(StringComparer.Ordinal).ToArray(),
             catalog.Manifest.Assets.Where(record => record.Type == RuntimeAssetType.Mesh && record.Id.StartsWith(DamagePrefix, StringComparison.Ordinal))
                 .Select(record => record.Id).Order(StringComparer.Ordinal).ToArray());
@@ -118,7 +118,7 @@ public sealed class SettlementDamageRuntimeReadinessTests
                 checkedCorners += mesh.IndexCount;
                 checkedMeshes++;
             }
-            Assert.Equal(1569, checkedMeshes);
+            Assert.Equal(1674, checkedMeshes);
             Assert.Equal(0, resources.MaterialDiagnostics.BindingFailureCount);
             Assert.Equal(0, stage.Graphics.Diagnostics.Resources.TextureBindingFailureCount);
             Assert.Equal(0, stage.Graphics.Diagnostics.Health.SubmissionFaultCount);
@@ -194,9 +194,9 @@ public sealed class SettlementDamageRuntimeReadinessTests
 
     private static Derivation[] ExpectedAssets()
     {
-        var result = new List<Derivation>(1569);
+        var result = new List<Derivation>(1674);
         SettlementModel[] buildings = SettlementCatalog.Models.Where(model => model.Role == SettlementRole.Building).ToArray();
-        Assert.Equal(105, buildings.Length);
+        Assert.Equal(110, buildings.Length);
         int large = 0;
         foreach (SettlementModel model in buildings)
         {
@@ -219,7 +219,7 @@ public sealed class SettlementDamageRuntimeReadinessTests
                 }
             }
         }
-        Assert.Equal(52, large);
+        Assert.Equal(57, large);
         return [.. result];
     }
 

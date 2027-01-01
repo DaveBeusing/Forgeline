@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "rur-reservoir",
+  "name": { "en": "Rur Reservoir", "de": "Rurtalsperre" },
+  "country": "DE",
+  "center": [50.632, 6.445],
+  "edgeMeters": 4096,
+  "marginMeters": 512,
+  "rotationDegrees": 0,
+  "heightPercent": 65,
+  "landmarks": [
+    { "model": "weir", "at": [2594.6, 2419.4], "degrees": -28.6 }
+  ],
+  "overtureRelease": "2026-12-16.0",
+  "heights": "nrw-dgm1-2021-2022"
+}

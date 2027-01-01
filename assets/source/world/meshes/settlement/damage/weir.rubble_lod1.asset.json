@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.weir.rubble_lod1",
+  "type": "mesh",
+  "source": "weir.rubble_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

@@ -190,7 +190,7 @@ Both index geometry and the complete retained mask contribute to clearance SHA-2
 | Cluster period | 64,000..1,024,000 mm |
 | Per-chunk instance cap | 1..4,096 |
 | Total instance cap | 1..4,000,000; default 1,000,000 |
-| Clearance input areas | At most 65,536 |
+| Clearance input areas | At most 131,072 |
 | Spatial cell references | At most 2,000,000 |
 | Clearance padding | 0..128,000 mm |
 | Strategic reservation raster | At most 1,000,000 cells |

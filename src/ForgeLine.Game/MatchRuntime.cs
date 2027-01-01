@@ -367,7 +367,7 @@ public sealed class MatchRuntime : IDisposable
             {
                 SectorSizeCells =
                     settings.NavigationSectorSizeCells,
-                SplitSectors = battlefield.Rivers.Count > 0
+                SplitSectors = battlefield.HasSplitSectors
             };
         NavigationWorld navigationWorld =
             NavigationWorld.Build(

@@ -118,7 +118,7 @@ public sealed class PlaceTerrainTests(ITestOutputHelper output)
     {
         PlaceTerrainOutput real = s_terrain.Value, high = PlaceTerrainFactory.Create(s_cologne.Value, new() { HeightPercent = 200 });
         Assert.InRange(high.Diagnostics.MaximumHeightMeters - 47.8, 1.9 * (real.Diagnostics.MaximumHeightMeters - 47.8), 2.1 * (real.Diagnostics.MaximumHeightMeters - 47.8));
-        Assert.Throws<InvalidOperationException>(() => PlaceTerrainFactory.Create(s_cologne.Value, new() { HeightPercent = 90 }));
+        Assert.Throws<InvalidOperationException>(() => PlaceTerrainFactory.Create(s_cologne.Value, new() { HeightPercent = 49 }));
         Assert.Throws<InvalidOperationException>(() => PlaceTerrainFactory.Create(s_cologne.Value, new() { StartAreas = [new(-1, 0, 100)] }));
     }
 

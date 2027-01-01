@@ -17,7 +17,7 @@ public interface IScatterClearance
 /// <summary>Immutable 64 m spatial buckets; no entities, global query buffers or quadratic scene scans.</summary>
 public sealed class ScatterClearanceIndex : IScatterClearance
 {
-    public const int MaximumAreas = 65_536;
+    public const int MaximumAreas = 131_072;
     public const int MaximumCellReferences = 2_000_000;
     private const int CellSize = 64_000;
     private readonly ScatterArea[] _areas;
