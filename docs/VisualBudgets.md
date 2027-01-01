@@ -207,7 +207,29 @@ A map of 8,192 m with twenty fronts, 500 units per side and 6,000 parts of indus
 | Longest frame | 50 | 35.4 | **71.3** |
 | Video memory | 3 GB at Medium | 1.3 GB | 1.8 GB |
 
-The frame of 71.3 ms came after 100 seconds, beside no long tick and no long extraction. Before the change the longest frame in High took 37.0 ms. Its cause is not known.
+The frame of 71.3 ms came after 100 seconds, beside no long tick and no long extraction. It did not come back: two more runs of High at commit `adcdf28e` have no frame above 32.5 ms and the same values otherwise. Windows logged nothing at that time, so the cause is not known.
+
+#### Graphics time of every part
+
+The camera path of the theatre, 3,600 frames in each level at commit `adcdf28e`, in milliseconds, p50 / p95:
+
+| Part | Low, 1080p | Medium, 1080p | High, 1440p | High, 1440p from 0.67 | Ultra, 1080p |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Shadows of the ground | 0.02 / 0.03 | 0.17 / 0.31 | 0.22 / 0.40 | 0.21 / 0.74 | 0.45 / 1.02 |
+| Shadows of objects | 0.06 / 0.20 | 0.19 / 0.43 | 0.23 / 0.57 | 0.23 / 0.53 | 0.25 / 0.83 |
+| Shadows of plants, with the choice of all plants | 0.81 / 1.04 | 0.88 / 1.09 | 0.88 / 1.19 | 0.88 / 1.24 | 0.91 / 1.28 |
+| Ground and water | 0.35 / 0.56 | 0.96 / 1.45 | 1.73 / 2.19 | 0.85 / 1.45 | 1.03 / 1.64 |
+| Plants | 0.15 / 0.93 | 0.44 / 1.13 | 0.83 / 1.62 | 0.60 / 1.21 | 0.98 / 1.52 |
+| Objects | 0.18 / 0.39 | 0.33 / 1.00 | 0.37 / 1.40 | 0.33 / 0.90 | 0.34 / 1.03 |
+| Particles | 0.01 / 0.07 | 0.03 / 0.17 | 0.04 / 0.29 | 0.04 / 0.30 | 0.04 / 0.18 |
+| Composition, air and finishing | 0.03 / 0.03 | 0.30 / 0.31 | 0.57 / 0.62 | 0.55 / 0.57 | 0.46 / 0.47 |
+| Ambient occlusion | 0.00 / 0.00 | 0.08 / 0.08 | 0.22 / 0.31 | 0.10 / 0.14 | 0.21 / 0.26 |
+| Smoothing over time | 0.00 / 0.00 | 0.00 / 0.00 | 0.00 / 0.00 | 0.46 / 0.76 | 0.19 / 0.22 |
+| Interface | 0.02 / 0.02 | 0.02 / 0.02 | 0.02 / 0.02 | 0.02 / 0.02 | 0.02 / 0.02 |
+| Everything else | 0.04 / 0.05 | 0.06 / 0.13 | 0.07 / 0.14 | 0.04 / 0.12 | 0.05 / 0.12 |
+| **Whole frame** | 1.76 / 2.42 | 3.52 / 5.01 | 5.34 / 7.59 | 4.48 / 6.24 | 5.10 / 6.87 |
+
+`BattleStress` with a fixed camera 120 m away takes 4.8 / 6.0 ms in Medium at 1080p, 7.6 / 8.6 ms in High at 1440p and 6.0 / 6.7 ms in High from 0.67. Its particles take 0.22 ms in Medium. Drawing smaller and scaling up therefore saves about a fifth there, and not the 35 % that [#619](https://github.com/davebeusing/forgeline/issues/619) hoped for: shadows, the choice of the objects and the smoothing cost the same at every size.
 
 What these values do not say:
 
