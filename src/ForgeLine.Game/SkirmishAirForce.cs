@@ -206,15 +206,17 @@ public sealed partial class SkirmishOpponentSystem
         bool IsUnlocked(UnitId unit) => TechnologyStateQueries.IsCapabilityUnlocked(context.Entities, owned.Player, _units[unit].RequiredTechnologyCapability);
     }
 
+    private static bool Lifts(UnitDefinition unit) => unit.IsHelicopter && unit.PassengerCapacity > 0;
+
     // Transport helicopters bring supplies and squads, so they do not count.
     private bool FitsAirShare(OwnedState owned, UnitId next)
     {
-        if (next == UnitIds.TransportHelicopter) return true;
+        if (Lifts(_units[next])) return true;
         double army = PriceOf(next), air = army;
         foreach (var counts in new[] { owned.UnitCounts, owned.PendingUnitCounts })
             foreach ((UnitId unit, int number) in counts)
             {
-                if (!_units.TryGet(unit, out UnitDefinition? definition) || IsSupport(definition!) || unit == UnitIds.TransportHelicopter) continue;
+                if (!_units.TryGet(unit, out UnitDefinition? definition) || IsSupport(definition!) || Lifts(definition!)) continue;
                 double value = number * PriceOf(unit);
                 army += value;
                 if (definition!.IsHelicopter || definition.IsAircraft) air += value;
