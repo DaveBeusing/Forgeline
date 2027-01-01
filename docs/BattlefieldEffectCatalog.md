@@ -100,6 +100,20 @@ with glow. Set `FORGELINE_EXPLOSION_OUTPUT` to a folder to get all its pictures 
 - [Before and after, at .1, .2 and .5 seconds in four daylights](evidence/layered-explosions/brightest-moment.jpg)
 - [The same in `BattleVillage` at 120 m, .2 seconds after the start](evidence/layered-explosions/brightest-moment-battle.jpg)
 
+The change that keeps the flames visible costs no measurable graphics time. `BattleStress` in Medium at 1920 x 1080 on
+the reference machine, three runs each with commit `66826a72` before and `0181c201` after the change, taken in turns.
+Median of the three runs, p50 / p95 of the graphics time in ms:
+
+| | 40 m | 120 m | 420 m | 1,000 m |
+| --- | ---: | ---: | ---: | ---: |
+| Clear day, before | 4.04 / 4.45 | 4.00 / 4.37 | 2.73 / 2.81 | 2.56 / 2.79 |
+| Clear day, after | 4.08 / 4.46 | 3.59 / 3.90 | 2.76 / 3.07 | 2.55 / 2.72 |
+| Night, before | 5.00 / 5.48 | 4.78 / 5.56 | 2.88 / 3.17 | 2.59 / 2.89 |
+| Night, after | 5.09 / 6.30 | 4.82 / 5.35 | 2.97 / 3.37 | 2.53 / 2.75 |
+
+The p50 rises by at most 3 %. Two runs of the same commit differ by up to 0.8 ms, so smaller effects cannot be seen. The
+p95 at night and 40 m is the only value that stands out; its single runs overlap (4.68 to 6.15 before, 5.85 to 6.68 after).
+
 ### Camera shake
 
 Artillery hits, vehicle, ammunition and building losses jolt the picture for .4 to .9
