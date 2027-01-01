@@ -598,10 +598,7 @@ public sealed class BattlefieldSupplySystem : ISimulationSystem
                 continue;
             }
 
-            if (candidate.Provider.Owner != recipient.Owner ||
-                _inventories.GetAvailableQuantity(
-                    candidate.Provider.InventoryId,
-                    resource) <= QuantityEpsilon)
+            if (candidate.Provider.Owner != recipient.Owner)
             {
                 continue;
             }
@@ -614,7 +611,11 @@ public sealed class BattlefieldSupplySystem : ISimulationSystem
                 candidate.Provider.ResupplyRangeMeters *
                 candidate.Provider.ResupplyRangeMeters;
 
-            if (distanceSquared > maximumDistanceSquared)
+            // Most providers are out of range, and the distance is cheaper than a look into the stock.
+            if (distanceSquared > maximumDistanceSquared ||
+                _inventories.GetAvailableQuantity(
+                    candidate.Provider.InventoryId,
+                    resource) <= QuantityEpsilon)
             {
                 continue;
             }

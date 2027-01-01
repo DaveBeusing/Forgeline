@@ -66,6 +66,47 @@ internal readonly record struct NavigationCollisionBox(
         return true;
     }
 
+    /// <summary>
+    /// The same answer as <see cref="Intersects"/> without clearance for a second box along the world axes. Terrain
+    /// cells are asked for so often that the products with zero and one are left out.
+    /// </summary>
+    public static bool IntersectsAxisAligned(in NavigationCollisionBox left, Vector3 center, Vector3 halfExtents)
+    {
+        AxisAlignedBounds a = left.Bounds;
+        Vector3 minimum = center - halfExtents, maximum = center + halfExtents;
+        if (a.Maximum.X < minimum.X || a.Minimum.X > maximum.X || a.Maximum.Y < minimum.Y ||
+            a.Minimum.Y > maximum.Y || a.Maximum.Z < minimum.Z || a.Minimum.Z > maximum.Z) return false;
+
+        Vector3 delta = center - left.Center;
+        // Most cells contain a point that is clearly inside the other box, and then no axis can separate the two.
+        Vector3 nearest = Vector3.Clamp(Vector3.Zero, delta - halfExtents, delta + halfExtents);
+        if (Inside(nearest, left.AxisX, left.HalfExtents.X) && Inside(nearest, left.AxisY, left.HalfExtents.Y) &&
+            Inside(nearest, left.AxisZ, left.HalfExtents.Z)) return true;
+
+        return !(Separates(left, delta, halfExtents, left.AxisX) || Separates(left, delta, halfExtents, left.AxisZ) ||
+            Separates(left, delta, halfExtents, Vector3.UnitX) || Separates(left, delta, halfExtents, Vector3.UnitZ) ||
+            Separates(left, delta, halfExtents, Vector3.UnitY) || Separates(left, delta, halfExtents, left.AxisY) ||
+            SeparatesAcross(left, delta, halfExtents, left.AxisX) || SeparatesAcross(left, delta, halfExtents, left.AxisY) ||
+            SeparatesAcross(left, delta, halfExtents, left.AxisZ));
+    }
+
+    private static bool Inside(Vector3 point, Vector3 axis, float halfExtent) =>
+        Math.Abs(Dot(point, axis)) <= halfExtent * .9999 - .0001;
+
+    // The cross products of an axis with the three world axes.
+    private static bool SeparatesAcross(in NavigationCollisionBox left, Vector3 delta, Vector3 halfExtents, Vector3 axis) =>
+        Separates(left, delta, halfExtents, new(0, axis.Z, -axis.Y)) || Separates(left, delta, halfExtents, new(-axis.Z, 0, axis.X)) ||
+        Separates(left, delta, halfExtents, new(axis.Y, -axis.X, 0));
+
+    private static bool Separates(in NavigationCollisionBox left, Vector3 delta, Vector3 halfExtents, Vector3 axis)
+    {
+        if (axis.LengthSquared() <= 1e-12f) return false;
+        double distance = Math.Abs(Dot(delta, axis));
+        double radius = Projection(left, axis) + (Math.Abs((double)axis.X) * halfExtents.X +
+            Math.Abs((double)axis.Y) * halfExtents.Y + Math.Abs((double)axis.Z) * halfExtents.Z);
+        return distance > radius + (distance + radius + 1) * 2e-6;
+    }
+
     public static double Radius(Vector3 halfExtents) => Math.Sqrt(Dot(halfExtents, halfExtents));
 
     public static float NumericalPadding(Vector3 position, double radius) =>

@@ -32,6 +32,7 @@ public sealed partial class VehicleDockingService
     private readonly List<EntityId> _queueMembers = new();
     private readonly SpatialQueryBuffer _queueNeighbors = new(32);
     private readonly List<RoadTrafficCorridor> _queueRoads = new();
+    private readonly List<(Vector3 Spawn, float Clearance)> _queueSpawns = new();
     private readonly RoadCorridorIndex _roads = new();
 
     private bool StageBeforeReservation(SimulationContext context, EntityId truck, EntityId building, PlayerId owner)
@@ -358,25 +359,22 @@ public sealed partial class VehicleDockingService
         if (_navigation is not null && entities.TryGetComponent(truck, out NavigationAgent agent) &&
             (!_navigation.World.Grid.TryWorldToCell(point, out var cell) || !_navigation.World.Grid.IsTraversable(cell, agent.Capabilities))) return false;
         if (!StaticQueueConnectionClear(entities, building, truck, point, point, vehicle, preserveRoad)) return false;
+        float ownGap = entities.TryGetComponent(truck, out GroundMovement ownMovement) ? ownMovement.SeparationRadius : 0;
         foreach (EntityId other in entities.Query<VehicleQueueHolding, WorldTransform>())
         {
             if (other == truck) continue;
-            var holding = entities.GetComponent<VehicleQueueHolding>(other);
+            ref readonly var holding = ref entities.GetComponent<VehicleQueueHolding>(other);
             if (holding.Reason == VehicleQueueWaitReason.GeometryBlocked) continue;
-            var otherVehicle = entities.GetComponent<WorldTransform>(other);
-            float gap = entities.TryGetComponent(other, out GroundMovement otherMovement) ? otherMovement.SeparationRadius : 0;
-            if (entities.TryGetComponent(truck, out GroundMovement ownMovement)) gap = MathF.Max(gap, ownMovement.SeparationRadius);
-            float spacing = (vehicle.Scale.Z + otherVehicle.Scale.Z) * .5f + gap;
+            float gap = MathF.Max(entities.HasComponent<GroundMovement>(other) ? entities.GetComponent<GroundMovement>(other).SeparationRadius : 0, ownGap);
+            float spacing = (vehicle.Scale.Z + entities.GetComponent<WorldTransform>(other).Scale.Z) * .5f + gap;
             if (VehicleDockPose.HorizontalDistanceSquared(point, holding.Target) < spacing * spacing) return false;
         }
         foreach (EntityId other in entities.Query<VehicleQueueEntry, WorldTransform>())
         {
-            var queued = entities.GetComponent<VehicleQueueEntry>(other);
+            ref readonly var queued = ref entities.GetComponent<VehicleQueueEntry>(other);
             if (other == truck || queued.Building == building) continue;
-            var otherVehicle = entities.GetComponent<WorldTransform>(other);
-            float gap = entities.TryGetComponent(other, out GroundMovement otherMovement) ? otherMovement.SeparationRadius : 0;
-            if (entities.TryGetComponent(truck, out GroundMovement ownMovement)) gap = MathF.Max(gap, ownMovement.SeparationRadius);
-            float spacing = (vehicle.Scale.Z + otherVehicle.Scale.Z) * .5f + gap;
+            float gap = MathF.Max(entities.HasComponent<GroundMovement>(other) ? entities.GetComponent<GroundMovement>(other).SeparationRadius : 0, ownGap);
+            float spacing = (vehicle.Scale.Z + entities.GetComponent<WorldTransform>(other).Scale.Z) * .5f + gap;
             if (VehicleDockPose.HorizontalDistanceSquared(point, queued.Target) < spacing * spacing) return false;
         }
         foreach (EntityId entity in entities.Query<VehicleDockSlot>())
@@ -403,6 +401,19 @@ public sealed partial class VehicleDockingService
         {
             _roads.Refresh(entities);
             _roads.Collect(start, end, radius, _queueRoads);
+        }
+        _queueSpawns.Clear();
+        foreach (EntityId facility in entities.Query<UnitProductionFacility, WorldTransform>())
+        {
+            // New helicopters stand on the deck and never drive out of the pad.
+            if (entities.HasComponent<Helipad>(facility) || entities.HasComponent<Airfield>(facility)) continue;
+            var transform = entities.GetComponent<WorldTransform>(facility);
+            var production = entities.GetComponent<UnitProductionFacility>(facility);
+            Vector3 spawn = transform.Position + Vector3.Transform(production.SpawnOffset, transform.Rotation);
+            float clearance = MathF.Max(transform.Scale.X, transform.Scale.Z) * .5f + radius;
+            // No point of the way comes nearer than its box does. The margin covers the rounding.
+            Vector3 nearest = Vector3.Clamp(spawn, Vector3.Min(start, end), Vector3.Max(start, end));
+            if (VehicleDockPose.HorizontalDistanceSquared(nearest, spawn) < (clearance + 1) * (clearance + 1)) _queueSpawns.Add((spawn, clearance));
         }
         int steps = Math.Max(1, (int)MathF.Ceiling(Vector3.Distance(start, end) / 2));
         for (int step = 0; step <= steps; step++)
@@ -431,16 +442,8 @@ public sealed partial class VehicleDockingService
                 if (VehicleDockPose.HorizontalDistanceSquared(point, corridor.Start + delta * amount) <=
                     (corridor.HalfWidth + radius) * (corridor.HalfWidth + radius)) return false;
             }
-            foreach (EntityId facility in entities.Query<UnitProductionFacility, WorldTransform>())
-            {
-                // New helicopters stand on the deck and never drive out of the pad.
-                if (entities.HasComponent<Helipad>(facility) || entities.HasComponent<Airfield>(facility)) continue;
-                var transform = entities.GetComponent<WorldTransform>(facility);
-                var production = entities.GetComponent<UnitProductionFacility>(facility);
-                Vector3 spawn = transform.Position + Vector3.Transform(production.SpawnOffset, transform.Rotation);
-                float clearance = MathF.Max(transform.Scale.X, transform.Scale.Z) * .5f + radius;
+            foreach ((Vector3 spawn, float clearance) in _queueSpawns)
                 if (VehicleDockPose.HorizontalDistanceSquared(point, spawn) < clearance * clearance) return false;
-            }
         }
         return true;
     }
