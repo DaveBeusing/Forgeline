@@ -18,7 +18,7 @@ function Get-UiQualificationScenarios {
       'NotificationsCollapsed','NotificationsExpanded','NotificationDetails',
       'RingConstruction','RingProduction','RingUnits','RingLogistics','RingSupply','RingTactical','RingTechnology','RingParameters',
       'RingPending','RingEdge','RingTooltip','RingOpening50','RingClosing50','RingOffscreen','RingSelectionStatus','GroupRing','GroupRingTools','GroupRingPartial','GroupRingEdge','GroupRingStatus',
-      'SituationMap','PlanningPause','ProductionOverview','PolicyTemplates','MatchReport','MatchReportLog','UnitMenu','UnitMenuValues',
+      'SituationMap','PlanningPause','ProductionOverview','PolicyTemplates','MatchReport','MatchReportLog','UnitMenu','UnitMenuValues','Units',
       'OperationsRuleDraft','OperationsRulePending','OperationsRuleRejected','OperationsRuleManagedPause','OperationsRuleManualOverride')
 }
 
