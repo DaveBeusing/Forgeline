@@ -17,7 +17,7 @@ All textures and models of a match were loaded in full before the first picture.
 - A thread of its own reads the files. The render thread exchanges textures and models between two pictures, within the same limits for uploads as everything else and for at most one millisecond.
 - The budget depends on the quality: 256, 512, 1,024 or 2,048 MB, but at most a third of the free graphics memory and at least 128 MB.
 - What always stays grows with the content, so 192 MB on top of it are kept for detail, or a sixth of the free graphics memory if that is less. If the budget of the quality leaves less, it is exceeded. Otherwise the same levels push each other out again and again.
-- The first picture behind the loading screen asks for everything that the start view needs. The loading screen waits for it for up to two seconds.
+- The first picture behind the loading screen asks for everything that the start view needs. The loading screen waits for it for up to two seconds. During this time up to five more threads read, and only what the picture shows. One thread alone needed 1.2 s on a machine with four slow processors, three need 0.5 s. On a desktop computer with 24 processors, five starts needed 74 to 103 ms instead of 584 to 672 ms.
 - Captures and fixtures load everything in full as before. Evidence never depends on what has arrived.
 - The limit for the compiled textures is now 256 MiB, which the lowest quality still holds in full. In a scene, the budget of the quality applies.
 

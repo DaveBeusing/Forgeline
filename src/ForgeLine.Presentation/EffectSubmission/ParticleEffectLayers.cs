@@ -252,7 +252,7 @@ internal static class ParticleEffectLayers
             case VfxEffectKind.ExplosionAmmunitionSecondary:
                 return
                 [
-                    Flash(11, .22f) with { Tint = new(6, 5, 3.6f, 1) },
+                    Flash(11, .13f) with { Tint = new(6, 5, 3.6f, 1) },
                     Fire(5, .95f, 5.5f, 11) with { StaggerSeconds = .16f },
                     Sparks(4, 1.1f, 13) with { Tier = 0, StaggerSeconds = .24f, Extra = false },
                     FuelSmoke(7, .4f, .35f, 5, 6, 4.5f, new(.13f, .12f, .11f, .7f)),
@@ -264,7 +264,7 @@ internal static class ParticleEffectLayers
             case VfxEffectKind.ExplosionBuilding:
                 return
                 [
-                    Flash(16, .26f),
+                    Flash(16, .16f),
                     Fire(5, 2.3f, 13.5f, 7) with { StaggerSeconds = .2f },
                     FuelSmoke(12, .9f, .55f, 9, 13, 5.5f, new(.085f, .08f, .075f, .85f)),
                     DustRing(16, 5, .8f) with { Tier = 0 },
