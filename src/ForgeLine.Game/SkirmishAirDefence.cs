@@ -19,7 +19,7 @@ public sealed partial class SkirmishOpponentSystem
     /// <summary>An aircraft that has flown away comes back. So long it still counts.</summary>
     private const ulong AirThreatTicks = 6_000;
     private const int HighestAirDefenceCount = 9, AirDefencePositions = 2;
-    private const float GuardPostMeters = 45, NewPostMeters = 110, FlakBehindLineMeters = 30, FlakSpacingMeters = 70, JammerBehindLineMeters = 90, NearAircraftMeters = 1_200;
+    private const float GuardPostMeters = 45, ForwardPostMeters = 120, PostToleranceMeters = 90, InterceptFromMeters = 800, InterceptToMeters = 170, InterceptHomeMeters = 500, NewPostMeters = 110, FlakBehindLineMeters = 30, FlakSpacingMeters = 70, JammerBehindLineMeters = 90, NearAircraftMeters = 1_200;
     /// <summary>A launcher that has been located leaves its place, but not more often than this.</summary>
     private const ulong RelocationTicks = 900, RecentlySeenTicks = 200;
 
@@ -139,6 +139,8 @@ public sealed partial class SkirmishOpponentSystem
         }
         if (guards.Count + escorts.Count + jammers.Count == 0) return;
         owned.CombatUnits.RemoveAll(unit => guards.Contains(unit) || escorts.Contains(unit) || jammers.Contains(unit));
+        guards.RemoveAll(unit => !context.Entities.HasComponent<LauncherRadar>(unit) && Intercept(context, controller, intelligence, unit));
+        escorts.RemoveAll(unit => Intercept(context, controller, intelligence, unit));
         PlaceBehindTheLine(context, controller, owned, configuration, escorts, FlakBehindLineMeters, SupportHomeDistanceMeters, FlakSpacingMeters);
         PlaceBehindTheLine(context, controller, owned, configuration, jammers, JammerBehindLineMeters, SupportHomeDistanceMeters, FlakSpacingMeters);
         foreach (EntityId jammer in jammers)
@@ -157,16 +159,43 @@ public sealed partial class SkirmishOpponentSystem
                 owned.SupplyDepots.Exists(depot => depot.Entity == building) ? 2 : entities.HasComponent<ProductionFacility>(building) ? 3 : 4)
             .ThenBy(static building => building).Select(building => PositionOf(entities, building)).DefaultIfEmpty(controller.HomePosition);
 
+    // Helicopters fire from farther away than most guards reach. So whoever is near drives toward an aircraft that is in sight,
+    // but not far from the base. Otherwise it would follow a fast aircraft across the map.
+    private bool Intercept(SimulationContext context, SkirmishOpponentController controller, FactionIntelligenceSnapshot intelligence, EntityId unit)
+    {
+        EntityRegistry entities = context.Entities;
+        if (entities.HasComponent<ResupplyOrder>(unit)) return false;
+        Vector3 position = PositionOf(entities, unit);
+        IntelligenceContact? aircraft = null;
+        foreach (IntelligenceContact contact in intelligence.Contacts)
+            if (contact.IsAir && contact.IsCurrent && (aircraft is null ||
+                HorizontalDistanceSquared(contact.LastKnownPosition, position) < HorizontalDistanceSquared(aircraft.Value.LastKnownPosition, position))) aircraft = contact;
+        if (aircraft is not { } target || HorizontalDistanceSquared(target.LastKnownPosition, position) > InterceptFromMeters * InterceptFromMeters) return false;
+        if (entities.TryGetComponent(unit, out WeaponState weapon) && weapon.Target.IsValid && entities.IsAlive(weapon.Target)) return true;
+        Vector3 back = (position - target.LastKnownPosition) with { Y = 0 };
+        if (back.LengthSquared() <= InterceptToMeters * InterceptToMeters) return true;
+        Vector3 place = target.LastKnownPosition with { Y = position.Y } + Vector3.Normalize(back) * InterceptToMeters;
+        if (HorizontalDistanceSquared(place, controller.HomePosition) > InterceptHomeMeters * InterceptHomeMeters) return false;
+        if (_docking is not null && _docking.TryFindGuardPlace(entities, unit, place, out Vector3 free)) place = free;
+        if (entities.TryGetComponent(unit, out CombatOrderState order) && order.HasDestination &&
+            HorizontalDistanceSquared(order.Destination, place) <= SupportFollowMeters * SupportFollowMeters) return true;
+        new AttackMoveCommand(controller.Player, [unit], place, context.Tick).Execute(context);
+        Record(context, controller.Player, OpponentTools.AirDefence, OpponentToolReason.GuardThePlace);
+        return true;
+    }
+
     private void Guard(SimulationContext context, SkirmishOpponentController controller, OwnedState owned, FactionIntelligenceSnapshot intelligence, EntityId unit, Vector3 place, int row)
     {
         EntityRegistry entities = context.Entities;
         if (entities.HasComponent<ResupplyOrder>(unit) || entities.TryGetComponent(unit, out WeaponState weapon) && weapon.Target.IsValid && entities.IsAlive(weapon.Target)) return;
         Vector3 position = PositionOf(entities, unit);
-        Vector3 way = (owned.AirThreat.IsKnown ? owned.AirThreat.Place : SelectDeepOffensiveWaypoint(controller)) - place;
+        // Near the base the guards stand on the side from which the aircraft last came.
+        bool attacked = owned.AirThreat.IsKnown && HorizontalDistanceSquared(owned.AirThreat.Place, controller.HomePosition) <= NearAircraftMeters * NearAircraftMeters;
+        Vector3 way = attacked ? owned.AirThreat.Place - controller.HomePosition : SelectDeepOffensiveWaypoint(controller) - place;
         way.Y = 0;
         if (way.LengthSquared() < 1) way = Vector3.UnitZ;
         way = Vector3.Normalize(way);
-        Vector3 post = place + way * (GuardPostMeters + row * SupportSpacingMeters);
+        Vector3 post = place + way * ((attacked ? ForwardPostMeters : GuardPostMeters) + row * SupportSpacingMeters);
         bool located = IsLocated(context, intelligence, unit, position);
         if (located)
         {
@@ -174,12 +203,11 @@ public sealed partial class SkirmishOpponentSystem
             Vector3 side = new Vector3(way.Z, 0, -way.X) * NewPostMeters;
             post = HorizontalDistanceSquared(position, post + side) >= HorizontalDistanceSquared(position, post - side) ? post + side : post - side;
         }
-        // It stays wherever it can still protect the place, also when the aircraft come from another side the next time.
-        else if (HorizontalDistanceSquared(position, place) <= (NewPostMeters + 2 * GuardPostMeters) * (NewPostMeters + 2 * GuardPostMeters)) return;
-        if (entities.TryGetComponent(unit, out CombatOrderState order) && order.HasDestination && (HorizontalDistanceSquared(order.Destination, post) <= SupportFollowMeters * SupportFollowMeters ||
-            !located && HorizontalDistanceSquared(order.Destination, place) <= (NewPostMeters + 2 * GuardPostMeters) * (NewPostMeters + 2 * GuardPostMeters))) return;
         // Between the buildings it must not stand in a loading dock. A vehicle there stops every truck.
         if (_docking is not null && _docking.TryFindGuardPlace(entities, unit, post, out Vector3 free)) post = free;
+        float tolerance = located ? SupportFollowMeters : attacked ? PostToleranceMeters : NewPostMeters + 2 * GuardPostMeters;
+        if (!located && HorizontalDistanceSquared(position, post) <= tolerance * tolerance ||
+            entities.TryGetComponent(unit, out CombatOrderState order) && order.HasDestination && HorizontalDistanceSquared(order.Destination, post) <= tolerance * tolerance) return;
         new AttackMoveCommand(controller.Player, [unit], post, context.Tick).Execute(context);
         Record(context, controller.Player, OpponentTools.AirDefence, located ? OpponentToolReason.Located : OpponentToolReason.GuardThePlace);
     }
