@@ -418,6 +418,29 @@ public sealed class VehicleRoutingKernel : INavigationSearchKernel<VehicleRoutin
         private bool InspectClearance(out bool complete)
         {
             complete = false;
+            if (!_state.CellsChecked && _grid.Settings.SteepestSpotCounts)
+            {
+                // Real cities have cells of 8 m. Only the ground under the way counts there, as it does when
+                // the vehicle drives, otherwise a single steep cell beside a street would close it. All cells of a way
+                // are one step, so that a search reaches as far as on the other maps.
+                var (from, to) = CurrentWay();
+                // A vehicle may stand at the edge of a steep cell. It has to get away from there.
+                bool departs = _state.Stage == VehicleSearchStage.StartConnection;
+                int lowestX = CellOf(MathF.Min(from.X, to.X), _grid.Origin.X), highestX = CellOf(MathF.Max(from.X, to.X), _grid.Origin.X);
+                int lowestZ = CellOf(MathF.Min(from.Z, to.Z), _grid.Origin.Y), highestZ = CellOf(MathF.Max(from.Z, to.Z), _grid.Origin.Y);
+                for (int z = lowestZ; z <= highestZ; z++)
+                    for (int x = lowestX; x <= highestX; x++)
+                    {
+                        var near = new NavigationCellCoordinate(x, z);
+                        if (!_grid.Contains(near)) return false;
+                        if (departs && x == CellOf(from.X, _grid.Origin.X) && z == CellOf(from.Z, _grid.Origin.Y)) continue;
+                        var ground = _grid.GetCell(near);
+                        if (!ground.HasTerrain || ground.SlopeDegrees > Request.Capabilities.MaximumSlopeDegrees ||
+                            (!_grid.HasExactObstacleGeometry && ground.StaticBlocked)) return false;
+                    }
+                _state.CellsChecked = true;
+                return true;
+            }
             if (!_state.CellsChecked)
             {
                 var scan = _state.Clearance;
@@ -492,6 +515,7 @@ public sealed class VehicleRoutingKernel : INavigationSearchKernel<VehicleRoutin
             float reach = Request.Vehicle.HalfExtents.Length() + Request.Vehicle.ClearanceMeters + MathF.Max(post.Extents.X, post.Extents.Z);
             return distance >= reach || _state.Stage == VehicleSearchStage.StartConnection && along == 0;
         }
+        private int CellOf(float position, float origin) => (int)MathF.Floor((position - origin) / _grid.Settings.CellSizeMeters);
         private int MinimumScanX()
         {
             var (from, to) = CurrentWay();

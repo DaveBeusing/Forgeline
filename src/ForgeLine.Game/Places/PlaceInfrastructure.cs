@@ -92,7 +92,7 @@ public sealed record PlaceInfrastructure(
         };
     }
 
-    private static double Capacity(PlaceRoad road) => road.WidthMeters >= 14 ? 160 : road.WidthMeters >= 12 ? 120 : 80;
+    private static double Capacity(PlaceRoad road) => road.WidthMeters >= 14 ? 160 : 120;
 
     private static int Millimeters(double meters) => (int)Math.Round(meters * 1000);
 

@@ -20,8 +20,8 @@ public static class RealPlaces
 
     public static IReadOnlyList<RealPlace> All { get; } =
     [
-        new("cologne", "Cologne", "Germany", "09c9e800e18e6a416a4cf8a026358a976d5cee101678bd49dfa59002db64154a", [BiomeProfiles.Temperate, BiomeProfiles.Autumn, BiomeProfiles.Winter], (60, 90), Credit),
-        new("ruhrort", "Duisburg-Ruhrort", "Germany", "241af5bc013d76fca5d1f1d3809c027b3191c58ddb1ad6388d28ce065b57d0e0", [BiomeProfiles.Temperate, BiomeProfiles.Autumn, BiomeProfiles.Winter], (60, 90), Credit),
+        new("cologne", "Cologne", "Germany", "87074025f854efc5ccaea98a5d4c2b8450122b0df55bac8254fbd6a8459df5b9", [BiomeProfiles.Temperate, BiomeProfiles.Autumn, BiomeProfiles.Winter], (60, 90), Credit),
+        new("ruhrort", "Duisburg-Ruhrort", "Germany", "f033cdbecbfa036e78d08ce2dac80fd6f6a40c39d2f2343d84676d028c1675d0", [BiomeProfiles.Temperate, BiomeProfiles.Autumn, BiomeProfiles.Winter], (60, 90), Credit),
         new("rur-reservoir", "Rur Reservoir", "Germany", "e1501089d3ddbbae882af732398e7de15065820ddb3c36df10f2ed944c789dc6", [BiomeProfiles.Temperate, BiomeProfiles.Autumn, BiomeProfiles.Winter], (60, 90), Credit)
     ];
 

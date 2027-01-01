@@ -137,6 +137,8 @@ A physical transport failure is reconciled with reservation and cargo state. If 
 
 No failure path may leave a scheduler-owned source reservation behind.
 
+A truck that stands without an order but with goods on board, for example because its way was blocked, takes them after 10 seconds to the most urgent place of its side that waits for this resource. Before, it stood there for good, because only empty trucks get orders.
+
 ## Diagnostics
 
 AutomatedDistributionMetrics exposes configured policies, pending/assigned/in-transit/retry requests, unserved deficits, idle and active trucks, reserved source cargo, completed and failed totals, and average/maximum delivery latency in simulation ticks. Bounded additional fields expose oldest backlog wait, stock/route/truck/fuel-blocked demand, observed physically blocked assigned docks, and the count/quantity of **actually committed** dispatch assignments in the current tick. A successful feasibility assessment is not an inventory transfer; physical delivery happens later at the normal loading/unloading boundaries. A zero committed-dispatch metric does not itself mean all backlog demand is physically blocked at the bay.

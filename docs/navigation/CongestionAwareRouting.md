@@ -125,7 +125,7 @@ scope and actual corridor.
 | --- | ---: |
 | Search work per tick / slice / request | 16,384 / 2,048 / 1,048,576 |
 | Active continuations | 8 |
-| Reserved peak workspace per request / active aggregate | 8 MiB / 64 MiB |
+| Reserved peak workspace per request / active aggregate | 8 MiB / 64 MiB, on maps with cells below 16 m 32 MiB / 256 MiB |
 | Start candidates / endpoint candidates | 16 / 16 |
 
 NavigationRequests now delegates admission and active work to the prepared
