@@ -127,6 +127,23 @@ class DamageGeometryTests(unittest.TestCase):
         self.assertLess(tops[0], .9)
         self.assertLess(tops[1], tops[0])
 
+    def test_floors_of_a_ruined_office_end_in_steps(self):
+        for name in ('office', 'office_low', 'office_wide', 'office_tall'):
+            recipe = self.resolved(name)
+            source = models.build(recipe, 1)
+            points = np.asarray(source.positions)
+            lo, hi = points.min(0), points.max(0)
+            ruined = damage.derive(source, recipe, 'ruined', lo, hi)
+            corners = np.asarray(ruined.positions)[np.asarray(ruined.indices).reshape(-1, 3)[np.asarray(ruined.parts) == 1]]
+            middles, heights = corners.mean(1), {}
+            for middle in middles[np.ptp(corners[:, :, 1], axis=1) < .001]:
+                bay = tuple(np.floor(np.clip(middle, lo + 1.5, hi - 1.5)[[0, 2]] / 6).astype(int))
+                heights[bay] = max(heights.get(bay, 0), middle[1])
+            # One level height everywhere would look like a smaller, whole building with a flat roof.
+            self.assertGreaterEqual(len({round(height, 1) for height in heights.values()}), 2, (name, heights))
+            floors = middles[middles[:, 1] > 1]
+            self.assertLess(floors[:, 1].max(), hi[1] * .85, name)
+
     def test_large_section_contract_on_low_detail_office_and_water_tower(self):
         for name in ('office', 'water_tower'):
             recipe = self.resolved(name)
