@@ -58,7 +58,7 @@ public sealed class OpponentAirSeriesTests
         while (!match.GetMatchState().IsTerminal && match.Simulation.CurrentTick.Value < MaximumTicks)
         {
             match.Simulation.RunTicks(100, TestContext.Current.CancellationToken);
-            if (match.Simulation.CurrentTick.Value % 10_000 == 0 && Environment.GetEnvironmentVariable("FORGELINE_AIR_SERIES_PROGRESS") is { } progress) File.AppendAllText(progress, Report() + Environment.NewLine);
+            if (match.Simulation.CurrentTick.Value % 5_000 == 0 && Environment.GetEnvironmentVariable("FORGELINE_AIR_SERIES_PROGRESS") is { } progress) File.AppendAllText(progress, Report() + Environment.NewLine);
             foreach (EntityId unit in entities.Query<UnitIdentity, ControllableEntity>())
             {
                 bool drones = entities.HasComponent<StrikeLauncher>(unit), helicopter = entities.TryGetComponent(unit, out Helicopter pad), plane = entities.TryGetComponent(unit, out Aircraft stand);
@@ -101,6 +101,14 @@ public sealed class OpponentAirSeriesTests
                 string stock = string.Join('/', new[] { ResourceIds.Steel, ResourceIds.Electronics, ResourceIds.Fuel, ResourceIds.Ammunition }.Select(resource => match.Inventories.GetQuantity(facility.InputInventory, resource).ToString("F0", System.Globalization.CultureInfo.InvariantCulture)));
                 yield return $"{entities.GetComponent<CompletedBuilding>(item).BuildingId.Value}={facility.Status}:{facility.ActiveUnit.Value}:{stock}:{(entities.TryGetComponent(item, out PowerConsumer power) ? power.State : default)}";
             }
+            string Stock(InventoryId inventory) => string.Join('/', new[] { ResourceIds.Steel, ResourceIds.Electronics, ResourceIds.Fuel, ResourceIds.Ammunition }.Select(resource => match.Inventories.GetQuantity(inventory, resource).ToString("F0", System.Globalization.CultureInfo.InvariantCulture)));
+            foreach (EntityId item in (EntityId[])[.. entities.Query<StorageDepot>(QueryIterationOrder.StableByEntityIndex)])
+                if (entities.GetComponent<StorageDepot>(item) is var depot && depot.Owner.Value == player)
+                    yield return $"depot={Stock(depot.InventoryId)}";
+            foreach (EntityId item in (EntityId[])[.. entities.Query<CargoTransport>(QueryIterationOrder.StableByEntityIndex)])
+                if (entities.GetComponent<CargoTransport>(item) is var truck && truck.Owner.Value == player)
+                    yield return entities.TryGetComponent(item, out CargoTransportOrder order) && entities.TryGetComponent(item, out CargoTransportRuntimeState state)
+                        ? $"truck={state.Lifecycle}:{order.ResourceId.Value}x{order.RequestedQuantity:F0}>{order.Destination}" : "truck=idle";
         }
 
         string Planned(ulong player)

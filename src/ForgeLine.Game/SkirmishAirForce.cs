@@ -100,8 +100,10 @@ public sealed partial class SkirmishOpponentSystem
     private BuildingId? NextAirBase(SimulationContext context, EntityId controllerEntity, OwnedState owned, SkirmishOpponentConfiguration configuration)
     {
         if (!MayBuildAirForce(owned, configuration) || !IsBootstrapComplete(owned) || RequiresCargoReplacementReserve(owned, configuration)) return null;
+        // Two empty bases would share the few deliveries, so the airfield follows the first helicopter.
+        bool flies = GetUnitCount(owned, UnitIds.TransportHelicopter) + GetUnitCount(owned, UnitIds.Gunship) > 0;
         return Lacks(BuildingIds.Helipad, OpponentTools.AirLift | OpponentTools.AirAttacks) ? BuildingIds.Helipad :
-            Lacks(BuildingIds.Airfield, OpponentTools.AirAttacks) && HasAirfieldSite(context, controllerEntity, owned.Player) ? BuildingIds.Airfield : null;
+            flies && Lacks(BuildingIds.Airfield, OpponentTools.AirAttacks) && HasAirfieldSite(context, controllerEntity, owned.Player) ? BuildingIds.Airfield : null;
 
         bool Lacks(BuildingId building, OpponentTools tools) => (configuration.Tools & tools) != 0 && GetBuildingCount(owned, building) == 0 && !HasPendingBuilding(owned, building) &&
             TechnologyStateQueries.IsCapabilityUnlocked(context.Entities, owned.Player, _buildings[building].RequiredTechnologyCapability);
@@ -171,8 +173,8 @@ public sealed partial class SkirmishOpponentSystem
         {
             int transports = Ordered(owned, UnitIds.TransportHelicopter), gunships = Ordered(owned, UnitIds.Gunship);
             bool gunship = attacks && gunships < Gunships && IsUnlocked(UnitIds.Gunship);
-            // Two gunships for each transport helicopter.
-            next = configuration.Tools.HasFlag(OpponentTools.AirLift) && transports < TransportHelicopters && (!gunship || transports * 2 <= gunships) ? UnitIds.TransportHelicopter : gunship ? UnitIds.Gunship : next;
+            // A gunship first, then two gunships for each transport helicopter.
+            next = configuration.Tools.HasFlag(OpponentTools.AirLift) && transports < TransportHelicopters && (!gunship || transports * 2 < gunships) ? UnitIds.TransportHelicopter : gunship ? UnitIds.Gunship : next;
         }
         else if (facility.Supports(UnitProductionCapability.Runway) && attacks)
         {
