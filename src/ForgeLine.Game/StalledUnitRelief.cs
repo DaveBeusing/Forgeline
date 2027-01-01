@@ -79,6 +79,9 @@ public sealed partial class VehicleDockingService
             bool circling = entities.HasComponent<VehicleQueueMotion>(unit) && CirclesInPlace(entities, unit);
             bool stoppedInQueue = circling || entities.HasComponent<VehicleQueueMotion>(unit) &&
                 entities.TryGetComponent(unit, out GroundMovementState queued) && queued.Status == GroundMovementStatus.TacticallyPaused;
+            // A truck that finds no way to its dock loses its order for a moment and gets the same one again. It still stands
+            // in the same spot, so the time it has stood there goes on.
+            if (!intends && docking && visit.Generation == 0 && entities.HasComponent<StalledUnit>(unit) && IsTruck(entities, unit)) continue;
             if (docking && visit.Generation > 0 || !intends ||
                 !blocksLane && !stoppedInQueue && (entities.HasComponent<VehicleQueueMotion>(unit) ||
                     order.Kind != MovementOrderKind.Strategic && !departing && !IsLaggingInFormation(entities, unit, order)) ||

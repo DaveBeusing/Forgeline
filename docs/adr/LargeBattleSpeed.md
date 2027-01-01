@@ -12,6 +12,7 @@ A simulation step has 50 ms. With 500 units per side on an 8,192 m map a typical
 
 Every change but two keeps the results bit for bit. The state after a battle was compared before and after each step.
 
+- **Conveyors** keep their network from one step to the next and connect it again only when a piece or a port changes. Before, every step built it anew, and the memory for that caused long pauses on a map full of industry.
 - **Entity queries** in entity order walk a bit set instead of sorting.
 - **Area queries** keep the entries themselves in the cells of the grid, and group 8 x 8 cells into blocks. Each entry belongs to the first cell of the query that it touches, so no set of seen entries is needed.
 - **Automatic resupply, group targets and computer opponents** collect the possible depots, trucks and targets once per step. They try the cheap comparisons before the line of fire.
@@ -60,3 +61,4 @@ The limits of p95 25 ms and p99 40 ms are therefore missed on this machine. Vehi
 - Whoever changes terrain heights in a running match must build a new terrain object, because the samples belong to that object.
 - On an Intel Core Ultra 9 285K (commit `2c1023b5`, 500 units per side, 8,192 m, 36,000 ticks) the tick takes 28.5 ms at p50, 34.0 ms at p95 and 39.4 ms at p99. The longest one takes 203 ms, and three are above 100 ms. The limit of 40 ms at p99 is met, the limit of 25 ms at p95 is not. Movement on the ground (9.9 ms on average) and sight (6.1 ms) take the most time. The map has the seed 17, which the earlier runs did not record, so the two computers can only be compared roughly.
 - The same battle on the same computer at commit `d33dd2ed` takes 12.2 ms at p50, 15.8 ms at p95 and 20.2 ms at p99 without extra threads, and 11.5, 16.3 and 20.9 ms with eight. Both limits are met. Two ticks are above 100 ms, both in the first five seconds, and the longest takes 179 and 188 ms. After the first ten seconds the longest tick takes 58 and 63 ms. The state after the battle is the same with and without the extra threads. Somebody used the computer during the last three minutes of the run with eight threads.
+- A live battle on 8,192 m with 6,000 parts of industry on the same computer took 77.6 ms per tick at p99 while the conveyors built their network anew in every tick. Since they keep it (commit `5e57c547`), it takes 22.2 ms.

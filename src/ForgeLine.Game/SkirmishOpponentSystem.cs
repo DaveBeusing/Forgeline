@@ -748,6 +748,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             }
         }
 
+        owned.Opening = context.Tick.Value < LongestOpeningTicks && owned.SupplyDepots.Count <= 1 && owned.ProductionFacilities.Count >= 3 &&
+            GetUnitCount(owned, UnitIds.ScoutVehicle) == 0 && GetUnitCount(owned, UnitIds.MainBattleTank) == 0 && GetUnitCount(owned, UnitIds.MobileArtillery) == 0;
+
         foreach (EntityId requestEntity in
                  context.Entities.Query<UnitProductionRequest>(
                      QueryIterationOrder.StableByEntityIndex))
@@ -3370,6 +3373,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         }
 
         bool ammunitionRecoveryRequired = !powerRecoveryRequired && NeedsAmmunitionInputsFirst(context, controller, owned);
+        // Everything waits for material, and trucks bring it. The first ones pay for themselves with their first load.
+        bool trucksFirst = !powerRecoveryRequired && owned.Opening && GetUnitCount(owned, UnitIds.CargoTruck) < TrucksBeforeStocks &&
+            owned.UnitProductionFacilities.Any(factory => context.Entities.GetComponent<UnitProductionFacility>(factory).Supports(UnitProductionCapability.Logistics));
         bool mechanizedResearchFunding = _research is not null &&
             GetUnitCount(owned, UnitIds.ScoutVehicle) >= 1 &&
             GetUnitCount(owned, UnitIds.SupplyTruck) >= configuration.MinimumSupplyTrucks &&
@@ -3409,7 +3415,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 220.0,
                 constructionAhead ? 650.0 : 220.0,
                 1_100.0,
-                ConstructionPriority(ResourceIds.FerrousOre));
+                ConstructionPriority(ResourceIds.FerrousOre),
+                enabled: !trucksFirst);
             SetStockPolicy(
                 context,
                 controller.Player,
@@ -3418,7 +3425,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 140.0,
                 constructionAhead ? 450.0 : 140.0,
                 800.0,
-                ConstructionPriority(ResourceIds.Volatiles));
+                ConstructionPriority(ResourceIds.Volatiles),
+                enabled: !trucksFirst);
             SetStockPolicy(
                 context,
                 controller.Player,
@@ -3427,7 +3435,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 140.0,
                 constructionAhead ? 450.0 : 140.0,
                 800.0,
-                ConstructionPriority(ResourceIds.Silicates));
+                ConstructionPriority(ResourceIds.Silicates),
+                enabled: !trucksFirst);
             SetStockPolicy(
                 context,
                 controller.Player,
@@ -3436,7 +3445,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 220.0,
                 500.0,
                 1_000.0,
-                ConstructionPriority(ResourceIds.Steel));
+                ConstructionPriority(ResourceIds.Steel),
+                enabled: !trucksFirst);
             SetStockPolicy(
                 context,
                 controller.Player,
@@ -3445,7 +3455,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 160.0,
                 360.0,
                 600.0,
-                ConstructionPriority(ResourceIds.Electronics));
+                ConstructionPriority(ResourceIds.Electronics),
+                enabled: !trucksFirst);
             SetStockPolicy(
                 context,
                 controller.Player,
@@ -3454,7 +3465,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 360.0,
                 600.0,
                 900.0,
-                LogisticsStockPriority.High);
+                LogisticsStockPriority.High,
+                enabled: !trucksFirst);
         }
 
         // The core is also a field-supply loading source. Its ammunition must
@@ -3486,6 +3498,10 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 context.Entities.GetComponent<ProductionFacility>(
                     entity);
 
+            // While its product lies unused in the plant, more material for it can wait.
+            bool Waits(ResourceId product) =>
+                _inventories.GetAvailableQuantity(facility.OutputInventory, product) >= PlentyInStore;
+
             if (facility.Supports(
                     ProductionCapability.SteelProcessing))
             {
@@ -3510,10 +3526,11 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     controller.Player,
                     entity,
                     ResourceIds.Volatiles,
-                    80.0,
-                    220.0,
-                    450.0,
-                    !powerRecoveryRequired && fuelProductionRecoveryRequired
+                    // Every truck drives on what comes out here, so several of them bring the raw material at once.
+                    240.0,
+                    480.0,
+                    600.0,
+                    Waits(ResourceIds.Fuel) ? LogisticsStockPriority.Low : !powerRecoveryRequired && fuelProductionRecoveryRequired
                         ? LogisticsStockPriority.Critical
                         : LogisticsStockPriority.High);
             }
@@ -3529,7 +3546,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     80.0,
                     220.0,
                     450.0,
-                    electronicsRecoveryReady && facility.Status == ProductionStatus.NoInput
+                    Waits(ResourceIds.Electronics) ? LogisticsStockPriority.Low : electronicsRecoveryReady && facility.Status == ProductionStatus.NoInput
                         ? LogisticsStockPriority.Critical
                         : LogisticsStockPriority.High);
             }
@@ -3545,7 +3562,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     100.0,
                     260.0,
                     520.0,
-                    LogisticsStockPriority.Critical);
+                    Waits(ResourceIds.Ammunition) ? LogisticsStockPriority.Low : LogisticsStockPriority.Critical,
+                    enabled: !trucksFirst);
                 SetStockPolicy(
                     context,
                     controller.Player,
@@ -3554,7 +3572,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     40.0,
                     120.0,
                     260.0,
-                    LogisticsStockPriority.Critical);
+                    Waits(ResourceIds.Ammunition) ? LogisticsStockPriority.Low : LogisticsStockPriority.Critical,
+                    enabled: !trucksFirst);
             }
         }
 
@@ -3600,6 +3619,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 context.Entities.TryGetComponent(entity, out PowerConsumer productionPower) && productionPower.State == PowerOperationalState.Powered &&
                 (!UnitRoles.Is(plannedUnit, UnitRole.LineInfantry) || GetUnitCount(owned, UnitIds.RifleSquad) < initialInfantry ||
                  GetUnitCount(owned, UnitIds.MainBattleTank) >= configuration.MinimumObjectivePressureUnits);
+            bool paused = trucksFirst && !facility.Supports(UnitProductionCapability.Logistics);
             LogisticsStockPriority productionPriority =
                 ammunitionRecoveryRequired && !cargoFleetRecovery
                     ? LogisticsStockPriority.High
@@ -3618,7 +3638,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 240.0,
                 420.0,
                 productionPriority,
-                cargoFleetRecovery);
+                cargoFleetRecovery,
+                paused);
             SetUnitProductionStockPolicy(
                 context,
                 entity,
@@ -3629,7 +3650,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 80.0,
                 160.0,
                 productionPriority,
-                cargoFleetRecovery);
+                cargoFleetRecovery,
+                paused);
             LogisticsStockPriority fuelPriority =
                 UnitRoles.Is(plannedUnit, UnitRole.BattleTank) ||
                 matureReconnaissanceRecovery || cargoFleetRecovery || blockedLogisticsProduction || formingInitialForce || initialVehiclePipeline
@@ -3642,28 +3664,30 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 facility,
                 plannedUnit,
                 ResourceIds.Fuel,
-                cargoFleetRecovery
+                trucksFirst ? 80.0 : cargoFleetRecovery
                     ? 240.0
                     : 80.0,
-                cargoFleetRecovery
+                trucksFirst ? 240.0 : cargoFleetRecovery
                     ? 360.0
                     : 160.0,
                 cargoFleetRecovery
                     ? 480.0
                     : 280.0,
                 fuelPriority,
-                cargoFleetRecovery);
+                cargoFleetRecovery,
+                paused);
             SetUnitProductionStockPolicy(
                 context,
                 entity,
                 facility,
                 plannedUnit,
                 ResourceIds.Ammunition,
-                50.0,
-                120.0,
+                trucksFirst ? 0.0 : 50.0,
+                trucksFirst ? 0.0 : 120.0,
                 240.0,
                 productionPriority,
-                cargoFleetRecovery);
+                cargoFleetRecovery,
+                paused);
         }
 
         for (int index = 0;
@@ -3683,7 +3707,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 600.0,
                 900.0,
                 LogisticsStockPriority.Critical,
-                supplied);
+                supplied && !trucksFirst);
             SetStockPolicy(
                 context,
                 controller.Player,
@@ -3698,7 +3722,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 _inventories.GetAvailableQuantity(depotStorage.InventoryId, ResourceIds.Fuel) >= LowFuelStock
                     ? LogisticsStockPriority.Critical
                     : LogisticsStockPriority.High,
-                supplied);
+                supplied && !trucksFirst);
         }
     }
 
@@ -3742,7 +3766,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         double target,
         double maximum,
         LogisticsStockPriority priority,
-        bool reserveCargo)
+        bool reserveCargo,
+        bool paused)
     {
         bool idleInfantry = !facility.ActiveUnit.IsSpecified && !plannedUnit.IsSpecified &&
             facility.Supports(UnitProductionCapability.Infantry) &&
@@ -3797,7 +3822,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             target,
             maximum,
             priority,
-            enabled: !idleInfantry || minimum > 0);
+            enabled: !paused && (!idleInfantry || minimum > 0));
     }
 
     private double UnitCost(UnitId unitId, ResourceId resource)
@@ -3919,6 +3944,17 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         }
     }
 
+    /// <summary>How many trucks the opponent wants before it fills its stores and supplies its barracks.</summary>
+    private const int TrucksBeforeStocks = 4;
+    /// <summary>Research and every attack wait for the first supply truck, but that one waits for material itself.</summary>
+    private const int TrucksBeforeSupplyTruck = 3;
+    /// <summary>More trucks cost more fuel than the refinery makes.</summary>
+    private const int OpeningCargoTrucks = 7;
+    /// <summary>A full truck load. A plant that still has as much of its product gets its material last.</summary>
+    private const double PlentyInStore = 120;
+    /// <summary>Whoever loses its trucks again and again must arm at some point.</summary>
+    private const ulong LongestOpeningTicks = 15 * 60 * FixedTickClock.DefaultTicksPerSecond;
+
     private static int ResolveCargoFleetTarget(OwnedState owned, SkirmishOpponentConfiguration configuration,
         bool reserveForExpansion = false)
     {
@@ -3946,6 +3982,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 owned.SupplyDepots.Count + (reserveForExpansion ? 1 : 0);
             maximum = 8;
         }
+        if (owned.Opening && GetUnitCount(owned, UnitIds.SupplyTruck) >= configuration.MinimumSupplyTrucks)
+            return Math.Max(OpeningCargoTrucks, configuration.MinimumCargoTrucks);
         if (IsMostlyAirborne(owned) && owned.ProductionFacilities.Count >= 3)
         {
             demand += TrucksAgainstAircraft;
@@ -3960,6 +3998,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
     {
         bool oreWaits = owned.FullExtractors > 0 && !HasLiveCoreAssaultForce(owned, configuration) &&
             GetUnitCount(owned, UnitIds.SupplyTruck) >= configuration.MinimumSupplyTrucks;
+        if (owned.Opening && GetUnitCount(owned, UnitIds.SupplyTruck) < configuration.MinimumSupplyTrucks)
+            return Math.Max(TrucksBeforeSupplyTruck, configuration.MinimumCargoTrucks);
         return Math.Max(configuration.MinimumCargoTrucks, Math.Clamp(owned.SupplyDepots.Count, oreWaits ? 3 : 2, 4));
     }
 
@@ -6807,6 +6847,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
 
         /// <summary>Extractors that stand still because nobody fetches what they dug up.</summary>
         public int FullExtractors { get; set; }
+
+        /// <summary>The industry stands, but no vehicle that fights. More trucks are worth more than anything else now.</summary>
+        public bool Opening { get; set; }
 
         public double PowerGeneration { get; set; }
 

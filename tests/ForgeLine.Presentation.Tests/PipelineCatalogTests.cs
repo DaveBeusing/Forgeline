@@ -78,6 +78,24 @@ public sealed class PipelineCatalogTests
     [InlineData(RenderQuality.Medium)]
     [InlineData(RenderQuality.High)]
     [InlineData(RenderQuality.Ultra)]
+    public void TheGroundCoverOfAMatchUsesAShaderOfTheCatalog(RenderQuality quality)
+    {
+        RenderQualityProfile profile = new RenderQualitySettings { Quality = quality }.Resolve(true, false, 1920, 1080, 3);
+        var device = new GraphicsPipelineRecorder(new(profile.LinearScene, 1, true, profile.ResolutionScale),
+            GraphicsAtmosphereSettings.Default with { Quality = profile.Atmosphere }, profile.Shadows, profile.LocalLights,
+            profile.AmbientOcclusion, sceneReflections: profile.Reflections);
+        // As the renderer asks for it: it knows nothing about marks.
+        using IGraphicsPipeline used = GroundCoverPipeline.Create(device, profile.Environment);
+        Assert.Contains(PipelineCatalog.Describe(device, profile.TerrainDetail, profile.Environment), pipeline =>
+            pipeline.PixelShader.SourceName == "GroundCoverPixel.hlsl" && pipeline.LocalLightReceiver == used.Description.LocalLightReceiver &&
+            pipeline.PixelShader.Data.Span.SequenceEqual(used.Description.PixelShader.Data.Span));
+    }
+
+    [Theory]
+    [InlineData(RenderQuality.Low)]
+    [InlineData(RenderQuality.Medium)]
+    [InlineData(RenderQuality.High)]
+    [InlineData(RenderQuality.Ultra)]
     public void ThePresetsOnlyUseShadersOfTheCatalog(RenderQuality quality)
     {
         var packaged = All.Value.SelectMany(static pipelines => pipelines)

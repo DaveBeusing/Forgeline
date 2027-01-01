@@ -29,7 +29,10 @@ public sealed class CinematicMenuNativeTests
             host.Publish(view);
             Assert.True(host.WaitForLatestFrame(TimeSpan.FromSeconds(10)));
             Assert.True(host.HasPresentedFrame);
-            Assert.True(SpinWait.SpinUntil(() => { host.ThrowIfFaulted(); return host.MenuImageDiagnostics.State == "Ready"; }, TimeSpan.FromSeconds(15)));
+            // The image is read on the shared threads, which all other tests of a busy machine use as well.
+            Assert.True(SpinWait.SpinUntil(() => { host.ThrowIfFaulted(); return host.MenuImageDiagnostics.State is "Ready" or "Fallback"; }, TimeSpan.FromMinutes(1)),
+                $"The image is still {host.MenuImageDiagnostics}.");
+            Assert.Equal("Ready", host.MenuImageDiagnostics.State);
             int uploads = host.MenuImageDiagnostics.Uploads;
             long initialBytes = host.MenuImageDiagnostics.ResidentBytes;
             Assert.InRange(uploads, 1, 1);

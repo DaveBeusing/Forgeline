@@ -105,7 +105,14 @@ Economy evaluation observes real inventory quantities, power generation/demand, 
 
 An ammunition plant that stands still for lack of material gets Steel and Electronics before research, buildings and tanks if less than 40 Ammunition is stored and a Supply Truck exists. Without this rule the plant came last for good, and no assault could start without a loaded Supply Truck. A Supply Depot with less than 40 Ammunition is supplied first as well once it has 100 Fuel, and so is a barracks that waits for material once the first tanks stand.
 
-Until its assault force stands, the opponent buys a third Cargo Truck while extractors are full, right after the first Supply Truck and before other vehicles. The Command Core keeps large stocks of raw materials only while a building is planned or Cargo Trucks are missing. Otherwise they go straight to the plants.
+The opening belongs to the Cargo Trucks, because every building and every unit waits for material. It lasts until the first scout, tank or artillery piece stands or a second Supply Depot is built, 15 minutes at most, and starts with the third processing plant:
+
+- With fewer than four Cargo Trucks, only the plants that make steel, fuel and electronics and the Vehicle Factory are supplied. The stores of the Command Core and the depots, the ammunition plant and the barracks wait.
+- Three Cargo Trucks come before the first Supply Truck, and the fleet then grows to seven before other vehicles are built.
+
+A plant that still holds 120 of its own product gets its material last. The refinery orders up to 480 Volatiles, more than one truck can carry, because every truck drives on its fuel.
+
+After the opening and until its assault force stands, the opponent buys a third Cargo Truck while extractors are full, right after the first Supply Truck and before other vehicles. The Command Core keeps large stocks of raw materials only while a building is planned or Cargo Trucks are missing. Otherwise they go straight to the plants.
 
 Production facilities receive desired-stock programs through the existing production system. Logistics stock targets are applied through the existing stock-policy command so physical distribution remains responsible for moving material. Unit-production refill minima account for the active unit's material costs; stock above a generic minimum is not necessarily sufficient to start that unit. When a logistics-capable factory is below its essential live Cargo Truck fleet target, its Fuel policy reserves two Cargo Truck fuel costs while transports still exist. This prevents the physical logistics fleet from consuming its last recovery path without granting material or bypassing Cargo Truck delivery. The Command Core keeps a protected Steel minimum for construction, but its desired retained target remains below the full strategic reserve so Critical Vehicle Factory demand can draw real surplus when an objective-pressure unit is blocked on Steel.
 
