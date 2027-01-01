@@ -28,7 +28,7 @@ public sealed class OpponentAirSeriesTests
         }
     }
 
-    private const ulong MaximumTicks = 120_000;
+    private static readonly ulong MaximumTicks = ulong.Parse(Environment.GetEnvironmentVariable("FORGELINE_AIR_SERIES_TICKS") ?? "120000", System.Globalization.CultureInfo.InvariantCulture);
 
     private static string Play(ulong seed, string mode, bool swap)
     {
