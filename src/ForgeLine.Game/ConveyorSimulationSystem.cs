@@ -27,6 +27,8 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
     private List<Node> _network = [], _previous = [];
     private readonly Dictionary<InventoryId, Stock> _available = [];
     private readonly Queue<Node> _queue = new();
+    /// <summary>Lets tests compare a kept network with one that is built again.</summary>
+    internal void ForgetNetwork() => _network.Clear();
     public SimulationTick ObservationTick { get; private set; }
     public bool TryGetObservation(EntityId entity, out ConveyorFlowObservation observation) =>
         _observations.TryGetValue(entity, out observation);
