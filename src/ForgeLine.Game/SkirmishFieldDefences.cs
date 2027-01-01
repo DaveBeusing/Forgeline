@@ -34,7 +34,7 @@ public sealed partial class SkirmishOpponentSystem
     {
         EntityRegistry entities = context.Entities;
         if (!configuration.Tools.HasFlag(OpponentTools.FieldDefences)) return;
-        SendWorkers(context, controller, owned, squads: configuration.Commander.DefendsEarly || intelligence.Contacts.Any(contact => !IsIgnoredIdentity(contact.IdentityKey) &&
+        SendWorkers(context, controller, owned, squads: configuration.Commander.DefendsEarly || intelligence.Contacts.Any(contact => !contact.IsAir && !IsIgnoredIdentity(contact.IdentityKey) &&
             HorizontalDistanceSquared(contact.LastKnownPosition, controller.HomePosition) <= SideThreatMeters * SideThreatMeters));
         if (owned.FieldSites.Count >= UnfinishedDefences || !configuration.Commander.DefendsEarly && !HasLiveCoreAssaultForce(owned, configuration) || HasPendingBuildRequest(context, controller.Player, fieldDefences: true)) return;
 
@@ -45,7 +45,7 @@ public sealed partial class SkirmishOpponentSystem
         foreach (IntelligenceContact contact in intelligence.Contacts)
         {
             Vector3 way = contact.LastKnownPosition - controller.HomePosition;
-            if (IsIgnoredIdentity(contact.IdentityKey) || way.X * way.X + way.Z * way.Z is < 100 * 100 or > SideThreatMeters * SideThreatMeters || Side(way) == Side(enemy)) continue;
+            if (contact.IsAir || IsIgnoredIdentity(contact.IdentityKey) || way.X * way.X + way.Z * way.Z is < 100 * 100 or > SideThreatMeters * SideThreatMeters || Side(way) == Side(enemy)) continue;
             Continue(Side(way), Side(way));
             return;
         }
@@ -61,7 +61,7 @@ public sealed partial class SkirmishOpponentSystem
             foreach ((BuildingId building, float across, float ahead) in DefenceLine)
             {
                 BuildingDefinition definition = _buildings[building];
-                if (definition.Costs.Count > 0 && !steel) continue;
+                if (definition.Costs.Count > 0 && (!steel || !HasEngineer(entities, owned))) continue;
                 BuildingOrientation orientation = Facing(side);
                 Vector3 place = ConstructionGrid.Snap(middle + lateral * across + side * ahead, definition, orientation);
                 if (HasPiece(entities, controller.Player, building, place)) continue;
@@ -100,6 +100,19 @@ public sealed partial class SkirmishOpponentSystem
         }
         middle = free ?? default;
         return free.HasValue;
+    }
+
+    private static bool HasEngineer(EntityRegistry entities, OwnedState owned) => owned.Units.Exists(unit => ObstacleClearing.IsEngineer(entities, unit));
+
+    // A site keeps its material back in the factory or the core that pays for it. Without an engineer nobody would ever build it,
+    // and the factory would wait forever for the same steel.
+    private void GiveUpUnstaffedSites(SimulationContext context, SkirmishOpponentController controller, OwnedState owned)
+    {
+        if (owned.FieldSites.Count == 0 || HasEngineer(context.Entities, owned)) return;
+        foreach (EntityId site in owned.FieldSites)
+            if (context.Entities.TryGetComponent(site, out ConstructionSite state) && state.ProgressTicks == 0 && _buildings[state.BuildingId].Costs.Count > 0 &&
+                !context.Entities.HasComponent<ConstructionCancellationRequest>(site))
+                new CancelConstructionCommand(controller.Player, site, context.Tick).Execute(context);
     }
 
     // Outside the building area somebody has to stand next to the place.

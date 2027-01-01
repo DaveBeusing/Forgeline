@@ -13,7 +13,7 @@ namespace ForgeLine.Game;
 [JsonConverter(typeof(JsonStringEnumConverter<OpponentUnitReason>))]
 public enum OpponentUnitReason : byte
 {
-    None, WatchTheFront, KnownArmor, KnownInfantry, KnownStrongpoints, RaidsOnSupply, LongWays, Preference
+    None, WatchTheFront, KnownArmor, KnownInfantry, KnownStrongpoints, RaidsOnSupply, LongWays, Preference, KnownAircraft, AircraftPossible, KnownDrones
 }
 
 /// <summary>How often an opponent has ordered a unit since the start or the last load, and the reason of the last time.</summary>
@@ -49,6 +49,7 @@ public sealed partial class SkirmishOpponentSystem
             Task(UnitRole.Raider, configuration.Raids.Enabled ? 1 : 0, OpponentUnitReason.RaidsOnSupply),
             Task(UnitRole.TroopTruck, LineInfantry(owned) >= 6 ? 1 : 0, OpponentUnitReason.LongWays),
             Task(UnitRole.Marksman, enemies.Infantry >= 4 ? 1 : 0, OpponentUnitReason.KnownInfantry),
+            Task(UnitRole.Jammer, configuration.Tools.HasFlag(OpponentTools.AirDefence) && owned.AirThreat.Drones >= 2 ? 1 : 0, OpponentUnitReason.KnownDrones),
             Task(UnitRole.Breacher, enemies.Strongpoints >= 2 ? 1 : 0, OpponentUnitReason.KnownStrongpoints)
         ];
         // What the commander prefers comes first.
@@ -67,7 +68,9 @@ public sealed partial class SkirmishOpponentSystem
         if (!configuration.Tools.HasFlag(OpponentTools.SpecialUnits) || !HasLiveCoreAssaultForce(owned, configuration)) return UnitId.None;
         // The machine guns that belong to every force come out of the barracks first.
         bool ready = HasFullBattery(owned) && (!facility.Supports(UnitProductionCapability.Infantry) ||
-            !configuration.Tools.HasFlag(OpponentTools.SupportTeams) || CountOf(owned, UnitRole.SupportWeapon) >= 2);
+            !configuration.Tools.HasFlag(OpponentTools.SupportTeams) || CountOf(owned, static roles => roles.Has(UnitRole.SupportWeapon) && !roles.Has(UnitRole.AirDefence)) >= 2);
+        if (!owned.AirThreat.IsKnown && SelectAirDefence(context, owned, facility, configuration, out reason) is { IsSpecified: true } guard) return guard;
+        reason = OpponentUnitReason.None;
         foreach (SpecialTask task in SpecialTasks(owned, configuration))
         {
             if (!ready && !configuration.Commander.Favours.Has(task.Role) || CountOf(owned, task.Role) >= task.Count) continue;
@@ -93,14 +96,17 @@ public sealed partial class SkirmishOpponentSystem
         return UnitMatchups.Choose(units, enemies);
     }
 
-    private bool CanAfford(OwnedState owned, UnitDefinition unit)
+    private bool CanAfford(OwnedState owned, UnitDefinition unit) => Holds(owned, unit, SpecialReserve);
+
+    /// <summary>Whether the stores hold this many times the price.</summary>
+    private bool Holds(OwnedState owned, UnitDefinition unit, double times)
     {
         foreach (UnitResourceCost cost in unit.Costs)
         {
             double stored = 0;
             foreach (InventoryId inventory in owned.InventoryIds)
                 if (_inventories.Contains(inventory)) stored += _inventories.GetAvailableQuantity(inventory, cost.ResourceId);
-            if (stored < cost.Quantity * SpecialReserve) return false;
+            if (stored < cost.Quantity * times) return false;
         }
         return true;
     }

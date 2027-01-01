@@ -101,7 +101,7 @@ The opening plan establishes the minimum industrial chain with real construction
 6. Barracks and Vehicle Factory production capability.
 7. Battlefield supply and radar capability.
 
-Economy evaluation observes real inventory quantities, power generation/demand, offline consumers, active construction, and production capability. A power shortage raises power construction priority. Recovery is based on actual generating capacity rather than treating four completed plants as a permanent ceiling: when demand still exceeds generation or consumers remain offline, the controller may add bounded reserve capacity up to six plants through normal construction. Raw-resource shortages prioritize missing extractors before discretionary expansion.
+Economy evaluation observes real inventory quantities, power generation/demand, offline consumers, active construction, and production capability. A power shortage raises power construction priority. Recovery is based on actual generating capacity rather than treating four completed plants as a permanent ceiling: when demand still exceeds generation or consumers remain offline, the controller may add bounded reserve capacity up to six plants through normal construction. Raw-resource shortages prioritize missing extractors before discretionary expansion. Extractors and power plants cost ore and silicates themselves. An opponent that has lost the extractor for one of them and has an empty store could build neither again. It then demolishes a storage depot, a logistics hub, an empty supply depot or all power plants but one through the normal command, gets 40 % of the price back like every player, and builds the extractor from it. If the store cannot pay for an extractor and a power plant, the extractor goes first.
 
 An ammunition plant that stands still for lack of material gets Steel and Electronics before research, buildings and tanks if less than 40 Ammunition is stored and a Supply Truck exists. Without this rule the plant came last for good, and no assault could start without a loaded Supply Truck. A Supply Depot with less than 40 Ammunition is supplied first as well once it has 100 Fuel, and so is a barracks that waits for material once the first tanks stand.
 
@@ -215,10 +215,12 @@ The opponent may use what the player can use, at the same costs. `OpponentTools`
 | `SaveVeterans` | a unit with the rank of a veteran is damaged | leaves the fight earlier |
 | `HuntGuns` | an identified Mobile Artillery was seen less than a minute ago within 900 m of the base | the three nearest vehicles |
 | `SpecialUnits` | the main force and its artillery stand, and a [task](#special-units) needs a unit of its own | one or two units for each task |
+| `AirDefence` | an aircraft was seen or heard in the last five minutes ([air defence](#air-defence)) | nine units, two positions, 40 % of the army |
+| `EarlyAirDefence` | ten minutes have passed and the main force stands | one unit, 12 % of the army |
 
 Shells, smoke and suppressive fire stay 35 m away from the opponent's own troops. A squad stays in a house for at least 10 s, and steps out toward the base when it is calm.
 
-Field defences form one line 90 to 210 m in front of the base on the side of the enemy: four trenches, wire in front of them, a weapon position and a bunker. Contacts on another side get a second line. The opponent does not build an Air-Defence Position yet, but it attacks and shells one that it has identified. Nothing is built on roads or in front of loading docks. Engineers build. Squads that have not left yet only dig themselves when a known enemy is within 700 m of the base, otherwise they would be missing in the attack.
+Field defences form one line 90 to 210 m in front of the base on the side of the enemy: four trenches, wire in front of them, a weapon position and a bunker. Contacts on another side get a second line. Against aircraft it builds an [Air-Defence Position](#air-defence) at its base, and it attacks and shells one that it has identified. Nothing is built on roads or in front of loading docks. Engineers build. Without an engineer the opponent plans nothing that costs material and gives up sites that nobody has begun, because they keep back steel that a factory needs. Squads that have not left yet only dig themselves when a known enemy is within 700 m of the base, otherwise they would be missing in the attack.
 
 Artillery decides more matches than anything else. So Machine Gun and Anti-Tank Teams, mortars and medics are only trained once two Mobile Artillery exist or are in production.
 
@@ -245,6 +247,45 @@ An order needs one and a half times its price in the stores, for every resource.
 The material of an Assault Tank takes minutes to arrive at the factory. A lost Main Battle Tank does not push it out of production, because it does the same work. A truck that is badly needed still goes first. The Assault Tank then goes back into the queue in place of a waiting battle tank.
 
 Two or more tasks are open most of the time. What the commander prefers comes first, gets one more unit and does not wait for the second gun. `CaptureUnitChoices` says how often each unit was ordered and why. The reason names the kind of task and never an enemy or a place.
+
+### Air defence
+
+The opponent reacts to aircraft that it has seen or heard. For five minutes, an identified helicopter or plane counts three, a drone one and an unidentified contact two. The sum gives the number of units against aircraft: one, and one more for every two points, at most nine.
+
+These orders go before everything except the trucks that keep the economy alive. The opponent takes the kind it has the fewest of: Air-Defence Teams from the barracks, Flak Tanks and Air-Defence Launchers from the factory. Every launcher needs two others that protect it.
+
+| Situation | Largest share of air defence in the value of the army |
+|---|---|
+| no aircraft known | 12 % |
+| aircraft known | 40 % |
+| almost only aircraft known | 60 % |
+
+"Almost only aircraft" means that the points for aircraft are more than three times the number of known squads and vehicles on the ground. Aircraft hold no ground, and waiting only costs trucks and extractors. So against such an enemy the opponent changes more:
+
+- Two units are enough for an attack, and it goes straight to the enemy base. Otherwise a tank has to reach the public site on the way first, and helicopters destroy exactly the tanks.
+- The attack does not wait for forward supply. The trucks supply the home depots and the one forward depot closest to the way of the attack. Instead of supplying the others they carry ore and steel.
+- It wants two more cargo trucks.
+
+Teams see only what is close, and flares fool their missiles. So the opponent stops at three teams until it has two Flak Tanks and a launcher, as long as it can build them.
+
+| Unit | Place |
+|---|---|
+| Launchers and every second Flak Tank or team | at the factories first, then at the extractors, the depots, the industry and the headquarters |
+| The other Flak Tanks, and against almost only aircraft also half of the teams | 30 m behind the line |
+| Jammers | 90 m behind the line, switched on while drones are known |
+| Air-Defence Positions | at the first two of the places that are guarded |
+
+If the last aircraft came within 1,200 m of the headquarters, the guards stand 120 m out on that side. They never wait in the loading dock of a building. Helicopters fire from farther away than most guards see. So teams and Flak Tanks that are within 800 m of an aircraft in sight drive toward it until 170 m are left, but not farther than 500 m from the headquarters.
+
+A launcher that aircraft nearby can locate moves 110 m to the side, but not before it has stood for 45 s. With two known drones the opponent researches Unmanned Systems and orders a jammer.
+
+Standard and Hard also build one unit before the first contact. That happens after ten minutes, once the main force stands. The time is the same in every match and does not depend on what the enemy builds. Easy only reacts.
+
+Only faction knowledge counts here too. An aircraft that nobody has seen or heard changes no decision. Contacts in the air are no target for assaults, artillery or field defences.
+
+### Trucks without a destination
+
+A truck whose destination was destroyed on the way takes its load to the nearest own building with room for it. This holds for every player.
 
 ### Commanders
 
