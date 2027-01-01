@@ -123,9 +123,9 @@ Medium at 1920 x 1080, 95th percentile unless stated otherwise. Measured at comm
 | Render thread without waiting for the graphics card | 4 ms | 2.9 to 3.1 ms at commit `9bd92937`, 8.3 ms before |
 | Graphics time | 11 ms | 4.9 ms |
 | Simulation tick alone | p99 40 ms | p99 32.1 ms |
-| Simulation tick beside the pictures, as in a match | p99 40 ms | **p99 40.7 to 44.6 ms**, [#861](https://github.com/davebeusing/forgeline/issues/861) |
+| Simulation tick beside the pictures, as in a match | p99 40 ms | p99 35.2 to 37.6 ms at commit `d33dd2ed`, 40.7 to 44.6 ms before |
 | Extraction | 1.5 ms | 1.0 ms |
-| Part of the extraction inside the tick | 0.5 ms | **1.0 ms**, [#861](https://github.com/davebeusing/forgeline/issues/861) |
+| Part of the extraction inside the tick | 0.5 ms | 0.45 to 0.47 ms after the first ten seconds, **0.75 to 0.82 ms** over the whole minute, at commit `d33dd2ed`; 1.0 ms over the whole minute before |
 | Shadows | 2 ms | 1.7 ms |
 | First view complete | 500 ms | 74 to 103 ms at commit `b7282623`, 584 to 672 ms before |
 | Longest frame of the camera path | 50 ms | 18.7 ms |
@@ -149,6 +149,17 @@ That camera path prepared every frame on one thread, chose every object twice an
 | High, 2560 x 1440 | 2.4 / 3.1 / 4.1 | 41 of 3,600 | 5.6 / 8.0 / 8.5 |
 
 The render thread therefore keeps its 4 ms. The slowest frames are among the first 35, with 14 to 20 ms. After them no frame needs more than 12 ms, and the three that return in every run prepare the ground for 6 to 8 ms.
+
+Since [#861](https://github.com/davebeusing/forgeline/issues/861) the simulation shares more of its work. Two live runs of 60 seconds with three variants each, at commit `d33dd2ed` on the same computer, in milliseconds:
+
+| Value | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| Part of the extraction inside the tick, whole minute | 0.20 to 0.22 | 0.75 to 0.82 | 5.1 to 6.1 |
+| The same after the first ten seconds | 0.18 to 0.19 | 0.45 to 0.47 | 0.57 to 0.60 |
+| Simulation tick, whole minute | 4.8 to 4.9 | 11.7 to 14.1 | 35.2 to 37.6 |
+| The same after the first ten seconds | 4.7 | 6.5 to 7.4 | 8.2 to 9.8 |
+
+In the first seconds all code runs for the first time and both sides are complete, so the slowest ticks are there: two ticks of 104 to 163 ms within the first half second. The values after ten seconds also have a smaller battle, because many units are already lost.
 
 What these values do not say:
 

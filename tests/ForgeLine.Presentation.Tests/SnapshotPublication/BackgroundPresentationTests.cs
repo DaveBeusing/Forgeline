@@ -16,11 +16,12 @@ public sealed class BackgroundPresentationTests
     private static readonly JsonSerializerOptions Json = new() { IncludeFields = true };
 
     [Theory]
-    [InlineData(4)]
-    [InlineData(24)]
-    public void ASnapshotPreparedBesideTheTickIsTheSameAsOnePreparedInside(int processors)
+    [InlineData(4, false)]
+    [InlineData(24, false)]
+    [InlineData(24, true)]
+    public void ASnapshotPreparedBesideTheTickIsTheSameAsOnePreparedInside(int processors, bool workers)
     {
-        using Battle battle = new();
+        using Battle battle = new(workers);
         var direct = new PresentationSnapshotBuffer();
         battle.Match.Simulation.RegisterTickObserver(battle.CreateExtractor(direct));
         var beside = new PresentationSnapshotBuffer();
@@ -190,11 +191,12 @@ public sealed class BackgroundPresentationTests
     {
         private readonly PlayerCommandGateway _commands;
 
-        internal Battle()
+        internal Battle(bool workers = false)
         {
             Match = CentralDivideScenario.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 592) with
             {
-                Participants = CentralDivideScenario.CreateDefaultParticipants(false, false)
+                Participants = CentralDivideScenario.CreateDefaultParticipants(false, false),
+                SchedulerOwnership = workers ? MatchSchedulerOwnership.Runtime : MatchSchedulerOwnership.None
             }, TestContext.Current.CancellationToken);
             _commands = new(Match.Simulation, Match.Services.BuildingCommands, Match.BattlefieldRuntime.MatchStateEntity, 32,
                 Match.Intelligence, Match.Services.Weapons, Match.Services.ArtilleryWeapons);

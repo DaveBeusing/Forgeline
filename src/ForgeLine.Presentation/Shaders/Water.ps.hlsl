@@ -166,7 +166,10 @@ float4 PSMain(WaterVertex input) : SV_Target0
     }
     color = lerp(color, .62 * daylight, white);
     cover = lerp(cover, .9, white);
-    color += (sun * min(glint, 2.5) + sparks) * (1 - white) / max(cover, .1);
+    // Closed clouds hide the disc of the sun. The sky then gives more light than the sun, and the waves only mirror the glow.
+    float3 direct = input.DirectionalAmbient.rgb * input.Light.w * saturate(light.y) / WaterPi;
+    float disc = smoothstep(.39, .45, dot(direct, 1) / max(dot(direct + sky, 1), 1e-4));
+    color += (sun * min(glint, 2.5) * disc + sparks) * (1 - white) / max(cover, .1);
     // The ground below already shows the haze.
     cover *= saturate(water / .05) * (1 - input.Flow.w);
     clip(cover - .003);
