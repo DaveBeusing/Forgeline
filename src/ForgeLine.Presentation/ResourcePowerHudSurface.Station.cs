@@ -11,6 +11,7 @@ internal sealed partial class ResourcePowerHudRenderer
     internal const double FlashesPerSecond = 3;
     private const float StripCaption = 14, StripValue = 20;
     private readonly ResourceTrend _trend = new();
+    private readonly RareElementsField _rare = new();
     private readonly ValueFlash _flash = new(ResourceStripLayout.Resources);
 
     internal static bool FlashLit(TimeSpan time) => time.TotalSeconds * FlashesPerSecond % 1 < .5;
@@ -20,7 +21,7 @@ internal sealed partial class ResourcePowerHudRenderer
     {
         _flash.Begin(snapshot.SessionId, now, animate);
         _trend.Update(snapshot.SessionId, experience.Tick, snapshot.TickDuration, experience.Resources);
-        var strip = ResourceStripLayout.Create(layout);
+        var strip = ResourceStripLayout.Create(layout, _rare.Update(snapshot.SessionId, experience.Resources.RareElements));
         if (strip.Scale <= 0) return;
         bool reduced = layout.View == HudViewMode.Reduced;
         float previous = _scale;
@@ -39,10 +40,11 @@ internal sealed partial class ResourcePowerHudRenderer
             int length = ReadoutFormat.Clock(clock, experience.Tick.Value * snapshot.TickDuration);
             Field(strip.Time, "Strip.Time", clock[..length], false, null, null);
         }
-        for (int i = 0; i < ResourceStripLayout.Resources; i++)
+        for (int i = 0; i < strip.Shown; i++)
         {
             double amount = ResourcePowerHudModel.GetResourceQuantity(experience.Resources, i);
-            bool attention = _trend.IsShort(i, amount);
+            // Nothing uses Rare Elements yet, so nobody misses them.
+            bool attention = i != ResourceStripLayout.RareElements && _trend.IsShort(i, amount);
             float light = _flash.Light(i, amount);
             if (reduced && !attention) continue;
             var cell = Place(strip.Resource(i));

@@ -99,7 +99,7 @@ internal static class FrontendPresentationAdapter
     [
         (SeededSkirmishText.Get("LegendOwn"), GeneratedMapPreview.Own), (SeededSkirmishText.Get("LegendOpponent"), GeneratedMapPreview.Opponent),
         (SeededSkirmishText.Get("LegendOre"), GeneratedMapPreview.Ore), (SeededSkirmishText.Get("LegendVolatiles"), GeneratedMapPreview.Volatiles),
-        (SeededSkirmishText.Get("LegendSilicates"), GeneratedMapPreview.Silicates)
+        (SeededSkirmishText.Get("LegendSilicates"), GeneratedMapPreview.Silicates), (SeededSkirmishText.Get("LegendRareElements"), GeneratedMapPreview.RareElements)
     ];
 
     private static string Credit(NewGamePlaceOption place) => SeededSkirmishText.Get("DataCredit") + ": " + place.Credit;

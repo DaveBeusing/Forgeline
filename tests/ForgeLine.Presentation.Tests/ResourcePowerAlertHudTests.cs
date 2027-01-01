@@ -40,7 +40,8 @@ public sealed class ResourcePowerAlertHudTests
                 Steel: 40.0,
                 Fuel: 50.0,
                 Electronics: 60.0,
-                Ammunition: 70.0);
+                Ammunition: 70.0,
+                RareElements: 80.0);
         RtsUiIcon[] expectedIcons =
         [
             RtsUiIcon.ResourceFerrousOre,
@@ -49,7 +50,8 @@ public sealed class ResourcePowerAlertHudTests
             RtsUiIcon.ResourceSteel,
             RtsUiIcon.ResourceFuel,
             RtsUiIcon.ResourceElectronics,
-            RtsUiIcon.ResourceAmmunition
+            RtsUiIcon.ResourceAmmunition,
+            RtsUiIcon.ResourceRareElements
         ];
         double[] expectedQuantities =
         [
@@ -59,7 +61,8 @@ public sealed class ResourcePowerAlertHudTests
             40.0,
             50.0,
             60.0,
-            70.0
+            70.0,
+            80.0
         ];
 
         Assert.Equal(
@@ -80,14 +83,10 @@ public sealed class ResourcePowerAlertHudTests
                     resources,
                     index));
         }
-
-        Assert.DoesNotContain(
-            RtsUiIcon.ResourceRareElements,
-            expectedIcons);
     }
 
     [Theory]
-    [InlineData(940.0f, 94.0f, 7)]
+    [InlineData(940.0f, 94.0f, 8)]
     [InlineData(376.0f, 94.0f, 4)]
     [InlineData(20.0f, 94.0f, 0)]
     [InlineData(940.0f, 0.0f, 0)]
@@ -260,6 +259,15 @@ public sealed class ResourcePowerAlertHudTests
             BlockedProductionFacilities: 0,
             feedback,
             default);
+
+    [Fact]
+    public void RareElementsGetAFieldWithTheFirstUnitInStock()
+    {
+        var field = new RareElementsField();
+        SimulationSessionId first = new(1), second = new(2);
+        Assert.False(field.Update(first, 0));
+        Assert.True(field.Update(first, .5));
+        Assert.True(field.Update(first, 0));
+        Assert.False(field.Update(second, 0));
+    }
 }
-
-

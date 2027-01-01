@@ -17,7 +17,7 @@ internal enum HudAlertSeverity : byte
 
 internal static class ResourcePowerHudModel
 {
-    public const int AuthoritativeResourceCount = 7;
+    public const int AuthoritativeResourceCount = ResourceStripLayout.Resources;
     public const ulong CommandFeedbackLifetimeTicks = 80;
 
     public static bool IsCommandFeedbackVisible(
@@ -136,7 +136,7 @@ internal static class ResourcePowerHudModel
     public static string GetResourceLabel(int index) => index switch
     {
         0 => "Ferrous Ore", 1 => "Volatiles", 2 => "Silicates", 3 => "Steel",
-        4 => "Fuel", 5 => "Electronics", 6 => "Ammunition", _ => string.Empty
+        4 => "Fuel", 5 => "Electronics", 6 => "Ammunition", 7 => "Rare Elements", _ => string.Empty
     };
 
     public static RtsUiIcon GetResourceIcon(
@@ -150,6 +150,7 @@ internal static class ResourcePowerHudModel
             4 => RtsUiIcon.ResourceFuel,
             5 => RtsUiIcon.ResourceElectronics,
             6 => RtsUiIcon.ResourceAmmunition,
+            7 => RtsUiIcon.ResourceRareElements,
             _ => throw new ArgumentOutOfRangeException(
                 nameof(index))
         };
@@ -176,6 +177,7 @@ internal static class ResourcePowerHudModel
             4 => resources.Fuel,
             5 => resources.Electronics,
             6 => resources.Ammunition,
+            7 => resources.RareElements,
             _ => throw new ArgumentOutOfRangeException(
                 nameof(index))
         };

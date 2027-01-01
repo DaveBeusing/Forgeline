@@ -75,7 +75,7 @@ The semantic resource asset set covers:
 - Electronics;
 - Ammunition.
 
-The active player resource summary currently exposes Ferrous Ore, Volatiles, Silicates, Steel, Fuel, Electronics, and Ammunition from the authoritative Command Core inventory. Rare Elements remain a valid catalog/resource/icon identity, but the current skirmish starting inventory does not contain an authoritative Rare Elements quantity. The production HUD therefore does not fabricate or display a Rare Elements counter until the active inventory/read model exposes one.
+The active player resource summary currently exposes Ferrous Ore, Volatiles, Silicates, Steel, Fuel, Electronics, Ammunition, and Rare Elements from the authoritative Command Core inventory. The production HUD shows a counter for Rare Elements once the first unit is in stock.
 
 ## Unit and building roles
 
