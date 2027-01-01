@@ -37,6 +37,14 @@ public sealed class RealPlaceTests(ITestOutputHelper output)
             Assert.True(pair.First.Model == pair.Second.Model && Math.Abs(pair.First.X - pair.Second.X) <= 1 && Math.Abs(pair.First.Y - pair.Second.Y) <= 1 && Math.Abs(pair.First.Z - pair.Second.Z) <= 1));
     }
 
+    [Fact]
+    public void EveryPlantStandsOnAPlace()
+    {
+        IEnumerable<string> models = RealPlaces.All.SelectMany(static place => ScenarioRegistry.Default.Resolve(place.KeyFor(place.Climates[0])).Battlefield.Settlement.Objects)
+            .Select(static item => SettlementCatalog.Models[item.Model].Name);
+        Assert.Empty(PlaceBuildingTests.PlantNames.Except(models));
+    }
+
     [Theory]
     [MemberData(nameof(Places))]
     public void EveryMatchTypeOfAPlaceIsTheSameInASaveAndAReplay(string id)

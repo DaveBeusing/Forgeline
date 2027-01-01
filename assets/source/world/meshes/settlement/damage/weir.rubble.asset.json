@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.weir.rubble",
+  "type": "mesh",
+  "source": "weir.rubble.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.weir.rubble_lod1",
+      "maxDistance": 500
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.weir.rubble_lod2",
+      "maxDistance": 1500
+    }
+  ]
+}

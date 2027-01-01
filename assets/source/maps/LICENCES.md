@@ -10,7 +10,7 @@ The data was taken from releases of the Overture Maps Foundation, <https://overt
 
 ## Heights
 
-Cologne: digital terrain model with one height every meter (DGM1), Geobasis NRW, <https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/>. Available under the [Data licence Germany – Zero – Version 2.0](https://www.govdata.de/dl-de/zero-2-0), which allows any use without conditions. The heights were reduced to one every 4 m.
+Cologne, Duisburg-Ruhrort and the Rur reservoir: digital terrain model with one height every meter (DGM1), Geobasis NRW, <https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/>. Available under the [Data licence Germany – Zero – Version 2.0](https://www.govdata.de/dl-de/zero-2-0), which allows any use without conditions. The heights were reduced to one every 4 m.
 
 ## Origin of each file
 

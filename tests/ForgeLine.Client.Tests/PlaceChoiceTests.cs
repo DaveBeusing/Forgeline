@@ -120,6 +120,18 @@ public sealed class PlaceChoiceTests
         Assert.Equal("Cologne", ClientSaveCatalog.PlaceOf(key, false));
     }
 
+    [Fact]
+    public void EveryPlaceCanBeLoadedAndDrawn()
+    {
+        foreach (RealPlace place in RealPlaces.All)
+        {
+            using ClientLoadedSession session = ClientSessionFactory.CreateOwned(ClientSessionRequest.NewGame(5, place.KeyFor(place.Climates[0])), static _ => { }, TestContext.Current.CancellationToken);
+            ChunkDecorationSnapshot ground = AuthoredGroundDetail.Create(session.Runtime.Battlefield, session.Runtime.Terrain, session.TerrainProfile, TestContext.Current.CancellationToken);
+            Assert.NotEmpty(ground.Chunks);
+            Assert.True(session.TerrainProfile is { Water.Sheet: { } sheet } && sheet.CountSquares(8) > 0, place.Id + " has no water.");
+        }
+    }
+
     private static NewGameModel Model() => new(places: ClientApplication.InspectPlaces());
     private static NewGameSelectionController Control(NewGameModel model) => new(model, new ClientGeneratedMapStore(Path.GetTempPath(), new string('a', 64)), new NoClipboard());
 

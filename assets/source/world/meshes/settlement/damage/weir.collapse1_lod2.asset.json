@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.weir.collapse1_lod2",
+  "type": "mesh",
+  "source": "weir.collapse1_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}
