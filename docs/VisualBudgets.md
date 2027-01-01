@@ -106,7 +106,7 @@ Medium at 1920 x 1080, 95th percentile unless stated otherwise. Measured at comm
 | Value | Target | Measured |
 | --- | ---: | --- |
 | Time per frame without vertical sync, camera path | 16.7 ms, p99 20 ms | 8.4 ms, p99 12.2 ms |
-| Render thread without waiting for the graphics card | 4 ms | **8.3 ms**, [#860](https://github.com/davebeusing/forgeline/issues/860) |
+| Render thread without waiting for the graphics card | 4 ms | 2.9 to 3.1 ms at commit `9bd92937`, 8.3 ms before |
 | Graphics time | 11 ms | 4.9 ms |
 | Simulation tick alone | p99 40 ms | p99 32.1 ms |
 | Simulation tick beside the pictures, as in a match | p99 40 ms | **p99 40.7 to 44.6 ms**, [#861](https://github.com/davebeusing/forgeline/issues/861) |
@@ -126,9 +126,18 @@ The same camera path, 3,600 frames in each level, in milliseconds:
 | High, 2560 x 1440 | 5.9 / 9.4 / 13.1 / 29.2 | 4.3 / 9.0 / 12.4 | 5.3 / 7.5 / 8.2 | 1,340 MB |
 | Ultra, 1920 x 1080 | 5.4 / 10.8 / 14.5 / 33.6 | 4.6 / 10.5 / 13.5 | 4.5 / 6.4 / 7.1 | 1,421 MB |
 
+That camera path prepared every frame on one thread, chose every object twice and never reused shadows. A match does none of that. Since [#860](https://github.com/davebeusing/forgeline/issues/860) the path works like a match, with seven helpers. Measured at commit `9bd92937` on the same computer, in milliseconds:
+
+| Level | Render thread p50 / p95 / p99 | Frames above 4 ms | Graphics p50 / p95 / p99 |
+| --- | --- | ---: | --- |
+| Medium, 1920 x 1080, first run | 2.2 / 3.1 / 4.3 | 47 of 3,600 | 3.6 / 5.2 / 5.7 |
+| Medium, 1920 x 1080, second run | 2.2 / 2.9 / 3.7 | 26 of 3,600 | 3.6 / 5.3 / 5.8 |
+| High, 2560 x 1440 | 2.4 / 3.1 / 4.1 | 41 of 3,600 | 5.6 / 8.0 / 8.5 |
+
+The render thread therefore keeps its 4 ms. The slowest frames are among the first 35, with 14 to 20 ms. After them no frame needs more than 12 ms, and the three that return in every run prepare the ground for 6 to 8 ms.
+
 What these values do not say:
 
-- The camera path prepared every frame on one thread, chose every object twice and never reused shadows. A match does none of that, so its render thread needs less time than this table says. The run is repeated with helpers in [#860](https://github.com/davebeusing/forgeline/issues/860).
 - The time per frame is measured without vertical sync. It is not the interval between two pictures on a screen.
 - In the live run the number of units falls from 1,000 to 182 within 60 seconds, so its load falls too.
 - Somebody used the computer during the first run in Ultra. A second run confirmed its values, and those of Low.
