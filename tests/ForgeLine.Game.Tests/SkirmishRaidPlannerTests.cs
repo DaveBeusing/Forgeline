@@ -268,6 +268,11 @@ public sealed class SkirmishRaidPlannerTests
     {
         var far = new Fixture();
         far.Entities.SetComponent(far.Truck, new WorldTransform(new(900, 0, 128), Quaternion.Identity, Vector3.One));
+        foreach (EntityId unit in far.Units)
+        {
+            UnitFuelState fuel = far.Entities.GetComponent<UnitFuelState>(unit);
+            far.Entities.SetComponent(unit, new UnitFuelState(fuel.InventoryId, fuel.Capacity, fuel.ConsumptionPerMeter * 4));
+        }
         far.Step();
         Assert.False(far.State.IsActive);
         Assert.Equal(SkirmishRaidReason.FuelReserve, far.Diagnostic.AdmissionReason);

@@ -45,6 +45,14 @@ public sealed class DirectorateContentTests
     }
 
     [Fact]
+    public void EveryVehicleAndSquadCrossesALargeMapWithOneTank()
+    {
+        foreach (UnitDefinition unit in DirectorateContent.CreateUnitCatalog().Definitions.Where(unit => unit.FuelConsumptionPerMeter > 0))
+            Assert.True(unit.FuelCapacity / unit.FuelConsumptionPerMeter >= 2_200,
+                $"{unit.DisplayName}: {unit.FuelCapacity / unit.FuelConsumptionPerMeter:0} m");
+    }
+
+    [Fact]
     public void CompleteDirectorateCatalogPassesCrossCatalogValidation()
     {
         FactionContentDefinition faction =
