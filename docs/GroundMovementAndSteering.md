@@ -171,4 +171,4 @@ The implementation does not introduce convoy lane discipline, road bonuses, amph
 
 See [Formation Movement and Group Orders](FormationMovementAndGroupOrders.md) for group routes, speed harmonization, slot following and choke-point fallback, and [Navigation and Movement Quality](NavigationMovementQuality.md) for the optimization boundaries and reproduction commands.
 
-Flying units do not use this layer. See [Air movement](AirMovement.md).
+Flying units and ships do not use this layer. See [Air movement](AirMovement.md) and [Ship movement](ShipMovement.md).
