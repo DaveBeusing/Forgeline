@@ -24,12 +24,11 @@ internal static class SkirmishConstructionFunding
     }
 
     internal static bool CanPay(EntityRegistry entities, InventoryStore inventories, UnitDefinitionCatalog units,
-        EntityId source, InventoryId inventory, BuildingDefinition building, double spareSilicates = 0)
+        EntityId source, InventoryId inventory, BuildingDefinition building)
     {
         foreach (var cost in building.Costs)
             if (inventories.GetAvailableQuantity(inventory, cost.ResourceId) + 1e-9 <
-                cost.Quantity + UnpaidProductionInput(entities, units, source, inventory, cost.ResourceId) +
-                (cost.ResourceId == ResourceIds.Silicates ? spareSilicates : 0)) return false;
+                cost.Quantity + UnpaidProductionInput(entities, units, source, inventory, cost.ResourceId)) return false;
         return true;
     }
 }

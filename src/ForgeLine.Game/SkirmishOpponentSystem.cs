@@ -331,6 +331,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         Vector3 objective = Vector3.Zero;
         bool hasObjective = false;
 
+        SalvageForSilicates(context, controller, owned);
         if (TryRespondToCriticalEconomy(
                 context,
                 controller,
@@ -3377,15 +3378,11 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             // must not indefinitely outrank the core that funds the artillery unlock.
             if (mechanizedResearchFunding && (resource == ResourceIds.Steel || resource == ResourceIds.Electronics))
                 return LogisticsStockPriority.Critical;
-            if (!context.Entities.TryGetComponent(controller.PreferredConstructionSource, out InventoryStorage storage))
+            if (nextConstruction is null || !context.Entities.TryGetComponent(controller.PreferredConstructionSource, out InventoryStorage storage))
                 return LogisticsStockPriority.High;
-            // The silicates for a lost extractor have to lie ready before it is lost.
-            double spare = resource == ResourceIds.Silicates ? ExtractorSilicates : 0;
-            if (_inventories.GetAvailableQuantity(storage.InventoryId, resource) + 1e-9 < spare) return LogisticsStockPriority.Critical;
-            if (nextConstruction is null) return LogisticsStockPriority.High;
             foreach (BuildingResourceCost cost in nextConstruction.Costs)
                 if (cost.ResourceId == resource && (nextConstruction.Id == BuildingIds.PowerPlant ||
-                    _inventories.GetAvailableQuantity(storage.InventoryId, resource) + 1e-9 < cost.Quantity + spare))
+                    _inventories.GetAvailableQuantity(storage.InventoryId, resource) + 1e-9 < cost.Quantity))
                     return LogisticsStockPriority.Critical;
             return LogisticsStockPriority.High;
         }
@@ -5053,10 +5050,11 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         SkirmishOpponentController controller,
         OwnedState owned,
         BuildingId buildingId,
-        Vector3? requestedPosition)
+        Vector3? requestedPosition,
+        bool silicatesFirst = false)
     {
         int powerPlants = GetBuildingCount(owned, BuildingIds.PowerPlant);
-        if (buildingId != BuildingIds.PowerPlant && powerPlants < MaximumRecoveryPowerPlants &&
+        if (buildingId != BuildingIds.PowerPlant && !silicatesFirst && powerPlants < MaximumRecoveryPowerPlants &&
             (powerPlants == 0 || RequiresPowerConstruction(owned)))
         {
             // Preserve partial deliveries for the required power plant while
@@ -5124,7 +5122,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
     {
         foreach (BattlefieldResourceDepositDefinition deposit in FindWorkableDeposits(context, controller, owned, resource))
         {
-            if (TryIssueBuilding(context, controller, owned, BuildingIds.Extractor, ResolveExtractorServiceSite(deposit)))
+            if (TryIssueBuilding(context, controller, owned, BuildingIds.Extractor, ResolveExtractorServiceSite(deposit),
+                    resource == ResourceIds.Silicates && PowerPlantWaitsForSilicates(context, controller, owned)))
                 return true;
             // What stands in the way at home goes away again. Further out the next deposit may be free.
             if (!deposit.Contested) return false;
@@ -5219,8 +5218,6 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                    ResolveExtractorServiceSite(deposit.Value));
     }
 
-    private double ExtractorSilicates => _buildings[BuildingIds.Extractor].Costs.First(cost => cost.ResourceId == ResourceIds.Silicates).Quantity;
-
     private bool TrySelectConstructionSource(
         SimulationContext context,
         SkirmishOpponentController controller,
@@ -5229,11 +5226,6 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         out EntityId source)
     {
         source = EntityId.Invalid;
-        // An extractor costs silicates itself. Whoever loses the one for silicates with an empty store never gets any again.
-        // Only the first power plant and the first of each plant and factory come before that. Nothing runs without them.
-        double spare = definition.Id == BuildingIds.Extractor || GetBuildingCount(owned, definition.Id) == 0 &&
-            (definition.Id == BuildingIds.PowerPlant || Array.IndexOf(IndustrialPlan, definition.Id) >= 0)
-            ? 0 : ExtractorSilicates;
 
         var candidates =
             new List<(EntityId Entity, double Stock)>();
@@ -5252,7 +5244,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     storage.InventoryId) ||
                 !SkirmishConstructionFunding.CanPay(context.Entities, _inventories, _units, entity,
                     storage.InventoryId,
-                    definition, spare))
+                    definition))
             {
                 continue;
             }
@@ -5273,7 +5265,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 preferredStorage.InventoryId) &&
             SkirmishConstructionFunding.CanPay(context.Entities, _inventories, _units, controller.PreferredConstructionSource,
                 preferredStorage.InventoryId,
-                definition, spare))
+                definition))
         {
             source =
                 controller.PreferredConstructionSource;
