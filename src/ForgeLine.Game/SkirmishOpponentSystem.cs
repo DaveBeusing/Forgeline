@@ -3379,9 +3379,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 return LogisticsStockPriority.Critical;
             if (!context.Entities.TryGetComponent(controller.PreferredConstructionSource, out InventoryStorage storage))
                 return LogisticsStockPriority.High;
-            // The price of a lost extractor has to lie ready before it is lost.
+            // The silicates for a lost extractor have to lie ready before it is lost. Ore comes all the time anyway.
             foreach (BuildingResourceCost cost in _buildings[BuildingIds.Extractor].Costs)
-                if (cost.ResourceId == resource && _inventories.GetAvailableQuantity(storage.InventoryId, resource) + 1e-9 < cost.Quantity)
+                if (cost.ResourceId == resource && resource == ResourceIds.Silicates && _inventories.GetAvailableQuantity(storage.InventoryId, resource) + 1e-9 < cost.Quantity)
                     return LogisticsStockPriority.Critical;
             if (nextConstruction is null) return LogisticsStockPriority.High;
             foreach (BuildingResourceCost cost in nextConstruction.Costs)
