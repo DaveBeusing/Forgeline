@@ -22,6 +22,11 @@ public readonly record struct ConveyorPortArbitration(int ResourceCursor);
 public sealed class ConveyorSimulationSystem : ISimulationSystem
 {
     private readonly Dictionary<EntityId, ConveyorFlowObservation> _observations = [];
+    // The network of the last tick. As long as no piece and no port changes, its nodes and links stay as they are.
+    // This only saves work: a new system computes exactly the same.
+    private List<Node> _network = [], _previous = [];
+    private readonly Dictionary<InventoryId, Stock> _available = [];
+    private readonly Queue<Node> _queue = new();
     public SimulationTick ObservationTick { get; private set; }
     public bool TryGetObservation(EntityId entity, out ConveyorFlowObservation observation) =>
         _observations.TryGetValue(entity, out observation);
@@ -78,7 +83,10 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
         var entities = context.Entities;
         double seconds = context.TickDuration.TotalSeconds;
         if (seconds <= 0 || !double.IsFinite(seconds)) return;
-        var nodes = new List<Node>();
+        (_network, _previous) = (_previous, _network);
+        List<Node> nodes = _network, previous = _previous;
+        nodes.Clear();
+        bool changed = false;
         var owners = new HashSet<PlayerId>();
         var brokenFeet = new Dictionary<(PlayerId, int, int), EntityId>();
         foreach (EntityId foot in entities.Query<ConveyorPiece, HealthState>(QueryIterationOrder.StableByEntityIndex))
@@ -94,15 +102,22 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
             if (piece.Placement.IsSupport || piece.Placement.Module == ConveyorModule.Endcap) continue;
             if (!entities.TryGetComponent(e, out ConveyorFlowState flow) || !_stock.Contains(flow.Buffer)) continue;
             double scale = OperationalScale(entities, e);
-            ConveyorSocket[] sockets = piece.Placement.Sockets;
+            Node? known = nodes.Count < previous.Count ? previous[nodes.Count] : null;
+            if (known is null || known.Port is not null || known.Entity != e || known.Owner != piece.Owner ||
+                known.Attachment != piece.Attachment || known.Placement != piece.Placement)
+            {
+                known = new(e, piece.Owner, piece.Placement.Sockets, piece.Attachment) { Placement = piece.Placement };
+                changed = true;
+            }
+            ConveyorSocket[] sockets = known.Sockets;
             // A broken supporting foot stops its attached spans, without projecting the span onto the road.
             EntityId brokenSupport = default;
             if (brokenFeet.Count != 0)
                 foreach (ConveyorSocket socket in sockets)
                     if (brokenFeet.TryGetValue((piece.Owner, (int)MathF.Round(socket.Position.X * 10),
                         (int)MathF.Round(socket.Position.Z * 10)), out brokenSupport)) { scale = 0; break; }
-            nodes.Add(new(e, piece.Owner, flow.Buffer, sockets, flow,
-                throughput * seconds * scale, piece.Attachment) { BrokenSupport = brokenSupport });
+            known.Begin(flow.Buffer, flow, throughput * seconds * scale, brokenSupport);
+            nodes.Add(known);
         }
         if (nodes.Count == 0) return;
         foreach (PlayerId owner in owners.OrderBy(o => o.Value))
@@ -112,9 +127,14 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
                 InventoryId inventory = ResolveInventory(entities, port.Building, port.Input);
                 if (!_stock.Contains(inventory)) continue;
                 int cursor = entities.TryGetComponent(port.Building, out ConveyorPortArbitration arbitration) ? arbitration.ResourceCursor : 0;
-                var node=new Node(port.Building, owner, inventory, [new(port.Position, port.Facing, port.Input)],
-                    new(default, 0, ResourceCursor: cursor), throughput * seconds * OperationalScale(entities, port.Building),
-                    default, port);
+                Node? node = nodes.Count < previous.Count ? previous[nodes.Count] : null;
+                if (node?.Port != port)
+                {
+                    node = new(port.Building, owner, [new(port.Position, port.Facing, port.Input)], default, port);
+                    changed = true;
+                }
+                node!.Begin(inventory, new(default, 0, ResourceCursor: cursor),
+                    throughput * seconds * OperationalScale(entities, port.Building), default);
                 node.AllowedResources = AcceptedResources(entities, node);
                 nodes.Add(node);
             }
@@ -128,29 +148,34 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
                 node.Routing = routing;
                 node.ServiceCursor = routing.ServiceCursor;
             }
-        Connect(nodes);
+        if (changed || nodes.Count != previous.Count)
+        {
+            foreach (var node in nodes) node.Disconnect();
+            Connect(nodes);
+            _available.Clear();
+        }
         // Admit building cargo only when an authored, resource-compatible sink is reachable.
         // Full/offline sinks still propagate backpressure through the finite physical buffers.
         for (int r = 0; r < EligibleResources.Count; r++)
         {
-            var queue = new Queue<Node>();
-            foreach (var node in nodes.Where(n => n.Port is { Input: true }))
-                if ((node.AllowedResources & (1 << r))!=0) { node.AcceptedDownstream |= 1 << r; queue.Enqueue(node); }
+            Queue<Node> queue = _queue;
+            foreach (var node in nodes)
+                if (node.Port is { Input: true } && (node.AllowedResources & (1 << r))!=0) { node.AcceptedDownstream |= 1 << r; queue.Enqueue(node); }
             while (queue.TryDequeue(out var sink))
                 foreach (var link in sink.Inputs)
                     if ((link.Source.AcceptedDownstream & (1 << r)) == 0)
                     { link.Source.AcceptedDownstream |= 1 << r; queue.Enqueue(link.Source); }
         }
         // Snapshots are shared per inventory: newly received cargo cannot depart in this tick.
-        var available = new Dictionary<InventoryId, double[]>();
         foreach (var node in nodes)
-            if (!available.ContainsKey(node.Inventory))
-            {
-                var quantities = new double[EligibleResources.Count];
-                for (int r = 0; r < quantities.Length; r++)
-                    quantities[r] = _stock.GetAvailableQuantity(node.Inventory, EligibleResources[r]);
-                available[node.Inventory] = quantities;
-            }
+        {
+            if (!_available.TryGetValue(node.Inventory, out Stock? stock)) _available.Add(node.Inventory, stock = new());
+            node.Available = stock.Quantities;
+            if (stock.Tick == context.Tick) continue;
+            stock.Tick = context.Tick;
+            for (int r = 0; r < stock.Quantities.Length; r++)
+                stock.Quantities[r] = _stock.GetAvailableQuantity(node.Inventory, EligibleResources[r]);
+        }
         // Rebuild enabled limits per tick. Input caps are shared by all ports of one physical inventory.
         // The largest minimum reserves voluntary output; the smallest maximum bounds inbound.
         var retained = new Dictionary<(InventoryId, ResourceId), double>();
@@ -179,13 +204,14 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
         var retainedInventoryResources = new HashSet<(InventoryId Inventory, ResourceId Resource)>();
         foreach (var node in nodes)
         {
+            if (retained.Count == 0) break;
             if (node.Port is not { Input: false }) continue;
             for (int r = 0; r < EligibleResources.Count; r++)
             {
                 ResourceId resource = EligibleResources[r];
                 if (!retainedInventoryResources.Add((node.Inventory, resource))) continue;
                 double retain = retained.GetValueOrDefault((node.Inventory, resource));
-                available[node.Inventory][r] = Math.Max(0, available[node.Inventory][r] - retain);
+                node.Available[r] = Math.Max(0, node.Available[r] - retain);
             }
         }
         var incomingCapacity = _distribution.CaptureInboundCapacity(entities);
@@ -197,7 +223,7 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
         {
             ResourceId resource = EligibleResources[r];
             int bit = 1 << r;
-            var queue = new Queue<Node>();
+            Queue<Node> queue = _queue;
             foreach (var sink in nodes)
                 if (sink.Port is { Input: true } && sink.Budget > Epsilon &&
                     (sink.AllowedResources & bit) != 0 &&
@@ -222,7 +248,6 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
             Math.Ceiling(throughput * seconds) * 2 + EligibleResources.Count * 2 + 2));
         for (int round = 0; round < rounds; round++)
         {
-            var offers = new Dictionary<Node, List<Link>>();
             foreach (var receiver in nodes)
             {
                 if (receiver.InRemaining <= Epsilon || receiver.Inputs.Count == 0) continue;
@@ -230,15 +255,16 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
                 {
                     var link = receiver.Inputs[(receiver.InputCursor + i) % receiver.Inputs.Count];
                     if (FindResource(link) < 0) continue;
-                    if (!offers.TryGetValue(link.Source, out var list)) offers[link.Source] = list = [];
-                    list.Add(link);
+                    if (link.Source.OfferRound != round) { link.Source.OfferRound = round; link.Source.Offers.Clear(); }
+                    link.Source.Offers.Add(link);
                     break;
                 }
             }
             bool progress = false;
             foreach (var sender in nodes)
             {
-                if (!offers.TryGetValue(sender, out var candidates)) continue;
+                if (sender.OfferRound != round) continue;
+                List<Link> candidates = sender.Offers;
                 for (int i = 0; i < (sender.Routing.HasValue ? 4 : sender.Outputs.Count); i++)
                 {
                     int serviceSlot = (sender.ServiceCursor + i) % 4;
@@ -254,7 +280,7 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
                     ResourceId id = EligibleResources[resource];
                     double quantum = Math.Min(sender.Quantum, receiver.Quantum);
                     double quantity = Math.Min(quantum, Math.Min(sender.OutRemaining, receiver.InRemaining));
-                    quantity = Math.Min(quantity, Math.Min(available[sender.Inventory][resource], Room(receiver, id)));
+                    quantity = Math.Min(quantity, Math.Min(sender.Available[resource], Room(receiver, id)));
                     quantity = Math.Min(quantity, _stock.GetAddableQuantity(receiver.Inventory, id, quantity));
                     if (quantity <= Epsilon || !_stock.Transfer(sender.Inventory, receiver.Inventory, id, quantity).Succeeded) continue;
                     Progress?.ObserveOperationsDelivery(context.Tick, receiver.Owner, receiver.Entity, receiver.Inventory, id, quantity);
@@ -263,7 +289,7 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
                         Progress?.Record(context.Tick, receiver.Owner, GameplayProgressKind.ConveyorDelivered,
                             sender.Entity, sender.Entity, receiver.Entity, context.Tick.Value, id, quantity, deliveredBuilding.BuildingId.Value);
                     link.Transferred += quantity;
-                    available[sender.Inventory][resource] -= quantity;
+                    sender.Available[resource] -= quantity;
                     sender.OutRemaining -= quantity; sender.Sent += quantity;
                     receiver.InRemaining -= quantity; receiver.Received += quantity;
                     sender.OutputCursor = (sender.Outputs.IndexOf(link) + 1) % sender.Outputs.Count;
@@ -291,7 +317,7 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
             if (node.Routing is { } routing)
                 entities.SetComponent(node.Entity, routing with { ServiceCursor = node.ServiceCursor });
             var piece = entities.GetComponent<ConveyorPiece>(node.Entity);
-            double buffered = _stock.GetResourceQuantities(node.Inventory).Sum(r=>r.Quantity);
+            double buffered = _stock.GetTotalOfResources(node.Inventory);
             bool moving = node.Sent > Epsilon || node.Received > Epsilon;
             bool dead = entities.TryGetComponent(node.Entity, out HealthState health) && health.IsDepleted;
             bool missing = node.Inputs.Count == 0 || node.Outputs.Count == 0;
@@ -410,7 +436,7 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
             if (source.Port is { Input: false })
                 for (int r = 0; r < EligibleResources.Count; r++)
                     if ((source.AllowedResources & source.DemandableDownstream & (1 << r)) != 0 &&
-                        available[source.Inventory][r] > Epsilon)
+                        source.Available[r] > Epsilon)
                     {
                         hasDemandable = true;
                         break;
@@ -422,7 +448,7 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
                 if ((destination.AcceptedDownstream & (1 << r)) == 0 ||
                     hasDemandable && (destination.DemandableDownstream & (1 << r)) == 0)
                     continue;
-                if (available[source.Inventory][r] <= Epsilon || ((source.AllowedResources & destination.AllowedResources) & (1 << r)) == 0) continue;
+                if (source.Available[r] <= Epsilon || ((source.AllowedResources & destination.AllowedResources) & (1 << r)) == 0) continue;
                 if (Room(destination, id) > Epsilon && _stock.GetAddableQuantity(destination.Inventory, id, 1) > Epsilon) return r;
             }
             return -1;
@@ -566,7 +592,7 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
             // Ambiguous overlapping sockets fail closed instead of cloning or choosing an arbitrary connection.
             if (matches == 1 && matched is not null)
             {
-                proposals.Add(new(source, matched, output.Position, inputSlot, physicalOutput));
+                proposals.Add(new(source, matched, inputSlot, physicalOutput));
                 var input = (matched, inputSlot);
                 counts[input] = counts.TryGetValue(input, out int count) ? count + 1 : 1;
             }
@@ -583,31 +609,48 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
     }
     private sealed class Node
     {
-        public Node(EntityId entity, PlayerId owner, InventoryId inventory, ConveyorSocket[] sockets,
-            ConveyorFlowState flow, double budget, EntityId attachment, ConveyorBuildingPort? port = null)
+        public Node(EntityId entity, PlayerId owner, ConveyorSocket[] sockets, EntityId attachment, ConveyorBuildingPort? port = null)
         {
-            Entity = entity; Owner = owner; Inventory = inventory; Sockets = sockets; Flow = flow;
-            Budget = InRemaining = OutRemaining = budget; Attachment = attachment; Port = port;
+            Entity = entity; Owner = owner; Sockets = sockets; Attachment = attachment; Port = port;
+            Parent = this;
+        }
+        /// <summary>Starts a tick. Everything but the links and the place of the piece belongs to one tick.</summary>
+        public void Begin(InventoryId inventory, in ConveyorFlowState flow, double budget, EntityId brokenSupport)
+        {
+            Inventory = inventory; Flow = flow; BrokenSupport = brokenSupport;
+            Budget = InRemaining = OutRemaining = budget;
             // Equal quanta avoid assigning every fractional tick remainder to the same branch.
             Quantum = budget > 0 ? budget / Math.Ceiling(budget) : 0;
             InputCursor = flow.InputCursor; OutputCursor = flow.OutputCursor; ResourceCursor = flow.ResourceCursor;
-            Parent = this;
+            Sent = Received = 0;
+            Routing = null;
+            ServiceCursor = AcceptedDownstream = DemandableDownstream = 0;
+            AllowedResources = (1 << EligibleResources.Count) - 1;
+            OfferRound = -1;
+            foreach (Link link in Outputs) link.Transferred = 0;
         }
+        public void Disconnect() { Inputs.Clear(); Outputs.Clear(); Parent = this; }
         public ConveyorRoutingState? Routing;
         public int ServiceCursor;
-        public EntityId BrokenSupport { get; init; }
+        public EntityId BrokenSupport { get; private set; }
         public EntityId Entity { get; }
         public PlayerId Owner { get; }
-        public InventoryId Inventory { get; }
+        public ConveyorPlacement Placement { get; init; }
+        public InventoryId Inventory { get; private set; }
         public ConveyorSocket[] Sockets { get; }
-        public ConveyorFlowState Flow { get; }
+        public ConveyorFlowState Flow { get; private set; }
         public EntityId Attachment { get; }
         public ConveyorBuildingPort? Port { get; }
-        public double Budget { get; }
-        public double Quantum { get; }
+        public double Budget { get; private set; }
+        public double Quantum { get; private set; }
         public double InRemaining, OutRemaining, Sent, Received;
         public int InputCursor, OutputCursor, ResourceCursor, AcceptedDownstream, DemandableDownstream;
-        public int AllowedResources=(1 << EligibleResources.Count)-1;
+        public int AllowedResources;
+        /// <summary>What the inventory can still give in this tick, shared by all nodes with the same inventory.</summary>
+        public double[] Available = [];
+        /// <summary>Links that want cargo from this node in the round <see cref="OfferRound"/>.</summary>
+        public List<Link> Offers { get; } = [];
+        public int OfferRound = -1;
         public List<Link> Inputs { get; } = [];
         public List<Link> Outputs { get; } = [];
         public Link? OutputForSlot(int slot)
@@ -619,8 +662,17 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
         public Node Parent;
         public Node Root => Parent == this ? this : Parent = Parent.Root;
     }
-    private sealed record Link(Node Source, Node Destination, Vector3 Position, int InputSlot, int OutputSlot)
+    private sealed class Stock
     {
+        public double[] Quantities { get; } = new double[EligibleResources.Count];
+        public SimulationTick? Tick { get; set; }
+    }
+    private sealed class Link(Node source, Node destination, int inputSlot, int outputSlot)
+    {
+        public Node Source { get; } = source;
+        public Node Destination { get; } = destination;
+        public int InputSlot { get; } = inputSlot;
+        public int OutputSlot { get; } = outputSlot;
         public double Transferred { get; set; }
     }
 }
