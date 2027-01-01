@@ -13,6 +13,8 @@ public sealed class AutomatedDistributionSystem
 {
     private const double QuantityEpsilon = 0.000000001;
     private const ulong TerminalRetentionTicks = 20;
+    private const ulong StrandedCargoCadence = 20;
+    private const ulong StrandedCargoTicks = 100;
 
     private readonly LogisticsNetwork _network;
     private readonly InventoryStore _inventories;
@@ -123,6 +125,7 @@ public sealed class AutomatedDistributionSystem
         CapturePolicies(context.Entities);
         CaptureFuelDemand(context.Entities);
         GenerateAndCoalesceRequests(context);
+        RehomeStrandedCargo(context);
         DispatchPendingRequests(context);
         UpdateMetricsAndDebugSnapshot(context);
         PruneTerminalRequests(context.Tick);
@@ -413,6 +416,70 @@ public sealed class AutomatedDistributionSystem
             _requests.Add(request);
             _unservedDeficitCount++;
         }
+    }
+
+    /// <summary>
+    /// A truck whose destination was destroyed still carries its load. It takes no new order while loaded, so it brings the load
+    /// to the nearest own building with room for it first.
+    /// </summary>
+    private void RehomeStrandedCargo(SimulationContext context)
+    {
+        if (context.Tick.Value % StrandedCargoCadence != 0) return;
+        List<EntityId>? stranded = null;
+        foreach (EntityId truck in context.Entities.Query<CargoTransport, CargoTransportRuntimeState>(QueryIterationOrder.StableByEntityIndex))
+        {
+            CargoTransportRuntimeState state = context.Entities.GetComponent<CargoTransportRuntimeState>(truck);
+            if (state.Lifecycle != CargoTransportLifecycleState.Idle || context.Tick.Value < state.StateChangedAtTick.Value + StrandedCargoTicks ||
+                context.Entities.HasComponent<SupplyTruck>(truck) || context.Entities.HasComponent<CargoTransportReservation>(truck) ||
+                context.Entities.HasComponent<MovementOrder>(truck) || GetTruckCargoQuantity(context.Entities, truck) <= QuantityEpsilon) continue;
+            (stranded ??= []).Add(truck);
+        }
+
+        if (stranded is null) return;
+        IReadOnlyList<LogisticsNode> nodes = _network.GetNodes();
+        foreach (EntityId truck in stranded)
+        {
+            CargoTransport transport = context.Entities.GetComponent<CargoTransport>(truck);
+            if (!context.Entities.TryGetComponent(truck, out WorldTransform transform)) continue;
+            foreach (InventoryResourceQuantity load in _inventories.GetResourceQuantities(transport.CargoInventory).OrderBy(x => x.ResourceId))
+                if (load.Quantity > QuantityEpsilon &&
+                    TryFindRoomFor(context.Entities, transport.Owner, transform.Position, load.ResourceId, load.Quantity, nodes, out LogisticsNodeId start, out LogisticsNodeId room) &&
+                    _cargoTransportSystem.TryDeliverLoad(context.Entities, truck,
+                        new CargoTransportOrder(start, room, load.ResourceId, load.Quantity, context.Tick), context.Tick)) break;
+        }
+    }
+
+    private bool TryFindRoomFor(EntityRegistry entities, PlayerId owner, Vector3 from, ResourceId resource, double quantity,
+        IReadOnlyList<LogisticsNode> nodes, out LogisticsNodeId start, out LogisticsNodeId destination)
+    {
+        start = destination = LogisticsNodeId.None;
+        CargoInboundCapacity incoming = CaptureInboundCapacity(entities);
+        LogisticsNode[] near = nodes.Where(node => node.Enabled && TryResolveOwner(entities, node.Entity, out PlayerId holder) && holder == owner)
+            .OrderBy(node => Vector3.DistanceSquared(from, node.WorldPosition)).ThenBy(node => node.Id).ToArray();
+        // A place for the whole load comes first, then the one with the most room.
+        LogisticsNode? best = null;
+        double bestRoom = QuantityEpsilon;
+        foreach (LogisticsNode node in near)
+        {
+            if (!node.Capabilities.HasFlag(LogisticsNodeCapabilities.CargoDestination) ||
+                !TryResolveDestinationInventory(entities, node, out InventoryId inventory)) continue;
+            double room = BuildingStockLimits.GetAddable(entities, _inventories, inventory, resource, quantity, incoming);
+            if (room <= bestRoom) continue;
+            best = node;
+            bestRoom = room;
+            if (room >= quantity - QuantityEpsilon) break;
+        }
+
+        if (best is not { } chosen) return false;
+        foreach (LogisticsNode node in near)
+        {
+            if (node.Id == chosen.Id || !_network.FindRoute(node.Id, chosen.Id, _routePolicy).Succeeded) continue;
+            start = node.Id;
+            destination = chosen.Id;
+            return true;
+        }
+
+        return false;
     }
 
     private void DispatchPendingRequests(SimulationContext context)

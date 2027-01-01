@@ -208,10 +208,12 @@ The opponent may use what the player can use, at the same costs. `OpponentTools`
 | `SaveVeterans` | a unit with the rank of a veteran is damaged | leaves the fight earlier |
 | `HuntGuns` | an identified Mobile Artillery was seen less than a minute ago within 900 m of the base | the three nearest vehicles |
 | `SpecialUnits` | the main force and its artillery stand, and a [task](#special-units) needs a unit of its own | one or two units for each task |
+| `AirDefence` | an aircraft was seen or heard in the last five minutes ([air defence](#air-defence)) | nine units, two positions, 40 % of the army |
+| `EarlyAirDefence` | ten minutes have passed and the main force stands | one unit, 12 % of the army |
 
 Shells, smoke and suppressive fire stay 35 m away from the opponent's own troops. A squad stays in a house for at least 10 s, and steps out toward the base when it is calm.
 
-Field defences form one line 90 to 210 m in front of the base on the side of the enemy: four trenches, wire in front of them, a weapon position and a bunker. Contacts on another side get a second line. The opponent does not build an Air-Defence Position yet, but it attacks and shells one that it has identified. Nothing is built on roads or in front of loading docks. Engineers build. Squads that have not left yet only dig themselves when a known enemy is within 700 m of the base, otherwise they would be missing in the attack.
+Field defences form one line 90 to 210 m in front of the base on the side of the enemy: four trenches, wire in front of them, a weapon position and a bunker. Contacts on another side get a second line. Against aircraft it builds an [Air-Defence Position](#air-defence) at its base, and it attacks and shells one that it has identified. Nothing is built on roads or in front of loading docks. Engineers build. Squads that have not left yet only dig themselves when a known enemy is within 700 m of the base, otherwise they would be missing in the attack.
 
 Artillery decides more matches than anything else. So Machine Gun and Anti-Tank Teams, mortars and medics are only trained once two Mobile Artillery exist or are in production.
 
@@ -238,6 +240,34 @@ An order needs one and a half times its price in the stores, for every resource.
 The material of an Assault Tank takes minutes to arrive at the factory. A lost Main Battle Tank does not push it out of production, because it does the same work. A truck that is badly needed still goes first. The Assault Tank then goes back into the queue in place of a waiting battle tank.
 
 Two or more tasks are open most of the time. What the commander prefers comes first, gets one more unit and does not wait for the second gun. `CaptureUnitChoices` says how often each unit was ordered and why. The reason names the kind of task and never an enemy or a place.
+
+### Air defence
+
+The opponent reacts to aircraft that it has seen or heard. For five minutes, an identified helicopter or plane counts three, a drone one and an unidentified contact two. The sum gives the number of units against aircraft: one, and one more for every two points, at most nine.
+
+These orders go before everything except the trucks that keep the economy alive. The opponent takes the kind it has the fewest of: Air-Defence Teams from the barracks, Flak Tanks and Air-Defence Launchers from the factory. Every launcher needs two others that protect it.
+
+| Situation | Largest share of air defence in the value of the army |
+|---|---|
+| no aircraft known | 12 % |
+| aircraft known | 40 % |
+
+| Unit | Place |
+|---|---|
+| Teams, launchers and every second Flak Tank | at the factories first, then at the extractors, the depots, the industry and the headquarters |
+| The other Flak Tanks | 30 m behind the line |
+| Jammers | 90 m behind the line, switched on while drones are known |
+| Air-Defence Positions | at the first two of the places that are guarded |
+
+A launcher that aircraft nearby can locate moves 110 m to the side, but not before it has stood for 45 s. With two known drones the opponent researches Unmanned Systems and orders a jammer.
+
+Standard and Hard also build one unit before the first contact. That happens after ten minutes, once the main force stands. The time is the same in every match and does not depend on what the enemy builds. Easy only reacts.
+
+Only faction knowledge counts here too. An aircraft that nobody has seen or heard changes no decision. Contacts in the air are no target for assaults, artillery or field defences.
+
+### Lost trucks and mines
+
+A truck whose destination was destroyed on the way takes its load to the nearest own building with room for it. This holds for every player. The opponent also keeps the price of one extractor in store, so it can replace a lost one. This starts when its industry stands or when an extractor for ore or silicates is missing. Only its first power plant may use that price.
 
 ### Commanders
 
