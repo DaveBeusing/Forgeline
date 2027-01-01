@@ -41,6 +41,36 @@ public sealed class BattlefieldSupplySystemTests
         Assert.True(inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel) > 10.0);
     }
 
+    [Theory]
+    [InlineData(700, false, true)]
+    [InlineData(900, false, false)]
+    [InlineData(900, true, true)]
+    public void OnlyUnitsOfComputerOpponentsCrossTheMapForSupplyOnTheirOwn(float distance, bool computer, bool drives)
+    {
+        var simulation = new SimulationCoordinator();
+        var inventories = new InventoryStore();
+        simulation.RegisterSystem(new AutomaticResupplyDecisionSystem(inventories));
+        InventoryId stock = inventories.CreateInventory(new InventorySpecification(200.0));
+        Assert.True(inventories.Add(stock, ResourceIds.Ammunition, 200.0).Succeeded);
+        EntityId depot = simulation.Entities.CreateEntity();
+        simulation.Entities.AddComponent(depot, new WorldTransform(Vector3.Zero, Quaternion.Identity, Vector3.One));
+        simulation.Entities.AddComponent(depot, new SupplyProvider(stock, LocalPlayer, resupplyRangeMeters: 12.0f));
+        if (computer)
+            simulation.Entities.AddComponent(simulation.Entities.CreateEntity(),
+                new SkirmishOpponentController(LocalPlayer, new FactionId(1), depot, Vector3.Zero));
+        // The fuel would be enough for ten times the way.
+        EntityId unit = CreateSuppliedUnit(simulation, inventories, new Vector3(distance, 0.0f, 0.0f),
+            fuelCapacity: 20.0, initialFuel: 20.0, ammunitionCapacity: 10.0, initialAmmunition: 0.0,
+            fuelConsumptionPerMeter: 0.002);
+        simulation.Entities.AddComponent(unit, GroundMovement.CreateDefault());
+        simulation.Entities.AddComponent(unit, GroundMovementState.Stationary());
+        simulation.Entities.AddComponent(unit, new AutomaticResupplyPolicy(0.2, 0.2));
+
+        simulation.RunTicks(2, TestContext.Current.CancellationToken);
+
+        Assert.Equal(drives, simulation.Entities.HasComponent<MovementOrder>(unit));
+    }
+
     [Fact]
     public void SupplyTruckFinishesRefuelingBeforeRescuingImmobileUnit()
     {

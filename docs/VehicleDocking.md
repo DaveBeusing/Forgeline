@@ -137,7 +137,7 @@ The time goes on while a truck that finds no way to its dock briefly loses its o
 This is true whether the truck already has a place in the queue or not.
 A truck in a corner between buildings, where no free ground is near, rolls out of the gap:
 ahead first, then back, then to the sides. Here only the distance to the buildings themselves counts.
-A parked vehicle beside a narrow passage does not close it. Others pass it as long as there is room.
+A parked vehicle beside a narrow passage does not close it. Others pass it as long as there is room. Whoever drives around it and passes a corner of the route within 12 m goes on to the next corner and does not turn back.
 A truck right at a building can back away from it. If something blocks the way out of a dock, such as a
 new building, and one detour did not help, the truck gives up the visit and looks for another way like any other vehicle.
 A truck on its way out that is led back into the lane of the bay it has left gives up
