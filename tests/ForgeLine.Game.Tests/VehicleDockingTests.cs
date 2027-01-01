@@ -569,8 +569,10 @@ public sealed class VehicleDockingTests
         Assert.True(entities.HasComponent<StalledUnitDetour>(fixture.Truck));
     }
 
-    [Fact]
-    public void ATruckThatBrieflyLosesItsOrderOnTheWayToItsDockStillCountsAsStalled()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ATruckThatBrieflyLosesItsOrderOnTheWayToItsDockStillCountsAsStalled(bool hasAPlaceInTheQueue)
     {
         var fixture = new Fixture();
         var entities = fixture.Simulation.Entities;
@@ -581,15 +583,90 @@ public sealed class VehicleDockingTests
         entities.AddComponent(fixture.Truck, new SupplyTruck(new InventoryId(1), new(1), 10, 10, 100, 100));
         var approach = new MovementOrder(new(1), new(300, 0, 200), SimulationTick.Zero, SimulationTick.Zero);
 
-        // The planner withdraws the order and gives the same one again.
+        if (hasAPlaceInTheQueue)
+            entities.AddComponent(fixture.Truck, new VehicleQueueMotion(approach.WorldTarget, approach.WorldTarget, 0, EntityId.Invalid, 5, 1));
+
+        // The planner withdraws the order and gives the same one again. Right after that the truck has not tried to move yet.
         for (int tick = 0; tick <= VehicleDockingService.StallTicks; tick++)
         {
-            if (tick % 100 == 99) entities.RemoveComponent<MovementOrder>(fixture.Truck);
+            if (tick % 100 == 98) entities.RemoveComponent<MovementOrder>(fixture.Truck);
             else VehicleDockingService.Put(entities, fixture.Truck, approach);
+            entities.SetComponent(fixture.Truck, GroundMovementState.Stationary(0) with
+            { Status = tick % 100 is 98 or 99 ? GroundMovementStatus.Idle : GroundMovementStatus.TacticallyPaused });
             fixture.Step(fixture.Docks.RelieveStalledUnits);
         }
 
         Assert.True(entities.HasComponent<StalledUnitDetour>(fixture.Truck));
+    }
+
+    [Fact]
+    public void ABuildingAcrossTheWayOutOfADockDoesNotHoldTheTruckForGood()
+    {
+        var spatial = new SpatialGridIndex();
+        var fixture = new Fixture(new VehicleDockingService(spatial: spatial));
+        var entities = fixture.Simulation.Entities;
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        entities.AddComponent(fixture.Truck, new SupplyTruck(new InventoryId(1), new(1), 10, 10, 100, 100));
+        fixture.Step(context =>
+        {
+            Assert.True(fixture.Docks.TryReserve(context, fixture.Truck, fixture.Building, new(1), out var visit));
+            entities.RemoveComponent<VehicleDockSlot>(fixture.Building);
+            entities.SetComponent(fixture.Truck, visit with
+            { Generation = 0, Status = VehicleDockStatus.Exiting, LaneEntered = true, DepartureDistance = 60 });
+            fixture.SetTruck(visit.Pose.Exit + Vector3.UnitX * 20, visit.Pose.Heading, 0);
+            Assert.False(fixture.Docks.Exit(context, fixture.Truck));
+        });
+        // Somebody has built right in front of it in the meantime.
+        Vector3 truck = entities.GetComponent<WorldTransform>(fixture.Truck).Position;
+        EntityId plant = entities.CreateEntity();
+        var place = new WorldTransform(truck + Vector3.UnitX * (3.5f + 9), Quaternion.Identity, new(18, 10, 18));
+        entities.AddComponent(plant, place);
+        entities.AddComponent(plant, new SpatialPresence(new(9, 5, 9), new SpatialEntryMetadata(1, 1, SpatialMobility.Static)));
+        spatial.Upsert(entities.GetComponent<SpatialPresence>(plant).CreateEntry(plant, place));
+
+        for (int tick = 0; tick <= 1200; tick++) fixture.Step(fixture.Docks.RelieveStalledUnits);
+
+        Assert.True(entities.HasComponent<StalledUnitDetour>(fixture.Truck));
+        Assert.True(entities.GetComponent<MovementOrder>(fixture.Truck).WorldTarget.X < truck.X + 1);
+
+        // The way is still closed afterwards. The truck gives up this way out and plans a new one.
+        for (int tick = 0; tick < 6_000 && entities.HasComponent<VehicleDockVisit>(fixture.Truck); tick++)
+            fixture.Step(context =>
+            {
+                fixture.Docks.RelieveStalledUnits(context);
+                if (!entities.HasComponent<StalledUnitDetour>(fixture.Truck)) fixture.Docks.Exit(context, fixture.Truck);
+            });
+        Assert.False(entities.HasComponent<VehicleDockVisit>(fixture.Truck));
+    }
+
+    [Theory]
+    [InlineData(4, true)]
+    [InlineData(2.5f, false)]
+    public void ATruckBetweenTwoBuildingsRollsStraightOut(float room, bool leaves)
+    {
+        var spatial = new SpatialGridIndex();
+        var fixture = new Fixture(new VehicleDockingService(spatial: spatial));
+        var entities = fixture.Simulation.Entities;
+        fixture.SetTruck(new(300, 0, 300), .1f, 0);
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        entities.AddComponent(fixture.Truck, new ControllableEntity(new(1), ControllableEntityCategory.Unit));
+        entities.AddComponent(fixture.Truck, new SupplyTruck(new InventoryId(1), new(1), 10, 10, 100, 100));
+        entities.AddComponent(fixture.Truck, new MovementOrder(new(1), new(600, 0, 300), SimulationTick.Zero, new(1)));
+        foreach (int side in new[] { -1, 1 })
+        {
+            EntityId wall = entities.CreateEntity();
+            entities.AddComponent(wall, new WorldTransform(new(300 + side * (room + 10), 0, 300), Quaternion.Identity, Vector3.One));
+            entities.AddComponent(wall, new SpatialPresence(new(10, 6, 60), new SpatialEntryMetadata(1, 1, SpatialMobility.Static)));
+            spatial.Upsert(entities.GetComponent<SpatialPresence>(wall).CreateEntry(wall, entities.GetComponent<WorldTransform>(wall)));
+        }
+
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks; tick++) fixture.Step(fixture.Docks.RelieveStalledUnits);
+
+        Assert.Equal(leaves, entities.TryGetComponent(fixture.Truck, out StalledUnitDetour detour));
+        if (!leaves) return;
+        // Ahead first: a truck that turns towards its destination would only hit the wall again.
+        Assert.Equal(300, detour.Detour.WorldTarget.X, 3);
+        Assert.True(detour.Detour.WorldTarget.Z > 303);
     }
 
     [Fact]
