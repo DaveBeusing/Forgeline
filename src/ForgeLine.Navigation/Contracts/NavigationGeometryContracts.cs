@@ -25,7 +25,11 @@ public readonly record struct NavigationObstacleIdentity(NavigationObstacleSourc
 public enum NavigationObstacleKind : byte { Unspecified = 0, Structure = 1, Vehicle = 2, Wreck = 3, Reservation = 4 }
 public readonly record struct NavigationCollisionBody(
     NavigationObstacleIdentity Identity, NavigationObstacleKind Kind, NavigationPose Pose,
-    Vector3 HalfExtents, Vector3 Velocity);
+    Vector3 HalfExtents, Vector3 Velocity)
+{
+    /// <summary>The unit stands still and has nowhere to go. It blocks its own ground only.</summary>
+    public bool IsParked { get; init; }
+}
 
 /// <summary>Bounded physical neighborhood; incomplete coverage must never authorize an unchecked sweep.</summary>
 public sealed class NavigationCollisionFrame

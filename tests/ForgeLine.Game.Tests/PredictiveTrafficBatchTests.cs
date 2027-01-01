@@ -416,8 +416,11 @@ public sealed partial class PredictiveTrafficBatchTests
         Assert.Null(Assert.Single(planner.CaptureState().Vehicles).RecoveryTarget);
     }
 
-    [Fact]
-    public void StaticFlankBuildingCannotOwnAdmissionToAnOtherwiseClearPassage()
+    [Theory]
+    [InlineData(NavigationObstacleKind.Structure, false, true)]
+    [InlineData(NavigationObstacleKind.Vehicle, true, true)]
+    [InlineData(NavigationObstacleKind.Vehicle, false, false)]
+    public void NothingThatStaysBesideAClearPassageOwnsItsAdmission(NavigationObstacleKind kind, bool parked, bool proceeds)
     {
         var (frame, intents) = Crossing();
         var vehicle = frame.Vehicles[1];
@@ -426,7 +429,7 @@ public sealed partial class PredictiveTrafficBatchTests
         var terrain = new TerrainWorld(settings,
             [new TerrainChunk(new ChunkCoordinate(0, 0), new TerrainHeightfield(17, 64, new float[289]))]);
         var body = new NavigationCollisionBody(new(NavigationObstacleSource.Entity, 99, 1),
-            NavigationObstacleKind.Structure, new(new(24, .5f, 20), Quaternion.Identity), new(.5f), Vector3.Zero);
+            kind, new(new(24, .5f, 20), Quaternion.Identity), new(.5f), Vector3.Zero) { IsParked = parked };
         var collision = new NavigationCollisionFrame(frame.Collision.World, frame.Tick.Value,
             new AxisAlignedBounds(new(0, -10, 0), new(64, 10, 64)), true, [body], 10);
         var passage = new NavigationTrafficPassage(1, new(new(20, .5f, 20), Quaternion.Identity), new(6, 1, 8));
@@ -439,8 +442,8 @@ public sealed partial class PredictiveTrafficBatchTests
         var captured = new NavigationTrafficFrame(frame.Tick, collision, true, [vehicle], [], Limits(), [passage]);
         var planner = new PredictiveTrafficPlanner();
         var directive = Assert.Single(planner.PlanBatch(captured, [intent], geometry, 3, 10000, out _));
-        Assert.Equal(NavigationTrafficAction.Proceed, directive.Action);
-        Assert.Equal(vehicle.Entity, Assert.Single(planner.CaptureState().Leases).Owner);
+        Assert.Equal(proceeds, directive.Action == NavigationTrafficAction.Proceed);
+        Assert.Equal(proceeds, planner.CaptureState().Leases.Any(lease => lease.Owner == vehicle.Entity));
         var blocked = new NavigationCollisionFrame(collision.World, collision.Tick, collision.Coverage, true,
             [body with { Pose = new(new(20, .5f, 20), Quaternion.Identity) }], 10);
         Assert.NotEqual(NavigationGeometryStatus.Clear, geometry.Sweep(blocked, trailingSweep, 10000).Status);

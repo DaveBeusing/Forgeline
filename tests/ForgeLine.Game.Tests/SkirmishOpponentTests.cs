@@ -858,9 +858,13 @@ public sealed class SkirmishOpponentTests
             SkirmishScenarioHarness.Create(
                 seed: 2026);
 
+        // Scouts fight and fall, so both sides need not have one at the same time.
+        bool westScouted = false, eastScouted = false;
         bool progressed =
             scenario.RunUntil(
                 current =>
+                    (westScouted |= current.CountUnits(current.West.Player, UnitIds.ScoutVehicle) > 0) &
+                    (eastScouted |= current.CountUnits(current.East.Player, UnitIds.ScoutVehicle) > 0) &&
                     HasPowerAndExtraction(
                         current,
                         current.West.Player) &&
@@ -880,12 +884,6 @@ public sealed class SkirmishOpponentTests
                     HasIntegratedIndustry(
                         current,
                         current.East.Player) &&
-                    current.CountUnits(
-                        current.West.Player,
-                        UnitIds.ScoutVehicle) > 0 &&
-                    current.CountUnits(
-                        current.East.Player,
-                        UnitIds.ScoutVehicle) > 0 &&
                     HasCombatGroup(current) &&
                     (current.Intelligence.GetContactCount(current.West.Faction) > 0 ||
                      current.Intelligence.GetContactCount(current.East.Faction) > 0),

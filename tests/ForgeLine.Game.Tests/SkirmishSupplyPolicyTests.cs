@@ -105,10 +105,14 @@ public sealed class SkirmishSupplyPolicyTests
     }
 
     [Theory]
-    [InlineData(4, 5u, true)]
-    [InlineData(4, 3_600u, false)]
-    [InlineData(1, 5u, false)]
-    public void AfterALongWaitSquadsAttackWithoutTankOrSupplyTruck(int count, uint patience, bool attacks)
+    [InlineData(4, 5u, true, false, true)]
+    [InlineData(4, 3_600u, true, false, false)]
+    [InlineData(1, 5u, true, false, false)]
+    // The first attack needs a tank, but after a long wait no full supply truck.
+    [InlineData(4, 1u, false, true, true)]
+    [InlineData(4, 5u, false, false, false)]
+    [InlineData(4, 3_600u, false, true, false)]
+    public void AfterALongWaitSquadsAttackWithoutSupplyTruck(int count, uint patience, bool attackedBefore, bool tank, bool attacks)
     {
         MatchScenarioSettings settings = CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation);
         settings = settings with
@@ -125,11 +129,12 @@ public sealed class SkirmishSupplyPolicyTests
         foreach (EntityId controller in entities.Query<SkirmishOpponentController, SkirmishOpponentState>())
             if (entities.GetComponent<SkirmishOpponentController>(controller).Player == side.Player)
                 entities.SetComponent(controller, entities.GetComponent<SkirmishOpponentState>(controller) with
-                    { DeepOffensiveCommitted = true });
+                    { DeepOffensiveCommitted = attackedBefore });
         Vector3 home = entities.GetComponent<WorldTransform>(side.CommandCore).Position;
         var catalog = DirectorateContent.CreateUnitCatalog();
         for (int index = 0; index < count; index++)
             scenario.UnitFactory.Create(catalog[UnitIds.RifleSquad], home + new Vector3(900, 0, 100 + index * 8), side.Player);
+        if (tank) scenario.UnitFactory.Create(catalog[UnitIds.MainBattleTank], home + new Vector3(880, 0, 100), side.Player);
 
         scenario.Simulation.RunTicks(12, TestContext.Current.CancellationToken);
         Assert.Equal(attacks, scenario.GetOpponentState(side.Player).ActiveGoal == SkirmishStrategicGoal.AttackObjective);
@@ -183,6 +188,8 @@ public sealed class SkirmishSupplyPolicyTests
             UnitFuelState fuel = entities.GetComponent<UnitFuelState>(unit);
             Assert.True(scenario.Inventories.Remove(fuel.InventoryId, ResourceIds.Fuel,
                 scenario.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel) - fuel.Capacity * share).Succeeded);
+            // The way back home is too far for the rest, so only a Supply Truck can help.
+            entities.SetComponent(unit, new UnitFuelState(fuel.InventoryId, fuel.Capacity, fuel.ConsumptionPerMeter * 4));
             return unit;
         }
     }
@@ -278,8 +285,10 @@ public sealed class SkirmishSupplyPolicyTests
         Assert.True(moves ? moved > 8 : moved < 1, $"moved={moved}");
     }
 
-    [Fact]
-    public void ASpareScoutWithoutAnyOrderAlsoMakesWay()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ASpareScoutAlsoMakesWay(bool keepsAnOrderToItsOwnPlace)
     {
         using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
         var entities = scenario.Simulation.Entities;
@@ -293,6 +302,9 @@ public sealed class SkirmishSupplyPolicyTests
         scenario.Simulation.RunTicks(300, TestContext.Current.CancellationToken);
         Assert.False(entities.HasComponent<CombatOrderState>(spare));
         Vector3 parked = entities.GetComponent<WorldTransform>(spare).Position;
+        // This is how a scout waits for its supply truck.
+        if (keepsAnOrderToItsOwnPlace)
+            entities.AddComponent(spare, new MovementOrder(side.Player, parked, SimulationTick.Zero, scenario.Simulation.CurrentTick));
 
         entities.AddComponent(truck, new StalledUnit(entities.GetComponent<WorldTransform>(truck).Position, SimulationTick.Zero, 1));
         for (int tick = 0; tick < 300; tick++) scenario.Simulation.AdvanceOneTick();
@@ -896,8 +908,10 @@ public sealed class SkirmishSupplyPolicyTests
         scenario.Simulation.RunTicks(12, TestContext.Current.CancellationToken);
         Assert.Equal(useCore ? side.CommandCore : depot, entities.GetComponent<SupplyLoadingOrder>(truck).Source);
     }
-    [Fact]
-    public void ExpansionFundingKeepsPartialHubCostsAheadOfOptionalExtractors()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ExpansionFundingKeepsPartialHubCostsAheadOfOptionalExtractors(bool enoughHubs)
     {
         using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation), seed: 2026);
         var entities = scenario.Simulation.Entities;
@@ -947,6 +961,17 @@ public sealed class SkirmishSupplyPolicyTests
             return result;
         }
         var costs = scenario.Services.BuildingDefinitions[BuildingIds.LogisticsHub].Costs;
+        if (enoughHubs)
+        {
+            // They stand close to the base, as on a small place where no site is far away.
+            AddBuilding(scenario, side.Player, BuildingIds.LogisticsHub, out _);
+            AddBuilding(scenario, side.Player, BuildingIds.LogisticsHub, out _);
+            foreach (var cost in costs) SetAvailable(cost.ResourceId, cost.Quantity);
+            scenario.Simulation.RunTicks(24, TestContext.Current.CancellationToken);
+            Assert.DoesNotContain(Sites(), site => site.BuildingId == BuildingIds.LogisticsHub);
+            return;
+        }
+
         double oreRequired = costs.Single(cost => cost.ResourceId == ResourceIds.FerrousOre).Quantity;
         double partial = scenario.Services.BuildingDefinitions[BuildingIds.Extractor].Costs.Single(cost => cost.ResourceId == ResourceIds.FerrousOre).Quantity;
         Assert.True(partial < oreRequired);
@@ -1142,6 +1167,8 @@ public sealed class SkirmishSupplyPolicyTests
             catalog[reconnaissance ? UnitIds.ScoutVehicle : UnitIds.MainBattleTank],
             home + new Vector3(700.0f, 0.0f, 0.0f), owner);
         UnitFuelState fuel = entities.GetComponent<UnitFuelState>(unit);
+        // The way back home is too far for the rest, so only a Supply Truck can help.
+        entities.SetComponent(unit, new UnitFuelState(fuel.InventoryId, fuel.Capacity, fuel.ConsumptionPerMeter * 4));
         double initialFuel = fuel.Capacity * (partialRecovery ? 0.30 : 0.05);
         double removed = scenario.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel) - initialFuel;
         Assert.True(scenario.Inventories.Remove(fuel.InventoryId, ResourceIds.Fuel, removed).Succeeded);

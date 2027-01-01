@@ -701,6 +701,14 @@ internal static class VisualReferenceCapture
                         measured.Health.SubmissionFaultCount != 0 || measured.Health.FailureReasonCode is not null ||
                         (measured.Debug.Enabled && measured.Debug.ErrorCount != 0))
                         throw new InvalidOperationException("Capture contains failed bindings, missing resource visuals or fallback meshes.");
+                    // The first rendering after the timed frames can still differ in the last bit of a few pixels, all later ones are equal.
+                    // So it is thrown away. Diagnostics look at every rendering and have to see this one too.
+                    if (worldInputInspector is null && !request.CaptureStageDiagnostics && request.CaptureBoundInputProvenanceVersion is null &&
+                        request.CapturePostFrameResourceSnapshotVersion is null)
+                    {
+                        captureState = new { key, stage = "settling", surface = graphics.Diagnostics.Surface, hostWindowDpi = window.Dpi };
+                        CaptureFrame();
+                    }
                     captureState = new { key, stage = "first-readback", surface = graphics.Diagnostics.Surface, hostWindowDpi = window.Dpi };
                     rgba = CaptureFrame(0);
                     repeatPixelsEqual = true;
