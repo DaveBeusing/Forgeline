@@ -91,6 +91,9 @@ public sealed class SkirmishRaidMatchTests
                     if (start.Player == new PlayerId(1))
                     {
                         west = entities.GetComponent<WorldTransform>(result.CommandCore).Position;
+                        // The raiders stand ready from the start. When the opponent trains its first squads is not the matter here.
+                        for (int squad = 0; squad < 4; squad++)
+                            factory.Create(content.Units[UnitIds.RifleSquad], west + new Vector3(40, 0, 20 + squad * 12), start.Player);
                     }
                     else
                     {
@@ -116,8 +119,9 @@ public sealed class SkirmishRaidMatchTests
                         [2] = settings.Scenario.OpponentConfigurations[2] } },
                 Participants = CentralDivideScenario.CreateDefaultParticipants(true, false) };
             var original = MatchRuntime.Create(settings, TestContext.Current.CancellationToken);
-            Assert.True(original.RunUntil(runtime => runtime.CountUnits(new PlayerId(1), UnitIds.RifleSquad) >= 3,
-                20_000, TestContext.Current.CancellationToken), string.Join("; ", original.Opponents.DebugSnapshot));
+            // By then the base stands, and the engineers are free to watch the trucks.
+            Assert.True(original.RunUntil(runtime => runtime.Simulation.CurrentTick.Value >= 5_000,
+                5_000, TestContext.Current.CancellationToken), string.Join("; ", original.Opponents.DebugSnapshot));
             EntityId observer = original.GetBase(new PlayerId(1)).StartingUnits[0];
             original.Simulation.SubmitCommand(PlayerTacticalActionCommand.AttackMove(new PlayerId(1),
                 [observer], west + new Vector3(80, 0, 0), original.Simulation.CurrentTick, FormationTemplate.Compact, original.Intelligence, basis.Content.Weapons, basis.Content.Artillery), original.Simulation.CurrentTick.Next());

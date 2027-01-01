@@ -17,6 +17,8 @@ struct PixelInput
 
 float4 PSMain(PixelInput input) : SV_Target0
 {
+    // Stalks look out of the snow. Only a little of it stays on them.
+    SnowShare = .25;
     // Sunlight is blocked between the blades like sky light, because the cover casts no shadow map.
     float3 color = ApplySceneLighting(input.Color * input.Open, input.Normal, 1, .95, 0, 0,
         input.SceneLight, input.SceneDirectionalAmbient, input.SceneAmbientExposure, input.SceneGroundTone,

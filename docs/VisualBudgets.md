@@ -82,7 +82,19 @@ pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -Theatre -LongMatch -P
 
 Two armies of 200 units each fight for 30 minutes of match time, on the same map and with the same industry. The five fronts fight in turns of one minute, and after each turn a new unit replaces each fallen one, so the load stays until the end. Ticks and pictures run side by side as in a match. The report for each quality, such as `match-Medium.json`, also names the ten slowest pictures and ticks with their time.
 
-The live run computes one tick and then three frames on the same thread. It shows what each part costs, not how smooth the picture is in a match, where the simulation has its own thread.
+Three switches measure the live battle alone, without pictures of it. They can be combined:
+
+```powershell
+pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -Theatre -LargestMap -OutputRoot artifacts/largest-map
+pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -Theatre -Battles 10 -OutputRoot artifacts/ten-battles
+pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -Theatre -DebugLayer -LiveSeconds 10 -OutputRoot artifacts/debug-layer
+```
+
+- `-LargestMap` takes a map of 8,192 x 8,192 m with twenty fronts and 500 units on each side. The camera needs 240 seconds for its round.
+- `-Battles` fights several battles in one window, each on a fresh map with fresh renderers. `memoryAfterBattles` in the report has the memory that is left after each one. All other values belong to the last battle.
+- `-DebugLayer` lets Direct3D check every call and fails at the first error. It needs the optional Windows feature "Graphics Tools", and its times are of no use.
+
+`-ResolutionScale` draws the world smaller and enlarges it, also in the live battle. The live run computes one tick and then three frames on the same thread. It shows what each part costs, not how smooth the picture is in a match, where the simulation has its own thread.
 
 ### Targets
 
@@ -125,7 +137,7 @@ Medium at 1920 x 1080, 95th percentile unless stated otherwise. Measured at comm
 | Simulation tick alone | p99 40 ms | p99 32.1 ms |
 | Simulation tick beside the pictures, as in a match | p99 40 ms | p99 35.2 to 37.6 ms at commit `d33dd2ed`, 40.7 to 44.6 ms before |
 | Extraction | 1.5 ms | 1.0 ms |
-| Part of the extraction inside the tick | 0.5 ms | 0.45 to 0.47 ms after the first ten seconds, **0.75 to 0.82 ms** over the whole minute, at commit `d33dd2ed`; 1.0 ms over the whole minute before |
+| Part of the extraction inside the tick | 0.5 ms | 0.35 to 0.39 ms over the whole minute at commit `13703acb`, 0.75 to 0.82 ms at `d33dd2ed`, 1.0 ms before |
 | Shadows | 2 ms | 1.7 ms |
 | First view complete | 500 ms | 74 to 103 ms at commit `b7282623`, 584 to 672 ms before |
 | Longest frame of the camera path | 50 ms | 18.7 ms |
@@ -161,13 +173,84 @@ Since [#861](https://github.com/davebeusing/forgeline/issues/861) the simulation
 
 In the first seconds all code runs for the first time and both sides are complete, so the slowest ticks are there: two ticks of 104 to 163 ms within the first half second. The values after ten seconds also have a smaller battle, because many units are already lost.
 
+Most of the remaining time came from the soldiers: every shot posed the whole soldier to find the muzzle. The muzzles are now known in advance. Two runs at commit `13703acb`, in milliseconds:
+
+| Value | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| Part of the extraction inside the tick, whole minute | 0.14 to 0.17 | 0.35 to 0.39 | 0.9 to 1.9 |
+| Simulation tick, whole minute | 4.7 to 4.9 | 11.7 to 13.9 | 34.7 to 38.9 |
+| The same after the first ten seconds | | 6.7 to 7.4 | 8.1 to 9.4 |
+
+The camera path at the same commit, 3,600 frames, in milliseconds:
+
+| Level | Frame p50 / p95 / p99 / longest | Render thread p50 / p95 / p99 | Graphics p50 / p95 / p99 | Shadows p50 / p95 / p99 |
+| --- | --- | --- | --- | --- |
+| Medium, 1920 x 1080 | 3.7 / 5.4 / 6.0 / 19.8 | 2.2 / 3.0 / 3.7 | 3.7 / 5.3 / 5.8 | 1.2 / 1.9 / 2.2 |
+| High, 2560 x 1440, drawn at 0.67 and scaled up | 4.5 / 6.4 / 7.2 / 20.8 | 2.6 / 3.5 / 4.5 | 4.5 / 6.3 / 6.8 | 1.3 / 2.0 / 2.2 |
+
+Ten battles in a row in the same window end with the same video memory of 998 MB and the same 33 resources after each one. The managed memory grows from 37.4 to 38.3 MB. A run with the debug layer reports no warning and no error.
+
+#### On the largest map
+
+A map of 8,192 m with twenty fronts, 500 units per side and 6,000 parts of industry, live for 240 seconds on the same computer. The conveyors built their whole network anew in every tick until commit `13703acb`, and keep it since commit `5e57c547`. In milliseconds, p50 / p95 / p99:
+
+| Value | Target | Medium, 1920 x 1080 | High, 2560 x 1440, drawn at 0.67 and scaled up |
+| --- | ---: | ---: | ---: |
+| Frame | p95 16.7, p99 20 | 2.9 / 5.5 / 9.3 | 3.4 / 5.7 / 9.7 |
+| Frame before the change | | 2.5 / 15.3 / 18.2 | 2.6 / 15.6 / 18.6 |
+| Graphics | p95 11 | 3.0 / 4.0 / 4.4 | 3.4 / 4.2 / 4.6 |
+| Shadows on the graphics card | p95 2 | 1.2 / 1.9 / 2.3 | 1.3 / 1.9 / 2.2 |
+| Simulation tick | p99 40 | 4.2 / 8.3 / 22.2 | 4.1 / 8.2 / 21.4 |
+| Simulation tick before the change | | 21.4 / 45.0 / **77.6** | 21.7 / 47.0 / **76.5** |
+| Part of the extraction inside the tick | p95 0.5 | 0.29 / 0.44 / 1.04 | 0.29 / 0.43 / 1.03 |
+| First view complete | 500 | 96 | 106 |
+| Longest frame | 50 | 35.4 | **71.3** |
+| Video memory | 3 GB at Medium | 1.3 GB | 1.8 GB |
+
+The frame of 71.3 ms came after 100 seconds, beside no long tick and no long extraction. It did not come back: two more runs of High at commit `adcdf28e` have no frame above 32.5 ms and the same values otherwise. Windows logged nothing at that time, so the cause is not known.
+
+#### Graphics time of every part
+
+The camera path of the theatre, 3,600 frames in each level at commit `bb560043`, in milliseconds, p50 / p95:
+
+| Part | Low, 1080p | Medium, 1080p | High, 1440p | High, 1440p from 0.67 | Ultra, 1080p |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Shadows of the ground | 0.02 / 0.03 | 0.18 / 0.69 | 0.22 / 0.75 | 0.21 / 0.74 | 0.45 / 0.97 |
+| Shadows of objects | 0.06 / 0.19 | 0.19 / 0.43 | 0.23 / 0.58 | 0.23 / 0.53 | 0.25 / 0.83 |
+| Shadows of plants, with the choice of all plants | 0.09 / 0.11 | 0.13 / 0.24 | 0.14 / 0.32 | 0.14 / 0.33 | 0.17 / 0.45 |
+| Ground and water | 0.36 / 0.55 | 0.96 / 1.52 | 1.73 / 2.72 | 0.85 / 1.47 | 1.03 / 1.64 |
+| Plants | 0.15 / 0.31 | 0.41 / 1.00 | 0.67 / 1.66 | 0.48 / 1.11 | 0.84 / 1.52 |
+| Objects | 0.19 / 0.39 | 0.34 / 1.06 | 0.38 / 1.43 | 0.33 / 0.91 | 0.35 / 1.05 |
+| Particles | 0.01 / 0.07 | 0.03 / 0.17 | 0.04 / 0.29 | 0.04 / 0.29 | 0.04 / 0.18 |
+| Composition, air and finishing | 0.03 / 0.03 | 0.30 / 0.32 | 0.57 / 0.74 | 0.55 / 0.70 | 0.46 / 0.48 |
+| Ambient occlusion | 0.00 / 0.00 | 0.08 / 0.08 | 0.22 / 0.31 | 0.10 / 0.14 | 0.21 / 0.26 |
+| Smoothing over time | 0.00 / 0.00 | 0.00 / 0.00 | 0.00 / 0.00 | 0.46 / 0.73 | 0.19 / 0.22 |
+| Interface | 0.02 / 0.02 | 0.02 / 0.02 | 0.02 / 0.02 | 0.02 / 0.02 | 0.02 / 0.02 |
+| Everything else | 0.04 / 0.05 | 0.06 / 0.13 | 0.07 / 0.14 | 0.05 / 0.12 | 0.05 / 0.12 |
+| **Whole frame** | 1.02 / 1.37 | 2.89 / 4.55 | 4.84 / 7.18 | 3.72 / 5.66 | 4.32 / 6.12 |
+| Whole frame at commit `adcdf28e` | 1.76 / 2.42 | 3.52 / 5.01 | 5.34 / 7.59 | 4.48 / 6.24 | 5.10 / 6.87 |
+
+At commit `adcdf28e` one step of the choice of plants ran on a single thread of the graphics card and took about 0.75 ms in every picture of every level. It now runs on 256 threads. Low needs 35 % of the graphics time of Medium, with a limit of 40 %.
+
+`BattleStress` with a fixed camera 120 m away takes 7.0 / 7.9 ms in High at 1440p and 5.0 / 6.0 ms from 0.67. Its particles take 0.4 ms. Drawing smaller and scaling up therefore needs 71 % of the native time, and not the 65 % that [#619](https://github.com/davebeusing/forgeline/issues/619) hoped for: shadows, the choice of the objects and the smoothing cost the same at every size. The frame stays far below its budget either way.
+
+#### Start and largest map
+
+Measured at commit `bb560043` with the published game:
+
+- The menu is there after 1.0 to 1.1 seconds. A match on Central Divide loads in 11.1 seconds without and in 9.3 to 9.7 seconds with stored pipelines. Its first frame takes 0.3 instead of 0.7 seconds, and no later frame in 45 seconds takes more than 34 ms.
+- A map of 8,192 m with towns is generated in 4.2 to 5.7 seconds, with a target of 60 seconds. A run that starts the game, generates this map, loads it, draws and closes takes 16.8 seconds, so loading alone stays below its target of 15 seconds.
+- With vertical sync at 60 Hz a frame comes every 16.7 ms, in a window and without a border. Its deviation is 1.0 to 1.2 ms (p95), and a command reaches the output after 16.7 to 19.5 ms (p95). [#932](https://github.com/davebeusing/forgeline/issues/932) looks into the deviation.
+
+All 32 pictures of the reference battles were looked at in Medium and High. None lacks a texture or flickers between its two renderings, but 3 pairs differ by a few values that nobody can see. What looked wrong became [#928](https://github.com/davebeusing/forgeline/issues/928), [#929](https://github.com/davebeusing/forgeline/issues/929), [#930](https://github.com/davebeusing/forgeline/issues/930) and [#931](https://github.com/davebeusing/forgeline/issues/931). The bright discs of explosions are [#866](https://github.com/davebeusing/forgeline/issues/866).
+
 What these values do not say:
 
 - The time per frame is measured without vertical sync. It is not the interval between two pictures on a screen.
 - In the live run the number of units falls from 1,000 to 182 within 60 seconds, so its load falls too.
 - Somebody used the computer during the first run in Ultra. A second run confirmed its values, and those of Low.
 - Five pictures in Medium differed slightly between their two renderings, so those runs count as failed although their times are complete. [#841](https://github.com/davebeusing/forgeline/issues/841) works on it.
-- A map of 8,192 m in the picture, High with upscaling, ten matches in a row, an HDR display, the debug layer and cards of AMD and Intel are still open in [#623](https://github.com/davebeusing/forgeline/issues/623).
+- An HDR display, cards of AMD and Intel, smaller processors and movement judged by eye are still open in [#933](https://github.com/davebeusing/forgeline/issues/933).
 
 ### A match of 30 minutes
 
@@ -349,20 +432,39 @@ How far units stand out from the ground, measured with the reference scene `Unit
 | 420 m, rock | 23.8 | 26.1 | 17.0 | 20.6 | 18.5 | 25.3 | 15.3 | 29.7 |
 | 420 m, concrete | 29.2 | 32.0 | 21.9 | 26.1 | 23.7 | 31.7 | 20.9 | 37.2 |
 
-Since then night and overcast have a [darker ground](Graphics.md#match-daylight), so their "after" columns describe an earlier state. Both states compared at 120 m with software rendering at 640 x 360, where the values are a little lower than on a graphics card:
+Since then night and overcast have a [darker ground](Graphics.md#match-daylight), and the models and materials of the scene have changed too, so this table describes an earlier state. Measured again on the reference machine with commit `dcb01896`:
 
-| Ground | Overcast earlier | Overcast now | Night earlier | Night now | Brightness overcast | Brightness night |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Grass | 23.5 | 24.5 | 27.1 | 26.7 | 106 → 79 % | 82 → 57 % |
-| Dirt | 25.8 | 26.6 | 27.4 | 26.2 | 107 → 82 % | 89 → 62 % |
-| Rock | 29.0 | 29.3 | 31.6 | 30.8 | | |
-| Concrete | 33.4 | 35.3 | 38.1 | 37.4 | 109 → 85 % | 90 → 66 % |
-| Village street, `BattleVillage` | | | | | 106 → 80 % | 88 → 62 % |
+| Distance, ground | Clear day | Overcast | Dusk | Night |
+| --- | ---: | ---: | ---: | ---: |
+| 120 m, grass | 30.2 | 25.6 | 33.1 | 30.7 |
+| 120 m, dirt | 31.1 | 26.9 | 33.3 | 29.6 |
+| 120 m, rock | 29.7 | 27.3 | 32.0 | 31.7 |
+| 120 m, concrete | 37.0 | 35.3 | 40.0 | 41.4 |
+| 420 m, grass | 22.5 | 19.0 | 23.5 | 27.2 |
+| 420 m, dirt | 24.2 | 21.1 | 25.9 | 28.3 |
+| 420 m, rock | 23.8 | 21.6 | 25.2 | 30.7 |
+| 420 m, concrete | 27.8 | 25.7 | 29.8 | 34.9 |
 
-Brightness is the average of the same open place against a clear day.
+Overcast was up to 2.0 below its earlier values on dirt, rock and concrete. It got more contrast and color after that. Both states with software rendering at 640 x 360:
+
+| Ground | 120 m before | 120 m now | 420 m before | 420 m now |
+| --- | ---: | ---: | ---: | ---: |
+| Grass | 24.5 | 26.9 | 27.0 | 28.4 |
+| Dirt | 26.6 | 29.0 | 30.5 | 32.3 |
+| Rock | 29.3 | 30.9 | 34.9 | 35.7 |
+| Concrete | 35.3 | 37.4 | 41.3 | 41.9 |
+
+The brightness of the same open place against a clear day, with software rendering:
+
+| Ground | Overcast earlier | Overcast now | Night earlier | Night now |
+| --- | ---: | ---: | ---: | ---: |
+| Grass | 106 % | 78 % | 82 % | 57 % |
+| Dirt | 107 % | 81 % | 89 % | 62 % |
+| Concrete | 109 % | 84 % | 90 % | 66 % |
+| Village street, `BattleVillage` | 106 % | 80 % | 88 % | 62 % |
 
 - The goal is met everywhere. Dusk on grass at 420 m is the closest case.
-- Overcast had no goal at first. With the darker ground it is a little better than before.
+- Overcast had no goal at first. It should not fall below its earlier values. The gain of the last change, added to the values of the reference machine, reaches all of them; that is not measured there yet.
 - The composition takes 0.05 ms longer (median 0.11 ms before, 0.16 ms after, one run each).
 - The metric counts pixels. It says nothing about the shape of a unit or about symbols and owner marks.
 - At night fires no longer burn out the ground: in `BattleStress` at 40 m, 13 % of the pixels have a color channel at its limit, in `BattleVillage` at 120 m 0.7 %. Up to 3.1 % of the pixels are almost black, mostly roofs in shadow.

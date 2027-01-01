@@ -106,6 +106,23 @@ public sealed class VehicleDockingTests
         });
     }
 
+    [Fact]
+    public void ADepartedTruckThatIsLedBackIntoTheLaneDrivesOnInsteadOfWaitingForItself()
+    {
+        var fixture = new Fixture();
+        fixture.Step(context =>
+        {
+            Assert.True(fixture.Docks.TryReserve(context, fixture.OtherTruck, fixture.Building, new(1), out var owner));
+            context.Entities.AddComponent(fixture.Truck, new VehicleDockVisit(fixture.Building, 0, VehicleDockStatus.Exiting,
+                VehicleDockBlockReason.None, owner.Pose) { ExitTurning = true, LaneEntered = true, DepartureDistance = 18 });
+            context.Entities.AddComponent(fixture.Truck, new ControllableEntity(new(1), ControllableEntityCategory.Unit));
+            fixture.SetTruck(owner.Pose.Exit, MathF.PI / 4, 0);
+            Assert.True(fixture.Docks.Exit(context, fixture.Truck));
+            Assert.False(context.Entities.HasComponent<VehicleDockVisit>(fixture.Truck));
+            Assert.Equal(fixture.OtherTruck, context.Entities.GetComponent<VehicleDockSlot>(fixture.Building).Truck);
+        });
+    }
+
     [Theory]
     [InlineData(true, false, true)]
     [InlineData(false, false, false)]
@@ -587,6 +604,29 @@ public sealed class VehicleDockingTests
     }
 
     [Fact]
+    public void ATruckThatBrieflyLosesItsOrderOnTheWayToItsDockStillCountsAsStalled()
+    {
+        var fixture = new Fixture();
+        var entities = fixture.Simulation.Entities;
+        fixture.SetTruck(new(200, 0, 200), 0, 0);
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        VehicleDockingService.Put(entities, fixture.Truck, new VehicleDockVisit(fixture.Building, 0, VehicleDockStatus.Approaching,
+            VehicleDockBlockReason.None, default));
+        entities.AddComponent(fixture.Truck, new SupplyTruck(new InventoryId(1), new(1), 10, 10, 100, 100));
+        var approach = new MovementOrder(new(1), new(300, 0, 200), SimulationTick.Zero, SimulationTick.Zero);
+
+        // The planner withdraws the order and gives the same one again.
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks; tick++)
+        {
+            if (tick % 100 == 99) entities.RemoveComponent<MovementOrder>(fixture.Truck);
+            else VehicleDockingService.Put(entities, fixture.Truck, approach);
+            fixture.Step(fixture.Docks.RelieveStalledUnits);
+        }
+
+        Assert.True(entities.HasComponent<StalledUnitDetour>(fixture.Truck));
+    }
+
+    [Fact]
     public void ATruckThatLostItsJobInTheBayLeavesItAhead()
     {
         var spatial = new SpatialGridIndex();
@@ -714,28 +754,6 @@ public sealed class VehicleDockingTests
             });
         }
         Assert.True(entities.HasComponent<StalledUnitDetour>(fixture.Truck));
-    }
-
-    [Fact]
-    public void ADepartedTruckThatReachesBackIntoTheLaneDrivesOn()
-    {
-        var fixture = new Fixture();
-        var entities = fixture.Simulation.Entities;
-        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
-        entities.AddComponent(fixture.Truck, new SupplyTruck(new InventoryId(1), new(1), 10, 10, 100, 100));
-        fixture.Step(context =>
-        {
-            Assert.True(fixture.Docks.TryReserve(context, fixture.Truck, fixture.Building, new(1), out var visit));
-            entities.RemoveComponent<VehicleDockSlot>(fixture.Building);
-            entities.SetComponent(fixture.Truck, visit with
-            { Generation = 0, Status = VehicleDockStatus.Exiting, LaneEntered = true, ExitTurning = true, DepartureDistance = 6 });
-            fixture.SetTruck(visit.Pose.Exit + new Vector3(0, 0, 7.5f), MathF.PI / 4, 0);
-            Assert.False(fixture.Docks.Exit(context, fixture.Truck));
-            Assert.True(entities.HasComponent<MovementOrder>(fixture.Truck));
-            fixture.SetTruck(visit.Pose.Exit + new Vector3(0, 0, 16), MathF.PI / 4, 0);
-            Assert.True(fixture.Docks.Exit(context, fixture.Truck));
-            Assert.False(entities.HasComponent<VehicleDockVisit>(fixture.Truck));
-        });
     }
 
     [Fact]

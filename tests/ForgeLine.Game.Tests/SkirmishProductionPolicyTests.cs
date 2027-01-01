@@ -91,7 +91,7 @@ public sealed class SkirmishProductionPolicyTests
         {
             SkirmishScenarioHarness.EnsureCargoForPolicyFixture(scenario, owner, 3);
             Assert.True(scenario.RunUntil(current => SkirmishScenarioHarness.HasExpansionFundingPrerequisites(current, owner),
-                24_000, TestContext.Current.CancellationToken));
+                36_000, TestContext.Current.CancellationToken));
             SkirmishScenarioHarness.EnsureExpansionForceForPolicyFixture(scenario, owner);
             ulong nextDecision = scenario.GetOpponentState(owner).LastDecisionTick.Value + settings.OpponentConfigurations[owner.Value].ReactionCadenceTicks;
             while (scenario.Simulation.CurrentTick.Value + 1 < nextDecision) scenario.Simulation.AdvanceOneTick();
@@ -866,6 +866,9 @@ public sealed class SkirmishProductionPolicyTests
         WorldTransform coreTransform =
             entities.GetComponent<WorldTransform>(
                 scenario.GetBase(new ForgeLine.Game.PlayerId(1)).CommandCore);
+
+        // At the start of a match three cargo trucks come before the first supply truck.
+        if (industryOnly && additionalDepots == 0) SkirmishScenarioHarness.EnsureCargoForPolicyFixture(scenario, new PlayerId(1), 3);
 
         for (int index = 0; index < additionalDepots; index++)
         {

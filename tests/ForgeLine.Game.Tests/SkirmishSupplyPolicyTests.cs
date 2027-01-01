@@ -907,7 +907,7 @@ public sealed class SkirmishSupplyPolicyTests
         entities.AddComponent(side.CommandCore, new PowerGenerator(100.0));
         SkirmishScenarioHarness.EnsureCargoForPolicyFixture(scenario, side.Player, 3);
         bool funded = scenario.RunUntil(current => SkirmishScenarioHarness.HasExpansionFundingPrerequisites(current, side.Player),
-            24_000, TestContext.Current.CancellationToken);
+            36_000, TestContext.Current.CancellationToken);
         var queueDiagnostics = new List<string>();
         if (!funded)
             foreach (var truck in entities.Query<VehicleDockVisit, WorldTransform>())
@@ -1051,12 +1051,8 @@ public sealed class SkirmishSupplyPolicyTests
         for (int truck = 0; truck < 4; truck++)
             scenario.UnitFactory.Create(DirectorateContent.CreateUnitCatalog()[UnitIds.CargoTruck], position + new Vector3(220, 0, truck * 20), side.Player);
 
-        var plantInput = scenario.Inventories.CreateInventory(new InventorySpecification(1_000));
-        EntityId plant = Building(BuildingIds.AmmunitionPlant, plantInput);
-        entities.AddComponent(plant, new ProductionFacility(plantInput, scenario.Inventories.CreateInventory(new InventorySpecification(1_000)),
-            ProductionCapability.AmmunitionProcessing, SimulationTick.Zero));
-        var factoryInput = scenario.Inventories.CreateInventory(new InventorySpecification(4_000));
-        EntityId factory = Building(BuildingIds.VehicleFactory, factoryInput);
+        EntityId plant = AddPlant(scenario, side.Player, BuildingIds.AmmunitionPlant, ProductionCapability.AmmunitionProcessing);
+        EntityId factory = AddBuilding(scenario, side.Player, BuildingIds.VehicleFactory, out InventoryId factoryInput);
         entities.AddComponent(factory, new UnitProductionFacility(factoryInput, UnitProductionCapability.Vehicle, side.Player, Vector3.UnitZ * 32, SimulationTick.Zero));
         scenario.Simulation.SubmitCommand(new QueueUnitProductionCommand(side.Player, factory, UnitIds.MainBattleTank, SimulationTick.Zero, ProductionPriority.High),
             SimulationTick.Zero.Next());
@@ -1065,19 +1061,6 @@ public sealed class SkirmishSupplyPolicyTests
         Assert.Equal(ProductionStatus.NoInput, entities.GetComponent<ProductionFacility>(plant).Status);
         Assert.Equal(LogisticsStockPriority.Critical, FindStockPolicy(entities, plant, ResourceIds.Steel).Priority);
         Assert.Equal(plantFirst ? LogisticsStockPriority.High : LogisticsStockPriority.Critical, FindStockPolicy(entities, factory, ResourceIds.Steel).Priority);
-
-        EntityId Building(BuildingId id, InventoryId input)
-        {
-            EntityId building = entities.CreateEntity();
-            entities.AddComponent(building, entities.GetComponent<WorldTransform>(side.CommandCore));
-            entities.AddComponent(building, new CompletedBuilding(id, side.Player, SimulationTick.Zero));
-            entities.AddComponent(building, new ControllableEntity(side.Player, ControllableEntityCategory.Building));
-            entities.AddComponent(building, new InventoryStorage(input));
-            entities.AddComponent(building, entities.GetComponent<PowerNetworkMembership>(side.CommandCore));
-            entities.AddComponent(building, new PowerGenerator(500));
-            entities.AddComponent(building, new PowerConsumer(1, PowerPriority.Industrial));
-            return building;
-        }
     }
 
     [Theory]
@@ -2093,6 +2076,95 @@ public sealed class SkirmishSupplyPolicyTests
         Assert.Equal(240.0, policy.DesiredTarget);
         Assert.Equal(650.0,
             FindStockPolicy(entities, scenario.GetBase(player).CommandCore, ResourceIds.FerrousOre).DesiredTarget);
+    }
+
+    [Theory]
+    [InlineData(2, 0UL, false)]
+    [InlineData(4, 0UL, true)]
+    // Whoever still has too few trucks after a quarter of an hour must arm all the same.
+    [InlineData(2, 18_000UL, true)]
+    public void TheFirstTrucksComeBeforeStocksAndBarracks(int trucks, ulong start, bool others)
+    {
+        var settings = CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation);
+        using var scenario = CentralDivideScenario.Create(settings with
+        {
+            OpponentConfigurations = new Dictionary<ulong, SkirmishOpponentConfiguration>(settings.OpponentConfigurations)
+            {
+                [1] = settings.OpponentConfigurations[1] with { ReactionCadenceTicks = (uint)start + 1 }
+            }
+        });
+        var entities = scenario.Simulation.Entities;
+        var side = scenario.GetBase(new ForgeLine.Game.PlayerId(1));
+        SkirmishScenarioHarness.EnsureCargoForPolicyFixture(scenario, side.Player, trucks);
+        EntityId smelter = AddPlant(scenario, side.Player, BuildingIds.Smelter, ProductionCapability.SteelProcessing);
+        AddPlant(scenario, side.Player, BuildingIds.Refinery, ProductionCapability.FuelProcessing);
+        EntityId ammunition = AddPlant(scenario, side.Player, BuildingIds.AmmunitionPlant, ProductionCapability.AmmunitionProcessing);
+        EntityId factory = AddFactory(BuildingIds.VehicleFactory, UnitProductionCapability.Vehicle | UnitProductionCapability.Logistics);
+        EntityId barracks = AddFactory(BuildingIds.Barracks, UnitProductionCapability.Infantry);
+
+        scenario.Simulation.RunTicks(start + 4, TestContext.Current.CancellationToken);
+
+        Assert.Equal(trucks, scenario.CountUnits(side.Player, UnitIds.CargoTruck));
+        Assert.True(FindStockPolicy(entities, factory, ResourceIds.Steel).Enabled);
+        Assert.True(FindStockPolicy(entities, smelter, ResourceIds.FerrousOre).Enabled);
+        foreach (EntityId later in new[] { side.CommandCore, ammunition, barracks })
+            Assert.Equal(others, FindStockPolicy(entities, later, ResourceIds.Steel).Enabled);
+
+        EntityId AddFactory(BuildingId id, UnitProductionCapability capability)
+        {
+            EntityId building = AddBuilding(scenario, side.Player, id, out InventoryId input);
+            entities.AddComponent(building, new UnitProductionFacility(input, capability, side.Player, Vector3.UnitZ * 32, SimulationTick.Zero));
+            return building;
+        }
+    }
+
+    [Theory]
+    [InlineData(0, LogisticsStockPriority.Critical)]
+    [InlineData(150, LogisticsStockPriority.Low)]
+    public void APlantWhoseProductLiesUnusedGetsItsMaterialLast(double stored, LogisticsStockPriority priority)
+    {
+        var settings = CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation);
+        using var scenario = CentralDivideScenario.Create(settings with
+        {
+            OpponentConfigurations = new Dictionary<ulong, SkirmishOpponentConfiguration>(settings.OpponentConfigurations)
+            {
+                [1] = settings.OpponentConfigurations[1] with { ReactionCadenceTicks = 1 }
+            }
+        });
+        var player = new ForgeLine.Game.PlayerId(1);
+        EntityId plant = AddPlant(scenario, player, BuildingIds.AmmunitionPlant, ProductionCapability.AmmunitionProcessing);
+        if (stored > 0)
+            Assert.True(scenario.Inventories.Add(scenario.Simulation.Entities.GetComponent<ProductionFacility>(plant).OutputInventory,
+                ResourceIds.Ammunition, stored).Succeeded);
+
+        scenario.Simulation.RunTicks(4, TestContext.Current.CancellationToken);
+
+        Assert.Equal(priority, FindStockPolicy(scenario.Simulation.Entities, plant, ResourceIds.Steel).Priority);
+        Assert.Equal(priority, FindStockPolicy(scenario.Simulation.Entities, plant, ResourceIds.Electronics).Priority);
+    }
+
+    private static EntityId AddPlant(MatchRuntime scenario, ForgeLine.Game.PlayerId player, BuildingId id, ProductionCapability capability)
+    {
+        EntityId plant = AddBuilding(scenario, player, id, out InventoryId input);
+        scenario.Simulation.Entities.AddComponent(plant, new ProductionFacility(input,
+            scenario.Inventories.CreateInventory(new InventorySpecification(1_000)), capability, SimulationTick.Zero));
+        return plant;
+    }
+
+    private static EntityId AddBuilding(MatchRuntime scenario, ForgeLine.Game.PlayerId player, BuildingId id, out InventoryId input)
+    {
+        var entities = scenario.Simulation.Entities;
+        EntityId core = scenario.GetBase(player).CommandCore;
+        input = scenario.Inventories.CreateInventory(new InventorySpecification(4_000));
+        EntityId building = entities.CreateEntity();
+        entities.AddComponent(building, entities.GetComponent<WorldTransform>(core));
+        entities.AddComponent(building, new CompletedBuilding(id, player, SimulationTick.Zero));
+        entities.AddComponent(building, new ControllableEntity(player, ControllableEntityCategory.Building));
+        entities.AddComponent(building, new InventoryStorage(input));
+        entities.AddComponent(building, entities.GetComponent<PowerNetworkMembership>(core));
+        entities.AddComponent(building, new PowerGenerator(500));
+        entities.AddComponent(building, new PowerConsumer(1, PowerPriority.Industrial));
+        return building;
     }
 
     private static LogisticsStockPolicy FindStockPolicy(

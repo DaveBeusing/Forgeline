@@ -506,11 +506,17 @@ public sealed partial class VehicleDockingService
             (visit.LaneEntered || visit.ExitTurning) && visit.DepartureDistance > 0;
         if (releasedDeparture)
         {
-            // A truck that swerves at the exit can reach back into the lane with a corner. It drives on all the same, because
-            // standing there would close the bay for good.
             if (!entities.TryGetComponent(truck, out WorldTransform current) || !TryGetDepartureOwner(entities, truck, out departureOwner))
             { StopDockMotion(entities, truck); return false; }
-            if (!NeedsDepartureManeuver(visit, current) && FullyOutsideReservedLane(visit.Pose, current))
+            // Making way can lead a truck back into the lane it has already left. Waiting there for a free lane would
+            // block the bay for good, because it is the truck itself that stands in it. It drives on like any other.
+            if (!FullyOutsideReservedLane(visit.Pose, current))
+            {
+                StopDockMotion(entities, truck);
+                entities.RemoveComponent<VehicleDockVisit>(truck);
+                return true;
+            }
+            if (!NeedsDepartureManeuver(visit, current))
             {
                 StopDockMotion(entities, truck);
                 entities.RemoveComponent<VehicleDockVisit>(truck);
