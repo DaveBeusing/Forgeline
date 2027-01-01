@@ -134,6 +134,12 @@ The same is true for a truck that something stops on the way to its place in a
 queue, and for one that only circles in front of its place for 20 seconds. If it has been pushed far away, it takes the road
 to the queue again. A truck that already stands in its place waits as long as it takes.
 The time goes on while a truck that finds no way to its dock briefly loses its order.
+This is true whether the truck already has a place in the queue or not.
+A truck in a corner between buildings, where no free ground is near, rolls out of the gap:
+ahead first, then back, then to the sides. Here only the distance to the buildings themselves counts.
+A parked vehicle beside a narrow passage does not close it. Others pass it as long as there is room.
+A truck right at a building can back away from it. If something blocks the way out of a dock, such as a
+new building, and one detour did not help, the truck gives up the visit and looks for another way like any other vehicle.
 A truck on its way out that is led back into the lane of the bay it has left gives up
 the visit and drives on. It would otherwise wait for itself.
 A unit without any journey that stands in the lane another vehicle waits for also

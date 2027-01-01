@@ -72,6 +72,8 @@ internal sealed partial class PredictiveTrafficPlanner
                     if (body.Identity.Source != NavigationObstacleSource.Entity || body.Identity.Value > uint.MaxValue ||
                         body.Identity.Generation > uint.MaxValue) { multiple = true; break; }
                     EntityId identity = new((uint)body.Identity.Value, (uint)body.Identity.Generation);
+                    // A parked vehicle may never leave. Traffic passes it where the sweep finds room.
+                    if (body.IsParked) continue;
                     if (occupant.IsValid && occupant != identity) multiple = true;
                     occupant = identity;
                     physicalOccupants.Add(identity);
