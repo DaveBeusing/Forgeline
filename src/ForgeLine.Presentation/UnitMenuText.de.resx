@@ -39,4 +39,14 @@
 <data name="Ordered" xml:space="preserve"><value>{0} x {1} bestellt</value></data>
 <data name="RepeatOn" xml:space="preserve"><value>Serie {0}</value></data>
 <data name="RepeatOff" xml:space="preserve"><value>Serie beendet</value></data>
+<data name="Task" xml:space="preserve"><value>Aufgabe</value></data>
+<data name="Pace" xml:space="preserve"><value>Tempo</value></data>
+<data name="Factory" xml:space="preserve"><value>Gebaut in</value></data>
+<data name="Needs" xml:space="preserve"><value>Forschung</value></data>
+<data name="Time" xml:space="preserve"><value>Bauzeit</value></data>
+<data name="Price" xml:space="preserve"><value>Preis: {0}</value></data>
+<data name="Carrier" xml:space="preserve"><value>Gebracht von</value></data>
+<data name="None" xml:space="preserve"><value>keine</value></data>
+<data name="Tanks" xml:space="preserve"><value>Panzer</value></data>
+<data name="Transport" xml:space="preserve"><value>Transport</value></data>
 </root>

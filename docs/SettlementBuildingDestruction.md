@@ -26,6 +26,22 @@ Dust, finite fire and smoke enter the existing particle submission, capacity, co
 
 Before acceptance, run state/model/LOD coverage, both-faction hidden damage, genuine command-based save/replay, old checkpoint projections, original-ID and unchanged-intact export checks. Capture every family at 120 m / 420 m and Low/Medium, and measure ten real transitions in one second in a coordinated isolated slot. Hardware and human visual acceptance remainders must remain explicit in #583. Complete exact-head canonical validation and GitHub CI are still required.
 
+## The four states of every family
+
+`SettlementDamageFamilyCaptureTests` shows each of the 13 families as one building in its four states, at 120 and 420 m. Set `FORGELINE_SETTLEMENT_CAPTURE_OUTPUT` to a new folder and commit all changes first. Every picture has four quarters: intact and damaged above, ruined and rubble below. The test fails if two states give the same picture.
+
+Pictures with software rendering at Low: [120 m](evidence/settlement-damage/states-120m.jpg), [420 m](evidence/settlement-damage/states-420m.jpg). Every building is enlarged, and the pictures have no ground. What they show:
+
+- All four states can be told apart in every family and at both distances.
+- Walls break from the top. Every bay of 3 m has a slanted break of its own, and everything below it stays. A few narrow strips of window frames and ledges still stand out from a broken wall.
+- A ruin has no roof left. Its pieces lie on the floor.
+- Towers (`water_tower`, `smokestack`) break at about one height all around. Damage takes the top of the chimney and opens one side of the water tank. Rubble leaves a stump.
+- `house_shell` is a ruin from the start, so each state lowers its walls further.
+
+`build/settlement/damage.py` derives the models, and `python build/Author-Settlement.py --damage-only` writes them.
+
+Medium on a graphics card and the time of ten collapses are still open.
+
 ## Targeted Game baseline
 
 The first coordinated slot built Game.Tests and Headless in Release with zero warnings/errors. The 21 knowledge/destruction cases and one current/historical checkpoint test passed, without skips. This includes hidden changes, independent factions, full-footprint observation and actual artillery-command save/replay reconstruction. A separate observer-free console probe captured schema-25 hashes at Validation seed 2026 ticks 0/20 and seed 831 tick 4. Each unchanged snapshot projected only its schema number to 24 and 23 reproduces the historical goldens; no domains were removed.

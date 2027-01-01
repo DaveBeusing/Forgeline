@@ -2,6 +2,7 @@ using System.Globalization;
 using ForgeLine.Input;
 using ForgeLine.Platform;
 using ForgeLine.Presentation;
+using ForgeLine.Game;
 using ForgeLine.UI;
 using Xunit;
 
@@ -122,6 +123,7 @@ public sealed class CommandPostPageTests
                 FrontendPresentationAdapter.MainMenu(new MainMenuModel(true)), FrontendPresentationAdapter.PauseMenu(new PauseMenuModel()),
                 FrontendPresentationAdapter.NewGame(new NewGameModel()), FrontendPresentationAdapter.NewGame(generated), FrontendPresentationAdapter.NewGame(places), FrontendPresentationAdapter.LoadGame(new([])),
                 FrontendPresentationAdapter.LoadGame(new([new("a", "1", "a", 9, LoadGameEntryState.Incompatible)])), FrontendPresentationAdapter.Controls(new RtsCameraBindings()),
+                FrontendPresentationAdapter.Units(new UnitLibraryModel(DirectorateContent.CreateUnitCatalog().Definitions)) with { Info = null },
                 .. Enum.GetValues<ClientSessionLoadPhase>().Select(static phase => ClientSessionLoadingLoop.Surface(new(phase, 1, 2)))
             ];
             var known = HudText.Labels.Where(static key => key.StartsWith("Menu.", StringComparison.Ordinal)).Select(static key => key[5..]).ToHashSet(StringComparer.OrdinalIgnoreCase);

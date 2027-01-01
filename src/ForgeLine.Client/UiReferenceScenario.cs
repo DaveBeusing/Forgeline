@@ -28,7 +28,7 @@ internal enum UiReferenceScenario
     RingConstruction, RingProduction, RingUnits, RingLogistics, RingSupply, RingTactical, RingTechnology, RingParameters,
     RingPending, RingEdge, RingTooltip, RingOpening50, RingClosing50, RingOffscreen, RingSelectionStatus, GroupRing, GroupRingTools, GroupRingPartial, GroupRingEdge, GroupRingStatus,
     SituationMap, PlanningPause, ProductionOverview, PolicyTemplates, MatchReport, MatchReportLog,
-    UnitMenu, UnitMenuValues
+    UnitMenu, UnitMenuValues, Units
 }
 
 /// <summary>Named authored read models for the existing reference capture lane; never dispatches input.</summary>
@@ -66,7 +66,7 @@ internal static class UiReferenceStates
     internal static bool IsFrontend(UiReferenceScenario state) => state is >= UiReferenceScenario.Menu and <= UiReferenceScenario.Credits or
         UiReferenceScenario.SettingsAudio or UiReferenceScenario.SettingsGraphics or UiReferenceScenario.Controls or
         UiReferenceScenario.SettingsGeneral or UiReferenceScenario.SettingsBindings or UiReferenceScenario.BindingConflict or
-        UiReferenceScenario.DisplayTrial or UiReferenceScenario.PauseSettings or UiReferenceScenario.MenuHover or UiReferenceScenario.MenuPressed;
+        UiReferenceScenario.DisplayTrial or UiReferenceScenario.PauseSettings or UiReferenceScenario.MenuHover or UiReferenceScenario.MenuPressed or UiReferenceScenario.Units;
 
     internal static FrontendSurfaceView Frontend(UiReferenceScenario state, int width, int height, uint dpi, float scale)
     {
@@ -96,13 +96,14 @@ internal static class UiReferenceStates
             UiReferenceScenario.ControlsLong => FrontendPresentationAdapter.Controls(new RtsCameraBindings()) with
             { DetailLines = [new("TASTATUR / ÄÖÜ / " + new string('W', 120), "CTRL + SHIFT / " + new string('W', 160))] },
             UiReferenceScenario.Pause => FrontendPresentationAdapter.PauseMenu(new PauseMenuModel()),
+            UiReferenceScenario.Units => FrontendPresentationAdapter.Units(new UnitLibraryModel(DirectorateContent.CreateUnitCatalog().Definitions), turns: false),
             UiReferenceScenario.Credits => FrontendPresentationAdapter.Credits(),
             UiReferenceScenario.Controls => FrontendPresentationAdapter.Controls(new RtsCameraBindings()),
             UiReferenceScenario.SettingsAudio => Settings(FrontendSettingsSection.Audio),
             UiReferenceScenario.SettingsGraphics => Settings(FrontendSettingsSection.Graphics),
             _ => throw new ArgumentOutOfRangeException(nameof(state))
         };
-        return view with { Layout = FrontendGeometry.Resolve(width, height, scale, dpi, view.Kind == FrontendSurfaceKind.Controls) };
+        return view with { Layout = FrontendGeometry.Resolve(width, height, scale, dpi, view.Kind == FrontendSurfaceKind.Controls, state == UiReferenceScenario.Units) };
     }
 
     internal static bool IsOnboarding(UiReferenceScenario state) => state == UiReferenceScenario.Onboarding ||
