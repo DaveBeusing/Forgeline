@@ -137,6 +137,9 @@ public sealed class SettlementDamagePerformanceQualificationTests
             graphics.Diagnostics.Device.IsSoftwareAdapter, width, height, graphics.Diagnostics.Surface.BufferCount,
             particlesSupported: graphics.SupportsParticleRendering, shadowsSupported: graphics.SupportsDirectionalShadows,
             atmosphereSupported: graphics.SupportsAtmosphere, occlusionSupported: graphics.SupportsAmbientOcclusion);
+        // Low draws the world smaller and enlarges it. Everything is chosen for the size in which it is drawn, as in a match.
+        int worldWidth = Math.Max(1, (int)Math.Ceiling(width * (double)profile.ResolutionScale));
+        int worldHeight = Math.Max(1, (int)Math.Ceiling(height * (double)profile.ResolutionScale));
         SceneLightingSettings lighting = SceneLightingSettings.Default;
         graphics.ConfigureSceneOutput(new(profile.LinearScene, lighting.Exposure, true, profile.ResolutionScale));
         graphics.ConfigureDirectionalShadows(profile.Shadows);
@@ -283,9 +286,9 @@ public sealed class SettlementDamagePerformanceQualificationTests
             double delta = frozen ? 0 : Math.Max(0, elapsed - previousParticleSeconds); previousParticleSeconds = elapsed;
             long started = Stopwatch.GetTimestamp();
             GraphicsShadowCascades shadows = DirectionalShadowProjection.Create(camera.CaptureState(), lighting, profile.Shadows);
-            terrain.Prepare(camera, width, height);
-            particles.Prepare(world, camera, width, height, delta, paused: frozen);
-            meshes.Prepare(camera, world, new(width, height, 1, shadows, profile.Shadows.MaximumCasters, visualSeconds), particles);
+            terrain.Prepare(camera, worldWidth, worldHeight);
+            particles.Prepare(world, camera, worldWidth, worldHeight, delta, paused: frozen);
+            meshes.Prepare(camera, world, new(worldWidth, worldHeight, 1, shadows, profile.Shadows.MaximumCasters, visualSeconds), particles);
             double prepareCpu = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
             started = Stopwatch.GetTimestamp();
             graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
