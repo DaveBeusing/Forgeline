@@ -188,6 +188,8 @@ public sealed class SkirmishSupplyPolicyTests
             UnitFuelState fuel = entities.GetComponent<UnitFuelState>(unit);
             Assert.True(scenario.Inventories.Remove(fuel.InventoryId, ResourceIds.Fuel,
                 scenario.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel) - fuel.Capacity * share).Succeeded);
+            // The way back home is too far for the rest, so only a Supply Truck can help.
+            entities.SetComponent(unit, new UnitFuelState(fuel.InventoryId, fuel.Capacity, fuel.ConsumptionPerMeter * 4));
             return unit;
         }
     }
@@ -1165,6 +1167,8 @@ public sealed class SkirmishSupplyPolicyTests
             catalog[reconnaissance ? UnitIds.ScoutVehicle : UnitIds.MainBattleTank],
             home + new Vector3(700.0f, 0.0f, 0.0f), owner);
         UnitFuelState fuel = entities.GetComponent<UnitFuelState>(unit);
+        // The way back home is too far for the rest, so only a Supply Truck can help.
+        entities.SetComponent(unit, new UnitFuelState(fuel.InventoryId, fuel.Capacity, fuel.ConsumptionPerMeter * 4));
         double initialFuel = fuel.Capacity * (partialRecovery ? 0.30 : 0.05);
         double removed = scenario.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel) - initialFuel;
         Assert.True(scenario.Inventories.Remove(fuel.InventoryId, ResourceIds.Fuel, removed).Succeeded);
