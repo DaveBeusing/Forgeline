@@ -553,7 +553,7 @@ internal static class FrontendPresentationAdapter
         ArgumentNullException.ThrowIfNull(model);
         int start = model.VisibleStartIndex(visibleRows);
         return FrontendSurfaceView.Detail("UNITS",
-            [.. model.Entries.Skip(start).Take(visibleRows).Select(unit => new FrontendDetailLineView(UnitMenuText.Group(UnitGroups.Of(unit)), UnitLibraryText.Name(unit),
+            [.. model.Entries.Skip(start).Take(visibleRows).Select(unit => new FrontendDetailLineView(UnitMenuText.GroupLabel(UnitGroups.Of(unit)), UnitLibraryText.Name(unit),
                 IsFocused: unit == model.Focused, IsSelectable: true))],
             "UP/DOWN  UNIT     LEFT/RIGHT  GROUP     ESC  BACK") with
         {

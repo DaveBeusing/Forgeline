@@ -21,7 +21,9 @@ public static class UnitLibraryText
         UnitFacts facts = UnitFacts.Of(unit);
         string[] names = UnitMenuText.ValueNames, values = UnitMenuText.Values(facts);
         var lines = new List<FrontendPanelLineView> { new(UnitMenuText.Text("Task"), UnitMenuText.Group(facts.Group)) };
-        for (int index = 0; index < names.Length; index++) lines.Add(new(index == 2 ? UnitMenuText.Text("Pace") : names[index], index == 2 ? values[index] + " km/h" : values[index]));
+        // The list of a factory has no room for the words.
+        (names[2], values[2]) = (UnitMenuText.Text("Pace"), values[2] + " km/h");
+        for (int index = 0; index < names.Length; index++) lines.Add(new(names[index], values[index] == "-" ? UnitMenuText.Text("None") : values[index]));
         foreach (string text in UnitMenuText.Matchups(facts)) if (text.Length > 0) lines.Add(new("", text));
         if (Carrier(unit) is { } carrier) lines.Add(new(UnitMenuText.Text("Carrier"), Name(carrier)));
         else if (Factory(unit) is { } factory) lines.Add(new(UnitMenuText.Text("Factory"), HudText.Get(factory)));

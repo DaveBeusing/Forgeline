@@ -115,6 +115,9 @@ public static class UnitMenuText
 
     public static string Group(UnitGroup group) => Text(GroupKeys[(int)group]);
 
+    /// <summary>The name of a group where a line has little room for it.</summary>
+    public static string GroupLabel(UnitGroup group) => group switch { UnitGroup.Tank => Text("Tanks"), UnitGroup.Transport => Text("Transport"), _ => Group(group) };
+
     public static string ShortGroup(UnitGroup group) => Text(ShortKeys[(int)group]);
 
     private static string[] Keys(string prefix) => [.. Enumerable.Range(0, UnitGroups.Count).Select(group => prefix + group.ToString(CultureInfo.InvariantCulture))];

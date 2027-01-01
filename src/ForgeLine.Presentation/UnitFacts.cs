@@ -27,7 +27,9 @@ public sealed record UnitFacts(UnitGroup Group, float RangeMeters, double FrontA
     }
 
     /// <summary>The values outside of a match, from the content of the game.</summary>
-    public static UnitFacts Of(UnitDefinition unit) => Create(Shipped.Value, unit);
+    public static UnitFacts Of(UnitDefinition unit) => ShippedFacts.GetOrAdd(unit.Id, static (_, unit) => Create(Shipped.Value, unit), unit);
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<UnitId, UnitFacts> ShippedFacts = new();
 
     private sealed record Content(UnitDefinitionCatalog UnitDefinitions, WeaponCatalog Weapons, ArtilleryWeaponCatalog ArtilleryWeapons, ArmorCatalog Armor);
 

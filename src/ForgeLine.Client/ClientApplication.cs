@@ -3937,6 +3937,8 @@ internal sealed class ClientApplication
                 input.SuppressHeldInput();
                 frontendLayout = publishedLayout;
             }
+            // The panel says the same in more words.
+            if (shell.Screen == GameFrontendScreen.Units && frontendLayout.Geometry.Info.Width > 0) surface = surface with { Note = string.Empty };
             detailScroll = Math.Clamp(detailScroll, 0, Math.Max(0, surface.DetailLines.Count - frontendLayout.Geometry.VisibleDetailRows));
             surface = surface with { Layout = frontendLayout.Geometry, DetailScroll = detailScroll,
                 BackgroundQuality = (RenderQuality)settings.Settings.RenderQuality,

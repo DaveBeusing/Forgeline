@@ -2,6 +2,7 @@ using System.Globalization;
 using ForgeLine.Input;
 using ForgeLine.Platform;
 using ForgeLine.Presentation;
+using ForgeLine.Game;
 using ForgeLine.UI;
 using Xunit;
 

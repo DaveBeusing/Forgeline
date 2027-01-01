@@ -46,4 +46,7 @@
 <data name="Time" xml:space="preserve"><value>Build time</value></data>
 <data name="Price" xml:space="preserve"><value>Price: {0}</value></data>
 <data name="Carrier" xml:space="preserve"><value>Carried by</value></data>
+<data name="None" xml:space="preserve"><value>none</value></data>
+<data name="Tanks" xml:space="preserve"><value>Tanks, guns</value></data>
+<data name="Transport" xml:space="preserve"><value>Transport</value></data>
 </root>
