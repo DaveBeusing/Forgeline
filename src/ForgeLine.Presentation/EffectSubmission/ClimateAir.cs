@@ -11,8 +11,11 @@ internal sealed class ClimateAir(ParticleQuality quality, SceneLightingSettings 
 {
     internal const int MaximumEngines = 48, PuffsPerEngine = 3;
     /// <summary>Leaves are far fewer than flakes.</summary>
-    private const int LeafShare = 8;
-    private const float BoxMeters = 36, AheadMeters = 20, FlakePixels = .0014f, PuffSeconds = 1.8f, EngineReachMeters = 260;
+    private const int LeafShare = 5;
+    /// <summary>The longest life that a particle may have, and an age at which it is no longer fading in. Against such a life the
+    /// turn of a leaf is short, so it looks the same all the time.</summary>
+    private const float LeafSeconds = 15, LeafAge = 1.5f;
+    private const float BoxMeters = 36, AheadMeters = 20, FlakePixels = .0014f, LeafPixels = .005f, PuffSeconds = 1.8f, EngineReachMeters = 260;
     /// <summary>Kinds of the particle shader: a small lump, a soft puff, a line and a thin piece that tumbles.</summary>
     private const float FlakeVisual = 7, PuffVisual = 0, LineVisual = 11, PieceVisual = 14;
     private static readonly Vector3 SnowFall = new(1.1f, -2.3f, .6f), RainFall = new(3.2f, -17, 1.4f), LeafFall = new(2.4f, -1.1f, 1.1f);
@@ -54,8 +57,8 @@ internal sealed class ClimateAir(ParticleQuality quality, SceneLightingSettings 
         new(new(place, .1f), new(Vector3.Normalize(RainFall) * (.9f + .8f * Random(index, 7)), 1), new(_light * .8f, alpha * .34f), new(depth * .0011f, 0, LineVisual, phase));
 
     private GraphicsParticle LeafVisualOf(int index, Vector3 place, float depth, float alpha, float phase) =>
-        new(new(place, .1f + (float)((_seconds * .11 + phase) % 1) * MathF.Tau * 2 / 18), new(0, 0, 0, 100), new(_light * LeafColors[index % LeafColors.Length] * 1.6f, alpha),
-            new(MathF.Max(.055f, depth * .0016f), 0, PieceVisual, phase));
+        new(new(place, LeafAge + (float)((_seconds * .11 + phase) % 1) * MathF.Tau * 2 / 18), new(0, 0, 0, LeafSeconds), new(_light * LeafColors[index % LeafColors.Length] * 1.6f, alpha),
+            new(MathF.Max(.06f, depth * LeafPixels), 0, PieceVisual, phase));
 
     private void Add(Piece piece, int count, Vector3 fall, float swayMeters, RtsCamera camera)
     {
