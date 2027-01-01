@@ -10,8 +10,8 @@ public sealed class EntityRegistry
 {
     private readonly EntityAllocator _entities;
     private readonly Dictionary<Type, IComponentStore> _componentStores = new();
-    // The same stores by component number. Every component access goes through here, so it must not hash a type.
     private (string Name, IComponentStore Store)[] _storesByName = [];
+    // The same stores by component number. Every component access goes through here, so it must not hash a type.
     private IComponentStore?[] _storesByNumber = [];
     private ulong _structuralVersion;
     private EntityRegistry? _origin;

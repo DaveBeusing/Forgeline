@@ -60,7 +60,7 @@ internal sealed record BattleTheatreLiveRequest
 /// </summary>
 internal static class BattleTheatreLiveRun
 {
-    private const int FramesPerTick = 3, WarmupFrames = 32, TurnSeconds = 60;
+    private const int FramesPerTick = 3, WarmupFrames = 32, TurnSeconds = 60, SettlingSeconds = 10;
 
     internal static int Run(string requestPath)
     {
@@ -197,9 +197,11 @@ internal static class BattleTheatreLiveRun
             schemaVersion = 1, commit = request.Commit, adapter = diagnostics.Device, request.Software, request.Width, request.Height, request.Quality, shadows = profile.Shadows.Quality,
             matchSeconds = request.Seconds, ticks, framesPerTick = FramesPerTick, ticksBesidePictures = request.TicksBesidePictures, frameThreads = workers.Size,
             processors = Environment.ProcessorCount, units = new { start = unitsAtStart, end = theatre.CountUnits(), fewestBeforeReinforcement = request.FrontsInTurns ? fewestUnits : (int?)null, reinforcements },
+            // In the first ten seconds most code runs for the first time.
+            afterTenSeconds = tick.Count <= SettlingSeconds * (int)theatre.TicksPerSecond ? null : new { tickMilliseconds = Distribution(Later(tick)), extractionMilliseconds = Distribution(Later(extraction)) },
             tickMilliseconds = Distribution(tick), extractionMilliseconds = Distribution(extraction), preparationMilliseconds = Distribution(preparation),
             pictureAgeTicks = Distribution(pictureAge), skippedTicks = theatre.Snapshots.SkippedTicks,
-            frameMilliseconds = Distribution(frame), longestFrames = Longest(frame, delta), longestTicks = Longest(tick, 1 / theatre.TicksPerSecond), gpuMilliseconds = Distribution(gpu), shadowGpuMilliseconds = Distribution(shadowGpu),
+            frameMilliseconds = Distribution(frame), longestFrames = Longest(frame, delta), longestTicks = Longest(tick, 1 / theatre.TicksPerSecond), longestExtractions = Longest(extraction, 1 / theatre.TicksPerSecond), gpuMilliseconds = Distribution(gpu), shadowGpuMilliseconds = Distribution(shadowGpu),
             uploadedBytes = new { objects = Distribution(objectUploads), decorations = Distribution(decorationUploads) },
             assets = new { startViewMilliseconds = detailMilliseconds, start = assetsAtStart, end = objects.StreamingDiagnostics },
             shadowViews = new { renewed = keptShadows.Renewals, usedAgain = keptShadows.Reuses },
@@ -216,6 +218,8 @@ internal static class BattleTheatreLiveRun
             tickBytes.Add(GC.GetTotalAllocatedBytes(precise: true) - before);
             extraction.Add(theatre.LastExtraction.TotalMilliseconds);
         }
+
+        List<double> Later(List<double> values) => values[(SettlingSeconds * (int)theatre.TicksPerSecond)..];
 
         int Scaled(int size) => Math.Max(1, (int)Math.Ceiling(size * (double)profile.ResolutionScale));
 
