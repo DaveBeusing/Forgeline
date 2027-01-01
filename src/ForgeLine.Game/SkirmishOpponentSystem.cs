@@ -5223,6 +5223,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         out EntityId source)
     {
         source = EntityId.Invalid;
+        // An extractor costs silicates itself. Whoever loses the one for silicates with an empty store never gets any again.
+        BuildingDefinition? spare = definition.Id == BuildingIds.Extractor || definition.Id == BuildingIds.PowerPlant
+            ? null : _buildings[BuildingIds.Extractor];
 
         var candidates =
             new List<(EntityId Entity, double Stock)>();
@@ -5241,7 +5244,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     storage.InventoryId) ||
                 !SkirmishConstructionFunding.CanPay(context.Entities, _inventories, _units, entity,
                     storage.InventoryId,
-                    definition))
+                    definition, spare))
             {
                 continue;
             }
@@ -5262,7 +5265,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 preferredStorage.InventoryId) &&
             SkirmishConstructionFunding.CanPay(context.Entities, _inventories, _units, controller.PreferredConstructionSource,
                 preferredStorage.InventoryId,
-                definition))
+                definition, spare))
         {
             source =
                 controller.PreferredConstructionSource;
