@@ -24,11 +24,12 @@ internal static class BattleTheatreTour
             : settings;
     }
 
-    internal static RtsCameraState PoseAt(IReadOnlyList<Vector3> stops, RtsCameraSettings settings, RtsCameraState start, double seconds)
+    internal static RtsCameraState PoseAt(IReadOnlyList<Vector3> stops, RtsCameraSettings settings, RtsCameraState start, double seconds,
+        double round = Seconds)
     {
         ArgumentNullException.ThrowIfNull(stops);
         if (stops.Count == 0) throw new ArgumentException("The camera needs at least one front.", nameof(stops));
-        double legs = seconds / Seconds * stops.Count;
+        double legs = seconds / round * stops.Count;
         int leg = (int)Math.Floor(legs);
         float share = (float)(legs - leg);
         Vector3 from = stops[leg % stops.Count], to = stops[(leg + 1) % stops.Count];

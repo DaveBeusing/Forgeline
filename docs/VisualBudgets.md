@@ -69,7 +69,19 @@ pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -Theatre -LongMatch -P
 
 Two armies of 200 units each fight for 30 minutes of match time, on the same map and with the same industry. The five fronts fight in turns of one minute, and after each turn a new unit replaces each fallen one, so the load stays until the end. Ticks and pictures run side by side as in a match. The report for each quality, such as `match-Medium.json`, also names the ten slowest pictures and ticks with their time.
 
-The live run computes one tick and then three frames on the same thread. It shows what each part costs, not how smooth the picture is in a match, where the simulation has its own thread.
+Three switches measure the live battle alone, without pictures of it. They can be combined:
+
+```powershell
+pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -Theatre -LargestMap -OutputRoot artifacts/largest-map
+pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -Theatre -Battles 10 -OutputRoot artifacts/ten-battles
+pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -Theatre -DebugLayer -LiveSeconds 10 -OutputRoot artifacts/debug-layer
+```
+
+- `-LargestMap` takes a map of 8,192 x 8,192 m with twenty fronts and 500 units on each side. The camera needs 240 seconds for its round.
+- `-Battles` fights several battles in one window, each on a fresh map with fresh renderers. `memoryAfterBattles` in the report has the memory that is left after each one. All other values belong to the last battle.
+- `-DebugLayer` lets Direct3D check every call and fails at the first error. It needs the optional Windows feature "Graphics Tools", and its times are of no use.
+
+`-ResolutionScale` draws the world smaller and enlarges it, also in the live battle. The live run computes one tick and then three frames on the same thread. It shows what each part costs, not how smooth the picture is in a match, where the simulation has its own thread.
 
 ### Targets
 

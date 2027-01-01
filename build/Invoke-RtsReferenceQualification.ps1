@@ -8,6 +8,9 @@ param(
     [switch]$Theatre,
     [ValidateRange(1,600)][double]$LiveSeconds = 60,
     [switch]$LongMatch,
+    [switch]$LargestMap,
+    [ValidateRange(1,20)][int]$Battles = 1,
+    [switch]$DebugLayer,
     [switch]$Software,
     [ValidateSet('Inherit','Default','Upload')][string]$StaticUploadFallback = 'Inherit',
     [ValidatePattern('^[^,]+$')][string[]]$Scenes = @('DaylightTerrain','IndustrialBase','FormationConvoy','LogisticsCorridor','DamageDestruction','BattlefieldCombat'),
@@ -73,6 +76,8 @@ if ($Theatre -and -not $Battle) { throw 'The large battle is part of the battle 
 if ($PSBoundParameters.ContainsKey('LiveSeconds') -and -not $Theatre) { throw 'Only the large battle has a live run; add -Battle -Theatre.' }
 if ($LongMatch -and -not $Theatre) { throw 'The long match is fought in the large battle; add -Battle -Theatre.' }
 if ($LongMatch -and $PSBoundParameters.ContainsKey('LiveSeconds')) { throw 'The long match always lasts 30 minutes; leave out -LiveSeconds.' }
+if (($LargestMap -or $Battles -gt 1 -or $DebugLayer) -and -not $Theatre) { throw 'The largest map, battles in a row and the debug layer belong to the live run of the large battle; add -Battle -Theatre.' }
+if ($LongMatch -and ($LargestMap -or $Battles -gt 1 -or $DebugLayer)) { throw 'The long match has a fixed map and is fought once without the debug layer.' }
 if ($Battle) {
     # The three battles at 40, 120, 420 and 1000 m, each picture rendered twice, with one overview page.
     # The large battle at 120, 420 and 1000 m, as a whole map, on the way along its fronts and in motion.
@@ -82,13 +87,14 @@ if ($Battle) {
     }
     if (Test-Path -LiteralPath $referenceRoot) { throw 'Use a new evidence directory; existing references are never overwritten.' }
     $battleRun = @{} + $PSBoundParameters
-    foreach ($name in @('Battle','Theatre','LiveSeconds','LongMatch','Daylights','OutputRoot','BaselineRoot')) { $battleRun.Remove($name) }
+    foreach ($name in @('Battle','Theatre','LiveSeconds','LongMatch','LargestMap','Battles','DebugLayer','Daylights','OutputRoot','BaselineRoot')) { $battleRun.Remove($name) }
     $battleRun.Capture = $true
     if (-not $battleRun.ContainsKey('Scenes')) { $battleRun.Scenes = if ($Theatre) { @('BattleTheatre') } else { @('BattleVillage','BattleOpenField','BattleStress') } }
     if (-not $battleRun.ContainsKey('Profiles')) { $battleRun.Profiles = @('Medium') }
     if (-not $battleRun.ContainsKey('Displays')) { $battleRun.Displays = @('1920x1080') }
     if (-not $battleRun.ContainsKey('RepeatCaptures')) { $battleRun.RepeatCaptures = 2 }
-    $parts = if ($LongMatch) { @() } elseif ($Theatre) {
+    $liveOnly = $LongMatch -or $LargestMap -or $Battles -gt 1 -or $DebugLayer
+    $parts = if ($liveOnly) { @() } elseif ($Theatre) {
         # 3,600 samples are 60 seconds at 60 pictures per second.
         @{ Name = 'bookmarks'; Zooms = @('CloseTactical','NormalGameplay','Strategic') }
         @{ Name = 'map'; Zooms = @('Strategic'); WholeMap = $true }
@@ -115,7 +121,7 @@ if ($Battle) {
             }
         }
     }
-    if (-not $LongMatch) { & "$PSScriptRoot/Export-VisualReferenceContactSheet.ps1" -EvidenceRoot $referenceRoot }
+    if (-not $liveOnly) { & "$PSScriptRoot/Export-VisualReferenceContactSheet.ps1" -EvidenceRoot $referenceRoot }
     if ($Theatre) {
         $size = @($battleRun.Displays)[0].Split('x')
         # The last two run ticks and pictures side by side, with and without helpers for the render thread. Their ticks show
@@ -123,6 +129,10 @@ if ($Battle) {
         # The long match has 200 units on each side for 30 minutes, and every quality gets its own report.
         $lives = if ($LongMatch) {
             foreach ($quality in $battleRun.Profiles) { @{ Name = "match-$quality"; Beside = $true; Helpers = $null; Quality = $quality; Seconds = 1800; Units = 200 } }
+        } elseif ($liveOnly) {
+            # One round of the camera takes 60 seconds, or 240 on the largest map.
+            foreach ($quality in $battleRun.Profiles) { @{ Name = "live-$quality"; Beside = $true; Helpers = $null; Quality = $quality
+                Seconds = $(if ($LargestMap -and -not $PSBoundParameters.ContainsKey('LiveSeconds')) { 240 } else { $LiveSeconds }); Units = $(if ($LargestMap) { 500 } else { $null }) } }
         } else { @(
             @{ Name = 'live'; Beside = $false; Helpers = $null }
             @{ Name = 'live-beside-alone'; Beside = $true; Helpers = 0 }
@@ -135,9 +145,11 @@ if ($Battle) {
                 outputPath = $livePath; commit = (& git -C $repositoryRoot rev-parse HEAD).Trim()
                 runtimeRoot = $(if ($RuntimeAssetRoot) { [IO.Path]::GetFullPath($RuntimeAssetRoot) } else { Join-Path $repositoryRoot 'assets/runtime' })
                 software = [bool]$Software; width = [int]$size[0]; height = [int]$size[1]
-                quality = $(if ($LongMatch) { $live.Quality } else { @($battleRun.Profiles)[0] })
-                seconds = $(if ($LongMatch) { $live.Seconds } else { $LiveSeconds })
-                unitsPerSide = $(if ($LongMatch) { $live.Units } else { $null }); frontsInTurns = [bool]$LongMatch }
+                quality = $(if ($liveOnly) { $live.Quality } else { @($battleRun.Profiles)[0] })
+                seconds = $(if ($liveOnly) { $live.Seconds } else { $LiveSeconds })
+                unitsPerSide = $(if ($liveOnly) { $live.Units } else { $null }); frontsInTurns = [bool]$LongMatch
+                mapScale = $(if ($LargestMap) { 2 } else { 1 }); battles = $Battles; debugLayer = [bool]$DebugLayer
+                resolutionScale = $(if ($battleRun.ContainsKey('ResolutionScale')) { $ResolutionScale } else { $null }) }
             if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $livePath)) { throw 'The live battle failed; inspect the client output.' }
             Write-Output "Live battle: $livePath"
         }
