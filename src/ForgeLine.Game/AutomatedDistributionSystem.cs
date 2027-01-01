@@ -14,7 +14,7 @@ public sealed class AutomatedDistributionSystem
     private const double QuantityEpsilon = 0.000000001;
     private const ulong TerminalRetentionTicks = 20;
     private const ulong StrandedCargoCadence = 20;
-    private const ulong StrandedCargoTicks = 100;
+    private const ulong StrandedCargoTicks = 400;
 
     private readonly LogisticsNetwork _network;
     private readonly InventoryStore _inventories;
@@ -26,6 +26,7 @@ public sealed class AutomatedDistributionSystem
     private readonly ulong _fairnessAgingTicks;
     private readonly List<RequestState> _requests = new();
     private readonly List<RequestState> _dispatchCandidates = new();
+    private readonly List<EntityId> _interruptedTrucks = [];
     private readonly List<EntityId> _pendingFuelServiceDemands = new();
     private readonly List<PolicyState> _policies = new();
     private readonly HashSet<EntityId> _fuelDemandTargets = new();
@@ -125,6 +126,7 @@ public sealed class AutomatedDistributionSystem
         CapturePolicies(context.Entities);
         CaptureFuelDemand(context.Entities);
         GenerateAndCoalesceRequests(context);
+        ResumeInterruptedDeliveries(context);
         RehomeStrandedCargo(context);
         DispatchPendingRequests(context);
         UpdateMetricsAndDebugSnapshot(context);
@@ -418,9 +420,40 @@ public sealed class AutomatedDistributionSystem
         }
     }
 
+    /// <summary>How long a truck rests after its delivery failed, so that a blocked way is not searched again all the time.</summary>
+    private const ulong ResumeDelayTicks = 200;
+
+    /// <summary>A truck that stands still without an order but with goods on board brings them to the most urgent place that waits for them.</summary>
+    private void ResumeInterruptedDeliveries(SimulationContext context)
+    {
+        EntityRegistry entities = context.Entities;
+        _interruptedTrucks.Clear();
+        foreach (EntityId truck in entities.Query<CargoTransport>(QueryIterationOrder.StableByEntityIndex))
+            if (!entities.HasComponent<CargoTransportOrder>(truck) && !entities.HasComponent<MovementOrder>(truck) && !entities.HasComponent<SupplyTruck>(truck) &&
+                entities.TryGetComponent(truck, out CargoTransportRuntimeState state) && state.Lifecycle == CargoTransportLifecycleState.Idle &&
+                context.Tick.Value >= state.StateChangedAtTick.Value + ResumeDelayTicks && GetTruckCargoQuantity(entities, truck) > QuantityEpsilon)
+                _interruptedTrucks.Add(truck);
+        foreach (EntityId truck in _interruptedTrucks)
+        {
+            CargoTransport transport = entities.GetComponent<CargoTransport>(truck);
+            ResourceId resource = _inventories.GetResourceQuantities(transport.CargoInventory).First(static cargo => cargo.Quantity > QuantityEpsilon).ResourceId;
+            RequestState? best = null;
+            foreach (RequestState request in _requests)
+                if (request.State is LogisticsTransportRequestState.Pending or LogisticsTransportRequestState.RetryPending && request.ResourceId == resource &&
+                    (best is null || request.Priority < best.Priority) && _network.TryGetNode(request.Destination, out LogisticsNode node) && node.Enabled &&
+                    TryResolveOwner(entities, node.Entity, out PlayerId owner) && owner == transport.Owner) best = request;
+            if (best is null || !_cargoTransportSystem.TryResumeDelivery(entities, truck, best.Destination, resource, context.Tick)) continue;
+            ReleaseCapacityReservationIfPresent(best);
+            best.State = LogisticsTransportRequestState.InTransit;
+            best.AssignedTruck = truck;
+            best.FailureReason = LogisticsTransportRequestFailureReason.None;
+            best.StateChangedAtTick = context.Tick;
+        }
+    }
+
     /// <summary>
-    /// A truck whose destination was destroyed still carries its load. It takes no new order while loaded, so it brings the load
-    /// to the nearest own building with room for it first.
+    /// A truck whose destination was destroyed still carries its load. When nobody waits for it, no request takes the truck up again.
+    /// It then brings the load to the nearest own building with room for it.
     /// </summary>
     private void RehomeStrandedCargo(SimulationContext context)
     {
@@ -443,16 +476,15 @@ public sealed class AutomatedDistributionSystem
             if (!context.Entities.TryGetComponent(truck, out WorldTransform transform)) continue;
             foreach (InventoryResourceQuantity load in _inventories.GetResourceQuantities(transport.CargoInventory).OrderBy(x => x.ResourceId))
                 if (load.Quantity > QuantityEpsilon &&
-                    TryFindRoomFor(context.Entities, transport.Owner, transform.Position, load.ResourceId, load.Quantity, nodes, out LogisticsNodeId start, out LogisticsNodeId room) &&
-                    _cargoTransportSystem.TryDeliverLoad(context.Entities, truck,
-                        new CargoTransportOrder(start, room, load.ResourceId, load.Quantity, context.Tick), context.Tick)) break;
+                    TryFindRoomFor(context.Entities, transport.Owner, transform.Position, load.ResourceId, load.Quantity, nodes, out LogisticsNodeId room) &&
+                    _cargoTransportSystem.TryResumeDelivery(context.Entities, truck, room, load.ResourceId, context.Tick)) break;
         }
     }
 
     private bool TryFindRoomFor(EntityRegistry entities, PlayerId owner, Vector3 from, ResourceId resource, double quantity,
-        IReadOnlyList<LogisticsNode> nodes, out LogisticsNodeId start, out LogisticsNodeId destination)
+        IReadOnlyList<LogisticsNode> nodes, out LogisticsNodeId destination)
     {
-        start = destination = LogisticsNodeId.None;
+        destination = LogisticsNodeId.None;
         CargoInboundCapacity incoming = CaptureInboundCapacity(entities);
         LogisticsNode[] near = nodes.Where(node => node.Enabled && TryResolveOwner(entities, node.Entity, out PlayerId holder) && holder == owner)
             .OrderBy(node => Vector3.DistanceSquared(from, node.WorldPosition)).ThenBy(node => node.Id).ToArray();
@@ -471,15 +503,8 @@ public sealed class AutomatedDistributionSystem
         }
 
         if (best is not { } chosen) return false;
-        foreach (LogisticsNode node in near)
-        {
-            if (node.Id == chosen.Id || !_network.FindRoute(node.Id, chosen.Id, _routePolicy).Succeeded) continue;
-            start = node.Id;
-            destination = chosen.Id;
-            return true;
-        }
-
-        return false;
+        destination = chosen.Id;
+        return true;
     }
 
     private void DispatchPendingRequests(SimulationContext context)

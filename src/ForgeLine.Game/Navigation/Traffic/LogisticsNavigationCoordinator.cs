@@ -57,6 +57,7 @@ internal sealed partial class LogisticsNavigationCoordinator
     private readonly List<NavigationCollisionBody> _legacyEnvelopes = new(128);
     private bool _legacyComplete = true;
     private readonly List<NavigationCollisionBody> _protectedLogistics = new(MaximumVehicles);
+    private readonly List<(Vector3 Projected, float Radius)> _protectedReach = new(MaximumVehicles);
     private bool _protectedComplete;
     private readonly List<NavigationCollisionBody> _physicalBodies = new(256);
     private readonly List<NavigationCollisionBody> _localBodies = new(MaximumLocalBodies);
@@ -108,7 +109,8 @@ internal sealed partial class LogisticsNavigationCoordinator
         _tick = context.Tick.Value; _active.Clear(); _overflow = false;
         _diagnosticMotions.Clear(); _diagnosticHorizons.Clear();
         _legacyEnvelopes.Clear(); _legacyVetoes.Clear(); _physicalWaits.Clear(); _legacyComplete = true; _legacyWork = 0;
-        _protectedLogistics.Clear(); _protectedComplete = true; _protectedFrame = null;
+        _canRefresh = false; _mover = default;
+        _protectedLogistics.Clear(); _protectedReach.Clear(); _protectedComplete = true; _protectedFrame = null;
         foreach (var key in _actors.Keys.ToArray())
         {
             if (!context.Entities.IsAlive(key)) { _actors.Remove(key); _routes.Remove(key); _diagnosticReplans.Remove(key); }
@@ -123,7 +125,13 @@ internal sealed partial class LogisticsNavigationCoordinator
                     !NavigationMotionCapture.TryCaptureBody(context.Entities,
                         presence.CreateEntry(entity, context.Entities.GetComponent<WorldTransform>(entity)), out var body))
                     _protectedComplete = false;
-                else _protectedLogistics.Add(body);
+                else
+                {
+                    _protectedLogistics.Add(body);
+                    _protectedReach.Add((Vector3.Abs(Vector3.Transform(Vector3.UnitX, body.Pose.Rotation)) * body.HalfExtents.X +
+                        Vector3.Abs(Vector3.Transform(Vector3.UnitY, body.Pose.Rotation)) * body.HalfExtents.Y +
+                        Vector3.Abs(Vector3.Transform(Vector3.UnitZ, body.Pose.Rotation)) * body.HalfExtents.Z, body.HalfExtents.Length()));
+                }
             }
             if (!Controls(context.Entities, entity)) continue;
             if (_active.Count == MaximumVehicles) { _overflow = true; continue; }
@@ -161,6 +169,7 @@ internal sealed partial class LogisticsNavigationCoordinator
     private void TakeAuthored()
     {
         _authored = _authoredSource.ToArray();
+        _canRefresh = false;
         _nearbyAuthored = _authored.Length > NearbyObstacles.Threshold ? new(_authored) : null;
         _inCity = _authored.Length > CityObstacles;
     }

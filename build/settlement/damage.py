@@ -18,7 +18,7 @@ STANDING_SHELL = {'damaged': (.3, .8), 'ruined': (.08, .35)}
 STANDING_TOWER = {'damaged': (.68, .74), 'ruined': (.38, .48), 'rubble': (.1, .18)}
 TOWER, CHIMNEY = 3, 5
 # An open steel frame carries the platforms of these forms, so they go when it breaks.
-OPEN_FRAME = ('blast_furnace',)
+OPEN_FRAME = ('blast_furnace', 'gas_holder')
 
 
 def bay_key(point, seed, part):
@@ -103,6 +103,27 @@ class Standing:
         return clip(polygon, lambda point: broken(point) - point[1])
 
 
+def broken_floor(target, points, uvs, normals, part, seed, lo, hi):
+    """An upper floor of a ruin. Each bay has its own height up to which floors are left, so the floors end in steps."""
+    first, last = (np.floor(edge / models.BAY).astype(int) for edge in (points[:, [0, 2]].min(0), points[:, [0, 2]].max(0)))
+    low, high = STANDING['ruined']
+    for x in range(first[0], last[0] + 1):
+        for z in range(first[1], last[1] + 1):
+            polygon = list(zip(points, uvs, normals))
+            for side in (lambda p: p[0] - x * models.BAY, lambda p: (x + 1) * models.BAY - p[0],
+                         lambda p: p[2] - z * models.BAY, lambda p: (z + 1) * models.BAY - p[2]):
+                polygon = clip(polygon, side)
+            if not polygon:
+                continue
+            centre = np.mean([corner[0] for corner in polygon], axis=0)
+            # The edge of a floor belongs to the bay behind it, not to the one that begins there.
+            bay = tuple(np.floor(np.clip(centre, lo + 1.5, hi - 1.5)[[0, 2]] / (2 * models.BAY)).astype(int))
+            key = zlib.crc32(f'{seed}:floor:{bay[0]}:{bay[1]}'.encode('ascii'))
+            if centre[1] > hi[1] * (low + (high - low) * ((key & 1023) / 1023)):
+                continue
+            add_polygon(target, polygon, part)
+
+
 def add_triangle(target, points, uvs, normals, part, inside=False):
     target.part = models.PARTS[part]
     target.polygon(points, uvs, normals)
@@ -130,7 +151,10 @@ def fallen(points, normals, lo, hi, key):
 
 
 def add_standing(target, standing, points, uvs, normals, part):
-    polygon = standing.keep(points, uvs, normals)
+    add_polygon(target, standing.keep(points, uvs, normals), part)
+
+
+def add_polygon(target, polygon, part):
     if len(polygon) < 3:
         return
     points, uvs, normals = (np.asarray(values) for values in zip(*polygon))
@@ -178,6 +202,9 @@ def derive(source, recipe, state, lo, hi):
             if not foundation and part in (0, 2) and key % 4 == 0 and (not standing.tower or state == 'ruined'):
                 dropped, dropped_normals = fallen(points, normal, lo, hi, key)
                 add_triangle(target, dropped, uv, dropped_normals, part, inside=True)
+            continue
+        if state == 'ruined' and floor and not foundation and centre[1] > 1:
+            broken_floor(target, points, uv, normal, part, recipe['seed'], lo, hi)
             continue
         chance = (.18, .04, .40, .20) if state == 'damaged' else (.70, .20, .92, .75)
         removed = not foundation and key % 1000 < int(chance[part] * 1000)

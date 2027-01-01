@@ -88,24 +88,6 @@ public sealed class CargoTransportSystem : ISimulationSystem
         _trackedInventories[entity] = inventoryId;
     }
 
-    /// <summary>Sends a truck that is already loaded to the destination. The origin of the order is only where its route begins.</summary>
-    internal bool TryDeliverLoad(EntityRegistry entities, EntityId truck, in CargoTransportOrder order, SimulationTick tick)
-    {
-        if (!entities.IsAlive(truck) || !entities.TryGetComponent(truck, out CargoTransport transport) ||
-            !_inventories.Contains(transport.CargoInventory) || !entities.HasComponent<CargoTransportRuntimeState>(truck) ||
-            entities.HasComponent<SupplyLoadingOrder>(truck) || entities.HasComponent<CargoFuelServiceState>(truck) ||
-            entities.HasComponent<ResupplyOrder>(truck) || entities.HasComponent<SupplyRescueAssignment>(truck) ||
-            entities.HasComponent<VehicleDockVisit>(truck) || entities.HasComponent<CargoTransportOrder>(truck)) return false;
-        ClearNavigation(entities, truck);
-        RemoveRouteState(entities, truck);
-        entities.AddComponent(truck, order);
-        SetState(entities, truck, new CargoTransportRuntimeState(CargoTransportLifecycleState.ToDestination, CargoTransportWaitReason.None,
-            CargoTransportFailureReason.None, order.Origin, _network.Version, LoadedQuantity: _inventories.GetTotalQuantity(transport.CargoInventory),
-            DeliveredQuantity: 0, StateChangedAtTick: tick));
-        TrackTransport(truck, transport.CargoInventory);
-        return true;
-    }
-
     public bool TryAssignOrder(
         EntityRegistry entities,
         EntityId transportEntity,
@@ -166,6 +148,37 @@ public sealed class CargoTransportSystem : ISimulationSystem
         TrackTransport(
             transportEntity,
             transport.CargoInventory);
+        return true;
+    }
+
+    /// <summary>
+    /// Sends a truck on that lost its order with goods on board, for example because its way was blocked. Without a new destination it
+    /// would stand still for good, since only empty trucks get deliveries.
+    /// </summary>
+    internal bool TryResumeDelivery(EntityRegistry entities, EntityId truck, LogisticsNodeId destination, ResourceId resource, SimulationTick tick)
+    {
+        CargoTransport transport = entities.GetComponent<CargoTransport>(truck);
+        double loaded = _inventories.GetQuantity(transport.CargoInventory, resource);
+        if (loaded <= QuantityEpsilon || entities.HasComponent<CargoTransportOrder>(truck) || entities.HasComponent<SupplyLoadingOrder>(truck) ||
+            entities.HasComponent<CargoFuelServiceState>(truck) || entities.HasComponent<ResupplyOrder>(truck) ||
+            entities.HasComponent<SupplyRescueAssignment>(truck) || entities.HasComponent<VehicleDockVisit>(truck)) return false;
+        Vector3 position = entities.GetComponent<WorldTransform>(truck).Position;
+        LogisticsNode anchor = default;
+        float nearest = float.PositiveInfinity;
+        foreach (LogisticsNode node in _network.GetNodes())
+        {
+            float distance = Vector3.DistanceSquared(position, node.WorldPosition);
+            if (!node.Enabled || node.Id == destination || distance >= nearest) continue;
+            (anchor, nearest) = (node, distance);
+        }
+        if (!anchor.Id.IsSpecified || !_network.FindRoute(anchor.Id, destination, LogisticsRouteCostPolicy.Default).Succeeded) return false;
+
+        ClearNavigation(entities, truck);
+        RemoveRouteState(entities, truck);
+        entities.AddComponent(truck, new CargoTransportOrder(anchor.Id, destination, resource, loaded, tick));
+        SetState(entities, truck, new CargoTransportRuntimeState(CargoTransportLifecycleState.ToDestination, CargoTransportWaitReason.None,
+            CargoTransportFailureReason.None, anchor.Id, _network.Version, LoadedQuantity: loaded, DeliveredQuantity: 0, StateChangedAtTick: tick));
+        TrackTransport(truck, transport.CargoInventory);
         return true;
     }
 

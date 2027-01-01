@@ -246,6 +246,7 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
         public readonly TargetClass Class = targetClass;
         public readonly bool IsLogistics = isLogistics;
         public readonly bool IsCore = isCore;
+        public int Rank => (Candidate.IsValid ? 2 : 0) + (IsCore ? 1 : 0);
     }
 
     /// <summary>
@@ -282,6 +283,7 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
                 completed.BuildingId == BuildingIds.CommandCore));
         }
 
+        prospects.Sort(static (left, right) => (right.Rank, left.Contact.ContactKey).CompareTo((left.Rank, right.Contact.ContactKey)));
         return prospects;
     }
 
@@ -317,6 +319,8 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
             EntityId candidate = prospect.Candidate;
             int stateRank = candidate.IsValid ? 1 : 0;
             int objectiveRank = prospect.IsCore ? 1 : 0;
+            // The best groups come first, so nothing that follows can be better.
+            if (found && (stateRank < bestStateRank || stateRank == bestStateRank && objectiveRank < bestObjectiveRank)) break;
             float distanceSquared =
                 HorizontalDistanceSquared(
                     origin,

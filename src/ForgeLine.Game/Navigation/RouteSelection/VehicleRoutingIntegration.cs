@@ -14,7 +14,8 @@ public sealed partial class HierarchicalNavigationSystem
 {
     private const int VehicleWorkPerTick = 16_384, VehicleWorkPerSlice = 2_048;
     private const int VehicleWorkPerSearch = 1_048_576, MaximumVehicleSearches = 8;
-    private const long VehicleWorkspaceBytes = 8 * 1024 * 1024;
+    /// <summary>A search reaches equally far on every map: cells of 8 m are four times as many as cells of 16 m.</summary>
+    private long VehicleWorkspaceBytes => World.Grid.Settings.CellSizeMeters < 16 ? 32 * 1024 * 1024 : 8 * 1024 * 1024;
     private VehicleFleetKernel? _fleetKernel;
     private NavigationSearchScheduler<VehicleFleetCheckpoint>? _fleetScheduler;
     private readonly Dictionary<ulong, NavigationWorldSnapshot> _publishedFleetSnapshots = new();

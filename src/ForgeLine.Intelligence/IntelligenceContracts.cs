@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Runtime.InteropServices;
 using System.Numerics;
 using ForgeLine.Core;
 using ForgeLine.Simulation;
@@ -262,16 +264,35 @@ public readonly record struct VisibilityCellSnapshot(
     VisibilityCellCoordinate Cell,
     IntelligenceState State);
 
+/// <summary>The cells of a rectangle row by row, with one byte for each. A map has tens of thousands of them.</summary>
+internal sealed class VisibilityCellGrid(int minimumX, int minimumZ, int width, IntelligenceState[] states) : IReadOnlyList<VisibilityCellSnapshot>
+{
+    public int Count => states.Length;
+
+    public VisibilityCellSnapshot this[int index] => new(new(minimumX + index % width, minimumZ + index / width), states[index]);
+
+    public bool Matches(int otherMinimumX, int otherMinimumZ, int otherWidth, ReadOnlySpan<IntelligenceState> others) =>
+        (minimumX, minimumZ, width) == (otherMinimumX, otherMinimumZ, otherWidth) &&
+        MemoryMarshal.AsBytes(states.AsSpan()).SequenceEqual(MemoryMarshal.AsBytes(others));
+
+    public IEnumerator<VisibilityCellSnapshot> GetEnumerator()
+    {
+        for (int index = 0; index < states.Length; index++) yield return this[index];
+    }
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+}
+
 public sealed class FactionIntelligenceSnapshot
 {
-    private readonly VisibilityCellSnapshot[] _cells;
+    private readonly IReadOnlyList<VisibilityCellSnapshot> _cells;
     private readonly IntelligenceContact[] _contacts;
 
     internal FactionIntelligenceSnapshot(
         FactionId faction,
         SimulationTick tick,
         float cellSizeMeters,
-        VisibilityCellSnapshot[] cells,
+        IReadOnlyList<VisibilityCellSnapshot> cells,
         IntelligenceContact[] contacts)
     {
         Faction = faction;

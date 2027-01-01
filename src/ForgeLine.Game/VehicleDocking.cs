@@ -112,6 +112,18 @@ public readonly record struct VehicleDockPose(Vector3 Entry, Vector3 Service, Ve
             movement.Velocity.LengthSquared() <= 0.05f * 0.05f;
     }
 
+    /// <summary>Nothing outside of this area meets <see cref="IntersectsLane"/>. Heights do not count.</summary>
+    internal AxisAlignedBounds LaneReach
+    {
+        get
+        {
+            Vector3 minimum = Vector3.Min(Service, Vector3.Min(Entry, Exit)), maximum = Vector3.Max(Service, Vector3.Max(Entry, Exit));
+            if (ApproachStart is Vector3 approach) (minimum, maximum) = (Vector3.Min(minimum, approach), Vector3.Max(maximum, approach));
+            var margin = new Vector3(HalfLength * 3 + HalfWidth + 6);
+            return new(minimum - margin, maximum + margin);
+        }
+    }
+
     public bool IntersectsLane(in AxisAlignedBounds obstacle)
     {
         Vector3 direction = new(MathF.Sin(Heading), 0, MathF.Cos(Heading));

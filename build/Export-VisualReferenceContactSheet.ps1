@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$EvidenceRoot)
-# One page with every picture below the evidence folder: a row per scene and daylight, a column per camera distance.
+# One page with every picture below the evidence folder: a row per scene, climate and daylight, a column per camera distance.
 # A picture whose renderings differ is marked. Evidence that is incomplete for another reason is refused.
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -14,9 +14,12 @@ $pictures = foreach ($file in Get-ChildItem -LiteralPath $root -Recurse -File -F
         (Get-Content -LiteralPath $failure -Raw | ConvertFrom-Json).PSObject.Properties['failedCaptures']
     if ($manifest.status -ne 'structural-pass' -and -not $unequal) { throw "Incomplete evidence: $($file.FullName)" }
     $request = Get-Content -LiteralPath "$($file.DirectoryName).request.json" -Raw | ConvertFrom-Json
+    # Only the other climates are named. "biome.winter.v1" becomes "winter".
+    $climate = $request.PSObject.Properties['biomeProfileId']
+    $climate = if ($climate -and $climate.Value) { ", $($climate.Value.Split('.')[1])" }
     foreach ($capture in $manifest.captures) {
         [pscustomobject]@{
-            Row = "$($capture.kind), $($request.daylight), $($capture.requestedQuality), $($capture.actualSurface.width) x $($capture.actualSurface.height)"
+            Row = "$($capture.kind)$climate, $($request.daylight), $($capture.requestedQuality), $($capture.actualSurface.width) x $($capture.actualSurface.height)"
             Distance = [int][Math]::Round($capture.camera.distance)
             Image = [IO.Path]::GetRelativePath($root, (Join-Path $file.DirectoryName $capture.image)).Replace('\','/')
             Differences = @(if ($unequal -and -not $capture.repeatPixelsEqual) { $capture.repeatFailures })

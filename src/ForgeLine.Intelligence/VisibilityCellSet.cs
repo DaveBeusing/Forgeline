@@ -60,6 +60,33 @@ internal sealed class VisibilityCellSet
 
     public Enumerator GetEnumerator() => new(_tiles);
 
+    /// <summary>Writes a value into every place of a rectangle, row by row, whose cell is in the set.</summary>
+    public void Fill<T>(Span<T> target, int minimumX, int minimumZ, int width, int height, T value)
+    {
+        foreach (Tile tile in _tiles)
+        {
+            if (!tile.IsUsed) continue;
+            int left = (tile.X << TileShift) - minimumX, top = (tile.Z << TileShift) - minimumZ;
+            if (left >= width || left + TileMask < 0) continue;
+            // Cells beyond the left and right border of the rectangle.
+            ulong inside = ulong.MaxValue;
+            if (left < 0) inside <<= -left;
+            if (left + TileMask >= width) inside &= ulong.MaxValue >> (left + TileMask + 1 - width);
+            for (int row = Math.Max(0, -top); row <= TileMask && top + row < height; row++)
+            {
+                ulong cells = tile.Rows[row] & inside;
+                while (cells != 0)
+                {
+                    int first = BitOperations.TrailingZeroCount(cells);
+                    int length = BitOperations.TrailingZeroCount(~(cells >> first));
+                    target.Slice((top + row) * width + left + first, length).Fill(value);
+                    if (first + length > TileMask) break;
+                    cells &= ulong.MaxValue << (first + length);
+                }
+            }
+        }
+    }
+
     private Tile? Find(int x, int z)
     {
         ref Tile? recent = ref _recent[(z & 1) << 1 | x & 1];

@@ -47,9 +47,10 @@ public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
     // Who found which enemy. One trace per enemy keeps it in view, and the others are left to look for new ones.
     private readonly Dictionary<EntityId, List<EntityId>> _found = [];
     private readonly List<EntityId> _bridgeCandidates = new(32);
-    private readonly List<EntityId> _enemies = new(64);
+    private readonly SensorTargets _targets = new();
+    private readonly Lookouts _lookouts = new();
     private readonly List<AirTarget> _airTargets = new();
-    private readonly SpatialQueryBuffer _queryBuffer = new(512);
+    private readonly List<SensorScan> _scans = new();
     private readonly Dictionary<EntityId, VisualCoverage> _visualCoverage =
         new();
     private readonly HashSet<EntityId> _activeVisualSensors = new();
@@ -151,6 +152,7 @@ public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
         }
         CollectAirTargets(context.Entities);
         _anyConcealed = context.Entities.GetComponentCount<Concealment>() != 0;
+        _targets.Collect(context.Entities, context.Tick, Camouflage);
         _sensorSlots = (int)Math.Max(1, Math.Min(int.MaxValue,
             (long)context.Entities.GetComponentCount<VisualSensorState>() + context.Entities.GetComponentCount<RadarSensorState>()));
         _intelligence.BeginTick(context.Tick);
@@ -192,6 +194,7 @@ public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
                 int one = 1;
                 if (!VisualClear(context, sensor.Faction, sensorEntity, target, position, place.Position, ref one)) continue;
                 _intelligence.Observe(sensor.Faction, target, signature, place.Position, IntelligenceState.Identified, context.Tick);
+                _targets.MarkIdentified(sensor.Faction, target);
                 targets[kept++] = target;
             }
             targets.RemoveRange(kept, targets.Count - kept);
@@ -201,6 +204,7 @@ public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
     private void ProcessVisualSensors(
         SimulationContext context)
     {
+        _scans.Clear();
         foreach (EntityId sensorEntity in
                  context.Entities.Query<
                      VisualSensorState,
@@ -254,18 +258,21 @@ public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
             }
 
             RecordScan();
-            ScanVisualSensor(
-                context,
-                sensorEntity,
-                sensor,
-                sight, traceBudget);
+            // The pilot of a fighter watches the sky. What was found on the ground stays in view all the same.
+            bool onlySky = _visualOcclusion is not null && context.Entities.HasComponent<AirFighter>(sensorEntity) &&
+                (context.Tick.Value + sensorEntity.Index) % FighterGroundScanTicks != 0;
+            _scans.Add(new(sensorEntity, sensor.Faction, sight, traceBudget, sensor.UpdateIntervalTicks, 0, IsVisual: true, onlySky));
         }
+
+        LookForAll(context);
+        for (int index = 0; index < _scans.Count; index++) ScanVisualSensor(context, _scans[index], _lookouts.Of(index));
     }
 
     private void ProcessRadarSensors(
         SimulationContext context)
     {
         LauncherRadar.Link(context.Entities);
+        _scans.Clear();
         foreach (EntityId sensorEntity in
                  context.Entities.Query<
                      RadarSensorState,
@@ -312,130 +319,82 @@ public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
             }
 
             RecordScan();
-            ScanRadarSensor(
-                context,
-                sensorEntity,
-                sensor,
-                transform.Position, traceBudget);
+            _scans.Add(new(sensorEntity, sensor.Faction, new Sight(transform.Position, sensor.DetectionRangeMeters), traceBudget, sensor.UpdateIntervalTicks,
+                RadarOperation.IdentificationRange(context.Entities, sensorEntity, sensor, _technologies), IsVisual: false, OnlySky: sensor.AirOnly));
         }
+
+        LookForAll(context);
+        for (int index = 0; index < _scans.Count; index++) ScanRadarSensor(context, _scans[index], _lookouts.Of(index));
+    }
+
+    private void LookForAll(SimulationContext context)
+    {
+        _lookouts.Look(context, _spatialIndex, _targets, _bridgeCandidates, _scans, rotates: _visualOcclusion is not null);
+        _candidatesThisTick += _lookouts.Inspected;
+        _totalCandidates += (ulong)_lookouts.Inspected;
     }
 
     private void ScanVisualSensor(
         SimulationContext context,
-        EntityId sensorEntity,
-        VisualSensorState sensor,
-        Sight sight, int sensorBudget)
+        in SensorScan scan,
+        ReadOnlySpan<Lookouts.Sighting> sightings)
     {
-        Vector3 sensorPosition = sight.From;
-        ScanAir(context, sensorEntity, sensor, sight, ref sensorBudget);
-        // The pilot of a fighter watches the sky. What was found on the ground stays in view all the same.
-        if (_visualOcclusion is not null && context.Entities.HasComponent<AirFighter>(sensorEntity) && (context.Tick.Value + sensorEntity.Index) % FighterGroundScanTicks != 0) return;
-        ForEachCandidate(
-            context,
-            sensorEntity,
-            sensor.Faction,
-            visual: true,
-            sensorBudget,
-            sight,
-            candidate =>
+        (EntityId sensorEntity, FactionId faction, Sight sight, int sensorBudget, int interval, _, _, _) = scan;
+        ScanAir(context, sensorEntity, faction, interval, sight, ref sensorBudget);
+        foreach ((EntityId candidate, Vector3 position) in sightings)
+        {
+            // A friend has often found it in this tick, and then there is nothing left to look up or to note.
+            if (!_targets.IsIdentified(faction, candidate))
             {
-                if (!TryGetEnemySignature(
-                        context.Entities,
-                        sensorEntity,
-                        sensor.Faction,
-                        candidate,
-                        visual: true, sight, context.Tick,
-                        out IntelligenceSignature signature,
-                        out WorldTransform targetTransform))
-                {
-                    return;
-                }
-
-                bool isNew = _visualOcclusion is not null && !_intelligence.IsEntityCurrentlyIdentified(sensor.Faction, candidate);
-                if (!VisualClear(context, sensor.Faction, sensorEntity, candidate, sensorPosition, targetTransform.Position, ref sensorBudget)) return;
-                if (isNew)
+                if (_visualOcclusion is not null && (sensorBudget <= 0 || _visualTracesRemaining <= 0) ||
+                    !VisualClear(context, faction, sensorEntity, candidate, sight.From, position, ref sensorBudget)) continue;
+                if (_visualOcclusion is not null)
                 {
                     if (!_found.TryGetValue(sensorEntity, out List<EntityId>? targets)) _found.Add(sensorEntity, targets = []);
                     targets.Add(candidate);
                 }
-                _intelligence.Observe(
-                    sensor.Faction,
-                    candidate,
-                    signature,
-                    targetTransform.Position,
-                    IntelligenceState.Identified,
-                    context.Tick);
+                _intelligence.Observe(faction, candidate, context.Entities.GetComponent<IntelligenceSignature>(candidate),
+                    position, IntelligenceState.Identified, context.Tick);
+                _targets.MarkIdentified(faction, candidate);
+            }
 
-                _identifiedContactsThisTick++;
-                _totalIdentifiedContacts++;
-            }, rotation: _visualOcclusion is null ? 0 :
-                context.Tick.Value / (ulong)sensor.UpdateIntervalTicks + sensorEntity.Index);
+            _identifiedContactsThisTick++;
+            _totalIdentifiedContacts++;
+        }
     }
 
     private void ScanRadarSensor(
         SimulationContext context,
-        EntityId sensorEntity,
-        RadarSensorState sensor,
-        Vector3 sensorPosition, int sensorBudget)
+        in SensorScan scan,
+        ReadOnlySpan<Lookouts.Sighting> sightings)
     {
-        float identificationRange = RadarOperation.IdentificationRange(context.Entities, sensorEntity, sensor, _technologies);
+        (EntityId sensorEntity, FactionId faction, Sight sight, int sensorBudget, int interval, float identificationRange, _, _) = scan;
+        Vector3 sensorPosition = sight.From;
         float identificationRangeSquared = identificationRange * identificationRange;
-        ScanAir(context, sensorEntity, sensor, identificationRange, sensorPosition, ref sensorBudget);
-        if (sensor.AirOnly) return;
-        var sight = new Sight(sensorPosition, sensor.DetectionRangeMeters);
-
-        ForEachCandidate(
-            context,
-            sensorEntity,
-            sensor.Faction,
-            visual: false,
-            sensorBudget,
-            sight,
-            candidate =>
+        ScanAir(context, sensorEntity, faction, interval, sight.NearMeters, identificationRange, sensorPosition, ref sensorBudget);
+        foreach ((EntityId candidate, Vector3 position) in sightings)
+        {
+            bool known = _targets.IsIdentified(faction, candidate);
+            bool identified = identificationRange > 0.0f && (position - sensorPosition).LengthSquared() <= identificationRangeSquared &&
+                (known || VisualClear(context, faction, sensorEntity, candidate, sensorPosition, position, ref sensorBudget));
+            if (!known)
             {
-                if (!TryGetEnemySignature(
-                        context.Entities,
-                        sensorEntity,
-                        sensor.Faction,
-                        candidate,
-                        visual: false, sight, context.Tick,
-                        out IntelligenceSignature signature,
-                        out WorldTransform targetTransform))
-                {
-                    return;
-                }
+                _intelligence.Observe(faction, candidate, context.Entities.GetComponent<IntelligenceSignature>(candidate),
+                    position, identified ? IntelligenceState.Identified : IntelligenceState.Detected, context.Tick);
+                if (identified) _targets.MarkIdentified(faction, candidate);
+            }
 
-                Vector3 delta =
-                    targetTransform.Position -
-                    sensorPosition;
-                IntelligenceState state =
-                    identificationRange > 0.0f &&
-                    delta.LengthSquared() <=
-                    identificationRangeSquared &&
-                    VisualClear(context, sensor.Faction, sensorEntity, candidate, sensorPosition, targetTransform.Position, ref sensorBudget)
-                        ? IntelligenceState.Identified
-                        : IntelligenceState.Detected;
-
-                _intelligence.Observe(
-                    sensor.Faction,
-                    candidate,
-                    signature,
-                    targetTransform.Position,
-                    state,
-                    context.Tick);
-
-                if (state == IntelligenceState.Identified)
-                {
-                    _identifiedContactsThisTick++;
-                    _totalIdentifiedContacts++;
-                }
-                else
-                {
-                    _detectedContactsThisTick++;
-                    _totalDetectedContacts++;
-                }
-            }, rotation: _visualOcclusion is null ? 0 :
-                context.Tick.Value / (ulong)sensor.UpdateIntervalTicks + sensorEntity.Index);
+            if (identified)
+            {
+                _identifiedContactsThisTick++;
+                _totalIdentifiedContacts++;
+            }
+            else
+            {
+                _detectedContactsThisTick++;
+                _totalDetectedContacts++;
+            }
+        }
     }
 
     // Rotate bounded admission across stable sensor slots without an unbounded history.
@@ -458,107 +417,6 @@ public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
         bool inAir = IsAirborne(context.Entities, sensor) || IsAirborne(context.Entities, candidate);
         return (inAir ? _visualOcclusion.EvaluateInAir(source, target, sensorLowered, candidateLowered)
             : _visualOcclusion.Evaluate(source, target, sensorLowered, candidateLowered)) == VisualTraceResult.Clear;
-    }
-
-    private void ForEachCandidate(
-        SimulationContext context,
-        EntityId sensorEntity,
-        FactionId faction,
-        bool visual,
-        int sensorBudget,
-        Sight sight,
-        Action<EntityId> visitor, ulong rotation = 0)
-    {
-        Vector3 center = sight.From;
-        float rangeMeters = sight.FarthestMeters;
-        if (_spatialIndex is not null)
-        {
-            _spatialIndex.QueryRadius(
-                center,
-                rangeMeters,
-                _queryBuffer);
-            if (TryVisitAll(context, sensorEntity, faction, visual, sensorBudget, sight, visitor)) return;
-
-            _queryBuffer.SortStable();
-            ReadOnlySpan<EntityId> candidates =
-                _queryBuffer.Results;
-
-            int total = candidates.Length + _bridgeCandidates.Count;
-            int first = total == 0 ? 0 : (int)(rotation % (ulong)total);
-            int slot = first - 1;
-            for (int index = 0; index < total; index++)
-            {
-                if (++slot == total) slot = 0;
-                EntityId candidate = slot < candidates.Length ? candidates[slot] : _bridgeCandidates[slot - candidates.Length];
-                if (slot >= candidates.Length)
-                {
-                    Vector3 delta = context.Entities.GetComponent<WorldTransform>(candidate).Position - center;
-                    if (delta.LengthSquared() > rangeMeters * rangeMeters) continue;
-                }
-                _candidatesThisTick++;
-                _totalCandidates++;
-                visitor(candidate);
-            }
-
-            return;
-        }
-
-        // Match indexed admission order without retaining entity identities across
-        // scans. The temporary set is bounded by the current in-range population.
-        var fallback = new List<EntityId>();
-        foreach (EntityId candidate in context.Entities.Query<IntelligenceSignature, WorldTransform>(
-                     QueryIterationOrder.StableByEntityIndex))
-        {
-            Vector3 delta = context.Entities.GetComponent<WorldTransform>(candidate).Position - center;
-            if (delta.LengthSquared() <= rangeMeters * rangeMeters) fallback.Add(candidate);
-        }
-        int offset = fallback.Count == 0 ? 0 : (int)(rotation % (ulong)fallback.Count);
-        for (int index = 0; index < fallback.Count; index++)
-        {
-            _candidatesThisTick++;
-            _totalCandidates++;
-            visitor(fallback[(int)(((long)offset + index) % fallback.Count)]);
-        }
-    }
-
-    /// <summary>
-    /// Most sensors see few enemies among many friends. While every enemy in range can be traced, their order makes
-    /// no difference, so neither the order nor the friends cost anything. Returns false without a visit otherwise.
-    /// </summary>
-    private bool TryVisitAll(
-        SimulationContext context,
-        EntityId sensorEntity,
-        FactionId faction,
-        bool visual,
-        int sensorBudget,
-        in Sight sight,
-        Action<EntityId> visitor)
-    {
-        Vector3 center = sight.From;
-        float rangeMeters = sight.FarthestMeters;
-        int traces = _visualOcclusion is null ? int.MaxValue : Math.Min(sensorBudget, _visualTracesRemaining);
-        int total = _queryBuffer.Count;
-        _enemies.Clear();
-        foreach (EntityId candidate in _queryBuffer.Results)
-        {
-            if (TryGetEnemySignature(context.Entities, sensorEntity, faction, candidate, visual, sight, context.Tick, out _, out _))
-                _enemies.Add(candidate);
-        }
-
-        foreach (EntityId bridge in _bridgeCandidates)
-        {
-            Vector3 delta = context.Entities.GetComponent<WorldTransform>(bridge).Position - center;
-            if (delta.LengthSquared() > rangeMeters * rangeMeters) continue;
-            total++;
-            if (TryGetEnemySignature(context.Entities, sensorEntity, faction, bridge, visual, sight, context.Tick, out _, out _))
-                _enemies.Add(bridge);
-        }
-
-        if (_enemies.Count > traces) return false;
-        _candidatesThisTick += total;
-        _totalCandidates += (ulong)total;
-        foreach (EntityId enemy in _enemies) visitor(enemy);
-        return true;
     }
 
     private bool TryGetEnemySignature(

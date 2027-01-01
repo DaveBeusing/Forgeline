@@ -125,7 +125,8 @@ public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
         Action<IGraphicsCommandContext>? recordCommands = null);
 
     /// <summary>Keeps the driver from exchanging shaders for better ones in the background, which can round the last bit of a
-    /// color differently. False if the driver or the system does not allow it. Windows asks for its developer mode.</summary>
+    /// color differently. Waits until all exchanges that are under way are done. False if that takes too long, or if the driver or
+    /// the system does not allow it. Windows asks for its developer mode.</summary>
     bool HoldShaders(bool hold) => false;
 
     // Explicit qualification readback on the creating thread; never part of ordinary frames.
