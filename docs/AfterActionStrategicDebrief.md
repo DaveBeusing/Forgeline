@@ -4,7 +4,7 @@
 
 A finished match opens the after-action report. Its first page explains the match, its second page, the event log, lists single recorded events. The log uses existing completed-action evidence from GameplayProgressJournal. Neither page reconstructs strategy from final inventories or exposes headless balance reports.
 
-![After-action report](evidence/command-post/debrief-after.png)
+![After-action report with losses and damage by unit group, in German](evidence/match-report/report.jpg)
 
 ## The report
 
@@ -12,14 +12,14 @@ A finished match opens the after-action report. Its first page explains the matc
 |---|---|
 | MAP | The map of the match with up to six numbered battles. Blue: the enemy lost more strength. Red: you lost more strength. |
 | STR | The strength of both sides over time. Strength is the health of all units together, so a damaged unit counts less. The numbered lines are the battles. |
-| LOS | Losses of both sides: infantry, tanks, other vehicles, artillery, trucks, buildings |
+| LOS | Losses of both sides and the damage that they did, one row for every [unit group](UnitMenu.md) that took part, and one for the buildings |
 | ECO | Units and buildings built, raw materials, and how long supplies, energy or work for the factories were missing |
 | WHY | At least three reasons, taken from the numbers above |
 | BAT | Time, map square and losses of each battle |
 
-`MatchHistoryRecorder` in `ForgeLine.Game` observes the match for this page. It changes nothing in the match and is not part of a save: loading replays the match and with it the record. It takes at most 128 strength samples; a longer match keeps every second one and doubles the interval. Losses within 260 m and 40 s of each other form one battle. The six largest battles are shown, in the order of time. Drones do not count as losses or as built units. The enemy's numbers become visible only after the result. `MatchReportText` writes the reasons in English or German from these numbers. It names what happened and how large it was; it does not claim that one event caused the result.
+`MatchHistoryRecorder` in `ForgeLine.Game` observes the match for this page. It changes nothing in the match and is not part of a save: loading replays the match and with it the record. It takes at most 128 strength samples; a longer match keeps every second one and doubles the interval. Losses within 260 m and 40 s of each other form one battle. The six largest battles are shown, in the order of time. Drones do not count in battles and not as built units, but they have their own row in LOS. Damage counts for the group that fired, also if the unit was lost before its shot hit. Hits on the own side do not count. The enemy's numbers become visible only after the result. `MatchReportText` writes the reasons in English or German from these numbers. It names what happened and how large it was; it does not claim that one event caused the result.
 
-A report that was saved before schema 3 has no course. It opens with the event log.
+A report that was saved before schema 3 has no course. It opens with the event log. A report that was saved before the unit groups shows its losses by infantry, tanks, other vehicles, artillery, trucks and buildings.
 
 ## Controls and failure behavior
 

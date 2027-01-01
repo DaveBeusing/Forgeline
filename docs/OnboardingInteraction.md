@@ -45,6 +45,12 @@ block reason and an existing inspection action. This contextual advice never
 counts requested, confirmed incoming or loaded quantities as delivered stock,
 never invents an alert, and never sends a gameplay command.
 
+## First contact
+
+When the player's side identifies a kind of enemy unit for the first time in a match, a card of its own explains it: what makes it dangerous, what works against it, and where the unit list is. The kinds are the eight [unit groups](UnitMenu.md). The card lies over the guide, which goes on where it was. It leaves when the player closes it with any button except the pages, or after 40 seconds. Another kind waits until then.
+
+`FirstContactHints` reads only the contacts of the player's own side, so a card never tells about a unit that nobody saw. A unit that was only heard gives no card. Hints that are off in the settings stay off, and what was met meanwhile counts as known. Practice lessons have no such cards. The texts are `Contact.<group>` and `Contact.Title.<group>`.
+
 ## Layout and input
 
 Detailed cards use adaptive left-column height and measured word wrapping. All

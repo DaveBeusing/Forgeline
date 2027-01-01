@@ -250,6 +250,7 @@ public sealed class CombatRuntime
             _damageAppliedThisTick += appliedDamage;
             _totalHits++;
             _totalDamageApplied += appliedDamage;
+            History?.RecordDamage(request.Source, request.Target, appliedDamage);
         }
 
         _events.Add(

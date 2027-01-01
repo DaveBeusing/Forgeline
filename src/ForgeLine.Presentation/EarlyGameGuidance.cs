@@ -29,6 +29,9 @@ public sealed class EarlyGameGuidanceController
     private string _binding = "";
     private bool _cachedConfirmed;
     private string _cachedHelp = "";
+    private readonly FirstContactHints _contacts = new();
+    private UnitGroup? _hint;
+    private int _hintPage;
     public PlayerGuidanceMilestone Observed => _observed;
 
     private static string Status(bool confirmed, GuidanceExplanationState state) => (confirmed, state) switch
@@ -43,6 +46,14 @@ public sealed class EarlyGameGuidanceController
 
     public void Navigate(GuidanceNavigation action)
     {
+        if (_hint is not null)
+        {
+            if (action == GuidanceNavigation.PreviousPage) _hintPage = Math.Max(0, _hintPage - 1);
+            else if (action == GuidanceNavigation.NextPage || action == GuidanceNavigation.Read && _hintPage + 1 < _pages.Count) _hintPage = Math.Min(Math.Max(0, _pages.Count - 1), _hintPage + 1);
+            else if (action != GuidanceNavigation.None) _contacts.Close();
+            return;
+        }
+
         switch (action)
         {
             case GuidanceNavigation.PreviousSection: _section = Math.Max(0, _section - 1); _page = 0; break;
@@ -60,13 +71,14 @@ public sealed class EarlyGameGuidanceController
     }
 
     public EarlyGameGuidanceView Update(PresentationSnapshot? snapshot, bool enabled, bool blocked = false,
-        GameplayBindingRegistry? bindings = null, GameplayHudLayout layout = default)
+        GameplayBindingRegistry? bindings = null, GameplayHudLayout layout = default, bool hints = true)
     {
         if (snapshot is null || !snapshot.SessionId.IsSpecified) return default;
         if (_session != snapshot.SessionId)
         {
             _session = snapshot.SessionId; _tick = default; _observed = default;
             Array.Clear(_reading); _section = _page = 0; _cachedKey = "";
+            _contacts.Reset(); _hint = null;
         }
         if (snapshot.PlayerExperience is not { IsMatchComplete: false } experience ||
             snapshot.Guidance is not { } summary || summary.SessionId != snapshot.SessionId ||
@@ -78,9 +90,12 @@ public sealed class EarlyGameGuidanceController
         _observed |= summary.Observed;
         if(summary.Practice is {} practice) return UpdatePractice(practice,snapshot,enabled&&!blocked,bindings,layout);
         _sectionCount=EarlyGameGuidanceCatalog.Steps.Length;
+        _contacts.Observe(snapshot, hints);
         if (!enabled || blocked) return default;
         bindings ??= GameplayBindingRegistry.Default;
         if (layout.SafeArea.IsEmpty) layout = GameplayHudLayout.Create(1920, 1080, 96);
+        if (_hint != _contacts.Current) (_hint, _hintPage) = (_contacts.Current, 0);
+        if (_hint is { } met) return Contact(met, bindings, layout);
         var step = EarlyGameGuidanceCatalog.Steps[_section];
         bool confirmed = step.Milestone != 0 && (_observed & step.Milestone) == step.Milestone;
         string help = experience.Tick == snapshot.Tick && experience.Selection.Work.State == ForgeLine.Game.PlayerWorkState.Blocked
@@ -114,6 +129,22 @@ public sealed class EarlyGameGuidanceController
             } : Status(confirmed, _reading[_section]),
             _session, step.Key, _section, _page, _pages.Count, _reading[_section], confirmed);
     }
+
+    /// <summary>A card of its own over the guide, which goes on where it was.</summary>
+    private EarlyGameGuidanceView Contact(UnitGroup group, GameplayBindingRegistry bindings, GameplayHudLayout layout)
+    {
+        string key = "contact:" + group;
+        if (_cachedKey != key || _cachedLayout != layout || !ReferenceEquals(_cachedBindings, bindings))
+        {
+            (_cachedKey, _cachedLayout, _cachedBindings, _cachedHelp) = (key, layout, bindings, "");
+            _binding = $"{bindings.Prompt(GameplayAction.Activate)} {HudText.Get("Guide.Read")}, {bindings.Prompt(GameplayAction.NextItem)} {HudText.Get("Guide.Focus")}";
+            _pages = GuidanceCardLayout.Pages($"{HudText.Get("Contact." + group)} {HudText.Get("Guide.Keys")} {_binding}", layout);
+        }
+
+        _hintPage = Math.Clamp(_hintPage, 0, Math.Max(0, _pages.Count - 1));
+        return new(true, "Contact.Title." + group, _pages.Count > 0 ? _pages[_hintPage] : "", _binding, "Contact.Once", _session, key, 0, _hintPage, _pages.Count) { SectionCount = 1 };
+    }
+
     private EarlyGameGuidanceView UpdatePractice(PracticeSnapshot practice,PresentationSnapshot snapshot,bool enabled,
         GameplayBindingRegistry? bindings,GameplayHudLayout layout)
     {
