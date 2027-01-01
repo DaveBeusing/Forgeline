@@ -2548,4 +2548,20 @@
   <data name="Prod.Deposits" xml:space="preserve"><value>Vorkommen</value></data>
   <data name="Prod.NoDeposits" xml:space="preserve"><value>Noch keine Förderanlage steht.</value></data>
   <data name="Prod.DepositHint" xml:space="preserve"><value>Wähle ein Vorkommen, um zur Förderanlage zu springen.</value></data>
+  <data name="Deep Extraction" xml:space="preserve"><value>Tiefer Abbau</value></data>
+  <data name="Ring.Deep Extraction" xml:space="preserve"><value>Tiefer Abbau</value></data>
+  <data name="Bulk Haulage" xml:space="preserve"><value>Große Ladungen</value></data>
+  <data name="Ring.Bulk Haulage" xml:space="preserve"><value>Große Ladungen</value></data>
+  <data name="Continuous Processing" xml:space="preserve"><value>Dauerbetrieb</value></data>
+  <data name="Ring.Continuous Processing" xml:space="preserve"><value>Dauer­betrieb</value></data>
+  <data name="Automated Industry" xml:space="preserve"><value>Automatisierung</value></data>
+  <data name="Ring.Automated Industry" xml:space="preserve"><value>Automati­sierung</value></data>
+  <data name="Veteran Cadre" xml:space="preserve"><value>Veteranenstamm</value></data>
+  <data name="Ring.Veteran Cadre" xml:space="preserve"><value>Veteranen­stamm</value></data>
+  <data name="Every extractor works 25 % faster" xml:space="preserve"><value>Jede Förderanlage arbeitet 25 % schneller.</value></data>
+  <data name="Cargo Trucks carry half as much again" xml:space="preserve"><value>Lastwagen laden die Hälfte mehr.</value></data>
+  <data name="Trucks on the road get the larger bed too" xml:space="preserve"><value>Auch fahrende Lastwagen bekommen die größere Ladefläche.</value></data>
+  <data name="Steel, fuel and electronics are made 25 % faster" xml:space="preserve"><value>Stahl, Treibstoff, Elektronik und Munition entstehen 25 % schneller.</value></data>
+  <data name="Extractors and processing work another 25 % of their normal speed faster" xml:space="preserve"><value>Förderung und Verarbeitung gewinnen weitere 25 % ihres normalen Tempos.</value></data>
+  <data name="New combat units start as veterans" xml:space="preserve"><value>Neue Kampfeinheiten beginnen als Veteranen.</value></data>
 </root>

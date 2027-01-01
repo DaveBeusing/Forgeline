@@ -91,6 +91,10 @@ public sealed record SkirmishOpponentConfiguration
     /// <summary>How much sectors count against the enemy base in a Front Line match. Zero ignores them.</summary>
     public double SectorGoalWeight { get; init; } = 1;
 
+    /// <summary>The path that the opponent finishes besides what its units need. Basics is none and is not written.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public TechnologyPath ResearchPath { get; init; }
+
     /// <summary>How long the opponent waits for a tank and a supply truck before it attacks without them.</summary>
     public uint OffensivePatienceTicks { get; init; } = 3_600;
 
@@ -101,6 +105,7 @@ public sealed record SkirmishOpponentConfiguration
         ArgumentNullException.ThrowIfNull(Commander);
         Commander.Validate();
         if (!double.IsFinite(SectorGoalWeight) || SectorGoalWeight < 0) throw new ArgumentOutOfRangeException(nameof(SectorGoalWeight));
+        if (!Enum.IsDefined(ResearchPath)) throw new ArgumentOutOfRangeException(nameof(ResearchPath));
         if ((Tools & ~OpponentTools.All) != 0) throw new ArgumentOutOfRangeException(nameof(Tools));
         ArgumentOutOfRangeException.ThrowIfZero(ReactionCadenceTicks);
         ValidateFraction(Aggression, nameof(Aggression));

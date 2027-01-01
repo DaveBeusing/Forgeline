@@ -332,7 +332,7 @@ public sealed class MatchRuntime : IDisposable
             new ProductionSystem(
                 recipes,
                 inventories,
-                automaticProcessing: true);
+                automaticProcessing: true) { SpeedPercent = ResearchEffects.ProcessingPercent };
         var progress = new GameplayProgressJournal(simulation.Entities, simulation.SessionId);
         var history = new MatchHistoryRecorder(simulation.Entities, matchConfiguration.Participants.Select(static participant => participant.Player));
         progress.History = history;
@@ -340,7 +340,7 @@ public sealed class MatchRuntime : IDisposable
         simulation.RegisterTickObserver(history);
         var extraction =
             new ResourceExtractionSystem(
-                sink: progress, inventories: inventories);
+                sink: progress, inventories: inventories) { RateFactor = ResearchEffects.ExtractionFactor };
 
         var logistics =
             new LogisticsNetwork();
@@ -456,7 +456,7 @@ public sealed class MatchRuntime : IDisposable
         var technologyResearch =
             new TechnologyResearchSystem(
                 technologyDefinitions,
-                inventories) { Progress = progress, CostPolicy = costPolicy };
+                inventories) { Progress = progress, CostPolicy = costPolicy, Units = unitDefinitions };
 
         SkirmishMatchInitialization initialization =
             SkirmishMatchInitializer.Initialize(

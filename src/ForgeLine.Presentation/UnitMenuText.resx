@@ -49,4 +49,20 @@
 <data name="None" xml:space="preserve"><value>none</value></data>
 <data name="Tanks" xml:space="preserve"><value>Tanks, guns</value></data>
 <data name="Transport" xml:space="preserve"><value>Transport</value></data>
+  <data name="Research.Title" xml:space="preserve"><value>Research</value></data>
+  <data name="Research.Path0" xml:space="preserve"><value>Start</value></data>
+  <data name="Research.Path1" xml:space="preserve"><value>Industry path</value></data>
+  <data name="Research.Path2" xml:space="preserve"><value>Army path</value></data>
+  <data name="Research.Path3" xml:space="preserve"><value>Missile path</value></data>
+  <data name="Research.Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Research.Running" xml:space="preserve"><value>Running, {0} %</value></data>
+  <data name="Research.Paused" xml:space="preserve"><value>Paused: {0}</value></data>
+  <data name="Research.After" xml:space="preserve"><value>After {0}</value></data>
+  <data name="Research.Place" xml:space="preserve"><value>{0}. {1}, phase {2}</value></data>
+  <data name="Research.Needs" xml:space="preserve"><value>Needs: {0}</value></data>
+  <data name="Research.Next" xml:space="preserve"><value>Opens: {0}</value></data>
+  <data name="Research.Last" xml:space="preserve"><value>End of this path</value></data>
+  <data name="Research.Keys" xml:space="preserve"><value>1-0 start, {0} next, {1} cancel</value></data>
+  <data name="Research.Started" xml:space="preserve"><value>Started</value></data>
+  <data name="Research.Busy" xml:space="preserve"><value>Another project is running</value></data>
 </root>

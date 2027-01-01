@@ -71,6 +71,17 @@ public sealed class InventoryStore
         return id;
     }
 
+    /// <summary>A larger total for the same inventory. Stock, reservations and accepted resources stay.</summary>
+    public void RaiseTotalCapacity(InventoryId inventoryId, double totalCapacity)
+    {
+        InventoryState state = GetRequiredState(inventoryId);
+        InventorySpecification old = state.Specification;
+        ArgumentOutOfRangeException.ThrowIfLessThan(totalCapacity, old.TotalCapacity);
+        if (totalCapacity == old.TotalCapacity) return;
+        state.Specification = old.WithTotalCapacity(totalCapacity);
+        state.Revision++;
+    }
+
     public bool DestroyInventory(InventoryId inventoryId) =>
         inventoryId.IsSpecified && _inventories.Remove(inventoryId);
 
@@ -556,7 +567,7 @@ public sealed class InventoryStore
             Specification = specification;
         }
 
-        public InventorySpecification Specification { get; }
+        public InventorySpecification Specification { get; set; }
 
         public Dictionary<ResourceId, double> Quantities { get; } = new();
 

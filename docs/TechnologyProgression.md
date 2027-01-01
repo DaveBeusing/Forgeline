@@ -7,6 +7,7 @@
 
 - [Purpose](#purpose)
 - [Technology definitions](#technology-definitions)
+- [Three paths](#three-paths)
 - [Authoritative research state](#authoritative-research-state)
 - [Gameplay effects and compatibility](#gameplay-effects-and-compatibility)
 - [Capability gates](#capability-gates)
@@ -50,8 +51,29 @@ The initial Directorate catalog is:
 | Jet Power | Warfare | Mechanized Warfare (T2) | Rotor Flight | Radar | 160 Steel, 180 Electronics | 300 | [Airfield](Airfield.md), [Fighter](Fighter.md) and [Ground-Attack Aircraft](GroundAttackAircraft.md) |
 | Sensor Fusion | Intelligence | Mechanized Warfare (T2) | Industrial Standardization | Radar | 60 Steel, 70 Electronics | 140 | Owned powered radar identification x1.25, capped at detection. Air-Defence Launcher in the Vehicle Factory |
 | Heavy Armour | Warfare | Mechanized Warfare (T2) | Mechanized Systems | Vehicle Factory | 260 Steel, 110 Electronics | 400 | Assault Tank production |
+| Deep Extraction | Industry | Mechanized Warfare (T2) | Industrial Standardization | Command Core | 110 Steel, 55 Electronics | 180 | Every extractor of the side works 25 % faster |
+| Bulk Haulage | Logistics | Mechanized Warfare (T2) | Logistics Coordination | Command Core | 110 Steel, 50 Electronics | 200 | Cargo Trucks carry 1.5 times their load, also those on the road |
+| Continuous Processing | Industry | Mechanized Warfare (T2) | Deep Extraction | Command Core | 170 Steel, 110 Electronics | 260 | Processing runs 25 % faster |
+| Automated Industry | Industry | Integrated Warfare (T3) | Bulk Haulage, Continuous Processing | Command Core | 260 Steel, 200 Electronics, 300 Rare Elements | 600 | Extraction and processing gain another 25 % of their normal speed |
+| Veteran Cadre | Warfare | Integrated Warfare (T3) | Heavy Armour, Sensor Fusion | Vehicle Factory | 260 Steel, 200 Electronics, 300 Rare Elements | 600 | New units that gain experience start as veterans |
 
-All current definitions require full configured power availability at their facility. These entries exist to validate the progression architecture and do not represent the final production tree.
+All current definitions require full configured power availability at their facility.
+
+## Three paths
+
+Industrial Standardization opens the research. After it every project belongs to one path, and no project needs one of another path (`TechnologyIds.PathOf`).
+
+| Path | Projects | How it wins |
+| --- | --- | --- |
+| Industry | Logistics Coordination, Deep Extraction, Bulk Haulage, Continuous Processing, Automated Industry | More goods from the same sectors |
+| Army | Mechanized Systems, Heavy Armour, Sensor Fusion, Unmanned Systems, Rotor Flight, Air Assault, Jet Power, Veteran Cadre | Better units |
+| Missiles | none yet, its projects come with the weapons that they unlock | Reach |
+
+The last project of a path belongs to the third phase and costs Rare Elements, so nobody gets it without a [rare deposit](ResourceDepositsAndExtraction.md).
+
+What the projects change stands in `ResearchEffects`. Every effect is read from the finished projects of the side, so a save or a replay needs no field for it. A speed of 125 % adds one tick of progress in every fourth tick, and the progress stays a whole number. Supply Trucks keep their load, because their fuel and ammunition have places of their own.
+
+Two opponents with the same income, one on the industry path and one on the army path, finish the third phase 2 % apart (2,159 and 2,119 ticks). `ResearchPathTests` fails above 15 %.
 
 ## Authoritative research state
 
@@ -93,6 +115,8 @@ The Directorate Combat Engineer and Mobile Artillery definitions require their r
 
 ## Opponent investment
 
+`SkirmishOpponentConfiguration.ResearchPath` names the path that an opponent finishes besides what its units need. It saves for the next project of this path, but it does not wait for Rare Elements while it has none. Without a path the opponent researches as described below.
+
 The research planner shares the normal opponent decision cadence after logistics/defense priorities; it does not run new selection between decisions. It considers at most three authored technologies, 32 captured owned buildings and the preferred construction source plus at most 32 owned storage sources. Industrial Standardization comes first. Mechanized Systems is relevant while the existing artillery target is unmet, and Sensor Fusion requires a real owned radar. Logistics Coordination remains excluded from opponent investment because the existing opponent has no authored splitter layout or routing policy to use. Player research and splitter controls are connected; no automatic conveyor-building strategy is introduced.
 
 The current progression correction also protects an active unit request's unpaid
@@ -114,7 +138,17 @@ An accepted mobile rescue without any remaining movement no longer counts as con
 
 Technology read models are captured from the completed simulation snapshot and own copied collections for costs, prerequisites, and unlocks. The read model exposes available, locked, blocked, researching, and completed states together with progress and a concrete block reason.
 
-Technology is available from the player ActionDock with `H`. The HUD shows domain, phase, facility, power, costs, prerequisite completion, progress, and concise text block reasons. `Enter` submits a start request when valid, and `C` submits cancellation for an active request.
+Technology is available with `H` or from the action ring. The research view opens in the place of the [list of units](UnitMenu.md) and shows all projects as a tree: path by path, and every project below the one that it needs. A row shows the price, or what is missing in its place, and the time. The lines below the tree describe the project under the pointer: its path and phase, the price with the stock of the Command Core, what it does, what it needs and what it opens.
+
+![Research tree with the industry and army path](evidence/research-paths/tree.jpg)
+
+| Input | Effect |
+| --- | --- |
+| `1` to `9`, `0`, or a click | Starts the project, or names what is missing |
+| `Tab` | Goes to the next project. `Enter` starts it. All projects can be reached this way |
+| `C` | Cancels the running project |
+
+`ResearchTreeTests` checks that no text is cut in English and German, also at 200 % interface size.
 
 Gameplay-critical meaning is not encoded only through color.
 

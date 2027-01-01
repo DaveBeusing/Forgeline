@@ -20,6 +20,9 @@ public sealed class ResourceExtractionSystem : ISimulationSystem
 
     public SimulationPhase Phase => SimulationPhase.Economy;
 
+    /// <summary>A factor for the rate of one extractor, for example from research. Without it every extractor works at its normal rate.</summary>
+    public Func<EntityRegistry, FactionId, double>? RateFactor { get; init; }
+
     public ResourceExtractionMetrics Metrics { get; private set; }
 
     public void Execute(SimulationContext context)
@@ -111,7 +114,7 @@ public sealed class ResourceExtractionSystem : ISimulationSystem
                     extractor.MaximumExtractionRatePerSecond,
                     deposit.BaseExtractionRatePerSecond) *
                 deposit.Richness *
-                powerScale;
+                powerScale * (RateFactor?.Invoke(entities, extractor.Owner) ?? 1);
             double requestedQuantity =
                 effectiveRatePerSecond * context.TickDuration.TotalSeconds;
             requestedQuantity =

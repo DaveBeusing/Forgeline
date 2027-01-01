@@ -2548,4 +2548,20 @@
   <data name="Prod.Deposits" xml:space="preserve"><value>deposits</value></data>
   <data name="Prod.NoDeposits" xml:space="preserve"><value>No extractor is working yet.</value></data>
   <data name="Prod.DepositHint" xml:space="preserve"><value>Choose a deposit to go to its extractor.</value></data>
+  <data name="Deep Extraction" xml:space="preserve"><value>Deep Extraction</value></data>
+  <data name="Ring.Deep Extraction" xml:space="preserve"><value>Deep extraction</value></data>
+  <data name="Bulk Haulage" xml:space="preserve"><value>Bulk Haulage</value></data>
+  <data name="Ring.Bulk Haulage" xml:space="preserve"><value>Bulk haulage</value></data>
+  <data name="Continuous Processing" xml:space="preserve"><value>Continuous Processing</value></data>
+  <data name="Ring.Continuous Processing" xml:space="preserve"><value>Continuous processing</value></data>
+  <data name="Automated Industry" xml:space="preserve"><value>Automated Industry</value></data>
+  <data name="Ring.Automated Industry" xml:space="preserve"><value>Automated industry</value></data>
+  <data name="Veteran Cadre" xml:space="preserve"><value>Veteran Cadre</value></data>
+  <data name="Ring.Veteran Cadre" xml:space="preserve"><value>Veteran cadre</value></data>
+  <data name="Every extractor works 25 % faster" xml:space="preserve"><value>Every extractor works 25 % faster.</value></data>
+  <data name="Cargo Trucks carry half as much again" xml:space="preserve"><value>Cargo trucks carry half as much again.</value></data>
+  <data name="Trucks on the road get the larger bed too" xml:space="preserve"><value>Trucks on the road get the larger bed too.</value></data>
+  <data name="Steel, fuel and electronics are made 25 % faster" xml:space="preserve"><value>Steel, fuel, electronics and ammunition are made 25 % faster.</value></data>
+  <data name="Extractors and processing work another 25 % of their normal speed faster" xml:space="preserve"><value>Extraction and processing gain another 25 % of their normal speed.</value></data>
+  <data name="New combat units start as veterans" xml:space="preserve"><value>New combat units start as veterans.</value></data>
 </root>

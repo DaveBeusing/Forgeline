@@ -33,6 +33,9 @@ public sealed class ProductionSystem : ISimulationSystem
 
     public IReadOnlyList<ProductionFacilityReadModel> Facilities => _readModels;
 
+    /// <summary>The speed of one facility in percent, for example from research. 100 is the normal speed.</summary>
+    public Func<EntityRegistry, EntityId, int>? SpeedPercent { get; init; }
+
     public ProductionMetrics Metrics { get; private set; }
 
     /// <summary>Ends facility-owned work before its inventories leave the simulation.</summary>
@@ -468,7 +471,10 @@ public sealed class ProductionSystem : ISimulationSystem
 
         if (facility.ProgressTicks < recipe.DurationTicks)
         {
-            facility.ProgressTicks++;
+            // 125 percent are one tick more in every fourth tick, so the progress stays a whole number.
+            ulong percent = (ulong)Math.Max(100, SpeedPercent?.Invoke(context.Entities, facilityEntity) ?? 100);
+            ulong steps = context.Tick.Value * percent / 100 - (context.Tick.Value - 1) * percent / 100;
+            facility.ProgressTicks = (uint)Math.Min(recipe.DurationTicks, facility.ProgressTicks + steps);
         }
 
         if (facility.ProgressTicks < recipe.DurationTicks)

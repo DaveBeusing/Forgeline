@@ -479,7 +479,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             (supplyEstablished && GetUnitCount(owned, UnitIds.SupplyTruck) < configuration.MinimumSupplyTrucks),
             GetUnitCount(owned, UnitIds.MobileArtillery) + GetPendingUnitCount(owned, UnitIds.MobileArtillery) < 2,
             NeedsHeavyArmour(owned, configuration), NeedsUnmannedSystems(owned, configuration),
-            AirResearch(context, controllerEntity, owned, configuration));
+            AirResearch(context, controllerEntity, owned, configuration), configuration.ResearchPath);
 
         TryIssueArtilleryMission(
             context,

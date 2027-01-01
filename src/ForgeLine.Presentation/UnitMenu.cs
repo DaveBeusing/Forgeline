@@ -7,7 +7,7 @@ using ForgeLine.Platform;
 
 namespace ForgeLine.Presentation;
 
-/// <summary>The list of all units of the selected factory. It opens together with the UNITS actions.</summary>
+/// <summary>The list of all units of the selected factory, or the research view. It opens together with the UNITS or TECHNOLOGY actions.</summary>
 /// <param name="Hovered">The row under the pointer, or -1.</param>
 /// <param name="ShowsValues">Shows what the units can do in place of the prices.</param>
 public readonly record struct UnitMenuView(bool Open, HudRect Bounds = default, int Hovered = -1, bool HoversRepeat = false, bool ShowsValues = false, bool IsPointerInside = false);
@@ -189,6 +189,12 @@ public sealed partial class PlayerActionPanelController
     {
         if (Mode != PlayerActionPanelMode.UnitProduction || actions?.UnitProduction is not { Units.Count: > 0 } facility)
         {
+            if (Mode == PlayerActionPanelMode.Technology && actions?.Technology.Count > 0)
+            {
+                UpdateResearchTree(input, actions, layout, freshPress, blocked, actions.PendingCommandCount > 0 || _pendingRequest.HasValue);
+                return false;
+            }
+
             _unitMenu = default;
             _unitPress = -1;
             _unitPressSwitches = false;
