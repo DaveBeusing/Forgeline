@@ -62,8 +62,14 @@ public sealed partial class SkirmishOpponentSystem
 
     internal AirLiftSystem? AirLift { get; set; }
 
-    private static bool MayBuildAirForce(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
-        (configuration.Tools & (OpponentTools.AirLift | OpponentTools.AirAttacks)) != 0 && HasLiveCoreAssaultForce(owned, configuration);
+    private bool MayBuildAirForce(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
+        (configuration.Tools & (OpponentTools.AirLift | OpponentTools.AirAttacks)) != 0 && HasLiveCoreAssaultForce(owned, configuration) && HasEnoughTroops(owned, configuration);
+
+    // One gunship costs as much as fourteen squads. An opponent that saves on troops for it loses its base on the ground.
+    private bool HasEnoughTroops(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
+        owned.UnitCounts.Sum(pair => _units.TryGet(pair.Key, out UnitDefinition? unit) && !IsSupport(unit!) && !unit!.IsHelicopter && !unit.IsAircraft ? pair.Value : 0) >= configuration.MinimumAttackUnits + 1;
+
+    private static bool IsSupport(UnitDefinition unit) => unit.Roles.Has(UnitRole.Truck | UnitRole.Drone) || unit.Roles.Has(UnitRole.Engineer);
 
     private static bool MayBuildDrones(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
         configuration.Tools.HasFlag(OpponentTools.Drones) && HasLiveCoreAssaultForce(owned, configuration);
@@ -187,18 +193,18 @@ public sealed partial class SkirmishOpponentSystem
         bool IsUnlocked(UnitId unit) => TechnologyStateQueries.IsCapabilityUnlocked(context.Entities, owned.Player, _units[unit].RequiredTechnologyCapability);
     }
 
-    // The first one of each kind is always worth it.
+    // Transport helicopters bring supplies and squads, so they do not count.
     private bool FitsAirShare(OwnedState owned, UnitId next)
     {
-        if (Ordered(owned, next) == 0) return true;
+        if (next == UnitIds.TransportHelicopter) return true;
         double army = PriceOf(next), air = army;
         foreach (var counts in new[] { owned.UnitCounts, owned.PendingUnitCounts })
             foreach ((UnitId unit, int number) in counts)
             {
-                if (!_units.TryGet(unit, out UnitDefinition? definition) || definition!.Roles.Has(UnitRole.Truck | UnitRole.Drone)) continue;
+                if (!_units.TryGet(unit, out UnitDefinition? definition) || IsSupport(definition!) || unit == UnitIds.TransportHelicopter) continue;
                 double value = number * PriceOf(unit);
                 army += value;
-                if (definition.IsHelicopter || definition.IsAircraft) air += value;
+                if (definition!.IsHelicopter || definition.IsAircraft) air += value;
             }
         return air <= army * HighestAirShare;
     }
