@@ -14,6 +14,8 @@ public sealed record SettlementBuildingDefinition(int ObjectIndex, SettlementMat
 {
     /// <summary>The walls as they stop sight and shots.</summary>
     public SolidBox Walls { get; init; }
+    /// <summary>The ground it covers, as high as the model. An obstacle for navigation may be higher.</summary>
+    public AxisAlignedBounds Standing => new(Bounds.Minimum with { Y = Walls.Bottom }, Bounds.Maximum with { Y = Walls.Top });
 }
 
 public readonly record struct SettlementBuildingChange(int ObjectIndex, int Health)
