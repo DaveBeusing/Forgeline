@@ -29,6 +29,7 @@ Select helicopters, squads or both, and choose an order in the combat ring. One 
 
 - **Afterwards** it flies back to where it started. From a pad it also takes fuel and ammunition there. With a queued order it goes on instead.
 - **A new order** on the way replaces the old one at once. The squads stay on board.
+- **Getting in:** every squad takes the door on its side of the helicopter.
 - **Squads that are late** stay behind after 90 seconds.
 - **Without passengers** `LAND HERE` only lands it there.
 
