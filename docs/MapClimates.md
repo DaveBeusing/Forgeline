@@ -75,7 +75,7 @@ Shells throw up snow, and craters and dust are darker than in summer, because th
 | Dusk | fog lies on the ground |
 | Night | cooler haze, like in summer |
 
-Rain and drifting leaves use the same fixed number of particles as snow (`ClimateAir`): as many drops as flakes, and an eighth as many leaves. At Low there is neither.
+Rain and drifting leaves use the same fixed number of particles as snow (`ClimateAir`): as many drops as flakes, and a fifth as many leaves. At Low there is neither.
 
 ## Desert
 

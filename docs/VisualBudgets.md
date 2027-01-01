@@ -47,7 +47,32 @@ pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -Daylights ClearDay,Ov
 
 Each of autumn, winter and desert adds twelve pictures: `MapForest`, `MapFields` (yards in the desert) and `MapRiver` from 120 and 420 m, on a clear day and in the daylight that changes the climate most. That is overcast with rain in autumn, night in winter and dusk in the desert. `-Daylights` only chooses the daylights of the battles. Without `-Climates` the run renders the temperate battles alone, and their names and fingerprints are the same in both cases.
 
-The parts are called `Winter-Night` and the like. The manifest names the climate in `climate`, the contact sheet names it in the row, and `-BaselineRoot` compares these pictures like all others. The frame time of each climate on the reference machine is still to be measured.
+The parts are called `Winter-Night` and the like. The manifest names the climate in `climate`, the contact sheet names it in the row, and `-BaselineRoot` compares these pictures like all others.
+
+All 36 additional pictures together take 8 minutes and 47 seconds on the reference machine. Their frame times with commit `2807b018`, 1920 x 1080 and Medium, as p50 / p95 in milliseconds:
+
+| Picture | CPU, 120 m | GPU, 120 m | CPU, 420 m | GPU, 420 m |
+| --- | ---: | ---: | ---: | ---: |
+| Autumn, clear day, forest | 3.51 / 10.38 | 3.48 / 3.87 | 2.40 / 3.94 | 2.35 / 3.65 |
+| Autumn, clear day, fields | 3.10 / 5.91 | 3.07 / 4.17 | 2.35 / 4.20 | 2.33 / 2.63 |
+| Autumn, clear day, river | 1.88 / 3.47 | 1.82 / 3.02 | 2.24 / 4.23 | 2.19 / 4.25 |
+| Autumn, overcast, forest | 3.52 / 10.42 | 3.52 / 4.81 | 2.31 / 3.70 | 2.26 / 3.55 |
+| Autumn, overcast, fields | 3.04 / 4.33 | 2.98 / 4.21 | 2.27 / 4.00 | 2.24 / 2.61 |
+| Autumn, overcast, river | 1.73 / 3.16 | 1.72 / 2.96 | 2.04 / 5.24 | 2.05 / 3.21 |
+| Winter, clear day, forest | 3.38 / 5.15 | 3.38 / 3.74 | 2.37 / 5.21 | 2.26 / 4.39 |
+| Winter, clear day, fields | 2.91 / 4.21 | 2.89 / 3.25 | 2.24 / 4.43 | 2.20 / 3.31 |
+| Winter, clear day, river | 1.73 / 4.48 | 1.71 / 3.09 | 2.28 / 5.57 | 2.12 / 4.63 |
+| Winter, night, forest | 3.52 / 12.04 | 3.50 / 4.49 | 2.29 / 4.58 | 2.24 / 3.36 |
+| Winter, night, fields | 2.92 / 5.95 | 2.87 / 4.18 | 2.16 / 4.46 | 2.20 / 2.56 |
+| Winter, night, river | 1.67 / 4.68 | 1.68 / 3.23 | 2.11 / 4.17 | 2.07 / 3.40 |
+| Desert, clear day, scrub | 2.38 / 13.56 | 1.50 / 3.91 | 1.59 / 3.63 | 1.41 / 2.60 |
+| Desert, clear day, yards | 1.80 / 5.02 | 1.61 / 4.02 | 1.45 / 3.87 | 1.40 / 2.32 |
+| Desert, clear day, river | 1.50 / 4.67 | 1.46 / 2.86 | 2.61 / 4.38 | 2.70 / 3.81 |
+| Desert, dusk, scrub | 1.59 / 14.83 | 1.33 / 1.66 | 2.02 / 5.22 | 1.43 / 2.72 |
+| Desert, dusk, yards | 1.48 / 4.10 | 1.53 / 2.68 | 2.20 / 3.88 | 2.29 / 3.34 |
+| Desert, dusk, river | 1.88 / 4.51 | 1.55 / 3.71 | 2.43 / 4.97 | 1.86 / 3.73 |
+
+Somebody worked on the machine during this run, so the p95 values are upper bounds.
 
 ## The large battle
 
@@ -432,27 +457,18 @@ How far units stand out from the ground, measured with the reference scene `Unit
 | 420 m, rock | 23.8 | 26.1 | 17.0 | 20.6 | 18.5 | 25.3 | 15.3 | 29.7 |
 | 420 m, concrete | 29.2 | 32.0 | 21.9 | 26.1 | 23.7 | 31.7 | 20.9 | 37.2 |
 
-Since then night and overcast have a [darker ground](Graphics.md#match-daylight), and the models and materials of the scene have changed too, so this table describes an earlier state. Measured again on the reference machine with commit `dcb01896`:
+Since then night and overcast have a [darker ground](Graphics.md#match-daylight), and the models and materials of the scene have changed too, so this table describes an earlier state. Measured again on the reference machine, overcast with commit `2807b018` and the other three with `dcb01896`:
 
 | Distance, ground | Clear day | Overcast | Dusk | Night |
 | --- | ---: | ---: | ---: | ---: |
-| 120 m, grass | 30.2 | 25.6 | 33.1 | 30.7 |
-| 120 m, dirt | 31.1 | 26.9 | 33.3 | 29.6 |
-| 120 m, rock | 29.7 | 27.3 | 32.0 | 31.7 |
-| 120 m, concrete | 37.0 | 35.3 | 40.0 | 41.4 |
-| 420 m, grass | 22.5 | 19.0 | 23.5 | 27.2 |
-| 420 m, dirt | 24.2 | 21.1 | 25.9 | 28.3 |
-| 420 m, rock | 23.8 | 21.6 | 25.2 | 30.7 |
-| 420 m, concrete | 27.8 | 25.7 | 29.8 | 34.9 |
-
-Overcast was up to 2.0 below its earlier values on dirt, rock and concrete. It got more contrast and color after that. Both states with software rendering at 640 x 360:
-
-| Ground | 120 m before | 120 m now | 420 m before | 420 m now |
-| --- | ---: | ---: | ---: | ---: |
-| Grass | 24.5 | 26.9 | 27.0 | 28.4 |
-| Dirt | 26.6 | 29.0 | 30.5 | 32.3 |
-| Rock | 29.3 | 30.9 | 34.9 | 35.7 |
-| Concrete | 35.3 | 37.4 | 41.3 | 41.9 |
+| 120 m, grass | 30.2 | 28.1 | 33.1 | 30.7 |
+| 120 m, dirt | 31.1 | 29.3 | 33.3 | 29.6 |
+| 120 m, rock | 29.7 | 29.2 | 32.0 | 31.7 |
+| 120 m, concrete | 37.0 | 37.3 | 40.0 | 41.4 |
+| 420 m, grass | 22.5 | 20.5 | 23.5 | 27.2 |
+| 420 m, dirt | 24.2 | 23.0 | 25.9 | 28.3 |
+| 420 m, rock | 23.8 | 23.2 | 25.2 | 30.7 |
+| 420 m, concrete | 27.8 | 27.4 | 29.8 | 34.9 |
 
 The brightness of the same open place against a clear day, with software rendering:
 
@@ -464,7 +480,7 @@ The brightness of the same open place against a clear day, with software renderi
 | Village street, `BattleVillage` | 106 % | 80 % | 88 % | 62 % |
 
 - The goal is met everywhere. Dusk on grass at 420 m is the closest case.
-- Overcast had no goal at first. It should not fall below its earlier values. The gain of the last change, added to the values of the reference machine, reaches all of them; that is not measured there yet.
+- Overcast had no goal at first. It should not fall below its earlier values. It was up to 2.0 below them on dirt, rock and concrete until it got more contrast and color. Now it is above them on every ground, closest on dirt at 120 m (29.3 against 28.9).
 - The composition takes 0.05 ms longer (median 0.11 ms before, 0.16 ms after, one run each).
 - The metric counts pixels. It says nothing about the shape of a unit or about symbols and owner marks.
 - At night fires no longer burn out the ground: in `BattleStress` at 40 m, 13 % of the pixels have a color channel at its limit, in `BattleVillage` at 120 m 0.7 %. Up to 3.1 % of the pixels are almost black, mostly roofs in shadow.
