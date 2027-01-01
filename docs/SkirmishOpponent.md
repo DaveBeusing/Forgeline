@@ -256,7 +256,7 @@ Two or more tasks are open most of the time. What the commander prefers comes fi
 Once the main force and its first Mobile Artillery stand, the opponent also goes into the air. It pays for everything like the player. One gunship costs as much as fourteen squads, so aircraft only come from what is left over:
 
 - **Troops first:** it orders the next air unit only while more units stand on the ground than it needs for an attack.
-- **Trucks first:** Drone Teams need four Cargo Trucks and two Mobile Artillery, the first helicopter six trucks. It builds these trucks as soon as it has the troops to spare.
+- **Trucks first:** Drone Teams need four Cargo Trucks, and the second Mobile Artillery or the second Logistics Hub. The first helicopter needs six trucks. It builds these trucks as soon as it has the troops to spare.
 
 Then it takes one step after the other:
 

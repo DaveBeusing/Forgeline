@@ -74,9 +74,10 @@ public sealed partial class SkirmishOpponentSystem
 
     private static bool IsSupport(UnitDefinition unit) => unit.Roles.Has(UnitRole.Truck | UnitRole.Drone) || unit.Roles.Has(UnitRole.Engineer);
 
-    // Like the other teams from the barracks, they wait for the second gun. Before that they would take the steel for it and for the next logistics hub.
+    // They wait for the second gun or the second logistics hub. Before that they would take the steel for both.
     private static bool MayBuildDrones(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
-        configuration.Tools.HasFlag(OpponentTools.Drones) && HasLiveCoreAssaultForce(owned, configuration) && HasFullBattery(owned) &&
+        configuration.Tools.HasFlag(OpponentTools.Drones) && HasLiveCoreAssaultForce(owned, configuration) &&
+        (HasFullBattery(owned) || GetBuildingCount(owned, BuildingIds.LogisticsHub) >= 2) &&
         GetUnitCount(owned, UnitIds.CargoTruck) >= TrucksForDrones;
 
     /// <summary>Drones first, then helicopters, gunships and at last jets. Each step waits until the one before is in use.</summary>
