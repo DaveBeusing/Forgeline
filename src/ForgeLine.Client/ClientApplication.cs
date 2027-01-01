@@ -748,7 +748,7 @@ internal sealed class ClientApplication
             pauseMenu.SetDeveloperToolsAvailable(developerSessionActive);
             bool wasShellBlocking = pauseMenuActive;
             var guidanceLayout = GameplayHudLayout.Create(window.ClientSize.Width, window.ClientSize.Height, window.Dpi, _settings.UiScale).For(informationLayer.View);
-            var inputGuidance = guidance.Update(renderWorld.CurrentSnapshot, true, bindings: _gameplayBindings, layout: guidanceLayout);
+            var inputGuidance = guidance.Update(renderWorld.CurrentSnapshot, true, bindings: _gameplayBindings, layout: guidanceLayout, hints: _settings.ShowOnboarding);
             bool mapWasOpen = situationMap.View.Open;
             Vector3? mapJump = situationMap.Update(inputState, _gameplayBindings, renderWorld.CurrentSnapshot, guidanceLayout, terrainWorld,
                 available: !wasShellBlocking && !pauseSettings.Visible && window.IsFocused && !window.IsMinimized && !window.ClientSize.IsEmpty);
@@ -2132,7 +2132,7 @@ internal sealed class ClientApplication
                 Onboarding = guidanceInteraction.View,
                 Guidance = guidance.Update(currentSnapshot, preAlphaUx.ShowOnboarding,
                     simulationPaused || operationsController.View.Open || !window.IsFocused || selectionController.IsDragSelecting || buildingPlacementController.IsActive ||
-                    tacticalTargetingView.Mode != TacticalTargetingMode.None || inputState.IsMouseButtonDown(PlatformMouseButton.Middle), _gameplayBindings, guidanceLayout),
+                    tacticalTargetingView.Mode != TacticalTargetingMode.None || inputState.IsMouseButtonDown(PlatformMouseButton.Middle), _gameplayBindings, guidanceLayout, preAlphaUx.ShowOnboarding),
                 Placement = placementFeedback,
                 PlanningPause = planningPause,
                 PlannedOrders = plannedOrders.PendingCount,

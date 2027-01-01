@@ -4,7 +4,7 @@
 
 A finished match opens the after-action report. Its first page explains the match, its second page, the event log, lists single recorded events. The log uses existing completed-action evidence from GameplayProgressJournal. Neither page reconstructs strategy from final inventories or exposes headless balance reports.
 
-![After-action report](evidence/command-post/debrief-after.png)
+![After-action report with losses and damage by unit group, in German](evidence/match-report/report.jpg)
 
 ## The report
 
