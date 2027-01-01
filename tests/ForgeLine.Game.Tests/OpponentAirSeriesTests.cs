@@ -103,6 +103,31 @@ public sealed class OpponentAirSeriesTests
             return $"P{player} {string.Join(',', units.Select(static pair => $"{pair.Key} {pair.Value}"))} research {Planned(player)} technologies {string.Join(',', known)} buildings {string.Join(',', buildings.Distinct().Order())} ";
         }
 
+        // What the units of a player cost, for matches that nobody has won by the end.
+        int Force(ulong player)
+        {
+            double sum = 0;
+            foreach (EntityId unit in entities.Query<UnitIdentity, ControllableEntity>())
+                if (entities.GetComponent<ControllableEntity>(unit).Owner.Value == player)
+                    sum += match.Services.UnitDefinitions[entities.GetComponent<UnitIdentity>(unit).UnitId].Costs.Sum(static cost => cost.Quantity);
+            return (int)sum;
+        }
+
+        string AirUnits()
+        {
+            var text = new System.Text.StringBuilder();
+            foreach (EntityId unit in entities.Query<UnitIdentity, ControllableEntity>())
+            {
+                string? step = entities.TryGetComponent(unit, out Helicopter helicopter) ? helicopter.Step.ToString() : entities.TryGetComponent(unit, out Aircraft aircraft) ? aircraft.Step.ToString() : null;
+                if (step is null) continue;
+                entities.TryGetComponent(unit, out UnitCombatReadiness readiness);
+                bool spent = entities.TryGetComponent(unit, out Gunship gunship) && gunship.IsSpent;
+                text.Append(System.Globalization.CultureInfo.InvariantCulture, $"<{entities.GetComponent<UnitIdentity>(unit).UnitId.Value} {step} fuel {readiness.Fuel:F2}{(spent ? " spent" : "")}{(entities.HasComponent<OpponentAirTask>(unit) ? " task" : "")}> ");
+            }
+
+            return text.ToString();
+        }
+
         string Planned(ulong player)
         {
             foreach (EntityId item in entities.Query<SkirmishOpponentController>())
@@ -115,7 +140,7 @@ public sealed class OpponentAirSeriesTests
             MatchState state = match.GetMatchState();
             return $"{seed} mode={mode} air={(mode == "one" ? with : 0)} winner={state.Winner.Value} tick={match.Simulation.CurrentTick.Value} s={time.Elapsed.TotalSeconds:F0} idle={longest} " +
                 string.Join(' ', built.Select(static pair => $"[{pair.Key} {pair.Value.Count}]")) + " | " +
-                string.Join(' ', match.Opponents.CaptureToolUses().Where(static use => (use.Tool & Air) != 0).Select(static use => $"{use.Player}:{use.Tool}={use.Uses}({use.Reason})")) + " | " + Research(1) + Research(2);
+                string.Join(' ', match.Opponents.CaptureToolUses().Where(static use => (use.Tool & Air) != 0).Select(static use => $"{use.Player}:{use.Tool}={use.Uses}({use.Reason})")) + " | force " + Force(1) + ":" + Force(2) + " " + AirUnits() + "| " + Research(1) + Research(2);
         }
     }
 }
