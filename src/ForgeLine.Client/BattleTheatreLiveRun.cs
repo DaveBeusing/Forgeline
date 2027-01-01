@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using ForgeLine.Assets;
 using ForgeLine.Graphics;
 using ForgeLine.Jobs;
@@ -21,8 +22,20 @@ internal sealed record BattleTheatreLiveRequest
     /// <summary>Length of the measured battle in match time.</summary>
     public double Seconds { get; init; } = BattleTheatreTour.Seconds;
 
-    /// <summary>Size of each army, or null for the full strength of the large battle.</summary>
+    /// <summary>Side of the map in steps of 4,096 m. Two is the largest map.</summary>
+    public int MapScale { get; init; } = 1;
+
+    /// <summary>Size of each army, or null for the full strength of the large battle. The largest map always has 500 or fewer.</summary>
     public int? UnitsPerSide { get; init; }
+
+    /// <summary>Share of the picture size in which the world is drawn, or null for that of the quality.</summary>
+    public float? ResolutionScale { get; init; }
+
+    /// <summary>Lets the debug layer of Direct3D check every call. An error fails the run. The times are then of no use.</summary>
+    public bool DebugLayer { get; init; }
+
+    /// <summary>Battles in a row in one window, each with its own map and renderers. The report shows the memory after each.</summary>
+    public int Battles { get; init; } = 1;
 
     /// <summary>The fronts fight in turns and the fallen are replaced after each turn, so a long battle keeps its strength to the end.</summary>
     public bool FrontsInTurns { get; init; }
@@ -50,6 +63,9 @@ internal sealed record BattleTheatreLiveRequest
         if (FrameHelpers is < 0 or > 63) throw new ArgumentException("The live battle uses 0 to 63 helpers.");
         if (!double.IsFinite(Seconds) || Seconds is < 1 or > 1800) throw new ArgumentException("The live battle lasts 1 to 1,800 seconds.");
         if (UnitsPerSide is < 50 or > 500) throw new ArgumentException("Each army of the live battle has 50 to 500 units.");
+        if (MapScale is not (1 or 2)) throw new ArgumentException("The map of the live battle has a side of 4,096 or 8,192 m.");
+        if (ResolutionScale is { } scale && (!float.IsFinite(scale) || scale is < .5f or > 1)) throw new ArgumentException("The live battle draws the world in half to full size.");
+        if (Battles is < 1 or > 20) throw new ArgumentException("The live run has 1 to 20 battles in a row.");
     }
 }
 
@@ -72,7 +88,7 @@ internal static class BattleTheatreLiveRun
             if (!ClientBuildIdentity.SourceRevision.Equals(request.Commit, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Requested commit does not match the built client. Rebuild this revision.");
             if (File.Exists(request.OutputPath)) throw new IOException("An existing measurement is never overwritten.");
-            string report = JsonSerializer.Serialize(Measure(request), VisualReferenceCapture.JsonOptions);
+            string report = Measure(request).ToJsonString(VisualReferenceCapture.JsonOptions);
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(request.OutputPath))!);
             File.WriteAllText(request.OutputPath, report);
             return 0;
@@ -84,16 +100,38 @@ internal static class BattleTheatreLiveRun
         }
     }
 
-    private static object Measure(BattleTheatreLiveRequest request)
+    private static JsonNode Measure(BattleTheatreLiveRequest request)
     {
         RuntimeAssetCatalog catalog = RuntimeAssetCatalog.Load(request.RuntimeRoot);
         using var platform = new WindowsPlatform();
         using IWindow window = platform.CreateWindow(new("FORGELINE Battle Theatre", request.Width, request.Height));
         using IGraphicsDevice graphics = GraphicsDeviceFactory.CreateForWindow(window, new()
-        { EnableVSync = false, EnableMemoryDiagnostics = true, ForceSoftwareAdapter = request.Software, AllowSoftwareAdapterFallback = request.Software });
+        { EnableVSync = false, EnableMemoryDiagnostics = true, ForceSoftwareAdapter = request.Software, AllowSoftwareAdapterFallback = request.Software,
+          EnableDebugLayer = request.DebugLayer || GraphicsConfiguration.Default.EnableDebugLayer });
         graphics.Resize(request.Width, request.Height);
         graphics.RenderFrame(GraphicsColor.ForgeLineClear);
-        var composition = ClientRenderConfiguration.Resolve(graphics, new RenderQualitySettings { Quality = request.Quality }, request.Width, request.Height,
+        if (request.DebugLayer && !graphics.Diagnostics.Debug.Enabled) throw new InvalidOperationException("The debug layer is not installed. Windows offers it as the optional feature 'Graphics Tools'.");
+        var afterBattles = new List<MemoryAfterBattle>(request.Battles);
+        JsonNode report;
+        do
+        {
+            report = JsonSerializer.SerializeToNode(Fight(request, catalog, platform, graphics), VisualReferenceCapture.JsonOptions)!;
+            // Released resources stay until the graphics card has finished the frames that used them.
+            graphics.WaitForIdle();
+            for (int i = 0; i < FramesPerTick; i++) graphics.RenderFrame(GraphicsColor.ForgeLineClear);
+            graphics.WaitForIdle();
+            GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
+            var memory = ((IGraphicsFrameObservation)graphics).SampleMemoryBudget();
+            using var process = Process.GetCurrentProcess();
+            afterBattles.Add(new(memory.LocalUsageBytes, graphics.Diagnostics.Health.LiveResourceCount, GC.GetTotalMemory(false), process.PrivateMemorySize64));
+        } while (afterBattles.Count < request.Battles);
+        report["memoryAfterBattles"] = JsonSerializer.SerializeToNode(afterBattles, VisualReferenceCapture.JsonOptions);
+        return report;
+    }
+
+    private static object Fight(BattleTheatreLiveRequest request, RuntimeAssetCatalog catalog, WindowsPlatform platform, IGraphicsDevice graphics)
+    {
+        var composition = ClientRenderConfiguration.Resolve(graphics, new RenderQualitySettings { Quality = request.Quality, ResolutionScale = request.ResolutionScale }, request.Width, request.Height,
             SceneLightingSettings.Default, GraphicsAtmosphereSettings.Default);
         composition.Apply(graphics);
         var profile = composition.Profile;
@@ -104,7 +142,7 @@ internal static class BattleTheatreLiveRun
         }
         var lighting = composition.Lighting;
 
-        using BattleTheatre theatre = BattleTheatreMap.Create(catalog, background: true, unitsPerSide: request.UnitsPerSide);
+        using BattleTheatre theatre = BattleTheatreMap.Create(catalog, request.MapScale, background: true, unitsPerSide: request.UnitsPerSide ?? (request.MapScale == 1 ? null : 500));
         theatre.Advance();
         theatre.Background!.WaitUntilPublished();
         var terrain = theatre.Map.Terrain;
@@ -155,6 +193,8 @@ internal static class BattleTheatreLiveRun
         var objectUploads = new List<double>(ticks * FramesPerTick); var decorationUploads = new List<double>(ticks * FramesPerTick);
         ulong lastFence = graphics.Diagnostics.Frame?.GpuSubmissionFence ?? 0;
         int[] collections = [GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2)];
+        // Every front gets the same time, so the larger map takes longer.
+        double round = BattleTheatreTour.Seconds * request.MapScale * request.MapScale;
         double delta = 1.0 / (theatre.TicksPerSecond * FramesPerTick);
         int reinforcements = 0, turnTicks = (int)(TurnSeconds * theatre.TicksPerSecond), fewestUnits = unitsAtStart;
         if (!request.FrontsInTurns) theatre.StartFighting();
@@ -172,7 +212,7 @@ internal static class BattleTheatreLiveRun
             {
                 if (!platform.PumpEvents()) throw new OperationCanceledException("The window was closed.");
                 double seconds = (i * FramesPerTick + f) * delta;
-                camera.ApplyState(BattleTheatreTour.PoseAt(theatre.Fronts, cameraSettings, start, seconds));
+                camera.ApplyState(BattleTheatreTour.PoseAt(theatre.Fronts, cameraSettings, start, seconds, round));
                 long allocated = GC.GetAllocatedBytesForCurrentThread(), begin = Stopwatch.GetTimestamp();
                 // A snapshot may become ready between two pictures.
                 world.Update(theatre.Snapshots);
@@ -194,7 +234,7 @@ internal static class BattleTheatreLiveRun
             throw new InvalidOperationException("The live battle was drawn with failed bindings or submissions.");
         return new
         {
-            schemaVersion = 1, commit = request.Commit, adapter = diagnostics.Device, request.Software, request.Width, request.Height, request.Quality, shadows = profile.Shadows.Quality,
+            schemaVersion = 1, commit = request.Commit, adapter = diagnostics.Device, request.Software, request.Width, request.Height, request.Quality, resolutionScale = profile.ResolutionScale, mapMeters = terrain.WorldBounds.Maximum.X - terrain.WorldBounds.Minimum.X, memory = ((IGraphicsFrameObservation)graphics).SampleMemoryBudget(), shadows = profile.Shadows.Quality,
             matchSeconds = request.Seconds, ticks, framesPerTick = FramesPerTick, ticksBesidePictures = request.TicksBesidePictures, frameThreads = workers.Size,
             processors = Environment.ProcessorCount, units = new { start = unitsAtStart, end = theatre.CountUnits(), fewestBeforeReinforcement = request.FrontsInTurns ? fewestUnits : (int?)null, reinforcements },
             // In the first ten seconds most code runs for the first time.
@@ -253,6 +293,8 @@ internal static class BattleTheatreLiveRun
             objects.Retire();
         }
     }
+
+    private readonly record struct MemoryAfterBattle(ulong GraphicsBytes, int GraphicsResources, long ManagedBytes, long PrivateBytes);
 
     private readonly record struct SlowMoment(double Seconds, double Milliseconds);
 

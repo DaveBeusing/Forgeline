@@ -65,6 +65,26 @@ public sealed class BattleTheatreTests
     }
 
     [Fact]
+    public void TheLargestMapHasTwentyFrontsForArmiesOfTheSameSize()
+    {
+        using BattleTheatre theatre = BattleTheatreMap.Create(null, scale: 2, unitsPerSide: 500, token: TestContext.Current.CancellationToken);
+        Assert.Equal(20, theatre.Fronts.Count);
+        Assert.Equal(8_192, theatre.Map.Terrain.WorldBounds.Maximum.X);
+        Assert.Equal(1_000, theatre.CountUnits());
+        theatre.StartFighting();
+        for (int i = 0; i < 20; i++) theatre.Advance();
+        Assert.InRange(theatre.CountUnits(), 1, 999);
+    }
+
+    [Fact]
+    public void ALongerRoundGivesTheLargerMapTheSameTimePerFront()
+    {
+        RtsCameraSettings settings = BattleTheatreTour.CreateCameraSettings(Stops[0], Map, RtsReferenceZoom.CloseTactical, wholeMap: false);
+        RtsCameraState start = new RtsCamera(settings).CaptureState();
+        Assert.Equal(BattleTheatreTour.PoseAt(Stops, settings, start, 10), BattleTheatreTour.PoseAt(Stops, settings, start, 40, round: 240));
+    }
+
+    [Fact]
     public void TheTourVisitsEveryFrontShowsTheWholeMapOnceAndCloses()
     {
         RtsCameraSettings settings = BattleTheatreTour.CreateCameraSettings(Stops[0], Map, RtsReferenceZoom.CloseTactical, wholeMap: false);
