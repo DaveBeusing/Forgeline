@@ -5,6 +5,8 @@ namespace ForgeLine.Graphics;
 
 internal sealed partial class D3D12GraphicsDevice
 {
+    private static readonly TimeSpan ShaderWorkLimit = TimeSpan.FromSeconds(30);
+    private readonly List<ManualResetEvent> _unfinishedShaderWork = [];
     private ID3D12Resource? _captureTarget;
     private GraphicsResourceRetirement.Resource? _captureLifetime;
     private PlacedSubresourceFootPrint _captureFootprint;
@@ -35,9 +37,21 @@ internal sealed partial class D3D12GraphicsDevice
         WaitForIdle();
         try
         {
-            device.SetBackgroundProcessingMode(hold ? BackgroundProcessingMode.DisableProfilingBySystem : BackgroundProcessingMode.Allowed,
-                MeasurementsAction.KeepAll, 0);
-            return true;
+            if (!hold)
+            {
+                device.SetBackgroundProcessingMode(BackgroundProcessingMode.Allowed, MeasurementsAction.KeepAll, 0);
+                return true;
+            }
+            // Work that already waits still runs to its end after the background is closed, and would exchange shaders between
+            // two renderings. So the driver finishes all of it first and says when it is done.
+            var finished = new ManualResetEvent(false);
+            device.SetBackgroundProcessingMode(BackgroundProcessingMode.DisableProfilingBySystem,
+                MeasurementsAction.CommitResultsHighPriority, finished.SafeWaitHandle.DangerousGetHandle());
+            if (finished.WaitOne(ShaderWorkLimit)) { finished.Dispose(); return true; }
+            // The driver may still signal the event, so it has to stay.
+            _unfinishedShaderWork.Add(finished);
+            device.SetBackgroundProcessingMode(BackgroundProcessingMode.Allowed, MeasurementsAction.KeepAll, 0);
+            return false;
         }
         catch (SharpGen.Runtime.SharpGenException) { return false; }
     }

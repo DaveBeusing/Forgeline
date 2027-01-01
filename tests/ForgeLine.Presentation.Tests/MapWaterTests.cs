@@ -262,6 +262,42 @@ public sealed class MapWaterTests
         }
     }
 
+    [Fact]
+    public void WavesMirrorTheSunButNotThroughClosedClouds()
+    {
+        Map map = Load(SplitBasinBattlefield.CompositionKey);
+        using var platform = new WindowsPlatform();
+        using var window = platform.CreateWindow(new("FORGELINE Water Glint", 160, 90));
+        using var graphics = GraphicsDeviceFactory.CreateForWindow(window, new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
+        Vector3 target = new(1_024, map.Water.Level(1_300), 1_300);
+        var camera = ChunkDecorationFixture.Camera(target, 60);
+        var world = new RenderWorld();
+        foreach (string climate in BiomeProfiles.All)
+            foreach (MatchDaylight daylight in Enum.GetValues<MatchDaylight>())
+            {
+                // The sun stands at its own height, turned to where the camera sees it in the water.
+                SceneLightingSettings light = BiomeLook.For(BiomeProfiles.ToChoice(climate)).Light(MatchDaylightPresets.Lighting(daylight, SceneLightingSettings.Default), daylight);
+                Vector3 away = target - camera.Position, sun = Vector3.Normalize(light.DirectionToLight);
+                Vector2 course = Vector2.Normalize(new(away.X, away.Z)) * MathF.Sqrt(1 - sun.Y * sun.Y);
+                light = light with { DirectionToLight = new(course.X, sun.Y, course.Y) };
+                int with = Brightest(light), without = Brightest(light with { DirectionalColor = light.DirectionalColor * .001f });
+                TestContext.Current.TestOutputHelper!.WriteLine($"{climate} {daylight}: brightest {with}, without sun {without}");
+                if (daylight == MatchDaylight.Overcast) Assert.InRange(with, 0, without + 60);
+                else Assert.True(with > without + 60, $"{climate} {daylight}: {with} against {without}");
+            }
+
+        int Brightest(SceneLightingSettings light)
+        {
+            using var water = new WaterRenderer(graphics, map.Water, light, TerrainSurfaceDetailSettings.Default, moves: true);
+            byte[] pixels = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
+            {
+                context.BeginPass(GraphicsFramePass.World);
+                if (water.Render(context, camera, world, 3)) context.EndParticlePass();
+            });
+            return pixels.Where((_, index) => index % 4 == 1).Max();
+        }
+    }
+
     [Theory]
     [InlineData(160, 90, false)]
     [InlineData(160, 90, true)]
