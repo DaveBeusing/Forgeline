@@ -415,6 +415,40 @@ public sealed class VehicleDockingTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ATruckIsNeverSentStraightOnThroughABuilding(bool buildingAhead)
+    {
+        VehicleDockVisit first = default;
+        var open = new Fixture();
+        open.Step(context => Assert.True(open.Docks.TryReserve(context, open.Truck, open.Building, new(1), out first)));
+        Vector3 corner = first.Pose.Exit + Vector3.UnitX * first.DepartureDistance;
+        var spatial = new SpatialGridIndex();
+        var fixture = new Fixture(new VehicleDockingService(spatial: spatial));
+        var entities = fixture.Simulation.Entities;
+        // The first place to turn is taken, so the truck has to drive on to the next one.
+        Stand(corner + new Vector3(-3.7f, 0, 9), 3);
+        if (buildingAhead) Stand(corner + new Vector3(11, 0, 0), 6);
+        fixture.Step(context =>
+        {
+            bool admitted = fixture.Docks.TryReserve(context, fixture.Truck, fixture.Building, new(1), out var next);
+
+            Assert.Equal(!buildingAhead, admitted);
+            if (admitted) Assert.True(next.DepartureDistance > first.DepartureDistance);
+        });
+
+        void Stand(Vector3 position, float size)
+        {
+            var building = entities.CreateEntity();
+            var transform = new WorldTransform(position, Quaternion.Identity, new(size, 3, size));
+            var presence = new SpatialPresence(transform.Scale * .5f, new(1, 0, SpatialMobility.Static));
+            entities.AddComponent(building, transform);
+            entities.AddComponent(building, presence);
+            spatial.Upsert(presence.CreateEntry(building, transform));
+        }
+    }
+
+    [Theory]
     [InlineData(false, false)]
     [InlineData(true, false)]
     [InlineData(true, true)]
@@ -574,6 +608,33 @@ public sealed class VehicleDockingTests
         Assert.Equal(MathF.PI / 2, order.TargetHeadingRadians!.Value, 3);
         Assert.Equal(14, order.WorldTarget.Z, 3);
         Assert.True(order.WorldTarget.X > pose.Exit.X);
+    }
+
+    [Theory]
+    [InlineData(-60, true)]
+    [InlineData(-900, false)]
+    public void OnlyAUnitNearTheBayLeavesThroughIt(float place, bool leaves)
+    {
+        var fixture = new Fixture();
+        var entities = fixture.Simulation.Entities;
+        fixture.SetTruck(new(place, 0, 14), MathF.PI / 2, 0);
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        entities.AddComponent(fixture.Truck, new ControllableEntity(new(1), ControllableEntityCategory.Unit));
+        entities.AddComponent(fixture.OtherTruck, new ControllableEntity(new(1), ControllableEntityCategory.Unit));
+        Assert.True(VehicleDockPose.TryCreate(entities.GetComponent<BuildingLoadingDock>(fixture.Building), WorldTransform.Identity,
+            entities.GetComponent<WorldTransform>(fixture.Truck), out VehicleDockPose pose));
+
+        // The other truck waits beyond the unit, so its lane reaches that far. A wide place in a queue keeps the ground around the unit.
+        entities.AddComponent(fixture.OtherTruck, new VehicleDockVisit(fixture.Building, 0, VehicleDockStatus.Blocked,
+            VehicleDockBlockReason.Obstructed, pose with { ApproachStart = new Vector3(place - 50, 0, 14) }));
+        EntityId waiting = entities.CreateEntity();
+        entities.AddComponent(waiting, new WorldTransform(new(place, 0, 200), Quaternion.Identity, new(3, 3, 90)));
+        entities.AddComponent(waiting, new VehicleQueueHolding(fixture.Building, new(place, 0, 14), default, default));
+
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks; tick++) fixture.Step(fixture.Docks.RelieveStalledUnits);
+
+        Assert.Equal(leaves, entities.TryGetComponent(fixture.Truck, out StalledUnitDetour detour));
+        if (leaves) Assert.True(detour.Detour.WorldTarget.X > pose.Exit.X);
     }
 
     [Theory]

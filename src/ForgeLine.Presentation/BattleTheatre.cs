@@ -76,7 +76,9 @@ public sealed class BattleTheatre : IDisposable
         Match = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(
             MatchScenarioProfile.Gameplay, VisualReferenceScene.Seed, composition: composition) with
         {
-            Participants = CentralDivideScenario.CreateDefaultParticipants(false, false)
+            Participants = CentralDivideScenario.CreateDefaultParticipants(false, false),
+            // With pictures beside the ticks everything runs as in a match, and that has workers.
+            SchedulerOwnership = background ? MatchSchedulerOwnership.Runtime : MatchSchedulerOwnership.None
         }, token);
         try
         {

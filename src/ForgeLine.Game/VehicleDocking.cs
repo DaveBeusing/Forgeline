@@ -112,6 +112,18 @@ public readonly record struct VehicleDockPose(Vector3 Entry, Vector3 Service, Ve
             movement.Velocity.LengthSquared() <= 0.05f * 0.05f;
     }
 
+    /// <summary>Nothing outside of this area meets <see cref="IntersectsLane"/>. Heights do not count.</summary>
+    internal AxisAlignedBounds LaneReach
+    {
+        get
+        {
+            Vector3 minimum = Vector3.Min(Service, Vector3.Min(Entry, Exit)), maximum = Vector3.Max(Service, Vector3.Max(Entry, Exit));
+            if (ApproachStart is Vector3 approach) (minimum, maximum) = (Vector3.Min(minimum, approach), Vector3.Max(maximum, approach));
+            var margin = new Vector3(HalfLength * 3 + HalfWidth + 6);
+            return new(minimum - margin, maximum + margin);
+        }
+    }
+
     public bool IntersectsLane(in AxisAlignedBounds obstacle)
     {
         Vector3 direction = new(MathF.Sin(Heading), 0, MathF.Cos(Heading));
@@ -783,6 +795,9 @@ public sealed partial class VehicleDockingService
             }
             if (clear && driveOnFrom is float from && distance > from + 0.2f)
                 clear = StraightAheadClear(entities, building, truck, pose, forward, from, distance);
+            // Before the visit only what never moves counts. Traffic on the way will be gone, but no truck drives through a building.
+            else if (clear && driveOnFrom is null && candidate > 0)
+                clear = StraightAheadClear(entities, building, truck, pose, forward, 0, distance, onlyFixed: true);
             if (clear) return true;
         }
         distance = 0;
@@ -790,7 +805,7 @@ public sealed partial class VehicleDockingService
     }
 
     private bool StraightAheadClear(EntityRegistry entities, EntityId building, EntityId truck, in VehicleDockPose pose,
-        Vector3 forward, float from, float to)
+        Vector3 forward, float from, float to, bool onlyFixed = false)
     {
         if (_spatial is null) return true;
         Vector3 start = pose.Exit + forward * from;
@@ -798,7 +813,8 @@ public sealed partial class VehicleDockingService
         Vector3 margin = new Vector3(MathF.Abs(forward.Z), 0, MathF.Abs(forward.X)) * (pose.HalfWidth + 1) + Vector3.UnitY * 12;
         _spatial.QueryAabb(new AxisAlignedBounds(Vector3.Min(start, end) - margin, Vector3.Max(start, end) + margin), _neighbors);
         foreach (EntityId neighbor in _neighbors.Results)
-            if (neighbor != building && neighbor != truck && entities.IsAlive(neighbor) && !Fortification.IsPassable(entities, neighbor)) return false;
+            if (neighbor != building && neighbor != truck && entities.IsAlive(neighbor) && !Fortification.IsPassable(entities, neighbor) &&
+                !(onlyFixed && entities.HasComponent<GroundMovement>(neighbor))) return false;
         return true;
     }
 

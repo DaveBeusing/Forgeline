@@ -465,7 +465,7 @@ internal readonly record struct HeadlessOptions(
         {
             "lightweight" =>
                 HeadlessScenarioKind.Lightweight,
-            PracticeLessons.ReconKey or PracticeLessons.IndustryKey or PracticeLessons.SupplyKey or
+            PracticeLessons.ReconKey or PracticeLessons.IndustryKey or PracticeLessons.SupplyKey or PracticeLessons.TransportKey or PracticeLessons.AirDefenceKey or PracticeLessons.FlightKey or
             "central-divide" or "vertical-slice" or CentralDivideScenario.CompositionKey or "split-basin" or SplitBasinBattlefield.CompositionKey or
             "central-divide-settled" or "split-basin-settled" or SettledBattlefields.CentralDivideKey or SettledBattlefields.SplitBasinKey or
             "central-divide-composed" or "split-basin-composed" or SettledBattlefields.ComposedCentralDivideKey or SettledBattlefields.ComposedSplitBasinKey =>

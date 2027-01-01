@@ -53,6 +53,7 @@ Every page carries a short code beside its title, like the panels of the HUD.
 
 | Page | Code | Beside the rows |
 | --- | --- | --- |
+| Units | TOE, UNT | the [unit list](UnitLibrary.md): values, strengths, weaknesses and needs of the chosen unit, with its turning model beside the rows |
 | Main menu | CMD | the save that Continue opens: map, playing time, date, units, buildings, losses |
 | New Game (operation order) | OPO | the map as a military sheet with grid, bases and deposits, and the situation: size, climate, crossings, houses, deposits, forces, enemy, light and goal; for a [real place](RealPlaces.md#play-on-a-place) also country, share of the city, usual length and the credit for its data |
 | Load Game | REC | the map and the situation of the selected save |

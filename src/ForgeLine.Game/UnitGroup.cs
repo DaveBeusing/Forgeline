@@ -25,17 +25,19 @@ public static class UnitGroups
     public static UnitGroup Of(UnitDefinition unit)
     {
         ArgumentNullException.ThrowIfNull(unit);
-        return unit.TargetClass switch
-        {
-            TargetClass.Drone => UnitGroup.Drone,
-            TargetClass.Helicopter => UnitGroup.Helicopter,
-            TargetClass.Aircraft => UnitGroup.Aircraft,
-            _ when unit.Roles.Has(UnitRole.Infantry) => UnitGroup.Infantry,
-            _ when unit.Roles.Has(UnitRole.AirDefence) => UnitGroup.AirDefence,
-            _ when unit.Roles.Has(UnitRole.BattleTank | UnitRole.Artillery) => UnitGroup.Tank,
-            _ when unit.Roles.Has(UnitRole.Truck | UnitRole.TroopTruck) => UnitGroup.Transport,
-            _ when unit.Roles.Has(UnitRole.TroopCarrier) && unit.TargetClass == TargetClass.ArmoredVehicle => UnitGroup.Transport,
-            _ => UnitGroup.LightVehicle
-        };
+        return Of(unit.TargetClass, unit.Roles);
     }
+
+    internal static UnitGroup Of(TargetClass target, UnitRole roles) => target switch
+    {
+        TargetClass.Drone => UnitGroup.Drone,
+        TargetClass.Helicopter => UnitGroup.Helicopter,
+        TargetClass.Aircraft => UnitGroup.Aircraft,
+        _ when roles.Has(UnitRole.Infantry) => UnitGroup.Infantry,
+        _ when roles.Has(UnitRole.AirDefence) => UnitGroup.AirDefence,
+        _ when roles.Has(UnitRole.BattleTank | UnitRole.Artillery) => UnitGroup.Tank,
+        _ when roles.Has(UnitRole.Truck | UnitRole.TroopTruck) => UnitGroup.Transport,
+        _ when roles.Has(UnitRole.TroopCarrier) && target == TargetClass.ArmoredVehicle => UnitGroup.Transport,
+        _ => UnitGroup.LightVehicle
+    };
 }

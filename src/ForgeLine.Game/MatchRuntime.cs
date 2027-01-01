@@ -680,7 +680,8 @@ public sealed class MatchRuntime : IDisposable
         var roadAccess =
             new RoadAccessSystem(
                 logistics,
-                battlefieldRuntime.RoadNodes);
+                battlefieldRuntime.RoadNodes,
+                streets: battlefield.IsRealPlace ? navigationWorld : null);
 
         var configurations =
             new Dictionary<

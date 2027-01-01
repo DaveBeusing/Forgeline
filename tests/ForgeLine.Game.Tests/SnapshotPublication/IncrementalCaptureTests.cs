@@ -131,6 +131,25 @@ public sealed class IncrementalCaptureTests
     }
 
     [Fact]
+    public void ACaptureShowsEveryCellOfItsAreaWhereverItsBordersFall()
+    {
+        var random = new Random(8);
+        var faction = new FactionId(1);
+        for (int round = 0; round < 200; round++)
+        {
+            var store = new FactionIntelligenceStore();
+            store.BeginTick(new(1));
+            for (int circle = 0; circle < 4; circle++) store.MarkVisibleCircle(faction, new(random.Next(-900, 900), 0, random.Next(-900, 900)), random.Next(10, 700));
+            store.BeginTick(new(2));
+            store.MarkVisibleCircle(faction, new(random.Next(-900, 900), 0, random.Next(-900, 900)), random.Next(10, 700));
+            var minimum = new Vector3(random.Next(-1000, 500), -10, random.Next(-1000, 500));
+            FactionIntelligenceSnapshot shown = store.Capture(faction, new AxisAlignedBounds(minimum, minimum + new Vector3(random.Next(1, 900), 20, random.Next(1, 900))));
+            Assert.NotEmpty(shown.Cells);
+            foreach (VisibilityCellSnapshot cell in shown.Cells) Assert.Equal(store.GetTerrainState(faction, cell.Cell), cell.State);
+        }
+    }
+
+    [Fact]
     public void EveryInventoryOperationChangesTheRevision()
     {
         var store = new InventoryStore();

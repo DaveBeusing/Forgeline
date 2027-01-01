@@ -491,32 +491,23 @@ public sealed class FactionIntelligenceStore
         int height =
             checked(maximumZ - minimumZ + 1);
         _factions.TryGetValue(faction, out FactionState? state);
-        var area = (minimumX, minimumZ, width, height);
-        VisibilityCellSnapshot[]? known = state is not null && state.CapturedArea == area ? state.CapturedCells : null;
-        IntelligenceState[] terrain = System.Buffers.ArrayPool<IntelligenceState>.Shared.Rent(checked(width * height));
-        Span<IntelligenceState> states = terrain.AsSpan(0, width * height);
+        int count = checked(width * height);
+        IntelligenceState[] terrain = System.Buffers.ArrayPool<IntelligenceState>.Shared.Rent(count);
+        Span<IntelligenceState> states = terrain.AsSpan(0, count);
         // Cleared means unexplored.
         states.Clear();
         if (state is not null)
         {
             // Walking the known cells is much cheaper than asking about every cell of the map.
-            Mark(states, state.Explored, IntelligenceState.Explored);
-            Mark(states, state.Visible, IntelligenceState.Visible);
+            state.Explored.Fill(states, minimumX, minimumZ, width, height, IntelligenceState.Explored);
+            state.Visible.Fill(states, minimumX, minimumZ, width, height, IntelligenceState.Visible);
         }
 
-        bool same = known is not null;
-        for (int index = 0; same && index < states.Length; index++) same = known![index].State == states[index];
-        VisibilityCellSnapshot[] cells = known!;
-        if (!same)
+        VisibilityCellGrid? cells = state?.CapturedCells;
+        if (cells is null || !cells.Matches(minimumX, minimumZ, width, states))
         {
-            cells = new VisibilityCellSnapshot[states.Length];
-            for (int index = 0; index < cells.Length; index++)
-                cells[index] = new(new(minimumX + index % width, minimumZ + index / width), states[index]);
-            if (state is not null)
-            {
-                state.CapturedArea = area;
-                state.CapturedCells = cells;
-            }
+            cells = new(minimumX, minimumZ, width, states.ToArray());
+            if (state is not null) state.CapturedCells = cells;
         }
         System.Buffers.ArrayPool<IntelligenceState>.Shared.Return(terrain);
 
@@ -528,13 +519,6 @@ public sealed class FactionIntelligenceStore
             cellSize,
             cells,
             contacts);
-
-        void Mark(Span<IntelligenceState> target, VisibilityCellSet found, IntelligenceState value)
-        {
-            foreach (VisibilityCellCoordinate cell in found)
-                if ((uint)(cell.X - minimumX) < (uint)width && (uint)(cell.Z - minimumZ) < (uint)height)
-                    target[(cell.Z - minimumZ) * width + cell.X - minimumX] = value;
-        }
     }
 
     private IntelligenceContact[] CaptureContacts(FactionState state)
@@ -698,9 +682,8 @@ public sealed class FactionIntelligenceStore
         public EntityId[] ContactOrder { get; set; } = [];
 
         // The cells handed out last. Snapshots share them until something is discovered or lost from sight.
-        public VisibilityCellSnapshot[]? CapturedCells { get; set; }
+        public VisibilityCellGrid? CapturedCells { get; set; }
 
-        public (int X, int Z, int Width, int Height) CapturedArea { get; set; }
     }
 
     private readonly record struct ContactRecord(

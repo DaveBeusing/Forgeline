@@ -5,11 +5,12 @@ using ForgeLine.Economy;
 
 namespace ForgeLine.Game;
 
-public enum PracticeGoal : byte { Move, Contact, Damage, Power, Smelter, Steel, Conveyor, ProcessingAfterConveyor, LoadSupply, FieldSupply }
+public enum PracticeGoal : byte { Move, Contact, Damage, Power, Smelter, Steel, Conveyor, ProcessingAfterConveyor, LoadSupply, FieldSupply,
+    Board, Carry, GetOut, Assault, DroneOut, FindHelicopter, JamDrone, HitHelicopter, Fly, GunshipHit, PadService, FlightHit }
 public sealed record PracticeObjective(PracticeGoal Goal, string Title, string Hint, string Explanation);
 public sealed record PracticeLesson(string Key, string Title, IReadOnlyList<PracticeObjective> Objectives);
 
-public static class PracticeLessons
+public static partial class PracticeLessons
 {
     public const string ReconKey = "practice.command-recon.v1";
     public const string IndustryKey = "practice.build-production.v1";
@@ -27,7 +28,8 @@ public static class PracticeLessons
             new PracticeObjective(PracticeGoal.Conveyor,"CONNECT LOCAL ORE FLOW","After setup construction, connect the Extractor output to the Smelter input with a conveyor.","The setup buys two Power Plants, Extractor and Smelter with finite stock. The empty Smelter input is a real interruption. A real Ferrous Ore conveyor unload into that Smelter confirms local flow."),
             new PracticeObjective(PracticeGoal.ProcessingAfterConveyor,"RECOVER PROCESSING","Wait for a powered Steel cycle after the conveyor delivery.","Only a later completed cycle in the same receiving Smelter counts. A connection, incoming reservation or unrelated factory output cannot confirm recovery."),
             new PracticeObjective(PracticeGoal.LoadSupply,"LOAD A SUPPLY TRUCK","Select the empty Supply Truck near the Core and request supply.","The normal loading action must physically load Fuel and Ammunition from a real owned provider. Wait for the truck to leave the loading bay before driving to the squad. Truck cargo, loading and propulsion remain separate."),
-            new PracticeObjective(PracticeGoal.FieldSupply,"RESTORE FIELD AMMUNITION","Move the loaded Supply Truck near the unsupplied Rifle Squad east of the Core; request resupply for the squad.","The authored empty squad has automatic recovery disabled and waits for your supply plan. A real battlefield ammunition transfer from a Supply Truck confirms recovery. Conveyors feed fixed inventories; a physical Supply Truck bridges the battlefield leg. Neither route grants free resources.") })) });
+            new PracticeObjective(PracticeGoal.FieldSupply,"RESTORE FIELD AMMUNITION","Move the loaded Supply Truck near the unsupplied Rifle Squad east of the Core; request resupply for the squad.","The authored empty squad has automatic recovery disabled and waits for your supply plan. A real battlefield ammunition transfer from a Supply Truck confirms recovery. Conveyors feed fixed inventories; a physical Supply Truck bridges the battlefield leg. Neither route grants free resources.") })),
+        TransportLesson, AirDefenceLesson, FlightLesson });
 
     public static bool TryGet(string key, out PracticeLesson? lesson)
     { lesson = All.FirstOrDefault(x => x.Key == key); return lesson is not null; }
@@ -37,7 +39,7 @@ public static class PracticeLessons
         if (!TryGet(settings.Composition.Key, out _)) return settings;
         return settings with { Participants = CentralDivideScenario.CreateDefaultParticipants(false,false),
             Scenario = settings.Scenario with { Profile=MatchScenarioProfile.Gameplay,
-                StartingStock = SkirmishStartingStock.Standard with { Steel=1800 } } };
+                StartingStock = settings.Composition.Key==FlightKey ? FlightStock : SkirmishStartingStock.Standard with { Steel=1800 } } };
     }
 
     internal static ScenarioDescriptor Descriptor(PracticeLesson lesson) => ScenarioRegistry.CentralDivideDescriptor with
@@ -74,6 +76,7 @@ public static class PracticeLessons
                 entities.SetComponent(target,new FirePolicyState(FirePolicy.HoldFire));
                 entities.SetComponent(target,new AutoTargetState(false));extra.Add(target);
             }
+            extra.AddRange(CreateArms(lesson,entities,factory,start,content));
             return result with { StartingUnits=Array.AsReadOnly(result.StartingUnits.Concat(extra).ToArray()) };
         }
     };

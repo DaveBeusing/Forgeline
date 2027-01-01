@@ -21,8 +21,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly HashSet<EntityId> _mechanicalShots = [];
     private readonly Dictionary<EntityId, SquadHit> _infantryHits = [];
     private readonly HashSet<EntityId> _infantryDeaths = [];
-    private readonly Dictionary<string, (RuntimeSkinData Skin, RuntimeAnimationData Clip, int[] Nodes)> _infantrySockets = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, (RuntimeSkinData Skin, RuntimeAnimationData Clip, int[] Nodes)> _captureInfantrySockets = new(StringComparer.Ordinal);
+    private readonly InfantryMuzzles? _infantryMuzzles;
     private readonly PresentationSight _captureSight = new();
     private readonly PresentationSnapshotBuffer _buffer;
     private readonly FactionIntelligenceStore? _intelligence;
@@ -125,6 +124,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         _viewingFaction = viewingFaction;
         _intelligenceWorldBounds = intelligenceWorldBounds;
         _runtimeAssets = runtimeAssets;
+        _infantryMuzzles = runtimeAssets is null ? null : InfantryMuzzles.Of(runtimeAssets);
         _impactTerrain = terrainProfile;
         _decorations = decorations;
         _resourceFields = resourceTerrain is null ? null : new(resourceTerrain, runtimeAssets);
@@ -232,7 +232,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         DebugOverlayCategory requiredDebugData = DebugOverlayPolicy.ResolveRequiredData(
             interaction.DebugCategories, interaction.StrategicOverlay);
         if (_extraction is not null) ApplyDebugCaptureState(_extraction.Scenario, requiredDebugData);
-        frame.Intelligence = CaptureIntelligence();
+        CaptureAtOnce(frame, context, copy);
         frame.AddStep(context.Tick, _extraction?.Scenario.Services.CombatRuntime.Events, frame.Intelligence);
         if (frame.Intelligence is { } intelligence) _captureSight.Update(intelligence, _intelligenceWorldBounds.HasValue);
         for (int index = frame.CombatFacts.Count; index < frame.Events.Count; index++)
@@ -244,6 +244,40 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         }
         if (_extraction is { } extraction) CaptureServices(frame, context, extraction, requiredDebugData != DebugOverlayCategory.None);
         frame.CaptureTicks = System.Diagnostics.Stopwatch.GetTimestamp() - started;
+    }
+
+    private const int CopyParts = 3;
+
+    // The largest models do not depend on each other, so the workers of the simulation share them. They rest at the
+    // end of a tick. Each part only reads the match and fills fields of its own.
+    private void CaptureAtOnce(PresentationFrame frame, SimulationContext context, bool copy)
+    {
+        PresentationExtractionContext? extraction = _extraction;
+        context.Jobs.Run(copy ? 5 + CopyParts : 5, part =>
+        {
+            switch (part)
+            {
+                case 0:
+                    frame.Intelligence = CaptureIntelligence();
+                    if (extraction is not null) frame.Guidance = PlayerGuidanceSummaryFactory.Capture(context, extraction, frame.Intelligence);
+                    break;
+                case 1:
+                    if (extraction is not null) _cargoReader!.Read(context.Entities, extraction.Scenario.Inventories, frame.Cargo);
+                    break;
+                case 2:
+                    if (extraction is not null) frame.Actions = PlayerActionSnapshotFactory.Capture(context, extraction, frame.Interaction);
+                    break;
+                case 3:
+                    if (extraction is not null) frame.Causes = OperationsCauseCapture.Capture(context, extraction);
+                    break;
+                case 4:
+                    if (extraction is not null) frame.Experience = CapturePlayerExperience(context, frame.Interaction);
+                    break;
+                default:
+                    frame.CopyEntities(context, part - 5, CopyParts);
+                    break;
+            }
+        }, maximumHelpers: 3);
     }
 
     // Models that read services of the running match. All of them are copies when this returns.
@@ -263,9 +297,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.MapObstacles = scenario.Services.Obstacles.Fixed;
         frame.SettlementDamage = scenario.Services.SettlementKnowledge.Capture(_viewingFaction);
         frame.SceneryBreaks = scenario.Services.SceneryKnowledge.Capture(_viewingFaction);
-        _cargoReader!.Read(context.Entities, scenario.Inventories, frame.Cargo);
 
-        PlayerExperienceSnapshot experience = CapturePlayerExperience(context, interaction);
+        PlayerExperienceSnapshot experience = frame.Experience!.Value;
         frame.CargoFleet = null;
         if (!experience.IsMatchComplete)
         {
@@ -275,7 +308,6 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 experience = experience with { Alerts = experience.Alerts | PlayerAlertState.CargoFleetShortage };
         }
         frame.Experience = experience;
-        frame.Actions = PlayerActionSnapshotFactory.Capture(context, extraction, interaction);
         if (frame.Intelligence is { } known)
             _knownAirDefence.Observe(known, position => IsPositionVisible(position, _captureSight), scenario.Simulation.Clock.TicksPerSecond);
         frame.StrategicOverlay = interaction.StrategicOverlay == StrategicOverlayMode.None ? null
@@ -290,14 +322,13 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.Diagnosis = OperationsMeasurementCapture.Attach(context, extraction,
             OperationsChainCapture.Capture(context, extraction, frame.Actions, experience, interaction.SelectedEntities),
             frame.Actions, interaction.OperationsOpen && !experience.IsMatchComplete);
-        frame.Causes = experience.IsMatchComplete ? null : OperationsCauseCapture.Capture(context, extraction);
+        if (experience.IsMatchComplete) frame.Causes = null;
         frame.Operations = interaction.OperationsOpen ? OperationsSnapshotFactory.Capture(context, extraction,
             interaction.SelectedEntities.Count == 1 ? interaction.SelectedEntities[0] : default, interaction.SelectedEntities) : null;
 
         frame.SimulationDiagnostics = scenario.Simulation.Diagnostics.Capture(scenario.Simulation);
         frame.Hover = interaction.HoverSessionId != scenario.Simulation.SessionId ? null
             : PlayerHoverSummaryFactory.Capture(context, extraction, interaction.HoveredEntity);
-        frame.Guidance = PlayerGuidanceSummaryFactory.Capture(context, extraction, frame.Intelligence);
         frame.Debrief = CaptureMatchDebrief(experience);
         frame.Navigation = interaction.NavigationDiagnosticsOpen ? CaptureNavigationDiagnostics(context) : null;
         frame.ConstructionTemplate = ConstructionTemplatePreviewFactory.Capture(context, extraction);
@@ -2666,30 +2697,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 local = MechanicalMotionSpace.RotateOffset(local - definition.TurretPivot, transform.Scale,
                     Quaternion.CreateFromAxisAngle(Vector3.UnitY, ResolveAimYaw(entities, entity, sight))) + definition.TurretPivot;
             }
-            if (socketName == "weapon_muzzle" && record.SkinReference is { } skinId)
-            {
-                var sockets = sight is null ? _infantrySockets : _captureInfantrySockets;
-                if (!sockets.TryGetValue(skinId, out var binding))
-                {
-                    if (sockets.Count >= 8) return fallback;
-                    var skinRecord = _runtimeAssets.Get(AssetId.Parse(skinId));
-                    var skin = RuntimeSkinData.FromPayload(_runtimeAssets.Read(AssetId.Parse(skinId)).Payload);
-                    RuntimeAnimationData? fire = null;
-                    // A launcher is not fired from the hip: its muzzle is where the soldier holds it on his shoulder.
-                    string shot = skin.Joints[skin.Sockets.Single(socket => socket.Name == socketName).Joint].Name.EndsWith("_launcher", StringComparison.Ordinal) ? "launcher_aim" : "fire";
-                    foreach (string clipId in skinRecord.AnimationReferences)
-                    {
-                        var clip = RuntimeAnimationData.FromPayload(_runtimeAssets.Read(AssetId.Parse(clipId)).Payload);
-                        if (clip.Name == shot) { fire = clip; break; }
-                    }
-                    if (fire is null) throw new InvalidDataException("Infantry skin has no clip for its shot.");
-                    binding = (skin, fire, skin.Bind(fire)); sockets.Add(skinId, binding);
-                }
-                // The shot event starts fire at phase zero in the same completed tick.
-                Span<Matrix4x4> palette = stackalloc Matrix4x4[RuntimeSkinData.MaximumJoints];
-                binding.Skin.Evaluate(binding.Clip, binding.Nodes, 0, palette);
-                local = binding.Skin.SocketPosition(socketName, palette);
-            }
+            if (socketName == "weapon_muzzle" && record.SkinReference is { } skin) local = _infantryMuzzles![skin];
             local *= transform.Scale;
 
             return

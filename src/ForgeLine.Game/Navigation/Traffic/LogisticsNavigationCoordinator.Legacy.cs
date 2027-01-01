@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
@@ -25,6 +26,8 @@ internal sealed partial class LogisticsNavigationCoordinator
         entities.TryGetComponent(entity, out UnitIdentity identity) &&
         identity.Roles.Has(UnitRole.Truck);
 
+    private const float SettlingMeters = 0.05f;
+
     internal bool TryApproveLegacyPose(SimulationContext context, EntityId entity,
         in WorldTransform start, in WorldTransform end)
     {
@@ -42,7 +45,15 @@ internal sealed partial class LogisticsNavigationCoordinator
         if (!physical.IsComplete) return false;
         var collision = CaptureNeighborhood(physical, vehicle, context.Tick, ref _legacyWork, onlyComplete: true);
         if (collision is null) return false;
-        var from = new NavigationPose(start.Position, start.Rotation);
+        // Thousands of steps leave a truck some millimetres above or below its height. It settles with this one.
+        Vector3 standing = start.Position;
+        if (_snapshot!.TrySampleHeight(standing.X, standing.Z, out float startGround) &&
+            _snapshot.TrySampleHeight(end.Position.X, end.Position.Z, out float endGround))
+        {
+            float settled = startGround + end.Position.Y - endGround;
+            if (MathF.Abs(settled - standing.Y) < SettlingMeters) standing.Y = settled;
+        }
+        var from = new NavigationPose(standing, start.Rotation);
         var to = new NavigationPose(end.Position, end.Rotation);
         if (!_traffic.TryCheckPassage(entity, from, to, vehicle.Profile, Limits.WorkPerTick - _legacyWork,
             out int passageWork, out _)) { _legacyWork += passageWork; return false; }
@@ -70,6 +81,10 @@ internal sealed partial class LogisticsNavigationCoordinator
             if (NavigationMotionCapture.TryCaptureVehicle(context.Entities, other, _movementOptions, out var observedBlocker))
                 _physicalWaits[entity] = new(context.Tick, result.Revision, vehicle, observedBlocker);
         }
+        // The same holds beside a slope: the ground under the middle of the truck has been checked already.
+        if (result.Status is NavigationGeometryStatus.Blocked or NavigationGeometryStatus.Limited &&
+            result.Reason == NavigationBlockReason.Terrain && result.FrameTick == context.Tick.Value &&
+            result.Revision == collision.World.Revision && context.Entities.HasComponent<StalledUnitDetour>(entity)) return true;
         return result.Status == NavigationGeometryStatus.Clear && result.AllowedFraction == 1 &&
             result.FrameTick == context.Tick.Value && result.Revision == collision.World.Revision;
     }
@@ -252,23 +267,25 @@ internal sealed partial class LogisticsNavigationCoordinator
         var to = new NavigationPose(end.Position, end.Rotation);
         if (!profile.IsValid || !NavigationMotionArbitrator.TryBuildSweptBounds(from, to, profile, out var swept)) return false;
         bool near = false;
-        foreach (var body in _protectedLogistics)
+        float radius = profile.HalfExtents.Length();
+        Vector3 farthest = Vector3.Max(Vector3.Abs(start.Position), Vector3.Abs(end.Position));
+        var reach = CollectionsMarshal.AsSpan(_protectedReach);
+        for (int index = 0; index < reach.Length; index++)
         {
             if (!NavigationMotionCapture.Spend(Limits.WorkPerTick, ref _legacyWork)) return false;
-            Vector3 projected = Vector3.Abs(Vector3.Transform(Vector3.UnitX, body.Pose.Rotation)) * body.HalfExtents.X +
-                Vector3.Abs(Vector3.Transform(Vector3.UnitY, body.Pose.Rotation)) * body.HalfExtents.Y +
-                Vector3.Abs(Vector3.Transform(Vector3.UnitZ, body.Pose.Rotation)) * body.HalfExtents.Z;
+            (Vector3 projected, float bodyRadius) = reach[index];
+            Vector3 center = CollectionsMarshal.AsSpan(_protectedLogistics)[index].Pose.Position;
             // The narrow phase rounds both oriented envelopes. Its local padding
             // can project sqrt(3) times onto a world axis. The coarse gate must
             // cover both bodies' rounding, padded rotation and interpolation error,
             // or a skipped sweep can admit a pose
             // that the next full sweep considers initially obstructed.
-            Vector3 coordinates = Vector3.Max(Vector3.Max(Vector3.Abs(start.Position), Vector3.Abs(end.Position)), Vector3.Abs(body.Pose.Position));
+            Vector3 coordinates = Vector3.Max(farthest, Vector3.Abs(center));
             double rounding = (Math.Max(Math.Max(coordinates.X, coordinates.Y), coordinates.Z) +
-                profile.HalfExtents.Length() + body.HalfExtents.Length() + 1d) * .000020d;
+                radius + bodyRadius + 1d) * .000020d;
             if (!double.IsFinite(rounding) || rounding > float.MaxValue) return false;
             projected += new Vector3((float)rounding);
-            Vector3 minimum = body.Pose.Position - projected, maximum = body.Pose.Position + projected;
+            Vector3 minimum = center - projected, maximum = center + projected;
             near |= swept.Minimum.X <= maximum.X && swept.Maximum.X >= minimum.X &&
                 swept.Minimum.Z <= maximum.Z && swept.Maximum.Z >= minimum.Z;
         }

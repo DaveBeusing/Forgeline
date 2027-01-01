@@ -48,9 +48,9 @@ public sealed class FrontendRenderViewTests
         menu.MoveNext();
         menu.MoveNext();
 
-        Assert.Equal("controls", menu.FocusedId);
+        Assert.Equal("units", menu.FocusedId);
         Assert.Equal(
-            GameFrontendAction.Controls,
+            GameFrontendAction.Units,
             menu.ActivateFocused());
     }
 }

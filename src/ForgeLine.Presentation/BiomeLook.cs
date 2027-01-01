@@ -35,7 +35,7 @@ public sealed record BiomeLook
                 new(TerrainMaterialSlot.Mud, TerrainMaterialSlot.Mud, Vector3.One) { Own = "material.world.winter.frozen_mud" }
             ],
             // Only single dry stalks look out of the snow.
-            Snow = .9f, Traces = true, Meadow = new(0, .16f),
+            Snow = .9f, NightExposure = .55f, Traces = true, Meadow = new(0, .16f),
             SunColor = new(.92f, .96f, 1), SkyColor = new(.95f, .98f, 1), HazeColor = new(1, 1, 1), Water = new(.030f, .060f, .072f)
         },
         new()
@@ -63,7 +63,7 @@ public sealed record BiomeLook
                 new(TerrainMaterialSlot.Rock, TerrainMaterialSlot.Rock, Vector3.One) { Own = "material.world.desert.desert_rock" }
             ],
             // Single dry tufts. The sun is warm and the open sky fills the shadows with blue.
-            Meadow = new(0, .05f), RisingDust = 1.6f,
+            Meadow = new(0, .05f), RisingDust = 1.6f, NightExposure = .7f,
             SunColor = new(1, .92f, .76f), SkyColor = new(.80f, .92f, 1), HazeColor = new(1, .92f, .78f), Water = new(.050f, .090f, .070f)
         }
     ];
@@ -80,6 +80,8 @@ public sealed record BiomeLook
     public bool Traces { get; init; }
     /// <summary>The share of the meadow that stays green, and the share that stands there dry. The rest is bare ground.</summary>
     internal Vector2 Meadow { get; init; } = Vector2.UnitX;
+    /// <summary>Share of the exposure at night. Snow and sand are so pale that they would look like day under the same moon.</summary>
+    internal float NightExposure { get; init; } = 1;
     /// <summary>How much moss grows on houses and walls, from 0 to 1.</summary>
     public float Moss { get; init; }
     /// <summary>How large the dust behind vehicles grows, against the temperate climate.</summary>
@@ -121,7 +123,9 @@ public sealed record BiomeLook
     public SceneLightingSettings Light(SceneLightingSettings lighting, MatchDaylight daylight) => this == Temperate ? lighting : lighting with
     {
         DirectionToLight = daylight == MatchDaylight.ClearDay && SunHeight != 1 ? Vector3.Normalize(lighting.DirectionToLight * new Vector3(1, SunHeight, 1)) : lighting.DirectionToLight,
-        DirectionalColor = lighting.DirectionalColor * SunColor, AmbientColor = lighting.AmbientColor * SkyColor,
+        // The moon is not as warm as the sun of this climate.
+        DirectionalColor = daylight == MatchDaylight.Night ? lighting.DirectionalColor : lighting.DirectionalColor * SunColor,
+        Exposure = daylight == MatchDaylight.Night ? lighting.Exposure * NightExposure : lighting.Exposure, AmbientColor = lighting.AmbientColor * SkyColor,
         Horizon = lighting.Horizon * HazeColor, Snow = Snow, Moss = Moss, Rain = RainyWhenOvercast && daylight == MatchDaylight.Overcast
     };
 

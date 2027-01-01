@@ -58,6 +58,22 @@ class DamageGeometryTests(unittest.TestCase):
         self.assertEqual(set(models.FOUNDED), forms)
         self.assertEqual(110 * 3 * 3, checked)
 
+    def test_platforms_of_an_open_frame_fall_with_it(self):
+        def highest(mesh, kind):
+            positions = np.asarray(mesh.positions)
+            return max(positions[triangle][:, 1].min()
+                       for triangle, part in zip(np.asarray(mesh.indices).reshape(-1, 3), mesh.parts) if part == kind)
+
+        recipe = self.resolved('blast_furnace')
+        source = models.build(recipe, 2)
+        points = np.asarray(source.positions)
+        lo, hi = points.min(0), points.max(0)
+        self.assertGreater(highest(source, 1), 45)
+        ruined = damage.derive(source, recipe, 'ruined', lo, hi)
+        # A platform stays only next to a wall that still reaches it.
+        self.assertLess(highest(ruined, 1), highest(ruined, 0))
+        self.assertLess(highest(ruined, 1), 30)
+
     def test_low_rubble_and_tall_core_keep_the_original_ground(self):
         for name in ('house_cottage', 'barn_red', 'apartment_brick', 'office', 'water_tower', 'smokestack'):
             recipe = self.resolved(name)
@@ -70,6 +86,63 @@ class DamageGeometryTests(unittest.TestCase):
                 self.assertLess(result[:, 1].max(), 2)
             else:
                 self.assertLessEqual(result[:, 1].max(), lo[1] + (hi[1] - lo[1]) * .4 + .001)
+
+    def test_towers_break_from_the_top_and_keep_everything_below(self):
+        def area(mesh, height):
+            """Outer surface up to a height. Inner faces and fallen pieces do not count."""
+            total = 0
+            positions, normals = np.asarray(mesh.positions), np.asarray(mesh.normals)
+            for triangle in np.asarray(mesh.indices).reshape(-1, 3):
+                points = positions[triangle]
+                cross = np.cross(points[1] - points[0], points[2] - points[0])
+                if points[:, 1].min() > -.01 and abs(normals[triangle[0]][1]) < .6 and points[:, 1].max() <= height and np.dot(cross, normals[triangle[0]]) > 0 and \
+                        np.dot(normals[triangle[0]][[0, 2]], points.mean(0)[[0, 2]]) > 0:
+                    total += np.linalg.norm(cross) / 2
+            return total
+
+        for name, damaged in (('water_tower', .99), ('smokestack', .95)):
+            recipe = self.resolved(name)
+            source = models.build(recipe, 1)
+            points = np.asarray(source.positions)
+            lo, hi = points.min(0), points.max(0)
+            states = {state: damage.derive(source, recipe, state, lo, hi) for state in damage.STATES}
+            tops = {state: (np.asarray(mesh.positions)[:, 1].max()) / hi[1] for state, mesh in states.items()}
+            self.assertLess(tops['damaged'], damaged + .011, (name, tops))
+            self.assertLess(tops['ruined'], .6, (name, tops))
+            self.assertLess(tops['rubble'], .3, (name, tops))
+            # The break is above a third of the height, so the wall below it is whole.
+            self.assertGreater(area(source, hi[1] * .33), 0, name)
+            self.assertGreaterEqual(area(states['ruined'], hi[1] * .33), area(source, hi[1] * .33) - .001, name)
+
+    def test_damage_of_a_burnt_out_house_lowers_its_walls(self):
+        recipe = self.resolved('house_shell')
+        source = models.build(recipe, 1)
+        points = np.asarray(source.positions)
+        lo, hi = points.min(0), points.max(0)
+        tops = []
+        for state in ('damaged', 'ruined'):
+            mesh = damage.derive(source, recipe, state, lo, hi)
+            walls = np.unique(np.asarray(mesh.indices).reshape(-1, 3)[np.asarray(mesh.parts) == 0])
+            tops.append(np.asarray(mesh.positions)[walls, 1].max() / hi[1])
+        self.assertLess(tops[0], .9)
+        self.assertLess(tops[1], tops[0])
+
+    def test_floors_of_a_ruined_office_end_in_steps(self):
+        for name in ('office', 'office_low', 'office_wide', 'office_tall'):
+            recipe = self.resolved(name)
+            source = models.build(recipe, 1)
+            points = np.asarray(source.positions)
+            lo, hi = points.min(0), points.max(0)
+            ruined = damage.derive(source, recipe, 'ruined', lo, hi)
+            corners = np.asarray(ruined.positions)[np.asarray(ruined.indices).reshape(-1, 3)[np.asarray(ruined.parts) == 1]]
+            middles, heights = corners.mean(1), {}
+            for middle in middles[np.ptp(corners[:, :, 1], axis=1) < .001]:
+                bay = tuple(np.floor(np.clip(middle, lo + 1.5, hi - 1.5)[[0, 2]] / 6).astype(int))
+                heights[bay] = max(heights.get(bay, 0), middle[1])
+            # One level height everywhere would look like a smaller, whole building with a flat roof.
+            self.assertGreaterEqual(len({round(height, 1) for height in heights.values()}), 2, (name, heights))
+            floors = middles[middles[:, 1] > 1]
+            self.assertLess(floors[:, 1].max(), hi[1] * .85, name)
 
     def test_large_section_contract_on_low_detail_office_and_water_tower(self):
         for name in ('office', 'water_tower'):
