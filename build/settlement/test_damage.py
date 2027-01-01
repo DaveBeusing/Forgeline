@@ -58,6 +58,22 @@ class DamageGeometryTests(unittest.TestCase):
         self.assertEqual(set(models.FOUNDED), forms)
         self.assertEqual(110 * 3 * 3, checked)
 
+    def test_platforms_of_an_open_frame_fall_with_it(self):
+        def highest(mesh, kind):
+            positions = np.asarray(mesh.positions)
+            return max(positions[triangle][:, 1].min()
+                       for triangle, part in zip(np.asarray(mesh.indices).reshape(-1, 3), mesh.parts) if part == kind)
+
+        recipe = self.resolved('blast_furnace')
+        source = models.build(recipe, 2)
+        points = np.asarray(source.positions)
+        lo, hi = points.min(0), points.max(0)
+        self.assertGreater(highest(source, 1), 45)
+        ruined = damage.derive(source, recipe, 'ruined', lo, hi)
+        # A platform stays only next to a wall that still reaches it.
+        self.assertLess(highest(ruined, 1), highest(ruined, 0))
+        self.assertLess(highest(ruined, 1), 30)
+
     def test_low_rubble_and_tall_core_keep_the_original_ground(self):
         for name in ('house_cottage', 'barn_red', 'apartment_brick', 'office', 'water_tower', 'smokestack'):
             recipe = self.resolved(name)

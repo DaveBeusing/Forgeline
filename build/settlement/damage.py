@@ -17,6 +17,8 @@ STANDING_SHELL = {'damaged': (.3, .8), 'ruined': (.08, .35)}
 # A tower breaks at about one height all around. Damage opens only the top of one side, and a thin chimney loses all of its top.
 STANDING_TOWER = {'damaged': (.68, .74), 'ruined': (.38, .48), 'rubble': (.1, .18)}
 TOWER, CHIMNEY = 3, 5
+# An open steel frame carries the platforms of these forms, so they go when it breaks.
+OPEN_FRAME = ('blast_furnace',)
 
 
 def bay_key(point, seed, part):
@@ -156,6 +158,7 @@ def derive(source, recipe, state, lo, hi):
         key = bay_key(centre, recipe['seed'], part)
         # Foundation remains grounded, rather than becoming an airborne wall fragment.
         foundation = points[:, 1].max() < 0
+        floor = part == 1 and not (recipe['form'] in OPEN_FRAME and centre[1] > 1)
         if state == 'rubble':
             if foundation:
                 add_triangle(target, points, uv, normal, part)
@@ -167,7 +170,7 @@ def derive(source, recipe, state, lo, hi):
                 add_standing(target, standing, points, uv, normal, part)
             continue
         # A broken wall. Without one below it, nothing of the roof is left up there either.
-        if standing.tower or standing.range and part != 1:
+        if standing.tower or standing.range and not floor:
             if foundation:
                 add_triangle(target, points, uv, normal, part)
             elif standing.tower or part != 2:
