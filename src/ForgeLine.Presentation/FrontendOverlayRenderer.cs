@@ -30,6 +30,7 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
     private UiSkinResources? _skinResources;
     private UiSkinBatch? _skin;
     private MapChartLayer? _chart;
+    private UnitModelPicture? _model;
     public UiSkinDiagnostics SkinDiagnostics => _skin?.Diagnostics ?? default;
 
     public FrontendOverlayRenderer(IGraphicsDevice graphics)
@@ -47,6 +48,12 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
         PrepareSkin(catalog);
         _background ??= new FrontendMenuBackground(_graphics, catalog);
         _background.Prepare(quality, software);
+    }
+    /// <summary>Starts to read the model of a unit, or takes it over when it is read.</summary>
+    public void PrepareModel(RuntimeAssetCatalog catalog, UnitModelView? view)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (view is { } model) (_model ??= new(_graphics, catalog)).Prepare(model.Unit);
     }
     public FrontendGeometry LastLayout { get; private set; }
     public UiTextDiagnostics TextDiagnostics => _text.Diagnostics;
@@ -119,7 +126,7 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
                 Y = layout.MenuArtwork.Y + 18 * scale, Width = layout.MenuArtwork.Width - 40 * scale }, ForgeLineUiPalette.TextSecondary, .72f);
         if (view.Kind is FrontendSurfaceKind.MainMenu or FrontendSurfaceKind.PauseMenu)
         {
-            for (int i = 0; i < Math.Min(7, view.MenuEntries.Count); i++)
+            for (int i = 0; i < Math.Min(FrontendGeometry.MaximumMenuRows, view.MenuEntries.Count); i++)
             {
                 var item = view.MenuEntries[i]; var row = layout.MenuRow(i);
                 bool focused = item.IsEnabled && item.IsFocused;
@@ -257,6 +264,7 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
         _vertexBuffers.Clear();
         _skin?.Dispose();
         _chart?.Dispose();
+        _model?.Dispose();
         _skinResources?.Dispose();
         _background?.Dispose();
         _text.Dispose();
