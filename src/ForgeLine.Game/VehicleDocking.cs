@@ -494,10 +494,11 @@ public sealed partial class VehicleDockingService
             (visit.LaneEntered || visit.ExitTurning) && visit.DepartureDistance > 0;
         if (releasedDeparture)
         {
-            if (!entities.TryGetComponent(truck, out WorldTransform current) ||
-                !FullyOutsideReservedLane(visit.Pose, current) || !TryGetDepartureOwner(entities, truck, out departureOwner))
+            // A truck that swerves at the exit can reach back into the lane with a corner. It drives on all the same, because
+            // standing there would close the bay for good.
+            if (!entities.TryGetComponent(truck, out WorldTransform current) || !TryGetDepartureOwner(entities, truck, out departureOwner))
             { StopDockMotion(entities, truck); return false; }
-            if (!NeedsDepartureManeuver(visit, current))
+            if (!NeedsDepartureManeuver(visit, current) && FullyOutsideReservedLane(visit.Pose, current))
             {
                 StopDockMotion(entities, truck);
                 entities.RemoveComponent<VehicleDockVisit>(truck);

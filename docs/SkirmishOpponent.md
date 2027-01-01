@@ -265,9 +265,9 @@ Standard and Hard also build one unit before the first contact. That happens aft
 
 Only faction knowledge counts here too. An aircraft that nobody has seen or heard changes no decision. Contacts in the air are no target for assaults, artillery or field defences.
 
-### Lost trucks and mines
+### Trucks without a destination
 
-A truck whose destination was destroyed on the way takes its load to the nearest own building with room for it. This holds for every player. The opponent also keeps the price of one extractor in store, so it can replace a lost one. This starts when its industry stands or when an extractor for ore or silicates is missing. Only its first power plant may use that price.
+A truck whose destination was destroyed on the way takes its load to the nearest own building with room for it. This holds for every player.
 
 ### Commanders
 

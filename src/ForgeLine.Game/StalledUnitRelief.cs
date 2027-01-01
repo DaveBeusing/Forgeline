@@ -26,6 +26,7 @@ public sealed partial class VehicleDockingService
     private const int DetourDirections = 8;
     private const int DetourCandidates = DetourDirections * 2;
     private const float ParkingRingMeters = 12;
+    private const float DockQueueMeters = 40, DockSideMeters = 9;
     private readonly List<EntityId> _relieved = new();
     private readonly List<(VehicleDockSlot Slot, EntityId Building)> _blockedLanes = new();
 
@@ -208,6 +209,38 @@ public sealed partial class VehicleDockingService
         }
         place = default;
         return false;
+    }
+
+    // Finds the open ground closest to the wanted place where a unit can stand for long: outside buildings and every loading dock.
+    internal bool TryFindGuardPlace(EntityRegistry entities, EntityId unit, Vector3 wanted, out Vector3 place)
+    {
+        var transform = entities.GetComponent<WorldTransform>(unit);
+        for (int ring = 0; ring <= 6; ring++)
+        for (int direction = 0; direction < (ring == 0 ? 1 : DetourDirections); direction++)
+        {
+            float heading = direction * MathF.Tau / DetourDirections;
+            place = wanted + new Vector3(MathF.Sin(heading), 0, MathF.Cos(heading)) * (ring * ParkingRingMeters);
+            if (QueuePlaceClear(entities, EntityId.Invalid, unit, place, transform, heading) && OutsideDocks(entities, place, transform)) return true;
+        }
+        place = default;
+        return false;
+    }
+
+    private static bool OutsideDocks(EntityRegistry entities, Vector3 place, in WorldTransform unit)
+    {
+        foreach (EntityId building in entities.Query<BuildingLoadingDock, WorldTransform>())
+        {
+            if (!VehicleDockPose.TryCreate(entities.GetComponent<BuildingLoadingDock>(building), entities.GetComponent<WorldTransform>(building), unit, out var pose)) continue;
+            Vector3 lane = (pose.Exit - pose.Entry) with { Y = 0 };
+            float length = lane.Length();
+            if (length < .01f) continue;
+            lane /= length;
+            Vector3 offset = (place - pose.Entry) with { Y = 0 };
+            float along = Vector3.Dot(offset, lane);
+            // Trucks queue in front of the lane and need room to drive off behind it.
+            if (along > -DockQueueMeters && along < length + ParkingRingMeters && (offset - lane * along).Length() < DockSideMeters) return false;
+        }
+        return true;
     }
 
     // Makes a unit leave at once, even from inside the safety margin of the vehicle beside it.
