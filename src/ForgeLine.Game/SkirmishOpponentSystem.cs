@@ -3377,8 +3377,13 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             // must not indefinitely outrank the core that funds the artillery unlock.
             if (mechanizedResearchFunding && (resource == ResourceIds.Steel || resource == ResourceIds.Electronics))
                 return LogisticsStockPriority.Critical;
-            if (nextConstruction is null || !context.Entities.TryGetComponent(controller.PreferredConstructionSource, out InventoryStorage storage))
+            if (!context.Entities.TryGetComponent(controller.PreferredConstructionSource, out InventoryStorage storage))
                 return LogisticsStockPriority.High;
+            // The price of a lost extractor has to lie ready before it is lost.
+            foreach (BuildingResourceCost cost in _buildings[BuildingIds.Extractor].Costs)
+                if (cost.ResourceId == resource && _inventories.GetAvailableQuantity(storage.InventoryId, resource) + 1e-9 < cost.Quantity)
+                    return LogisticsStockPriority.Critical;
+            if (nextConstruction is null) return LogisticsStockPriority.High;
             foreach (BuildingResourceCost cost in nextConstruction.Costs)
                 if (cost.ResourceId == resource && (nextConstruction.Id == BuildingIds.PowerPlant ||
                     _inventories.GetAvailableQuantity(storage.InventoryId, resource) + 1e-9 < cost.Quantity))
@@ -5224,7 +5229,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
     {
         source = EntityId.Invalid;
         // An extractor costs silicates itself. Whoever loses the one for silicates with an empty store never gets any again.
-        BuildingDefinition? spare = definition.Id == BuildingIds.Extractor || definition.Id == BuildingIds.PowerPlant
+        // Only the first power plant comes before that, because nothing at all runs without it.
+        BuildingDefinition? spare = definition.Id == BuildingIds.Extractor ||
+            definition.Id == BuildingIds.PowerPlant && GetBuildingCount(owned, BuildingIds.PowerPlant) == 0
             ? null : _buildings[BuildingIds.Extractor];
 
         var candidates =
