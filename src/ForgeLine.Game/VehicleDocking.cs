@@ -506,9 +506,16 @@ public sealed partial class VehicleDockingService
             (visit.LaneEntered || visit.ExitTurning) && visit.DepartureDistance > 0;
         if (releasedDeparture)
         {
-            if (!entities.TryGetComponent(truck, out WorldTransform current) ||
-                !FullyOutsideReservedLane(visit.Pose, current) || !TryGetDepartureOwner(entities, truck, out departureOwner))
+            if (!entities.TryGetComponent(truck, out WorldTransform current) || !TryGetDepartureOwner(entities, truck, out departureOwner))
             { StopDockMotion(entities, truck); return false; }
+            // Making way can lead a truck back into the lane it has already left. Waiting there for a free lane would
+            // block the bay for good, because it is the truck itself that stands in it. It drives on like any other.
+            if (!FullyOutsideReservedLane(visit.Pose, current))
+            {
+                StopDockMotion(entities, truck);
+                entities.RemoveComponent<VehicleDockVisit>(truck);
+                return true;
+            }
             if (!NeedsDepartureManeuver(visit, current))
             {
                 StopDockMotion(entities, truck);
