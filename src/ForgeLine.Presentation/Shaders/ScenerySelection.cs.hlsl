@@ -352,29 +352,59 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
 #endif
 
 #if STEP == ARGUMENTS
-[numthreads(1, 1, 1)]
-void CSMain()
+// Every thread takes a run of draw calls. One thread alone would need longer than all other steps together.
+static const uint Threads = 256;
+groupshared uint RunTotals[Threads];
+groupshared uint ListTotals[Lists];
+groupshared uint Filled;
+
+[numthreads(Threads, 1, 1)]
+void CSMain(uint thread : SV_GroupIndex)
 {
-    uint groups = FrameWord(1), next = 0, filled = 0;
-    for (uint list = 0; list < Lists; list++)
+    uint groups = FrameWord(1), entries = groups * Lists, length = (entries + Threads - 1) / Threads;
+    uint first = min(thread * length, entries), end = min(first + length, entries), entry, list, ignored;
+    if (thread < Lists) ListTotals[thread] = 0;
+    if (thread == 0) Filled = 0;
+    GroupMemoryBarrierWithGroupSync();
+
+    uint own = 0;
+    for (entry = first; entry < end; entry++)
     {
-        // The motion has a buffer of its own.
-        if (list == MotionList) next = 0;
-        uint room = FrameWord(list == MotionList ? 21 : 25), start = next;
-        for (uint group = 0; group < groups; group++)
-        {
-            uint entry = list * groups + group;
-            uint count = min(Counts.Load(entry * 4), room - next);
-            uint3 mesh = Groups.Load3(group * 12);
-            Counts.Store(entry * 4, next);
-            Arguments.Store4(entry * 20, uint4(mesh.x, count, mesh.y, mesh.z));
-            Arguments.Store(entry * 20 + 16, next);
-            next += count;
-            if (list == 0 && count > 0) filled++;
-        }
-        if (list != MotionList) Totals.Store(ShownTotals + list * 4, next - start);
+        uint count = Counts.Load(entry * 4);
+        own += count;
+        if (count > 0) InterlockedAdd(ListTotals[entry / groups], count, ignored);
     }
-    Totals.Store(FilledDraws, filled);
+    RunTotals[thread] = own;
+    GroupMemoryBarrierWithGroupSync();
+
+    uint next = 0, filled = 0, motionStart = 0;
+    for (uint run = 0; run < thread; run++) next += RunTotals[run];
+    for (list = 0; list < MotionList; list++) motionStart += ListTotals[list];
+    for (entry = first; entry < end; entry++)
+    {
+        list = entry / groups;
+        // The motion has a buffer of its own.
+        uint origin = list == MotionList ? motionStart : 0, room = FrameWord(list == MotionList ? 21 : 25);
+        uint count = Counts.Load(entry * 4), start = min(next - origin, room), shown = min(next - origin + count, room) - start;
+        uint3 mesh = Groups.Load3((entry - list * groups) * 12);
+        Counts.Store(entry * 4, start);
+        Arguments.Store4(entry * 20, uint4(mesh.x, shown, mesh.y, mesh.z));
+        Arguments.Store(entry * 20 + 16, start);
+        next += count;
+        if (list == 0 && shown > 0) filled++;
+    }
+    if (filled > 0) InterlockedAdd(Filled, filled, ignored);
+    GroupMemoryBarrierWithGroupSync();
+
+    if (thread != 0) return;
+    uint before = 0, all = FrameWord(25);
+    for (list = 0; list < MotionList; list++)
+    {
+        uint after = before + ListTotals[list];
+        Totals.Store(ShownTotals + list * 4, min(after, all) - min(before, all));
+        before = after;
+    }
+    Totals.Store(FilledDraws, Filled);
 }
 #endif
 
