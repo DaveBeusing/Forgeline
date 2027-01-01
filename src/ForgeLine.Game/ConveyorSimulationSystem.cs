@@ -418,7 +418,7 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
             }
             static int Compare(ConveyorBlockObservation a, ConveyorBlockObservation b)
             {
-                int reason = a.Reason.CompareTo(b.Reason);
+                int reason = ((int)a.Reason).CompareTo((int)b.Reason);
                 if (reason != 0) return reason;
                 int entity = a.Cause.CompareTo(b.Cause);
                 return entity != 0 ? entity : a.Resource.Value.CompareTo(b.Resource.Value);
