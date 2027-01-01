@@ -50,7 +50,7 @@ Copy-Item -LiteralPath $manifestPath -Destination (Join-Path $destination 'manif
 & "$PSScriptRoot/Validate-UiFonts.ps1" -PublishRoot $internal
 [ordered]@{ schemaVersion = 1; sourceRevision = $source; buildVariant = 'Developer'; developerToolsEnabled = $true;
     configuration = 'Release'; sdk = (& dotnet --version).Trim(); runtimeAssetManifestSha256 = $manifestHash;
-    runtimeAssetSignature = $manifest.contentSignature; scenarioMaps = @(Get-ChildItem -LiteralPath (Join-Path $internal 'maps') -Filter '*.flmap.json' -File |
+    runtimeAssetSignature = $manifest.contentSignature; scenarioMaps = @(Get-ChildItem -LiteralPath (Join-Path $internal 'maps') -File | Where-Object { $_.Name -like '*.flmap.json' -or $_.Name -like '*.flplace' } |
         Sort-Object Name | ForEach-Object { @{ file = $_.Name; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() } });
     publicPublisherRejectedDeveloper = $rejected; nativeInteraction = 'not executed by this script' } |
     ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $internal 'build-provenance.json') -Encoding utf8NoBOM

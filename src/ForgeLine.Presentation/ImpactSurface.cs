@@ -73,7 +73,7 @@ public static class ImpactSurfaces
         if (!KnownSettlementModels.Contains(name)) return FromMaterial(name);
         if (model.Role is SettlementRole.Tree or SettlementRole.Hedge || name.Contains("wood", StringComparison.Ordinal) ||
             name.Contains("log", StringComparison.Ordinal) || name.StartsWith("barn_", StringComparison.Ordinal)) return ImpactSurface.Wood;
-        if (name.StartsWith("car_", StringComparison.Ordinal) || name.StartsWith("hall_", StringComparison.Ordinal) || name == "tank") return ImpactSurface.Metal;
+        if (name.StartsWith("car_", StringComparison.Ordinal) || name.StartsWith("hall_", StringComparison.Ordinal) || name is "tank" or "station_hall" or "rail_arch") return ImpactSurface.Metal;
         if (name.StartsWith("apartment_", StringComparison.Ordinal) && name != "apartment_brick" || name is "office" or "water_tower" or "silo") return ImpactSurface.Concrete;
         return model.Role == SettlementRole.Building ? ImpactSurface.Brick : FromMaterial(name);
     }

@@ -101,7 +101,7 @@ internal sealed class NewGameSelectionController : IDisposable
         escape |= input.WasKeyPressed(PlatformKey.Escape);
         ConsumedBack = false;
         _model.VisibleCapacity = layout.Geometry.VisibleDetailRows;
-        bool generated = _model.MapKind == SkirmishMapKind.Generated;
+        bool generated = _model.MapKind == SkirmishMapKind.Generated, authored = _model.MapKind == SkirmishMapKind.Authored;
         bool secondary = pointerPressed && input.HasPointerPosition && FrontendHitTesting.SecondaryAction(input.PointerPosition.X, input.PointerPosition.Y, layout);
         if (Busy)
         {
@@ -111,7 +111,7 @@ internal sealed class NewGameSelectionController : IDisposable
         if (input.FocusLostThisFrame) return null;
         bool tab = input.WasKeyPressed(PlatformKey.Tab);
         if (tab) { _model.MoveFocus(input.IsKeyDown(PlatformKey.LeftShift) || input.IsKeyDown(PlatformKey.RightShift) ? -1 : 1); SelectAll = true; }
-        if (generated)
+        if (!authored)
         {
             if (input.WasKeyPressed(PlatformKey.Up) || input.WheelDelta > 0) { _model.MoveFocus(-1); SelectAll = true; }
             if (input.WasKeyPressed(PlatformKey.Down) || input.WheelDelta < 0) { _model.MoveFocus(1); SelectAll = true; }
@@ -132,8 +132,8 @@ internal sealed class NewGameSelectionController : IDisposable
         {
             _model.FocusRow(row + _model.VisibleStart); SelectAll = true;
             int adjust = layout.Geometry.Decrease(row).Contains(input.PointerPosition.X, input.PointerPosition.Y) ? -1 : 1;
-            if (_model.FocusedRow == _model.MapKindRow || _model.FocusedRow == _model.DaylightRow || _model.FocusedRow == _model.CommanderRow || _model.FocusedRow == _model.MatchTypeRow || generated && _model.FocusedRow is >= NewGameModel.FirstChoiceRow and <= NewGameModel.LastChoiceRow or NewGameModel.FavoriteRow && generated) Adjust(adjust);
-            else if (!generated && _model.FocusedRow == 0) _model.MoveScenario(adjust);
+            if (_model.FocusedRow == _model.MapKindRow || _model.MapKind == SkirmishMapKind.Places && _model.FocusedRow <= NewGameModel.PlaceClimateRow || _model.FocusedRow == _model.DaylightRow || _model.FocusedRow == _model.CommanderRow || _model.FocusedRow == _model.MatchTypeRow || generated && _model.FocusedRow is >= NewGameModel.FirstChoiceRow and <= NewGameModel.LastChoiceRow or NewGameModel.FavoriteRow && generated) Adjust(adjust);
+            else if (authored && _model.FocusedRow == 0) _model.MoveScenario(adjust);
             else if (!generated && _model.FocusedRow == _model.SeedRow &&
                 (layout.Geometry.Decrease(row).Contains(input.PointerPosition.X, input.PointerPosition.Y) ||
                  layout.Geometry.Increase(row).Contains(input.PointerPosition.X, input.PointerPosition.Y))) Adjust(adjust);
@@ -167,13 +167,15 @@ internal sealed class NewGameSelectionController : IDisposable
     {
         if (_model.FocusedRow == _model.MapKindRow)
         {
-            _model.SelectMapKind(_model.MapKind == SkirmishMapKind.Authored ? SkirmishMapKind.Generated : SkirmishMapKind.Authored);
+            _model.MoveMapKind(direction);
             SelectAll = true;
         }
         else if (_model.FocusedRow == _model.DaylightRow) _model.AdjustDaylight(direction);
         else if (_model.FocusedRow == _model.CommanderRow) _model.AdjustCommander(direction);
         else if (_model.FocusedRow == _model.MatchTypeRow) _model.AdjustMatchType(direction);
-        else if (_model.MapKind == SkirmishMapKind.Authored)
+        else if (_model.MapKind == SkirmishMapKind.Places && _model.FocusedRow == NewGameModel.PlaceRow) _model.MovePlace(direction);
+        else if (_model.MapKind == SkirmishMapKind.Places && _model.FocusedRow == NewGameModel.PlaceClimateRow) _model.AdjustPlaceClimate(direction);
+        else if (_model.MapKind != SkirmishMapKind.Generated)
         {
             ulong seed = _model.Configuration.Seed;
             _model.SetSeed(direction < 0 ? seed == 0 ? 0 : seed - 1 : seed == ulong.MaxValue ? seed : seed + 1);
@@ -246,8 +248,8 @@ internal sealed class NewGameSelectionController : IDisposable
     internal ClientSessionRequest? Primary()
     {
         if (Busy) return null;
-        if (_model.MapKind == SkirmishMapKind.Authored)
-            return _model.CanStartSelectedScenario ? ClientSessionRequest.NewGame(_model.Configuration.Seed, _model.SelectedScenario.Key) with
+        if (_model.MapKind != SkirmishMapKind.Generated)
+            return _model.CanStartSelectedScenario ? ClientSessionRequest.NewGame(_model.Configuration.Seed, _model.MapKind == SkirmishMapKind.Places ? _model.SelectedClimate!.Value.Key : _model.SelectedScenario.Key) with
                 { Daylight = _model.Configuration.Daylight, Commander = Commander(_model.Configuration.Seed), PointGoal = _model.Configuration.PointGoal, HoldTheLine = _model.Configuration.HoldTheLine } : null;
         if (!_model.Generated.TryCreateRecipe(out var recipe)) { _model.Generated.Notify(SeededSkirmishText.Get("SeedError")); return null; }
         if (_model.Generated.Ready && _prepared is not null && _recipe == recipe)

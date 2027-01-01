@@ -786,7 +786,7 @@ public sealed class MatchRuntime : IDisposable
             groundMovement,
             new WeaponSetupSystem(),
             new ReconnaissanceSystem(),
-            new AirMovementSystem(terrain, inventories),
+            new AirMovementSystem(terrain, inventories, [.. settlementBuildings.Buildings.Select(static building => building.Standing)]),
             new SpatialIndexSystem(
                 spatialSynchronizer),
             new FieldObstacleSystem(fieldObstacles, spatialIndex, combatRuntime, navigation, terrain, inventories),
