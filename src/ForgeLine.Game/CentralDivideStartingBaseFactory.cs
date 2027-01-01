@@ -165,7 +165,10 @@ public static class CentralDivideStartingBaseFactory
                 healthPerTick: 4.0,
                 ResourceIds.Steel,
                 resourcePerHealth: 0.2));
-        entities.AddComponent(commandCore, new BuildingLoadingDock(new Vector3(0, -6, 14.5f), Vector3.UnitX, 12));
+        Vector3 outward =
+            ResolveOutwardDirection(start);
+        // Trucks drive through toward the front on both sides. With the same direction for both, one side would turn around for every load.
+        entities.AddComponent(commandCore, new BuildingLoadingDock(new Vector3(0, -6, 14.5f), -outward, 12));
         entities.AddComponent(
             commandCore,
             new CompletedBuilding(
@@ -186,9 +189,6 @@ public static class CentralDivideStartingBaseFactory
 
         UnitDefinitionCatalog units =
             unitDefinitions ?? DirectorateContent.CreateUnitCatalog();
-        Vector3 outward =
-            ResolveOutwardDirection(start);
-
         EntityId engineer =
             unitFactory.Create(
                 units[UnitIds.CombatEngineer],
