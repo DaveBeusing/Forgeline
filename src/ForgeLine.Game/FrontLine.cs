@@ -63,7 +63,7 @@ public sealed class FrontLineSystem : ISimulationSystem
     private readonly List<FrontLineSample> _history = [];
     private int _seconds, _sampleSeconds = SampleSeconds;
 
-    public FrontLineSystem(EntityId match, BattlefieldSectors map, BattlefieldDefinition battlefield, InventoryStore inventories, int pointGoal)
+    public FrontLineSystem(EntityId match, BattlefieldSectors map, BattlefieldDefinition battlefield, InventoryStore inventories, int pointGoal, bool rareFields = false)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(battlefield);
@@ -86,8 +86,14 @@ public sealed class FrontLineSystem : ISimulationSystem
             _neighbours[border.First, border.Second] = _neighbours[border.Second, border.First] = true;
         _value = new int[count];
         Array.Fill(_value, FrontLineRules.SectorPoints);
+        // The yard of a field is a site too. Without this check every field would count double.
         foreach (BattlefieldSiteDefinition site in battlefield.Sites)
-            _value[map.Find(site.Position.X, site.Position.Z)] = FrontLineRules.SitePoints;
+            if (!rareFields || !ProceduralStrategicLayoutGenerator.IsField(site))
+                _value[map.Find(site.Position.X, site.Position.Z)] = FrontLineRules.SitePoints;
+        if (!rareFields) return;
+        foreach (BattlefieldResourceDepositDefinition deposit in battlefield.Resources)
+            if (deposit.ResourceId == ResourceIds.RareElements)
+                _value[map.Find(deposit.Center.X, deposit.Center.Z)] = FrontLineRules.SitePoints;
     }
 
     public SimulationPhase Phase => SimulationPhase.SnapshotEvents;
