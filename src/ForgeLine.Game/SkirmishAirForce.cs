@@ -58,12 +58,15 @@ public sealed partial class SkirmishOpponentSystem
     public const double HighestAirShare = .4;
     private const OpponentTools AirTools = OpponentTools.Drones | OpponentTools.AirLift | OpponentTools.AirAttacks;
     private const int DroneTeams = 2, TransportHelicopters = 2, Gunships = 4, AircraftOfAKind = 3;
+    // Trucks bring the material for everything else. An opponent that buys aircraft before them has less of both later.
+    private const int TrucksForDrones = 4, TrucksForAircraft = 6;
     private const ulong AirfieldSearchTicks = 2_400;
 
     internal AirLiftSystem? AirLift { get; set; }
 
     private bool MayBuildAirForce(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
-        (configuration.Tools & (OpponentTools.AirLift | OpponentTools.AirAttacks)) != 0 && HasLiveCoreAssaultForce(owned, configuration) && HasEnoughTroops(owned, configuration);
+        (configuration.Tools & (OpponentTools.AirLift | OpponentTools.AirAttacks)) != 0 && HasLiveCoreAssaultForce(owned, configuration) && HasEnoughTroops(owned, configuration) &&
+        GetUnitCount(owned, UnitIds.CargoTruck) >= (Flies(owned) ? TrucksForDrones : TrucksForAircraft);
 
     // One gunship costs as much as fourteen squads. An opponent that saves on troops for it loses its base on the ground.
     private bool HasEnoughTroops(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
@@ -72,7 +75,7 @@ public sealed partial class SkirmishOpponentSystem
     private static bool IsSupport(UnitDefinition unit) => unit.Roles.Has(UnitRole.Truck | UnitRole.Drone) || unit.Roles.Has(UnitRole.Engineer);
 
     private static bool MayBuildDrones(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
-        configuration.Tools.HasFlag(OpponentTools.Drones) && HasLiveCoreAssaultForce(owned, configuration);
+        configuration.Tools.HasFlag(OpponentTools.Drones) && HasLiveCoreAssaultForce(owned, configuration) && GetUnitCount(owned, UnitIds.CargoTruck) >= TrucksForDrones;
 
     /// <summary>Drones first, then helicopters, gunships and at last jets. Each step waits until the one before is in use.</summary>
     private TechnologyId[] AirResearch(SimulationContext context, EntityId controllerEntity, OwnedState owned, SkirmishOpponentConfiguration configuration)
@@ -88,6 +91,8 @@ public sealed partial class SkirmishOpponentSystem
         }
         return [.. needed];
     }
+
+    private static bool Flies(OwnedState owned) => GetUnitCount(owned, UnitIds.TransportHelicopter) + GetUnitCount(owned, UnitIds.Gunship) + GetUnitCount(owned, UnitIds.GroundAttackAircraft) + GetUnitCount(owned, UnitIds.Fighter) > 0;
 
     private static int Ordered(OwnedState owned, UnitId unit) => GetUnitCount(owned, unit) + GetPendingUnitCount(owned, unit);
 
@@ -107,9 +112,8 @@ public sealed partial class SkirmishOpponentSystem
     {
         if (!MayBuildAirForce(owned, configuration) || !IsBootstrapComplete(owned) || RequiresCargoReplacementReserve(owned, configuration)) return null;
         // Two empty bases would share the few deliveries, so the airfield follows the first helicopter.
-        bool flies = GetUnitCount(owned, UnitIds.TransportHelicopter) + GetUnitCount(owned, UnitIds.Gunship) > 0;
         return Lacks(BuildingIds.Helipad, OpponentTools.AirLift | OpponentTools.AirAttacks) ? BuildingIds.Helipad :
-            flies && Lacks(BuildingIds.Airfield, OpponentTools.AirAttacks) && HasAirfieldSite(context, controllerEntity, owned.Player) ? BuildingIds.Airfield : null;
+            Flies(owned) && Lacks(BuildingIds.Airfield, OpponentTools.AirAttacks) && HasAirfieldSite(context, controllerEntity, owned.Player) ? BuildingIds.Airfield : null;
 
         bool Lacks(BuildingId building, OpponentTools tools) => (configuration.Tools & tools) != 0 && GetBuildingCount(owned, building) == 0 && !HasPendingBuilding(owned, building) &&
             TechnologyStateQueries.IsCapabilityUnlocked(context.Entities, owned.Player, _buildings[building].RequiredTechnologyCapability);
@@ -140,7 +144,7 @@ public sealed partial class SkirmishOpponentSystem
         // An empty air base would wait behind every depot for good, so the material for its next unit comes first. The stock for
         // refuelling and rearming follows once something flies from here.
         bool waits = next.IsSpecified && facility.Status == UnitProductionStatus.NoInput;
-        bool flies = GetUnitCount(owned, UnitIds.TransportHelicopter) + GetUnitCount(owned, UnitIds.Gunship) + GetUnitCount(owned, UnitIds.GroundAttackAircraft) + GetUnitCount(owned, UnitIds.Fighter) > 0;
+        bool flies = Flies(owned);
         foreach ((ResourceId resource, double least, double full) in new[] { (ResourceIds.Fuel, 220.0, 500.0), (ResourceIds.Ammunition, 160.0, 400.0), (ResourceIds.Steel, 0.0, 60.0), (ResourceIds.Electronics, 0.0, 0.0) })
         {
             double price = next.IsSpecified ? UnitCost(next, resource) : 0;

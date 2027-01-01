@@ -260,6 +260,8 @@ public sealed class OpponentAirAttackTests
     private static MatchRuntime Prepared(SkirmishOpponentConfiguration configuration)
     {
         MatchRuntime match = Battle(configuration, knownEnemies: false);
+        // Aircraft wait for a full fleet of trucks.
+        for (int i = 0; i < 6; i++) Create(match, UnitIds.CargoTruck, Home(match, Computer) + new Vector3(-150 + i * 14, 0, 150), Computer);
         EntityRegistry entities = match.Simulation.Entities;
         foreach ((TechnologyId technology, TechnologyCapabilityId capability) in new[] { (TechnologyIds.UnmannedSystems, TechnologyCapabilityIds.UnmannedSystems), (TechnologyIds.RotorFlight, TechnologyCapabilityIds.RotorFlight),
             (TechnologyIds.AirAssault, TechnologyCapabilityIds.AirAssault), (TechnologyIds.JetPower, TechnologyCapabilityIds.JetPower) })
