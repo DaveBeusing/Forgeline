@@ -190,8 +190,10 @@ public sealed class AutomatedDistributionSystemTests
             fixture.Distribution.Metrics.CompletedRequestCount);
     }
 
-    [Fact]
-    public void ALoadedTruckWithoutAnOrderBringsItsLoadToABuildingWithRoom()
+    [Theory]
+    [InlineData(true, 20.0)]
+    [InlineData(false, 0.0)]
+    public void ALoadedTruckThatLostItsOrderBringsItsLoadToABuildingWithRoom(bool wasDelivering, double delivered)
     {
         // The source is full, so only the other depot has room.
         DistributionFixture fixture = CreateFixture(sourceQuantity: 1_000.0);
@@ -199,10 +201,14 @@ public sealed class AutomatedDistributionSystemTests
         EntityId truck = fixture.CreateTruck(fixture.SourcePosition);
         InventoryId cargo = fixture.Simulation.Entities.GetComponent<CargoTransport>(truck).CargoInventory;
         Assert.True(fixture.Inventories.Add(cargo, ResourceIds.FerrousOre, 20).Succeeded);
+        CargoTransportRuntimeState idle = CargoTransportRuntimeState.Idle with { StateChangedAtTick = new SimulationTick(wasDelivering ? 1UL : 0UL) };
+        if (fixture.Simulation.Entities.HasComponent<CargoTransportRuntimeState>(truck)) fixture.Simulation.Entities.SetComponent(truck, idle);
+        else fixture.Simulation.Entities.AddComponent(truck, idle);
 
-        RunUntil(fixture, () => fixture.Inventories.GetQuantity(fixture.DestinationInventory, ResourceIds.FerrousOre) >= 20.0, maximumTicks: 900);
+        fixture.Simulation.RunTicks(900, TestContext.Current.CancellationToken);
 
-        Assert.Equal(0.0, fixture.Inventories.GetTotalQuantity(cargo));
+        Assert.Equal(delivered, fixture.Inventories.GetQuantity(fixture.DestinationInventory, ResourceIds.FerrousOre));
+        Assert.Equal(20.0 - delivered, fixture.Inventories.GetTotalQuantity(cargo));
         Assert.Equal(1_000.0, fixture.Inventories.GetQuantity(fixture.SourceInventory, ResourceIds.FerrousOre));
     }
 

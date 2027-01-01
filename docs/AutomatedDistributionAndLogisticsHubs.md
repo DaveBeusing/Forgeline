@@ -133,7 +133,7 @@ Each diagnostic request reports its configured shipment class and an effective s
 
 Temporary scheduling failures enter RetryPending and are retried after a fixed simulation-tick delay. Reasons include unavailable destination, no source surplus, no valid route, no truck, reservation failure, and assignment failure.
 
-A physical transport failure is reconciled with reservation and cargo state. If a failed truck has not loaded cargo, the request can retry up to the configured transport-attempt limit. If it still carries cargo, the request fails rather than silently scheduling a duplicate shipment. The truck then takes its load to the nearest own building with room for it. A building that can take the whole load goes first. After that the truck is free again.
+A physical transport failure is reconciled with reservation and cargo state. If a failed truck has not loaded cargo, the request can retry up to the configured transport-attempt limit. If it still carries cargo, the request fails rather than silently scheduling a duplicate shipment. The truck then takes its load to the nearest own building with room for it. A building that can take the whole load goes first. After that the truck is free again. A loaded truck that was never on a delivery stays where its player parked it.
 
 No failure path may leave a scheduler-owned source reservation behind.
 

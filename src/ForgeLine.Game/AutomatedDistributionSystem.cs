@@ -453,7 +453,7 @@ public sealed class AutomatedDistributionSystem
 
     /// <summary>
     /// A truck whose destination was destroyed still carries its load. When nobody waits for it, no request takes the truck up again.
-    /// It then brings the load to the nearest own building with room for it.
+    /// It then brings the load to the nearest own building with room for it. A truck that was never on a delivery stays where its player parked it.
     /// </summary>
     private void RehomeStrandedCargo(SimulationContext context)
     {
@@ -462,7 +462,7 @@ public sealed class AutomatedDistributionSystem
         foreach (EntityId truck in context.Entities.Query<CargoTransport, CargoTransportRuntimeState>(QueryIterationOrder.StableByEntityIndex))
         {
             CargoTransportRuntimeState state = context.Entities.GetComponent<CargoTransportRuntimeState>(truck);
-            if (state.Lifecycle != CargoTransportLifecycleState.Idle || context.Tick.Value < state.StateChangedAtTick.Value + StrandedCargoTicks ||
+            if (state.Lifecycle != CargoTransportLifecycleState.Idle || state.StateChangedAtTick == SimulationTick.Zero || context.Tick.Value < state.StateChangedAtTick.Value + StrandedCargoTicks ||
                 context.Entities.HasComponent<SupplyTruck>(truck) || context.Entities.HasComponent<CargoTransportReservation>(truck) ||
                 context.Entities.HasComponent<MovementOrder>(truck) || GetTruckCargoQuantity(context.Entities, truck) <= QuantityEpsilon) continue;
             (stranded ??= []).Add(truck);
