@@ -9,6 +9,12 @@
   "rotationDegrees": 0,
   "railwayBridgesCarryVehicles": true,
   "starts": [[1096, 280], [3832, 3448]],
+  "landmarks": [
+    { "model": "cathedral", "at": [1638.7, 1891.5], "degrees": 0 },
+    { "model": "station_hall", "at": [1655, 1658.5], "degrees": 57.9 },
+    { "model": "romanesque_church", "at": [1876.7, 2211], "degrees": -2.1 },
+    { "model": "fair_tower", "at": [2478, 1564.6], "degrees": 8 }
+  ],
   "overtureRelease": "2026-12-16.0",
   "heights": "nrw-dgm1-2022"
 }

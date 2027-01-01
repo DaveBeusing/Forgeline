@@ -21,6 +21,12 @@ internal sealed record BattleTheatreLiveRequest
     /// <summary>Length of the measured battle in match time.</summary>
     public double Seconds { get; init; } = BattleTheatreTour.Seconds;
 
+    /// <summary>Size of each army, or null for the full strength of the large battle.</summary>
+    public int? UnitsPerSide { get; init; }
+
+    /// <summary>The fronts fight in turns and the fallen are replaced after each turn, so a long battle keeps its strength to the end.</summary>
+    public bool FrontsInTurns { get; init; }
+
     /// <summary>Threads that help the render thread, or null for the number that a match uses.</summary>
     public int? FrameHelpers { get; init; }
     /// <summary>Another level of the shadows alone. A software adapter always gets the lowest quality.</summary>
@@ -42,7 +48,8 @@ internal sealed record BattleTheatreLiveRequest
         if (Width is < 320 or > 7680 || Height is < 240 or > 4320 || !Enum.IsDefined(Quality) || Shadows is { } shadows && !Enum.IsDefined(shadows)) throw new ArgumentException("Unsupported picture size or quality.");
         if (AssetMegabytes is < 0 or > 0 and < 16 or > 65536) throw new ArgumentException("The live battle needs 16 MB or more for textures and meshes, or zero for all of them.");
         if (FrameHelpers is < 0 or > 63) throw new ArgumentException("The live battle uses 0 to 63 helpers.");
-        if (!double.IsFinite(Seconds) || Seconds is < 1 or > 600) throw new ArgumentException("The live battle lasts 1 to 600 seconds.");
+        if (!double.IsFinite(Seconds) || Seconds is < 1 or > 1800) throw new ArgumentException("The live battle lasts 1 to 1,800 seconds.");
+        if (UnitsPerSide is < 50 or > 500) throw new ArgumentException("Each army of the live battle has 50 to 500 units.");
     }
 }
 
@@ -53,7 +60,7 @@ internal sealed record BattleTheatreLiveRequest
 /// </summary>
 internal static class BattleTheatreLiveRun
 {
-    private const int FramesPerTick = 3, WarmupFrames = 32;
+    private const int FramesPerTick = 3, WarmupFrames = 32, TurnSeconds = 60;
 
     internal static int Run(string requestPath)
     {
@@ -97,7 +104,7 @@ internal static class BattleTheatreLiveRun
         }
         var lighting = composition.Lighting;
 
-        using BattleTheatre theatre = BattleTheatreMap.Create(catalog, background: true);
+        using BattleTheatre theatre = BattleTheatreMap.Create(catalog, background: true, unitsPerSide: request.UnitsPerSide);
         theatre.Advance();
         theatre.Background!.WaitUntilPublished();
         var terrain = theatre.Map.Terrain;
@@ -147,9 +154,15 @@ internal static class BattleTheatreLiveRun
         ulong lastFence = graphics.Diagnostics.Frame?.GpuSubmissionFence ?? 0;
         int[] collections = [GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2)];
         double delta = 1.0 / (theatre.TicksPerSecond * FramesPerTick);
-        theatre.StartFighting();
+        int reinforcements = 0, turnTicks = (int)(TurnSeconds * theatre.TicksPerSecond), fewestUnits = unitsAtStart;
+        if (!request.FrontsInTurns) theatre.StartFighting();
         for (int i = 0; i < ticks; i++)
         {
+            if (request.FrontsInTurns && i % turnTicks == 0)
+            {
+                fewestUnits = Math.Min(fewestUnits, theatre.CountUnits());
+                reinforcements += theatre.FightOnly(i / turnTicks);
+            }
             shownTick = theatre.CurrentTick;
             Task? beside = request.TicksBesidePictures ? Task.Run(Advance) : null;
             if (beside is null) { Advance(); shownTick = theatre.CurrentTick; }
@@ -181,10 +194,10 @@ internal static class BattleTheatreLiveRun
         {
             schemaVersion = 1, commit = request.Commit, adapter = diagnostics.Device, request.Software, request.Width, request.Height, request.Quality, shadows = profile.Shadows.Quality,
             matchSeconds = request.Seconds, ticks, framesPerTick = FramesPerTick, ticksBesidePictures = request.TicksBesidePictures, frameThreads = workers.Size,
-            processors = Environment.ProcessorCount, units = new { start = unitsAtStart, end = theatre.CountUnits() },
+            processors = Environment.ProcessorCount, units = new { start = unitsAtStart, end = theatre.CountUnits(), fewestBeforeReinforcement = request.FrontsInTurns ? fewestUnits : (int?)null, reinforcements },
             tickMilliseconds = Distribution(tick), extractionMilliseconds = Distribution(extraction), preparationMilliseconds = Distribution(preparation),
             pictureAgeTicks = Distribution(pictureAge), skippedTicks = theatre.Snapshots.SkippedTicks,
-            frameMilliseconds = Distribution(frame), gpuMilliseconds = Distribution(gpu), shadowGpuMilliseconds = Distribution(shadowGpu),
+            frameMilliseconds = Distribution(frame), longestFrames = Longest(frame, delta), longestTicks = Longest(tick, 1 / theatre.TicksPerSecond), gpuMilliseconds = Distribution(gpu), shadowGpuMilliseconds = Distribution(shadowGpu),
             uploadedBytes = new { objects = Distribution(objectUploads), decorations = Distribution(decorationUploads) },
             assets = new { startViewMilliseconds = detailMilliseconds, start = assetsAtStart, end = objects.StreamingDiagnostics },
             shadowViews = new { renewed = keptShadows.Renewals, usedAgain = keptShadows.Reuses },
@@ -235,5 +248,12 @@ internal static class BattleTheatreLiveRun
         }
     }
 
+    private readonly record struct SlowMoment(double Seconds, double Milliseconds);
+
     private static object Distribution(List<double> values) => VisualReferenceCapture.Distribution([.. values]);
+
+    /// <summary>The slowest pictures or ticks and when they came, in match seconds.</summary>
+    private static SlowMoment[] Longest(List<double> frames, double secondsPerFrame) =>
+        frames.Select((milliseconds, index) => new SlowMoment(Math.Round(index * secondsPerFrame, 2), milliseconds))
+            .OrderByDescending(static moment => moment.Milliseconds).Take(10).ToArray();
 }

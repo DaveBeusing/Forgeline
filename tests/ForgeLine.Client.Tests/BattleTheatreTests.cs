@@ -49,6 +49,22 @@ public sealed class BattleTheatreTests
     }
 
     [Fact]
+    public void ASmallerBattleFightsOnOneFrontAtATimeAndKeepsItsStrength()
+    {
+        using BattleTheatre theatre = BattleTheatreMap.Create(null, unitsPerSide: 200, token: TestContext.Current.CancellationToken);
+        Assert.Equal(400, theatre.CountUnits());
+        Assert.Equal(0, theatre.FightOnly(0));
+        for (int i = 0; i < 200; i++) theatre.Advance();
+        int left = theatre.CountUnits();
+        // One front has 80 units. The other fronts wait.
+        Assert.InRange(left, 320, 399);
+        Assert.Equal(400 - left, theatre.FightOnly(1));
+        Assert.Equal(400, theatre.CountUnits());
+        for (int i = 0; i < 200; i++) theatre.Advance();
+        Assert.InRange(theatre.CountUnits(), 320, 399);
+    }
+
+    [Fact]
     public void TheTourVisitsEveryFrontShowsTheWholeMapOnceAndCloses()
     {
         RtsCameraSettings settings = BattleTheatreTour.CreateCameraSettings(Stops[0], Map, RtsReferenceZoom.CloseTactical, wholeMap: false);

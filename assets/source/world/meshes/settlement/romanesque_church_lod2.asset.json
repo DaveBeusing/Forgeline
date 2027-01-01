@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.romanesque_church_lod2",
+  "type": "mesh",
+  "source": "romanesque_church_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

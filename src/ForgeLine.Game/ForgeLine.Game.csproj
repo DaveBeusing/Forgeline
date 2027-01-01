@@ -32,5 +32,6 @@
     <Content Include="../../assets/maps/runtime/central-divide-composed.flmap.json.sha256" Link="maps/central-divide-composed.flmap.json.sha256" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../assets/maps/runtime/split-basin-composed.flmap.json" Link="maps/split-basin-composed.flmap.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../assets/maps/runtime/split-basin-composed.flmap.json.sha256" Link="maps/split-basin-composed.flmap.json.sha256" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../assets/maps/runtime/*.flplace" Link="maps/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

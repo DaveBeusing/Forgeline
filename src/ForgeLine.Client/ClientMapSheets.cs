@@ -23,8 +23,20 @@ internal static class GeneratedMapPreview
     internal static MapPreviewPicture Create(MatchComposition composition, CancellationToken token, RuntimeAssetCatalog? assets = null)
     {
         TerrainWorld terrain = composition.CreateTerrain(composition.Battlefield);
-        TerrainPresentationProfile profile = AuthoredGroundDetail.CreateTerrainProfile(composition.Battlefield, terrain, assets);
-        return Create(composition.Battlefield, terrain, profile, new ChunkDecorationProvider(AuthoredGroundDetail.Create(composition.Battlefield, terrain, profile, token)));
+        TerrainPresentationProfile profile = AuthoredGroundDetail.CreateTerrainProfile(composition.Battlefield, terrain, assets, composition.Place);
+        MapPreviewPicture picture = Create(composition.Battlefield, terrain, profile, new ChunkDecorationProvider(AuthoredGroundDetail.Create(composition.Battlefield, terrain, profile, token)));
+        return composition.Place is null ? picture : picture with { CityShare = CityShare(composition.Battlefield) };
+    }
+
+    /// <summary>The share of squares of 64 m that have a house. Streets and yards between the houses belong to the city.</summary>
+    internal static float CityShare(BattlefieldDefinition map)
+    {
+        const int square = 64_000;
+        int columns = (int)map.Metadata.WidthMeters / 64, rows = (int)map.Metadata.HeightMeters / 64;
+        var built = new HashSet<(int, int)>();
+        foreach (SettlementObject item in map.Settlement.Objects)
+            if (SettlementCatalog.Models[item.Model].Role == SettlementRole.Building) built.Add((item.X / square, item.Z / square));
+        return (float)built.Count / (columns * rows);
     }
 
     private static MapPreviewPicture Create(BattlefieldDefinition map, TerrainWorld terrain, TerrainPresentationProfile profile, IChunkDecorationProvider scenery)
