@@ -32,10 +32,13 @@ Before acceptance, run state/model/LOD coverage, both-faction hidden damage, gen
 
 Pictures with software rendering at Low: [120 m](evidence/settlement-damage/states-120m.jpg), [420 m](evidence/settlement-damage/states-420m.jpg). Every building is enlarged, and the pictures have no ground. What they show:
 
-- Ruined and rubble can be told from all other states in every family and at both distances.
-- Damaged can be told from intact in ten families. `smokestack` and `house_shell` look nearly the same as before at both distances, and `water_tower` at 120 m.
-- In the ruins of `smokestack`, `water_tower` and `church`, parts of the upper walls have nothing below them that carries them.
-- The rubble of `smokestack` and `water_tower` is a small copy of the tower instead of a broken stump.
+- All four states can be told apart in every family and at both distances.
+- Walls break from the top. Every bay of 3 m has a slanted break of its own, and everything below it stays. A few narrow strips of window frames and ledges still stand out from a broken wall.
+- A ruin has no roof left. Its pieces lie on the floor.
+- Towers (`water_tower`, `smokestack`) break at about one height all around. Damage takes the top of the chimney and opens one side of the water tank. Rubble leaves a stump.
+- `house_shell` is a ruin from the start, so each state lowers its walls further.
+
+`build/settlement/damage.py` derives the models, and `python build/Author-Settlement.py --damage-only` writes them.
 
 Medium on a graphics card and the time of ten collapses are still open.
 
