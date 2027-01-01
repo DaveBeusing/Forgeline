@@ -7,20 +7,26 @@ namespace ForgeLine.Presentation;
 /// <summary>Free places on both sides of a front that runs across the picture.</summary>
 internal sealed class BattleGround
 {
-    private const float NoMansLandMeters = 9;
+    private const float NoMansLandMeters = 9, SmallestRockMeters = .6f;
     private static readonly Vector2 Across = Vector2.Normalize(new(1, -1)), Ahead = Vector2.Normalize(new(1, 1));
     private readonly MatchRuntime _match;
     private readonly AxisAlignedBounds[] _obstacles;
+    private readonly (Vector2 Position, float Radius)[] _rocks = [];
     private readonly List<(Vector2 Position, float Radius)> _used = [];
     private uint _state;
 
-    internal BattleGround(MatchRuntime match, Vector2 target, uint seed)
+    /// <param name="scenery">Plants and rocks of the map. Nothing is placed inside its rocks.</param>
+    internal BattleGround(MatchRuntime match, Vector2 target, uint seed, ChunkDecorationSnapshot? scenery = null)
     {
         _match = match;
         _state = seed * 0x9E37_79B9;
         Target = Height(target);
         _obstacles = [.. match.Battlefield.StaticNavigationObstacles.Where(o => o.Maximum.X > target.X - 400 && o.Minimum.X < target.X + 400 &&
             o.Maximum.Z > target.Y - 400 && o.Minimum.Z < target.Y + 400)];
+        if (scenery is not null)
+            _rocks = [.. scenery.Chunks.Where(c => c.Bounds.Maximum.X > target.X - 400 && c.Bounds.Minimum.X < target.X + 400 && c.Bounds.Maximum.Z > target.Y - 400 && c.Bounds.Minimum.Z < target.Y + 400)
+                .SelectMany(c => c.Instances.Where(i => i.Classification == ScatterClassification.Rock).Select(i => c.Transform(i)))
+                .Select(t => (new Vector2(t.PositionMeters.X, t.PositionMeters.Z), MathF.Max(t.SizeMeters.X, t.SizeMeters.Z) * .5f)).Where(t => t.Item2 > SmallestRockMeters)];
     }
 
     internal Vector3 Target { get; }
@@ -77,6 +83,8 @@ internal sealed class BattleGround
                     point.Y > o.Minimum.Z - clearance && point.Y < o.Maximum.Z + clearance) return false;
             foreach (var (other, radius) in _used)
                 if (Vector2.Distance(other, point) < radius + clearance) return false;
+            foreach (var (rock, radius) in _rocks)
+                if (Vector2.Distance(rock, point) < radius + clearance) return false;
             _used.Add((point, clearance));
         }
         position = Height(point);

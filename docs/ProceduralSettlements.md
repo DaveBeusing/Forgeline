@@ -112,6 +112,20 @@ The values without and with the arrangement, for the authored maps and ten gener
 
 `SettlementPlan.Objects` become instances of the [chunk decoration](ChunkDecorationRendering.md); they are not simulation entities. Buildings and fields are landmarks: they keep their size in the overview, while plants and small objects thin out. Streets use the road pieces in their own width. Yards, fields and tracks add worn earth to the ground, at most 24 areas per terrain chunk.
 
+### Roads and junctions
+
+`RoadAxes` knows the middle lines of all roads and streets of a map. `CrossingVisualLayout` draws them as straight pieces and joins them where they meet:
+
+- **Corners:** a road goes on until its outer edge meets the outer edge of the next road, and its border follows around the corner.
+- **Borders:** a border is cut where another road covers it. What remains beside a slanting road lies below that road.
+- **Streets:** a street that stops up to 12 m before another road is drawn up to it. One that runs up to 16 m past the last road is cut back. Two streets that are shifted sideways against each other get a border around the step.
+- **Ends:** a border closes the end of a street that leads nowhere, and a worn track goes on from there for about 50 m and fades. Dead ends of up to 33 m are not drawn.
+- **Resources:** the ground around a deposit leaves roads free.
+
+![A junction and the end of a street before and after](evidence/settlements/road-junctions-before-after.jpg)
+
+Only the picture changes. Road links, navigation and the identity of a map stay as they are.
+
 ## Models
 
 `python build/Author-Settlement.py` creates all 168 models and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials. A variant names another recipe with `like` and changes some values.
@@ -159,7 +173,7 @@ They are scenery without collision. Because the map does not contain them, all e
 
 ## Tests
 
-`MapCompositionTests` check the covered approaches, the balance of both sides, repeated generation and the identity of maps without an arrangement. `SettledBattlefieldTests` compare the stored authored maps with the generator and with the maps without settlements. `TownDriveTests` send trucks and tanks through towns. `SettlementTests` cover repeated generation, free bases and roads, foundations, plants, saved packages, the identity of maps without settlements and building placement. `SettlementPresentationTests` and `SeededSkirmishTests` cover the overview, looks, yards, streets, ground limits and the menu.
+`MapCompositionTests` check the covered approaches, the balance of both sides, repeated generation and the identity of maps without an arrangement. `SettledBattlefieldTests` compare the stored authored maps with the generator and with the maps without settlements. `TownDriveTests` send trucks and tanks through towns. `SettlementTests` cover repeated generation, free bases and roads, foundations, plants, saved packages, the identity of maps without settlements and building placement. `SettlementPresentationTests` and `SeededSkirmishTests` cover the overview, looks, yards, streets, ground limits and the menu. `RoadJunctionTests` look at every junction of nine maps from above: no border lies on a road, every road is closed on all sides, and no road ends in the open.
 
 `SettlementBuildingDestructionTests` covers stable identities, unchanged original geometry, four damage stages, small-arms immunity, heavy impacts, reduced tall-building cores, spawn/placement release, opened vehicle collisions, 200 collapsed buildings with one topology publication, and real artillery-command reconstruction through saves and replays.
 

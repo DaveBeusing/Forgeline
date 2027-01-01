@@ -59,10 +59,11 @@ public sealed class CrossingVisualLayoutTests
     public void ApproachesKeepTheTwelveMetreLaneAndPairedTwoPointFourMetreShoulders()
     {
         var map=CentralDivideBattlefield.Create();var layout=CrossingVisualLayout.Create(map,CentralDivideTerrainFactory.Create(map));
-        Assert.Equal(234,layout.Approaches.Count);
+        // Another road cuts three of the 156 shoulders in two.
+        Assert.Equal(237,layout.Approaches.Count);
         Assert.Equal(78,layout.Approaches.Count(x=>x.InfrastructureFeature.Kind==InfrastructurePresentationKind.RoadSegment));
-        Assert.Equal(156,layout.Approaches.Count(x=>x.InfrastructureFeature.Kind==InfrastructurePresentationKind.RoadShoulder));
-        Assert.Equal(234,layout.Approaches.Select(x=>x.Entity).Distinct().Count());
+        Assert.Equal(159,layout.Approaches.Count(x=>x.InfrastructureFeature.Kind==InfrastructurePresentationKind.RoadShoulder));
+        Assert.Equal(237,layout.Approaches.Select(x=>x.Entity).Distinct().Count());
         Assert.All(layout.Approaches,x=>
         {
             Assert.False(x.Selectable.IsSelectable);
@@ -131,6 +132,16 @@ public sealed class CrossingVisualLayoutTests
         Assert.InRange(layout.Roads.Count,18,1500);
         Assert.Equal(layout.Roads.Count,layout.Roads.Select(x=>x.Entity).Distinct().Count());
         Assert.Empty(layout.Roads.Select(x=>x.Entity).Intersect(layout.Approaches.Select(x=>x.Entity)));
+        var surfaces=layout.Roads.Concat(layout.Approaches).Select(x=>
+        {
+            bool shoulder=x.InfrastructureFeature.Kind==InfrastructurePresentationKind.RoadShoulder;
+            var world=InfrastructurePresentationCatalog.AdjustWorldTransform(x.InfrastructureFeature,x.Transform.ToMatrix());
+            Assert.True(Matrix4x4.Invert(world,out var inverse));
+            return (Inverse:inverse,HalfWidth:shoulder?.08f:.5f,Top:shoulder?-.43f:-.42f);
+        }).ToArray();
+        // Where roads meet, the ground may hide the part of a shoulder that lies below another surface. That one is clear of the ground.
+        bool Hidden(Vector3 point,float ground)=>surfaces.Any(x=>Vector3.Transform(point with { Y=ground+.02f },x.Inverse) is var p&&
+            MathF.Abs(p.X)<=x.HalfWidth&&MathF.Abs(p.Z)<=.5f&&p.Y<=x.Top);
         foreach(var item in layout.Roads)
         {
             bool shoulder=item.InfrastructureFeature.Kind==InfrastructurePresentationKind.RoadShoulder;
@@ -142,24 +153,13 @@ public sealed class CrossingVisualLayoutTests
                 Vector3 top=Vector3.Transform(new(x,shoulder?-.43f:-.42f,z),world);
                 Vector3 bottom=Vector3.Transform(new(x,shoulder?-.49f:-.5f,z),world);
                 Assert.True(terrain.TrySampleHeight(top.X,top.Z,out float ground));
-                Assert.True(top.Y>=ground+.02f,$"Road surface intersects terrain at {top}: {top.Y-ground}.");
+                Assert.True(top.Y>=ground+.02f||shoulder&&Hidden(top,ground),$"Road surface intersects terrain at {top}: {top.Y-ground}.");
                 Assert.True(terrain.TrySampleHeight(bottom.X,bottom.Z,out float under));
                 Assert.True(bottom.Y<=under+.02f,$"Support floats above terrain at {bottom}: {bottom.Y-under}.");
             }
         }
-        foreach(var node in map.RoadNodes)
-        {
-            Assert.True(terrain.TrySampleHeight(node.Position.X,node.Position.Z,out float ground));
-            var piece=layout.AlignRoadNode(new(node.Position with { Y=ground },Quaternion.CreateFromAxisAngle(Vector3.UnitY,.7f),new(18,.35f,18)),node.Key+".surface");
-            var world=InfrastructurePresentationCatalog.AdjustWorldTransform(new(InfrastructurePresentationKind.RoadJunctionT,InfrastructurePresentationState.Operational),piece.ToMatrix());
-            for(float z=-.25f;z<=.25f;z+=.05f)
-            for(float x=-.25f;x<=.25f;x+=.05f)
-            {
-                Vector3 top=Vector3.Transform(new(x,-.42f,z),world);
-                Assert.True(terrain.TrySampleHeight(top.X,top.Z,out float under));
-                Assert.InRange(top.Y-under,.01f,1.5f);
-            }
-        }
+        // The straight roads that meet at a node replace its separate junction piece.
+        Assert.All(map.RoadNodes,node=>Assert.True(layout.IsReplacedRoad(node.Key+".surface")));
         foreach(var edge in edges)
         {
             Vector3 from=map.RoadNodes.Single(n=>n.Key==edge.SourceNodeKey).Position,to=map.RoadNodes.Single(n=>n.Key==edge.DestinationNodeKey).Position;
@@ -178,18 +178,27 @@ public sealed class CrossingVisualLayoutTests
     {
         var map=CentralDivideBattlefield.Create();
         var layout=CrossingVisualLayout.Create(map,CentralDivideTerrainFactory.Create(map));
-        int joints=0;
-        // Pieces come as road, left shoulder, right shoulder, in driving order.
-        for(int i=0;i<layout.Roads.Count;i+=3)
+        int joints=0,shoulders=0;
+        RenderInstance[] roads=[..layout.Roads.Where(x=>x.InfrastructureFeature.Kind==InfrastructurePresentationKind.RoadSegment)];
+        for(int i=0;i<roads.Length;i++)
         {
-            Assert.InRange(Reach(layout.Roads[i],.5f)+Reach(layout.Roads[i+1],.08f)-Across(layout.Roads[i],layout.Roads[i+1]),.02f,.1f);
-            Assert.InRange(Reach(layout.Roads[i],.5f)+Reach(layout.Roads[i+2],.08f)-Across(layout.Roads[i],layout.Roads[i+2]),.02f,.1f);
-            if(i+3>=layout.Roads.Count)break;
-            Vector3 end=Top(layout.Roads[i],.5f),start=Top(layout.Roads[i+3],-.5f);
+            // The shoulders of a road follow it in the list. Another road may cover a part of them.
+            int first=layout.Roads.IndexOf(roads[i])+1,last=i+1<roads.Length?layout.Roads.IndexOf(roads[i+1]):layout.Roads.Count;
+            for(int k=first;k<last;k++)
+            {
+                if(MathF.Abs(Quaternion.Dot(roads[i].Transform.Rotation,layout.Roads[k].Transform.Rotation))<.99999f)continue;
+                // Beside another road, a strip of the shoulder remains on its outer side.
+                if(layout.Roads[k].Transform.Scale.X<14.99f)continue;
+                shoulders++;
+                Assert.InRange(Reach(roads[i],.5f)+Reach(layout.Roads[k],.08f)-Across(roads[i],layout.Roads[k]),.02f,.1f);
+            }
+            if(i+1==roads.Length)break;
+            Vector3 end=Top(roads[i],.5f),start=Top(roads[i+1],-.5f);
             if(Vector3.Distance(end,start)>1)continue;
             joints++;
-            Assert.InRange(Vector3.Dot(end-start,Vector3.Transform(Vector3.UnitZ,layout.Roads[i].Transform.Rotation)),.02f,.1f);
+            Assert.InRange(Vector3.Dot(end-start,Vector3.Transform(Vector3.UnitZ,roads[i].Transform.Rotation)),.02f,.1f);
         }
+        Assert.InRange(shoulders,roads.Length,roads.Length*4);
         Assert.InRange(joints,10,500);
 
         static Vector3 Top(RenderInstance piece,float z)=>Vector3.Transform(new(0,-.42f,z),

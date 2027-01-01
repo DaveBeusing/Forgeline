@@ -82,7 +82,9 @@ public sealed class RoadVisualNetworkTests
             Assert.InRange(pieces.Min(p => RoadVisualNetwork.DistanceToSegment(node, p.Start, p.End)), 0, Cell * 1.4f);
 
         var layout = CrossingVisualLayout.Create(map, terrain);
-        Assert.InRange(layout.Roads.Count, 1, map.RoadEdges.Count * 3);
+        Assert.InRange(layout.Roads.Count(piece => piece.InfrastructureFeature.Kind == InfrastructurePresentationKind.RoadSegment), 1, map.RoadEdges.Count);
+        // Two shoulders each, and the corners and cuts where roads meet.
+        Assert.InRange(layout.Roads.Count, 1, map.RoadEdges.Count * 4);
         Assert.All(map.RoadEdges, edge => Assert.True(layout.IsReplacedRoad(edge.Key)));
         Assert.All(map.RoadNodes, node => Assert.True(layout.IsReplacedRoad(node.Key + ".surface")));
 

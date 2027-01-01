@@ -49,7 +49,7 @@ public readonly record struct BattleTheatrePlan(int Scale, int? UnitsPerSide = n
 /// </summary>
 public sealed class BattleTheatre : IDisposable
 {
-    private const int Version = 1, MaximumWaitTicks = 40, MaximumMoves = 6;
+    private const int Version = 2, MaximumWaitTicks = 40, MaximumMoves = 6;
     private const float MinimumStartDistanceMeters = 500, EdgeMeters = 500, IndustryDistanceMeters = 270;
     private static readonly PlayerId Player = new(1), Opponent = new(2);
     private static readonly JsonSerializerOptions JsonOptions = new() { IncludeFields = true };
@@ -89,7 +89,8 @@ public sealed class BattleTheatre : IDisposable
             Background = background ? new(direct) : null;
             _extractor = new(Background is null ? direct : Background);
             Match.Simulation.RegisterTickObserver(_extractor);
-            _fronts = [.. SelectFronts(Match.Battlefield, plan.Fronts).Select((target, index) => new Front(Match, target, (uint)index + 1))];
+            ChunkDecorationSnapshot scenery = decorations.Capture();
+            _fronts = [.. SelectFronts(Match.Battlefield, plan.Fronts).Select((target, index) => new Front(Match, target, (uint)index + 1, scenery))];
             foreach (Front front in _fronts)
             {
                 BuildIndustry(front);
@@ -371,10 +372,10 @@ public sealed class BattleTheatre : IDisposable
         return [.. route];
     }
 
-    private sealed class Front(MatchRuntime match, Vector2 target, uint seed)
+    private sealed class Front(MatchRuntime match, Vector2 target, uint seed, ChunkDecorationSnapshot scenery)
     {
         internal int Index { get; } = (int)seed;
-        internal BattleGround Ground { get; } = new(match, target, seed);
+        internal BattleGround Ground { get; } = new(match, target, seed, scenery);
         internal List<Vector3> Wrecks { get; } = [];
         internal List<Vector3> Vehicles { get; } = [];
         internal List<Deployed> Units { get; } = [];

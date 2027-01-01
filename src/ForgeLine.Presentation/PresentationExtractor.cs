@@ -669,10 +669,6 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     InfrastructurePresentationKind.RoadCurveShort or InfrastructurePresentationKind.RoadCurveLong or
                     InfrastructurePresentationKind.RoadJunctionT or InfrastructurePresentationKind.RoadJunctionCross &&
                     IsReplacedRoad(entities, entity)) continue;
-                if (infrastructureFeature.Kind is InfrastructurePresentationKind.RoadCurveShort or InfrastructurePresentationKind.RoadCurveLong or
-                    InfrastructurePresentationKind.RoadJunctionT or InfrastructurePresentationKind.RoadJunctionCross &&
-                    entities.TryGetComponent(entity, out InfrastructurePresentationIdentity node))
-                    renderTransform = _crossingLayout.AlignRoadNode(renderTransform, node.Key);
                 if (infrastructureFeature.Kind is InfrastructurePresentationKind.RoadBridge or InfrastructurePresentationKind.Ford &&
                     entities.TryGetComponent(entity, out InfrastructurePresentationIdentity crossingIdentity) &&
                     _crossingLayout.Crossings.TryGetValue(crossingIdentity.Key, out var crossingTransform))

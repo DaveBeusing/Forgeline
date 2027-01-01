@@ -58,13 +58,15 @@ public sealed partial class TerrainInfrastructureMask
     {
         ArgumentNullException.ThrowIfNull(map);
         var regions=new List<TerrainBlendRegion>();
-        if(RoadVisualNetwork.Create(map) is {} network)
+        RoadAxes axes=RoadAxes.Of(map);
+        if(axes.Roads is {} network)
             foreach(var line in network.Lines)
                 for(int i=1;i<line.Length;i++)
                     regions.Add(Verge(line[i-1],line[i]));
         regions.AddRange(BaseGround(map));
         regions.AddRange(CrossingGround(map));
         regions.AddRange(SettledGround(map.Settlement));
+        regions.AddRange(TrackGround(axes));
         return new(regions.Distinct());
     }
 
@@ -78,7 +80,17 @@ public sealed partial class TerrainInfrastructureMask
             .Concat(CrossingGround(map))
             .Concat(map.Resources.Select(r=>new TerrainBlendRegion(TerrainMaterialSlot.Dirt,new(r.Center.X,r.Center.Z),
                 new(r.HalfExtents.X*.4f,r.HalfExtents.Z*.3f),r.HalfExtents.X*.7f,.3f,.35f)))
-            .Concat(SettledGround(map.Settlement)).Concat(RailwayGround(map.Settlement));
+            .Concat(SettledGround(map.Settlement)).Concat(RailwayGround(map.Settlement)).Concat(TrackGround(RoadAxes.Of(map)));
+    }
+
+    /// <summary>A street that leads to no other road goes on as a worn track that fades into the meadow.</summary>
+    internal static IEnumerable<TerrainBlendRegion> TrackGround(RoadAxes axes)
+    {
+        foreach(var (point,way,width) in axes.OpenEnds())
+        {
+            yield return Road(point-way*4,point+way*14,width*.9f,4) with { Slot=TerrainMaterialSlot.Dirt,Strength=.75f };
+            yield return Road(point+way*14,point+way*30,width*.5f,7) with { Slot=TerrainMaterialSlot.Dirt,Strength=.5f };
+        }
     }
 
     /// <summary>Gravel where many tracks lie side by side, as in stations and yards.</summary>
