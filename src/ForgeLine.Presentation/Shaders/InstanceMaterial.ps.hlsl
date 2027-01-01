@@ -190,6 +190,7 @@ float4 PSMain(PixelInput input) : SV_Target0
 #else
     SnowShare = (1 - TeamShare(material)) * (input.UnitLight > 0 && !old ? .55 : 1);
     MossShare = old ? 1 : 0;
+    SnowWorn = input.UnitLight > 0 && !old ? 0 : .62;
 #endif
     float3 color =
         ApplySceneLighting(

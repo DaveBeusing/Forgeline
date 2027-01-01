@@ -54,7 +54,9 @@ public sealed class DirectionalShadowPerformanceTests
                     {
                         if (view > 0) context.SelectShadowCascade(view);
                         int draws = renderer.RenderShadow(context, frame[view], 128);
-                        objects.RenderShadow(context, camera, world, 1, frame[view], settings.MaximumCasters - draws, settings.MaximumDraws - draws);
+                        // Every patch of the ground counts as a caster, and one draw call holds many of them.
+                        int patches = draws == 0 ? 0 : renderer.LastShadowPatches;
+                        objects.RenderShadow(context, camera, world, 1, frame[view], Math.Max(0, settings.MaximumCasters - patches), settings.MaximumDraws - draws);
                     }
                     context.EndDirectionalShadowPass();
                 }
