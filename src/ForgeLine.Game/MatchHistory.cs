@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json.Serialization;
 using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
@@ -14,6 +15,9 @@ public enum MatchForceKind : byte { Infantry, Tanks, Vehicles, Artillery, Trucks
 public sealed record MatchHistorySample(ulong Tick, double Own, double Enemy);
 
 public sealed record MatchHistoryLosses(MatchForceKind Kind, int Own, int Enemy);
+
+/// <summary>What one group of units lost and what damage it did to the other side. Without a group these are the buildings. Drones count here.</summary>
+public sealed record MatchHistoryGroup(UnitGroup? Group, int OwnLosses, int EnemyLosses, double OwnDamage, double EnemyDamage);
 
 /// <summary>Losses that belong together in place and time. The place is given in meters from the north-west corner of the map.</summary>
 public sealed record MatchHistoryBattle(ulong FirstTick, ulong LastTick, float X, float Z, int OwnLosses, int EnemyLosses, double OwnStrength, double EnemyStrength);
@@ -33,6 +37,10 @@ public sealed record MatchHistory(float WidthMeters, float DepthMeters, IReadOnl
 {
     public const int MaximumSamples = 128, MaximumBattles = 6;
 
+    /// <summary>Losses and damage by unit group, the buildings last. Older reports have none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<MatchHistoryGroup>? Groups { get; init; }
+
     internal bool IsValid(ulong first, ulong last)
     {
         if (!Amount(WidthMeters) || !Amount(DepthMeters) || WidthMeters <= 0 || DepthMeters <= 0 || Samples is null || Losses is null || Battles is null ||
@@ -43,6 +51,8 @@ public sealed record MatchHistory(float WidthMeters, float DepthMeters, IReadOnl
             if (sample is null || sample.Tick < tick || sample.Tick > last || !Amount(sample.Own) || !Amount(sample.Enemy)) return false;
             tick = sample.Tick;
         }
+        if (Groups is { } groups && (groups.Count > UnitGroups.Count + 1 || groups.Any(static item => item is null || item.Group is { } group && !Enum.IsDefined(group) ||
+            item.OwnLosses < 0 || item.EnemyLosses < 0 || !Amount(item.OwnDamage) || !Amount(item.EnemyDamage)) || groups.Select(static item => item.Group).Distinct().Count() != groups.Count)) return false;
         tick = first;
         foreach (MatchHistoryBattle battle in Battles)
         {
@@ -74,6 +84,8 @@ public sealed class MatchHistoryRecorder : ISimulationTickObserver
     private readonly List<(ulong Tick, double[] Strength)> _samples = [];
     private readonly List<Battle> _battles = [];
     private readonly HashSet<PlayerId> _dark = [];
+    // A shot can hit after the unit that fired it was lost.
+    private readonly Dictionary<EntityId, (int Side, int Group)> _gone = [];
     private uint _interval = 5 * FixedTickClock.DefaultTicksPerSecond;
     private ulong _next;
 
@@ -100,9 +112,31 @@ public sealed class MatchHistoryRecorder : ISimulationTickObserver
         roles.Has(UnitRole.Infantry) ? MatchForceKind.Infantry : roles.Has(UnitRole.BattleTank) ? MatchForceKind.Tanks :
         roles.Has(UnitRole.Artillery) ? MatchForceKind.Artillery : roles.Has(UnitRole.Truck) ? MatchForceKind.Trucks : MatchForceKind.Vehicles;
 
+    /// <summary>The side and the group of a unit. The buildings come after the last group.</summary>
+    private bool TryGroup(EntityId entity, out (int Side, int Group) found)
+    {
+        found = (-1, UnitGroups.Count);
+        if (_entities.TryGetComponent(entity, out UnitIdentity unit) && _entities.TryGetComponent(entity, out Combatant combatant))
+            found = (SideOf(combatant.Faction), (int)UnitGroups.Of(_entities.TryGetComponent(entity, out Targetable target) ? target.Class : default, unit.Roles));
+        else if (IsBuilding(entity, out CompletedBuilding building)) found = (Array.IndexOf(_players, building.Owner), UnitGroups.Count);
+        return found.Side >= 0 || _gone.TryGetValue(entity, out found);
+    }
+
+    /// <summary>Counts for the group that fired. Hits on the own side do not count.</summary>
+    internal void RecordDamage(EntityId source, EntityId target, double damage)
+    {
+        if (TryGroup(source, out var from) && TryGroup(target, out var to) && from.Side != to.Side) _sides[from.Side].Damage[from.Group] += damage;
+    }
+
     /// <summary>Has to come before the entity is removed.</summary>
     internal void RecordLoss(SimulationTick tick, EntityId entity)
     {
+        if (TryGroup(entity, out var lost))
+        {
+            _sides[lost.Side].GroupLosses[lost.Group]++;
+            _gone[entity] = lost;
+        }
+
         int side;
         MatchForceKind kind;
         if (_entities.TryGetComponent(entity, out UnitIdentity unit))
@@ -166,7 +200,12 @@ public sealed class MatchHistoryRecorder : ISimulationTickObserver
                 item.Losses[own], item.Losses.Sum() - item.Losses[own], Round(item.Strength[own]), Round(item.Strength.Sum() - item.Strength[own])))];
         return new(width, depth, [.. samples.Select(item => new MatchHistorySample(item.Tick, Round(item.Strength[own]), Round(item.Strength.Sum() - item.Strength[own])))],
             [.. Enum.GetValues<MatchForceKind>().Select(kind => new MatchHistoryLosses(kind, _sides[own].Lost[(int)kind], _sides.Where((_, i) => i != own).Sum(side => side.Lost[(int)kind])))],
-            battles, SideReport([own]), SideReport([.. Enumerable.Range(0, _sides.Length).Where(i => i != own)]));
+            battles, SideReport([own]), SideReport([.. Enumerable.Range(0, _sides.Length).Where(i => i != own)]))
+        {
+            Groups = [.. Enumerable.Range(0, UnitGroups.Count + 1).Select(group => new MatchHistoryGroup(group == UnitGroups.Count ? null : (UnitGroup)group,
+                _sides[own].GroupLosses[group], _sides.Where((_, i) => i != own).Sum(side => side.GroupLosses[group]),
+                Round(_sides[own].Damage[group]), Round(_sides.Where((_, i) => i != own).Sum(side => side.Damage[group]))))]
+        };
 
         MatchHistorySide SideReport(int[] sides)
         {
@@ -256,6 +295,8 @@ public sealed class MatchHistoryRecorder : ISimulationTickObserver
     private sealed class Counters
     {
         internal readonly int[] Lost = new int[Enum.GetValues<MatchForceKind>().Length];
+        internal readonly int[] GroupLosses = new int[UnitGroups.Count + 1];
+        internal readonly double[] Damage = new double[UnitGroups.Count + 1];
         internal int StartUnits, StartBuildings;
         internal double Extracted;
         internal long Units, ShortSupply, Factories, IdleFactories, Samples, Dark;

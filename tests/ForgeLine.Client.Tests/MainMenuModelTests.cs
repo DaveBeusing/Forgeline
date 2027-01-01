@@ -31,6 +31,7 @@ public sealed class MainMenuModelTests
             item => Assert.Equal(MainMenuCommand.Continue, item.Command),
             item => Assert.Equal(MainMenuCommand.NewGame, item.Command),
             item => Assert.Equal(MainMenuCommand.LoadGame, item.Command),
+            item => Assert.Equal(MainMenuCommand.Units, item.Command),
             item => Assert.Equal(MainMenuCommand.Controls, item.Command),
             item => Assert.Equal(MainMenuCommand.Settings, item.Command),
             item => Assert.Equal(MainMenuCommand.Credits, item.Command),

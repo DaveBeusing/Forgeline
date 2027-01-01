@@ -158,6 +158,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Strategic map audit qualification](StrategicMapAuditQualification.md) | Qualification / record | `docs/StrategicMapAuditQualification.md` |
 | [Strategic map balance audit](StrategicMapBalanceAudit.md) | Guide / contract | `docs/StrategicMapBalanceAudit.md` |
 | [Unit duels](UnitDuels.md) | Guide / contract | `docs/UnitDuels.md` |
+| [Unit list in the main menu](UnitLibrary.md) | Guide / contract | `docs/UnitLibrary.md` |
 | [Unit menu](UnitMenu.md) | Guide / contract | `docs/UnitMenu.md` |
 | [World and Terrain](WorldAndTerrain.md) | Guide / contract | `docs/WorldAndTerrain.md` |
 | [World environment rendering](WorldEnvironmentRendering.md) | Guide / contract | `docs/WorldEnvironmentRendering.md` |

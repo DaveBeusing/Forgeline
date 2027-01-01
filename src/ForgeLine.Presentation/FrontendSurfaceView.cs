@@ -92,6 +92,8 @@ public readonly record struct FrontendSurfaceView(
     public FrontendPanelView? Info { get; init; }
     /// <summary>The picture of a map beside the rows. Null leaves the place empty.</summary>
     public MapPreviewView? MapPreview { get; init; }
+    /// <summary>The model of a unit in the place of the map picture.</summary>
+    public UnitModelView? Model { get; init; }
     public bool IsError { get; init; }
     public FrontendLoadingVisualState LoadingState { get; init; } = FrontendLoadingVisualState.Running;
     public bool LoadingIsError => IsError || LoadingState is

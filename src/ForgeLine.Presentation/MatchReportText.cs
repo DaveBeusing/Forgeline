@@ -8,6 +8,7 @@ namespace ForgeLine.Presentation;
 internal sealed class MatchReportText
 {
     internal readonly record struct Pair(string Name, string Own, string Enemy, float OwnShare, float EnemyShare);
+    internal readonly record struct GroupRow(string Name, string OwnLosses, string EnemyLosses, string OwnDamage, string EnemyDamage);
     internal readonly record struct Battle(string Number, string Time, string Place, string Losses, bool Won);
 
     internal MatchDebriefSummary Report { get; }
@@ -18,6 +19,8 @@ internal sealed class MatchReportText
     internal string Commander { get; }
     internal string[] Reasons { get; }
     internal Pair[] Losses { get; }
+    /// <summary>One row for every unit group that lost or hit something. Empty for an older report.</summary>
+    internal GroupRow[] Groups { get; }
     internal Pair[] Economy { get; }
     internal Battle[] Battles { get; }
     internal string[] Times { get; }
@@ -37,6 +40,8 @@ internal sealed class MatchReportText
         Strongest = Math.Max(1, history.Samples.Select(static sample => Math.Max(sample.Own, sample.Enemy)).DefaultIfEmpty(1).Max());
         int most = Math.Max(1, history.Losses.Select(static item => Math.Max(item.Own, item.Enemy)).DefaultIfEmpty(1).Max());
         Losses = [.. history.Losses.Select(item => new Pair(HudText.Get("Debrief." + item.Kind), Number(item.Own), Number(item.Enemy), item.Own / (float)most, item.Enemy / (float)most))];
+        Groups = [.. (history.Groups ?? []).Where(static item => item.OwnLosses + item.EnemyLosses > 0 || item.OwnDamage + item.EnemyDamage > 0)
+            .Select(item => new GroupRow(item.Group is { } group ? UnitMenuText.GroupLabel(group) : HudText.Get("Debrief.Buildings"), Number(item.OwnLosses), Number(item.EnemyLosses), Number(item.OwnDamage), Number(item.EnemyDamage)))];
         MatchHistorySide own = history.Own, enemy = history.Enemy;
         Economy =
         [
