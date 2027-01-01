@@ -12,6 +12,7 @@ A simulation step has 50 ms. With 500 units per side on an 8,192 m map a typical
 
 Every change but two keeps the results bit for bit. The state after a battle was compared before and after each step.
 
+- **Conveyors** keep their network from one step to the next and connect it again only when a piece or a port changes. Before, every step built it anew, and the memory for that caused long pauses on a map full of industry.
 - **Entity queries** in entity order walk a bit set instead of sorting.
 - **Area queries** keep the entries themselves in the cells of the grid, and group 8 x 8 cells into blocks. Each entry belongs to the first cell of the query that it touches, so no set of seen entries is needed.
 - **Automatic resupply, group targets and computer opponents** collect the possible depots, trucks and targets once per step. They try the cheap comparisons before the line of fire.
