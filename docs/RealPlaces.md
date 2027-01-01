@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-A real place becomes a reproducible source for a battlefield. This page covers the import, the ground, roads, bridges, water, houses and fair starts, and how a place gets into the game. Cologne is the first one.
+A real place becomes a reproducible source for a battlefield. This page covers the import, the ground, roads, bridges, water, houses and fair starts, and how a place gets into the game. Cologne was the first one and serves as the example here. [Duisburg-Ruhrort and the Rur reservoir](#duisburg-ruhrort-and-the-rur-reservoir) followed.
 
 ![Imported layers of Cologne. The red frame is the map, the area around it is the margin.](images/places/cologne-layers.jpg)
 
@@ -14,7 +14,7 @@ A real place becomes a reproducible source for a battlefield. This page covers t
 
 | Row | Choice |
 | :--- | :--- |
-| `PLACE` | Cologne |
+| `PLACE` | Cologne, Duisburg-Ruhrort or the Rur reservoir |
 | `CLIMATE` | Summer, autumn or winter |
 | `MATCH TYPE` and the rest | as on every other map |
 
@@ -77,7 +77,7 @@ The inputs are committed, because the providers remove old releases. Build, game
 
 | Value | Model |
 | :--- | :--- |
-| `nrw-dgm1-<year>` | North Rhine-Westphalia, one height every meter, bare ground without buildings, trees and bridges |
+| `nrw-dgm1-<year>`, or both years if neighbouring tiles differ: `nrw-dgm1-2021-2022` | North Rhine-Westphalia, one height every meter, bare ground without buildings, trees and bridges |
 | `copernicus` (default) | The whole world, one height every 30 m, with roofs and treetops. Its licence needs a [notice](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf) in `LICENCES.md` and the credits. |
 
 Cologne uses the 1 m model of 2022. Each point of the 4 m lattice takes the median of the 16 samples around it, so a single wall or gap does not count. The water is flat at the level of the survey; the river bed is not part of the model.
@@ -101,9 +101,9 @@ python build/places/fetch_place_inputs.py cologne --only-heights --tiles D:/tile
 *Heights: Geobasis NRW, dl-de/zero-2-0. Water and roads: © OpenStreetMap contributors.*
 
 1. **Clear.** A single sample that stands more than 3 m off its surroundings takes their median.
-2. **Stretch.** `heightPercent` stretches the heights around their middle. Cologne stays at 100: embankments and the hill in the west already read well from the camera, and at 150 their sides turn into rock.
+2. **Stretch.** `heightPercent` stretches the heights around their middle. Cologne stays at 100: embankments and the hill in the west already read well from the camera, and at 150 their sides turn into rock. Values from 50 to 200 are allowed. Less than 100 opens a landscape that is too steep for vehicles, such as the valley of the Rur at 65.
 3. **Level start areas.** Each area of the recipe becomes flat and passes into the surroundings over 96 m.
-4. **Lower the beds.** The survey knows only the surface of the water. The bed lies 5 m below it for rivers, 3 m for lakes, basins and canals, 1.5 m for ponds and other small waters, and 0.6 m for streams that are only a line. The banks slope down. `Waters` returns the level of each area.
+4. **Lower the beds.** The survey knows only the surface of the water. The bed lies 5 m below it for rivers and reservoirs, 3 m for lakes, basins and canals, 1.5 m for ponds and other small waters, and 0.6 m for streams that are only a line. The banks slope down. `Waters` returns the level of each area.
 5. **Level roads and railways.** They are smoothed until no step between two samples is higher than 0.64 m, which is 16 % along an axis. Where a road touches a bank, the road wins. Bridges over water are part of the ground, see [below](#bridges).
 
 Beyond the border the ground continues with the real heights of the margin. Over the outer half of the margin it passes into the usual hills.
@@ -227,7 +227,7 @@ A few buildings make a city recognizable. They have models of their own, which a
 
 `at` is the middle in meters on the map. `degrees` is the turn of the long side from the right edge towards the lower edge. The model has to exist in the settlement kit.
 
-- A landmark keeps its place and size. It comes before all other houses, which then fill only what is left of the real outlines.
+- A landmark keeps its place and size. It comes before all other houses, which then fill only what is left of the real outlines. The search for starts and deposits keeps away from it.
 - Its walls are one rectangle for units, sight and shots. The corners between the arms of the cathedral are therefore closed. Small paths that cross the rectangle end there, and the ways of all units lead around it.
 - It takes damage, collapses and lets squads in like every other house. The cathedral takes about 5,800 points of damage, twice as much as the largest block of flats.
 - The cathedral stands on a hill that falls away towards the Rhine. A stone wall of 4.5 m below its floor closes the gap there. Elsewhere the wall is in the ground.
@@ -364,6 +364,40 @@ All four [climates](MapClimates.md) work on a place. In winter snow also lies on
 
 *Land use, trees, roads and outlines: © OpenStreetMap contributors. Heights: Geobasis NRW, dl-de/zero-2-0.*
 
+## Duisburg-Ruhrort and the Rur reservoir
+
+Two more places offer other battles: a harbour with industry, and wooded hills with a lake.
+
+![Duisburg-Ruhrort with the container terminal, the blast furnace and gas holder, and the whole place from 1,500 m. Then the Rur reservoir with its dam, the weir and power station at Heimbach, and the lake.](images/places/ruhrort-and-rur.jpg)
+
+*Outlines, water, roads and land use: © OpenStreetMap contributors. Heights: Geobasis NRW, dl-de/zero-2-0.*
+
+| | Duisburg-Ruhrort | Rur reservoir |
+| :--- | :--- | :--- |
+| Battle | harbour basins, works, rail yards, short ways | steep woods, few roads, long ways around the lake |
+| Center | 51.462, 6.745 | 50.632, 6.445 |
+| Heights | survey of 2025 | surveys of 2021 and 2022, at 65 % |
+| Starts | named in the description | found by the search |
+| Compiled file | 2.3 MB | 1.9 MB |
+| Time to compile | 36 s | 80 s |
+
+The Rur valley keeps 65 % of its height. At 80 and 100 % no layout passes the check, because vehicles cannot leave the valley.
+
+New models from `build/settlement/landmarks.py`:
+
+| Model | Size | Triangles near / middle / far |
+| :--- | ---: | ---: |
+| `blast_furnace` | 46 x 70 m, 82 m high | 5,186 / 3,288 / 1,016 |
+| `gas_holder` | 53 m across, 40 m high | 2,912 / 1,074 / 412 |
+| `container_crane` | 46 x 23 m, 27 m high | 4,958 / 1,538 / 686 |
+| `container_stack` | 38 x 14 m, 12 m high | 2,740 / 760 / 364 |
+| `weir` | 46 x 11 m, 13 m high | 1,304 / 664 / 170 |
+
+- They are plants, not houses: squads cannot enter them. The weir has the great strength of the cathedral, and its collapse floods nothing.
+- The model of the furnace stands on the steelworks of Ruhrort, on free ground beside the first base. The furnaces that work today are north of the map. Cranes and stacks stand on the real terminal, but their positions are chosen.
+- The dam of the reservoir is an earth dam. The heights of the survey already form it, with the road on top, so it needs no model. The weir stands at Heimbach.
+- Water without a river from border to border, such as the lake, lies still. That includes the Rhine at the edge of Ruhrort.
+
 ## Starts and deposits
 
 A real place is never symmetrical, so `PlaceLayoutFinder` measures instead of mirroring. It drives every way on the finished streets, around houses and over the bridges.
@@ -382,17 +416,17 @@ A deposit prefers a spot that fits: ore at rail yards, works and stations, fuel 
 
 The finished map then passes `StrategicMapAudit`, the same check as a generated map, with two differences. The cells are 8 m instead of 16 m, because a street is narrower than 16 m, and no way may be more than 15 % longer than that of the other side. A layout that fails is dropped, and the next one follows.
 
-| Cologne, way of both sides | Start 1 | Start 2 |
-| :--- | ---: | ---: |
-| Ferrous ore at home | 185 m | 191 m |
-| Volatiles at home | 220 m | 214 m |
-| Silicates at home | 222 m | 227 m |
-| Contested ore, by truck | 3386 m | 3518 m |
-| Contested volatiles, by truck | 3103 m | 3235 m |
-| Contested silicates, by truck | 3122 m | 3140 m |
-| Expansion, by truck | 602 m | 615 m |
-| Mining outpost, by truck | 677 m | 659 m |
-| Forward base, by truck | 848 m | 920 m |
+| Way by truck, start 1 / start 2 | Cologne | Duisburg-Ruhrort | Rur reservoir |
+| :--- | ---: | ---: | ---: |
+| Ferrous ore at home | 185 / 191 m | 155 / 152 m | 150 / 152 m |
+| Volatiles at home | 220 / 214 m | 388 / 417 m | 155 / 150 m |
+| Silicates at home | 222 / 227 m | 249 / 237 m | 173 / 170 m |
+| Contested ore | 3386 / 3518 m | 1346 / 1214 m | 2905 / 2790 m |
+| Contested volatiles | 3103 / 3235 m | 1479 / 1508 m | 2840 / 2897 m |
+| Contested silicates | 3122 / 3140 m | 1377 / 1388 m | 3047 / 2908 m |
+| Expansion | 602 / 615 m | 606 / 548 m | 450 / 480 m |
+| Mining outpost | 677 / 659 m | 659 / 584 m | 500 / 482 m |
+| Forward base | 848 / 920 m | 922 / 911 m | 561 / 521 m |
 
 ### Choose the starts
 
@@ -403,7 +437,7 @@ The finished map then passes `StrategicMapAudit`, the same check as a generated 
 "sites": [[[1128, 792], [3624, 2984]]]
 ```
 
-`starts` holds the middle of both bases, `sites` up to three pairs, that of the first start first. Without `starts` the search looks at the whole place. Cologne names the two starts that the search had found, so that loading does not repeat it. Chosen starts pass the same check, and an unfair choice does not load.
+`starts` holds the middle of both bases, `sites` up to three pairs, that of the first start first. Without `starts` the search looks at the whole place. Cologne and Ruhrort name the two starts that the search had found, so that loading does not repeat it. Chosen starts pass the same check, and an unfair choice does not load.
 
 ### Trucks on uneven ground
 
@@ -434,4 +468,4 @@ Google Maps is not a source: its terms do not allow building a product from its 
 
 `python -m unittest discover -s build/places -p "test_*.py"` compares the projection with reference values from PROJ, tests clipping and simplification, rebuilds every place from its inputs, and checks fields, sizes and licence entries. CI runs it.
 
-`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `PlaceInfrastructureTests` checks that all roads stay connected, also after any deck has fallen, and that water, blockers and bridges agree. `PlaceBuildingTests` checks coverage, free streets, overlap and classes, and lets a squad enter every new model, hold it against a tank and leave its ruin. For the landmarks it checks that no building stands inside them, that all streets around them stay open, and that three double arches stand on the railway bridge. `PlaceLayoutTests` measures the ways of both sides, builds every building in both bases, lets two computer opponents set up their supply and a scout get past its supply truck in a narrow street. `PlaceMatchTests` plays on Cologne: a fallen section sends convoys and tanks over another bridge, and a saved match goes on the same. `PlacePictureTests` compares decks, piers, water, roads and the minimap with the simulation. `PlaceLandUseTests`, `PlaceSceneryTests` and `PlaceGroundCoverTests` check the table of grounds, the share without gaps, that nothing stands in a house, a street or water, the rows and hedges of a field, that trees stand in the cells that hide and slow units, and the ground in all four climates. `RealPlaceTests` compares the shipped file with its source, rejects a damaged file, and saves, loads and replays every match type on every place. `PlaceChoiceTests` and `SeededSkirmishNativeTests` check the page in New Game, its preview and both languages. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.
+`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `PlaceInfrastructureTests` checks that all roads stay connected, also after any deck has fallen, and that water, blockers and bridges agree. `PlaceBuildingTests` checks coverage, free streets, overlap and classes, and lets a squad enter every new model, hold it against a tank and leave its ruin. For the landmarks it checks that no building stands inside them, that all streets around them stay open, and that three double arches stand on the railway bridge. `PlaceLayoutTests` measures the ways of both sides on every place, builds every building in both bases, lets two computer opponents set up their supply and a scout get past its supply truck in a narrow street. `PlaceMatchTests` plays on Cologne: a fallen section sends convoys and tanks over another bridge, and a saved match goes on the same. `PlacePictureTests` compares decks, piers, water, roads and the minimap with the simulation. `PlaceLandUseTests`, `PlaceSceneryTests` and `PlaceGroundCoverTests` check the table of grounds, the share without gaps, that nothing stands in a house, a street or water, the rows and hedges of a field, that trees stand in the cells that hide and slow units, and the ground in all four climates. `RealPlaceTests` compares the shipped file with its source, rejects a damaged file, and saves, loads and replays every match type on every place. `PlaceChoiceTests` and `SeededSkirmishNativeTests` check the page in New Game, its preview and both languages, and that every place can be drawn with its water. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.

@@ -21,8 +21,8 @@ public static class RealPlaces
     public static IReadOnlyList<RealPlace> All { get; } =
     [
         new("cologne", "Cologne", "Germany", "09c9e800e18e6a416a4cf8a026358a976d5cee101678bd49dfa59002db64154a", [BiomeProfiles.Temperate, BiomeProfiles.Autumn, BiomeProfiles.Winter], (60, 90), Credit),
-        new("ruhrort", "Duisburg-Ruhrort", "Germany", "da1a6d5a6ee80452d1c7265a40e4d05b66a1d5c23591b7a466f0f4de7dd2f40a", [BiomeProfiles.Temperate, BiomeProfiles.Autumn, BiomeProfiles.Winter], (60, 90), Credit),
-        new("rur-reservoir", "Rur Reservoir", "Germany", "dec34a084315cfe7a911071e1d9e2117aa481255d4cf2996ea9e390814f4356e", [BiomeProfiles.Temperate, BiomeProfiles.Autumn, BiomeProfiles.Winter], (60, 90), Credit)
+        new("ruhrort", "Duisburg-Ruhrort", "Germany", "241af5bc013d76fca5d1f1d3809c027b3191c58ddb1ad6388d28ce065b57d0e0", [BiomeProfiles.Temperate, BiomeProfiles.Autumn, BiomeProfiles.Winter], (60, 90), Credit),
+        new("rur-reservoir", "Rur Reservoir", "Germany", "e1501089d3ddbbae882af732398e7de15065820ddb3c36df10f2ed944c789dc6", [BiomeProfiles.Temperate, BiomeProfiles.Autumn, BiomeProfiles.Winter], (60, 90), Credit)
     ];
 
     internal static IEnumerable<ScenarioDescriptor> Descriptors => All.SelectMany(static place => place.Climates.Select(climate =>

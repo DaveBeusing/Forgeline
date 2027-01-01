@@ -17,7 +17,11 @@ public sealed class PlaceBuildingTests(ITestOutputHelper output)
     private static readonly Lazy<PlaceBuildings> s_cologne = new(static () => PlaceBuildings.Create(s_source.Value, PlaceInfrastructureTests.Cologne.Value));
 
     /// <summary>The houses that came with the real places.</summary>
-    public static TheoryData<string> NewModels => [.. SettlementCatalog.Models.Where(static model => model.Role == SettlementRole.Building).Select(static model => model.Name).SkipWhile(static name => name != "town_narrow")];
+    public static TheoryData<string> NewModels => [.. SettlementCatalog.Models.Where(static model => model.Role == SettlementRole.Building).Select(static model => model.Name).SkipWhile(static name => name != "town_narrow").Except(PlantNames)];
+
+    /// <summary>Plants and machines. They have no rooms, and Cologne has none of them.</summary>
+    public static TheoryData<string> Plants => [.. PlantNames];
+    internal static readonly string[] PlantNames = ["blast_furnace", "gas_holder", "container_crane", "container_stack", "weir"];
 
     [Fact]
     public void MostOfTheRealOutlinesStandBelowModels()
@@ -184,6 +188,10 @@ public sealed class PlaceBuildingTests(ITestOutputHelper output)
         Assert.Equal(s_cologne.Value.Objects, second.Objects);
         Assert.Equal(s_cologne.Value.Obstacles, second.Obstacles);
     }
+
+    [Theory, MemberData(nameof(Plants))]
+    public void NoSquadFitsIntoAPlant(string model) =>
+        Assert.Equal(0, GarrisonRules.CapacityOf(SettlementCatalog.Models[SettlementCatalog.IndexOf(model)], 1000, out _));
 
     [Theory, MemberData(nameof(NewModels))]
     public void SquadsEnterDefendAndLoseEveryNewHouse(string model)

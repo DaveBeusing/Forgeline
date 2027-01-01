@@ -16,16 +16,19 @@ public sealed class PlaceLayoutTests(ITestOutputHelper output)
     private static readonly Lazy<PlaceQualification> s_cologne = new(static () => PlaceLayoutFinder.Create(s_source));
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    [Fact]
-    public void BothSidesOfCologneHaveEquallyLongWays()
+    [Theory, MemberData(nameof(RealPlaceTests.Places), MemberType = typeof(RealPlaceTests))]
+    public void BothSidesOfAPlaceHaveEquallyLongWays(string id)
     {
-        PlaceQualification cologne = s_cologne.Value;
-        PlaceLayout layout = cologne.Layout;
-        StrategicMapAuditReport audit = cologne.Audit;
+        PlaceSource source = id == s_source.Id ? s_source : PlaceSource.Load(Path.Combine(PlaceInfrastructureTests.Root(), "assets/source/maps", id));
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        PlaceQualification place = id == s_source.Id ? s_cologne.Value : PlaceLayoutFinder.Create(source, cancellationToken: Token);
+        output.WriteLine($"{clock.Elapsed.TotalSeconds:0} s, {place.Rejected.Count} rejected");
+        PlaceLayout layout = place.Layout;
+        StrategicMapAuditReport audit = place.Audit;
         output.WriteLine(string.Join(Environment.NewLine, layout.Starts.Select(static start => $"start {start.Player.Value} at {start.Position}")
             .Concat(layout.Deposits.Select(static deposit => $"{deposit.Key} at {deposit.Center}")).Concat(layout.Sites.Select(static site => $"{site.Key} {site.DisplayName} at {site.Position}"))));
         // The description of the place names both starts.
-        Assert.Equal(s_source.Starts, layout.Starts.Select(static start => new PlacePoint(start.Position.X, start.Position.Z)));
+        if (source.Starts.Count > 0) Assert.Equal(source.Starts, layout.Starts.Select(static start => new PlacePoint(start.Position.X, start.Position.Z)));
         Assert.Equal(0, audit.ErrorCount);
         Assert.Equal(PlaceBuildings.NavigationCellMeters, audit.NavigationCellMeters);
         foreach (var opening in audit.Openings.GroupBy(static item => (item.Movement, item.Resource))) Fair($"{opening.Key}", opening.Select(static item => item.AccessibleDistanceMeters));
@@ -37,7 +40,7 @@ public sealed class PlaceLayoutTests(ITestOutputHelper output)
                 Fair($"{movement.Key} {kind}", movement.GroupBy(static route => route.Player).Select(static ways => ways.Min(static route => route.AccessibleDistanceMeters)));
         }
         // A wall at the edge may reach into the next cell.
-        Assert.All(layout.Open, area => Assert.DoesNotContain(cologne.Houses.Obstacles, house =>
+        Assert.All(layout.Open, area => Assert.DoesNotContain(place.Houses.Obstacles, house =>
             house.Minimum.X < area.Maximum.X - 8 && house.Maximum.X > area.Minimum.X + 8 && house.Minimum.Z < area.Maximum.Z - 8 && house.Maximum.Z > area.Minimum.Z + 8));
 
         void Fair(string name, IEnumerable<float?> ways)

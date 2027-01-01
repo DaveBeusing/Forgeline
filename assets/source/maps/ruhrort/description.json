@@ -8,9 +8,10 @@
   "marginMeters": 512,
   "rotationDegrees": 0,
   "railwayBridgesCarryVehicles": true,
+  "starts": [[1704, 1320], [3128, 2360]],
   "landmarks": [
-    { "model": "blast_furnace", "at": [1776, 1470], "degrees": -10 },
-    { "model": "gas_holder", "at": [1547.9, 1540.2], "degrees": 0 },
+    { "model": "blast_furnace", "at": [1720, 1544], "degrees": -75 },
+    { "model": "gas_holder", "at": [1720, 1640], "degrees": 0 },
     { "model": "container_crane", "at": [2757.0, 3520.4], "degrees": -47 },
     { "model": "container_crane", "at": [2838.8, 3432.6], "degrees": -47 },
     { "model": "container_crane", "at": [2920.6, 3344.9], "degrees": -47 },
