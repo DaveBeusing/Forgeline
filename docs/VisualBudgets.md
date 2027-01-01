@@ -160,28 +160,23 @@ What these values do not say:
 
 ### A match of 30 minutes
 
-Two armies of 200 units each fight for 30 minutes of match time at 1920 x 1080. Measured on build ed118de8 on the reference machine with the same driver as above, on mains power, in one run for each quality:
+Two armies of 200 units each fight for 30 minutes of match time at 1920 x 1080. Measured at commit `20a1c374` on the reference machine. Low ran once, Medium and High twice:
 
-| Long match | Target at Medium | Low | Medium | High |
+| Long match | Target | Low | Medium, 1st / 2nd run | High, 1st / 2nd run |
 | --- | ---: | ---: | ---: | ---: |
-| Frame, p50 | | 1.8 ms | 2.6 ms | 2.8 ms |
-| Frame, p95 | 16.7 ms | 10.0 ms | 5.7 ms | 6.6 ms |
-| Frame, p99 | 25 ms | 22.6 ms | 18.7 ms | 21.1 ms |
-| Longest frame after the first second | | 324 ms | 86 ms | 248 ms |
-| Tick, p50 | | 8.0 ms | 8.4 ms | 8.8 ms |
-| Tick, p99 | 50 ms | 22.0 ms | 17.6 ms | 19.9 ms |
-| Longest tick after the first second | | 203 ms | 79 ms | 283 ms |
-| Graphics time, p99 | | 2.2 ms | 3.5 ms | 3.7 ms |
-| Textures and meshes, in use / allowed | | 261 / 268 MB | 532 / 537 MB | 662 / 1,074 MB |
-| Finer levels loaded / dropped | | 41,459 / 41,042 | 1,020 / 80 | 1,634 / 0 |
-| Memory of the whole process | | 2.3 GB | 2.6 GB | 2.2 GB |
+| Frame, p50 | | 1.7 ms | 2.6 / 2.6 ms | 2.8 / 2.8 ms |
+| Frame, p95 | 16.7 ms | 4.0 ms | 6.1 / 5.9 ms | 6.7 / 6.6 ms |
+| Frame, p99 | 25 ms | 16.0 ms | 20.7 / 19.4 ms | 21.8 / 20.9 ms |
+| Longest frame after the first second | 100 ms | 85 ms | **2,339** / 82 ms | **2,035** / 75 ms |
+| Finer levels loaded | 2,000 at Low | 1,002 | 936 / 914 | 1,779 / 1,779 |
+| Finer levels dropped | | 206 | 111 / 101 | 0 / 0 |
+| Full garbage collections | | 98 | 49 / 61 | 68 / 68 |
+| Textures and meshes, in use / allowed | | 426 / 426 MiB | 512 / 512 MiB | 708 / 1,024 MiB |
 
-In each run 1,508 fallen units were replaced, and both armies together never had fewer than 331 of 400 units.
-
-- **Medium keeps all three targets.** Low and High stay below the same limits.
-- **Single long frames remain in every quality.** All of the ten longest at Medium take more than 60 ms.
-- **Low loads all the time.** The coarse levels that always stay need 231 MB of its 268 MB, so the finer ones push each other out. Its ten longest frames, 170 ms and more, may come from this, which is not proven. [#853](https://github.com/davebeusing/forgeline/issues/853) follows it up.
-- **What the run leaves out.** A frame is the time that the render thread needs for one picture, including the wait for the graphics card. The run draws three pictures for each tick without waiting for a clock, so the 30 minutes pass in about 10. There is no HUD and no computer opponent. Video memory of the game alone was not recorded. The PC was used for a moment during each run.
+- **Low no longer loads all the time.** The coarse levels that always stay need about 230 MB, and its budget now leaves room above them. Before [#853](https://github.com/davebeusing/forgeline/issues/853), at build ed118de8, it loaded 41,459 finer levels and its longest frame took 324 ms.
+- **All targets are met, except for one frame of over two seconds in each first run of Medium and High.** The PC was used during these runs. The repeated runs did not show such a frame, and its cause is unknown.
+- **Starting other programs was slow near the end of the match on High,** 5 to 9 seconds instead of 0.1, while processor and disk had little to do. It went away when the match ended. Nobody has looked into it yet.
+- **What the run leaves out.** A frame is the time that the render thread needs for one picture, including the wait for the graphics card. The run draws three pictures for each tick without waiting for a clock, so the 30 minutes pass in about 10. There is no HUD and no computer opponent. Video memory of the game alone was not recorded.
 
 ## Budget
 
