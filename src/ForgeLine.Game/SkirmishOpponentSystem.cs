@@ -2109,6 +2109,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     candidate) ||
                 context.Entities.HasComponent<SupplyLoadingOrder>(candidate) ||
                 context.Entities.HasComponent<AssaultSupplyEscort>(candidate) ||
+                IsMakingWay(context, candidate) ||
                 IsProtectingReconScout(context, candidate, scout) ||
                 !TacticalCommandUtilities.TryGetMovementIntent(
                     context,
@@ -2173,6 +2174,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         {
             return;
         }
+
+        ClearEscortAhead(context, controller, owned, scout);
 
         bool reconnaissanceEstablished =
             IsEnemyCommandCoreIdentified(context, controller.Faction, intelligence);
@@ -2241,6 +2244,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     candidate,
                     scout))
             {
+                HoldBesideScout(context, controller, candidate, scout);
                 return;
             }
         }
@@ -2504,6 +2508,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     candidate) ||
                 context.Entities.HasComponent<SupplyLoadingOrder>(candidate) ||
                 context.Entities.HasComponent<AssaultSupplyEscort>(candidate) ||
+                IsMakingWay(context, candidate) ||
                 IsProtectingReconScout(
                     context,
                     candidate,
@@ -2576,7 +2581,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             return;
         }
 
-        const float holdRadiusMeters = 12.0f;
+        float holdRadiusMeters = attackers.Length == 1 ? ScoutSupplyDistance(selectedTruck) : 12.0f;
         const float retargetDistanceMeters = 24.0f;
 
         if (selectedDistanceSquared <=
@@ -5461,8 +5466,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         return obstructing is not null;
     }
 
-    /// <summary>Whether trucks would get stuck because the building stands in front of one of the player's own docks, or its own dock has no room.</summary>
-    private bool ObstructsTrucks(SimulationContext context, PlayerId owner, BuildingId buildingId, in BuildingPlacementResult place)
+    /// <summary>Whether the building takes the place of an extractor, or trucks would get stuck because it stands in front of one of the player's own docks or its own dock has no room.</summary>
+    private bool TakesNeededRoom(SimulationContext context, PlayerId owner, BuildingId buildingId, in BuildingPlacementResult place)
     {
         var entities = context.Entities;
         var definition = _buildings[buildingId];
@@ -5470,13 +5475,24 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         var half = new Vector3(turned ? definition.Footprint.Depth : definition.Footprint.Width, 0,
             turned ? definition.Footprint.Width : definition.Footprint.Depth) * .5f;
         var body = new AxisAlignedBounds(place.GroundPosition - half, place.GroundPosition + half);
+        if (buildingId != BuildingIds.Extractor)
+        {
+            var mine = _buildings[BuildingIds.Extractor];
+            var room = new Vector3(mine.Footprint.Width, 0, mine.Footprint.Depth) * .5f;
+            foreach (var deposit in _battlefield.Resources)
+            {
+                Vector3 site = ResolveExtractorServiceSite(deposit);
+                if (Overlap(body, new(site - room, site + room)) ||
+                    mine.LoadingDock is { } ramp && Overlap(body, DockRoom(ramp, site, Quaternion.Identity))) return true;
+            }
+        }
         AxisAlignedBounds? ownDock = definition.LoadingDock is { } dock
             ? DockRoom(dock, place.GroundPosition, BuildingFootprint.GetRotation(place.Orientation)) : null;
         foreach (EntityId building in entities.Query<WorldTransform>(QueryIterationOrder.StableByEntityIndex))
         {
             if (!entities.HasComponent<CompletedBuilding>(building) && !entities.HasComponent<ConstructionSite>(building)) continue;
             var other = entities.GetComponent<WorldTransform>(building);
-            if (ownDock is { } room && Overlap(room, BuildingBounds(other))) return true;
+            if (ownDock is { } bay && Overlap(bay, BuildingBounds(other))) return true;
             if (entities.TryGetComponent(building, out BuildingLoadingDock theirs) &&
                 entities.TryGetComponent(building, out CompletedBuilding completed) && completed.Owner == owner &&
                 Overlap(DockRoom(theirs, other.Position, other.Rotation), body)) return true;
@@ -5537,7 +5553,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 (BuildingOrientation)(((int)preferred + index) % 4));
             first ??= candidate;
             if (!candidate.IsValid) continue;
-            obstructs = ObstructsTrucks(context, controller.Player, buildingId, candidate);
+            obstructs = TakesNeededRoom(context, controller.Player, buildingId, candidate);
             if (!obstructs) return candidate;
             valid ??= candidate;
         }

@@ -8,6 +8,7 @@
   "marginMeters": 512,
   "rotationDegrees": 0,
   "railwayBridgesCarryVehicles": true,
+  "starts": [[1096, 280], [3832, 3448]],
   "overtureRelease": "2026-12-16.0",
   "heights": "nrw-dgm1-2022"
 }

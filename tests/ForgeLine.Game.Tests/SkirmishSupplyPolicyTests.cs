@@ -302,6 +302,40 @@ public sealed class SkirmishSupplyPolicyTests
     }
 
     [Theory]
+    [InlineData(VehicleDockStatus.Exiting, true)]
+    [InlineData(VehicleDockStatus.Servicing, false)]
+    public void ParkedSquadMakesWayForATruckThatCannotLeaveItsBay(VehicleDockStatus status, bool moves)
+    {
+        using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
+        var entities = scenario.Simulation.Entities;
+        var side = scenario.GetBase(new PlayerId(1));
+        Vector3 position = entities.GetComponent<WorldTransform>(side.CommandCore).Position + new Vector3(200, 0, 100);
+        var catalog = DirectorateContent.CreateUnitCatalog();
+        EntityId squad = scenario.UnitFactory.Create(catalog[UnitIds.RifleSquad], position + Vector3.UnitX * 5, side.Player);
+        EntityId truck = scenario.UnitFactory.Create(catalog[UnitIds.CargoTruck], position, side.Player);
+        scenario.Simulation.SubmitCommand(new HoldPositionCommand(side.Player, [squad], scenario.Simulation.CurrentTick),
+            scenario.Simulation.CurrentTick.Next());
+        scenario.Simulation.RunTicks(300, TestContext.Current.CancellationToken);
+        Vector3 parked = entities.GetComponent<WorldTransform>(squad).Position;
+
+        WorldTransform bay = entities.GetComponent<WorldTransform>(truck);
+        var visit = new VehicleDockVisit(side.CommandCore, 1, status, default, default);
+        for (int tick = 0; tick < 1_300; tick++)
+        {
+            // The truck stays in its bay, waiting for room to turn.
+            entities.SetComponent(truck, bay);
+            if (entities.HasComponent<VehicleDockVisit>(truck)) entities.SetComponent(truck, visit);
+            else entities.AddComponent(truck, visit);
+            entities.SetComponent(truck, entities.GetComponent<GroundMovementState>(truck) with { Status = GroundMovementStatus.TacticallyPaused });
+            entities.SetComponent(truck, entities.GetComponent<CargoTransportRuntimeState>(truck) with { StateChangedAtTick = SimulationTick.Zero });
+            scenario.Simulation.AdvanceOneTick();
+        }
+
+        float moved = Vector3.Distance(parked, entities.GetComponent<WorldTransform>(squad).Position);
+        Assert.True(moves ? moved > 8 : moved < 1, $"moved={moved}");
+    }
+
+    [Theory]
     [InlineData(700, 1.0, false)]
     [InlineData(700, 0.8, false)]
     [InlineData(700, 1.0, true)]

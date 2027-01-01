@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-A real place becomes a reproducible source for a battlefield. This page covers the import, the ground, roads, bridges, water and houses. The finished map follows in its own step; no map of the game uses a place source yet.
+A real place becomes a reproducible source for a battlefield. This page covers the import, the ground, roads, bridges, water, houses and fair starts. The finished map follows in its own step; no map of the game uses a place source yet.
 
 ![Imported layers of Cologne. The red frame is the map, the area around it is the margin.](images/places/cologne-layers.jpg)
 
@@ -17,7 +17,7 @@ python build/places/build_place_source.py cologne
 python build/places/draw_place.py cologne overview.png
 ```
 
-1. Write `assets/source/maps/<place>/description.json`: name, center in WGS84 as latitude and longitude, edge length and margin in meters, rotation in degrees clockwise, if wanted the stretch of the heights (`heightPercent`, 100 to 200), whether railway bridges carry vehicles (`railwayBridgesCarryVehicles`), the Overture release and the source of the heights. Edge and margin are whole chunks of 256 m.
+1. Write `assets/source/maps/<place>/description.json`: name, center in WGS84 as latitude and longitude, edge length and margin in meters, rotation in degrees clockwise, if wanted the stretch of the heights (`heightPercent`, 100 to 200), whether railway bridges carry vehicles (`railwayBridgesCarryVehicles`), if wanted the [starts and expansion sites](#starts-and-deposits), the Overture release and the source of the heights. Edge and margin are whole chunks of 256 m.
 2. `fetch_place_inputs.py` is the only step that needs the network. It reads the area out of the public files and stores it under `inputs/`, with a record of address, release, date, licence and SHA-256.
 3. `build_place_source.py` turns the inputs into the place source. It needs only the Python standard library and always gives the same bytes. `--verify` compares without writing.
 
@@ -297,6 +297,64 @@ All four [climates](MapClimates.md) work on a place. In winter snow also lies on
 
 *Land use, trees, roads and outlines: © OpenStreetMap contributors. Heights: Geobasis NRW, dl-de/zero-2-0.*
 
+## Starts and deposits
+
+A real place is never symmetrical, so `PlaceLayoutFinder` measures instead of mirroring. It drives every way on the finished streets, around houses and over the bridges.
+
+![Cologne with both starts in red, the deposits as dots and the expansion sites in white. Large dots are contested. Orange is ferrous ore, yellow volatiles, blue silicates.](images/places/cologne-starts.jpg)
+
+*Roads, water and outlines: © OpenStreetMap contributors. Heights: Geobasis NRW, dl-de/zero-2-0.*
+
+1. **Starts** are 256 m squares of open ground beside a main road, at least half a map edge apart by road. Houses inside and within 32 m around them are left out, so that trucks can drive around the base.
+2. **Deposits at home** are pairs, one per side, for ferrous ore, volatiles and silicates. Their ways differ by at most 14 %, and the search first tries 3, 6 and 10 %.
+3. **Expansion sites** are three pairs. If a place has no equal pair, one site that both sides reach equally fast takes its place.
+4. **Contested deposits** lie where both sides need equally long. One of each resource is required. A second one follows where there is room.
+5. **Level ground.** Bases and deposits become flat, because the real ground has ditches and embankments that no truck crosses. Everything else keeps its height.
+
+A deposit prefers a spot that fits: ore at rail yards, works and stations, fuel at harbors, works and substations, sand at building sites, harbors and rail yards. Sites carry the name of what lies around them.
+
+The finished map then passes `StrategicMapAudit`, the same check as a generated map, with two differences. The cells are 8 m instead of 16 m, because a street is narrower than 16 m, and no way may be more than 15 % longer than that of the other side. A layout that fails is dropped, and the next one follows.
+
+| Cologne, way of both sides | Start 1 | Start 2 |
+| :--- | ---: | ---: |
+| Ferrous ore at home | 185 m | 191 m |
+| Volatiles at home | 220 m | 214 m |
+| Silicates at home | 222 m | 227 m |
+| Contested ore, by truck | 3386 m | 3518 m |
+| Contested volatiles, by truck | 3103 m | 3235 m |
+| Contested silicates, by truck | 3122 m | 3140 m |
+| Expansion, by truck | 602 m | 615 m |
+| Mining outpost, by truck | 677 m | 659 m |
+| Forward base, by truck | 848 m | 920 m |
+
+### Choose the starts
+
+`description.json` can name them, in whole meters on the map and at least 128 m from its edge:
+
+```json
+"starts": [[1096, 280], [3832, 3448]],
+"sites": [[[1128, 792], [3624, 2984]]]
+```
+
+`starts` holds the middle of both bases, `sites` up to three pairs, that of the first start first. Without `starts` the search looks at the whole place. Cologne names the two starts that the search had found, so that loading does not repeat it. Chosen starts pass the same check, and an unfair choice does not load.
+
+### Trucks on uneven ground
+
+The ground of a place is measured and never quite even. Maps with cells below 16 m therefore follow two rules, and all other maps stay as they are:
+
+- A cell is closed if its steepest spot is too steep, not only its middle. Before, trucks drove onto narrow banks and stood there for good.
+- When a vehicle looks ahead, the ground may differ by 1 m from a straight line. The step it really takes is still checked exactly. Before, trucks saw only a few meters ahead and crawled at 4 m/s on average instead of 6.3 m/s.
+
+### Opponents between the houses
+
+These rules hold on every map, but only narrow streets made them necessary:
+
+- The supply truck stops 16 m from its scout, where it can already hand over supplies. When both face each other in a street, the truck makes way. Before, they waited for each other for good.
+- Opponents keep the spot of an extractor and its ramp free on every deposit.
+- A squad that keeps a truck from leaving its loading bay steps aside.
+
+`dotnet run --project benchmarks/ForgeLine.Simulation.Benchmarks --configuration Release -- --place-matches assets/source/maps/cologne` plays 40 matches between opponents of the same level, every pair of commanders on both sides, and writes one line per match with the winner, the strength and the losses of both sides. Four more values pick the first match, the step, the number of matches and the longest match in ticks, for example `0 2 20 60000`.
+
 ## Licences
 
 [LICENCES.md](../assets/source/maps/LICENCES.md) holds the notices, and the [text of the ODbL](../assets/source/maps/ODbL-1.0.txt) lies beside the data. The credits screen names all providers, and the game package contains both files. Whoever changes a place source and passes it on must offer it under the ODbL as well.
@@ -307,4 +365,4 @@ Google Maps is not a source: its terms do not allow building a product from its 
 
 `python -m unittest discover -s build/places -p "test_*.py"` compares the projection with reference values from PROJ, tests clipping and simplification, rebuilds every place from its inputs, and checks fields, sizes and licence entries. CI runs it.
 
-`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `PlaceInfrastructureTests` checks that all roads stay connected, also after any deck has fallen, and that water, blockers and bridges agree. `PlaceBuildingTests` checks coverage, free streets, overlap and classes, and lets a squad enter every new model, hold it against a tank and leave its ruin. `PlaceMatchTests` plays on Cologne: a fallen section sends convoys and tanks over another bridge, and a saved match goes on the same. `PlacePictureTests` compares decks, piers, water, roads and the minimap with the simulation. `PlaceLandUseTests`, `PlaceSceneryTests` and `PlaceGroundCoverTests` check the table of grounds, the share without gaps, that nothing stands in a house, a street or water, the rows and hedges of a field, that trees stand in the cells that hide and slow units, and the ground in all four climates. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.
+`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `PlaceInfrastructureTests` checks that all roads stay connected, also after any deck has fallen, and that water, blockers and bridges agree. `PlaceBuildingTests` checks coverage, free streets, overlap and classes, and lets a squad enter every new model, hold it against a tank and leave its ruin. `PlaceLayoutTests` measures the ways of both sides, builds every building in both bases, lets two computer opponents set up their supply and a scout get past its supply truck in a narrow street. `PlaceMatchTests` plays on Cologne: a fallen section sends convoys and tanks over another bridge, and a saved match goes on the same. `PlacePictureTests` compares decks, piers, water, roads and the minimap with the simulation. `PlaceLandUseTests`, `PlaceSceneryTests` and `PlaceGroundCoverTests` check the table of grounds, the share without gaps, that nothing stands in a house, a street or water, the rows and hedges of a field, that trees stand in the cells that hide and slow units, and the ground in all four climates. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.

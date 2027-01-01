@@ -24,6 +24,16 @@
     "format": "unsigned 16-bit little-endian centimeters above the base, row by row"
   },
   "railwayBridgesCarryVehicles": true,
+  "starts": [
+    [
+      1096,
+      280
+    ],
+    [
+      3832,
+      3448
+    ]
+  ],
   "files": {
     "buildings.json": {
       "count": 28774,
