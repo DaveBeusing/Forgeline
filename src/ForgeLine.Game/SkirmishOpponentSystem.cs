@@ -484,7 +484,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 StrategicState = strategicState,
                 ActiveGoal = goal,
                 LastDecisionTick = context.Tick,
-                LastOffensiveTick = goal == SkirmishStrategicGoal.AttackObjective || !state.DeepOffensiveCommitted
+                LastOffensiveTick = goal == SkirmishStrategicGoal.AttackObjective ||
+                    !state.DeepOffensiveCommitted && !CouldAttackWithoutSupplies(owned, configuration)
                     ? context.Tick
                     : state.LastOffensiveTick,
                 DecisionsTaken =

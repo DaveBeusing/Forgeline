@@ -639,6 +639,36 @@ public sealed class VehicleDockingTests
         Assert.False(entities.HasComponent<VehicleDockVisit>(fixture.Truck));
     }
 
+    [Theory]
+    [InlineData(4, true)]
+    [InlineData(2.5f, false)]
+    public void ATruckBetweenTwoBuildingsRollsStraightOut(float room, bool leaves)
+    {
+        var spatial = new SpatialGridIndex();
+        var fixture = new Fixture(new VehicleDockingService(spatial: spatial));
+        var entities = fixture.Simulation.Entities;
+        fixture.SetTruck(new(300, 0, 300), .1f, 0);
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        entities.AddComponent(fixture.Truck, new ControllableEntity(new(1), ControllableEntityCategory.Unit));
+        entities.AddComponent(fixture.Truck, new SupplyTruck(new InventoryId(1), new(1), 10, 10, 100, 100));
+        entities.AddComponent(fixture.Truck, new MovementOrder(new(1), new(600, 0, 300), SimulationTick.Zero, new(1)));
+        foreach (int side in new[] { -1, 1 })
+        {
+            EntityId wall = entities.CreateEntity();
+            entities.AddComponent(wall, new WorldTransform(new(300 + side * (room + 10), 0, 300), Quaternion.Identity, Vector3.One));
+            entities.AddComponent(wall, new SpatialPresence(new(10, 6, 60), new SpatialEntryMetadata(1, 1, SpatialMobility.Static)));
+            spatial.Upsert(entities.GetComponent<SpatialPresence>(wall).CreateEntry(wall, entities.GetComponent<WorldTransform>(wall)));
+        }
+
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks; tick++) fixture.Step(fixture.Docks.RelieveStalledUnits);
+
+        Assert.Equal(leaves, entities.TryGetComponent(fixture.Truck, out StalledUnitDetour detour));
+        if (!leaves) return;
+        // Ahead first: a truck that turns towards its destination would only hit the wall again.
+        Assert.Equal(300, detour.Detour.WorldTarget.X, 3);
+        Assert.True(detour.Detour.WorldTarget.Z > 303);
+    }
+
     [Fact]
     public void ATruckThatLostItsJobInTheBayLeavesItAhead()
     {

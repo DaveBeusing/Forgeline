@@ -27,6 +27,7 @@ public sealed partial class VehicleDockingService
     private const int DetourTicks = 10 * FixedTickClock.DefaultTicksPerSecond;
     private const int DetourDirections = 8;
     private const int DetourCandidates = DetourDirections * 2;
+    private static readonly int[] TightDirections = [0, 1, -1, 4, 3, -3, 2, -2];
     private const float ParkingRingMeters = 12;
     private const float LaneAheadMeters = 200;
     private readonly List<EntityId> _relieved = new();
@@ -119,7 +120,7 @@ public sealed partial class VehicleDockingService
     }
 
     // An attack move that has reached its end renews its last step for as long as the unit stands there.
-    private static bool HasArrived(SimulationContext context, EntityId unit) =>
+    internal static bool HasArrived(SimulationContext context, EntityId unit) =>
         !TacticalCommandUtilities.TryGetMovementIntent(context, unit, out MovementOrder order) || order.Kind == MovementOrderKind.Strategic &&
         VehicleDockPose.HorizontalDistanceSquared(order.WorldTarget, context.Entities.GetComponent<WorldTransform>(unit).Position) <= 2 * 2;
 
@@ -194,13 +195,25 @@ public sealed partial class VehicleDockingService
         var transform = entities.GetComponent<WorldTransform>(unit);
         var movement = entities.GetComponent<GroundMovement>(unit);
         float gap = transform.Scale.Z + movement.SeparationRadius + 1;
-        for (int step = 0; step < DetourCandidates; step++)
+        // The second round only looks for a way out between buildings, because nowhere nearby is enough room to wait.
+        int ahead = (int)MathF.Round(MathF.Atan2(Vector3.Transform(Vector3.UnitZ, transform.Rotation).X,
+            Vector3.Transform(Vector3.UnitZ, transform.Rotation).Z) / (MathF.Tau / DetourDirections));
+        // A unit in the lane of a bay has the way through the bay instead.
+        int candidates = StandsInBlockedLane(entities, unit, out _) ? DetourCandidates : DetourCandidates * 2;
+        for (int step = 0; step < candidates; step++)
         {
+            bool tight = step >= DetourCandidates;
             int index = (stalled.Attempts + step) % DetourCandidates;
-            float heading = index % DetourDirections * MathF.Tau / DetourDirections;
+            // Beside a wall a truck cannot turn, so straight ahead and straight back come first.
+            int side = tight ? ahead + DetourDirections * 2 + TightDirections[index % DetourDirections] : index;
+            float heading = side % DetourDirections * MathF.Tau / DetourDirections;
             Vector3 direction = new(MathF.Sin(heading), 0, MathF.Cos(heading));
-            Vector3 target = transform.Position + direction * (gap * (1.5f + index / DetourDirections));
-            if (!QueuePlaceClear(entities, EntityId.Invalid, unit, target, transform, heading) ||
+            Vector3 target = transform.Position + direction * (gap * (tight ? .75f + index / DetourDirections * .5f : 1.5f + index / DetourDirections));
+            if (tight)
+            {
+                if (!GapBetweenBuildings(entities, unit, target, transform, direction) || !DetourClearOfVehicles(entities, unit, transform, target, gap)) continue;
+            }
+            else if (!QueuePlaceClear(entities, EntityId.Invalid, unit, target, transform, heading) ||
                 // Whoever stands right at a building can only leave it, so the way counts from two metres away.
                 !StaticQueueConnectionClear(entities, EntityId.Invalid, unit, transform.Position + direction * 2, target, transform, preserveRoad: false) ||
                 !DetourClearOfVehicles(entities, unit, transform, target, gap)) continue;
@@ -209,11 +222,39 @@ public sealed partial class VehicleDockingService
             StopDockMotion(entities, unit);
             Put(entities, unit, detour);
             Put(entities, unit, new StalledUnitDetour(detour, order, new(context.Tick.Value + DetourTicks)));
-            Put(entities, unit, stalled with { Since = context.Tick, Attempts = index + 1 });
+            Put(entities, unit, stalled with { Since = context.Tick, Attempts = index + 1 + (tight ? DetourCandidates : 0) });
             return;
         }
         // Boxed in: only a parked neighbour stepping aside can help now.
         Put(entities, unit, stalled with { Since = context.Tick, Attempts = DetourCandidates });
+    }
+
+    // Measures the distance to the buildings themselves. A truck in the corner between an extractor and a barracks is
+    // closer to both than any place in a queue may be, and the area where the barracks releases its squads is empty now.
+    private bool GapBetweenBuildings(EntityRegistry entities, EntityId unit, Vector3 target, in WorldTransform vehicle, Vector3 direction)
+    {
+        if (_navigation is not null && entities.TryGetComponent(unit, out NavigationAgent agent) &&
+            (!_navigation.World.Grid.TryWorldToCell(target, out var cell) || !_navigation.World.Grid.IsTraversable(cell, agent.Capabilities)) ||
+            _terrain is not null && !_terrain.TrySampleHeight(target.X, target.Z, out _)) return false;
+        if (_spatial is null) return true;
+        float half = MathF.Sqrt(vehicle.Scale.X * vehicle.Scale.X + vehicle.Scale.Z * vehicle.Scale.Z) * .5f;
+        float beside = vehicle.Scale.X * .5f + .5f;
+        var margin = new Vector3(half, 12, half);
+        _spatial.QueryAabb(new AxisAlignedBounds(Vector3.Min(vehicle.Position, target) - margin, Vector3.Max(vehicle.Position, target) + margin), _queueNeighbors);
+        float length = Vector3.Dot(target - vehicle.Position, direction);
+        foreach (EntityId neighbor in _queueNeighbors.Results)
+        {
+            if (neighbor == unit || !entities.IsAlive(neighbor) || Fortification.IsPassable(entities, neighbor) ||
+                entities.HasComponent<GroundMovement>(neighbor) || !entities.TryGetComponent(neighbor, out SpatialPresence presence)) continue;
+            var box = presence.CreateEntry(neighbor, entities.GetComponent<WorldTransform>(neighbor)).Bounds;
+            for (float along = 1; along <= length; along++)
+            {
+                Vector3 point = vehicle.Position + direction * along;
+                float room = along > length - 1 ? half : beside;
+                if (VehicleDockPose.HorizontalDistanceSquared(point, Vector3.Clamp(point, box.Minimum, box.Maximum)) < room * room) return false;
+            }
+        }
+        return true;
     }
 
     // Finds open ground nearby where a parked unit is in nobody's way.

@@ -105,10 +105,14 @@ public sealed class SkirmishSupplyPolicyTests
     }
 
     [Theory]
-    [InlineData(4, 5u, true)]
-    [InlineData(4, 3_600u, false)]
-    [InlineData(1, 5u, false)]
-    public void AfterALongWaitSquadsAttackWithoutTankOrSupplyTruck(int count, uint patience, bool attacks)
+    [InlineData(4, 5u, true, false, true)]
+    [InlineData(4, 3_600u, true, false, false)]
+    [InlineData(1, 5u, true, false, false)]
+    // The first attack needs a tank, but after a long wait no full supply truck.
+    [InlineData(4, 1u, false, true, true)]
+    [InlineData(4, 5u, false, false, false)]
+    [InlineData(4, 3_600u, false, true, false)]
+    public void AfterALongWaitSquadsAttackWithoutSupplyTruck(int count, uint patience, bool attackedBefore, bool tank, bool attacks)
     {
         MatchScenarioSettings settings = CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation);
         settings = settings with
@@ -125,11 +129,12 @@ public sealed class SkirmishSupplyPolicyTests
         foreach (EntityId controller in entities.Query<SkirmishOpponentController, SkirmishOpponentState>())
             if (entities.GetComponent<SkirmishOpponentController>(controller).Player == side.Player)
                 entities.SetComponent(controller, entities.GetComponent<SkirmishOpponentState>(controller) with
-                    { DeepOffensiveCommitted = true });
+                    { DeepOffensiveCommitted = attackedBefore });
         Vector3 home = entities.GetComponent<WorldTransform>(side.CommandCore).Position;
         var catalog = DirectorateContent.CreateUnitCatalog();
         for (int index = 0; index < count; index++)
             scenario.UnitFactory.Create(catalog[UnitIds.RifleSquad], home + new Vector3(900, 0, 100 + index * 8), side.Player);
+        if (tank) scenario.UnitFactory.Create(catalog[UnitIds.MainBattleTank], home + new Vector3(880, 0, 100), side.Player);
 
         scenario.Simulation.RunTicks(12, TestContext.Current.CancellationToken);
         Assert.Equal(attacks, scenario.GetOpponentState(side.Player).ActiveGoal == SkirmishStrategicGoal.AttackObjective);
@@ -278,8 +283,10 @@ public sealed class SkirmishSupplyPolicyTests
         Assert.True(moves ? moved > 8 : moved < 1, $"moved={moved}");
     }
 
-    [Fact]
-    public void ASpareScoutWithoutAnyOrderAlsoMakesWay()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ASpareScoutAlsoMakesWay(bool keepsAnOrderToItsOwnPlace)
     {
         using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
         var entities = scenario.Simulation.Entities;
@@ -293,6 +300,9 @@ public sealed class SkirmishSupplyPolicyTests
         scenario.Simulation.RunTicks(300, TestContext.Current.CancellationToken);
         Assert.False(entities.HasComponent<CombatOrderState>(spare));
         Vector3 parked = entities.GetComponent<WorldTransform>(spare).Position;
+        // This is how a scout waits for its supply truck.
+        if (keepsAnOrderToItsOwnPlace)
+            entities.AddComponent(spare, new MovementOrder(side.Player, parked, SimulationTick.Zero, scenario.Simulation.CurrentTick));
 
         entities.AddComponent(truck, new StalledUnit(entities.GetComponent<WorldTransform>(truck).Position, SimulationTick.Zero, 1));
         for (int tick = 0; tick < 300; tick++) scenario.Simulation.AdvanceOneTick();
