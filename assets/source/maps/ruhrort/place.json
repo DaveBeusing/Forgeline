@@ -24,6 +24,160 @@
     "format": "unsigned 16-bit little-endian centimeters above the base, row by row"
   },
   "railwayBridgesCarryVehicles": true,
+  "landmarks": [
+    {
+      "model": "blast_furnace",
+      "at": [
+        1776,
+        1470
+      ],
+      "degrees": -10
+    },
+    {
+      "model": "gas_holder",
+      "at": [
+        1547.9,
+        1540.2
+      ],
+      "degrees": 0
+    },
+    {
+      "model": "container_crane",
+      "at": [
+        2757.0,
+        3520.4
+      ],
+      "degrees": -47
+    },
+    {
+      "model": "container_crane",
+      "at": [
+        2838.8,
+        3432.6
+      ],
+      "degrees": -47
+    },
+    {
+      "model": "container_crane",
+      "at": [
+        2920.6,
+        3344.9
+      ],
+      "degrees": -47
+    },
+    {
+      "model": "container_crane",
+      "at": [
+        3002.5,
+        3257.1
+      ],
+      "degrees": -47
+    },
+    {
+      "model": "container_crane",
+      "at": [
+        3084.3,
+        3169.3
+      ],
+      "degrees": -47
+    },
+    {
+      "model": "container_stack",
+      "at": [
+        2797.9,
+        3476.5
+      ],
+      "degrees": -47
+    },
+    {
+      "model": "container_stack",
+      "at": [
+        2879.7,
+        3388.7
+      ],
+      "degrees": -47
+    },
+    {
+      "model": "container_stack",
+      "at": [
+        2961.6,
+        3301.0
+      ],
+      "degrees": -47
+    },
+    {
+      "model": "container_stack",
+      "at": [
+        3043.4,
+        3213.2
+      ],
+      "degrees": -47
+    },
+    {
+      "model": "container_stack",
+      "at": [
+        2743.1,
+        3486.9
+      ],
+      "degrees": -47
+    },
+    {
+      "model": "container_stack",
+      "at": [
+        2784.0,
+        3443.0
+      ],
+      "degrees": -47
+    },
+    {
+      "model": "container_stack",
+      "at": [
+        2824.9,
+        3399.1
+      ],
+      "degrees": -47
+    },
+    {
+      "model": "container_stack",
+      "at": [
+        2865.8,
+        3355.3
+      ],
+      "degrees": -47
+    },
+    {
+      "model": "container_stack",
+      "at": [
+        2947.7,
+        3267.5
+      ],
+      "degrees": -47
+    },
+    {
+      "model": "container_stack",
+      "at": [
+        2988.6,
+        3223.6
+      ],
+      "degrees": -47
+    },
+    {
+      "model": "container_stack",
+      "at": [
+        3029.5,
+        3179.7
+      ],
+      "degrees": -47
+    },
+    {
+      "model": "container_stack",
+      "at": [
+        3070.4,
+        3135.9
+      ],
+      "degrees": -47
+    }
+  ],
   "files": {
     "buildings.json": {
       "count": 12363,

@@ -24,6 +24,16 @@
     "format": "unsigned 16-bit little-endian centimeters above the base, row by row"
   },
   "railwayBridgesCarryVehicles": false,
+  "landmarks": [
+    {
+      "model": "weir",
+      "at": [
+        2594.6,
+        2419.4
+      ],
+      "degrees": -28.6
+    }
+  ],
   "files": {
     "buildings.json": {
       "count": 1840,
