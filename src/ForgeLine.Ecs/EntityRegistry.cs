@@ -263,6 +263,16 @@ public sealed class EntityRegistry
     /// </summary>
     public void CopyTo(EntityRegistry target)
     {
+        PrepareCopyTo(target);
+        CopyComponentsTo(target, 0, 1);
+    }
+
+    /// <summary>
+    /// First half of <see cref="CopyTo"/>. Afterwards every part of <see cref="CopyComponentsTo"/> has to run before the
+    /// copy may be read. The parts may run at the same time, as long as nobody changes this registry.
+    /// </summary>
+    public void PrepareCopyTo(EntityRegistry target)
+    {
         ArgumentNullException.ThrowIfNull(target);
         if (ReferenceEquals(target, this))
         {
@@ -307,8 +317,18 @@ public sealed class EntityRegistry
                 target._storesByNumber[number] = copy;
                 target._componentStores.Add(copy.ComponentType, copy);
             }
+        }
+    }
 
-            store.CopyTo(copy);
+    /// <summary>Copies the components of one of <paramref name="parts"/> parts to a prepared target.</summary>
+    public void CopyComponentsTo(EntityRegistry target, int part, int parts)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(parts);
+        ArgumentOutOfRangeException.ThrowIfNegative(part);
+        for (int number = part; number < _storesByNumber.Length; number += parts)
+        {
+            if (_storesByNumber[number] is { } store) store.CopyTo(target._storesByNumber[number]!);
         }
     }
 

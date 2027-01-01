@@ -65,11 +65,13 @@ public sealed class SimulationJobs
     /// thread always takes part, so workers that are busy with something longer never hold it up. The parts must not
     /// depend on each other, and whoever calls this must put their results together in the order of the numbers.
     /// </summary>
-    public void Run(int count, Action<int> work)
+    /// <param name="maximumHelpers">Waking a worker takes time itself, so short work is better off with few.</param>
+    public void Run(int count, Action<int> work, int maximumHelpers = MaximumHelpers)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(maximumHelpers);
         ArgumentNullException.ThrowIfNull(work);
         ArgumentOutOfRangeException.ThrowIfNegative(count);
-        int helpers = _scheduler is null ? 0 : Math.Min(count - 1, MaximumHelpers);
+        int helpers = _scheduler is null ? 0 : Math.Min(count - 1, Math.Min(maximumHelpers, MaximumHelpers));
         if (helpers <= 0)
         {
             for (int number = 0; number < count; number++) work(number);
