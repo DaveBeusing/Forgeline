@@ -123,6 +123,15 @@ public sealed class GunshipSystem(InventoryStore inventories, WeaponCatalog weap
     /// <summary>It flies a run or leaves the reach of air defence, so its tactical order does not stop it.</summary>
     internal static bool LeadsItself(EntityRegistry entities, EntityId unit) => entities.TryGetComponent(unit, out Gunship state) && (state.Runs || state.Step == GunshipStep.Avoiding);
 
+    /// <summary>It fights this target from where it is, also while it waits behind its cover for the next shot.</summary>
+    internal static bool Fights(EntityRegistry entities, EntityId unit, out EntityId target, out Vector3 place)
+    {
+        (target, place) = (EntityId.Invalid, default);
+        if (!entities.TryGetComponent(unit, out Gunship state) || !entities.IsAlive(state.Target) || !entities.TryGetComponent(state.Target, out WorldTransform at)) return false;
+        (target, place) = (state.Target, at.Position);
+        return true;
+    }
+
     public void Execute(SimulationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -189,7 +198,8 @@ public sealed class GunshipSystem(InventoryStore inventories, WeaponCatalog weap
 
         if (attacks && state.Attack == GunshipAttack.Run && TryRun(context, unit, ref state, position, order)) return state;
         if (state.Runs) state = state with { Step = GunshipStep.Free, Since = context.Tick };
-        return FireFrom(context, unit, state, position, mayRise: !moves || attacks, order, attacks);
+        // On an attack move it stops for its targets, so it may rise for them as well.
+        return FireFrom(context, unit, state, position, mayRise: !moves || attacks || ordered && order.Kind == CombatOrderKind.AttackMove, order, attacks);
     }
 
     /// <summary>Attacks from where it is. For an ordered target it first flies there.</summary>
@@ -202,10 +212,10 @@ public sealed class GunshipSystem(InventoryStore inventories, WeaponCatalog weap
         mayRise = mayRise && (flight.Height == FlightHeight.Low || state.Step == GunshipStep.Risen) && movement.HighHeightMeters > movement.LowHeightMeters;
         Vector3 above = position with { Y = position.Y + (state.Step == GunshipStep.Risen ? 0 : movement.HighHeightMeters - movement.LowHeightMeters) };
         FactionId faction = entities.GetComponent<Combatant>(unit).Faction;
-        bool leads = attacks && state.Step is not (GunshipStep.Avoiding or GunshipStep.Waiting);
+        bool stops = order.Kind == CombatOrderKind.AttackMove, leads = attacks && state.Step is not (GunshipStep.Avoiding or GunshipStep.Waiting);
 
         if (attacks) state = state with { Target = order.ExplicitTarget };
-        else if (state.Step == GunshipStep.Free && (context.Tick.Value + unit.Index) % LookTicks == 0 || !entities.IsAlive(state.Target)) state = state with { Target = Look(context, unit, state, position, above, mayRise) };
+        else if (!Waits(state) && (state.Step == GunshipStep.Free && (context.Tick.Value + unit.Index) % LookTicks == 0 || !entities.IsAlive(state.Target))) state = state with { Target = Look(context, unit, state, position, above, mayRise) };
 
         EntityId target = state.Target;
         if (!target.IsValid || !Known(entities, unit, faction, target, out Vector3 place) || Choose(entities, unit, state, target) is not { } choice)
@@ -263,7 +273,7 @@ public sealed class GunshipSystem(InventoryStore inventories, WeaponCatalog weap
         }
 
         // It takes its place a little closer than its weapon reaches, so that the target does not leave the reach at once.
-        if (mayRise && high <= range * (attacks ? ReachShare : 1) && high >= weapon.MinimumRangeMeters && sight.HasLineOfFire(unit, target, above, place))
+        if (mayRise && high <= range * (attacks ? ReachShare : 1) && low >= weapon.MinimumRangeMeters && sight.HasLineOfFire(unit, target, above, place))
         {
             entities.SetComponent(unit, flight with { Height = FlightHeight.High });
             if (leads) Report(context, unit, CombatOrderStatus.Engaging, target, moves: false);
@@ -280,8 +290,24 @@ public sealed class GunshipSystem(InventoryStore inventories, WeaponCatalog weap
         }
 
         if (leads) return Chase(context, unit, Arm(entities, unit, state, choice, false), place, order);
+        if (Waits(state))
+        {
+            Aim(context, unit, place);
+            return Arm(entities, unit, state, choice, false);
+        }
+
         Aim(context, unit, null);
         return Arm(entities, unit, state with { Target = EntityId.Invalid }, choice, false);
+
+        // Its speed carries it on after it has stopped for a target, and a tank hides in its own smoke. It comes back and waits before it gives up.
+        bool Waits(in Gunship now)
+        {
+            if (!stops || flight.Status != FlightStatus.Holding || !entities.IsAlive(now.Target) || !Known(entities, unit, faction, now.Target, out Vector3 at) || Choose(entities, unit, now, now.Target) is not { } with) return false;
+            WeaponDefinition arm = Definition(entities, unit, with);
+            float away = Vector3.Distance(position, at);
+            return Flat(position, flight.HoldPoint) > ArrivedMeters || away >= arm.MinimumRangeMeters && away <= arm.RangeAgainst(FirePolicyRules.ClassOf(entities, now.Target)) &&
+                (sight.HasLineOfFire(position, at) || mayRise && sight.HasLineOfFire(above, at));
+        }
     }
 
     private static Gunship Chase(SimulationContext context, EntityId unit, Gunship state, Vector3 place, in CombatOrderState order)
