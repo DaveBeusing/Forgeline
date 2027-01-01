@@ -39,7 +39,7 @@ public sealed class SettlementDamageFamilyCaptureTests
         SceneLightingSettings lighting = SceneLightingSettings.Default;
         var records = new List<object>(); var html = new List<string> { "<!doctype html><meta charset=utf-8><title>Settlement damage families</title>",
             "<style>body{background:#16191b;color:#eee;font:16px sans-serif}img{width:min(100%,960px)}figure{margin:2em 0}</style>",
-            "<h1>Settlement damage families</h1><p>World fixture: low-X/low-Z intact, high-X/low-Z damaged, low-X/high-Z ruined, high-X/high-Z rubble. Camera-relative ordering follows the recorded camera. No visual acceptance is inferred from capture completion.</p>" };
+            "<h1>Settlement damage families</h1><p>Every picture shows one building in its four states: intact and damaged above, ruined and rubble below. Each quarter is the middle of a picture of its own, so no state hides another and all have the same look. No visual acceptance is inferred from capture completion.</p>" };
         foreach (RenderQuality requested in Qualities)
         {
             RenderQualityProfile profile = new RenderQualitySettings { Quality = requested }.Resolve(graphics.SupportsPostProcessing,
@@ -53,35 +53,43 @@ public sealed class SettlementDamageFamilyCaptureTests
             foreach (string family in Families)
             {
                 SettlementModel model = SettlementCatalog.Models[SettlementCatalog.IndexOf(family)];
-                int spacing = Math.Max(model.Width, model.Depth) + 10000;
-                var objects = Enumerable.Range(0, 4).Select(index => new SettlementObject(SettlementCatalog.IndexOf(family),
-                    512000 + (index % 2 * 2 - 1) * spacing / 2, 0, 512000 + (index / 2 * 2 - 1) * spacing / 2, 0, 1000, 255)).ToArray();
-                var scenery = ChunkDecorationFixture.Settlement(new SettlementPlan(objects, [], [], [], [], null));
-                var known = Enumerable.Range(1, 3).Select(index => new KnownSettlementBuilding(index, (SettlementBuildingStage)index, 1, null)).ToArray();
-                var world = new RenderWorld(); world.Replace(new(new(1), TimeSpan.FromMilliseconds(50), 0, [], sessionId: new(1))
-                    { ChunkDecorations = scenery, SettlementDamage = new(new(1), Array.AsReadOnly(known), [], 1) });
+                // One building at a time. Next to each other, the yards would give them different looks.
+                var building = new SettlementObject(SettlementCatalog.IndexOf(family), 512000, 0, 512000, 0, 1000, 255);
+                var scenery = ChunkDecorationFixture.Settlement(new SettlementPlan([building], [], [], [], [], null));
                 using var renderer = new SimpleInstanceRenderer(graphics, assets, lodDiameterScale: profile.LodDiameterScale,
                     textureDetail: profile.Textures, vegetationMotion: false, environment: profile.Environment)
                     { ScenerySelectsOnCard = true, ThinsScenery = false, AnimateCollapses = false };
                 foreach (float distance in Distances)
                 {
                     var camera = ChunkDecorationFixture.Camera(new(512, model.Height / 3000f, 512), distance);
-                    Draw(); renderer.SettleDetail(TimeSpan.FromSeconds(30));
-                    byte[] first = Draw(), second = Draw(); Assert.Equal(first, second);
-                    Assert.True(renderer.DetailSettled);
-                    Assert.True(first.Chunk(4).Select(pixel => BitConverter.ToUInt32(pixel)).Distinct().Count() > 2);
-                    Assert.True(renderer.Decorations!.OnCard); Assert.Equal(0, renderer.DecorationDiagnostics.Render.FallbackMeshInstances);
+                    byte[] first = new byte[width * height * 4];
+                    var states = new List<byte[]>();
+                    foreach (SettlementBuildingStage stage in Enum.GetValues<SettlementBuildingStage>())
+                    {
+                        KnownSettlementBuilding[] known = stage == SettlementBuildingStage.Intact ? [] : [new(0, stage, 1, null)];
+                        var world = new RenderWorld(); world.Replace(new(new(1), TimeSpan.FromMilliseconds(50), 0, [], sessionId: new(1 + (ulong)stage))
+                            { ChunkDecorations = scenery, SettlementDamage = new(new(1), Array.AsReadOnly(known), [], 1) });
+                        Draw(world); renderer.SettleDetail(TimeSpan.FromSeconds(30));
+                        byte[] picture = Draw(world); Assert.Equal(picture, Draw(world));
+                        Assert.True(renderer.DetailSettled);
+                        Assert.True(picture.Chunk(4).Select(pixel => BitConverter.ToUInt32(pixel)).Distinct().Count() > 2);
+                        Assert.True(renderer.Decorations!.OnCard); Assert.Equal(0, renderer.DecorationDiagnostics.Render.FallbackMeshInstances);
+                        Assert.DoesNotContain(states, other => other.AsSpan().SequenceEqual(picture));
+                        states.Add(picture);
+                        for (int y = 0; y < height / 2; y++)
+                            picture.AsSpan(((y + height / 4) * width + width / 4) * 4, width / 2 * 4)
+                                .CopyTo(first.AsSpan(((y + (int)stage / 2 * (height / 2)) * width + (int)stage % 2 * (width / 2)) * 4));
+                    }
                     string name = $"{family}-{distance:0}m-{requested.ToString().ToLowerInvariant()}-effective-{profile.Active.ToString().ToLowerInvariant()}-{(warp ? "warp" : "native")}.png";
                     TerrainCaptureImage.WritePng(Path.Combine(output, name), width, height, first);
                     records.Add(new { family, requested, effective = profile.Active, profile, software = graphics.Diagnostics.Device.IsSoftwareAdapter,
                         distance, width, height, camera = camera.CaptureState(), image = name, sha256 = Convert.ToHexString(SHA256.HashData(first)),
-                        fixture = objects.Select((item, index) => new { objectIndex = index, item.X, item.Z,
-                            originalMesh = SettlementCatalog.Models[item.Model].AssetId,
-                            stage = (SettlementBuildingStage)index }),
+                        fixture = new { building.X, building.Z, originalMesh = SettlementCatalog.Models[building.Model].AssetId,
+                            quarters = Enum.GetNames<SettlementBuildingStage>() },
                         renderer.DecorationDiagnostics, scope = "Four copied final states; no collapse/fire age or frame-time measurement." });
                     html.Add($"<figure><figcaption>{family}, {distance:0}m, requested {requested}, effective {profile.Active}, {(warp ? "WARP functional" : "native")}</figcaption><img src='{name}'></figure>");
 
-                    byte[] Draw()
+                    byte[] Draw(RenderWorld world)
                     {
                         GraphicsShadowCascades shadows = DirectionalShadowProjection.Create(camera.CaptureState(), lighting, profile.Shadows);
                         renderer.Prepare(camera, world, new(width, height, 1, shadows, profile.Shadows.MaximumCasters));

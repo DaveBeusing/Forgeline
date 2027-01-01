@@ -40,7 +40,7 @@ internal sealed partial class OperationsHudSurface
         else Write(HudText.Get("Debrief.SavedReport"), panel.X + 848 * s, panel.Y + 15 * s, 16 * s, GameplayHudVisualStyle.Warning, 376 * s, alignment: UiTextAlignment.Right);
 
         // The strength of both sides over the time.
-        HudRect box = Pane("STR", "Debrief.Strength", 452, 56, 380, 200);
+        HudRect box = Pane("STR", "Debrief.Strength", 452, 56, 380, 160);
         Legend(box);
         var plot = new HudRect(box.X + 14 * s, box.Y + 44 * s, box.Width - 28 * s, box.Height - 72 * s);
         for (int i = 0; i <= 4; i++) Quad(new(plot.X, plot.Y + plot.Height * i / 4, plot.Width, MathF.Max(1, s)), GameplayHudVisualStyle.QuietBorder);
@@ -60,9 +60,10 @@ internal sealed partial class OperationsHudSurface
                 alignment: i == 0 ? UiTextAlignment.Left : i == 1 ? UiTextAlignment.Center : UiTextAlignment.Right);
 
         // Losses and economy: both sides beside each other.
-        box = Pane("LOS", "Debrief.Losses", 452, 268, 380, 208);
+        box = Pane("LOS", "Debrief.Losses", 452, 228, 380, 248);
         Legend(box);
-        Pairs(box, words.Losses);
+        if (history.Groups is null) Pairs(box, words.Losses);
+        else Groups(box, words.Groups);
         box = Pane("ECO", "Debrief.Economy", 848, 268, 376, 208);
         Pairs(box, words.Economy);
 
@@ -187,6 +188,21 @@ internal sealed partial class OperationsHudSurface
                 Quad(new(bar, top + 11 * s, MathF.Max(1, wide * Math.Clamp(pairs[i].EnemyShare, 0, 1)), 8 * s), ForgeLineUiPalette.Enemy);
                 Write(pairs[i].Own, area.Right - 128 * s, top, small, ForgeLineUiPalette.Own, 56 * s, alignment: UiTextAlignment.Right);
                 Write(pairs[i].Enemy, area.Right - 68 * s, top, small, ForgeLineUiPalette.Enemy, 56 * s, alignment: UiTextAlignment.Right);
+            }
+        }
+        void Groups(HudRect area, MatchReportText.GroupRow[] groups)
+        {
+            Write(HudText.Get("Debrief.GroupLost"), area.Right - 228 * s, area.Y + 36 * s, small, GameplayHudVisualStyle.TextSecondary, 84 * s, alignment: UiTextAlignment.Right);
+            Write(HudText.Get("Debrief.GroupDamage"), area.Right - 138 * s, area.Y + 36 * s, small, GameplayHudVisualStyle.TextSecondary, 126 * s, alignment: UiTextAlignment.Right);
+            for (int i = 0; i < groups.Length; i++)
+            {
+                float top = area.Y + (56 + i * 21) * s;
+                if (i % 2 == 0) Quad(new(area.X + 8 * s, top - 1 * s, area.Width - 16 * s, 21 * s), GameplayHudVisualStyle.PanelRaised with { W = .5f });
+                Write(groups[i].Name, area.X + 14 * s, top, small, GameplayHudVisualStyle.TextPrimary, 136 * s);
+                Write(groups[i].OwnLosses, area.Right - 228 * s, top, small, ForgeLineUiPalette.Own, 40 * s, alignment: UiTextAlignment.Right);
+                Write(groups[i].EnemyLosses, area.Right - 184 * s, top, small, ForgeLineUiPalette.Enemy, 40 * s, alignment: UiTextAlignment.Right);
+                Write(groups[i].OwnDamage, area.Right - 138 * s, top, small, ForgeLineUiPalette.Own, 62 * s, alignment: UiTextAlignment.Right);
+                Write(groups[i].EnemyDamage, area.Right - 74 * s, top, small, ForgeLineUiPalette.Enemy, 62 * s, alignment: UiTextAlignment.Right);
             }
         }
         void Badge(in MatchReportText.Battle battle, HudRect place)

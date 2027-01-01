@@ -12,6 +12,7 @@ public readonly record struct FrontendRegion(float X, float Y, float Width, floa
 /// <summary>Passive layout contract shared by frontend composition and input; HUD layout is independent.</summary>
 public readonly record struct FrontendGeometry
 {
+    public const int MaximumMenuRows = 8;
     public float Width { get; init; }
     public float Height { get; init; }
     public float Scale { get; init; }
@@ -29,7 +30,7 @@ public readonly record struct FrontendGeometry
     public FrontendRegion Feedback { get; init; }
     public FrontendRegion Decorative { get; init; }
     public FrontendRegion MenuArtwork { get; init; }
-    /// <summary>True for the page of a new match, which has the map in the middle and the situation on the right.</summary>
+    /// <summary>True for the pages with a picture in the middle and an explanation on the right: a new match and the units.</summary>
     public bool Order { get; init; }
     /// <summary>The place for the picture of a map beside the rows, with room for two lines of explanation below. Empty if the window is too narrow.</summary>
     public FrontendRegion MapPreview
@@ -59,6 +60,8 @@ public readonly record struct FrontendGeometry
             return width < 300 * Scale || height < 200 * Scale ? default : Rect(MenuArtwork.Right - width, Navigation.Bottom - height, width, height);
         }
     }
+    /// <summary>The place for the model of a unit: beside the rows, or at the top of the panel if the window has no room for both.</summary>
+    public FrontendRegion Model => Order ? MapPreview : Info.Width <= 0 ? default : Rect(Info.X + 16 * Scale, Info.Y + 52 * Scale, Info.Width - 32 * Scale, Info.Height * .34f);
     public float MenuStride { get; init; }
     public float DetailStride { get; init; }
     public bool Controls { get; init; }
@@ -85,7 +88,7 @@ public readonly record struct FrontendGeometry
     private static FrontendRegion Rect(float x, float y, float width, float height, bool interactive = false) =>
         new(MathF.Round(x), MathF.Round(y), MathF.Max(0, MathF.Round(width)), MathF.Max(0, MathF.Round(height)), interactive);
 
-    public FrontendRegion MenuRow(int index) => index is >= 0 and < 7 && !IsEmpty
+    public FrontendRegion MenuRow(int index) => index is >= 0 and < MaximumMenuRows && !IsEmpty
         ? Rect(Navigation.X, Navigation.Y + index * MenuStride * Scale, Navigation.Width, 52 * Scale, true) : default;
     public FrontendRegion DetailRow(int index) => index >= 0 && index < VisibleDetailRows && !IsEmpty
         ? Rect(Details.X, Details.Y + index * DetailStride * Scale, Details.Width, (DetailStride - 10) * Scale, true) : default;
@@ -121,8 +124,8 @@ public readonly record struct FrontendGeometry
             MathF.Min(3, MathF.Min(height / 850, width / 1100)));
         float left = 82 * viewport;
         float right = width - 82 * viewport;
-        float menuStride = height / scale >= 1000 ? 72 : 64;
-        float menuHeight = (6 * menuStride + 52) * scale;
+        float menuStride = height / scale >= 1060 ? 72 : height / scale >= 940 ? 64 : 56;
+        float menuHeight = ((MaximumMenuRows - 1) * menuStride + 52) * scale;
         float menuY = MathF.Min(338 * scale, height - 190 * scale - menuHeight);
         float detailY = MathF.Min(377 * scale, height * .35f);
         float actionY = height - 242 * scale;

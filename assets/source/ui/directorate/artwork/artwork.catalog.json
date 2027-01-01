@@ -35721,6 +35721,12 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "MainMenuCommand",
+      "member": "Units",
+      "role": "utility.group",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "PauseMenuCommand",
       "member": "Resume",
       "role": "utility.play",

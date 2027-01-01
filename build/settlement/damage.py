@@ -10,6 +10,15 @@ import models
 
 STATES = ('damaged', 'ruined', 'rubble')
 UNTAGGED_FORMS = ('silo', 'water_tower', 'smokestack', 'tank')
+# How much of a wall still stands, from and to, as a share of its height. Every wall breaks from the top, so nothing floats.
+STANDING = {'ruined': (.12, .8), 'rubble': (.04, .3)}
+# This house is a ruin from the start, so each further state has to take away more.
+STANDING_SHELL = {'damaged': (.3, .8), 'ruined': (.08, .35)}
+# A tower breaks at about one height all around. Damage opens only the top of one side, and a thin chimney loses all of its top.
+STANDING_TOWER = {'damaged': (.68, .74), 'ruined': (.38, .48), 'rubble': (.1, .18)}
+TOWER, CHIMNEY = 3, 5
+# An open steel frame carries the platforms of these forms, so they go when it breaks.
+OPEN_FRAME = ('blast_furnace',)
 
 
 def bay_key(point, seed, part):
@@ -25,6 +34,73 @@ def part_of(source_part, normal, centre, recipe):
     if abs(normal[1]) > .65:
         return 2 if centre[1] > .1 else 1
     return 0
+
+
+def clip(polygon, side):
+    """The part of a polygon of (point, uv, normal) corners where side(point) is not negative."""
+    result = []
+    if not polygon:
+        return result
+    before = polygon[-1]
+    before_side = side(before[0])
+    for current in polygon:
+        current_side = side(current[0])
+        if (current_side >= -1e-8) != (before_side >= -1e-8):
+            share = before_side / (before_side - current_side)
+            result.append(tuple(a + (b - a) * share for a, b in zip(before, current)))
+        if current_side >= -1e-8:
+            result.append(current)
+        before, before_side = current, current_side
+    return result
+
+
+class Standing:
+    """What is left of the walls. Each bay of the ground has a slanted break of its own."""
+
+    def __init__(self, source, recipe, state, lo, hi):
+        height, width = hi[1] - lo[1], max((hi - lo)[[0, 2]])
+        self.tower = height >= TOWER * width
+        ranges = STANDING_TOWER if self.tower else STANDING_SHELL if recipe['form'] == 'shell' else STANDING
+        self.range, self.seed, self.tops = ranges.get(state), recipe['seed'], {}
+        self.side = None
+        if self.tower:
+            self.middle, self.top = (lo + hi) / 2, hi[1]
+            self.side = zlib.crc32(f'{self.seed}:side'.encode('ascii')) % 4 if state == 'damaged' else None
+            self.chimney = height >= CHIMNEY * width
+        elif self.range:
+            positions = np.asarray(source.positions)
+            for triangle, part in zip(np.asarray(source.indices).reshape(-1, 3), source.parts):
+                if part == 0:
+                    bay = self.bay(positions[triangle].mean(0))
+                    self.tops[bay] = max(self.tops.get(bay, 0), positions[triangle][:, 1].max())
+
+    @staticmethod
+    def bay(centre):
+        return tuple(np.floor(centre[[0, 2]] / models.BAY).astype(int))
+
+    def breaks(self, centre):
+        """The height of the break over a point, or nothing if the wall stands in full."""
+        bay = self.bay(centre)
+        key = zlib.crc32(f'{self.seed}:standing:{bay[0]}:{bay[1]}'.encode('ascii'))
+        low, high = self.range
+        share = low + (high - low) * ((key & 1023) / 1023)
+        top = self.top if self.tower else self.tops.get(bay, 0)
+        if self.side is not None:
+            away = (centre - self.middle)[0 if self.side < 2 else 2] * (1 if self.side % 2 else -1)
+            if away < 0:
+                if not self.chimney:
+                    return None
+                share += .14
+        slopes = ((key >> 10 & 255) / 255 - .5, (key >> 18 & 255) / 255 - .5)
+        corner = (np.asarray(bay) + .5) * models.BAY
+        return lambda point: top * share + (point[0] - corner[0]) * slopes[0] + (point[2] - corner[1]) * slopes[1]
+
+    def keep(self, points, uvs, normals):
+        broken = self.breaks(points.mean(0))
+        polygon = list(zip(points, uvs, normals))
+        if broken is None:
+            return polygon
+        return clip(polygon, lambda point: broken(point) - point[1])
 
 
 def add_triangle(target, points, uvs, normals, part, inside=False):
@@ -53,13 +129,28 @@ def fallen(points, normals, lo, hi, key):
     return result, transformed_normals
 
 
+def add_standing(target, standing, points, uvs, normals, part):
+    polygon = standing.keep(points, uvs, normals)
+    if len(polygon) < 3:
+        return
+    points, uvs, normals = (np.asarray(values) for values in zip(*polygon))
+    normals = normals / np.linalg.norm(normals, axis=1, keepdims=True)
+    for last in range(2, len(points)):
+        corners = [0, last - 1, last]
+        (across, down), (right, below) = uvs[corners[1:]] - uvs[0]
+        # A sliver has no direction for its normal map, and nobody would see it.
+        if abs(across * below - down * right) > 1e-7 and np.linalg.norm(
+                np.cross(points[last - 1] - points[0], points[last] - points[0])) > 1e-4:
+            add_triangle(target, points[corners], uvs[corners], normals[corners], part, inside=True)
+
+
 def derive(source, recipe, state, lo, hi):
     if state not in STATES:
         raise ValueError(f'Unknown settlement damage state: {state}')
     target = models.Mesh(recipe['seed'])
     positions, normals, uvs = (np.asarray(value) for value in (source.positions, source.normals, source.uvs))
     tall = hi[1] - lo[1] >= 18
-    core_origin = np.array(((lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2))
+    standing = Standing(source, recipe, state, lo, hi)
     for triangle, source_part in zip(np.asarray(source.indices).reshape(-1, 3), source.parts):
         points, normal, uv = positions[triangle], normals[triangle], uvs[triangle]
         centre = points.mean(0)
@@ -67,14 +158,26 @@ def derive(source, recipe, state, lo, hi):
         key = bay_key(centre, recipe['seed'], part)
         # Foundation remains grounded, rather than becoming an airborne wall fragment.
         foundation = points[:, 1].max() < 0
+        floor = part == 1 and not (recipe['form'] in OPEN_FRAME and centre[1] > 1)
         if state == 'rubble':
             if foundation:
                 add_triangle(target, points, uv, normal, part)
                 continue
             dropped, dropped_normals = fallen(points, normal, lo, hi, key)
             add_triangle(target, dropped, uv, dropped_normals, part, inside=True)
-            if tall and part != 2 and key % 10 < 7:
-                add_triangle(target, core_origin + (points - core_origin) * .4, uv, normal, part, inside=True)
+            # Large blocks and towers leave stumps of their walls.
+            if standing.tower or tall and part in (0, 3):
+                add_standing(target, standing, points, uv, normal, part)
+            continue
+        # A broken wall. Without one below it, nothing of the roof is left up there either.
+        if standing.tower or standing.range and not floor:
+            if foundation:
+                add_triangle(target, points, uv, normal, part)
+            elif standing.tower or part != 2:
+                add_standing(target, standing, points, uv, normal, part)
+            if not foundation and part in (0, 2) and key % 4 == 0 and (not standing.tower or state == 'ruined'):
+                dropped, dropped_normals = fallen(points, normal, lo, hi, key)
+                add_triangle(target, dropped, uv, dropped_normals, part, inside=True)
             continue
         chance = (.18, .04, .40, .20) if state == 'damaged' else (.70, .20, .92, .75)
         removed = not foundation and key % 1000 < int(chance[part] * 1000)
@@ -105,20 +208,7 @@ def collapse_sections(source, recipe, lo, hi):
             high = lo[axis] + (hi[axis] - lo[axis]) * (section + 1) / 4
             polygon = [(positions[index], uvs[index], normals[index]) for index in triangle]
             for edge, sign in ((low, 1), (high, -1)):
-                clipped = []
-                if not polygon:
-                    break
-                before = polygon[-1]
-                before_inside = (before[0][axis] - edge) * sign >= -1e-8
-                for current in polygon:
-                    inside = (current[0][axis] - edge) * sign >= -1e-8
-                    if inside != before_inside:
-                        share = (edge - before[0][axis]) / (current[0][axis] - before[0][axis])
-                        clipped.append(tuple(a + (b - a) * share for a, b in zip(before, current)))
-                    if inside:
-                        clipped.append(current)
-                    before, before_inside = current, inside
-                polygon = clipped
+                polygon = clip(polygon, lambda point: (point[axis] - edge) * sign)
             if len(polygon) >= 3:
                 points, texture, normal = (np.asarray(values) for values in zip(*polygon))
                 normal /= np.linalg.norm(normal, axis=1, keepdims=True)
