@@ -71,7 +71,7 @@ at tick 1 for every profile; subsequent decisions use the configured cadence.
 | Maximum raiders | 2 | 3 | 3 |
 | Raid cooldown | 1200 | 600 | 400 |
 | Lost-contact search duration | 160 | 80 | 40 |
-| [Tools](SkirmishOpponent.md#tools-of-the-opponent) | support teams, houses, transports, care | all | all |
+| [Tools](SkirmishOpponent.md#tools-of-the-opponent) | support teams, houses, transports, care, late air defence, drones, transport flights | all | all |
 
 Easy uses no smoke, no suppressive fire, no mortars, no field defences, storms no houses
 and does not save its veterans. Standard and Hard have the same tools. Hard only

@@ -75,6 +75,9 @@ Fuel and Ammunition are stored in real `InventoryStore` inventories. Per-resourc
 
 `BattlefieldSupplySystem` observes authoritative unit positions during the `Supply` phase and converts horizontal movement distance into Fuel consumption using the unit's configured Fuel-per-meter rate.
 
+A full tank lasts for more than three kilometres, and for 2.3 kilometres in an Assault Tank. Every vehicle and squad gets from one base to the other on a large map.
+It does not last for the way back, for a second attack or for a long retreat. That is what the Supply Trucks are for.
+
 The previous observed position is simulation state. Wall-clock time and rendering state never influence consumption.
 
 Fuel consequences are deliberately simple in the first implementation:
@@ -230,6 +233,8 @@ Artillery uses the existing `AmmunitionState` inventory and is therefore a norma
 `AutomaticResupplyPolicy` defines Fuel and Ammunition fraction thresholds for units that may autonomously request supply.
 
 `AutomaticResupplyDecisionSystem` never grants resources. It uses the shared `BattlefieldResupplyPlanner` to select an enabled friendly provider deterministically and creates the same real `ResupplyOrder` plus normal `MovementOrder` used by deliberate resupply.
+
+A unit of a human player leaves its place on its own only for a provider within 800 m, however far its fuel would reach. Further away it stays and waits for a Supply Truck or for an order. Computer opponents use the whole range of their units.
 
 `ResupplyCommand` uses that same planner, keeping manual and tactical provider-selection semantics consistent. Actual quantities remain transferred only by `BattlefieldSupplySystem`. Tactical combat yields to an active resupply order, and stored AttackMove/Retreat intent can continue after supply completion.
 

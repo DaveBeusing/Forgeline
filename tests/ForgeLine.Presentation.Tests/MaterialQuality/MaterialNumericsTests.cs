@@ -63,6 +63,19 @@ public sealed class MaterialNumericsTests
     }
 
     [Fact]
+    public void WetGroundDoesNotMirrorTheSunWhileItRains()
+    {
+        byte[] pixels=MaterialCapture.Capture("""
+            float3 Ground(float cover) {
+                return ApplySceneLighting(0.xxx,float3(0,1,0),float3(0,1,0),1,.1,0,0.xxx,
+                    float4(0,1,0,1),float4(1,1,1,0),float4(0,0,0,1),float2(.4+2*cover,1),0.xxx,float3(0,1,0));
+            }
+            float4 PSMain(float4 p:SV_Position):SV_Target { return float4(Ground(0).x>.99,Ground(64).x<.4,Ground(64).x>0,1); }
+            """);
+        Assert.Equal(new byte[] {255,255,255,255},pixels[..4]);
+    }
+
+    [Fact]
     public void ReceiverBiasUsesSurfaceNormalWhileDirectLightingKeepsNormalDetail()
     {
         byte[] pixels=MaterialCapture.Capture("""

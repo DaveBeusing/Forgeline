@@ -87,6 +87,9 @@ public sealed class DemolishBuildingsCommand : ISimulationCommand
 /// </summary>
 public sealed class BuildingDemolitionSystem : ISimulationSystem
 {
+    /// <summary>The part of the price that a demolished building gives back.</summary>
+    internal const double RefundedShare = 0.40;
+
     private readonly InventoryStore _inventories;
     private readonly SpatialGridIndex _spatialIndex;
     private readonly IReadOnlyDictionary<PlayerId, EntityId> _commandCores;
@@ -254,9 +257,9 @@ public sealed class BuildingDemolitionSystem : ISimulationSystem
         {
             if (cost.ResourceId == ResourceIds.Ammunition) continue;
             if (totals.TryGetValue(cost.ResourceId, out double previous))
-                totals[cost.ResourceId] = previous + cost.Quantity * 0.40;
+                totals[cost.ResourceId] = previous + cost.Quantity * RefundedShare;
             else
-                totals.Add(cost.ResourceId, cost.Quantity * 0.40);
+                totals.Add(cost.ResourceId, cost.Quantity * RefundedShare);
         }
 
         BuildingResourceCost[] refunded = totals

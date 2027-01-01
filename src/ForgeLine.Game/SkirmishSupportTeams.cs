@@ -47,6 +47,8 @@ public sealed partial class SkirmishOpponentSystem
             EntityId team = teams[index];
             if (busy?.Contains(team) == true) continue;
             Vector3 post = centre + new Vector3(ahead.Z, 0, -ahead.X) * ((index - (teams.Count - 1) * .5f) * spacing);
+            // At home the line can run through a building or a loading dock. Whoever stands there stops every truck.
+            if (!advancing && _docking is not null && _docking.TryFindGuardPlace(context.Entities, team, post, out Vector3 free)) post = free;
             if (context.Entities.HasComponent<ResupplyOrder>(team) ||
                 context.Entities.TryGetComponent(team, out WeaponState weapon) && weapon.Target.IsValid && context.Entities.IsAlive(weapon.Target) ||
                 IsWithin(context.Entities.GetComponent<WorldTransform>(team).Position, post) ||

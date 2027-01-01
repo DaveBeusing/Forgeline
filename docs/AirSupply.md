@@ -55,7 +55,7 @@ A company of tanks, infantry fighting vehicles and squads holds a place 900 m aw
 
 The amount of every material is exact while it is loaded, set down, captured, lost, saved and replayed. `AirSupplyTests` checks this.
 
-The computer opponents do not use it yet.
+The computer opponents bring loads to troops far from every depot: [Attacks from the air](SkirmishOpponent.md#attacks-from-the-air).
 
 ## Saves and replays
 

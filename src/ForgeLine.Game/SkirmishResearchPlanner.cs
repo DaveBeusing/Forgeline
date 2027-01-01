@@ -26,7 +26,7 @@ public readonly record struct SkirmishResearchReadModel(TechnologyId Technology,
 
 public readonly record struct SkirmishResearchInfrastructure(bool SupplyEstablished);
 
-/// <summary>At most four technology candidates and 32 copied owned buildings per decision.</summary>
+/// <summary>At most eight technology candidates and 32 copied owned buildings per decision.</summary>
 public sealed class SkirmishResearchPlanner(TechnologyDefinitionCatalog technologies,
     UnitDefinitionCatalog units, InventoryStore inventories)
 {
@@ -39,7 +39,8 @@ public sealed class SkirmishResearchPlanner(TechnologyDefinitionCatalog technolo
 
     public void Evaluate(SimulationContext context, EntityId controllerEntity,
         SkirmishOpponentController controller, IReadOnlyList<EntityId> buildings,
-        bool priority, bool needsArtillery, bool needsHeavyArmour = false)
+        bool priority, bool needsArtillery, bool needsHeavyArmour = false, bool needsUnmannedSystems = false,
+        IReadOnlyList<TechnologyId>? air = null)
     {
         if (TechnologyStateQueries.TryGetActiveResearch(context.Entities, controller.Player, out _, out var active))
         {
@@ -66,11 +67,14 @@ public sealed class SkirmishResearchPlanner(TechnologyDefinitionCatalog technolo
 
         // This opponent has no authored splitter layout; keep its investments relevant to its actual units and industry.
         foreach (TechnologyId id in new[] { TechnologyIds.IndustrialStandardization,
-                     TechnologyIds.MechanizedSystems, TechnologyIds.HeavyArmour, TechnologyIds.SensorFusion })
+                     TechnologyIds.MechanizedSystems, TechnologyIds.HeavyArmour, TechnologyIds.SensorFusion, TechnologyIds.UnmannedSystems,
+                     TechnologyIds.RotorFlight, TechnologyIds.AirAssault, TechnologyIds.JetPower })
         {
             if (!technologies.TryGet(id, out var definition) ||
                 TechnologyStateQueries.IsCompleted(context.Entities, controller.Player, id) ||
-                (id == TechnologyIds.MechanizedSystems && !needsArtillery) || (id == TechnologyIds.HeavyArmour && !needsHeavyArmour)) continue;
+                (id == TechnologyIds.MechanizedSystems && !needsArtillery) || (id == TechnologyIds.HeavyArmour && !needsHeavyArmour) ||
+                (id == TechnologyIds.UnmannedSystems && !needsUnmannedSystems && air?.Contains(id) != true) ||
+                (id == TechnologyIds.RotorFlight || id == TechnologyIds.AirAssault || id == TechnologyIds.JetPower) && air?.Contains(id) != true) continue;
             EntityId facility = EntityId.Invalid;
             for (int i = 0; i < Math.Min(32, buildings.Count); i++)
                 if (context.Entities.TryGetComponent(buildings[i], out CompletedBuilding building) &&

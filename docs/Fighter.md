@@ -57,4 +57,4 @@ A fight without a winner means that both sides still have as many fighters, or t
 
 `FighterTests` checks the fights, the interception, the escort, the cost and a save in the middle of a fight. With `FORGELINE_ROUNDS=200` it runs the 200 fights of the table. `FighterViewTests` and `SectorControlTests` check the display.
 
-The computer opponents do not use it yet. The reference scenes are `FighterMissile`, `FighterChase` and `FighterAirspace`.
+The computer opponents use it against aircraft they know of: [Attacks from the air](SkirmishOpponent.md#attacks-from-the-air). The reference scenes are `FighterMissile`, `FighterChase` and `FighterAirspace`.

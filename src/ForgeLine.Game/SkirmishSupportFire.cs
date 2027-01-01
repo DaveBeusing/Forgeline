@@ -69,8 +69,8 @@ public sealed partial class SkirmishOpponentSystem
         return firing;
     }
 
-    private bool IsHiddenEnemy(SimulationContext context, in IntelligenceContact contact) => contact.IsCurrent ? !contact.IsIdentified
-        : contact.IsIdentified && IsMortarTarget(contact.IdentityKey) && context.Tick.Value <= contact.LastSeenTick.Value + HiddenEnemyTicks;
+    private bool IsHiddenEnemy(SimulationContext context, in IntelligenceContact contact) => !contact.IsAir && (contact.IsCurrent ? !contact.IsIdentified
+        : contact.IsIdentified && IsMortarTarget(contact.IdentityKey) && context.Tick.Value <= contact.LastSeenTick.Value + HiddenEnemyTicks);
 
     // Mortars never join the attack groups. They follow the line at a safe distance and fire over it.
     private void DirectMortars(SimulationContext context, SkirmishOpponentController controller, OwnedState owned,
@@ -109,7 +109,7 @@ public sealed partial class SkirmishOpponentSystem
         foreach (IntelligenceContact contact in intelligence.Contacts)
         {
             // Shells are too slow for vehicles and too weak for buildings.
-            if (!contact.IsCurrent || contact.IsIdentified && !IsMortarTarget(contact.IdentityKey) || !weapon!.IsInRange(position, contact.LastKnownPosition) ||
+            if (!contact.IsCurrent || contact.IsAir || contact.IsIdentified && !IsMortarTarget(contact.IdentityKey) || !weapon!.IsInRange(position, contact.LastKnownPosition) ||
                 IsNearOwnTroops(entities, controller.Player, contact.LastKnownPosition)) continue;
             float distance = HorizontalDistanceSquared(position, contact.LastKnownPosition);
             if (distance >= best) continue;

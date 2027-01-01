@@ -837,7 +837,7 @@ The answer to bunkers, walls and minefields at the end of a long build-up. The V
 | Armor | 380 front, 140 side, 90 rear |
 | Main gun | 420 damage every 9 seconds, penetration 210, range 260 m. The shell also hurts everybody within 9 m of the target |
 | Second gun | Machine gun on the turret, range 160 m, only against infantry |
-| Fuel | 0.45 per metre, a battle tank needs 0.18 |
+| Fuel | 0.1125 per metre, a battle tank needs 0.045 |
 | Repair | Takes twice as long and twice as much material for every point of health |
 
 - **The front takes about 20 shells of a battle tank,** the rear and the sides ten. Three anti-tank teams that fire from both sides, or two missile carriers with a recon team 200 m away, destroy it for a lower price. They won all of 12 battles each.
@@ -901,7 +901,7 @@ Three soldiers carry four small drones with a charge. Each drone flies into a ve
 
 **What helps against them:** a red triangle appears around an own vehicle as soon as its crew notices a drone, which is at 130 m. A vehicle with a smoke launcher then covers itself, if it has a charge left. Everything that reaches the air shoots at the drones. In `StrikeDroneTests`, ten drones attack a column of five vehicles that have used their smoke. They destroy vehicles worth 313 resources and cost 280. When a flak tank replaces one of the vehicles, they destroy nothing.
 
-The computer opponents do not build the team yet.
+The computer opponents build it for [attacks from the air](SkirmishOpponent.md#attacks-from-the-air).
 
 ### Infantry Fighting Vehicle
 

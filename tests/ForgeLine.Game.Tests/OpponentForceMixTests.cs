@@ -104,7 +104,7 @@ public sealed class OpponentForceMixTests
     }
 
     /// <summary>A main force with its artillery, full stores, a barracks and a vehicle factory. The enemies stand in front of the base or far away.</summary>
-    private static MatchRuntime Battle(SkirmishOpponentConfiguration configuration, bool knownEnemies, double electronics = 6_000)
+    internal static MatchRuntime Battle(SkirmishOpponentConfiguration configuration, bool knownEnemies, double electronics = 6_000)
     {
         MatchScenarioSettings scenario = CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation);
         scenario = scenario with { OpponentConfigurations = new Dictionary<ulong, SkirmishOpponentConfiguration>(scenario.OpponentConfigurations) { [Computer.Value] = configuration } };
@@ -148,9 +148,9 @@ public sealed class OpponentForceMixTests
         }
     }
 
-    private static Vector3 Home(MatchRuntime match, PlayerId player) => match.Simulation.Entities.GetComponent<WorldTransform>(match.GetBase(player).CommandCore).Position;
+    internal static Vector3 Home(MatchRuntime match, PlayerId player) => match.Simulation.Entities.GetComponent<WorldTransform>(match.GetBase(player).CommandCore).Position;
 
-    private static EntityId Create(MatchRuntime match, UnitId kind, Vector3 place, PlayerId? owner = null)
+    internal static EntityId Create(MatchRuntime match, UnitId kind, Vector3 place, PlayerId? owner = null)
     {
         Assert.True(match.Terrain.TrySampleHeight(place.X, place.Z, out place.Y));
         return match.UnitFactory.Create(match.Services.UnitDefinitions[kind] with { InitialFuelFraction = 1, InitialAmmunitionFraction = 1 }, place, owner ?? Computer);

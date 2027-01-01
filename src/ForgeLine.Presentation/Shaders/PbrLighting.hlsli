@@ -135,7 +135,8 @@ float3 ApplySceneLighting(float3 albedo,float3 worldNormal,float3 geometricNorma
     float3 dx=ddx(n), dy=ddy(n);
     roughness=PbrSpecularRoughness(roughness,dx,dy);
     float2 shadow=SampleDirectionalShadow(worldPosition,PbrNormalize(geometricNormal,n),l);
-    float3 direct=PbrDirect(albedo,metallic,roughness,n,v,l)*directionalAmbient.rgb*light.w*shadow.x;
+    // Rain falls from closed clouds. Wet ground mirrors their glow, not the disc of the sun.
+    float3 direct=PbrDirect(albedo,metallic,max(roughness,.5*SceneRain(groundTone.x)),n,v,l)*directionalAmbient.rgb*light.w*shadow.x;
 #ifdef FOLIAGE
     direct+=LeafLight(albedo,n,v,l,shadow.x)*directionalAmbient.rgb*light.w;
 #endif

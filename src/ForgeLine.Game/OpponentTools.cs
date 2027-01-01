@@ -33,7 +33,17 @@ public enum OpponentTools
     HuntGuns = 1 << 10,
     /// <summary>Recon and marksman teams, assault squads, raiders, missile carriers, troop trucks and assault tanks for tasks that need them.</summary>
     SpecialUnits = 1 << 11,
-    All = (1 << 12) - 1
+    /// <summary>Units and positions against aircraft that have been seen or heard.</summary>
+    AirDefence = 1 << 12,
+    /// <summary>A small air defence from the time on at which aircraft are possible.</summary>
+    EarlyAirDefence = 1 << 13,
+    /// <summary>Teams with attack drones against single vehicles and guns.</summary>
+    Drones = 1 << 14,
+    /// <summary>Transport helicopters bring squads behind the front and loads to units without a depot nearby.</summary>
+    AirLift = 1 << 15,
+    /// <summary>Gunships, ground-attack aircraft and fighters.</summary>
+    AirAttacks = 1 << 16,
+    All = (1 << 17) - 1
 }
 
 /// <summary>Why a tool was used. It never names an enemy unit or its place.</summary>
@@ -41,7 +51,8 @@ public enum OpponentTools
 public enum OpponentToolReason : byte
 {
     None, BehindTheLine, InFrontOfTheBase, EnemyNearby, EnemyInside, UnidentifiedContact, OutOfSight, IdentifiedEnemy,
-    PinnedInTheOpen, ThreatenedSide, LongWay, DecimatedSquad, DamagedVeteran, UnitForATask
+    PinnedInTheOpen, ThreatenedSide, LongWay, DecimatedSquad, DamagedVeteran, UnitForATask, GuardThePlace, Located,
+    Breakthrough, LocatedLauncher, KnownStrongpoint, KnownIndustry, EnemyBridgehead, KnownAircraft, BehindTheFront, CutOff, WatchTheFront, TooManyLosses
 }
 
 /// <summary>How often an opponent has used a tool since the start or the last load, and the reason of the last time.</summary>

@@ -50,8 +50,8 @@ public sealed partial class SkirmishOpponentSystem
             !context.Entities.TryGetComponent(unit, out UnitCombatReadiness readiness) ||
             readiness.Fuel >= DepartureFuel).ToArray();
         int usual = Math.Min(AssaultGroupSize, ResolveOffensiveInfantryTarget(owned, configuration));
-        int required = usual;
-        if (configuration.Commander.GatheredUnits > usual)
+        int required = IsMostlyAirborne(owned) ? SmallestAttack(owned, configuration) : usual;
+        if (configuration.Commander.GatheredUnits > usual && !IsMostlyAirborne(owned))
         {
             if (state.GatheringSince == 0) state = state with { GatheringSince = context.Tick.Value };
             // After heavy losses the large force may never come together.
