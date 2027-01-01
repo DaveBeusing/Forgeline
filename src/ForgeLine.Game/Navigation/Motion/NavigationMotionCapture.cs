@@ -56,10 +56,11 @@ internal static class NavigationMotionCapture
         }
         else
         {
-            if (!entities.TryGetComponent(entry.Entity, out GroundMovementState movement)) return false;
+            // Supply crates and landed helicopters have no ground movement. They stand still and block like a parked vehicle.
+            // Without a body here, the whole capture would be incomplete and every truck would wait.
+            Vector3 velocity = entities.TryGetComponent(entry.Entity, out GroundMovementState movement) ? movement.Velocity : Vector3.Zero;
             body = new NavigationCollisionBody(identity, NavigationObstacleKind.Vehicle,
-                new NavigationPose(transform.Position, transform.Rotation), transform.Scale * 0.5f,
-                movement.Velocity);
+                new NavigationPose(transform.Position, transform.Rotation), transform.Scale * 0.5f, velocity);
         }
         return IsValid(body);
     }
