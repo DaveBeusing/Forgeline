@@ -415,6 +415,40 @@ public sealed class VehicleDockingTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ATruckIsNeverSentStraightOnThroughABuilding(bool buildingAhead)
+    {
+        VehicleDockVisit first = default;
+        var open = new Fixture();
+        open.Step(context => Assert.True(open.Docks.TryReserve(context, open.Truck, open.Building, new(1), out first)));
+        Vector3 corner = first.Pose.Exit + Vector3.UnitX * first.DepartureDistance;
+        var spatial = new SpatialGridIndex();
+        var fixture = new Fixture(new VehicleDockingService(spatial: spatial));
+        var entities = fixture.Simulation.Entities;
+        // The first place to turn is taken, so the truck has to drive on to the next one.
+        Stand(corner + new Vector3(-3.7f, 0, 9), 3);
+        if (buildingAhead) Stand(corner + new Vector3(11, 0, 0), 6);
+        fixture.Step(context =>
+        {
+            bool admitted = fixture.Docks.TryReserve(context, fixture.Truck, fixture.Building, new(1), out var next);
+
+            Assert.Equal(!buildingAhead, admitted);
+            if (admitted) Assert.True(next.DepartureDistance > first.DepartureDistance);
+        });
+
+        void Stand(Vector3 position, float size)
+        {
+            var building = entities.CreateEntity();
+            var transform = new WorldTransform(position, Quaternion.Identity, new(size, 3, size));
+            var presence = new SpatialPresence(transform.Scale * .5f, new(1, 0, SpatialMobility.Static));
+            entities.AddComponent(building, transform);
+            entities.AddComponent(building, presence);
+            spatial.Upsert(presence.CreateEntry(building, transform));
+        }
+    }
+
+    [Theory]
     [InlineData(false, false)]
     [InlineData(true, false)]
     [InlineData(true, true)]

@@ -120,7 +120,8 @@ owned until the vehicle clears the exit. Pure transit waypoints retain their per
 
 After the straight exit section, departure turns away from the facade. Admission
 chooses a free departure strip from eight stable candidates and freezes that
-choice for the visit. The vehicle clears the through lane sideways before its
+choice for the visit. A strip behind another building does not count, because the
+truck would have to drive through it. The vehicle clears the through lane sideways before its
 job ends. Collision and terrain restrictions remain active; an obstructed or
 fuel-blocked departure retains ownership and reports `Exit blocked`.
 
