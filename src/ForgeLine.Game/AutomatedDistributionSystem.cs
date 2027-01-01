@@ -24,6 +24,7 @@ public sealed class AutomatedDistributionSystem
     private readonly ulong _fairnessAgingTicks;
     private readonly List<RequestState> _requests = new();
     private readonly List<RequestState> _dispatchCandidates = new();
+    private readonly List<EntityId> _interruptedTrucks = [];
     private readonly List<EntityId> _pendingFuelServiceDemands = new();
     private readonly List<PolicyState> _policies = new();
     private readonly HashSet<EntityId> _fuelDemandTargets = new();
@@ -123,6 +124,7 @@ public sealed class AutomatedDistributionSystem
         CapturePolicies(context.Entities);
         CaptureFuelDemand(context.Entities);
         GenerateAndCoalesceRequests(context);
+        ResumeInterruptedDeliveries(context);
         DispatchPendingRequests(context);
         UpdateMetricsAndDebugSnapshot(context);
         PruneTerminalRequests(context.Tick);
@@ -412,6 +414,37 @@ public sealed class AutomatedDistributionSystem
 
             _requests.Add(request);
             _unservedDeficitCount++;
+        }
+    }
+
+    /// <summary>How long a truck rests after its delivery failed, so that a blocked way is not searched again all the time.</summary>
+    private const ulong ResumeDelayTicks = 200;
+
+    /// <summary>A truck that stands still without an order but with goods on board brings them to the most urgent place that waits for them.</summary>
+    private void ResumeInterruptedDeliveries(SimulationContext context)
+    {
+        EntityRegistry entities = context.Entities;
+        _interruptedTrucks.Clear();
+        foreach (EntityId truck in entities.Query<CargoTransport>(QueryIterationOrder.StableByEntityIndex))
+            if (!entities.HasComponent<CargoTransportOrder>(truck) && !entities.HasComponent<MovementOrder>(truck) && !entities.HasComponent<SupplyTruck>(truck) &&
+                entities.TryGetComponent(truck, out CargoTransportRuntimeState state) && state.Lifecycle == CargoTransportLifecycleState.Idle &&
+                context.Tick.Value >= state.StateChangedAtTick.Value + ResumeDelayTicks && GetTruckCargoQuantity(entities, truck) > QuantityEpsilon)
+                _interruptedTrucks.Add(truck);
+        foreach (EntityId truck in _interruptedTrucks)
+        {
+            CargoTransport transport = entities.GetComponent<CargoTransport>(truck);
+            ResourceId resource = _inventories.GetResourceQuantities(transport.CargoInventory).First(static cargo => cargo.Quantity > QuantityEpsilon).ResourceId;
+            RequestState? best = null;
+            foreach (RequestState request in _requests)
+                if (request.State is LogisticsTransportRequestState.Pending or LogisticsTransportRequestState.RetryPending && request.ResourceId == resource &&
+                    (best is null || request.Priority < best.Priority) && _network.TryGetNode(request.Destination, out LogisticsNode node) && node.Enabled &&
+                    TryResolveOwner(entities, node.Entity, out PlayerId owner) && owner == transport.Owner) best = request;
+            if (best is null || !_cargoTransportSystem.TryResumeDelivery(entities, truck, best.Destination, resource, context.Tick)) continue;
+            ReleaseCapacityReservationIfPresent(best);
+            best.State = LogisticsTransportRequestState.InTransit;
+            best.AssignedTruck = truck;
+            best.FailureReason = LogisticsTransportRequestFailureReason.None;
+            best.StateChangedAtTick = context.Tick;
         }
     }
 

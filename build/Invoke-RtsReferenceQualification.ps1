@@ -33,6 +33,7 @@ param(
     [ValidateSet('Fixed','Sweep','Traverse','Fronts')][string]$CameraPath = 'Fixed',
     [switch]$WholeMap,
     [ValidateSet('ClearDay','Overcast','Dusk','Night')][string[]]$Daylights = @('ClearDay'),
+    [ValidateSet('Temperate','Autumn','Winter','Desert')][string[]]$Climates = @('Temperate'),
     [ValidateRange(0,1)][float]$WorldDaylight = 1,
     [ValidateRange(0,1)][float]$CloudCover = 0,
     [ValidateRange(0,1)][float]$Wetness = 0,
@@ -78,8 +79,10 @@ if ($LongMatch -and -not $Theatre) { throw 'The long match is fought in the larg
 if ($LongMatch -and $PSBoundParameters.ContainsKey('LiveSeconds')) { throw 'The long match always lasts 30 minutes; leave out -LiveSeconds.' }
 if (($LargestMap -or $Battles -gt 1 -or $DebugLayer) -and -not $Theatre) { throw 'The largest map, battles in a row and the debug layer belong to the live run of the large battle; add -Battle -Theatre.' }
 if ($LongMatch -and ($LargestMap -or $Battles -gt 1 -or $DebugLayer)) { throw 'The long match has a fixed map and is fought once without the debug layer.' }
+if ($Theatre -and $PSBoundParameters.ContainsKey('Climates')) { throw 'The large battle has one climate; leave out -Climates.' }
 if ($Battle) {
     # The three battles at 40, 120, 420 and 1000 m, each picture rendered twice, with one overview page.
+    # Every climate besides the temperate one adds forest edge, fields or yards, and river at 120 and 420 m under two daylights.
     # The large battle at 120, 420 and 1000 m, as a whole map, on the way along its fronts and in motion.
     if ($Capture) { throw 'Battle mode already captures; use either -Battle or -Capture.' }
     foreach ($fixed in @('Zooms','InspectionDistanceMeters','CameraPath','WholeMap') + $(if ($Theatre) { 'Scenes' })) {
@@ -87,7 +90,7 @@ if ($Battle) {
     }
     if (Test-Path -LiteralPath $referenceRoot) { throw 'Use a new evidence directory; existing references are never overwritten.' }
     $battleRun = @{} + $PSBoundParameters
-    foreach ($name in @('Battle','Theatre','LiveSeconds','LongMatch','LargestMap','Battles','DebugLayer','Daylights','OutputRoot','BaselineRoot')) { $battleRun.Remove($name) }
+    foreach ($name in @('Battle','Theatre','LiveSeconds','LongMatch','LargestMap','Battles','DebugLayer','Daylights','Climates','OutputRoot','BaselineRoot')) { $battleRun.Remove($name) }
     $battleRun.Capture = $true
     if (-not $battleRun.ContainsKey('Scenes')) { $battleRun.Scenes = if ($Theatre) { @('BattleTheatre') } else { @('BattleVillage','BattleOpenField','BattleStress') } }
     if (-not $battleRun.ContainsKey('Profiles')) { $battleRun.Profiles = @('Medium') }
@@ -103,22 +106,30 @@ if ($Battle) {
         @{ Name = 'near'; Zooms = @('CloseTactical'); InspectionDistanceMeters = 40 }
         @{ Name = 'far'; Zooms = @('CloseTactical','NormalGameplay','Strategic') }
     }
+    $recordings = @(
+        if ($Climates -contains 'Temperate') { foreach ($daylight in $Daylights) { foreach ($part in $parts) {
+            $recording = @{} + $part; $recording.Name = "$daylight-$($part.Name)"; $recording.Daylights = $daylight; $recording
+        } } }
+        # The second daylight is the one that changes this climate most: rain in autumn, blue snow in winter, low sun on sand.
+        $secondDaylight = @{ Autumn = 'Overcast'; Winter = 'Night'; Desert = 'Dusk' }
+        foreach ($climate in $Climates | Where-Object { $_ -ne 'Temperate' } | Select-Object -Unique) { foreach ($daylight in @('ClearDay', $secondDaylight[$climate])) {
+            @{ Name = "$climate-$daylight"; Climates = $climate; Daylights = $daylight; Scenes = @('MapForest','MapFields','MapRiver'); Zooms = @('CloseTactical','NormalGameplay') }
+        } }
+    )
     $unequalParts = [Collections.Generic.List[string]]::new()
-    foreach ($daylight in $Daylights) {
-        foreach ($part in $parts) {
-            $run = @{} + $battleRun; $name = "$daylight-$($part.Name)"
-            foreach ($key in $part.Keys) { if ($key -ne 'Name') { $run[$key] = $part[$key] } }
-            if ($BaselineRoot) { $run.BaselineRoot = Join-Path ([IO.Path]::GetFullPath($BaselineRoot)) $name }
-            $partRoot = Join-Path $referenceRoot $name
-            try { & $PSCommandPath @run -Daylights $daylight -OutputRoot $partRoot }
-            catch {
-                # Only a finished part names its unequal pictures in failure.json. Every other failure ends the run.
-                $failure = Join-Path $partRoot 'failure.json'
-                if (-not $ContinueAfterMismatch -or -not (Test-Path -LiteralPath $failure) -or
-                    -not (Get-Content -LiteralPath $failure -Raw | ConvertFrom-Json).PSObject.Properties['failedCaptures']) { throw }
-                Write-Warning "${name}: two renderings of a picture differ. The run goes on; this part is not compared with a baseline."
-                $unequalParts.Add($name)
-            }
+    foreach ($recording in $recordings) {
+        $run = @{} + $battleRun; $name = $recording.Name
+        foreach ($key in $recording.Keys) { if ($key -ne 'Name') { $run[$key] = $recording[$key] } }
+        if ($BaselineRoot) { $run.BaselineRoot = Join-Path ([IO.Path]::GetFullPath($BaselineRoot)) $name }
+        $partRoot = Join-Path $referenceRoot $name
+        try { & $PSCommandPath @run -OutputRoot $partRoot }
+        catch {
+            # Only a finished part names its unequal pictures in failure.json. Every other failure ends the run.
+            $failure = Join-Path $partRoot 'failure.json'
+            if (-not $ContinueAfterMismatch -or -not (Test-Path -LiteralPath $failure) -or
+                -not (Get-Content -LiteralPath $failure -Raw | ConvertFrom-Json).PSObject.Properties['failedCaptures']) { throw }
+            Write-Warning "${name}: two renderings of a picture differ. The run goes on; this part is not compared with a baseline."
+            $unequalParts.Add($name)
         }
     }
     if (-not $liveOnly) { & "$PSScriptRoot/Export-VisualReferenceContactSheet.ps1" -EvidenceRoot $referenceRoot }
@@ -159,6 +170,7 @@ if ($Battle) {
 }
 if ($Capture) {
     if ($Daylights.Count -ne 1) { throw 'One capture uses one daylight; -Battle accepts several.' }
+    if ($Climates.Count -ne 1) { throw 'One capture uses one climate; -Battle accepts several.' }
     # Source identity and runtime payloads must represent the binaries being reviewed.
     $commit = (& git -C $repositoryRoot rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve capture source identity.' }
@@ -189,6 +201,7 @@ if ($Capture) {
         displays = @($Displays | ForEach-Object { $parts = $_.Split('x'); @{ width = [int]$parts[0]; height = [int]$parts[1] } })
     }
     if ($WholeMap) { $request.wholeMap = $true }
+    if ($Climates[0] -ne 'Temperate') { $request.biomeProfileId = "biome.$($Climates[0].ToLowerInvariant()).v1" }
     $oldFallback = [Environment]::GetEnvironmentVariable('FORGELINE_STATIC_BUFFER_UPLOAD_FALLBACK', 'Process')
     try {
         if ($StaticUploadFallback -eq 'Default') { Remove-Item Env:FORGELINE_STATIC_BUFFER_UPLOAD_FALLBACK -ErrorAction SilentlyContinue }
@@ -203,7 +216,7 @@ if ($Capture) {
     & "$PSScriptRoot/Compare-VisualReferenceEvidence.ps1" -CurrentRoot $referenceRoot -BaselineRoot $BaselineRoot
     return
 }
-if ($StaticUploadFallback -ne 'Inherit' -or ($Daylights -join ',') -ne 'ClearDay' -or $null -ne $MechanicalSeconds -or $Software -or $BaselineRoot -or $RasterDpi -or $YawDegrees -ne 45 -or $InspectionDistanceMeters -ne 0 -or $SequenceFrames -ne 0 -or $RunProfile -ne 'Warm' -or $CameraPath -ne 'Fixed' -or $WholeMap -or $RuntimeAssetRoot -or $ClientPath -or $CinematicFrontend -or ($UiScenarios -join ',') -ne 'World' -or ($UiScales -join ',') -ne '1') { throw 'Capture options require explicit -Capture mode.' }
+if ($StaticUploadFallback -ne 'Inherit' -or ($Daylights -join ',') -ne 'ClearDay' -or ($Climates -join ',') -ne 'Temperate' -or $null -ne $MechanicalSeconds -or $Software -or $BaselineRoot -or $RasterDpi -or $YawDegrees -ne 45 -or $InspectionDistanceMeters -ne 0 -or $SequenceFrames -ne 0 -or $RunProfile -ne 'Warm' -or $CameraPath -ne 'Fixed' -or $WholeMap -or $RuntimeAssetRoot -or $ClientPath -or $CinematicFrontend -or ($UiScenarios -join ',') -ne 'World' -or ($UiScales -join ',') -ne '1') { throw 'Capture options require explicit -Capture mode.' }
 $displays = @(@(1920, 1080), @(2560, 1440), @(3840, 2160), @(3440, 1440))
 foreach ($display in $displays) {
     foreach ($zoom in @('CloseTactical', 'NormalGameplay', 'Strategic')) {

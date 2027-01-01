@@ -82,9 +82,9 @@ internal sealed class LocalLightSubmission
 
     /// <summary>
     /// Fires and lamps have the same strength at any time of day. Dark presets raise the exposure, which would make
-    /// everything around a fire burn out.
+    /// everything around a fire burn out. An overcast day lowers it a little.
     /// </summary>
-    internal static float ExposureShare(in SceneLightingSettings lighting) => MathF.Min(1, SceneLightingSettings.Default.Exposure / lighting.Exposure);
+    internal static float ExposureShare(in SceneLightingSettings lighting) => MathF.Min(1.2f, SceneLightingSettings.Default.Exposure / lighting.Exposure);
 
     internal void Prepare(RenderWorld world, RtsCamera camera, int width, int height, float alpha, double visualSeconds, bool steady)
     {

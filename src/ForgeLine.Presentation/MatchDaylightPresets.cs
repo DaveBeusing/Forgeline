@@ -9,13 +9,14 @@ public static class MatchDaylightPresets
 {
     // Each look names the average brightness of its scenes, measured on the reference battlefield, and how far the exposure
     // may follow. At night it rather gets brighter, because dark units are the hardest to see.
-    // The moon stands high and the exposure is raised, so that dark units stay readable on dark ground.
-    private static readonly Preset Night = new(new(.42f, .72f, -.55f), 1.1f, new(.70f, .79f, 1), .25f, new(.48f, .57f, .82f), 2.25f, .6f,
-        new(.030f, .042f, .066f), .0005f, .0015f, .2f, .07f, new() { Contrast = 1.9f, Saturation = .85f, ShadowTint = new(.95f, .98f, 1.1f), HighlightTint = new(.95f, .99f, 1.08f), Exposure = new(-4.2f, .05f, .15f) });
+    // The ground shows the time of day: at night it has about 60 %, under clouds about 80 % of its brightness on a clear day.
+    // Units are darker than the ground. Contrast and saturation keep them readable on it, not a brighter picture.
+    private static readonly Preset Night = new(new(.42f, .72f, -.55f), .93f, new(.70f, .79f, 1), .33f, new(.48f, .57f, .82f), 1.58f, .8f,
+        new(.030f, .042f, .066f), .0005f, .0015f, .2f, .055f, new() { Contrast = 1.9f, Saturation = 1, ShadowTint = new(1, 1.02f, 1.14f), HighlightTint = new(.95f, .99f, 1.08f), Exposure = new(-4.08f, .05f, .15f) });
     private static readonly Preset Dusk = new(new(.82f, .4f, -.41f), 3.1f, new(1, .62f, .38f), .42f, new(.5f, .54f, .74f), 1.65f, .5f,
         new(.34f, .235f, .19f), .0007f, .002f, .3f, .05f, new() { Contrast = 1.8f, Saturation = .92f, ShadowTint = new(.92f, .98f, 1.12f), HighlightTint = new(1.02f, 1, .95f), Exposure = new(-3.6f, .1f, .12f) });
-    private static readonly Preset Overcast = new(new(.45f, .85f, -.3f), 1.3f, new(.94f, .96f, 1), .58f, new(.66f, .7f, .78f), 1.35f, .5f,
-        new(.42f, .45f, .48f), .0009f, .003f, .16f, .05f, new() { Contrast = 1.55f, Saturation = 1, ShadowTint = new(.97f, .99f, 1.05f), Exposure = new(-3.1f, .1f, .1f) });
+    private static readonly Preset Overcast = new(new(.45f, .85f, -.3f), 1, new(.94f, .96f, 1), .64f, new(.66f, .7f, .78f), 1, .5f,
+        new(.42f, .45f, .48f), .0016f, .003f, .16f, .05f, new() { Contrast = 1.8f, Saturation = .92f, ShadowTint = new(.97f, .99f, 1.05f), Exposure = new(-3.13f, .1f, .1f) });
     private static readonly GraphicsColorLook ClearDayLook = new() { Contrast = 1.25f, Saturation = 1.03f, ShadowTint = new(.96f, .99f, 1.06f), HighlightTint = new(1.03f, 1, .96f), Exposure = new(-3.05f, .12f, .12f) };
     private const float ClearDayUnitLight = .04f, ClearDayCloudShadow = .3f;
     // The sky ends in the haze, and the land beyond the border fades into it.
