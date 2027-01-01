@@ -23,12 +23,11 @@ public sealed class SkirmishConstructionFundingTests
         var extractor = buildings[BuildingIds.Extractor];
         var inventory = inventories.CreateInventory(new InventorySpecification(2000));
         foreach (var cost in plant.Costs) Assert.True(inventories.Add(inventory, cost.ResourceId, cost.Quantity).Succeeded);
-        foreach (var cost in extractor.Costs)
-            if (cost.ResourceId != ResourceIds.Silicates) Assert.True(inventories.Add(inventory, cost.ResourceId, cost.Quantity).Succeeded);
+        double price = extractor.Costs.First(cost => cost.ResourceId == ResourceIds.Silicates).Quantity;
         if (left > 0) Assert.True(inventories.Add(inventory, ResourceIds.Silicates, left).Succeeded);
         var source = entities.CreateEntity();
         Assert.True(SkirmishConstructionFunding.CanPay(entities, inventories, units, source, inventory, plant));
-        Assert.Equal(canFund, SkirmishConstructionFunding.CanPay(entities, inventories, units, source, inventory, plant, extractor));
+        Assert.Equal(canFund, SkirmishConstructionFunding.CanPay(entities, inventories, units, source, inventory, plant, price));
     }
 
     [Theory]

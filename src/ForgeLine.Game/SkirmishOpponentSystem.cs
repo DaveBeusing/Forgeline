@@ -3379,14 +3379,13 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 return LogisticsStockPriority.Critical;
             if (!context.Entities.TryGetComponent(controller.PreferredConstructionSource, out InventoryStorage storage))
                 return LogisticsStockPriority.High;
-            // The silicates for a lost extractor have to lie ready before it is lost. Ore comes all the time anyway.
-            foreach (BuildingResourceCost cost in _buildings[BuildingIds.Extractor].Costs)
-                if (cost.ResourceId == resource && resource == ResourceIds.Silicates && _inventories.GetAvailableQuantity(storage.InventoryId, resource) + 1e-9 < cost.Quantity)
-                    return LogisticsStockPriority.Critical;
+            // The silicates for a lost extractor have to lie ready before it is lost.
+            double spare = resource == ResourceIds.Silicates ? ExtractorSilicates : 0;
+            if (_inventories.GetAvailableQuantity(storage.InventoryId, resource) + 1e-9 < spare) return LogisticsStockPriority.Critical;
             if (nextConstruction is null) return LogisticsStockPriority.High;
             foreach (BuildingResourceCost cost in nextConstruction.Costs)
                 if (cost.ResourceId == resource && (nextConstruction.Id == BuildingIds.PowerPlant ||
-                    _inventories.GetAvailableQuantity(storage.InventoryId, resource) + 1e-9 < cost.Quantity))
+                    _inventories.GetAvailableQuantity(storage.InventoryId, resource) + 1e-9 < cost.Quantity + spare))
                     return LogisticsStockPriority.Critical;
             return LogisticsStockPriority.High;
         }
@@ -5220,6 +5219,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                    ResolveExtractorServiceSite(deposit.Value));
     }
 
+    private double ExtractorSilicates => _buildings[BuildingIds.Extractor].Costs.First(cost => cost.ResourceId == ResourceIds.Silicates).Quantity;
+
     private bool TrySelectConstructionSource(
         SimulationContext context,
         SkirmishOpponentController controller,
@@ -5230,9 +5231,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         source = EntityId.Invalid;
         // An extractor costs silicates itself. Whoever loses the one for silicates with an empty store never gets any again.
         // Only the first power plant and the first of each plant and factory come before that. Nothing runs without them.
-        BuildingDefinition? spare = definition.Id == BuildingIds.Extractor || GetBuildingCount(owned, definition.Id) == 0 &&
+        double spare = definition.Id == BuildingIds.Extractor || GetBuildingCount(owned, definition.Id) == 0 &&
             (definition.Id == BuildingIds.PowerPlant || Array.IndexOf(IndustrialPlan, definition.Id) >= 0)
-            ? null : _buildings[BuildingIds.Extractor];
+            ? 0 : ExtractorSilicates;
 
         var candidates =
             new List<(EntityId Entity, double Stock)>();
