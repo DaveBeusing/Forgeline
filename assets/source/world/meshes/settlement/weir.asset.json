@@ -1,0 +1,25 @@
+{
+  "id": "mesh.world.settlement.weir",
+  "type": "mesh",
+  "source": "weir.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.weir_lod1",
+      "maxDistance": 500
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.weir_lod2",
+      "maxDistance": 1500
+    },
+    {
+      "level": 3,
+      "assetId": "mesh.world.settlement.weir_lod3",
+      "maxDistance": 3000
+    }
+  ]
+}

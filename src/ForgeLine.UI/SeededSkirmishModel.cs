@@ -5,7 +5,7 @@ using ForgeLine.Presentation;
 
 namespace ForgeLine.UI;
 
-public enum SkirmishMapKind { Authored, Generated }
+public enum SkirmishMapKind { Authored, Generated, Places }
 public enum SeededSkirmishState { Draft, Generating, Verifying, Cancelling, Ready, Failed }
 public readonly record struct SeededSkirmishIdentity(int GeneratorVersion, string GameplaySha256, string VisualSha256);
 

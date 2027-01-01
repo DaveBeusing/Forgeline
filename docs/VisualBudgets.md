@@ -31,6 +31,7 @@ It renders the three battles at all four distances in 1920 x 1080 with Medium qu
 - All daylight presets: add `-Daylights ClearDay,Overcast,Dusk,Night`.
 - Other settings: `-Scenes`, `-Profiles`, `-Displays`, `-Samples` and the graphics options work as with `-Capture`.
 - Compare with an earlier run: add `-BaselineRoot` with its output folder.
+- Render every picture even if some differ between their renderings: add `-ContinueAfterMismatch`. The contact sheet marks those pictures, and the run fails at the very end. A part with such a picture is not compared with an earlier run.
 - Without a graphics card: add `-Software -Displays 640x360`. These pictures show the content, but give no timing.
 
 See [Native visual reference evidence](VisualReferenceEvidence.md) for what a capture records.
@@ -57,8 +58,16 @@ One command makes four recordings:
 
 - `bookmarks`: a front from 120, 420 and 1,000 m. Every picture is rendered twice and must not differ in a single pixel.
 - `map`: the whole map in one picture, also rendered twice.
-- `tour`: a camera path of 60 seconds that visits every front at 120 m and rises once to the whole map. It writes the times of 3,600 frames. `-Samples` changes that number.
+- `tour`: a camera path of 60 seconds that visits every front at 120 m and rises once to the whole map. It writes the times of 3,600 frames. `-Samples` changes that number. The flight draws like a match: with the same helper threads, kept shadows and objects that the graphics card chooses. `renderThread` in the manifest says how long the render thread prepares the ground, prepares the objects, records and waits, and lists the 32 slowest frames.
 - `live.json`: the same armies fight. `-LiveSeconds` sets the length, 60 seconds by default. The report has p50, p95 and p99 of the simulation tick, the part of it that belongs to the picture, the preparation beside the tick, the age of the shown picture in ticks, the frame on the processor including the wait for the graphics card, the graphics time and the managed allocations.
+
+A match of full length is measured on its own:
+
+```powershell
+pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -Theatre -LongMatch -Profiles Low,Medium,High -OutputRoot artifacts/long-match
+```
+
+Two armies of 200 units each fight for 30 minutes of match time, on the same map and with the same industry. The five fronts fight in turns of one minute, and after each turn a new unit replaces each fallen one, so the load stays until the end. Ticks and pictures run side by side as in a match. The report for each quality, such as `match-Medium.json`, also names the ten slowest pictures and ticks with their time.
 
 The live run computes one tick and then three frames on the same thread. It shows what each part costs, not how smooth the picture is in a match, where the simulation has its own thread.
 
@@ -68,18 +77,98 @@ On the reference machine, 95th percentile unless stated otherwise:
 
 | Value | Target | Measured |
 | --- | ---: | --- |
-| Frame interval, Medium at 1080p | 16.7 ms, p99 20 ms | open |
-| Render thread | 4 ms | open |
-| Graphics time | 11 ms | open |
-| Simulation tick | p99 40 ms | open |
-| Longest frame after the first one | 50 ms | open |
-| Video memory at Medium | 3 GB | open |
+| Frame interval, Medium at 1080p | 16.7 ms, p99 20 ms | 15.6 ms, p99 23.6 ms |
+| Render thread, including the wait for the graphics card | 4 ms | 5.3 ms |
+| Graphics time | 11 ms | 3.9 ms |
+| Simulation tick | p99 40 ms | 51 ms, median 6.8 ms |
+| Longest frame after the first one | 50 ms | 57.5 ms, three frames of 3,600 above 50 ms |
+| Video memory at Medium | 3 GB | 1.2 GB |
 
-The values on the reference machine are still open and are collected in [#623](https://github.com/davebeusing/forgeline/issues/623). A first run without a graphics card, on a shared server processor, gives no valid times for the table but shows where to look:
+Measured on build 732f2ff5 with driver 32.0.15.9653, on mains power, in one run each. The frame interval, graphics time, longest frame and memory come from the camera path, the other rows from the live battle of 120 seconds. That battle starts with 500 units on each side. After 120 seconds 173 units are left.
 
-- The simulation tick took a median of 632 ms while nothing else ran, 95 % stayed below 709 ms. That is far above the target even if the reference machine is several times faster. [#610](https://github.com/davebeusing/forgeline/issues/610) works on it.
-- The extraction for the picture took 23 ms, 95 % stayed below 29 ms.
-- A tick allocates about 14 MB of managed memory together with its extraction.
+| Camera path at 1080p | Low | Medium | High |
+| --- | ---: | ---: | ---: |
+| Frame interval, p95 / p99 | 10.5 / 17.0 ms | 15.6 / 23.6 ms | 14.4 / 20.9 ms |
+| Longest frame | 39.5 ms | 57.5 ms | 46.0 ms |
+| Graphics time, p95 / p99 | 2.1 / 2.9 ms | 3.9 / 4.0 ms | 4.5 / 4.7 ms |
+| Tick of the live battle, p95 / p99 | 16.6 / 34.7 ms | 21.1 / 51.2 ms | 22.4 / 47.3 ms |
+| Extraction inside the tick, p95 / p99 | 0.9 / 3.6 ms | 1.2 / 3.9 ms | 1.1 / 5.0 ms |
+| Video memory | 0.9 GB | 1.2 GB | 1.2 GB |
+| Memory of the whole process | 1.9 GB | 1.7 GB | 2.7 GB |
+
+- **The graphics card is never the limit.** It needs less than 6 ms in every single frame. The slow frames wait for the processor.
+- **The tick is short most of the time and has rare peaks.** Its median is 7 ms, but one tick in a hundred takes more than 50 ms.
+- The remaining targets for this battle are collected in [#623](https://github.com/davebeusing/forgeline/issues/623).
+
+### The same battle on a desktop computer
+
+Medium at 1920 x 1080, 95th percentile unless stated otherwise. Measured at commit `2c1023b5` on a desktop computer with an NVIDIA GeForce RTX 5070 (12 GB), an Intel Core Ultra 9 285K and 128 GB of memory, power plan "Balanced":
+
+| Value | Target | Measured |
+| --- | ---: | --- |
+| Time per frame without vertical sync, camera path | 16.7 ms, p99 20 ms | 8.4 ms, p99 12.2 ms |
+| Render thread without waiting for the graphics card | 4 ms | 2.9 to 3.1 ms at commit `9bd92937`, 8.3 ms before |
+| Graphics time | 11 ms | 4.9 ms |
+| Simulation tick alone | p99 40 ms | p99 32.1 ms |
+| Simulation tick beside the pictures, as in a match | p99 40 ms | **p99 40.7 to 44.6 ms**, [#861](https://github.com/davebeusing/forgeline/issues/861) |
+| Extraction | 1.5 ms | 1.0 ms |
+| Part of the extraction inside the tick | 0.5 ms | **1.0 ms**, [#861](https://github.com/davebeusing/forgeline/issues/861) |
+| Shadows | 2 ms | 1.7 ms |
+| First view complete | 500 ms | **533 to 614 ms**, [#862](https://github.com/davebeusing/forgeline/issues/862) |
+| Longest frame of the camera path | 50 ms | 18.7 ms |
+| Video memory at Medium | 3 GB | 1.2 GB |
+
+The same camera path, 3,600 frames in each level, in milliseconds:
+
+| Level | Frame p50 / p95 / p99 / longest | Render thread p50 / p95 / p99 | Graphics p50 / p95 / p99 | Video memory |
+| --- | --- | --- | --- | ---: |
+| Low, 1920 x 1080 | 2.9 / 6.1 / 10.5 / 17.8 | 2.9 / 6.1 / 10.5 | 1.7 / 2.1 / 2.2 | 993 MB |
+| Medium, 1920 x 1080 | 4.3 / 8.4 / 12.2 / 18.7 | 4.1 / 8.3 / 12.2 | 3.3 / 4.9 / 5.5 | 1,230 MB |
+| High, 2560 x 1440 | 5.9 / 9.4 / 13.1 / 29.2 | 4.3 / 9.0 / 12.4 | 5.3 / 7.5 / 8.2 | 1,340 MB |
+| Ultra, 1920 x 1080 | 5.4 / 10.8 / 14.5 / 33.6 | 4.6 / 10.5 / 13.5 | 4.5 / 6.4 / 7.1 | 1,421 MB |
+
+That camera path prepared every frame on one thread, chose every object twice and never reused shadows. A match does none of that. Since [#860](https://github.com/davebeusing/forgeline/issues/860) the path works like a match, with seven helpers. Measured at commit `9bd92937` on the same computer, in milliseconds:
+
+| Level | Render thread p50 / p95 / p99 | Frames above 4 ms | Graphics p50 / p95 / p99 |
+| --- | --- | ---: | --- |
+| Medium, 1920 x 1080, first run | 2.2 / 3.1 / 4.3 | 47 of 3,600 | 3.6 / 5.2 / 5.7 |
+| Medium, 1920 x 1080, second run | 2.2 / 2.9 / 3.7 | 26 of 3,600 | 3.6 / 5.3 / 5.8 |
+| High, 2560 x 1440 | 2.4 / 3.1 / 4.1 | 41 of 3,600 | 5.6 / 8.0 / 8.5 |
+
+The render thread therefore keeps its 4 ms. The slowest frames are among the first 35, with 14 to 20 ms. After them no frame needs more than 12 ms, and the three that return in every run prepare the ground for 6 to 8 ms.
+
+What these values do not say:
+
+- The time per frame is measured without vertical sync. It is not the interval between two pictures on a screen.
+- In the live run the number of units falls from 1,000 to 182 within 60 seconds, so its load falls too.
+- Somebody used the computer during the first run in Ultra. A second run confirmed its values, and those of Low.
+- Five pictures in Medium differed slightly between their two renderings, so those runs count as failed although their times are complete. [#841](https://github.com/davebeusing/forgeline/issues/841) works on it.
+- A map of 8,192 m in the picture, High with upscaling, ten matches in a row, an HDR display, the debug layer and cards of AMD and Intel are still open in [#623](https://github.com/davebeusing/forgeline/issues/623).
+
+### A match of 30 minutes
+
+Two armies of 200 units each fight for 30 minutes of match time at 1920 x 1080. Measured on build ed118de8 on the reference machine with the same driver as above, on mains power, in one run for each quality:
+
+| Long match | Target at Medium | Low | Medium | High |
+| --- | ---: | ---: | ---: | ---: |
+| Frame, p50 | | 1.8 ms | 2.6 ms | 2.8 ms |
+| Frame, p95 | 16.7 ms | 10.0 ms | 5.7 ms | 6.6 ms |
+| Frame, p99 | 25 ms | 22.6 ms | 18.7 ms | 21.1 ms |
+| Longest frame after the first second | | 324 ms | 86 ms | 248 ms |
+| Tick, p50 | | 8.0 ms | 8.4 ms | 8.8 ms |
+| Tick, p99 | 50 ms | 22.0 ms | 17.6 ms | 19.9 ms |
+| Longest tick after the first second | | 203 ms | 79 ms | 283 ms |
+| Graphics time, p99 | | 2.2 ms | 3.5 ms | 3.7 ms |
+| Textures and meshes, in use / allowed | | 261 / 268 MB | 532 / 537 MB | 662 / 1,074 MB |
+| Finer levels loaded / dropped | | 41,459 / 41,042 | 1,020 / 80 | 1,634 / 0 |
+| Memory of the whole process | | 2.3 GB | 2.6 GB | 2.2 GB |
+
+In each run 1,508 fallen units were replaced, and both armies together never had fewer than 331 of 400 units.
+
+- **Medium keeps all three targets.** Low and High stay below the same limits.
+- **Single long frames remain in every quality.** All of the ten longest at Medium take more than 60 ms.
+- **Low loads all the time.** The coarse levels that always stay need 231 MB of its 268 MB, so the finer ones push each other out. Its ten longest frames, 170 ms and more, may come from this, which is not proven. [#853](https://github.com/davebeusing/forgeline/issues/853) follows it up.
+- **What the run leaves out.** A frame is the time that the render thread needs for one picture, including the wait for the graphics card. The run draws three pictures for each tick without waiting for a clock, so the 30 minutes pass in about 10. There is no HUD and no computer opponent. Video memory of the game alone was not recorded. The PC was used for a moment during each run.
 
 ## Budget
 
@@ -87,17 +176,16 @@ GPU time in `BattleVillage`, 1920 x 1080, Medium, 95th percentile, on the refere
 
 | Pass | Budget | Measured, 120 m |
 | --- | ---: | ---: |
-| Shadows | 2.0 ms | 0.8 to 1.3 ms |
-| Ambient occlusion | 1.0 ms | 0.5 ms |
-| Anti-aliasing | 0.8 ms | spatial: part of the composition, which takes 0.1 to 0.4 ms; temporal: 0.13 ms more |
-| Vegetation | 2.0 ms | 0.4 ms with ground cover |
-| Terrain and water | 1.5 ms | not measured alone |
-| Units and buildings | 2.0 ms | not measured alone |
-| Vegetation, terrain, units and buildings together | 5.5 ms | 2.2 to 2.8 ms |
-| Particles | 1.5 ms | 0.02 ms |
-| Everything together | 11 ms | 2.5 to 3.6 ms |
+| Shadows | 2.0 ms | plants 1.35 ms, ground 0.12 ms, units and buildings 0.12 ms |
+| Ambient occlusion | 1.0 ms | 0.07 ms |
+| Anti-aliasing | 0.8 ms | spatial: part of the composition, which takes 0.5 ms; temporal: 0.13 ms more |
+| Vegetation | 2.0 ms | 0.6 ms with ground cover |
+| Terrain and water | 1.5 ms | 0.8 ms |
+| Units and buildings | 2.0 ms | 0.4 ms |
+| Particles | 1.5 ms | 0.08 ms |
+| Everything together | 11 ms | 4.3 ms |
 
-Shadows, ambient occlusion, vegetation and the total are from 0.1.582, the other rows from 0.1.580. The renderer times the world as one pass, so terrain, units and buildings only have a common value.
+All values come from build 732f2ff5, except for the temporal anti-aliasing from 0.1.582. In `BattleStress`, the town, everything together takes 4.5 ms at 40 m and 3.9 ms at 120 m, and in `BattleOpenField` 3.2 and 4.7 ms.
 
 ## Baseline of 0.1.580
 

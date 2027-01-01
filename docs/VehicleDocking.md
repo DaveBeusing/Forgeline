@@ -34,6 +34,12 @@ transforms the entire lane. Vehicle length and width come from the instantiated
 vehicle transform, including the Directorate definitions. No AABB-axis heuristic
 chooses a loading side.
 
+The headquarters at the start of a match is the exception: its trucks drive through
+toward the front on both sides, so along +X in the west and along -X in the east.
+With +X for both, every truck of the eastern player turned around for each load. In
+four matches between two equal opponents the east was behind by a tank or by four to
+eight squads at tick 20,000 each time. Now both sides have the same force by then.
+
 Current definitions provide 12 m of clear longitudinal maneuver distance plus
 half the actual vehicle length on either side of service. Runtime terrain,
 swept footprint and departure checks still apply to this authored space.

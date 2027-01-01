@@ -15,6 +15,12 @@ public sealed record PlaceArea(string Class, int[] Outline, int[][] Holes);
 /// <summary>A tree, a lamp or another small thing at one point, in decimeters.</summary>
 public readonly record struct PlaceSpot(string Class, int X, int Z);
 
+/// <summary>A model that stands for one famous building.</summary>
+/// <param name="Model">Its name in the settlement kit.</param>
+/// <param name="Middle">The middle of its outline.</param>
+/// <param name="Degrees">How far its width turns from +X towards +Z.</param>
+public sealed record PlaceLandmark(string Model, PlacePoint Middle, double Degrees);
+
 /// <summary>The outline of a real building, in the units of <see cref="PlaceLine"/>.</summary>
 /// <param name="Use">What the data says about its use. Empty for about half of all buildings.</param>
 /// <param name="Floors">Zero if the data does not know.</param>
@@ -41,6 +47,9 @@ public sealed class PlaceSource
 
     public string Id { get; }
 
+    /// <summary>The English name.</summary>
+    public string Name { get; private init; } = "";
+
     /// <summary>SHA-256 of <c>place.json</c>, which names the SHA-256 of all other files.</summary>
     public string Identity { get; }
 
@@ -59,6 +68,9 @@ public sealed class PlaceSource
 
     /// <summary>Pairs of expansion sites that the author chose, the one of the first start first.</summary>
     public IReadOnlyList<(PlacePoint First, PlacePoint Second)> Sites { get; private init; } = [];
+
+    /// <summary>Famous buildings with a model of their own.</summary>
+    public IReadOnlyList<PlaceLandmark> Landmarks { get; private init; } = [];
 
     /// <summary>Samples in a row, with the margin on both sides.</summary>
     public int SamplesPerSide => (EdgeMeters + 2 * MarginMeters) / SpacingMeters + 1;
@@ -112,8 +124,11 @@ public sealed class PlaceSource
                 item.TryGetProperty("heightMeters", out JsonElement height) ? (int)(height.GetDecimal() * 10) : 0, Points(item.GetProperty("outline")), Holes(item)))],
             Mixed("landuse.json"), Mixed("structures.json"), LoadSpots())
         {
+            Name = place.GetProperty("name").GetProperty("en").GetString()!,
             Starts = place.TryGetProperty("starts", out JsonElement starts) ? [.. starts.EnumerateArray().Select(Pin)] : [],
-            Sites = place.TryGetProperty("sites", out JsonElement sites) ? [.. sites.EnumerateArray().Select(static pair => (Pin(pair[0]), Pin(pair[1])))] : []
+            Sites = place.TryGetProperty("sites", out JsonElement sites) ? [.. sites.EnumerateArray().Select(static pair => (Pin(pair[0]), Pin(pair[1])))] : [],
+            Landmarks = place.TryGetProperty("landmarks", out JsonElement landmarks) ? [.. landmarks.EnumerateArray().Select(static item => new PlaceLandmark(item.GetProperty("model").GetString()!,
+                new(item.GetProperty("at")[0].GetDouble(), item.GetProperty("at")[1].GetDouble()), item.TryGetProperty("degrees", out JsonElement degrees) ? degrees.GetDouble() : 0))] : []
         };
 
         // A file with lines and areas.

@@ -14,6 +14,8 @@ public sealed record SettlementBuildingDefinition(int ObjectIndex, SettlementMat
 {
     /// <summary>The walls as they stop sight and shots.</summary>
     public SolidBox Walls { get; init; }
+    /// <summary>The ground it covers, as high as the model. An obstacle for navigation may be higher.</summary>
+    public AxisAlignedBounds Standing => new(Bounds.Minimum with { Y = Walls.Bottom }, Bounds.Maximum with { Y = Walls.Top });
 }
 
 public readonly record struct SettlementBuildingChange(int ObjectIndex, int Health)
@@ -72,7 +74,8 @@ public sealed class SettlementBuildingState
             SettlementMaterialClass material = Material(model.Name);
             int basis = material switch { SettlementMaterialClass.Wood => 180, SettlementMaterialClass.Brick => 360,
                 SettlementMaterialClass.Concrete => 720, _ => 420 };
-            int areaScale = (int)Math.Clamp((long)model.Width * model.Depth / 200_000_000, 1, 4);
+            // A cathedral and a weir outlast everything else, but not a whole battle around them.
+            int areaScale = model.Name is "cathedral" or "weir" ? 16 : (int)Math.Clamp((long)model.Width * model.Depth / 200_000_000, 1, 4);
             var definition = new SettlementBuildingDefinition(index, material, basis * areaScale,
                 new(minimum, maximum), (long)model.Height * item.ScalePermille >= 18_000_000, Array.AsReadOnly(pieces)) { Walls = SolidObstacles.Of(item) };
             buildings.Add(definition); _byObject.Add(index, definition);
@@ -196,7 +199,7 @@ public sealed class SettlementBuildingState
     private static SettlementMaterialClass Material(string name) =>
         name.StartsWith("house_log", StringComparison.Ordinal) || name.StartsWith("barn_", StringComparison.Ordinal) ||
         name is "shed_wood" or "hall_saw" ? SettlementMaterialClass.Wood :
-        name.StartsWith("apartment_", StringComparison.Ordinal) || name.StartsWith("office", StringComparison.Ordinal) ? SettlementMaterialClass.Concrete :
+        name.StartsWith("apartment_", StringComparison.Ordinal) || name.StartsWith("office", StringComparison.Ordinal) || name == "weir" ? SettlementMaterialClass.Concrete :
         name.StartsWith("hall_", StringComparison.Ordinal) || name.StartsWith("garage_", StringComparison.Ordinal) ||
-        name is "silo" or "water_tower" or "smokestack" or "tank" ? SettlementMaterialClass.Metal : SettlementMaterialClass.Brick;
+        name is "silo" or "water_tower" or "smokestack" or "tank" or "station_hall" or "blast_furnace" or "gas_holder" or "container_crane" or "container_stack" ? SettlementMaterialClass.Metal : SettlementMaterialClass.Brick;
 }

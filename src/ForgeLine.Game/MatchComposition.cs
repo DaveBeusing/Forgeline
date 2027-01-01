@@ -37,6 +37,12 @@ public sealed record MatchComposition(
 {
     public ScenarioIdentity? Identity { get; init; }
 
+    /// <summary>The ground of a real place with its land use and margin, for the picture. Null for every other map.</summary>
+    public PlaceTerrainOutput? Place { get; init; }
+
+    /// <summary>The cells of the paths in a match. Streets of a real place are narrower than those of other maps.</summary>
+    public float NavigationCellMeters { get; init; } = 16;
+
     public void Validate()
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(Key);

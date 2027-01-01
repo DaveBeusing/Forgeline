@@ -28,7 +28,7 @@ internal sealed class RoadVisualNetwork
     {
         ArgumentNullException.ThrowIfNull(map);
         // The roads of a generated map end at its bridges and fords, which are drawn on their own.
-        if (map.RoadEdges.Count == 0 || map.Crossings.Count > 0 && map.Rivers.Count == 0) return null;
+        if (map.RoadEdges.Count == 0 || map.Crossings.Count > 0 && map.Rivers.Count == 0 && !IsPlace(map)) return null;
         var crossed = map.Crossings.Select(c => c.LogisticsEdgeKey).ToHashSet(StringComparer.Ordinal);
         var positions = map.RoadNodes.ToDictionary(n => n.Key, n => new Vector2(n.Position.X, n.Position.Z), StringComparer.Ordinal);
         var links = map.RoadEdges.Where(e => !crossed.Contains(e.Key)).Select(e => (positions[e.SourceNodeKey], positions[e.DestinationNodeKey])).ToArray();
@@ -37,7 +37,7 @@ internal sealed class RoadVisualNetwork
     }
 
     /// <summary>Whether the roads and rivers of the map come from the survey of a real place.</summary>
-    internal static bool IsPlace(BattlefieldDefinition map) => map.Rivers.Any(static river => river.LevelMeters is not null);
+    internal static bool IsPlace(BattlefieldDefinition map) => map.IsRealPlace || map.Rivers.Any(static river => river.LevelMeters is not null);
 
     /// <summary>Roads whose links already follow the real road. Only their corners become round.</summary>
     internal static RoadVisualNetwork CreateExact(IEnumerable<(Vector2 Start, Vector2 End)> links)

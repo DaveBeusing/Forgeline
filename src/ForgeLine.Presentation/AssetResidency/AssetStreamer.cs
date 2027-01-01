@@ -61,7 +61,7 @@ internal sealed class AssetStreamer : IDisposable
     private static readonly TimeSpan UploadTime = TimeSpan.FromMilliseconds(1);
     private readonly RuntimeAssetCatalog _catalog;
     private readonly IGraphicsDevice _graphics;
-    private readonly long _budget;
+    private readonly AssetStreamingSettings _settings;
     private readonly List<StreamedDetail> _items = [];
     private readonly Dictionary<AssetId, StreamedTexture> _textures = [];
     private readonly Dictionary<AssetId, StreamedMesh> _meshes = [];
@@ -79,12 +79,15 @@ internal sealed class AssetStreamer : IDisposable
     internal readonly record struct Request(StreamedDetail Item, int Level, long Bytes);
     private readonly record struct Result(Request Request, RuntimeTextureData? Texture, RuntimeMeshData? Mesh, Exception? Failure);
 
-    internal AssetStreamer(IGraphicsDevice graphics, RuntimeAssetCatalog catalog, long budget)
+    internal AssetStreamer(IGraphicsDevice graphics, RuntimeAssetCatalog catalog, AssetStreamingSettings settings)
     {
-        _graphics = graphics; _catalog = catalog; _budget = budget;
+        _graphics = graphics; _catalog = catalog; _settings = settings;
         _reader = new(Read) { IsBackground = true, Name = "ForgeLine Asset Detail", Priority = ThreadPriority.BelowNormal };
         _reader.Start();
     }
+
+    /// <summary>The memory for everything. What always stays may not take the room that the settings keep for detail.</summary>
+    private long Budget => Math.Max(_settings.BudgetBytes, _baseBytes + _settings.DetailBytes);
 
     /// <summary>Bytes of everything that does not follow the picture.</summary>
     internal void AddFixed(long bytes) => _baseBytes += bytes;
@@ -163,7 +166,7 @@ internal sealed class AssetStreamer : IDisposable
     /// <summary>Call when everything in view has been named once. Null of the callbacks may be called while a frame is recorded.</summary>
     internal void Plan(Action<StreamedMesh> dropMesh)
     {
-        _bias = DetailPlan.Make(_items, _budget - _baseBytes, ++_plan);
+        _bias = DetailPlan.Make(_items, Budget - _baseBytes, ++_plan);
         foreach (StreamedDetail item in _items)
             if (item is StreamedMesh mesh && mesh.Resident < mesh.Goal && mesh.Loading < 0)
             {
@@ -190,7 +193,7 @@ internal sealed class AssetStreamer : IDisposable
                 if (kind != round) continue;
                 long bytes = item.Bytes(item.Goal), growth = bytes - item.Bytes(item.Resident);
                 // Others may have to make room first. The old level goes when the new one is there.
-                if (round > 0 && resident + growth > _budget) continue;
+                if (round > 0 && resident + growth > Budget) continue;
                 if (_requested >= MostRequests || _requested > 0 && _requestedBytes + bytes > MostRequestedBytes) return;
                 item.Loading = item.Goal;
                 _requested++; _requestedBytes += bytes;
@@ -247,7 +250,7 @@ internal sealed class AssetStreamer : IDisposable
 
     /// <summary>False as long as the picture misses a level that fits into the budget.</summary>
     internal bool Settled => _plan > 0 && _waiting == 0;
-    internal AssetStreamingDiagnostics Diagnostics => new(_budget, ResidentBytes, _baseBytes, _waiting, _loaded, _dropped, _bias);
+    internal AssetStreamingDiagnostics Diagnostics => new(Budget, ResidentBytes, _baseBytes, _waiting, _loaded, _dropped, _bias);
 
     private void Read()
     {

@@ -5,7 +5,8 @@
 Vector data comes from an Overture Maps release, restricted to values whose source is OpenStreetMap.
 Names and addresses are never read. Heights come from the source that the description names:
 
-- "nrw-dgm1-<year>": bare ground of North Rhine-Westphalia, one height every meter.
+- "nrw-dgm1-<year>": bare ground of North Rhine-Westphalia, one height every meter. An area whose tiles were surveyed in
+  several years names them all: "nrw-dgm1-2021-2022".
 - "copernicus": the whole world, one height every 30 m, with roofs and treetops.
 
     python build/places/fetch_place_inputs.py cologne --only-heights --tiles folder
@@ -20,6 +21,7 @@ import io
 import json
 import pathlib
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -147,7 +149,18 @@ def write(path, value):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def ground_heights(frame, year, tiles, target):
+def ground_tile(name, years, tiles):
+    """One tile from the first of these years that has it."""
+    for year in years:
+        file = f"{name}_{year}.tif"
+        try:
+            return file, (tiles / file).read_bytes() if tiles else get(NRW + file)
+        except (FileNotFoundError, urllib.error.HTTPError) as missing:
+            if year == years[-1] or getattr(missing, "code", 404) != 404:
+                raise
+
+
+def ground_heights(frame, years, tiles, target):
     """Takes the median of the 16 nearest 1 m samples at every lattice point, so single walls and gaps do not count."""
     low, _, high, _ = frame.outer()
     steps = numpy.arange(low, high + 1, builder.SPACING)
@@ -159,8 +172,7 @@ def ground_heights(frame, year, tiles, target):
     used, columns, rows = [], [column + i for i in range(-1, 3)], [row + j for j in range(-1, 3)]
     for north in range((row.min() - 1) // 1000, (row.max() + 2) // 1000 + 1):
         for east in range((column.min() - 1) // 1000, (column.max() + 2) // 1000 + 1):
-            name = f"dgm1_{frame.zone}_{east}_{north}_1_nw_{year}.tif"
-            data = (tiles / name).read_bytes() if tiles else get(NRW + name)
+            name, data = ground_tile(f"dgm1_{frame.zone}_{east}_{north}_1_nw", years, tiles)
             used.append({"address": NRW + name, "sha256": hashlib.sha256(data).hexdigest()})
             with tifffile.TiffFile(io.BytesIO(data)) as tiff:
                 page = tiff.pages[0]
@@ -236,7 +248,7 @@ def main():
     source, target = description.get("heights", "copernicus"), inputs / "heights.json.gz"
     if source.startswith("nrw-dgm1-"):
         year = source.removeprefix("nrw-dgm1-")
-        digest, tiles = ground_heights(frame, year, arguments.tiles, target)
+        digest, tiles = ground_heights(frame, year.split("-"), arguments.tiles, target)
         about = {"provider": "Geobasis NRW, DGM1", "licence": "Data licence Germany - Zero 2.0", "address": NRW, "release": year}
     elif source == "copernicus":
         digest, tiles = heights(frame.geographic_bounds(), target)

@@ -67,6 +67,27 @@ internal readonly struct SettlementFootprint
             Math.Abs(x * alongX + z * alongZ) < a.Half(alongX, alongZ) + b.Half(alongX, alongZ) - slack;
     }
 
+    /// <summary>The shares of a line at which it enters and leaves the building and a margin around it. The first is not smaller if they never meet.</summary>
+    internal (double Enter, double Leave) Cross(double x, double z, double alongX, double alongZ, double margin)
+    {
+        double enter = 0, leave = 1;
+        (x, z) = (x - _x, z - _z);
+        Side(x * _acrossX + z * _acrossZ, alongX * _acrossX + alongZ * _acrossZ, _halfWidth + margin);
+        Side(z * _acrossX - x * _acrossZ, alongZ * _acrossX - alongX * _acrossZ, _halfDepth + margin);
+        return (enter, leave);
+
+        void Side(double start, double step, double half)
+        {
+            if (Math.Abs(step) < 1e-9)
+            {
+                if (Math.Abs(start) >= half) leave = 0;
+                return;
+            }
+            double first = (-half - start) / step, second = (half - start) / step;
+            (enter, leave) = (Math.Max(enter, Math.Min(first, second)), Math.Min(leave, Math.Max(first, second)));
+        }
+    }
+
     internal bool Holds(double x, double z) => Math.Abs((x - _x) * _acrossX + (z - _z) * _acrossZ) <= _halfWidth && Math.Abs((z - _z) * _acrossX - (x - _x) * _acrossZ) <= _halfDepth;
     internal double Radius => Math.Sqrt(_halfWidth * _halfWidth + _halfDepth * _halfDepth);
     internal double SquareMeters => 4 * _halfWidth * _halfDepth;

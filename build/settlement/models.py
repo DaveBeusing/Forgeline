@@ -10,6 +10,8 @@ import numpy as np
 import city
 import desert
 import details
+import industry
+import landmarks
 import near
 import props
 from surfaces import uv_rect
@@ -895,14 +897,16 @@ def tree(m, r, rng, fine):
 
 BUILDERS = {f.__name__: f for f in (house, apartment, shop, office, hall, barn, shed, shell, church, silo, water_tower,
                                    smokestack, tank, vehicle, container, power_pole, street_lamp, fence, strip, hedge,
-                                   hay_bale, tree)} | props.BUILDERS | desert.BUILDERS | city.BUILDERS
+                                   hay_bale, tree)} | props.BUILDERS | desert.BUILDERS | city.BUILDERS | landmarks.BUILDERS | industry.BUILDERS
 
 
 # Buildings stand level on sloping ground. Their foundation continues this far below the entrance.
 FOUNDATION = 1.5
 FOUNDED = ('house', 'apartment', 'shop', 'office', 'hall', 'barn', 'shed', 'shell', 'church', 'silo', 'water_tower', 'smokestack', 'tank',
            'adobe', 'landmark', 'cistern', 'yard_wall',
-           'town', 'corner_house', 'court_block', 'parish_church')
+           'town', 'corner_house', 'court_block', 'parish_church',
+           'cathedral', 'station_hall', 'romanesque_church', 'fair_tower',
+           'blast_furnace', 'gas_holder', 'container_crane', 'container_stack', 'weir')
 
 
 def foundation(mesh):

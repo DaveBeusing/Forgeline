@@ -54,7 +54,7 @@ public static class PlaceLayoutFinder
 {
     /// <summary>How much longer the way of one side may be. A real place cannot be mirrored, so this limit is closer than the one of the generator.</summary>
     public const float LargestDifference = 1.15f;
-    public const int MaximumAttempts = 24;
+    public const int MaximumAttempts = 120;
     // The check measures every kind of unit around the finished houses. So the search first looks for smaller differences.
     private static readonly float[] s_differences = [1.03f, 1.06f, 1.1f, 1.14f];
     private const int Cell = PlaceBuildings.NavigationCellMeters, StartHalf = 128, LevelMeters = 144, DepositHalf = 48, SiteHalf = 64, Border = 24, Step = 2;
@@ -88,7 +88,9 @@ public static class PlaceLayoutFinder
         PlaceInfrastructure place = pins.Starts.Count > 0 ? Leveled([.. pins.Starts.Select(static pin => new Vector3((float)pin.X, 0, (float)pin.Z))], []) : PlaceInfrastructure.Create(source);
         var search = new Search(source, place, PlaceBuildings.Create(source, place), pins);
         var rejected = new List<string>();
-        foreach (PlaceLayout found in search.Run().Take(MaximumAttempts))
+        var cut = new HashSet<(Vector3, Vector3)>();
+        // The roads between two starts do not depend on the deposits, so a cut pair of starts needs no second attempt.
+        foreach (PlaceLayout found in search.Run().Where(found => !cut.Contains(Pair(found))).Take(MaximumAttempts))
         {
             cancellationToken.ThrowIfCancellationRequested();
             PlaceInfrastructure ground = Leveled([.. found.Starts.Select(static start => start.Position)], found.Deposits);
@@ -98,8 +100,11 @@ public static class PlaceLayoutFinder
             StrategicMapAuditReport audit = StrategicMapAudit.Analyze(map, ground.Ground.Terrain, Rules, cancellationToken: cancellationToken);
             if (ProceduralStrategicLayoutGenerator.FindUnaccepted(map, audit) is not { } fault) return new(ground, layout, houses, audit, rejected);
             rejected.Add(fault.Id + ": " + fault.Message);
+            if (fault.Code == "RoadCut") cut.Add(Pair(found));
         }
         throw new InvalidOperationException($"No fair layout for '{source.Id}'. Try another center or rotation of the place, or choose the starts in its description." + Environment.NewLine + string.Join(Environment.NewLine, rejected));
+
+        static (Vector3, Vector3) Pair(PlaceLayout layout) => (layout.Starts[0].Position with { Y = 0 }, layout.Starts[1].Position with { Y = 0 });
 
         // Bases and mines need level ground. The real one has ditches and embankments that no truck gets across.
         PlaceInfrastructure Leveled(Vector3[] starts, BattlefieldResourceDepositDefinition[] deposits) => PlaceInfrastructure.Create(source,
@@ -123,15 +128,18 @@ public static class PlaceLayoutFinder
         private readonly Dictionary<(Spot, Spot), Streets> _streets = [];
         private readonly int _cells, _edge;
         private readonly AxisAlignedBounds[] _walls;
-        private readonly int[] _houses, _rough, _roads;
+        private readonly int[] _houses, _rough, _roads, _landmarks;
 
         public Search(PlaceSource source, PlaceInfrastructure place, PlaceBuildings houses, PlacePins pins)
         {
             (_source, _place, _pins, _edge, _cells) = (source, place, pins, source.EdgeMeters, source.EdgeMeters / Cell);
             TerrainWorld terrain = place.Ground.Terrain;
             _walls = houses.Obstacles;
-            bool[] built = new bool[_cells * _cells], rough = new bool[_cells * _cells], road = new bool[_cells * _cells];
+            bool[] built = new bool[_cells * _cells], rough = new bool[_cells * _cells], road = new bool[_cells * _cells], landmark = new bool[_cells * _cells];
             foreach (AxisAlignedBounds house in houses.Obstacles) Mark(built, house);
+            // A landmark never makes room for a base.
+            foreach (SettlementFootprint walls in PlaceLandmarks.Walls(source, place.Ground))
+                foreach (AxisAlignedBounds wall in walls.Pieces()) Mark(landmark, wall);
             foreach (AxisAlignedBounds water in place.WaterBlockers) Mark(rough, water);
             for (int row = 0; row < _cells; row++)
                 for (int column = 0; column < _cells; column++)
@@ -151,7 +159,7 @@ public static class PlaceLayoutFinder
                     if (column >= 0 && row >= 0 && column < _cells && row < _cells) road[row * _cells + column] = true;
                 }
             }
-            (_houses, _rough, _roads) = (Sums(built), Sums(rough), Sums(road));
+            (_houses, _rough, _roads, _landmarks) = (Sums(built), Sums(rough), Sums(road), Sums(landmark));
             AddMeanings();
         }
 
@@ -325,13 +333,15 @@ public static class PlaceLayoutFinder
         /// <summary>Free squares, the emptiest first. Neighbours that overlap by more than half are left out.</summary>
         private List<Spot> Spots(int half, double houses, double rough, bool yard)
         {
-            int side = half * 2 / Cell, border = Border / Cell;
+            int side = half * 2 / Cell, border = Border / Cell, lanes = Lanes / Cell;
             var all = new List<Spot>();
             for (int row = border; row + side + border < _cells; row += Step)
                 for (int column = border; column + side + border < _cells; column += Step)
                 {
                     int built = Count(_houses, column, row, side), steep = Count(_rough, column, row, side), road = Count(_roads, column, row, side);
                     if (built > houses * side * side || steep > rough * side * side) continue;
+                    int left = Math.Max(0, column - lanes), top = Math.Max(0, row - lanes);
+                    if (Count(_landmarks, left, top, Math.Min(side + 2 * lanes, _cells - Math.Max(left, top))) > 0) continue;
                     if (yard ? !IsNearRoad(column, row, side) : road > 0) continue;
                     all.Add(new(column * Cell + half, row * Cell + half, half, built + steep * 2 + (yard ? road : 0)));
                 }

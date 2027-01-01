@@ -68,7 +68,7 @@ public sealed class AssetResidencyTests
         using var fixture = new ResidencyFixture(); using var graphics = new ResidencyDevice();
         var catalog = fixture.Catalog(); AssetId id = AssetId.Parse("texture.residency.color");
         RuntimeTextureData data = RuntimeTextureData.FromPayload(catalog.Read(id).Payload);
-        using var streamer = new AssetStreamer(graphics, catalog, 128 * 1024 * 1024);
+        using var streamer = new AssetStreamer(graphics, catalog, new(128 * 1024 * 1024));
         streamer.Add(id, data, 0, data.Mips.Count - 1);
         streamer.AddMaterial(1, [id, null, null, null], System.Numerics.Vector2.One);
         if (missing) fixture.DeleteContainers();

@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.container_crane.collapse3_lod2",
+  "type": "mesh",
+  "source": "container_crane.collapse3_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

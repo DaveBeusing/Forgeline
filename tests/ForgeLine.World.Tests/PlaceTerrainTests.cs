@@ -7,7 +7,7 @@ namespace ForgeLine.World.Tests;
 
 public sealed class PlaceTerrainTests(ITestOutputHelper output)
 {
-    private const string CologneSha256 = "11a79efa75cba7697948d4eba3989f9d827fe5c872d9598690c39156eae29609";
+    private const string CologneSha256 = "4ca4b496f9d794450578a500d24e77b096c8115d7bfe2ca3c399731149938caa";
     /// <summary>The steepest ground that heavy vehicles drive on.</summary>
     private const double VehicleSlopeDegrees = 24;
 
@@ -118,7 +118,7 @@ public sealed class PlaceTerrainTests(ITestOutputHelper output)
     {
         PlaceTerrainOutput real = s_terrain.Value, high = PlaceTerrainFactory.Create(s_cologne.Value, new() { HeightPercent = 200 });
         Assert.InRange(high.Diagnostics.MaximumHeightMeters - 47.8, 1.9 * (real.Diagnostics.MaximumHeightMeters - 47.8), 2.1 * (real.Diagnostics.MaximumHeightMeters - 47.8));
-        Assert.Throws<InvalidOperationException>(() => PlaceTerrainFactory.Create(s_cologne.Value, new() { HeightPercent = 90 }));
+        Assert.Throws<InvalidOperationException>(() => PlaceTerrainFactory.Create(s_cologne.Value, new() { HeightPercent = 49 }));
         Assert.Throws<InvalidOperationException>(() => PlaceTerrainFactory.Create(s_cologne.Value, new() { StartAreas = [new(-1, 0, 100)] }));
     }
 

@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 import pathlib
+import re
 import sys
 from array import array
 
@@ -260,13 +261,25 @@ def pins(description):
     return {name: value for name, value in (("starts", starts), ("sites", sites)) if value}
 
 
+def landmarks(description):
+    """Models that stand for famous buildings: the middle in meters on the map, and how far the long side turns from +X towards +Z."""
+    result = description.get("landmarks", [])
+    for item in result:
+        numbers = [*item.get("at", []), item.get("degrees", 0)]
+        if not re.fullmatch("[a-z][a-z0-9_]*", item.get("model", "")) or set(item) - {"model", "at", "degrees"} or len(numbers) != 3 or \
+                any(isinstance(value, bool) or not isinstance(value, (int, float)) for value in numbers) or \
+                not all(0 < value < description["edgeMeters"] for value in item["at"]) or not -360 <= numbers[2] <= 360:
+            raise ValueError("A landmark has the name of a model, a place on the map and an angle from -360 to 360 degrees.")
+    return {"landmarks": result} if result else {}
+
+
 def build(folder):
     """Returns the files of a place source as a dictionary from name to bytes."""
     description = json.loads((folder / "description.json").read_text(encoding="utf-8"))
     percent = description.get("heightPercent", 100)
-    if not isinstance(percent, int) or not 100 <= percent <= 200:
-        raise ValueError("heightPercent is a whole number from 100 to 200.")
-    pinned = pins(description)
+    if not isinstance(percent, int) or not 50 <= percent <= 200:
+        raise ValueError("heightPercent is a whole number from 50 to 200.")
+    pinned = {**pins(description), **landmarks(description)}
     record = json.loads((folder / "inputs/record.json").read_text(encoding="utf-8"))
     frame, rows = geometry.Frame(description), {}
     for entry in record:

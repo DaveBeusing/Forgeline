@@ -131,7 +131,7 @@ class PlaceSources(unittest.TestCase):
                 builder.build(target)
 
     def test_heights_stretch_only_within_limits(self):
-        for percent in (99, 201, 1.5, "150"):
+        for percent in (49, 201, 1.5, "150"):
             with tempfile.TemporaryDirectory() as target:
                 target = pathlib.Path(target)
                 (target / "description.json").write_text(json.dumps({**FRAME, "heightPercent": percent}), encoding="utf-8")
@@ -146,6 +146,14 @@ class PlaceSources(unittest.TestCase):
         for bad in ({"starts": [[1096, 280]]}, {"sites": good["sites"]}, {**good, "sites": [[[900, 900]]]}, {"starts": [[1096, 280], [3832, 4000]]}, {"starts": [[1096.5, 280], [3832, 3448]]}):
             with self.assertRaises(ValueError):
                 builder.pins({**frame, **bad})
+
+    def test_landmarks_name_a_model_a_place_and_an_angle(self):
+        frame, good = {**FRAME, "edgeMeters": 4096}, {"model": "fair_tower", "at": [2478, 1564.6], "degrees": 8}
+        self.assertEqual({}, builder.landmarks(frame))
+        self.assertEqual({"landmarks": [good]}, builder.landmarks({**frame, "landmarks": [good]}))
+        for bad in ({"model": "Fair tower"}, {"at": [2478]}, {"at": [2478, 4096]}, {"degrees": "8"}, {"degrees": 400}, {"height": 85}):
+            with self.assertRaises(ValueError):
+                builder.landmarks({**frame, "landmarks": [{**good, **bad}]})
 
     def test_schema_size_and_licences(self):
         allowed = {"buildings.json": {"use", "floors", "heightMeters", "roof", "outline", "holes"},

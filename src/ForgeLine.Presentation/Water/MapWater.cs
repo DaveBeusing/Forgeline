@@ -37,7 +37,7 @@ public sealed class MapWater
     private MapWater(WaterCourse course, BattlefieldDefinition map, TerrainWorld terrain, MapWater? before = null)
     {
         (Course, Before) = (course, before);
-        if (course.LevelMeters is not null) Sheet = new(map, before?.Ground ?? terrain);
+        if (course.LevelMeters is not null) Sheet = new(map, before?.Ground ?? terrain, course.IsStill);
         _original = before?.Ground ?? terrain;
         _valley = map.Rivers.Count > 0;
         // Walls of houses are blockers as well, but the river does not run through them.

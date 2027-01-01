@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.blast_furnace.collapse1",
+  "type": "mesh",
+  "source": "blast_furnace.collapse1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.blast_furnace.collapse1_lod1",
+      "maxDistance": 900
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.blast_furnace.collapse1_lod2",
+      "maxDistance": 2700
+    }
+  ]
+}
