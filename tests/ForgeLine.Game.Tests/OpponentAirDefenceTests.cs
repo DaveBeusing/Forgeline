@@ -31,7 +31,7 @@ public sealed class OpponentAirDefenceTests
         Assert.All(teams, team => Assert.InRange(Vector3.Distance(entities.GetComponent<WorldTransform>(team).Position, Home(match, Computer)), 0, 450));
         bool Reaches(UnitDefinition unit) => unit.WeaponId.IsSpecified && match.Services.Weapons.GetRequired(unit.WeaponId).Effectiveness.CanEngage(TargetClass.Helicopter);
         // The army still consists of other units.
-        Assert.InRange(Share(match), .01, SkirmishOpponentSystem.HighestAirDefenceShare);
+        Assert.InRange(Share(match), .01, SkirmishOpponentSystem.AirborneEnemyShare);
     }
 
     [Fact]
@@ -68,6 +68,32 @@ public sealed class OpponentAirDefenceTests
         match.Simulation.Entities.SetComponent(jammer, match.Simulation.Entities.GetComponent<Jammer>(jammer) with { Wanted = false });
         match.Simulation.RunTicks(200, TestContext.Current.CancellationToken);
         Assert.True(match.Simulation.Entities.GetComponent<Jammer>(jammer).Wanted);
+    }
+
+    [Theory]
+    [InlineData(420, true)]
+    [InlineData(1_100, false)]
+    public void ATeamMeetsAnAircraftNearTheBaseButDoesNotFollowItAway(float fromHome, bool meets)
+    {
+        using MatchRuntime match = Battle(new(), knownEnemies: false);
+        EntityRegistry entities = match.Simulation.Entities;
+        Vector3 home = Home(match, Computer), way = Vector3.Normalize(new(1, 0, .6f));
+        EntityId team = Create(match, UnitIds.AirDefenceTeam, home + way * 80);
+        EntityId aircraft = Fly(match, UnitIds.Gunship, way * fromHome);
+        // Somebody has to see it.
+        Create(match, UnitIds.ScoutVehicle, home + way * (fromHome - 60));
+        float nearest = float.PositiveInfinity, farthest = 0;
+        for (int i = 0; i < 60; i++)
+        {
+            match.Simulation.RunTicks(10, TestContext.Current.CancellationToken);
+            Vector3 position = entities.GetComponent<WorldTransform>(team).Position;
+            nearest = MathF.Min(nearest, Flat(position - entities.GetComponent<WorldTransform>(aircraft).Position));
+            farthest = MathF.Max(farthest, Flat(position - home));
+        }
+        if (meets) Assert.InRange(nearest, 0, 280);
+        Assert.InRange(farthest, 0, 520);
+
+        static float Flat(Vector3 value) => (value with { Y = 0 }).Length();
     }
 
     [Fact]

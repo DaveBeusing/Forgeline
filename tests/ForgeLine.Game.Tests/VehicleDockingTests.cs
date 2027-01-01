@@ -615,6 +615,73 @@ public sealed class VehicleDockingTests
     }
 
     [Fact]
+    public void ATruckThatOnlyCirclesInFrontOfItsQueuePlaceStepsAside()
+    {
+        var fixture = new Fixture();
+        var entities = fixture.Simulation.Entities;
+        var start = new Vector3(200, 0, 200);
+        fixture.SetTruck(start, 0, 0);
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        entities.AddComponent(fixture.Truck, new SupplyTruck(new InventoryId(1), new(1), 10, 10, 100, 100));
+        VehicleDockingService.Put(entities, fixture.Truck, new VehicleQueueMotion(start, start, 0, EntityId.Invalid, 10, 1));
+        VehicleDockingService.Put(entities, fixture.Truck, new MovementOrder(new(1), start + Vector3.UnitX * 20,
+            SimulationTick.Zero, SimulationTick.Zero, MovementOrderKind.LocalApproach));
+        for (int tick = 0; tick <= 2 * VehicleDockingService.StallTicks; tick++)
+        {
+            int stalled = tick;
+            fixture.Step(context =>
+            {
+                if (entities.HasComponent<StalledUnitDetour>(fixture.Truck)) return;
+                // The circle is wider than the distance within which a truck counts as standing still.
+                fixture.SetTruck(start + new Vector3(MathF.Cos(stalled * .05f), 0, MathF.Sin(stalled * .05f)) * 4, 0, 1);
+                VehicleDockingService.Put(entities, fixture.Truck, GroundMovementState.Stationary() with { Status = GroundMovementStatus.Stuck, StalledTicks = stalled });
+                fixture.Docks.RelieveStalledUnits(context);
+            });
+        }
+        Assert.True(entities.HasComponent<StalledUnitDetour>(fixture.Truck));
+    }
+
+    [Fact]
+    public void ADepartedTruckThatReachesBackIntoTheLaneDrivesOn()
+    {
+        var fixture = new Fixture();
+        var entities = fixture.Simulation.Entities;
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        entities.AddComponent(fixture.Truck, new SupplyTruck(new InventoryId(1), new(1), 10, 10, 100, 100));
+        fixture.Step(context =>
+        {
+            Assert.True(fixture.Docks.TryReserve(context, fixture.Truck, fixture.Building, new(1), out var visit));
+            entities.RemoveComponent<VehicleDockSlot>(fixture.Building);
+            entities.SetComponent(fixture.Truck, visit with
+            { Generation = 0, Status = VehicleDockStatus.Exiting, LaneEntered = true, ExitTurning = true, DepartureDistance = 6 });
+            fixture.SetTruck(visit.Pose.Exit + new Vector3(0, 0, 7.5f), MathF.PI / 4, 0);
+            Assert.False(fixture.Docks.Exit(context, fixture.Truck));
+            Assert.True(entities.HasComponent<MovementOrder>(fixture.Truck));
+            fixture.SetTruck(visit.Pose.Exit + new Vector3(0, 0, 16), MathF.PI / 4, 0);
+            Assert.True(fixture.Docks.Exit(context, fixture.Truck));
+            Assert.False(entities.HasComponent<VehicleDockVisit>(fixture.Truck));
+        });
+    }
+
+    [Fact]
+    public void AGuardNeverWaitsInALoadingDock()
+    {
+        var fixture = new Fixture();
+        var entities = fixture.Simulation.Entities;
+        entities.AddComponent(fixture.OtherTruck, GroundMovement.CreateDefault());
+        Assert.True(VehicleDockPose.TryCreate(entities.GetComponent<BuildingLoadingDock>(fixture.Building), WorldTransform.Identity,
+            entities.GetComponent<WorldTransform>(fixture.OtherTruck), out VehicleDockPose pose));
+        foreach (Vector3 wanted in new[] { pose.Service, pose.Exit, pose.Entry - Vector3.UnitX * 20 })
+        {
+            Assert.True(fixture.Docks.TryFindGuardPlace(entities, fixture.OtherTruck, wanted, out Vector3 place));
+            Assert.True(MathF.Abs(place.Z - pose.Service.Z) >= 9 || place.X < pose.Entry.X - 40 || place.X > pose.Exit.X + 12, $"{wanted} {place}");
+        }
+        Vector3 free = pose.Service + new Vector3(0, 0, 60);
+        Assert.True(fixture.Docks.TryFindGuardPlace(entities, fixture.OtherTruck, free, out Vector3 unchanged));
+        Assert.Equal(free, unchanged);
+    }
+
+    [Fact]
     public void PoseLossDuringServiceRequiresNewSettlingAndServiceTime()
     {
         var fixture = new Fixture();
