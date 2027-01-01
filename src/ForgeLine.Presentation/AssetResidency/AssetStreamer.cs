@@ -58,6 +58,9 @@ internal sealed class AssetStreamer : IDisposable
 {
     private const int MostRequests = 8;
     private const long MostRequestedBytes = 32 * 1024 * 1024;
+    // Behind the loading screen several threads read, and none of them may run out of work.
+    private const int MostRequestsBehindScreen = 32, MostExtraReaders = 5;
+    private const long MostRequestedBytesBehindScreen = 128 * 1024 * 1024;
     private static readonly TimeSpan UploadTime = TimeSpan.FromMilliseconds(1);
     private readonly RuntimeAssetCatalog _catalog;
     private readonly IGraphicsDevice _graphics;
@@ -72,6 +75,8 @@ internal sealed class AssetStreamer : IDisposable
     private readonly BlockingCollection<Request> _requests = [];
     private readonly ConcurrentQueue<Result> _results = new();
     private readonly Thread _reader;
+    private readonly SemaphoreSlim _arrived = new(0);
+    private bool _hurries;
     private int _requested, _bias, _waiting;
     private long _requestedBytes, _plan, _loaded, _dropped, _baseBytes;
     private bool _disposed;
@@ -82,7 +87,7 @@ internal sealed class AssetStreamer : IDisposable
     internal AssetStreamer(IGraphicsDevice graphics, RuntimeAssetCatalog catalog, AssetStreamingSettings settings)
     {
         _graphics = graphics; _catalog = catalog; _settings = settings;
-        _reader = new(Read) { IsBackground = true, Name = "ForgeLine Asset Detail", Priority = ThreadPriority.BelowNormal };
+        _reader = new(() => Read(CancellationToken.None)) { IsBackground = true, Name = "ForgeLine Asset Detail", Priority = ThreadPriority.BelowNormal };
         _reader.Start();
     }
 
@@ -180,7 +185,8 @@ internal sealed class AssetStreamer : IDisposable
     {
         _waiting = 0;
         foreach (StreamedDetail item in _items) if (DetailPlan.Needs(item, _bias)) _waiting++;
-        if (_requested >= MostRequests) return;
+        (int most, long mostBytes) = _hurries ? (MostRequestsBehindScreen, MostRequestedBytesBehindScreen) : (MostRequests, MostRequestedBytes);
+        if (_requested >= most) return;
         long resident = ResidentBytes;
         // Finer levels that are on their way have their place already. The room of coarser ones counts when they are there.
         foreach (StreamedDetail item in _items) if (item.Loading >= 0 && item.Loading < item.Resident) resident += item.Bytes(item.Loading) - item.Bytes(item.Resident);
@@ -191,10 +197,12 @@ internal sealed class AssetStreamer : IDisposable
                 if (item.Loading >= 0 || item.Goal == item.Resident) continue;
                 int kind = item.Goal > item.Resident ? 0 : DetailPlan.Needs(item, _bias) ? 1 : 2;
                 if (kind != round) continue;
+                // What the first picture does not show can wait until somebody sees the picture.
+                if (_hurries && kind == 2) continue;
                 long bytes = item.Bytes(item.Goal), growth = bytes - item.Bytes(item.Resident);
                 // Others may have to make room first. The old level goes when the new one is there.
                 if (round > 0 && resident + growth > Budget) continue;
-                if (_requested >= MostRequests || _requested > 0 && _requestedBytes + bytes > MostRequestedBytes) return;
+                if (_requested >= most || _requested > 0 && _requestedBytes + bytes > mostBytes) return;
                 item.Loading = item.Goal;
                 _requested++; _requestedBytes += bytes;
                 if (growth > 0) resident += growth;
@@ -225,6 +233,37 @@ internal sealed class AssetStreamer : IDisposable
         return changed;
     }
 
+    /// <summary>
+    /// Loads everything that the last plan misses in the picture, with more threads than during a match. Gives up
+    /// after some time. Only for the time behind the loading screen.
+    /// </summary>
+    internal void Settle(TimeSpan limit, Action<StreamedTexture, RuntimeTextureData, int> showTexture, Action<StreamedMesh, RuntimeMeshData> showMesh)
+    {
+        if (Settled) return;
+        long started = Stopwatch.GetTimestamp();
+        using var finished = new CancellationTokenSource();
+        var readers = new Thread[Math.Clamp(Environment.ProcessorCount - 2, 0, MostExtraReaders)];
+        _hurries = true;
+        try
+        {
+            for (int i = 0; i < readers.Length; i++)
+                (readers[i] = new(() => Read(finished.Token)) { IsBackground = true, Name = "ForgeLine First View" }).Start();
+            Ask();
+            while (!Settled && Stopwatch.GetElapsedTime(started) < limit)
+            {
+                AssetPreparationScope.ThrowIfStopped();
+                // A sleep would last much longer than most files take.
+                if (!Advance(showTexture, showMesh, behindScreen: true)) _arrived.Wait(5);
+            }
+        }
+        finally
+        {
+            _hurries = false;
+            finished.Cancel();
+            foreach (Thread reader in readers) reader?.Join();
+        }
+    }
+
     /// <summary>Another number means that something in view has another shape than before.</summary>
     internal long Shapes { get; private set; }
     internal void ShadowTextureChanged() => Shapes++;
@@ -252,19 +291,24 @@ internal sealed class AssetStreamer : IDisposable
     internal bool Settled => _plan > 0 && _waiting == 0;
     internal AssetStreamingDiagnostics Diagnostics => new(Budget, ResidentBytes, _baseBytes, _waiting, _loaded, _dropped, _bias);
 
-    private void Read()
+    private void Read(CancellationToken finished)
     {
-        foreach (Request request in _requests.GetConsumingEnumerable())
+        try
         {
-            if (Volatile.Read(ref _disposed)) return;
-            try
+            foreach (Request request in _requests.GetConsumingEnumerable(finished))
             {
-                _results.Enqueue(request.Item is StreamedTexture texture
-                    ? new(request, RuntimeTextureData.FromPayload(_catalog.Read(texture.Id).Payload), null, null)
-                    : new(request, null, RuntimeMeshData.FromPayload(_catalog.Read(((StreamedMesh)request.Item).Id).Payload), null));
+                if (Volatile.Read(ref _disposed)) return;
+                try
+                {
+                    _results.Enqueue(request.Item is StreamedTexture texture
+                        ? new(request, RuntimeTextureData.FromPayload(_catalog.Read(texture.Id).Payload), null, null)
+                        : new(request, null, RuntimeMeshData.FromPayload(_catalog.Read(((StreamedMesh)request.Item).Id).Payload), null));
+                }
+                catch (Exception exception) { _results.Enqueue(new(request, null, null, exception)); }
+                if (Volatile.Read(ref _hurries)) _arrived.Release();
             }
-            catch (Exception exception) { _results.Enqueue(new(request, null, null, exception)); }
         }
+        catch (OperationCanceledException) when (finished.IsCancellationRequested) { }
     }
 
     public void Dispose()
@@ -274,6 +318,7 @@ internal sealed class AssetStreamer : IDisposable
         _requests.CompleteAdding();
         _reader.Join();
         _requests.Dispose();
+        _arrived.Dispose();
         _results.Clear(); _items.Clear(); _textures.Clear(); _meshes.Clear(); _materials.Clear();
     }
 }
