@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-Every surface of the interface: who draws it, where its place comes from, and which of the 103 reference states show it. The look follows the [military interface](MilitaryInterface.md).
+Every surface of the interface: who draws it, where its place comes from, and which of the 104 reference states show it. The look follows the [military interface](MilitaryInterface.md).
 
 <details>
 <summary>On this page</summary>

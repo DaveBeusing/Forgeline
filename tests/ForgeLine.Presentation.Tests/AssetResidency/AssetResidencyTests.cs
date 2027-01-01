@@ -94,6 +94,41 @@ public sealed class AssetResidencyTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public void TheFirstViewLoadsWhatItShowsAndNothingElse(bool missing)
+    {
+        using var fixture = new ResidencyFixture(); using var graphics = new ResidencyDevice();
+        AssetId source = AssetId.Parse("texture.residency.color");
+        byte[] payload = fixture.Catalog().Read(source).Payload;
+        AssetId[] ids = [.. Enumerable.Range(0, 60).Select(number => AssetId.Parse($"texture.residency.view{number}"))];
+        foreach (AssetId id in ids) fixture.Add(id.Value, RuntimeAssetType.Texture, payload);
+        var catalog = fixture.Catalog();
+        RuntimeTextureData data = RuntimeTextureData.FromPayload(payload);
+        using var streamer = new AssetStreamer(graphics, catalog, new(128 * 1024 * 1024));
+        for (int number = 0; number < ids.Length; number++)
+        {
+            streamer.Add(ids[number], data, 0, data.Mips.Count - 1);
+            streamer.AddMaterial(number + 1, [ids[number], null, null, null], System.Numerics.Vector2.One);
+        }
+        // Every third one is in the picture.
+        for (int number = 0; number < ids.Length; number += 3) streamer.Want(AssetId.Parse("mesh.residency.main"), number + 1, 1024);
+        if (missing) fixture.DeleteContainers();
+
+        var shown = new List<AssetId>();
+        void Load()
+        {
+            streamer.Plan(_ => throw new InvalidOperationException("No meshes were queued."));
+            streamer.Settle(TimeSpan.FromSeconds(30), (texture, _, level) => { Assert.Equal(0, level); shown.Add(texture.Id); }, (_, _) => Assert.Fail("No meshes were queued."));
+        }
+        if (missing) { Assert.Throws<FileNotFoundException>(Load); return; }
+        Load();
+
+        Assert.True(streamer.Settled);
+        Assert.Equal(ids.Where((_, number) => number % 3 == 0).Select(static id => id.Value).Order(), shown.Select(static id => id.Value).Order());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public void FoliageBaseColorLevelPublicationInvalidatesItsKeptShadow(bool foliage)
     {
         using var fixture = new ResidencyFixture(); using var graphics = new ResidencyDevice();

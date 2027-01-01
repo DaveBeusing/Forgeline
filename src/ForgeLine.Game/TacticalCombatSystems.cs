@@ -369,7 +369,9 @@ public sealed class TacticalCombatSystem : ISimulationSystem
         new();
     private readonly List<EntityId> _staleGroups = new();
     private readonly List<EntityId> _groups = new();
-    private readonly List<GroupCandidate> _candidates = new();
+    // The targets of each side in this tick, and those of the group that chooses right now.
+    private readonly Dictionary<FactionId, List<GroupCandidate>> _candidatesOf = [];
+    private List<GroupCandidate> _candidates = [];
     private readonly Dictionary<EntityId, int> _assignmentCounts = new();
     private readonly List<TacticalCombatDebugEntry> _debug = new();
 
@@ -414,6 +416,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
 
         _groupAssignmentsThisTick = 0;
         _debug.Clear();
+        _candidatesOf.Clear();
         GatherOrderedUnits(context);
 
         int engaging = 0;
@@ -1215,16 +1218,24 @@ public sealed class TacticalCombatSystem : ISimulationSystem
         SimulationContext context,
         List<EntityId> members)
     {
-        _candidates.Clear();
-
         if (members.Count == 0 ||
             !TryGetFaction(
                 context.Entities,
                 members[0],
                 out FactionId faction))
         {
+            _candidates = [];
             return;
         }
+
+        // Nobody is hit or found while the groups choose, so all groups of a side choose from the same targets.
+        if (_candidatesOf.TryGetValue(faction, out List<GroupCandidate>? known))
+        {
+            _candidates = known;
+            return;
+        }
+
+        _candidatesOf.Add(faction, _candidates = []);
 
         foreach (EntityId candidate in
                  context.Entities.Query<Combatant>(

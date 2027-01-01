@@ -35,35 +35,35 @@ public sealed partial class BattlefieldIntelligenceSystem
     private static bool IsAirborne(EntityRegistry entities, EntityId entity) =>
         entities.TryGetComponent(entity, out AirMovementState state) && state.IsAirborne;
 
-    private void ScanAir(SimulationContext context, EntityId sensorEntity, in VisualSensorState sensor, in Sight sight, ref int budget)
+    private void ScanAir(SimulationContext context, EntityId sensorEntity, FactionId faction, int interval, in Sight sight, ref int budget)
     {
         Vector3 position = sight.From;
-        int first = FirstAirTarget(context.Tick, sensorEntity, sensor.UpdateIntervalTicks);
+        int first = FirstAirTarget(context.Tick, sensorEntity, interval);
         for (int index = 0; index < _airTargets.Count; index++)
         {
             AirTarget target = _airTargets[(first + index) % _airTargets.Count];
-            if (target.Signature.Faction == sensor.Faction || !target.Signature.VisualDetectable ||
+            if (target.Signature.Faction == faction || !target.Signature.VisualDetectable ||
                 MathF.Min(sight.RangeTo(target.Position), target.SightingRangeMeters) is var range && VehicleDockPose.HorizontalDistanceSquared(position, target.Position) > range * range) continue;
             CountCandidate();
-            if (!VisualClear(context, sensor.Faction, sensorEntity, target.Entity, position, target.Position, ref budget)) continue;
-            Observe(context, sensor.Faction, target, IntelligenceState.Identified);
+            if (!VisualClear(context, faction, sensorEntity, target.Entity, position, target.Position, ref budget)) continue;
+            Observe(context, faction, target, IntelligenceState.Identified);
         }
     }
 
-    private void ScanAir(SimulationContext context, EntityId sensorEntity, in RadarSensorState sensor, float identificationRange,
+    private void ScanAir(SimulationContext context, EntityId sensorEntity, FactionId faction, int interval, float detectionRange, float identificationRange,
         Vector3 position, ref int budget)
     {
-        int first = FirstAirTarget(context.Tick, sensorEntity, sensor.UpdateIntervalTicks);
+        int first = FirstAirTarget(context.Tick, sensorEntity, interval);
         for (int index = 0; index < _airTargets.Count; index++)
         {
             AirTarget target = _airTargets[(first + index) % _airTargets.Count];
-            if (target.Signature.Faction == sensor.Faction || !target.Signature.RadarDetectable) continue;
-            float range = sensor.DetectionRangeMeters * (target.IsHigh ? HighTargetRadarFactor : 1.0f);
+            if (target.Signature.Faction == faction || !target.Signature.RadarDetectable) continue;
+            float range = detectionRange * (target.IsHigh ? HighTargetRadarFactor : 1.0f);
             float distance = VehicleDockPose.HorizontalDistanceSquared(position, target.Position);
             if (distance > range * range) continue;
             CountCandidate();
             if (!RadarClear(position + Vector3.UnitY * RadarAntennaMeters, target.Position, ref budget)) continue;
-            Observe(context, sensor.Faction, target, distance <= identificationRange * identificationRange
+            Observe(context, faction, target, distance <= identificationRange * identificationRange
                 ? IntelligenceState.Identified
                 : IntelligenceState.Detected);
         }

@@ -73,6 +73,10 @@ Fireballs, smoke, earth, rings, sparks and debris play frames of one sheet with
 - **Light.** The sheet stores how bright a cloud is with light from each of six sides.
   The shader mixes them by the direction of the sun, so clouds are lit like the scene
   at every time of day. Glow is stored separately and needs no sun.
+- **Fire.** `FireColor` turns the stored glow into light, from dark red to pale yellow. It rises
+  ever more slowly with the heat, because a fireball is hot all over in its first .4 seconds and
+  would otherwise be one white area. Flames move the edge of its round clouds.
+  At dusk and night the exposure is raised for the dark ground. Fire and flashes are not raised with it.
 - **Motion.** A third texture stores where each point of a frame moves next. The
   shader shifts two neighboring frames along it, so 24 frames look fluid for seconds.
 - **Variety.** There are three fireballs, three columns of smoke, three fountains and
@@ -85,6 +89,16 @@ Fireballs, smoke, earth, rings, sparks and debris play frames of one sheet with
   compiled gameplay texture catalog's existing 56 MiB budget.
 
 Without the sheet, explosions use the simple meshes of the fallback.
+
+### The brightest moment
+
+A flash lasts at most .18 seconds, is torn at its edge and cools towards it. From .1 seconds after
+the start, at most 15 % of the burning pixels may be white, and bright and darker parts
+have to differ. `ExplosionBrightnessTests` checks that for five explosions at 120 m in all four daylights,
+with glow. Set `FORGELINE_EXPLOSION_OUTPUT` to a folder to get all its pictures at 40, 120 and 420 m.
+
+- [Before and after, at .1, .2 and .5 seconds in four daylights](evidence/layered-explosions/brightest-moment.jpg)
+- [The same in `BattleVillage` at 120 m, .2 seconds after the start](evidence/layered-explosions/brightest-moment-battle.jpg)
 
 ### Camera shake
 

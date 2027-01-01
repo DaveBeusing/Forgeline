@@ -114,7 +114,7 @@ Medium at 1920 x 1080, 95th percentile unless stated otherwise. Measured at comm
 | Extraction | 1.5 ms | 1.0 ms |
 | Part of the extraction inside the tick | 0.5 ms | **1.0 ms**, [#861](https://github.com/davebeusing/forgeline/issues/861) |
 | Shadows | 2 ms | 1.7 ms |
-| First view complete | 500 ms | **533 to 614 ms**, [#862](https://github.com/davebeusing/forgeline/issues/862) |
+| First view complete | 500 ms | 74 to 103 ms at commit `b7282623`, 584 to 672 ms before |
 | Longest frame of the camera path | 50 ms | 18.7 ms |
 | Video memory at Medium | 3 GB | 1.2 GB |
 
