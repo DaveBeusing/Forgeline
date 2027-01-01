@@ -77,6 +77,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly AlertLifecycleTracker _alerts = new();
     private readonly SectorControlTracker _sectorControl = new();
     private readonly AirAttackTracker _airAttacks = new();
+    private readonly DepositWatch _deposits = new();
+    private IReadOnlyList<DepositView> _knownDeposits = [];
     private readonly CargoFleetShortageTracker _cargoFleet = new();
     private readonly List<CombatGroupMemberReadModel> _combatGroupScratch = [];
     private CombatGroupOperationalSnapshot? _previousCombatGroups;
@@ -286,6 +288,10 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     {
         ref readonly PresentationInteractionRequestSnapshot interaction = ref frame.Interaction;
         MatchRuntime scenario = extraction.Scenario;
+        _deposits.Update(context.Entities, context.Tick, scenario.Simulation.SessionId, extraction.Player, scenario.Intelligence,
+            scenario.Services.Resources, scenario.Simulation.Clock.TicksPerSecond);
+        frame.Deposits = _deposits.Current;
+        frame.DepositWarning = _deposits.Warning;
         frame.Cover = scenario.Services.Cover.Freeze();
         SettlementBuildingState houses = scenario.Services.SettlementBuildings;
         if (_houseGeometry != houses.GeometryVersion)
@@ -325,10 +331,11 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         if (experience.IsMatchComplete) frame.Causes = null;
         frame.Operations = interaction.OperationsOpen ? OperationsSnapshotFactory.Capture(context, extraction,
             interaction.SelectedEntities.Count == 1 ? interaction.SelectedEntities[0] : default, interaction.SelectedEntities) : null;
+        if (frame.Operations?.Production is { } production) production.Deposits = DepositView.Own(frame.Deposits);
 
         frame.SimulationDiagnostics = scenario.Simulation.Diagnostics.Capture(scenario.Simulation);
         frame.Hover = interaction.HoverSessionId != scenario.Simulation.SessionId ? null
-            : PlayerHoverSummaryFactory.Capture(context, extraction, interaction.HoveredEntity);
+            : PlayerHoverSummaryFactory.Capture(context, extraction, interaction.HoveredEntity, frame.Deposits);
         frame.Debrief = CaptureMatchDebrief(experience);
         frame.Navigation = interaction.NavigationDiagnosticsOpen ? CaptureNavigationDiagnostics(context) : null;
         frame.ConstructionTemplate = ConstructionTemplatePreviewFactory.Capture(context, extraction);
@@ -417,6 +424,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         try
         {
             _conveyors?.Update(context.Entities, frame.Cargo);
+            _knownDeposits = frame.Deposits;
             (instances, changes) = CaptureRenderInstances(context);
         }
         finally
@@ -443,7 +451,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 experience.IsMatchComplete ? null : _sectorControl.Alert,
                 experience.IsMatchComplete || intelligenceSnapshot is null ? null : _airAttacks.Update(session, experience.Player, intelligenceSnapshot,
                     context.Entities.TryGetComponent(_extraction.Side.CommandCore, out WorldTransform core) ? core.Position : null,
-                    _extraction.Scenario.Simulation.Clock.TicksPerSecond)).WithCauses(frame.Causes)
+                    _extraction.Scenario.Simulation.Clock.TicksPerSecond),
+                experience.IsMatchComplete ? null : frame.DepositWarning).WithCauses(frame.Causes)
                 .WithPlaces(context.Entities, _extraction.Scenario.Terrain.WorldBounds);
             PlayerAlertState currentAlerts = PlayerAlertState.None;
             foreach (var alert in actionableAlerts.Alerts) currentAlerts |= alert.Identity.Kind;
@@ -466,6 +475,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Situation = frame.Situation,
             OperationsCauses = frame.Causes,
             MatchDebrief = frame.Debrief,
+            Deposits = frame.Deposits,
             Goal = _extraction is null ? default : MatchGoalReadModel.Capture(context.Entities, _extraction, intelligenceSnapshot),
             NavigationDiagnosis = frame.Navigation,
             ConstructionTemplate = frame.ConstructionTemplate,
@@ -835,7 +845,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 ((RenderVisibilityMask)(uint)visual.Visibility & RenderVisibilityMask.World) != 0 &&
                 entities.TryGetComponent(entity, out WorldPresentationIdentity identity) &&
                 identity.Kind == WorldPresentationKind.ResourceDeposit && IsVisibleToViewer(entities, entity))
-                _resourceFields.Admit(entity);
+                _resourceFields.Admit(entity, Known(entity)?.Remaining);
         _resourceFields.Compose();
     }
 
@@ -1199,7 +1209,13 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             state);
     }
 
-    private static ResourceDepositPresentationState ResolveResourcePresentationState(
+    private DepositView? Known(EntityId deposit)
+    {
+        foreach (DepositView item in _knownDeposits) if (item.Deposit == deposit) return item;
+        return null;
+    }
+
+    private ResourceDepositPresentationState ResolveResourcePresentationState(
         EntityRegistry entities,
         EntityId entity,
         WorldPresentationKind kind)
@@ -1211,6 +1227,11 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         {
             return ResourceDepositPresentationState.None;
         }
+
+        // A player sees the deposit as he last saw it.
+        if (Known(entity) is { } known)
+            return known.Remaining <= 0 ? ResourceDepositPresentationState.Depleted
+                : known.Holder == MapSide.Unknown && known.Fraction >= 0.999_999 ? ResourceDepositPresentationState.Untouched : ResourceDepositPresentationState.Active;
 
         if (deposit.IsDepleted)
         {

@@ -132,6 +132,7 @@ internal static class HoverTooltipResolver
                 worldFields = SupplyFields(supply);
             }
         }
+        if (world.Deposit is { } deposit) worldFields = DepositFields(deposit, snapshot);
         foreach (CarrierView carrier in snapshot.Transports.Carriers)
             if (carrier.Vehicle == world.Entity) explanation = TransportText.Places(carrier.Inside, carrier.Expected, carrier.Capacity) + (explanation.Length > 0 ? ". " + explanation : "");
         foreach (MissileRackView rack in snapshot.Racks.Vehicles)
@@ -319,6 +320,21 @@ internal static class HoverTooltipResolver
             fields.Add(new("Tip.FleetIdle", $"{fleet.EmptyIdle} / {fleet.NoDriveFuel}", fleet.NoDriveFuel > 0));
         }
         if (!logistics.HasEnabledGraphNode) fields.Add(new("Tip.Network", "Tip.None", true));
+        return fields;
+    }
+
+    private static List<HoverTooltipField> DepositFields(in DepositView deposit, PresentationSnapshot snapshot)
+    {
+        var fields = new List<HoverTooltipField>();
+        Span<char> clock = stackalloc char[16];
+        if (deposit.Left is { } left && deposit.Remaining > 0)
+            fields.Add(new("Deposit.Left", clock[..ReadoutFormat.ShortClock(clock, left)].ToString(), left.TotalSeconds < DepositWatch.WarningSeconds));
+        else if (deposit.IsOwn && deposit.Remaining > 0) fields.Add(new("Deposit.Left", HudText.Get("Deposit.Still")));
+        fields.Add(new("Deposit.Holder", HudText.Get(deposit.Holder switch { MapSide.Own => "Deposit.Own", MapSide.Enemy => "Deposit.Enemy", _ => "Deposit.Nobody" })));
+        if (!deposit.IsCurrent)
+            fields.Add(new("Deposit.Seen", deposit.Seen is { } seen
+                ? HudText.Get("Deposit.Ago").Replace("#", Number(Math.Floor((snapshot.Tick.Value - seen.Value) * snapshot.TickDuration.TotalMinutes)), StringComparison.Ordinal)
+                : HudText.Get("Deposit.Never")));
         return fields;
     }
 

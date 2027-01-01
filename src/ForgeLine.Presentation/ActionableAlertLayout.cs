@@ -146,12 +146,12 @@ public static class ActionableAlertLayout
     {
         int ordinal = 0;
         // An accepted order can wait. A refused one follows the warnings that need action at once.
-        int feedbackSlot = experience.Feedback.State == PlayerCommandFeedbackState.Accepted ? 9 : 4;
+        int feedbackSlot = experience.Feedback.State == PlayerCommandFeedbackState.Accepted ? 10 : 4;
         for (int slot = 0; slot < AlertLifecycleTracker.Categories + 1; slot++)
         {
             bool feedback = slot == feedbackSlot;
             var kind = feedback ? default : AlertLifecycleTracker.Kind(
-                (slot > feedbackSlot ? slot - 1 : slot) switch { 0 => 0, 1 => 6, 2 => 1, 3 => 2, 4 => 9, 5 => 8, 6 => 3, 7 => 5, 8 => 4, _ => 7 });
+                (slot > feedbackSlot ? slot - 1 : slot) switch { 0 => 0, 1 => 6, 2 => 1, 3 => 2, 4 => 9, 5 => 8, 6 => 3, 7 => 10, 8 => 5, 9 => 4, _ => 7 });
             if (feedback ? !ResourcePowerHudModel.IsCommandFeedbackVisible(experience) : (experience.Alerts & kind) == 0) continue;
             if (ordinal++ == index) return new(kind, feedback);
         }

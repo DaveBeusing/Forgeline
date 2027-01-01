@@ -13,7 +13,7 @@ internal sealed class ResourceDepositFieldComposer(ITerrainQuery terrain, Runtim
 {
     private readonly Dictionary<EntityId, ResourceDepositFieldIdentity> _authored = [];
     private readonly Dictionary<EntityId, Entry> _cache = [];
-    private readonly HashSet<EntityId> _seen = [];
+    private readonly Dictionary<EntityId, double> _seen = [];
     private readonly List<EntityId> _expired = [];
     private EntityRegistry? _registry;
     private int _deposits;
@@ -37,12 +37,13 @@ internal sealed class ResourceDepositFieldComposer(ITerrainQuery terrain, Runtim
     }
 
     /// <summary>Announces a deposit that the viewer sees.</summary>
-    internal void Admit(EntityId entity)
+    /// <param name="remaining">The amount that the viewer knows. Without a viewer it is the real one.</param>
+    internal void Admit(EntityId entity, double? remaining = null)
     {
         if (!_registry!.TryGetComponent(entity, out ResourceDeposit deposit) ||
             !ResourceDepositFieldComposition.Supports(deposit.ResourceId)) return;
         _deposits++;
-        if (_deposits <= ResourceDepositFieldComposition.MaximumCachedDeposits) _seen.Add(entity);
+        if (_deposits <= ResourceDepositFieldComposition.MaximumCachedDeposits) _seen[entity] = remaining ?? deposit.RemainingQuantity;
     }
 
     internal void Compose()
@@ -54,10 +55,10 @@ internal sealed class ResourceDepositFieldComposer(ITerrainQuery terrain, Runtim
         // Retire before admitting new parents, including complete viewer/session changes.
         _expired.Clear();
         foreach (var entity in _cache.Keys)
-            if (quota == 0 || !_seen.Contains(entity)) _expired.Add(entity);
+            if (quota == 0 || !_seen.ContainsKey(entity)) _expired.Add(entity);
         foreach (var entity in _expired) _cache.Remove(entity);
         if (quota == 0) return;
-        foreach (EntityId entity in _seen)
+        foreach (var (entity, remaining) in _seen)
         {
             ResourceDeposit deposit = _registry!.GetComponent<ResourceDeposit>(entity);
             if (!_cache.TryGetValue(entity, out var entry) || entry.Bounds.Minimum != deposit.Bounds.Minimum ||
@@ -71,10 +72,10 @@ internal sealed class ResourceDepositFieldComposer(ITerrainQuery terrain, Runtim
                     ResourceDepositFieldComposition.Create(identity, deposit.ResourceId, deposit.Bounds, terrain, quota, assets, roads));
                 _cache[entity] = entry;
             }
-            if (entry.Remaining != deposit.RemainingQuantity || entry.Total != deposit.TotalQuantity)
+            if (entry.Remaining != remaining || entry.Total != deposit.TotalQuantity)
             {
-                entry.Field = ResourceDepositFieldComposition.WithRemaining(entry.Layout, deposit.RemainingFraction);
-                entry.Remaining = deposit.RemainingQuantity;
+                entry.Field = ResourceDepositFieldComposition.WithRemaining(entry.Layout, deposit.TotalQuantity > 0 ? remaining / deposit.TotalQuantity : 0);
+                entry.Remaining = remaining;
                 entry.Total = deposit.TotalQuantity;
             }
         }

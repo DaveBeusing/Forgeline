@@ -20,6 +20,8 @@ public sealed class PresentationSnapshot
     public NavigationDiagnosticSnapshot? NavigationDiagnosis { get; init; }
     public MatchDebriefSummary? MatchDebrief { get; init; }
     public MatchGoalReadModel Goal { get; init; }
+    /// <summary>Every deposit of the map as far as the player knows it.</summary>
+    public IReadOnlyList<DepositView> Deposits { get; init; } = [];
 
     public PresentationSnapshot(
         SimulationTick tick,

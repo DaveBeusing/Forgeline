@@ -46,6 +46,14 @@ public static class GlobalProductionLayout
             if (GlobalProductionSnapshot.Matches(data.Factories[i], view.Filter, selection) && skip-- == 0) return data.Factories[i];
         return null;
     }
+    public static DepositView? Deposit(GlobalProductionSnapshot? data, in GlobalProductionView view, int row)
+    {
+        long index = (long)Math.Max(0, view.Page) * PageSize + row;
+        return view.Filter == GlobalProductionFilter.Deposits && data is not null && index < data.Deposits.Count ? data.Deposits[(int)index] : null;
+    }
+    /// <summary>The building behind a row: a factory, or the extractor of a deposit.</summary>
+    internal static EntityId Entity(GlobalProductionSnapshot? data, in GlobalProductionView view, int row, IReadOnlyCollection<EntityId>? selection) =>
+        Deposit(data, view, row)?.Extractor ?? Row(data, view, row, selection)?.Entity ?? default;
     public static GlobalProductionOrder? Order(GlobalProductionFactory? factory, EntityId request)
     {
         if (factory is null) return null;
@@ -114,7 +122,7 @@ internal sealed class GlobalProductionController
             View = View with { Factory = default, Request = default, Feedback = "FACTORY UNAVAILABLE IN THIS VIEW" };
         if (selected is not null && GlobalProductionLayout.Order(selected, View.Request) is null)
             View = View with { Request = selected.Orders.Count > 0 ? selected.Orders[0].Request : default, DetailPage = 0 };
-        if (GlobalProductionLayout.Row(data, View, 0, selection) is null && View.Page > 0) View = View with { Page = 0 };
+        if (!GlobalProductionLayout.Entity(data, View, 0, selection).IsValid && View.Page > 0) View = View with { Page = 0 };
 
         if (!View.Collapsed && input.WasKeyPressed(_bindings.Key(GameplayAction.NextItem)))
         {
@@ -136,7 +144,7 @@ internal sealed class GlobalProductionController
                 if ((!View.Collapsed || control is 0 or 3 or 26) && GlobalProductionLayout.Control(layout, control).Contains(origin))
                 {
                     _armed = true; _control = control; _factory = View.Factory; _request = View.Request; _filter = View.Filter;
-                    _row = control is >= 10 and < 16 ? GlobalProductionLayout.Row(data, View, control-10, selection)?.Entity ?? default : default;
+                    _row = control is >= 10 and < 16 ? GlobalProductionLayout.Entity(data, View, control-10, selection) : default;
                     View = View with { Focus = control };
                     break;
                 }
@@ -146,7 +154,7 @@ internal sealed class GlobalProductionController
         bool activate = _armed && input.HasPointerPosition && GlobalProductionLayout.Control(layout, _control).Contains(input.PointerPosition);
         _armed = false;
         if (!activate || _factory != View.Factory || _request != View.Request || _filter != View.Filter) return new(captured);
-        if (_control is >= 10 and < 16 && _row != GlobalProductionLayout.Row(data, View, _control-10, selection)?.Entity) return new(true);
+        if (_control is >= 10 and < 16 && _row != GlobalProductionLayout.Entity(data, View, _control-10, selection)) return new(true);
         return Activate(_control, snapshot!, data, selection) with { Captured = true };
     }
 
@@ -163,9 +171,11 @@ internal sealed class GlobalProductionController
         if (control == 2)
         {
             int next = View.Page == int.MaxValue ? 0 : View.Page + 1;
-            View = View with { Page = GlobalProductionLayout.Row(data, View with { Page = next }, 0, selection) is null ? 0 : next, Factory=default, Request=default, Feedback="" };
+            View = View with { Page = !GlobalProductionLayout.Entity(data, View with { Page = next }, 0, selection).IsValid ? 0 : next, Factory=default, Request=default, Feedback="" };
             return default;
         }
+        if (control is >= 10 and < 16 && GlobalProductionLayout.Deposit(data, View, control-10) is { } deposit)
+            return OperationsWorldOverlay.CanFocus(snapshot, deposit.Extractor) ? new(Navigate:deposit.Extractor) : default;
         if (control is >= 10 and < 16 && GlobalProductionLayout.Row(data, View, control-10, selection) is { } row)
         {
             View = View with { Factory=row.Entity, Request=row.Orders.Count>0?row.Orders[0].Request:default, DetailPage=0, Feedback="" };

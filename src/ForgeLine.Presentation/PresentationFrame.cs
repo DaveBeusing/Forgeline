@@ -42,6 +42,8 @@ internal sealed class PresentationFrame
     internal CargoFleetCapacityObservation? CargoFleet;
     internal PlayerActionSnapshot? Actions;
     internal StrategicOverlaySnapshot? StrategicOverlay;
+    internal IReadOnlyList<DepositView> Deposits = [];
+    internal DepositWarning? DepositWarning;
     internal SituationSnapshot? Situation;
     internal BuildingPlacementPreviewReadModel? PlacementPreview;
     internal BuildingConstructionDebugSnapshot? Construction;

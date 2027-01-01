@@ -207,7 +207,7 @@ internal sealed class WorldAudioEventBridge(Func<long>? clock = null)
                 AlertEdge(current.Alerts, PlayerAlertState.SupplyCritical, Cue.AlertsSupplyCritical);
                 AlertEdge(current.Alerts, PlayerAlertState.CommandCoreDamaged | PlayerAlertState.CommandCoreUnderAttack, Cue.AlertsBaseUnderAttack);
                 AlertEdge(current.Alerts, PlayerAlertState.ProductionBlocked | PlayerAlertState.CargoFleetShortage |
-                    PlayerAlertState.SectorEndangered | PlayerAlertState.AirAttack, Cue.AlertsWarning);
+                    PlayerAlertState.SectorEndangered | PlayerAlertState.AirAttack | PlayerAlertState.DepositRunsOut, Cue.AlertsWarning);
                 if ((_previousExperience.Alerts & PlayerAlertState.LowPower) != 0 && (current.Alerts & PlayerAlertState.LowPower) == 0)
                     Add(Cue.AlertsPowerRestored, default, default, false, true);
                 if (_lowSupply && !_previousLowSupply) Add(Cue.AlertsSupplyLow, default, default, false, true);
