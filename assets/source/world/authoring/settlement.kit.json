@@ -1784,6 +1784,44 @@
       "roof": "roof_tile_grey",
       "sign": "sign_blue",
       "wear": 0.12
+    },
+    "cathedral": {
+      "form": "cathedral",
+      "seed": 501,
+      "width": 145.4,
+      "depth": 86.2,
+      "distance": 1200
+    },
+    "station_hall": {
+      "form": "station_hall",
+      "seed": 502,
+      "width": 255,
+      "depth": 64,
+      "height": 24,
+      "distance": 900
+    },
+    "romanesque_church": {
+      "form": "romanesque_church",
+      "seed": 503,
+      "width": 55,
+      "depth": 37,
+      "distance": 900
+    },
+    "fair_tower": {
+      "form": "fair_tower",
+      "seed": 504,
+      "width": 10,
+      "depth": 10,
+      "height": 85,
+      "distance": 900
+    },
+    "rail_arch": {
+      "form": "rail_arch",
+      "seed": 505,
+      "width": 128,
+      "depth": 26,
+      "height": 22,
+      "distance": 900
     }
   }
 }

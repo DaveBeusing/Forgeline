@@ -34,6 +34,40 @@
       3448
     ]
   ],
+  "landmarks": [
+    {
+      "model": "cathedral",
+      "at": [
+        1638.7,
+        1891.5
+      ],
+      "degrees": 0
+    },
+    {
+      "model": "station_hall",
+      "at": [
+        1655,
+        1658.5
+      ],
+      "degrees": 57.9
+    },
+    {
+      "model": "romanesque_church",
+      "at": [
+        1876.7,
+        2211
+      ],
+      "degrees": -2.1
+    },
+    {
+      "model": "fair_tower",
+      "at": [
+        2478,
+        1564.6
+      ],
+      "degrees": 8
+    }
+  ],
   "files": {
     "buildings.json": {
       "count": 28774,

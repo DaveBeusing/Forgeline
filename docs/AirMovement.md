@@ -19,7 +19,7 @@ An aircraft that gets a target inside its turning circle first flies on and turn
 
 Every unit flies low or high. `FLY LOW` and `FLY HIGH` in the combat ring give the `SetFlightHeightCommand`, which switches between the two while orders and queues continue.
 
-Height is measured from the flight surface. This is a smooth surface over the terrain that rises gently before each hill, so a unit neither jumps nor hits a slope. The hard floor is 40 m above the ground (`AirMovement.MinimumClearanceMeters`). Every tree, house, chimney and building is lower than that, and a test checks the houses and buildings.
+Height is measured from the flight surface. This is a smooth surface over the terrain that rises gently before each hill, so a unit neither jumps nor hits a slope. The hard floor is 40 m above the ground (`AirMovement.MinimumClearanceMeters`). Every tree, house, chimney and building is lower than that, and a test checks the houses and buildings. The only exceptions are the [landmarks](RealPlaces.md#landmarks) of real places. The surface rises towards them like towards a hill, until the lowest flight clears the roof by 4 m, and it stays like that when they collapse.
 
 `ClimbRate` must be at least a quarter of `MaximumSpeed`. Otherwise a unit could not follow the surface, and the constructor rejects it.
 

@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.cathedral.ruined_lod1",
+  "type": "mesh",
+  "source": "cathedral.ruined_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

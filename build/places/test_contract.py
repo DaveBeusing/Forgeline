@@ -147,6 +147,14 @@ class PlaceSources(unittest.TestCase):
             with self.assertRaises(ValueError):
                 builder.pins({**frame, **bad})
 
+    def test_landmarks_name_a_model_a_place_and_an_angle(self):
+        frame, good = {**FRAME, "edgeMeters": 4096}, {"model": "fair_tower", "at": [2478, 1564.6], "degrees": 8}
+        self.assertEqual({}, builder.landmarks(frame))
+        self.assertEqual({"landmarks": [good]}, builder.landmarks({**frame, "landmarks": [good]}))
+        for bad in ({"model": "Fair tower"}, {"at": [2478]}, {"at": [2478, 4096]}, {"degrees": "8"}, {"degrees": 400}, {"height": 85}):
+            with self.assertRaises(ValueError):
+                builder.landmarks({**frame, "landmarks": [{**good, **bad}]})
+
     def test_schema_size_and_licences(self):
         allowed = {"buildings.json": {"use", "floors", "heightMeters", "roof", "outline", "holes"},
                    "roads.json": {"class", "surface", "widthMeters", "bridge", "level", "disused", "line"},
