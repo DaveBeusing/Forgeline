@@ -20,6 +20,10 @@ Every change but one keeps the results bit for bit. The state after a battle was
 - **Route search** compares a vehicle with all four sides of an obstacle at once.
 - **Movement near trucks** builds the picture of the nearby trucks once per step and reuses its buffers. It skips bodies that are too far away before it turns or sweeps them.
 - **Waiting trucks** look up the roads in their area in an index instead of testing all roads of the map.
+- **Sensors** share one table of positions, hiding places and camouflage per step. Each sensor compares its range with all positions at once, several per instruction. The sensors look at the same time on all workers, and the contacts are then entered one after the other in the usual order.
+- **Targets** are searched at the same time on all workers, in batches. Launchers that must not aim at the same target still choose one after the other.
+- **The picture of the nearby trucks** is refreshed for the bodies that moved within the step, not built again.
+- **Sweeps over the terrain** first use a short test for upright cells, which most cells pass or fail.
 
 One change affects results:
 
@@ -48,6 +52,7 @@ The limits of p95 25 ms and p99 40 ms are therefore missed on this machine. Vehi
 
 ## Consequences
 
+- `SimulationJobs.Run` spreads work over the workers inside a system. The work may only read the world and write its own results. The system enters them in a fixed order, so the state is the same with any number of workers.
 - New systems should collect shared candidates once per step instead of scanning per unit.
 - Whoever changes terrain heights in a running match must build a new terrain object, because the samples belong to that object.
 - The limits of the issue are meant for the reference computer. Its measurement is still open.

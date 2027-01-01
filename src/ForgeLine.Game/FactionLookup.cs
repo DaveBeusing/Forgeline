@@ -32,13 +32,4 @@ internal sealed class FactionLookup
         ref readonly var side = ref sides[(int)entity.Index];
         return side.Generation == entity.Generation && side.Faction == faction.Value;
     }
-
-    /// <summary>Whether the entity has a side at all, and another one than this.</summary>
-    public bool IsEnemyOf(EntityId entity, FactionId faction)
-    {
-        (uint Generation, uint Faction)[] sides = _sides;
-        if (entity.Index >= (uint)sides.Length || entity.Generation == 0) return false;
-        ref readonly var side = ref sides[(int)entity.Index];
-        return side.Generation == entity.Generation && side.Faction != faction.Value;
-    }
 }
