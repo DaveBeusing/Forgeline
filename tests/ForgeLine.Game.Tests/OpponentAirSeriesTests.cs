@@ -1,9 +1,11 @@
 using System.Diagnostics;
+using System.Numerics;
 using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Ecs;
 using ForgeLine.Simulation;
 using Xunit;
+using static ForgeLine.Game.Tests.OpponentForceMixTests;
 
 namespace ForgeLine.Game.Tests;
 
@@ -54,6 +56,10 @@ public sealed class OpponentAirSeriesTests
                     entities.AddComponent(entities.CreateEntity(), new CompletedTechnology(player, technology.Id, SimulationTick.Zero));
                     foreach (TechnologyCapabilityId capability in technology.Unlocks) entities.AddComponent(entities.CreateEntity(), new TechnologyCapabilityUnlock(player, capability, technology.Id, SimulationTick.Zero));
                 }
+        // A base in the middle of a match has more trucks than one at the start, and aircraft belong to the middle of a match.
+        if (int.TryParse(Environment.GetEnvironmentVariable("FORGELINE_AIR_SERIES_TRUCKS"), out int trucks))
+            foreach (PlayerId player in new PlayerId[] { new(1), new(2) })
+                for (int i = 0; i < trucks; i++) Create(match, UnitIds.CargoTruck, Home(match, player) + new Vector3((i - trucks / 2) * (player.Value == 1 ? 14 : -14), 0, 150), player);
         var idle = new Dictionary<EntityId, ulong>();
         var built = new SortedDictionary<string, HashSet<EntityId>>();
         ulong longest = 0;

@@ -92,6 +92,9 @@ public sealed partial class SkirmishOpponentSystem
         return [.. needed];
     }
 
+    private static bool WantsAircraft(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
+        (configuration.Tools & (OpponentTools.AirLift | OpponentTools.AirAttacks)) != 0 && HasLiveCoreAssaultForce(owned, configuration) && owned.CombatUnits.Count > configuration.MinimumAttackUnits;
+
     private static bool Flies(OwnedState owned) => GetUnitCount(owned, UnitIds.TransportHelicopter) + GetUnitCount(owned, UnitIds.Gunship) + GetUnitCount(owned, UnitIds.GroundAttackAircraft) + GetUnitCount(owned, UnitIds.Fighter) > 0;
 
     private static int Ordered(OwnedState owned, UnitId unit) => GetUnitCount(owned, unit) + GetPendingUnitCount(owned, unit);
