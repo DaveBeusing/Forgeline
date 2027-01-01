@@ -667,7 +667,7 @@ public static class DirectorateTechnologyDefinitions
                 new TechnologyDefinition
                 {
                     Id = TechnologyIds.JetPower,
-                    EffectDescription = "Unlocks the Airfield.",
+                    EffectDescription = "Unlocks the Airfield, the Fighter and the Ground-Attack Aircraft.",
                     Key = "directorate.technology.jet_power",
                     DisplayName = "Jet Power",
                     Domain = TechnologyDomain.Warfare,

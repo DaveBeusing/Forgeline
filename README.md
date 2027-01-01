@@ -1,8 +1,18 @@
+<p align="center">
+  <img src="assets/source/branding/forgeline/menu/wordmark.svg" alt="FORGELINE emblem" width="68" height="80">
+</p>
+
 # FORGELINE
 
-FORGELINE is a real-time strategy game built on the custom C#/.NET ForgeLine Engine. Players build industry, transport resources, supply units and command ground forces.
+**Build. Supply. Conquer.**
 
-[Quick start](#quick-start) · [Development](docs/Development.md) · [Documentation](docs/README.md)
+An industrial real-time strategy game where production lines sustain the front line. Build your industry, move physical resources, supply your units and command ground forces — powered by the custom C#/.NET ForgeLine Engine.
+
+**Playable pre-alpha** · Windows x64 · Direct3D 12 · C# / .NET 10
+
+[Gameplay](#gameplay) · [Battlefields](#battlefields) · [Quick start](#quick-start) · [Engine](#forgeline-engine) · [Documentation](docs/README.md)
+
+---
 
 <a id="build-supply-conquer"></a>
 <a id="overview"></a>
@@ -11,9 +21,18 @@ FORGELINE is a real-time strategy game built on the custom C#/.NET ForgeLine Eng
 
 <a id="playable-pre-alpha"></a>
 
-The playable pre-alpha includes the Directorate faction, industrial production, power networks, physical cargo, conveyors, automated distribution, combat, artillery and fog of war. Skirmishes support a computer opponent, pause, save/load, command replay and restart.
+Take command of the **Directorate** in skirmishes against a computer opponent.
 
-Rail gameplay, an interactive map editor, additional factions and multiplayer remain future work. Performance and visual qualification apply to the source and workload recorded in each report.
+| Build your industry | Supply the front | Command the battlefield |
+| --- | --- | --- |
+| Establish production and power networks. | Move physical cargo through conveyors and automated distribution. | Direct ground forces and artillery through fog of war. |
+
+Pause to give orders, save and load your match, replay commands or restart a skirmish.
+
+> [!NOTE]
+> **Pre-alpha:** rail gameplay, an interactive map editor, additional factions and multiplayer remain future work.
+
+Performance and visual qualification apply to the source and workload recorded in each report.
 
 ## Battlefields
 
@@ -23,7 +42,8 @@ Rail gameplay, an interactive map editor, additional factions and multiplayer re
 | Split Basin | 2.048 × 2.048 km | [Battlefield](docs/SplitBasinBattlefield.md) |
 | Generated Map, two players | 2.048, 3.072 or 4.096 km square | [Selection and validation](docs/SeededSkirmishSelection.md) |
 
-Generated maps require **Validate Map** before **Start**. Generated saves require their exact verified package in the generated-map cache. See [generated-map contracts](docs/GeneratedBattlefieldMaps.md).
+> [!TIP]
+> For generated maps, choose **Validate Map** before **Start**. Loading a generated save requires its exact verified package in the generated-map cache. See [generated-map contracts](docs/GeneratedBattlefieldMaps.md).
 
 <a id="getting-started"></a>
 
@@ -48,7 +68,10 @@ pwsh ./build/Start-DevelopmentClient.ps1
 
 The launcher builds the **Developer** client, prepares runtime assets and opens the game. In a match, use **Escape → Developer Tools**. The client consumes compiled content; it does not run the asset compiler.
 
-For a complete solution build and tests:
+<details>
+<summary><strong>Full solution build and tests</strong></summary>
+
+Run from the repository root:
 
 ```powershell
 dotnet restore ForgeLine.sln
@@ -60,27 +83,34 @@ dotnet test --solution ForgeLine.sln --configuration Release --no-build --max-pa
 
 [Development](docs/Development.md) describes the validation workflow and Public/Developer build variants. The required GitHub Actions `build-test` job also runs feature contracts, native/headless checks, recovery, reproducible packaging and a natural terminal match.
 
+</details>
+
 ### Essential controls
 
 | Action | Default input |
 | --- | --- |
-| Select / add / box-select | Left click / Shift + left click / left drag |
+| Select / add / box-select | Left click / <kbd>Shift</kbd> + left click / left drag |
 | Move | Right click |
-| Pause while giving orders | Space |
-| Pause menu and controls help | Escape |
-| Build / industrial production / unit production | B / P / U |
-| Logistics / supply / combat / technology | L / Y / K / H |
-| Situation map / minimap | F10 / F11 |
-| Acknowledge warnings / reduced view / hide interface | N / Z / V |
-| Statistics overlay | F1 |
+| Pause while giving orders | <kbd>Space</kbd> |
+| Pause menu and controls help | <kbd>Esc</kbd> |
+| Build / industrial production / unit production | <kbd>B</kbd> / <kbd>P</kbd> / <kbd>U</kbd> |
+| Logistics / supply / combat / technology | <kbd>L</kbd> / <kbd>Y</kbd> / <kbd>K</kbd> / <kbd>H</kbd> |
+| Situation map / minimap | <kbd>F10</kbd> / <kbd>F11</kbd> |
+| Acknowledge warnings / reduced view / hide interface | <kbd>N</kbd> / <kbd>Z</kbd> / <kbd>V</kbd> |
+| Statistics overlay | <kbd>F1</kbd> |
 
 Settings supports gameplay rebinding and conflict checks. See [camera and input](docs/CameraAndInput.md).
 
 ### Graphics and diagnostics
 
+<details>
+<summary><strong>Graphics profiles, startup logs and asset recovery</strong></summary>
+
 Medium is the default graphics profile. Profile changes apply at the next match; display changes use a 15-second confirmation and rollback. See [graphics settings](docs/GraphicsQualitySettings.md).
 
 Startup diagnostics are written under `%LOCALAPPDATA%/FORGELINE/diagnostics`. See [startup diagnostics](docs/StartupDiagnostics.md) and [runtime asset recovery](docs/RuntimeVisualAssetCompatibility.md). `FORGELINE_RUNTIME_ASSETS` selects an explicit runtime asset root; an invalid override fails validation.
+
+</details>
 
 ## ForgeLine Engine
 
@@ -122,7 +152,11 @@ docs/         Guides, decisions and qualification records
 
 ## Documentation
 
-- [Documentation hub](docs/README.md): guides by task.
-- [Complete catalog](docs/DocumentationIndex.md): guides, decisions, plans and evidence.
-- [Documentation status](docs/DocumentationStatus.md): reviewed source, changes and checks.
-- [Writing conventions](docs/DocumentationGuide.md): maintenance rules.
+| Looking for… | Start here |
+| --- | --- |
+| Guides by task | [Documentation hub](docs/README.md) |
+| Local setup and validation | [Development](docs/Development.md) |
+| Engine design and boundaries | [Architecture](docs/Architecture.md) |
+| Guides, decisions, plans and evidence | [Complete catalog](docs/DocumentationIndex.md) |
+| Reviewed source, changes and checks | [Documentation status](docs/DocumentationStatus.md) |
+| Documentation maintenance | [Writing conventions](docs/DocumentationGuide.md) |

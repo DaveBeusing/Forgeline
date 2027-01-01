@@ -72,4 +72,52 @@ public sealed class SkirmishMatureSupplyPlanningTests
                 scenario.UnitFactory.Create(units[id], home.Position + new Vector3(200, 0, scenario.CountUnits(owner, id) * 20), owner);
         }
     }
+
+    [Fact]
+    public void AnAssaultTankThatHasToWaitForASupplyTruckStaysInTheQueue()
+    {
+        var owner = new PlayerId(1);
+        var settings = CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation);
+        var configuration = settings.OpponentConfigurations[owner.Value] with { MaximumQueuedUnitsPerFacility = 2 };
+        settings = settings with
+        {
+            OpponentConfigurations = new Dictionary<ulong, SkirmishOpponentConfiguration>(settings.OpponentConfigurations) { [owner.Value] = configuration }
+        };
+        using var scenario = CentralDivideScenario.Create(settings, seed: 2026);
+        SkirmishScenarioHarness.CompleteResearchForPolicyFixture(scenario, owner);
+        var entities = scenario.Simulation.Entities;
+        entities.AddComponent(entities.CreateEntity(), new CompletedTechnology(owner, TechnologyIds.HeavyArmour, SimulationTick.Zero));
+        entities.AddComponent(entities.CreateEntity(), new TechnologyCapabilityUnlock(owner, TechnologyCapabilityIds.HeavyArmour, TechnologyIds.HeavyArmour, SimulationTick.Zero));
+        var home = entities.GetComponent<WorldTransform>(scenario.GetBase(owner).CommandCore);
+        var units = DirectorateContent.CreateUnitCatalog();
+        while (scenario.CountUnits(owner, UnitIds.CargoTruck) < Math.Max(configuration.MinimumCargoTrucks, 3)) Create(UnitIds.CargoTruck);
+        while (scenario.CountUnits(owner, UnitIds.SupplyTruck) < configuration.MinimumSupplyTrucks - 1) Create(UnitIds.SupplyTruck);
+        var input = scenario.Inventories.CreateInventory(new InventorySpecification(4000));
+        var factory = entities.CreateEntity();
+        var assault = entities.CreateEntity();
+        entities.AddComponent(assault, new UnitProductionRequest(factory, UnitIds.AssaultTank, ProductionPriority.Normal, SimulationTick.Zero));
+        entities.AddComponent(entities.CreateEntity(), new UnitProductionRequest(factory, UnitIds.MainBattleTank, ProductionPriority.Normal, SimulationTick.Zero));
+        entities.AddComponent(factory, home);
+        entities.AddComponent(factory, new CompletedBuilding(BuildingIds.VehicleFactory, owner, SimulationTick.Zero));
+        entities.AddComponent(factory, new ControllableEntity(owner, ControllableEntityCategory.Building));
+        entities.AddComponent(factory, new UnitProductionFacility(input, UnitProductionCapability.Vehicle | UnitProductionCapability.Logistics,
+            owner, Vector3.Zero, SimulationTick.Zero)
+        {
+            ActiveRequest = assault, ActiveUnit = UnitIds.AssaultTank, Status = UnitProductionStatus.NoInput
+        });
+        entities.AddComponent(factory, new PowerNetworkMembership(new PowerNetworkId(10003)));
+        entities.AddComponent(factory, new PowerGenerator(10));
+        entities.AddComponent(factory, new PowerConsumer(1, PowerPriority.Industrial, enabled: true));
+        scenario.Simulation.RunTicks(2, TestContext.Current.CancellationToken);
+
+        var queued = new List<UnitId>();
+        foreach (var entity in entities.Query<UnitProductionRequest>())
+            if (entities.GetComponent<UnitProductionRequest>(entity) is { } request && request.Facility == factory) queued.Add(request.UnitId);
+        Assert.Equal(UnitIds.SupplyTruck, entities.GetComponent<UnitProductionFacility>(factory).ActiveUnit);
+        Assert.Contains(UnitIds.AssaultTank, queued);
+        Assert.DoesNotContain(UnitIds.MainBattleTank, queued);
+
+        void Create(UnitId id) => scenario.UnitFactory.Create(units[id],
+            home.Position + new Vector3(200, 0, scenario.CountUnits(owner, id) * 20 + (id == UnitIds.SupplyTruck ? 200 : 0)), owner);
+    }
 }

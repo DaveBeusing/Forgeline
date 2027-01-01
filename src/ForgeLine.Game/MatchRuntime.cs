@@ -625,7 +625,7 @@ public sealed class MatchRuntime : IDisposable
         var hunts = new HuntSystem(weapons, armor, unitDefinitions, intelligence, navigation, terrain, terrainLineOfFire);
         var medicine = new FieldMedicineSystem(inventories, unitDefinitions, navigation, terrain, cover) { CostPolicy = costPolicy };
         var coverAdvance = new CoverAdvanceSystem(cover, navigation, terrain, weapons);
-        var infantryCover = new InfantryCoverSystem(terrain, cover, navigation, spatialIndex);
+        var infantryCover = new InfantryCoverSystem(terrain, cover, navigation, spatialIndex) { Intelligence = intelligence };
         var combatDebugSnapshots =
             new CombatDebugSnapshotSystem(
                 weapons,
@@ -760,6 +760,7 @@ public sealed class MatchRuntime : IDisposable
             new JammingSystem(inventories),
             new HelipadSystem(inventories, combatRuntime, landingGround) { CostPolicy = costPolicy },
             airFlights,
+            new AirCombatSystem(intelligence, weapons),
             new AirfieldSystem(inventories, combatRuntime, terrain, unitDefinitions) { CostPolicy = costPolicy, HeadquartersOf = player => initialization.GetBase(player).CommandCore },
             new DroneSystem(unitFactory, unitDefinitions, intelligence, inventories, combatRuntime) { CostPolicy = costPolicy },
             tacticalPreparation,
@@ -793,6 +794,8 @@ public sealed class MatchRuntime : IDisposable
             tacticalCombat,
             new GunshipSystem(inventories, weapons, intelligence, airLift, terrain, spatialIndex, intelligenceAvailability, terrainLineOfFire),
             new GrenadeSystem(artilleryWeapons, artillery, inventories, intelligence, spatialIndex, cover, obstacles),
+            new GroundAttackSystem(inventories, weapons, artilleryWeapons, artillery, intelligenceAvailability, spatialIndex, terrain),
+            new FighterWeaponSystem(inventories, weapons),
             artillery,
             combatExecution,
             new SecondGunSystem(weapons, inventories, combatRuntime, spatialIndex, intelligenceAvailability, terrainLineOfFire),

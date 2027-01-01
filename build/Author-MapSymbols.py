@@ -172,6 +172,12 @@ def sign(s, name):
     elif name == "gunship":
         # The rotor of a helicopter above the point of an attack.
         sign(s, "helicopter"); s.line((22, 45), (32, 53), (42, 45), width=4.5)
+    elif name == "ground_attack_aircraft":
+        # The wings of an aircraft above the point of an attack.
+        sign(s, "aircraft"); s.line((32, 36), (32, 47), width=4.5); s.area((24, 45), (40, 45), (32, 55))
+    elif name == "fighter":
+        # The wings of an aircraft below a point that looks up.
+        s.arc(24, 37, 6, width=5); s.arc(40, 37, 6, width=5); s.area((24, 25), (40, 25), (32, 14))
     elif name == "aircraft":
         s.arc(24, 32, 6, width=5); s.arc(40, 32, 6, width=5)
     elif name == "drone":
@@ -419,6 +425,14 @@ def order(s, name):
         elif name == "gunship_missiles": s.area((48, 8), (56, 8), (56, 16), (30, 42), (22, 34)); s.area((24, 28), (36, 40), (30, 54), (24, 47), (14, 50), (17, 40), (10, 34)); s.line((14, 50), (7, 57), width=5)
         elif name == "gunship_rockets": [s.area((x - 5, 50), (x - 5, 20), (x, 9), (x + 5, 20), (x + 5, 50)) for x in (14, 32, 50)]; [s.line((x, 54), (x, 60), width=5) for x in (14, 32, 50)]
         else: s.box(8, 10, 36, 28); s.line((34, 19), (58, 19), width=6); s.box(16, 28, 28, 36); [s.line((x, 44), (x, 57), width=6) for x in (14, 26, 38, 50)]
+    elif name.startswith("load_"):
+        # What falls down points down: one heavy bomb, many small ones, or the front of a pod with rockets.
+        def bomb(x, y, size):
+            at = lambda *p: [(x + a * size, y + b * size) for a, b in p]
+            s.area(*at((0, 1), (.36, .55), (.4, 0), (.16, -.5), (.5, -.75), (.5, -1.05), (-.5, -1.05), (-.5, -.75), (-.16, -.5), (-.4, 0), (-.36, .55)))
+        if name == "load_bombs": bomb(32, 32, 26)
+        elif name == "load_clusters": [bomb(x, y, 11) for x, y in ((14, 19), (32, 14), (50, 19), (22, 45), (42, 48))]
+        else: s.arc(32, 32, 24, 0, 360, width=5); [s.dot(x, y, 6) for x, y in ((23, 23), (41, 23), (23, 41), (41, 41))]
     elif name.startswith("flight_"):
         # An aircraft from above, with its nose up.
         def jet(x, y, size, tilt=0.0):
@@ -438,7 +452,7 @@ def order(s, name):
 
 ORDERS = ("attack attack_move move stop hold retreat fire_mission cease_fire recover repair hold_fire return_fire fire_at_will suppress cover exact smoke smoke_retreat "
           "smoke_rounds smoke_auto smoke_order advance_fast advance_balanced advance_careful board unload unload_smoke reinforce combat build process units transport "
-          "supply technology back next previous close remove settings more less priority repeat automatic limits apply pause resume list split select formation lock time protect air_only hold_for_air crews_first specialists_first nearest_first bring_to drone drone_circle drone_back fly_low fly_high jam jam_off hunt lift_land lift_rope lift_pick_up lift_press_on lift_break_off cargo_ammunition cargo_fuel cargo_replacements cargo_materials cargo_once cargo_route cargo_first cargo_later cargo_limit gunship_crew gunship_missiles gunship_rockets gunship_gun gunship_hover gunship_run flight_strike flight_run flight_patrol flight_escort").split()
+          "supply technology back next previous close remove settings more less priority repeat automatic limits apply pause resume list split select formation lock time protect air_only hold_for_air crews_first specialists_first nearest_first bring_to drone drone_circle drone_back fly_low fly_high jam jam_off hunt lift_land lift_rope lift_pick_up lift_press_on lift_break_off cargo_ammunition cargo_fuel cargo_replacements cargo_materials cargo_once cargo_route cargo_first cargo_later cargo_limit gunship_crew gunship_missiles gunship_rockets gunship_gun gunship_hover gunship_run flight_strike flight_run flight_patrol flight_escort load_bombs load_clusters load_rockets").split()
 def cursor(s, name):
     """Mouse pointers. The hot spot is the tip of the pointer, or the middle of a mark for a place."""
     tip = lambda k=1: s.area(*[(6 + (x - 6) * k, 6 + (y - 6) * k) for x, y in ((6, 6), (6, 48), (17, 38), (24, 54), (32, 50), (25, 35), (40, 34))])
@@ -488,7 +502,7 @@ def edged(image, size):
 
 
 UNITS = ("infantry machine_gun anti_tank mortar marksman medic engineer reconnaissance armor light_armor heavy_armor infantry_carrier artillery air_defence "
-         "cargo supply helicopter aircraft drone observer assault patrol_vehicle troop_truck troop_carrier missile_carrier drone_team air_defence_team air_defence_launcher attack_drone jamming transport_helicopter gunship").split()
+         "cargo supply helicopter aircraft drone observer assault patrol_vehicle troop_truck troop_carrier missile_carrier drone_team air_defence_team air_defence_launcher attack_drone jamming transport_helicopter gunship ground_attack_aircraft fighter").split()
 BUILDINGS = ("command radar extraction smelter refinery electronics ammunition vehicle_production infantry_production storage logistics_hub supply_depot power "
              "fortification gun_position flak_position aid_station barbed_wire tank_traps minefield bunker helipad field_helipad airfield").split()
 SHAPES = {**{f"frame_{side}{suffix}": (lambda s, side=side, suffix=suffix: frame(s, side, bool(suffix))) for side in FRAMES for suffix in ("", "_reported")},

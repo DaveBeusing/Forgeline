@@ -1406,6 +1406,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             passenger = IsPassengerShot(entities, item);
             muzzle = passenger
                 ? source.Position + Vector3.Transform(new Vector3((item.Tick.Value / 4 % 2 == 0 ? .5f : -.5f) * source.Scale.X, .2f * source.Scale.Y, -.25f * source.Scale.Z), source.Rotation)
+                // It leaves the rack below the wing, which is where the event happens.
+                : GroundAttackText.IsLoad(item.Weapon) || item.Weapon == DirectorateContent.WeaponIds.FighterMissile ? item.Position
                 : entities.HasComponent<Gunship>(item.Source) && item.Weapon != DirectorateContent.WeaponIds.NoseGun
                 ? source.Position + Vector3.Transform(GunshipView.WingMuzzle(item.Weapon, item.Tick), source.Rotation)
                 : ResolveSocketWorldPosition(entities, item.Source, "weapon_muzzle", source.Position, sight,
@@ -1646,7 +1648,11 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         // On a pad the engine runs on while the crew takes on fuel. Next to the pads it is off.
         return new(_vehicleGround, traits, Vector3.Abs(place.Scale), feature.IsFalling ? Vehicles.AircraftCondition.Falling
             : feature.IsWreck ? Vehicles.AircraftCondition.Wreck : feature.DamageState == UnitPresentationDamageState.Critical ? Vehicles.AircraftCondition.Shaky : Vehicles.AircraftCondition.Sound,
-            feature.IsAirborne, entities.TryGetComponent(entity, out Helicopter helicopter) && helicopter.Step is HelicopterStep.Service or HelicopterStep.Ready or HelicopterStep.Lifting);
+            feature.IsAirborne, entities.TryGetComponent(entity, out Helicopter helicopter) && helicopter.Step is HelicopterStep.Service or HelicopterStep.Ready or HelicopterStep.Lifting)
+        {
+            IsLanding = entities.TryGetComponent(entity, out Aircraft aircraft) && aircraft.Step == AircraftStep.Landing,
+            Stores = entities.TryGetComponent(entity, out AircraftPayload payload) ? Vehicles.AircraftStores.Of(payload) : entities.TryGetComponent(entity, out AirFighter fighter) ? Vehicles.AircraftStores.OfFighter(fighter) : 0
+        };
     }
 
     private InfantryPosture ResolvePosture(EntityRegistry entities, EntityId entity)
@@ -1674,7 +1680,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             entities.TryGetComponent(entity, out HealthState health) ? health.Fraction : null,
             entities.TryGetComponent(entity, out GroundMovementState movement) ?
                 float.IsFinite(movement.Velocity.LengthSquared()) && movement.Velocity.LengthSquared() > .0025f : null,
-            !entities.TryGetComponent(entity, out Helicopter helicopter) ? null : unit.IsAirborne ? RotorSound.Flying
+            entities.TryGetComponent(entity, out Aircraft aircraft) ? aircraft.Step == AircraftStep.Away ? RotorSound.Silent : unit.IsAirborne || aircraft.Step == AircraftStep.TakeOff ? RotorSound.Flying
+                : aircraft.Step is AircraftStep.TaxiIn or AircraftStep.TaxiOut or AircraftStep.Landing ? RotorSound.Idle : RotorSound.Silent
+                : !entities.TryGetComponent(entity, out Helicopter helicopter) ? null : unit.IsAirborne ? RotorSound.Flying
                 : helicopter.Step is HelicopterStep.Service or HelicopterStep.Ready or HelicopterStep.Lifting ? RotorSound.Idle : RotorSound.Silent));
     }
 
@@ -1715,6 +1723,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         VfxEffectKind muzzle =
             VfxPresentationCatalog.ResolveCombatEvent(
                 combatEvent);
+        if (muzzle == VfxEffectKind.None) return;
         CombatPresentationFacts observed = facts[eventIndex];
         WorldTransform sourceTransform = observed.SourceTransform;
         // The shot leaves the barrel of the first soldier, wherever he is.
@@ -1751,7 +1760,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Vector3 firingGround = sourceTransform.Position;
             if (_extraction is not null && _extraction.Scenario.Terrain.TrySampleHeight(firingGround.X, firingGround.Z, out float groundHeight))
                 firingGround.Y = groundHeight;
-            _vfxPool.TrySpawn(
+            // From high up it stirs up nothing.
+            if (sourceTransform.Position.Y - firingGround.Y < MostDustMeters) _vfxPool.TrySpawn(
                 VfxEffectKind.PersistentDust,
                 new RenderTransform(
                     firingGround,
@@ -1797,7 +1807,10 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         }
     }
 
-    private const float AirburstMeters = 12;
+    private const float AirburstMeters = 12, MostDustMeters = 15;
+
+    /// <summary>A bomb of half a ton throws up more than the shell of a gun.</summary>
+    private static float ExplosionScale(WeaponId weapon) => weapon == DirectorateContent.WeaponIds.Bomb ? 1.9f : weapon == DirectorateContent.WeaponIds.AircraftRocket ? 1.35f : 1;
 
     private bool IsAirburst(in CombatEvent item) => DirectorateContent.WeaponIds.IsFlak(item.Weapon) && _extraction is not null &&
         _extraction.Scenario.Terrain.TrySampleHeight(item.Position.X, item.Position.Z, out float below) &&
@@ -1837,7 +1850,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             SpawnAt(
                 explosion.Value,
                 combatEvent.Position,
-                combatEvent.Tick);
+                combatEvent.Tick,
+                ExplosionScale(combatEvent.Weapon));
         }
     }
 
@@ -1860,7 +1874,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private const float FlakTracerWidth = 64;
 
     /// <summary>A grenade is as small as a fist. It is drawn a little larger, so that the player sees where it goes.</summary>
-    private const float GrenadeScale = .4f;
+    private const float GrenadeScale = .4f, SmallBombScale = .5f;
 
     private void QueueWeaponTracer(WeaponId weapon, Vector3 start, Vector3 end, SimulationTick tick, bool isKnown = false)
     {
@@ -1868,7 +1882,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         float distance = delta.Length();
         if (!float.IsFinite(distance) || distance <= .001f) return;
         bool flak = DirectorateContent.WeaponIds.IsFlak(weapon), machineGun = flak || weapon == DirectorateContent.WeaponIds.ScoutAutocannon || weapon == DirectorateContent.WeaponIds.InfantryAutocannon ||
-            weapon == DirectorateContent.WeaponIds.MachineGun || weapon == DirectorateContent.WeaponIds.PatrolMachineGun || weapon == DirectorateContent.WeaponIds.HeavyMachineGun || weapon == DirectorateContent.WeaponIds.TurretMachineGun || weapon == DirectorateContent.WeaponIds.DoorGuns || weapon == DirectorateContent.WeaponIds.NoseGun;
+            weapon == DirectorateContent.WeaponIds.MachineGun || weapon == DirectorateContent.WeaponIds.PatrolMachineGun || weapon == DirectorateContent.WeaponIds.HeavyMachineGun || weapon == DirectorateContent.WeaponIds.TurretMachineGun || weapon == DirectorateContent.WeaponIds.DoorGuns || weapon == DirectorateContent.WeaponIds.NoseGun || weapon == DirectorateContent.WeaponIds.AircraftCannon || weapon == DirectorateContent.WeaponIds.FighterGun;
         float spacing = MathF.Max(flak ? 16 : machineGun ? 8 : 14, distance / (flak ? 8 : 16));
         float streak = flak ? 7 : machineGun ? 3 : 4.5f;
         // The streams of two fast guns never stop, so their streaks move on from shot to shot.
@@ -2197,7 +2211,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                         transform.Position,
                         CreateDirectionRotation(
                             direction),
-                        definition.BaseScale * (VfxPresentationCatalog.IsThrown(projectile.Weapon) ? GrenadeScale : 1)), ((ulong)entity.Generation << 32) | entity.Index, entity.Generation, true));
+                        definition.BaseScale * (VfxPresentationCatalog.IsThrown(projectile.Weapon) ? GrenadeScale : projectile.Weapon == DirectorateContent.WeaponIds.SmallBomb ? SmallBombScale : 1)), ((ulong)entity.Generation << 32) | entity.Index, entity.Generation, true));
         }
         _retiredTrailProjectiles.Clear();
         foreach (EntityId entity in _projectileTrailPositions.Keys)

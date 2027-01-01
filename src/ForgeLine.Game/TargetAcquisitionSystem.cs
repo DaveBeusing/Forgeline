@@ -127,11 +127,11 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
                  context.Entities.Query<WeaponState, WorldTransform>(
                      QueryIterationOrder.StableByEntityIndex))
         {
-            // Whoever fights inside a building has no eyes for anything else.
+            // Whoever fights inside a building has no eyes for anything else, and fighters choose their target themselves.
             if (!context.Entities.TryGetComponent(
                     source,
                     out Combatant sourceCombatant) ||
-                context.Entities.HasComponent<CloseCombat>(source))
+                context.Entities.HasComponent<CloseCombat>(source) || context.Entities.HasComponent<AirFighter>(source))
             {
                 continue;
             }

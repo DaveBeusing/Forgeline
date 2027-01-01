@@ -13,7 +13,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'assets/source/units/directorate'
-FOLDERS = dict(scout_vehicle='vehicles', patrol_vehicle='vehicles', infantry_fighting_vehicle='vehicles', light_tank='vehicles', assault_tank='vehicles', flak_tank='vehicles', self_propelled_artillery='artillery', cargo_truck='logistics', supply_truck='logistics', troop_truck='logistics', armoured_carrier='vehicles', missile_carrier='vehicles', recon_drone='drones', attack_drone='drones', jamming_vehicle='vehicles', air_defence_launcher='vehicles', transport_helicopter='helicopters', gunship='helicopters')
+FOLDERS = dict(scout_vehicle='vehicles', patrol_vehicle='vehicles', infantry_fighting_vehicle='vehicles', light_tank='vehicles', assault_tank='vehicles', flak_tank='vehicles', self_propelled_artillery='artillery', cargo_truck='logistics', supply_truck='logistics', troop_truck='logistics', armoured_carrier='vehicles', air_defence_launcher='vehicles', missile_carrier='vehicles', recon_drone='drones', attack_drone='drones', jamming_vehicle='vehicles', transport_helicopter='helicopters', gunship='helicopters', ground_attack_aircraft='aircraft', fighter='aircraft')
 spec = importlib.util.spec_from_file_location('combat_support_geometry', Path(__file__).with_name('Author-MainBattleTank.py'))
 geometry = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(geometry)
@@ -59,7 +59,7 @@ def component(part, lod):
                 x = (part['x0'], middle+.02) if side == 0 else (middle-.02, part['x1'])
                 place = (part['z']+part['radius']*np.sin(angle), part['y']+part['radius']*np.cos(angle), -angle)
                 vehicle_parts.block(mesh, x, place, (-part['length']/2, part['length']/2), (-part['height'], 0), cell)
-    elif kind in ('shell', 'rotor'):
+    elif kind in ('shell', 'rotor', 'wing'):
         aircraft_parts.draw(mesh, part, lod)
     elif kind == 'panel':
         mesh.face(part['points'], cell, part['outward'])
@@ -108,8 +108,8 @@ def export(kit, shared, names, lod, path, articulated=False):
             continue
         motion = kit['motions'].get(group)
         binding = dict(name=group, firstIndex=start, indexCount=len(mesh.indices)-start, parent=-1, motion='static')
-        # A rotor turns at every distance, everything else rests on the simple models.
-        if motion and (articulated or motion['kind'].startswith('rotor')):
+        # Rotors, wheels that go in and loads below the wings change at every distance, everything else rests on the simple models.
+        if motion and (articulated or motion['kind'] in ('rotor', 'gear', 'store')):
             binding.update(motion=motion['kind'], socket='motion_'+group, rate=motion.get('rate', 1), travel=motion.get('travel', 0))
             pivot = np.asarray(motion['pivot'], float)
             pivot[1] -= kit['heightOffsetMeters']
@@ -150,6 +150,10 @@ def author(family, output, update):
         reports[state], _ = export(kit, shared, names, 1, output/f'{state}.gltf')
     for module in kit['modules']:
         reports['kit/'+module['name']], _ = export(kit, shared, [module['name']], 0, output/'kit'/f"{module['name']}.gltf")
+    # Things that leave the unit are models of their own in metres, around their own middle.
+    for name, parts in kit.get('projectiles', {}).items():
+        single = dict(kit, modules=[dict(name=name, parts=parts)], motions={}, sockets=[], gameScaleMeters=[1, 1, 1], heightOffsetMeters=0, bounds=dict(min=[-2]*3, max=[2]*3))
+        reports[name], _ = export(single, shared, [name], 0, output/f'{name}.gltf')
     (output/'exports.json').write_text(json.dumps(dict(meshes=reports, bindings=metadata), indent=2)+'\n', encoding='utf-8', newline='\n')
     if update:
         folder = SOURCE/FOLDERS[family]

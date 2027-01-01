@@ -19,7 +19,10 @@ public enum FlightOrderKind : byte
     Patrol = 3,
 
     /// <summary>It stays with another unit.</summary>
-    Escort = 4
+    Escort = 4,
+
+    /// <summary>Fighters hunt one target in the air. A strike against it becomes this, the player never orders it.</summary>
+    Intercept = 5
 }
 
 /// <summary>An enemy on the ground that can hit aircraft.</summary>

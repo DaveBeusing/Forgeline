@@ -356,6 +356,8 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Air lift](AirLift.md) | Guide / contract | `docs/AirLift.md` |
 | [Air supply](AirSupply.md) | Guide / contract | `docs/AirSupply.md` |
 | [Gunship](Gunship.md) | Guide / contract | `docs/Gunship.md` |
+| [Fighter](Fighter.md) | Guide / contract | `docs/Fighter.md` |
+| [Ground-attack aircraft](GroundAttackAircraft.md) | Guide / contract | `docs/GroundAttackAircraft.md` |
 | [Helicopter motion](HelicopterMotion.md) | Guide / contract | `docs/HelicopterMotion.md` |
 | [Vehicle motion](VehicleMotion.md) | Guide / contract | `docs/VehicleMotion.md` |
 | [World Asset Presentation](WorldAssetPresentation.md) | Guide / contract | `docs/WorldAssetPresentation.md` |

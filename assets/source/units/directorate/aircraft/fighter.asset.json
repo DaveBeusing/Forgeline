@@ -1,0 +1,189 @@
+{
+  "id": "unit.directorate.fighter",
+  "type": "mesh",
+  "source": "../sources/combat_support/fighter/lod0.gltf",
+  "materialReferences": [
+    "material.directorate.unit.fighter"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.fighter.lod1",
+      "maxDistance": 260
+    },
+    {
+      "level": 2,
+      "assetId": "unit.directorate.fighter.lod2",
+      "maxDistance": 700
+    }
+  ],
+  "collisionRequired": true,
+  "collisionReference": "unit.directorate.fighter.collision",
+  "mechanicalParts": [
+    {
+      "name": "body",
+      "firstIndex": 0,
+      "indexCount": 7800,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "nose_gear",
+      "firstIndex": 7800,
+      "indexCount": 576,
+      "parent": 0,
+      "motion": "gear",
+      "socket": "motion_nose_gear",
+      "rate": -1.5,
+      "travel": 0
+    },
+    {
+      "name": "left_gear",
+      "firstIndex": 8376,
+      "indexCount": 576,
+      "parent": 0,
+      "motion": "gear",
+      "socket": "motion_left_gear",
+      "rate": 1.5,
+      "travel": 0
+    },
+    {
+      "name": "right_gear",
+      "firstIndex": 8952,
+      "indexCount": 576,
+      "parent": 0,
+      "motion": "gear",
+      "socket": "motion_right_gear",
+      "rate": 1.5,
+      "travel": 0
+    },
+    {
+      "name": "missile_1",
+      "firstIndex": 9528,
+      "indexCount": 600,
+      "parent": 0,
+      "motion": "store",
+      "socket": "motion_missile_1",
+      "rate": 20,
+      "travel": 0
+    },
+    {
+      "name": "missile_2",
+      "firstIndex": 10128,
+      "indexCount": 600,
+      "parent": 0,
+      "motion": "store",
+      "socket": "motion_missile_2",
+      "rate": 19,
+      "travel": 0
+    },
+    {
+      "name": "missile_3",
+      "firstIndex": 10728,
+      "indexCount": 600,
+      "parent": 0,
+      "motion": "store",
+      "socket": "motion_missile_3",
+      "rate": 18,
+      "travel": 0
+    },
+    {
+      "name": "missile_4",
+      "firstIndex": 11328,
+      "indexCount": 600,
+      "parent": 0,
+      "motion": "store",
+      "socket": "motion_missile_4",
+      "rate": 17,
+      "travel": 0
+    },
+    {
+      "name": "missile_5",
+      "firstIndex": 11928,
+      "indexCount": 600,
+      "parent": 0,
+      "motion": "store",
+      "socket": "motion_missile_5",
+      "rate": 16,
+      "travel": 0
+    },
+    {
+      "name": "missile_6",
+      "firstIndex": 12528,
+      "indexCount": 600,
+      "parent": 0,
+      "motion": "store",
+      "socket": "motion_missile_6",
+      "rate": 15,
+      "travel": 0
+    }
+  ],
+  "sockets": [
+    {
+      "name": "sensor_origin",
+      "x": 0.0,
+      "y": -0.14773,
+      "z": 0.48101
+    },
+    {
+      "name": "weapon_muzzle",
+      "x": 0.0585,
+      "y": -0.05,
+      "z": 0.25316
+    },
+    {
+      "name": "motion_nose_gear",
+      "x": 0.0,
+      "y": -0.24545454545454545,
+      "z": 0.28164556962025317
+    },
+    {
+      "name": "motion_left_gear",
+      "x": -0.12980769230769232,
+      "y": -0.13636363636363638,
+      "z": -0.06012658227848101
+    },
+    {
+      "name": "motion_right_gear",
+      "x": 0.12980769230769232,
+      "y": -0.13636363636363638,
+      "z": -0.06012658227848101
+    },
+    {
+      "name": "motion_missile_1",
+      "x": 0.0,
+      "y": -0.2272727272727273,
+      "z": 0.0
+    },
+    {
+      "name": "motion_missile_2",
+      "x": 0.0,
+      "y": -0.2272727272727273,
+      "z": 0.0
+    },
+    {
+      "name": "motion_missile_3",
+      "x": 0.0,
+      "y": -0.2272727272727273,
+      "z": 0.0
+    },
+    {
+      "name": "motion_missile_4",
+      "x": 0.0,
+      "y": -0.2272727272727273,
+      "z": 0.0
+    },
+    {
+      "name": "motion_missile_5",
+      "x": 0.0,
+      "y": -0.2272727272727273,
+      "z": 0.0
+    },
+    {
+      "name": "motion_missile_6",
+      "x": 0.0,
+      "y": -0.2272727272727273,
+      "z": 0.0
+    }
+  ]
+}

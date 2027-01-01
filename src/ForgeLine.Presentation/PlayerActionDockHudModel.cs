@@ -218,6 +218,7 @@ internal static class PlayerActionDockHudModel
                     >= 55 and <= 60 => RtsUiIcon.UnitGunship,
                     61 or 62 => RtsUiIcon.CommandAttack,
                     63 or 64 => RtsUiIcon.CommandMove,
+                    >= 65 and <= 67 => RtsUiIcon.UnitGroundAttackAircraft,
                     _ =>
                         RtsUiIcon.CursorInvalid
                 };
@@ -400,6 +401,9 @@ internal static class PlayerActionDockHudModel
                     62 => "ATTACK ALONG A LINE",
                     63 => "AIR PATROL",
                     64 => "AIR ESCORT",
+                    65 => "LOAD BOMBS",
+                    66 => "LOAD SMALL BOMBS",
+                    67 => "LOAD ROCKETS",
                     _ =>
                         string.Empty
                 };
@@ -1432,6 +1436,9 @@ internal static class PlayerActionDockHudModel
         if (index is >= 61 and <= 64 && tactical.AircraftCount == 0)
             return PlayerActionDockItemState.Disabled("NO AIRCRAFT");
 
+        if (index is >= 65 and <= 67 && tactical.AircraftLoads.All == 0)
+            return PlayerActionDockItemState.Disabled("NO GROUND-ATTACK AIRCRAFT");
+
         if (index == 42 && tactical.LoadedLifterCount == 0)
             return PlayerActionDockItemState.Disabled("NOBODY INSIDE");
 
@@ -1447,7 +1454,7 @@ internal static class PlayerActionDockHudModel
         if (tactical.LifterCount > 0 && index is >= 50 and <= 53 && tactical.EligibleCount(index) == 0)
             return PlayerActionDockItemState.Disabled("ALREADY SET");
 
-        if (index is >= 55 and <= 60 && tactical.EligibleCount(index) == 0)
+        if (index is >= 55 and <= 60 or >= 65 and <= 67 && tactical.EligibleCount(index) == 0)
             return PlayerActionDockItemState.Disabled("ALREADY SET");
 
         if (index is 23 or 24 && tactical.CarrierCount == 0)
