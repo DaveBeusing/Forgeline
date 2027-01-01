@@ -271,8 +271,11 @@ Then it takes one step after the other:
 - **Breaking off:** a task ends when it has cost more than its target is worth, or when air defence turns up that changes the sum. For five minutes the same kind of unit then leaves this place alone, so the opponent tries another target or other units.
 - **Half empty:** a base without fuel or ammunition lets a helicopter go with what it has. Every 20 seconds the opponent asks again whether a delivery has come. From 45 % fuel on it takes the next task.
 - **Waiting:** the longer a unit stands around with full tanks, the less it asks for. After two and a half minutes it flies a patrol over the own front.
+- **Heavy damage:** below 35 % health an aircraft stays at the base until it is repaired. Repairs need steel. When all trucks are busy with other urgent deliveries, this can take many minutes.
 
 Only contacts of the own side count, and every start leaves a reason in `CaptureToolUses`. The rules are in `SkirmishAirForce.cs` and `SkirmishAirTasks.cs`, and the tasks are part of the match, so saves and replays continue them.
+
+`OpponentAirSeriesTests` plays whole matches, both sides with air units or only one of them. It only runs when `FORGELINE_AIR_SERIES` names the seeds. So that the late phase comes within 75 minutes of match time, both sides start with three times the stock, finished research and six more Cargo Trucks, and attack for the first time with 14 units.
 
 ### Air defence
 
