@@ -137,7 +137,7 @@ Medium at 1920 x 1080, 95th percentile unless stated otherwise. Measured at comm
 | Simulation tick alone | p99 40 ms | p99 32.1 ms |
 | Simulation tick beside the pictures, as in a match | p99 40 ms | p99 35.2 to 37.6 ms at commit `d33dd2ed`, 40.7 to 44.6 ms before |
 | Extraction | 1.5 ms | 1.0 ms |
-| Part of the extraction inside the tick | 0.5 ms | 0.45 to 0.47 ms after the first ten seconds, **0.75 to 0.82 ms** over the whole minute, at commit `d33dd2ed`; 1.0 ms over the whole minute before |
+| Part of the extraction inside the tick | 0.5 ms | 0.35 to 0.39 ms over the whole minute at commit `13703acb`, 0.75 to 0.82 ms at `d33dd2ed`, 1.0 ms before |
 | Shadows | 2 ms | 1.7 ms |
 | First view complete | 500 ms | 74 to 103 ms at commit `b7282623`, 584 to 672 ms before |
 | Longest frame of the camera path | 50 ms | 18.7 ms |
@@ -173,13 +173,49 @@ Since [#861](https://github.com/davebeusing/forgeline/issues/861) the simulation
 
 In the first seconds all code runs for the first time and both sides are complete, so the slowest ticks are there: two ticks of 104 to 163 ms within the first half second. The values after ten seconds also have a smaller battle, because many units are already lost.
 
+Most of the remaining time came from the soldiers: every shot posed the whole soldier to find the muzzle. The muzzles are now known in advance. Two runs at commit `13703acb`, in milliseconds:
+
+| Value | p50 | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| Part of the extraction inside the tick, whole minute | 0.14 to 0.17 | 0.35 to 0.39 | 0.9 to 1.9 |
+| Simulation tick, whole minute | 4.7 to 4.9 | 11.7 to 13.9 | 34.7 to 38.9 |
+| The same after the first ten seconds | | 6.7 to 7.4 | 8.1 to 9.4 |
+
+The camera path at the same commit, 3,600 frames, in milliseconds:
+
+| Level | Frame p50 / p95 / p99 / longest | Render thread p50 / p95 / p99 | Graphics p50 / p95 / p99 | Shadows p50 / p95 / p99 |
+| --- | --- | --- | --- | --- |
+| Medium, 1920 x 1080 | 3.7 / 5.4 / 6.0 / 19.8 | 2.2 / 3.0 / 3.7 | 3.7 / 5.3 / 5.8 | 1.2 / 1.9 / 2.2 |
+| High, 2560 x 1440, drawn at 0.67 and scaled up | 4.5 / 6.4 / 7.2 / 20.8 | 2.6 / 3.5 / 4.5 | 4.5 / 6.3 / 6.8 | 1.3 / 2.0 / 2.2 |
+
+Ten battles in a row in the same window end with the same video memory of 998 MB and the same 33 resources after each one. The managed memory grows from 37.4 to 38.3 MB. A run with the debug layer reports no warning and no error.
+
+#### On the largest map
+
+A map of 8,192 m with twenty fronts, 500 units per side and 6,000 parts of industry, live for 240 seconds on the same computer. The conveyors built their whole network anew in every tick until commit `13703acb`, and keep it since commit `5e57c547`. In milliseconds, p50 / p95 / p99:
+
+| Value | Target | Medium, 1920 x 1080 | High, 2560 x 1440, drawn at 0.67 and scaled up |
+| --- | ---: | ---: | ---: |
+| Frame | p95 16.7, p99 20 | 2.9 / 5.5 / 9.3 | 3.4 / 5.7 / 9.7 |
+| Frame before the change | | 2.5 / 15.3 / 18.2 | 2.6 / 15.6 / 18.6 |
+| Graphics | p95 11 | 3.0 / 4.0 / 4.4 | 3.4 / 4.2 / 4.6 |
+| Shadows on the graphics card | p95 2 | 1.2 / 1.9 / 2.3 | 1.3 / 1.9 / 2.2 |
+| Simulation tick | p99 40 | 4.2 / 8.3 / 22.2 | 4.1 / 8.2 / 21.4 |
+| Simulation tick before the change | | 21.4 / 45.0 / **77.6** | 21.7 / 47.0 / **76.5** |
+| Part of the extraction inside the tick | p95 0.5 | 0.29 / 0.44 / 1.04 | 0.29 / 0.43 / 1.03 |
+| First view complete | 500 | 96 | 106 |
+| Longest frame | 50 | 35.4 | **71.3** |
+| Video memory | 3 GB at Medium | 1.3 GB | 1.8 GB |
+
+The frame of 71.3 ms came after 100 seconds, beside no long tick and no long extraction. Before the change the longest frame in High took 37.0 ms. Its cause is not known.
+
 What these values do not say:
 
 - The time per frame is measured without vertical sync. It is not the interval between two pictures on a screen.
 - In the live run the number of units falls from 1,000 to 182 within 60 seconds, so its load falls too.
 - Somebody used the computer during the first run in Ultra. A second run confirmed its values, and those of Low.
 - Five pictures in Medium differed slightly between their two renderings, so those runs count as failed although their times are complete. [#841](https://github.com/davebeusing/forgeline/issues/841) works on it.
-- A map of 8,192 m in the picture, High with upscaling, ten matches in a row, an HDR display, the debug layer and cards of AMD and Intel are still open in [#623](https://github.com/davebeusing/forgeline/issues/623).
+- An HDR display and cards of AMD and Intel are still open in [#623](https://github.com/davebeusing/forgeline/issues/623).
 
 ### A match of 30 minutes
 
