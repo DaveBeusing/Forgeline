@@ -134,6 +134,31 @@ public sealed class AirSupplyTests
         field.Until(30 * Second, () => !field.Entities.IsAlive(crate), "fire on order");
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TrucksKeepDrivingWhileACrateOrAHelicopterStandsOnTheGround(bool helicopter)
+    {
+        using var field = new Field();
+        Vector3 start = field.Open(400);
+        if (helicopter)
+        {
+            EntityId unit = field.Helicopter();
+            UnitFuelState tank = field.Entities.GetComponent<UnitFuelState>(unit);
+            field.Inventories.Remove(tank.InventoryId, ResourceIds.Fuel, field.Inventories.GetQuantity(tank.InventoryId, ResourceIds.Fuel) - .15 * tank.Capacity);
+            field.Until(90 * Second, () => field.Entities.GetComponent<Helicopter>(unit).Step == HelicopterStep.Parked, "landing without a pad");
+            Assert.Equal(SpatialMobility.Mobile, field.Entities.GetComponent<SpatialPresence>(unit).Metadata.Mobility);
+        }
+        else field.Crate(CargoLoad.Fuel, field.Open(700));
+
+        // Far away from both, a truck has no reason to wait.
+        EntityId truck = field.Unit(UnitIds.CargoTruck, Blue, start);
+        field.Run(2);
+        field.Match.Simulation.SubmitCommand(new MoveEntitiesCommand(Blue, [truck], start + new Vector3(0, 0, 80), field.Now), field.Now.Next());
+        field.Run(30 * Second);
+        Assert.InRange(Vector3.Distance(field.Position(truck), start), 65, 100);
+    }
+
     [Fact]
     public void AnEmptyCrateDisappearsAndFullOnesSupplyTheTroopsAroundThem()
     {

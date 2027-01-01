@@ -37,19 +37,21 @@ public sealed class ClientSessionLoadingLoopTests
     public void CancellationPumpsUntilWorkerCompletesAndCanRetry()
     {
         using var entered = new ManualResetEventSlim();
+        using var pumpedOn = new ManualResetEventSlim();
         using var coordinator = new ClientSessionLoadingCoordinator<Session>((token, report) =>
         {
             report(new(ClientSessionLoadPhase.ScenarioAssembly)); entered.Set();
             token.WaitHandle.WaitOne();
-            Thread.Sleep(20);
+            // The worker ends only after the window went on for a while, however slow the machine is.
+            pumpedOn.Wait(TimeSpan.FromSeconds(30), CancellationToken.None);
             token.ThrowIfCancellationRequested();
             return new Session();
         }, TestContext.Current.CancellationToken);
         Assert.True(entered.Wait(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
         int pumps = 0;
-        Assert.False(ClientSessionLoadingLoop.Wait(coordinator, () => { pumps++; Assert.True(pumps < 5000); return true; },
+        Assert.False(ClientSessionLoadingLoop.Wait(coordinator, () => { if (++pumps == 10) pumpedOn.Set(); Assert.True(pumps < 5000); return true; },
             () => pumps >= 5, _ => { }, () => Thread.Sleep(1)));
-        Assert.True(pumps > 5);
+        Assert.True(pumps >= 10);
         coordinator.Dispose();
         Assert.False(coordinator.WorkerAlive);
         using var retry = new ClientSessionLoadingCoordinator<Session>((_, _) => new Session(), TestContext.Current.CancellationToken);
