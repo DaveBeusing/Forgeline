@@ -179,6 +179,8 @@ Tracks are scenery on their real lines, with a bed of gravel in stations and yar
 
 A few buildings make a city recognizable. They have models of their own, which are original work from `build/settlement/landmarks.py` and only follow the real size and outline.
 
+![The bank with the railway bridge before and after, the main station, the old town, the trade fair on the right bank and the view from above.](images/places/cologne-landmarks.jpg)
+
 | Model | Stands for | Size | Triangles near / middle / far |
 | :--- | :--- | ---: | ---: |
 | `cathedral` | Cologne Cathedral | 146 x 86 m, 157 m high | 8,036 / 5,132 / 2,160 |
@@ -201,6 +203,14 @@ A few buildings make a city recognizable. They have models of their own, which a
 - The cathedral stands on a hill that falls away towards the Rhine. A stone wall of 4.5 m below its floor closes the gap there. Elsewhere the wall is in the ground.
 - Aircraft fly over a building above 40 m. The [flight surface](AirMovement.md) rises towards it and stays like that after a collapse.
 - **Arches.** A railway bridge of at least four sections gets steel arches without an entry in the list. Each arch spans two sections and disappears when either of them falls. A repaired deck has none. Arches stop neither units nor shots.
+- **Cost.** The city has 268 things fewer with all landmarks, because they take the place of ordinary houses. Time of a frame in the software renderer, 1280 x 720:
+
+| View | Without landmarks | With landmarks | Draw calls |
+| :--- | ---: | ---: | ---: |
+| Above the station, 1,000 m | 9.9 s | 10.0 s | 201 / 206 |
+| Station hall in front, 300 m | 16.0 s | 16.6 s | 275 / 274 |
+
+The software renderer always uses Low. Quarter textures keep the landmarks readable, and the measurement on a graphics card is open.
 
 ### Speed of a dense city
 
@@ -381,6 +391,8 @@ These rules hold on every map, but only narrow streets made them necessary:
 - A squad that keeps a truck from leaving its loading bay steps aside.
 
 `dotnet run --project benchmarks/ForgeLine.Simulation.Benchmarks --configuration Release -- --place-matches assets/source/maps/cologne` plays 40 matches between opponents of the same level, every pair of commanders on both sides, and writes one line per match with the winner, the strength and the losses of both sides. Four more values pick the first match, the step, the number of matches and the longest match in ticks, for example `0 2 20 60000`.
+
+The first four matches of 60,000 ticks (50 minutes) on Hard ended open: both sides built up equally strong (at most 9 % apart), and nobody lost anything, because nobody attacked. A full series only says something about the starts once opponents attack in time.
 
 ## Licences
 
