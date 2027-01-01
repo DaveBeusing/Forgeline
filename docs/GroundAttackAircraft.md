@@ -56,7 +56,7 @@ The player gets the usual warning `AIR ATTACK` with the direction. Squads that k
 
 `GroundAttackTests` checks the fights, the line of the hits, the craters, the loads and the cover.
 
-The computer opponents do not use it yet.
+The computer opponents use it against launchers, guns and industry: [Attacks from the air](SkirmishOpponent.md#attacks-from-the-air).
 
 ## Saves and replays
 

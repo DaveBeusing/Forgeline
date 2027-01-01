@@ -261,7 +261,7 @@ public sealed class TroopTransportSystem : ISimulationSystem
     }
 
     // The ramp is at the rear.
-    private static (Vector2 Ramp, Vector2 Outward, Vector3 Position) RampOf(EntityRegistry entities, EntityId vehicle)
+    private static (Vector2 Ramp, Vector2 Outward, Vector3 Position) RampOf(EntityRegistry entities, EntityId vehicle, Vector2? from = null)
     {
         WorldTransform pose = entities.GetComponent<WorldTransform>(vehicle);
         Vector3 ahead = Vector3.Transform(Vector3.UnitZ, pose.Rotation);
@@ -270,6 +270,8 @@ public sealed class TroopTransportSystem : ISimulationSystem
         if (entities.HasComponent<AirMovementState>(vehicle))
         {
             Vector2 side = new(-outward.Y, outward.X);
+            // Who boards takes the nearer door. The hull stands in the way to the other one.
+            if (from is { } squad && Vector2.Dot(squad - new Vector2(pose.Position.X, pose.Position.Z), side) < 0) side = -side;
             return (new Vector2(pose.Position.X, pose.Position.Z) + side * (pose.Scale.X * .5f + RampMeters), side, pose.Position);
         }
         return (new Vector2(pose.Position.X, pose.Position.Z) + outward * (pose.Scale.Z * .5f + RampMeters), outward, pose.Position);
@@ -289,9 +291,9 @@ public sealed class TroopTransportSystem : ISimulationSystem
             return;
         }
         _expected.Add(order.Vehicle);
-        (Vector2 ramp, _, Vector3 vehicleAt) = RampOf(entities, order.Vehicle);
         Vector3 position = entities.GetComponent<WorldTransform>(unit).Position;
         var from = new Vector2(position.X, position.Z);
+        (Vector2 ramp, _, Vector3 vehicleAt) = RampOf(entities, order.Vehicle, from);
         if (!begun) { Go(order); return; }
         // Where a wall is behind the vehicle, the meeting place next to it counts as the ramp.
         bool near = Vector3.Distance(order.VehicleAt, vehicleAt) <= FollowMeters;
@@ -311,7 +313,7 @@ public sealed class TroopTransportSystem : ISimulationSystem
 
         void Go(BoardOrder next)
         {
-            Vector3 meeting = FindExit(entities, order.Vehicle, null);
+            Vector3 meeting = FindExit(entities, order.Vehicle, null, from);
             VehicleDockingService.Put(entities, unit, new MovementOrder(next.Issuer, meeting, next.SubmittedAtTick, context.Tick));
             entities.SetComponent(unit, next with { Meeting = meeting, VehicleAt = vehicleAt, StartedAtTick = context.Tick });
         }
@@ -436,9 +438,9 @@ public sealed class TroopTransportSystem : ISimulationSystem
             entities.SetComponent(unit, new SuppressionState(1, SuppressionLevel.Pinned, context.Tick, context.Tick));
     }
 
-    private Vector3 FindExit(EntityRegistry entities, EntityId vehicle, int? place)
+    private Vector3 FindExit(EntityRegistry entities, EntityId vehicle, int? place, Vector2? from = null)
     {
-        (Vector2 ramp, Vector2 outward, Vector3 position) = RampOf(entities, vehicle);
+        (Vector2 ramp, Vector2 outward, Vector3 position) = RampOf(entities, vehicle, from);
         bool flies = entities.HasComponent<AirMovementState>(vehicle), ropes = place.HasValue && entities.TryGetComponent(vehicle, out UnloadOrder order) && order.Ropes;
         // They use both doors in turn. Below the ropes everybody comes down close together.
         if (flies && place is { } door && door % 2 == 1) (ramp, outward) = (new Vector2(position.X, position.Z) * 2 - ramp, -outward);

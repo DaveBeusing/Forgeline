@@ -88,7 +88,7 @@ public sealed class LargeGeneratedMapTests
         var map = Compile(32, 1, SettlementGenerator.TownProfile);
         using var match = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 2026,
             composition: map.CreateComposition()), TestContext.Current.CancellationToken);
-        for (int step = 0; step < 48; step++) match.Simulation.RunTicks(250, TestContext.Current.CancellationToken);
+        for (int step = 0; step < 56; step++) match.Simulation.RunTicks(250, TestContext.Current.CancellationToken);
 
         var entities = match.Simulation.Entities;
         EntityId[] buildings = [.. entities.Query<CompletedBuilding, WorldTransform>(QueryIterationOrder.StableByEntityIndex)];

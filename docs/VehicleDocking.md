@@ -120,7 +120,8 @@ owned until the vehicle clears the exit. Pure transit waypoints retain their per
 
 After the straight exit section, departure turns away from the facade. Admission
 chooses a free departure strip from eight stable candidates and freezes that
-choice for the visit. The vehicle clears the through lane sideways before its
+choice for the visit. A strip behind another building does not count, because the
+truck would have to drive through it. The vehicle clears the through lane sideways before its
 job ends. Collision and terrain restrictions remain active; an obstructed or
 fuel-blocked departure retains ownership and reports `Exit blocked`.
 
@@ -130,12 +131,13 @@ go counts as stalled, even if it rocks back and forth. It then moves to free gro
 nearby and continues its journey afterwards. If it cannot turn there, it rolls
 straight ahead or back for up to three seconds before it tries to turn again.
 The same is true for a truck that something stops on the way to its place in a
-queue. A truck that already stands in its place waits as long as it takes.
+queue, and for one that only circles in front of its place for 20 seconds. If it has been pushed far away, it takes the road
+to the queue again. A truck that already stands in its place waits as long as it takes.
 The time goes on while a truck that finds no way to its dock briefly loses its order.
 This is true whether the truck already has a place in the queue or not.
 A truck in a corner between buildings, where no free ground is near, rolls out of the gap:
 ahead first, then back, then to the sides. Here only the distance to the buildings themselves counts.
-A parked vehicle beside a narrow passage does not close it. Others pass it as long as there is room.
+A parked vehicle beside a narrow passage does not close it. Others pass it as long as there is room. Whoever drives around it and passes a corner of the route within 12 m goes on to the next corner and does not turn back.
 A truck right at a building can back away from it. If something blocks the way out of a dock, such as a
 new building, and one detour did not help, the truck gives up the visit and looks for another way like any other vehicle.
 A truck on its way out that is led back into the lane of the bay it has left gives up

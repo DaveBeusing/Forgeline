@@ -262,8 +262,12 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 owned,
                 intelligence);
         owned.KnownEnemies = CountKnownEnemies(intelligence);
+        owned.AirThreat = AssessAirThreat(context, intelligence);
+        CommandAirForce(context, controller, owned, intelligence, configuration);
         if (configuration.Tools.HasFlag(OpponentTools.Care)) SendForReplacements(context, controller, owned);
         SendEngineers(context, controller, owned);
+        GiveUpUnstaffedSites(context, controller, owned);
+        BuildAirDefencePosition(context, controller, owned, configuration);
         DigIn(context, controller, owned, intelligence, economy, configuration);
         if (context.Entities.GetComponentCount<TroopCarrier>() + context.Entities.GetComponentCount<ReinforceOrder>() +
             context.Entities.GetComponentCount<ClearObstacleOrder>() + context.Entities.GetComponentCount<FieldWorkOrder>() > 0)
@@ -283,6 +287,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         ClearParkedGuard(context, controller, owned);
         HuntGuns(context, controller, owned, intelligence, configuration, raiding ? raid.Contains : null);
         DirectMortars(context, controller, owned, intelligence, configuration);
+        PlaceAirDefence(context, controller, owned, intelligence, configuration);
         PlaceSupportTeams(context, controller, owned, intelligence, configuration);
         PlaceSpecialUnits(context, controller, owned, configuration);
         LaunchSmokeForSquads(context, controller, owned, intelligence, configuration);
@@ -295,7 +300,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             controller,
             owned,
             economy,
-            configuration);
+            configuration,
+            NextAirBase(context, controllerEntity, owned, configuration));
         EnsureProductionPrograms(
             context,
             owned,
@@ -313,9 +319,11 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
 
         // Reaching a route stage is persistent progress. Record the vanguard's
         // arrival before recovery, without waiting for rear reinforcements.
+        // Aircraft hold no ground, so against them nothing has to be secured on the way, and tanks that go alone are lost.
         if (!state.DeepOffensiveCommitted && configuration.Aggression < 0.70 &&
-            HasVanguardReachedWaypoint(context, owned,
-                SelectOffensiveWaypoint(controller, configuration.Aggression)))
+            (IsMostlyAirborne(owned) && owned.CombatUnits.Count >= configuration.MinimumAttackUnits ||
+             HasVanguardReachedWaypoint(context, owned,
+                SelectOffensiveWaypoint(controller, configuration.Aggression))))
             state = state with { DeepOffensiveCommitted = true };
 
         MaintainAssaultSupplyEscort(context, controller, owned);
@@ -328,6 +336,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         Vector3 objective = Vector3.Zero;
         bool hasObjective = false;
 
+        SalvageForExtractors(context, controller, owned);
         if (TryRespondToCriticalEconomy(
                 context,
                 controller,
@@ -449,6 +458,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             SkirmishStrategicState.Bootstrap or SkirmishStrategicState.Resupplying or SkirmishStrategicState.Expanding)
             _raids?.Evaluate(context, controllerEntity, controller, owned.Units, intelligence, configuration,
                 strategicState != SkirmishStrategicState.Expanding);
+        BuildAirBase(context, controllerEntity, controller, owned, configuration);
 
         if (context.Entities.TryGetComponent(controllerEntity, out SkirmishRaidState activeRaid) && activeRaid.IsActive)
             foreach (EntityId unit in owned.Units)
@@ -468,7 +478,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             GetUnitCount(owned, UnitIds.CargoTruck) < configuration.MinimumCargoTrucks ||
             (supplyEstablished && GetUnitCount(owned, UnitIds.SupplyTruck) < configuration.MinimumSupplyTrucks),
             GetUnitCount(owned, UnitIds.MobileArtillery) + GetPendingUnitCount(owned, UnitIds.MobileArtillery) < 2,
-            NeedsHeavyArmour(owned, configuration));
+            NeedsHeavyArmour(owned, configuration), NeedsUnmannedSystems(owned, configuration),
+            AirResearch(context, controllerEntity, owned, configuration));
 
         TryIssueArtilleryMission(
             context,
@@ -1063,6 +1074,12 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
     {
         if (RequiresPowerConstruction(owned))
         {
+            if (TryRestoreBuildingMaterial(context, controller, owned))
+            {
+                goal = SkirmishStrategicGoal.SecureResources;
+                return true;
+            }
+
             if (GetBuildingCount(
                     owned,
                     BuildingIds.PowerPlant) <
@@ -1739,9 +1756,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         out Vector3 objective)
     {
         objective = Vector3.Zero;
+        int minimumUnits = SmallestAttack(owned, configuration);
 
-        if (owned.CombatUnits.Count <
-            configuration.MinimumAttackUnits)
+        if (owned.CombatUnits.Count < minimumUnits)
         {
             return false;
         }
@@ -1814,9 +1831,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 protectedReconScout);
         bool lastPush =
             !fullyEquipped &&
-            attackers.Length >=
-                configuration.MinimumAttackUnits &&
-            IsDueForLastPush(context, state, configuration);
+            attackers.Length >= minimumUnits &&
+            (IsMostlyAirborne(owned) || IsDueForLastPush(context, state, configuration));
         state = state with { LastPush = lastPush };
 
         if (owned.FinishingUnits.Count == 0 &&
@@ -3312,7 +3328,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         SkirmishOpponentController controller,
         OwnedState owned,
         in SkirmishEconomyAssessment economy,
-        SkirmishOpponentConfiguration configuration)
+        SkirmishOpponentConfiguration configuration,
+        BuildingId? airBase)
     {
         bool powerRecoveryRequired = RequiresPowerConstruction(owned);
         bool electronicsRecoveryReady = !powerRecoveryRequired;
@@ -3343,6 +3360,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             else if (!HasEveryHub(context, controller, owned))
                 nextConstruction = _buildings[BuildingIds.LogisticsHub];
         }
+
+        if (nextConstruction is null && airBase is { } next) nextConstruction = _buildings[next];
 
         bool ammunitionRecoveryRequired = !powerRecoveryRequired && NeedsAmmunitionInputsFirst(context, controller, owned);
         // Everything waits for material, and trucks bring it. The first ones pay for themselves with their first load.
@@ -3558,6 +3577,12 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             UnitProductionFacility facility =
                 context.Entities.GetComponent<UnitProductionFacility>(
                     entity);
+            if (IsAirBase(facility))
+            {
+                SupplyAirBase(context, owned, entity, facility, configuration);
+                continue;
+            }
+
             UnitId plannedUnit =
                 ResolveUnitProductionPlanningUnit(
                     context,
@@ -3668,6 +3693,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         {
             EntityId entity =
                 owned.SupplyDepots[index].Entity;
+            bool supplied = !IsTooFarUnderAircraft(context.Entities, controller, owned, entity);
 
             SetStockPolicy(
                 context,
@@ -3678,7 +3704,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 600.0,
                 900.0,
                 LogisticsStockPriority.Critical,
-                enabled: !trucksFirst);
+                supplied && !trucksFirst);
             SetStockPolicy(
                 context,
                 controller.Player,
@@ -3693,7 +3719,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 _inventories.GetAvailableQuantity(depotStorage.InventoryId, ResourceIds.Fuel) >= LowFuelStock
                     ? LogisticsStockPriority.Critical
                     : LogisticsStockPriority.High,
-                enabled: !trucksFirst);
+                supplied && !trucksFirst);
         }
     }
 
@@ -3955,7 +3981,16 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         }
         if (owned.Opening && GetUnitCount(owned, UnitIds.SupplyTruck) >= configuration.MinimumSupplyTrucks)
             return Math.Max(OpeningCargoTrucks, configuration.MinimumCargoTrucks);
-        return Math.Max(configuration.MinimumCargoTrucks, Math.Clamp(demand, 2, maximum));
+        if (IsMostlyAirborne(owned) && owned.ProductionFacilities.Count >= 3)
+        {
+            demand += TrucksAgainstAircraft;
+            maximum = Math.Max(maximum, 4 + TrucksAgainstAircraft);
+        }
+        // Helipads and airfields need fuel and ammunition all the time, so each of them gets a truck of its own.
+        int airBases = GetBuildingCount(owned, BuildingIds.Helipad) + GetBuildingCount(owned, BuildingIds.Airfield);
+        // Aircraft wait for a full fleet of trucks, so the opponent builds it as soon as it has the troops to spare.
+        int air = WantsAircraft(owned, configuration) ? TrucksForAircraft : 0;
+        return Math.Max(Math.Max(configuration.MinimumCargoTrucks, air), Math.Clamp(demand, 2, maximum) + airBases);
     }
     // Factories without material build nothing at all, so one more truck for waiting ore comes before other units. The first supply
     // truck comes before it, because research and every attack wait for that one, and a second one would only delay the first tank.
@@ -4263,6 +4298,13 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     facility,
                     configuration))
             {
+                continue;
+            }
+
+            if (TryOrderAirDefence(context, owned, facilityEntity, facility, configuration)) continue;
+            if (IsAirBase(facility))
+            {
+                OrderAircraft(context, owned, facilityEntity, facility, configuration);
                 continue;
             }
 
@@ -5070,10 +5112,11 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         SkirmishOpponentController controller,
         OwnedState owned,
         BuildingId buildingId,
-        Vector3? requestedPosition)
+        Vector3? requestedPosition,
+        bool rawMaterialFirst = false)
     {
         int powerPlants = GetBuildingCount(owned, BuildingIds.PowerPlant);
-        if (buildingId != BuildingIds.PowerPlant && powerPlants < MaximumRecoveryPowerPlants &&
+        if (buildingId != BuildingIds.PowerPlant && !rawMaterialFirst && powerPlants < MaximumRecoveryPowerPlants &&
             (powerPlants == 0 || RequiresPowerConstruction(owned)))
         {
             // Preserve partial deliveries for the required power plant while
@@ -5141,7 +5184,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
     {
         foreach (BattlefieldResourceDepositDefinition deposit in FindWorkableDeposits(context, controller, owned, resource))
         {
-            if (TryIssueBuilding(context, controller, owned, BuildingIds.Extractor, ResolveExtractorServiceSite(deposit)))
+            if (TryIssueBuilding(context, controller, owned, BuildingIds.Extractor, ResolveExtractorServiceSite(deposit),
+                    PowerPlantWaitsFor(context, controller, owned, resource)))
                 return true;
             // What stands in the way at home goes away again. Further out the next deposit may be free.
             if (!deposit.Contested) return false;
@@ -5315,6 +5359,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         Vector3? requestedPosition,
         out Vector3 placement, out BuildingOrientation orientation)
     {
+        if (buildingId == BuildingIds.Airfield) return TryPlaceAirfield(context, controller.Player, out placement, out orientation);
         orientation = BuildingOrientation.North;
         BuildingPlacementResult? obstructing = null;
         if (requestedPosition.HasValue)
@@ -6028,7 +6073,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             IntelligenceContact contact =
                 intelligence.Contacts[index];
 
-            if (!contact.IsCurrent)
+            // Most units cannot do anything about an aircraft. Those that can choose their targets themselves.
+            if (!contact.IsCurrent || contact.IsAir)
             {
                 continue;
             }
@@ -6793,6 +6839,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         public List<EntityId> FieldSites { get; } = new();
 
         public KnownEnemies KnownEnemies { get; set; }
+        public AirThreat AirThreat { get; set; }
 
         public HashSet<InventoryId> InventoryIds { get; } = new();
 
@@ -6844,6 +6891,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             Clear(ConstructionSites);
             Clear(FieldSites);
             KnownEnemies = default;
+            AirThreat = default;
             Clear(InventoryIds);
             Clear(ProductionFacilities);
             Clear(UnitProductionFacilities);

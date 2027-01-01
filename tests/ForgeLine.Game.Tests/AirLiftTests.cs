@@ -45,6 +45,37 @@ public sealed class AirLiftTests
     }
 
     [Fact]
+    public void SquadsGetInThroughTheDoorOnTheirSide()
+    {
+        using var town = new SolidObstacleTests.Town("shed_wood", 0);
+        Vector3 place = new(-150, 0, -100);
+        EntityId unit = Helicopter(town, place);
+        Vector3 side = Vector3.Transform(Vector3.UnitX, town.Entities.GetComponent<WorldTransform>(unit).Rotation) * 30;
+        EntityId[] squads = [.. Squads(town, 1, place + side), .. Squads(town, 1, place - side)];
+        Order(town, [unit, .. squads], town.Ground(new(120, 0, 120)), TransportOrder.Land);
+        int looks = 0;
+        Until(town, 60 * Second, () =>
+        {
+            foreach (EntityId squad in squads)
+            {
+                // The door to which it walks is on its side.
+                if (!town.Entities.TryGetComponent(squad, out BoardOrder order) || order.StartedAtTick == default || Flight(town, unit).Status != FlightStatus.Down) continue;
+                Assert.True(Side(town.Position(squad)) * Side(order.Meeting) > 0, $"{Side(town.Position(squad))} {Side(order.Meeting)}");
+                looks++;
+            }
+
+            return squads.All(squad => town.Entities.HasComponent<Passenger>(squad));
+        }, "boarding");
+        Assert.True(looks > 0);
+
+        float Side(Vector3 position)
+        {
+            WorldTransform pose = town.Entities.GetComponent<WorldTransform>(unit);
+            return Vector3.Dot(position - pose.Position, Vector3.Transform(Vector3.UnitX, pose.Rotation));
+        }
+    }
+
+    [Fact]
     public void SquadsGoDownOnRopesOneAfterTheOther()
     {
         using var town = new SolidObstacleTests.Town("shed_wood", 0);

@@ -17,8 +17,9 @@ public static class OpponentDifficultyProfiles
         {
             ReactionCadenceTicks = 40, Aggression = .55, ExpansionReadinessThreshold = .65,
             MaximumAttackUnits = 6, MaximumQueuedUnitsPerFacility = 1, ArtilleryCadenceTicks = 160,
-            // No smoke, no mortars, no stormed houses, no field defences and no special units.
-            Tools = OpponentTools.SupportTeams | OpponentTools.HoldHouses | OpponentTools.Transports | OpponentTools.Care,
+            // No smoke, no mortars, no stormed houses, no field defences and no special units. It looks up only when something flies there.
+            Tools = OpponentTools.SupportTeams | OpponentTools.HoldHouses | OpponentTools.Transports | OpponentTools.Care | OpponentTools.AirDefence |
+                OpponentTools.Drones | OpponentTools.AirLift,
             Raids = new() { MaximumUnits = 2, MaximumContacts = 8, CooldownTicks = 1200, SearchTicks = 160 }
         }),
         new(OpponentDifficultyId.Standard, "skirmish.standard.v1", "Standard", new()),

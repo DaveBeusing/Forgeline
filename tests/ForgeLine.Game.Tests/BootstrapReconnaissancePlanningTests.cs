@@ -42,7 +42,8 @@ public sealed class BootstrapReconnaissancePlanningTests
         }
         Assert.True(configuration.ResolveMatureSupplyTruckTarget(3) > configuration.MinimumSupplyTrucks);
         var units = DirectorateContent.CreateUnitCatalog();
-        Ensure(UnitIds.CargoTruck, 4);
+        // With the full force it wants six, because aircraft come next.
+        Ensure(UnitIds.CargoTruck, 6);
         Ensure(UnitIds.SupplyTruck, configuration.ResolveMatureSupplyTruckTarget(3));
         Ensure(UnitIds.ScoutVehicle, missingScout ? 0 : 1);
         Ensure(UnitIds.MainBattleTank, configuration.MinimumObjectivePressureUnits);

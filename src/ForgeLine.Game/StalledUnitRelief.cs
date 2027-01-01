@@ -29,6 +29,7 @@ public sealed partial class VehicleDockingService
     private const int DetourCandidates = DetourDirections * 2;
     private static readonly int[] TightDirections = [0, 1, -1, 4, 3, -3, 2, -2];
     private const float ParkingRingMeters = 12;
+    private const float DockQueueMeters = 40, DockSideMeters = 9;
     private const float LaneAheadMeters = 200;
     private readonly List<EntityId> _relieved = new();
     private readonly List<(VehicleDockSlot Slot, EntityId Building, AxisAlignedBounds Reach)> _blockedLanes = new();
@@ -79,7 +80,8 @@ public sealed partial class VehicleDockingService
             // order for a moment and gets the same one again. It still stands in the same spot, so its time goes on.
             bool queueing = IsTruck(entities, unit) && (docking ? visit.Generation == 0 && !departing : entities.HasComponent<VehicleQueueMotion>(unit));
             if (queueing && !intends && entities.HasComponent<StalledUnit>(unit)) continue;
-            bool stoppedInQueue = queueing && intends && !StandsInItsPlace(entities, unit, order);
+            bool circling = entities.HasComponent<VehicleQueueMotion>(unit) && CirclesInPlace(entities, unit);
+            bool stoppedInQueue = circling || queueing && intends && !StandsInItsPlace(entities, unit, order);
             if (docking && visit.Generation > 0 || !intends ||
                 !blocksLane && !stoppedInQueue && (entities.HasComponent<VehicleQueueMotion>(unit) ||
                     order.Kind != MovementOrderKind.Strategic && !departing && !IsLaggingInFormation(entities, unit, order)) ||
@@ -91,7 +93,8 @@ public sealed partial class VehicleDockingService
             }
             Vector3 position = entities.GetComponent<WorldTransform>(unit).Position;
             bool known = entities.TryGetComponent(unit, out StalledUnit stalled);
-            if (!known || VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) > StallRadiusMeters * StallRadiusMeters)
+            if (circling && known && context.Tick.Value - stalled.Since.Value >= (ulong)StallTicks) BeginDetour(context, unit, order, stalled);
+            else if (!known || !circling && VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) > StallRadiusMeters * StallRadiusMeters)
                 Put(entities, unit, new StalledUnit(position, context.Tick, known &&
                     VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) < 32 * 32 ? stalled.Attempts : 0));
             else if (context.Tick.Value - stalled.Since.Value >= (blocksLane || IsTruck(entities, unit) && !departing ? (ulong)StallTicks : TroopStallTicks))
@@ -118,6 +121,11 @@ public sealed partial class VehicleDockingService
             }
         }
     }
+
+    // Keeps turning in front of its place without getting closer to it.
+    private static bool CirclesInPlace(EntityRegistry entities, EntityId unit) =>
+        entities.TryGetComponent(unit, out GroundMovementState motion) && motion.Status == GroundMovementStatus.Stuck &&
+        motion.StalledTicks >= StallTicks;
 
     // An attack move that has reached its end renews its last step for as long as the unit stands there.
     internal static bool HasArrived(SimulationContext context, EntityId unit) =>
@@ -275,6 +283,38 @@ public sealed partial class VehicleDockingService
         }
         place = default;
         return false;
+    }
+
+    // Finds the open ground closest to the wanted place where a unit can stand for long: outside buildings and every loading dock.
+    internal bool TryFindGuardPlace(EntityRegistry entities, EntityId unit, Vector3 wanted, out Vector3 place)
+    {
+        var transform = entities.GetComponent<WorldTransform>(unit);
+        for (int ring = 0; ring <= 6; ring++)
+        for (int direction = 0; direction < (ring == 0 ? 1 : DetourDirections); direction++)
+        {
+            float heading = direction * MathF.Tau / DetourDirections;
+            place = wanted + new Vector3(MathF.Sin(heading), 0, MathF.Cos(heading)) * (ring * ParkingRingMeters);
+            if (QueuePlaceClear(entities, EntityId.Invalid, unit, place, transform, heading) && OutsideDocks(entities, place, transform)) return true;
+        }
+        place = default;
+        return false;
+    }
+
+    private static bool OutsideDocks(EntityRegistry entities, Vector3 place, in WorldTransform unit)
+    {
+        foreach (EntityId building in entities.Query<BuildingLoadingDock, WorldTransform>())
+        {
+            if (!VehicleDockPose.TryCreate(entities.GetComponent<BuildingLoadingDock>(building), entities.GetComponent<WorldTransform>(building), unit, out var pose)) continue;
+            Vector3 lane = (pose.Exit - pose.Entry) with { Y = 0 };
+            float length = lane.Length();
+            if (length < .01f) continue;
+            lane /= length;
+            Vector3 offset = (place - pose.Entry) with { Y = 0 };
+            float along = Vector3.Dot(offset, lane);
+            // Trucks queue in front of the lane and need room to drive off behind it.
+            if (along > -DockQueueMeters && along < length + ParkingRingMeters && (offset - lane * along).Length() < DockSideMeters) return false;
+        }
+        return true;
     }
 
     // Makes a unit leave at once, even from inside the safety margin of the vehicle beside it.

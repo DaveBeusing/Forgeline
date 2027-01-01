@@ -27,6 +27,9 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
     private ulong _totalOrdersIssued;
     private ulong _totalProviderUnavailable;
 
+    private const float MaximumOwnTripMeters = 800;
+    private readonly HashSet<PlayerId> _computerPlayers = [];
+
     public AutomaticResupplyDecisionSystem(
         InventoryStore inventories)
     {
@@ -51,6 +54,9 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
         _orders.Rebuild(context.Entities);
         _candidates.Clear();
         GatherProviderPlaces(context.Entities);
+        _computerPlayers.Clear();
+        foreach (EntityId controller in context.Entities.Query<SkirmishOpponentController>())
+            _computerPlayers.Add(context.Entities.GetComponent<SkirmishOpponentController>(controller).Player);
 
         foreach (EntityId entity in
                  context.Entities.Query<
@@ -219,6 +225,7 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
                     context.Tick,
                     requiredResources,
                     _orders,
+                    OwnTripMeters(context.Entities, entity, controllable.Owner),
                     out _))
             {
                 issued++;
@@ -372,7 +379,8 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
                                recipient);
                 }
 
-                bool recipientCanMove =
+                float trip = OwnTripMeters(context.Entities, recipient, owner);
+                bool recipientCanMove = distanceSquared <= trip * trip &&
                     BattlefieldResupplyPlanner.CanReachProvider(
                         context, _inventories, recipient, distanceSquared, provider.ResupplyRangeMeters);
                 EntityId traveler = recipientCanMove ? recipient : providerEntity;
@@ -400,6 +408,13 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
 
         return true;
     }
+
+    /// <summary>A unit of a player leaves its post on its own only for a provider nearby, however far its fuel would reach.
+    /// Computer opponents plan with the whole range of their units, and trucks have nothing else to do.</summary>
+    private float OwnTripMeters(EntityRegistry entities, EntityId unit, PlayerId owner) =>
+        _computerPlayers.Contains(owner) || entities.HasComponent<SupplyTruck>(unit) || entities.HasComponent<CargoTransport>(unit)
+            ? float.PositiveInfinity
+            : MaximumOwnTripMeters;
 
     private static void ClearResupplyIntentIfPresent(
         SimulationContext context,

@@ -901,7 +901,7 @@ Three soldiers carry four small drones with a charge. Each drone flies into a ve
 
 **What helps against them:** a red triangle appears around an own vehicle as soon as its crew notices a drone, which is at 130 m. A vehicle with a smoke launcher then covers itself, if it has a charge left. Everything that reaches the air shoots at the drones. In `StrikeDroneTests`, ten drones attack a column of five vehicles that have used their smoke. They destroy vehicles worth 313 resources and cost 280. When a flak tank replaces one of the vehicles, they destroy nothing.
 
-The computer opponents do not build the team yet.
+The computer opponents build it for [attacks from the air](SkirmishOpponent.md#attacks-from-the-air).
 
 ### Infantry Fighting Vehicle
 

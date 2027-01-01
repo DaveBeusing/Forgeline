@@ -288,7 +288,9 @@ public sealed partial class VehicleDockingService
         // route without ever reaching the FIFO admission pose.
         bool local = VehicleDockPose.HorizontalDistanceSquared(position, target) <= localRange * localRange;
         if (TacticalCommandUtilities.TryGetMovementIntent(context, truck, out MovementOrder currentIntent) &&
-            currentIntent.WorldTarget == target && currentIntent.TargetHeadingRadians.HasValue) local = true;
+            currentIntent.WorldTarget == target && currentIntent.TargetHeadingRadians.HasValue &&
+            // A truck that was pushed away and now only circles takes the road again.
+            !CirclesInPlace(entities, truck)) local = true;
         if (TacticalCommandUtilities.TryGetMovementIntent(context, truck, out MovementOrder intent) &&
             intent.WorldTarget == target && intent.TargetHeadingRadians.HasValue == local) return;
         StopDockMotion(entities, truck);

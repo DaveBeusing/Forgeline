@@ -28,6 +28,7 @@ public sealed partial class SkirmishOpponentSystem
         OwnedState owned = CaptureOwnedState(context, controllerEntity, controller, true);
         FactionIntelligenceSnapshot intelligence = CaptureIntelligence(controller.Faction);
         owned.KnownEnemies = CountKnownEnemies(intelligence);
+        owned.AirThreat = AssessAirThreat(context, intelligence);
         owned.DeepOffensiveCommitted = true;
         owned.CombatUnits.RemoveAll(unit => HasOwnTask(entities, unit));
         EnsureTacticalBehavior(context, controller, owned, configuration, false);

@@ -32,9 +32,10 @@ public static class BattlefieldResupplyPlanner
         SimulationTick submittedAtTick,
         BattlefieldSupplyResource requiredResources,
         out EntityId providerEntity) =>
-        TryIssueNearestProviderOrder(context, inventories, recipient, owner, submittedAtTick, requiredResources, null, out providerEntity);
+        TryIssueNearestProviderOrder(context, inventories, recipient, owner, submittedAtTick, requiredResources, null, float.PositiveInfinity, out providerEntity);
 
     /// <param name="orders">All orders of this tick, kept up to date by the caller. Without them they are searched for each provider.</param>
+    /// <param name="ownTripMeters">How far the recipient may drive to a provider. Further away only a Supply Truck can help.</param>
     internal static bool TryIssueNearestProviderOrder(
         SimulationContext context,
         InventoryStore? inventories,
@@ -43,6 +44,7 @@ public static class BattlefieldResupplyPlanner
         SimulationTick submittedAtTick,
         BattlefieldSupplyResource requiredResources,
         ResupplyOrderIndex? orders,
+        float ownTripMeters,
         out EntityId providerEntity)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -138,7 +140,7 @@ public static class BattlefieldResupplyPlanner
                 rejectedProviders++;
                 continue;
             }
-            bool canReachProvider = CanReachProvider(
+            bool canReachProvider = distanceSquared <= ownTripMeters * ownTripMeters && CanReachProvider(
                 context, inventories, recipient, distanceSquared, provider.ResupplyRangeMeters);
             if (!canReachProvider)
             {

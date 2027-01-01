@@ -747,6 +747,7 @@ public sealed class MatchRuntime : IDisposable
         var liftPlaces = new LiftPlaces(landingGround, terrain, () => navigation.World.Grid, obstacles);
         var airLift = new AirLiftSystem(liftPlaces, terrain, inventories, intelligence, unitDefinitions, weapons);
         var wreckRecovery = new WreckRecoverySystem(inventories, unitDefinitions, intelligence, logistics, battlefieldRuntime.RoadNodes, combatRuntime, navigation, terrain, cargoTransport, automatedDistribution);
+        opponents.AirLift = airLift;
         var airFlights = new AirFlightSystem(inventories, intelligence, airLift, terrain);
         ISimulationSystem[] systems =
         [

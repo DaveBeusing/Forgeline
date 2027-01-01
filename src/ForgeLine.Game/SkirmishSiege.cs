@@ -245,7 +245,7 @@ public sealed partial class SkirmishOpponentSystem
         foreach (IntelligenceContact contact in intelligence.Contacts)
         {
             bool commandCore = IsScoutedCommandCore(contact);
-            if ((coreOnly || !contact.IsCurrent) && !commandCore ||
+            if ((coreOnly || !contact.IsCurrent) && !commandCore || contact.IsAir ||
                 contact.State is not (IntelligenceState.Detected or IntelligenceState.Identified) ||
                 weapon is not null && !weapon.IsInRange(transform.Position, contact.LastKnownPosition))
             {
