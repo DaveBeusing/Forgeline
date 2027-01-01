@@ -278,6 +278,11 @@ These orders go before everything except the trucks that keep the economy alive.
 |---|---|
 | no aircraft known | 12 % |
 | aircraft known | 40 % |
+| almost only aircraft known | 60 % |
+
+"Almost only aircraft" means that the points for aircraft are more than three times the number of known squads and vehicles on the ground. Aircraft hold no ground, and waiting only costs trucks and extractors. So the army then also attacks without the usual tanks and without forward supply.
+
+Teams see only what is close. If the opponent can build launchers and has none, it stops at three teams until the first launcher stands.
 
 | Unit | Place |
 |---|---|
@@ -285,6 +290,8 @@ These orders go before everything except the trucks that keep the economy alive.
 | The other Flak Tanks | 30 m behind the line |
 | Jammers | 90 m behind the line, switched on while drones are known |
 | Air-Defence Positions | at the first two of the places that are guarded |
+
+If the last aircraft came within 1,200 m of the headquarters, the guards stand 120 m out on that side. They never wait in the loading dock of a building. Helicopters fire from farther away than most guards see. So teams and Flak Tanks that are within 800 m of an aircraft in sight drive toward it until 170 m are left, but not farther than 500 m from the headquarters.
 
 A launcher that aircraft nearby can locate moves 110 m to the side, but not before it has stood for 45 s. With two known drones the opponent researches Unmanned Systems and orders a jammer.
 

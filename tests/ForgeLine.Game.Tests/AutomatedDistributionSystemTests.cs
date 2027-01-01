@@ -173,6 +173,22 @@ public sealed class AutomatedDistributionSystemTests
     }
 
     [Fact]
+    public void ALoadedTruckWithoutAnOrderBringsItsLoadToABuildingWithRoom()
+    {
+        // The source is full, so only the other depot has room.
+        DistributionFixture fixture = CreateFixture(sourceQuantity: 1_000.0);
+        fixture.Connect(fixture.SourceNode, fixture.DestinationNode);
+        EntityId truck = fixture.CreateTruck(fixture.SourcePosition);
+        InventoryId cargo = fixture.Simulation.Entities.GetComponent<CargoTransport>(truck).CargoInventory;
+        Assert.True(fixture.Inventories.Add(cargo, ResourceIds.FerrousOre, 20).Succeeded);
+
+        RunUntil(fixture, () => fixture.Inventories.GetQuantity(fixture.DestinationInventory, ResourceIds.FerrousOre) >= 20.0, maximumTicks: 900);
+
+        Assert.Equal(0.0, fixture.Inventories.GetTotalQuantity(cargo));
+        Assert.Equal(1_000.0, fixture.Inventories.GetQuantity(fixture.SourceInventory, ResourceIds.FerrousOre));
+    }
+
+    [Fact]
     public void ShipmentQuantityRespectsRouteThroughputWindow()
     {
         DistributionFixture fixture =
