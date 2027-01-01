@@ -150,10 +150,11 @@ public sealed partial class SkirmishOpponentSystem
             Guard(context, controller, owned, intelligence, guards[index], places[index % places.Length], index / places.Length);
     }
 
-    // Factories first, then depots, the refineries and the headquarters.
+    // Factories first, then the extractors, which lie apart and feed everything else, then depots, the industry and the headquarters.
     private static IEnumerable<Vector3> PlacesToGuard(EntityRegistry entities, SkirmishOpponentController controller, OwnedState owned) =>
-        owned.Buildings.Where(building => entities.HasComponent<WorldTransform>(building) && entities.TryGetComponent(building, out CompletedBuilding done) && done.BuildingId != BuildingIds.Extractor && !entities.HasComponent<Fortification>(building))
-            .OrderBy(building => entities.HasComponent<UnitProductionFacility>(building) ? 0 : owned.SupplyDepots.Exists(depot => depot.Entity == building) ? 1 : entities.HasComponent<ProductionFacility>(building) ? 2 : 3)
+        owned.Buildings.Where(building => entities.HasComponent<WorldTransform>(building) && entities.TryGetComponent(building, out CompletedBuilding done) && !entities.HasComponent<Fortification>(building))
+            .OrderBy(building => entities.HasComponent<UnitProductionFacility>(building) ? 0 : entities.HasComponent<ResourceExtractor>(building) ? 1 :
+                owned.SupplyDepots.Exists(depot => depot.Entity == building) ? 2 : entities.HasComponent<ProductionFacility>(building) ? 3 : 4)
             .ThenBy(static building => building).Select(building => PositionOf(entities, building)).DefaultIfEmpty(controller.HomePosition);
 
     private void Guard(SimulationContext context, SkirmishOpponentController controller, OwnedState owned, FactionIntelligenceSnapshot intelligence, EntityId unit, Vector3 place, int row)

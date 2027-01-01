@@ -88,6 +88,24 @@ public sealed class CargoTransportSystem : ISimulationSystem
         _trackedInventories[entity] = inventoryId;
     }
 
+    /// <summary>Sends a truck that is already loaded to the destination. The origin of the order is only where its route begins.</summary>
+    internal bool TryDeliverLoad(EntityRegistry entities, EntityId truck, in CargoTransportOrder order, SimulationTick tick)
+    {
+        if (!entities.IsAlive(truck) || !entities.TryGetComponent(truck, out CargoTransport transport) ||
+            !_inventories.Contains(transport.CargoInventory) || !entities.HasComponent<CargoTransportRuntimeState>(truck) ||
+            entities.HasComponent<SupplyLoadingOrder>(truck) || entities.HasComponent<CargoFuelServiceState>(truck) ||
+            entities.HasComponent<ResupplyOrder>(truck) || entities.HasComponent<SupplyRescueAssignment>(truck) ||
+            entities.HasComponent<VehicleDockVisit>(truck) || entities.HasComponent<CargoTransportOrder>(truck)) return false;
+        ClearNavigation(entities, truck);
+        RemoveRouteState(entities, truck);
+        entities.AddComponent(truck, order);
+        SetState(entities, truck, new CargoTransportRuntimeState(CargoTransportLifecycleState.ToDestination, CargoTransportWaitReason.None,
+            CargoTransportFailureReason.None, order.Origin, _network.Version, LoadedQuantity: _inventories.GetTotalQuantity(transport.CargoInventory),
+            DeliveredQuantity: 0, StateChangedAtTick: tick));
+        TrackTransport(truck, transport.CargoInventory);
+        return true;
+    }
+
     public bool TryAssignOrder(
         EntityRegistry entities,
         EntityId transportEntity,

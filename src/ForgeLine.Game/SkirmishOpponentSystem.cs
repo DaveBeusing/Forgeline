@@ -3381,9 +3381,10 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 return LogisticsStockPriority.Critical;
             if (nextConstruction is null || !context.Entities.TryGetComponent(controller.PreferredConstructionSource, out InventoryStorage storage))
                 return LogisticsStockPriority.High;
+            double reserve = SkirmishConstructionFunding.CostOf(LifelineFor(context.Entities, owned, nextConstruction), resource);
             foreach (BuildingResourceCost cost in nextConstruction.Costs)
                 if (cost.ResourceId == resource && (nextConstruction.Id == BuildingIds.PowerPlant ||
-                    _inventories.GetAvailableQuantity(storage.InventoryId, resource) + 1e-9 < cost.Quantity))
+                    _inventories.GetAvailableQuantity(storage.InventoryId, resource) + 1e-9 < cost.Quantity + reserve))
                     return LogisticsStockPriority.Critical;
             return LogisticsStockPriority.High;
         }
@@ -5230,6 +5231,16 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                    ResolveExtractorServiceSite(deposit.Value));
     }
 
+    // Without ore and silicates nobody can rebuild a lost extractor. So the price of one stays in the store when the industry stands
+    // or when an extractor is missing. The industry itself does not wait for that, and neither does the first power plant.
+    private BuildingDefinition? LifelineFor(EntityRegistry entities, OwnedState owned, BuildingDefinition building) =>
+        building.Id == BuildingIds.Extractor || building.Id == BuildingIds.PowerPlant && GetBuildingCount(owned, BuildingIds.PowerPlant) == 0 ||
+        IndustrialPlan.Any(planned => planned != BuildingIds.Radar && GetBuildingCount(owned, planned) == 0) &&
+        HasExtractor(entities, owned, ResourceIds.FerrousOre) && HasExtractor(entities, owned, ResourceIds.Silicates) ? null : _buildings[BuildingIds.Extractor];
+
+    private static bool HasExtractor(EntityRegistry entities, OwnedState owned, ResourceId resource) =>
+        owned.Buildings.Exists(building => entities.TryGetComponent(building, out ResourceExtractor extractor) && extractor.ResourceId == resource);
+
     private bool TrySelectConstructionSource(
         SimulationContext context,
         SkirmishOpponentController controller,
@@ -5238,6 +5249,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         out EntityId source)
     {
         source = EntityId.Invalid;
+        BuildingDefinition? lifeline = LifelineFor(context.Entities, owned, definition);
 
         var candidates =
             new List<(EntityId Entity, double Stock)>();
@@ -5256,7 +5268,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     storage.InventoryId) ||
                 !SkirmishConstructionFunding.CanPay(context.Entities, _inventories, _units, entity,
                     storage.InventoryId,
-                    definition))
+                    definition, lifeline))
             {
                 continue;
             }
@@ -5277,7 +5289,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 preferredStorage.InventoryId) &&
             SkirmishConstructionFunding.CanPay(context.Entities, _inventories, _units, controller.PreferredConstructionSource,
                 preferredStorage.InventoryId,
-                definition))
+                definition, lifeline))
         {
             source =
                 controller.PreferredConstructionSource;
