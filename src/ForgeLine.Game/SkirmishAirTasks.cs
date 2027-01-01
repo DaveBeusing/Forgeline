@@ -13,10 +13,10 @@ public sealed partial class SkirmishOpponentSystem
 {
     /// <summary>After this time without a task an air unit gets the best one that is left, at the latest a patrol.</summary>
     public const ulong IdleAirTicks = 3_000;
-    private const ulong StrikeMemoryTicks = 1_200, AttackMemoryTicks = 200, DroneMemoryTicks = 40, PatrolTicks = 1_200, AttackTicks = 3_600, LandingTicks = 3_600, WarningTicks = 6_000;
+    private const ulong StrikeMemoryTicks = 1_200, AttackMemoryTicks = 200, DroneMemoryTicks = 40, PatrolTicks = 1_200, AttackTicks = 3_600, LandingTicks = 3_600, WarningTicks = 6_000, AskAgainTicks = 400;
     private const float DroneReachMeters = 850, WarningMeters = 260, BlastMeters = 40, NearBuildingMeters = 450, AirMarginMeters = 40, WayReachedMeters = 90;
     private const float LandingBeforeTargetMeters = 90, LandingFromHomeMeters = 500, SquadPickUpMeters = 350, DepotMeters = 260, NeedyMeters = 45;
-    private const double AirHealthShare = .5, NeedySupply = .45, StockForFlights = 260;
+    private const double FuelForTask = .45, AirHealthShare = .5, NeedySupply = .45, StockForFlights = 260;
     /// <summary>For so many seconds known weapons fire at a unit over its target.</summary>
     private const float GunshipReachMeters = 200;
     private const double GunshipSeconds = 14, StrikeSeconds = 5, LiftSeconds = 12;
@@ -51,6 +51,8 @@ public sealed partial class SkirmishOpponentSystem
             if (IsReadyToFly(context, unit)) idle[unit] = entities.GetComponent<OpponentAirDuty>(unit).Last is var last && last < context.Tick ? context.Tick.Value - last.Value : 0;
             // Nobody waits in the air. On the pad it gets what it used.
             else if (entities.TryGetComponent(unit, out Helicopter helicopter) && helicopter.Step == HelicopterStep.Free && !AirLiftRules.IsBusy(entities, unit)) SendHome(context, controller, [unit]);
+            // A base without fuel or ammunition lets it go half empty. It asks again, because a delivery may have come by now.
+            else if (IsHalfServed(context, unit)) SendHome(context, controller, [unit]);
         }
 
         if (idle.Count == 0) return;
@@ -87,11 +89,15 @@ public sealed partial class SkirmishOpponentSystem
     private static bool IsReadyToFly(SimulationContext context, EntityId unit)
     {
         EntityRegistry entities = context.Entities;
-        if (HealthShare(entities, unit) < AirHealthShare || entities.TryGetComponent(unit, out UnitCombatReadiness readiness) && readiness.Fuel < .6) return false;
+        if (HealthShare(entities, unit) < AirHealthShare || entities.TryGetComponent(unit, out UnitCombatReadiness readiness) && readiness.Fuel < FuelForTask) return false;
         if (entities.TryGetComponent(unit, out Aircraft aircraft)) return aircraft.Step is AircraftStep.Ready or AircraftStep.Free && !entities.HasComponent<FlightMember>(unit);
         return entities.TryGetComponent(unit, out Helicopter helicopter) && helicopter.Step is HelicopterStep.Ready or HelicopterStep.Parked or HelicopterStep.Free && !helicopter.WantsService &&
             !AirLiftRules.IsBusy(entities, unit) && !(entities.TryGetComponent(unit, out Gunship gunship) && gunship.IsSpent);
     }
+
+    private static bool IsHalfServed(SimulationContext context, EntityId unit) =>
+        context.Entities.TryGetComponent(unit, out Helicopter helicopter) ? helicopter.Step == HelicopterStep.Ready && helicopter.Since.Value + AskAgainTicks <= context.Tick.Value
+            : context.Entities.TryGetComponent(unit, out Aircraft aircraft) && aircraft.Step == AircraftStep.Ready && aircraft.Since.Value + AskAgainTicks <= context.Tick.Value;
 
     private static double HealthShare(EntityRegistry entities, EntityId unit) =>
         !entities.IsAlive(unit) || !entities.TryGetComponent(unit, out HealthState health) || health.IsDepleted ? 0 : health.Current / health.Maximum;

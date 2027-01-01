@@ -152,8 +152,13 @@ public sealed partial class SkirmishOpponentSystem
         {
             double price = next.IsSpecified ? UnitCost(next, resource) : 0;
             double minimum = price + (flies ? least : 0), desired = minimum + (flies ? full - least : price > 0 ? 60 : 0);
-            SetStockPolicy(context, owned.Player, facilityEntity, resource, minimum, desired, (full + price) * 1.5 + 60, waits && price > 0 ? LogisticsStockPriority.Critical : LogisticsStockPriority.High);
+            SetStockPolicy(context, owned.Player, facilityEntity, resource, minimum, desired, (full + price) * 1.5 + 60,
+                // With an empty store the aircraft on the ground are worth nothing.
+                waits && price > 0 || flies && least > 0 && Stored(resource) < least / 2 ? LogisticsStockPriority.Critical : LogisticsStockPriority.High);
         }
+
+        double Stored(ResourceId resource) =>
+            context.Entities.TryGetComponent(facilityEntity, out InventoryStorage storage) && _inventories.Contains(storage.InventoryId) ? _inventories.GetAvailableQuantity(storage.InventoryId, resource) : 0;
     }
 
     private static UnitId PendingUnitOf(SimulationContext context, EntityId facility)
