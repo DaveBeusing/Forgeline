@@ -22,6 +22,7 @@ Every change but two keeps the results bit for bit. The state after a battle was
 - **Waiting trucks** look up the roads in their area in an index instead of testing all roads of the map.
 - **Sensors** share one table of positions, hiding places and camouflage per step. Each sensor compares its range with all positions at once, several per instruction. The sensors look at the same time on all workers, and the contacts are then entered one after the other in the usual order.
 - **Targets** are searched at the same time on all workers, in batches. Launchers that must not aim at the same target still choose one after the other.
+- **The muzzle of a soldier** at the moment of his shot is found once for each kind of soldier, before the match. Before, every shot posed the whole soldier, and the first one also read his model from the disk.
 - **The picture of the nearby trucks** is refreshed for the bodies that moved within the step, not built again.
 - **Sweeps over the terrain** first use a short test for upright cells, which most cells pass or fail.
 
