@@ -330,8 +330,20 @@ How far units stand out from the ground, measured with the reference scene `Unit
 | 420 m, rock | 23.8 | 26.1 | 17.0 | 20.6 | 18.5 | 25.3 | 15.3 | 29.7 |
 | 420 m, concrete | 29.2 | 32.0 | 21.9 | 26.1 | 23.7 | 31.7 | 20.9 | 37.2 |
 
+Since then night and overcast have a [darker ground](Graphics.md#match-daylight), so their "after" columns describe an earlier state. Both states compared at 120 m with software rendering at 640 x 360, where the values are a little lower than on a graphics card:
+
+| Ground | Overcast earlier | Overcast now | Night earlier | Night now | Brightness overcast | Brightness night |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Grass | 23.5 | 24.5 | 27.1 | 26.7 | 106 → 79 % | 82 → 57 % |
+| Dirt | 25.8 | 26.6 | 27.4 | 26.2 | 107 → 82 % | 89 → 62 % |
+| Rock | 29.0 | 29.3 | 31.6 | 30.8 | | |
+| Concrete | 33.4 | 35.3 | 38.1 | 37.4 | 109 → 85 % | 90 → 66 % |
+| Village street, `BattleVillage` | | | | | 106 → 80 % | 88 → 62 % |
+
+Brightness is the average of the same open place against a clear day.
+
 - The goal is met everywhere. Dusk on grass at 420 m is the closest case.
-- Overcast had no goal. It gets better, but stays below a clear day and is now the weakest time of day.
+- Overcast had no goal at first. With the darker ground it is a little better than before.
 - The composition takes 0.05 ms longer (median 0.11 ms before, 0.16 ms after, one run each).
 - The metric counts pixels. It says nothing about the shape of a unit or about symbols and owner marks.
 - At night fires no longer burn out the ground: in `BattleStress` at 40 m, 13 % of the pixels have a color channel at its limit, in `BattleVillage` at 120 m 0.7 %. Up to 3.1 % of the pixels are almost black, mostly roofs in shadow.
