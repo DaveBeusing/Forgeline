@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Ecs;
@@ -78,6 +79,8 @@ public sealed class OpponentAirSeriesTests
                 bool waits = helicopter && pad.Step is HelicopterStep.Ready or HelicopterStep.Parked && !pad.WantsService || plane && stand.Step == AircraftStep.Ready && !entities.HasComponent<FlightMember>(unit);
                 // Only full tanks and weapons count: what waits for fuel or ammunition does not stand around for nothing.
                 waits &= (!entities.TryGetComponent(unit, out UnitCombatReadiness readiness) || readiness.Fuel >= .9) && !(entities.TryGetComponent(unit, out Gunship gunship) && gunship.IsSpent);
+                // The opponent repairs a badly damaged aircraft first, and that needs steel.
+                waits &= entities.GetComponent<HealthState>(unit).Fraction >= AirFlightRules.LeastHealth;
                 if (!waits) { idle.Remove(unit); continue; }
                 idle.TryAdd(unit, match.Simulation.CurrentTick.Value);
                 longest = Math.Max(longest, match.Simulation.CurrentTick.Value - idle[unit]);
