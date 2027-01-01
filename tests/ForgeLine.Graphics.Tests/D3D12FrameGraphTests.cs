@@ -35,6 +35,23 @@ public sealed class D3D12FrameGraphTests
         Assert.Equal(0, graphics.Diagnostics.Debug.ErrorCount);
     }
 
+    [Fact]
+    public void HeldShadersGiveTheSamePictureAndFramesGoOnAfterwards()
+    {
+        using var platform = new WindowsPlatform();
+        using IWindow window = Open(platform);
+        using var graphics = (D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window, Configuration with { EnableDebugLayer = false });
+        Configure(graphics);
+        byte[] before = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, static _ => { });
+        // Whether it is possible depends on the driver and on the developer mode of Windows. Both answers are fine here.
+        bool held = graphics.HoldShaders(true);
+        Assert.Equal(before, graphics.CaptureFrame(GraphicsColor.ForgeLineClear, static _ => { }));
+        Assert.Equal(held, graphics.HoldShaders(true));
+        if (held) Assert.True(graphics.HoldShaders(false));
+        graphics.RenderFrame(GraphicsColor.ForgeLineClear);
+        Assert.Equal(before, graphics.CaptureFrame(GraphicsColor.ForgeLineClear, static _ => { }));
+    }
+
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]

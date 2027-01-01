@@ -26,6 +26,22 @@ internal sealed partial class D3D12GraphicsDevice
     internal bool RecordsInput => _captureInputHash is not null || BoundInputTracker is not null;
     internal void RecordCaptureInput(ReadOnlySpan<byte> values) => _captureInputHash?.AppendData(values);
 
+    public bool HoldShaders(bool hold)
+    {
+        ThrowIfDisposed(); ThrowIfRecording();
+        using ID3D12Device6? device = _device.QueryInterfaceOrNull<ID3D12Device6>();
+        if (device is null || !_device.Options6.BackgroundProcessingSupported) return false;
+        // The driver looks at work that is done, so nothing may be on its way.
+        WaitForIdle();
+        try
+        {
+            device.SetBackgroundProcessingMode(hold ? BackgroundProcessingMode.DisableProfilingBySystem : BackgroundProcessingMode.Allowed,
+                MeasurementsAction.KeepAll, 0);
+            return true;
+        }
+        catch (SharpGen.Runtime.SharpGenException) { return false; }
+    }
+
     // Qualification only: a requested capture adds one copy and waits for completion.
     // Normal RenderFrame never allocates a readback resource or copies the output.
     public byte[] CaptureFrame(GraphicsColor clearColor, Action<IGraphicsCommandContext> commands, bool captureShadowDepth = false)

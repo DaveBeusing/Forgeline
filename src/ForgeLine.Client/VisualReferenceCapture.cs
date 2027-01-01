@@ -678,6 +678,8 @@ internal static class VisualReferenceCapture
                         recipeInputBytesBase64 = sharedFixture?.InputBytesBase64, camera = initialCamera, profile, lighting,
                         observedComposition = new ClientRenderConfiguration(profile,lighting,graphics.Atmosphere),
                         performance = performance.Report(measured) };
+                    // The timed frames are over. From here on every rendering has to use the same shaders.
+                    bool shadersHeld = graphics.HoldShaders(true);
                     byte[] rgba;bool repeatPixelsEqual;List<object> repeatFailures;ReadOnlyMemory<byte> shadowDepth;
                     using(worldInputInspector?.Arm(0))
                     {
@@ -738,6 +740,7 @@ internal static class VisualReferenceCapture
                                 imageSha256 = FileHash(Path.Combine(request.OutputRoot, failedImage)) });
                         }
                     }
+                    if (shadersHeld) graphics.HoldShaders(false);
                     if (!repeatPixelsEqual) failedCaptures.Add(key);
                     string image = key + ".png";
                     if (request.CapturePostFrameResourceSnapshotVersion is null)
@@ -810,7 +813,7 @@ internal static class VisualReferenceCapture
                         decals = fixture.Snapshot.DecalMetrics, terrain = ground.LastDiagnostics, instances = meshes.LastDiagnostics, materials = meshes.MaterialDiagnostics, particles = particles.Diagnostics, groundCover = cover.Diagnostics,
                         resourceBatches = meshes.GetResourceBatchDiagnostics(),
                         materialReference = materialReference is null ? null : MaterialReferenceRenderer.Materials,
-                        hudVertices = hud.LastRenderedVertexCount, graphics = measured, repeatPixelsEqual, request.RepeatCaptures, repeatFailures,
+                        hudVertices = hud.LastRenderedVertexCount, graphics = measured, repeatPixelsEqual, request.RepeatCaptures, repeatFailures, shadersHeld,
                         worldInputInspectorVersion=request.CaptureStageDiagnostics ? 1 : (int?)null,captureInputs = captureInputs.ToArray(),
                         unitContrast = unitContrast.Length > 0 ? unitContrast : null,
                         motionImages, motionMethod = "Eight adjacent camera poses, no timing claim; readback stalls prevent judder acceptance.", visualReview = "pending" });

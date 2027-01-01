@@ -31,6 +31,7 @@ It renders the three battles at all four distances in 1920 x 1080 with Medium qu
 - All daylight presets: add `-Daylights ClearDay,Overcast,Dusk,Night`.
 - Other settings: `-Scenes`, `-Profiles`, `-Displays`, `-Samples` and the graphics options work as with `-Capture`.
 - Compare with an earlier run: add `-BaselineRoot` with its output folder.
+- Render every picture even if some differ between their renderings: add `-ContinueAfterMismatch`. The contact sheet marks those pictures, and the run fails at the very end. A part with such a picture is not compared with an earlier run.
 - Without a graphics card: add `-Software -Displays 640x360`. These pictures show the content, but give no timing.
 
 See [Native visual reference evidence](VisualReferenceEvidence.md) for what a capture records.
