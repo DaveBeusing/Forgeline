@@ -38,11 +38,17 @@ try {
     $bindDaylights=[scriptblock]::Create($runner.ParamBlock.Extent.Text + '; return $Daylights')
     if ((@(& $bindDaylights) -join ',') -ne 'ClearDay' -or @(& $bindDaylights -Daylights Dusk,Night).Count -ne 2) { throw 'Daylight binding changed.' }
     Reject { & $bindDaylights -Daylights Dawn }
+    $bindClimates=[scriptblock]::Create($runner.ParamBlock.Extent.Text + '; return $Climates')
+    if ((@(& $bindClimates) -join ',') -ne 'Temperate') { throw 'The climate of a run without the parameter changed.' }
+    Reject { & $bindClimates -Climates Jungle }
     Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Battle -Zooms Strategic -OutputRoot (Join-Path $root 'battle-zoom') }
     Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Theatre -OutputRoot (Join-Path $root 'theatre-alone') }
     Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Battle -LiveSeconds 5 -OutputRoot (Join-Path $root 'theatre-seconds') }
     Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Battle -Theatre -Scenes BattleVillage -OutputRoot (Join-Path $root 'theatre-scene') }
     Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Capture -Daylights Dusk,Night -OutputRoot (Join-Path $root 'two-daylights') }
+    Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Capture -Climates Autumn,Winter -OutputRoot (Join-Path $root 'two-climates') }
+    Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Climates Winter -OutputRoot (Join-Path $root 'climate-alone') }
+    Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Battle -Theatre -Climates Winter -OutputRoot (Join-Path $root 'theatre-climate') }
     # The overview page lists scenes by camera distance and only accepts complete evidence.
     $sheetRoot = Join-Path $root 'battle'; $sheetRun = Join-Path $sheetRoot 'Dusk-far'
     New-Item -ItemType Directory -Path $sheetRun | Out-Null
@@ -71,6 +77,8 @@ New-Item -ItemType Directory -Path $request.outputRoot | Out-Null
 $unequal = if ($env:FORGELINE_CONTRACT_UNEQUAL -and $request.daylight -eq 'ClearDay' -and $request.inspectionDistanceMeters -eq 40) { 'BattleStress-CloseTactical' }
 $captures = foreach ($scene in $request.scenes) { foreach ($zoom in $request.zooms) {
     $key = "$scene-$zoom"
+    $climate = if ($request.PSObject.Properties['biomeProfileId']) { $request.biomeProfileId }
+    if ($climate) { $key += "-$($climate.Split('.')[1])" }
     [ForgeLine.Client.ReferenceCaptureImage]::WritePng((Join-Path $request.outputRoot "$key.png"),1920,1080,[byte[]]::new(1920*1080*4))
     $distance = $request.inspectionDistanceMeters
     if ($distance -eq 0) { $distance = @{CloseTactical=120;NormalGameplay=420;Strategic=1000}[$zoom] }
@@ -81,7 +89,7 @@ $captures = foreach ($scene in $request.scenes) { foreach ($zoom in $request.zoo
         graphics=@{resources=@{textureBindingFailureCount=0};device=@{adapterName='report-contract'}};cpu=@{mean=2};gpu=@{mean=1;p95=1}}
 } }
 $status = if ($unequal) { 'structural-failure' } else { 'structural-pass' }
-@{schemaVersion=1;status=$status;commit=$request.commit;buildIdentity="0.1.1-dev+$($request.commit)";runtimeFingerprint=('b'*64);driver='contract';software=$false;captures=@($captures)} |
+@{schemaVersion=1;status=$status;commit=$request.commit;buildIdentity="0.1.1-dev+$($request.commit)";runtimeFingerprint=('b'*64);driver='contract';software=$false;climate=$(if ($request.PSObject.Properties['biomeProfileId']) { $request.biomeProfileId });captures=@($captures)} |
     ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $request.outputRoot 'manifest.json')
 if ($unequal) {
     $failure = @{status=$status;error='unequal'}
@@ -106,6 +114,26 @@ exit 0
     }
     $matched = Get-Content -LiteralPath (Join-Path $root 'battle-second/Night-far/comparison.json') -Raw | ConvertFrom-Json
     if (@($matched.captures | Where-Object comparison -EQ 'exact-file-match').Count -ne 9) { throw 'The battle command did not compare with its baseline.' }
+    # The other climates join the same command and the same page. The pictures of the temperate one stay as they are.
+    foreach ($output in @('climates-first','climates-second')) {
+        $options = @{Battle=$true;Climates=@('Temperate','Autumn','Winter','Desert');ClientPath=(Join-Path $battleRepository 'client.ps1');OutputRoot=(Join-Path $root $output)}
+        if ($output -eq 'climates-second') { $options.BaselineRoot = Join-Path $root 'climates-first' }
+        & (Join-Path $battleRepository 'build/Invoke-RtsReferenceQualification.ps1') @options
+    }
+    $sheet = Get-Content -LiteralPath (Join-Path $root 'climates-first/contact-sheet.html') -Raw
+    if ([regex]::Matches($sheet,'<img ').Count -ne 48) { throw 'The climates must add 3 scenes at 2 distances under 2 daylights each.' }
+    foreach ($text in @('BattleVillage, ClearDay, Medium','MapForest, autumn, Overcast, Medium','MapFields, winter, Night, Medium','MapRiver, desert, Dusk, Medium')) {
+        if (-not $sheet.Contains($text)) { throw "Climate sheet lacks $text." }
+    }
+    if ((Get-Content -LiteralPath (Join-Path $root 'climates-first/Winter-Night/manifest.json') -Raw | ConvertFrom-Json).climate -ne 'biome.winter.v1') { throw 'The manifest lacks the climate.' }
+    foreach ($part in @('ClearDay-near','ClearDay-far')) {
+        $old = Get-Content -LiteralPath (Join-Path $root "battle-first/$part.request.json") -Raw | ConvertFrom-Json
+        $new = Get-Content -LiteralPath (Join-Path $root "climates-first/$part.request.json") -Raw | ConvertFrom-Json
+        foreach ($request in @($old,$new)) { $request.PSObject.Properties.Remove('outputRoot') }
+        if (($old | ConvertTo-Json -Depth 8) -cne ($new | ConvertTo-Json -Depth 8)) { throw "The climates changed $part." }
+    }
+    $matched = Get-Content -LiteralPath (Join-Path $root 'climates-second/Desert-Dusk/comparison.json') -Raw | ConvertFrom-Json
+    if (@($matched.captures | Where-Object comparison -EQ 'exact-file-match').Count -ne 6) { throw 'The climates were not compared with their baseline.' }
     # A picture that differs between its renderings is in the first part. The run still ends with every picture, marks it and fails last.
     # Without the switch, and for a part that broke off, it stops at once.
     try {

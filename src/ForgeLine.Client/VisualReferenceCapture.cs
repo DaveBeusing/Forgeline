@@ -855,7 +855,7 @@ internal static class VisualReferenceCapture
                         architecture = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString(),
                         logicalProcessors = Environment.ProcessorCount, cpu = Environment.GetEnvironmentVariable("PROCESSOR_IDENTIFIER"),
                         configuration = typeof(Program).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()?.Configuration },
-                    runtimeFingerprint, runtimeSeal, request.Driver, software = request.Software, fixtureVersion = VisualReferenceScene.FixtureVersion,
+                    runtimeFingerprint, runtimeSeal, request.Driver, software = request.Software, climate = request.BiomeProfileId, fixtureVersion = VisualReferenceScene.FixtureVersion,
                     adapterIdentity = (graphics as IGraphicsRenderTelemetry)?.DeviceIdentity, adapterBinding = adapterCheckpoint?.Evidence,
                     hostWindowDpi = window.Dpi, executionRequirement = "Thread-scoped display/system requirement during explicit capture; user sleep/lock and occlusion checks remain authoritative.",
                     clientAssemblySha256 = FileHash(typeof(Program).Assembly.Location),
