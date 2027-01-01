@@ -47,7 +47,7 @@ python build/places/build_place_source.py cologne
 python build/places/draw_place.py cologne overview.png
 ```
 
-1. Write `assets/source/maps/<place>/description.json`: name, center in WGS84 as latitude and longitude, edge length and margin in meters, rotation in degrees clockwise, if wanted the stretch of the heights (`heightPercent`, 100 to 200), whether railway bridges carry vehicles (`railwayBridgesCarryVehicles`), if wanted the [starts and expansion sites](#starts-and-deposits) and the [famous buildings](#landmarks), the Overture release and the source of the heights. Edge and margin are whole chunks of 256 m.
+1. Write `assets/source/maps/<place>/description.json`: name, center in WGS84 as latitude and longitude, edge length and margin in meters, rotation in degrees clockwise, if wanted the stretch of the heights (`heightPercent`, 50 to 200), whether railway bridges carry vehicles (`railwayBridgesCarryVehicles`), if wanted the [starts and expansion sites](#starts-and-deposits) and the [famous buildings](#landmarks), the Overture release and the source of the heights. Edge and margin are whole chunks of 256 m.
 2. `fetch_place_inputs.py` is the only step that needs the network. It reads the area out of the public files and stores it under `inputs/`, with a record of address, release, date, licence and SHA-256.
 3. `build_place_source.py` turns the inputs into the place source. It needs only the Python standard library and always gives the same bytes. `--verify` compares without writing.
 

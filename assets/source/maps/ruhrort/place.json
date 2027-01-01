@@ -19,7 +19,7 @@
     "spacingMeters": 4,
     "samplesPerSide": 1281,
     "firstSampleMeters": -512,
-    "baseCentimeters": 1400,
+    "baseCentimeters": 1323,
     "percent": 100,
     "format": "unsigned 16-bit little-endian centimeters above the base, row by row"
   },
@@ -209,7 +209,7 @@
     },
     "heights.bin": {
       "count": 1640961,
-      "sha256": "0571fb9d91dadf70c327c5da5aa9526c5f754d83817c597cb6d7f78c4076021b"
+      "sha256": "4e35a70f77592017bc2d4bf0eb8cbfe7363d8cac63e0d453393286c3e87a112e"
     }
   },
   "sources": [
@@ -269,16 +269,156 @@
     },
     {
       "layer": "heights",
-      "provider": "Copernicus DEM GLO-30",
-      "licence": "Copernicus DEM licence, see LICENCES.md",
-      "address": "https://copernicus-dem-30m.s3.amazonaws.com/",
-      "release": "2021",
+      "provider": "Geobasis NRW, DGM1",
+      "licence": "Data licence Germany - Zero 2.0",
+      "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/",
+      "release": "2025",
       "retrieved": "2027-01-01",
-      "sha256": "11c824276630b2424856538d68d8a875dc98f71200b73428fb454d5918135e39",
+      "sha256": "3eea384f799ee14ee9baff2ca29007588b6fed5f2c721011a85905a5f8f7811f",
       "tiles": [
         {
-          "address": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N51_00_E006_00_DEM/Copernicus_DSM_COG_10_N51_00_E006_00_DEM.tif",
-          "sha256": "5e6b0fa445be56f68f5ff65a5a6d92e1c48ccbc85fc184c56b6580aa210d81c6"
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_340_5701_1_nw_2025.tif",
+          "sha256": "bb7625f45203a31c3c24fa0f58b778651afa1c953e3eb1dfd5d9778d9d92b30f"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_341_5701_1_nw_2025.tif",
+          "sha256": "0bc98310d6d4c1106531b0ba7f05a6e071867bf8004387578c3b037a462c08b7"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_342_5701_1_nw_2025.tif",
+          "sha256": "f6520bb2fdcaa69ee1d6c09bbc4525c068d01f4c2724b083ee2f4eabdba5df5a"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_343_5701_1_nw_2025.tif",
+          "sha256": "1901c56b7d1e0e3f279d6cfec6a34738a2968747f4e6d971b7c582b03158e55e"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_344_5701_1_nw_2025.tif",
+          "sha256": "ee3f4ac0f9de85989b995af0e738fcbc3bf01cea0533c2a7bc970afc66240190"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_345_5701_1_nw_2025.tif",
+          "sha256": "4bb042cff42a0bdeb21cf03640dc167b20564ca401b3df3cf94b7606e0ab503a"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_340_5702_1_nw_2025.tif",
+          "sha256": "5331507c8269e4009f2459d5373f27e88608fccad84b594aadc16d78124641c4"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_341_5702_1_nw_2025.tif",
+          "sha256": "fa92c7dcaa377ef72fc1f186795d7e3582ff8ffa56cec721269f5bdb10f936d0"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_342_5702_1_nw_2025.tif",
+          "sha256": "52aa64f9d521906b19d5fc955c331416ab292682a8b95c51fbfcd11b523ee705"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_343_5702_1_nw_2025.tif",
+          "sha256": "e6c9e2622e18e66b41a857f3c6cc09093fe6f90a8f11ea6cb67e059a92c9ff50"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_344_5702_1_nw_2025.tif",
+          "sha256": "63396972899e86cb952d02b85054209be2f9eef835575fbb65b42ceac0ce7a64"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_345_5702_1_nw_2025.tif",
+          "sha256": "c341f541f98dadb880ecdad830b0ca6af8ff01390d27d399131c03f73f3b0513"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_340_5703_1_nw_2025.tif",
+          "sha256": "82dc342886626cdf7cddb2ca0747a43083867d17db2972fc21ae46a0191931d9"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_341_5703_1_nw_2025.tif",
+          "sha256": "2225d2ae2a33fd33d85362d61779c52d64bf52a598b0912ee0287ac1dd77442e"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_342_5703_1_nw_2025.tif",
+          "sha256": "f3c7b9a4e6353e5dfaec2285eb3d53efaa708aa7e0eaf37b9f4f4cf9c7536f64"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_343_5703_1_nw_2025.tif",
+          "sha256": "8f3ed30749812c16263783ed89b876b434df80cc759697c1479cee6a21b20ed5"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_344_5703_1_nw_2025.tif",
+          "sha256": "96c1f49deeeec6519baf26ea74f451eb159fa23925e05349d5aebb8f2318576e"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_345_5703_1_nw_2025.tif",
+          "sha256": "3cc85ad736211e3a85c5bdaa546aa7f98813fafd83bd126fa82a808fa73dfa1b"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_340_5704_1_nw_2025.tif",
+          "sha256": "7bc4c344460285b0651ab511566dcb66f582540785d49f90aaf11a990986ce68"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_341_5704_1_nw_2025.tif",
+          "sha256": "a6ead601c7ef3f3958fbfd099b96d11935930f5a37f1e5025041e481f59bc875"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_342_5704_1_nw_2025.tif",
+          "sha256": "7dffd321baeca84dfb2dc25f7424a6ae48924f4ba1ca6dbb7412da8d955f63c0"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_343_5704_1_nw_2025.tif",
+          "sha256": "d3c4a1cc38de46832dc06597f8f3c8135f97abae82dff3e157190eb06d95854d"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_344_5704_1_nw_2025.tif",
+          "sha256": "2eb520f6a0d139ca1d78c801ee18d4cf5d9e8cb4153c75deede24d298facf2da"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_345_5704_1_nw_2025.tif",
+          "sha256": "c1598f10af124f38174b2ed912ede346e1027ffc2aa3d4ab63c480ec4f274d56"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_340_5705_1_nw_2025.tif",
+          "sha256": "7e1ccd4a2731c8705e3a6abff3b0cb1c94adf8cd6b246923ebe7b4be3a5bf6a6"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_341_5705_1_nw_2025.tif",
+          "sha256": "785496c3b4919f26cd6cc2e67924e4324655e75b27689486fd38813ae4cb6e21"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_342_5705_1_nw_2025.tif",
+          "sha256": "59d3787e7ec6221c017aad135cc8dded425f55f0e9dff98771d7596a91d21132"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_343_5705_1_nw_2025.tif",
+          "sha256": "361d561df32f4f4e6b6c3391850b7e5a1030477e25332bf32bf5f1ba66d7de4d"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_344_5705_1_nw_2025.tif",
+          "sha256": "d9302e90d765a53d73fd1e3c9f7404e2c6ee86ce9d2daea464c2384149f58aec"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_345_5705_1_nw_2025.tif",
+          "sha256": "8d2d406c486fedbacc6f76876ea95f04ef6be71a3de2249a4286395e3424cfa6"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_340_5706_1_nw_2025.tif",
+          "sha256": "391138461a86d89341f8140fa105d7a00d50ead5776bb8f93f044cb04a5da88b"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_341_5706_1_nw_2025.tif",
+          "sha256": "c6f47138c43144c37077ad0a408b5977c49ad08f3a0ef1a07a7b5aad3661a8df"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_342_5706_1_nw_2025.tif",
+          "sha256": "0428a0ac47431f7766adc0d1b9e186712669b6b3822723009e6be90361051e39"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_343_5706_1_nw_2025.tif",
+          "sha256": "d9b58d028302ae4a67eacbc8beeb8825499b7ed2e1e7c54867792a3318bffc02"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_344_5706_1_nw_2025.tif",
+          "sha256": "e37810d3f3616a0b60e5274af554a37c23aa22d35e6ff630edada521c15491ec"
+        },
+        {
+          "address": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/dgm1_tiff/dgm1_tiff/dgm1_32_345_5706_1_nw_2025.tif",
+          "sha256": "5dfc3cdac57688e0dcd623e639fa2e33698079ba0c37153acd4ee42d84d48d15"
         }
       ]
     }

@@ -30,5 +30,5 @@
     { "model": "container_stack", "at": [3070.4, 3135.9], "degrees": -47 }
   ],
   "overtureRelease": "2026-12-16.0",
-  "heights": "copernicus"
+  "heights": "nrw-dgm1-2025"
 }

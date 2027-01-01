@@ -26,7 +26,7 @@ public sealed record PlaceTerrainRecipe
     public void Validate(PlaceSource source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        if ((HeightPercent ?? source.HeightPercent) is < 100 or > 200) throw new InvalidOperationException("Heights of a place take 100 to 200 percent.");
+        if ((HeightPercent ?? source.HeightPercent) is < 50 or > 200) throw new InvalidOperationException("Heights of a place take 50 to 200 percent.");
         if (StartAreas is null || StartAreas.Count > 16 || StartAreas.Any(area => area.RadiusMeters is < 1 or > 512 ||
                 area.XMeters < 0 || area.ZMeters < 0 || area.XMeters > source.EdgeMeters || area.ZMeters > source.EdgeMeters))
             throw new InvalidOperationException("A start area lies outside the place.");
