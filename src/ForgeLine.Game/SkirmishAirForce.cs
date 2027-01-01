@@ -119,7 +119,7 @@ public sealed partial class SkirmishOpponentSystem
         IReadOnlyList<BuildingPlacementResult> places = AirfieldSites.Find(_placement, context.Entities, player, 4);
         // A field that stands in the way of trucks is still better than none.
         int best = 0;
-        while (best < places.Count && ObstructsTrucks(context, player, BuildingIds.Airfield, places[best])) best++;
+        while (best < places.Count && TakesNeededRoom(context, player, BuildingIds.Airfield, places[best])) best++;
         if (best == places.Count) best = 0;
         (placement, orientation) = places.Count == 0 ? (default, BuildingOrientation.North) : (places[best].GroundPosition, places[best].Orientation);
         return places.Count > 0;
