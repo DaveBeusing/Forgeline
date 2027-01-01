@@ -47,8 +47,9 @@ public sealed partial class SkirmishOpponentSystem
     }
 
     // The store has to pay for both. If it cannot, the extractor goes before the power plant.
+    // At the beginning, before there is any plant, the first deliveries stay reserved for power.
     private bool PowerPlantWaitsFor(SimulationContext context, SkirmishOpponentController controller, OwnedState owned, ResourceId resource) =>
-        GetBuildingCount(owned, BuildingIds.PowerPlant) > 0 && Stored(context, controller, resource) + 1e-9 <
+        owned.ProductionFacilities.Count > 0 && GetBuildingCount(owned, BuildingIds.PowerPlant) > 0 && Stored(context, controller, resource) + 1e-9 <
             PriceOf(BuildingIds.PowerPlant, resource) + PriceOf(BuildingIds.Extractor, resource);
 
     private double Stored(SimulationContext context, SkirmishOpponentController controller, ResourceId resource) =>
