@@ -278,6 +278,13 @@ public sealed class SpatialGridIndex
         }
     }
 
+    /// <summary>Adds all entries in no particular order.</summary>
+    public void CopyEntries(List<SpatialEntry> destination)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        foreach (EntryState state in _entries.Values) destination.Add(state.Entry);
+    }
+
     public bool TryFindNearest(
         Vector3 origin,
         float maximumRadius,
@@ -607,7 +614,8 @@ public sealed class SpatialGridIndex
 
     private void EndQuery(long started)
     {
-        _queryCount++;
+        // Queries run side by side.
+        Interlocked.Increment(ref _queryCount);
 
         if (!_settings.EnableQueryTiming)
         {
@@ -615,10 +623,13 @@ public sealed class SpatialGridIndex
         }
 
         long elapsed = Stopwatch.GetTimestamp() - started;
-        _totalQueryStopwatchTicks += elapsed;
-        _maximumQueryStopwatchTicks = Math.Max(
-            _maximumQueryStopwatchTicks,
-            elapsed);
+        lock (_cells)
+        {
+            _totalQueryStopwatchTicks += elapsed;
+            _maximumQueryStopwatchTicks = Math.Max(
+                _maximumQueryStopwatchTicks,
+                elapsed);
+        }
     }
 
     private static TimeSpan ToDuration(long stopwatchTicks)

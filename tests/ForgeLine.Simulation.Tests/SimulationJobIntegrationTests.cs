@@ -68,6 +68,48 @@ public sealed class SimulationJobIntegrationTests
         Assert.False(system.JobsAvailable);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(4)]
+    public void SharedWorkIsDoneOnceAndCompleteBeforeTheSystemGoesOn(int workers)
+    {
+        using JobScheduler? scheduler = workers == 0 ? null : new JobScheduler(new JobSchedulerOptions { WorkerCount = workers });
+        var coordinator = new SimulationCoordinator(jobScheduler: scheduler);
+        var system = new SharedWorkSystem();
+        coordinator.RegisterSystem(system);
+        for (int tick = 0; tick < 200; tick++)
+        {
+            system.Visits = new int[tick];
+            coordinator.AdvanceOneTick();
+            Assert.True(system.WasComplete);
+        }
+
+        system.Fails = true;
+        Assert.Equal("shared-work", Assert.Throws<InvalidOperationException>(() => coordinator.AdvanceOneTick()).Message);
+    }
+
+    private sealed class SharedWorkSystem : ISimulationSystem
+    {
+        public int[] Visits { get; set; } = [];
+
+        public bool Fails { get; set; }
+
+        public bool WasComplete { get; private set; }
+
+        public SimulationPhase Phase => SimulationPhase.Movement;
+
+        public void Execute(SimulationContext context)
+        {
+            context.Jobs.Run(Visits.Length, number =>
+            {
+                if (Fails && number == 7) throw new InvalidOperationException("shared-work");
+                Interlocked.Increment(ref Visits[number]);
+            });
+            WasComplete = Visits.All(static visits => visits == 1);
+        }
+    }
+
     private sealed class ParallelRangeSystem : ISimulationSystem
     {
         private readonly int[] _visits;
