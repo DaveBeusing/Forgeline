@@ -5229,9 +5229,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
     {
         source = EntityId.Invalid;
         // An extractor costs silicates itself. Whoever loses the one for silicates with an empty store never gets any again.
-        // Only the first power plant comes before that, because nothing at all runs without it.
-        BuildingDefinition? spare = definition.Id == BuildingIds.Extractor ||
-            definition.Id == BuildingIds.PowerPlant && GetBuildingCount(owned, BuildingIds.PowerPlant) == 0
+        // Only the first power plant and the first of each plant and factory come before that. Nothing runs without them.
+        BuildingDefinition? spare = definition.Id == BuildingIds.Extractor || GetBuildingCount(owned, definition.Id) == 0 &&
+            (definition.Id == BuildingIds.PowerPlant || Array.IndexOf(IndustrialPlan, definition.Id) >= 0)
             ? null : _buildings[BuildingIds.Extractor];
 
         var candidates =
