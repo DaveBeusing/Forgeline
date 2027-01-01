@@ -114,7 +114,7 @@ The values without and with the arrangement, for the authored maps and ten gener
 
 ## Models
 
-`python build/Author-Settlement.py` creates all 158 models and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials. A variant names another recipe with `like` and changes some values.
+`python build/Author-Settlement.py` creates all 163 models and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials. A variant names another recipe with `like` and changes some values.
 
 | Part of the generator | Contents |
 | --- | --- |
@@ -134,7 +134,7 @@ A building has three forms, and large ones a fourth:
 
 - The near form has real window and door openings, frames, sills, roof courses, gutters, chimneys and stairs. Most have 1,500 to 6,000 triangles; sheds and garages need fewer.
 - The two reduced forms have the same outline and the same windows, painted on flat walls. They fix the size of a model. The generator stops if the near form is larger, so a change of the detail never changes a footprint.
-- Houses that reach nine meters or more also have a [view card](Graphics.md#view-cards) for the overview.
+- Houses that reach nine meters or more also have a [view card](Graphics.md#view-cards) for the overview. From 80 m a card would be too blurred, so the [landmarks](RealPlaces.md#landmarks) keep their last reduced form.
 
 A building changes to its first reduced form when a meter covers fewer than five pixels, to the last one at 1.6 pixels and to its card at 0.9 pixels. Every building does so up to a quarter earlier or later than its neighbors, so a town never changes at once. The detail setting for objects scales both values.
 

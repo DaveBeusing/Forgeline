@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.fair_tower.ruined_lod2",
+  "type": "mesh",
+  "source": "fair_tower.ruined_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

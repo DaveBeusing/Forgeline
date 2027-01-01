@@ -69,13 +69,16 @@ public sealed class PlaceBuildings
         _near = [.. Enumerable.Range(0, buckets * buckets).Select(static _ => new List<int>())];
         DrawOutlines();
         KeepWaterAndRailsFree();
+        SettlementObject[] landmarks = PlaceLandmarks.Create(source, _ground);
         foreach (AxisAlignedBounds area in open)
             for (int z = Math.Max(0, (int)area.Minimum.Z); z < Math.Min(_edge, area.Maximum.Z); z++)
                 for (int x = Math.Max(0, (int)area.Minimum.X); x < Math.Min(_edge, area.Maximum.X); x++) _taken[z * _edge + x] = true;
-        KeepStreetsFree(place, network);
+        KeepStreetsFree(place, network, landmarks);
         BlockStreetCells();
         _storeys = FindStoreys();
         List<Shape> shapes = FindShapes();
+        foreach (SettlementObject landmark in landmarks)
+            Add(landmark, new(landmark), Classify(SettlementCatalog.Models[landmark.Model]));
         foreach (Shape shape in shapes) Fill(shape, OverhangMeters, false);
         // What did not fit in the first round gets smaller buildings in the rest.
         foreach (double overhang in (ReadOnlySpan<double>)[0, 1]) foreach (Shape shape in shapes) Fill(shape, overhang, true);
@@ -149,9 +152,10 @@ public sealed class PlaceBuildings
         }
     }
 
-    private void KeepStreetsFree(PlaceInfrastructure place, PlaceRoadNetwork network)
+    private void KeepStreetsFree(PlaceInfrastructure place, PlaceRoadNetwork network, SettlementObject[] landmarks)
     {
-        NavigationGrid grid = NavigationWorld.Build(_ground.Terrain, place.WaterBlockers, new NavigationGridSettings { CellSizeMeters = NavigationCellMeters, StaticObstacleClearanceMeters = Clearance }).Grid;
+        // Streets lead around the famous buildings, which stay where they are.
+        NavigationGrid grid = NavigationWorld.Build(_ground.Terrain, [.. place.WaterBlockers, .. landmarks.SelectMany(static landmark => new SettlementFootprint(landmark).Pieces())], new NavigationGridSettings { CellSizeMeters = NavigationCellMeters, StaticObstacleClearanceMeters = Clearance }).Grid;
         NavigationCapabilities[] units = [.. Enum.GetValues<NavigationMovementClass>().Select(static movement => NavigationCapabilities.For(movement))];
         bool[] closed = [.. Enumerable.Range(0, _cells * _cells).Select(cell => Array.Exists(units, unit => !grid.IsTraversable(new(cell % _cells, cell / _cells), unit)))];
         var built = new int[_cells * _cells];
@@ -647,15 +651,26 @@ public sealed class PlaceBuildings
             {
                 var house = new SettlementObject((ushort)model, Millimeters(middle.X + right * x - ahead * z), 0, Millimeters(middle.Z + right * z + ahead * x), (ushort)yaw, (ushort)scale, Tint(middle));
                 if (!TryStand(ref house, out SettlementFootprint walls)) continue;
-                _near[BucketOf(middle.Z) * (_edge / Bucket) + BucketOf(middle.X)].Add(_objects.Count);
-                _objects.Add(house);
-                _classes.Add(shape.Class);
-                Count(walls);
-                Stamp(walls, true);
+                Add(house, walls, shape.Class);
                 return;
             }
         }
     }
+
+    private void Add(in SettlementObject house, in SettlementFootprint walls, PlaceBuildingClass kind)
+    {
+        // Later houses look for others up to 48 m beyond their own size, so a larger building has to be found in more places.
+        double reach = Math.Max(0, walls.Radius - 48);
+        for (int z = BucketOf(house.Z / 1000d - reach); z <= BucketOf(house.Z / 1000d + reach); z++)
+            for (int x = BucketOf(house.X / 1000d - reach); x <= BucketOf(house.X / 1000d + reach); x++) _near[z * (_edge / Bucket) + x].Add(_objects.Count);
+        _objects.Add(house);
+        _classes.Add(kind);
+        Count(walls);
+        Stamp(walls, true);
+    }
+
+    private static PlaceBuildingClass Classify(SettlementModel landmark) => landmark.Name.Contains("hall", StringComparison.Ordinal) ? PlaceBuildingClass.Hall
+        : landmark.Name.Contains("tower", StringComparison.Ordinal) ? PlaceBuildingClass.Tower : PlaceBuildingClass.Church;
 
     private static readonly (double, double)[] s_nudges = [(0, 0), (.6, 0), (-.6, 0), (0, .6), (0, -.6), (1.2, 0), (-1.2, 0), (0, 1.2), (0, -1.2), (.8, .8), (-.8, .8), (.8, -.8), (-.8, -.8)];
 

@@ -21,7 +21,7 @@ public sealed class SettlementRuntimeIntegrationTests
     [Fact]
     public void AllRealSettlementModelsAndTheirLodsKeepEveryUploadedGpuCornerAndOriginalBounds()
     {
-        Assert.Equal(158, SettlementCatalog.Models.Count);
+        Assert.Equal(163, SettlementCatalog.Models.Count);
         using var stage = new SelectionStage(DirectionalShadowQuality.Disabled);
         LoadEveryModel(stage);
         using var resources = new RuntimeWorldAssetResources(stage.Graphics, Assets.Value);
@@ -33,7 +33,7 @@ public sealed class SettlementRuntimeIntegrationTests
         {
             var record = Assets.Value.Get(AssetId.Parse(model.AssetId));
             if (model.Role == SettlementRole.Building)
-                Assert.Equal(Math.Max(model.Width, Math.Max(model.Height, model.Depth)) >= 9000 ? CardLodLevels : ModelLodLevels, record.Lods.Select(lod => lod.Level).Where(level => level > 0).Order().ToArray());
+                Assert.Equal(Math.Max(model.Width, Math.Max(model.Height, model.Depth)) is >= 9000 and < 80_000 ? CardLodLevels : ModelLodLevels, record.Lods.Select(lod => lod.Level).Where(level => level > 0).Order().ToArray());
             foreach (string id in new[] { model.AssetId }.Concat(record.Lods.Select(lod => lod.AssetId)).Distinct())
             {
                 RuntimeMeshData source = RuntimeMeshData.FromPayload(Assets.Value.Read(AssetId.Parse(id)).Payload);
