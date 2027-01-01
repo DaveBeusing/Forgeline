@@ -130,7 +130,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
         AssetPreparationScope.ThrowIfStopped();
         if (streaming is { } detail)
         {
-            _streamer = new(graphics, catalog, detail.BudgetBytes);
+            _streamer = new(graphics, catalog, detail);
             // Pool vertices cannot be evicted separately: reserve each frozen pool once, even before its first fine mesh arrives.
             for (int pool = 0; pool < _prepared.Vertices.Count; pool++)
                 _streamer.AddFixed(StreamedTexture.MemoryPlace((long)_prepared.Vertices.Vertices(pool).Length * RuntimeMeshData.VertexStride));

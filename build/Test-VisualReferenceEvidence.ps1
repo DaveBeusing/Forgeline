@@ -68,6 +68,7 @@ try {
 $request = Get-Content -LiteralPath $args[1] -Raw | ConvertFrom-Json
 if ($args[0] -eq '--battle-theatre-live-request') { $request | ConvertTo-Json | Set-Content -LiteralPath $request.outputPath; exit 0 }
 New-Item -ItemType Directory -Path $request.outputRoot | Out-Null
+$unequal = if ($env:FORGELINE_CONTRACT_UNEQUAL -and $request.daylight -eq 'ClearDay' -and $request.inspectionDistanceMeters -eq 40) { 'BattleStress-CloseTactical' }
 $captures = foreach ($scene in $request.scenes) { foreach ($zoom in $request.zooms) {
     $key = "$scene-$zoom"
     [ForgeLine.Client.ReferenceCaptureImage]::WritePng((Join-Path $request.outputRoot "$key.png"),1920,1080,[byte[]]::new(1920*1080*4))
@@ -75,12 +76,20 @@ $captures = foreach ($scene in $request.scenes) { foreach ($zoom in $request.zoo
     if ($distance -eq 0) { $distance = @{CloseTactical=120;NormalGameplay=420;Strategic=1000}[$zoom] }
     if ($request.PSObject.Properties['wholeMap']) { $distance = 8000 }
     @{key=$key;kind=$scene;requestedQuality='Medium';image="$key.png";imageSha256=(Get-FileHash -LiteralPath (Join-Path $request.outputRoot "$key.png")).Hash
-        fingerprint='stable';repeatPixelsEqual=($request.repeatCaptures -eq 2);motionImages=@();camera=@{distance=$distance}
+        fingerprint='stable';repeatPixelsEqual=($request.repeatCaptures -eq 2 -and $key -ne $unequal);repeatFailures=@(if ($key -eq $unequal) { @{repetition=2;differences=3;maximumDelta=1} });motionImages=@();camera=@{distance=$distance}
         actualSurface=@{width=1920;height=1080};requestedDisplay=@{width=1920;height=1080};instances=@{fallbackMeshInstances=0};materials=@{bindingFailureCount=0}
         graphics=@{resources=@{textureBindingFailureCount=0};device=@{adapterName='report-contract'}};cpu=@{mean=2};gpu=@{mean=1;p95=1}}
 } }
-@{schemaVersion=1;status='structural-pass';commit=$request.commit;buildIdentity="0.1.1-dev+$($request.commit)";runtimeFingerprint=('b'*64);driver='contract';software=$false;captures=@($captures)} |
+$status = if ($unequal) { 'structural-failure' } else { 'structural-pass' }
+@{schemaVersion=1;status=$status;commit=$request.commit;buildIdentity="0.1.1-dev+$($request.commit)";runtimeFingerprint=('b'*64);driver='contract';software=$false;captures=@($captures)} |
     ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $request.outputRoot 'manifest.json')
+if ($unequal) {
+    $failure = @{status=$status;error='unequal'}
+    if ($env:FORGELINE_CONTRACT_UNEQUAL -eq 'finished') { $failure.failedCaptures = @($unequal) }
+    $failure | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $request.outputRoot 'failure.json')
+    exit 1
+}
+exit 0
 '@ | Set-Content -LiteralPath (Join-Path $battleRepository 'client.ps1')
     foreach ($arguments in @(@('init','-q'),@('add','-A'),@('-c','user.name=contract','-c','user.email=contract@localhost','-c','commit.gpgsign=false','commit','-q','-m','contract'))) {
         & git -C $battleRepository @arguments
@@ -97,6 +106,24 @@ $captures = foreach ($scene in $request.scenes) { foreach ($zoom in $request.zoo
     }
     $matched = Get-Content -LiteralPath (Join-Path $root 'battle-second/Night-far/comparison.json') -Raw | ConvertFrom-Json
     if (@($matched.captures | Where-Object comparison -EQ 'exact-file-match').Count -ne 9) { throw 'The battle command did not compare with its baseline.' }
+    # A picture that differs between its renderings is in the first part. The run still ends with every picture, marks it and fails last.
+    # Without the switch, and for a part that broke off, it stops at once.
+    try {
+        foreach ($case in @(
+            @{Name='unequal-finished';Failure='finished';Continue=$true;Parts=4}
+            @{Name='unequal-stopped';Failure='finished';Continue=$false;Parts=1}
+            @{Name='unequal-broken';Failure='broken';Continue=$true;Parts=1})) {
+            $env:FORGELINE_CONTRACT_UNEQUAL = $case.Failure
+            $output = Join-Path $root $case.Name
+            Reject { & (Join-Path $battleRepository 'build/Invoke-RtsReferenceQualification.ps1') -Battle -Daylights ClearDay,Night -ContinueAfterMismatch:$case.Continue `
+                -ClientPath (Join-Path $battleRepository 'client.ps1') -OutputRoot $output 3>$null }
+            if (@(Get-ChildItem -LiteralPath $output -Recurse -Filter 'manifest.json').Count -ne $case.Parts) { throw "$($case.Name) must end after $($case.Parts) parts." }
+            if ((Test-Path -LiteralPath (Join-Path $output 'contact-sheet.html')) -ne ($case.Parts -eq 4)) { throw "$($case.Name) has the wrong contact sheet." }
+        }
+    } finally { Remove-Item Env:FORGELINE_CONTRACT_UNEQUAL -ErrorAction SilentlyContinue }
+    $sheet = Get-Content -LiteralPath (Join-Path $root 'unequal-finished/contact-sheet.html') -Raw
+    if ([regex]::Matches($sheet,'<img ').Count -ne 24 -or [regex]::Matches($sheet,'<td class="unequal">').Count -ne 1) { throw 'The sheet must show every picture and mark the one that differs.' }
+    foreach ($text in @('1 of 24 pictures differ','Differs in rendering 2: 3 color values, by up to 1 of 255')) { if (-not $sheet.Contains($text)) { throw "The sheet lacks $text." } }
     # The large battle: three bookmarks, the whole map, the way along the fronts and the live run.
     & (Join-Path $battleRepository 'build/Invoke-RtsReferenceQualification.ps1') -Battle -Theatre -LiveSeconds 5 `
         -ClientPath (Join-Path $battleRepository 'client.ps1') -OutputRoot (Join-Path $root 'theatre')

@@ -60,6 +60,18 @@ public sealed class DetailPlanTests
     }
 
     [Fact]
+    public void WhatIsOnItsWayIsNotSentBackWhenItArrives()
+    {
+        Item loading = Create(), seen = Create(), rest = Create();
+        seen.NextSize = 1024;
+        // The spare room is full without it, but the budget is not.
+        loading.Loading = 0;
+        DetailPlan.Make([loading, seen, rest], 2100, 1);
+        Assert.Equal((0, 0), (loading.Goal, seen.Goal));
+        Assert.Equal(rest.Coarsest, rest.Goal);
+    }
+
+    [Fact]
     public void SpareRoomLoadsTheRestBeforeItIsSeen()
     {
         Item seen = Create(), unseen = Create();

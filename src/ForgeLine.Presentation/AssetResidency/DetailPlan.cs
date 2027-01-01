@@ -48,14 +48,15 @@ internal static class DetailPlan
             if (total <= budget || bias == MaximumBias) break;
         }
 
-        // What is there already stays as long as nobody needs its place, the last seen first.
+        // What is there already or on its way stays as long as nobody needs its place, the last seen first.
         items.Sort(static (left, right) => right.LastSeen.CompareTo(left.LastSeen) is not 0 and int order ? order : right.Size.CompareTo(left.Size));
         foreach (StreamedDetail item in items)
         {
-            if (item.Resident >= item.Goal) continue;
-            long more = item.Bytes(item.Resident) - item.Bytes(item.Goal);
+            int there = item.Loading >= 0 ? item.Loading : item.Resident;
+            if (there >= item.Goal) continue;
+            long more = item.Bytes(there) - item.Bytes(item.Goal);
             if (total + more > budget) continue;
-            total += more; item.Goal = item.Resident;
+            total += more; item.Goal = there;
         }
         if (bias > 0) return bias;
         // With room to spare the rest follows before anybody asks for it.

@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.gas_holder_lod2",
+  "type": "mesh",
+  "source": "gas_holder_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

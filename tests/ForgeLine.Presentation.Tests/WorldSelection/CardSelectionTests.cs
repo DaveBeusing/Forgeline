@@ -119,6 +119,28 @@ public sealed class CardSelectionTests
         static bool Moves(DrawnRow row) => Enumerable.Range(0, 16).Any(word => MathF.Abs(row.Words[word] - row.Words[word + 16]) > 1e-3f);
     }
 
+    [Fact]
+    public void HiddenFramesPrepareTheSelectionOfLargerScenes()
+    {
+        using var stage = new SelectionStage(DirectionalShadowQuality.Medium);
+        using SimpleInstanceRenderer renderer = stage.CreateRenderer(), reference = stage.CreateReference();
+        renderer.SelectsOnCard = null;
+        var battle = new SelectionBattle(60, half: 100);
+        var camera = new RtsCamera(new() { InitialDistance = 400, MaximumDistance = 8000 });
+        battle.Publish();
+        foreach (bool hidden in new[] { true, false })
+        {
+            renderer.WarmsUp = hidden;
+            battle.Tick();
+            var request = new ViewRequest(camera, battle.World, .5f, 1);
+            List<DrawnRow>[] expected = stage.DrawReference(reference, request), actual = stage.Draw(renderer, request);
+            Assert.Equal(hidden, renderer.CardSelects);
+            Assert.NotNull(renderer.Selector);
+            for (int view = 0; view < expected.Length - 1; view++)
+                Assert.Equal((0, 0), Compare(expected[view], actual[view], [], out _));
+        }
+    }
+
     [Theory]
     [InlineData(DirectionalShadowQuality.Low)]
     [InlineData(DirectionalShadowQuality.Medium)]

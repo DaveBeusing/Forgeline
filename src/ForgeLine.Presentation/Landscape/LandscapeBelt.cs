@@ -152,6 +152,7 @@ public sealed class LandscapeBelt
         RiverPlace? nearest = null;
         for (MapWater? river = Water; river is not null; river = river.Before)
         {
+            if (river.Course.IsStill) continue;
             WaterPoint middle = RiverMiddle(river, z);
             float across = MathF.Abs(x - middle.Position.X);
             if (nearest is null || across < nearest.Value.Across) nearest = new(across, middle.WidthMeters, middle.DepthMeters, RiverLevel(river, z));
@@ -224,8 +225,11 @@ public sealed class LandscapeBelt
         return Smooth(.50f, .57f, density) * Smooth(10, 60, Outside(x, z));
     }
 
-    /// <summary>Fields and the river, where no tree stands.</summary>
-    internal bool IsOpen(float x, float z) =>
+    /// <summary>The surveyed waters of a place go on beyond its border.</summary>
+    private bool IsFlooded(float x, float z) => Water is { Course.IsStill: true } && _materials.Place is { } place && Outside(x, z) < place.MarginMeters && place.WaterDepth(x, z) > 0;
+
+    /// <summary>Fields and water, where no tree stands.</summary>
+    internal bool IsOpen(float x, float z) => IsFlooded(x, z) ||
         River(x, z) is { } river && river.Across < river.Width / 2 + 14 || FieldAt(new(x, z)) is not null;
 
     private const float FieldCellMeters = 300;
@@ -242,6 +246,8 @@ public sealed class LandscapeBelt
         if (Noise(center / 900 + new Vector2(17)) < .42f || Outside(center.X, center.Y) < reach + 25) return null;
         if (River(center.X, center.Y) is { } river && river.Across < river.Width / 2 + reach + 40) return null;
         if (Normal(center.X, center.Y).Y < .985f) return null;
+        for (float side = -reach; side <= reach; side += reach / 2)
+            if (IsFlooded(center.X + side, center.Y - reach) || IsFlooded(center.X + side, center.Y) || IsFlooded(center.X + side, center.Y + reach)) return null;
         return new(footprint, Pick(5) < .5f, .84f + .34f * Pick(6));
     }
 

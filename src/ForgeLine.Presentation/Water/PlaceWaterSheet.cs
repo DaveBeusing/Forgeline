@@ -13,23 +13,33 @@ internal sealed class PlaceWaterSheet
 
     private readonly float _spacing;
     private readonly int _columns, _rows;
+    /// <summary>Samples beyond the border, before the first one on the map.</summary>
+    private readonly int _first;
     private readonly IReadOnlyList<MapWaterArea> _areas;
     private readonly float[] _levels;
     // The number of an area plus one, with and without the strip below the banks.
     private readonly ushort[] _wet, _covered;
 
-    internal PlaceWaterSheet(BattlefieldDefinition map, TerrainWorld terrain)
+    /// <param name="beyond">Whether the surveyed waters go on beyond the border. Otherwise the river alone does.</param>
+    internal PlaceWaterSheet(BattlefieldDefinition map, TerrainWorld terrain, bool beyond = false)
     {
         AxisAlignedBounds bounds = terrain.WorldBounds;
         _spacing = terrain.Chunks[0].Heightfield.SampleSpacing;
         (Width, Height) = ((int)bounds.Maximum.X, (int)bounds.Maximum.Z);
-        (_columns, _rows) = ((int)(Width / _spacing) + 1, (int)(Height / _spacing) + 1);
         _areas = map.Waters;
+        if (beyond) Beyond = StretchMeters * (int)MathF.Ceiling(MathF.Max(0, _areas.Max(area => MathF.Max(-area.Outline.Min(), area.Outline.Max() - 10f * Math.Min(Width, Height))) / 10) / StretchMeters);
+        _first = (int)(Beyond / _spacing);
+        (_columns, _rows) = ((int)(Width / _spacing) + 1 + 2 * _first, (int)(Height / _spacing) + 1 + 2 * _first);
         _wet = Mark();
         _levels = JoinLevels();
         _covered = Widen(_wet);
         Ground = CutBelowDecks(map, terrain);
     }
+
+    internal const int StretchMeters = 128;
+
+    /// <summary>How far the waters are known beyond the border, in whole stretches.</summary>
+    internal int Beyond { get; }
 
     internal int Width { get; }
     internal int Height { get; }
@@ -45,7 +55,7 @@ internal sealed class PlaceWaterSheet
     /// <summary>The height of the water in a square, or null without any.</summary>
     internal float? LevelOfSquare(int x, int z, int size)
     {
-        int reach = (int)(size / _spacing), left = (int)(x / _spacing), top = (int)(z / _spacing);
+        int reach = (int)(size / _spacing), left = (int)(x / _spacing) + _first, top = (int)(z / _spacing) + _first;
         for (int row = top; row <= Math.Min(top + reach, _rows - 1); row++)
             for (int column = left; column <= Math.Min(left + reach, _columns - 1); column++)
                 if (_wet[row * _columns + column] is > 0 and var area) return _levels[area - 1];
@@ -55,14 +65,14 @@ internal sealed class PlaceWaterSheet
     internal int CountSquares(int size)
     {
         int count = 0;
-        for (int z = 0; z < Height; z += size)
-            for (int x = 0; x < Width; x += size) if (LevelOfSquare(x, z, size) is not null) count++;
+        for (int z = -Beyond; z < Height + Beyond; z += size)
+            for (int x = -Beyond; x < Width + Beyond; x += size) if (LevelOfSquare(x, z, size) is not null) count++;
         return count;
     }
 
     private int? Area(float x, float z)
     {
-        int column = (int)MathF.Round(x / _spacing), row = (int)MathF.Round(z / _spacing);
+        int column = (int)MathF.Round(x / _spacing) + _first, row = (int)MathF.Round(z / _spacing) + _first;
         return column >= 0 && row >= 0 && column < _columns && row < _rows && _covered[row * _columns + column] is > 0 and var area ? area - 1 : null;
     }
 
@@ -75,14 +85,14 @@ internal sealed class PlaceWaterSheet
             int[][] rings = [_areas[area].Outline, .. _areas[area].Holes];
             for (int row = 0; row < _rows; row++)
             {
-                double z = row * _spacing * 10d;
+                double z = (row - _first) * _spacing * 10d;
                 sides.Clear();
                 foreach (int[] ring in rings)
                     for (int i = 0, j = ring.Length - 2; i < ring.Length; j = i, i += 2)
                         if (ring[i + 1] <= z != ring[j + 1] <= z) sides.Add((ring[i] + (z - ring[i + 1]) * (ring[j] - ring[i]) / ((double)ring[j + 1] - ring[i + 1])) / 10);
                 sides.Sort();
                 for (int pair = 0; pair + 1 < sides.Count; pair += 2)
-                    for (int column = Math.Max(0, (int)Math.Ceiling(sides[pair] / _spacing)); column < _columns && column * _spacing <= sides[pair + 1]; column++)
+                    for (int column = Math.Max(0, (int)Math.Ceiling(sides[pair] / _spacing) + _first); column < _columns && (column - _first) * _spacing <= sides[pair + 1]; column++)
                         wet[row * _columns + column] = (ushort)(area + 1);
             }
         }
@@ -158,13 +168,13 @@ internal sealed class PlaceWaterSheet
             BattlefieldRoadEdgeDefinition edge = map.GetRoadEdge(crossing.LogisticsEdgeKey);
             Vector2 a = nodes[edge.SourceNodeKey], b = nodes[edge.DestinationNodeKey], low = Vector2.Min(a, b) - new Vector2(DeckReachMeters), high = Vector2.Max(a, b) + new Vector2(DeckReachMeters);
             Vector2 along = Vector2.Normalize(b - a), aside = new(-along.Y, along.X);
-            for (int row = Math.Max(0, (int)(low.Y / _spacing)); row <= Math.Min(_rows - 1, (int)(high.Y / _spacing)); row++)
-                for (int column = Math.Max(0, (int)(low.X / _spacing)); column <= Math.Min(_columns - 1, (int)(high.X / _spacing)); column++)
+            for (int row = Math.Max(0, (int)(low.Y / _spacing) + _first); row <= Math.Min(_rows - 1, (int)(high.Y / _spacing) + _first); row++)
+                for (int column = Math.Max(0, (int)(low.X / _spacing) + _first); column <= Math.Min(_columns - 1, (int)(high.X / _spacing) + _first); column++)
                 {
                     int index = row * _columns + column;
-                    if (_wet[index] is not (> 0 and var area) || RoadVisualNetwork.DistanceToSegment(new Vector2(column, row) * _spacing, a, b) > DeckReachMeters) continue;
+                    if (_wet[index] is not (> 0 and var area) || RoadVisualNetwork.DistanceToSegment(new Vector2(column - _first, row - _first) * _spacing, a, b) > DeckReachMeters) continue;
                     // The bed runs on from one side of the deck to the other. Near the banks it rises to them.
-                    Vector2 place = new Vector2(column, row) * _spacing;
+                    Vector2 place = new Vector2(column - _first, row - _first) * _spacing;
                     float level = _levels[area - 1], offset = Vector2.Dot(place - a, aside), bed = level - DeepestMeters;
                     if (Bed(place + aside * (SurveyMeters - offset)) is { } left && Bed(place - aside * (SurveyMeters + offset)) is { } right)
                         bed = float.Lerp(right, left, (offset + SurveyMeters) / (2 * SurveyMeters));
@@ -177,7 +187,7 @@ internal sealed class PlaceWaterSheet
         var chunks = new List<TerrainChunk>(terrain.Chunks.Count);
         foreach (TerrainChunk chunk in terrain.Chunks)
         {
-            int side = chunk.Heightfield.SamplesPerSide, left = (int)(chunk.Bounds.Minimum.X / _spacing), top = (int)(chunk.Bounds.Minimum.Z / _spacing);
+            int side = chunk.Heightfield.SamplesPerSide, left = (int)(chunk.Bounds.Minimum.X / _spacing) + _first, top = (int)(chunk.Bounds.Minimum.Z / _spacing) + _first;
             float[]? heights = null;
             for (int z = 0; z < side; z++)
                 for (int x = 0; x < side; x++)

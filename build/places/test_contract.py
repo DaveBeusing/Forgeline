@@ -131,7 +131,7 @@ class PlaceSources(unittest.TestCase):
                 builder.build(target)
 
     def test_heights_stretch_only_within_limits(self):
-        for percent in (99, 201, 1.5, "150"):
+        for percent in (49, 201, 1.5, "150"):
             with tempfile.TemporaryDirectory() as target:
                 target = pathlib.Path(target)
                 (target / "description.json").write_text(json.dumps({**FRAME, "heightPercent": percent}), encoding="utf-8")

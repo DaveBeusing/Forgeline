@@ -2,6 +2,7 @@ using System.Numerics;
 using ForgeLine.Core;
 using ForgeLine.Combat;
 using ForgeLine.Economy;
+using ForgeLine.Ecs;
 using ForgeLine.Logistics;
 using ForgeLine.Navigation;
 using ForgeLine.Simulation;
@@ -12,6 +13,19 @@ namespace ForgeLine.Game.Tests;
 
 public sealed class VehicleDockingTests
 {
+    [Fact]
+    public void BothHeadquartersLoadTrucksOnTheWayToTheFront()
+    {
+        using MatchRuntime match = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 7), TestContext.Current.CancellationToken);
+        EntityId west = match.GetBase(new(1)).CommandCore, east = match.GetBase(new(2)).CommandCore;
+        Vector3 toEast = Vector3.Normalize(Flat(match.Simulation.Entities.GetComponent<WorldTransform>(east).Position - match.Simulation.Entities.GetComponent<WorldTransform>(west).Position));
+        Assert.True(Vector3.Dot(Way(west), toEast) > 0.99f, $"{Way(west)}");
+        Assert.True(Vector3.Dot(Way(east), toEast) < -0.99f, $"{Way(east)}");
+
+        Vector3 Way(EntityId building) => Vector3.Transform(match.Simulation.Entities.GetComponent<BuildingLoadingDock>(building).Forward, match.Simulation.Entities.GetComponent<WorldTransform>(building).Rotation);
+        static Vector3 Flat(Vector3 way) => way with { Y = 0 };
+    }
+
     [Theory]
     [InlineData(0f, true, false, true)]
     [InlineData(1.5707964f, true, false, true)]

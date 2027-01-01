@@ -18,6 +18,9 @@ public sealed record WaterCourse(string Key, WaterPoint[] Points, Vector3 Color)
     /// <summary>Speed of a real river in meters per second, positive toward the north border.</summary>
     public float Flow { get; init; }
 
+    /// <summary>The waters of a place without a river from border to border. The course then only names them, and nothing runs along it.</summary>
+    internal bool IsStill { get; init; }
+
     public void Validate()
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(Key);
@@ -70,6 +73,11 @@ public static class AuthoredWater
         ArgumentNullException.ThrowIfNull(map);
         if (map.Rivers.Count > 0)
             return map.Rivers.Select(river => new WaterCourse(river.Key, [.. river.Points.Select(p => new WaterPoint(new(p.X, p.Z), p.WidthMeters, p.DepthMeters))], RiverColor) { LevelMeters = river.LevelMeters, Flow = river.Flow });
+        if (map.Waters.Count > 0)
+        {
+            float middle = map.Metadata.WidthMeters / 2;
+            return [new("waters", [new(new(middle, 0), 4, 1), new(new(middle, map.Metadata.HeightMeters), 4, 1)], RiverColor) { LevelMeters = map.Waters[0].LevelMeters, IsStill = true }];
+        }
         return Find(map) is { } course ? [course] : [];
     }
 

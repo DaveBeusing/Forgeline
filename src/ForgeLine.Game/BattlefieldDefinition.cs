@@ -186,6 +186,12 @@ public sealed class BattlefieldDefinition
     /// <summary>The surfaces of all waters of a real place. StaticNavigationObstacles already contains what they block.</summary>
     public IReadOnlyList<MapWaterArea> Waters { get; init; } = [];
 
+    /// <summary>Whether the map comes from the survey of a real place.</summary>
+    public bool IsRealPlace => Settlement.ExactObstacles;
+
+    /// <summary>Water and rows of houses cut sectors into parts that no vehicle can change between.</summary>
+    internal bool HasSplitSectors => Rivers.Count > 0 || IsRealPlace;
+
     public BattlefieldMapMetadata Metadata { get; }
 
     public IReadOnlyList<BattlefieldStartPosition> Starts { get; }
