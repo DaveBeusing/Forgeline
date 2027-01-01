@@ -195,7 +195,7 @@ public sealed class MapWater
         {
             float along = MathF.Abs(z - crossing.Position.Z);
             if (!IsBridge(crossing)) foam = MathF.Max(foam, .45f * (1 - Smooth(RoadHalfWidth, RoadHalfWidth + 5, along)));
-            else if (MathF.Abs(x - crossing.Position.X) < DeckHalfLength) foam = MathF.Max(foam, .75f * (1 - Smooth(DeckHalfWidth, DeckHalfWidth + 6, along)));
+            else if (MathF.Abs(x - crossing.Position.X) < DeckHalfLength) foam = MathF.Max(foam, .5f * (1 - Smooth(DeckHalfWidth, DeckHalfWidth + 6, along)));
         }
         return foam;
     }
