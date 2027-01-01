@@ -1502,13 +1502,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             return false;
         }
 
-        Vector3? unsupportedRemoteHub =
-            SelectUnsupportedRemoteHub(
-                context,
-                owned,
-                controller.HomePosition,
-                minimumDistanceMeters: 500.0f,
-                supportRadiusMeters: 260.0f);
+        Vector3? unsupportedRemoteHub = FindHubWithoutDepot(context, controller, owned);
 
         if (unsupportedRemoteHub.HasValue)
         {
@@ -1523,18 +1517,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     unsupportedRemoteHub.Value);
         }
 
-        int remoteHubs =
-            CountRemoteBuildings(
-                context,
-                owned,
-                BuildingIds.LogisticsHub,
-                controller.HomePosition,
-                minimumDistanceMeters: 500.0f);
-
-        if (remoteHubs >= 2)
-        {
-            return false;
-        }
+        if (HasEveryHub(context, controller, owned)) return false;
 
         BattlefieldSiteDefinition? site =
             SelectExpansionSite(
@@ -3354,9 +3337,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         if (nextConstruction is null && !RequiresCargoReplacementReserve(owned, configuration) &&
             CanPlanExpansion(owned, economy, owned.Units.Count, configuration))
         {
-            if (SelectUnsupportedRemoteHub(context, owned, controller.HomePosition, 500, 260).HasValue)
+            if (FindHubWithoutDepot(context, controller, owned).HasValue)
                 nextConstruction = _buildings[BuildingIds.SupplyDepot];
-            else if (CountRemoteBuildings(context, owned, BuildingIds.LogisticsHub, controller.HomePosition, 500) < 2)
+            else if (!HasEveryHub(context, controller, owned))
                 nextConstruction = _buildings[BuildingIds.LogisticsHub];
         }
 
@@ -5714,6 +5697,19 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
 
         return true;
     }
+
+    /// <summary>The hub of the base and two more. On a small place all of them can stand close to the base.</summary>
+    private const int MaximumLogisticsHubs = 3;
+
+    private static bool HasEveryHub(SimulationContext context, SkirmishOpponentController controller, OwnedState owned) =>
+        GetBuildingCount(owned, BuildingIds.LogisticsHub) >= MaximumLogisticsHubs ||
+        CountRemoteBuildings(context, owned, BuildingIds.LogisticsHub, controller.HomePosition, 500) >= MaximumLogisticsHubs - 1;
+
+    /// <summary>Where the next forward depot belongs. Among houses it can end up further away from its hub than intended,
+    /// so a side never builds more depots than hubs.</summary>
+    private static Vector3? FindHubWithoutDepot(SimulationContext context, SkirmishOpponentController controller, OwnedState owned) =>
+        owned.SupplyDepots.Count >= GetBuildingCount(owned, BuildingIds.LogisticsHub) ? null :
+            SelectUnsupportedRemoteHub(context, owned, controller.HomePosition, minimumDistanceMeters: 500, supportRadiusMeters: 260);
 
     private static int CountRemoteBuildings(
         SimulationContext context,

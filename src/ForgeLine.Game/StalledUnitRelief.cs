@@ -73,13 +73,12 @@ public sealed partial class VehicleDockingService
                 order = new MovementOrder(lane.Slot.Owner, entities.GetComponent<WorldTransform>(unit).Position, context.Tick, context.Tick);
                 intends = true;
             }
-            // A place in the queue is a good reason to stand still, being stopped on the way there is none.
-            // Two trucks that stop each other in front of a bay would keep it blocked for good.
-            bool stoppedInQueue = entities.HasComponent<VehicleQueueMotion>(unit) &&
-                entities.TryGetComponent(unit, out GroundMovementState queued) && queued.Status == GroundMovementStatus.TacticallyPaused;
-            // A truck that finds no way to its dock loses its order for a moment and gets the same one again. It still stands
-            // in the same spot, so the time it has stood there goes on.
-            if (!intends && docking && visit.Generation == 0 && entities.HasComponent<StalledUnit>(unit) && IsTruck(entities, unit)) continue;
+            // A place in the queue is a good reason to stand still, being stopped on the way there is none. Two trucks that stop
+            // each other in front of a bay would keep it blocked for good. A truck that finds no way to its dock also loses its
+            // order for a moment and gets the same one again. It still stands in the same spot, so its time goes on.
+            bool queueing = IsTruck(entities, unit) && (docking ? visit.Generation == 0 && !departing : entities.HasComponent<VehicleQueueMotion>(unit));
+            if (queueing && !intends && entities.HasComponent<StalledUnit>(unit)) continue;
+            bool stoppedInQueue = queueing && intends && !StandsInItsPlace(entities, unit, order);
             if (docking && visit.Generation > 0 || !intends ||
                 !blocksLane && !stoppedInQueue && (entities.HasComponent<VehicleQueueMotion>(unit) ||
                     order.Kind != MovementOrderKind.Strategic && !departing && !IsLaggingInFormation(entities, unit, order)) ||
@@ -96,6 +95,14 @@ public sealed partial class VehicleDockingService
                     VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) < 32 * 32 ? stalled.Attempts : 0));
             else if (context.Tick.Value - stalled.Since.Value >= (blocksLane || IsTruck(entities, unit) && !departing ? (ulong)StallTicks : TroopStallTicks))
             {
+                // Whatever stands across the way out of a dock, such as a new building, is still there after the first detour.
+                // The dock itself is free already, so the truck looks for another way like any other.
+                if (departing && stalled.Attempts > 0)
+                {
+                    StopDockMotion(entities, unit);
+                    entities.RemoveComponent<VehicleDockVisit>(unit);
+                    continue;
+                }
                 BeginDetour(context, unit, order, stalled);
                 // Whoever has nothing to do stays where it went. On its way back it would only stand in the lane again.
                 if (idle && entities.TryGetComponent(unit, out StalledUnitDetour away))
@@ -115,6 +122,11 @@ public sealed partial class VehicleDockingService
     private static bool HasArrived(SimulationContext context, EntityId unit) =>
         !TacticalCommandUtilities.TryGetMovementIntent(context, unit, out MovementOrder order) || order.Kind == MovementOrderKind.Strategic &&
         VehicleDockPose.HorizontalDistanceSquared(order.WorldTarget, context.Entities.GetComponent<WorldTransform>(unit).Position) <= 2 * 2;
+
+    private static bool StandsInItsPlace(EntityRegistry entities, EntityId truck, in MovementOrder order) =>
+        VehicleDockPose.HorizontalDistanceSquared(order.WorldTarget, entities.GetComponent<WorldTransform>(truck).Position) <= 2 * 2 ||
+        order.Kind == MovementOrderKind.LocalApproach && entities.TryGetComponent(truck, out GroundMovementState motion) &&
+        motion.Status == GroundMovementStatus.Arrived;
 
     private static bool IsTruck(EntityRegistry entities, EntityId unit) =>
         entities.HasComponent<CargoTransport>(unit) || entities.HasComponent<SupplyTruck>(unit);
@@ -186,10 +198,11 @@ public sealed partial class VehicleDockingService
         {
             int index = (stalled.Attempts + step) % DetourCandidates;
             float heading = index % DetourDirections * MathF.Tau / DetourDirections;
-            Vector3 target = transform.Position +
-                new Vector3(MathF.Sin(heading), 0, MathF.Cos(heading)) * (gap * (1.5f + index / DetourDirections));
+            Vector3 direction = new(MathF.Sin(heading), 0, MathF.Cos(heading));
+            Vector3 target = transform.Position + direction * (gap * (1.5f + index / DetourDirections));
             if (!QueuePlaceClear(entities, EntityId.Invalid, unit, target, transform, heading) ||
-                !StaticQueueConnectionClear(entities, EntityId.Invalid, unit, transform.Position, target, transform, preserveRoad: false) ||
+                // Whoever stands right at a building can only leave it, so the way counts from two metres away.
+                !StaticQueueConnectionClear(entities, EntityId.Invalid, unit, transform.Position + direction * 2, target, transform, preserveRoad: false) ||
                 !DetourClearOfVehicles(entities, unit, transform, target, gap)) continue;
             if (_terrain is not null && _terrain.TrySampleHeight(target.X, target.Z, out float height)) target.Y = height + movement.HeightOffset;
             var detour = new MovementOrder(order.Issuer, target, context.Tick, context.Tick, MovementOrderKind.LocalApproach, heading);
