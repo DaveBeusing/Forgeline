@@ -13,7 +13,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | :--- | ---: |
 | [Start here and governance](#start-here-and-governance) | 11 |
 | [Client, interface and audio](#client-interface-and-audio) | 56 |
-| [World, maps and movement](#world-maps-and-movement) | 30 |
+| [World, maps and movement](#world-maps-and-movement) | 41 |
 | [Industry, logistics and operations](#industry-logistics-and-operations) | 32 |
 | [Simulation, warfare and recovery](#simulation-warfare-and-recovery) | 48 |
 | [Graphics and measurement](#graphics-and-measurement) | 18 |
@@ -21,7 +21,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Navigation design and diagnostics](#navigation-design-and-diagnostics) | 13 |
 | [Rendering lanes and source-bound records](#rendering-lanes-and-source-bound-records) | 53 |
 | [Qualification archives and integration records](#qualification-archives-and-integration-records) | 23 |
-| [Architecture decisions](#architecture-decisions) | 94 |
+| [Architecture decisions](#architecture-decisions) | 95 |
 | [Implementation plans](#implementation-plans) | 9 |
 | [Asset-source instructions](#asset-source-instructions) | 14 |
 | [Tooling and build documentation](#tooling-and-build-documentation) | 6 |
@@ -118,7 +118,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 ## World, maps and movement
 
 <details>
-<summary>Browse 32 documents</summary>
+<summary>Browse 41 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -126,6 +126,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Air flights](AirFlights.md) | Guide / contract | `docs/AirFlights.md` |
 | [Airfield](Airfield.md) | Guide / contract | `docs/Airfield.md` |
 | [Air movement](AirMovement.md) | Guide / contract | `docs/AirMovement.md` |
+| [Ship movement](ShipMovement.md) | Guide / contract | `docs/ShipMovement.md` |
 | [Biome and ecology fields](BiomeAndEcologyFields.md) | Guide / contract | `docs/BiomeAndEcologyFields.md` |
 | [Biome terrain materials](BiomeTerrainMaterials.md) | Guide / contract | `docs/BiomeTerrainMaterials.md` |
 | [Generated rivers](GeneratedRivers.md) | Guide / contract | `docs/GeneratedRivers.md` |
@@ -489,7 +490,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 ## Architecture decisions
 
 <details>
-<summary>Browse 94 documents</summary>
+<summary>Browse 95 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -540,6 +541,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Explicit engagement policies and saved control groups](adr/ExplicitEngagementPoliciesAndSavedControlGroups.md) | Decision | `docs/adr/ExplicitEngagementPoliciesAndSavedControlGroups.md` |
 | [Explicit Frame Passes and Scene Composition](adr/ExplicitFramePassesAndSceneComposition.md) | Decision | `docs/adr/ExplicitFramePassesAndSceneComposition.md` |
 | [Flight as its own movement layer](adr/FlightAsItsOwnMovementLayer.md) | Decision | `docs/adr/FlightAsItsOwnMovementLayer.md` |
+| [Ships as their own movement layer](adr/ShipsAsTheirOwnMovementLayer.md) | Decision | `docs/adr/ShipsAsTheirOwnMovementLayer.md` |
 | [Forest kit and woods](adr/ForestKitAndWoods.md) | Decision | `docs/adr/ForestKitAndWoods.md` |
 | [Sharp picture from smaller frames](adr/SharpPictureFromSmallerFrames.md) | Decision | `docs/adr/SharpPictureFromSmallerFrames.md` |
 | [Output with a wide brightness range](adr/WideBrightnessOutput.md) | Decision | `docs/adr/WideBrightnessOutput.md` |

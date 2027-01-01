@@ -331,6 +331,28 @@ public sealed class LogisticsNetworkTests
         LogisticsNodeCapabilities.CargoDestination |
         LogisticsNodeCapabilities.Storage;
 
+    [Fact]
+    public void ADeadEndNeverChangesOtherRoutes()
+    {
+        var network = new LogisticsNetwork();
+        LogisticsNodeId first = AddNode(network, 1, 0), second = AddNode(network, 2, 100);
+        network.AddEdge(first, second, LogisticsTransportMode.GroundRoad, 100, 1, 100);
+        LogisticsRoute known = network.FindRoute(first, second).Route!;
+        LogisticsNetworkVersion version = network.Version;
+        var place = new EntityId(3, 1);
+        LogisticsNodeId end = network.AddDeadEnd(place, new(0, 0, 50), LogisticsNodeKind.SupplyDepot, LogisticsNodeCapabilities.CargoSource, first, 50, .5, 100);
+        Assert.Equal(150, network.FindRoute(end, second).Route!.TotalDistanceMeters);
+        // Goods only leave it.
+        Assert.False(network.FindRoute(second, end).Succeeded);
+        Assert.Same(known, network.FindRoute(first, second).Route);
+        Assert.True(network.RemoveNode(end));
+        Assert.Equal((version, 2, 1), (network.Version, network.NodeCount, network.EdgeCount));
+        Assert.False(network.FindRoute(end, second).Succeeded);
+        Assert.False(network.TryGetNodeForEntity(place, out _));
+        Assert.True(network.RemoveNode(second));
+        Assert.NotEqual(version, network.Version);
+    }
+
     private static LogisticsNodeId AddNode(
         LogisticsNetwork network,
         uint entityIndex,

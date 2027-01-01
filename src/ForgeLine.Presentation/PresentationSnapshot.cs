@@ -207,6 +207,9 @@ public sealed class PresentationSnapshot
     /// <summary>Own field defences that are built, repaired or camouflaged.</summary>
     public FieldWorkSnapshot FieldWork { get; init; } = FieldWorkSnapshot.Empty;
 
+    /// <summary>Wrecks with steel that the player sees.</summary>
+    public WreckSnapshot Wrecks { get; init; } = WreckSnapshot.Empty;
+
     public VfxPresentationMetrics VfxMetrics { get; }
 
     public DecalPresentationMetrics DecalMetrics { get; init; }

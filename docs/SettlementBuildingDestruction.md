@@ -35,13 +35,34 @@ Pictures with software rendering at Low: [120 m](evidence/settlement-damage/stat
 - All four states can be told apart in every family and at both distances.
 - Walls break from the top. Every bay of 3 m has a slanted break of its own, and everything below it stays. A few narrow strips of window frames and ledges still stand out from a broken wall.
 - A ruin has no roof left. Its pieces lie on the floor.
-- The upper floors of a ruined office break as well. Every 6 m they end at a height of their own, so the ruin has steps instead of a new flat roof. The pictures above still show the earlier, whole floors.
+- The upper floors of a ruined office break as well. Every 6 m they end at a height of their own, so the ruin has steps instead of a new flat roof.
 - Towers (`water_tower`, `smokestack`) break at about one height all around. Damage takes the top of the chimney and opens one side of the water tank. Rubble leaves a stump.
 - `house_shell` is a ruin from the start, so each state lowers its walls further.
 
 `build/settlement/damage.py` derives the models, and `python build/Author-Settlement.py --damage-only` writes them.
 
-Medium on a graphics card and the time of ten collapses are still open.
+## Ten collapses at once
+
+`SettlementDamagePerformanceQualificationTests` lets ten houses collapse within one second of a running game, three times each at Low and Medium, at 120 and 420 m. Measured on the reference machine at 1920x1080 with commit `dcb01896`. Times in ms as p50 / p95 / longest; the CPU time is the whole frame cycle.
+
+| Quality, distance | Phase | CPU | GPU |
+|---|---|---|---|
+| Low, 120 m | intact | 0.84 / 3.84 / 31.9 | 0.74 / 1.39 / 3.34 |
+| | collapsing | 0.96 / 2.04 / 50.9 | 0.90 / 0.95 / 1.55 |
+| | ruined | 0.93 / 1.30 / 3.0 | 0.79 / 0.84 / 1.05 |
+| Low, 420 m | intact | 0.71 / 1.99 / 34.1 | 0.65 / 0.70 / 1.03 |
+| | collapsing | 0.95 / 1.72 / 81.7 | 0.70 / 0.80 / 1.13 |
+| | ruined | 0.79 / 0.97 / 1.5 | 0.75 / 0.76 / 0.97 |
+| Medium, 120 m | intact | 2.01 / 5.00 / 32.1 | 1.96 / 2.27 / 4.29 |
+| | collapsing | 2.26 / 2.80 / 34.7 | 2.21 / 2.67 / 3.38 |
+| | ruined | 2.10 / 2.34 / 6.3 | 2.07 / 2.15 / 2.48 |
+| Medium, 420 m | intact | 1.45 / 3.34 / 31.8 | 1.43 / 1.50 / 1.94 |
+| | collapsing | 1.86 / 2.57 / 124.3 | 1.57 / 1.77 / 2.14 |
+| | ruined | 1.60 / 1.82 / 14.9 | 1.57 / 1.62 / 1.91 |
+
+- Ten collapses stay far inside the budget of 16.7 ms: 2.80 ms on the CPU and 2.67 ms on the GPU for 95 of 100 frames.
+- 3 of about 26,800 frames took more than 50 ms on the CPU while houses fell, the longest 124 ms. The graphics card had no such frame. The simulation fell behind by 70 ms at the same time in the longest case. The cause is not known.
+- The houses fell within one tick and 29 to 168 ms. The simulation was never more than 70 ms behind (limit 100 ms).
 
 ## Targeted Game baseline
 

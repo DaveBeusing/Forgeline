@@ -9,6 +9,7 @@ public sealed partial class LogisticsNetwork
     private readonly Dictionary<LogisticsEdgeId, LogisticsEdge> _edges = new();
     private readonly Dictionary<LogisticsNodeId, List<LogisticsEdgeId>> _adjacency = new();
     private readonly Dictionary<RouteCacheKey, LogisticsRoute> _routeCache = new();
+    private readonly HashSet<LogisticsNodeId> _deadEnds = [];
     private ulong _nextNodeId;
     private ulong _nextEdgeId;
     private ulong _version = LogisticsNetworkVersion.Initial.Value;
@@ -70,6 +71,27 @@ public sealed partial class LogisticsNetwork
         return id;
     }
 
+    /// <summary>
+    /// Adds a place that goods only leave, with one way to a road. No other route can lead through it, so all known
+    /// routes and the version of the network stay as they are, also when the place is removed again.
+    /// </summary>
+    public LogisticsNodeId AddDeadEnd(EntityId entity, System.Numerics.Vector3 worldPosition, LogisticsNodeKind kind, LogisticsNodeCapabilities capabilities,
+        LogisticsNodeId road, double distanceMeters, double baseCost, double capacityPerSecond)
+    {
+        RequireExistingNode(road, nameof(road));
+        if (_nodesByEntity.ContainsKey(entity)) throw new InvalidOperationException($"Entity {entity} is already registered as a logistics node.");
+        LogisticsNodeId id = AllocateNodeId();
+        LogisticsEdgeId way = AllocateEdgeId();
+        _nodes.Add(id, new(id, entity, worldPosition, kind, capabilities));
+        _nodesByEntity.Add(entity, id);
+        _adjacency.Add(id, []);
+        _edges.Add(way, new(way, id, road, LogisticsTransportMode.GroundRoad, distanceMeters, baseCost, capacityPerSecond, bidirectional: false));
+        AddAdjacency(id, way);
+        AddAdjacency(road, way);
+        _deadEnds.Add(id);
+        return id;
+    }
+
     public bool UpdateNode(
         LogisticsNodeId id,
         System.Numerics.Vector3 worldPosition,
@@ -121,7 +143,7 @@ public sealed partial class LogisticsNetwork
         _adjacency.Remove(id);
         _nodes.Remove(id);
         _nodesByEntity.Remove(node.Entity);
-        Invalidate();
+        if (!_deadEnds.Remove(id)) Invalidate();
         return true;
     }
 

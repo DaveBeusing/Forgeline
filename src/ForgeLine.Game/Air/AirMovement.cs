@@ -165,5 +165,5 @@ public readonly record struct LandingOrder(Vector3 Place)
     public float? HoverHeight { get; init; }
 }
 
-/// <summary>The speed that a flying group keeps, so that its members arrive together.</summary>
+/// <summary>The speed that a flying or sailing group keeps, so that its members arrive together.</summary>
 public readonly record struct FlightPace(float MetersPerSecond);

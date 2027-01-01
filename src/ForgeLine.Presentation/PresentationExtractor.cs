@@ -493,6 +493,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Obstacles = _extraction is null ? ObstacleSnapshot.Empty
                 : ObstacleSnapshot.Capture(context.Entities, _extraction.Player, context.Tick.Value, entity => IsVisibleToViewer(context.Entities, entity)),
             FieldWork = _extraction is null ? FieldWorkSnapshot.Empty : FieldWorkSnapshot.Capture(context.Entities, _extraction.Player),
+            Wrecks = _extraction is null ? WreckSnapshot.Empty
+                : WreckSnapshot.Capture(context.Entities, _extraction.Scenario.Services.UnitDefinitions, _extraction.Player, entity => IsVisibleToViewer(context.Entities, entity)),
             MapObstacles = frame.MapObstacles,
             Strongholds = _extraction is null ? StrongholdSnapshot.Empty : _strongholds.Capture(context.Entities, _extraction.Scenario.Services.Garrisons,
                 _extraction.Player, frame.CollapsedHouses, entity => IsVisibleToViewer(context.Entities, entity)),
@@ -1623,6 +1625,11 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     {
         EntityId place = entities.TryGetComponent(entity, out FieldWorkOrder order) && order is { Working: true, Unpaid: false } ? order.Target
             : entities.TryGetComponent(entity, out ClearObstacleOrder clearing) && clearing.Working ? clearing.Target : default;
+        if (entities.TryGetComponent(entity, out RecoverWreckOrder salvage) && salvage.Working && WreckRecovery.CanRecover(entities, salvage.Target))
+        {
+            AxisAlignedBounds wreck = WreckRecovery.BoundsOf(entities.GetComponent<WorldTransform>(salvage.Target));
+            return (new(wreck.Minimum.X, wreck.Minimum.Z), new(wreck.Maximum.X, wreck.Maximum.Z));
+        }
         if (!place.IsValid || !entities.IsAlive(place) || !entities.TryGetComponent(place, out SpatialPresence presence) || !entities.TryGetComponent(place, out WorldTransform pose)) return null;
         AxisAlignedBounds bounds = presence.CreateEntry(place, pose).Bounds;
         return (new(bounds.Minimum.X, bounds.Minimum.Z), new(bounds.Maximum.X, bounds.Maximum.Z));
@@ -2926,6 +2933,10 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         {
             return true;
         }
+
+        // Nobody hides a wreck. Whoever sees the ground sees it.
+        if (entities.HasComponent<UnitWreckPresentationIdentity>(entity) && !entities.HasComponent<FallingWreck>(entity) &&
+            entities.TryGetComponent(entity, out WorldTransform remains) && IsPositionVisible(remains.Position, sight)) return true;
 
         return (sight ?? CurrentSight()).Identifies(entity);
     }

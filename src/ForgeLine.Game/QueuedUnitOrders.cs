@@ -158,7 +158,7 @@ public sealed class QueuedOrderSystem(FactionIntelligenceStore intelligence, Wea
         context.Entities.HasComponent<Combatant>(unit) &&
         context.Entities.HasComponent<WorldTransform>(unit) &&
         (context.Entities.HasComponent<GroundMovement>(unit) && context.Entities.HasComponent<NavigationAgent>(unit) &&
-            context.Entities.HasComponent<GroundMovementState>(unit) || context.Entities.HasComponent<AirMovementState>(unit)) &&
+            context.Entities.HasComponent<GroundMovementState>(unit) || context.Entities.HasComponent<AirMovementState>(unit) || context.Entities.HasComponent<ShipMovementState>(unit)) &&
         (!context.Entities.TryGetComponent(unit, out HealthState health) || !health.IsDepleted) &&
         !context.Entities.HasComponent<CargoTransport>(unit) && !context.Entities.HasComponent<SupplyTruck>(unit) &&
         !context.Entities.HasComponent<CargoTransportOrder>(unit) && !context.Entities.HasComponent<SupplyLoadingOrder>(unit);
@@ -212,7 +212,7 @@ public sealed class QueuedOrderSystem(FactionIntelligenceStore intelligence, Wea
         if (context.Entities.HasComponent<FireMissionRequest>(unit) ||
             context.Entities.TryGetComponent(unit, out FireMissionState mission) &&
                 mission.Status is not (FireMissionStatus.Complete or FireMissionStatus.Cancelled)) return true;
-        if (context.Entities.HasComponent<ProtectOrder>(unit) || context.Entities.HasComponent<FlightMember>(unit) || context.Entities.HasComponent<HuntOrder>(unit) || context.Entities.HasComponent<GarrisonOrder>(unit) || context.Entities.HasComponent<BoardOrder>(unit) || context.Entities.HasComponent<ReinforceOrder>(unit) || context.Entities.HasComponent<ClearObstacleOrder>(unit) || context.Entities.HasComponent<FieldWorkOrder>(unit) ||
+        if (context.Entities.HasComponent<ProtectOrder>(unit) || context.Entities.HasComponent<FlightMember>(unit) || context.Entities.HasComponent<HuntOrder>(unit) || context.Entities.HasComponent<GarrisonOrder>(unit) || context.Entities.HasComponent<BoardOrder>(unit) || context.Entities.HasComponent<ReinforceOrder>(unit) || context.Entities.HasComponent<ClearObstacleOrder>(unit) || context.Entities.HasComponent<RecoverWreckOrder>(unit) || context.Entities.HasComponent<FieldWorkOrder>(unit) ||
             context.Entities.HasComponent<AwaitsPassengers>(unit) || context.Entities.HasComponent<UnloadOrder>(unit) || context.Entities.HasComponent<LiftOrder>(unit) || context.Entities.HasComponent<RideOrder>(unit) || context.Entities.HasComponent<ShuttleOrder>(unit) || context.Entities.HasComponent<MovementGroupMember>(unit) ||
             TacticalCommandUtilities.TryGetMovementIntent(context, unit, out _) ||
             context.Entities.HasComponent<ArrivalFacing>(unit) ||
@@ -230,7 +230,8 @@ public sealed class QueuedOrderSystem(FactionIntelligenceStore intelligence, Wea
         if (HasCurrent(context, unit)) return false;
         // A place in a line can be blocked, and a reverse move can be shortened. Both end where the route ends.
         // Aircraft fly on after they have reached a point.
-        if (entry.Shape is not null || context.Entities.HasComponent<AirMovementState>(unit)) return true;
+        // Ships stop on the water nearest to it, or next to another ship.
+        if (entry.Shape is not null || context.Entities.HasComponent<AirMovementState>(unit) || context.Entities.HasComponent<ShipMovementState>(unit)) return true;
         var position = context.Entities.GetComponent<WorldTransform>(unit).Position;
         return VehicleDockPose.HorizontalDistanceSquared(position, entry.Destination) <= 4;
     }

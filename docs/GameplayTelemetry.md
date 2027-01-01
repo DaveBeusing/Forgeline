@@ -22,6 +22,7 @@
 - [Normal-profile pacing outcomes](#normal-profile-pacing-outcomes)
 - [Bounded player after-action report](#bounded-player-after-action-report)
 - [Decision benchmark extension](#decision-benchmark-extension)
+- [Deposits over time](#deposits-over-time)
 
 </details>
 
@@ -242,3 +243,15 @@ The [match-flow guide](MatchFlowAndPlayerExperience.md) and [strategic debrief](
 ## Decision benchmark extension
 
 Headless telemetry output can also retain bounded decision observations and a schema-1 pacing benchmark block with nullable availability, cohort-safe comparisons and advisory thresholds. Existing client telemetry does not enable this extension. See [Match pacing benchmarks](MatchPacingBenchmarks.md).
+
+## Deposits over time
+
+`DepositHistoryObserver` records how long the deposits of a match last. Headless telemetry adds its result to every match as `Deposits`; the client does not use it. It only reads finished ticks, and a test compares the checksum of a match with and without it.
+
+| Part | Content |
+|---|---|
+| `Deposits` | For every deposit of the map: the first tick with extraction, the tick when half is left, the tick when it is empty, the time with an extractor, the time it worked, and how long it stood still by side and [reason](ResourceDepositsAndExtraction.md#extractor-association). An empty deposit does not count as standing still. |
+| `Flow` | For every minute, side and resource: income, consumption and stock. The stock counts all finished buildings and trucks of the side. Consumption is what left the stock, so it also contains losses. |
+| `Shortages` | For every side and raw resource: the first tick of a shortage and the time of all shortages. A shortage is at least one minute in which a plant waits for a resource and the side has less than one batch of it anywhere. A truck that is late is no shortage. |
+
+`dotnet run --project benchmarks/ForgeLine.Simulation.Benchmarks --configuration Release -- --deposit-matches generated:4 1 4` plays four matches between equal opponents on Hard and writes one line of JSON per match. The values are the map, the first seed, the number of matches and, if wanted, the longest match in ticks. A map is a registered key such as `place.cologne.v1` or `generated:` with the width in kilometers. [How long deposits last](ResourceDepositsAndExtraction.md#how-long-deposits-last) shows the results.
