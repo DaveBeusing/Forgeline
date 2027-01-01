@@ -234,6 +234,8 @@ Artillery uses the existing `AmmunitionState` inventory and is therefore a norma
 
 `AutomaticResupplyDecisionSystem` never grants resources. It uses the shared `BattlefieldResupplyPlanner` to select an enabled friendly provider deterministically and creates the same real `ResupplyOrder` plus normal `MovementOrder` used by deliberate resupply.
 
+A unit of a human player leaves its place on its own only for a provider within 800 m, however far its fuel would reach. Further away it stays and waits for a Supply Truck or for an order. Computer opponents use the whole range of their units.
+
 `ResupplyCommand` uses that same planner, keeping manual and tactical provider-selection semantics consistent. Actual quantities remain transferred only by `BattlefieldSupplySystem`. Tactical combat yields to an active resupply order, and stored AttackMove/Retreat intent can continue after supply completion.
 
 See [Combat Orders, Tactical Behavior, and Readiness](CombatOrdersAndReadiness.md).

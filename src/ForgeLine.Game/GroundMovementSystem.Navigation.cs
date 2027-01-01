@@ -9,6 +9,7 @@ namespace ForgeLine.Game;
 
 public sealed partial class GroundMovementSystem
 {
+    private const float PassedCornerMeters = 12;
     private LogisticsNavigationCoordinator? _navigationControl;
     internal NavigationLegacyVeto[] CaptureLegacyNavigationVetoes() => _navigationControl?.CaptureLegacyVetoes() ?? [];
     internal bool NavigationConnected => _navigationControl is not null;
@@ -85,7 +86,15 @@ public sealed partial class GroundMovementSystem
                 coordinator.ObserveUnavailable(entity, NavigationBlockReason.StaleSnapshot);
                 continue;
             }
-            if (ordinary && next > accepted.CurrentWaypoint && next < route.Path.Waypoints.Count)
+            // Whoever drives around a parked vehicle can pass a corner beside it. Turning back to that corner would
+            // lead into the same vehicle again, and the way around it would go on forever.
+            bool passing = accepted.Input.Traffic.Action == NavigationTrafficAction.Proceed && accepted.Input.Traffic.SuggestedTarget.HasValue;
+            if (passing && proposal.End != proposal.Start && accepted.CurrentWaypoint < route.Path.Waypoints.Count &&
+                Distance(proposal.End.Position, route.Path.Waypoints[accepted.CurrentWaypoint]) <= PassedCornerMeters &&
+                !NavigationAcceptedMotionProgress.TryGetNextWaypoint(accepted.Input, proposal, accepted.CurrentWaypoint,
+                    accepted.CurrentWaypoint, 17, out _, out next))
+                next = accepted.CurrentWaypoint;
+            if ((ordinary || passing) && next > accepted.CurrentWaypoint && next < route.Path.Waypoints.Count)
             {
                 order = new(route.OriginalOrder.Issuer, route.Path.Waypoints[next], route.OriginalOrder.SubmittedAtTick, context.Tick);
                 context.Entities.SetComponent(entity, order);
