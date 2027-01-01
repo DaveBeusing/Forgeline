@@ -7,7 +7,7 @@ using Xunit;
 
 namespace ForgeLine.Game.Tests;
 
-public sealed class PracticeScenarioTests
+public sealed partial class PracticeScenarioTests
 {
     private static readonly PlayerId Player=new(1);
     private static readonly System.Text.Json.JsonSerializerOptions JsonOptions=new(){IncludeFields=true,NumberHandling=System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals};
@@ -93,6 +93,9 @@ public sealed class PracticeScenarioTests
     [InlineData(PracticeLessons.ReconKey)]
     [InlineData(PracticeLessons.IndustryKey)]
     [InlineData(PracticeLessons.SupplyKey)]
+    [InlineData(PracticeLessons.TransportKey)]
+    [InlineData(PracticeLessons.AirDefenceKey)]
+    [InlineData(PracticeLessons.FlightKey)]
     public void RegisteredLessonsStartWithoutFakeSuccessAndRoundTrip(string key)
     {
         using var r=Create(key);Step(r,8);

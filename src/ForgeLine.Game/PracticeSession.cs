@@ -11,7 +11,7 @@ public sealed record PracticeSnapshot(string LessonKey, int DefinitionVersion, P
     SimulationTick Tick, PracticeStatus Status, IReadOnlyList<ulong?> CompletedAtTicks, string Failure);
 
 /// <summary>Completed-tick evidence only. Retains at most four timestamps, never an event history.</summary>
-public sealed class PracticeSession : ISimulationTickObserver, ISimulationSystem
+public sealed partial class PracticeSession : ISimulationTickObserver, ISimulationSystem
 {
     public const int MaximumInspectedEntities = 2048;
     private readonly MatchRuntime _runtime;
@@ -39,11 +39,14 @@ public sealed class PracticeSession : ISimulationTickObserver, ISimulationSystem
         _truck=own.FirstOrDefault(e=>runtime.Simulation.Entities.GetComponent<UnitIdentity>(e).Roles.Has(UnitRole.SupplyTruck));
         if(_scout.IsValid)_scoutStart=runtime.Simulation.Entities.GetComponent<WorldTransform>(_scout).Position;
         if(lesson.Key==PracticeLessons.ReconKey)_target=runtime.GetBase(new(2)).StartingUnits[^1];
+        FindArms();
         runtime.Progress.Recorded+=ObserveAction;
     }
     public SimulationPhase Phase=>SimulationPhase.OrderProcessing;
     public void Execute(SimulationContext context)
     {
+        if(_lesson.Key==PracticeLessons.AirDefenceKey){FlyTrainingDrone(context);return;}
+        if(_lesson.Key==PracticeLessons.FlightKey){BuildFields(context);return;}
         int count=_lesson.Key==PracticeLessons.IndustryKey ? 1 : _lesson.Key==PracticeLessons.SupplyKey ? 4 : 0;
         if(_setup>=count||_status!=PracticeStatus.Active)return;
         var core=_runtime.GetBase(_player).CommandCore;
@@ -97,6 +100,7 @@ public sealed class PracticeSession : ISimulationTickObserver, ISimulationSystem
             _lesson.Key==PracticeLessons.ReconKey&&!entities.IsAlive(_scout)||
             _lesson.Key==PracticeLessons.SupplyKey&&(!entities.IsAlive(_squad)||!entities.IsAlive(_truck)))
         {Fail("An owned practice unit or Core was destroyed. Retry from Pause.");return;}
+        if(ArmsLost(entities) is {} lost){Fail(lost);return;}
         bool moved=_scout.IsValid&&entities.TryGetComponent(_scout,out WorldTransform pose)&&Vector3.DistanceSquared(pose.Position,_scoutStart)>=400;
         bool contact=_target.IsValid&&_runtime.Intelligence.TryResolveCurrentlyIdentifiedEntity(new(1),
             ForgeLine.Intelligence.IntelligenceContactKey.FromEntity(_target),out var identified)&&identified==_target;
@@ -104,7 +108,9 @@ public sealed class PracticeSession : ISimulationTickObserver, ISimulationSystem
         foreach(var item in _runtime.Services.CombatRuntime.Events)
         {
             if(events++==256){Fail("Practice combat observation budget exceeded; retry the lesson.");return;}
-            if(item.Tick==context.Tick&&item.Type==CombatEventType.DamageApplied&&item.Amount>0&&item.Target==_target&&
+            if(item.Tick!=context.Tick||item.Type!=CombatEventType.DamageApplied||item.Amount<=0)continue;
+            ObserveHit(entities,item.Source,item.Target);
+            if(item.Target==_target&&
                 entities.TryGetComponent(item.Source,out ControllableEntity source)&&source.Owner==_player)damage=true;
         }
         bool power=false,smelter=false;int visited=0;
@@ -137,7 +143,7 @@ public sealed class PracticeSession : ISimulationTickObserver, ISimulationSystem
                 PracticeGoal.Move=>moved,PracticeGoal.Contact=>contact,PracticeGoal.Damage=>damage,
                 PracticeGoal.Power=>power,PracticeGoal.Smelter=>smelter,PracticeGoal.Steel=>steel,
                 PracticeGoal.Conveyor=>conveyor,PracticeGoal.ProcessingAfterConveyor=>processed,
-                PracticeGoal.LoadSupply=>loaded,PracticeGoal.FieldSupply=>field,_=>false}))_completed[i]=_tick;
+                PracticeGoal.LoadSupply=>loaded,PracticeGoal.FieldSupply=>field,_=>ArmsGoal(entities,_lesson.Objectives[i].Goal,context.Tick)}))_completed[i]=_tick;
         if(_completed.All(t=>t.HasValue))_status=PracticeStatus.Complete;
     }
     private void ObserveAction(GameplayProgressEvent item)

@@ -1582,6 +1582,12 @@
   <data name="Card.LATER" xml:space="preserve"><value>Later</value></data>
   <data name="Card.Section" xml:space="preserve"><value>Card</value></data>
   <data name="Card.Page" xml:space="preserve"><value>page</value></data>
+  <data name="Practice: Transport &amp; Assault" xml:space="preserve"><value>Practice: Transport &amp; Assault</value></data>
+  <data name="Practice: Air Defence &amp; Drones" xml:space="preserve"><value>Practice: Air Defence &amp; Drones</value></data>
+  <data name="Practice: Helicopters &amp; Flights" xml:space="preserve"><value>Practice: Helicopters &amp; Flights</value></data>
+  <data name="Practice: Supply Disruption &amp; Recovery" xml:space="preserve"><value>Practice: Supply Disruption &amp; Recovery</value></data>
+  <data name="Practice: Command &amp; Recon" xml:space="preserve"><value>Practice: Command &amp; Recon</value></data>
+  <data name="Practice: Build / Power / Production" xml:space="preserve"><value>Practice: Build / Power / Production</value></data>
   <data name="MOVE YOUR SCOUT" xml:space="preserve"><value>Move your scout</value></data>
   <data name="Practice.Move" xml:space="preserve"><value>Select the scout and right-click a place on the road to the east. The goal is reached after 20 metres.</value></data>
   <data name="RECON THE TRAINING AREA" xml:space="preserve"><value>Find the training target</value></data>
@@ -1602,6 +1608,32 @@
   <data name="Practice.LoadSupply" xml:space="preserve"><value>Select the empty Supply Truck near the core, open Supply and request supplies. Wait until it has loaded fuel and ammunition and has left the loading bay.</value></data>
   <data name="RESTORE FIELD AMMUNITION" xml:space="preserve"><value>Bring ammunition to the squad</value></data>
   <data name="Practice.FieldSupply" xml:space="preserve"><value>A Rifle Squad east of the core has no ammunition left and does not ask for any on its own. Drive the loaded truck close to it. Then select the squad, open Supply and request supplies. The goal is reached when ammunition has arrived.</value></data>
+  <data name="GET THE SQUAD INTO THE TRUCK" xml:space="preserve"><value>Get the squad into the truck</value></data>
+  <data name="Practice.Board" xml:space="preserve"><value>Select the Assault Squad and right-click the Troop Truck, or choose Get in in the ring. The squad walks there and gets in. The goal is reached when it sits in the truck.</value></data>
+  <data name="DRIVE THEM TO THE TRAINING AREA" xml:space="preserve"><value>Drive to the training area</value></data>
+  <data name="Practice.Carry" xml:space="preserve"><value>Select the truck and right-click the training area in the middle of the map. Driving is much faster than walking, but a truck that is hit takes its passengers with it. So stop before you are in range of the enemy.</value></data>
+  <data name="LET THEM GET OUT" xml:space="preserve"><value>Let the squad get out</value></data>
+  <data name="Practice.GetOut" xml:space="preserve"><value>Choose Get out there in the ring of the truck and click a place near the enemy squad. The goal is reached when your squad stands on the ground.</value></data>
+  <data name="ATTACK FROM CLOSE RANGE" xml:space="preserve"><value>Attack from close range</value></data>
+  <data name="Practice.Assault" xml:space="preserve"><value>Select the Assault Squad and right-click the enemy squad. Its weapons are strong, but reach only a short way, so it walks close first. The enemy does not shoot here. The goal is reached with the first hit.</value></data>
+  <data name="START A DRONE" xml:space="preserve"><value>Start a drone</value></data>
+  <data name="Practice.DroneOut" xml:space="preserve"><value>Select the Recon Team and choose Send drone in the ring, then click a place to the east. The goal is reached when the drone is 100 metres away from its team.</value></data>
+  <data name="FIND THE HELICOPTER" xml:space="preserve"><value>Find the helicopter</value></data>
+  <data name="Practice.FindHelicopter" xml:space="preserve"><value>An enemy helicopter stands at the training area in the middle of the map. Send the drone there, or let it circle with Circle area. The drone has power only for a while and then flies home. The goal is reached when your side has recognised the helicopter.</value></data>
+  <data name="JAM THE ENEMY DRONE" xml:space="preserve"><value>Jam the enemy drone</value></data>
+  <data name="Practice.JamDrone" xml:space="preserve"><value>An enemy drone circles over the training area. Drive the Jamming Vehicle there, stop, and choose Jam links in the ring. It works only while it stands, and the enemy can locate it then. The goal is reached when the drone has lost its link.</value></data>
+  <data name="HIT THE HELICOPTER" xml:space="preserve"><value>Hit the helicopter</value></data>
+  <data name="Practice.HitHelicopter" xml:space="preserve"><value>Move the Flak Tank and the Air-Defence Team to the training area. They fire on their own at what flies in their range. Tanks can hardly hit anything in the air. The goal is reached with the first hit on the helicopter.</value></data>
+  <data name="FLY THE GUNSHIP" xml:space="preserve"><value>Fly the gunship</value></data>
+  <data name="Practice.Fly" xml:space="preserve"><value>Select the Gunship and right-click a place to the east. It flies over hills and woods in a straight line. The goal is reached after 200 metres.</value></data>
+  <data name="FIRE ON THE TANKS" xml:space="preserve"><value>Attack the tanks</value></data>
+  <data name="Practice.GunshipHit" xml:space="preserve"><value>Enemy tanks stand at the training area in the middle of the map. Fly towards them until you see them, then right-click a tank. In a real match, look for air defence first. The goal is reached with the first hit.</value></data>
+  <data name="LAND FOR FUEL AND AMMUNITION" xml:space="preserve"><value>Land for fuel and ammunition</value></data>
+  <data name="Practice.PadService" xml:space="preserve"><value>Helicopters get fuel and ammunition only on a helipad, and one is built for you next to your base. Select the Gunship, open Supply and request supplies. It flies home on its own when its missiles are gone. The goal is reached when it is ready again.</value></data>
+  <data name="ORDER AN AIR STRIKE" xml:space="preserve"><value>Order an air strike</value></data>
+  <data name="Practice.FlightHit" xml:space="preserve"><value>Aircraft need an airfield. Wait until the one next to your base is finished and the Ground-Attack Aircraft stands on it. Then select it, choose Strike in the ring and click a tank. It comes back on its own. The goal is reached with the first hit.</value></data>
+  <data name="The enemy recon team was destroyed before its drone was jammed. Retry from Pause." xml:space="preserve"><value>The enemy drone is gone because its team was destroyed. Try again in the menu.</value></data>
+  <data name="The helicopter was lost before you found it. Retry from Pause." xml:space="preserve"><value>The helicopter was destroyed before you had found it. Try again in the menu.</value></data>
   <data name="ENGAGING" xml:space="preserve"><value>Firing</value></data>
   <data name="RESUPPLYING" xml:space="preserve"><value>Fetching supplies</value></data>
   <data name="WAITING FOR INTELLIGENCE" xml:space="preserve"><value>Looking for the target</value></data>
