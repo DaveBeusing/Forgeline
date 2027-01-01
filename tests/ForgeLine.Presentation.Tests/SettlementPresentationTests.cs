@@ -136,13 +136,16 @@ public sealed class SettlementPresentationTests
         {
             var size = exports.RootElement.GetProperty(model.Name).GetProperty("sizeMeters");
             Assert.Equal((model.Width, model.Height, model.Depth), (Millimeters(size[0]), Millimeters(size[1]), Millimeters(size[2])));
-            // A building stands as three forms, with its walls, floors and roof apart in the first one. Large ones end with a card.
+            // A building stands as three forms, with its walls, floors and roof apart in the first one. Large ones end with a card,
+            // and the famous ones keep their last form, because a map has only a few of them and a card would blur them.
             var export = exports.RootElement.GetProperty(model.Name);
             int[] triangles = [.. export.GetProperty("triangles").EnumerateArray().Select(t => t.GetInt32())];
-            bool card = model.Role == SettlementRole.Building && Math.Max(model.Width, Math.Max(model.Height, model.Depth)) >= 9000;
+            int longest = Math.Max(model.Width, Math.Max(model.Height, model.Depth));
+            bool famous = model.Role == SettlementRole.Building && longest >= 80_000;
+            bool card = model.Role == SettlementRole.Building && longest >= 9000 && !famous;
             Assert.Equal(model.Role != SettlementRole.Building ? 2 : card ? 4 : 3, triangles.Length);
             if (card) Assert.Equal(2, triangles[3]);
-            Assert.True(triangles[0] is > 0 and <= 6000 && triangles[^1] <= triangles[0]);
+            Assert.True(triangles[0] > 0 && triangles[0] <= (famous ? 10_000 : 6000) && triangles[^1] <= triangles[0]);
             if (model.Role == SettlementRole.Building)
             {
                 int end = 0;

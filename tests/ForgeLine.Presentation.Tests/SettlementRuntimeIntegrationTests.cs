@@ -33,7 +33,7 @@ public sealed class SettlementRuntimeIntegrationTests
         {
             var record = Assets.Value.Get(AssetId.Parse(model.AssetId));
             if (model.Role == SettlementRole.Building)
-                Assert.Equal(Math.Max(model.Width, Math.Max(model.Height, model.Depth)) >= 9000 ? CardLodLevels : ModelLodLevels, record.Lods.Select(lod => lod.Level).Where(level => level > 0).Order().ToArray());
+                Assert.Equal(Math.Max(model.Width, Math.Max(model.Height, model.Depth)) is >= 9000 and < 80_000 ? CardLodLevels : ModelLodLevels, record.Lods.Select(lod => lod.Level).Where(level => level > 0).Order().ToArray());
             foreach (string id in new[] { model.AssetId }.Concat(record.Lods.Select(lod => lod.AssetId)).Distinct())
             {
                 RuntimeMeshData source = RuntimeMeshData.FromPayload(Assets.Value.Read(AssetId.Parse(id)).Payload);
