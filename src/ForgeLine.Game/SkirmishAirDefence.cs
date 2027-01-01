@@ -14,11 +14,13 @@ public sealed partial class SkirmishOpponentSystem
     public const double QuietAirDefenceShare = .12;
     /// <summary>The army still has to win on the ground, however many aircraft are known.</summary>
     public const double HighestAirDefenceShare = .4;
+    /// <summary>An enemy that is known to have more aircraft than ground troops has to be beaten in the air first.</summary>
+    public const double AirborneEnemyShare = .6;
     /// <summary>From here on aircraft are possible in a normal match. The time is the same for everybody and depends on no enemy.</summary>
     public const ulong AircraftPossibleTick = 12_000;
     /// <summary>An aircraft that has flown away comes back. So long it still counts.</summary>
     private const ulong AirThreatTicks = 6_000;
-    private const int HighestAirDefenceCount = 9, AirDefencePositions = 2;
+    private const int HighestAirDefenceCount = 9, TeamsWithoutLauncher = 3, AirDefencePositions = 2;
     private const float GuardPostMeters = 45, ForwardPostMeters = 120, PostToleranceMeters = 90, InterceptFromMeters = 800, InterceptToMeters = 170, InterceptHomeMeters = 500, NewPostMeters = 110, FlakBehindLineMeters = 30, FlakSpacingMeters = 70, JammerBehindLineMeters = 90, NearAircraftMeters = 1_200;
     /// <summary>A launcher that has been located leaves its place, but not more often than this.</summary>
     private const ulong RelocationTicks = 900, RecentlySeenTicks = 200;
@@ -84,12 +86,20 @@ public sealed partial class SkirmishOpponentSystem
                 !TechnologyStateQueries.IsCapabilityUnlocked(context.Entities, place.Owner, unit.RequiredTechnologyCapability) || !Holds(owned, unit, owned.AirThreat.IsKnown ? 1 : SpecialReserve)) continue;
             // Radar vehicles reach far, but two others have to protect each of them.
             if (unit.LauncherRadar is not null && (!owned.AirThreat.IsKnown || CountOf(owned, UnitRole.AirDefence) < 2 * (Number(owned, unit.Id) + 1))) continue;
+            // Teams see only what is close. After the first few, the money is better kept for the radar vehicle.
+            if (unit.Roles.Has(UnitRole.Infantry) && Number(owned, unit.Id) >= TeamsWithoutLauncher && LaunchersMissing(context, owned, place.Owner)) continue;
             if (best is null || Number(owned, unit.Id) < Number(owned, best.Id)) best = unit;
         }
         return best?.Id ?? UnitId.None;
 
         static int Number(OwnedState owned, UnitId unit) => GetUnitCount(owned, unit) + GetPendingUnitCount(owned, unit);
     }
+
+    // Only as long as a factory can build one.
+    private bool LaunchersMissing(SimulationContext context, OwnedState owned, PlayerId player) =>
+        owned.UnitProductionFacilities.Exists(facility => context.Entities.GetComponent<UnitProductionFacility>(facility).Supports(UnitProductionCapability.Vehicle)) &&
+        _units.Definitions.Any(unit => unit.LauncherRadar is not null && GetUnitCount(owned, unit.Id) == 0 &&
+            TechnologyStateQueries.IsCapabilityUnlocked(context.Entities, player, unit.RequiredTechnologyCapability));
 
     // Trucks are no army. Air-defence positions count like units.
     private bool FitsAirDefenceShare(SimulationContext context, OwnedState owned, UnitDefinition? next)
@@ -106,7 +116,7 @@ public sealed partial class SkirmishOpponentSystem
         double position = _buildings[BuildingIds.AirDefencePosition].Costs.Sum(static cost => cost.Quantity);
         double positions = position * (CountAirDefencePositions(context.Entities, owned.Player) + (next is null ? 1 : 0));
         army += positions + (next is null ? 0 : Price(next));
-        return defence + positions <= army * (owned.AirThreat.IsKnown ? HighestAirDefenceShare : QuietAirDefenceShare);
+        return defence + positions <= army * (!owned.AirThreat.IsKnown ? QuietAirDefenceShare : owned.AirThreat.Weight > 3 * (owned.KnownEnemies.Infantry + owned.KnownEnemies.Armor) ? AirborneEnemyShare : HighestAirDefenceShare);
 
         static double Price(UnitDefinition unit) => unit.Costs.Sum(static cost => cost.Quantity);
     }
