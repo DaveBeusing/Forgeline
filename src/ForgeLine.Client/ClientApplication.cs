@@ -3581,6 +3581,7 @@ internal sealed class ClientApplication
         var mainMenu =
             new MainMenuModel(
                 loadGame.CanContinue);
+        var units = new UnitLibraryModel(DirectorateContent.CreateUnitCatalog().Definitions);
         var input = new InputState();
         var frontendLifetime = new FrontendInputLifetime();
         int detailScroll = 0;
@@ -3623,7 +3624,7 @@ internal sealed class ClientApplication
                 return FrontendSessionSelectionResult.Exit();
 
             FrontendLayout frontendLayout = FrontendDesign.ResolveLayout(window.ClientSize.Width,
-                window.ClientSize.Height, settings.Settings.UiScale, window.Dpi, shell.Screen == GameFrontendScreen.Controls, shell.Screen == GameFrontendScreen.NewGame);
+                window.ClientSize.Height, settings.Settings.UiScale, window.Dpi, shell.Screen == GameFrontendScreen.Controls, shell.Screen is GameFrontendScreen.NewGame or GameFrontendScreen.Units);
             if (frontendLifetime.Update(input, frontendLayout.Geometry, (int)shell.Screen,
                 window.IsFocused && !window.IsMinimized && !window.ClientSize.IsEmpty))
             {
@@ -3873,8 +3874,19 @@ internal sealed class ClientApplication
                 }
             }
 
+            else if (shell.Screen == GameFrontendScreen.Units)
+            {
+                if (primaryPointerPressed && input.HasPointerPosition && FrontendHitTesting.DetailRow(input.PointerPosition.X, input.PointerPosition.Y,
+                    frontendLayout, units.Entries.Count) is int unitRow) units.FocusVisible(unitRow, frontendLayout.Geometry.VisibleDetailRows);
+                if (ConsumeKeyPress(input, PlatformKey.Up, ref upHeld)) units.Move(-1);
+                if (ConsumeKeyPress(input, PlatformKey.Down, ref downHeld)) units.Move(1);
+                if (ConsumeKeyPress(input, PlatformKey.Left, ref leftHeld)) units.MoveGroup(-1);
+                if (ConsumeKeyPress(input, PlatformKey.Right, ref rightHeld)) units.MoveGroup(1);
+            }
+
             if (input.WheelDelta != 0)
             {
+                if (shell.Screen == GameFrontendScreen.Units) units.Move(input.WheelDelta < 0 ? 1 : -1);
                 if (shell.Screen == GameFrontendScreen.Settings)
                 { if (input.WheelDelta < 0) settingsInteraction.MoveNext(); else settingsInteraction.MovePrevious(); }
                 if (shell.Screen == GameFrontendScreen.LoadGame)
@@ -3917,9 +3929,9 @@ internal sealed class ClientApplication
                     settings,
                     settingsInteraction,
                     _settings.CameraBindings,
-                    _settings.EdgeScrollEnabled, gameplay: _gameplayBindings, settingsFeedback: displayFeedback, displayPreviewActive: displayPreview.Active, visibleRows: frontendLayout.Geometry.VisibleDetailRows, sheets: sheets);
+                    _settings.EdgeScrollEnabled, gameplay: _gameplayBindings, settingsFeedback: displayFeedback, displayPreviewActive: displayPreview.Active, visibleRows: frontendLayout.Geometry.VisibleDetailRows, sheets: sheets, units: units);
             var publishedLayout = FrontendDesign.ResolveLayout(window.ClientSize.Width, window.ClientSize.Height,
-                settings.Settings.UiScale, window.Dpi, surface.Kind == FrontendSurfaceKind.Controls, shell.Screen == GameFrontendScreen.NewGame);
+                settings.Settings.UiScale, window.Dpi, surface.Kind == FrontendSurfaceKind.Controls, shell.Screen is GameFrontendScreen.NewGame or GameFrontendScreen.Units);
             if (publishedLayout != frontendLayout || shell.Screen != transitionScreen)
             {
                 input.SuppressHeldInput();
@@ -4013,9 +4025,12 @@ internal sealed class ClientApplication
         SettingsModel settings,
         SettingsInteractionModel settingsInteraction,
         RtsCameraBindings cameraBindings,
-        bool edgeScrollEnabled, GameplayBindingRegistry? gameplay = null, string? settingsFeedback = null, bool displayPreviewActive = false, int visibleRows = FrontendDesign.MaximumVisibleDetailRows, ClientMapSheets? sheets = null) =>
+        bool edgeScrollEnabled, GameplayBindingRegistry? gameplay = null, string? settingsFeedback = null, bool displayPreviewActive = false, int visibleRows = FrontendDesign.MaximumVisibleDetailRows, ClientMapSheets? sheets = null, UnitLibraryModel? units = null) =>
         screen switch
         {
+            GameFrontendScreen.Units when units is not null =>
+                FrontendPresentationAdapter.Units(
+                    units, visibleRows, !settings.Settings.FeedbackSettings.ReducedMotion),
             GameFrontendScreen.MainMenu =>
                 FrontendPresentationAdapter.MainMenu(
                     mainMenu, loadGame),

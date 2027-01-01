@@ -21,12 +21,20 @@ public sealed record UnitFacts(UnitGroup Group, float RangeMeters, double FrontA
         Dictionary<UnitId, UnitFacts> table = Known.GetOrCreateValue(match);
         lock (table)
         {
-            if (!table.TryGetValue(unit.Id, out UnitFacts? facts)) table.Add(unit.Id, facts = Create(match, unit));
+            if (!table.TryGetValue(unit.Id, out UnitFacts? facts)) table.Add(unit.Id, facts = Create(new(match.UnitDefinitions, match.Weapons, match.ArtilleryWeapons, match.Armor), unit));
             return facts;
         }
     }
 
-    private static UnitFacts Create(MatchRuntimeServices match, UnitDefinition unit)
+    /// <summary>The values outside of a match, from the content of the game.</summary>
+    public static UnitFacts Of(UnitDefinition unit) => Create(Shipped.Value, unit);
+
+    private sealed record Content(UnitDefinitionCatalog UnitDefinitions, WeaponCatalog Weapons, ArtilleryWeaponCatalog ArtilleryWeapons, ArmorCatalog Armor);
+
+    private static readonly Lazy<Content> Shipped = new(static () => new(DirectorateContent.CreateUnitCatalog(), DirectorateContent.CreateWeaponCatalog(),
+        DirectorateContent.CreateArtilleryWeaponCatalog(), DirectorateContent.CreateArmorCatalog()));
+
+    private static UnitFacts Create(Content match, UnitDefinition unit)
     {
         float range = match.ArtilleryWeapons.TryGet(unit.ArtilleryWeaponId, out ArtilleryWeaponDefinition? gun) && gun is not null ? gun.MaximumRangeMeters
             : match.Weapons.TryGet(unit.WeaponId, out WeaponDefinition? weapon) && weapon is not null ? weapon.RangeMeters : 0;
@@ -36,10 +44,14 @@ public sealed record UnitFacts(UnitGroup Group, float RangeMeters, double FrontA
             (other.ArtilleryWeaponId.IsSpecified || HitsGround(other))).ToArray();
         return new(UnitGroups.Of(unit), range, match.Armor.TryGet(unit.ArmorProfileId, out ArmorProfileDefinition? armor) && armor is not null ? armor.Front : 0,
             (unit.Flight is { } flight ? flight.MaximumSpeed : unit.Movement.MaximumSpeed) * 3.6f, unit.MaximumHealth,
-            [.. armed.Where(static entry => entry.Value >= Clear).Take(Names).Select(entry => units[entry.Key].DisplayName)],
-            // Nobody measured battles between the air and the ground. Every helicopter has to fear air defence.
-            unit.IsHelicopter ? [.. match.UnitDefinitions.Definitions.Where(static other => other.Roles.HasFlag(UnitRole.AirDefence)).Take(Names).Select(static other => other.DisplayName)]
+            // Nobody measured battles between the air and the ground. Air defence is there for aircraft, and everything that flies has to fear it.
+            unit.Roles.Has(UnitRole.AirDefence) ? [.. match.UnitDefinitions.Definitions.Where(Reaches).OrderByDescending(static other => other.Costs.Sum(static cost => cost.Quantity)).Take(Names).Select(static other => other.DisplayName)]
+                : [.. armed.Where(static entry => entry.Value >= Clear).Take(Names).Select(entry => units[entry.Key].DisplayName)],
+            TargetClassRules.IsAir(unit.TargetClass) ? [.. match.UnitDefinitions.Definitions.Where(static other => other.Roles.HasFlag(UnitRole.AirDefence)).Take(Names).Select(static other => other.DisplayName)]
                 : [.. armed.Reverse().Where(static entry => entry.Value <= -Clear).Take(Names).Select(entry => units[entry.Key].DisplayName)]);
+
+        bool Reaches(UnitDefinition other) => TargetClassRules.IsAir(other.TargetClass) &&
+            match.Weapons.TryGet(unit.WeaponId, out WeaponDefinition? weapon) && weapon is not null && weapon.Effectiveness.CanEngage(other.TargetClass);
 
         // It says nothing about a unit that it beats someone who can shoot at aircraft only.
         bool HitsGround(UnitDefinition other) => match.Weapons.TryGet(other.WeaponId, out WeaponDefinition? weapon) && weapon is not null &&

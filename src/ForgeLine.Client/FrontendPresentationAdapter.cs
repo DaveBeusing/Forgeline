@@ -547,6 +547,21 @@ internal static class FrontendPresentationAdapter
             "UP/DOWN / WHEEL SCROLL   " + footer) with { Kind = FrontendSurfaceKind.Controls, Code = "KEY" };
     }
 
+    /// <summary>Every unit of the game with its model, its values and what it needs. All of it follows from the content.</summary>
+    internal static FrontendSurfaceView Units(UnitLibraryModel model, int visibleRows = FrontendDesign.MaximumVisibleDetailRows, bool turns = true)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        int start = model.VisibleStartIndex(visibleRows);
+        return FrontendSurfaceView.Detail("UNITS",
+            [.. model.Entries.Skip(start).Take(visibleRows).Select(unit => new FrontendDetailLineView(UnitMenuText.Group(UnitGroups.Of(unit)), UnitLibraryText.Name(unit),
+                IsFocused: unit == model.Focused, IsSelectable: true))],
+            "UP/DOWN  UNIT     LEFT/RIGHT  GROUP     ESC  BACK") with
+        {
+            Code = "TOE", TotalDetailRows = model.Entries.Count, DetailRowOffset = start, Info = UnitLibraryText.Panel(model.Focused),
+            Model = new(model.Focused.Id, turns), Note = UnitLibraryText.Summary(model.Focused)
+        };
+    }
+
     internal static FrontendSurfaceView Credits()
     {
         return FrontendSurfaceView.Detail(

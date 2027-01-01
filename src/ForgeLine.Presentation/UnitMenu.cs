@@ -145,13 +145,19 @@ public static class UnitMenuText
     /// <summary>Price with stock, strengths, weaknesses and the keys for the unit that the player looks at.</summary>
     internal static string[] Details(PlayerUnitProductionActionReadModel unit, bool repeats, string valuesKey)
     {
-        UnitFacts? facts = unit.Facts;
+        string[] matchups = Matchups(unit.Facts);
+        string name = Name(unit.DisplayName);
+        return [repeats ? Text("Repeats", name) : name, FullPrice(unit, 0), FullPrice(unit, 2), matchups[0], matchups[1], Text("Keys") + ", " + Text("RepeatKeys", valuesKey)];
+    }
+
+    /// <summary>What the unit is good against and what it has to fear.</summary>
+    internal static string[] Matchups(UnitFacts? facts)
+    {
         string good = facts is { GoodAgainst.Count: > 0 } ? Text("Good", string.Join(", ", facts.GoodAgainst.Select(Name))) : "";
         string weak = facts is { WeakAgainst.Count: > 0 } ? Text("Weak", string.Join(", ", facts.WeakAgainst.Select(Name))) : "";
         if (facts is { RangeMeters: <= 0 }) good = Text("Unarmed");
         else if (good.Length == 0 && weak.Length == 0) good = Text("Unmeasured");
-        string name = Name(unit.DisplayName);
-        return [repeats ? Text("Repeats", name) : name, FullPrice(unit, 0), FullPrice(unit, 2), good, weak, Text("Keys") + ", " + Text("RepeatKeys", valuesKey)];
+        return [good, weak];
     }
 
     /// <summary>The name of a unit or resource in the language of the player.</summary>

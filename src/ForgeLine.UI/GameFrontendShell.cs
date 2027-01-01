@@ -10,7 +10,8 @@ public enum GameFrontendScreen : byte
     Credits = 6,
     InGame = 7,
     Exiting = 8,
-    Controls = 9
+    Controls = 9,
+    Units = 10
 }
 
 public enum GameFrontendAction : byte
@@ -23,7 +24,8 @@ public enum GameFrontendAction : byte
     Back = 6,
     StartMatch = 7,
     Exit = 8,
-    Controls = 9
+    Controls = 9,
+    Units = 10
 }
 
 public sealed class GameFrontendShell
@@ -51,6 +53,8 @@ public sealed class GameFrontendShell
                 GameFrontendScreen.Settings,
             (GameFrontendScreen.MainMenu, GameFrontendAction.Controls) =>
                 GameFrontendScreen.Controls,
+            (GameFrontendScreen.MainMenu, GameFrontendAction.Units) =>
+                GameFrontendScreen.Units,
             (GameFrontendScreen.MainMenu, GameFrontendAction.Credits) =>
                 GameFrontendScreen.Credits,
             (GameFrontendScreen.MainMenu, GameFrontendAction.Exit) =>
@@ -64,6 +68,8 @@ public sealed class GameFrontendShell
             (GameFrontendScreen.Settings, GameFrontendAction.Back) =>
                 GameFrontendScreen.MainMenu,
             (GameFrontendScreen.Controls, GameFrontendAction.Back) =>
+                GameFrontendScreen.MainMenu,
+            (GameFrontendScreen.Units, GameFrontendAction.Back) =>
                 GameFrontendScreen.MainMenu,
             (GameFrontendScreen.Credits, GameFrontendAction.Back) =>
                 GameFrontendScreen.MainMenu,

@@ -1853,6 +1853,7 @@
   <data name="Menu.BUILD. SUPPLY. CONQUER." xml:space="preserve"><value>BUILD. SUPPLY. CONQUER.</value></data>
   <data name="Menu.ENTER  SELECT     UP/DOWN  NAVIGATE" xml:space="preserve"><value>ENTER  SELECT     UP/DOWN  NAVIGATE</value></data>
   <data name="Menu.ENTER  SELECT     UP/DOWN  NAVIGATE     ESC  RESUME" xml:space="preserve"><value>ENTER  SELECT     UP/DOWN  NAVIGATE     ESC  RESUME</value></data>
+  <data name="Menu.UP/DOWN  UNIT     LEFT/RIGHT  GROUP     ESC  BACK" xml:space="preserve"><value>UP/DOWN  UNIT     LEFT/RIGHT  GROUP     ESC  BACK</value></data>
   <data name="Menu.ESC  BACK" xml:space="preserve"><value>ESC  BACK</value></data>
   <data name="Menu.UP/DOWN / WHEEL SCROLL   ESC  BACK" xml:space="preserve"><value>UP/DOWN / WHEEL SCROLL   ESC  BACK</value></data>
   <data name="Menu.UP/DOWN  SELECT SAVE     ENTER  LOAD     ESC  BACK" xml:space="preserve"><value>UP/DOWN  SELECT SAVE     ENTER  LOAD     ESC  BACK</value></data>

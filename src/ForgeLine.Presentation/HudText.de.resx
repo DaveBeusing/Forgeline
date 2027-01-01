@@ -1853,6 +1853,7 @@
   <data name="Menu.BUILD. SUPPLY. CONQUER." xml:space="preserve"><value>BUILD. SUPPLY. CONQUER.</value></data>
   <data name="Menu.ENTER  SELECT     UP/DOWN  NAVIGATE" xml:space="preserve"><value>ENTER  AUSWÄHLEN     HOCH/RUNTER  BEWEGEN</value></data>
   <data name="Menu.ENTER  SELECT     UP/DOWN  NAVIGATE     ESC  RESUME" xml:space="preserve"><value>ENTER  AUSWÄHLEN     HOCH/RUNTER  BEWEGEN     ESC  WEITER</value></data>
+  <data name="Menu.UP/DOWN  UNIT     LEFT/RIGHT  GROUP     ESC  BACK" xml:space="preserve"><value>HOCH/RUNTER  EINHEIT     LINKS/RECHTS  GRUPPE     ESC  ZURÜCK</value></data>
   <data name="Menu.ESC  BACK" xml:space="preserve"><value>ESC  ZURÜCK</value></data>
   <data name="Menu.UP/DOWN / WHEEL SCROLL   ESC  BACK" xml:space="preserve"><value>HOCH/RUNTER / MAUSRAD BLÄTTERN   ESC  ZURÜCK</value></data>
   <data name="Menu.UP/DOWN  SELECT SAVE     ENTER  LOAD     ESC  BACK" xml:space="preserve"><value>HOCH/RUNTER  SPIELSTAND     ENTER  LADEN     ESC  ZURÜCK</value></data>
