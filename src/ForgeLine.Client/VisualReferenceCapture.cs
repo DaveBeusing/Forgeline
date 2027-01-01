@@ -9,6 +9,7 @@ using System.Text.Json.Serialization;
 using ForgeLine.Assets;
 using ForgeLine.Game;
 using ForgeLine.Graphics;
+using ForgeLine.Jobs;
 using ForgeLine.Platform;
 using ForgeLine.Platform.Windows;
 using ForgeLine.Presentation;
@@ -258,9 +259,11 @@ internal static class VisualReferenceCapture
                         environment: profile.Environment, presentationProfile: terrainProfile) { DebugChunksEnabled = false, Haze = composition.Atmosphere.Color };
                     try
                     {
+                    // The same helpers as in a match, or the times of the render thread would be longer than they are there.
+                    using var frameWorkers = new WorkerTeam(SimpleInstanceRenderer.HelpersFor(Environment.ProcessorCount), "ForgeLine Frame");
                     using var meshes = new SimpleInstanceRenderer(graphics, catalog, lighting: lighting,
                         lodDiameterScale: profile.LodDiameterScale, textureDetail: profile.Textures, vegetationMotion: profile.VegetationMotion,
-                        environment: profile.Environment, vegetation: profile.Vegetation) { Camouflage = biome.Camouflage, Dust = biome.Dust };
+                        environment: profile.Environment, vegetation: profile.Vegetation, workers: frameWorkers) { Camouflage = biome.Camouflage, Dust = biome.Dust };
                     // Uniforms show their side, but nothing is marked.
                     meshes.ConfigureHighlights(new(VisualReferenceScene.OwnSide), new() { UnitHighlights = UnitHighlightMode.Off }, 1);
                     // A picture is complete at once; the budgets that spread decoration over many frames do not apply.
@@ -272,7 +275,9 @@ internal static class VisualReferenceCapture
                         profile.Environment, profile.VegetationMotion) { Complete = true };
                     try
                     {
-                    if (sharedFixture is not null) meshes.EnableContentEvidence();
+                    // With it the processor chooses all objects. The flight over the fronts has to choose them like a match.
+                    bool recordsContent = sharedFixture is not null && request.CameraPath != ReferenceCameraPath.Fronts;
+                    if (recordsContent) meshes.EnableContentEvidence();
                     var localLights = new LocalLightRenderer(graphics, lighting);
                     var air = new AirLightRenderer(lighting, terrain);
                     using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting,
@@ -360,6 +365,10 @@ internal static class VisualReferenceCapture
                     if (sharedFixture is not null) information = sharedFixture.Information;
                     if (captureUx == default) captureUx = captureUx with { Placement = fixture.Overlay?.Placement ?? default };
                     int recordFrameIndex = -1;
+                    // The flight over the fronts measures the render thread, so it keeps shadows like a match. Pictures are drawn in full.
+                    bool asInMatch = false;
+                    var keptShadows = new KeptShadows();
+                    double groundMilliseconds = 0, objectMilliseconds = 0;
                     captureInputs.Clear();
                     Action<IGraphicsCommandContext> record = context =>
                     {
@@ -375,10 +384,10 @@ internal static class VisualReferenceCapture
                             return;
                         }
                         // Outside the world pass the context still has the size of the overlay.
-                        particles.Prepare(world, camera, Math.Max(1, (int)Math.Ceiling(context.Width * (double)profile.ResolutionScale)),
+                        if (!asInMatch) particles.Prepare(world, camera, Math.Max(1, (int)Math.Ceiling(context.Width * (double)profile.ResolutionScale)),
                             Math.Max(1, (int)Math.Ceiling(context.Height * (double)profile.ResolutionScale)), 0, paused: true);
                         var worldPasses = new ClientWorldPassRecorder(ground, meshes, particles, localLights, world, camera, 1,
-                            captureVisualSeconds, cover, water, air: air, clouds: clouds);
+                            captureVisualSeconds, cover, water, asInMatch ? keptShadows : null, air, clouds);
                         ClientWorldPassSequence.Record(context,
                             composition.Atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height) : null,
                             profile.Shadows.Enabled ? ShadowViews() : null,
@@ -413,18 +422,26 @@ internal static class VisualReferenceCapture
                     };
                     GraphicsShadowCascades ShadowViews() => DirectionalShadowProjection.Create(camera,
                         Math.Max(1, (int)Math.Ceiling(display.Width * (double)profile.ResolutionScale)),
-                        Math.Max(1, (int)Math.Ceiling(display.Height * (double)profile.ResolutionScale)), lighting, profile.Shadows);
+                        Math.Max(1, (int)Math.Ceiling(display.Height * (double)profile.ResolutionScale)), lighting, profile.Shadows, KeepsShadows());
+                    bool KeepsShadows() => asInMatch && graphics.MayUseEarlierFrames && profile.Shadows.CascadeCount > 1;
                     void PrepareTerrain()
                     {
+                        long begin = Stopwatch.GetTimestamp();
+                        groundMilliseconds = objectMilliseconds = 0;
                         if (frontend is not null && frontendView?.Kind != FrontendSurfaceKind.PauseMenu && frontendView?.PauseContext != true) return;
                         ground.Prepare(camera,
                             Math.Max(1, (int)Math.Ceiling(display.Width * (double)profile.ResolutionScale)),
                             Math.Max(1, (int)Math.Ceiling(display.Height * (double)profile.ResolutionScale)));
+                        groundMilliseconds = Stopwatch.GetElapsedTime(begin).TotalMilliseconds;
+                        // Effects that change after the objects are chosen make the renderer choose all of them again.
+                        if (asInMatch) particles.Prepare(world, camera, Math.Max(1, (int)Math.Ceiling(display.Width * (double)profile.ResolutionScale)),
+                            Math.Max(1, (int)Math.Ceiling(display.Height * (double)profile.ResolutionScale)), 0, paused: true);
                         if (materialReference is null && !meshes.AssetsPrepared) meshes.Prepare(camera, world, new(
                             Math.Max(1, (int)Math.Ceiling(display.Width * (double)profile.ResolutionScale)),
                             Math.Max(1, (int)Math.Ceiling(display.Height * (double)profile.ResolutionScale)), 1,
                             profile.Shadows.Enabled ? ShadowViews() : null,
-                            profile.Shadows.MaximumCasters, captureVisualSeconds, true), particles);
+                            profile.Shadows.MaximumCasters, captureVisualSeconds, true) { KeepsShadows = KeepsShadows() }, particles);
+                        objectMilliseconds = Stopwatch.GetElapsedTime(begin).TotalMilliseconds - groundMilliseconds;
                     }
                     void RecordFrame()
                     {
@@ -611,6 +628,8 @@ internal static class VisualReferenceCapture
                     var initialCamera = camera.CaptureState();
                     var cpu = new double[request.Samples]; var gpu = new List<double>(); ulong lastFence = 0;long lastMeasuredEndTick=0;
                     lastFence = beforeSamples.Frame?.GpuSubmissionFence ?? 0;
+                    asInMatch = request.CameraPath == ReferenceCameraPath.Fronts;
+                    var renderThread = new ReferenceRenderThreadSamples(request.Samples, frameWorkers.Size);
                     for (int i = 0; i < cpu.Length; i++)
                     {
                         if (!platform.PumpEvents()) throw new OperationCanceledException("Reference window was closed.");
@@ -621,16 +640,19 @@ internal static class VisualReferenceCapture
                         cpu[i] = Stopwatch.GetElapsedTime(start, cpuEndedAt).TotalMilliseconds;
                         long allocatedBytes = GC.GetAllocatedBytesForCurrentThread() - allocationStart;
                         var sampleDiagnostics = graphics.Diagnostics;
+                        renderThread.Add(cpu[i], groundMilliseconds, objectMilliseconds,
+                            (sampleDiagnostics.Frame?.FrameWaitMilliseconds ?? 0) + (sampleDiagnostics.Frame?.PresentMilliseconds ?? 0));
                         meshes.ObserveFrameDiagnostics(sampleDiagnostics);
                         performance.DrainRawGpu(graphics);
                         performance.AddCpu(i, cpu[i], allocatedBytes, sampleDiagnostics,
-                            new { content = sharedFixture is not null ? meshes.CaptureContentEvidence() : (RenderContentEvidence?)null, objects = meshes.SubmissionMetrics, assetPreparation = meshes.AssetFrameMetrics, decals = fixture.Snapshot.DecalMetrics, terrain = ground.LastDiagnostics, instances = meshes.LastDiagnostics, particles = particles.Diagnostics, groundCover = cover.Diagnostics }, resourceMemory: (graphics as IGraphicsRenderTelemetry)?.ResourceMemory, actualSubmission: (graphics as IGraphicsRenderTelemetry)?.CpuIntervals, measuredInterval: new GraphicsTimestampInterval(start, cpuEndedAt), actualCamera: camera.CaptureState());
+                            new { content = recordsContent ? meshes.CaptureContentEvidence() : (RenderContentEvidence?)null, objects = meshes.SubmissionMetrics, assetPreparation = meshes.AssetFrameMetrics, decals = fixture.Snapshot.DecalMetrics, terrain = ground.LastDiagnostics, instances = meshes.LastDiagnostics, particles = particles.Diagnostics, groundCover = cover.Diagnostics }, resourceMemory: (graphics as IGraphicsRenderTelemetry)?.ResourceMemory, actualSubmission: (graphics as IGraphicsRenderTelemetry)?.CpuIntervals, measuredInterval: new GraphicsTimestampInterval(start, cpuEndedAt), actualCamera: camera.CaptureState());
                         if (sampleDiagnostics.Frame is { } frame && frame.GpuSubmissionFence > lastFence)
                         {
                             lastFence = frame.GpuSubmissionFence;
                             if (sampleDiagnostics.GpuFrameMilliseconds is { } milliseconds) gpu.Add(milliseconds);
                         }
                     }
+                    asInMatch = false;
                     (graphics as IGraphicsRenderTelemetry)?.StopRenderTelemetry();
                     if(postWindowControl is not null)
                     {
@@ -774,6 +796,7 @@ internal static class VisualReferenceCapture
                         localHaze = graphics.Atmosphere.Enabled ? graphics.Atmosphere.LocalHaze : null, surfaceMarks = request.SurfaceMarks,
                         cpu = Distribution(cpu), gpu = Distribution(gpu.ToArray()), fps = Distribution(cpu.Select(x => 1000 / x).ToArray()),
                         performance = performance.Report(measured),
+                        renderThread = renderThread.Report(keptShadows),
                         run = new { request.RunProfile, request.CameraPath, warmupFrames, setupMilliseconds, setupAllocatedBytes,
                             resourcesBeforeSetup = beforeSetup.Resources, resourcesBeforeSamples = beforeSamples.Resources,
                             cameraPathVersion = request.CameraPath == ReferenceCameraPath.Traverse ? 2 : 1, cameraSamples = request.Samples,
