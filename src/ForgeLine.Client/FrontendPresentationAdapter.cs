@@ -102,29 +102,38 @@ internal static class FrontendPresentationAdapter
         (SeededSkirmishText.Get("LegendSilicates"), GeneratedMapPreview.Silicates)
     ];
 
+    private static string Credit(NewGamePlaceOption place) => SeededSkirmishText.Get("DataCredit") + ": " + place.Credit;
+
+    private static string ClimateName(string? biomeProfileId) => biomeProfileId switch
+        { BiomeProfiles.Winter => "Winter", BiomeProfiles.Autumn => "Autumn", BiomeProfiles.Desert => "Desert", _ => "Summer" };
+
     /// <summary>The situation, the forces and the goal of a new match. The numbers come from the finished map.</summary>
     private static FrontendPanelView Situation(NewGameModel model, MapPreviewPicture? map)
     {
         var lines = new List<FrontendPanelLineView> { new(string.Empty, model.Configuration.HoldTheLine is not null ?
             "You hold a town with a small garrison. The attackers come in ten waves, each stronger than the last." :
             "You and the enemy start with a base of the same size. The rest of the country belongs to nobody yet.") };
+        NewGamePlaceOption? place = model.MapKind == SkirmishMapKind.Places ? model.SelectedPlace : null;
+        if (place is not null) lines.Add(new("Country", place.Country));
         if (map is not null)
         {
             lines.Add(new("Size", FormattableString.Invariant($"{map.WidthMeters / 1000:0.0} x {map.DepthMeters / 1000:0.0} km")));
             // The sheet looks the same in every climate, so the climate is told in words.
-            lines.Add(new("Climate", SeededSkirmishText.Get(map.BiomeProfileId switch
-                { BiomeProfiles.Winter => "Winter", BiomeProfiles.Autumn => "Autumn", BiomeProfiles.Desert => "Desert", _ => "Summer" })));
+            lines.Add(new("Climate", SeededSkirmishText.Get(ClimateName(map.BiomeProfileId))));
+            if (map.CityShare is { } city) lines.Add(new("City", FormattableString.Invariant($"{city * 100:0} %")));
             lines.Add(new("Crossings", $"{map.Crossings}"));
             lines.Add(new("Houses", $"{map.Buildings}"));
             lines.Add(new("Deposits", $"{map.Deposits}"));
         }
         else if (model.MapKind == SkirmishMapKind.Generated && !model.Generated.Ready) lines.Add(new(string.Empty, "The map is not made yet. Check it to see it here.", model.Generated.State == SeededSkirmishState.Failed));
+        if (place is not null) lines.Add(new("Usual length", $"{place.Minutes.From}-{place.Minutes.To} min"));
         lines.Add(new("Your forces", model.Configuration.FactionName));
         lines.Add(new("Enemy", "Computer"));
         lines.Add(new("Light", SeededSkirmishText.Get(model.Configuration.Daylight.ToString())));
         lines.Add(new(string.Empty, model.Configuration.HoldTheLine is not null ? "Goal: hold the center of the town until the last attack is beaten." :
             model.Configuration.PointGoal > 0 ? "Goal: collect the points of the sectors before the enemy does, or destroy the enemy Command Core." :
             "Goal: destroy the enemy Command Core and keep your own."));
+        if (place is not null) lines.Add(new(string.Empty, Credit(place)));
         return new("SIT", "SITUATION", lines);
     }
 
@@ -142,6 +151,26 @@ internal static class FrontendPresentationAdapter
         bool generated = model.MapKind == SkirmishMapKind.Generated;
         bool busy = generated && model.Generated.Busy;
         if (generated) Add(Text("MapKind"), Text("Generated"), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
+        if (model.MapKind == SkirmishMapKind.Places && model.SelectedPlace is { } place && model.SelectedClimate is { } climate)
+        {
+            MapPreviewPicture? city = place.Available ? sheets?.Find(climate.Key) : null;
+            Add(Text("Place"), place.DisplayName, true, model.Places.Count > 1, model.Places.Count > 1, kind: FrontendValueKind.Choice);
+            Add(Text("Climate"), Text(ClimateName(climate.BiomeProfileId)), true, true, true, kind: FrontendValueKind.Choice);
+            Add(Text("MatchType"), MatchType(), true, true, true, kind: FrontendValueKind.Choice);
+            Add(Text("Commander"), Commander(), true, true, true, kind: FrontendValueKind.Choice);
+            Add(Text("Daylight"), Text(model.Configuration.Daylight.ToString()), true, true, true, kind: FrontendValueKind.Choice);
+            Add("SEED", model.Configuration.Seed.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                decrease: model.Configuration.Seed > 0, increase: model.Configuration.Seed < ulong.MaxValue);
+            Add(Text("MapKind"), Text("Places"), true, true, true, kind: FrontendValueKind.Choice);
+            return FrontendSurfaceView.Detail("NEW GAME", lines.Skip(model.VisibleStart).Take(model.VisibleCapacity).ToArray(),
+                place.Available ? Text("PlacesFooter") : Text("PlaceDamaged"), place.Available ? "START" : string.Empty) with
+            {
+                Code = "OPO", DisabledPrimaryAction = place.Available ? string.Empty : "START", TotalDetailRows = lines.Count, DetailRowOffset = model.VisibleStart, IsError = !place.Available,
+                // The credit also stands where a small window has no room for the panel.
+                Note = Credit(place),
+                MapPreview = new(city, sheets is null || !place.Available ? "No picture of this map" : "The map is being drawn", MapLegend()), Info = Situation(model, city)
+            };
+        }
         if (!generated)
         {
             MapPreviewPicture? authored = model.CanStartSelectedScenario ? sheets?.Find(model.SelectedScenario.Key) : null;

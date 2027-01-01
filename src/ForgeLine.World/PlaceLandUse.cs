@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace ForgeLine.World;
 
 /// <summary>What covers a piece of a real place.</summary>
@@ -92,6 +94,25 @@ public sealed class PlaceLandUse
     {
         int column = (int)MathF.Floor((x + _margin) / CellMeters), row = (int)MathF.Floor((z + _margin) / CellMeters);
         return (uint)column < (uint)CellsPerSide && (uint)row < (uint)CellsPerSide ? row * CellsPerSide + column : -1;
+    }
+
+    internal void Write(BinaryWriter writer)
+    {
+        writer.Write(MemoryMarshal.AsBytes(_cells.AsSpan()));
+        writer.Write(MemoryMarshal.AsBytes(_origins.AsSpan()));
+        for (int cell = 0; cell < Woods.CellsPerSide * Woods.CellsPerSide; cell++) writer.Write(Woods.At(cell % Woods.CellsPerSide, cell / Woods.CellsPerSide));
+    }
+
+    internal static PlaceLandUse Read(BinaryReader reader, int edge, int margin)
+    {
+        int side = (edge + 2 * margin) / CellMeters, count = edge / WoodMap.CellMeters;
+        var cells = new PlaceGround[side * side];
+        var origins = new PlaceGroundOrigin[cells.Length];
+        reader.BaseStream.ReadExactly(MemoryMarshal.AsBytes(cells.AsSpan()));
+        reader.BaseStream.ReadExactly(MemoryMarshal.AsBytes(origins.AsSpan()));
+        var woods = new bool[count * count];
+        for (int cell = 0; cell < woods.Length; cell++) woods[cell] = reader.ReadBoolean();
+        return new(cells, origins, side, margin, new(count, woods));
     }
 
     public static PlaceLandUse Create(PlaceSource source)

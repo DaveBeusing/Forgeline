@@ -14,6 +14,12 @@ public readonly record struct NewGameConfiguration(string MapName, string Factio
 
 public sealed record NewGameScenarioOption(string Key, string DisplayName, bool Available, string? Error = null, string Description = "");
 
+/// <param name="Climates">Each climate with the key of the match that has it.</param>
+/// <param name="Minutes">How long a match usually takes.</param>
+/// <param name="Credit">Who made the data of the place.</param>
+public sealed record NewGamePlaceOption(string Id, string DisplayName, string Country, (int From, int To) Minutes, string Credit,
+    IReadOnlyList<(string BiomeProfileId, string Key)> Climates, bool Available = true, string? Error = null);
+
 public sealed class NewGameModel
 {
     public const string PrototypeMapName = "Central Divide";
@@ -22,8 +28,9 @@ public sealed class NewGameModel
     private NewGameScenarioOption[] _scenarios;
     private int _selected;
 
-    public NewGameModel(IReadOnlyList<NewGameScenarioOption>? scenarios = null)
+    public NewGameModel(IReadOnlyList<NewGameScenarioOption>? scenarios = null, IReadOnlyList<NewGamePlaceOption>? places = null)
     {
+        Places = places ?? [];
         _scenarios = Copy(scenarios ?? [new("central-divide.directorate.v1", PrototypeMapName, true)]);
         Configuration = new(SelectedScenario.DisplayName, DirectorateFactionName, DefaultSeed);
         FocusedRow = SeedRow;
@@ -32,15 +39,22 @@ public sealed class NewGameModel
     public NewGameConfiguration Configuration { get; private set; }
     public IReadOnlyList<NewGameScenarioOption> Scenarios => Array.AsReadOnly(_scenarios);
     public NewGameScenarioOption SelectedScenario => _scenarios[_selected];
+    /// <summary>The real places. Without any the group does not appear.</summary>
+    public IReadOnlyList<NewGamePlaceOption> Places { get; private set; }
+    public NewGamePlaceOption? SelectedPlace => Places.Count > 0 ? Places[_place] : null;
+    public (string BiomeProfileId, string Key)? SelectedClimate => SelectedPlace is { } place ? place.Climates[_climate] : null;
+    private int _place, _climate;
     public bool SeedSelectAll { get; set; } = true;
     public int FocusedRow { get; private set; } = 1;
     public int VisibleCapacity { get; set; } = 7;
-    public int RowCount => MapKind == SkirmishMapKind.Generated ? GeneratedRowCount : 7 + (string.IsNullOrEmpty(SelectedScenario.Description) ? 0 : 1);
+    public int RowCount => MapKind == SkirmishMapKind.Generated ? GeneratedRowCount : MapKind == SkirmishMapKind.Places ? PlaceRowCount : 7 + (string.IsNullOrEmpty(SelectedScenario.Description) ? 0 : 1);
     public int SeedRow => MapKind == SkirmishMapKind.Generated ? 1 : RowCount - 2;
     public int MapKindRow => MapKind == SkirmishMapKind.Generated ? 0 : RowCount - 1;
     public int DaylightRow => MapKind == SkirmishMapKind.Generated ? 11 : RowCount - 3;
     public int CommanderRow => MapKind == SkirmishMapKind.Generated ? 12 : RowCount - 4;
     public int MatchTypeRow => MapKind == SkirmishMapKind.Generated ? 13 : RowCount - 5;
+    /// <summary>The first rows of a real place. The others stand in the same order as those of an authored map.</summary>
+    public const int PlaceRow = 0, PlaceClimateRow = 1, PlaceRowCount = 7;
     // The rows of a generated map. Every choice between the first and the last one changes with left and right.
     public const int PresetRow = 2, SizeRow = 3, ProfileRow = 4, SettlementsRow = 5, ClimateRow = 6, ForestRow = 7, HillsRow = 8, WaterRow = 9, StartsRow = 10,
         RandomizeRow = 15, RandomCombinationRow = 16, FavoriteRow = 17, FavoriteNameRow = 18, SaveFavoriteRow = 19, RemoveFavoriteRow = 20,
@@ -74,11 +88,36 @@ public sealed class NewGameModel
     public void MoveFocus(int direction) => FocusRow((FocusedRow + Math.Sign(direction) + RowCount) % RowCount);
     public SkirmishMapKind MapKind { get; private set; }
     public SeededSkirmishModel Generated { get; } = new();
-    public bool CanStartSelectedScenario => MapKind == SkirmishMapKind.Authored ? SelectedScenario.Available : Generated.Ready;
+    public bool CanStartSelectedScenario => MapKind switch
+    {
+        SkirmishMapKind.Authored => SelectedScenario.Available,
+        SkirmishMapKind.Places => SelectedPlace is { Available: true },
+        _ => Generated.Ready
+    };
     public void SelectMapKind(SkirmishMapKind kind)
     {
         if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
-        if (!Generated.Busy) { MapKind = kind; _firstRow = 0; FocusedRow = kind == SkirmishMapKind.Generated ? 1 : SeedRow; }
+        if (!Generated.Busy) { MapKind = kind; _firstRow = 0; FocusedRow = kind switch { SkirmishMapKind.Generated => 1, SkirmishMapKind.Places => PlaceRow, _ => SeedRow }; }
+    }
+
+    /// <summary>The next group of maps.</summary>
+    public void MoveMapKind(int direction)
+    {
+        int count = Places.Count > 0 ? 3 : 2;
+        SelectMapKind((SkirmishMapKind)(((int)MapKind + Math.Sign(direction) + count) % count));
+    }
+
+    public void MovePlace(int direction)
+    {
+        if (SelectedClimate is not { } before) return;
+        _place = (_place + Math.Sign(direction) + Places.Count) % Places.Count;
+        // The climate stays if the other place has it too.
+        _climate = Math.Max(0, Places[_place].Climates.ToList().FindIndex(climate => climate.BiomeProfileId == before.BiomeProfileId));
+    }
+
+    public void AdjustPlaceClimate(int direction)
+    {
+        if (SelectedPlace is { } place) _climate = (_climate + Math.Sign(direction) + place.Climates.Count) % place.Climates.Count;
     }
     public static bool CanStart => true;
 
@@ -117,6 +156,17 @@ public sealed class NewGameModel
         _selected = Math.Max(0, Array.FindIndex(_scenarios, option => option.Key == selected));
         Configuration = Configuration with { MapName = SelectedScenario.DisplayName };
         if (MapKind == SkirmishMapKind.Authored) FocusedRow = SeedRow;
+    }
+
+    public void RefreshPlaces(IReadOnlyList<NewGamePlaceOption> places)
+    {
+        ArgumentNullException.ThrowIfNull(places);
+        string? id = SelectedPlace?.Id;
+        int climate = _climate;
+        Places = places;
+        _place = Math.Max(0, places.ToList().FindIndex(place => place.Id == id));
+        _climate = SelectedPlace is { } place && place.Id == id && climate < place.Climates.Count ? climate : 0;
+        if (MapKind == SkirmishMapKind.Places && places.Count == 0) SelectMapKind(SkirmishMapKind.Authored);
     }
 
     public void MoveScenario(int direction)
