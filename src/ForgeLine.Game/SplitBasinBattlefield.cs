@@ -19,7 +19,20 @@ public static class SplitBasinBattlefield
         [new(1024, 180), new(1664, 145)],
         [new(22, 760, 580, 120, 150), new(22, 1288, 580, 120, 150), new(-6, 1024, 1024, 300, 260)]);
 
-    public static BattlefieldDefinition Create()
+    public static BattlefieldDefinition Create() => Create(null);
+
+    /// <summary>The same ground with amounts that fit its size and with resource fields, one on each side of the divide.</summary>
+    internal static BattlefieldDefinition CreateWithFields()
+    {
+        var plan = DepositPlan.For(SizeMeters);
+        return Create(
+        [
+            .. AuthoredField.Pair("basin", new(704, 1280), 128, plan, mirrored => mirrored ? new(SizeMeters, 0) : default, yard: 1, ore: 3, fuel: 0, sand: 2, road: ("west.junction", "east.junction")),
+            .. AuthoredField.RarePair("overlook", new(704, 752), new(832, 752), plan, mirrored => mirrored ? new(SizeMeters, 0) : default, road: ("west.junction", "east.junction"))
+        ]);
+    }
+
+    private static BattlefieldDefinition Create(AuthoredField[]? fields)
     {
         BattlefieldStartPosition[] starts =
         [
@@ -89,8 +102,15 @@ public static class SplitBasinBattlefield
             objects.Add(new(side + ".yard.wear", WorldVisualId.DecalTireTracks, WorldPresentationKind.Decal,
                 new(X(420), 0, 1024), new(40, .08f, 8), 0, true));
         }
+        if (fields is not null)
+        {
+            resources = [.. AuthoredField.Home(resources, DepositPlan.For(SizeMeters)), .. fields.SelectMany(field => field.Deposits)];
+            sites = [.. sites, .. fields.Select(field => field.Yard)];
+            nodes = [.. nodes, .. fields.Select(field => field.Node)];
+            edges = [.. edges, .. fields.Select(field => field.Road)];
+        }
         var definition = new BattlefieldDefinition(new(MapKey, "Split Basin", SizeMeters, SizeMeters, 2), starts,
-            resources.ToArray(), objects.ToArray(), sites, nodes, edges, crossings,
+            resources.ToArray(), AuthoredField.Clear(fields, objects), sites, nodes, edges, crossings,
             [new("objective.west_command_core", new PlayerId(1), starts[0].CommandCorePosition),
              new("objective.east_command_core", new PlayerId(2), starts[1].CommandCorePosition)],
             obstacles, CentralDivideBattlefield.Create().TerrainVisual with { ProfileId = "split_basin.production" })

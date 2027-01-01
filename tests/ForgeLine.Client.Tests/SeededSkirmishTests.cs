@@ -15,7 +15,7 @@ public sealed class SeededSkirmishTests
 {
     private static readonly string Assets = new('a', 64);
     private static readonly Lazy<GeneratedMapPackage> Package = new(() =>
-        GeneratedMapCompiler.Compile(new() { SettlementProfileId = SettlementGenerator.CountrysideProfile, ScatterProfileId = "scatter.temperate.v2", CompositionProfileId = MapCompositionProfiles.Strongholds }, Assets));
+        GeneratedMapCompiler.Compile(new GeneratedMapRecipe { SettlementProfileId = SettlementGenerator.CountrysideProfile, ScatterProfileId = "scatter.temperate.v2", CompositionProfileId = MapCompositionProfiles.Strongholds }.WithFields(), Assets));
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Theory]
@@ -49,7 +49,7 @@ public sealed class SeededSkirmishTests
     {
         var maps = ClientApplication.InspectScenarios();
         Assert.All(maps, map => Assert.True(map.Available, map.Error));
-        Assert.Equal([SettledBattlefields.ComposedCentralDivideKey, SettledBattlefields.ComposedSplitBasinKey], maps.Take(2).Select(m => m.Key));
+        Assert.Equal([SettledBattlefields.FieldsCentralDivideKey, SettledBattlefields.FieldsSplitBasinKey], maps.Take(2).Select(m => m.Key));
         Assert.Equal(["Central Divide / Nature", "Split Basin / Nature"], maps.TakeLast(2).Select(m => m.DisplayName));
     }
 

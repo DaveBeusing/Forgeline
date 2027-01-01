@@ -85,6 +85,12 @@ public sealed record GeneratedMapRecipe
         }
     };
 
+    /// <summary>The same recipe with amounts that fit the size, and with contested resources in fields. New maps use it; older recipes keep their deposits.</summary>
+    public GeneratedMapRecipe WithFields() => this with
+    {
+        Terrain = Terrain with { Generation = Terrain.Generation with { RulesProfileId = ProceduralStrategicLayoutGenerator.FieldRulesProfile } }
+    };
+
     public void Validate()
     {
         if (GeneratorVersion != CurrentVersion || Terrain is null)
@@ -100,7 +106,7 @@ public sealed record GeneratedMapRecipe
             grid.ClimateProfileId != "climate.temperate.v1" ||
             !large && !turned && grid.GeographyProfileId != ProceduralStrategicLayoutGenerator.GeographyProfile ||
             river != (grid.TerrainProfileId == ProceduralTerrainRecipe.RiverProfileId) ||
-            grid.RulesProfileId != ProceduralStrategicLayoutGenerator.RulesProfile ||
+            grid.RulesProfileId is not (ProceduralStrategicLayoutGenerator.RulesProfile or ProceduralStrategicLayoutGenerator.FieldRulesProfile) ||
             TacticalProfileId != "tactical.site-cover.v1" || !EnvironmentScatterProfile.IsKnown(ScatterProfileId) ||
             MaterialProfileId != "terrain.biome.v1" ||
             SettlementProfileId is not null && !SettlementGenerator.IsProfile(SettlementProfileId) ||

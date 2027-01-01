@@ -12,14 +12,15 @@ public sealed class RealPlaceTests(ITestOutputHelper output)
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
     public static TheoryData<string> Places => [.. RealPlaces.All.Select(static place => place.Id)];
+    public static TheoryData<string, int> Versions => [.. RealPlaces.Older.Concat(RealPlaces.All).Select(static place => (place.Id, place.Version))];
 
     [Theory]
-    [MemberData(nameof(Places))]
-    public void TheShippedPlaceIsTheOneFromTheSource(string id)
+    [MemberData(nameof(Versions))]
+    public void TheShippedPlaceIsTheOneFromTheSource(string id, int version)
     {
-        RealPlace place = Find(id);
-        PlacePackage shipped = PlacePackage.FromFile(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "maps", id + PlacePackage.Extension)), place.Sha256);
-        PlacePackage made = PlacePackage.Compile(PlaceSource.Load(Path.Combine(Root(), "assets", "source", "maps", id)), Token);
+        RealPlace place = RealPlaces.Older.Concat(RealPlaces.All).Single(place => place.Id == id && place.Version == version);
+        PlacePackage shipped = PlacePackage.FromFile(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "maps", place.FileName)), place.Sha256);
+        PlacePackage made = PlacePackage.Compile(PlaceSource.Load(Path.Combine(Root(), "assets", "source", "maps", id)), version, Token);
         output.WriteLine($"shipped {shipped.Sha256}, made {made.Sha256}");
 
         Assert.Equal(place.Name, shipped.Map.Metadata.DisplayName);
@@ -124,11 +125,25 @@ public sealed class RealPlaceTests(ITestOutputHelper output)
         Assert.All(ScenarioRegistry.Default.Inspect(), static entry => Assert.True(entry.Available, entry.Error));
     }
 
+    [Theory]
+    [MemberData(nameof(Places))]
+    public void EveryPlaceHasFairFields(string id)
+    {
+        MatchComposition place = ScenarioRegistry.Default.Resolve(Find(id).KeyFor(BiomeProfiles.Temperate));
+        ResourceFieldTests.AssertFields(place.Battlefield, place.CreateTerrain(place.Battlefield), level: false);
+        StrategicMapAuditReport audit = StrategicMapAudit.Analyze(place.Battlefield, place.CreateTerrain(place.Battlefield), PlaceLayoutFinder.Rules, cancellationToken: Token);
+        Assert.Null(ProceduralStrategicLayoutGenerator.FindFieldFault(place.Battlefield, audit));
+        foreach (var ways in audit.Routes.Where(static route => route.State == "Baseline" && route.Movement == "Wheeled").GroupBy(static route => route.Target))
+            output.WriteLine($"{ways.Key}: {string.Join(" / ", ways.OrderBy(static way => way.Player).Select(static way => $"{way.AccessibleDistanceMeters:0}"))} m");
+        // The places from before the fields stay for saves and replays.
+        Assert.Contains(ScenarioRegistry.Default.Descriptors, descriptor => descriptor.Key == $"place.{id}.v1");
+    }
+
     [Fact]
     public void ADamagedPlaceIsRefused()
     {
         RealPlace place = Find("cologne");
-        byte[] file = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "maps", "cologne" + PlacePackage.Extension));
+        byte[] file = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "maps", place.FileName));
         Assert.Throws<InvalidDataException>(() => PlacePackage.FromFile(file, new string('0', 64)));
         Assert.Throws<InvalidDataException>(() => PlacePackage.FromFile(file.AsSpan(1), place.Sha256));
         file[file.Length / 2] ^= 64;

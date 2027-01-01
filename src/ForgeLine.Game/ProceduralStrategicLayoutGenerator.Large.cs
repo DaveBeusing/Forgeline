@@ -24,7 +24,7 @@ public static partial class ProceduralStrategicLayoutGenerator
         widthInChunks > StandardSideInChunks && heightInChunks > StandardSideInChunks ? LargeGeographyProfile :
         widthInChunks <= SmallSideInChunks && heightInChunks <= SmallSideInChunks ? SmallGeographyProfile : GeographyProfile;
 
-    private static Placement PlaceLarge(TerrainWorld terrain, WorldGenerationRandom random, int attempt, CancellationToken cancellationToken)
+    private static Placement PlaceLarge(TerrainWorld terrain, WorldGenerationRandom random, DepositPlan? plan, int attempt, CancellationToken cancellationToken)
     {
         float width = terrain.WorldBounds.Maximum.X, height = terrain.WorldBounds.Maximum.Z, middle = width * .5f;
         // The way between the starts grows slower than the map. The room behind them holds reserves and flanks.
@@ -46,20 +46,20 @@ public static partial class ProceduralStrategicLayoutGenerator
         for (int side = 0; side < 2; side++) PlaceStart(side, middle - Sign(side) * (approach + home.X), height * .5f + home.Z);
 
         // Three fronts, then two sites behind each start.
-        ReadOnlySpan<(float Inward, float Z, BattlefieldSiteKind Kind)> plan =
+        ReadOnlySpan<(float Inward, float Z, BattlefieldSiteKind Kind)> places =
         [
             (.42f, .2f, BattlefieldSiteKind.Expansion), (.42f, .8f, BattlefieldSiteKind.MiningOutpost),
             (.42f, .5f, BattlefieldSiteKind.ForwardOperatingBase),
             (-.5f, .3f, BattlefieldSiteKind.MiningOutpost), (-.5f, .7f, BattlefieldSiteKind.Expansion)
         ];
-        var shifts = new (float X, float Z)[plan.Length];
-        for (int i = 0; i < plan.Length; i++) shifts[i] = Shift(8);
+        var shifts = new (float X, float Z)[places.Length];
+        for (int i = 0; i < places.Length; i++) shifts[i] = Shift(8);
         for (int side = 0; side < 2; side++)
-            for (int i = 0; i < plan.Length; i++)
+            for (int i = 0; i < places.Length; i++)
             {
-                var center = Position(middle - Sign(side) * (approach * (1 - plan[i].Inward) + shifts[i].X), height * plan[i].Z + shifts[i].Z, 96, "strategic site");
+                var center = Position(middle - Sign(side) * (approach * (1 - places[i].Inward) + shifts[i].X), height * places[i].Z + shifts[i].Z, 96, "strategic site");
                 string key = Key("site", side, i);
-                sites.Add(new(key, key, plan[i].Kind, center, Bounds(center.X, center.Z, 96)));
+                sites.Add(new(key, key, places[i].Kind, center, Bounds(center.X, center.Z, 96)));
             }
 
         for (int row = 0; row < 2; row++)
@@ -68,7 +68,7 @@ public static partial class ProceduralStrategicLayoutGenerator
             for (int side = 0; side < 2; side++)
                 Triple("reserve", side * 2 + row, middle - Sign(side) * (approach * 1.5f + shift.X), height * (row == 0 ? .12f : .88f) + shift.Z, 1, false, side == 1);
         }
-        int rows = width >= 7168 ? 4 : 3;
+        int rows = plan is not null ? 0 : width >= 7168 ? 4 : 3;
         for (int row = 0; row < rows; row++)
         {
             var shift = Shift(6);
@@ -111,7 +111,7 @@ public static partial class ProceduralStrategicLayoutGenerator
 
         void Deposit(string kind, int row, int type, Vector3 center, int richness, bool contested) =>
             resources.Add(new(Key(kind, row, type), Vital[type], center, new(42, 4, 42),
-                Quantities[type] * richness, contested ? Rates[type] * 1.3 : Rates[type], contested));
+                plan?.Quantity(type, kind == "reserve" ? DepositPlan.ReserveShare : DepositPlan.BaseShareWithReserves) ?? Quantities[type] * richness, contested ? Rates[type] * 1.3 : Rates[type], contested));
 
         Vector3 Position(float x, float z, float radius, string label) => Nearest(x, z, radius, WideOffsets) ??
             throw new LayoutRejectedException("PlacementExhausted", label + ": no clear low-slope footprint within 384 m.");

@@ -29,6 +29,9 @@ public sealed record SeededSkirmishOptions
     public SeededSkirmishWater Water { get; init; }
     public SeededSkirmishStarts Starts { get; init; }
 
+    /// <summary>A favorite from before the resource fields keeps its map. New choices never set this.</summary>
+    public bool OldDeposits { get; init; }
+
     /// <summary>The five presets by the key of their name.</summary>
     public static IReadOnlyList<(string Key, SeededSkirmishOptions Options)> Presets { get; } = Array.AsReadOnly<(string, SeededSkirmishOptions)>(
     [
@@ -95,6 +98,7 @@ public sealed record SeededSkirmishOptions
             }
         };
         recipe = recipe.WithSize(SizeInChunks, SizeInChunks).WithRivers((int)Water).WithCornerStarts(corners);
+        if (!OldDeposits) recipe = recipe.WithFields();
         recipe.Validate();
         return recipe;
     }

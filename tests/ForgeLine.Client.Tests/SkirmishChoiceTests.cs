@@ -168,6 +168,28 @@ public sealed class SkirmishChoiceTests
     }
 
     [Fact]
+    public void AFavoriteFromBeforeTheFieldsKeepsItsMapUntilAChoiceChanges()
+    {
+        using var directory = new TemporaryFolder();
+        File.WriteAllText(directory.File, "{\"FormatVersion\":1,\"Last\":{\"Seed\":\"5\",\"Options\":{\"SizeInChunks\":16}},\"Favorites\":[{\"Name\":\"Old\",\"Seed\":\"7\",\"Options\":{\"SizeInChunks\":16}}]}");
+        var settings = new SkirmishSettingsStore(directory.File).Load();
+        var model = new SeededSkirmishModel();
+        model.Restore(settings.Last!.Seed, settings.Last.Options);
+        Assert.Equal(ProceduralStrategicLayoutGenerator.FieldRulesProfile, Rules());
+        var old = Assert.Single(settings.Favorites);
+        model.Restore(old.Seed, old.Options);
+        Assert.Equal(ProceduralStrategicLayoutGenerator.RulesProfile, Rules());
+        model.AdjustForest(1);
+        Assert.Equal(ProceduralStrategicLayoutGenerator.FieldRulesProfile, Rules());
+
+        string Rules()
+        {
+            Assert.True(model.TryCreateRecipe(out var recipe));
+            return recipe!.Terrain.Generation.RulesProfileId;
+        }
+    }
+
+    [Fact]
     public void TenMapsFitAndAKnownNameIsReplaced()
     {
         var draft = new SeededSkirmishModel();

@@ -61,6 +61,9 @@ public static class PlaceLayoutFinder
     /// <summary>Trucks drive around the buildings at the edge of a base and of a deposit. No house stands in their way there.</summary>
     private const int Lanes = 32;
     private const float LargestSlopeNormal = .9945219f;
+    /// <summary>The lots of a field lie this close to its yard, and the yards of two fields at least this far apart.</summary>
+    private const int FieldReach = 208, FieldsApart = 280, FieldVariants = 8, FieldSteps = 144;
+    private const float FieldDifference = 1.12f;
     private const int StartCandidates = 40, Measured = 48, Apart = 48;
     private static readonly ResourceId[] s_vital = [ResourceIds.FerrousOre, ResourceIds.Volatiles, ResourceIds.Silicates];
     private static readonly double[] s_quantities = [5500, 3500, 4000], s_rates = [7.5, 5, 5.5];
@@ -80,25 +83,30 @@ public static class PlaceLayoutFinder
 
     /// <summary>The best layout that passes the check.</summary>
     /// <param name="pins">Without a value the ones in the description of the place count.</param>
+    /// <param name="plan">The amounts, and how many resource fields are wanted. Without a value the layout is the one of the first version.</param>
     /// <exception cref="InvalidOperationException">None of the first <see cref="MaximumAttempts"/> layouts is fair.</exception>
-    public static PlaceQualification Create(PlaceSource source, PlacePins? pins = null, CancellationToken cancellationToken = default)
+    public static PlaceQualification Create(PlaceSource source, PlacePins? pins = null, DepositPlan? plan = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(source);
         pins ??= PlacePins.Of(source);
-        PlaceInfrastructure place = pins.Starts.Count > 0 ? Leveled([.. pins.Starts.Select(static pin => new Vector3((float)pin.X, 0, (float)pin.Z))], []) : PlaceInfrastructure.Create(source);
-        var search = new Search(source, place, PlaceBuildings.Create(source, place), pins);
+        PlaceInfrastructure place = pins.Starts.Count > 0 ? Leveled([.. pins.Starts.Select(static pin => new Vector3((float)pin.X, 0, (float)pin.Z))], [], []) : PlaceInfrastructure.Create(source);
+        var search = new Search(source, place, PlaceBuildings.Create(source, place), pins, plan);
         var rejected = new List<string>();
         var cut = new HashSet<(Vector3, Vector3)>();
         // The roads between two starts do not depend on the deposits, so a cut pair of starts needs no second attempt.
         foreach (PlaceLayout found in search.Run().Where(found => !cut.Contains(Pair(found))).Take(MaximumAttempts))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            PlaceInfrastructure ground = Leveled([.. found.Starts.Select(static start => start.Position)], found.Deposits);
+            PlaceInfrastructure ground = Leveled([.. found.Starts.Select(static start => start.Position)], found.Deposits, found.Sites);
             PlaceLayout layout = found.On(ground.Ground);
             PlaceBuildings houses = PlaceBuildings.Create(source, ground, layout.Open);
             BattlefieldDefinition map = ground.CreateMap(new("place." + source.Id, source.Id, source.EdgeMeters, source.EdgeMeters, 2), layout.Starts, layout.Deposits, layout.Sites, houses);
             StrategicMapAuditReport audit = StrategicMapAudit.Analyze(map, ground.Ground.Terrain, Rules, cancellationToken: cancellationToken);
-            if (ProceduralStrategicLayoutGenerator.FindUnaccepted(map, audit) is not { } fault) return new(ground, layout, houses, audit, rejected);
+            if (ProceduralStrategicLayoutGenerator.FindUnaccepted(map, plan is null ? audit : WithFieldRules(audit)) is not { } fault)
+            {
+                if (plan is not null && ProceduralStrategicLayoutGenerator.FindFieldFault(map, audit) is { } unfair) { rejected.Add(unfair); continue; }
+                return new(ground, layout, houses, audit, rejected);
+            }
             rejected.Add(fault.Id + ": " + fault.Message);
             if (fault.Code == "RoadCut") cut.Add(Pair(found));
         }
@@ -107,11 +115,19 @@ public static class PlaceLayoutFinder
         static (Vector3, Vector3) Pair(PlaceLayout layout) => (layout.Starts[0].Position with { Y = 0 }, layout.Starts[1].Position with { Y = 0 });
 
         // Bases and mines need level ground. The real one has ditches and embankments that no truck gets across.
-        PlaceInfrastructure Leveled(Vector3[] starts, BattlefieldResourceDepositDefinition[] deposits) => PlaceInfrastructure.Create(source,
-            new() { StartAreas = [.. deposits.Select(static deposit => Area(deposit.Center, DepositHalf + Cell)), .. starts.Select(static start => Area(start, LevelMeters))] });
+        PlaceInfrastructure Leveled(Vector3[] starts, BattlefieldResourceDepositDefinition[] deposits, BattlefieldSiteDefinition[] sites) => PlaceInfrastructure.Create(source,
+            new() { StartAreas = [.. deposits.Select(static deposit => Area(deposit.Center, DepositHalf + Cell)), .. sites.Where(static site => ProceduralStrategicLayoutGenerator.IsField(site)).Select(static site => Area(site.Position, DepositHalf + Cell)), .. starts.Select(static start => Area(start, LevelMeters))] });
 
         static PlaceLevelArea Area(Vector3 middle, int radius) => new((int)middle.X, (int)middle.Z, radius);
     }
+
+    // The yard of a field is as fair as everything else. Its deposits lie around it, so for them the limit of a generated map counts.
+    private static StrategicMapAuditReport WithFieldRules(StrategicMapAuditReport audit) => audit with
+    {
+        Diagnostics = [.. audit.Diagnostics.Where(found => found.Code != "ExpansionDistance" ||
+            audit.ExpansionChoices.Where(choice => choice.Movement == found.Movement && found.Target == $"resource:{choice.Resource}").Select(static choice => choice.AccessibleDistanceMeters ?? float.PositiveInfinity).ToArray() is var ways &&
+            !(ways.Max() <= ways.Min() * new StrategicMapAuditRules().AsymmetryWarningRatio))]
+    };
 
     private readonly record struct Spot(int X, int Z, int Half, int Taken)
     {
@@ -123,6 +139,8 @@ public static class PlaceLayoutFinder
         private readonly PlaceInfrastructure _place;
         private readonly PlaceSource _source;
         private readonly PlacePins _pins;
+        private readonly DepositPlan? _plan;
+        private Spot[] _lots = [];
         private readonly Dictionary<PlaceMeaning, List<(float X, float Z)>> _meanings = [];
         private readonly Dictionary<Spot, PlaceMeaning> _known = [];
         private readonly Dictionary<(Spot, Spot), Streets> _streets = [];
@@ -130,9 +148,9 @@ public static class PlaceLayoutFinder
         private readonly AxisAlignedBounds[] _walls;
         private readonly int[] _houses, _rough, _roads, _landmarks;
 
-        public Search(PlaceSource source, PlaceInfrastructure place, PlaceBuildings houses, PlacePins pins)
+        public Search(PlaceSource source, PlaceInfrastructure place, PlaceBuildings houses, PlacePins pins, DepositPlan? plan)
         {
-            (_source, _place, _pins, _edge, _cells) = (source, place, pins, source.EdgeMeters, source.EdgeMeters / Cell);
+            (_source, _place, _pins, _plan, _edge, _cells) = (source, place, pins, plan, source.EdgeMeters, source.EdgeMeters / Cell);
             TerrainWorld terrain = place.Ground.Terrain;
             _walls = houses.Obstacles;
             bool[] built = new bool[_cells * _cells], rough = new bool[_cells * _cells], road = new bool[_cells * _cells], landmark = new bool[_cells * _cells];
@@ -169,6 +187,8 @@ public static class PlaceLayoutFinder
             var city = new Streets(_place, _walls, []);
             float[][] ways = [.. starts.Select(start => city.Ways(start.Center))];
             Spot[] deposits = [.. Spots(DepositHalf, .08, .06, false)], sites = [.. Spots(SiteHalf, .12, .06, false)];
+            // A field needs four lots beside each other, so more houses make room for it.
+            _lots = _plan is null ? [] : [.. Spots(DepositHalf, .2, .06, false)];
             var pairs = new List<(double Score, int A, int B)>();
             for (int a = 0; a < starts.Length; a++)
                 for (int b = 0; b < starts.Length; b++)
@@ -180,12 +200,20 @@ public static class PlaceLayoutFinder
             pairs.Sort();
             foreach (float difference in s_differences)
                 foreach ((_, int a, int b) in pairs)
-                    if (Fill(starts[a], starts[b], deposits, sites, difference) is { } layout) yield return layout;
+                {
+                    bool any = false;
+                    for (int variant = 0; variant < (_plan is null ? 1 : any || variant < 2 ? FieldVariants : 0); variant++)
+                        if (Fill(starts[a], starts[b], deposits, sites, difference, variant) is { } layout)
+                        {
+                            any = true;
+                            yield return layout;
+                        }
+                }
         }
 
         private static Spot At(PlacePoint pin, int half) => new((int)pin.X, (int)pin.Z, half, 0);
 
-        private PlaceLayout? Fill(Spot west, Spot east, Spot[] deposits, Spot[] sites, float difference)
+        private PlaceLayout? Fill(Spot west, Spot east, Spot[] deposits, Spot[] sites, float difference, int variant)
         {
             // The houses in both base areas go away.
             if (!_streets.TryGetValue((west, east), out Streets? streets))
@@ -197,8 +225,22 @@ public static class PlaceLayoutFinder
             // The deposits at home. Trucks drive to them all the time, so the shortest pairs come first.
             for (int type = 0; type < s_vital.Length; type++)
             {
-                if (Pair(deposits, 200, 450, 16, s_origins[type]) is not { } pair) return null;
+                // The check also measures the way of soldiers between the fields. Later variants therefore begin with other deposits at home.
+                Spot[] free = deposits;
+                (Spot West, Spot East)? home = Pair(free, 200, 450, 16, s_origins[type]);
+                for (int skipped = variant / 2; skipped > 0 && home is { } found; skipped--)
+                {
+                    free = [.. free.Where(spot => !IsNear(spot, found.West) && !IsNear(spot, found.East))];
+                    home = Pair(free, 200, 450, 16, s_origins[type]) ?? home;
+                }
+                if (home is not { } pair) return null;
                 AddPair("local", 0, type, pair, 1, false);
+            }
+            if (_plan is not null)
+            {
+                // The author of the place chose some of the sites. They come first.
+                foreach ((PlacePoint first, PlacePoint second) in _pins.Sites) used.AddRange([At(first, SiteHalf), At(second, SiteHalf)]);
+                if (!AddFields()) return null;
             }
             for (int kind = 0; kind < 3; kind++)
             {
@@ -206,7 +248,12 @@ public static class PlaceLayoutFinder
                 if ((pinned ?? Pair(sites, 450, 2000, 96, s_places)) is not { } pair)
                 {
                     // Without two equal sites, one that both sides reach equally fast does as well.
-                    if (Middle(sites, 0, s_places) is not { } shared) return null;
+                    if (Middle(sites, 0, s_places) is not { } shared)
+                    {
+                        // The yards of the fields are room to expand as well.
+                        if (_plan is null) return null;
+                        continue;
+                    }
                     AddSite(2, kind, shared);
                     continue;
                 }
@@ -214,7 +261,7 @@ public static class PlaceLayoutFinder
                 AddSite(1, kind, pair.East);
             }
             // Deposits that both sides reach equally fast.
-            for (int row = 0; row < 2; row++)
+            for (int row = 0; row < (_plan is null ? 2 : 0); row++)
                 for (int type = 0; type < s_vital.Length; type++)
                 {
                     if (Middle(deposits, type == 0 ? 500 : 0, s_origins[type]) is not { } spot)
@@ -229,6 +276,8 @@ public static class PlaceLayoutFinder
             BattlefieldStartPosition[] starts = [Start(1, west, east), Start(2, east, west)];
             return new(starts, [.. resources], [.. places],
                 [.. starts.Select(static start => Around(start.Position.X, start.Position.Z, StartHalf + Lanes)), .. resources.Select(static deposit => Around(deposit.Center.X, deposit.Center.Z, DepositHalf + Lanes)), .. places.Select(static site => site.BuildArea)]);
+
+            static bool IsNear(Spot spot, Spot other) => Math.Max(Math.Abs(spot.X - other.X), Math.Abs(spot.Z - other.Z)) < Apart;
 
             bool IsFree(Spot spot, float space) => used.TrueForAll(other =>
                 Math.Max(Math.Abs(other.X - spot.X), Math.Abs(other.Z - spot.Z)) >= other.Half + spot.Half + space);
@@ -280,6 +329,121 @@ public static class PlaceLayoutFinder
                 return null;
             }
 
+            // One contested field and one with Rare Elements are needed. More follow as long as there is fair ground.
+            bool AddFields()
+            {
+                int contested = 0, rare = 0;
+                while (contested < _plan!.ContestedFields || rare < _plan.RareFields)
+                {
+                    bool isRare = rare < _plan.RareFields && (contested == _plan.ContestedFields || rare * _plan.ContestedFields < contested * _plan.RareFields || variant % 2 == 1 && rare + contested == 0);
+                    int count = isRare ? _plan.RareFields - rare : _plan.ContestedFields - contested;
+                    if (SharedField(isRare) is { } shared) AddField(shared);
+                    else if (EqualFields(isRare) is { } pair)
+                    {
+                        // A last pair shares the amount of one field.
+                        double share = count > 1 ? 1 : .5;
+                        AddField(pair.West, share);
+                        AddField(pair.East, share);
+                    }
+                    // No more ground for this kind. The other kind may still find some.
+                    else if ((isRare ? rare : contested) == 0) return false;
+                    else if (isRare) rare = _plan.RareFields;
+                    else contested = _plan.ContestedFields;
+
+                    void AddField(Spot[] lots, double share = 1)
+                    {
+                        used.AddRange(lots);
+                        string kind = isRare ? "rare" : "contested";
+                        int row = isRare ? rare++ : contested++;
+                        for (int type = 1; type < lots.Length; type++)
+                            resources.Add(isRare
+                                ? new(Key(kind, row, 0), ResourceIds.RareElements, OnGround(lots[1].X, lots[1].Z), new(42, 4, 42), Math.Round(DepositPlan.RareAmount * share / 100) * 100, DepositPlan.RareRate, true)
+                                : Deposit(kind, row, type - 1, lots[type], DepositPlan.ContestedAmount * share, true));
+                        places.Add(new(string.Create(CultureInfo.InvariantCulture, $"{ProceduralStrategicLayoutGenerator.FieldPrefix}{kind}.{row}"), s_names[(int)MeaningOf(lots[0])], BattlefieldSiteKind.MiningOutpost,
+                            OnGround(lots[0].X, lots[0].Z), Around(lots[0].X, lots[0].Z, DepositHalf)));
+                    }
+                }
+                return true;
+            }
+
+            bool IsApart(Spot yard) => !places.Exists(other => ProceduralStrategicLayoutGenerator.IsField(other) && Vector3.Distance(other.Position with { Y = 0 }, yard.Center) < FieldsApart);
+
+            Spot[]? SharedField(bool isRare)
+            {
+                var found = new List<(Spot Spot, float Way)>();
+                foreach (Spot spot in _lots)
+                {
+                    float a = At(fromWest, spot.Center), b = At(fromEast, spot.Center), way = MathF.Max(a, b);
+                    if (float.IsFinite(way) && way <= MathF.Min(a, b) * LargestDifference && IsFree(spot, 32) && IsApart(spot)) found.Add((spot, way));
+                }
+                // Every variant begins with another yard, so that a layout that fails the check is not tried again and again.
+                int skipped = isRare ? 0 : variant / 2;
+                foreach ((Spot spot, _) in Thin([.. found.OrderBy(static item => item.Way)]))
+                    if (Lots(spot, isRare, shared: true) is { } lots && streets.FairWay(west, spot, east, spot, FieldDifference) is not null && skipped-- <= 0) return lots;
+                return null;
+            }
+
+            // Two fields, each nearer to another side.
+            (Spot[] West, Spot[] East)? EqualFields(bool isRare)
+            {
+                (float Way, Spot[] Lots)[] atWest = Own(fromWest, fromEast), atEast = Own(fromEast, fromWest);
+                foreach ((float way, Spot[] first) in atWest)
+                    foreach ((float other, Spot[] second) in atEast)
+                        if (Ratio(way, other) <= FieldDifference && Ratio(At(fromEast, first[0].Center), At(fromWest, second[0].Center)) <= FieldDifference && Vector3.Distance(first[0].Center, second[0].Center) >= FieldsApart && Matched(first, second) is { } matched &&
+                            streets.FairWay(west, first[0], east, second[0], FieldDifference) is not null && streets.FairWay(east, first[0], west, second[0], FieldDifference) is not null) return (first, matched);
+                return null;
+
+                // Only spots with room for a whole field count, and those about as far from both sides come first.
+                (float, Spot[])[] Own(float[] own, float[] other)
+                {
+                    var kept = new List<(float, Spot[] Lots)>();
+                    foreach ((Spot spot, float way) in _lots.Select(spot => (Spot: spot, Way: At(own, spot.Center), Other: At(other, spot.Center)))
+                        .Where(item => float.IsFinite(item.Way) && item.Way >= 700 && item.Other > item.Way && item.Other <= item.Way * 3.5f)
+                        .OrderByDescending(static item => item.Way / item.Other).ThenBy(static item => item.Spot.Z).ThenBy(static item => item.Spot.X).Select(static item => (item.Spot, item.Way)))
+                    {
+                        if (kept.Count == Measured) break;
+                        if (kept.Exists(item => Math.Abs(item.Lots[0].X - spot.X) < FieldSteps && Math.Abs(item.Lots[0].Z - spot.Z) < FieldSteps) || !IsFree(spot, 32) || !IsApart(spot) || Lots(spot, isRare) is not { } lots) continue;
+                        kept.Add((way, lots));
+                    }
+                    return [.. kept];
+                }
+            }
+
+            // The second field holds each kind about as far from its side as the first one from the other.
+            Spot[]? Matched(Spot[] first, Spot[] second)
+            {
+                int[][] orders = second.Length == 2 ? [[1]] : [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]];
+                int[] best = orders.MinBy(Lead)!;
+                return Lead(best) <= LargestDifference ? [second[0], .. best.Select(index => second[index])] : null;
+
+                float Lead(int[] order) => Enumerable.Range(1, order.Length).Max(type => Ratio(At(fromWest, first[type].Center), At(fromEast, second[order[type - 1]].Center)));
+            }
+
+            static float Ratio(float a, float b) => MathF.Max(a, b) / MathF.Min(a, b);
+
+            // The yard, then the nearest free lots around it: ore, fuel and sand where they fit best.
+            Spot[]? Lots(Spot yard, bool isRare, bool shared = false)
+            {
+                int count = isRare ? 1 : 3;
+                float way = At(fromWest, yard.Center);
+                var lots = new List<Spot>();
+                foreach (Spot spot in _lots.Where(spot => Math.Max(Math.Abs(spot.X - yard.X), Math.Abs(spot.Z - yard.Z)) <= FieldReach)
+                    .OrderBy(spot => Vector3.DistanceSquared(spot.Center, yard.Center)).ThenBy(static spot => spot.Z).ThenBy(static spot => spot.X))
+                {
+                    if (!IsFree(spot, 32) || !Beside(spot, yard) || !lots.TrueForAll(other => Beside(spot, other)) || !(MathF.Abs(At(fromWest, spot.Center) - way) <= 2 * FieldReach)) continue;
+                    if (shared && !(Ratio(At(fromWest, spot.Center), At(fromEast, spot.Center)) <= LargestDifference)) continue;
+                    lots.Add(spot);
+                    if (lots.Count == count) break;
+                }
+                if (lots.Count < count) return null;
+                if (isRare) return [yard, lots[0]];
+                int[][] orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+                int[] best = orders.MaxBy(order => Enumerable.Range(0, 3).Count(type => s_origins[type].Contains(MeaningOf(lots[order[type]]))))!;
+                return [yard, .. best.Select(index => lots[index])];
+
+                static bool Beside(Spot a, Spot b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Z - b.Z)) >= 2 * DepositHalf + 24;
+            }
+
             void AddPair(string kind, int row, int type, (Spot West, Spot East) pair, double amount, bool contested)
             {
                 used.Add(pair.West);
@@ -323,7 +487,7 @@ public static class PlaceLayoutFinder
         }
 
         private BattlefieldResourceDepositDefinition Deposit(string kind, int row, int type, Spot spot, double amount, bool contested) =>
-            new(Key(kind, row, type), s_vital[type], OnGround(spot.X, spot.Z), new(42, 4, 42), s_quantities[type] * amount, s_rates[type] * (contested ? 1.3 : 1), contested);
+            new(Key(kind, row, type), s_vital[type], OnGround(spot.X, spot.Z), new(42, 4, 42), _plan?.Quantity(type, amount) ?? s_quantities[type] * amount, s_rates[type] * (contested ? 1.3 : 1), contested);
 
         private BattlefieldStartPosition Start(ulong player, Spot spot, Spot enemy) =>
             new(new(player), OnGround(spot.X, spot.Z), OnGround(spot.X + (enemy.X > spot.X ? 48 : -48), spot.Z), Around(spot.X, spot.Z, StartHalf));

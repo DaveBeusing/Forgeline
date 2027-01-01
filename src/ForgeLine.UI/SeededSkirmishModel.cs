@@ -122,7 +122,7 @@ public sealed class SeededSkirmishModel
     {
         ArgumentNullException.ThrowIfNull(options);
         if (Busy || !options.IsValid || !TryParseSeed(seed, out _)) return;
-        Choose(options);
+        Take(options);
         SetSeedText(seed);
     }
 
@@ -189,7 +189,10 @@ public sealed class SeededSkirmishModel
         return recipe is not null;
     }
 
-    private void Choose(SeededSkirmishOptions options)
+    // Whoever changes an old favorite gets a new map anyway, and that one has resource fields.
+    private void Choose(SeededSkirmishOptions options) => Take(options with { OldDeposits = false });
+
+    private void Take(SeededSkirmishOptions options)
     {
         if (Busy || options == Options) return;
         Options = options;

@@ -14,6 +14,8 @@ public static partial class ProceduralStrategicLayoutGenerator
 {
     public const string GeographyProfile = "geography.strategic.two-player.v1";
     public const string RulesProfile = "rules.directorate.strategic.v1";
+    /// <summary>Amounts that fit the size of the map, and contested resources in <see cref="DepositPlan">fields</see> with room for a depot and defences.</summary>
+    public const string FieldRulesProfile = "rules.directorate.strategic.v2";
     public const int MaximumAttempts = 8;
     /// <summary>Flat country is a choice of the player, so generated maps need less relief than drawn ones.</summary>
     internal const float MinimumReliefMeters = 4;
@@ -41,6 +43,8 @@ public static partial class ProceduralStrategicLayoutGenerator
         var random = new WorldGenerationRandom(recipe);
         // A river takes away much of the room, so more tries fail. Maps without a river keep their number of tries and with it their result.
         int tries = RiversOf(recipe.GeographyProfileId) > 0 ? maximumAttempts * 2 : maximumAttempts;
+        DepositPlan? plan = recipe.RulesProfileId == FieldRulesProfile ? DepositPlan.For(terrain.WorldBounds.Maximum.X) : null;
+        if (plan is not null) tries = maximumAttempts * 4;
         for (int attempt = 0; attempt < tries; attempt++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -50,8 +54,8 @@ public static partial class ProceduralStrategicLayoutGenerator
                 var water = rivers == 0 ? null : RiverPlanner.Create(terrain, random, rivers, attempt);
                 var ground = water?.Terrain ?? terrain;
                 bool corners = HasCornerStarts(recipe.GeographyProfileId);
-                var map = water is null && !IsTurned(recipe.GeographyProfileId) ? Place(terrain, random, recipe.GeographyProfileId == LargeGeographyProfile, attempt, cancellationToken)
-                    : Connect(ground, PlaceTurned(ground, random, water ?? new([], ground, [], []), corners, attempt, cancellationToken), MaximumLargeRoadNodes, cancellationToken, water);
+                var map = water is null && !IsTurned(recipe.GeographyProfileId) ? Place(terrain, random, plan, recipe.GeographyProfileId == LargeGeographyProfile, attempt, cancellationToken)
+                    : Connect(ground, WithFields(PlaceTurned(ground, random, plan, water ?? new([], ground, [], []), corners, attempt, cancellationToken), ground, plan, water, cancellationToken), MaximumLargeRoadNodes, cancellationToken, water);
                 BattlefieldValidator.ValidateDefinition(map);
                 var geography = BattlefieldOperationalGeographyValidator.Validate(map, ground, minimumReliefMeters: MinimumReliefMeters);
                 var audit = StrategicMapAudit.Analyze(map, ground, cancellationToken: cancellationToken);
@@ -59,6 +63,7 @@ public static partial class ProceduralStrategicLayoutGenerator
                 if (FindUnaccepted(map, audit) is { } first)
                     throw new LayoutRejectedException("AuditRejected", first.Id + ": " + first.Message);
                 if (FindRiverFault(map, ground, audit) is { } fault) throw new LayoutRejectedException("RiverRejected", fault);
+                if (plan is not null && FindFieldFault(map, audit) is { } unfair) throw new LayoutRejectedException("FieldRejected", unfair);
                 var mask = Reserve(map, ground);
                 var fingerprint = Fingerprint(recipe, ground, map, mask);
                 return new(new(map, ground, mask, fingerprint, audit, geography, attempt + 1), attempts);
@@ -80,7 +85,7 @@ public static partial class ProceduralStrategicLayoutGenerator
         if (recipe.GetValidationError() is { } error) return error.Code + ": " + error.Message;
         bool turned = IsTurned(recipe.GeographyProfileId);
         bool large = recipe.GeographyProfileId == LargeGeographyProfile || turned && recipe.WidthInChunks > StandardSideInChunks;
-        if (!large && !turned && recipe.GeographyProfileId != GeographyProfile || recipe.RulesProfileId != RulesProfile)
+        if (!large && !turned && recipe.GeographyProfileId != GeographyProfile || recipe.RulesProfileId is not (RulesProfile or FieldRulesProfile))
             return "Unavailable strategic geography or rules profile.";
         var bounds = terrain.WorldBounds;
         float size = recipe.ChunkSizeMillimeters / 1000f;
@@ -96,28 +101,32 @@ public static partial class ProceduralStrategicLayoutGenerator
         return null;
     }
 
-    private static BattlefieldDefinition Place(TerrainWorld terrain, WorldGenerationRandom random, bool large, int attempt,
+    private static BattlefieldDefinition Place(TerrainWorld terrain, WorldGenerationRandom random, DepositPlan? plan, bool large, int attempt,
         CancellationToken cancellationToken)
     {
-        var placement = large ? PlaceLarge(terrain, random, attempt, cancellationToken) : PlaceStandard(terrain, random, attempt, cancellationToken);
-        return Connect(terrain, placement, large ? MaximumLargeRoadNodes : 2048, cancellationToken);
+        var placement = large ? PlaceLarge(terrain, random, plan, attempt, cancellationToken) : PlaceStandard(terrain, random, plan, attempt, cancellationToken);
+        return Connect(terrain, WithFields(placement, terrain, plan, null, cancellationToken), large || plan is not null ? MaximumLargeRoadNodes : 2048, cancellationToken);
     }
 
     /// <summary>Starts, deposits and sites before the roads. A corridor names a site on each side by its index.</summary>
     private sealed record Placement(BattlefieldStartPosition[] Starts, List<BattlefieldResourceDepositDefinition> Resources,
         List<BattlefieldSiteDefinition> Sites, (int West, int East)[] Corridors);
 
-    private static Placement PlaceStandard(TerrainWorld terrain, WorldGenerationRandom random, int attempt,
+    private static Placement PlaceStandard(TerrainWorld terrain, WorldGenerationRandom random, DepositPlan? plan, int attempt,
         CancellationToken cancellationToken)
     {
         float width = terrain.WorldBounds.Maximum.X;
         float height = terrain.WorldBounds.Maximum.Z;
         ulong draw = random.At(WorldGenerationDomain.Geography, new(0, 0), (ulong)attempt, 1);
-        float shift = ((int)(draw % 9) - 4) * 16;
+        // Maps with fields try more places for the bases, and keep the same one for both sides.
+        float shift = plan is null ? ((int)(draw % 9) - 4) * 16 : ((int)(draw % 25) - 12) * 16;
+        float inward = plan is null ? 0 : (int)(draw / 25 % 9) * 16 - 64;
         var used = new List<AxisAlignedBounds>();
-        Vector3 Position(float x, float z, float radius, string label)
+        Vector3 Position(float x, float z, float radius, string label) => Nearest(x, z, radius, Offsets) ??
+            throw new LayoutRejectedException("PlacementExhausted", label + ": no clear low-slope footprint in 289 candidates.");
+        Vector3? Nearest(float x, float z, float radius, (int X, int Z)[] offsets)
         {
-            foreach (var offset in Offsets)
+            foreach (var offset in offsets)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 float px = MathF.Floor((x + offset.X) / 16) * 16 + 8;
@@ -127,9 +136,25 @@ public static partial class ProceduralStrategicLayoutGenerator
                     area.Maximum.Z >= height - 16 || used.Any(b => Overlap(b, area)) || !IsSuitableConstructionFootprint(terrain, area)) continue;
                 if (!terrain.TrySampleHeight(px, pz, out float y)) continue;
                 used.Add(area);
-                return new(px, y, pz);
+                return new Vector3(px, y, pz);
             }
-            throw new LayoutRejectedException("PlacementExhausted", label + ": no clear low-slope footprint in 289 candidates.");
+            return null;
+        }
+        Vector3 Deposit(int side, Vector3 yard, int type) => new(yard.X + (side == 0 ? 224 : -224), 0, yard.Z + (type - 1) * 160);
+        // A yard that has its three deposits close by.
+        (Vector3 Yard, Vector3[] Deposits) Base(int side, float x, float z)
+        {
+            foreach (var offset in WideOffsets)
+            {
+                int before = used.Count;
+                if (Nearest(x + offset.X, z + offset.Z, 128, [(0, 0)]) is { } yard)
+                {
+                    Vector3[] found = [.. Enumerable.Range(0, 3).Select(type => Deposit(side, yard, type)).Select(at => Nearest(at.X, at.Z, 48, CloseOffsets)).OfType<Vector3>()];
+                    if (found.Length == 3) return (yard, found);
+                }
+                used.RemoveRange(before, used.Count - before);
+            }
+            throw new LayoutRejectedException("PlacementExhausted", "start: no clear yard with three deposits.");
         }
         var starts = new BattlefieldStartPosition[2];
         var resources = new List<BattlefieldResourceDepositDefinition>();
@@ -137,15 +162,18 @@ public static partial class ProceduralStrategicLayoutGenerator
         for (int side = 0; side < 2; side++)
         {
             float x = side == 0 ? width * .17f : width * .83f;
-            var p = Position(x, height * .5f + shift, 128, "start");
+            x += side == 0 ? inward : -inward;
+            (Vector3 Yard, Vector3[] Deposits)? home = plan is null ? null : Base(side, x, height * .5f + shift);
+            var p = home?.Yard ?? Position(x, height * .5f + shift, 128, "start");
             float coreX = p.X + (side == 0 ? 48 : -48);
             terrain.TrySampleHeight(coreX, p.Z, out float coreY);
             starts[side] = new(new PlayerId((ulong)side + 1), p, new(coreX, coreY, p.Z), Bounds(p.X, p.Z, 128));
             for (int type = 0; type < 3; type++)
             {
-                var center = Position(p.X + (side == 0 ? 224 : -224), p.Z + (type - 1) * 160, 48, "local resource");
+                var wish = Deposit(side, p, type);
+                var center = home?.Deposits[type] ?? Position(wish.X, wish.Z, 48, "local resource");
                 resources.Add(new(Key("local", side, type), Vital[type], center, new(42, 4, 42),
-                    Quantities[type], Rates[type], false));
+                    plan?.Quantity(type) ?? Quantities[type], Rates[type], false));
             }
             for (int kind = 0; kind < 3; kind++)
             {
@@ -156,7 +184,7 @@ public static partial class ProceduralStrategicLayoutGenerator
                 sites.Add(new(key, key, (BattlefieldSiteKind)(kind + 1), center, Bounds(center.X, center.Z, 96)));
             }
         }
-        for (int row = 0; row < 2; row++)
+        for (int row = 0; row < (plan is null ? 2 : 0); row++)
             for (int type = 0; type < 3; type++)
             {
                 var center = Position(width * .5f + (type - 1) * 176,
@@ -220,6 +248,17 @@ public static partial class ProceduralStrategicLayoutGenerator
                 throw new LayoutRejectedException("TopologyBudget", "Road graph exceeds bounded map topology.");
             return keys;
         }
+        // A field gets a road to the nearest one that its own bank has.
+        void Spur(Vector3 field)
+        {
+            var tried = new List<Vector3>();
+            foreach (var node in nodes.Values.OrderBy(n => Vector3.DistanceSquared(n.Position, field)).ThenBy(n => n.Key, StringComparer.Ordinal).ToArray())
+            {
+                if (tried.Exists(other => Vector3.Distance(other, node.Position) < 256)) continue;
+                try { Route(field, node.Position); return; }
+                catch (LayoutRejectedException error) when (error.Code == "RouteRejected" && tried.Count < 8) { tried.Add(node.Position); }
+            }
+        }
         // Separated waypoints create cycles. All cell intersections share one actual node.
         var cuts = new List<string>();
         List<string> Corridor(Vector3 west, Vector3 east, int row)
@@ -253,7 +292,10 @@ public static partial class ProceduralStrategicLayoutGenerator
                 .ThenBy(key => key, StringComparer.Ordinal).First());
             Route(east, starts[1].Position);
         }
-        foreach (var site in sites) Route(starts[site.Position.X < width / 2 ? 0 : 1].Position, site.Position);
+        foreach (var site in sites)
+            if (!IsField(site)) Route(starts[site.Position.X < width / 2 ? 0 : 1].Position, site.Position);
+        foreach (var site in sites)
+            if (IsField(site)) Spur(site.Position);
         ValidateAlternatives(terrain, starts, nodes.Values.ToArray(), edges.Values.ToArray(), obstacles, cuts, cancellationToken);
         // Junctions are shared road cells. No invented bridge/ford is declared on arbitrary landforms.
         var visual = new BattlefieldTerrainVisualDefinition("strategic.production.v1",

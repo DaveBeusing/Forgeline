@@ -7,6 +7,7 @@
 
 - [Purpose](#purpose)
 - [Resource definitions](#resource-definitions)
+- [Amounts and fields](#amounts-and-fields)
 - [Deposit state](#deposit-state)
 - [Extractor association](#extractor-association)
 - [Fixed-tick extraction](#fixed-tick-extraction)
@@ -35,7 +36,7 @@ The initial vertical-slice resource IDs are:
 - `5` — `resource.fuel` — Fuel
 - `6` — `resource.electronics` — Electronics
 
-Only Ferrous Ore, Volatiles, and Silicates are extractable in the initial slice. Steel, Fuel, and Electronics are stable catalog resources produced through industrial recipes. Rare Elements remain deferred.
+Only Ferrous Ore, Volatiles, and Silicates are extractable in the initial slice. Steel, Fuel, and Electronics are stable catalog resources produced through industrial recipes. Deposits of Rare Elements (`8`) lie in the contested part of a map.
 
 ## Resource definitions
 
@@ -52,6 +53,31 @@ Each definition exposes:
 - default richness.
 
 The catalog is the content boundary for later external game-data loading.
+
+## Amounts and fields
+
+Larger maps have longer ways and longer matches, so more lies on them. `DepositPlan` holds the one table that the drawn maps, the generated maps and the real places use. Between two sizes everything grows evenly.
+
+| Map | Match should last | Start deposits last | Ferrous Ore / Volatiles / Silicates at a start | Contested fields | Rare fields |
+|---|---:|---:|---:|---:|---:|
+| 2 km | 30 min | 12 min | 5,500 / 3,500 / 4,000 | 2 | 1 |
+| 3 km | 45 min | 18 min | 8,100 / 5,200 / 5,900 | 3 | 2 |
+| 4 km | 60 min | 24 min | 10,800 / 6,900 / 7,900 | 4 | 2 |
+| 6 km | 75 min | 30 min | 13,500 / 8,600 / 9,800 | 5 | 3 |
+| 8 km | 90 min | 36 min | 16,200 / 10,300 / 11,800 | 6 | 4 |
+
+The time counts at the full rate of one extractor per deposit, which takes enough trucks. On maps above 4 km half of the amount lies beside the base, and each of its two reserves holds a quarter.
+
+A **field** is a place worth a fight:
+
+- **A contested field** has one deposit of each raw material around a yard of 96 m for a Supply Depot and defences. Each deposit holds twice the amount of one beside a base and gives it 1.3 times as fast.
+- **A rare field** has one deposit of 4,500 Rare Elements with such a yard. It gives 3.5 per second.
+- **Fairness.** The ways of both sides to a yard differ by at most 15 %, or the field has an equal partner on the other side. Where no field can lie in the middle, for example on a river, two fields share the amount of the middle one.
+- **Ground.** Ore prefers the foot of slopes, Volatiles low ground, and Silicates the banks of a river or a rise. This is only a preference: if the ground is missing, the next best spot counts.
+- **Roads.** On generated maps every field has a road.
+- **Sectors.** Every field is one sector of its own.
+
+The drawn maps have these fields since `central-divide.settled.v3` and `split-basin.settled.v3`, the real places since `.v2` of their keys, and generated maps with the rules `rules.directorate.strategic.v2`. Older maps keep their deposits, so saves, replays and favorites still show what they showed before. New Game no longer offers them.
 
 ## Deposit state
 
@@ -139,6 +165,23 @@ Two equal opponents on Hard played four matches with different seeds on every ma
 At the full rate of one extractor a start deposit lasts about 12 minutes and a contested one about 18. In a match it lasts four to seven times as long, because an extractor works only about a tenth of the time. For the rest it waits with a full output buffer until a truck takes the load. Hardly any extractor waits for power.
 
 So these matches show no lack of raw materials, and the opponents reach for a contested deposit only after more than an hour, if at all. Nobody used Rare Elements. The amounts of a map therefore follow the full rate, which a player with enough trucks can reach.
+
+These values belong to the maps before the amounts followed the width. The same series with the [amounts of the table](#amounts-and-fields), two or three matches on every map:
+
+| Map | Match, minutes | Minutes until half a start deposit is left: Ore / Volatiles / Silicates | Left in start deposits at the end | Start deposits emptied | Extractor works | Contested deposits used, first minute | Left in them | First shortage |
+|---|---|---|---|---|---|---|---|---|
+| Generated, 2 km | 42 to 55 | - / - / - | 60 % / 71 % / 70 % | 0 of 18 | 8 % | 0 of 21 | - | none |
+| Split Basin | 32 to 53 | - / - / - | 58 % / 66 % / 68 % | 0 of 18 | 10 % | 0 of 24 | - | none |
+| Generated, 3 km | 50 to 80 | - / - / - | 62 % / 61 % / 72 % | 0 of 18 | 11 % | 0 of 33 | - | none |
+| Central Divide | 44 to 89 | - / - / - | 54 % / 52 % / 67 % | 0 of 12 | 12 % | 0 of 28 | - | none |
+| Generated, 4 km | 40 to 59 | - / - / - | 80 % / 83 % / 85 % | 0 of 18 | 9 % | 0 of 42 | - | none |
+| Cologne | 90, 2 open | - / - / - | 59 % / 47 % / 74 % | 0 of 12 | 11 % | 0 of 8 | - | none |
+| Duisburg-Ruhrort | 37 | - / - / - | 86 % / 91 % / 88 % | 0 of 12 | 8 % | 0 of 24 | - | none |
+| Rur Reservoir | 90, 2 open | - / - / - | 58 % / 56 % / 74 % | 0 of 12 | 10 % | 0 of 14 | - | none |
+| Generated, 6 km | 56 to 77 | - / - / - | 49 % / 52 % / 68 % | 0 of 12 | 10 % | 0 of 36 | - | none |
+| Generated, 8 km | 47 to 90 | - / - / - | 58 % / 56 % / 73 % | 0 of 12 | 10 % | 0 of 44 | - | none |
+
+No start deposit ran empty and no side ran short. The opponents still do not reach for a contested field. An extractor still works only about a tenth of the time, because one truck serves an order and a trip over 500 m takes three minutes for 110 units. At the full rate a start deposit lasts as long as the table above says. In these matches it lasts longer, until the opponents haul more.
 
 ## Ownership and eligibility
 

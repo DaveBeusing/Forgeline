@@ -522,16 +522,12 @@ public static class BattlefieldOperationalGeographyValidator
             }
         }
 
-        Vector3 deliberatelyRestricted =
-            new(
-                definition.Metadata.WidthMeters * 0.5f,
-                0.0f,
-                320.0f);
-
-        if (query.IsBuildable(
-                referencePlayer,
-                PointFootprint(
-                    deliberatelyRestricted)))
+        // Fields may cover the usual spot, so their maps only need some closed ground on the same line.
+        float middle = definition.Metadata.WidthMeters * 0.5f;
+        bool restricted = definition.Sites.Any(static site => ProceduralStrategicLayoutGenerator.IsField(site))
+            ? Enumerable.Range(1, (int)definition.Metadata.HeightMeters / 64 - 1).Any(row => !query.IsBuildable(referencePlayer, PointFootprint(new(middle, 0, row * 64))))
+            : !query.IsBuildable(referencePlayer, PointFootprint(new(middle, 0, 320)));
+        if (!restricted)
         {
             errors.Add(
                 "The canonical map must contain explicitly non-buildable geography.");

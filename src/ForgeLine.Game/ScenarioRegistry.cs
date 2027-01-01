@@ -13,12 +13,14 @@ public sealed class ScenarioRegistry
     public const string SettledSplitBasinMapSha256 = "70dd00d6a34fcda330b0f558d2c9415f244e729b4d18598f834faac8136829b9";
     public const string ComposedCentralDivideMapSha256 = "e580cd734afacef822b46ee78779af6461205ac204a324f09191f40294e34362";
     public const string ComposedSplitBasinMapSha256 = "e86ea90e51284e296ca82f7d61f208824060caf2d03e98f2cc84b945daa63b33";
+    public const string FieldsCentralDivideMapSha256 = "87280d018e2aa0c5998a2c03714db765b6c57022b1c3280017e7c07c5abecae4";
+    public const string FieldsSplitBasinMapSha256 = "24d0e81502220649c71ffccc8eeeeea579bd004e082500932b9189a72fea2f13";
     private readonly string _contentRoot;
     private readonly ScenarioDescriptor[] _descriptors;
 
     public static ScenarioRegistry Default => new(Path.Combine(AppContext.BaseDirectory, "maps"),
         [CentralDivideDescriptor, SplitBasinDescriptor, .. PracticeLessons.All.Select(PracticeLessons.Descriptor), SettledCentralDivideDescriptor, SettledSplitBasinDescriptor,
-            ComposedCentralDivideDescriptor, ComposedSplitBasinDescriptor, .. RealPlaces.Descriptors]);
+            ComposedCentralDivideDescriptor, ComposedSplitBasinDescriptor, FieldsCentralDivideDescriptor, FieldsSplitBasinDescriptor, .. RealPlaces.Descriptors]);
 
     public static ScenarioDescriptor CentralDivideDescriptor => new(
         CentralDivideScenario.CompositionKey, "Central Divide", CentralDivideMapPath,
@@ -60,6 +62,18 @@ public sealed class ScenarioRegistry
         Identity = SettledSplitBasinDescriptor.Identity with { MapRevision = SettledBattlefields.ComposedMapRevision, MapSha256 = ComposedSplitBasinMapSha256 }
     };
 
+    public static ScenarioDescriptor FieldsCentralDivideDescriptor => SettledCentralDivideDescriptor with
+    {
+        Key = SettledBattlefields.FieldsCentralDivideKey, MapPath = "central-divide-fields.flmap.json",
+        Identity = SettledCentralDivideDescriptor.Identity with { MapRevision = SettledBattlefields.FieldsMapRevision, MapSha256 = FieldsCentralDivideMapSha256 }
+    };
+
+    public static ScenarioDescriptor FieldsSplitBasinDescriptor => SettledSplitBasinDescriptor with
+    {
+        Key = SettledBattlefields.FieldsSplitBasinKey, MapPath = "split-basin-fields.flmap.json",
+        Identity = SettledSplitBasinDescriptor.Identity with { MapRevision = SettledBattlefields.FieldsMapRevision, MapSha256 = FieldsSplitBasinMapSha256 }
+    };
+
     public ScenarioRegistry(string contentRoot, IReadOnlyList<ScenarioDescriptor> descriptors)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(contentRoot);
@@ -92,7 +106,7 @@ public sealed class ScenarioRegistry
         ArgumentNullException.ThrowIfNull(place);
         try
         {
-            var file = new FileInfo(ResolvePath(place.Id + PlacePackage.Extension));
+            var file = new FileInfo(ResolvePath(place.FileName));
             var state = (file.FullName, file.Exists ? file.Length : -1, file.Exists ? file.LastWriteTimeUtc : default, place.Sha256);
             if (s_checked.ContainsKey(state)) return null;
             PlacePackage.Verify(ReadBounded(file.FullName, PlacePackage.MaximumFileBytes), place.Sha256);

@@ -14,12 +14,17 @@ public static class SettledBattlefields
     /// <summary>The same places with covered approaches, open ground, old positions and landmarks around them.</summary>
     public const string ComposedCentralDivideKey = "central-divide.settled.v2";
     public const string ComposedSplitBasinKey = "split-basin.settled.v2";
-    public const int MapRevision = 3, ComposedMapRevision = 4;
+    /// <summary>The composed maps with amounts that fit their size and with resource fields.</summary>
+    public const string FieldsCentralDivideKey = "central-divide.settled.v3";
+    public const string FieldsSplitBasinKey = "split-basin.settled.v3";
+    public const int MapRevision = 3, ComposedMapRevision = 4, FieldsMapRevision = 5;
 
-    public static bool IsSettled(string compositionKey) => IsReplaced(compositionKey) || compositionKey is ComposedCentralDivideKey or ComposedSplitBasinKey;
+    public static bool IsSettled(string compositionKey) => IsReplaced(compositionKey) || compositionKey is FieldsCentralDivideKey or FieldsSplitBasinKey;
 
     /// <summary>A newer map took the place of this one. It stays registered for saves and replays, but is no longer offered.</summary>
-    public static bool IsReplaced(string compositionKey) => compositionKey is CentralDivideKey or SplitBasinKey;
+    public static bool IsReplaced(string compositionKey) => compositionKey is CentralDivideKey or SplitBasinKey or ComposedCentralDivideKey or ComposedSplitBasinKey;
+
+    public static bool IsSplitBasin(string compositionKey) => compositionKey is SplitBasinKey or ComposedSplitBasinKey or FieldsSplitBasinKey;
 
     /// <summary>The composition key for a name on the command line, or null for an unknown name.</summary>
     public static string? ResolveAlias(string? name) => name switch
@@ -31,6 +36,8 @@ public static class SettledBattlefields
         "split-basin-settled" or SplitBasinKey => SplitBasinKey,
         "central-divide-composed" or ComposedCentralDivideKey => ComposedCentralDivideKey,
         "split-basin-composed" or ComposedSplitBasinKey => ComposedSplitBasinKey,
+        "central-divide-fields" or FieldsCentralDivideKey => FieldsCentralDivideKey,
+        "split-basin-fields" or FieldsSplitBasinKey => FieldsSplitBasinKey,
         _ => PracticeLessons.TryGet(name, out _) ? name : null
     };
 
@@ -40,13 +47,15 @@ public static class SettledBattlefields
         SplitBasinKey => Create(SplitBasinBattlefield.Create(), SplitBasinBattlefield.CreateTerrainRecipe(), SplitBasinSeed, SettlementGenerator.CountrysideProfile),
         ComposedCentralDivideKey => Create(CentralDivideBattlefield.Create(), BattlefieldTerrainRecipe.CentralDivide(), CentralDivideSeed, SettlementGenerator.TownProfile, MapCompositionProfiles.Strongholds),
         ComposedSplitBasinKey => Create(SplitBasinBattlefield.Create(), SplitBasinBattlefield.CreateTerrainRecipe(), SplitBasinSeed, SettlementGenerator.CountrysideProfile, MapCompositionProfiles.Strongholds),
+        FieldsCentralDivideKey => Create(CentralDivideBattlefield.CreateWithFields(), BattlefieldTerrainRecipe.CentralDivide(), CentralDivideSeed, SettlementGenerator.TownProfile, MapCompositionProfiles.Strongholds, FieldsMapRevision),
+        FieldsSplitBasinKey => Create(SplitBasinBattlefield.CreateWithFields(), SplitBasinBattlefield.CreateTerrainRecipe(), SplitBasinSeed, SettlementGenerator.CountrysideProfile, MapCompositionProfiles.Strongholds, FieldsMapRevision),
         _ => throw new ArgumentException("Unknown settled battlefield.", nameof(compositionKey))
     };
 
     // Reviewed plans: the strategic audit reports nothing that the map without settlements does not report as well.
     private const ulong CentralDivideSeed = 152, SplitBasinSeed = 109;
 
-    internal static BattlefieldDefinition Create(BattlefieldDefinition map, BattlefieldTerrainRecipe recipe, ulong seed, string profile, string? composition = null)
+    internal static BattlefieldDefinition Create(BattlefieldDefinition map, BattlefieldTerrainRecipe recipe, ulong seed, string profile, string? composition = null, int? revision = null)
     {
         TerrainWorld terrain = BattlefieldTerrainFactory.Create(map, recipe);
         var generation = new WorldGenerationRecipe
@@ -55,7 +64,7 @@ public static class SettledBattlefields
             WidthInChunks = (int)(map.Metadata.WidthMeters / recipe.Grid.ChunkSizeMeters),
             HeightInChunks = (int)(map.Metadata.HeightMeters / recipe.Grid.ChunkSizeMeters)
         };
-        return SettlementGenerator.Apply(map, SettlementGenerator.Generate(map, terrain, generation, profile, composition: composition), composition is null ? MapRevision : ComposedMapRevision);
+        return SettlementGenerator.Apply(map, SettlementGenerator.Generate(map, terrain, generation, profile, composition: composition), revision ?? (composition is null ? MapRevision : ComposedMapRevision));
     }
 }
 

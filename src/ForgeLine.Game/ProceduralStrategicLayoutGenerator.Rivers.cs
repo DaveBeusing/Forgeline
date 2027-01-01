@@ -52,7 +52,7 @@ public static partial class ProceduralStrategicLayoutGenerator
     /// Everything on the east side is the west side after half a turn around the middle of the map, as far as the ground
     /// allows it. Rivers follow the same rule, so both sides need equal ways to the crossings.
     /// </summary>
-    private static Placement PlaceTurned(TerrainWorld terrain, WorldGenerationRandom random, RiverPlan plan, bool corners, int attempt,
+    private static Placement PlaceTurned(TerrainWorld terrain, WorldGenerationRandom random, DepositPlan? deposits, RiverPlan plan, bool corners, int attempt,
         CancellationToken cancellationToken)
     {
         float width = terrain.WorldBounds.Maximum.X, height = terrain.WorldBounds.Maximum.Z, middle = width * .5f;
@@ -110,7 +110,7 @@ public static partial class ProceduralStrategicLayoutGenerator
             }
 
         // One river: the deposits lie on both banks, and each kind has a place on the own bank. Two rivers: between them.
-        float[] rows = large ? [-.39f, -.14f] : plan.Rivers.Length == 0 ? [-.2f] : [-.14f];
+        float[] rows = deposits is not null ? [] : large ? [-.39f, -.14f] : plan.Rivers.Length == 0 ? [-.2f] : [-.14f];
         for (int row = 0; row < rows.Length; row++)
         {
             var shift = Shift(2);
@@ -187,7 +187,7 @@ public static partial class ProceduralStrategicLayoutGenerator
 
         void Deposit(string kind, int row, int type, Vector3 center, int richness, bool contested) =>
             resources.Add(new(Key(kind, row, type), Vital[type], center, new(42, 4, 42),
-                Quantities[type] * richness, contested ? Rates[type] * 1.3 : Rates[type], contested));
+                deposits?.Quantity(type, kind == "reserve" ? DepositPlan.ReserveShare : large ? DepositPlan.BaseShareWithReserves : 1) ?? Quantities[type] * richness, contested ? Rates[type] * 1.3 : Rates[type], contested));
 
         // "west" counts from the middle toward the own border, "z" from the middle along the river.
         Vector3 Position(int side, float west, float z, float radius, string label) => Nearest(side, west, z, radius, WideOffsets) ??

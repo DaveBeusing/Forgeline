@@ -69,6 +69,30 @@ Some layouts look the same after half a turn around the middle of the map instea
 
 The seed says in which of the two pairs of corners the bases stand. All audits of this document apply. Two points differ: among equally close cells beside a deposit, the audit of a turned map measures the way to the one toward the base, because a fixed order would favour one side. And a generated map needs only 4 m between its lowest and highest ground instead of 20 m, because flat land is a choice of the player.
 
+## Resource fields
+
+A recipe with `rules.directorate.strategic.v2` places [resource fields](ResourceDepositsAndExtraction.md#amounts-and-fields) instead of single contested deposits. `GeneratedMapRecipe.WithFields` chooses these rules. Maps with version 1 of the rules keep every byte.
+
+- The fields lie along the line that both starts reach equally fast. Two fields at a time look the same after half a turn around the middle of the map. An odd one lies in the middle.
+- A field is a square of four lots of 96 m with 32 m between them. Where the ground is scarce, this gap goes away. If there is still no room, the field may lie up to 768 m from its spot instead of 384 m.
+- With one river, pairs lie on the banks. With two rivers, they lie where the same search finds room.
+- A start only counts as found once its three deposits fit beside it. The earlier rules of version 1 refused the map later.
+- A candidate fails if one side has a way to a field that is more than 15 % longer, for any kind of movement, unless an equal partner makes up for it.
+- There are up to 32 attempts instead of 8, and the seed moves the starts farther from one attempt to the next.
+
+`ForgeLine.MapCompiler --survey-generated-maps --side 16 --rivers 0 --count 100` counts the seeds that give a valid map. `--fields 0` uses the older rules. Of the seeds 1 to 100:
+
+Out of 100 seeds this many give a valid map. "Corners" are maps whose starts lie in the corners instead of on two sides:
+
+| Size | No river | One river | Two rivers | Corners, no river | Corners, two rivers |
+|---|---|---|---|---|---|
+| 2 km | 100 | 100 | 100 | 100 | - |
+| 3 km | 100 | 100 | 99 | 91 | 100 |
+| 4 km | 100 | 100 | 100 | - | - |
+| 6 km | 100 | 100 | 100 | 100 | 100 |
+| 8 km | 100 | 100 | 100 | - | - |
+
+The rejected ones have ways of too different length to a contested field or to a deposit for expansion. Such a seed needs a new one.
 ## Navigation and logistics
 
 Deposits contribute conservative 44 m half-extent navigation obstacles. They keep
