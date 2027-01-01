@@ -26,6 +26,19 @@ Dust, finite fire and smoke enter the existing particle submission, capacity, co
 
 Before acceptance, run state/model/LOD coverage, both-faction hidden damage, genuine command-based save/replay, old checkpoint projections, original-ID and unchanged-intact export checks. Capture every family at 120 m / 420 m and Low/Medium, and measure ten real transitions in one second in a coordinated isolated slot. Hardware and human visual acceptance remainders must remain explicit in #583. Complete exact-head canonical validation and GitHub CI are still required.
 
+## The four states of every family
+
+`SettlementDamageFamilyCaptureTests` shows each of the 13 families as one building in its four states, at 120 and 420 m. Set `FORGELINE_SETTLEMENT_CAPTURE_OUTPUT` to a new folder and commit all changes first. Every picture has four quarters: intact and damaged above, ruined and rubble below. The test fails if two states give the same picture.
+
+Pictures with software rendering at Low: [120 m](evidence/settlement-damage/states-120m.jpg), [420 m](evidence/settlement-damage/states-420m.jpg). Every building is enlarged, and the pictures have no ground. What they show:
+
+- Ruined and rubble can be told from all other states in every family and at both distances.
+- Damaged can be told from intact in ten families. `smokestack` and `house_shell` look nearly the same as before at both distances, and `water_tower` at 120 m.
+- In the ruins of `smokestack`, `water_tower` and `church`, parts of the upper walls have nothing below them that carries them.
+- The rubble of `smokestack` and `water_tower` is a small copy of the tower instead of a broken stump.
+
+Medium on a graphics card and the time of ten collapses are still open.
+
 ## Targeted Game baseline
 
 The first coordinated slot built Game.Tests and Headless in Release with zero warnings/errors. The 21 knowledge/destruction cases and one current/historical checkpoint test passed, without skips. This includes hidden changes, independent factions, full-footprint observation and actual artillery-command save/replay reconstruction. A separate observer-free console probe captured schema-25 hashes at Validation seed 2026 ticks 0/20 and seed 831 tick 4. Each unchanged snapshot projected only its schema number to 24 and 23 reproduces the historical goldens; no domains were removed.
