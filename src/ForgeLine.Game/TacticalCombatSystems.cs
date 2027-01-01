@@ -881,6 +881,14 @@ public sealed class TacticalCombatSystem : ISimulationSystem
         in CombatOrderState order,
         in WorldTransform transform)
     {
+        // A gunship stops in the reach of its missiles. Above its target it could not hit anything.
+        if (GunshipSystem.Fights(context.Entities, entity, out EntityId prey, out Vector3 preyPosition))
+        {
+            SetMovementAllowed(context, entity, allowed: false);
+            SetTacticalState(context, entity, CombatOrderStatus.Engaging, prey, preyPosition, hasTargetPosition: true, movementPaused: true);
+            return;
+        }
+
         if (HasLegitimateCurrentWeaponTarget(
                 context,
                 entity,
