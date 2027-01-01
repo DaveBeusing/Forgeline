@@ -38,10 +38,10 @@ internal static class PlayerGuidanceSummaryFactory
         var observed = PlayerGuidanceMilestone.None;
         var entities = context.Entities;
         // Ownership is checked before reading operational components or inventories.
-        foreach (var entity in entities.Query<ControllableEntity>())
+        foreach (var entity in entities.Query<CompletedBuilding, ControllableEntity>())
         {
-            if (entities.GetComponent<ControllableEntity>(entity).Owner != extraction.Player) continue;
-            if (entities.TryGetComponent(entity, out CompletedBuilding building) && building.Owner == extraction.Player)
+            var building = entities.GetComponent<CompletedBuilding>(entity);
+            if (building.Owner == extraction.Player && entities.GetComponent<ControllableEntity>(entity).Owner == extraction.Player)
             {
                 if (building.BuildingId == BuildingIds.Smelter && entities.HasComponent<BuildingLoadingDock>(entity)) observed |= PlayerGuidanceMilestone.Smelter;
                 if (building.BuildingId == BuildingIds.SupplyDepot) observed |= PlayerGuidanceMilestone.SupplyDepot;
@@ -62,7 +62,12 @@ internal static class PlayerGuidanceSummaryFactory
                     facility.Capabilities == ProductionCapability.SteelProcessing && facility.CompletedCycles > 0)
                     observed |= PlayerGuidanceMilestone.SteelProcessing;
             }
-            if (entities.TryGetComponent(entity, out SupplyProvider provider) && provider.Owner == extraction.Player && provider.Enabled &&
+        }
+        foreach (var entity in entities.Query<SupplyProvider, ControllableEntity>())
+        {
+            var provider = entities.GetComponent<SupplyProvider>(entity);
+            if (provider.Owner == extraction.Player && provider.Enabled &&
+                entities.GetComponent<ControllableEntity>(entity).Owner == extraction.Player &&
                 entities.HasComponent<WorldTransform>(entity) &&
                 (!entities.TryGetComponent(entity, out SupplyDepot depot) || depot.State == SupplyDepotState.Operational) &&
                 extraction.Scenario.Inventories.Contains(provider.InventoryId) &&

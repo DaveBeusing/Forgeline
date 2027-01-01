@@ -10,6 +10,7 @@ public sealed class EntityRegistry
 {
     private readonly EntityAllocator _entities;
     private readonly Dictionary<Type, IComponentStore> _componentStores = new();
+    private (string Name, IComponentStore Store)[] _storesByName = [];
     // The same stores by component number. Every component access goes through here, so it must not hash a type.
     private IComponentStore?[] _storesByNumber = [];
     private ulong _structuralVersion;
@@ -147,21 +148,16 @@ public sealed class EntityRegistry
 
     public ComponentCount[] GetComponentCounts()
     {
-        var counts = new ComponentCount[_componentStores.Count];
-        int index = 0;
-
-        foreach (IComponentStore store in _componentStores.Values)
+        // Kinds of components are never taken away, and their order is the same every time.
+        if (_storesByName.Length != _componentStores.Count)
         {
-            counts[index++] = new ComponentCount(
-                store.ComponentType.FullName ?? store.ComponentType.Name,
-                store.Count);
+            _storesByName = [.. _componentStores.Values.Select(static store => (store.ComponentType.FullName ?? store.ComponentType.Name, store))
+                .OrderBy(static entry => entry.Item1, StringComparer.Ordinal)];
         }
 
-        Array.Sort(
-            counts,
-            static (left, right) =>
-                StringComparer.Ordinal.Compare(left.ComponentType, right.ComponentType));
-
+        (string Name, IComponentStore Store)[] stores = _storesByName;
+        var counts = new ComponentCount[stores.Length];
+        for (int index = 0; index < counts.Length; index++) counts[index] = new(stores[index].Name, stores[index].Store.Count);
         return counts;
     }
 
@@ -267,6 +263,16 @@ public sealed class EntityRegistry
     /// </summary>
     public void CopyTo(EntityRegistry target)
     {
+        PrepareCopyTo(target);
+        CopyComponentsTo(target, 0, 1);
+    }
+
+    /// <summary>
+    /// First half of <see cref="CopyTo"/>. Afterwards every part of <see cref="CopyComponentsTo"/> has to run before the
+    /// copy may be read. The parts may run at the same time, as long as nobody changes this registry.
+    /// </summary>
+    public void PrepareCopyTo(EntityRegistry target)
+    {
         ArgumentNullException.ThrowIfNull(target);
         if (ReferenceEquals(target, this))
         {
@@ -282,6 +288,7 @@ public sealed class EntityRegistry
         if (!sameOrigin)
         {
             target._componentStores.Clear();
+            target._storesByName = [];
             target._storesByNumber = [];
             target._origin = this;
         }
@@ -310,8 +317,18 @@ public sealed class EntityRegistry
                 target._storesByNumber[number] = copy;
                 target._componentStores.Add(copy.ComponentType, copy);
             }
+        }
+    }
 
-            store.CopyTo(copy);
+    /// <summary>Copies the components of one of <paramref name="parts"/> parts to a prepared target.</summary>
+    public void CopyComponentsTo(EntityRegistry target, int part, int parts)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(parts);
+        ArgumentOutOfRangeException.ThrowIfNegative(part);
+        for (int number = part; number < _storesByNumber.Length; number += parts)
+        {
+            if (_storesByNumber[number] is { } store) store.CopyTo(target._storesByNumber[number]!);
         }
     }
 
