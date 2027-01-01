@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.blast_furnace",
+  "type": "mesh",
+  "source": "blast_furnace.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.blast_furnace_lod1",
+      "maxDistance": 900
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.blast_furnace_lod2",
+      "maxDistance": 2700
+    }
+  ]
+}

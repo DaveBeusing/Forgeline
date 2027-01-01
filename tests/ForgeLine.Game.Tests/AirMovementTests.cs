@@ -385,7 +385,7 @@ public sealed class AirMovementTests
             building => Assert.True(building.Footprint.Height < AirMovement.MinimumClearanceMeters, building.Key));
         Assert.All(SettlementCatalog.Models,
             // The flight surface rises only for the famous buildings of real places.
-            model => Assert.True(model.Height / 1000f < AirMovement.MinimumClearanceMeters || model.Name is "cathedral" or "romanesque_church" or "fair_tower", model.Name));
+            model => Assert.True(model.Height / 1000f < AirMovement.MinimumClearanceMeters || model.Name is "cathedral" or "romanesque_church" or "fair_tower" or "blast_furnace", model.Name));
         Assert.Throws<ArgumentOutOfRangeException>(() => new AirMovement(30, 0, 8, 1, 9, 4, 14, 30, 120, 0));
     }
 

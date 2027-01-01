@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "id": "rur-reservoir",
+  "name": {
+    "en": "Rur Reservoir",
+    "de": "Rurtalsperre"
+  },
+  "country": "DE",
+  "edgeMeters": 4096,
+  "marginMeters": 512,
+  "projection": {
+    "system": "WGS84 / UTM zone 32",
+    "eastMeters": 319313.867,
+    "northMeters": 5612018.657,
+    "rotationDegrees": 0
+  },
+  "units": "decimeters, x to the right, z down from the upper left corner of the map; pairs in one list",
+  "heights": {
+    "spacingMeters": 4,
+    "samplesPerSide": 1281,
+    "firstSampleMeters": -512,
+    "baseCentimeters": 19519,
+    "percent": 100,
+    "format": "unsigned 16-bit little-endian centimeters above the base, row by row"
+  },
+  "railwayBridgesCarryVehicles": false,
+  "files": {
+    "buildings.json": {
+      "count": 1840,
+      "sha256": "bde7e14dcbdfd9e4b6f4112e7f348407f12698eac20ef65723b793addb726837"
+    },
+    "roads.json": {
+      "count": 694,
+      "sha256": "ab0164d81ce1269a9c4ea2f3d0bc85769f40a05a898e89a1c509056856c70abe"
+    },
+    "rails.json": {
+      "count": 5,
+      "sha256": "48b390385ba622b18bb9e5cf0d2b42969481fac92b3986387eb53ee821462fdc"
+    },
+    "water.json": {
+      "count": 82,
+      "sha256": "a7f17ce4ac4231fbe38ccf580c4295e691647151f31e05ee1a8682fb5cbb6469"
+    },
+    "landuse.json": {
+      "count": 313,
+      "sha256": "f74cbebf5033ff1827f347b28cede45cb44d1a6772c80c946a10a6fa2725e622"
+    },
+    "structures.json": {
+      "count": 262,
+      "sha256": "6a327d45417c831d76f0fc4a8ee2ba60fe66896eec5dd19a37780656ba7c8072"
+    },
+    "objects.json": {
+      "count": 343,
+      "sha256": "b6dbd2bd8739d01f8217c45fbeb8884e1200b82e7ef08ef3d4df5fe156c80c13"
+    },
+    "heights.bin": {
+      "count": 1640961,
+      "sha256": "13d2ff7dfdc533fa692dd66bd2146fa550478820758ce2b3eac8a71f5583ab35"
+    }
+  },
+  "sources": [
+    {
+      "layer": "buildings",
+      "provider": "OpenStreetMap contributors, through Overture Maps",
+      "licence": "ODbL-1.0",
+      "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=buildings/type=building/",
+      "release": "2026-12-16.0",
+      "retrieved": "2027-01-01",
+      "sha256": "ea7f3355ff2870f3821fcaa7e5ddecf40d384ccb46e2b63da635a313f02aea99"
+    },
+    {
+      "layer": "segments",
+      "provider": "OpenStreetMap contributors, through Overture Maps",
+      "licence": "ODbL-1.0",
+      "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=transportation/type=segment/",
+      "release": "2026-12-16.0",
+      "retrieved": "2027-01-01",
+      "sha256": "1cc21d148d4d5319e1394975a59b420ace4cf03b40c1d49e5179548633bb4642"
+    },
+    {
+      "layer": "water",
+      "provider": "OpenStreetMap contributors, through Overture Maps",
+      "licence": "ODbL-1.0",
+      "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=base/type=water/",
+      "release": "2026-12-16.0",
+      "retrieved": "2027-01-01",
+      "sha256": "e8a59e7ba0ce14420991ce6122465584b0179d973675c300fdd77dac4ea7372a"
+    },
+    {
+      "layer": "landuse",
+      "provider": "OpenStreetMap contributors, through Overture Maps",
+      "licence": "ODbL-1.0",
+      "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=base/type=land_use/",
+      "release": "2026-12-16.0",
+      "retrieved": "2027-01-01",
+      "sha256": "9ccfa57b9d7f1149c15d3afb18147623ab8cefa9e2ad69828cb8d25dcc67b1fc"
+    },
+    {
+      "layer": "land",
+      "provider": "OpenStreetMap contributors, through Overture Maps",
+      "licence": "ODbL-1.0",
+      "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=base/type=land/",
+      "release": "2026-12-16.0",
+      "retrieved": "2027-01-01",
+      "sha256": "2d573dd2084bbc836d774487898d8cbe5b2a6e13d067930f468bcbd1d686fb04"
+    },
+    {
+      "layer": "infrastructure",
+      "provider": "OpenStreetMap contributors, through Overture Maps",
+      "licence": "ODbL-1.0",
+      "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=base/type=infrastructure/",
+      "release": "2026-12-16.0",
+      "retrieved": "2027-01-01",
+      "sha256": "e27bad216a674f4ab7b8248bb91001e976e15db3a4bd8cb5c9033bf65d192775"
+    },
+    {
+      "layer": "heights",
+      "provider": "Copernicus DEM GLO-30",
+      "licence": "Copernicus DEM licence, see LICENCES.md",
+      "address": "https://copernicus-dem-30m.s3.amazonaws.com/",
+      "release": "2021",
+      "retrieved": "2027-01-01",
+      "sha256": "5ff16fd6c824ba90cca334866d7882ba2c612f1f998cfd8d888c908cd1e0f92a",
+      "tiles": [
+        {
+          "address": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N50_00_E006_00_DEM/Copernicus_DSM_COG_10_N50_00_E006_00_DEM.tif",
+          "sha256": "41f820867a2823b124dd2cc097101fa83f166652b9b95154ce9f557281ddb9d4"
+        }
+      ]
+    }
+  ]
+}

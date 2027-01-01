@@ -1,0 +1,71 @@
+[
+  {
+    "layer": "buildings",
+    "provider": "OpenStreetMap contributors, through Overture Maps",
+    "licence": "ODbL-1.0",
+    "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=buildings/type=building/",
+    "release": "2026-12-16.0",
+    "retrieved": "2027-01-01",
+    "sha256": "ea7f3355ff2870f3821fcaa7e5ddecf40d384ccb46e2b63da635a313f02aea99"
+  },
+  {
+    "layer": "segments",
+    "provider": "OpenStreetMap contributors, through Overture Maps",
+    "licence": "ODbL-1.0",
+    "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=transportation/type=segment/",
+    "release": "2026-12-16.0",
+    "retrieved": "2027-01-01",
+    "sha256": "1cc21d148d4d5319e1394975a59b420ace4cf03b40c1d49e5179548633bb4642"
+  },
+  {
+    "layer": "water",
+    "provider": "OpenStreetMap contributors, through Overture Maps",
+    "licence": "ODbL-1.0",
+    "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=base/type=water/",
+    "release": "2026-12-16.0",
+    "retrieved": "2027-01-01",
+    "sha256": "e8a59e7ba0ce14420991ce6122465584b0179d973675c300fdd77dac4ea7372a"
+  },
+  {
+    "layer": "landuse",
+    "provider": "OpenStreetMap contributors, through Overture Maps",
+    "licence": "ODbL-1.0",
+    "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=base/type=land_use/",
+    "release": "2026-12-16.0",
+    "retrieved": "2027-01-01",
+    "sha256": "9ccfa57b9d7f1149c15d3afb18147623ab8cefa9e2ad69828cb8d25dcc67b1fc"
+  },
+  {
+    "layer": "land",
+    "provider": "OpenStreetMap contributors, through Overture Maps",
+    "licence": "ODbL-1.0",
+    "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=base/type=land/",
+    "release": "2026-12-16.0",
+    "retrieved": "2027-01-01",
+    "sha256": "2d573dd2084bbc836d774487898d8cbe5b2a6e13d067930f468bcbd1d686fb04"
+  },
+  {
+    "layer": "infrastructure",
+    "provider": "OpenStreetMap contributors, through Overture Maps",
+    "licence": "ODbL-1.0",
+    "address": "https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-12-16.0/theme=base/type=infrastructure/",
+    "release": "2026-12-16.0",
+    "retrieved": "2027-01-01",
+    "sha256": "e27bad216a674f4ab7b8248bb91001e976e15db3a4bd8cb5c9033bf65d192775"
+  },
+  {
+    "layer": "heights",
+    "provider": "Copernicus DEM GLO-30",
+    "licence": "Copernicus DEM licence, see LICENCES.md",
+    "address": "https://copernicus-dem-30m.s3.amazonaws.com/",
+    "release": "2021",
+    "retrieved": "2027-01-01",
+    "sha256": "5ff16fd6c824ba90cca334866d7882ba2c612f1f998cfd8d888c908cd1e0f92a",
+    "tiles": [
+      {
+        "address": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N50_00_E006_00_DEM/Copernicus_DSM_COG_10_N50_00_E006_00_DEM.tif",
+        "sha256": "41f820867a2823b124dd2cc097101fa83f166652b9b95154ce9f557281ddb9d4"
+      }
+    ]
+  }
+]

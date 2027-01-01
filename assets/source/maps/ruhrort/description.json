@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "ruhrort",
+  "name": {
+    "en": "Duisburg-Ruhrort",
+    "de": "Duisburg-Ruhrort"
+  },
+  "country": "DE",
+  "center": [
+    51.462,
+    6.745
+  ],
+  "edgeMeters": 4096,
+  "marginMeters": 512,
+  "rotationDegrees": 0,
+  "railwayBridgesCarryVehicles": true,
+  "overtureRelease": "2026-12-16.0",
+  "heights": "copernicus"
+}

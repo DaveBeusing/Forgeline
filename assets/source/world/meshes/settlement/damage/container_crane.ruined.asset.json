@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.container_crane.ruined",
+  "type": "mesh",
+  "source": "container_crane.ruined.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.container_crane.ruined_lod1",
+      "maxDistance": 600
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.container_crane.ruined_lod2",
+      "maxDistance": 1800
+    }
+  ]
+}
