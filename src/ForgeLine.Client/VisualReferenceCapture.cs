@@ -365,7 +365,8 @@ internal static class VisualReferenceCapture
                     if (sharedFixture is not null) information = sharedFixture.Information;
                     if (captureUx == default) captureUx = captureUx with { Placement = fixture.Overlay?.Placement ?? default };
                     int recordFrameIndex = -1;
-                    // The flight over the fronts measures the render thread, so it keeps shadows like a match. Pictures are drawn in full.
+                    // The flight over the fronts measures the render thread, so it keeps shadows and does not wait for grass, like a match.
+                    // Pictures are drawn in full.
                     bool asInMatch = false;
                     var keptShadows = new KeptShadows();
                     double groundMilliseconds = 0, objectMilliseconds = 0;
@@ -423,6 +424,7 @@ internal static class VisualReferenceCapture
                     GraphicsShadowCascades ShadowViews() => DirectionalShadowProjection.Create(camera,
                         Math.Max(1, (int)Math.Ceiling(display.Width * (double)profile.ResolutionScale)),
                         Math.Max(1, (int)Math.Ceiling(display.Height * (double)profile.ResolutionScale)), lighting, profile.Shadows, KeepsShadows());
+                    void DrawLikeMatch(bool value) { asInMatch = value; cover.Complete = !value; }
                     bool KeepsShadows() => asInMatch && graphics.MayUseEarlierFrames && profile.Shadows.CascadeCount > 1;
                     void PrepareTerrain()
                     {
@@ -618,8 +620,12 @@ internal static class VisualReferenceCapture
                     for (int i = 0; i < warmupFrames; i++)
                     {
                         if (!platform.PumpEvents()) throw new OperationCanceledException("Reference window was closed.");
+                        // The first frame has been prepared as a picture.
+                        if (i == 1 && request.CameraPath == ReferenceCameraPath.Fronts) DrawLikeMatch(true);
+                        meshes.WarmsUp = asInMatch;
                         RecordFrame();
                     }
+                    meshes.WarmsUp = false;
                     graphics.WaitForIdle();
                     var beforeSamples = graphics.Diagnostics;
                     if (warmupFrames > 0) meshes.ObserveFrameDiagnostics(beforeSamples);
@@ -628,7 +634,7 @@ internal static class VisualReferenceCapture
                     var initialCamera = camera.CaptureState();
                     var cpu = new double[request.Samples]; var gpu = new List<double>(); ulong lastFence = 0;long lastMeasuredEndTick=0;
                     lastFence = beforeSamples.Frame?.GpuSubmissionFence ?? 0;
-                    asInMatch = request.CameraPath == ReferenceCameraPath.Fronts;
+                    DrawLikeMatch(request.CameraPath == ReferenceCameraPath.Fronts);
                     var renderThread = new ReferenceRenderThreadSamples(request.Samples, frameWorkers.Size);
                     for (int i = 0; i < cpu.Length; i++)
                     {
@@ -652,7 +658,7 @@ internal static class VisualReferenceCapture
                             if (sampleDiagnostics.GpuFrameMilliseconds is { } milliseconds) gpu.Add(milliseconds);
                         }
                     }
-                    asInMatch = false;
+                    DrawLikeMatch(false);
                     (graphics as IGraphicsRenderTelemetry)?.StopRenderTelemetry();
                     if(postWindowControl is not null)
                     {

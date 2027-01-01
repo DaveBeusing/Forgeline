@@ -216,6 +216,14 @@ public sealed class GroundCoverTests
                 Assert.InRange(relieved.Diagnostics.Triangles, 0, all - 1);
                 relieved.Shortened = false;
                 Assert.Equal(pictures[0], Draw());
+
+                // A measured flight does not wait for cells, and the picture after it does. Cells under way must not be missing then.
+                using var flight = new GroundCoverRenderer(graphics, map.Terrain, map.Materials, SceneLightingSettings.Default, new(GroundCoverDensity.Medium), new(), wind: true);
+                graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context => flight.Render(context, camera, world, 3));
+                Assert.NotEqual(0, flight.Diagnostics.MissingCells);
+                flight.Complete = true;
+                Assert.Equal(pictures[0], graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context => flight.Render(context, camera, world, 3)));
+                Assert.Equal(0, flight.Diagnostics.MissingCells);
             }
             if (distance > 400) empty = pictures[0]; else Assert.NotEqual(pictures[0], empty ?? []);
         }
