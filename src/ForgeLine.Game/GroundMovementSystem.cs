@@ -103,6 +103,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
             }
 
             groundUnits++;
+            _navigationControl?.ObserveChange(entity);
 
             WorldTransform transform =
                 context.Entities.GetComponent<WorldTransform>(entity);

@@ -358,25 +358,22 @@ public sealed partial class VehicleDockingService
         if (_navigation is not null && entities.TryGetComponent(truck, out NavigationAgent agent) &&
             (!_navigation.World.Grid.TryWorldToCell(point, out var cell) || !_navigation.World.Grid.IsTraversable(cell, agent.Capabilities))) return false;
         if (!StaticQueueConnectionClear(entities, building, truck, point, point, vehicle, preserveRoad)) return false;
+        float ownGap = entities.TryGetComponent(truck, out GroundMovement ownMovement) ? ownMovement.SeparationRadius : 0;
         foreach (EntityId other in entities.Query<VehicleQueueHolding, WorldTransform>())
         {
             if (other == truck) continue;
-            var holding = entities.GetComponent<VehicleQueueHolding>(other);
+            ref readonly var holding = ref entities.GetComponent<VehicleQueueHolding>(other);
             if (holding.Reason == VehicleQueueWaitReason.GeometryBlocked) continue;
-            var otherVehicle = entities.GetComponent<WorldTransform>(other);
-            float gap = entities.TryGetComponent(other, out GroundMovement otherMovement) ? otherMovement.SeparationRadius : 0;
-            if (entities.TryGetComponent(truck, out GroundMovement ownMovement)) gap = MathF.Max(gap, ownMovement.SeparationRadius);
-            float spacing = (vehicle.Scale.Z + otherVehicle.Scale.Z) * .5f + gap;
+            float gap = MathF.Max(entities.HasComponent<GroundMovement>(other) ? entities.GetComponent<GroundMovement>(other).SeparationRadius : 0, ownGap);
+            float spacing = (vehicle.Scale.Z + entities.GetComponent<WorldTransform>(other).Scale.Z) * .5f + gap;
             if (VehicleDockPose.HorizontalDistanceSquared(point, holding.Target) < spacing * spacing) return false;
         }
         foreach (EntityId other in entities.Query<VehicleQueueEntry, WorldTransform>())
         {
-            var queued = entities.GetComponent<VehicleQueueEntry>(other);
+            ref readonly var queued = ref entities.GetComponent<VehicleQueueEntry>(other);
             if (other == truck || queued.Building == building) continue;
-            var otherVehicle = entities.GetComponent<WorldTransform>(other);
-            float gap = entities.TryGetComponent(other, out GroundMovement otherMovement) ? otherMovement.SeparationRadius : 0;
-            if (entities.TryGetComponent(truck, out GroundMovement ownMovement)) gap = MathF.Max(gap, ownMovement.SeparationRadius);
-            float spacing = (vehicle.Scale.Z + otherVehicle.Scale.Z) * .5f + gap;
+            float gap = MathF.Max(entities.HasComponent<GroundMovement>(other) ? entities.GetComponent<GroundMovement>(other).SeparationRadius : 0, ownGap);
+            float spacing = (vehicle.Scale.Z + entities.GetComponent<WorldTransform>(other).Scale.Z) * .5f + gap;
             if (VehicleDockPose.HorizontalDistanceSquared(point, queued.Target) < spacing * spacing) return false;
         }
         foreach (EntityId entity in entities.Query<VehicleDockSlot>())

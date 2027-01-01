@@ -1,8 +1,10 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using ForgeLine.Core;
 using ForgeLine.Combat;
 using ForgeLine.Ecs;
 using ForgeLine.Simulation;
+using ForgeLine.World;
 
 namespace ForgeLine.Game;
 
@@ -27,7 +29,7 @@ public sealed partial class VehicleDockingService
     private const int DetourCandidates = DetourDirections * 2;
     private const float ParkingRingMeters = 12;
     private readonly List<EntityId> _relieved = new();
-    private readonly List<(VehicleDockSlot Slot, EntityId Building)> _blockedLanes = new();
+    private readonly List<(VehicleDockSlot Slot, EntityId Building, AxisAlignedBounds Reach)> _blockedLanes = new();
 
     // Moves a stalled unit to free ground nearby for a moment, then continues its journey.
     // Every movement still passes the ordinary collision sweeps.
@@ -48,7 +50,7 @@ public sealed partial class VehicleDockingService
             var waiting = entities.GetComponent<VehicleDockVisit>(truck);
             if (waiting.Status == VehicleDockStatus.Blocked && waiting.Reason == VehicleDockBlockReason.Obstructed &&
                 entities.TryGetComponent(truck, out ControllableEntity controlled))
-                _blockedLanes.Add((new(truck, waiting.Generation, waiting.Pose, controlled.Owner), waiting.Building));
+                _blockedLanes.Add((new(truck, waiting.Generation, waiting.Pose, controlled.Owner), waiting.Building, waiting.Pose.LaneReach));
         }
         foreach (EntityId unit in _relieved)
         {
@@ -113,14 +115,16 @@ public sealed partial class VehicleDockingService
 
     // The next truck for a bay waits until its lane is free. Whoever stands there must leave, even if it waits
     // for that same bay behind the truck or has nothing to do. Otherwise both wait for good.
-    private bool StandsInBlockedLane(EntityRegistry entities, EntityId unit, out (VehicleDockSlot Slot, EntityId Building) lane)
+    private bool StandsInBlockedLane(EntityRegistry entities, EntityId unit, out (VehicleDockSlot Slot, EntityId Building, AxisAlignedBounds Reach) lane)
     {
         lane = default;
         if (_blockedLanes.Count == 0 || !entities.TryGetComponent(unit, out ControllableEntity controlled)) return false;
         var bounds = VehicleBounds(entities.GetComponent<WorldTransform>(unit));
-        foreach (var blocked in _blockedLanes)
+        foreach (ref readonly var blocked in CollectionsMarshal.AsSpan(_blockedLanes))
         {
-            VehicleDockSlot slot = blocked.Slot;
+            if (bounds.Maximum.X < blocked.Reach.Minimum.X || bounds.Minimum.X > blocked.Reach.Maximum.X ||
+                bounds.Maximum.Z < blocked.Reach.Minimum.Z || bounds.Minimum.Z > blocked.Reach.Maximum.Z) continue;
+            ref readonly VehicleDockSlot slot = ref blocked.Slot;
             if (slot.Truck == unit || slot.Owner != controlled.Owner || !slot.Pose.IntersectsLane(bounds)) continue;
             lane = blocked;
             return true;

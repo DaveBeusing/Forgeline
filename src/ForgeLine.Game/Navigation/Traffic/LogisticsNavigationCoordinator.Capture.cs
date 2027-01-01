@@ -103,33 +103,14 @@ internal sealed partial class LogisticsNavigationCoordinator
     private PhysicalCapture CapturePhysical(SimulationContext context, NavigationWorldSnapshot snapshot, int allowance)
     {
         var bodies = _physicalBodies;
-        bodies.Clear();
         bool complete = _legacyComplete;
         int consumed = 0;
         float maximumSpeed = 0;
-        _nearbyAuthored?.Clear();
         var bounds = snapshot.WorldBounds;
         var coverage = new AxisAlignedBounds(new(bounds.Minimum.X, bounds.Minimum.Y - 1024, bounds.Minimum.Z),
             new(bounds.Maximum.X, bounds.Maximum.Y + 1024, bounds.Maximum.Z));
-        foreach (var entity in context.Entities.Query<WorldTransform, SpatialPresence>(QueryIterationOrder.StableByEntityIndex))
-        {
-            if (!NavigationMotionCapture.Spend(allowance, ref consumed) || bodies.Count == MaximumBodies)
-            { complete = false; break; }
-            var transform = context.Entities.GetComponent<WorldTransform>(entity);
-            var presence = context.Entities.GetComponent<SpatialPresence>(entity);
-            if (presence.Metadata.Mobility is SpatialMobility.Passable or SpatialMobility.Airborne) continue;
-            // Recapture from current components after legacy movement, never certify an old spatial entry.
-            if (!NavigationMotionCapture.TryCaptureBody(context.Entities, presence.CreateEntry(entity, transform), out var body))
-            { complete = false; continue; }
-            bodies.Add(body);
-            if (context.Entities.TryGetComponent(entity, out GroundMovement movement))
-            {
-                maximumSpeed = MathF.Max(maximumSpeed, movement.MaximumSpeed);
-                // In a city the walls around all other units would use up the work of the step. Only trucks look at them.
-                if (!_inCity || IsLogisticsVehicle(context.Entities, entity)) _nearbyAuthored?.Add(transform.Position);
-            }
-            maximumSpeed = MathF.Max(maximumSpeed, body.Velocity.Length());
-        }
+        if (!TryRefreshEntities(context, allowance, ref consumed, ref maximumSpeed))
+            complete &= CaptureEntities(context, allowance, ref consumed, ref maximumSpeed);
         var nearby = _nearbyAuthored?.Collect();
         for (int n = 0; n < (nearby?.Count ?? _authored.Length); n++)
         {
@@ -148,6 +129,104 @@ internal sealed partial class LogisticsNavigationCoordinator
         }
         if (!float.IsFinite(maximumSpeed)) complete = false;
         return new(coverage, complete, maximumSpeed, consumed);
+    }
+
+    /// <summary>Units move one after another, so between two captures of a tick only few bodies change.</summary>
+    private readonly record struct MovingBody(float Speed, Vector3 Position, bool NeedsAuthored);
+
+    private readonly List<MovingBody> _moving = [];
+    private readonly List<EntityId> _changed = [];
+    private int _entityBodies, _entityWork;
+    private bool _canRefresh;
+    private EntityId _mover;
+
+    /// <summary>Whoever moves an entity during the step says so before it does.</summary>
+    internal void ObserveChange(EntityId entity)
+    {
+        _mover = entity;
+        if (_canRefresh) _changed.Add(entity);
+    }
+
+    private bool CaptureEntities(SimulationContext context, int allowance, ref int consumed, ref float maximumSpeed)
+    {
+        var bodies = _physicalBodies;
+        bool complete = true;
+        bodies.Clear(); _moving.Clear();
+        _nearbyAuthored?.Clear();
+        foreach (var entity in context.Entities.Query<WorldTransform, SpatialPresence>(QueryIterationOrder.StableByEntityIndex))
+        {
+            if (!NavigationMotionCapture.Spend(allowance, ref consumed) || bodies.Count == MaximumBodies)
+            { complete = false; break; }
+            var transform = context.Entities.GetComponent<WorldTransform>(entity);
+            var presence = context.Entities.GetComponent<SpatialPresence>(entity);
+            if (presence.Metadata.Mobility is SpatialMobility.Passable or SpatialMobility.Airborne) continue;
+            // Recapture from current components after legacy movement, never certify an old spatial entry.
+            if (!NavigationMotionCapture.TryCaptureBody(context.Entities, presence.CreateEntry(entity, transform), out var body))
+            { complete = false; continue; }
+            bodies.Add(body);
+            var moving = Observe(context.Entities, entity, transform.Position, body);
+            _moving.Add(moving);
+            maximumSpeed = MathF.Max(maximumSpeed, moving.Speed);
+            if (moving.NeedsAuthored) _nearbyAuthored?.Add(moving.Position);
+        }
+        _entityBodies = bodies.Count;
+        _entityWork = consumed;
+        // Whoever is being moved right now may still change without another word.
+        _changed.Clear();
+        if (_mover.IsValid) _changed.Add(_mover);
+        _canRefresh = complete;
+        return complete;
+    }
+
+    private MovingBody Observe(EntityRegistry entities, EntityId entity, Vector3 position, in NavigationCollisionBody body)
+    {
+        float speed = body.Velocity.Length();
+        if (!entities.TryGetComponent(entity, out GroundMovement movement)) return new(speed, position, false);
+        // In a city the walls around all other units would use up the work of the step. Only trucks look at them.
+        return new(MathF.Max(movement.MaximumSpeed, speed), position, !_inCity || IsLogisticsVehicle(entities, entity));
+    }
+
+    /// <summary>Brings the last capture of this tick up to date. It costs the same work as a new one, so the limits stay the same.</summary>
+    private bool TryRefreshEntities(SimulationContext context, int allowance, ref int consumed, ref float maximumSpeed)
+    {
+        if (!_canRefresh || _entityWork > allowance) return false;
+        var bodies = _physicalBodies;
+        foreach (EntityId entity in _changed)
+        {
+            if (!context.Entities.TryGetComponent(entity, out WorldTransform transform) ||
+                !context.Entities.TryGetComponent(entity, out SpatialPresence presence)) return _canRefresh = false;
+            int place = PlaceOf(NavigationReadAdapter.GetObstacleIdentity(entity));
+            bool left = presence.Metadata.Mobility is SpatialMobility.Passable or SpatialMobility.Airborne;
+            if (left && place < 0) continue;
+            if (left || place < 0 || !NavigationMotionCapture.TryCaptureBody(context.Entities, presence.CreateEntry(entity, transform), out var body))
+                return _canRefresh = false;
+            bodies[place] = body;
+            _moving[place] = Observe(context.Entities, entity, transform.Position, body);
+        }
+        if (_changed.Count > 1) _changed.RemoveRange(0, _changed.Count - 1);
+        bodies.RemoveRange(_entityBodies, bodies.Count - _entityBodies);
+        consumed = _entityWork;
+        _nearbyAuthored?.Clear();
+        foreach (ref readonly MovingBody moving in CollectionsMarshal.AsSpan(_moving))
+        {
+            maximumSpeed = MathF.Max(maximumSpeed, moving.Speed);
+            if (moving.NeedsAuthored) _nearbyAuthored?.Add(moving.Position);
+        }
+        return true;
+    }
+
+    // The bodies of entities lie in the order of their identities.
+    private int PlaceOf(in NavigationObstacleIdentity identity)
+    {
+        int first = 0, last = _entityBodies - 1;
+        while (first <= last)
+        {
+            int middle = (first + last) / 2;
+            NavigationObstacleIdentity found = _physicalBodies[middle].Identity;
+            if (found.Value == identity.Value) return found.Generation == identity.Generation ? middle : -1;
+            if (found.Value < identity.Value) first = middle + 1; else last = middle - 1;
+        }
+        return -1;
     }
 
     private NavigationCollisionBody AuthoredBody(NavigationWorldSnapshot snapshot, in AxisAlignedBounds coverage, int index)

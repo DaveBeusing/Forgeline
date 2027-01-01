@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
@@ -252,23 +253,25 @@ internal sealed partial class LogisticsNavigationCoordinator
         var to = new NavigationPose(end.Position, end.Rotation);
         if (!profile.IsValid || !NavigationMotionArbitrator.TryBuildSweptBounds(from, to, profile, out var swept)) return false;
         bool near = false;
-        foreach (var body in _protectedLogistics)
+        float radius = profile.HalfExtents.Length();
+        Vector3 farthest = Vector3.Max(Vector3.Abs(start.Position), Vector3.Abs(end.Position));
+        var reach = CollectionsMarshal.AsSpan(_protectedReach);
+        for (int index = 0; index < reach.Length; index++)
         {
             if (!NavigationMotionCapture.Spend(Limits.WorkPerTick, ref _legacyWork)) return false;
-            Vector3 projected = Vector3.Abs(Vector3.Transform(Vector3.UnitX, body.Pose.Rotation)) * body.HalfExtents.X +
-                Vector3.Abs(Vector3.Transform(Vector3.UnitY, body.Pose.Rotation)) * body.HalfExtents.Y +
-                Vector3.Abs(Vector3.Transform(Vector3.UnitZ, body.Pose.Rotation)) * body.HalfExtents.Z;
+            (Vector3 projected, float bodyRadius) = reach[index];
+            Vector3 center = CollectionsMarshal.AsSpan(_protectedLogistics)[index].Pose.Position;
             // The narrow phase rounds both oriented envelopes. Its local padding
             // can project sqrt(3) times onto a world axis. The coarse gate must
             // cover both bodies' rounding, padded rotation and interpolation error,
             // or a skipped sweep can admit a pose
             // that the next full sweep considers initially obstructed.
-            Vector3 coordinates = Vector3.Max(Vector3.Max(Vector3.Abs(start.Position), Vector3.Abs(end.Position)), Vector3.Abs(body.Pose.Position));
+            Vector3 coordinates = Vector3.Max(farthest, Vector3.Abs(center));
             double rounding = (Math.Max(Math.Max(coordinates.X, coordinates.Y), coordinates.Z) +
-                profile.HalfExtents.Length() + body.HalfExtents.Length() + 1d) * .000020d;
+                radius + bodyRadius + 1d) * .000020d;
             if (!double.IsFinite(rounding) || rounding > float.MaxValue) return false;
             projected += new Vector3((float)rounding);
-            Vector3 minimum = body.Pose.Position - projected, maximum = body.Pose.Position + projected;
+            Vector3 minimum = center - projected, maximum = center + projected;
             near |= swept.Minimum.X <= maximum.X && swept.Maximum.X >= minimum.X &&
                 swept.Minimum.Z <= maximum.Z && swept.Maximum.Z >= minimum.Z;
         }
