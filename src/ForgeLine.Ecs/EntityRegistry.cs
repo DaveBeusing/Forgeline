@@ -11,6 +11,7 @@ public sealed class EntityRegistry
     private readonly EntityAllocator _entities;
     private readonly Dictionary<Type, IComponentStore> _componentStores = new();
     // The same stores by component number. Every component access goes through here, so it must not hash a type.
+    private (string Name, IComponentStore Store)[] _storesByName = [];
     private IComponentStore?[] _storesByNumber = [];
     private ulong _structuralVersion;
     private EntityRegistry? _origin;
@@ -147,21 +148,16 @@ public sealed class EntityRegistry
 
     public ComponentCount[] GetComponentCounts()
     {
-        var counts = new ComponentCount[_componentStores.Count];
-        int index = 0;
-
-        foreach (IComponentStore store in _componentStores.Values)
+        // Kinds of components are never taken away, and their order is the same every time.
+        if (_storesByName.Length != _componentStores.Count)
         {
-            counts[index++] = new ComponentCount(
-                store.ComponentType.FullName ?? store.ComponentType.Name,
-                store.Count);
+            _storesByName = [.. _componentStores.Values.Select(static store => (store.ComponentType.FullName ?? store.ComponentType.Name, store))
+                .OrderBy(static entry => entry.Item1, StringComparer.Ordinal)];
         }
 
-        Array.Sort(
-            counts,
-            static (left, right) =>
-                StringComparer.Ordinal.Compare(left.ComponentType, right.ComponentType));
-
+        (string Name, IComponentStore Store)[] stores = _storesByName;
+        var counts = new ComponentCount[stores.Length];
+        for (int index = 0; index < counts.Length; index++) counts[index] = new(stores[index].Name, stores[index].Store.Count);
         return counts;
     }
 
@@ -282,6 +278,7 @@ public sealed class EntityRegistry
         if (!sameOrigin)
         {
             target._componentStores.Clear();
+            target._storesByName = [];
             target._storesByNumber = [];
             target._origin = this;
         }
