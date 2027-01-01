@@ -91,6 +91,7 @@ The same camera path, 3,600 frames in each level, in milliseconds:
 
 What these values do not say:
 
+- The camera path prepared every frame on one thread. A match uses up to seven helpers for that, so its render thread needs less time than this table says. The run is repeated with helpers in [#860](https://github.com/davebeusing/forgeline/issues/860).
 - The time per frame is measured without vertical sync. It is not the interval between two pictures on a screen.
 - In the live run the number of units falls from 1,000 to 182 within 60 seconds, so its load falls too.
 - Somebody used the computer during the first run in Ultra. A second run confirmed its values, and those of Low.
