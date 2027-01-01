@@ -21,8 +21,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly HashSet<EntityId> _mechanicalShots = [];
     private readonly Dictionary<EntityId, SquadHit> _infantryHits = [];
     private readonly HashSet<EntityId> _infantryDeaths = [];
-    private readonly Dictionary<string, (RuntimeSkinData Skin, RuntimeAnimationData Clip, int[] Nodes)> _infantrySockets = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, (RuntimeSkinData Skin, RuntimeAnimationData Clip, int[] Nodes)> _captureInfantrySockets = new(StringComparer.Ordinal);
+    private readonly InfantryMuzzles? _infantryMuzzles;
     private readonly PresentationSight _captureSight = new();
     private readonly PresentationSnapshotBuffer _buffer;
     private readonly FactionIntelligenceStore? _intelligence;
@@ -125,6 +124,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         _viewingFaction = viewingFaction;
         _intelligenceWorldBounds = intelligenceWorldBounds;
         _runtimeAssets = runtimeAssets;
+        _infantryMuzzles = runtimeAssets is null ? null : InfantryMuzzles.Of(runtimeAssets);
         _impactTerrain = terrainProfile;
         _decorations = decorations;
         _resourceFields = resourceTerrain is null ? null : new(resourceTerrain, runtimeAssets);
@@ -2697,30 +2697,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 local = MechanicalMotionSpace.RotateOffset(local - definition.TurretPivot, transform.Scale,
                     Quaternion.CreateFromAxisAngle(Vector3.UnitY, ResolveAimYaw(entities, entity, sight))) + definition.TurretPivot;
             }
-            if (socketName == "weapon_muzzle" && record.SkinReference is { } skinId)
-            {
-                var sockets = sight is null ? _infantrySockets : _captureInfantrySockets;
-                if (!sockets.TryGetValue(skinId, out var binding))
-                {
-                    if (sockets.Count >= 8) return fallback;
-                    var skinRecord = _runtimeAssets.Get(AssetId.Parse(skinId));
-                    var skin = RuntimeSkinData.FromPayload(_runtimeAssets.Read(AssetId.Parse(skinId)).Payload);
-                    RuntimeAnimationData? fire = null;
-                    // A launcher is not fired from the hip: its muzzle is where the soldier holds it on his shoulder.
-                    string shot = skin.Joints[skin.Sockets.Single(socket => socket.Name == socketName).Joint].Name.EndsWith("_launcher", StringComparison.Ordinal) ? "launcher_aim" : "fire";
-                    foreach (string clipId in skinRecord.AnimationReferences)
-                    {
-                        var clip = RuntimeAnimationData.FromPayload(_runtimeAssets.Read(AssetId.Parse(clipId)).Payload);
-                        if (clip.Name == shot) { fire = clip; break; }
-                    }
-                    if (fire is null) throw new InvalidDataException("Infantry skin has no clip for its shot.");
-                    binding = (skin, fire, skin.Bind(fire)); sockets.Add(skinId, binding);
-                }
-                // The shot event starts fire at phase zero in the same completed tick.
-                Span<Matrix4x4> palette = stackalloc Matrix4x4[RuntimeSkinData.MaximumJoints];
-                binding.Skin.Evaluate(binding.Clip, binding.Nodes, 0, palette);
-                local = binding.Skin.SocketPosition(socketName, palette);
-            }
+            if (socketName == "weapon_muzzle" && record.SkinReference is { } skin) local = _infantryMuzzles![skin];
             local *= transform.Scale;
 
             return
