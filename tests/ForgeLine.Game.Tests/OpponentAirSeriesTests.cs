@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Numerics;
 using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Ecs;
@@ -27,7 +26,7 @@ public sealed class OpponentAirSeriesTests
         }
     }
 
-    private const ulong MaximumTicks = 80_000;
+    private const ulong MaximumTicks = 120_000;
 
     private static string Play(ulong seed, string mode, bool swap)
     {
@@ -59,7 +58,7 @@ public sealed class OpponentAirSeriesTests
         while (!match.GetMatchState().IsTerminal && match.Simulation.CurrentTick.Value < MaximumTicks)
         {
             match.Simulation.RunTicks(100, TestContext.Current.CancellationToken);
-            if (match.Simulation.CurrentTick.Value % 5_000 == 0 && Environment.GetEnvironmentVariable("FORGELINE_AIR_SERIES_PROGRESS") is { } progress) File.AppendAllText(progress, Report() + Moving() + Environment.NewLine);
+            if (match.Simulation.CurrentTick.Value % 10_000 == 0 && Environment.GetEnvironmentVariable("FORGELINE_AIR_SERIES_PROGRESS") is { } progress) File.AppendAllText(progress, Report() + Environment.NewLine);
             foreach (EntityId unit in entities.Query<UnitIdentity, ControllableEntity>())
             {
                 bool drones = entities.HasComponent<StrikeLauncher>(unit), helicopter = entities.TryGetComponent(unit, out Helicopter pad), plane = entities.TryGetComponent(unit, out Aircraft stand);
@@ -78,17 +77,6 @@ public sealed class OpponentAirSeriesTests
 
         return Report();
 
-        string Moving()
-        {
-            var states = new SortedDictionary<string, int>();
-            foreach (EntityId unit in entities.Query<UnitIdentity, GroundMovementState>())
-            {
-                string key = $"{entities.GetComponent<GroundMovementState>(unit).Status}/{(entities.HasComponent<MovementOrder>(unit) ? "order" : "-")}/{(entities.HasComponent<NavigationPendingPath>(unit) ? "pending" : "-")}/{(entities.TryGetComponent(unit, out NavigationRouteState route) ? route.HasActiveWaypoint ? "route" : "idleroute" : "-")}/{(entities.HasComponent<NavigationFailureState>(unit) ? "failed" : "-")}";
-                states[key] = states.GetValueOrDefault(key) + 1;
-            }
-            return $"\nMOVE {match.Simulation.CurrentTick} {string.Join(", ", states)} {match.Services.Navigation.LastDiagnostics}";
-        }
-
         string Research(ulong player)
         {
             var units = new SortedDictionary<string, int>();
@@ -103,38 +91,7 @@ public sealed class OpponentAirSeriesTests
             foreach (EntityId item in entities.Query<CompletedTechnology>()) if (entities.GetComponent<CompletedTechnology>(item) is var done && done.Player.Value == player) known.Add((int)done.TechnologyId.Value);
             var buildings = new List<int>();
             foreach (EntityId item in entities.Query<CompletedBuilding>()) if (entities.GetComponent<CompletedBuilding>(item) is var done && done.Owner.Value == player) buildings.Add((int)done.BuildingId.Value);
-            return $"P{player} {string.Join(',', units.Select(static pair => $"{pair.Key} {pair.Value}"))} research {Planned(player)} technologies {string.Join(',', known)} buildings {string.Join(',', buildings.Distinct().Order())} bases {string.Join(' ', Bases(player))} ";
-        }
-
-        IEnumerable<string> Bases(ulong player)
-        {
-            foreach (EntityId item in (EntityId[])[.. entities.Query<UnitProductionFacility>(QueryIterationOrder.StableByEntityIndex)])
-            {
-                UnitProductionFacility facility = entities.GetComponent<UnitProductionFacility>(item);
-                if (facility.Owner.Value != player) continue;
-                string stock = string.Join('/', new[] { ResourceIds.Steel, ResourceIds.Electronics, ResourceIds.Fuel, ResourceIds.Ammunition }.Select(resource => match.Inventories.GetQuantity(facility.InputInventory, resource).ToString("F0", System.Globalization.CultureInfo.InvariantCulture)));
-                yield return $"{entities.GetComponent<CompletedBuilding>(item).BuildingId.Value}={facility.Status}:{facility.ActiveUnit.Value}:{stock}:{(entities.TryGetComponent(item, out PowerConsumer power) ? power.State : default)}";
-            }
-            string Stock(InventoryId inventory) => string.Join('/', new[] { ResourceIds.Steel, ResourceIds.Electronics, ResourceIds.Fuel, ResourceIds.Ammunition }.Select(resource => match.Inventories.GetQuantity(inventory, resource).ToString("F0", System.Globalization.CultureInfo.InvariantCulture)));
-            foreach (EntityId item in (EntityId[])[.. entities.Query<StorageDepot>(QueryIterationOrder.StableByEntityIndex)])
-                if (entities.GetComponent<StorageDepot>(item) is var depot && depot.Owner.Value == player)
-                    yield return $"depot={Stock(depot.InventoryId)}";
-            foreach (EntityId item in (EntityId[])[.. entities.Query<CargoTransport, CargoTransportRuntimeState>(QueryIterationOrder.StableByEntityIndex)])
-                if (entities.GetComponent<CargoTransport>(item).Owner.Value == player && entities.GetComponent<CargoTransportRuntimeState>(item) is var old && old.Lifecycle != CargoTransportLifecycleState.Idle && old.StateChangedAtTick.Value + 4_000 < match.Simulation.CurrentTick.Value)
-                {
-                    EntityId building = entities.TryGetComponent(item, out VehicleDockVisit visit) ? visit.Building : entities.TryGetComponent(item, out VehicleQueueEntry entry) ? entry.Building : default;
-                    var box = visit.Pose.CorridorBounds;
-                    Vector3 low = box.Minimum - new Vector3(4), high = box.Maximum + new Vector3(4);
-                    string near = string.Join('+', ((EntityId[])[.. entities.Query<WorldTransform, SpatialPresence>()]).Where(other => other != item && entities.GetComponent<SpatialPresence>(other).CreateEntry(other, entities.GetComponent<WorldTransform>(other)).Bounds is var b && b.Minimum.X < high.X && b.Maximum.X > low.X && b.Minimum.Z < high.Z && b.Maximum.Z > low.Z)
-                        .Select(other => $"{other}:{(entities.TryGetComponent(other, out UnitIdentity unit) ? match.Services.UnitDefinitions[unit.UnitId].DisplayName : entities.TryGetComponent(other, out CompletedBuilding house) ? "building " + house.BuildingId.Value : "other")}{entities.GetComponent<WorldTransform>(other).Position:F0}"));
-                    yield return $"\nSTUCK {item} at {entities.GetComponent<WorldTransform>(item).Position:F0} for {(building.IsValid && entities.IsAlive(building) ? entities.GetComponent<CompletedBuilding>(building).BuildingId.Value : 0)} {building} visit {visit.Status}/{visit.Reason} start {visit.Pose.ApproachStart:F0} entry {visit.Pose.Entry:F0} exit {visit.Pose.Exit:F0} queue {(entities.TryGetComponent(item, out VehicleQueueEntry wait) ? $"{wait.Position}/{wait.WaitReason}" : "-")} holding {(entities.TryGetComponent(item, out VehicleQueueHolding hold) ? hold : "-")} order {(entities.TryGetComponent(item, out MovementOrder go) ? go.WorldTarget : "-")} slot {(building.IsValid && entities.IsAlive(building) && entities.TryGetComponent(building, out VehicleDockSlot slot) ? slot.Truck : "-")} NEAR {near}\n";
-                }
-
-            if (entities.IsAlive(match.GetBase(new(player)).CommandCore) && entities.TryGetComponent(match.GetBase(new(player)).CommandCore, out InventoryStorage core) && match.Inventories.Contains(core.InventoryId)) yield return $"core={Stock(core.InventoryId)}";
-            foreach (EntityId item in (EntityId[])[.. entities.Query<CargoTransport>(QueryIterationOrder.StableByEntityIndex)])
-                if (entities.GetComponent<CargoTransport>(item) is var truck && truck.Owner.Value == player)
-                    yield return entities.TryGetComponent(item, out CargoTransportOrder order) && entities.TryGetComponent(item, out CargoTransportRuntimeState state)
-                        ? $"truck={state.Lifecycle}:{order.ResourceId.Value}x{order.RequestedQuantity:F0}>{order.Destination}/{state.WaitReason}/{state.FailureReason}/{state.StateChangedAtTick}/fuel {(entities.TryGetComponent(item, out UnitFuelState tank) ? match.Inventories.GetQuantity(tank.InventoryId, ResourceIds.Fuel) : -1):F0}/{entities.GetComponent<WorldTransform>(item).Position:F0}" : "truck=idle";
+            return $"P{player} {string.Join(',', units.Select(static pair => $"{pair.Key} {pair.Value}"))} research {Planned(player)} technologies {string.Join(',', known)} buildings {string.Join(',', buildings.Distinct().Order())} ";
         }
 
         string Planned(ulong player)
