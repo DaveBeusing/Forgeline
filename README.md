@@ -40,6 +40,7 @@ Performance and visual qualification apply to the source and workload recorded i
 | --- | --- | --- |
 | Central Divide, default | 3.072 × 3.072 km | [Scenario](docs/CentralDivideScenario.md) |
 | Split Basin | 2.048 × 2.048 km | [Battlefield](docs/SplitBasinBattlefield.md) |
+| Cologne, a real place | 4.096 × 4.096 km | [Maps of real places](docs/RealPlaces.md#play-on-a-place) |
 | Generated Map, two players | 2.048, 3.072 or 4.096 km square | [Selection and validation](docs/SeededSkirmishSelection.md) |
 
 > [!TIP]

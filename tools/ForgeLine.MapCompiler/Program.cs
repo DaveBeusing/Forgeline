@@ -25,6 +25,16 @@ internal static class Program
             if (args.Contains("--generate-terrain", StringComparer.Ordinal)) return ProceduralTerrainCommand.Run(args);
             if (args.Contains("--audit-all", StringComparer.Ordinal)) return StrategicMapAuditCommand.Run(args);
 
+            if (args is ["--compile-place", var source, var target])
+            {
+                PlacePackage place = PlacePackage.Compile(PlaceSource.Load(source));
+                byte[] file = place.ToFile();
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(target))!);
+                File.WriteAllBytes(target, file);
+                Console.WriteLine($"{place.Map.Metadata.DisplayName}: {file.Length:N0} bytes, SHA-256 {place.Sha256}.");
+                return 0;
+            }
+
             CompilerOptions options =
                 CompilerOptions.Parse(args);
 

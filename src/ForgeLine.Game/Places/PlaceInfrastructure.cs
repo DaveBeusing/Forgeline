@@ -38,6 +38,8 @@ public sealed record PlaceInfrastructure(
         var streets = new List<SettlementStreet>();
         var crossings = new List<BattlefieldCrossingDefinition>();
         var decks = new List<(PlacePoint A, PlacePoint B)>();
+        var arches = new List<SettlementObject>();
+        SettlementFootprint[] landmarks = PlaceLandmarks.Walls(source, ground);
         PlaceRoad[] bridges = [.. network.Roads.Where(static road => road.Bridge)];
         foreach (PlaceRoad road in network.Roads)
         {
@@ -49,12 +51,13 @@ public sealed record PlaceInfrastructure(
             for (int i = 1; i < road.Points.Length; i++)
             {
                 if (road.Main) graph.Link(road.Points[i - 1], road.Points[i], null, Capacity(road));
-                else streets.Add(new(Millimeters(road.Points[i - 1].X), Millimeters(road.Points[i - 1].Z), Millimeters(road.Points[i].X), Millimeters(road.Points[i].Z), Millimeters(road.WidthMeters)));
+                else foreach ((PlacePoint a, PlacePoint b) in PlaceLandmarks.Outside(landmarks, road.Points[i - 1], road.Points[i]))
+                    streets.Add(new(Millimeters(a.X), Millimeters(a.Z), Millimeters(b.X), Millimeters(b.Z), Millimeters(road.WidthMeters)));
             }
         }
         MapRiver[] rivers = FindRivers(source, ground);
         return new(ground, graph.Nodes, graph.Edges, [.. crossings], [.. streets], rivers, FindWaters(source, ground, decks), Blockers(source, ground, decks),
-            PlaceRailways.Create(source, ground, network.Roads.SelectMany(static road => road.Points.Zip(road.Points.Skip(1), (a, b) => (a, b, road.WidthMeters))), source.EdgeMeters));
+            [.. PlaceRailways.Create(source, ground, landmarks, network.Roads.SelectMany(static road => road.Points.Zip(road.Points.Skip(1), (a, b) => (a, b, road.WidthMeters))), source.EdgeMeters), .. arches]);
 
         void AddBridge(PlaceRoad road, int bridge)
         {
@@ -62,6 +65,7 @@ public sealed record PlaceInfrastructure(
             decks.Add((start, end));
             int sections = Math.Max(1, (int)Math.Round(road.LengthMeters / SectionMeters));
             PlacePoint[] joints = [.. Enumerable.Range(0, sections + 1).Select(joint => new PlacePoint(start.X + (end.X - start.X) * joint / sections, start.Z + (end.Z - start.Z) * joint / sections))];
+            if (road.Railway) arches.AddRange(PlaceRailways.Arches(joints, ground));
             for (int section = 0; section < sections; section++)
             {
                 string part = string.Create(CultureInfo.InvariantCulture, $"bridge{bridge}.section{section}");

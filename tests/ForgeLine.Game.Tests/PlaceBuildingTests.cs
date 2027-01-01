@@ -17,7 +17,7 @@ public sealed class PlaceBuildingTests(ITestOutputHelper output)
     private static readonly Lazy<PlaceBuildings> s_cologne = new(static () => PlaceBuildings.Create(s_source.Value, PlaceInfrastructureTests.Cologne.Value));
 
     /// <summary>The houses that came with the real places.</summary>
-    public static TheoryData<string> NewModels => [.. SettlementCatalog.Models.Select(static model => model.Name).SkipWhile(static name => name != "town_narrow")];
+    public static TheoryData<string> NewModels => [.. SettlementCatalog.Models.Where(static model => model.Role == SettlementRole.Building).Select(static model => model.Name).SkipWhile(static name => name != "town_narrow")];
 
     [Fact]
     public void MostOfTheRealOutlinesStandBelowModels()
@@ -80,7 +80,8 @@ public sealed class PlaceBuildingTests(ITestOutputHelper output)
                     Vector2 point = At(house, across, ahead, 0);
                     Assert.Equal(0, place.Ground.WaterDepth(point.X, point.Y));
                     // The foundation reaches 1.5 m below the floor.
-                    Assert.InRange(house.Y / 1000f - place.Ground.Height(point.X, point.Y), -4, 1.5f);
+                    // The cathedral has a wall of stone below its floor instead.
+                    Assert.InRange(house.Y / 1000f - place.Ground.Height(point.X, point.Y), SettlementCatalog.Models[house.Model].Name == "cathedral" ? -5 : -4, 1.5f);
                 }
         }
         IEnumerable<int> Around(Vector2 point)
@@ -104,7 +105,8 @@ public sealed class PlaceBuildingTests(ITestOutputHelper output)
         PlaceBuildings city = s_cologne.Value;
         // The cathedral, the tower at the Mediapark and the works in Deutz.
         Assert.Contains(Near("cathedral", 40), static item => item.Class == PlaceBuildingClass.Church);
-        Assert.All(city.Objects, static house => Assert.InRange((long)SettlementCatalog.Models[house.Model].Height * house.ScalePermille / 1_000_000f, 1, AirMovement.MinimumClearanceMeters - 1));
+        HashSet<string> landmarks = [.. s_source.Value.Landmarks.Select(static landmark => landmark.Model)];
+        Assert.All(city.Objects.Where(house => !landmarks.Contains(SettlementCatalog.Models[house.Model].Name)), static house => Assert.InRange((long)SettlementCatalog.Models[house.Model].Height * house.ScalePermille / 1_000_000f, 1, AirMovement.MinimumClearanceMeters - 1));
         int apart = 0, tall = 0;
         foreach (PlaceBuilding real in s_source.Value.Buildings.Where(static item => item.Floors >= 12))
         {
@@ -125,6 +127,36 @@ public sealed class PlaceBuildingTests(ITestOutputHelper output)
         }
 
         static double Middle(int[] outline, int axis) => outline.Where((_, i) => i % 2 == axis).Average() / 10;
+    }
+
+    [Fact]
+    public void FamousBuildingsStandWhereTheAuthorPutThem()
+    {
+        PlaceBuildings city = s_cologne.Value;
+        Assert.Equal(["cathedral", "station_hall", "romanesque_church", "fair_tower"], s_source.Value.Landmarks.Select(static landmark => landmark.Model));
+        foreach (PlaceLandmark landmark in s_source.Value.Landmarks)
+        {
+            SettlementObject building = Assert.Single(city.Objects, item => SettlementCatalog.Models[item.Model].Name == landmark.Model);
+            (Vector2 middle, Vector2 across, _) = Frame(building, 0);
+            Assert.Equal((1000, new Vector2((float)landmark.Middle.X, (float)landmark.Middle.Z)), (building.ScalePermille, middle));
+            (double sine, double cosine) = Math.SinCos(landmark.Degrees * Math.PI / 180);
+            Assert.InRange(Vector2.Distance(across, new((float)cosine, (float)sine)), 0, .001f);
+        }
+        // Tracks end in front of the hall, because it has platforms of its own.
+        SettlementObject hall = city.Objects.Single(static item => SettlementCatalog.Models[item.Model].Name == "station_hall");
+        Assert.DoesNotContain(PlaceInfrastructureTests.Cologne.Value.Tracks, track => Covers(hall, new(track.X / 1000f, track.Z / 1000f), 0));
+    }
+
+    [Fact]
+    public void ALineEndsAtTheWallsOfALandmark()
+    {
+        SettlementFootprint[] walls = [new(new(SettlementCatalog.IndexOf("cathedral"), 0, 0, 0, 0, 1000, 255)), new(new(SettlementCatalog.IndexOf("fair_tower"), 200_000, 0, 0, 0, 1000, 255))];
+        Assert.Equal([(new(-100, 0), new(-75.05, 0)), (new(75.05, 0), new(192.4, 0)), (new(207.6, 0), new(300, 0))], PlaceLandmarks.Outside(walls, new(-100, 0), new(300, 0)).Select(Rounded));
+        Assert.Equal([(new(-100, 50), new(300, 50))], PlaceLandmarks.Outside(walls, new(-100, 50), new(300, 50)));
+        Assert.Empty(PlaceLandmarks.Outside(walls, new(-10, 0), new(10, 5)));
+
+        static (PlacePoint, PlacePoint) Rounded((PlacePoint A, PlacePoint B) piece) => (Round(piece.A), Round(piece.B));
+        static PlacePoint Round(PlacePoint point) => new(Math.Round(point.X, 6), Math.Round(point.Z, 6));
     }
 
     [Fact]
@@ -158,14 +190,15 @@ public sealed class PlaceBuildingTests(ITestOutputHelper output)
     {
         int reach = Math.Max(SettlementCatalog.Models[SettlementCatalog.IndexOf(model)].Width, SettlementCatalog.Models[SettlementCatalog.IndexOf(model)].Depth) / 2000 + 1;
         using var town = new SolidObstacleTests.Town(model, 0, reach: reach);
-        EntityId squad = town.Unit(UnitIds.RifleSquad, Blue, new(0, 0, reach + 14));
+        int front = SettlementCatalog.Models[SettlementCatalog.IndexOf(model)].Depth / 2000 + 1;
+        EntityId squad = town.Unit(UnitIds.RifleSquad, Blue, new(0, 0, front + 14));
         town.Match.Simulation.SubmitCommand(new MoveEntitiesCommand(Blue, [squad], town.Ground(default), town.Match.Simulation.CurrentTick,
             shape: new MoveShape { Enter = GarrisonPlace.OfHouse(0) }), town.Match.Simulation.CurrentTick.Next());
         town.Run(600);
         Assert.True(town.Entities.HasComponent<Garrison>(squad), "The squad did not enter.");
         // A tank attacks the house, and the squad holds out behind the walls.
         SettlementBuildingState houses = town.Match.Services.SettlementBuildings;
-        town.Unit(UnitIds.MainBattleTank, Red, new(5, 0, reach + 60));
+        town.Unit(UnitIds.MainBattleTank, Red, new(5, 0, front + 60));
         for (int second = 0; second < 40 && houses.GetCondition(0).Health == houses.GetCondition(0).MaximumHealth; second++) town.Run(10);
         Assert.InRange(town.Health(squad), 1, town.FullHealth(squad));
         Assert.InRange(houses.GetCondition(0).Health, 1, houses.GetCondition(0).MaximumHealth - 1);

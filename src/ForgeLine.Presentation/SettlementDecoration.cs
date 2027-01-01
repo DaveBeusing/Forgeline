@@ -71,6 +71,8 @@ internal static class SettlementDecoration
         SettlementRole.Tree => ScatterClassification.Tree,
         SettlementRole.Hedge => ScatterClassification.Shrub,
         SettlementRole.Building or SettlementRole.Crop => ScatterClassification.Landmark,
+        // The arches of a bridge belong to the outline of the city and stay visible in the overview.
+        _ when model.Name == PlaceRailways.ArchModel => ScatterClassification.Landmark,
         _ => ScatterClassification.IndustrialProp
     };
 

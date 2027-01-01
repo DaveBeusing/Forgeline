@@ -31,6 +31,7 @@ Select transport helicopters without passengers and choose a load in the combat 
 
 - **Range:** 45 m for ammunition, fuel and replacements, 60 m for field works and buildings. The words above it name what is left.
 - **Up to four loads** within 40 m lie together. An empty point disappears.
+- **Vehicles** drive around it like around a parked truck.
 - **Enemies take it** when they stand alone within 15 m for 5 seconds. Units on foot and in vehicles can do that.
 - **It can be destroyed.** It has 120 health. Units fire at it only when the player orders it, and what is inside is lost.
 - A supply point also counts for the [front line](FrontLineMatches.md) in its own sector.

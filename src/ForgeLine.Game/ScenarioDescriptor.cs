@@ -14,6 +14,12 @@ public sealed record GeneratedScenarioIdentity(int GeneratorVersion, ulong Seed,
 public sealed record ScenarioDescriptor(string Key, string DisplayName, string MapPath, ScenarioIdentity Identity)
 {
     public string Description { get; init; } = string.Empty;
+
+    /// <summary>The real place behind the map. Null for every other map.</summary>
+    public RealPlace? Place { get; init; }
+
+    /// <summary>The climate of a real place, or nothing for the temperate one.</summary>
+    public string? BiomeProfileId { get; init; }
 }
 public sealed record ScenarioAvailability(ScenarioDescriptor Descriptor, bool Available, string? Error);
 

@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.cathedral.collapse0",
+  "type": "mesh",
+  "source": "cathedral.collapse0.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.cathedral.collapse0_lod1",
+      "maxDistance": 1200
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.cathedral.collapse0_lod2",
+      "maxDistance": 3600
+    }
+  ]
+}

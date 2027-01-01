@@ -122,7 +122,7 @@ internal static class ClientSessionFactory
         {
             runtime = CreateCancellable(request, scheduler, cancellationToken, reportProgress, resolveComposition);
             cancellationToken.ThrowIfCancellationRequested();
-            terrainProfile ??= ForgeLine.Presentation.AuthoredGroundDetail.CreateTerrainProfile(runtime.Battlefield, runtime.Terrain, generatedMaps?.Assets);
+            terrainProfile ??= ForgeLine.Presentation.AuthoredGroundDetail.CreateTerrainProfile(runtime.Battlefield, runtime.Terrain, generatedMaps?.Assets, runtime.RuntimeSettings.Composition.Place);
             terrainProfile = terrainProfile.WithSurroundings(runtime.Terrain);
             var decorations = generated is not null ? ClientGeneratedMapStore.CreateDecorations(generated, terrainProfile, cancellationToken) :
                 new ForgeLine.Presentation.ChunkDecorationProvider(

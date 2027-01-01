@@ -77,7 +77,7 @@ public static class GarrisonRules
         storeys = 1;
         if (model.Role != SettlementRole.Building || area < SmallestSquareMeters || model.Name is "silo" or "water_tower" or "smokestack" or "tank") return 0;
         bool oneRoom = model.Name.StartsWith("hall_", StringComparison.Ordinal) || model.Name.StartsWith("barn_", StringComparison.Ordinal) ||
-            model.Name.StartsWith("garage_", StringComparison.Ordinal) || model.Name is "church" or "parish_church";
+            model.Name.StartsWith("garage_", StringComparison.Ordinal) || model.Name is "church" or "parish_church" or "cathedral" or "romanesque_church" or "station_hall";
         // The foundation and the roof are part of the height.
         if (!oneRoom) storeys = Math.Max(1, (int)((model.Height * scale - 3.4f) / Stronghold.StoreyMeters));
         return Math.Clamp(1 + (int)(area * storeys / SquareMetersPerSquad), 1, MaximumSquads);

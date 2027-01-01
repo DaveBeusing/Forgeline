@@ -10,6 +10,8 @@ using Xunit;
 
 namespace ForgeLine.Presentation.Tests.AssetResidency;
 
+// Holds the whole content in full beside the streamed one, about 5 GB, so nothing else may draw at the same time.
+[Collection("Native scene output")]
 public sealed class StreamedDetailTests
 {
     private const long Megabyte = 1024 * 1024;

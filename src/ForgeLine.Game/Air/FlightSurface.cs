@@ -5,7 +5,8 @@ namespace ForgeLine.Game;
 /// <summary>
 /// A smooth surface over the terrain from which every flying unit measures its height. It never lies below the
 /// ground and rises gently before each hill, so that a unit that follows it never has to look ahead. Two units at one
-/// place share one reference, which is what keeps the layers above it apart. It is derived from the terrain alone.
+/// place share one reference, which is what keeps the layers above it apart. It is derived from the terrain and the
+/// few buildings that reach higher than the lowest flight, such as a cathedral. Their ruins keep the detour.
 /// </summary>
 internal sealed class FlightSurface
 {
@@ -13,6 +14,7 @@ internal sealed class FlightSurface
     public const float MaximumSlope = 0.16f;
 
     private const float CellMeters = 32.0f;
+    private const float RoofMarginMeters = 4.0f;
     private const int SamplesPerCell = 2;
 
     private readonly float[] _heights;
@@ -21,7 +23,7 @@ internal sealed class FlightSurface
     private readonly float _originX;
     private readonly float _originZ;
 
-    public FlightSurface(ITerrainQuery terrain)
+    public FlightSurface(ITerrainQuery terrain, IReadOnlyList<AxisAlignedBounds>? buildings = null)
     {
         ArgumentNullException.ThrowIfNull(terrain);
         AxisAlignedBounds map = terrain.WorldBounds;
@@ -43,6 +45,15 @@ internal sealed class FlightSurface
             for (int r = Math.Max(0, (row - 1) / SamplesPerCell); r <= Math.Min(_rows - 1, row / SamplesPerCell + 1); r++)
             for (int c = Math.Max(0, (column - 1) / SamplesPerCell); c <= Math.Min(_columns - 1, column / SamplesPerCell + 1); c++)
                 _heights[r * _columns + c] = MathF.Max(_heights[r * _columns + c], ground);
+        }
+
+        foreach (AxisAlignedBounds building in buildings ?? [])
+        {
+            if (building.Maximum.Y - building.Minimum.Y <= AirMovement.MinimumClearanceMeters) continue;
+            float roof = building.Maximum.Y - AirMovement.MinimumClearanceMeters + RoofMarginMeters;
+            for (int row = Math.Max(0, (int)((building.Minimum.Z - _originZ) / CellMeters)); row <= Math.Min(_rows - 1, (int)MathF.Ceiling((building.Maximum.Z - _originZ) / CellMeters)); row++)
+            for (int column = Math.Max(0, (int)((building.Minimum.X - _originX) / CellMeters)); column <= Math.Min(_columns - 1, (int)MathF.Ceiling((building.Maximum.X - _originX) / CellMeters)); column++)
+                _heights[row * _columns + column] = MathF.Max(_heights[row * _columns + column], roof);
         }
 
         const float fall = CellMeters * MaximumSlope;

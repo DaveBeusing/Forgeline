@@ -72,6 +72,26 @@ public sealed class AirMovementTests
 
     [Theory]
     [MemberData(nameof(BothKinds))]
+    public void UnitsFlyOverACathedralAndNotThroughIt(bool hovers)
+    {
+        AxisAlignedBounds cathedral = new(new(1950, 0, 1850), new(2096, 160, 2200)), house = new(new(900, 0, 1850), new(950, 39, 2200));
+        var sky = new Sky(4096, null, cathedral, house);
+        EntityId unit = sky.Add(Kind(hovers), new(400, 0, 2000));
+        sky.Order([unit], new(3700, 0, 2010));
+        bool over = false;
+        sky.RunUntilIdle(() =>
+        {
+            Vector3 place = sky.Position(unit);
+            if (place.X is > 850 and < 1000) Assert.InRange(place.Y, 39, Kind(hovers).LowHeightMeters + 1);
+            if (place.X < 1950 || place.X > 2096 || place.Z < 1850 || place.Z > 2200) return;
+            over = true;
+            Assert.InRange(place.Y, 160, 230);
+        });
+        Assert.True(over);
+    }
+
+    [Theory]
+    [MemberData(nameof(BothKinds))]
     public void NothingLeavesTheMap(bool hovers)
     {
         var sky = new Sky(4096);
@@ -364,7 +384,8 @@ public sealed class AirMovementTests
         Assert.All(InitialBuildingDefinitions.CreateCatalog().Definitions,
             building => Assert.True(building.Footprint.Height < AirMovement.MinimumClearanceMeters, building.Key));
         Assert.All(SettlementCatalog.Models,
-            model => Assert.True(model.Height / 1000f < AirMovement.MinimumClearanceMeters, model.Name));
+            // The flight surface rises only for the famous buildings of real places.
+            model => Assert.True(model.Height / 1000f < AirMovement.MinimumClearanceMeters || model.Name is "cathedral" or "romanesque_church" or "fair_tower", model.Name));
         Assert.Throws<ArgumentOutOfRangeException>(() => new AirMovement(30, 0, 8, 1, 9, 4, 14, 30, 120, 0));
     }
 
@@ -444,10 +465,10 @@ public sealed class AirMovementTests
         private readonly Ground _ground;
         private readonly AirMovementSystem _flight;
 
-        public Sky(float size, Func<float, float, float>? height = null)
+        public Sky(float size, Func<float, float, float>? height = null, params AxisAlignedBounds[] buildings)
         {
             _ground = new Ground(size, height);
-            _flight = new AirMovementSystem(_ground, _inventories);
+            _flight = new AirMovementSystem(_ground, _inventories, buildings);
             Simulation.RegisterSystem(new QueuedOrderSystem(new FactionIntelligenceStore(),
                 DirectorateContent.CreateWeaponCatalog(), DirectorateContent.CreateArtilleryWeaponCatalog()));
             Simulation.RegisterSystem(new Timed(_flight, this));

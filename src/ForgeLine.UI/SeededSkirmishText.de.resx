@@ -111,4 +111,9 @@
 <data name="ChangeHills" xml:space="preserve"><value>KEIN PLATZ FÜR EINE BASIS. FLACHERE HÜGEL ODER ANDEREN SEED WÄHLEN.</value></data>
 <data name="ChangeWater" xml:space="preserve"><value>KEINE FAIRE KARTE. WENIGER FLÜSSE ODER ANDEREN SEED WÄHLEN.</value></data>
 <data name="ChangeStarts" xml:space="preserve"><value>KEINE FAIRE KARTE. STARTPLÄTZE ODER SEED ÄNDERN.</value></data>
+<data name="Places" xml:space="preserve"><value>ECHTER ORT</value></data>
+<data name="Place" xml:space="preserve"><value>ORT</value></data>
+<data name="PlacesFooter" xml:space="preserve"><value>TAB / HOCH / RUNTER  FOKUS   LINKS / RECHTS  ÄNDERN   ENTER  STARTEN</value></data>
+<data name="PlaceDamaged" xml:space="preserve"><value>DIESER ORT FEHLT ODER IST BESCHÄDIGT. SPIEL REPARIEREN.</value></data>
+<data name="DataCredit" xml:space="preserve"><value>Kartendaten</value></data>
 </root>

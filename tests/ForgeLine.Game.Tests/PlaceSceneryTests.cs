@@ -126,7 +126,7 @@ public sealed class PlaceSceneryTests(ITestOutputHelper output)
             foreach ((string name, byte[] content) in files) File.WriteAllBytes(System.IO.Path.Combine(Path, name), content);
             File.WriteAllText(System.IO.Path.Combine(Path, "place.json"), JsonSerializer.Serialize(new
             {
-                schemaVersion = 1, id = "test", edgeMeters = 256, marginMeters = 0, railwayBridgesCarryVehicles = false,
+                schemaVersion = 1, id = "test", name = new { en = "Test" }, edgeMeters = 256, marginMeters = 0, railwayBridgesCarryVehicles = false,
                 heights = new { spacingMeters = 4, firstSampleMeters = 0, baseCentimeters = 1000, percent = 100 },
                 files = files.ToDictionary(static file => file.Key, static file => new { sha256 = Convert.ToHexStringLower(SHA256.HashData(file.Value)) })
             }));

@@ -100,6 +100,11 @@ public static class CentralDivideScenario
             });
     }
 
+    /// <summary>A map that needs smaller cells gets them in every profile.</summary>
+    private static MatchScenarioSettings ForMap(MatchScenarioSettings settings, MatchComposition? composition) =>
+        composition is { } map && map.NavigationCellMeters < settings.NavigationCellSizeMeters && map.Place is not null
+            ? settings with { NavigationCellSizeMeters = map.NavigationCellMeters } : settings;
+
     public static MatchRuntimeSettings CreateHeadless(
         MatchScenarioProfile profile,
         ulong seed = 17,
@@ -109,8 +114,7 @@ public static class CentralDivideScenario
         new()
         {
             Composition = composition ?? CreateComposition(),
-            Scenario =
-                CreateSettings(profile),
+            Scenario = ForMap(CreateSettings(profile), composition),
             Seed = seed,
             Participants =
                 CreateDefaultParticipants(
@@ -131,9 +135,7 @@ public static class CentralDivideScenario
         new()
         {
             Composition = composition ?? CreateComposition(),
-            Scenario =
-                CreateSettings(
-                    MatchScenarioProfile.Gameplay),
+            Scenario = ForMap(CreateSettings(MatchScenarioProfile.Gameplay), composition),
             Seed = seed,
             Participants =
                 CreateDefaultParticipants(

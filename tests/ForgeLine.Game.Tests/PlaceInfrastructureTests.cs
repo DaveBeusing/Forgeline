@@ -80,7 +80,7 @@ public sealed class PlaceInfrastructureTests(ITestOutputHelper output)
     {
         PlaceInfrastructure place = Cologne.Value;
         float highest = float.NegativeInfinity, lowest = float.PositiveInfinity;
-        foreach (SettlementObject track in place.Tracks)
+        foreach (SettlementObject track in place.Tracks.Where(static item => SettlementCatalog.Models[item.Model].Name != PlaceRailways.ArchModel))
         {
             Assert.Equal("rail_track", SettlementCatalog.Models[track.Model].Name);
             float x = track.X / 1000f, z = track.Z / 1000f, bed = track.Y / 1000f + .9f - place.Ground.Height(x, z);
@@ -95,10 +95,30 @@ public sealed class PlaceInfrastructureTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void ThreeArchesStandOnTheRailwayBridge()
+    {
+        PlaceInfrastructure place = Cologne.Value;
+        SettlementObject[] arches = [.. place.Tracks.Where(static item => SettlementCatalog.Models[item.Model].Name == PlaceRailways.ArchModel)];
+        Assert.Equal(3, arches.Length);
+        foreach (SettlementObject arch in arches)
+        {
+            SolidBox box = SolidObstacles.Of(arch);
+            output.WriteLine($"{arch} {box}");
+            // Both feet stand on the deck, and the middle on the joint of two sections.
+            foreach (float share in (ReadOnlySpan<float>)[-.99f, 0, .99f])
+            {
+                Vector2 point = box.Middle + box.Across * (box.Half.X * share);
+                Assert.InRange(box.Bottom - place.Ground.Height(point.X, point.Y), -.6f, .6f);
+            }
+            Assert.Equal(2, place.Crossings.Count(crossing => Vector2.Distance(new(crossing.Position.X, crossing.Position.Z), box.Middle) < box.Half.X));
+        }
+    }
+
+    [Fact]
     public void TheSameSourceGivesTheSameInfrastructureOnEverySystem()
     {
         PlaceInfrastructure first = Cologne.Value, second = PlaceInfrastructure.Create(PlaceSource.Load(Path.Combine(Root(), "assets/source/maps/cologne")));
-        Assert.Equal("c29dcb9995557fcf6da54899fcbac21dc3fe466395698967a2a5cd38b36fd7e9", first.Ground.Diagnostics.TerrainSha256);
+        Assert.Equal("105c3fdfb7d54e3f6bc3b69bd234dc806b70cb0ca15ee195d5888b9fabc1b04d", first.Ground.Diagnostics.TerrainSha256);
         Assert.Equal(first.Ground.Diagnostics.TerrainSha256, second.Ground.Diagnostics.TerrainSha256);
         Assert.Equal(first.RoadEdges, second.RoadEdges);
         Assert.Equal(first.Streets, second.Streets);
