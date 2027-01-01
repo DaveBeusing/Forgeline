@@ -43,6 +43,13 @@ internal static class Program
             DenseCityMeasurements.Run(args[1], args[2], buildings: Number(3, int.MaxValue), unitsPerSide: Number(4, 500), ticks: Number(5, 1_200), workers: Number(6, 0));
             return;
         }
+        if (args.Length is >= 2 and <= 6 && args[0] == "--place-matches")
+        {
+            int Number(int index, int fallback) => args.Length > index
+                ? int.Parse(args[index], System.Globalization.CultureInfo.InvariantCulture) : fallback;
+            PlaceMatchMeasurements.Run(args[1], first: Number(2, 0), step: Number(3, 1), count: Number(4, int.MaxValue), ticks: Number(5, 72_000));
+            return;
+        }
         BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
     }
 }

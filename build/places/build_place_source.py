@@ -249,12 +249,24 @@ def encode(features):
     return ("[\n" + ",\n".join(rows) + "\n]\n").encode()
 
 
+def pins(description):
+    """Starts and expansion sites that the author chose, in meters on the map. Both are optional."""
+    edge, starts, sites = description["edgeMeters"], description.get("starts", []), description.get("sites", [])
+    if len(starts) not in (0, 2) or len(sites) > 3 or any(len(pair) != 2 for pair in sites) or sites and not starts:
+        raise ValueError("A place pins two starts and up to three pairs of sites, or nothing.")
+    for point in [*starts, *(point for pair in sites for point in pair)]:
+        if len(point) != 2 or not all(isinstance(value, int) and 128 <= value <= edge - 128 for value in point):
+            raise ValueError("Pinned starts and sites are whole meters, at least 128 m from the edge of the map.")
+    return {name: value for name, value in (("starts", starts), ("sites", sites)) if value}
+
+
 def build(folder):
     """Returns the files of a place source as a dictionary from name to bytes."""
     description = json.loads((folder / "description.json").read_text(encoding="utf-8"))
     percent = description.get("heightPercent", 100)
     if not isinstance(percent, int) or not 100 <= percent <= 200:
         raise ValueError("heightPercent is a whole number from 100 to 200.")
+    pinned = pins(description)
     record = json.loads((folder / "inputs/record.json").read_text(encoding="utf-8"))
     frame, rows = geometry.Frame(description), {}
     for entry in record:
@@ -293,6 +305,7 @@ def build(folder):
                     "format": "unsigned 16-bit little-endian centimeters above the base, row by row"},
         # Railway bridges carry vehicles only if the description says so.
         "railwayBridgesCarryVehicles": description.get("railwayBridgesCarryVehicles") is True,
+        **pinned,
         "files": summary,
         "sources": record,
     }

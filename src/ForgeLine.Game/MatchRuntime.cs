@@ -359,7 +359,8 @@ public sealed class MatchRuntime : IDisposable
             {
                 CellSizeMeters =
                     settings.NavigationCellSizeMeters,
-                StaticObstacleClearanceMeters = 0.5f
+                StaticObstacleClearanceMeters = 0.5f,
+                SteepestSpotCounts = settings.NavigationCellSizeMeters < 16
             };
         var sectorSettings =
             new NavigationSectorSettings

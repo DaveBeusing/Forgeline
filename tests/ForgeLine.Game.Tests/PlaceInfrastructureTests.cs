@@ -98,7 +98,7 @@ public sealed class PlaceInfrastructureTests(ITestOutputHelper output)
     public void TheSameSourceGivesTheSameInfrastructureOnEverySystem()
     {
         PlaceInfrastructure first = Cologne.Value, second = PlaceInfrastructure.Create(PlaceSource.Load(Path.Combine(Root(), "assets/source/maps/cologne")));
-        Assert.Equal("8d967b4cf5a8fc691563913f9fcab2b7bfa135d4d16b69d34c6eb92dd082406a", first.Ground.Diagnostics.TerrainSha256);
+        Assert.Equal("c29dcb9995557fcf6da54899fcbac21dc3fe466395698967a2a5cd38b36fd7e9", first.Ground.Diagnostics.TerrainSha256);
         Assert.Equal(first.Ground.Diagnostics.TerrainSha256, second.Ground.Diagnostics.TerrainSha256);
         Assert.Equal(first.RoadEdges, second.RoadEdges);
         Assert.Equal(first.Streets, second.Streets);
