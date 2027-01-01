@@ -249,8 +249,8 @@ Two or more tasks are open most of the time. What the commander prefers comes fi
 Once the main force and its first Mobile Artillery stand, the opponent also goes into the air. It pays for everything like the player, and it takes one step after the other:
 
 1. **Research:** Unmanned Systems and Rotor Flight, after the Helipad Air Assault, and after the first gunship Jet Power. Without level ground for an [airfield](Airfield.md) near the base it leaves Jet Power out.
-2. **Buildings:** one Helipad and one airfield. Fuel and ammunition for the flights come with trucks, like for every factory.
-3. **Units:** two or three Drone Teams, one transport helicopter for two gunships, and ground-attack aircraft and fighters in turns. At most 40 % of the value of the army flies. The first one of each kind is always allowed.
+2. **Buildings:** one Helipad, and one airfield after the first helicopter. Each of them raises the number of Cargo Trucks by one. Material for the first unit comes before everything else, the stock for refuelling follows once something flies.
+3. **Units:** two or three Drone Teams, a gunship first and then one transport helicopter for every two gunships, and ground-attack aircraft and fighters in turns. At most 40 % of the value of the army flies. The first one of each kind is always allowed.
 
 | Task | Units | Target |
 |---|---|---|
@@ -261,7 +261,7 @@ Once the main force and its first Mobile Artillery stand, the opponent also goes
 | Landing | transport helicopter with two or three squads | a building, bridge or gun more than 500 m from home with at most one known guard. Four squads always stay at home |
 | Supply flight | transport helicopter | troops more than 260 m away from the base and every depot that have less than 45 % fuel or ammunition |
 
-- **Value against danger:** a target counts with its price. Known weapons that reach it give the probable losses. Both together with the distance decide, and nobody flies when the losses would be higher.
+- **Value against danger:** a target counts with its price. Known weapons that reach it give the probable losses. Gunships fire from 200 m away, so only weapons with that reach count against them. Both together with the distance decide, and nobody flies when the losses would be higher.
 - **The way:** aircraft choose their way [around known air defence](AirFlights.md) themselves. Gunships fly one detour of up to 900 m. Transport helicopters only start when the straight way is free.
 - **Breaking off:** a task ends when it has cost more than its target is worth, or when air defence turns up that changes the sum. For five minutes the same kind of unit then leaves this place alone, so the opponent tries another target or other units.
 - **Waiting:** the longer a unit stands around with full tanks, the less it asks for. After two and a half minutes it flies a patrol over the own front.

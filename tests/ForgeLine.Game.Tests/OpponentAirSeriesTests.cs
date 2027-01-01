@@ -41,6 +41,9 @@ public sealed class OpponentAirSeriesTests
         foreach (ulong player in new[] { 1UL, 2UL }) configurations[player] = OpponentCommanders.Lead(configurations[player], (OpponentCommanderId)(1 + (player == 1 ? seed / 2 : seed / 2 / 4 + seed / 2) % 4));
         foreach (ulong player in mode == "none" ? [1UL, 2UL] : mode == "one" ? [without] : Array.Empty<ulong>())
             configurations[player] = configurations[player] with { Tools = configurations[player].Tools & ~Air };
+        // The west often wins with its first attack, long before anybody has a helicopter. A larger first attack makes longer matches.
+        if (int.TryParse(Environment.GetEnvironmentVariable("FORGELINE_AIR_SERIES_ATTACK"), out int first))
+            foreach (ulong player in new[] { 1UL, 2UL }) configurations[player] = configurations[player] with { MinimumAttackUnits = first, MaximumAttackUnits = Math.Max(first, configurations[player].MaximumAttackUnits) };
         settings = settings with { Scenario = settings.Scenario with { OpponentConfigurations = configurations } };
         using MatchRuntime match = MatchRuntime.Create(settings, TestContext.Current.CancellationToken);
         EntityRegistry entities = match.Simulation.Entities;
