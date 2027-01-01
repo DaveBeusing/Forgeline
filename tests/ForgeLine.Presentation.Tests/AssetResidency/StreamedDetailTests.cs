@@ -79,6 +79,32 @@ public sealed class StreamedDetailTests
     }
 
     [Fact]
+    public void ACameraThatComesBackFindsItsDetailHoweverMuchAlwaysStays()
+    {
+        using var stage = new Stage();
+        // The budget alone has no room for any detail.
+        using SimpleInstanceRenderer streamed = stage.CreateRenderer(Megabyte, card: true, detail: 192 * Megabyte);
+        AssetStreamingDiagnostics start = streamed.StreamingDiagnostics!.Value;
+        Assert.Equal(start.BaseBytes + 192 * Megabyte, start.BudgetBytes);
+        var battle = new SelectionBattle(3000, half: 400);
+        battle.Tick();
+        for (int round = 0; round < 2; round++)
+        {
+            foreach (float distance in (float[])[20, 120, 420])
+            {
+                RtsCamera camera = Camera(new(distance, 0, -distance), distance);
+                for (int picture = 0; picture < 10; picture++) stage.Draw(streamed, camera, battle);
+                streamed.SettleDetail(TimeSpan.FromSeconds(20));
+                Assert.True(streamed.DetailSettled);
+            }
+        }
+        AssetStreamingDiagnostics end = streamed.StreamingDiagnostics!.Value;
+        // With room for everything nothing leaves, so nothing is loaded twice.
+        Assert.True(end is { Loaded: > 0, Dropped: 0, Bias: 0 }, end.ToString());
+        Assert.True(end.ResidentBytes <= end.BudgetBytes, end.ToString());
+    }
+
+    [Fact]
     public void TenMatchesLeaveNothingBehind()
     {
         using var stage = new Stage();
@@ -108,6 +134,8 @@ public sealed class StreamedDetailTests
         Assert.Equal(2048 * Megabyte, AssetStreamingSettings.For(RenderQuality.Ultra, 16_000 * (ulong)Megabyte).BudgetBytes);
         Assert.Equal(300 * Megabyte, AssetStreamingSettings.For(RenderQuality.Ultra, 900 * (ulong)Megabyte).BudgetBytes);
         Assert.Equal(AssetStreamingSettings.SmallestBudget, AssetStreamingSettings.For(RenderQuality.Low, 0).BudgetBytes);
+        Assert.Equal(192 * Megabyte, AssetStreamingSettings.For(RenderQuality.Low, null).DetailBytes);
+        Assert.Equal(150 * Megabyte, AssetStreamingSettings.For(RenderQuality.Ultra, 900 * (ulong)Megabyte).DetailBytes);
     }
 
     private static RtsCamera Camera(Vector3 target, float distance)
@@ -145,9 +173,9 @@ public sealed class StreamedDetailTests
             _graphics.WaitForIdle();
         }
 
-        internal SimpleInstanceRenderer CreateRenderer(long? budget, bool card)
+        internal SimpleInstanceRenderer CreateRenderer(long? budget, bool card, long detail = 0)
         {
-            AssetStreamingSettings.Configure(_graphics, budget is { } bytes ? new(bytes) : null);
+            AssetStreamingSettings.Configure(_graphics, budget is { } bytes ? new(bytes, detail) : null);
             return new(_graphics, CardSelectionTests.Assets.Value, workers: _workers) { SelectsOnCard = card, WritesFromTables = true };
         }
 
