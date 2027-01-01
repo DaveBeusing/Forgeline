@@ -64,18 +64,40 @@ The live run computes one tick and then three frames on the same thread. It show
 
 ### Targets
 
-On the reference machine, 95th percentile unless stated otherwise:
+Medium at 1920 x 1080, 95th percentile unless stated otherwise. Measured at commit `2c1023b5` on a desktop computer with an NVIDIA GeForce RTX 5070 (12 GB), an Intel Core Ultra 9 285K and 128 GB of memory, power plan "Balanced":
 
 | Value | Target | Measured |
 | --- | ---: | --- |
-| Frame interval, Medium at 1080p | 16.7 ms, p99 20 ms | open |
-| Render thread | 4 ms | open |
-| Graphics time | 11 ms | open |
-| Simulation tick | p99 40 ms | open |
-| Longest frame after the first one | 50 ms | open |
-| Video memory at Medium | 3 GB | open |
+| Time per frame without vertical sync, camera path | 16.7 ms, p99 20 ms | 8.4 ms, p99 12.2 ms |
+| Render thread without waiting for the graphics card | 4 ms | **8.3 ms**, [#860](https://github.com/davebeusing/forgeline/issues/860) |
+| Graphics time | 11 ms | 4.9 ms |
+| Simulation tick alone | p99 40 ms | p99 32.1 ms |
+| Simulation tick beside the pictures, as in a match | p99 40 ms | **p99 40.7 to 44.6 ms**, [#861](https://github.com/davebeusing/forgeline/issues/861) |
+| Extraction | 1.5 ms | 1.0 ms |
+| Part of the extraction inside the tick | 0.5 ms | **1.0 ms**, [#861](https://github.com/davebeusing/forgeline/issues/861) |
+| Shadows | 2 ms | 1.7 ms |
+| First view complete | 500 ms | **533 to 614 ms**, [#862](https://github.com/davebeusing/forgeline/issues/862) |
+| Longest frame of the camera path | 50 ms | 18.7 ms |
+| Video memory at Medium | 3 GB | 1.2 GB |
 
-The values on the reference machine are still open and are collected in [#623](https://github.com/davebeusing/forgeline/issues/623). A first run without a graphics card, on a shared server processor, gives no valid times for the table but shows where to look:
+The same camera path, 3,600 frames in each level, in milliseconds:
+
+| Level | Frame p50 / p95 / p99 / longest | Render thread p50 / p95 / p99 | Graphics p50 / p95 / p99 | Video memory |
+| --- | --- | --- | --- | ---: |
+| Low, 1920 x 1080 | 2.9 / 6.1 / 10.5 / 17.8 | 2.9 / 6.1 / 10.5 | 1.7 / 2.1 / 2.2 | 993 MB |
+| Medium, 1920 x 1080 | 4.3 / 8.4 / 12.2 / 18.7 | 4.1 / 8.3 / 12.2 | 3.3 / 4.9 / 5.5 | 1,230 MB |
+| High, 2560 x 1440 | 5.9 / 9.4 / 13.1 / 29.2 | 4.3 / 9.0 / 12.4 | 5.3 / 7.5 / 8.2 | 1,340 MB |
+| Ultra, 1920 x 1080 | 5.4 / 10.8 / 14.5 / 33.6 | 4.6 / 10.5 / 13.5 | 4.5 / 6.4 / 7.1 | 1,421 MB |
+
+What these values do not say:
+
+- The time per frame is measured without vertical sync. It is not the interval between two pictures on a screen.
+- In the live run the number of units falls from 1,000 to 182 within 60 seconds, so its load falls too.
+- Somebody used the computer during the first run in Ultra. A second run confirmed its values, and those of Low.
+- Five pictures in Medium differed slightly between their two renderings, so those runs count as failed although their times are complete. [#841](https://github.com/davebeusing/forgeline/issues/841) works on it.
+- A map of 8,192 m in the picture, 30 minutes of live play in each level, High with upscaling, ten matches in a row, an HDR display, the debug layer and cards of AMD and Intel are still open in [#623](https://github.com/davebeusing/forgeline/issues/623).
+
+An earlier run without a graphics card, on a shared server processor, gives no valid times for the table but shows where to look:
 
 - The simulation tick took a median of 632 ms while nothing else ran, 95 % stayed below 709 ms. That is far above the target even if the reference machine is several times faster. [#610](https://github.com/davebeusing/forgeline/issues/610) works on it.
 - The extraction for the picture took 23 ms, 95 % stayed below 29 ms.

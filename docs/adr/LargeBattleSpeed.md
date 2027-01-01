@@ -50,4 +50,4 @@ The limits of p95 25 ms and p99 40 ms are therefore missed on this machine. Vehi
 
 - New systems should collect shared candidates once per step instead of scanning per unit.
 - Whoever changes terrain heights in a running match must build a new terrain object, because the samples belong to that object.
-- The limits of the issue are meant for the reference computer. Its measurement is still open.
+- On an Intel Core Ultra 9 285K (commit `2c1023b5`, 500 units per side, 8,192 m, 36,000 ticks) the tick takes 28.5 ms at p50, 34.0 ms at p95 and 39.4 ms at p99. The longest one takes 203 ms, and three are above 100 ms. The limit of 40 ms at p99 is met, the limit of 25 ms at p95 is not. Movement on the ground (9.9 ms on average) and sight (6.1 ms) take the most time. The map has the seed 17, which the earlier runs did not record, so the two computers can only be compared roughly. [#861](https://github.com/davebeusing/forgeline/issues/861) works on the rest.
