@@ -40,6 +40,28 @@ public sealed class StalledUnitReliefTests
     }
 
     [Fact]
+    public void ATruckSomeMillimetresAboveItsHeightStillMakesWay()
+    {
+        using var scene = CentralDivideScenario.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026) with
+        { Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) }, TestContext.Current.CancellationToken);
+        var entities = scene.Simulation.Entities;
+        var owner = new PlayerId(1);
+        Vector3 start = entities.GetComponent<WorldTransform>(scene.GetBase(owner).CommandCore).Position + new Vector3(300, 0, 100);
+        var truck = scene.UnitFactory.Create(DirectorateContent.CreateUnitCatalog()[UnitIds.CargoTruck], start, owner);
+        WorldTransform transform = entities.GetComponent<WorldTransform>(truck);
+        Assert.True(scene.Terrain.TrySampleHeight(start.X, start.Z, out float ground));
+        // Long ways leave such a difference. Every step was refused because of it, and the truck stood there for good.
+        entities.SetComponent(truck, transform with { Position = new(start.X, ground + entities.GetComponent<GroundMovement>(truck).HeightOffset + .008f, start.Z) });
+        var detour = new MovementOrder(owner, start + Vector3.UnitZ * 20, SimulationTick.Zero, SimulationTick.Zero, MovementOrderKind.LocalApproach, 0);
+        entities.AddComponent(truck, detour);
+        entities.AddComponent(truck, new StalledUnitDetour(detour, new(owner, start, SimulationTick.Zero, SimulationTick.Zero), new(200)));
+
+        scene.Simulation.RunTicks(160, TestContext.Current.CancellationToken);
+
+        Assert.True(entities.GetComponent<WorldTransform>(truck).Position.Z > start.Z + 5);
+    }
+
+    [Fact]
     public void ARescueTruckKeepsItsRecipientWhileSteppingAside()
     {
         using var scene = CentralDivideScenario.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026) with

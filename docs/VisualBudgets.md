@@ -29,12 +29,25 @@ pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -OutputRoot artifacts/
 It renders the three battles at all four distances in 1920 x 1080 with Medium quality. Every picture is rendered twice and the run fails if a single pixel differs. `contact-sheet.html` in the output folder shows all pictures side by side with their GPU time.
 
 - All daylight presets: add `-Daylights ClearDay,Overcast,Dusk,Night`.
+- The other climates: add `-Climates Temperate,Autumn,Winter,Desert`, see [Pictures of every climate](#pictures-of-every-climate).
 - Other settings: `-Scenes`, `-Profiles`, `-Displays`, `-Samples` and the graphics options work as with `-Capture`.
 - Compare with an earlier run: add `-BaselineRoot` with its output folder.
 - Render every picture even if some differ between their renderings: add `-ContinueAfterMismatch`. The contact sheet marks those pictures, and the run fails at the very end. A part with such a picture is not compared with an earlier run.
 - Without a graphics card: add `-Software -Displays 640x360`. These pictures show the content, but give no timing.
 
 See [Native visual reference evidence](VisualReferenceEvidence.md) for what a capture records.
+
+### Pictures of every climate
+
+One command renders the battles in all daylights and a small set for each of the other climates:
+
+```powershell
+pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -Daylights ClearDay,Overcast,Dusk,Night -Climates Temperate,Autumn,Winter,Desert -OutputRoot artifacts/climates
+```
+
+Each of autumn, winter and desert adds twelve pictures: `MapForest`, `MapFields` (yards in the desert) and `MapRiver` from 120 and 420 m, on a clear day and in the daylight that changes the climate most. That is overcast with rain in autumn, night in winter and dusk in the desert. `-Daylights` only chooses the daylights of the battles. Without `-Climates` the run renders the temperate battles alone, and their names and fingerprints are the same in both cases.
+
+The parts are called `Winter-Night` and the like. The manifest names the climate in `climate`, the contact sheet names it in the row, and `-BaselineRoot` compares these pictures like all others. The frame time of each climate on the reference machine is still to be measured.
 
 ## The large battle
 
@@ -114,7 +127,7 @@ Medium at 1920 x 1080, 95th percentile unless stated otherwise. Measured at comm
 | Extraction | 1.5 ms | 1.0 ms |
 | Part of the extraction inside the tick | 0.5 ms | 0.45 to 0.47 ms after the first ten seconds, **0.75 to 0.82 ms** over the whole minute, at commit `d33dd2ed`; 1.0 ms over the whole minute before |
 | Shadows | 2 ms | 1.7 ms |
-| First view complete | 500 ms | **533 to 614 ms**, [#862](https://github.com/davebeusing/forgeline/issues/862) |
+| First view complete | 500 ms | 74 to 103 ms at commit `b7282623`, 584 to 672 ms before |
 | Longest frame of the camera path | 50 ms | 18.7 ms |
 | Video memory at Medium | 3 GB | 1.2 GB |
 
@@ -158,28 +171,23 @@ What these values do not say:
 
 ### A match of 30 minutes
 
-Two armies of 200 units each fight for 30 minutes of match time at 1920 x 1080. Measured on build ed118de8 on the reference machine with the same driver as above, on mains power, in one run for each quality:
+Two armies of 200 units each fight for 30 minutes of match time at 1920 x 1080. Measured at commit `20a1c374` on the reference machine. Low ran once, Medium and High twice:
 
-| Long match | Target at Medium | Low | Medium | High |
+| Long match | Target | Low | Medium, 1st / 2nd run | High, 1st / 2nd run |
 | --- | ---: | ---: | ---: | ---: |
-| Frame, p50 | | 1.8 ms | 2.6 ms | 2.8 ms |
-| Frame, p95 | 16.7 ms | 10.0 ms | 5.7 ms | 6.6 ms |
-| Frame, p99 | 25 ms | 22.6 ms | 18.7 ms | 21.1 ms |
-| Longest frame after the first second | | 324 ms | 86 ms | 248 ms |
-| Tick, p50 | | 8.0 ms | 8.4 ms | 8.8 ms |
-| Tick, p99 | 50 ms | 22.0 ms | 17.6 ms | 19.9 ms |
-| Longest tick after the first second | | 203 ms | 79 ms | 283 ms |
-| Graphics time, p99 | | 2.2 ms | 3.5 ms | 3.7 ms |
-| Textures and meshes, in use / allowed | | 261 / 268 MB | 532 / 537 MB | 662 / 1,074 MB |
-| Finer levels loaded / dropped | | 41,459 / 41,042 | 1,020 / 80 | 1,634 / 0 |
-| Memory of the whole process | | 2.3 GB | 2.6 GB | 2.2 GB |
+| Frame, p50 | | 1.7 ms | 2.6 / 2.6 ms | 2.8 / 2.8 ms |
+| Frame, p95 | 16.7 ms | 4.0 ms | 6.1 / 5.9 ms | 6.7 / 6.6 ms |
+| Frame, p99 | 25 ms | 16.0 ms | 20.7 / 19.4 ms | 21.8 / 20.9 ms |
+| Longest frame after the first second | 100 ms | 85 ms | **2,339** / 82 ms | **2,035** / 75 ms |
+| Finer levels loaded | 2,000 at Low | 1,002 | 936 / 914 | 1,779 / 1,779 |
+| Finer levels dropped | | 206 | 111 / 101 | 0 / 0 |
+| Full garbage collections | | 98 | 49 / 61 | 68 / 68 |
+| Textures and meshes, in use / allowed | | 426 / 426 MiB | 512 / 512 MiB | 708 / 1,024 MiB |
 
-In each run 1,508 fallen units were replaced, and both armies together never had fewer than 331 of 400 units.
-
-- **Medium keeps all three targets.** Low and High stay below the same limits.
-- **Single long frames remain in every quality.** All of the ten longest at Medium take more than 60 ms.
-- **Low loads all the time.** The coarse levels that always stay need 231 MB of its 268 MB, so the finer ones push each other out. Its ten longest frames, 170 ms and more, may come from this, which is not proven. [#853](https://github.com/davebeusing/forgeline/issues/853) follows it up.
-- **What the run leaves out.** A frame is the time that the render thread needs for one picture, including the wait for the graphics card. The run draws three pictures for each tick without waiting for a clock, so the 30 minutes pass in about 10. There is no HUD and no computer opponent. Video memory of the game alone was not recorded. The PC was used for a moment during each run.
+- **Low no longer loads all the time.** The coarse levels that always stay need about 230 MB, and its budget now leaves room above them. Before [#853](https://github.com/davebeusing/forgeline/issues/853), at build ed118de8, it loaded 41,459 finer levels and its longest frame took 324 ms.
+- **All targets are met, except for one frame of over two seconds in each first run of Medium and High.** The PC was used during these runs. The repeated runs did not show such a frame, and its cause is unknown.
+- **Starting other programs was slow near the end of the match on High,** 5 to 9 seconds instead of 0.1, while processor and disk had little to do. It went away when the match ended. Nobody has looked into it yet.
+- **What the run leaves out.** A frame is the time that the render thread needs for one picture, including the wait for the graphics card. The run draws three pictures for each tick without waiting for a clock, so the 30 minutes pass in about 10. There is no HUD and no computer opponent. Video memory of the game alone was not recorded.
 
 ## Budget
 
@@ -341,8 +349,20 @@ How far units stand out from the ground, measured with the reference scene `Unit
 | 420 m, rock | 23.8 | 26.1 | 17.0 | 20.6 | 18.5 | 25.3 | 15.3 | 29.7 |
 | 420 m, concrete | 29.2 | 32.0 | 21.9 | 26.1 | 23.7 | 31.7 | 20.9 | 37.2 |
 
+Since then night and overcast have a [darker ground](Graphics.md#match-daylight), so their "after" columns describe an earlier state. Both states compared at 120 m with software rendering at 640 x 360, where the values are a little lower than on a graphics card:
+
+| Ground | Overcast earlier | Overcast now | Night earlier | Night now | Brightness overcast | Brightness night |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Grass | 23.5 | 24.5 | 27.1 | 26.7 | 106 → 79 % | 82 → 57 % |
+| Dirt | 25.8 | 26.6 | 27.4 | 26.2 | 107 → 82 % | 89 → 62 % |
+| Rock | 29.0 | 29.3 | 31.6 | 30.8 | | |
+| Concrete | 33.4 | 35.3 | 38.1 | 37.4 | 109 → 85 % | 90 → 66 % |
+| Village street, `BattleVillage` | | | | | 106 → 80 % | 88 → 62 % |
+
+Brightness is the average of the same open place against a clear day.
+
 - The goal is met everywhere. Dusk on grass at 420 m is the closest case.
-- Overcast had no goal. It gets better, but stays below a clear day and is now the weakest time of day.
+- Overcast had no goal at first. With the darker ground it is a little better than before.
 - The composition takes 0.05 ms longer (median 0.11 ms before, 0.16 ms after, one run each).
 - The metric counts pixels. It says nothing about the shape of a unit or about symbols and owner marks.
 - At night fires no longer burn out the ground: in `BattleStress` at 40 m, 13 % of the pixels have a color channel at its limit, in `BattleVillage` at 120 m 0.7 %. Up to 3.1 % of the pixels are almost black, mostly roofs in shadow.
