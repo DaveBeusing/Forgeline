@@ -107,6 +107,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         var formationTargetSet = new HashSet<EntityId>();
         var individualTargets = new List<EntityId>();
         var flyingTargets = new List<EntityId>();
+        var sailingTargets = new List<EntityId>();
         EntityId[]? company = Shape?.Protect is { } anchor ? ProtectRules.Company(context.Entities, Issuer, anchor, _targets) : null;
 
         // Helicopters take the squads of the same selection along.
@@ -224,13 +225,18 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
                     flyingTargets.Add(entity);
                 }
             }
+            else if (context.Entities.HasComponent<ShipMovement>(entity) && context.Entities.HasComponent<WorldTransform>(entity))
+            {
+                if (formationTargetSet.Add(entity)) sailingTargets.Add(entity);
+            }
             else
             {
                 individualTargets.Add(entity);
             }
         }
 
-        SetFlightOrders(context, flyingTargets);
+        SetOwnPlaces(context, flyingTargets, static (entities, unit) => entities.GetComponent<AirMovement>(unit) is var movement ? (movement.SeparationMeters, movement.MaximumSpeed) : default);
+        SetOwnPlaces(context, sailingTargets, static (entities, unit) => entities.GetComponent<ShipMovement>(unit) is var movement ? (movement.SpacingMeters, movement.MaximumSpeed) : default);
 
         // The order may shorten a reverse move, so both paths below use the resolved destination.
         Vector3 destination = ApplyShape(context, formationTargets, out float? facing, out bool reversing);
@@ -346,8 +352,8 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         return ReverseMovement.Limit(origin / backing, WorldTarget);
     }
 
-    // Flying units need no route. Each one gets its place in the formation, and all keep the speed of the slowest.
-    private void SetFlightOrders(SimulationContext context, List<EntityId> units)
+    // Flying units need no route, and ships find their own. Each one gets its place in the formation, and all keep the speed of the slowest.
+    private void SetOwnPlaces(SimulationContext context, List<EntityId> units, Func<EntityRegistry, EntityId, (float Separation, float MaximumSpeed)> measure)
     {
         if (units.Count == 0) return;
         if (units.Count == 1)
@@ -362,11 +368,11 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         float pace = float.PositiveInfinity;
         for (int index = 0; index < positions.Length; index++)
         {
-            AirMovement movement = context.Entities.GetComponent<AirMovement>(units[index]);
+            (float apart, float speed) = measure(context.Entities, units[index]);
             positions[index] = context.Entities.GetComponent<WorldTransform>(units[index]).Position;
             center += positions[index] / positions.Length;
-            separation = MathF.Max(separation, movement.SeparationMeters);
-            pace = MathF.Min(pace, movement.MaximumSpeed);
+            separation = MathF.Max(separation, apart);
+            pace = MathF.Min(pace, speed);
         }
 
         float heading = Shape?.HeadingRadians ?? MoveShape.Heading(WorldTarget - center);
