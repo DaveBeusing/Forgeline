@@ -13,7 +13,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | :--- | ---: |
 | [Start here and governance](#start-here-and-governance) | 11 |
 | [Client, interface and audio](#client-interface-and-audio) | 56 |
-| [World, maps and movement](#world-maps-and-movement) | 31 |
+| [World, maps and movement](#world-maps-and-movement) | 41 |
 | [Industry, logistics and operations](#industry-logistics-and-operations) | 32 |
 | [Simulation, warfare and recovery](#simulation-warfare-and-recovery) | 48 |
 | [Graphics and measurement](#graphics-and-measurement) | 18 |
@@ -118,7 +118,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 ## World, maps and movement
 
 <details>
-<summary>Browse 32 documents</summary>
+<summary>Browse 41 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
