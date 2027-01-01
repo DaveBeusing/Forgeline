@@ -71,7 +71,8 @@ public sealed partial class VehicleDockingService
             }
             // A place in the queue is a good reason to stand still, being stopped on the way there is none.
             // Two trucks that stop each other in front of a bay would keep it blocked for good.
-            bool stoppedInQueue = entities.HasComponent<VehicleQueueMotion>(unit) &&
+            bool circling = entities.HasComponent<VehicleQueueMotion>(unit) && CirclesInPlace(entities, unit);
+            bool stoppedInQueue = circling || entities.HasComponent<VehicleQueueMotion>(unit) &&
                 entities.TryGetComponent(unit, out GroundMovementState queued) && queued.Status == GroundMovementStatus.TacticallyPaused;
             if (docking && visit.Generation > 0 || !intends ||
                 !blocksLane && !stoppedInQueue && (entities.HasComponent<VehicleQueueMotion>(unit) ||
@@ -84,7 +85,8 @@ public sealed partial class VehicleDockingService
             }
             Vector3 position = entities.GetComponent<WorldTransform>(unit).Position;
             bool known = entities.TryGetComponent(unit, out StalledUnit stalled);
-            if (!known || VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) > StallRadiusMeters * StallRadiusMeters)
+            if (circling && known && context.Tick.Value - stalled.Since.Value >= (ulong)StallTicks) BeginDetour(context, unit, order, stalled);
+            else if (!known || !circling && VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) > StallRadiusMeters * StallRadiusMeters)
                 Put(entities, unit, new StalledUnit(position, context.Tick, known &&
                     VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) < 32 * 32 ? stalled.Attempts : 0));
             else if (context.Tick.Value - stalled.Since.Value >= (blocksLane || IsTruck(entities, unit) && !departing ? (ulong)StallTicks : TroopStallTicks))
@@ -103,6 +105,11 @@ public sealed partial class VehicleDockingService
             }
         }
     }
+
+    // Keeps turning in front of its place without getting closer to it.
+    private static bool CirclesInPlace(EntityRegistry entities, EntityId unit) =>
+        entities.TryGetComponent(unit, out GroundMovementState motion) && motion.Status == GroundMovementStatus.Stuck &&
+        motion.StalledTicks >= StallTicks;
 
     // An attack move that has reached its end renews its last step for as long as the unit stands there.
     private static bool HasArrived(SimulationContext context, EntityId unit) =>

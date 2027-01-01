@@ -1832,7 +1832,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             !fullyEquipped &&
             attackers.Length >=
                 configuration.MinimumAttackUnits &&
-            IsDueForLastPush(context, state, configuration);
+            (IsMostlyAirborne(owned) || IsDueForLastPush(context, state, configuration));
         state = state with { LastPush = lastPush };
 
         if (owned.FinishingUnits.Count == 0 &&

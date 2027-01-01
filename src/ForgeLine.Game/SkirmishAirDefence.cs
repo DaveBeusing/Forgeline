@@ -116,10 +116,15 @@ public sealed partial class SkirmishOpponentSystem
         double position = _buildings[BuildingIds.AirDefencePosition].Costs.Sum(static cost => cost.Quantity);
         double positions = position * (CountAirDefencePositions(context.Entities, owned.Player) + (next is null ? 1 : 0));
         army += positions + (next is null ? 0 : Price(next));
-        return defence + positions <= army * (!owned.AirThreat.IsKnown ? QuietAirDefenceShare : owned.AirThreat.Weight > 3 * (owned.KnownEnemies.Infantry + owned.KnownEnemies.Armor) ? AirborneEnemyShare : HighestAirDefenceShare);
+        return defence + positions <= army * (!owned.AirThreat.IsKnown ? QuietAirDefenceShare : IsMostlyAirborne(owned) ? AirborneEnemyShare : HighestAirDefenceShare);
 
         static double Price(UnitDefinition unit) => unit.Costs.Sum(static cost => cost.Quantity);
     }
+
+    // Aircraft hold no ground. Every minute of waiting only gives them more trucks and extractors to destroy,
+    // so the army then also leaves without the usual tanks and the forward supply.
+    private static bool IsMostlyAirborne(OwnedState owned) =>
+        owned.AirThreat.IsKnown && owned.AirThreat.Weight > 3 * (owned.KnownEnemies.Infantry + owned.KnownEnemies.Armor);
 
     private static int CountAirDefencePositions(EntityRegistry entities, PlayerId player)
     {
