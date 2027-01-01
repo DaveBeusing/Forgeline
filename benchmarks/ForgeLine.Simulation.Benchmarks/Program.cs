@@ -50,6 +50,13 @@ internal static class Program
             PlaceMatchMeasurements.Run(args[1], first: Number(2, 0), step: Number(3, 1), count: Number(4, int.MaxValue), ticks: Number(5, 72_000));
             return;
         }
+        if (args.Length is >= 2 and <= 5 && args[0] == "--deposit-matches")
+        {
+            int Number(int index, int fallback) => args.Length > index
+                ? int.Parse(args[index], System.Globalization.CultureInfo.InvariantCulture) : fallback;
+            DepositMeasurements.Run(args[1], firstSeed: Number(2, 1), matches: Number(3, 1), ticks: Number(4, 108_000));
+            return;
+        }
         BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
     }
 }

@@ -10,6 +10,7 @@
 - [Deposit state](#deposit-state)
 - [Extractor association](#extractor-association)
 - [Fixed-tick extraction](#fixed-tick-extraction)
+- [How long deposits last](#how-long-deposits-last)
 - [Ownership and eligibility](#ownership-and-eligibility)
 - [Output handoff](#output-handoff)
 - [Power integration](#power-integration)
@@ -117,6 +118,27 @@ effective rate * fixed tick duration
 Actual extraction is clamped to the deposit's remaining quantity. This prevents over-extraction even when multiple extractors consume the same deposit during one tick.
 
 No wall-clock time participates in extraction.
+
+## How long deposits last
+
+Two equal opponents on Hard played four matches with different seeds on every map, each for at most 90 minutes. [Deposits over time](GameplayTelemetry.md#deposits-over-time) explains the recording and how to repeat it. "Open" counts the matches that had no winner after 90 minutes. A "-" means that fewer than half of the deposits got that far.
+
+| Map | Match, minutes | Minutes until half a start deposit is left: Ore / Volatiles / Silicates | Left in start deposits at the end | Start deposits emptied | Extractor works | Contested deposits used, first minute | Left in them | First shortage |
+|---|---|---|---|---|---|---|---|---|
+| Generated, 2 km | 51 to 72 | - / - / - | 51 % / 59 % / 64 % | 0 of 24 | 10 % | 0 of 24 | - | none |
+| Split Basin | 41 to 80 | - / - / - | 51 % / 56 % / 58 % | 0 of 24 | 11 % | 1 of 24, 72 | 96 % | none |
+| Generated, 3 km | 47 to 67 | - / - / - | 56 % / 63 % / 67 % | 0 of 24 | 8 % | 0 of 24 | - | none |
+| Central Divide | 42 to 87 | 44 / - / - | 39 % / 43 % / 54 % | 0 of 24 | 12 % | 3 of 36, 64 | 97 % | none |
+| Generated, 4 km | 45 to 90, 1 open | - / - / - | 51 % / 59 % / 66 % | 0 of 24 | 9 % | 0 of 24 | - | none |
+| Cologne | 90, 4 open | 45 / 52 / 74 | 13 % / 3 % / 46 % | 4 of 24 | 11 % | 12 of 16, 64 | 97 % | none |
+| Duisburg-Ruhrort | 40 to 42 | - / - / - | 61 % / 73 % / 72 % | 0 of 24 | 9 % | 0 of 24 | - | none |
+| Rur Reservoir | 90, 4 open | 52 / 57 / 80 | 17 % / 13 % / 45 % | 2 of 24 | 10 % | 8 of 12, 70 | 97 % | none |
+| Generated, 6 km | 54 to 90, 2 open | 56 / 60 / - | 37 % / 39 % / 58 % | 0 of 24 | 9 % | 6 of 36, 82 | 97 % | none |
+| Generated, 8 km | 44 to 64 | - / - / - | 52 % / 59 % / 67 % | 0 of 24 | 9 % | 0 of 48 | - | none |
+
+At the full rate of one extractor a start deposit lasts about 12 minutes and a contested one about 18. In a match it lasts four to seven times as long, because an extractor works only about a tenth of the time. For the rest it waits with a full output buffer until a truck takes the load. Hardly any extractor waits for power.
+
+So these matches show no lack of raw materials, and the opponents reach for a contested deposit only after more than an hour, if at all. Nobody used Rare Elements. The amounts of a map therefore follow the full rate, which a player with enough trucks can reach.
 
 ## Ownership and eligibility
 

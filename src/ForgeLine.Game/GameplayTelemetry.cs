@@ -158,6 +158,8 @@ public sealed record GameplayTelemetrySnapshot(
     public PracticeSnapshot? Practice { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public MatchPacingObservation? Decisions { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DepositHistory? Deposits { get; init; }
 }
 
 public sealed partial class GameplayTelemetryCollector
@@ -167,6 +169,7 @@ public sealed partial class GameplayTelemetryCollector
     private const string MatchOwner = "match";
     private readonly MatchRuntime _scenario;
     private readonly MatchPacingObserver? _decisions;
+    private readonly DepositHistoryObserver? _depositHistory;
     private readonly Dictionary<EntityId, DepositObservation> _deposits =
         new();
     private readonly Dictionary<EntityId, UnitObservation> _units =
@@ -232,6 +235,7 @@ public sealed partial class GameplayTelemetryCollector
             _playerOwners.Add(participant.Player, $"player:{participant.Player.Value}");
 
         _decisions = captureDecisionBenchmarks ? new MatchPacingObserver(_scenario) : null;
+        _depositHistory = captureDecisionBenchmarks ? new DepositHistoryObserver(_scenario) : null;
         CaptureInitialDeposits();
         CaptureInitialUnits();
         CaptureInitialBuildings();
@@ -258,6 +262,7 @@ public sealed partial class GameplayTelemetryCollector
         ObserveObjectives();
         ObservePacing();
         _decisions?.Observe();
+        _depositHistory?.Observe();
     }
 
     public GameplayTelemetrySnapshot Capture()
@@ -324,7 +329,7 @@ public sealed partial class GameplayTelemetryCollector
             metrics,
             milestones,
             CaptureDebugSummary(),
-            CapturePacing()) { Practice=_scenario.Practice?.Capture(new(1),_scenario.Simulation.CurrentTick), Decisions = _decisions?.Capture() };
+            CapturePacing()) { Practice=_scenario.Practice?.Capture(new(1),_scenario.Simulation.CurrentTick), Decisions = _decisions?.Capture(), Deposits = _depositHistory?.Capture() };
     }
 
     private void CaptureInitialDeposits()
