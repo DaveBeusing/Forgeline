@@ -211,25 +211,28 @@ The frame of 71.3 ms came after 100 seconds, beside no long tick and no long ext
 
 #### Graphics time of every part
 
-The camera path of the theatre, 3,600 frames in each level at commit `adcdf28e`, in milliseconds, p50 / p95:
+The camera path of the theatre, 3,600 frames in each level at commit `bb560043`, in milliseconds, p50 / p95:
 
 | Part | Low, 1080p | Medium, 1080p | High, 1440p | High, 1440p from 0.67 | Ultra, 1080p |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Shadows of the ground | 0.02 / 0.03 | 0.17 / 0.31 | 0.22 / 0.40 | 0.21 / 0.74 | 0.45 / 1.02 |
-| Shadows of objects | 0.06 / 0.20 | 0.19 / 0.43 | 0.23 / 0.57 | 0.23 / 0.53 | 0.25 / 0.83 |
-| Shadows of plants, with the choice of all plants | 0.81 / 1.04 | 0.88 / 1.09 | 0.88 / 1.19 | 0.88 / 1.24 | 0.91 / 1.28 |
-| Ground and water | 0.35 / 0.56 | 0.96 / 1.45 | 1.73 / 2.19 | 0.85 / 1.45 | 1.03 / 1.64 |
-| Plants | 0.15 / 0.93 | 0.44 / 1.13 | 0.83 / 1.62 | 0.60 / 1.21 | 0.98 / 1.52 |
-| Objects | 0.18 / 0.39 | 0.33 / 1.00 | 0.37 / 1.40 | 0.33 / 0.90 | 0.34 / 1.03 |
-| Particles | 0.01 / 0.07 | 0.03 / 0.17 | 0.04 / 0.29 | 0.04 / 0.30 | 0.04 / 0.18 |
-| Composition, air and finishing | 0.03 / 0.03 | 0.30 / 0.31 | 0.57 / 0.62 | 0.55 / 0.57 | 0.46 / 0.47 |
+| Shadows of the ground | 0.02 / 0.03 | 0.18 / 0.69 | 0.22 / 0.75 | 0.21 / 0.74 | 0.45 / 0.97 |
+| Shadows of objects | 0.06 / 0.19 | 0.19 / 0.43 | 0.23 / 0.58 | 0.23 / 0.53 | 0.25 / 0.83 |
+| Shadows of plants, with the choice of all plants | 0.09 / 0.11 | 0.13 / 0.24 | 0.14 / 0.32 | 0.14 / 0.33 | 0.17 / 0.45 |
+| Ground and water | 0.36 / 0.55 | 0.96 / 1.52 | 1.73 / 2.72 | 0.85 / 1.47 | 1.03 / 1.64 |
+| Plants | 0.15 / 0.31 | 0.41 / 1.00 | 0.67 / 1.66 | 0.48 / 1.11 | 0.84 / 1.52 |
+| Objects | 0.19 / 0.39 | 0.34 / 1.06 | 0.38 / 1.43 | 0.33 / 0.91 | 0.35 / 1.05 |
+| Particles | 0.01 / 0.07 | 0.03 / 0.17 | 0.04 / 0.29 | 0.04 / 0.29 | 0.04 / 0.18 |
+| Composition, air and finishing | 0.03 / 0.03 | 0.30 / 0.32 | 0.57 / 0.74 | 0.55 / 0.70 | 0.46 / 0.48 |
 | Ambient occlusion | 0.00 / 0.00 | 0.08 / 0.08 | 0.22 / 0.31 | 0.10 / 0.14 | 0.21 / 0.26 |
-| Smoothing over time | 0.00 / 0.00 | 0.00 / 0.00 | 0.00 / 0.00 | 0.46 / 0.76 | 0.19 / 0.22 |
+| Smoothing over time | 0.00 / 0.00 | 0.00 / 0.00 | 0.00 / 0.00 | 0.46 / 0.73 | 0.19 / 0.22 |
 | Interface | 0.02 / 0.02 | 0.02 / 0.02 | 0.02 / 0.02 | 0.02 / 0.02 | 0.02 / 0.02 |
-| Everything else | 0.04 / 0.05 | 0.06 / 0.13 | 0.07 / 0.14 | 0.04 / 0.12 | 0.05 / 0.12 |
-| **Whole frame** | 1.76 / 2.42 | 3.52 / 5.01 | 5.34 / 7.59 | 4.48 / 6.24 | 5.10 / 6.87 |
+| Everything else | 0.04 / 0.05 | 0.06 / 0.13 | 0.07 / 0.14 | 0.05 / 0.12 | 0.05 / 0.12 |
+| **Whole frame** | 1.02 / 1.37 | 2.89 / 4.55 | 4.84 / 7.18 | 3.72 / 5.66 | 4.32 / 6.12 |
+| Whole frame at commit `adcdf28e` | 1.76 / 2.42 | 3.52 / 5.01 | 5.34 / 7.59 | 4.48 / 6.24 | 5.10 / 6.87 |
 
-`BattleStress` with a fixed camera 120 m away takes 4.8 / 6.0 ms in Medium at 1080p, 7.6 / 8.6 ms in High at 1440p and 6.0 / 6.7 ms in High from 0.67. Its particles take 0.22 ms in Medium. Drawing smaller and scaling up therefore saves about a fifth there, and not the 35 % that [#619](https://github.com/davebeusing/forgeline/issues/619) hoped for: shadows, the choice of the objects and the smoothing cost the same at every size.
+At commit `adcdf28e` one step of the choice of plants ran on a single thread of the graphics card and took about 0.75 ms in every picture of every level. It now runs on 256 threads. Low needs 35 % of the graphics time of Medium, with a limit of 40 %.
+
+`BattleStress` with a fixed camera 120 m away takes 7.0 / 7.9 ms in High at 1440p and 5.0 / 6.0 ms from 0.67. Its particles take 0.4 ms. Drawing smaller and scaling up therefore needs 71 % of the native time, and not the 65 % that [#619](https://github.com/davebeusing/forgeline/issues/619) hoped for: shadows, the choice of the objects and the smoothing cost the same at every size. The frame stays far below its budget either way.
 
 What these values do not say:
 
