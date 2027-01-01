@@ -178,6 +178,11 @@ public sealed class MatchDebriefTests
             Assert.InRange(words.Reasons.Length,3,4);
             Assert.All(words.Reasons,reason=>{Assert.EndsWith(".",reason,StringComparison.Ordinal);Assert.DoesNotContain("{",reason,StringComparison.Ordinal);Assert.DoesNotContain("Debrief.",reason,StringComparison.Ordinal);});
             Assert.All(words.Losses.Concat(words.Economy),pair=>Assert.DoesNotContain("Debrief.",pair.Name,StringComparison.Ordinal));
+            // Aircraft took no part here, so they have no row.
+            Assert.Equal(8,words.Groups.Length);
+            Assert.Equal(language=="de"?"Gebäude":"Buildings",words.Groups[^1].Name);
+            Assert.All(words.Groups,group=>Assert.True(UiFontMetrics.Default.Measure(group.Name,14)<=136,group.Name));
+            Assert.All(words.Groups,group=>Assert.True(UiFontMetrics.Default.Measure(group.OwnDamage,14)<=62,group.OwnDamage));
             Assert.Equal("C2",words.Battles[0].Place);
             var snapshot=Snapshot(WithCourse());var layout=GameplayHudLayout.Create(1600,900,96);
             var ux=default(PreAlphaUxView) with {Debrief=new(true,new(9))};
@@ -208,7 +213,7 @@ public sealed class MatchDebriefTests
         var plain=Report();
         return new(MatchDebriefSummary.CurrentSchemaVersion,plain.SessionId,plain.Player,plain.Scenario,20,0,120,120,outcome,reason,false,plain.Events,
             history:new(1000,800,[new(0,500,500),new(60,520,300),new(120,510,40)],[new(MatchForceKind.Infantry,1,4),new(MatchForceKind.Buildings,0,2)],
-                [new(40,80,250,150,1,6,100,900)],new(8,3,1200,.1,.2,0),new(4,2,700,.4,.5,.3)))
+                [new(40,80,250,150,1,6,100,900)],new(8,3,1200,.1,.2,0),new(4,2,700,.4,.5,.3)){Groups=[..Enum.GetValues<UnitGroup>().Select(group=>new MatchHistoryGroup(group,group==UnitGroup.Aircraft?0:1,0,group==UnitGroup.Aircraft?0:123456,0)),new(null,0,2,0,40)]})
             {TownRating=rating,EnemyCommander=OpponentCommanderId.Fox,Front=[new(100,2,1,outcome==MatchDebriefOutcome.Victory?500:320,outcome==MatchDebriefOutcome.Victory?320:500)]};
     }
 

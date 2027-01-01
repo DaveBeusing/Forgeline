@@ -98,7 +98,11 @@ internal readonly record struct UiReferenceView(RtsInformationLayerView Informat
         var history = new MatchHistory(4096, 4096, samples,
             [new(MatchForceKind.Infantry, 14, 22), new(MatchForceKind.Tanks, 5, 11), new(MatchForceKind.Vehicles, 7, 8), new(MatchForceKind.Artillery, 1, 3), new(MatchForceKind.Trucks, 6, 2), new(MatchForceKind.Buildings, 3, 9)],
             [new(9_000, 10_800, 1_700, 2_300, 9, 7, 400, 500), new(18_000, 21_000, 2_100, 1_900, 14, 21, 800, 900), new(30_000, 34_000, 3_100, 900, 6, 24, 1_300, 500)],
-            new(64, 21, 41_000, .12, .18, .05), new(70, 24, 45_000, .31, .27, .16));
+            new(64, 21, 41_000, .12, .18, .05), new(70, 24, 45_000, .31, .27, .16))
+        {
+            Groups = [new(UnitGroup.Infantry, 14, 22, 2_140, 1_310), new(UnitGroup.LightVehicle, 5, 6, 1_020, 980), new(UnitGroup.Tank, 6, 14, 6_480, 4_050), new(UnitGroup.Transport, 7, 3, 0, 120),
+                new(UnitGroup.AirDefence, 1, 2, 860, 1_240), new(UnitGroup.Drone, 9, 12, 740, 610), new(UnitGroup.Helicopter, 3, 2, 1_900, 2_300), new(UnitGroup.Aircraft, 1, 1, 1_450, 400), new(null, 3, 9, 300, 520)]
+        };
         return new(MatchDebriefSummary.CurrentSchemaVersion, snapshot.SessionId.Value, snapshot.PlayerExperience!.Value.Player.Value, "reference", 20, 0, End, End,
             MatchDebriefOutcome.Victory, MatchDebriefReason.CommandCoreDestroyed, false,
             [new(4_000, MatchDebriefEventKind.ScoutProduced, 2, "Scout", null, MatchDebriefEvidence.First),

@@ -2117,6 +2117,8 @@
   <data name="Debrief.SavedReport" xml:space="preserve"><value>Saved report</value></data>
   <data name="Debrief.Strength" xml:space="preserve"><value>Strength</value></data>
   <data name="Debrief.Losses" xml:space="preserve"><value>Losses</value></data>
+  <data name="Debrief.GroupLost" xml:space="preserve"><value>Lost</value></data>
+  <data name="Debrief.GroupDamage" xml:space="preserve"><value>Damage done</value></data>
   <data name="Debrief.Economy" xml:space="preserve"><value>Economy</value></data>
   <data name="Debrief.Reasons" xml:space="preserve"><value>Why it ended this way</value></data>
   <data name="Debrief.Battles" xml:space="preserve"><value>Battles</value></data>
