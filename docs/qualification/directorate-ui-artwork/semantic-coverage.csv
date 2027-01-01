@@ -135,6 +135,7 @@ MainMenuCommand,Settings,utility.settings,runtime_required
 MainMenuCommand,Credits,utility.credits,runtime_required
 MainMenuCommand,Exit,utility.exit,runtime_required
 MainMenuCommand,Controls,utility.controls,runtime_required
+MainMenuCommand,Units,utility.group,runtime_required
 PauseMenuCommand,Resume,utility.play,runtime_required
 PauseMenuCommand,SaveGame,utility.save,runtime_required
 PauseMenuCommand,SaveAndReturnToMenu,utility.save_return,runtime_required

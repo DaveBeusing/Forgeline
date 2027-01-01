@@ -37,6 +37,7 @@ Choose the weapon and the kind of attack in the combat ring.
 
 - **Behind a hill** it is visible to the enemy only while it rises.
 - **Smoke** between it and the target stops the attack until it is gone. It does not fly into the smoke.
+- **An attack move** stops in the reach of its weapon until nothing is left that it can hit. It waits until the smoke of a target is gone. Then it flies on.
 - **Move orders** come first. On the way it fires at what it can hit.
 
 ## Air defence
@@ -53,7 +54,7 @@ Without missiles, or without the weapon that the player chose, it flies to a fre
 
 | Fight | Result |
 | --- | --- |
-| Two gunships attack four battle tanks | Three tanks lost, no gunship lost |
+| Two gunships attack four battle tanks | All four tanks lost, no gunship lost |
 | The same with a flak tank and an air-defence team among the tanks | No tank lost, one gunship shot down, the other one flees |
 
 `GunshipTests` checks both fights, the hill, the pad and the run.

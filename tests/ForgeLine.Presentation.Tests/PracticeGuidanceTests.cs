@@ -11,6 +11,9 @@ public sealed class PracticeGuidanceTests
     [InlineData(PracticeLessons.ReconKey)]
     [InlineData(PracticeLessons.IndustryKey)]
     [InlineData(PracticeLessons.SupplyKey)]
+    [InlineData(PracticeLessons.TransportKey)]
+    [InlineData(PracticeLessons.AirDefenceKey)]
+    [InlineData(PracticeLessons.FlightKey)]
     public void ReadingDeferringAndDisablingNeverCompletePracticeGoals(string key)
     {
         using var runtime=MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay,17,

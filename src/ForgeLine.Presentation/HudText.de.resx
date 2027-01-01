@@ -1582,6 +1582,12 @@
   <data name="Card.LATER" xml:space="preserve"><value>Später</value></data>
   <data name="Card.Section" xml:space="preserve"><value>Karte</value></data>
   <data name="Card.Page" xml:space="preserve"><value>Seite</value></data>
+  <data name="Practice: Transport &amp; Assault" xml:space="preserve"><value>Übung: Transport und Angriff</value></data>
+  <data name="Practice: Air Defence &amp; Drones" xml:space="preserve"><value>Übung: Flugabwehr und Drohnen</value></data>
+  <data name="Practice: Helicopters &amp; Flights" xml:space="preserve"><value>Übung: Hubschrauber und Flugzeuge</value></data>
+  <data name="Practice: Supply Disruption &amp; Recovery" xml:space="preserve"><value>Übung: Nachschub wiederherstellen</value></data>
+  <data name="Practice: Command &amp; Recon" xml:space="preserve"><value>Übung: Spähen und Kämpfen</value></data>
+  <data name="Practice: Build / Power / Production" xml:space="preserve"><value>Übung: Bauen und Herstellen</value></data>
   <data name="MOVE YOUR SCOUT" xml:space="preserve"><value>Spähfahrzeug bewegen</value></data>
   <data name="Practice.Move" xml:space="preserve"><value>Wähle das Spähfahrzeug aus und klicke rechts auf die Straße nach Osten. Das Ziel ist nach 20 Metern erreicht.</value></data>
   <data name="RECON THE TRAINING AREA" xml:space="preserve"><value>Übungsziel finden</value></data>
@@ -1602,6 +1608,49 @@
   <data name="Practice.LoadSupply" xml:space="preserve"><value>Wähle den leeren Versorgungswagen bei der Kommandozentrale aus, öffne Versorgung und fordere Nachschub an. Warte, bis er Kraftstoff und Munition geladen und die Laderampe verlassen hat.</value></data>
   <data name="RESTORE FIELD AMMUNITION" xml:space="preserve"><value>Dem Trupp Munition bringen</value></data>
   <data name="Practice.FieldSupply" xml:space="preserve"><value>Eine Schützengruppe östlich der Kommandozentrale hat keine Munition mehr und fragt nicht von selbst danach. Fahre den beladenen Wagen nah an sie heran. Wähle dann die Gruppe aus, öffne Versorgung und fordere Nachschub an. Das Ziel ist erreicht, wenn Munition angekommen ist.</value></data>
+  <data name="GET THE SQUAD INTO THE TRUCK" xml:space="preserve"><value>Gruppe in den Laster setzen</value></data>
+  <data name="Practice.Board" xml:space="preserve"><value>Wähle die Sturmgruppe aus und klicke rechts auf den Truppenlaster, oder wähle Aufsitzen im Ring. Sie läuft hin und steigt ein. Das Ziel ist erreicht, wenn sie im Laster sitzt.</value></data>
+  <data name="DRIVE THEM TO THE TRAINING AREA" xml:space="preserve"><value>Zum Übungsplatz fahren</value></data>
+  <data name="Practice.Carry" xml:space="preserve"><value>Wähle den Laster aus und klicke rechts auf den Übungsplatz in der Mitte der Karte. Fahren geht viel schneller als Laufen, aber ein getroffener Laster gefährdet die Gruppe darin. Halte deshalb an, bevor der Gegner dich erreicht.</value></data>
+  <data name="LET THEM GET OUT" xml:space="preserve"><value>Gruppe absitzen lassen</value></data>
+  <data name="Practice.GetOut" xml:space="preserve"><value>Wähle Dort absitzen im Ring des Lasters und klicke auf eine Stelle nah am gegnerischen Trupp. Das Ziel ist erreicht, wenn deine Gruppe wieder am Boden steht.</value></data>
+  <data name="ATTACK FROM CLOSE RANGE" xml:space="preserve"><value>Aus der Nähe angreifen</value></data>
+  <data name="Practice.Assault" xml:space="preserve"><value>Wähle die Sturmgruppe aus und klicke rechts auf den gegnerischen Trupp. Ihre Waffen sind stark, reichen aber nicht weit, deshalb geht sie erst nah heran. Der Gegner schießt hier nicht. Das Ziel ist mit dem ersten Treffer erreicht.</value></data>
+  <data name="START A DRONE" xml:space="preserve"><value>Drohne starten</value></data>
+  <data name="Practice.DroneOut" xml:space="preserve"><value>Wähle den Spähtrupp aus, wähle Drohne senden im Ring und klicke auf eine Stelle im Osten. Das Ziel ist erreicht, wenn die Drohne 100 Meter von ihrem Trupp entfernt ist.</value></data>
+  <data name="FIND THE HELICOPTER" xml:space="preserve"><value>Hubschrauber finden</value></data>
+  <data name="Practice.FindHelicopter" xml:space="preserve"><value>Am Übungsplatz in der Mitte der Karte ist ein gegnerischer Hubschrauber. Sende die Drohne dorthin, oder lass sie mit Gebiet umkreisen kreisen. Ihr Akku reicht nur eine Weile, dann fliegt sie zurück. Das Ziel ist erreicht, wenn deine Seite den Hubschrauber erkannt hat.</value></data>
+  <data name="JAM THE ENEMY DRONE" xml:space="preserve"><value>Gegnerische Drohne stören</value></data>
+  <data name="Practice.JamDrone" xml:space="preserve"><value>Über dem Übungsplatz kreist eine gegnerische Drohne. Fahre das Störfahrzeug dorthin, halte an und wähle Funk stören im Ring. Es stört nur im Stehen, und der Gegner kann es dann orten. Das Ziel ist erreicht, wenn die Drohne keine Verbindung mehr hat.</value></data>
+  <data name="HIT THE HELICOPTER" xml:space="preserve"><value>Hubschrauber treffen</value></data>
+  <data name="Practice.HitHelicopter" xml:space="preserve"><value>Bringe den Flakpanzer und den Flugabwehrtrupp zum Übungsplatz. Sie schießen von selbst auf alles, was in ihrer Reichweite fliegt. Panzer treffen in der Luft kaum etwas. Das Ziel ist mit dem ersten Treffer am Hubschrauber erreicht.</value></data>
+  <data name="FLY THE GUNSHIP" xml:space="preserve"><value>Kampfhubschrauber fliegen</value></data>
+  <data name="Practice.Fly" xml:space="preserve"><value>Wähle den Kampfhubschrauber aus und klicke rechts auf eine Stelle im Osten. Er fliegt geradeaus über Hügel und Wälder. Das Ziel ist nach 200 Metern erreicht.</value></data>
+  <data name="FIRE ON THE TANKS" xml:space="preserve"><value>Panzer angreifen</value></data>
+  <data name="Practice.GunshipHit" xml:space="preserve"><value>Am Übungsplatz in der Mitte der Karte stehen gegnerische Panzer. Fliege auf sie zu, bis du sie siehst, und klicke dann rechts auf einen Panzer. Suche in einer echten Partie vorher nach Flugabwehr. Das Ziel ist mit dem ersten Treffer erreicht.</value></data>
+  <data name="LAND FOR FUEL AND AMMUNITION" xml:space="preserve"><value>Zum Auftanken landen</value></data>
+  <data name="Practice.PadService" xml:space="preserve"><value>Hubschrauber bekommen Kraftstoff und Munition nur auf einem Landeplatz, und einer wird neben deiner Basis für dich gebaut. Wähle den Kampfhubschrauber aus, öffne Versorgung und fordere Nachschub an. Ohne Raketen fliegt er von selbst zurück. Das Ziel ist erreicht, wenn er wieder bereit ist.</value></data>
+  <data name="ORDER AN AIR STRIKE" xml:space="preserve"><value>Luftangriff befehlen</value></data>
+  <data name="Practice.FlightHit" xml:space="preserve"><value>Flugzeuge brauchen einen Flugplatz. Warte, bis der neben deiner Basis fertig ist und das Erdkampfflugzeug dort steht. Wähle es dann aus, wähle Angriff im Ring und klicke auf einen Panzer. Es kommt von selbst zurück. Das Ziel ist mit dem ersten Treffer erreicht.</value></data>
+  <data name="Contact.Once" xml:space="preserve"><value>Erster Kontakt, dieser Hinweis kommt einmal je Partie</value></data>
+  <data name="Contact.Title.Infantry" xml:space="preserve"><value>Gegnerische Infanterie</value></data>
+  <data name="Contact.Infantry" xml:space="preserve"><value>Soldaten sind in Wäldern, Häusern und Gräben schwer zu treffen, und manche tragen Waffen gegen Panzer. Maschinengewehre, Mörser und Flakpanzer wirken gut gegen sie. Fahre Panzer nicht ohne eigene Infanterie nah an Deckung heran. Das Einheiten-Verzeichnis im Hauptmenü zeigt alle Werte.</value></data>
+  <data name="Contact.Title.LightVehicle" xml:space="preserve"><value>Gegnerische leichte Fahrzeuge</value></data>
+  <data name="Contact.LightVehicle" xml:space="preserve"><value>Leichte Fahrzeuge sind schnell und sehen weit, aber ihre Panzerung ist dünn. Jede Kanone und jede Waffe gegen Panzer zerstört sie schnell. Wo eines fährt, folgt oft mehr. Das Einheiten-Verzeichnis im Hauptmenü zeigt alle Werte.</value></data>
+  <data name="Contact.Title.Tank" xml:space="preserve"><value>Gegnerische Panzer und Geschütze</value></data>
+  <data name="Contact.Tank" xml:space="preserve"><value>Gewehre richten gegen starke Panzerung nichts aus. Nimm Panzerabwehrtrupps, Panzer oder Kampfhubschrauber, und triff von der Seite oder von hinten, wo die Panzerung dünner ist. Geschütze, die weit schießen, sind aus der Nähe schwach. Das Einheiten-Verzeichnis im Hauptmenü zeigt alle Werte.</value></data>
+  <data name="Contact.Title.Transport" xml:space="preserve"><value>Gegnerischer Transport</value></data>
+  <data name="Contact.Transport" xml:space="preserve"><value>Lastwagen bringen Waren, Kraftstoff, Munition oder Soldaten. Sie wehren sich kaum. Jeder, den du auf der Straße zerstörst, bremst den Gegner hinter der Front. Das Einheiten-Verzeichnis im Hauptmenü zeigt alle Werte.</value></data>
+  <data name="Contact.Title.AirDefence" xml:space="preserve"><value>Gegnerische Flugabwehr</value></data>
+  <data name="Contact.AirDefence" xml:space="preserve"><value>Deine Hubschrauber, Flugzeuge und Drohnen sind in ihrer Reichweite in Gefahr. Zerstöre sie zuerst mit Artillerie, Panzern oder Infanterie, oder fliege um sie herum. Deine Flieger halten nur Abstand zu Flugabwehr, die du gesehen hast. Das Einheiten-Verzeichnis im Hauptmenü zeigt alle Werte.</value></data>
+  <data name="Contact.Title.Drone" xml:space="preserve"><value>Gegnerische Drohnen</value></data>
+  <data name="Contact.Drone" xml:space="preserve"><value>Manche Drohnen sehen nur zu und leiten Artillerie, andere greifen an. Maschinengewehre und Flugabwehr schießen sie ab. Ein Störfahrzeug trennt ihre Verbindung, solange es steht. Der Trupp, der eine Drohne steuert, ist meist nicht weit weg. Das Einheiten-Verzeichnis im Hauptmenü zeigt alle Werte.</value></data>
+  <data name="Contact.Title.Helicopter" xml:space="preserve"><value>Gegnerische Hubschrauber</value></data>
+  <data name="Contact.Helicopter" xml:space="preserve"><value>Hubschrauber fliegen über Hügel und Wälder und treffen Panzer aus großer Entfernung. Panzer treffen sie kaum. Baue Flakpanzer oder Flugabwehrtrupps und halte sie nah an deiner Armee und deiner Basis. Ohne Landeplatz bekommt ein Hubschrauber keine neue Munition. Das Einheiten-Verzeichnis im Hauptmenü zeigt alle Werte.</value></data>
+  <data name="Contact.Title.Aircraft" xml:space="preserve"><value>Gegnerische Flugzeuge</value></data>
+  <data name="Contact.Aircraft" xml:space="preserve"><value>Flugzeuge schlagen schnell zu und sind gleich wieder weg. Nur Flugabwehr und eigene Jagdflugzeuge erreichen sie. Stelle deine Fahrzeuge mit Abstand auf, schütze Fabriken und Kraftwerke, und greife den Flugplatz an, denn dort müssen sie landen. Das Einheiten-Verzeichnis im Hauptmenü zeigt alle Werte.</value></data>
+  <data name="The enemy recon team was destroyed before its drone was jammed. Retry from Pause." xml:space="preserve"><value>Die gegnerische Drohne ist weg, weil ihr Trupp zerstört wurde. Versuche es im Menü noch einmal.</value></data>
+  <data name="The helicopter was lost before you found it. Retry from Pause." xml:space="preserve"><value>Der Hubschrauber wurde zerstört, bevor du ihn gefunden hast. Versuche es im Menü noch einmal.</value></data>
   <data name="ENGAGING" xml:space="preserve"><value>Feuert</value></data>
   <data name="RESUPPLYING" xml:space="preserve"><value>Holt Nachschub</value></data>
   <data name="WAITING FOR INTELLIGENCE" xml:space="preserve"><value>Sucht das Ziel</value></data>
@@ -1853,6 +1902,7 @@
   <data name="Menu.BUILD. SUPPLY. CONQUER." xml:space="preserve"><value>BUILD. SUPPLY. CONQUER.</value></data>
   <data name="Menu.ENTER  SELECT     UP/DOWN  NAVIGATE" xml:space="preserve"><value>ENTER  AUSWÄHLEN     HOCH/RUNTER  BEWEGEN</value></data>
   <data name="Menu.ENTER  SELECT     UP/DOWN  NAVIGATE     ESC  RESUME" xml:space="preserve"><value>ENTER  AUSWÄHLEN     HOCH/RUNTER  BEWEGEN     ESC  WEITER</value></data>
+  <data name="Menu.UP/DOWN  UNIT     LEFT/RIGHT  GROUP     ESC  BACK" xml:space="preserve"><value>HOCH/RUNTER  EINHEIT     LINKS/RECHTS  GRUPPE     ESC  ZURÜCK</value></data>
   <data name="Menu.ESC  BACK" xml:space="preserve"><value>ESC  ZURÜCK</value></data>
   <data name="Menu.UP/DOWN / WHEEL SCROLL   ESC  BACK" xml:space="preserve"><value>HOCH/RUNTER / MAUSRAD BLÄTTERN   ESC  ZURÜCK</value></data>
   <data name="Menu.UP/DOWN  SELECT SAVE     ENTER  LOAD     ESC  BACK" xml:space="preserve"><value>HOCH/RUNTER  SPIELSTAND     ENTER  LADEN     ESC  ZURÜCK</value></data>
@@ -2091,6 +2141,8 @@
   <data name="Debrief.SavedReport" xml:space="preserve"><value>Gespeicherter Bericht</value></data>
   <data name="Debrief.Strength" xml:space="preserve"><value>Stärke</value></data>
   <data name="Debrief.Losses" xml:space="preserve"><value>Verluste</value></data>
+  <data name="Debrief.GroupLost" xml:space="preserve"><value>Verloren</value></data>
+  <data name="Debrief.GroupDamage" xml:space="preserve"><value>Schaden</value></data>
   <data name="Debrief.Economy" xml:space="preserve"><value>Wirtschaft</value></data>
   <data name="Debrief.Reasons" xml:space="preserve"><value>Warum es so ausging</value></data>
   <data name="Debrief.Battles" xml:space="preserve"><value>Gefechte</value></data>

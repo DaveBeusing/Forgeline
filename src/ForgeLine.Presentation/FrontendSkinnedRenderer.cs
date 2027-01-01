@@ -77,7 +77,7 @@ public sealed partial class FrontendOverlayRenderer
         {
             Fill(sheet, WithOpacity(deep, .95f), WithOpacity(deep, .93f));
             // Panels beside the rows need a calm ground as well.
-            float far = view.Info is not null || view.MapPreview is not null ? .88f : .55f;
+            float far = view.Info is not null || view.MapPreview is not null || view.Model is not null ? .88f : .55f;
             Fill(new(sheet.Right, 0, MathF.Max(0, width - sheet.Right), height), WithOpacity(deep, .93f), WithOpacity(deep, far));
         }
         float textRight = paused ? sheet.Right - 24 * scale : width;
@@ -97,7 +97,7 @@ public sealed partial class FrontendOverlayRenderer
                 layout.Title.Width * .6f, bold: true, tracking: .6f * scale);
         if (navigation)
         {
-            for (int i = 0; i < Math.Min(7, view.MenuEntries.Count); i++)
+            for (int i = 0; i < Math.Min(FrontendGeometry.MaximumMenuRows, view.MenuEntries.Count); i++)
             {
                 var entry = view.MenuEntries[i]; var row = layout.MenuRow(i);
                 bool focused = entry.IsEnabled && entry.IsFocused;
@@ -222,7 +222,8 @@ public sealed partial class FrontendOverlayRenderer
                 Row(view.DisabledPrimaryAction, layout.PrimaryAction with { X = layout.PrimaryAction.X + 16 * scale, Width = layout.PrimaryAction.Width - 32 * scale }, ForgeLineUiPalette.TextDisabled, 17, true, UiTextAlignment.Center);
             }
             if (view.MapPreview is { } preview) MapPreview(preview, layout.MapPreview, true);
-            if (view.Info is { } info && (view.MapPreview is null || layout.Order)) InfoPanel(info, layout.Info);
+            if (view.Model is not null) ModelSheet(layout.Model);
+            if (view.Info is { } info && (view.MapPreview is null || layout.Order)) InfoPanel(info, layout.Info, view.Model is not null && !layout.Order ? layout.Model.Bottom + 12 * scale : 0);
             Action(view.PrimaryAction, layout.PrimaryAction, true, view.PrimaryHovered, view.PrimaryPressed);
             Action(view.SecondaryAction, layout.SecondaryAction, false, view.SecondaryHovered, view.SecondaryPressed);
         }
@@ -266,6 +267,7 @@ public sealed partial class FrontendOverlayRenderer
             _chart.Draw(context, new(drawn.Place.X, drawn.Place.Y, drawn.Place.Width, drawn.Place.Height));
             if (_vertexCount > paneVertices) Colored(paneVertices, _vertexCount - paneVertices);
         }
+        if (view.Model is { } turning) _model?.Render(context, _pipeline, layout.Model, turning);
         _text.Render(context);
         LastRenderedVertexCount = _vertexCount + skin.Diagnostics.Vertices + _text.VertexCount + (fullImage ? 6 : 0);
 
@@ -339,7 +341,17 @@ public sealed partial class FrontendOverlayRenderer
             _text.Add(code, x, y + (side - line) * .5f, letters * scale, ForgeLineUiPalette.TextInverse, width, height, wide, true, UiTextAlignment.Center);
             return wide;
         }
-        void InfoPanel(FrontendPanelView panel, FrontendRegion place)
+        void ModelSheet(FrontendRegion place)
+        {
+            if (place.Width <= 0) return;
+            float frame = MathF.Max(1, MathF.Round(2 * scale)), step = place.Width / 8;
+            Fill(new(place.X - frame, place.Y - frame, place.Width + 2 * frame, place.Height + 2 * frame), ForgeLineUiPalette.Border, ForgeLineUiPalette.Border);
+            Fill(place, surface, deep);
+            var line = WithOpacity(ForgeLineUiPalette.Edge, .12f);
+            for (float x = step; x < place.Width - 1; x += step) Fill(new(MathF.Round(place.X + x), place.Y, 1, place.Height), line, line);
+            for (float y = step; y < place.Height - 1; y += step) Fill(new(place.X, MathF.Round(place.Y + y), place.Width, 1), line, line);
+        }
+        void InfoPanel(FrontendPanelView panel, FrontendRegion place, float below = 0)
         {
             if (place.Width <= 0) return;
             Panel(place, "panel.inset");
@@ -353,6 +365,7 @@ public sealed partial class FrontendOverlayRenderer
                 float side = MathF.Floor(MathF.Min(wide, place.Height * .52f));
                 y = MapPreview(map, new(MathF.Round(left + (wide - side) / 2), MathF.Round(y + 4 * scale), side, side), false) + 12 * scale;
             }
+            y = MathF.Max(y, below);
             for (int index = 0; index < panel.Lines.Count; index++)
             {
                 var line = panel.Lines[index];

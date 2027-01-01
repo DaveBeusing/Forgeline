@@ -29,6 +29,8 @@ public sealed class MatchHistoryTests
         MatchHistory history = Assert.IsType<MatchHistory>(report.History);
         Assert.Equal(3, history.Losses.Single(static item => item.Kind == MatchForceKind.Infantry).Enemy);
         Assert.Equal(0, history.Losses.Sum(static item => item.Own));
+        Assert.Equal(UnitGroups.Count + 1, history.Groups!.Count);
+        Assert.Equal(3, history.Groups.Single(static item => item.Group == UnitGroup.Infantry).EnemyLosses);
         MatchHistoryBattle battle = Assert.Single(history.Battles);
         Assert.Equal((0, 3), (battle.OwnLosses, battle.EnemyLosses));
         Assert.InRange(battle.Z, 0, history.DepthMeters);
@@ -38,12 +40,38 @@ public sealed class MatchHistoryTests
         MatchDebriefSummary read = MatchDebriefSerializer.Deserialize(MatchDebriefSerializer.Serialize(report), Blue.Value);
         Assert.Equal(history.Samples, read.History!.Samples);
         Assert.Equal(history.Battles, read.History.Battles);
+        Assert.Equal(history.Groups, read.History.Groups);
         Assert.Equal(history.Own, read.History.Own);
         Assert.InRange(MatchResultReasons.Explain(report).Count, MatchResultReasons.Minimum, MatchResultReasons.Maximum);
         // The other side sees the same course from its own point of view.
         MatchHistory theirs = MatchDebriefCapture.Capture(town.Match, Red).History!;
         Assert.Equal(3, theirs.Losses.Sum(static item => item.Own));
         Assert.Equal(history.Samples[^1].Own, theirs.Samples[^1].Enemy);
+    }
+
+    [Fact]
+    public void DamageCountsForTheGroupThatFiredAlsoAfterItWasLostButNeverOnItsOwnSide()
+    {
+        using var town = new SolidObstacleTests.Town("shed_wood", 0);
+        EntityId tank = town.Unit(UnitIds.MainBattleTank, Blue, new(-60, 0, 700)), ship = town.Unit(UnitIds.Gunship, Blue, new(-60, 0, 660)), drone = town.Unit(UnitIds.AttackDrone, Red, new(-60, 0, 900));
+        EntityId squad = town.Unit(UnitIds.RifleSquad, Red, new(-60, 0, 880)), mate = town.Unit(UnitIds.RifleSquad, Blue, new(-80, 0, 700));
+        town.Run(1);
+        MatchHistoryRecorder record = town.Match.History;
+        double tanks = Group(UnitGroup.Tank).OwnDamage;
+        record.RecordDamage(tank, squad, 40);
+        record.RecordDamage(tank, mate, 500);
+        record.RecordLoss(town.Match.Simulation.CurrentTick, ship);
+        town.Entities.DestroyEntity(ship);
+        record.RecordDamage(ship, squad, 25);
+        record.RecordLoss(town.Match.Simulation.CurrentTick, drone);
+        record.RecordDamage(drone, tank, 90);
+        record.RecordDamage(town.Match.GetBase(Red).CommandCore, tank, 7);
+        Assert.Equal(tanks + 40, Group(UnitGroup.Tank).OwnDamage, 1);
+        Assert.Equal((1, 25.0), (Group(UnitGroup.Helicopter).OwnLosses, Group(UnitGroup.Helicopter).OwnDamage));
+        Assert.Equal((1, 90.0), (Group(UnitGroup.Drone).EnemyLosses, Group(UnitGroup.Drone).EnemyDamage));
+        Assert.Equal(7, Group(null).EnemyDamage, 1);
+
+        MatchHistoryGroup Group(UnitGroup? group) => record.Capture(Blue, 4000, 4000, town.Match.Simulation.CurrentTick.Value)!.Groups!.Single(item => item.Group == group);
     }
 
     [Fact]

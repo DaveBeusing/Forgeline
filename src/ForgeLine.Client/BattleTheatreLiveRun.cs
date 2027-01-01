@@ -137,7 +137,9 @@ internal static class BattleTheatreLiveRun
         double? detailMilliseconds = null;
         for (int i = 0; i < WarmupFrames; i++)
         {
+            objects.WarmsUp = true;
             Frame(1, 0);
+            objects.WarmsUp = false;
             long settling = Stopwatch.GetTimestamp();
             objects.SettleDetail(TimeSpan.FromSeconds(30));
             detailMilliseconds ??= Stopwatch.GetElapsedTime(settling).TotalMilliseconds;

@@ -191,6 +191,31 @@ public sealed class GunshipTests
     }
 
     [Fact]
+    public void OnAnAttackMoveItStopsInTheReachOfItsMissilesAndFliesOnAfterwards()
+    {
+        using var field = new FortificationTests.Field();
+        Vector3 away = Inwards(field), start = field.Center;
+        EntityId[] tanks = [.. Enumerable.Range(0, 2).Select(index => field.Unit(UnitIds.MainBattleTank, start + new Vector3(index * 22 - 11, 0, 0), Red))];
+        foreach (EntityId tank in tanks) field.Entities.SetComponent(tank, new FirePolicyState(FirePolicy.HoldFire));
+        field.Entities.DestroyEntity(field.Guard);
+        EntityId unit = Fly(field, start + away * 600);
+        field.Submit(new AttackMoveCommand(Blue, [unit], field.Ground(start), field.Match.Simulation.CurrentTick));
+        float nearest = float.MaxValue;
+        for (int tick = 0; tick < 150 * Second && tanks.Any(field.Entities.IsAlive); tick++)
+        {
+            field.Run(1);
+            if (tanks.Any(field.Entities.IsAlive)) nearest = MathF.Min(nearest, Flat(field.Position(unit) - start));
+        }
+
+        TestContext.Current.TestOutputHelper!.WriteLine($"nearest {nearest:0} m, missiles {State(field, unit).Missiles}");
+        Assert.DoesNotContain(tanks, field.Entities.IsAlive);
+        Assert.InRange(nearest, 100, 420);
+        // Nothing is left there, so it flies to its destination.
+        for (int tick = 0; tick < 60 * Second && Flat(field.Position(unit) - start) > 30 && State(field, unit).Missiles > 0; tick++) field.Run(1);
+        Assert.True(Flat(field.Position(unit) - start) <= 30 || State(field, unit).Missiles == 0);
+    }
+
+    [Fact]
     public void ARunSurvivesSaveAndReplay()
     {
         MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 7714);

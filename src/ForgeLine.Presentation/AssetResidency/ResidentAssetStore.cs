@@ -40,10 +40,10 @@ internal sealed partial class ResidentAssetStore : IDisposable
     private readonly PreparedAssetSet _prepared;
     private long _residentTextureMipBytes;
     private readonly long _residentBudget;
-    // The desert is the climate with the most models of its own and pins 301,310,612 B of meshes and textures.
+    // The desert is the climate with the most models of its own and pins 438,418,020 B of meshes and textures.
     // A new vehicle or building adds about 2 to 4 MiB.
     // This pinned-payload policy is separate from allocator/VRAM totals and streaming/frame budgets.
-    internal const long MaximumResidentBytes = 384 * 1024 * 1024;
+    internal const long MaximumResidentBytes = 512 * 1024 * 1024;
     internal bool RequiredReady { get; private set; }
     internal PreparedAssetSet Prepared => _prepared;
     internal long ResidentTextureMipBytes => _residentTextureMipBytes;
@@ -130,7 +130,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
         AssetPreparationScope.ThrowIfStopped();
         if (streaming is { } detail)
         {
-            _streamer = new(graphics, catalog, detail.BudgetBytes);
+            _streamer = new(graphics, catalog, detail);
             // Pool vertices cannot be evicted separately: reserve each frozen pool once, even before its first fine mesh arrives.
             for (int pool = 0; pool < _prepared.Vertices.Count; pool++)
                 _streamer.AddFixed(StreamedTexture.MemoryPlace((long)_prepared.Vertices.Vertices(pool).Length * RuntimeMeshData.VertexStride));

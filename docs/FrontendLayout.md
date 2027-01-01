@@ -27,7 +27,7 @@ owner resolves one physical-pixel layout and passes its exact value through
 | Region | Meaning | Input |
 | --- | --- | --- |
 | SafeArea, Header, Title | Bounded composition and heading slots | Visual only |
-| Navigation / MenuRow(i) | Up to seven existing menu cards | Enabled menu command only |
+| Navigation / MenuRow(i) | Up to eight menu cards | Enabled menu command only |
 | Details / DetailRow(i) | Visible list window, separated by real gaps | Selectable save/settings rows |
 | DetailLabel / DetailValue | Measured label and value slots | Visual only |
 | Decrease / Increase | Separate bounded edit buttons | Only corresponding visible affordance enabled |
@@ -51,7 +51,7 @@ requested scale can reach a deliberate fit limit; it is never silently allowed t
 
 The safe horizontal extent is centered and bounded on ultrawide displays. Header spacing
 compresses and menu stride changes from 72 to 64 density units when the logical height falls
-below 1000. Ordinary detail rows use 58-unit stride; controls use 150 and full available width
+below 1060 and to 56 below 940. Ordinary detail rows use 58-unit stride; controls use 150 and full available width
 for measured, wrapped descriptions. One to seven rows fit above the fixed action band.
 Details/settings/saves retain keyboard focus inside the resulting list window. Controls and
 credits use Up/Down or wheel to scroll. Settings retain the same 18 fields; no new action or
