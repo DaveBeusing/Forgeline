@@ -101,7 +101,7 @@ The opening plan establishes the minimum industrial chain with real construction
 6. Barracks and Vehicle Factory production capability.
 7. Battlefield supply and radar capability.
 
-Economy evaluation observes real inventory quantities, power generation/demand, offline consumers, active construction, and production capability. A power shortage raises power construction priority. Recovery is based on actual generating capacity rather than treating four completed plants as a permanent ceiling: when demand still exceeds generation or consumers remain offline, the controller may add bounded reserve capacity up to six plants through normal construction. Raw-resource shortages prioritize missing extractors before discretionary expansion. Extractors and power plants cost silicates themselves. An opponent that has lost the extractor for silicates and has an empty store could build neither again. It then demolishes a storage depot, a logistics hub or an empty supply depot through the normal command, gets 40 % of the price back like every player, and builds the extractor from it.
+Economy evaluation observes real inventory quantities, power generation/demand, offline consumers, active construction, and production capability. A power shortage raises power construction priority. Recovery is based on actual generating capacity rather than treating four completed plants as a permanent ceiling: when demand still exceeds generation or consumers remain offline, the controller may add bounded reserve capacity up to six plants through normal construction. Raw-resource shortages prioritize missing extractors before discretionary expansion. Extractors and power plants cost ore and silicates themselves. An opponent that has lost the extractor for one of them and has an empty store could build neither again. It then demolishes a storage depot, a logistics hub, an empty supply depot or all power plants but one through the normal command, gets 40 % of the price back like every player, and builds the extractor from it. If the store cannot pay for an extractor and a power plant, the extractor goes first.
 
 An ammunition plant that stands still for lack of material gets Steel and Electronics before research, buildings and tanks if less than 40 Ammunition is stored and a Supply Truck exists. Without this rule the plant came last for good, and no assault could start without a loaded Supply Truck. A Supply Depot with less than 40 Ammunition is supplied first as well once it has 100 Fuel, and so is a barracks that waits for material once the first tanks stand.
 
@@ -213,7 +213,7 @@ The opponent may use what the player can use, at the same costs. `OpponentTools`
 
 Shells, smoke and suppressive fire stay 35 m away from the opponent's own troops. A squad stays in a house for at least 10 s, and steps out toward the base when it is calm.
 
-Field defences form one line 90 to 210 m in front of the base on the side of the enemy: four trenches, wire in front of them, a weapon position and a bunker. Contacts on another side get a second line. Against aircraft it builds an [Air-Defence Position](#air-defence) at its base, and it attacks and shells one that it has identified. Nothing is built on roads or in front of loading docks. Engineers build. Squads that have not left yet only dig themselves when a known enemy is within 700 m of the base, otherwise they would be missing in the attack.
+Field defences form one line 90 to 210 m in front of the base on the side of the enemy: four trenches, wire in front of them, a weapon position and a bunker. Contacts on another side get a second line. Against aircraft it builds an [Air-Defence Position](#air-defence) at its base, and it attacks and shells one that it has identified. Nothing is built on roads or in front of loading docks. Engineers build. Without an engineer the opponent plans nothing that costs material and gives up sites that nobody has begun, because they keep back steel that a factory needs. Squads that have not left yet only dig themselves when a known enemy is within 700 m of the base, otherwise they would be missing in the attack.
 
 Artillery decides more matches than anything else. So Machine Gun and Anti-Tank Teams, mortars and medics are only trained once two Mobile Artillery exist or are in production.
 
@@ -253,14 +253,18 @@ These orders go before everything except the trucks that keep the economy alive.
 | aircraft known | 40 % |
 | almost only aircraft known | 60 % |
 
-"Almost only aircraft" means that the points for aircraft are more than three times the number of known squads and vehicles on the ground. Aircraft hold no ground, and waiting only costs trucks and extractors. So the army then also attacks without the usual tanks and without forward supply.
+"Almost only aircraft" means that the points for aircraft are more than three times the number of known squads and vehicles on the ground. Aircraft hold no ground, and waiting only costs trucks and extractors. So against such an enemy the opponent changes more:
 
-Teams see only what is close. If the opponent can build launchers and has none, it stops at three teams until the first launcher stands.
+- Two units are enough for an attack, and it goes straight to the enemy base. Otherwise a tank has to reach the public site on the way first, and helicopters destroy exactly the tanks.
+- The attack does not wait for forward supply. The trucks supply the home depots and the one forward depot closest to the way of the attack. Instead of supplying the others they carry ore and steel.
+- It wants two more cargo trucks.
+
+Teams see only what is close, and flares fool their missiles. So the opponent stops at three teams until it has two Flak Tanks and a launcher, as long as it can build them.
 
 | Unit | Place |
 |---|---|
-| Teams, launchers and every second Flak Tank | at the factories first, then at the extractors, the depots, the industry and the headquarters |
-| The other Flak Tanks | 30 m behind the line |
+| Launchers and every second Flak Tank or team | at the factories first, then at the extractors, the depots, the industry and the headquarters |
+| The other Flak Tanks, and against almost only aircraft also half of the teams | 30 m behind the line |
 | Jammers | 90 m behind the line, switched on while drones are known |
 | Air-Defence Positions | at the first two of the places that are guarded |
 

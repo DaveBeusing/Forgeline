@@ -14,7 +14,16 @@ public sealed class SkirmishSalvageTests
     [InlineData(0, 2, true)]
     [InlineData(40, 2, false)]
     [InlineData(0, 1, false)]
-    public void WithoutSilicatesForALostExtractorTheOpponentDemolishesWhatItCanSpare(double silicates, int spareBuildings, bool demolishes)
+    public void WithoutSilicatesForALostExtractorTheOpponentDemolishesWhatItCanSpare(double silicates, int spareBuildings, bool demolishes) =>
+        Check(silicates, [.. new[] { BuildingIds.LogisticsHub, BuildingIds.StorageDepot }.Take(spareBuildings)], demolishes);
+
+    [Theory]
+    [InlineData(4, true)]
+    [InlineData(1, false)]
+    public void OfManyPowerPlantsItSparesOne(int powerPlants, bool demolishes) =>
+        Check(20, [.. Enumerable.Repeat(BuildingIds.PowerPlant, powerPlants)], demolishes, last: false);
+
+    private static void Check(double silicates, BuildingId[] buildings, bool demolishes, bool last = true)
     {
         var settings = CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation);
         using var match = CentralDivideScenario.Create(settings with
@@ -30,7 +39,7 @@ public sealed class SkirmishSalvageTests
         Assert.True(match.Inventories.Remove(side.StartingInventory, ResourceIds.Silicates, stored).Succeeded);
         if (silicates > 0) Assert.True(match.Inventories.Add(side.StartingInventory, ResourceIds.Silicates, silicates).Succeeded);
         var spare = new List<EntityId>();
-        foreach (BuildingId id in new[] { BuildingIds.LogisticsHub, BuildingIds.StorageDepot }.Take(spareBuildings))
+        foreach (BuildingId id in buildings)
         {
             EntityId building = entities.CreateEntity();
             WorldTransform core = entities.GetComponent<WorldTransform>(side.CommandCore);
@@ -44,7 +53,7 @@ public sealed class SkirmishSalvageTests
         match.Simulation.RunTicks(4, TestContext.Current.CancellationToken);
 
         // The depot goes first. One hub alone would not pay for the extractor, so it stays.
-        Assert.Equal(!demolishes, entities.IsAlive(spare[^1]));
+        Assert.Equal(!demolishes, entities.IsAlive(last ? spare[^1] : spare[0]));
         if (!demolishes) Assert.All(spare, building => Assert.True(entities.IsAlive(building)));
         else Assert.True(match.Inventories.GetQuantity(side.StartingInventory, ResourceIds.Silicates) > 0);
     }

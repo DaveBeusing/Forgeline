@@ -112,6 +112,51 @@ public sealed class OpponentAirDefenceTests
         Assert.True(Vector3.Distance(before, entities.GetComponent<WorldTransform>(launcher).Position) > 50);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WithoutAnEngineerASiteDoesNotKeepBackSteelForever(bool engineer)
+    {
+        using MatchRuntime match = Battle(new(), knownEnemies: false);
+        EntityRegistry entities = match.Simulation.Entities;
+        foreach (EntityId unit in Own(entities).Where(unit => ObstacleClearing.IsEngineer(entities, unit))) entities.DestroyEntity(unit);
+        Vector3 place = Home(match, Computer) + new Vector3(0, 0, 120);
+        if (engineer) Create(match, UnitIds.CombatEngineer, place + new Vector3(400, 0, 0));
+        EntityId core = match.GetBase(Computer).CommandCore;
+        BuildingDefinition position = match.Services.BuildingDefinitions[BuildingIds.AirDefencePosition];
+        foreach (BuildingResourceCost cost in position.Costs) match.Inventories.Add(match.GetBase(Computer).StartingInventory, cost.ResourceId, cost.Quantity);
+        for (int step = 0; step < 12 && Sites() == 0; step++)
+            match.Simulation.SubmitCommand(new BuildCommand(Computer, position.Id, place + new Vector3(step * 24 - 120, 0, step % 3 * 24), BuildingOrientation.North, core, match.Simulation.CurrentTick), match.Simulation.CurrentTick.Next());
+        match.Simulation.RunTicks(2, TestContext.Current.CancellationToken);
+        bool began = Sites() > 0;
+        match.Simulation.RunTicks(60, TestContext.Current.CancellationToken);
+        Assert.True(began || !engineer, "No site began, so the test shows nothing.");
+        Assert.Equal(engineer, Sites() > 0);
+
+        int Sites()
+        {
+            int count = 0;
+            foreach (EntityId site in entities.Query<ConstructionSite>(QueryIterationOrder.StableByEntityIndex))
+                if (entities.GetComponent<ConstructionSite>(site) is { } state && state.Owner == Computer && state.BuildingId == position.Id) count++;
+            return count;
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AgainstAircraftAloneItDoesNotWaitForATankAtTheWaypoint(bool aircraft)
+    {
+        using MatchRuntime match = Battle(new(), knownEnemies: false);
+        if (aircraft) for (int i = 0; i < 2; i++) Fly(match, UnitIds.Gunship, new(260 + i * 40, 0, 150));
+        match.Simulation.RunTicks(400, TestContext.Current.CancellationToken);
+        bool committed = false;
+        foreach (EntityId controller in match.Simulation.Entities.Query<SkirmishOpponentController, SkirmishOpponentState>(QueryIterationOrder.StableByEntityIndex))
+            if (match.Simulation.Entities.GetComponent<SkirmishOpponentController>(controller).Player == Computer)
+                committed = match.Simulation.Entities.GetComponent<SkirmishOpponentState>(controller).DeepOffensiveCommitted;
+        Assert.Equal(aircraft, committed);
+    }
+
     // Aircraft that only fly there. They have so much health that nothing changes while the opponent decides.
     private static EntityId Fly(MatchRuntime match, UnitId kind, Vector3 fromHome)
     {

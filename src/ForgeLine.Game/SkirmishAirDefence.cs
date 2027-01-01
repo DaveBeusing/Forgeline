@@ -20,7 +20,11 @@ public sealed partial class SkirmishOpponentSystem
     public const ulong AircraftPossibleTick = 12_000;
     /// <summary>An aircraft that has flown away comes back. So long it still counts.</summary>
     private const ulong AirThreatTicks = 6_000;
-    private const int HighestAirDefenceCount = 9, TeamsWithoutLauncher = 3, AirDefencePositions = 2;
+    private const int HighestAirDefenceCount = 9, TeamsWithoutVehicles = 3, FlakBeforeMoreTeams = 2, AirDefencePositions = 2;
+    /// <summary>Aircraft shoot trucks, and the army needs more material than usual. Nobody attacks on the ground meanwhile.</summary>
+    private const int TrucksAgainstAircraft = 2;
+    /// <summary>Without the air defence that goes along.</summary>
+    private const int SmallestAttackAgainstAircraft = 2;
     private const float GuardPostMeters = 45, ForwardPostMeters = 120, PostToleranceMeters = 90, InterceptFromMeters = 800, InterceptToMeters = 170, InterceptHomeMeters = 500, NewPostMeters = 110, FlakBehindLineMeters = 30, FlakSpacingMeters = 70, JammerBehindLineMeters = 90, NearAircraftMeters = 1_200;
     /// <summary>A launcher that has been located leaves its place, but not more often than this.</summary>
     private const ulong RelocationTicks = 900, RecentlySeenTicks = 200;
@@ -59,6 +63,8 @@ public sealed partial class SkirmishOpponentSystem
     private bool TryOrderAirDefence(SimulationContext context, OwnedState owned, EntityId facilityEntity, in UnitProductionFacility facility, SkirmishOpponentConfiguration configuration)
     {
         if (!owned.AirThreat.IsKnown || SelectAirDefence(context, owned, facility, configuration, out OpponentUnitReason reason) is not { IsSpecified: true } unit) return false;
+        // The last steel belongs to the next truck. Without trucks no more would arrive.
+        if (!HasLogisticsReplacementReserve(facility, unit) && RequiresCargoReplacementReserve(owned, configuration)) return false;
         int queued = owned.PendingRequestsPerFacility.GetValueOrDefault(facilityEntity);
         // One in the queue is enough. The next one follows when this one drives out.
         if (queued > configuration.MaximumQueuedUnitsPerFacility || HasPendingAirDefence(context, facilityEntity)) return false;
@@ -86,8 +92,8 @@ public sealed partial class SkirmishOpponentSystem
                 !TechnologyStateQueries.IsCapabilityUnlocked(context.Entities, place.Owner, unit.RequiredTechnologyCapability) || !Holds(owned, unit, owned.AirThreat.IsKnown ? 1 : SpecialReserve)) continue;
             // Radar vehicles reach far, but two others have to protect each of them.
             if (unit.LauncherRadar is not null && (!owned.AirThreat.IsKnown || CountOf(owned, UnitRole.AirDefence) < 2 * (Number(owned, unit.Id) + 1))) continue;
-            // Teams see only what is close. After the first few, the money is better kept for the radar vehicle.
-            if (unit.Roles.Has(UnitRole.Infantry) && Number(owned, unit.Id) >= TeamsWithoutLauncher && LaunchersMissing(context, owned, place.Owner)) continue;
+            // Teams see only what is close. After the first few, the money is better kept for flak, which flares do not fool, and for the radar vehicle.
+            if (unit.Roles.Has(UnitRole.Infantry) && Number(owned, unit.Id) >= TeamsWithoutVehicles && VehiclesMissing(context, owned, place.Owner)) continue;
             if (best is null || Number(owned, unit.Id) < Number(owned, best.Id)) best = unit;
         }
         return best?.Id ?? UnitId.None;
@@ -96,9 +102,10 @@ public sealed partial class SkirmishOpponentSystem
     }
 
     // Only as long as a factory can build one.
-    private bool LaunchersMissing(SimulationContext context, OwnedState owned, PlayerId player) =>
+    private bool VehiclesMissing(SimulationContext context, OwnedState owned, PlayerId player) =>
         owned.UnitProductionFacilities.Exists(facility => context.Entities.GetComponent<UnitProductionFacility>(facility).Supports(UnitProductionCapability.Vehicle)) &&
-        _units.Definitions.Any(unit => unit.LauncherRadar is not null && GetUnitCount(owned, unit.Id) == 0 &&
+        _units.Definitions.Any(unit => unit.Roles.Has(UnitRole.AirDefence) && !unit.Roles.Has(UnitRole.Infantry) &&
+            GetUnitCount(owned, unit.Id) < (unit.LauncherRadar is null ? FlakBeforeMoreTeams : 1) &&
             TechnologyStateQueries.IsCapabilityUnlocked(context.Entities, player, unit.RequiredTechnologyCapability));
 
     // Trucks are no army. Air-defence positions count like units.
@@ -125,6 +132,21 @@ public sealed partial class SkirmishOpponentSystem
     // so the army then also leaves without the usual tanks and the forward supply.
     private static bool IsMostlyAirborne(OwnedState owned) =>
         owned.AirThreat.IsKnown && owned.AirThreat.Weight > 3 * (owned.KnownEnemies.Infantry + owned.KnownEnemies.Armor);
+
+    // The way to a depot far in front is long, and aircraft wait along it. The attack needs the fuel of one of them, the one closest to its way.
+    // Instead of supplying the others the trucks carry ore and steel for the factories.
+    private bool IsTooFarUnderAircraft(EntityRegistry entities, SkirmishOpponentController controller, OwnedState owned, EntityId depot)
+    {
+        if (!IsMostlyAirborne(owned) || !IsFar(depot)) return false;
+        Vector3 way = SelectDeepOffensiveWaypoint(controller);
+        return depot != owned.SupplyDepots.Select(static other => other.Entity).Where(IsFar)
+            .OrderBy(other => HorizontalDistanceSquared(PositionOf(entities, other), way)).ThenBy(static other => other).First();
+
+        bool IsFar(EntityId other) => HorizontalDistanceSquared(PositionOf(entities, other), controller.HomePosition) > InterceptHomeMeters * InterceptHomeMeters;
+    }
+
+    private static int SmallestAttack(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
+        IsMostlyAirborne(owned) ? Math.Min(SmallestAttackAgainstAircraft, configuration.MinimumAttackUnits) : configuration.MinimumAttackUnits;
 
     private static int CountAirDefencePositions(EntityRegistry entities, PlayerId player)
     {
@@ -153,6 +175,10 @@ public sealed partial class SkirmishOpponentSystem
                 (UnitRoles.Is(type, UnitRole.Infantry) || context.Entities.HasComponent<LauncherRadar>(unit) || escorts.Count > guards.Count ? guards : escorts).Add(unit);
         }
         if (guards.Count + escorts.Count + jammers.Count == 0) return;
+        // Without protection the helicopters destroy every attack on its way. So half of the teams walk with it, and the others stay.
+        if (IsMostlyAirborne(owned))
+            foreach (EntityId team in guards.Where(unit => !context.Entities.HasComponent<LauncherRadar>(unit)).ToArray())
+                if (guards.Count > escorts.Count) { guards.Remove(team); escorts.Add(team); }
         owned.CombatUnits.RemoveAll(unit => guards.Contains(unit) || escorts.Contains(unit) || jammers.Contains(unit));
         guards.RemoveAll(unit => !context.Entities.HasComponent<LauncherRadar>(unit) && Intercept(context, controller, intelligence, unit));
         escorts.RemoveAll(unit => Intercept(context, controller, intelligence, unit));
@@ -240,7 +266,7 @@ public sealed partial class SkirmishOpponentSystem
     // Positions need nobody and see aircraft themselves, but they stay where they are. So they stand at the base.
     private void BuildAirDefencePosition(SimulationContext context, SkirmishOpponentController controller, OwnedState owned, SkirmishOpponentConfiguration configuration)
     {
-        if (!owned.AirThreat.IsKnown || !configuration.Tools.HasFlag(OpponentTools.AirDefence | OpponentTools.FieldDefences) || owned.FieldSites.Count >= UnfinishedDefences ||
+        if (!owned.AirThreat.IsKnown || !configuration.Tools.HasFlag(OpponentTools.AirDefence | OpponentTools.FieldDefences) || owned.FieldSites.Count >= UnfinishedDefences || !HasEngineer(context.Entities, owned) ||
             HasPendingBuildRequest(context, controller.Player, fieldDefences: true)) return;
         int built = CountAirDefencePositions(context.Entities, controller.Player);
         if (built >= Math.Min(AirDefencePositions, 1 + owned.AirThreat.Weight / 6) || !FitsAirDefenceShare(context, owned, next: null)) return;

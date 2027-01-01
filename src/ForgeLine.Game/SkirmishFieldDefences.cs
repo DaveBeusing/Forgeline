@@ -61,7 +61,7 @@ public sealed partial class SkirmishOpponentSystem
             foreach ((BuildingId building, float across, float ahead) in DefenceLine)
             {
                 BuildingDefinition definition = _buildings[building];
-                if (definition.Costs.Count > 0 && !steel) continue;
+                if (definition.Costs.Count > 0 && (!steel || !HasEngineer(entities, owned))) continue;
                 BuildingOrientation orientation = Facing(side);
                 Vector3 place = ConstructionGrid.Snap(middle + lateral * across + side * ahead, definition, orientation);
                 if (HasPiece(entities, controller.Player, building, place)) continue;
@@ -100,6 +100,19 @@ public sealed partial class SkirmishOpponentSystem
         }
         middle = free ?? default;
         return free.HasValue;
+    }
+
+    private static bool HasEngineer(EntityRegistry entities, OwnedState owned) => owned.Units.Exists(unit => ObstacleClearing.IsEngineer(entities, unit));
+
+    // A site keeps its material back in the factory or the core that pays for it. Without an engineer nobody would ever build it,
+    // and the factory would wait forever for the same steel.
+    private void GiveUpUnstaffedSites(SimulationContext context, SkirmishOpponentController controller, OwnedState owned)
+    {
+        if (owned.FieldSites.Count == 0 || HasEngineer(context.Entities, owned)) return;
+        foreach (EntityId site in owned.FieldSites)
+            if (context.Entities.TryGetComponent(site, out ConstructionSite state) && state.ProgressTicks == 0 && _buildings[state.BuildingId].Costs.Count > 0 &&
+                !context.Entities.HasComponent<ConstructionCancellationRequest>(site))
+                new CancelConstructionCommand(controller.Player, site, context.Tick).Execute(context);
     }
 
     // Outside the building area somebody has to stand next to the place.
