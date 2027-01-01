@@ -32,6 +32,7 @@ public sealed partial class VehicleDockingService
     private readonly List<EntityId> _queueMembers = new();
     private readonly SpatialQueryBuffer _queueNeighbors = new(32);
     private readonly List<RoadTrafficCorridor> _queueRoads = new();
+    private readonly List<(Vector3 Spawn, float Clearance)> _queueSpawns = new();
     private readonly RoadCorridorIndex _roads = new();
 
     private bool StageBeforeReservation(SimulationContext context, EntityId truck, EntityId building, PlayerId owner)
@@ -401,6 +402,19 @@ public sealed partial class VehicleDockingService
             _roads.Refresh(entities);
             _roads.Collect(start, end, radius, _queueRoads);
         }
+        _queueSpawns.Clear();
+        foreach (EntityId facility in entities.Query<UnitProductionFacility, WorldTransform>())
+        {
+            // New helicopters stand on the deck and never drive out of the pad.
+            if (entities.HasComponent<Helipad>(facility) || entities.HasComponent<Airfield>(facility)) continue;
+            var transform = entities.GetComponent<WorldTransform>(facility);
+            var production = entities.GetComponent<UnitProductionFacility>(facility);
+            Vector3 spawn = transform.Position + Vector3.Transform(production.SpawnOffset, transform.Rotation);
+            float clearance = MathF.Max(transform.Scale.X, transform.Scale.Z) * .5f + radius;
+            // No point of the way comes nearer than its box does. The margin covers the rounding.
+            Vector3 nearest = Vector3.Clamp(spawn, Vector3.Min(start, end), Vector3.Max(start, end));
+            if (VehicleDockPose.HorizontalDistanceSquared(nearest, spawn) < (clearance + 1) * (clearance + 1)) _queueSpawns.Add((spawn, clearance));
+        }
         int steps = Math.Max(1, (int)MathF.Ceiling(Vector3.Distance(start, end) / 2));
         for (int step = 0; step <= steps; step++)
         {
@@ -428,16 +442,8 @@ public sealed partial class VehicleDockingService
                 if (VehicleDockPose.HorizontalDistanceSquared(point, corridor.Start + delta * amount) <=
                     (corridor.HalfWidth + radius) * (corridor.HalfWidth + radius)) return false;
             }
-            foreach (EntityId facility in entities.Query<UnitProductionFacility, WorldTransform>())
-            {
-                // New helicopters stand on the deck and never drive out of the pad.
-                if (entities.HasComponent<Helipad>(facility) || entities.HasComponent<Airfield>(facility)) continue;
-                var transform = entities.GetComponent<WorldTransform>(facility);
-                var production = entities.GetComponent<UnitProductionFacility>(facility);
-                Vector3 spawn = transform.Position + Vector3.Transform(production.SpawnOffset, transform.Rotation);
-                float clearance = MathF.Max(transform.Scale.X, transform.Scale.Z) * .5f + radius;
+            foreach ((Vector3 spawn, float clearance) in _queueSpawns)
                 if (VehicleDockPose.HorizontalDistanceSquared(point, spawn) < clearance * clearance) return false;
-            }
         }
         return true;
     }
