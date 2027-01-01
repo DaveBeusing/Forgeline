@@ -1,4 +1,7 @@
 using System.Diagnostics;
+using ForgeLine.Core;
+using ForgeLine.Ecs;
+using ForgeLine.Economy;
 using ForgeLine.World;
 using Xunit;
 
@@ -43,6 +46,33 @@ public sealed class RealPlaceTests(ITestOutputHelper output)
         IEnumerable<string> models = RealPlaces.All.SelectMany(static place => ScenarioRegistry.Default.Resolve(place.KeyFor(place.Climates[0])).Battlefield.Settlement.Objects)
             .Select(static item => SettlementCatalog.Models[item.Model].Name);
         Assert.Empty(PlaceBuildingTests.PlantNames.Except(models));
+    }
+
+    /// <summary>In Ruhrort the roads lie lower than the bases, behind steep banks. Trucks gave up there and stood still with their load.</summary>
+    [Fact]
+    public void BothSidesSupplyThemselvesBehindTheBanksOfRuhrort()
+    {
+        RealPlace place = Find("ruhrort");
+        using MatchRuntime match = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 100,
+            composition: ScenarioRegistry.Default.Resolve(place.KeyFor(place.Climates[0]))), Token);
+        EntityRegistry entities = match.Simulation.Entities;
+        var loads = new Dictionary<EntityId, (PlayerId Owner, double Quantity)>();
+        var unloaded = new Dictionary<PlayerId, double>();
+        for (int step = 0; step < 300; step++)
+        {
+            match.Simulation.RunTicks(20, Token);
+            foreach (EntityId truck in entities.Query<CargoTransport>())
+            {
+                CargoTransport transport = entities.GetComponent<CargoTransport>(truck);
+                double now = match.Inventories.GetTotalQuantity(transport.CargoInventory);
+                if (loads.TryGetValue(truck, out var before) && now < before.Quantity)
+                    unloaded[transport.Owner] = unloaded.GetValueOrDefault(transport.Owner) + before.Quantity - now;
+                loads[truck] = (transport.Owner, now);
+            }
+        }
+        output.WriteLine(string.Join(", ", unloaded.Select(static side => $"player {side.Key.Value}: {side.Value:0}")));
+        // Before, each side brought 240 in five times as long.
+        foreach (BattlefieldStartPosition start in match.Battlefield.Starts) Assert.True(unloaded.GetValueOrDefault(start.Player) >= 360);
     }
 
     [Theory]

@@ -11,12 +11,15 @@ public sealed class HierarchicalPathfinder
     private NavigationWorld _world;
     private readonly int _maximumFallbackExpandedNodes;
 
-    public HierarchicalPathfinder(NavigationWorld world, int maximumFallbackExpandedNodes = 16_384)
+    /// <summary>The smallest limit of the general search. It is a quarter of a map of 4 km in cells of 16 m, and finer maps get the same share.</summary>
+    private const int LeastFallbackNodes = 16_384;
+
+    public HierarchicalPathfinder(NavigationWorld world, int? maximumFallbackExpandedNodes = null)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumFallbackExpandedNodes);
-        _maximumFallbackExpandedNodes = maximumFallbackExpandedNodes;
         _world = world ??
             throw new ArgumentNullException(nameof(world));
+        _maximumFallbackExpandedNodes = maximumFallbackExpandedNodes ?? Math.Max(LeastFallbackNodes, world.Grid.CellCount / 4);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(_maximumFallbackExpandedNodes, nameof(maximumFallbackExpandedNodes));
     }
 
     public NavigationWorld World => Volatile.Read(ref _world);

@@ -3522,6 +3522,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                         : LogisticsStockPriority.High);
             }
 
+            // Without an army nobody needs the ammunition yet. The steel goes to the factories first.
+            LogisticsStockPriority munitionsPriority = !ammunitionRecoveryRequired && !HasLiveCoreGroundForce(owned, configuration)
+                ? LogisticsStockPriority.Low : LogisticsStockPriority.Critical;
             if (facility.Supports(
                     ProductionCapability.AmmunitionProcessing))
             {
@@ -3533,7 +3536,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     100.0,
                     260.0,
                     520.0,
-                    LogisticsStockPriority.Critical);
+                    munitionsPriority);
                 SetStockPolicy(
                     context,
                     controller.Player,
@@ -3542,7 +3545,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     40.0,
                     120.0,
                     260.0,
-                    LogisticsStockPriority.Critical);
+                    munitionsPriority);
             }
         }
 
@@ -3690,6 +3693,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
     // Enough for a supply truck to leave and for the first shots, not so much that the plant takes the steel for tanks.
     private const double LowAmmunitionStock = 40;
     private const double LowFuelStock = 100;
+    private const int CargoTrucksForWaitingOre = 4;
 
     /// <summary>The ammunition plant stands still, and the stores have too little left to load a supply truck.</summary>
     private bool NeedsAmmunitionInputsFirst(SimulationContext context, SkirmishOpponentController controller, OwnedState owned)
@@ -3933,14 +3937,14 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         }
         return Math.Max(configuration.MinimumCargoTrucks, Math.Clamp(demand, 2, maximum));
     }
-    // Factories without material build nothing at all, so one more truck for waiting ore comes before other units. The first supply
-    // truck comes before it, because research and every attack wait for that one, and a second one would only delay the first tank.
-    // With the full force, ResolveCargoFleetTarget decides, and waiting ore must not hold up the expansion.
+    // Factories without material build nothing at all, so more trucks for waiting ore come before other units. The first supply
+    // truck comes before them, because research and every attack wait for that one. Four trucks bring the first tank sooner than two,
+    // although they cost material themselves. With the full force, ResolveCargoFleetTarget decides, and waiting ore must not hold up the expansion.
     private static int ResolveEssentialCargoFleetTarget(OwnedState owned, SkirmishOpponentConfiguration configuration)
     {
         bool oreWaits = owned.FullExtractors > 0 && !HasLiveCoreAssaultForce(owned, configuration) &&
             GetUnitCount(owned, UnitIds.SupplyTruck) >= configuration.MinimumSupplyTrucks;
-        return Math.Max(configuration.MinimumCargoTrucks, Math.Clamp(owned.SupplyDepots.Count, oreWaits ? 3 : 2, 4));
+        return Math.Max(configuration.MinimumCargoTrucks, oreWaits ? CargoTrucksForWaitingOre : Math.Clamp(owned.SupplyDepots.Count, 2, 4));
     }
 
     private static bool RequiresCargoReplacementReserve(

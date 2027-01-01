@@ -103,8 +103,8 @@ unknown work rather than reporting invented success.
 | Retained requests / admissions / submissions per tick | 128 / 16 / 16 |
 | Active sessions / slices per tick | 8 / 8 |
 | Work per tick / slice / request | 16,384 / 2,048 / 1,048,576 |
-| Per-session declared peak | 8 MiB |
-| Active-session ledger | 64 MiB |
+| Per-session declared peak | 8 MiB, on maps with cells below 16 m 32 MiB |
+| Active-session ledger | 64 MiB, or 256 MiB with the finer cells |
 | Arena payload / retained idle arenas | 128 KiB / 2 |
 | Fixed pool and idle reservation | 263,040 bytes |
 | Combined configured pool capacity estimate | 1,313,152 bytes |

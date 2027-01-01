@@ -132,7 +132,7 @@ Beyond the border the ground continues with the real heights of the margin. Over
 
 | Class of the source | In the game |
 | :--- | :--- |
-| `motorway`, `trunk`, `primary`, `secondary`, `tertiary` | Main road: supply trucks plan with it. Capacity 80 to 160 per second by width |
+| `motorway`, `trunk`, `primary`, `secondary`, `tertiary` | Main road: supply trucks plan with it. Capacity 120 per second, 160 from a width of 14 m. 120 is the load of one truck |
 | `unclassified`, `residential`, `living_street`, `pedestrian` | Street: paved ground that everybody can use |
 | `service`, `track` | Left out |
 
@@ -446,6 +446,23 @@ The ground of a place is measured and never quite even. Maps with cells below 16
 - A cell is closed if its steepest spot is too steep, not only its middle. Before, trucks drove onto narrow banks and stood there for good.
 - When a vehicle looks ahead, the ground may differ by 1 m from a straight line. The step it really takes is still checked exactly. Before, trucks saw only a few meters ahead and crawled at 4 m/s on average instead of 6.3 m/s.
 
+### Supply behind banks and walls
+
+Real roads often lie in a cutting or behind a wall. The air distance then says little about the way of a truck:
+
+- **The road that a truck reaches first.** A building connects to the road with the shortest drive, not to the one that is closest as the crow flies.
+- **Short ways without a road.** Buildings of one side that are at most 500 m apart by truck supply each other directly.
+- **Longer searches.** The search for a way may use four times as much memory as on maps with 16 m cells. In Ruhrort it gave up before, and the trucks stood still with their load.
+- **Steep ground beside a truck.** A truck that stands at the edge of a steep cell finds its way out.
+
+| First 27 minutes, two opponents on Hard | Deliveries before | after | Typical delivery |
+| :--- | ---: | ---: | ---: |
+| Cologne | 34 / 49 | 47 / 52 | 480 m in 75 s |
+| Duisburg-Ruhrort | 2 / 2 | 53 / 46 | 530 m in 80 s |
+| Rur reservoir | 20 / 25 | 34 / 43 | 430 m in 85 s |
+
+On every map, a truck that came to a halt some millimeters above or below its height can now make way again. Before, each of its steps was refused.
+
 ### Opponents between the houses
 
 These rules hold on every map, but only narrow streets made them necessary:
@@ -468,4 +485,4 @@ Google Maps is not a source: its terms do not allow building a product from its 
 
 `python -m unittest discover -s build/places -p "test_*.py"` compares the projection with reference values from PROJ, tests clipping and simplification, rebuilds every place from its inputs, and checks fields, sizes and licence entries. CI runs it.
 
-`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `PlaceInfrastructureTests` checks that all roads stay connected, also after any deck has fallen, and that water, blockers and bridges agree. `PlaceBuildingTests` checks coverage, free streets, overlap and classes, and lets a squad enter every new model, hold it against a tank and leave its ruin. For the landmarks it checks that no building stands inside them, that all streets around them stay open, and that three double arches stand on the railway bridge. `PlaceLayoutTests` measures the ways of both sides on every place, builds every building in both bases, lets two computer opponents set up their supply and a scout get past its supply truck in a narrow street. `PlaceMatchTests` plays on Cologne: a fallen section sends convoys and tanks over another bridge, and a saved match goes on the same. `PlacePictureTests` compares decks, piers, water, roads and the minimap with the simulation. `PlaceLandUseTests`, `PlaceSceneryTests` and `PlaceGroundCoverTests` check the table of grounds, the share without gaps, that nothing stands in a house, a street or water, the rows and hedges of a field, that trees stand in the cells that hide and slow units, and the ground in all four climates. `RealPlaceTests` compares the shipped file with its source, rejects a damaged file, and saves, loads and replays every match type on every place. `PlaceChoiceTests` and `SeededSkirmishNativeTests` check the page in New Game, its preview and both languages, and that every place can be drawn with its water. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.
+`PlaceTerrainTests` loads Cologne and checks the values above, the seams between chunks, the pinned SHA-256 and that a changed file does not load. `PlaceInfrastructureTests` checks that all roads stay connected, also after any deck has fallen, and that water, blockers and bridges agree. `PlaceBuildingTests` checks coverage, free streets, overlap and classes, and lets a squad enter every new model, hold it against a tank and leave its ruin. For the landmarks it checks that no building stands inside them, that all streets around them stay open, and that three double arches stand on the railway bridge. `PlaceLayoutTests` measures the ways of both sides on every place, builds every building in both bases, lets two computer opponents set up their supply and a scout get past its supply truck in a narrow street. `PlaceMatchTests` plays on Cologne: a fallen section sends convoys and tanks over another bridge, and a saved match goes on the same. `PlacePictureTests` compares decks, piers, water, roads and the minimap with the simulation. `PlaceLandUseTests`, `PlaceSceneryTests` and `PlaceGroundCoverTests` check the table of grounds, the share without gaps, that nothing stands in a house, a street or water, the rows and hedges of a field, that trees stand in the cells that hide and slow units, and the ground in all four climates. `RoadAccessTests` checks the two rules for supply behind walls. `RealPlaceTests` compares the shipped file with its source, rejects a damaged file, checks that both sides of Ruhrort supply themselves, and saves, loads and replays every match type on every place. `PlaceChoiceTests` and `SeededSkirmishNativeTests` check the page in New Game, its preview and both languages, and that every place can be drawn with its water. `LandscapeBeltTests` checks that the ground continues with the real heights beyond the border.

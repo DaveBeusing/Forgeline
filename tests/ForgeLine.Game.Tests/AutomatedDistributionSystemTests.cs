@@ -119,6 +119,24 @@ public sealed class AutomatedDistributionSystemTests
     }
 
     [Fact]
+    public void ATruckWithoutAnOrderBringsItsGoodsToTheNextPlaceThatWaits()
+    {
+        DistributionFixture fixture = CreateFixture(sourceQuantity: 0.0);
+        fixture.Connect(fixture.SourceNode, fixture.DestinationNode);
+        fixture.AddPolicy(fixture.DestinationEntity, 20.0, 60.0, 100.0, LogisticsStockPriority.Normal);
+        EntityId truck = fixture.CreateTruck(fixture.SourcePosition);
+        // What a truck looks like after its way was blocked: no order, but the load is still on board.
+        InventoryId cargo = fixture.Simulation.Entities.GetComponent<CargoTransport>(truck).CargoInventory;
+        Assert.True(fixture.Inventories.Add(cargo, ResourceIds.FerrousOre, 60.0).Succeeded);
+
+        fixture.Simulation.RunTicks(1_200, TestContext.Current.CancellationToken);
+
+        Assert.Equal(60.0, fixture.Inventories.GetQuantity(fixture.DestinationInventory, ResourceIds.FerrousOre));
+        Assert.Equal(0.0, fixture.Inventories.GetQuantity(cargo, ResourceIds.FerrousOre));
+        Assert.Equal(1, fixture.Distribution.Metrics.CompletedRequestCount);
+    }
+
+    [Fact]
     public void ReplenishesDestinationToConfiguredTargetThroughPhysicalTruck()
     {
         DistributionFixture fixture =

@@ -25,6 +25,8 @@ internal sealed partial class LogisticsNavigationCoordinator
         entities.TryGetComponent(entity, out UnitIdentity identity) &&
         identity.Roles.Has(UnitRole.Truck);
 
+    private const float SettlingMeters = 0.05f;
+
     internal bool TryApproveLegacyPose(SimulationContext context, EntityId entity,
         in WorldTransform start, in WorldTransform end)
     {
@@ -42,7 +44,15 @@ internal sealed partial class LogisticsNavigationCoordinator
         if (!physical.IsComplete) return false;
         var collision = CaptureNeighborhood(physical, vehicle, context.Tick, ref _legacyWork, onlyComplete: true);
         if (collision is null) return false;
-        var from = new NavigationPose(start.Position, start.Rotation);
+        // Thousands of steps leave a truck some millimetres above or below its height. It settles with this one.
+        Vector3 standing = start.Position;
+        if (_snapshot!.TrySampleHeight(standing.X, standing.Z, out float startGround) &&
+            _snapshot.TrySampleHeight(end.Position.X, end.Position.Z, out float endGround))
+        {
+            float settled = startGround + end.Position.Y - endGround;
+            if (MathF.Abs(settled - standing.Y) < SettlingMeters) standing.Y = settled;
+        }
+        var from = new NavigationPose(standing, start.Rotation);
         var to = new NavigationPose(end.Position, end.Rotation);
         if (!_traffic.TryCheckPassage(entity, from, to, vehicle.Profile, Limits.WorkPerTick - _legacyWork,
             out int passageWork, out _)) { _legacyWork += passageWork; return false; }
@@ -70,6 +80,10 @@ internal sealed partial class LogisticsNavigationCoordinator
             if (NavigationMotionCapture.TryCaptureVehicle(context.Entities, other, _movementOptions, out var observedBlocker))
                 _physicalWaits[entity] = new(context.Tick, result.Revision, vehicle, observedBlocker);
         }
+        // The same holds beside a slope: the ground under the middle of the truck has been checked already.
+        if (result.Status is NavigationGeometryStatus.Blocked or NavigationGeometryStatus.Limited &&
+            result.Reason == NavigationBlockReason.Terrain && result.FrameTick == context.Tick.Value &&
+            result.Revision == collision.World.Revision && context.Entities.HasComponent<StalledUnitDetour>(entity)) return true;
         return result.Status == NavigationGeometryStatus.Clear && result.AllowedFraction == 1 &&
             result.FrameTick == context.Tick.Value && result.Revision == collision.World.Revision;
     }
