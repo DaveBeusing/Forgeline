@@ -212,6 +212,25 @@ public sealed class AutomatedDistributionSystemTests
         Assert.Equal(1_000.0, fixture.Inventories.GetQuantity(fixture.SourceInventory, ResourceIds.FerrousOre));
     }
 
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void ATruckLeavesWithAFullLoadOnAnOrdinaryRoad(bool largerBed)
+    {
+        // A road that carries 120 each second once cut every load to 120, whatever the truck could hold.
+        DistributionFixture fixture = CreateFixture(sourceQuantity: 900);
+        fixture.Connect(fixture.SourceNode, fixture.DestinationNode, capacityPerSecond: 120);
+        fixture.AddPolicy(fixture.DestinationEntity, 20, 800, 900, LogisticsStockPriority.Normal);
+        EntityId truck = fixture.CreateTruck(fixture.SourcePosition);
+        CargoTransport transport = fixture.Simulation.Entities.GetComponent<CargoTransport>(truck);
+        double capacity = DirectorateContent.CreateUnitCatalog()[UnitIds.CargoTruck].CargoCapacity * (largerBed ? 1.5 : 1);
+        fixture.Inventories.RaiseTotalCapacity(transport.CargoInventory, capacity);
+        fixture.Simulation.Entities.SetComponent(truck, new CargoTransport(transport.CargoInventory, capacity, transport.Owner));
+
+        fixture.Simulation.AdvanceOneTick();
+
+        Assert.Equal(capacity, fixture.Simulation.Entities.GetComponent<CargoTransportOrder>(truck).RequestedQuantity);
+    }
+
     [Fact]
     public void ShipmentQuantityRespectsRouteThroughputWindow()
     {
@@ -866,7 +885,7 @@ public sealed class AutomatedDistributionSystemTests
             fixture.Distribution.CapacityTracker.TryReserveRoute(
                 fixture.Network,
                 route,
-                quantity: 80.0,
+                quantity: 260.0,
                 SimulationTick.Zero,
                 out _,
                 out _));
@@ -1022,7 +1041,7 @@ public sealed class AutomatedDistributionSystemTests
             fixture.Distribution.CapacityTracker.TryReserveRoute(
                 fixture.Network,
                 primaryRoute,
-                quantity: 80.0,
+                quantity: 260.0,
                 SimulationTick.Zero,
                 out _,
                 out _));

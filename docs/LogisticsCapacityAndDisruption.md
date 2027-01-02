@@ -50,7 +50,7 @@ Relevant logistics nodes also have an effective throughput budget based on their
 
 These values are initial balancing parameters, not separate inventories. Each logistics node stores its effective throughput as graph metadata, so specific infrastructure definitions can override the role default without changing capacity-accounting code.
 
-The capacity tracker converts throughput into a bounded simulation window. The default is 20 simulation ticks at 20 Hz, or one second. A shipment admitted during that window reserves its quantity against every traversed edge and relevant node until the window expires or the reservation becomes invalid.
+The capacity tracker converts throughput into a bounded simulation window. The default is 20 simulation ticks at 20 Hz, or one second. Matches use 60 ticks, or three seconds: a load passes as a whole, so one second of an ordinary road (120 per second) would cut the load of a Cargo Truck from 220 to 120. A shipment admitted during that window reserves its quantity against every traversed edge and relevant node until the window expires or the reservation becomes invalid.
 
 Capacity accounting is simulation-tick based. Wall-clock time does not affect logistics throughput.
 

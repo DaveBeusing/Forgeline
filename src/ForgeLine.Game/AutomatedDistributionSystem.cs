@@ -57,7 +57,8 @@ public sealed class AutomatedDistributionSystem
             throw new ArgumentNullException(nameof(cargoTransportSystem));
         _capacityTracker =
             capacityTracker ??
-            new LogisticsCapacityTracker();
+            // A load passes as a whole, so the time has to be long enough for the largest truck on an ordinary road.
+            new LogisticsCapacityTracker(windowTicks: 60);
 
         ArgumentOutOfRangeException.ThrowIfZero(retryDelayTicks);
         ArgumentOutOfRangeException.ThrowIfZero(maximumTransportAttempts);
