@@ -152,6 +152,8 @@ public readonly record struct DecorationRenderMetadata(ulong StableId, string? M
     /// <summary>A model of the settlement kit. It changes its form by the pixels that a meter covers.</summary>
     public bool IsSettlement { get; init; }
     public bool IsCrop { get; init; }
+    /// <summary>A piece of a field, with or without plants. It is worked every year, so no moss grows on it.</summary>
+    public bool IsField { get; init; }
     /// <summary>Broken by a vehicle or a shell. The wind no longer moves it.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool IsBroken { get; init; }

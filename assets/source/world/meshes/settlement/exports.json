@@ -1402,9 +1402,10 @@
     ],
     "triangles": [
       112,
-      52
+      52,
+      30
     ],
-    "sha256": "70a61303b9b8e4b21f2ff5a61a31f4ae0557b041560a5b52e676cbf9d1ff1e48"
+    "sha256": "9f304065f197e196fc22f4344eea53c8124848e7df50b913698dcf5835846815"
   },
   "field_crop": {
     "sizeMeters": [
@@ -1418,9 +1419,10 @@
     ],
     "triangles": [
       134,
-      62
+      62,
+      34
     ],
-    "sha256": "e645c57d7695ce803a9f22c500ee7152d3942a68c321fc8cc927f78aed009485"
+    "sha256": "bce3e85f19ab5031ba007da233da64b10bac2e4729d7958d0b5e7baad171ab4a"
   },
   "field_furrow": {
     "sizeMeters": [
@@ -1434,9 +1436,10 @@
     ],
     "triangles": [
       98,
-      62
+      62,
+      34
     ],
-    "sha256": "05d9bb1ab3e971fa244ebe53eac5e6bbd6fa816bb9409709f5138fe7c64ac810"
+    "sha256": "e57596d4f34229972b3c58c8b3cf93093b69fd0a7c21bc20a234888acda80925"
   },
   "tree_autumn": {
     "sizeMeters": [

@@ -43,7 +43,9 @@ internal enum SceneryTraits : uint
     /// <summary>The low ground of a field, which rises where the ground cover ends.</summary>
     Crop = 8,
     /// <summary>The last level is a card, whose pictures do not follow the wind.</summary>
-    CardsAtTheEnd = 16
+    CardsAtTheEnd = 16,
+    /// <summary>A piece of a field. No moss grows on it.</summary>
+    Field = 32
 }
 
 /// <summary>What all items of one kind share.</summary>

@@ -134,7 +134,7 @@ public sealed partial class SimpleInstanceRenderer
             look.Sway = new Vector2(sway.X, sway.Y).Length();
             bool forest = ForestCatalog.Find(decoration.MeshAssetId) is not null;
             look.Traits = (sample.WorldFeature.Kind == Game.WorldPresentationKind.Vegetation ? SceneryTraits.Plant : 0) | (forest ? SceneryTraits.Forest : 0) |
-                (decoration.IsSettlement && !forest ? SceneryTraits.LimitsBySize : 0) | (decoration.IsCrop ? SceneryTraits.Crop : 0) | (forest ? SceneryTraits.CardsAtTheEnd : 0);
+                (decoration.IsSettlement && !forest ? SceneryTraits.LimitsBySize : 0) | (decoration.IsCrop ? SceneryTraits.Crop : 0) | (decoration.IsField ? SceneryTraits.Field : 0) | (forest ? SceneryTraits.CardsAtTheEnd : 0);
             // Upper sixteen bits name the first derived look plus one. Lower traits remain vegetation-owned.
             if (field.BuildingDamageLooks[number] >= 0)
                 look.Traits |= (SceneryTraits)((uint)(field.BuildingDamageLooks[number] + 1) << 16);

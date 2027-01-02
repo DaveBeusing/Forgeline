@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.field_furrow_lod2",
+  "type": "mesh",
+  "source": "field_furrow_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

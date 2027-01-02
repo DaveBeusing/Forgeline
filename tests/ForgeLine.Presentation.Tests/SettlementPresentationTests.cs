@@ -39,7 +39,9 @@ public sealed class SettlementPresentationTests
             var instance = instances.Single(i => (int)(i.StableId & 0xffffff) == index);
             var transform = new ChunkDecorationChunk(coordinate, species, instances).Transform(instance);
             Assert.Equal(new Vector3(item.X, item.Y, item.Z) / 1000, transform.PositionMeters);
-            Assert.Equal(item.YawCentidegrees / 100f, transform.YawDegrees);
+            // A piece of a field may lie the other way round, which keeps the direction of its rows.
+            Assert.Equal((model.Role == SettlementRole.Crop ? SettlementDecoration.Yaw(item) : item.YawCentidegrees) / 100f, transform.YawDegrees);
+            Assert.Equal(item.YawCentidegrees % 18000, (int)MathF.Round(transform.YawDegrees * 100) % 18000);
             Assert.Equal(model.AssetId, species[instance.SpeciesIndex].AssetId);
             Assert.Equal(model.Height * item.ScalePermille / 1_000_000f, transform.SizeMeters.Y, 3);
         }
@@ -136,6 +138,7 @@ public sealed class SettlementPresentationTests
         {
             var size = exports.RootElement.GetProperty(model.Name).GetProperty("sizeMeters");
             Assert.Equal((model.Width, model.Height, model.Depth), (Millimeters(size[0]), Millimeters(size[1]), Millimeters(size[2])));
+            // A piece of a field has a third, closed form for the far distance.
             // A building stands as three forms, with its walls, floors and roof apart in the first one. Large ones end with a card,
             // and the famous ones keep their last form, because a map has only a few of them and a card would blur them.
             var export = exports.RootElement.GetProperty(model.Name);
@@ -143,7 +146,7 @@ public sealed class SettlementPresentationTests
             int longest = Math.Max(model.Width, Math.Max(model.Height, model.Depth));
             bool famous = model.Role == SettlementRole.Building && longest >= 80_000;
             bool card = model.Role == SettlementRole.Building && longest >= 9000 && !famous;
-            Assert.Equal(model.Role != SettlementRole.Building ? 2 : card ? 4 : 3, triangles.Length);
+            Assert.Equal(model.Role is not (SettlementRole.Building or SettlementRole.Crop) ? 2 : card ? 4 : 3, triangles.Length);
             if (card) Assert.Equal(2, triangles[3]);
             Assert.True(triangles[0] > 0 && triangles[0] <= (famous ? 10_000 : 6000) && triangles[^1] <= triangles[0]);
             if (model.Role == SettlementRole.Building)
