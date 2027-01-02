@@ -47,6 +47,16 @@ public sealed class MapReferenceSceneTests
     }
 
     [Fact]
+    public void TheCoastSceneLooksAtABeachBesideABank()
+    {
+        VisualReferenceScene scene = MapReferenceScene.Create(VisualReferenceSceneKind.MapCoast, assets: null, token: TestContext.Current.CancellationToken);
+        MapCoast coast = scene.Map!.Battlefield.Coast!;
+        Assert.InRange(coast.Inland(scene.Target.X, scene.Target.Z), -2, 2);
+        Assert.True(coast.BeachShare(scene.Target.X, scene.Target.Z) > .9f);
+        foreach (TerrainChunk chunk in scene.Map.Terrain.Chunks) TerrainSplatMapBuilder.Build(chunk, scene.Map.Profile);
+    }
+
+    [Fact]
     public void TheForestSceneLooksAtTheEdgeOfAWood()
     {
         VisualReferenceScene scene = MapReferenceScene.Create(VisualReferenceSceneKind.MapForest, assets: null, token: TestContext.Current.CancellationToken);

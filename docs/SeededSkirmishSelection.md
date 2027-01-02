@@ -19,7 +19,7 @@ Generated Map accepts an unsigned 64-bit seed: decimal 0..18446744073709551615 o
 | Climate | summer, winter, autumn, desert | [biome profile](MapClimates.md), which only changes the picture |
 | Forest | light, normal, dense | `ScatterDensityPermille` 350, 650, 1000 |
 | Hills | flat, normal, high | hill and ridge height 8/8, 18/24, 26/34 m |
-| Water | none, one or two rivers | [river profiles](GeneratedRivers.md) |
+| Water | none, one or two rivers, or a coast | [river profiles](GeneratedRivers.md), [coast profile](CoastMaps.md) |
 | Start Positions | opposite sides, opposite corners, random | geography profile; for random the seed decides |
 
 The same choices and the same seed always give the same map. With the usual choices the recipe writes the same bytes as before, so older maps, saves and replays keep their identity. For the two large sizes, the footer names the recommended memory and the expected preparation time if the computer has less than 12 or 16 GB of memory or fewer than eight processor threads. The size stays available. Player count is fixed to two.

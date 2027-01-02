@@ -65,6 +65,7 @@ Some layouts look the same after half a turn around the middle of the map instea
 | `geography.strategic.two-player.small.v1` | maps of 2048 m without a river. Version 1 has no room there and rejected every seed |
 | `geography.strategic.two-player.corners.v1` | bases in opposite corners |
 | `geography.strategic.two-player.river.v1`, `.two-rivers.v1` | [rivers](GeneratedRivers.md) |
+| `geography.strategic.two-player.coast.v1` | [coasts](CoastMaps.md) |
 | `geography.strategic.two-player.corners-river.v1`, `.corners-two-rivers.v1` | both |
 
 The seed says in which of the two pairs of corners the bases stand. All audits of this document apply. Two points differ: among equally close cells beside a deposit, the audit of a turned map measures the way to the one toward the base, because a fixed order would favour one side. And a generated map needs only 4 m between its lowest and highest ground instead of 20 m, because flat land is a choice of the player.

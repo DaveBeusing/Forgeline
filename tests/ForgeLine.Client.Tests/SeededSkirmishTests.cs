@@ -111,16 +111,17 @@ public sealed class SeededSkirmishTests
     }
 
     [Fact]
-    public void TheWaterRowChoosesTheNumberOfRivers()
+    public void TheWaterRowChoosesRiversOrACoast()
     {
         var draft = new SeededSkirmishModel();
         Assert.True(draft.TryCreateRecipe(out var dry));
-        foreach (int rivers in (int[])[1, 2, 0])
+        foreach ((int rivers, bool coast) in ((int, bool)[])[(1, false), (2, false), (0, true), (0, false)])
         {
             draft.AdjustWater(1);
             draft.AdjustSize(rivers == 2 ? 1 : 0);
             Assert.True(draft.TryCreateRecipe(out var recipe));
             Assert.Equal(rivers, recipe!.Rivers);
+            Assert.Equal(coast, recipe.Coast);
             Assert.NotEqual(draft.Water.ToString(), SeededSkirmishText.Get(draft.Water.ToString()));
         }
         draft.AdjustSize(-1);
