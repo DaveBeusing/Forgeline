@@ -15,6 +15,7 @@ internal sealed class RoadVisualNetwork
     private const float StraightenTolerance = 4;
     private const float LargestCornerCut = 20;
     private const int CornerSteps = 4;
+    private const float LongestSpur = 33;
 
     private RoadVisualNetwork(Vector2[][] lines, Vector2[][] roads) { Lines = lines; Roads = roads; }
 
@@ -52,6 +53,15 @@ internal sealed class RoadVisualNetwork
         RemoveDoubledStairs(neighbors);
         var lines = Trace(neighbors).Select(Straighten).ToArray();
         return new(lines, lines.Select(Round).ToArray());
+    }
+
+    /// <summary>Without roads that stop after one or two cells. They led nowhere and looked like a broken junction.</summary>
+    internal RoadVisualNetwork WithoutSpurs()
+    {
+        var ends = Roads.SelectMany(static road => new[] { road[0], road[^1] }).CountBy(static point => point).ToDictionary();
+        int[] kept = [.. Enumerable.Range(0, Roads.Count).Where(i =>
+            (ends[Roads[i][0]] > 1) == (ends[Roads[i][^1]] > 1) || Vector2.Distance(Roads[i][0], Roads[i][^1]) > LongestSpur)];
+        return kept.Length == Roads.Count ? this : new([.. kept.Select(i => Lines[i])], [.. kept.Select(i => Roads[i])]);
     }
 
     private static SortedDictionary<Vector2, SortedSet<Vector2>> Join(IEnumerable<(Vector2 Start, Vector2 End)> links)

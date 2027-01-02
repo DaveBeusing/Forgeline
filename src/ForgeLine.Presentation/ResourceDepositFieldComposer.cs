@@ -9,7 +9,7 @@ using ForgeLine.World;
 namespace ForgeLine.Presentation;
 
 // Simulation-owner presentation cache; never retained by or mutated through a snapshot.
-internal sealed class ResourceDepositFieldComposer(ITerrainQuery terrain, RuntimeAssetCatalog? assets = null)
+internal sealed class ResourceDepositFieldComposer(ITerrainQuery terrain, RuntimeAssetCatalog? assets = null, RoadAxes? roads = null)
 {
     private readonly Dictionary<EntityId, ResourceDepositFieldIdentity> _authored = [];
     private readonly Dictionary<EntityId, Entry> _cache = [];
@@ -21,7 +21,7 @@ internal sealed class ResourceDepositFieldComposer(ITerrainQuery terrain, Runtim
 
     internal static ResourceDepositFieldComposer Create(MatchRuntime scenario, RuntimeAssetCatalog? assets)
     {
-        var result = new ResourceDepositFieldComposer(scenario.Terrain, assets);
+        var result = new ResourceDepositFieldComposer(scenario.Terrain, assets, RoadAxes.Of(scenario.Battlefield));
         var ids = scenario.BattlefieldRuntime.ResourceEntities;
         var definitions = scenario.Battlefield.Resources;
         for (int index = 0; index < ids.Count; index++)
@@ -68,7 +68,7 @@ internal sealed class ResourceDepositFieldComposer(ITerrainQuery terrain, Runtim
                     new ResourceDepositFieldIdentity("entity", string.Create(CultureInfo.InvariantCulture,
                         $"entity.{entity.Index}.{entity.Generation}"));
                 entry = new(deposit.Bounds, deposit.ResourceId, quota,
-                    ResourceDepositFieldComposition.Create(identity, deposit.ResourceId, deposit.Bounds, terrain, quota, assets));
+                    ResourceDepositFieldComposition.Create(identity, deposit.ResourceId, deposit.Bounds, terrain, quota, assets, roads));
                 _cache[entity] = entry;
             }
             if (entry.Remaining != deposit.RemainingQuantity || entry.Total != deposit.TotalQuantity)

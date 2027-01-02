@@ -31,7 +31,7 @@ internal static class ResourceDepositFieldComposition
 
     internal static ResourceDepositFieldCluster[] Create(
         ResourceDepositFieldIdentity identity, ResourceId resource, AxisAlignedBounds bounds,
-        ITerrainQuery terrain, int budget, RuntimeAssetCatalog? assets)
+        ITerrainQuery terrain, int budget, RuntimeAssetCatalog? assets, RoadAxes? roads = null)
     {
         int family = Family(resource);
         if (family < 0 || budget <= 0 || !ValidKey(identity.MapKey) || !ValidKey(identity.DepositKey) ||
@@ -64,6 +64,8 @@ internal static class ResourceDepositFieldComposition
             Vector3 scale = new(diameter * (1 + Sample(identity, resource, ordinal, "field-stretch") * .35f),
                 diameter * heightRatio, diameter * .8f);
             float yaw = vein + (Sample(identity, resource, ordinal, "rotation") - .5f) * 1.8f;
+            // A field beside a road leaves it free.
+            if (roads is not null && roads.Covers(new(anchor.X, anchor.Z), MathF.Max(scale.X, scale.Z) * .5f)) continue;
             if (!TryGround(bounds, anchor, scale, yaw, terrain, out RenderTransform transform)) continue;
 
             int bucket = Math.Min(99, (int)(Sample(identity, resource, ordinal, "form") * 100));

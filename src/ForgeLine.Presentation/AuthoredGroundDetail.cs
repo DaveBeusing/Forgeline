@@ -64,7 +64,7 @@ public static class AuthoredGroundDetail
         var profile = TerrainPresentationProfile.CreateCentralDivide(assets).WithBiome(BiomeLook.For(map.TerrainVisual.BiomeProfileId), assets);
         if (map.TerrainVisual.ProfileId != CentralDivideProfileId)
             return profile.WithOnlyRegions(TerrainInfrastructureMask.ForAuthoredMap(map)).WithPlace(place).WithFields(map.Settlement).WithWater(water);
-        return profile.WithRegions(TerrainInfrastructureMask.SettledGround(map.Settlement))
+        return profile.WithRegions(TerrainInfrastructureMask.SettledGround(map.Settlement).Concat(TerrainInfrastructureMask.TrackGround(RoadAxes.Of(map))))
             .WithRegionsBelow([.. TerrainInfrastructureMask.BaseGround(map), .. TerrainInfrastructureMask.CrossingGround(map)])
             .WithFields(map.Settlement).WithWater(water);
     }
