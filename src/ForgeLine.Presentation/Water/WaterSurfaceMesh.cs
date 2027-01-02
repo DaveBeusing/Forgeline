@@ -8,9 +8,10 @@ namespace ForgeLine.Presentation;
 internal sealed class WaterSurfaceMesh
 {
     internal const int Columns = 17, RowsPerPart = 32;
-    private const float SunReachMeters = 220, SunStepMeters = 6, SunSoftness = 4;
+    private const float SunReachMeters = 220, SunStepMeters = 6, SunSoftness = 4, SwellSpeed = 1.1f;
 
     [StructLayout(LayoutKind.Sequential)]
+    /// <param name="Flow">Speed of the water, foam, and haze. Foam of minus one marks the sea, which has a swell and breaks at the shore.</param>
     internal readonly record struct Vertex(Vector4 Place, Vector4 Flow)
     {
         internal const int Stride = 32;
@@ -111,8 +112,10 @@ internal sealed class WaterSurfaceMesh
                     float across = MathF.Abs(x - middle.Position.X) / (middle.WidthMeters / 2);
                     Vector2 ahead = water.Course.At(z + 16).Position - water.Course.At(z - 16).Position;
                     Vector2 flow = across > 1.1f || !sheet.Flows(x, z) ? default : Vector2.Normalize(ahead) * water.Speed(z) * (1 - .6f * MathF.Min(1, across * across));
+                    // At sea only the waves move, toward the land.
+                    if (water.Coast is { } coast) flow = new(0, coast.South ? -SwellSpeed : SwellSpeed);
                     corners.Add((x, z, level), known = checked((ushort)vertices.Count));
-                    vertices.Add(new(new(x, level, z, Sunlight(water.Ground, new(x, level, z), light)), new(flow, 0, beyond > 0 ? belt!.Haze(x, z) : 0)));
+                    vertices.Add(new(new(x, level, z, Sunlight(water.Ground, new(x, level, z), light)), new(flow, water.Coast is null ? 0 : -1, beyond > 0 ? belt!.Haze(x, z) : 0)));
                     return known;
                 }
             }

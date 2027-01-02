@@ -183,14 +183,26 @@ public sealed class BattlefieldDefinition
     /// <summary>Rivers of a generated map. StaticNavigationObstacles and Crossings already contain what they block.</summary>
     public IReadOnlyList<MapRiver> Rivers { get; init; } = [];
 
-    /// <summary>The surfaces of all waters of a real place. StaticNavigationObstacles already contains what they block.</summary>
+    /// <summary>The surfaces of all waters of a real place, or the sea of a generated map. StaticNavigationObstacles already contains what they block.</summary>
     public IReadOnlyList<MapWaterArea> Waters { get; init; } = [];
+
+    /// <summary>The sea of a generated map with its beaches and harbour places.</summary>
+    public MapCoast? Coast
+    {
+        get => _coast;
+        init
+        {
+            _coast = value;
+            if (value is not null) Waters = [value.CreateWater()];
+        }
+    }
+    private readonly MapCoast? _coast;
 
     /// <summary>Whether the map comes from the survey of a real place.</summary>
     public bool IsRealPlace => Settlement.ExactObstacles;
 
     /// <summary>Water and rows of houses cut sectors into parts that no vehicle can change between.</summary>
-    internal bool HasSplitSectors => Rivers.Count > 0 || IsRealPlace;
+    internal bool HasSplitSectors => Rivers.Count > 0 || Coast is not null || IsRealPlace;
 
     public BattlefieldMapMetadata Metadata { get; }
 

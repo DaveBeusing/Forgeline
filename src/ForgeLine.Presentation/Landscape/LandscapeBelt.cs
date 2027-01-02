@@ -131,6 +131,11 @@ public sealed class LandscapeBelt
         float height = _materials.Place is { MarginMeters: > 0 } place
             ? float.Lerp(edge + place.Height(x, z) - place.Height(border.X, border.Y), far, Smooth(place.MarginMeters * .5f, place.MarginMeters, outside))
             : float.Lerp(near, far, Smooth(40, 460, outside));
+        if (Water?.Coast is { } coast)
+        {
+            // The sea goes on beyond the border. Right at it the ground is that of the map.
+            return coast.Height(x, z, height) + (edge - coast.Height(border.X, border.Y, edge)) * (1 - Smooth(0, 60, outside));
+        }
         if (River(x, z) is not { } river) return height;
         // The valley of the river is as narrow as its gorge at the border and opens up outside.
         float half = river.Width / 2;
@@ -205,6 +210,7 @@ public sealed class LandscapeBelt
                 (map[(int)TerrainMaterialSlot.Dirt], map[(int)built]) = (map[(int)TerrainMaterialSlot.Dirt] + map[(int)built], 0);
             for (int slot = 0; slot < map.Length; slot++) weights[slot] = float.Lerp(weights[slot], map[slot], near);
         }
+        if (Water?.Coast is { } coast) CoastGround.Blend(coast, x, z, weights);
         if (River(x, z) is { } river)
         {
             float bank = river.Across - river.Width / 2;
@@ -219,6 +225,7 @@ public sealed class LandscapeBelt
         Vector2 point = new(position.X, position.Z);
         Vector3 rows = _rows.Sample(point);
         float wet = River(point.X, point.Y) is { } river && river.Across < river.Width / 2 + 12 ? Math.Clamp(1 - (position.Y - river.Level) / 1.1f, 0, 1) : 0;
+        if (Water?.Coast is not null) wet = Water.Wetness(point.X, point.Y, position.Y);
         float brightness = FieldAt(point)?.Tint ?? 1 - .38f * Wood(point.X, point.Y);
         return new(brightness, rows.X, rows.Y, Math.Clamp(wet - rows.Z, -1, 1));
     }
@@ -233,7 +240,7 @@ public sealed class LandscapeBelt
     }
 
     /// <summary>The surveyed waters of a place go on beyond its border.</summary>
-    private bool IsFlooded(float x, float z) => Water is { Course.IsStill: true } && _materials.Place is { } place && Outside(x, z) < place.MarginMeters && place.WaterDepth(x, z) > 0;
+    private bool IsFlooded(float x, float z) => Water?.Coast is { } coast ? coast.Inland(x, z) < 14 : Water is { Course.IsStill: true } && _materials.Place is { } place && Outside(x, z) < place.MarginMeters && place.WaterDepth(x, z) > 0;
 
     /// <summary>Fields and water, where no tree stands.</summary>
     internal bool IsOpen(float x, float z) => IsFlooded(x, z) ||
@@ -254,7 +261,7 @@ public sealed class LandscapeBelt
         if (River(center.X, center.Y) is { } river && river.Across < river.Width / 2 + reach + 40) return null;
         if (Normal(center.X, center.Y).Y < .985f) return null;
         for (float side = -reach; side <= reach; side += reach / 2)
-            if (IsFlooded(center.X + side, center.Y - reach) || IsFlooded(center.X + side, center.Y) || IsFlooded(center.X + side, center.Y + reach)) return null;
+            if (Water?.Coast?.Inland(center.X, center.Y) < reach + 50 || IsFlooded(center.X + side, center.Y - reach) || IsFlooded(center.X + side, center.Y) || IsFlooded(center.X + side, center.Y + reach)) return null;
         return new(footprint, Pick(5) < .5f, .84f + .34f * Pick(6));
     }
 
@@ -373,13 +380,20 @@ public sealed class LandscapeBelt
     private float BorderLevel()
     {
         double total = 0;
+        int count = 0;
         const int steps = 128;
         for (int i = 0; i < steps; i++)
         {
             float share = (i + .5f) / steps, x = float.Lerp(_bounds.Minimum.X, _bounds.Maximum.X, share), z = float.Lerp(_bounds.Minimum.Z, _bounds.Maximum.Z, share);
-            total += MapHeight(x, _bounds.Minimum.Z) + MapHeight(x, _bounds.Maximum.Z) + MapHeight(_bounds.Minimum.X, z) + MapHeight(_bounds.Maximum.X, z);
+            foreach (Vector2 place in (ReadOnlySpan<Vector2>)[new(x, _bounds.Minimum.Z), new(x, _bounds.Maximum.Z), new(_bounds.Minimum.X, z), new(_bounds.Maximum.X, z)])
+            {
+                // The bed of the sea says nothing about the country.
+                if (Water?.Coast?.Inland(place.X, place.Y) < 100) continue;
+                total += MapHeight(place.X, place.Y);
+                count++;
+            }
         }
-        return (float)(total / (4 * steps));
+        return (float)(total / count);
     }
 
     /// <summary>Large chunks need fewer draw calls, but they have to fit the borders of the map.</summary>

@@ -99,8 +99,8 @@ public static class StrategicMapAudit
         var starts = map.Starts.OrderBy(s => s.Player.Value).ToArray();
         var resources = map.Resources.OrderBy(r => r.Key, StringComparer.Ordinal).ToArray();
         var gridSettings = new NavigationGridSettings { CellSizeMeters = rules.NavigationCellMeters, StaticObstacleClearanceMeters = .5f, SteepestSpotCounts = rules.NavigationCellMeters < 16 };
-        // Maps with a river or with bases in opposite corners are turned, not mirrored.
-        bool turned = map.Rivers.Count > 0 || map.Starts.Count == 2 && MathF.Abs(map.Starts[0].Position.Z - map.Starts[1].Position.Z) > 800;
+        // Maps with a river or with bases in opposite corners are turned, not mirrored. Maps with a coast are newer and use the same fair measure.
+        bool turned = map.Rivers.Count > 0 || map.Coast is not null || map.Starts.Count == 2 && MathF.Abs(map.Starts[0].Position.Z - map.Starts[1].Position.Z) > 800;
         var sectors = new NavigationSectorSettings { SectorSizeCells = 8, SplitSectors = map.HasSplitSectors };
         int queryCount = 0;
 

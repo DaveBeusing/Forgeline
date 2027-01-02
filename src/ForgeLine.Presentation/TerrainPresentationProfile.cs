@@ -291,6 +291,7 @@ public sealed class TerrainPresentationProfile
         }
 
         if (Place is not null) PlaceGroundCover.Blend(Place.LandUse, position.X, position.Z, Biome.Snow > 0, weights);
+        if (Water?.Coast is { } coast) CoastGround.Blend(coast, position.X, position.Z, weights);
 
         Vector2 point =
             new(

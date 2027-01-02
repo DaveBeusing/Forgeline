@@ -45,7 +45,7 @@ public static class SettlementGenerator
         return new(map.Metadata, map.Starts.ToArray(), map.Resources.ToArray(), map.WorldObjects.ToArray(), map.Sites.ToArray(),
             map.RoadNodes.ToArray(), map.RoadEdges.ToArray(), map.Crossings.ToArray(), map.Objectives.ToArray(),
             [.. map.StaticNavigationObstacles, .. plan.Obstacles], map.TerrainVisual)
-        { MapRevision = mapRevision, TacticalAreas = new([.. map.TacticalAreas.Areas, .. cover]), Settlement = plan, Rivers = map.Rivers };
+        { MapRevision = mapRevision, TacticalAreas = new([.. map.TacticalAreas.Areas, .. cover]), Settlement = plan, Rivers = map.Rivers, Coast = map.Coast };
     }
 }
 
@@ -239,6 +239,11 @@ internal sealed partial class SettlementBuilder
             Area(crossing.PassageBounds.Minimum.X, crossing.PassageBounds.Minimum.Z, crossing.PassageBounds.Maximum.X, crossing.PassageBounds.Maximum.Z, 60 * Meter);
         foreach (var obstacle in _map.StaticNavigationObstacles)
             Area(obstacle.Minimum.X, obstacle.Minimum.Z, obstacle.Maximum.X, obstacle.Maximum.Z, 20 * Meter);
+        // Towns leave the shore to harbours and landings, and nobody lives on the island.
+        if (_map.Coast is { } coast)
+            for (int z = 8; z < _heightMeters; z += 16)
+                for (int x = 8; x < _widthMeters; x += 16)
+                    if (coast.Inland(x, z) < (coast.Share(CoastShore.Harbour, x) > 0 ? MapCoast.HarbourGroundMeters + 20 : 60) || coast.IsIsland(x, z)) Area(x - 8, z - 8, x + 8, z + 8, 0);
         foreach (var item in _map.WorldObjects)
         {
             if (item.Kind == WorldPresentationKind.Decal) continue;

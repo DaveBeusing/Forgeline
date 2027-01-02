@@ -37,7 +37,7 @@ public static partial class ProceduralStrategicLayoutGenerator
         geographyProfileId is CornerGeographyProfile or CornerRiverGeographyProfile or CornerTwoRiversGeographyProfile;
 
     /// <summary>Small maps and maps with rivers or with bases in corners are the same after half a turn. The others keep the older layouts.</summary>
-    internal static bool IsTurned(string geographyProfileId) => RiversOf(geographyProfileId) > 0 || HasCornerStarts(geographyProfileId) || geographyProfileId == SmallGeographyProfile;
+    internal static bool IsTurned(string geographyProfileId) => IsWatered(geographyProfileId) || HasCornerStarts(geographyProfileId) || geographyProfileId == SmallGeographyProfile;
 
     /// <summary>The profile for a size, a number of rivers and the place of the bases.</summary>
     public static string ProfileFor(int widthInChunks, int heightInChunks, int rivers, bool cornerStarts = false) => rivers switch
@@ -52,16 +52,19 @@ public static partial class ProceduralStrategicLayoutGenerator
     /// Everything on the east side is the west side after half a turn around the middle of the map, as far as the ground
     /// allows it. Rivers follow the same rule, so both sides need equal ways to the crossings.
     /// </summary>
+    /// <remarks>At a coast the east side is the mirrored west side instead, in the country behind the bay.</remarks>
     private static Placement PlaceTurned(TerrainWorld terrain, WorldGenerationRandom random, DepositPlan? deposits, RiverPlan plan, bool corners, int attempt,
         CancellationToken cancellationToken)
     {
-        float width = terrain.WorldBounds.Maximum.X, height = terrain.WorldBounds.Maximum.Z, middle = width * .5f;
-        bool large = width > StandardSideInChunks * 256;
+        float width = terrain.WorldBounds.Maximum.X, border = terrain.WorldBounds.Maximum.Z, middle = width * .5f;
+        var (center, height) = Country(plan, border);
+        bool mirrored = plan.Coast is not null, large = width > StandardSideInChunks * 256;
         float approach = large ? 675 + width * .1875f : width * .33f;
         var used = new List<AxisAlignedBounds>();
         // The road and the open ground in front of every crossing.
         foreach (var crossing in plan.Crossings)
             used.Add(new(new(crossing.X - 104, -64, crossing.Z - crossing.HalfPassage - 24), new(crossing.X + 104, 128, crossing.Z + crossing.HalfPassage + 24)));
+        used.AddRange(HarbourGround(plan));
         var starts = new BattlefieldStartPosition[2];
         var resources = new List<BattlefieldResourceDepositDefinition>();
         var sites = new List<BattlefieldSiteDefinition>();
@@ -93,9 +96,9 @@ public static partial class ProceduralStrategicLayoutGenerator
         for (int side = 0; side < 2; side++)
             for (int i = 0; i < places.Length; i++)
             {
-                var center = centers[i][side];
+                var yard = centers[i][side];
                 string key = Key("site", side, i);
-                sites.Add(new(key, key, places[i].Kind, center, Bounds(center.X, center.Z, 96)));
+                sites.Add(new(key, key, places[i].Kind, yard, Bounds(yard.X, yard.Z, 96)));
             }
 
         if (large)
@@ -122,9 +125,12 @@ public static partial class ProceduralStrategicLayoutGenerator
                 for (int side = 0; side < 2; side++) Deposit("contested", side == 0 ? row : rows.Length * 2 - 1 - row, type, pair[side], 2, true);
             }
         }
+        if (mirrored) return new(starts, resources, sites, [(0, places.Length), (1, places.Length + 1)]);
         (int, int) south = (0, places.Length + 1), between = (2, places.Length + 2), north = (1, places.Length);
         // Without crossings that keep them apart, only large maps have room for a third road through the middle.
         return new(starts, resources, sites, plan.Rivers.Length == 0 && !large ? [south, north] : [south, between, north]);
+
+        int Down(int side) => mirrored || side == 0 ? 1 : -1;
 
         void PlaceStarts(float west, float z)
         {
@@ -152,13 +158,13 @@ public static partial class ProceduralStrategicLayoutGenerator
         (Vector3 Yard, List<Vector3> Deposits)? TryStart(int side, float west, float z)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            int before = used.Count, inward = side == 0 ? 1 : -1;
+            int before = used.Count, inward = side == 0 ? 1 : -1, down = Down(side);
             if (TryPosition(side, west, z, 128) is { } yard)
             {
                 // The deposits of a base keep the same order from north to south on both sides, as on maps without a river.
                 var deposits = new List<Vector3>();
                 for (int type = 0; type < 3; type++)
-                    if (Nearest(side, inward * (middle - yard.X) - 224, inward * (yard.Z - height * .5f + (type - 1) * 160), 48, CloseOffsets) is { } center) deposits.Add(center);
+                    if (Nearest(side, inward * (middle - yard.X) - 224, down * (yard.Z - center + (type - 1) * 160), 48, CloseOffsets) is { } deposit) deposits.Add(deposit);
                 if (deposits.Count == 3) return (yard, deposits);
             }
             used.RemoveRange(before, used.Count - before);
@@ -185,8 +191,8 @@ public static partial class ProceduralStrategicLayoutGenerator
             return [Position(0, west, z, radius, label), Position(1, west, z, radius, label)];
         }
 
-        void Deposit(string kind, int row, int type, Vector3 center, int richness, bool contested) =>
-            resources.Add(new(Key(kind, row, type), Vital[type], center, new(42, 4, 42),
+        void Deposit(string kind, int row, int type, Vector3 at, int richness, bool contested) =>
+            resources.Add(new(Key(kind, row, type), Vital[type], at, new(42, 4, 42),
                 deposits?.Quantity(type, kind == "reserve" ? DepositPlan.ReserveShare : large ? DepositPlan.BaseShareWithReserves : 1) ?? Quantities[type] * richness, contested ? Rates[type] * 1.3 : Rates[type], contested));
 
         // "west" counts from the middle toward the own border, "z" from the middle along the river.
@@ -206,10 +212,10 @@ public static partial class ProceduralStrategicLayoutGenerator
         Vector3? TryPosition(int side, float west, float z, float radius)
         {
             int inward = side == 0 ? 1 : -1;
-            float x = middle - inward * west, along = height * .5f + inward * z;
+            float x = middle - inward * west, along = center + Down(side) * z;
             float px = MathF.Floor(x / 16) * 16 + 8, pz = MathF.Floor(along / 16) * 16 + 8;
             var area = Bounds(px, pz, radius);
-            if (area.Minimum.X < 16 || area.Minimum.Z < 16 || area.Maximum.X >= width - 16 || area.Maximum.Z >= height - 16 ||
+            if (area.Minimum.X < 16 || area.Minimum.Z < 16 || area.Maximum.X >= width - 16 || area.Maximum.Z >= border - 16 ||
                 used.Any(b => Overlap(b, area)) || Array.Exists(plan.Blockers, b => Overlap(b, Bounds(px, pz, radius == 48 ? DepositZone : radius + 12))) || !IsSuitableConstructionFootprint(terrain, area) ||
                 !terrain.TrySampleHeight(px, pz, out float y)) return null;
             used.Add(area);

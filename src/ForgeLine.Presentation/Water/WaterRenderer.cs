@@ -15,6 +15,8 @@ public sealed class WaterRenderer : IDisposable
     internal const int RootConstantCount = 16 + SceneLightingSettings.ShaderConstantCount + 2 + 4 + 4 + 4;
     private const int RippleStride = WaterRipples.Maximum * 16;
     private const double DriftSeconds = 5;
+    /// <summary>Time between two waves that break at the shore.</summary>
+    private const double SurfSeconds = 9;
 
     private readonly SceneLightingSettings _lighting;
     private readonly bool _moves;
@@ -116,6 +118,7 @@ public sealed class WaterRenderer : IDisposable
         (constants[32], constants[33], constants[34]) = (camera.Position.X, camera.Position.Y, camera.Position.Z);
         Vector3 drift = Drift(_moves ? seconds : 0);
         (constants[36], constants[37], constants[38]) = (drift.X, drift.Y, drift.Z);
+        constants[39] = _moves ? (float)(seconds / SurfSeconds % 1) : 0;
         Vector3 color = Color ?? _water!.Course.Color;
         (constants[40], constants[41], constants[42]) = (color.X, color.Y, color.Z);
 

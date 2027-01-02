@@ -33,6 +33,7 @@
 <data name="NoRiver" xml:space="preserve"><value>OHNE FLUSS</value></data>
 <data name="OneRiver" xml:space="preserve"><value>EIN FLUSS</value></data>
 <data name="TwoRivers" xml:space="preserve"><value>ZWEI FLÜSSE</value></data>
+<data name="Coast" xml:space="preserve"><value>KÜSTE</value></data>
 <data name="Daylight" xml:space="preserve"><value>TAGESZEIT</value></data>
 <data name="ClearDay" xml:space="preserve"><value>KLARER TAG</value></data>
 <data name="Overcast" xml:space="preserve"><value>BEWÖLKT</value></data>

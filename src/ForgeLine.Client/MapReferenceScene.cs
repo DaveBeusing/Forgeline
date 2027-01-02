@@ -19,10 +19,10 @@ internal static class MapReferenceScene
     private static readonly PlayerId Player = new(1);
 
     internal static bool Contains(VisualReferenceSceneKind kind) =>
-        kind is >= VisualReferenceSceneKind.MapCentralDivide and <= VisualReferenceSceneKind.MapGenerated or VisualReferenceSceneKind.MapForest or VisualReferenceSceneKind.MapFields or VisualReferenceSceneKind.MapRiver;
+        kind is >= VisualReferenceSceneKind.MapCentralDivide and <= VisualReferenceSceneKind.MapGenerated or VisualReferenceSceneKind.MapForest or VisualReferenceSceneKind.MapFields or VisualReferenceSceneKind.MapRiver or VisualReferenceSceneKind.MapCoast;
 
     internal static bool IsGenerated(VisualReferenceSceneKind kind) =>
-        kind is VisualReferenceSceneKind.MapGenerated or VisualReferenceSceneKind.MapForest or VisualReferenceSceneKind.MapFields or VisualReferenceSceneKind.MapRiver;
+        kind is VisualReferenceSceneKind.MapGenerated or VisualReferenceSceneKind.MapForest or VisualReferenceSceneKind.MapFields or VisualReferenceSceneKind.MapRiver or VisualReferenceSceneKind.MapCoast;
 
     /// <summary>The place with the most trees on one side and the fewest on the other, away from the map border.</summary>
     private static Vector3 FindForestEdge(GeneratedMapPackage package)
@@ -65,6 +65,14 @@ internal static class MapReferenceScene
             })], sessionId: last.SessionId);
     }
 
+    /// <summary>Between a beach and the bank beside it.</summary>
+    private static Vector3 FindShore(MapCoast coast)
+    {
+        CoastStretch beach = coast.Stretches.Last(stretch => stretch.Shore == CoastShore.Beach);
+        float x = coast.WidthMeters / 2 + beach.FromMeters + (beach.ToMeters - beach.FromMeters) * .25f;
+        return new(x, 0, coast.ToZ(coast.ReachAt(x)));
+    }
+
     /// <summary>The middle of the first desert village, which has no fields around it.</summary>
     private static Vector3 FindYards(SettlementPlan plan)
     {
@@ -90,17 +98,20 @@ internal static class MapReferenceScene
             case VisualReferenceSceneKind.MapForest:
             case VisualReferenceSceneKind.MapFields:
             case VisualReferenceSceneKind.MapRiver:
+            case VisualReferenceSceneKind.MapCoast:
                 bool desert = biomeProfileId == BiomeProfiles.Desert;
                 // The package is only looked at, never stored, so it needs no real asset identity.
                 GeneratedMapRecipe recipe = kind != VisualReferenceSceneKind.MapGenerated
                     ? new() { ScatterProfileId = EnvironmentScatterProfile.TemperateWoodsId, SettlementProfileId = desert ? SettlementGenerator.DesertProfile : SettlementGenerator.CountrysideProfile, BiomeProfileId = biomeProfileId }
                     : new() { BiomeProfileId = biomeProfileId };
                 if (kind == VisualReferenceSceneKind.MapRiver) recipe = recipe.WithRivers(1);
+                if (kind == VisualReferenceSceneKind.MapCoast) recipe = recipe.WithCoast();
                 GeneratedMapPackage package = GeneratedMapCompiler.Compile(recipe, new string('0', 64), token);
                 composition = package.CreateComposition();
                 generated = package;
                 profile = ClientGeneratedMapStore.CreateTerrainProfile(package, assets);
                 if (kind == VisualReferenceSceneKind.MapRiver) focus = package.Definition.Crossings[0].Position;
+                if (kind == VisualReferenceSceneKind.MapCoast) focus = FindShore(package.Definition.Coast!);
                 if (kind == VisualReferenceSceneKind.MapForest) focus = FindForestEdge(package);
                 if (kind == VisualReferenceSceneKind.MapFields) focus = desert ? FindYards(package.Definition.Settlement) : SettlementFields.FindHarvest(package.Definition.Settlement);
                 break;

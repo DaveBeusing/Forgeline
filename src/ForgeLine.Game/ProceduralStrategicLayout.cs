@@ -92,7 +92,7 @@ public sealed class ProceduralStrategicLayout
         map.RoadNodes.ToArray(), map.RoadEdges.ToArray(), map.Crossings.ToArray(), map.Objectives.ToArray(),
         map.StaticNavigationObstacles.ToArray(), map.TerrainVisual with
         { MaterialAssetIds = map.TerrainVisual.MaterialAssetIds.ToArray() })
-        { Rivers = map.Rivers };
+        { Rivers = map.Rivers, Coast = map.Coast };
 }
 
 public sealed class ProceduralStrategicLayoutResult

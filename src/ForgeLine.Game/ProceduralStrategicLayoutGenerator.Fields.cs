@@ -34,22 +34,25 @@ public static partial class ProceduralStrategicLayoutGenerator
     {
         if (plan is null) return placement;
         float width = terrain.WorldBounds.Maximum.X, height = terrain.WorldBounds.Maximum.Z;
+        var (center, country) = Country(water, height);
+        bool coast = water?.Coast is not null;
         Vector3 first = placement.Starts[0].Position, second = placement.Starts[1].Position;
-        var middle = new Vector2(width / 2, height / 2);
+        var middle = new Vector2(width / 2, center);
         var line = Vector2.Normalize(new(first.Z - second.Z, second.X - first.X));
-        float reach = MathF.Min(height * .4f / MathF.Abs(line.Y), line.X == 0 ? float.MaxValue : width * .36f / MathF.Abs(line.X));
+        float reach = MathF.Min(country * .4f / MathF.Abs(line.Y), line.X == 0 ? float.MaxValue : width * .36f / MathF.Abs(line.X));
         bool oneRiver = water?.Rivers.Length == 1;
         List<AxisAlignedBounds> used =
         [
             .. placement.Starts.Select(s => s.BuildArea), .. placement.Resources.Select(r => Bounds(r.Center.X, r.Center.Z, FieldLot)), .. placement.Sites.Select(s => s.BuildArea),
-            .. water?.Crossings.Select(c => new AxisAlignedBounds(new(c.X - 104, -64, c.Z - c.HalfPassage - 24), new(c.X + 104, 128, c.Z + c.HalfPassage + 24))) ?? []
+            .. water?.Crossings.Select(c => new AxisAlignedBounds(new(c.X - 104, -64, c.Z - c.HalfPassage - 24), new(c.X + 104, 128, c.Z + c.HalfPassage + 24))) ?? [], .. HarbourGround(water)
         ];
         var slots = plan.Slots(!oneRiver);
         int contested = 0, rare = 0;
         float pitch = WidePitch;
         for (int i = 0; i < slots.Length; i++)
         {
-            bool pair = i + 1 < slots.Length && slots[i + 1].Along == -slots[i].Along && slots[i + 1].Rare == slots[i].Rare;
+            // At a coast both sides reach every field on the line equally fast.
+            bool pair = !coast && i + 1 < slots.Length && slots[i + 1].Along == -slots[i].Along && slots[i + 1].Rare == slots[i].Rare;
             Vector2 wish = line * (float)slots[i].Along * reach;
             // Every second pair lies on the other bank.
             if (oneRiver) wish.X = water!.Rivers[0].At(middle.Y + wish.Y).X - middle.X + (i / 2 % 2 == 0 ? -RiverBank : RiverBank);
@@ -132,7 +135,7 @@ public static partial class ProceduralStrategicLayoutGenerator
                 (highest, sum) = (MathF.Max(highest, there), sum + there);
             }
             float rise = here - sum / directions;
-            float bank = water is null ? rise / 6 : 1 - MathF.Max(0, water.Rivers.Min(river => MathF.Abs(river.At(at.Y).X - at.X)) - 160) / 320;
+            float bank = water is null ? rise / 6 : water.Coast is { } sea ? 1 - MathF.Max(0, sea.Inland(at.X, at.Y) - 200) / 320 : 1 - MathF.Max(0, water.Rivers.Min(river => MathF.Abs(river.At(at.Y).X - at.X)) - 160) / 320;
             return [Math.Clamp((highest - here) / 16, 0, 1), Math.Clamp(-rise / 6, 0, 1), Math.Clamp(bank, 0, 1)];
         }
 

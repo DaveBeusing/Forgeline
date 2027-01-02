@@ -217,8 +217,8 @@ internal sealed class NewGameSelectionController : IDisposable
         if (!reason.StartsWith("Generated map qualification", StringComparison.Ordinal) && options.HasSettlements)
             return options.Settlements == SeededSkirmishSettlements.FewSettlements ? "ChangeProfile" : "ChangeSettlements";
         if (reason.Contains("PlacementExhausted", StringComparison.Ordinal) && options.Hills == SeededSkirmishHills.HighHills) return "ChangeHills";
-        if (options.Water != SeededSkirmishWater.NoRiver) return "ChangeWater";
-        if (options.Starts != SeededSkirmishStarts.OppositeStarts) return "ChangeStarts";
+        if (options.Water is SeededSkirmishWater.OneRiver or SeededSkirmishWater.TwoRivers) return "ChangeWater";
+        if (options.ChoosesStarts && options.Starts != SeededSkirmishStarts.OppositeStarts) return "ChangeStarts";
         return options.Hills == SeededSkirmishHills.HighHills ? "ChangeHills" : "QualificationError";
     }
 

@@ -48,7 +48,7 @@ public sealed record GeneratedMapRecipe
             Generation = Terrain.Generation with
             {
                 WidthInChunks = widthInChunks, HeightInChunks = heightInChunks,
-                GeographyProfileId = ProceduralStrategicLayoutGenerator.ProfileFor(widthInChunks, heightInChunks, Rivers, CornerStarts)
+                GeographyProfileId = ProceduralStrategicLayoutGenerator.ProfileFor(widthInChunks, heightInChunks, Rivers, CornerStarts, Coast)
             }
         }
     };
@@ -70,6 +70,17 @@ public sealed record GeneratedMapRecipe
         }
     };
 
+    /// <summary>Whether a sea covers one border.</summary>
+    [JsonIgnore]
+    public bool Coast => ProceduralStrategicLayoutGenerator.HasCoast(Terrain.Generation.GeographyProfileId);
+
+    /// <summary>The same recipe with a sea along one border and without rivers. Its contested resources lie in fields, and its bases always stand on opposite sides.</summary>
+    public GeneratedMapRecipe WithCoast()
+    {
+        GeneratedMapRecipe dry = WithRivers(0).WithFields();
+        return dry with { Terrain = dry.Terrain with { Generation = dry.Terrain.Generation with { GeographyProfileId = ProceduralStrategicLayoutGenerator.CoastGeographyProfile } } };
+    }
+
     /// <summary>Whether the bases stand in opposite corners instead of opposite sides.</summary>
     [JsonIgnore]
     public bool CornerStarts => ProceduralStrategicLayoutGenerator.HasCornerStarts(Terrain.Generation.GeographyProfileId);
@@ -80,7 +91,7 @@ public sealed record GeneratedMapRecipe
         {
             Generation = Terrain.Generation with
             {
-                GeographyProfileId = ProceduralStrategicLayoutGenerator.ProfileFor(Terrain.Generation.WidthInChunks, Terrain.Generation.HeightInChunks, Rivers, corners)
+                GeographyProfileId = ProceduralStrategicLayoutGenerator.ProfileFor(Terrain.Generation.WidthInChunks, Terrain.Generation.HeightInChunks, Rivers, corners, Coast)
             }
         }
     };
@@ -108,6 +119,7 @@ public sealed record GeneratedMapRecipe
             river != (grid.TerrainProfileId == ProceduralTerrainRecipe.RiverProfileId) ||
             grid.RulesProfileId is not (ProceduralStrategicLayoutGenerator.RulesProfile or ProceduralStrategicLayoutGenerator.FieldRulesProfile) ||
             TacticalProfileId != "tactical.site-cover.v1" || !EnvironmentScatterProfile.IsKnown(ScatterProfileId) ||
+            Coast && grid.RulesProfileId != ProceduralStrategicLayoutGenerator.FieldRulesProfile ||
             MaterialProfileId != "terrain.biome.v1" ||
             SettlementProfileId is not null && !SettlementGenerator.IsProfile(SettlementProfileId) ||
             SettlementDensityPermille is { } density && (SettlementProfileId is null || density is < SettlementGenerator.LowestDensityPermille or > SettlementGenerator.HighestDensityPermille or 1000) ||

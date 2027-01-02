@@ -9,6 +9,7 @@ cbuffer WaterFrame : register(b0)
     float2 DepthRange;
     float4 CameraPosition;
     // Two waves of pictures: how far each has moved along the flow in seconds, and the share of the second.
+    // W runs from zero to one while a wave of the sea rolls in.
     float4 Drift;
     float4 WaterColor;
 };
