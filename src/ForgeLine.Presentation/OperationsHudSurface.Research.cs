@@ -12,6 +12,8 @@ internal sealed partial class OperationsHudSurface
     /// <summary>Every text of the view. It stays the same until the stock, a project, the language or the chosen row changes.</summary>
     private sealed record ResearchWords(IReadOnlyList<PlayerTechnologyActionReadModel> Projects, CultureInfo Culture, int Chosen, GameplayBindingRegistry Bindings, ResearchTreeLayout Places)
     {
+        internal string Title { get; } = ResearchTreeText.Text("Title");
+        internal string[] Headings { get; } = [.. Places.Headings.Select(static heading => ResearchTreeText.Path(heading.Path))];
         internal string[] States { get; } = [.. Projects.Select(ResearchTreeText.State)];
         internal string[][] Costs { get; } = [.. Projects.Select(static item => item.Costs.Take(4).Select(UnitMenuText.Amount).ToArray())];
         internal string[] Times { get; } = [.. Projects.Select(ResearchTreeText.Time)];
@@ -38,8 +40,8 @@ internal sealed partial class OperationsHudSurface
         GameplayBindingRegistry bindings = context.ActionPanel.Bindings ?? GameplayBindingRegistry.Default;
         if (_researchWords?.Fits(projects, chosen, bindings, places) != true) _researchWords = new(projects, CultureInfo.CurrentUICulture, chosen, bindings, places);
         ResearchWords words = _researchWords;
-        Cell(ResearchTreeText.Text("Title"), places.Title, 16 * _scale, normal, true);
-        foreach (ResearchTreeLayout.PathHeading heading in places.Headings) Cell(ResearchTreeText.Path(heading.Path), heading.Bounds, places.TextSize, quiet, true);
+        Cell(words.Title, places.Title, 16 * _scale, normal, true);
+        for (int index = 0; index < places.Headings.Length; index++) Cell(words.Headings[index], places.Headings[index].Bounds, places.TextSize, quiet, true);
         for (int index = 0; index < places.Rows.Length; index++)
         {
             PlayerTechnologyActionReadModel project = projects[index];
