@@ -48,13 +48,37 @@ public sealed class BattlefieldSectors
     public static BattlefieldSectors Create(BattlefieldDefinition battlefield, in AxisAlignedBounds worldBounds)
     {
         ArgumentNullException.ThrowIfNull(battlefield);
-        return new(battlefield.Metadata.Key switch
+        return new(WithFields(battlefield, battlefield.Metadata.Key switch
         {
             "prototype.vertical_slice" => CentralDivide(),
             SplitBasinBattlefield.MapKey => SplitBasin(),
             _ => Derive(battlefield, worldBounds)
-        }, worldBounds);
+        }), worldBounds);
     }
+
+    // Every resource field is a sector of its own. Other centers so close that the field would belong to both give way, except the bases.
+    private static IReadOnlyList<BattlefieldSector> WithFields(BattlefieldDefinition battlefield, IReadOnlyList<BattlefieldSector> others)
+    {
+        BattlefieldSiteDefinition[] yards = [.. battlefield.Sites.Where(static site => ProceduralStrategicLayoutGenerator.IsField(site))];
+        if (yards.Length == 0) return others;
+        var fields = new List<BattlefieldSector>();
+        foreach (BattlefieldSiteDefinition yard in yards)
+        {
+            string key = yard.Key[ProceduralStrategicLayoutGenerator.FieldPrefix.Length..];
+            Vector2[] places = [Ground(yard.Position), .. battlefield.Resources.Where(r => r.Key.StartsWith(key + ".", StringComparison.Ordinal)).Select(r => Ground(r.Center))];
+            Vector2 center = places.Aggregate(Vector2.Zero, static (sum, place) => sum + place) / places.Length;
+            string height = center.Y < battlefield.Metadata.HeightMeters * .4f ? "North " : center.Y > battlefield.Metadata.HeightMeters * .6f ? "South " : "";
+            string side = center.X < battlefield.Metadata.WidthMeters * .47f ? "West " : center.X > battlefield.Metadata.WidthMeters * .53f ? "East " : height.Length == 0 ? "Middle " : "";
+            string name = height + side + (battlefield.Resources.Any(r => r.ResourceId == ForgeLine.Core.ResourceIds.RareElements && r.Key.StartsWith(key + ".", StringComparison.Ordinal)) ? "Rare Field" : "Field"), unique = name;
+            for (int same = 2; fields.Exists(s => s.Name == unique); same++) unique = FormattableString.Invariant($"{name} {same}");
+            fields.Add(new(unique.Replace(' ', '.').ToLowerInvariant(), unique, center));
+        }
+        BattlefieldSector[] kept = [.. others.Where(other => other.Name.EndsWith(" Base", StringComparison.Ordinal) && !other.Name.EndsWith("Forward Base", StringComparison.Ordinal) || !fields.Exists(field => Vector2.Distance(field.Center, other.Center) < FieldRoomMeters))];
+        return [.. kept.Take(MaximumSectors - fields.Count), .. fields];
+    }
+
+    /// <summary>The farthest deposit of a field lies 91 m from its middle, so a center this far away never takes one.</summary>
+    private const float FieldRoomMeters = 272;
 
     /// <summary>Index of the sector that contains the point. Points outside the map belong to the nearest sector.</summary>
     public int Find(float x, float z)
@@ -126,12 +150,13 @@ public sealed class BattlefieldSectors
         foreach (BattlefieldStartPosition start in battlefield.Starts)
             Add(Side(start.CommandCorePosition.X) + " Base", Ground(start.CommandCorePosition));
         foreach (BattlefieldSiteDefinition site in battlefield.Sites)
-            Add($"{Side(site.Position.X)} {site.Kind switch
+            if (!ProceduralStrategicLayoutGenerator.IsField(site)) Add($"{Side(site.Position.X)} {site.Kind switch
             {
                 BattlefieldSiteKind.Expansion => "Expansion",
                 BattlefieldSiteKind.MiningOutpost => "Mine",
                 _ => "Forward Base"
             }}", Ground(site.Position));
+        if (!battlefield.Sites.Any(static site => ProceduralStrategicLayoutGenerator.IsField(site)))
         foreach (bool south in new[] { false, true })
         {
             Vector2[] fields = [.. battlefield.Resources.Where(r => r.Contested && r.Center.Z >= middle.Y == south).Select(r => Ground(r.Center))];

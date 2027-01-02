@@ -11,7 +11,7 @@ internal sealed record SkirmishSettings(SkirmishChoice? Last, IReadOnlyList<Skir
 internal sealed class SkirmishSettingsStore(string path)
 {
     internal const string FileName = "map-choices.json";
-    private const int Version = 1, MaximumBytes = 64 * 1024;
+    private const int Version = 2, OldDepositsVersion = 1, MaximumBytes = 64 * 1024;
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true, IgnoreReadOnlyProperties = true, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
@@ -28,7 +28,10 @@ internal sealed class SkirmishSettingsStore(string path)
             var file = new FileInfo(path);
             if (!file.Exists || file.Length > MaximumBytes) return new(null, []);
             var content = JsonSerializer.Deserialize<Content>(File.ReadAllBytes(path), JsonOptions);
-            if (content is not { FormatVersion: Version }) return new(null, []);
+            if (content is not { FormatVersion: Version or OldDepositsVersion }) return new(null, []);
+            // Maps saved before the resource fields stay the maps that the player wanted to find again.
+            if (content.FormatVersion == OldDepositsVersion)
+                content = content with { Favorites = [.. (content.Favorites ?? []).Where(static favorite => favorite is { Options: not null }).Select(static favorite => favorite with { Options = favorite.Options with { OldDeposits = true } })] };
             return new(content.Last is { Options.IsValid: true } last && SeededSkirmishModel.TryParseSeed(last.Seed, out _) ? last : null,
                 [.. (content.Favorites ?? []).Where(static favorite => favorite is { IsValid: true })]);
         }

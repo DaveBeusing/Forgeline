@@ -11,7 +11,7 @@ namespace ForgeLine.Client;
 /// <summary>Draws the sheet of a map from the finished map itself, never from the choices that led to it.</summary>
 internal static class GeneratedMapPreview
 {
-    internal static readonly Vector4 Ore = new(.80f, .84f, .88f, 1), Volatiles = new(1, .72f, .30f, 1), Silicates = new(.62f, .55f, .92f, 1),
+    internal static readonly Vector4 Ore = new(.80f, .84f, .88f, 1), Volatiles = new(1, .72f, .30f, 1), Silicates = new(.62f, .55f, .92f, 1), RareElements = new(.36f, .90f, .66f, 1),
         Own = new(.471f, .784f, .918f, 1), Opponent = new(1, .459f, .396f, 1);
 
     internal static MapPreviewPicture Create(GeneratedMapPackage package, CancellationToken token, RuntimeAssetCatalog? assets = null)
@@ -46,7 +46,7 @@ internal static class GeneratedMapPreview
         var marks = new List<MapPreviewMark>();
         foreach (var deposit in map.Resources)
             marks.Add(new(new Vector2(deposit.Center.X, deposit.Center.Z) * scale, .014f,
-                deposit.ResourceId == ResourceIds.FerrousOre ? Ore : deposit.ResourceId == ResourceIds.Volatiles ? Volatiles : Silicates));
+                deposit.ResourceId == ResourceIds.FerrousOre ? Ore : deposit.ResourceId == ResourceIds.Volatiles ? Volatiles : deposit.ResourceId == ResourceIds.RareElements ? RareElements : Silicates));
         foreach (var start in map.Starts)
             marks.Add(new(new Vector2(start.CommandCorePosition.X, start.CommandCorePosition.Z) * scale, .05f,
                 start.Player.Value == 1 ? Own : Opponent, start.Player.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)));

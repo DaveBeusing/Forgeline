@@ -36,6 +36,8 @@ public sealed class MapCompositionTests
     [Theory]
     [InlineData(SettledBattlefields.CentralDivideKey, SettledBattlefields.ComposedCentralDivideKey)]
     [InlineData(SettledBattlefields.SplitBasinKey, SettledBattlefields.ComposedSplitBasinKey)]
+    [InlineData(SettledBattlefields.CentralDivideKey, SettledBattlefields.FieldsCentralDivideKey)]
+    [InlineData(SettledBattlefields.SplitBasinKey, SettledBattlefields.FieldsSplitBasinKey)]
     public void TheFixedMapsFollowTheSameRules(string replaced, string key)
     {
         var before = Measure(replaced);
@@ -45,7 +47,7 @@ public sealed class MapCompositionTests
         Assert.True(after.Landmarks > before.Landmarks);
         Assert.InRange(after.Sides[0].CoverDistanceMeters / after.Sides[1].CoverDistanceMeters, .9, 1.1);
         Assert.InRange(after.Sides[0].OpenShare / after.Sides[1].OpenShare, .9, 1.1);
-        Assert.True(SettledBattlefields.IsReplaced(replaced) && !SettledBattlefields.IsReplaced(key));
+        Assert.True(SettledBattlefields.IsReplaced(replaced) && SettledBattlefields.IsReplaced(key) == key is SettledBattlefields.ComposedCentralDivideKey or SettledBattlefields.ComposedSplitBasinKey);
 
         static MapCompositionReport Measure(string scenario)
         {

@@ -13,7 +13,27 @@ public static class CentralDivideBattlefield
     public const float BarrierMinimumX = 1_488.0f;
     public const float BarrierMaximumX = 1_584.0f;
 
-    public static BattlefieldDefinition Create()
+    public static BattlefieldDefinition Create() => Create(null, CreateResources(), CreateSites(), CreateRoadNodes(), CreateRoadEdges());
+
+    /// <summary>
+    /// The same ground with amounts that fit its size and with resource fields. The ridge divides the middle like a river, so every
+    /// field has an equal partner after half a turn, and two fields on each side share what three would hold.
+    /// </summary>
+    internal static BattlefieldDefinition CreateWithFields()
+    {
+        var plan = DepositPlan.For(WidthMeters);
+        AuthoredField[] fields =
+        [
+            .. AuthoredField.Pair("north", new(1216, 624), 128, plan, turned => turned ? new(WidthMeters, HeightMeters) : default, yard: 3, ore: 2, fuel: 1, sand: 0, road: ("north.west", "south.east")),
+            .. AuthoredField.Pair("south", new(1216, 1792), 128, plan, turned => turned ? new(WidthMeters, HeightMeters) : default, yard: 0, ore: 1, fuel: 3, sand: 2, road: ("west.junction", "east.junction")),
+            .. AuthoredField.RarePair("middle", new(1152, 1296), new(1280, 1296), plan, turned => turned ? new(WidthMeters, HeightMeters) : default, road: ("west.junction", "east.junction"))
+        ];
+        return Create(fields, [.. AuthoredField.Home(CreateResources(), plan), .. fields.SelectMany(field => field.Deposits)], [.. CreateSites(), .. fields.Select(field => field.Yard)],
+            [.. CreateRoadNodes(), .. fields.Select(field => field.Node)], [.. CreateRoadEdges(), .. fields.Select(field => field.Road)]);
+    }
+
+    private static BattlefieldDefinition Create(AuthoredField[]? fields, BattlefieldResourceDepositDefinition[] resources, BattlefieldSiteDefinition[] sites,
+        BattlefieldRoadNodeDefinition[] nodes, BattlefieldRoadEdgeDefinition[] edges)
     {
         var definition = new BattlefieldDefinition(
             new BattlefieldMapMetadata(
@@ -23,11 +43,11 @@ public static class CentralDivideBattlefield
                 HeightMeters,
                 RecommendedPlayers: 2),
             CreateStarts(),
-            CreateResources(),
-            CreateWorldObjects(),
-            CreateSites(),
-            CreateRoadNodes(),
-            CreateRoadEdges(),
+            resources,
+            AuthoredField.Clear(fields, CreateWorldObjects(resources, sites, nodes, edges)),
+            sites,
+            nodes,
+            edges,
             CreateCrossings(),
             CreateObjectives(),
             CreateBarrierObstacles(),
@@ -90,7 +110,8 @@ public static class CentralDivideBattlefield
         Deposit("south.rare_elements", ResourceIds.RareElements, 1_535, 2_690, 5_200, 3.5, true)
     ];
 
-    private static BattlefieldWorldObjectDefinition[] CreateWorldObjects() =>
+    private static BattlefieldWorldObjectDefinition[] CreateWorldObjects(BattlefieldResourceDepositDefinition[] resources, BattlefieldSiteDefinition[] sites,
+        BattlefieldRoadNodeDefinition[] nodes, BattlefieldRoadEdgeDefinition[] edges) =>
     [
         WorldObject("prop.rock.west", WorldVisualId.PropRock, WorldPresentationKind.Prop, 830, 1_250, 18, 9, 15, 22),
         WorldObject("prop.barrier.west", WorldVisualId.PropBarrier, WorldPresentationKind.Prop, 1_060, 1_520, 22, 3, 5, 90),
@@ -121,7 +142,7 @@ public static class CentralDivideBattlefield
         WorldObject("decal.shell.south", WorldVisualId.DecalShellImpact, WorldPresentationKind.Decal, 1_420, 2_310, 8, 0.08f, 8, 0),
         WorldObject("decal.scorch.east", WorldVisualId.DecalScorchMark, WorldPresentationKind.Decal, 2_365, 2_545, 14, 0.08f, 12, 0),
         WorldObject("decal.crack.north", WorldVisualId.DecalConcreteCrack, WorldPresentationKind.Decal, 1_535, 918, 18, 0.08f, 10, 90),
-        .. CentralDivideDressing.Create(CreateStarts(), CreateResources(), CreateSites(), CreateRoadNodes(), CreateRoadEdges(), CreateCrossings()),
+        .. CentralDivideDressing.Create(CreateStarts(), resources, sites, nodes, edges, CreateCrossings()),
         .. CentralDivideKitDressing.Create()
     ];
 

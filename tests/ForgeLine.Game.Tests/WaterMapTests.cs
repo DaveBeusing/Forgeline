@@ -20,7 +20,7 @@ public sealed class WaterMapTests(ITestOutputHelper output)
     public void LargestWatersOfRealPlacesCarryShipsOfEverySize(string id, int boat, int landing, int frigate, int width)
     {
         RealPlace place = RealPlaces.All.Single(place => place.Id == id);
-        PlacePackage package = PlacePackage.FromFile(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "maps", id + PlacePackage.Extension)), place.Sha256);
+        PlacePackage package = PlacePackage.FromFile(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "maps", place.FileName)), place.Sha256);
         WaterMap water = WaterMap.Create(package.Map, package.Ground.Terrain)!;
         WaterLayer[] layers = [.. new[] { Boat, Landing, Frigate }.Select(ship => new WaterLayer(water, ship))];
         // Small ships pass below the bridges, so one water reaches over the whole map. The bridges divide it for tall ones.

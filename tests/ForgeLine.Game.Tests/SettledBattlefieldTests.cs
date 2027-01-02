@@ -88,6 +88,7 @@ public sealed class SettledBattlefieldTests
     [Theory]
     [InlineData(SettledBattlefields.SplitBasinKey)]
     [InlineData(SettledBattlefields.ComposedSplitBasinKey)]
+    [InlineData(SettledBattlefields.FieldsSplitBasinKey)]
     public void AMatchCanBeSavedAndReplayed(string key)
     {
         using var source = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 2026,
@@ -109,6 +110,9 @@ public sealed class SettledBattlefieldTests
     [InlineData(SettledBattlefields.ComposedCentralDivideKey, "cargo")]
     [InlineData(SettledBattlefields.ComposedCentralDivideKey, "supply")]
     [InlineData(SettledBattlefields.ComposedCentralDivideKey, "tank")]
+    [InlineData(SettledBattlefields.FieldsCentralDivideKey, "cargo")]
+    [InlineData(SettledBattlefields.FieldsCentralDivideKey, "supply")]
+    [InlineData(SettledBattlefields.FieldsCentralDivideKey, "tank")]
     public void VehiclesDriveThroughTheTowns(string key, string vehicle) =>
         TownDriveTests.Drive(ScenarioRegistry.Default.Resolve(key), vehicle);
 }

@@ -43,12 +43,12 @@ New Game lists each authored map twice. The entries with settlements are the rev
 
 | Entry | Key | Contents |
 | --- | --- | --- |
-| Central Divide | `central-divide.settled.v2` | 3 towns, 2 villages, 4 estates, 2 factories, 6 farms |
-| Split Basin | `split-basin.settled.v2` | 2 villages, one estate, one factory, 6 farms |
+| Central Divide | `central-divide.settled.v3` | 3 towns, 2 villages, 4 estates, 2 factories, 6 farms |
+| Split Basin | `split-basin.settled.v3` | 2 villages, one estate, one factory, 6 farms |
 | Central Divide / Nature | `central-divide.directorate.v1` | the map as before |
 | Split Basin / Nature | `split-basin.directorate.v1` | the map as before |
 
-`central-divide.settled.v1` and `split-basin.settled.v1` have the same places without the arrangement. New Game no longer offers them, but saves, replays and `--scenario` still use them, so nothing that was saved is lost.
+`central-divide.settled.v1` and `split-basin.settled.v1` have the same places without the arrangement. The `.v2` maps have the arrangement, but not the [resource fields](ResourceDepositsAndExtraction.md#amounts-and-fields). New Game no longer offers them, but saves, replays and `--scenario` still use them, so nothing that was saved is lost.
 
 ![Central Divide before and after](evidence/settlements/central-divide-before-after.jpg)
 
@@ -60,7 +60,7 @@ The entries without settlements keep their files, digests and keys, so older sav
 
 `SettledBattlefields.Create` runs the generator with a fixed seed on the authored definition. It also keeps crossings, blockers and authored scenery free. The seeds were chosen so that both sides have about the same number of places and the strategic audit reports nothing new. The finished places are stored in the map file with revision 3, the revised ones with revision 4. A match reads them from there, so a later change of the generator does not change these maps.
 
-To write the files again after an intended change, run the [map compiler](Development.md) with `--scenario central-divide.settled.v1` or `--scenario split-basin.settled.v1` (the revised maps end in `.v2`), and copy the new digest to `ScenarioRegistry`.
+To write the files again after an intended change, run the [map compiler](Development.md) with `--scenario central-divide.settled.v1` or `--scenario split-basin.settled.v1` (the later maps end in `.v2` and `.v3`), and copy the new digest to `ScenarioRegistry`.
 
 ## Arrangement of the battlefield
 

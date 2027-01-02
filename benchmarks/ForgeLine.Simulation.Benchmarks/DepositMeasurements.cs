@@ -63,7 +63,7 @@ internal static class DepositMeasurements
         for (ulong number = seed * 100; ; number++)
             try
             {
-                GeneratedMapRecipe recipe = (defaults with { Terrain = defaults.Terrain with { Generation = defaults.Terrain.Generation with { Seed = number } } }).WithSize(chunks, chunks);
+                GeneratedMapRecipe recipe = (defaults with { Terrain = defaults.Terrain with { Generation = defaults.Terrain.Generation with { Seed = number } } }).WithSize(chunks, chunks).WithFields();
                 return GeneratedMapCompiler.Compile(recipe, new string('0', 64)).CreateComposition();
             }
             catch (InvalidOperationException) when (number % 100 < 99) { }

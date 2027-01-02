@@ -32,6 +32,9 @@ internal static class Program
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(target))!);
                 File.WriteAllBytes(target, file);
                 Console.WriteLine($"{place.Map.Metadata.DisplayName}: {file.Length:N0} bytes, SHA-256 {place.Sha256}.");
+                Console.WriteLine("Starts: " + string.Join(", ", place.Map.Starts.Select(start => FormattableString.Invariant($"[{start.Position.X:0}, {start.Position.Z:0}]"))));
+                foreach (BattlefieldResourceDepositDefinition deposit in place.Map.Resources)
+                    Console.WriteLine(FormattableString.Invariant($"{deposit.Key}: {deposit.ResourceId}, {deposit.TotalQuantity:0} at ({deposit.Center.X:0}, {deposit.Center.Z:0})"));
                 return 0;
             }
 
@@ -40,7 +43,7 @@ internal static class Program
 
             bool splitBasin = options.Scenario == SplitBasinBattlefield.CompositionKey;
             bool settled = SettledBattlefields.IsSettled(options.Scenario);
-            if (settled) splitBasin = options.Scenario is SettledBattlefields.SplitBasinKey or SettledBattlefields.ComposedSplitBasinKey;
+            if (settled) splitBasin = SettledBattlefields.IsSplitBasin(options.Scenario);
             BattlefieldDefinition authored = settled ? SettledBattlefields.Create(options.Scenario) : splitBasin ? SplitBasinBattlefield.Create() : CentralDivideBattlefield.Create();
             BattlefieldMapArtifact artifact = BattlefieldMapArtifact.Capture(authored,
                 splitBasin ? SplitBasinBattlefield.CreateTerrainRecipe() : BattlefieldTerrainRecipe.CentralDivide());
@@ -48,7 +51,7 @@ internal static class Program
             BattlefieldMapArtifact loaded = BattlefieldMapArtifact.Deserialize(payload);
             BattlefieldDefinition definition = loaded.ToDefinition();
             loaded.ValidateMatches(authored);
-            string expected = settled && !SettledBattlefields.IsReplaced(options.Scenario) ? splitBasin ? ScenarioRegistry.ComposedSplitBasinMapSha256 : ScenarioRegistry.ComposedCentralDivideMapSha256 : settled ? splitBasin ? ScenarioRegistry.SettledSplitBasinMapSha256 : ScenarioRegistry.SettledCentralDivideMapSha256 : splitBasin ? ScenarioRegistry.SplitBasinMapSha256 : ScenarioRegistry.CentralDivideMapSha256;
+            string expected = ScenarioRegistry.Default.Descriptors.Single(descriptor => descriptor.Key == options.Scenario).Identity.MapSha256;
             string digest = Convert.ToHexStringLower(SHA256.HashData(payload));
             // Object heights can differ by a millimeter between platforms. The stored map stays the reviewed one.
             if (settled && digest != expected)
@@ -215,6 +218,8 @@ internal static class Program
                             "split-basin-settled" or SettledBattlefields.SplitBasinKey => SettledBattlefields.SplitBasinKey,
                             "central-divide-composed" or SettledBattlefields.ComposedCentralDivideKey => SettledBattlefields.ComposedCentralDivideKey,
                             "split-basin-composed" or SettledBattlefields.ComposedSplitBasinKey => SettledBattlefields.ComposedSplitBasinKey,
+                            "central-divide-fields" or SettledBattlefields.FieldsCentralDivideKey => SettledBattlefields.FieldsCentralDivideKey,
+                            "split-basin-fields" or SettledBattlefields.FieldsSplitBasinKey => SettledBattlefields.FieldsSplitBasinKey,
                             _ => throw new ArgumentException("Unknown registered authoring scenario.")
                         };
                         break;

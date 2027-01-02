@@ -26,9 +26,10 @@ public sealed class PlacePackage
     public string Sha256 { get; }
 
     /// <summary>Looks for the starts and builds everything around them.</summary>
-    public static PlacePackage Compile(PlaceSource source, CancellationToken cancellationToken = default)
+    /// <param name="version">1 is the layout before the <see cref="DepositPlan">resource fields</see>.</param>
+    public static PlacePackage Compile(PlaceSource source, int version = RealPlaces.CurrentVersion, CancellationToken cancellationToken = default)
     {
-        PlaceQualification fair = PlaceLayoutFinder.Create(source, cancellationToken: cancellationToken);
+        PlaceQualification fair = PlaceLayoutFinder.Create(source, plan: version == 1 ? null : DepositPlan.For(source.EdgeMeters), cancellationToken: cancellationToken);
         PlaceScenery scenery = PlaceScenery.Create(source, fair.Place, fair.Houses, fair.Layout.Open);
         BattlefieldDefinition map = fair.Place.CreateMap(new(KeyOf(source.Id), source.Name, source.EdgeMeters, source.EdgeMeters, fair.Layout.Starts.Length),
             fair.Layout.Starts, fair.Layout.Deposits, fair.Layout.Sites, fair.Houses, scenery);

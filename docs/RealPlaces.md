@@ -29,14 +29,14 @@ Beside the rows stand the finished map with both bases and all deposits, and the
 The game ships a compiled file, not the place source. Computing Cologne from its source takes many seconds, loading the compiled file less than one.
 
 ```powershell
-dotnet run --project tools/ForgeLine.MapCompiler --configuration Release -- --compile-place assets/source/maps/cologne assets/maps/runtime/cologne.flplace
+dotnet run --project tools/ForgeLine.MapCompiler --configuration Release -- --compile-place assets/source/maps/cologne assets/maps/runtime/cologne.v2.flplace
 ```
 
-1. Compile the place. The command prints the SHA-256 of the content.
+1. Compile the place. The command prints the SHA-256 of the content, both starts and all deposits.
 2. Enter name, country, SHA-256, climates, usual length and credit in `RealPlaces.All`. The game never searches folders for places.
 3. Add the file to the list in `build/Validate-ScenarioPackage.ps1`, and the German names (`Menu.<name>`) to `HudText.de.resx`.
 
-A `.flplace` file holds the map, the heights, the grounds and the houses, compressed with Brotli. The SHA-256 covers the unpacked content, and a damaged or changed file does not load. Every climate is a match key of its own (`place.cologne.v1`, `place.cologne.autumn.v1`, `place.cologne.winter.v1`), so saves and replays need no new field. A change to the source or to the layout rules needs a new compiled file, and a test compares both.
+A `.flplace` file holds the map, the heights, the grounds and the houses, compressed with Brotli. The SHA-256 covers the unpacked content, and a damaged or changed file does not load. Every climate is a match key of its own (`place.cologne.v2`, `place.cologne.autumn.v2`, `place.cologne.winter.v2`), so saves and replays need no new field. A change to the source or to the layout rules needs a new compiled file with the next version in its name, and a test compares both. Older versions stay in `RealPlaces.Older` for saves and replays. New Game only offers the latest. `--compile-place` always writes the latest version.
 
 ## Import a place
 
@@ -402,14 +402,15 @@ New models from `build/settlement/landmarks.py`:
 
 A real place is never symmetrical, so `PlaceLayoutFinder` measures instead of mirroring. It drives every way on the finished streets, around houses and over the bridges.
 
-![Cologne with both starts in red, the deposits as dots and the expansion sites in white. Large dots are contested. Orange is ferrous ore, yellow volatiles, blue silicates.](images/places/cologne-starts.jpg)
+![Cologne with both starts in red, the deposits as dots. Large dots are contested. Orange is ferrous ore, yellow volatiles, blue silicates, green rare elements.](images/places/cologne-starts.jpg)
 
 *Roads, water and outlines: © OpenStreetMap contributors. Heights: Geobasis NRW, dl-de/zero-2-0.*
 
 1. **Starts** are 256 m squares of open ground beside a main road, at least half a map edge apart by road. Houses inside and within 32 m around them are left out, so that trucks can drive around the base.
 2. **Deposits at home** are pairs, one per side, for ferrous ore, volatiles and silicates. Their ways differ by at most 14 %, and the search first tries 3, 6 and 10 %.
-3. **Expansion sites** are three pairs. If a place has no equal pair, one site that both sides reach equally fast takes its place.
-4. **Contested deposits** lie where both sides need equally long. One of each resource is required. A second one follows where there is room.
+3. **Expansion sites** are three pairs. If a place has no equal pair, one site that both sides reach equally fast takes its place. If there is none either, the yards of the fields are the room to expand.
+4. **[Fields](ResourceDepositsAndExtraction.md#amounts-and-fields)** lie where both sides need equally long, or in pairs with one on each side. At least one contested field and one with rare elements are required. More follow where there is room, up to the number for the size of the map. In a city up to a fifth of a lot may be covered by houses, which then go away.
+   The ways to a yard differ by at most 15 %, those to its deposits by at most 25 %, because they lie around it.
 5. **Level ground.** Bases and deposits become flat, because the real ground has ditches and embankments that no truck crosses. Everything else keeps its height.
 
 A deposit prefers a spot that fits: ore at rail yards, works and stations, fuel at harbors, works and substations, sand at building sites, harbors and rail yards. Sites carry the name of what lies around them.
@@ -418,15 +419,17 @@ The finished map then passes `StrategicMapAudit`, the same check as a generated 
 
 | Way by truck, start 1 / start 2 | Cologne | Duisburg-Ruhrort | Rur reservoir |
 | :--- | ---: | ---: | ---: |
-| Ferrous ore at home | 185 / 191 m | 155 / 152 m | 150 / 152 m |
-| Volatiles at home | 220 / 214 m | 388 / 417 m | 155 / 150 m |
-| Silicates at home | 222 / 227 m | 249 / 237 m | 173 / 170 m |
-| Contested ore | 3386 / 3518 m | 1346 / 1214 m | 2905 / 2790 m |
-| Contested volatiles | 3103 / 3235 m | 1479 / 1508 m | 2840 / 2897 m |
-| Contested silicates | 3122 / 3140 m | 1377 / 1388 m | 3047 / 2908 m |
-| Expansion | 602 / 615 m | 606 / 548 m | 450 / 480 m |
-| Mining outpost | 677 / 659 m | 659 / 584 m | 500 / 482 m |
-| Forward base | 848 / 920 m | 922 / 911 m | 561 / 521 m |
+| Ferrous ore at home | 185 / 191 m | 322 / 307 m | 152 / 152 m |
+| Volatiles at home | 220 / 214 m | 233 / 227 m | 169 / 170 m |
+| Silicates at home | 232 / 227 m | 372 / 365 m | 223 / 226 m |
+| First contested field | 3077 / 3176 m | 1481 / 1488 m | 1548 m, its partner 1542 m |
+| Second contested field | none | 2246 / 2160 m | partner of the first |
+| Third contested field | none | 2844 / 2858 m | none |
+| First rare field | 5170 / 4924 m | 1271 / 1113 m | 2622 / 2534 m |
+| Pair of rare fields | none | 2165 / 2782 m and 2690 / 2359 m | none |
+| Expansion | 649 / 663 m | 659 / 629 m | 556 / 560 m |
+| Mining outpost | 677 / 685 m | 1116 / 1089 m | 635 / 675 m |
+| Forward base | 1219 / 1240 m | none | 694 / 701 m |
 
 ### Choose the starts
 

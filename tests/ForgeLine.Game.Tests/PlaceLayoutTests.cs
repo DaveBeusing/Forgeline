@@ -71,7 +71,7 @@ public sealed class PlaceLayoutTests(ITestOutputHelper output)
     public void StartsInTheDescriptionPassTheSameCheck()
     {
         // The second one lies in the old town, where no deposit has room.
-        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(static () => PlaceLayoutFinder.Create(s_source, new PlacePins([s_source.Starts[0], new(1700, 2100)], []), Token));
+        InvalidOperationException refused = Assert.Throws<InvalidOperationException>(static () => PlaceLayoutFinder.Create(s_source, new PlacePins([s_source.Starts[0], new(1700, 2100)], []), cancellationToken: Token));
         Assert.Contains("choose the starts", refused.Message, StringComparison.Ordinal);
     }
 
