@@ -369,6 +369,9 @@ public sealed class TechnologyResearchSystem : ISimulationSystem
 
     public TechnologyResearchMetrics Metrics { get; private set; }
 
+    /// <summary>Needed for projects that change units which already exist.</summary>
+    internal UnitDefinitionCatalog? Units { get; init; }
+
     internal void CancelForDestroyedBuilding(
         EntityRegistry entities,
         EntityId facility,
@@ -623,6 +626,7 @@ public sealed class TechnologyResearchSystem : ISimulationSystem
                 requestEntity);
         }
 
+        ResearchEffects.Apply(context.Entities, _inventories, Units, player, definition.Id);
         _completedTechnologies++;
     }
 

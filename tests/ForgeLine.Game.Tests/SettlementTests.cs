@@ -114,7 +114,7 @@ public sealed class SettlementTests
         Assert.DoesNotContain("Settlement", Encoding.UTF8.GetString(package.GetManifestBytes()));
         Assert.Same(SettlementPlan.Empty, package.Definition.Settlement);
         // Identity of the default recipe. It follows the content of the game, so new units change it, but settlements do not.
-        Assert.Equal("d03015f5c058655f973aeb6a0b05310ef7e7f7dd9c6b4ca3dc7d7505bc33e9c0", package.Manifest.GameplaySha256);
+        Assert.Equal("6307acc6fc791bf275269a4691f5820022a3669d4da86f8639a59e090434beef", package.Manifest.GameplaySha256);
     }
 
     [Fact]

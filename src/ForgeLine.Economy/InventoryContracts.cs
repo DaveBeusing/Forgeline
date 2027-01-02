@@ -111,6 +111,9 @@ public sealed class InventorySpecification
 
     public double TotalCapacity { get; }
 
+    internal InventorySpecification WithTotalCapacity(double totalCapacity) =>
+        new(totalCapacity, _acceptedResources.Length == 0 ? null : _acceptedResources, _perResourceCapacities);
+
     public bool HasAcceptedResourceFilter => _acceptedResources.Length != 0;
 
     internal bool Accepts(ResourceId resourceId) =>

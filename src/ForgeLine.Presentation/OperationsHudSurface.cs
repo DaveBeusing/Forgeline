@@ -253,7 +253,10 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
                 }
             }
         }
-        else if (context.ActionPanel.UnitMenu.Open && !context.PreAlphaUx.Placement.Visible) RenderUnitMenu(context);
+        else if (context.ActionPanel.UnitMenu.Open && !context.PreAlphaUx.Placement.Visible)
+        {
+            if (context.ActionPanel.Mode == PlayerActionPanelMode.Technology) RenderResearchTree(context); else RenderUnitMenu(context);
+        }
         Flush(context);
     }
     /// <summary>The soft keys at the left edge. The key of the open page is inverted.</summary>

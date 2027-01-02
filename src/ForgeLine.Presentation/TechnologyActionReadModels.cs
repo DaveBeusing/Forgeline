@@ -175,7 +175,7 @@ internal static class TechnologyActionSnapshotFactory
                 catalog.Count);
 
         foreach (TechnologyDefinition definition in
-                 catalog.Definitions)
+                 ResearchTree.Order(catalog.Definitions))
         {
             EntityId facility =
                 TechnologyResearchPolicy.FindRequiredFacility(

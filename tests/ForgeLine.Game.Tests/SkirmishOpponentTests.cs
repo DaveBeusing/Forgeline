@@ -183,9 +183,10 @@ public sealed class SkirmishOpponentTests
         Assert.Equal(
             0L,
             scenario.CargoTransport.Metrics.FailedTransportCount);
+        // 700 are a little more than three full loads.
         Assert.True(
             scenario.CargoTransport.Metrics.CompletedOrderCount >=
-            4L,
+            3L,
             DescribeScenario(scenario));
     }
 

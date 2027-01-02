@@ -13,6 +13,7 @@ public sealed class CargoTransportSystem : ISimulationSystem
     internal GameplayProgressJournal? Progress { get; set; }
 
     private const double QuantityEpsilon = 0.000000001;
+    private const ulong FullDestinationTicks = 400;
     private const float LogicalTransitNodeApproachRadiusMeters = 72.0f;
 
     private readonly VehicleDockingService _docks;
@@ -175,7 +176,8 @@ public sealed class CargoTransportSystem : ISimulationSystem
 
         ClearNavigation(entities, truck);
         RemoveRouteState(entities, truck);
-        entities.AddComponent(truck, new CargoTransportOrder(anchor.Id, destination, resource, loaded, tick));
+        entities.AddComponent(truck, new CargoTransportOrder(anchor.Id, destination, resource, loaded, tick,
+            CargoPartialLoadPolicy.RequireRequestedQuantity));
         SetState(entities, truck, new CargoTransportRuntimeState(CargoTransportLifecycleState.ToDestination, CargoTransportWaitReason.None,
             CargoTransportFailureReason.None, anchor.Id, _network.Version, LoadedQuantity: loaded, DeliveredQuantity: 0, StateChangedAtTick: tick));
         TrackTransport(truck, transport.CargoInventory);
@@ -1279,6 +1281,14 @@ public sealed class CargoTransportSystem : ISimulationSystem
                                 StateChangedAtTick =
                                     context.Tick
                             });
+                    }
+                    else if (order.PartialLoadPolicy == CargoPartialLoadPolicy.RequireRequestedQuantity &&
+                        context.Tick.Value >= state.StateChangedAtTick.Value + FullDestinationTicks &&
+                        !context.Entities.HasComponent<VehicleDockVisit>(entity))
+                    {
+                        // Only automatic deliveries end here. The rest on board then goes to another building with room,
+                        // otherwise the truck would stand in front of the docks for good.
+                        CompleteOrder(context.Entities, entity, state, context.Tick);
                     }
                 }
                 break;

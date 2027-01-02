@@ -26,7 +26,7 @@ public readonly record struct SkirmishResearchReadModel(TechnologyId Technology,
 
 public readonly record struct SkirmishResearchInfrastructure(bool SupplyEstablished);
 
-/// <summary>At most eight technology candidates and 32 copied owned buildings per decision.</summary>
+/// <summary>At most 14 technology candidates and 32 copied owned buildings per decision.</summary>
 public sealed class SkirmishResearchPlanner(TechnologyDefinitionCatalog technologies,
     UnitDefinitionCatalog units, InventoryStore inventories)
 {
@@ -40,7 +40,7 @@ public sealed class SkirmishResearchPlanner(TechnologyDefinitionCatalog technolo
     public void Evaluate(SimulationContext context, EntityId controllerEntity,
         SkirmishOpponentController controller, IReadOnlyList<EntityId> buildings,
         bool priority, bool needsArtillery, bool needsHeavyArmour = false, bool needsUnmannedSystems = false,
-        IReadOnlyList<TechnologyId>? air = null)
+        IReadOnlyList<TechnologyId>? air = null, TechnologyPath path = TechnologyPath.Basics)
     {
         if (TechnologyStateQueries.TryGetActiveResearch(context.Entities, controller.Player, out _, out var active))
         {
@@ -67,12 +67,16 @@ public sealed class SkirmishResearchPlanner(TechnologyDefinitionCatalog technolo
 
         // This opponent has no authored splitter layout; keep its investments relevant to its actual units and industry.
         foreach (TechnologyId id in new[] { TechnologyIds.IndustrialStandardization,
-                     TechnologyIds.MechanizedSystems, TechnologyIds.HeavyArmour, TechnologyIds.SensorFusion, TechnologyIds.UnmannedSystems,
-                     TechnologyIds.RotorFlight, TechnologyIds.AirAssault, TechnologyIds.JetPower })
+                     TechnologyIds.LogisticsCoordination, TechnologyIds.DeepExtraction, TechnologyIds.BulkHaulage, TechnologyIds.ContinuousProcessing,
+                     TechnologyIds.AutomatedIndustry, TechnologyIds.MechanizedSystems, TechnologyIds.HeavyArmour, TechnologyIds.SensorFusion, TechnologyIds.UnmannedSystems,
+                     TechnologyIds.RotorFlight, TechnologyIds.AirAssault, TechnologyIds.JetPower, TechnologyIds.VeteranCadre })
         {
+            bool chosen = TechnologyIds.PathOf(id) is not TechnologyPath.Basics and var way && way == path;
             if (!technologies.TryGet(id, out var definition) ||
                 TechnologyStateQueries.IsCompleted(context.Entities, controller.Player, id) ||
-                (id == TechnologyIds.MechanizedSystems && !needsArtillery) || (id == TechnologyIds.HeavyArmour && !needsHeavyArmour) ||
+                !chosen && (TechnologyIds.PathOf(id) == TechnologyPath.Industry || id == TechnologyIds.VeteranCadre) ||
+                chosen && definition.Prerequisites.Any(needed => !TechnologyStateQueries.IsCompleted(context.Entities, controller.Player, needed)) ||
+                (id == TechnologyIds.MechanizedSystems && !needsArtillery && !chosen) || (id == TechnologyIds.HeavyArmour && !needsHeavyArmour && !chosen) ||
                 (id == TechnologyIds.UnmannedSystems && !needsUnmannedSystems && air?.Contains(id) != true) ||
                 (id == TechnologyIds.RotorFlight || id == TechnologyIds.AirAssault || id == TechnologyIds.JetPower) && air?.Contains(id) != true) continue;
             EntityId facility = EntityId.Invalid;
@@ -136,6 +140,8 @@ public sealed class SkirmishResearchPlanner(TechnologyDefinitionCatalog technolo
                 }
             if (Capture(controllerEntity).DecisionTick != context.Tick)
                 Record(id, SkirmishResearchReason.Requirements, block);
+            // The opponent saves for its path. Rare Elements can be out of reach for long, so it does not wait for them.
+            if (chosen && Capture(controllerEntity) is { Resource.IsSpecified: true } wait && wait.Technology == id && wait.Resource != ResourceIds.RareElements) return;
             // Foundation completion is mandatory before either dependent investment.
             if (id == TechnologyIds.IndustrialStandardization ||
                 id == TechnologyIds.MechanizedSystems && needsArtillery) return;

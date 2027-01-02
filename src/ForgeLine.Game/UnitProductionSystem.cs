@@ -498,6 +498,9 @@ public sealed partial class UnitProductionSystem : ISimulationSystem
                 definition,
                 spawnPosition,
                 facility.Owner);
+        if (ResearchEffects.StartingRank(context.Entities, facility.Owner) is not UnitRank.None and var rank &&
+            context.Entities.TryGetComponent(producedUnit, out UnitExperience experience))
+            context.Entities.SetComponent(producedUnit, experience with { Points = UnitExperienceRules.PointsFor(rank) });
         if (onDeck) HelicopterRules.PlaceOnDeck(context.Entities, producedUnit, facilityEntity, context.Tick);
         if (onStand) AirfieldRules.PlaceOnStand(context.Entities, producedUnit, facilityEntity, context.Tick);
 

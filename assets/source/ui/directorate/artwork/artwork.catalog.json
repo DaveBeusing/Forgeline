@@ -36881,6 +36881,41 @@
       "role": "building_role.factory",
       "availability": "runtime_required",
       "dynamicLabelRequired": true
+    },
+    {
+      "domain": "TechnologyId",
+      "member": "10",
+      "role": "building_role.extraction",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
+      "domain": "TechnologyId",
+      "member": "11",
+      "role": "unit_role.logistics",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
+      "domain": "TechnologyId",
+      "member": "12",
+      "role": "building_role.processing",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
+      "domain": "TechnologyId",
+      "member": "13",
+      "role": "building_role.processing",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
+      "domain": "TechnologyId",
+      "member": "14",
+      "role": "unit_role.armor",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
     }
   ],
   "referenceOnly": [

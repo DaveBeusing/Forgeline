@@ -190,6 +190,28 @@ public sealed class AutomatedDistributionSystemTests
             fixture.Distribution.Metrics.CompletedRequestCount);
     }
 
+    [Fact]
+    public void AnAutomaticDeliveryDoesNotWaitForeverAtAFullBuilding()
+    {
+        DistributionFixture fixture = CreateFixture(sourceQuantity: 500.0);
+        fixture.Connect(fixture.SourceNode, fixture.DestinationNode);
+        EntityId truck = fixture.CreateTruck(fixture.SourcePosition);
+        InventoryId cargo = fixture.Simulation.Entities.GetComponent<CargoTransport>(truck).CargoInventory;
+        fixture.AddPolicy(fixture.DestinationEntity, 20, 40, 40, LogisticsStockPriority.High);
+        for (int tick = 0; tick < 2_000 && fixture.Inventories.GetTotalQuantity(cargo) == 0; tick++)
+            fixture.Simulation.RunTicks(1, TestContext.Current.CancellationToken);
+        Assert.True(fixture.Inventories.GetTotalQuantity(cargo) > 0);
+
+        // The building fills up by other means while the truck is on its way. The source still has room.
+        double missing = 40.0 - fixture.Inventories.GetQuantity(fixture.DestinationInventory, ResourceIds.FerrousOre);
+        Assert.True(fixture.Inventories.Add(fixture.DestinationInventory, ResourceIds.FerrousOre, missing).Succeeded);
+        fixture.Simulation.RunTicks(3_000, TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, fixture.Inventories.GetTotalQuantity(cargo));
+        Assert.Equal(500.0, fixture.Inventories.GetQuantity(fixture.SourceInventory, ResourceIds.FerrousOre));
+        Assert.False(fixture.Simulation.Entities.HasComponent<CargoTransportOrder>(truck));
+    }
+
     [Theory]
     [InlineData(true, 20.0)]
     [InlineData(false, 0.0)]
@@ -210,6 +232,25 @@ public sealed class AutomatedDistributionSystemTests
         Assert.Equal(delivered, fixture.Inventories.GetQuantity(fixture.DestinationInventory, ResourceIds.FerrousOre));
         Assert.Equal(20.0 - delivered, fixture.Inventories.GetTotalQuantity(cargo));
         Assert.Equal(1_000.0, fixture.Inventories.GetQuantity(fixture.SourceInventory, ResourceIds.FerrousOre));
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void ATruckLeavesWithAFullLoadOnAnOrdinaryRoad(bool largerBed)
+    {
+        // A road that carries 120 each second once cut every load to 120, whatever the truck could hold.
+        DistributionFixture fixture = CreateFixture(sourceQuantity: 900);
+        fixture.Connect(fixture.SourceNode, fixture.DestinationNode, capacityPerSecond: 120);
+        fixture.AddPolicy(fixture.DestinationEntity, 20, 800, 900, LogisticsStockPriority.Normal);
+        EntityId truck = fixture.CreateTruck(fixture.SourcePosition);
+        CargoTransport transport = fixture.Simulation.Entities.GetComponent<CargoTransport>(truck);
+        double capacity = DirectorateContent.CreateUnitCatalog()[UnitIds.CargoTruck].CargoCapacity * (largerBed ? 1.5 : 1);
+        fixture.Inventories.RaiseTotalCapacity(transport.CargoInventory, capacity);
+        fixture.Simulation.Entities.SetComponent(truck, new CargoTransport(transport.CargoInventory, capacity, transport.Owner));
+
+        fixture.Simulation.AdvanceOneTick();
+
+        Assert.Equal(capacity, fixture.Simulation.Entities.GetComponent<CargoTransportOrder>(truck).RequestedQuantity);
     }
 
     [Fact]
@@ -866,7 +907,7 @@ public sealed class AutomatedDistributionSystemTests
             fixture.Distribution.CapacityTracker.TryReserveRoute(
                 fixture.Network,
                 route,
-                quantity: 80.0,
+                quantity: 260.0,
                 SimulationTick.Zero,
                 out _,
                 out _));
@@ -1022,7 +1063,7 @@ public sealed class AutomatedDistributionSystemTests
             fixture.Distribution.CapacityTracker.TryReserveRoute(
                 fixture.Network,
                 primaryRoute,
-                quantity: 80.0,
+                quantity: 260.0,
                 SimulationTick.Zero,
                 out _,
                 out _));

@@ -413,6 +413,17 @@ public static class TechnologyIds
     public static readonly TechnologyId RotorFlight = new(6);
     public static readonly TechnologyId AirAssault = new(8);
     public static readonly TechnologyId JetPower = new(9);
+    public static readonly TechnologyId DeepExtraction = new(10);
+    public static readonly TechnologyId BulkHaulage = new(11);
+    public static readonly TechnologyId ContinuousProcessing = new(12);
+    public static readonly TechnologyId AutomatedIndustry = new(13);
+    public static readonly TechnologyId VeteranCadre = new(14);
+
+    /// <summary>The path of a project. Only the first project belongs to none.</summary>
+    public static TechnologyPath PathOf(TechnologyId id) =>
+        id == IndustrialStandardization ? TechnologyPath.Basics
+        : id == LogisticsCoordination || id >= DeepExtraction && id <= AutomatedIndustry ? TechnologyPath.Industry
+        : TechnologyPath.Army;
 }
 
 public static class TechnologyCapabilityIds
@@ -682,6 +693,98 @@ public static class DirectorateTechnologyDefinitions
                     RequiredFacility = BuildingIds.Radar,
                     RequiredPowerFraction = 1.0,
                     Unlocks = [TechnologyCapabilityIds.JetPower]
+                },
+                new TechnologyDefinition
+                {
+                    Id = TechnologyIds.DeepExtraction,
+                    EffectDescription = "Every extractor works 25 % faster.",
+                    Key = "directorate.technology.deep_extraction",
+                    DisplayName = "Deep Extraction",
+                    Domain = TechnologyDomain.Industry,
+                    Phase = TechnologyPhase.MechanizedWarfare,
+                    ResearchTicks = 180,
+                    Costs =
+                    [
+                        new TechnologyResourceCost(ResourceIds.Steel, 110.0),
+                        new TechnologyResourceCost(ResourceIds.Electronics, 55.0)
+                    ],
+                    Prerequisites = [TechnologyIds.IndustrialStandardization],
+                    RequiredFacility = BuildingIds.CommandCore,
+                    RequiredPowerFraction = 1.0
+                },
+                new TechnologyDefinition
+                {
+                    Id = TechnologyIds.BulkHaulage,
+                    EffectDescription = "Cargo Trucks carry half as much again. Trucks on the road get the larger bed too.",
+                    Key = "directorate.technology.bulk_haulage",
+                    DisplayName = "Bulk Haulage",
+                    Domain = TechnologyDomain.Logistics,
+                    Phase = TechnologyPhase.MechanizedWarfare,
+                    ResearchTicks = 200,
+                    Costs =
+                    [
+                        new TechnologyResourceCost(ResourceIds.Steel, 110.0),
+                        new TechnologyResourceCost(ResourceIds.Electronics, 50.0)
+                    ],
+                    Prerequisites = [TechnologyIds.LogisticsCoordination],
+                    RequiredFacility = BuildingIds.CommandCore,
+                    RequiredPowerFraction = 1.0
+                },
+                new TechnologyDefinition
+                {
+                    Id = TechnologyIds.ContinuousProcessing,
+                    EffectDescription = "Steel, fuel and electronics are made 25 % faster.",
+                    Key = "directorate.technology.continuous_processing",
+                    DisplayName = "Continuous Processing",
+                    Domain = TechnologyDomain.Industry,
+                    Phase = TechnologyPhase.MechanizedWarfare,
+                    ResearchTicks = 260,
+                    Costs =
+                    [
+                        new TechnologyResourceCost(ResourceIds.Steel, 170.0),
+                        new TechnologyResourceCost(ResourceIds.Electronics, 110.0)
+                    ],
+                    Prerequisites = [TechnologyIds.DeepExtraction],
+                    RequiredFacility = BuildingIds.CommandCore,
+                    RequiredPowerFraction = 1.0
+                },
+                new TechnologyDefinition
+                {
+                    Id = TechnologyIds.AutomatedIndustry,
+                    EffectDescription = "Extractors and processing work another 25 % of their normal speed faster.",
+                    Key = "directorate.technology.automated_industry",
+                    DisplayName = "Automated Industry",
+                    Domain = TechnologyDomain.Industry,
+                    Phase = TechnologyPhase.IntegratedWarfare,
+                    ResearchTicks = 600,
+                    Costs =
+                    [
+                        new TechnologyResourceCost(ResourceIds.Steel, 260.0),
+                        new TechnologyResourceCost(ResourceIds.Electronics, 200.0),
+                        new TechnologyResourceCost(ResourceIds.RareElements, 300.0)
+                    ],
+                    Prerequisites = [TechnologyIds.BulkHaulage, TechnologyIds.ContinuousProcessing],
+                    RequiredFacility = BuildingIds.CommandCore,
+                    RequiredPowerFraction = 1.0
+                },
+                new TechnologyDefinition
+                {
+                    Id = TechnologyIds.VeteranCadre,
+                    EffectDescription = "New combat units start as veterans.",
+                    Key = "directorate.technology.veteran_cadre",
+                    DisplayName = "Veteran Cadre",
+                    Domain = TechnologyDomain.Warfare,
+                    Phase = TechnologyPhase.IntegratedWarfare,
+                    ResearchTicks = 600,
+                    Costs =
+                    [
+                        new TechnologyResourceCost(ResourceIds.Steel, 260.0),
+                        new TechnologyResourceCost(ResourceIds.Electronics, 200.0),
+                        new TechnologyResourceCost(ResourceIds.RareElements, 300.0)
+                    ],
+                    Prerequisites = [TechnologyIds.HeavyArmour, TechnologyIds.SensorFusion],
+                    RequiredFacility = BuildingIds.VehicleFactory,
+                    RequiredPowerFraction = 1.0
                 }
             ]);
 }

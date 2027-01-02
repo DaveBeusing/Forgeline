@@ -167,6 +167,7 @@ public sealed class UnitFactory
                 owner,
                 _cargoTransport,
                 transportDefinition);
+        ResearchEffects.Enlarge(_entities, _inventories, entity, definition);
 
         if (definition.IsSupplyTruck)
         {
