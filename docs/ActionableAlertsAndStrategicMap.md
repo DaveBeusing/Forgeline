@@ -18,6 +18,7 @@
 - [Sustained cargo fleet capacity warning](#sustained-cargo-fleet-capacity-warning)
 - [Operational attention controls](#operational-attention-controls)
 - [Air attack warning](#air-attack-warning)
+- [Deposit warning](#deposit-warning)
 
 </details>
 
@@ -26,7 +27,7 @@
 The reports form one panel with a title. This section describes the current behaviour; where the sections below differ in names or looks, this one applies.
 
 - **Three levels**: warning (red square) for what is lost without action, caution (yellow triangle) for what is slowed down, advice (white ring) for what is good to know. A refused order is a caution.
-- **Order**: command core destroyed, under attack, damaged, supplies critical, refused order, air attack, sector, production, cargo fleet, power, accepted order, work completed. The first report always has the highest level. At most three are visible, and one line counts the rest and names a warning among them.
+- **Order**: command core destroyed, under attack, damaged, supplies critical, refused order, air attack, sector, production, deposit, cargo fleet, power, accepted order, work completed. The first report always has the highest level. At most three are visible, and one line counts the rest and names a warning among them.
 - **Acknowledge**: a click on the title or N marks all current reports as seen. Opening a report or its place does the same for this one. If the condition lasts, it asks again after 60 seconds of match time. A new condition asks at once.
 - **Attention**: while a warning is not acknowledged, the title is red and the row flashes three times per second. With reduced motion both stay lit. Cautions and advice never flash.
 - **Row**: title, then level, map square, number of affected units or facilities, and how long it lasts. Show jumps to the place, and a click on the text opens the details below.
@@ -233,6 +234,10 @@ camera fallback. F1 developer controls and radial/minimap ownership remain uncha
 
 See [the bounded attention decision](adr/BoundedOperationalAlertAttention.md) and
 [executed qualification](OperationalAlertQualification.md) for validation and limitations.
+
+## Deposit warning
+
+`DEPOSIT RUNS OUT` comes when an own deposit lasts less than three minutes at its current rate. It names the resource. The jump leads to the nearest free deposit with the same resource that the player has already seen, or else to the deposit itself. [Time until a deposit is empty](ResourceDepositsAndExtraction.md#time-until-a-deposit-is-empty) explains the rate and what the player may know.
 
 ## Air attack warning
 

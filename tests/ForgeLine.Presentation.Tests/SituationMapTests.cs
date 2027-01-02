@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using ForgeLine.Combat;
 using ForgeLine.Core;
+using ForgeLine.Economy;
 using ForgeLine.Ecs;
 using ForgeLine.Game;
 using ForgeLine.Input;
@@ -25,6 +26,30 @@ public sealed class SituationMapTests
             if (entities.IsAlive(unit))
                 entities.SetComponent(unit, entities.GetComponent<WorldTransform>(unit) with { Position = scene.Match.Battlefield.Starts.Single(start => start.Player == Red).CommandCorePosition + new Vector3(0, 0, 60) });
         return scene.After(100);
+    }
+
+    [Fact]
+    public void ADepositOutOfSightKeepsItsLastKnownAmount()
+    {
+        using var scene = new Scene(CentralDivideScenario.CompositionKey);
+        PresentationSnapshot before = scene.After(1);
+        DepositView hidden = before.Deposits.First(static item => !item.IsCurrent);
+        EntityRegistry entities = scene.Match.Simulation.Entities;
+        ResourceDeposit deposit = entities.GetComponent<ResourceDeposit>(hidden.Deposit);
+        entities.SetComponent(hidden.Deposit, ResourceDeposit.Restore(deposit.ResourceId, deposit.Bounds, deposit.TotalQuantity, 0, deposit.BaseExtractionRatePerSecond));
+        scene.Interaction.SetHover(hidden.Deposit, scene.Match.Simulation.SessionId);
+        PresentationSnapshot after = scene.After(20);
+
+        Assert.Equal(hidden, after.Deposits.Single(item => item.Deposit == hidden.Deposit));
+        Assert.Equal(Look(before), Look(after));
+        Assert.Equal((hidden.Total, hidden), (after.Hover!.Value.RemainingQuantity, after.Hover.Value.Deposit));
+
+        object? Look(PresentationSnapshot snapshot)
+        {
+            foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
+                if (instance.Entity == hidden.Deposit) return instance.WorldFeature;
+            return null;
+        }
     }
 
     [Fact]

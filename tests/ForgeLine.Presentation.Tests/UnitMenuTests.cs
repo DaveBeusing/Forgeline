@@ -166,7 +166,7 @@ public sealed class UnitMenuTests
         GlobalProductionFilter filter = GlobalProductionFilter.All;
         var seen = new List<GlobalProductionFilter>();
         do seen.Add(filter = data.Next(filter)); while (filter != GlobalProductionFilter.All);
-        Assert.Equal([GlobalProductionFilter.Selected, GlobalProductionFilter.Tanks, GlobalProductionFilter.AirDefence, GlobalProductionFilter.Blocked, GlobalProductionFilter.All], seen);
+        Assert.Equal([GlobalProductionFilter.Selected, GlobalProductionFilter.Tanks, GlobalProductionFilter.AirDefence, GlobalProductionFilter.Blocked, GlobalProductionFilter.Deposits, GlobalProductionFilter.All], seen);
         Assert.All(Enum.GetValues<UnitGroup>(), group => Assert.False(string.IsNullOrEmpty(UnitMenuText.Group(group)) || UnitMenuText.ShortGroup(group).Length > 6));
     }
 

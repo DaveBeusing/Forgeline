@@ -2530,4 +2530,22 @@
   <data name="Ground-Attack Aircraft" xml:space="preserve"><value>Erdkampfflugzeug</value></data>
   <data name="FIGHTR" xml:space="preserve"><value>Jagdflugzeuge</value></data>
   <data name="ATKJET" xml:space="preserve"><value>Erdkampfflugzeuge</value></data>
+  <data name="DEPOSIT RUNS OUT" xml:space="preserve"><value>Vorkommen bald leer</value></data>
+  <data name="NEXT FREE ONE" xml:space="preserve"><value>nächstes freies</value></data>
+  <data name="Deposit.Left" xml:space="preserve"><value>Reicht noch</value></data>
+  <data name="Deposit.Holder" xml:space="preserve"><value>Abbau durch</value></data>
+  <data name="Deposit.Seen" xml:space="preserve"><value>Zuletzt gesehen</value></data>
+  <data name="Deposit.Never" xml:space="preserve"><value>noch nie</value></data>
+  <data name="Deposit.Ago" xml:space="preserve"><value>vor # min</value></data>
+  <data name="Deposit.Nobody" xml:space="preserve"><value>niemand</value></data>
+  <data name="Deposit.Own" xml:space="preserve"><value>eigene Seite</value></data>
+  <data name="Deposit.Enemy" xml:space="preserve"><value>Gegner</value></data>
+  <data name="Deposit.Still" xml:space="preserve"><value>steht still</value></data>
+  <data name="Deposit.Empty" xml:space="preserve"><value>leer</value></data>
+  <data name="Deposit.Old" xml:space="preserve"><value>alt</value></data>
+  <data name="DEPOSITS" xml:space="preserve"><value>Vorkommen</value></data>
+  <data name="Prod.Deposit" xml:space="preserve"><value>Vorkommen</value></data>
+  <data name="Prod.Deposits" xml:space="preserve"><value>Vorkommen</value></data>
+  <data name="Prod.NoDeposits" xml:space="preserve"><value>Noch keine Förderanlage steht.</value></data>
+  <data name="Prod.DepositHint" xml:space="preserve"><value>Wähle ein Vorkommen, um zur Förderanlage zu springen.</value></data>
 </root>

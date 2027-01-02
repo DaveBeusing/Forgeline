@@ -49,7 +49,7 @@ public sealed class WorldHoverExtractionTests
     }
 
     [Fact]
-    public void DepositRequiresCurrentVisibilityAndDoesNotExposeForeignExtractionState()
+    public void DepositOutOfSightShowsOnlyTheLastKnownStateAndNoForeignExtraction()
     {
         using var scenario = CreateScenario();
         var entities = scenario.Simulation.Entities;
@@ -74,20 +74,26 @@ public sealed class WorldHoverExtractionTests
         interaction.SetHover(deposit, scenario.Simulation.SessionId);
         scenario.Simulation.AdvanceOneTick();
         Assert.True(buffer.TryReadLatest(out var hidden));
-        Assert.Null(hidden.Hover);
+        // The map names every deposit from the start, but nobody has looked at this one yet.
+        Assert.True(hidden.Hover is { RemainingQuantity: 1234, ExtractionState: "AVAILABLE", Deposit: { IsCurrent: false, Seen: null, Extractor.IsValid: false } });
         visible = true;
-        scenario.Simulation.AdvanceOneTick();
+        Look();
         Assert.True(buffer.TryReadLatest(out var seen));
         var summary = Assert.IsType<PlayerHoverSummary>(seen.Hover);
         Assert.Equal(PlayerHoverCategory.Deposit, summary.Category);
         Assert.Equal("Ferrous Ore", summary.DisplayName);
-        Assert.Equal(entities.GetComponent<ResourceDeposit>(deposit).RemainingQuantity, summary.RemainingQuantity);
+        Assert.Equal(entities.GetComponent<ResourceDeposit>(deposit).RemainingQuantity, summary.RemainingQuantity!.Value, 1.0);
         Assert.Equal("AVAILABLE", summary.ExtractionState);
         Assert.Equal("Mine / Extractor", summary.Requirement);
         visible = false;
-        scenario.Simulation.AdvanceOneTick();
+        ResourceDeposit mined = entities.GetComponent<ResourceDeposit>(deposit);
+        entities.SetComponent(deposit, new ResourceDeposit(mined.ResourceId, mined.Bounds, 1, 1));
+        Look();
         Assert.True(buffer.TryReadLatest(out var lost));
-        Assert.Null(lost.Hover);
+        Assert.True(lost.Hover is { RemainingQuantity: > 1230, Deposit: { IsCurrent: false, Seen: not null, Extractor.IsValid: false } });
+
+        // The player looks at the deposits a few times in a second.
+        void Look() { for (int tick = 0; tick < 20; tick++) scenario.Simulation.AdvanceOneTick(); }
     }
 
     [Fact]

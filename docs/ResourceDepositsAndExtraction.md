@@ -12,6 +12,7 @@
 - [Extractor association](#extractor-association)
 - [Fixed-tick extraction](#fixed-tick-extraction)
 - [How long deposits last](#how-long-deposits-last)
+- [Time until a deposit is empty](#time-until-a-deposit-is-empty)
 - [Ownership and eligibility](#ownership-and-eligibility)
 - [Output handoff](#output-handoff)
 - [Power integration](#power-integration)
@@ -185,6 +186,23 @@ These values belong to the maps before the amounts followed the width. The same 
 | Generated, 8 km | 47 to 90 | - / - / - | 58 % / 56 % / 73 % | 0 of 12 | 10 % | 0 of 44 | - | none |
 
 No start deposit ran empty and no side ran short. The opponents still do not reach for a contested field. An extractor still works only about a tenth of the time, because one truck serves an order and a trip over 500 m takes three minutes for 110 units. At the full rate a start deposit lasts as long as the table above says. In these matches it lasts longer, until the opponents haul more.
+
+## Time until a deposit is empty
+
+| Place | What it shows |
+|---|---|
+| Tooltip of a deposit | amount, time until it is empty, and who extracts |
+| Situation map, layer `Objectives` | a bar for the amount, a frame in the color of the side that extracts, and the time. The deposit under the pointer shows everything |
+| Production overview, filter `Deposits` | own deposits, the one that is empty first at the top. A click leads to its extractor |
+| [Warning](ActionableAlertsAndStrategicMap.md#deposit-warning) | three minutes before an own deposit is empty |
+
+- **Rate.** `DepositWatch` takes the average of the last minute, so a short wait for a truck does not stop the clock. The first time appears five seconds after the first load.
+- **Knowledge.** Places and first amounts belong to the map. Everything else needs an own extractor or sight of the ground, and an enemy extractor must be identified. Out of sight the last known state stays, marked as old and without a time. This also goes for the look of the deposit in the world.
+- **Saves.** The last known states are not part of a save. After loading, deposits out of sight show their first amount and "not yet" as the time of the last look.
+
+![Deposits with their time on the situation map, also in the grey and the blue and orange palette](evidence/deposit-time/map.jpg)
+
+![The list of deposits and the text at the pointer in German and English](evidence/deposit-time/list.jpg)
 
 ## Ownership and eligibility
 

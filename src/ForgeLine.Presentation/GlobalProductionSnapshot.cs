@@ -9,7 +9,7 @@ using ForgeLine.Simulation;
 namespace ForgeLine.Presentation;
 
 /// <summary>The groups stand in the order of <see cref="UnitGroup"/>.</summary>
-public enum GlobalProductionFilter : byte { All, Selected, Infantry, LightVehicles, Tanks, Transport, AirDefence, Drones, Helicopters, Aircraft, Blocked }
+public enum GlobalProductionFilter : byte { All, Selected, Infantry, LightVehicles, Tanks, Transport, AirDefence, Drones, Helicopters, Aircraft, Blocked, Deposits }
 public readonly record struct GlobalProductionMaterial(ResourceId Resource, string Name, double Required);
 public readonly record struct GlobalProductionStockAmount(ResourceId Resource, string Name, double Quantity, double Reserved)
 {
@@ -57,6 +57,8 @@ public sealed class GlobalProductionSnapshot
     public PlayerId Player { get; }
     public IReadOnlyList<GlobalProductionFactory> Factories { get; }
     public IReadOnlyList<GlobalProductionStock> Stocks { get; }
+    /// <summary>Own deposits, the one that is empty first at the top.</summary>
+    public IReadOnlyList<DepositView> Deposits { get; internal set; } = [];
     public int FactoryCount { get; }
     public int OrderCount { get; }
     public bool Limited
@@ -74,13 +76,14 @@ public sealed class GlobalProductionSnapshot
         GlobalProductionFilter.Selected => selection?.Contains(factory.Entity) == true,
         >= GlobalProductionFilter.Infantry and <= GlobalProductionFilter.Aircraft => (factory.Groups & 1 << filter - GlobalProductionFilter.Infantry) != 0,
         GlobalProductionFilter.Blocked => factory.BlockReason != UnitProductionBlockReason.None,
+        GlobalProductionFilter.Deposits => false,
         _ => true
     };
 
     /// <summary>The next filter. Groups that no factory builds are left out.</summary>
     public GlobalProductionFilter Next(GlobalProductionFilter filter)
     {
-        do filter = filter == GlobalProductionFilter.Blocked ? GlobalProductionFilter.All : filter + 1;
+        do filter = filter == GlobalProductionFilter.Deposits ? GlobalProductionFilter.All : filter + 1;
         while (filter is >= GlobalProductionFilter.Infantry and <= GlobalProductionFilter.Aircraft && !Factories.Any(factory => Matches(factory, filter, null)));
         return filter;
     }

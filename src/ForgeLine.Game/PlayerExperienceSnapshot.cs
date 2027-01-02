@@ -20,7 +20,8 @@ public enum PlayerAlertState : ushort
     CommandCoreUnderAttack = 1 << 6,
     WorkCompleted = 1 << 7,
     SectorEndangered = 1 << 8,
-    AirAttack = 1 << 9
+    AirAttack = 1 << 9,
+    DepositRunsOut = 1 << 10
 }
 
 public enum PlayerCommandFeedbackKind : byte
