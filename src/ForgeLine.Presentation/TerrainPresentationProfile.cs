@@ -60,7 +60,16 @@ public sealed class TerrainPresentationProfile
     public BiomeLook Biome { get; private init; } = BiomeLook.Temperate;
 
     /// <summary>The river of the map, if it has one.</summary>
-    public MapWater? Water { get; private init; }
+    public MapWater? Water
+    {
+        get;
+        private init
+        {
+            field = value;
+            // The palette of a chunk has to know the sand and the rock of a coast.
+            if (value?.Coast is not null) _biome?.Initialize(this);
+        }
+    }
 
     /// <summary>The survey of a real place. Its margin continues the ground beyond the border of the map.</summary>
     public PlaceTerrainOutput? Place { get; init; }
@@ -291,6 +300,7 @@ public sealed class TerrainPresentationProfile
         }
 
         if (Place is not null) PlaceGroundCover.Blend(Place.LandUse, position.X, position.Z, Biome.Snow > 0, weights);
+        if (Water?.Coast is { } coast) CoastGround.Blend(coast, position.X, position.Z, weights);
 
         Vector2 point =
             new(

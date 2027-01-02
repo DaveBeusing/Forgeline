@@ -81,6 +81,13 @@ internal sealed class TerrainTiles
     /// <summary>Height at a point of the finest grid. Points beyond the map repeat its border.</summary>
     internal float Height(int x, int z) => _heights[Math.Clamp(z, 0, _pointsZ - 1) * _pointsX + Math.Clamp(x, 0, _pointsX - 1)];
 
+    /// <summary>
+    /// Whether a road can lie here, so that coarse ground must not hide it. There is none at the edge of the sea, and water
+    /// would look deeper wherever the depth of the ground is moved back.
+    /// </summary>
+    internal bool MayHaveRoad(int x, int z) => _profile.Water?.Coast is not { } coast || coast.Inland(Origin.X + x * CellMeters, Origin.Y + z * CellMeters) > ShoreMeters;
+    private const float ShoreMeters = 56;
+
     private void CopyHeights(int index)
     {
         (int chunkZ, int chunkX) = Math.DivRem(index, ChunksX);
@@ -311,6 +318,7 @@ internal sealed class TerrainHeightBlocks
         for (int cz = z * Cells * size; cz < (z + 1) * Cells * size; cz += size)
         for (int cx = x * Cells * size; cx < (x + 1) * Cells * size; cx += size)
         {
+            if (!tiles.MayHaveRoad(cx, cz)) continue;
             float corner = tiles.Height(cx, cz), right = tiles.Height(cx + size, cz), front = tiles.Height(cx, cz + size), far = tiles.Height(cx + size, cz + size);
             for (int pz = 0; pz <= size; pz += step)
             for (int px = 0; px <= size; px += step)

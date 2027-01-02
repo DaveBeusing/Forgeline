@@ -18,7 +18,7 @@ public sealed class SkirmishChoiceTests
     [
         new(), new() { SizeInChunks = 8 }, new() { Profile = SeededSkirmishProfile.Town }, new() { Settlements = SeededSkirmishSettlements.ManySettlements },
         new() { Climate = SeededSkirmishClimate.Winter }, new() { Forest = SeededSkirmishForest.DenseForest }, new() { Hills = SeededSkirmishHills.HighHills },
-        new() { Water = SeededSkirmishWater.OneRiver }, new() { Starts = SeededSkirmishStarts.CornerStarts }
+        new() { Water = SeededSkirmishWater.OneRiver }, new() { Water = SeededSkirmishWater.Coast }, new() { Starts = SeededSkirmishStarts.CornerStarts }
     ];
 
     [Fact]
@@ -91,6 +91,27 @@ public sealed class SkirmishChoiceTests
         var line = Assert.Single(FrontendPresentationAdapter.NewGame(model).DetailLines, line => line.IsFocused);
         Assert.False(line.CanIncrease);
         Assert.Equal(SeededSkirmishText.Get("NoSettlements"), line.Value);
+    }
+
+    [Fact]
+    public void ACoastFixesWhereTheBasesStand()
+    {
+        var model = Generated();
+        model.Generated.AdjustStarts(1);
+        while (model.Generated.Options.Water != SeededSkirmishWater.Coast) model.Generated.AdjustWater(1);
+        var before = model.Generated.Options;
+        model.Generated.AdjustStarts(1);
+        Assert.Equal(before, model.Generated.Options);
+        Assert.True(model.Generated.TryCreateRecipe(out var recipe));
+        Assert.True(recipe!.Coast);
+        Assert.False(recipe.CornerStarts);
+        model.FocusRow(NewGameModel.StartsRow);
+        var line = Assert.Single(FrontendPresentationAdapter.NewGame(model).DetailLines, line => line.IsFocused);
+        Assert.False(line.CanIncrease);
+        Assert.Equal(SeededSkirmishText.Get("OppositeStarts"), line.Value);
+        // A favorite from before the resource fields can become a coast, too.
+        Assert.True((before with { OldDeposits = true }).CreateRecipe(3).Coast);
+        Assert.Equal("QualificationError", NewGameSelectionController.AdviceFor("Generated map qualification failed: X", before));
     }
 
     [Theory]

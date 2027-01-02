@@ -13,7 +13,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | :--- | ---: |
 | [Start here and governance](#start-here-and-governance) | 11 |
 | [Client, interface and audio](#client-interface-and-audio) | 56 |
-| [World, maps and movement](#world-maps-and-movement) | 41 |
+| [World, maps and movement](#world-maps-and-movement) | 42 |
 | [Industry, logistics and operations](#industry-logistics-and-operations) | 32 |
 | [Simulation, warfare and recovery](#simulation-warfare-and-recovery) | 48 |
 | [Graphics and measurement](#graphics-and-measurement) | 18 |
@@ -118,7 +118,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 ## World, maps and movement
 
 <details>
-<summary>Browse 41 documents</summary>
+<summary>Browse 42 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -129,6 +129,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Ship movement](ShipMovement.md) | Guide / contract | `docs/ShipMovement.md` |
 | [Biome and ecology fields](BiomeAndEcologyFields.md) | Guide / contract | `docs/BiomeAndEcologyFields.md` |
 | [Biome terrain materials](BiomeTerrainMaterials.md) | Guide / contract | `docs/BiomeTerrainMaterials.md` |
+| [Coast maps](CoastMaps.md) | Guide / contract | `docs/CoastMaps.md` |
 | [Generated rivers](GeneratedRivers.md) | Guide / contract | `docs/GeneratedRivers.md` |
 | [Prototype Battlefield: Central Divide](CentralDivideBattlefield.md) | Guide / contract | `docs/CentralDivideBattlefield.md` |
 | [Directorate Vertical Slice](CentralDivideScenario.md) | Guide / contract | `docs/CentralDivideScenario.md` |

@@ -74,6 +74,9 @@ internal sealed class BiomeTerrainMaterialSource
                 }
                 entry.Required |= 1u << dominant;
             }
+            // Sand at the sea can be one material too many. Wet ground also has earth in it, so the mud can go.
+            if (profile.Water?.Coast is not null && BitOperations.PopCount(entry.Required) > 4)
+                entry.Required = entry.Required & ~(1u << (int)TerrainMaterialSlot.Mud) | 1u << (int)TerrainMaterialSlot.Dirt;
             if (BitOperations.PopCount(entry.Required) > 4)
                 throw new InvalidOperationException($"Chunk {entry.Chunk.Coordinate} requires more than four locally dominant/infrastructure materials (mask {entry.Required:X2}).");
             entry.Palette = Enumerable.Range(0, 8).OrderByDescending(i => (entry.Required & (1u << i)) != 0)
@@ -171,6 +174,13 @@ internal sealed class BiomeTerrainMaterialSource
                 int slot = (int)entry.Palette[i];
                 local[i] = (allowed & (1u << slot)) == 0 ? 0 : all[slot];
                 retained += local[i];
+            }
+            if (retained <= 0 && _profile.Water?.Coast is not null)
+            {
+                // The neighbor has room for the mud here, and this chunk does not.
+                int most = 0;
+                for (int i = 1; i < 4; i++) if (all[(int)entry.Palette[i]] > all[(int)entry.Palette[most]]) most = i;
+                retained = local[most] = 1;
             }
             if (retained <= 0) throw new InvalidOperationException("Biome seam lost its required dominant material.");
             TerrainSplatMapBuilder.NormalizeControlWeights(local, pixels.AsSpan((z * Side + x) * 4, 4));

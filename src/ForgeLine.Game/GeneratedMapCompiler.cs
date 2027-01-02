@@ -51,6 +51,7 @@ public static class GeneratedMapCompiler
         });
         // Maps without a river keep the bytes and with them the identity that they always had.
         if (map.Rivers.Count > 0) geographyBytes = Serialize(new { FormatVersion = 2, Geography = JsonDocument.Parse(geographyBytes).RootElement, map.Rivers });
+        if (map.Coast is not null) geographyBytes = Serialize(new { FormatVersion = 3, Geography = JsonDocument.Parse(geographyBytes).RootElement, map.Coast });
         if (geographyBytes.Length > BattlefieldMapArtifact.MaximumInputBytes)
             throw new InvalidDataException("Generated geography exceeds its budget.");
         byte[] terrainBytes = EncodeTerrain(terrain);
@@ -103,6 +104,8 @@ public static class GeneratedMapCompiler
             throw new InvalidDataException("Generated map failed the complete strategic audit: " + finding.Id);
         if (ProceduralStrategicLayoutGenerator.FindRiverFault(map, terrain, audit) is { } fault)
             throw new InvalidDataException("Generated map failed the river audit: " + fault);
+        if (ProceduralStrategicLayoutGenerator.FindCoastFault(map, terrain) is { } blocked)
+            throw new InvalidDataException("Generated map failed the coast audit: " + blocked);
         return new(geography, audit);
     }
 
@@ -135,7 +138,7 @@ public static class GeneratedMapCompiler
         map.RoadNodes.ToArray(), map.RoadEdges.ToArray(), map.Crossings.ToArray(), map.Objectives.ToArray(),
         map.StaticNavigationObstacles.ToArray(), map.TerrainVisual with
         { ProfileId = "terrain.biome.v1", BiomeProfileId = biome ?? map.TerrainVisual.BiomeProfileId, MaterialAssetIds = CentralDivideBattlefield.Create().TerrainVisual.MaterialAssetIds.ToArray() })
-        { MapRevision = map.MapRevision, TacticalAreas = areas ?? map.TacticalAreas, Settlement = map.Settlement, Rivers = map.Rivers };
+        { MapRevision = map.MapRevision, TacticalAreas = areas ?? map.TacticalAreas, Settlement = map.Settlement, Rivers = map.Rivers, Coast = map.Coast };
 
     private static byte[] EncodeTerrain(TerrainWorld terrain)
     {

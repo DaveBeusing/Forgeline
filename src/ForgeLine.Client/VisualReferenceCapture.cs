@@ -283,7 +283,7 @@ internal static class VisualReferenceCapture
                     using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting,
                         terrain, ground.PresentationProfile, profile.Textures);
                     using var clouds = new CloudRenderer(graphics, lighting, profile.MovingClouds, profile.Environment.CloudCover);
-                    using var water = new WaterRenderer(graphics, ground.PresentationProfile.Water, lighting, profile.TerrainDetail, profile.VegetationMotion, ground.PresentationProfile.Surroundings) { Color = biome.Water };
+                    using var water = new WaterRenderer(graphics, ground.PresentationProfile.Water, lighting, profile.TerrainDetail, profile.VegetationMotion, ground.PresentationProfile.Surroundings) { Color = biome.WaterOf(ground.PresentationProfile.Water) };
                     try
                     {
                     using var hud = new GameplayHudRenderer(graphics, catalog)

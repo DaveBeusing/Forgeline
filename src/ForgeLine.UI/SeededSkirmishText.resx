@@ -33,6 +33,7 @@
 <data name="NoRiver" xml:space="preserve"><value>NO RIVER</value></data>
 <data name="OneRiver" xml:space="preserve"><value>ONE RIVER</value></data>
 <data name="TwoRivers" xml:space="preserve"><value>TWO RIVERS</value></data>
+<data name="Coast" xml:space="preserve"><value>COAST</value></data>
 <data name="Daylight" xml:space="preserve"><value>TIME OF DAY</value></data>
 <data name="ClearDay" xml:space="preserve"><value>CLEAR DAY</value></data>
 <data name="Overcast" xml:space="preserve"><value>OVERCAST</value></data>

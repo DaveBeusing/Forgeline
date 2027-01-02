@@ -646,7 +646,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             using var particleRenderer = new ParticleVfxRenderer(graphics, _runtimeAssets, qualityProfile.Particles, lighting,
                 terrain, terrainRenderer.PresentationProfile, qualityProfile.Textures);
             using var waterRenderer = new WaterRenderer(graphics, _terrainProfile?.Water, lighting, qualityProfile.TerrainDetail, qualityProfile.VegetationMotion,
-                _terrainProfile?.Surroundings) { Color = _terrainProfile?.Biome.Water };
+                _terrainProfile?.Surroundings) { Color = _terrainProfile?.Biome.WaterOf(_terrainProfile.Water) };
             var localLights = new LocalLightRenderer(graphics, lighting);
             var airLight = new AirLightRenderer(lighting, terrain);
             using var clouds = new CloudRenderer(graphics, lighting, qualityProfile.MovingClouds, qualityProfile.Environment.CloudCover);

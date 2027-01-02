@@ -83,7 +83,7 @@ public sealed class SeededSkirmishModel
     public void AdjustSettlements(int direction) { if (Options.HasSettlements) Choose(Options with { Settlements = Next(Options.Settlements, direction) }); }
     public void AdjustForest(int direction) => Choose(Options with { Forest = Next(Options.Forest, direction) });
     public void AdjustHills(int direction) => Choose(Options with { Hills = Next(Options.Hills, direction) });
-    public void AdjustStarts(int direction) => Choose(Options with { Starts = Next(Options.Starts, direction) });
+    public void AdjustStarts(int direction) { if (Options.ChoosesStarts) Choose(Options with { Starts = Next(Options.Starts, direction) }); }
 
     /// <summary>From own choices the first step leads to the first or the last preset.</summary>
     public void AdjustPreset(int direction)

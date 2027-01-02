@@ -56,6 +56,22 @@ float Streaks(float2 at, float2 along, float footprint)
         (WaterNoise(place * 5.7 + 3.3).x - .5) * .3 * saturate(1.5 - footprint * 6)) * saturate(1.6 - footprint * .8);
 }
 
+// Long waves of the open sea. They stay visible far away.
+float2 Swell(float2 at, float footprint)
+{
+    float3 slow = WaterNoise(float2(at.x * .018, at.y * .034) + 3.7), quick = WaterNoise(float2(at.x * .8 + at.y * .6, at.y * .8 - at.x * .6) * .083);
+    return slow.yz * float2(.018, .034) * 1.9 * saturate(2 - footprint * .12) + quick.yz * .083 * .8 * saturate(2 - footprint * .33);
+}
+
+// Waves roll in over shallow ground, break and run out. Shore by shore they come at different times.
+float Surf(float2 at, float water, float time)
+{
+    float offset = WaterNoise(at * .013).x * 2.2 + WaterNoise(at * .06 + 5.1).x * .35;
+    float wave = frac(water * .62 + time + offset), crest = smoothstep(.52, .9, wave) * (1 - smoothstep(.9, 1, wave));
+    float shallow = 1 - smoothstep(.5, 2.6, water), strong = .45 + .75 * WaterNoise(at * .021 + 11.3).x;
+    return crest * shallow * strong + (1 - smoothstep(0, .3, water)) * .3;
+}
+
 float4 PSMain(WaterVertex input) : SV_Target0
 {
     int2 size;
@@ -80,8 +96,17 @@ float4 PSMain(WaterVertex input) : SV_Target0
     float2 first = at - flow * input.Drift.x;
     float2 waves = Waves(first, footprint);
 #endif
-    float speed = length(flow), foam = input.Flow.z;
+    float speed = length(flow), foam = max(input.Flow.z, 0);
     waves *= .5 + .5 * saturate(speed);
+    [branch] if (input.Flow.z < 0)
+    {
+#if DETAIL
+        waves = waves * 1.25 + lerp(Swell(first, footprint), Swell(second, footprint), input.Drift.z);
+#else
+        waves = waves * 1.25 + Swell(first, footprint);
+#endif
+        foam += Surf(at, water, input.Drift.w);
+    }
     [unroll] for (int i = 0; i < RIPPLES; i++)
     {
         float4 ripple = input.Ripples[i];

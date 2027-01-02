@@ -7,8 +7,8 @@ namespace ForgeLine.UI;
 public enum SeededSkirmishProfile { Countryside, Town, Industrial, Temperate }
 /// <summary>Climate of a generated map. It only changes the picture.</summary>
 public enum SeededSkirmishClimate { Summer, Winter, Autumn, Desert }
-/// <summary>Rivers of a generated map, in the order of their number.</summary>
-public enum SeededSkirmishWater { NoRiver, OneRiver, TwoRivers }
+/// <summary>The water of a generated map: rivers in the order of their number, or a sea along one border.</summary>
+public enum SeededSkirmishWater { NoRiver, OneRiver, TwoRivers, Coast }
 public enum SeededSkirmishSettlements { FewSettlements, NormalSettlements, ManySettlements }
 public enum SeededSkirmishForest { LightForest, NormalForest, DenseForest }
 public enum SeededSkirmishHills { FlatLand, NormalHills, HighHills }
@@ -54,6 +54,9 @@ public sealed record SeededSkirmishOptions
         }
     }
 
+    /// <summary>On a coast both bases have the same way to the sea, so they always stand on opposite sides.</summary>
+    public bool ChoosesStarts => Water != SeededSkirmishWater.Coast;
+
     public bool HasSettlements => Profile != SeededSkirmishProfile.Temperate;
 
     public bool IsValid => Sizes.Contains(SizeInChunks) && Enum.IsDefined(Profile) && Enum.IsDefined(Settlements) && Enum.IsDefined(Climate) &&
@@ -97,8 +100,9 @@ public sealed record SeededSkirmishOptions
                 SeededSkirmishSettlements.FewSettlements => 500, SeededSkirmishSettlements.ManySettlements => 1_750, _ => null
             }
         };
-        recipe = recipe.WithSize(SizeInChunks, SizeInChunks).WithRivers((int)Water).WithCornerStarts(corners);
-        if (!OldDeposits) recipe = recipe.WithFields();
+        recipe = recipe.WithSize(SizeInChunks, SizeInChunks).WithRivers(Water == SeededSkirmishWater.Coast ? 0 : (int)Water).WithCornerStarts(corners);
+        if (Water == SeededSkirmishWater.Coast) recipe = recipe.WithCoast();
+        else if (!OldDeposits) recipe = recipe.WithFields();
         recipe.Validate();
         return recipe;
     }

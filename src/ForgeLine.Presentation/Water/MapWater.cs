@@ -36,7 +36,7 @@ public sealed class MapWater
 
     private MapWater(WaterCourse course, BattlefieldDefinition map, TerrainWorld terrain, MapWater? before = null)
     {
-        (Course, Before) = (course, before);
+        (Course, Before, Coast) = (course, before, map.Coast);
         if (course.LevelMeters is not null) Sheet = new(map, before?.Ground ?? terrain, course.IsStill);
         _original = before?.Ground ?? terrain;
         _valley = map.Rivers.Count > 0;
@@ -66,12 +66,15 @@ public sealed class MapWater
         Ground = Sheet?.Ground ?? Cut();
         for (int row = 0; row < _underground.Length; row++)
             _underground[row] = !_valley && Sheet is null && DepthHere(course.At(RowPosition(row)).Position.X, RowPosition(row)) <= 0;
-        Surface = [.. before?.Surface ?? [], .. CreateRegions()];
+        Surface = [.. before?.Surface ?? [], .. course.IsStill ? [] : CreateRegions()];
         Reaches = [.. before?.Reaches ?? [], .. Sheet is null ? CreateReaches() : []];
     }
 
     /// <summary>The waters of a real place, or null.</summary>
     internal PlaceWaterSheet? Sheet { get; }
+
+    /// <summary>The sea of a generated map, or null. The sheet holds its surface.</summary>
+    internal MapCoast? Coast { get; }
 
     /// <summary>The river before this one, on a map with two.</summary>
     internal MapWater? Before { get; }
@@ -205,6 +208,8 @@ public sealed class MapWater
 
     private float WetnessHere(float x, float z, float height)
     {
+        // Waves keep only the lowest strip of a beach wet.
+        if (Coast is not null) return Coast.Inland(x, z) < 30 ? Math.Clamp(1 - (height - Coast.LevelMeters) / .55f, 0, 1) : 0;
         if (Sheet is not null) return Sheet.Level(x, z) is { } surface ? Math.Clamp(1 - (height - surface) / DampHeight, 0, 1) : 0;
         WaterPoint middle = Course.At(z);
         float across = MathF.Abs(x - middle.Position.X) - middle.WidthMeters / 2;

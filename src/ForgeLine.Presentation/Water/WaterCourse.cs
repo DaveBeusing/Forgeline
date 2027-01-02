@@ -67,6 +67,8 @@ public static class AuthoredWater
     private const float GorgeWidth = 56, GorgeDepth = 3.2f, BridgeWidth = 30, BridgeDepth = .3f, FordWidth = 48, FordDepth = .4f;
     private static readonly Vector3 RiverColor = new(.040f, .092f, .080f);
 
+    private static readonly Vector3 SeaColor = new(.022f, .074f, .094f);
+
     /// <summary>Every river of a map, or none.</summary>
     public static IEnumerable<WaterCourse> All(BattlefieldDefinition map)
     {
@@ -76,7 +78,7 @@ public static class AuthoredWater
         if (map.Waters.Count > 0)
         {
             float middle = map.Metadata.WidthMeters / 2;
-            return [new("waters", [new(new(middle, 0), 4, 1), new(new(middle, map.Metadata.HeightMeters), 4, 1)], RiverColor) { LevelMeters = map.Waters[0].LevelMeters, IsStill = true }];
+            return [new("waters", [new(new(middle, 0), 4, 1), new(new(middle, map.Metadata.HeightMeters), 4, 1)], map.Coast is null ? RiverColor : SeaColor) { LevelMeters = map.Waters[0].LevelMeters, IsStill = true }];
         }
         return Find(map) is { } course ? [course] : [];
     }

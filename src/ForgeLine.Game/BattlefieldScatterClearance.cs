@@ -13,6 +13,9 @@ public sealed class BattlefieldScatterClearance : IScatterClearance
     private readonly ScatterClearanceIndex _index;
     private readonly StrategicReservationMask? _mask;
     private readonly long _width, _height;
+    private readonly MapCoast? _coast;
+    // Nothing grows at the edge of the sea or on its beaches.
+    private const uint GrowsInlandMeters = 5, BeachMeters = 26;
 
     public BattlefieldScatterClearance(BattlefieldDefinition map, StrategicReservationMask? reservations = null,
         IEnumerable<ScatterAccessReservation>? access = null, IEnumerable<AxisAlignedBounds>? yards = null)
@@ -57,7 +60,7 @@ public sealed class BattlefieldScatterClearance : IScatterClearance
                 Rectangle(item.Bounds, item.Kind == ScatterAccessKind.ConveyorPort ? 8000 : 12000);
             }
         if (yards is not null) foreach (var yard in yards) Rectangle(yard, 0, ScatterAreaKind.Yard);
-        _index = new(areas); _mask = reservations;
+        _index = new(areas); _mask = reservations; _coast = map.Coast;
         var writer = new WorldCanonicalWriter(); writer.WriteUInt32(1); writer.WriteInt64(_width); writer.WriteInt64(_height);
         writer.WriteBytes(Convert.FromHexString(_index.Sha256));
         writer.WriteInt32(reservations?.Width ?? 0); writer.WriteInt32(reservations?.Height ?? 0);
@@ -68,6 +71,7 @@ public sealed class BattlefieldScatterClearance : IScatterClearance
             for (int z = 0; z < reservations.Height; z++) for (int x = 0; x < reservations.Width; x++)
                 writer.WriteUInt32((uint)reservations.GetCell(x, z));
         }
+        if (_coast is not null) { writer.WriteUInt32(GrowsInlandMeters); writer.WriteUInt32(BeachMeters); }
         Sha256 = Convert.ToHexStringLower(SHA256.HashData(writer.ToArray()));
     }
 
@@ -83,6 +87,11 @@ public sealed class BattlefieldScatterClearance : IScatterClearance
         if (xMillimeters - radiusMillimeters < 0 || zMillimeters - radiusMillimeters < 0 ||
             xMillimeters + radiusMillimeters >= _width || zMillimeters + radiusMillimeters >= _height ||
             _index.IsBlocked(xMillimeters, zMillimeters, radiusMillimeters)) return true;
+        if (_coast is not null)
+        {
+            float x = xMillimeters / 1000f, z = zMillimeters / 1000f, inland = _coast.Inland(x, z);
+            if (inland < GrowsInlandMeters + BeachMeters && inland < GrowsInlandMeters + BeachMeters * _coast.BeachShare(x, z)) return true;
+        }
         if (_mask is null) return false;
         const int size = StrategicReservationMask.CellSizeMeters * 1000;
         long maxX = (xMillimeters + radiusMillimeters) / size, maxZ = (zMillimeters + radiusMillimeters) / size;

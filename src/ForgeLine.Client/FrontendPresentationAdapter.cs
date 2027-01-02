@@ -207,7 +207,7 @@ internal static class FrontendPresentationAdapter
         Choice("Forest", draft.Options.Forest.ToString());
         Choice("Hills", draft.Options.Hills.ToString());
         Choice("Water", draft.Water.ToString());
-        Choice("Starts", draft.Options.Starts.ToString());
+        Choice("Starts", (draft.Options.ChoosesStarts ? draft.Options.Starts : SeededSkirmishStarts.OppositeStarts).ToString(), draft.Options.ChoosesStarts);
         Choice("Daylight", model.Configuration.Daylight.ToString());
         Add(Text("Commander"), Commander(), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
         Add(Text("MatchType"), MatchType(), !busy, !busy, !busy, kind: FrontendValueKind.Choice);

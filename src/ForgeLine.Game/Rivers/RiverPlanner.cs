@@ -4,8 +4,11 @@ using ForgeLine.World;
 
 namespace ForgeLine.Game;
 
-/// <summary>The rivers of one map with the ground, blockers and crossings that belong to them.</summary>
-internal sealed record RiverPlan(MapRiver[] Rivers, TerrainWorld Terrain, AxisAlignedBounds[] Blockers, RiverCrossing[] Crossings);
+/// <summary>The rivers or the sea of one map with the ground, blockers and crossings that belong to them.</summary>
+internal sealed record RiverPlan(MapRiver[] Rivers, TerrainWorld Terrain, AxisAlignedBounds[] Blockers, RiverCrossing[] Crossings)
+{
+    internal MapCoast? Coast { get; init; }
+}
 
 /// <summary>A place where a road crosses. The road enters and leaves it in the middle of a navigation cell.</summary>
 internal readonly record struct RiverCrossing(int River, int Row, float X, float Z, bool Bridge)

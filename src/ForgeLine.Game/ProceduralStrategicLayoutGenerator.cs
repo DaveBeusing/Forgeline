@@ -42,7 +42,7 @@ public static partial class ProceduralStrategicLayoutGenerator
             return new(null, [new(0, "InvalidInput", invalid)]);
         var random = new WorldGenerationRandom(recipe);
         // A river takes away much of the room, so more tries fail. Maps without a river keep their number of tries and with it their result.
-        int tries = RiversOf(recipe.GeographyProfileId) > 0 ? maximumAttempts * 2 : maximumAttempts;
+        int tries = IsWatered(recipe.GeographyProfileId) ? maximumAttempts * 2 : maximumAttempts;
         DepositPlan? plan = recipe.RulesProfileId == FieldRulesProfile ? DepositPlan.For(terrain.WorldBounds.Maximum.X) : null;
         if (plan is not null) tries = maximumAttempts * 4;
         for (int attempt = 0; attempt < tries; attempt++)
@@ -51,7 +51,7 @@ public static partial class ProceduralStrategicLayoutGenerator
             try
             {
                 int rivers = RiversOf(recipe.GeographyProfileId);
-                var water = rivers == 0 ? null : RiverPlanner.Create(terrain, random, rivers, attempt);
+                var water = HasCoast(recipe.GeographyProfileId) ? CoastPlanner.Create(terrain, random, attempt) : rivers == 0 ? null : RiverPlanner.Create(terrain, random, rivers, attempt);
                 var ground = water?.Terrain ?? terrain;
                 bool corners = HasCornerStarts(recipe.GeographyProfileId);
                 var map = water is null && !IsTurned(recipe.GeographyProfileId) ? Place(terrain, random, plan, recipe.GeographyProfileId == LargeGeographyProfile, attempt, cancellationToken)
@@ -63,6 +63,7 @@ public static partial class ProceduralStrategicLayoutGenerator
                 if (FindUnaccepted(map, audit) is { } first)
                     throw new LayoutRejectedException("AuditRejected", first.Id + ": " + first.Message);
                 if (FindRiverFault(map, ground, audit) is { } fault) throw new LayoutRejectedException("RiverRejected", fault);
+                if (FindCoastFault(map, ground) is { } blocked) throw new LayoutRejectedException("CoastRejected", blocked);
                 if (plan is not null && FindFieldFault(map, audit) is { } unfair) throw new LayoutRejectedException("FieldRejected", unfair);
                 var mask = Reserve(map, ground);
                 var fingerprint = Fingerprint(recipe, ground, map, mask);
@@ -87,6 +88,7 @@ public static partial class ProceduralStrategicLayoutGenerator
         bool large = recipe.GeographyProfileId == LargeGeographyProfile || turned && recipe.WidthInChunks > StandardSideInChunks;
         if (!large && !turned && recipe.GeographyProfileId != GeographyProfile || recipe.RulesProfileId is not (RulesProfile or FieldRulesProfile))
             return "Unavailable strategic geography or rules profile.";
+        if (HasCoast(recipe.GeographyProfileId) && recipe.RulesProfileId != FieldRulesProfile) return "A map with a coast needs resource fields.";
         var bounds = terrain.WorldBounds;
         float size = recipe.ChunkSizeMillimeters / 1000f;
         if (recipe.Origin != new ChunkCoordinate(0, 0) || bounds.Minimum.X != 0 || bounds.Minimum.Z != 0 ||
@@ -296,6 +298,9 @@ public static partial class ProceduralStrategicLayoutGenerator
             if (!IsField(site)) Route(starts[site.Position.X < width / 2 ? 0 : 1].Position, site.Position);
         foreach (var site in sites)
             if (IsField(site)) Spur(site.Position);
+        // A harbour needs trucks.
+        foreach (var place in water?.Coast?.Places ?? [])
+            if (place.Shore == CoastShore.Harbour) Spur(place.Position with { Z = water!.Coast!.ToZ(water.Coast.ReachAt(place.Position.X) + 72) });
         ValidateAlternatives(terrain, starts, nodes.Values.ToArray(), edges.Values.ToArray(), obstacles, cuts, cancellationToken);
         // Junctions are shared road cells. No invented bridge/ford is declared on arbitrary landforms.
         var visual = new BattlefieldTerrainVisualDefinition("strategic.production.v1",
@@ -305,7 +310,7 @@ public static partial class ProceduralStrategicLayoutGenerator
             resources.ToArray(), [], sites.ToArray(), nodes.Values.OrderBy(n => n.Key, StringComparer.Ordinal).ToArray(),
             edges.Values.OrderBy(e => e.Key, StringComparer.Ordinal).ToArray(), crossings,
             starts.Select(s => new BattlefieldObjectiveDefinition(Key("objective", (int)s.Player.Value, 0), s.Player, s.CommandCorePosition)).ToArray(),
-            obstacles, visual) { Rivers = water?.Rivers ?? [] };
+            obstacles, visual) { Rivers = water?.Rivers ?? [], Coast = water?.Coast };
     }
 
     /// <summary>Checks the 16 m footprint lattice against the six-degree placement limit.</summary>
@@ -418,6 +423,8 @@ public static partial class ProceduralStrategicLayoutGenerator
                     ? StrategicReservation.None : StrategicReservation.Obstacle;
                 foreach (var area in areas)
                     if (Overlap(bounds, area.Item1)) flags |= area.Item2;
+                // Nothing grows on the beach and in shallow water.
+                if (map.Coast?.Inland(bounds.Center.X, bounds.Center.Z) is < 28) flags |= StrategicReservation.Obstacle;
                 cells[z * grid.Width + x] = flags;
             }
         return new(grid.Width, grid.Height, cells);
@@ -458,6 +465,13 @@ public static partial class ProceduralStrategicLayoutGenerator
                 writer.WriteIdentifier(river.Key); writer.WriteInt32(river.Points.Count);
                 foreach (var p in river.Points) { Float(p.X); Float(p.Z); Float(p.WidthMeters); Float(p.DepthMeters); }
             }
+        }
+        // The ground already contains the bed and the shore.
+        if (map.Coast is { } coast)
+        {
+            writer.WriteIdentifier(coast.Key); Float(coast.LevelMeters); writer.WriteUInt32(coast.South ? 1u : 0u);
+            writer.WriteInt32(coast.Stretches.Count);
+            foreach (var stretch in coast.Stretches) { writer.WriteUInt32((uint)stretch.Shore); Float(stretch.FromMeters); Float(stretch.ToMeters); }
         }
         writer.WriteInt32(mask.Width); writer.WriteInt32(mask.Height);
         for (int z = 0; z < mask.Height; z++) for (int x = 0; x < mask.Width; x++) writer.WriteUInt32((uint)mask.GetCell(x, z));
