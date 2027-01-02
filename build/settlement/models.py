@@ -1,9 +1,9 @@
 """Grow houses, blocks, halls, vehicles, field crops and trees from short recipes.
 
 A model is a function of its recipe, its seed and the wanted detail. Buildings have three forms: 2 is the near form with
-real openings, 1 and 0 are the reduced forms with painted windows. Everything else has the forms 1 and 0. Units are
-metres, +Y is up and the entrance faces +Z. All forms share one outline and the same windows, so switching between them is
-hard to see.
+real openings, 1 and 0 are the reduced forms with painted windows. Everything else has the forms 1 and 0, and field crops
+have the closed form -1 for the far view. Units are metres, +Y is up and the entrance faces +Z. All forms share one outline
+and the same windows, so switching between them is hard to see.
 """
 import math
 import numpy as np
@@ -829,25 +829,55 @@ def fence(m, r, rng, fine):
         m.box((-half - .12, 0, -.2), (-half + .12, height + .1, .2), 'concrete')
 
 
-def strip(m, r, rng, fine):
+def strip(m, r, rng, detail):
     """Rows of one crop. Low and open at the bottom, because it lies on the ground."""
     length, rows, gap, height, cell = r['length'] / 2, r['rows'], r['gap'], r['height'], r['cell']
-    pieces = r['pieces'] if fine else 1
+    # Small pictures of the atlas mix neighbouring cells. Only the middle of a cell keeps its own colour there. The far forms show
+    # so little of a cell on every meter that these pictures are never needed.
+    def part(top, bottom, height=0, width=8):
+        left = rng.uniform(.25, .4)
+        if detail < 1:
+            share = min(.1, height * .12)
+            top, bottom = .5 - share, .5 + share
+        return left, top, left + (.35 if detail == 1 else min(.35, width * .12)), bottom
+
+    if detail < 0:
+        # From far away a row is as wide as a pixel. Without gaps and shadows between the rows they neither flicker nor form a grid.
+        outer = (rows - 1) / 2 * gap + gap * r['fill'] / 2
+        edge, top = outer - gap * r['fill'] / 2 * (1 - r.get('crown', .3)), height * .9
+        for row in range(rows):
+            x0, x2 = max(-edge, (row - rows / 2) * gap), min(edge, (row + 1 - rows / 2) * gap)
+            x1 = (x0 + x2) / 2
+            m.quad((x0, top * .8, length), (x1, top, length), (x1, top, -length), (x0, top * .8, -length), cell, span=part(.3, .5, 2 * length, gap / 2))
+            m.quad((x1, top, length), (x2, top * .8, length), (x2, top * .8, -length), (x1, top, -length), cell, span=part(.3, .5, 2 * length, gap / 2))
+        for sign in (1, -1):
+            m.quad((outer * sign, 0, length * sign), (outer * sign, 0, -length * sign), (edge * sign, top * .8, -length * sign), (edge * sign, top * .8, length * sign),
+                   cell, span=part(.3, .7, height))
+            m.quad((-outer * sign, 0, length * sign), (outer * sign, 0, length * sign), (edge * sign, top * .8, length * sign), (-edge * sign, top * .8, length * sign),
+                   cell, span=part(.3, .7, height))
+        return
+    pieces = r['pieces'] if detail else 1
+    # Rows are never quite straight. They meet the next piece of the field where they should.
+    sway = rng.uniform(-.06, .06, (rows, pieces + 1)) * gap
+    sway[:, 0] = sway[:, -1] = 0
     for row in range(rows):
         x = (row - (rows - 1) / 2) * gap
         half = gap * r['fill'] / 2
+        if row in (0, rows - 1):
+            sway[row] = 0
         for i in range(pieces):
             z0, z1 = -length + i * 2 * length / pieces, -length + (i + 1) * 2 * length / pieces
-            h = height * (1 if not fine or (row, i) == (0, 0) else rng.uniform(.82, 1))
+            a, b = x + sway[row, i], x + sway[row, i + 1]
+            h = height * (1 if not detail or (row, i) == (0, 0) else rng.uniform(.82, 1))
             crown = half * r.get('crown', .3)
-            m.quad((x + half, 0, z1), (x + half, 0, z0), (x + crown, h, z0), (x + crown, h, z1), cell)
-            m.quad((x - half, 0, z0), (x - half, 0, z1), (x - crown, h, z1), (x - crown, h, z0), cell)
-            m.quad((x - crown, h, z1), (x + crown, h, z1), (x + crown, h, z0), (x - crown, h, z0), cell, span=(0, 0, 1, .6))
+            m.quad((b + half, 0, z1), (a + half, 0, z0), (a + crown, h, z0), (b + crown, h, z1), cell, span=part(.2, .8, half - crown))
+            m.quad((a - half, 0, z0), (b - half, 0, z1), (b - crown, h, z1), (a - crown, h, z0), cell, span=part(.2, .8, half - crown))
+            m.quad((b - crown, h, z1), (b + crown, h, z1), (a + crown, h, z0), (a - crown, h, z0), cell, span=part(.2, .6, 2 * length / pieces, 2 * crown))
         for z, sign in ((length, 1), (-length, -1)):
             corners = [(x - half, 0, z), (x + half, 0, z), (x + half * r.get('crown', .3), height * .82, z), (x - half * r.get('crown', .3), height * .82, z)]
             if sign < 0:
                 corners = [corners[k] for k in (1, 0, 3, 2)]
-            m.quad(*corners, cell)
+            m.quad(*corners, cell, span=part(.2, .8, height / 4, half / 2))
 
 
 def hedge(m, r, rng, fine):
@@ -919,7 +949,7 @@ def foundation(mesh):
 
 def levels(recipe):
     """The forms of a model, from near to far."""
-    return (2, 1, 0) if recipe['form'] in FOUNDED else (1, 0)
+    return (2, 1, 0) if recipe['form'] in FOUNDED else (1, 0, -1) if recipe['form'] == 'strip' else (1, 0)
 
 
 def build(recipe, detail):

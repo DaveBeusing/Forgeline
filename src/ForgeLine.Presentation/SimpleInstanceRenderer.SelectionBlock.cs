@@ -381,7 +381,7 @@ public sealed partial class SimpleInstanceRenderer
                 // The shader has to know the units, even without a light for them: snow slides off, and no mark of the ground lies on them.
                 Light = unit && instance.UnitFeature.Look != UnitPresentationDamageState.Wreck ? MathF.Max(owner._lighting.UnitLight, owner._lighting.Snow > 0 || owner._marks ? .001f : 0) :
                     effect && owner._marks ? .001f :
-                    infrastructure && !instance.InfrastructureFeature.CastsShadow ? GroundLit : instance.Decoration.StableId != 0 ? OldThing : 0,
+                    infrastructure && !instance.InfrastructureFeature.CastsShadow ? GroundLit : instance.Decoration is { StableId: not 0, IsField: false } ? OldThing : 0,
                 SkinDetail = skinDetail
             };
             if (look.Forest) AddForest(transform, place, look, part, frame.MainViews);

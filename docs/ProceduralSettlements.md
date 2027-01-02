@@ -138,6 +138,10 @@ A building has three forms, and large ones a fourth:
 
 A building changes to its first reduced form when a meter covers fewer than five pixels, to the last one at 1.6 pixels and to its card at 0.9 pixels. Every building does so up to a quarter earlier or later than its neighbors, so a town never changes at once. The detail setting for objects scales both values.
 
+A field consists of equal pieces of 8 m. Three things keep them from showing. Half of the pieces lie the other way round, their brightness follows soft areas of 20 to 50 m instead of each piece, and the rows are not quite straight. When a meter covers fewer than about 1.6 pixels, a closed surface takes the place of the single rows. Both far forms show only the middle of their cell of the texture, and little of it per meter. Otherwise the smallest texture levels, where all cells run together, would give a field the colors of other things.
+
+![Fields from far away before and after](evidence/settlements/fields-before-after.jpg)
+
 The triangles of the near form are sorted by part: walls, floors, roof, fittings. `exports.json` lists the range of each part, so that damage can use them later.
 
 `windows.json` lists where soldiers can look out of a model: the windows of each wall with their height, and the edge of a flat roof. [Infantry in buildings](CombatOrdersAndReadiness.md#infantry-in-buildings) uses it. The game contains the file, so commit it together with the models.

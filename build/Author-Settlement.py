@@ -187,7 +187,7 @@ def main():
         size = [round(float(v), 3) for v in hi - lo]
         report[name] = dict(sizeMeters=size, centreMeters=[round(float(v), 3) for v in ((lo + hi) / 2)[[0, 2]]], triangles=triangles,
                             sha256=hashlib.sha256((arguments.output / f'{name}.glb').read_bytes()).hexdigest())
-        if len(meshes) > 2:
+        if recipe['form'] in models.FOUNDED:
             report[name]['parts'] = ranges(meshes[0])
     original_folder = WORLD / 'meshes/settlement' if arguments.damage_only else arguments.output
     original_hashes = {}

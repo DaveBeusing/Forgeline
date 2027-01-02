@@ -49,7 +49,7 @@ RWByteAddressBuffer MotionRows : register(u2);
 // View 0 is the main camera, 1 to 4 are shadows. The last list shows what moves in the main view once more.
 static const uint RealViews = 5, MotionList = 5, Lists = 6;
 static const uint ItemBytes = 24, LookBytes = 192, ClusterBytes = 32, RowBytes = 112, MotionRowBytes = 128;
-static const uint PlantTrait = 1, Forest = 2, LimitsBySize = 4, Crop = 8, CardsAtTheEnd = 16, Landmark = 1;
+static const uint PlantTrait = 1, Forest = 2, LimitsBySize = 4, Crop = 8, CardsAtTheEnd = 16, Field = 32, Landmark = 1;
 // A choice holds a bit for every list, then the level, whether the next one shows too, the rank and the size.
 static const uint LevelShift = 6, FadeBit = 1u << 8, RankShift = 9, SizeShift = 17;
 // The totals begin with the parts of the views and with numbers for the diagnostics.
@@ -461,7 +461,7 @@ Placement PlaceItem(Item item, Shape shape, float scale, float height, float2 wi
     return whole;
 }
 
-void WriteLevel(uint look, uint level, uint list, Placement whole, Placement before, float3 color, float share)
+void WriteLevel(uint look, uint level, uint list, Placement whole, Placement before, float3 color, float share, float mark)
 {
     uint address = look * LookBytes + 64 + level * 32;
     uint4 a = Looks.Load4(address), b = Looks.Load4(address + 16);
@@ -484,8 +484,7 @@ void WriteLevel(uint look, uint level, uint list, Placement whole, Placement bef
     WritePlace(Rows, row, Combine(local, whole));
     Rows.Store4(row + 64, asuint(float4(color, share)));
     Rows.Store4(row + 80, uint4(a.y, 0, 0, 0));
-    // Marks an old thing of the map, on which moss grows. It is too weak to be seen as light.
-    Rows.Store4(row + 96, asuint(float4(0, 0, 0, .0005)));
+    Rows.Store4(row + 96, asuint(float4(0, 0, 0, mark)));
 }
 
 [numthreads(64, 1, 1)]
@@ -506,13 +505,15 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
     Placement whole = PlaceItem(item, shape, scale, height, asfloat(Frame.Load2(48)), false), before = whole;
     if (choice >> MotionList & 1) before = PlaceItem(item, shape, scale, height, asfloat(Frame.Load2(56)), true);
     float3 color = shape.Color * item.Tint;
+    // Marks an old thing of the map, on which moss grows. It is too weak to be seen as light.
+    float mark = shape.Traits & Field ? 0 : .0005;
     for (uint list = 0; list < Lists; list++)
     {
         if (!(choice >> list & 1)) continue;
         bool shadowList = list > 0 && list < RealViews;
-        WriteLevel(look, shadowList ? max(level, shape.ShadowLevel) : level, list, whole, before, color, shadowList ? 1 : opacity);
+        WriteLevel(look, shadowList ? max(level, shape.ShadowLevel) : level, list, whole, before, color, shadowList ? 1 : opacity, mark);
         // What is still a mesh moves with the wind, the card that comes after it does not.
-        if (!shadowList && choice & FadeBit && !(list == MotionList && level == 2)) WriteLevel(look, level + 1, list, whole, before, color, -stays);
+        if (!shadowList && choice & FadeBit && !(list == MotionList && level == 2)) WriteLevel(look, level + 1, list, whole, before, color, -stays, mark);
     }
 }
 #endif

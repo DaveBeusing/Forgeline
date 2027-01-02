@@ -1,3 +1,4 @@
+using System.Numerics;
 using ForgeLine.Game;
 using ForgeLine.World;
 
@@ -36,13 +37,25 @@ internal static class SettlementDecoration
         {
             ushort[] models = [.. chunk.Select(o => o.Item.Model).Distinct().Order()];
             var instances = chunk.Select(o => new ScatterInstance(o.Identity, o.Item.X % ChunkMillimeters, o.Item.Y, o.Item.Z % ChunkMillimeters,
-                (ushort)Array.BinarySearch(models, o.Item.Model), o.Item.YawCentidegrees, o.Item.ScalePermille, o.Item.Tint,
+                (ushort)Array.BinarySearch(models, o.Item.Model), Yaw(o.Item), o.Item.ScalePermille, Tint(o.Item),
                 keepTrees && SettlementCatalog.Models[o.Item.Model].Role is SettlementRole.Tree or SettlementRole.Hedge
                     ? ScatterClassification.Landmark : Classify(SettlementCatalog.Models[o.Item.Model])));
             result.Add(chunk.Key, ([.. models.Select(m => Species(SettlementCatalog.Models[m]))], [.. instances]));
         }
         return result;
     }
+
+    /// <summary>Every second piece of a field lies the other way round, so that the same piece does not follow itself. Its rows keep their direction.</summary>
+    internal static ushort Yaw(in SettlementObject item) => IsFieldPiece(item) && GroundCoverField.Noise(Place(item) / 2, 21) > .5f
+        ? (ushort)((item.YawCentidegrees + 18000) % 36000) : item.YawCentidegrees;
+
+    /// <summary>A field is lighter and darker over areas that are larger than its pieces. Their own brightness would show them as a grid.</summary>
+    internal static byte Tint(in SettlementObject item) => IsFieldPiece(item)
+        ? (byte)(205 + 50 * (.65f * GroundCoverField.Noise(Place(item) / 52, 22) + .35f * GroundCoverField.Noise(Place(item) / 23, 23))) : item.Tint;
+
+    private static bool IsFieldPiece(in SettlementObject item) => SettlementCatalog.Models[item.Model].Role == SettlementRole.Crop;
+    internal static bool IsField(string assetId) => ModelOf(assetId) is { } model && SettlementCatalog.Models[model].Role == SettlementRole.Crop;
+    private static Vector2 Place(in SettlementObject item) => new(item.X / 1000f, item.Z / 1000f);
 
     private static void ValidatePlanPrefix(SettlementPlan plan, SettlementObject[] roster)
     {

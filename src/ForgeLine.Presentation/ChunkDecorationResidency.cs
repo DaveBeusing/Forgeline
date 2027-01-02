@@ -226,7 +226,7 @@ internal sealed class ChunkDecorationResidency
             new(5000u + (uint)visual), RenderMaterialHandle.Default, RenderVisibilityMask.World, ordinal,
             WorldFeature: new(visual, kind, default, Inspectable: false))
             { Decoration = new(item.StableId, asset, pivot, transform.TintMultiplier,
-                item.Classification == ScatterClassification.Landmark) { Season = season, IsCrop = SettlementDecoration.IsCrop(species.AssetId),
+                item.Classification == ScatterClassification.Landmark) { Season = season, IsCrop = SettlementDecoration.IsCrop(species.AssetId), IsField = SettlementDecoration.IsField(species.AssetId),
                 IsSettlement = species.AssetId.StartsWith(SettlementCatalog.AssetPrefix, StringComparison.Ordinal) } };
     }
 }

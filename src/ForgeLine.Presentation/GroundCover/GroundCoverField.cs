@@ -173,7 +173,7 @@ internal sealed class GroundCoverField
         for (int z = minZ; z <= maxZ; z++) for (int x = minX; x <= maxX; x++) yield return (x, z);
     }
 
-    private static float Noise(Vector2 point, uint channel)
+    internal static float Noise(Vector2 point, uint channel)
     {
         int x = (int)MathF.Floor(point.X), z = (int)MathF.Floor(point.Y);
         float u = point.X - x, v = point.Y - z;

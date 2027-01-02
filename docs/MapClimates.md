@@ -62,7 +62,7 @@ Shells throw up snow, and craters and dust are darker than in summer, because th
 
 **Trees.** The season `Golden` of the forest kit gives every kind of tree its own color: brown oak, copper beech, yellow birch and poplar, red hawthorn. Elder and all conifers stay green. Older maps that name autumn trees keep their former colors.
 
-**Moss.** Houses, walls and other things of the map get moss in joints, on roofs and where rain runs down. The shader paints it by place and direction, so no model or texture exists twice. Units and the buildings of the players have none.
+**Moss.** Houses, walls and other things of the map get moss in joints, on roofs and where rain runs down. The shader paints it by place and direction, so no model or texture exists twice. Units and the buildings of the players have none, and neither have fields, because they are worked every year.
 
 **Harvest.** `SettlementYards` adds wood stacks and pumpkins to yards, pumpkins between the plants of most crop fields and a tent camp on some harvested fields. Like all yard objects they are only part of the picture: navigation, cover and saves do not know them.
 
