@@ -197,6 +197,10 @@ An available loaded Supply Truck follows the current offensive centroid as mobil
 
 Mobile Artillery receives fire missions only from current detected or identified contacts and respects a configurable firing-decision cadence.
 
+### Shots at buildings
+
+Buildings see nothing, so a tank can fire at them from outside the sight of all troops. The opponent notices that as the player does: `BuildingAlarm` remembers for 30 seconds which of its buildings was shot at last, but not who fired. Without an enemy in sight near the base, the defenders go there and 60 m past it, and support teams set up 110 m behind that place. Buildings farther than `DefensiveRadiusMeters` from the headquarters, aircraft and artillery raise no alarm, because nobody would find anything there.
+
 ### Tools of the opponent
 
 The opponent may use what the player can use, at the same costs. `OpponentTools` has one switch per tool, and every tool has its own limit per decision:
@@ -226,6 +230,8 @@ Shells, smoke and suppressive fire stay 35 m away from the opponent's own troops
 Field defences form one line 90 to 210 m in front of the base on the side of the enemy: four trenches, wire in front of them, a weapon position and a bunker. Contacts on another side get a second line. Against aircraft it builds an [Air-Defence Position](#air-defence) at its base, and it attacks and shells one that it has identified. Nothing is built on roads or in front of loading docks. Engineers build. Without an engineer the opponent plans nothing that costs material and gives up sites that nobody has begun, because they keep back steel that a factory needs. Squads that have not left yet only dig themselves when a known enemy is within 700 m of the base, otherwise they would be missing in the attack.
 
 Artillery decides more matches than anything else. So Machine Gun and Anti-Tank Teams, mortars and medics are only trained once two Mobile Artillery exist or are in production.
+
+Tanks near the base are the exception, because rifles do nothing to them. As long as it has identified more armoured vehicles within 900 m of its headquarters in the last five minutes than it has tanks, Anti-Tank Teams and Missile Carriers together, up to four, it orders an Anti-Tank Team in the barracks and a Missile Carrier in the vehicle factory before anything else except the trucks that it cannot do without. If Mechanized Systems is still missing, it researches this even while its base is threatened.
 
 Every decision reads faction knowledge only. `CaptureToolUses` counts how often a tool was used and gives the reason of the last time. The reason never names an enemy or a place. The counts are for reports, no decision reads them, and they are not part of a save.
 

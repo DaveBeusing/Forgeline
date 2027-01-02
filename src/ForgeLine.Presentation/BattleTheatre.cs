@@ -184,7 +184,7 @@ public sealed class BattleTheatre : IDisposable
     private void SendJets(Front front, PlayerId side, EntityId[] units)
     {
         foreach (IGrouping<FlightOrderKind, EntityId> flight in units.Where(IsJet).GroupBy(unit =>
-            Match.Simulation.Entities.GetComponent<UnitIdentity>(unit).UnitId == UnitIds.Fighter ? FlightOrderKind.Patrol : FlightOrderKind.Strike))
+            Match.Simulation.Entities.HasComponent<AirFighter>(unit) ? FlightOrderKind.Patrol : FlightOrderKind.Strike))
             Match.Simulation.SubmitCommand(new MoveEntitiesCommand(side, [.. flight], front.Ground.Target, Match.Simulation.CurrentTick, shape: new MoveShape { Flight = flight.Key }),
                 Match.Simulation.CurrentTick.Next(), new SimulationCommandSource(side.Value));
     }
@@ -317,7 +317,7 @@ public sealed class BattleTheatre : IDisposable
         Deploy(front, id, own, place + Vector3.UnitY * FlyingHeight(id));
     }
 
-    private static float FlyingHeight(UnitId id) => id == UnitIds.Fighter || id == UnitIds.GroundAttackAircraft ? 260 : 60;
+    private float FlyingHeight(UnitId id) => Match.Services.UnitDefinitions[id].IsAircraft ? 260 : 60;
 
     private EntityId Deploy(Front front, UnitId id, bool own, Vector3 position)
     {

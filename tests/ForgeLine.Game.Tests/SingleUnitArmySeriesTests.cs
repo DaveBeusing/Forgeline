@@ -76,8 +76,9 @@ public sealed class SingleUnitArmySeriesTests
         private readonly List<EntityId> _army = [], _sites = [];
         private readonly List<(Vector3 Place, ulong Until)> _visited = [];
         private readonly double _price;
+        private readonly float _lateral;
         private readonly UnitDefinition _full;
-        private double _preparation, _wave = 1_200;
+        private double _preparation, _wave;
         private bool _attacks;
         private int _made, _waves;
         private Vector3 _target;
@@ -87,6 +88,9 @@ public sealed class SingleUnitArmySeriesTests
             (_match, _kind, _me, _opponent, _random) = (match, kind, me, opponent, new Random(seed * 7919));
             (_home, _foe) = (Home(match, me), Home(match, opponent));
             _price = Price(kind);
+            // Every match begins its attacks with another strength and from another side, otherwise matches with the same commander would be the same.
+            _wave = 900 + _random.NextDouble() * 700;
+            _lateral = (float)(_random.NextDouble() * 2 - 1) * 160;
             _full = kind with { InitialFuelFraction = 1, InitialAmmunitionFraction = 1 };
             foreach (EntityId unit in Entities.Query<UnitIdentity, ControllableEntity>()) _first.Add(unit);
             foreach (TechnologyDefinition technology in Needed(kind))
@@ -176,7 +180,7 @@ public sealed class SingleUnitArmySeriesTests
 
         private void Recruit()
         {
-            Vector3 place = _home + new Vector3((_made % 6 - 2.5f) * 12, 0, _home.X > _foe.X ? 40 : -40);
+            Vector3 place = _home + new Vector3((_made % 6 - 2.5f) * 12 + _lateral, 0, _home.X > _foe.X ? 40 : -40);
             _army.Add(_match.UnitFactory.Create(_full, place with { Y = _match.Terrain.TrySampleHeight(place.X, place.Z, out float height) ? height : place.Y }, _me));
             _made++;
         }

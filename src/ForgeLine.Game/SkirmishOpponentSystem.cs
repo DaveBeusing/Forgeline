@@ -263,6 +263,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 intelligence);
         owned.KnownEnemies = CountKnownEnemies(intelligence);
         owned.AirThreat = AssessAirThreat(context, intelligence);
+        owned.TanksNearHome = CountTanksNearHome(context, controller, intelligence);
         owned.ThreatenedPlace = ThreatenedPlace(context, controllerEntity, controller, intelligence, configuration);
         CommandAirForce(context, controller, owned, intelligence, configuration);
         if (configuration.Tools.HasFlag(OpponentTools.Care)) SendForReplacements(context, controller, owned);
@@ -6842,6 +6843,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         public KnownEnemies KnownEnemies { get; set; }
         public AirThreat AirThreat { get; set; }
         public Vector3? ThreatenedPlace { get; set; }
+        public int TanksNearHome { get; set; }
 
         public HashSet<InventoryId> InventoryIds { get; } = new();
 
@@ -6895,6 +6897,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             KnownEnemies = default;
             AirThreat = default;
             ThreatenedPlace = null;
+            TanksNearHome = 0;
             Clear(InventoryIds);
             Clear(ProductionFacilities);
             Clear(UnitProductionFacilities);

@@ -29,10 +29,10 @@ public readonly record struct BuildingAlarm(Vector3 Place, SimulationTick Tick)
 
 public sealed partial class SkirmishOpponentSystem
 {
-    private const ulong AlarmTicks = 600;
+    private const ulong AlarmTicks = 600, TankThreatTicks = 6_000;
     /// <summary>Whoever shoots at a building stands in front of it. Defenders go this far past the building.</summary>
     private const float AlarmLeadMeters = 60;
-    private const float AntiTankBehindThreatMeters = 110;
+    private const float AntiTankBehindThreatMeters = 110, TankThreatMeters = 900;
     private const int EarlyAntiTankUnits = 4;
 
     /// <summary>Where the base is threatened: the nearest enemy in sight, or the building that was shot at last.</summary>
@@ -45,7 +45,12 @@ public sealed partial class SkirmishOpponentSystem
         return distance > configuration.DefensiveRadiusMeters ? null : distance < 1 ? alarm.Place : alarm.Place + way / distance * AlarmLeadMeters;
     }
 
-    // Rifles do nothing to a tank. As long as more tanks are known than the opponent has answers, it does not wait for its main force.
+    /// <summary>Armoured vehicles that were near the base in the last minutes. Those far away wait until the main force stands, otherwise a single scouted tank would delay the whole industry.</summary>
+    private int CountTanksNearHome(SimulationContext context, SkirmishOpponentController controller, FactionIntelligenceSnapshot intelligence) => intelligence.Contacts.Count(contact =>
+        contact.IsIdentified && ClassOf(contact.IdentityKey) == TargetClass.ArmoredVehicle && contact.LastSeenTick.Value + TankThreatTicks >= context.Tick.Value &&
+        HorizontalDistanceSquared(contact.LastKnownPosition, controller.HomePosition) <= TankThreatMeters * TankThreatMeters);
+
+    // Rifles do nothing to a tank. As long as more tanks are near than the opponent has answers, it does not wait for its main force.
     private bool TryOrderTankDefence(SimulationContext context, OwnedState owned, EntityId facilityEntity, in UnitProductionFacility facility, SkirmishOpponentConfiguration configuration)
     {
         if (!LacksTankDefence(owned, configuration)) return false;
@@ -60,16 +65,16 @@ public sealed partial class SkirmishOpponentSystem
         foreach (EntityId request in context.Entities.Query<UnitProductionRequest>(QueryIterationOrder.StableByEntityIndex))
             if (context.Entities.GetComponent<UnitProductionRequest>(request) is var order && order.Facility == facilityEntity && order.UnitId == unit) return false;
         QueueUnitProduction(context, owned, facilityEntity, facility.Owner, unit, ProductionPriority.High, queued);
-        if (unit == UnitIds.AntiTankTeam) Record(context, facility.Owner, OpponentTools.SupportTeams, OpponentToolReason.UnitForATask);
+        if (_units[unit].Roles.Has(UnitRole.Infantry)) Record(context, facility.Owner, OpponentTools.SupportTeams, OpponentToolReason.UnitForATask);
         else RecordChoice(context, facility.Owner, unit, OpponentUnitReason.KnownArmor);
         return true;
     }
 
     private static bool LacksTankDefence(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
         configuration.Tools.HasFlag(OpponentTools.SupportTeams) && Ordered(owned, UnitIds.AntiTankTeam) + Ordered(owned, UnitIds.MainBattleTank) + CountOf(owned, UnitRole.TankHunter) <
-            Math.Min(EarlyAntiTankUnits, owned.KnownEnemies.Armor);
+            Math.Min(EarlyAntiTankUnits, owned.TanksNearHome);
 
-    /// <summary>Known tanks at a time when nothing can be built against them make this research more urgent than a threatened base.</summary>
+    /// <summary>Tanks near the base at a time when nothing can be built against them make this research more urgent than a threatened base.</summary>
     private static bool NeedsTankDefenceResearch(SimulationContext context, OwnedState owned, SkirmishOpponentConfiguration configuration) =>
         LacksTankDefence(owned, configuration) && !TechnologyStateQueries.IsCompleted(context.Entities, owned.Player, TechnologyIds.MechanizedSystems);
 }
