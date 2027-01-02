@@ -529,10 +529,10 @@ public sealed class TerrainPresentationProfile
                 new(TerrainMaterialSlot.Rock, new(1300, 580), new(90, 35), 80, -.5f, .28f),
                 new(TerrainMaterialSlot.Rock, new(1820, 2630), new(90, 35), 80, .3f, .28f),
                 .. CreateRoadRegions(),
-                new(TerrainMaterialSlot.IndustrialGround, new(650, 305), new(43, 27), 22),
-                new(TerrainMaterialSlot.IndustrialGround, new(2420, 2775), new(43, 27), 22),
-                new(TerrainMaterialSlot.IndustrialGround, new(460, 1220), new(43, 27), 22),
-                new(TerrainMaterialSlot.IndustrialGround, new(2610, 1220), new(43, 27), 22),
+                .. CreatePatch(TerrainMaterialSlot.IndustrialGround, new(650, 305), new(43, 27), 0),
+                .. CreatePatch(TerrainMaterialSlot.IndustrialGround, new(2420, 2775), new(43, 27), 1),
+                .. CreatePatch(TerrainMaterialSlot.IndustrialGround, new(460, 1220), new(43, 27), 2),
+                .. CreatePatch(TerrainMaterialSlot.IndustrialGround, new(2610, 1220), new(43, 27), 3),
                 new(
                     TerrainMaterialSlot.Concrete,
                     new Vector2(
@@ -543,16 +543,24 @@ public sealed class TerrainPresentationProfile
                         58.0f),
                     12.0f),
                 .. CreateIndustrialGroundRegions(),
-                new(
-                    TerrainMaterialSlot.Scorched,
-                    new Vector2(
-                        1_610.0f,
-                        1_690.0f),
-                    new Vector2(
-                        90.0f,
-                        80.0f),
-                    35.0f)
+                .. CreatePatch(TerrainMaterialSlot.Scorched, new(1610, 1690), new(90, 80), 4)
             ]);
+    }
+
+    /// <summary>
+    /// Ground without a border of its own. One rectangle shows from far away as a dark diamond in the grass, so smaller and paler
+    /// pieces lie around its middle, each turned another way.
+    /// </summary>
+    private static IEnumerable<TerrainBlendRegion> CreatePatch(TerrainMaterialSlot slot, Vector2 center, Vector2 half, int turn)
+    {
+        float soft = MathF.Min(half.X, half.Y);
+        for (int piece = 0; piece < 5; piece++)
+        {
+            (float sine, float cosine) = MathF.SinCos(turn * 1.3f + piece * 2.4f);
+            Vector2 offset = new(cosine * half.X * (.6f + .07f * piece), sine * half.Y * (.6f + .07f * piece));
+            yield return new(slot, center + offset, half * (.3f - .03f * piece), soft * (.95f - .08f * piece), turn + piece * .9f, .5f);
+        }
+        yield return new(slot, center, half * .45f, soft * 1.1f, turn * .7f + .3f);
     }
 
     private static IEnumerable<TerrainBlendRegion> CreateIndustrialGroundRegions()

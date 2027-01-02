@@ -176,5 +176,12 @@ public sealed class VisualReferenceCaptureTests
                 Assert.True(keys.Add(ReferenceFixtureRecipe.BuildCaseKey(battle, request, display, RenderQuality.Medium, zoom, 1)));
         }
         Assert.Equal(4 * 4 * battles.Length, keys.Count);
+        var autumn = new VisualReferenceCaptureRequest
+        {
+            OutputRoot = "out", RuntimeRoot = "runtime", Commit = new string('a', 40), Scenes = battles, Profiles = [RenderQuality.Medium], Displays = [display],
+            Zooms = [RtsReferenceZoom.Strategic], BiomeProfileId = ForgeLine.World.BiomeProfiles.Autumn
+        };
+        autumn.Validate();
+        Assert.Throws<ArgumentException>(() => (autumn with { Scenes = [VisualReferenceSceneKind.BattlefieldCombat] }).Validate());
     }
 }

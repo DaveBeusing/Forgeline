@@ -138,4 +138,41 @@ public sealed class TerrainTilesTests
         var texture = new RuntimeTextureData(1, 1, RuntimeTextureFormat.Rgba8Unorm, RuntimeTextureColorSpace.Srgb, RuntimeTextureUsage.BaseColor, [new(1, 1, 4, [188, 0, 255, 255])]);
         Assert.InRange(Vector3.Distance(new(.503f, 0, 1), TextureMeanColor.Of(texture)), 0, .002f);
     }
+
+    [Fact]
+    public void SlopesKeepTheirMeanBetweenTwoSteps()
+    {
+        Span<byte> pixel = stackalloc byte[4];
+        TerrainTexels.Surface(pixel, 0, Vector3.UnitY, 5, 9);
+        Assert.Equal((128, 128), (pixel[2], pixel[3]));
+        Vector3 normal = Vector3.Normalize(new(.1f, 1, -.2f));
+        Vector2 sum = Vector2.Zero;
+        var codes = new HashSet<byte>();
+        for (int z = 100; z < 108; z++)
+        for (int x = 300; x < 308; x++)
+        {
+            TerrainTexels.Surface(pixel, 0, normal, x, z);
+            codes.Add(pixel[2]);
+            sum += new Vector2(Read(pixel[2]), Read(pixel[3])) / 64;
+        }
+        // One step is .005 here, and one code alone would be off by up to half of it.
+        Assert.Equal(2, codes.Count);
+        Assert.InRange(MathF.Abs(sum.X - normal.X), 0, .0006f);
+        Assert.InRange(MathF.Abs(sum.Y - normal.Z), 0, .0006f);
+
+        static float Read(byte code) => (code - 128) / 127f is var root ? root * MathF.Abs(root) : 0;
+    }
+
+    [Fact]
+    public void TilesShareTheGroundAtTheirBorders()
+    {
+        var tiles = new TerrainTiles(Create(3, 2, Hills), TerrainPresentationProfile.CreateCentralDivide());
+        byte[] west = tiles.BuildFine(0).Surface, east = tiles.BuildFine(1).Surface, north = tiles.BuildFine(3).Surface;
+        const int points = TerrainTiles.Points, last = points - 1;
+        for (int i = 0; i < points; i++)
+        {
+            Assert.Equal(west.AsSpan((i * points + last) * 4, 4), east.AsSpan(i * points * 4, 4));
+            Assert.Equal(west.AsSpan((last * points + i) * 4, 4), north.AsSpan(i * 4, 4));
+        }
+    }
 }

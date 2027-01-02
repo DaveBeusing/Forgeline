@@ -237,8 +237,8 @@ public sealed class BiomeTerrainMaterialTests
                 }
             }
             string hash = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(writer.ToArray()));
-            Assert.Equal(central ? "9276b7effd34e3520eae35453cd31b4c7a167fb6e7569bba37c8dba03252032f" :
-                "2d93e94abe550fd76f3eea3480e13636f9b2d50d34c37ec59de4fd9672629273", hash);
+            Assert.Equal(central ? "711c1b2c9760a5bc1200deb05e8557d88db5add12c3e0023db608ce23a36dce2" :
+                "3e92f6beb807fef452dbf3f63ff116d77bd00f01a4b704332c1b0702eddb2ed6", hash);
         }
     }
 

@@ -107,8 +107,8 @@ internal sealed record VisualReferenceCaptureRequest
         GraphicsSettings?.Validate();
         LocalHaze?.Validate();
         if (!Enum.IsDefined(Daylight)) throw new ArgumentException("Unsupported daylight preset.");
-        if (!BiomeProfiles.IsValidChoice(BiomeProfileId) || BiomeProfileId is not null && !Scenes.All(MapReferenceScene.IsGenerated))
-            throw new ArgumentException("A biome profile needs a known climate and scenes of a generated map.");
+        if (!BiomeProfiles.IsValidChoice(BiomeProfileId) || BiomeProfileId is not null && !Scenes.All(static scene => MapReferenceScene.IsGenerated(scene) || VisualReferenceScene.TakesClimate(scene)))
+            throw new ArgumentException("A biome profile needs a known climate and scenes of a generated map or of a battle.");
         ArgumentNullException.ThrowIfNull(SurfaceMarks);
         _ = new TerrainSurfaceMarks(SurfaceMarks);
         ArgumentException.ThrowIfNullOrWhiteSpace(OutputRoot);
@@ -193,7 +193,7 @@ internal static class VisualReferenceCapture
             var catalog = ReferenceRuntimeSeal.Load(request.RuntimeRoot, out object runtimeSeal);
             var reviewTerrain = CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create());
             var fixtures = request.Scenes.Select(x => x == VisualReferenceSceneKind.BattleTheatre ? BattleTheatreMap.CreateScene(catalog) : MapReferenceScene.Contains(x) ? MapReferenceScene.Create(x, catalog, biomeProfileId: request.BiomeProfileId) :
-                VisualReferenceScene.Create(x, reviewTerrain, runtimeAssets: catalog, mechanicalSeconds: request.MechanicalSeconds)).ToArray();
+                VisualReferenceScene.Create(x, reviewTerrain, runtimeAssets: catalog, mechanicalSeconds: request.MechanicalSeconds, biomeProfileId: request.BiomeProfileId)).ToArray();
             provenanceScope = request.CaptureBoundInputProvenanceVersion == 1 ? new GraphicsBoundInputProvenanceScope() : null;
             using var capturePower = new ReferenceCapturePowerLease();
             try

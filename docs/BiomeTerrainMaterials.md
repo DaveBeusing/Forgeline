@@ -116,8 +116,8 @@ The ordinary CPU tests also pin authored control hashes without local files.
 
 | Authored map | All-chunk/all-mip control SHA-256 |
 |---|---|
-| Central Divide (144 chunks) | `9276b7effd34e3520eae35453cd31b4c7a167fb6e7569bba37c8dba03252032f` |
-| Split Basin (64 chunks) | `2d93e94abe550fd76f3eea3480e13636f9b2d50d34c37ec59de4fd9672629273` |
+| Central Divide (144 chunks) | `711c1b2c9760a5bc1200deb05e8557d88db5add12c3e0023db608ce23a36dce2` |
+| Split Basin (64 chunks) | `3e92f6beb807fef452dbf3f63ff116d77bd00f01a4b704332c1b0702eddb2ed6` |
 
 The paired WARP normal/MaterialPalette captures also compare byte-for-byte.
 These captures use deterministic fallback material colors and the real D3D12

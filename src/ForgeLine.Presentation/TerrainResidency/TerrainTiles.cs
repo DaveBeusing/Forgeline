@@ -31,6 +31,7 @@ internal sealed class TerrainTiles
     private readonly int _pointsX, _pointsZ;
     private readonly TerrainPresentationProfile _profile;
     private readonly bool _detailed;
+    private readonly TerrainSplatBorders _borders;
 
     /// <param name="heights">Lowest and highest ground that shares the scale of the heights, or nothing.</param>
     /// <param name="detailed">False if the ground is drawn without rows and wetness.</param>
@@ -54,6 +55,8 @@ internal sealed class TerrainTiles
         _heights = new float[checked(_pointsX * _pointsZ)];
         Parallel.For(0, _chunks.Length, CopyHeights);
         Blocks = new(this);
+        const int step = Cells / (WorkPoints - 1);
+        _borders = new(profile, _chunks, (chunk, x, z) => Normal((chunk.Coordinate.X - minX) * Cells + x * step, (chunk.Coordinate.Z - minZ) * Cells + z * step, 1));
     }
 
     /// <summary>The corner of the map with the lowest coordinates.</summary>
@@ -108,7 +111,7 @@ internal sealed class TerrainTiles
         for (int x = 0; x < Points; x++)
         {
             int px = Math.Min((tileX * Cells + x) * step, _pointsX - 1), pz = Math.Min((tileZ * Cells + z) * step, _pointsZ - 1);
-            TerrainTexels.Surface(pixels.AsSpan((z * Points + x) * 4, 4), (Height(px, pz) - LowestHeight) / HeightRange, Normal(px, pz, step));
+            TerrainTexels.Surface(pixels.AsSpan((z * Points + x) * 4, 4), (Height(px, pz) - LowestHeight) / HeightRange, Normal(px, pz, step), tileX * Cells + x, tileZ * Cells + z);
         }
         return pixels;
     }
@@ -117,7 +120,7 @@ internal sealed class TerrainTiles
     {
         TerrainChunk chunk = _chunks[index];
         (int chunkZ, int chunkX) = Math.DivRem(index, ChunksX);
-        return new(Surface(0, chunkX, chunkZ), TerrainSplatMapBuilder.Build(chunk, _profile), WorkTexels(chunkX, chunkZ));
+        return new(Surface(0, chunkX, chunkZ), TerrainSplatMapBuilder.Build(chunk, _profile, _borders), WorkTexels(chunkX, chunkZ));
     }
 
     /// <summary>True if puddles can stand somewhere on the tile, see ApplyTerrainWater in TerrainSurface.hlsli.</summary>
@@ -346,14 +349,28 @@ internal static class TerrainTexels
 {
     internal const float MaximumBrightness = 2;
 
-    /// <summary>16 bits of height, then the slope along x and z. Its square root keeps enough steps for flat ground.</summary>
-    internal static void Surface(Span<byte> pixel, float height, Vector3 normal)
+    /// <summary>
+    /// 16 bits of height, then the slope along x and z. Its square root keeps enough steps for flat ground. On a hill a step of it still
+    /// changes the light by about one percent, which shows as level stripes along the slope. So neighboring points round up at different
+    /// values, and the mean of a few of them is right.
+    /// </summary>
+    /// <param name="x">Number of the point in the grid of its level, the same in every tile that has it.</param>
+    internal static void Surface(Span<byte> pixel, float height, Vector3 normal, int x, int z)
     {
         int code = (int)MathF.Round(Math.Clamp(height, 0, 1) * 65535);
         pixel[0] = (byte)(code >> 8); pixel[1] = (byte)code;
-        pixel[2] = Slope(normal.X); pixel[3] = Slope(normal.Z);
+        pixel[2] = Slope(normal.X, Threshold(x, z)); pixel[3] = Slope(normal.Z, Threshold(x + 47, z + 17));
 
-        static byte Slope(float value) => Signed(MathF.CopySign(MathF.Sqrt(MathF.Abs(value)), value));
+        static byte Slope(float value, float threshold) =>
+            (byte)(128 + MathF.Floor(Math.Clamp(MathF.CopySign(MathF.Sqrt(MathF.Abs(value)), value), -1, 1) * 127 + threshold));
+
+        // Spreads evenly over every few points. Never one, so level ground stays level.
+        static float Threshold(int x, int z)
+        {
+            double part = .06711056 * x + .00583715 * z;
+            part = 52.9829189 * (part - Math.Floor(part));
+            return Math.Clamp((float)(part - Math.Floor(part)), .01f, .99f);
+        }
     }
 
     internal static float ReadHeight(ReadOnlySpan<byte> pixel) => BinaryPrimitives.ReadUInt16BigEndian(pixel) / 65535f;
