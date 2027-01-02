@@ -1,8 +1,15 @@
 {
   "id": "unit.directorate.air_defence_launcher.wreck",
   "type": "mesh",
-  "source": "../sources/combat_support/air_defence_launcher/wreck.gltf",
+  "source": "../sources/wrecks/air_defence_launcher_wreck.gltf",
   "materialReferences": [
     "material.directorate.unit.air_defence_launcher"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.air_defence_launcher.wreck.lod1",
+      "maxDistance": 140
+    }
   ]
 }

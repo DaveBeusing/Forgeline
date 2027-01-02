@@ -1,8 +1,15 @@
 {
   "id": "unit.directorate.infantry_fighting_vehicle.wreck",
   "type": "mesh",
-  "source": "../sources/combat_support/infantry_fighting_vehicle/wreck.gltf",
+  "source": "../sources/wrecks/infantry_fighting_vehicle_wreck.gltf",
   "materialReferences": [
     "material.directorate.unit.infantry_fighting_vehicle"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.infantry_fighting_vehicle.wreck.lod1",
+      "maxDistance": 140
+    }
   ]
 }

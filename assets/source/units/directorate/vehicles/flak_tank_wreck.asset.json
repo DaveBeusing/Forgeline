@@ -1,8 +1,15 @@
 {
   "id": "unit.directorate.flak_tank.wreck",
   "type": "mesh",
-  "source": "../sources/combat_support/flak_tank/wreck.gltf",
+  "source": "../sources/wrecks/flak_tank_wreck.gltf",
   "materialReferences": [
     "material.directorate.unit.flak_tank"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.flak_tank.wreck.lod1",
+      "maxDistance": 140
+    }
   ]
 }

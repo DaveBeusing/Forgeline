@@ -1,8 +1,15 @@
 {
   "id": "unit.directorate.light_tank.wreck",
   "type": "mesh",
-  "source": "../sources/combat_support/light_tank/wreck.gltf",
+  "source": "../sources/wrecks/light_tank_wreck.gltf",
   "materialReferences": [
     "material.directorate.unit.light_tank"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.light_tank.wreck.lod1",
+      "maxDistance": 140
+    }
   ]
 }

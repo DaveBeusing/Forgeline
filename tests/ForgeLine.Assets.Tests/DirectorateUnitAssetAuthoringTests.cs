@@ -175,9 +175,22 @@ public sealed class DirectorateUnitAssetAuthoringTests
                 var wreck = RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse("unit.directorate." + family + ".wreck")).Payload);
                 Assert.True(wreck.HasNormals && wreck.HasUv0 && wreck.HasTangents);
                 Assert.Single(wreck.Sections);
-                Assert.True(wreck.Vertices.Max(vertex => vertex.Y) < 0);
+                var intact = RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse("unit.directorate." + family + ".lod1")).Payload);
+                if (family is "recon_drone" or "attack_drone" or "transport_helicopter" or "gunship") Assert.True(wreck.Vertices.Max(vertex => vertex.Y) < 0);
+                else
+                {
+                    // A burnt-out shell has sunk onto its rims, but it keeps the shape and the parts of its vehicle. An open hatch may stand up a little, and an open door stands out at the side.
+                    Assert.InRange(wreck.Vertices.Max(vertex => vertex.Y), intact.Vertices.Max(vertex => vertex.Y) - .5f, intact.Vertices.Max(vertex => vertex.Y) + .1f);
+                    Assert.InRange(Extent(wreck, vertex => vertex.X) / Extent(intact, vertex => vertex.X), .75f, 1.45f);
+                    Assert.InRange(Extent(wreck, vertex => vertex.Z) / Extent(intact, vertex => vertex.Z), .8f, 1.15f);
+                    Assert.InRange(wreck.Indices.Count, intact.Indices.Count / 2, intact.Indices.Count * 2);
+                    var far = RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse("unit.directorate." + family + ".wreck.lod1")).Payload);
+                    Assert.True(far.Indices.Count < wreck.Indices.Count * .6f);
+                    Assert.Equal("unit.directorate." + family + ".wreck.lod1", Assert.Single(catalog.Get(AssetId.Parse("unit.directorate." + family + ".wreck")).Lods).AssetId);
+                }
             }
 
+            static float Extent(RuntimeMeshData mesh, Func<RuntimeMeshVertex, float> axis) => mesh.Vertices.Max(axis) - mesh.Vertices.Min(axis);
             RuntimeMeshData ReadTank(string suffix) => RuntimeMeshData.FromPayload(
                 catalog.Read(AssetId.Parse("unit.directorate.main_battle_tank" + suffix)).Payload);
 
@@ -253,7 +266,8 @@ public sealed class DirectorateUnitAssetAuthoringTests
                     Assert.Single(mesh.Sections);
                     Assert.Equal("material.directorate.unit." + family, Assert.Single(mesh.MaterialIds));
                 }
-                Assert.True(Read(".wreck").Vertices.Max(v => v.Y) < hull.Vertices.Max(v => v.Y));
+                // The shell of a vehicle still carries its weapon, so it is compared with the form that does as well.
+                Assert.True(Read(".wreck").Vertices.Max(v => v.Y) < lods[0].Vertices.Max(v => v.Y) + .1f);
                 Assert.Empty(catalog.Get(AssetId.Parse(id + ".lod1")).MechanicalParts);
                 Assert.Empty(catalog.Get(AssetId.Parse(id + ".lod2")).MechanicalParts);
             }

@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.missile_carrier.wreck.lod1",
+  "type": "mesh",
+  "source": "../sources/wrecks/missile_carrier_wreck_lod1.gltf",
+  "materialReferences": [
+    "material.directorate.unit.missile_carrier"
+  ]
+}

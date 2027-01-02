@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.troop_truck.wreck.lod1",
+  "type": "mesh",
+  "source": "../sources/wrecks/troop_truck_wreck_lod1.gltf",
+  "materialReferences": [
+    "material.directorate.unit.troop_truck"
+  ]
+}

@@ -1,8 +1,15 @@
 {
   "id": "unit.directorate.troop_truck.wreck",
   "type": "mesh",
-  "source": "../sources/combat_support/troop_truck/wreck.gltf",
+  "source": "../sources/wrecks/troop_truck_wreck.gltf",
   "materialReferences": [
     "material.directorate.unit.troop_truck"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.troop_truck.wreck.lod1",
+      "maxDistance": 140
+    }
   ]
 }

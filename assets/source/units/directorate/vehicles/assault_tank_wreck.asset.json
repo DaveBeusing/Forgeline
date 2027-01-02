@@ -1,8 +1,15 @@
 {
   "id": "unit.directorate.assault_tank.wreck",
   "type": "mesh",
-  "source": "../sources/combat_support/assault_tank/wreck.gltf",
+  "source": "../sources/wrecks/assault_tank_wreck.gltf",
   "materialReferences": [
     "material.directorate.unit.assault_tank"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.assault_tank.wreck.lod1",
+      "maxDistance": 140
+    }
   ]
 }

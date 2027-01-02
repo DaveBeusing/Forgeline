@@ -71,6 +71,25 @@ public sealed class DirectorateUnitPresentationTests
     }
 
     [Fact]
+    public void BurntOutShellsOfVehiclesHaveAFormForTheDistance()
+    {
+        int shells = 0;
+        foreach (UnitDefinition unit in DirectorateContent.CreateUnitCatalog().Definitions)
+        {
+            var feature = new UnitFeaturePresentationMetadata(unit.Id, UnitPresentationDamageState.Wreck);
+            string near = UnitPresentationCatalog.ResolveWreckAssetId(feature);
+            Assert.Equal(near, UnitPresentationCatalog.ResolveWreckAssetId(feature, UnitAssetLod.Lod1));
+            bool vehicle = UnitPresentationCatalog.Get(unit.Id).Vehicle is not null;
+            if (vehicle) shells++;
+            Assert.Equal(vehicle ? near + ".lod1" : near, UnitPresentationCatalog.ResolveWreckAssetId(feature, UnitAssetLod.Lod2));
+            // The other looks have one form.
+            if (UnitPresentationCatalog.Get(unit.Id).WreckAssetIds.Count > 1)
+                Assert.DoesNotContain("lod", UnitPresentationCatalog.ResolveWreckAssetId(feature with { WreckShape = 1 }, UnitAssetLod.Lod2), StringComparison.Ordinal);
+        }
+        Assert.Equal(15, shells);
+    }
+
+    [Fact]
     public void CatalogBindsStableAssetsLodsCollisionAndStrategicSymbols()
     {
         UnitId[] units =

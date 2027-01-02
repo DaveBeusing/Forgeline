@@ -101,11 +101,15 @@ A wreck goes through three phases, counted from the tick in which the unit was l
 
 | Phase | Time | Look |
 | --- | --- | --- |
-| Burning | 30 s | black, flames and heavy smoke |
+| Burning | 30 s | nearly black, flames and heavy smoke |
 | Smouldering | to 150 s | dark grey, heavy smoke up to 90 s and then light smoke |
 | Cold | after that | rust and pale ash, no smoke |
 
 Vehicles with a turret have several wrecks: a burnt-out shell, one with open hatches and one whose turret lies beside it. Tracked vehicles also have one that has lost a track. Which one appears depends on the unit that was lost. `build/Author-VehicleWrecks.py` builds them from the parts of the intact vehicles; run it again after a kit of a vehicle has changed. Wrecks that belong to a map keep the shell.
+
+A shell shows which vehicle burnt: it stands on bare rims, its gun hangs, glass, canvas, load and aerials are gone, and the fire has broken through the roof or the engine deck. Trucks and the jamming vehicle only have this look. From far away it is drawn in a form with about half the triangles.
+
+![Every burnt-out shell beside its vehicle](evidence/battle-traces/vehicle-shells.jpg)
 
 ![Before and after a barrage](evidence/battle-traces/before-after.jpg)
 

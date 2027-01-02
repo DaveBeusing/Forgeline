@@ -108,7 +108,7 @@ Each six-family LOD0 mesh references explicit LOD1 and LOD2 assets in compiler m
 - LOD0 preserves the strongest silhouette and family-identifying details.
 - LOD1 removes small detail while retaining weapon, sensor, turret, cab, or cargo-module identity.
 - LOD2 preserves only strategic-scale silhouette features.
-- Most wreck families use LOD2 with their wreck treatment; the tank uses a dedicated collapsed wreck mesh.
+- Every ground vehicle has a burnt-out shell of its own in two forms; the second is used from far away. Infantry, aircraft and drones have one wreck.
 
 The renderer uses projected bounding-sphere size with 90/28 reference-pixel thresholds and 12% hysteresis. Legacy distance-selection helpers remain available in the catalog, but do not drive production rendering. See [Camera and Input](CameraAndInput.md). Selection is presentation-only and never changes simulation state.
 
@@ -197,7 +197,7 @@ Legacy position-only source meshes are remediated deterministically by the Asset
 - Critical: 0–33%;
 - Wreck: destruction presentation proxy.
 
-Damage treatment retains presentation tinting over the compiled base material. The tank additionally binds displaced armor/service attachments at LOD0/1 and a distinct collapsed wreck through existing state metadata; other families retain their established treatment.
+Damage treatment retains presentation tinting over the compiled base material. The tank additionally binds displaced armor/service attachments at LOD0/1 through existing state metadata; other families retain their established treatment. `build/Author-VehicleWrecks.py` makes the burnt-out shell of every ground vehicle from its kit: bare rims, a hanging gun, no glass, canvas, load or aerials, and a hole burnt through the roof or the engine deck.
 
 When a combat unit is destroyed, the normal gameplay entity is still removed at the authoritative lifecycle synchronization point. A non-commandable, non-combat wreck presentation entity preserves only transform, visual identity, unit presentation identity, and intelligence signature. It cannot move, fire, receive commands, or affect simulation combat.
 
@@ -263,7 +263,7 @@ Damage-state smoke/fire/sparks and destruction bursts are derived from authorita
 
 Both infantry roles now have four separately inspectable figure groups, leader
 equipment, geometric damage/critical attachments through every LOD, and discarded
-gear wrecks. Scout/Artillery/Cargo/Supply use dedicated collapsed wreck meshes.
+gear wrecks. Ground vehicles leave a burnt-out shell.
 Stable simulation IDs, muzzle origin and gameplay movement/selection remain
 unchanged. Source mappings, resource measurements, native imagery and open
 near-view/animation/art gates are in

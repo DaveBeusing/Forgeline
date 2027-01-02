@@ -103,8 +103,8 @@ building occupancy bounds.
 Four families add 12 damage/wreck meshes, and two separate weapon meshes are
 registered through the existing turret path. Cached state mapping consumes only
 existing Health/Wreck presentation metadata and preserves warmed zero-allocation
-lookup. Damage materials/VFX reinforce actual debris geometry; wrecks use collapsed
-family geometry and never become gameplay obstacles or physics destruction.
+lookup. Damage materials/VFX reinforce actual debris geometry; wrecks use a burnt-out
+shell of the family and never become gameplay obstacles or physics destruction.
 
 Rigid wheel/sensor/cannon ranges reuse the existing vertex/index resources and
 bounded 32-part/2KiB transform path. Wheels derive angle from copied travel and
