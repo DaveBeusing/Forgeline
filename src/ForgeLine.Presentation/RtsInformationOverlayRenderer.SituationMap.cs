@@ -147,7 +147,7 @@ public sealed partial class RtsInformationOverlayRenderer
                 EmitMapCircle(area.Target, area.RadiusMeters, 9 * s, color, dashed: true, map, world, s, width, height, .22f);
                 EmitMapLabel(HudText.Get(area.Smoke ? "Map.Smoke" : "Map.Fire"), MapGrid.OnMap(area.Target, map, world) + new Vector2(0, 14 * s), s, width, height);
             }
-        if (layers.HasFlag(SituationLayers.Objectives)) EmitMapObjectives(model, snapshot, map, world, s, width, height);
+        if (layers.HasFlag(SituationLayers.Objectives)) EmitMapObjectives(model, snapshot, map, world, s, width, height, view.SituationMap.HasPointer ? view.SituationMap.PointerPosition : null);
         if (layers.HasFlag(SituationLayers.Units))
         {
             _mapSymbols.Update(snapshot, player, map, world, s);
@@ -347,7 +347,7 @@ public sealed partial class RtsInformationOverlayRenderer
     }
 
     /// <summary>Resources, command cores and the houses that somebody holds.</summary>
-    private void EmitMapObjectives(in RtsMinimapFrame model, PresentationSnapshot snapshot, in HudRect map, in AxisAlignedBounds world, float s, int width, int height)
+    private void EmitMapObjectives(in RtsMinimapFrame model, PresentationSnapshot snapshot, in HudRect map, in AxisAlignedBounds world, float s, int width, int height, Vector2? pointer)
     {
         for (int i = 0; i < model.Symbols.Count; i++)
         {
@@ -357,12 +357,35 @@ public sealed partial class RtsInformationOverlayRenderer
             else if (symbol.Kind == RtsMinimapSymbolKind.Objective)
                 EmitFrame(new(at.X - 24 * s, at.Y - 24 * s, 48 * s, 48 * s), MathF.Max(1, 2 * s), ForgeLineUiPalette.Accent, width, height);
         }
+        // The deposit under the pointer comes first, because the first words at a place stay.
+        foreach (DepositView deposit in snapshot.Deposits.Each()) if (Pointed(deposit, map, world)) EmitMapDeposit(deposit, true, map, world, s, width, height);
+        foreach (DepositView deposit in snapshot.Deposits.Each()) if (!Pointed(deposit, map, world)) EmitMapDeposit(deposit, false, map, world, s, width, height);
+
+        bool Pointed(in DepositView deposit, in HudRect area, in AxisAlignedBounds bounds) =>
+            pointer is { } place && Vector2.DistanceSquared(place, MapGrid.OnMap(deposit.Position, area, bounds)) < 12 * s * 12 * s;
         foreach (StrongholdOccupants held in snapshot.Strongholds.Occupied.Each())
         {
             Vector4 color = held.IsContested ? ForgeLineUiPalette.Warning : MapSymbolCatalog.Color(held.Own > 0 ? MapSide.Own : MapSide.Enemy, _displaySettings);
             Vector2 place = held.View.Building.Walls.Middle, at = MapGrid.OnMap(new(place.X, 0, place.Y), map, world);
             EmitFrame(new(at.X - 6 * s, at.Y - 6 * s, 12 * s, 12 * s), MathF.Max(1, 2 * s), color, width, height);
         }
+    }
+
+    /// <summary>A bar for the amount and a frame for the side that extracts here. What nobody sees any more is pale.</summary>
+    private void EmitMapDeposit(in DepositView deposit, bool pointed, in HudRect map, in AxisAlignedBounds world, float s, int width, int height)
+    {
+        Vector2 at = MapGrid.OnMap(deposit.Position, map, world);
+        float strength = deposit.IsCurrent ? 1 : .55f;
+        bool held = deposit.Holder is MapSide.Own or MapSide.Enemy;
+        if (held) EmitFrame(new(at.X - 11 * s, at.Y - 11 * s, 22 * s, 22 * s), MathF.Max(1, 1.5f * s), MapSymbolCatalog.Color(deposit.Holder, _displaySettings) with { W = strength }, width, height);
+        var bar = new HudRect(at.X - 9 * s, at.Y + 12 * s, 18 * s, MathF.Max(2, 3 * s));
+        EmitQuad(bar, ForgeLineUiPalette.BackgroundRaised, width, height);
+        bool low = deposit.Left is { } left && left.TotalSeconds < DepositWatch.WarningSeconds;
+        EmitQuad(bar with { Width = bar.Width * (float)deposit.Fraction }, (low ? ForgeLineUiPalette.Warning : ForgeLineUiPalette.TextPrimary) with { W = strength }, width, height);
+        if (!pointed && (!held || deposit.Left is null)) return;
+        Span<char> words = stackalloc char[96];
+        int length = pointed ? deposit.Write(words, deposit.IsOwn) : ReadoutFormat.ShortClock(words, deposit.Left!.Value);
+        EmitMapLabel(words[..length], at + new Vector2(0, 24 * s), s, width, height);
     }
 
     private void EmitReports(in SituationMapLayout places, in SituationMapView map, int width, int height)

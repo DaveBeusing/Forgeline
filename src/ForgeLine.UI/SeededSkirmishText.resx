@@ -107,6 +107,7 @@
 <data name="LegendOre" xml:space="preserve"><value>ORE</value></data>
 <data name="LegendVolatiles" xml:space="preserve"><value>VOLATILES</value></data>
 <data name="LegendSilicates" xml:space="preserve"><value>SILICATES</value></data>
+<data name="LegendRareElements" xml:space="preserve"><value>RARE ELEMENTS</value></data>
 <data name="ChangeSettlements" xml:space="preserve"><value>NO FAIR MAP. CHOOSE FEWER SETTLEMENTS OR ANOTHER SEED.</value></data>
 <data name="ChangeProfile" xml:space="preserve"><value>NO FAIR MAP. CHANGE PROFILE OR SEED.</value></data>
 <data name="ChangeHills" xml:space="preserve"><value>NO ROOM FOR A BASE. CHOOSE LOWER HILLS OR ANOTHER SEED.</value></data>

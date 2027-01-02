@@ -71,14 +71,14 @@ public sealed class ActionableAlertSnapshot
         alerts.Player == experience.Player ? alerts : null;
 }
 
-/// <summary>Ten live categories and tick-based attention transitions; no persistent incident log.</summary>
+/// <summary>Eleven live categories and tick-based attention transitions; no persistent incident log.</summary>
 public sealed class AlertLifecycleTracker
 {
-    public const int Categories = 10;
+    public const int Categories = 11;
     private readonly SimulationTick[] _started = new SimulationTick[Categories], _lastSeen = new SimulationTick[Categories], _resolvedAt = new SimulationTick[Categories];
     private readonly bool[] _active = new bool[Categories], _known = new bool[Categories], _resolved = new bool[Categories];
     private readonly ulong[] _causes = new ulong[Categories];
-    private readonly AlertObservation[] _observations = new AlertObservation[6];
+    private readonly AlertObservation[] _observations = new AlertObservation[7];
     private SimulationSessionId _session;
     private PlayerId _player;
     private SimulationTick _tick, _producerTick;
@@ -95,6 +95,7 @@ public sealed class AlertLifecycleTracker
         4 => PlayerAlertState.LowPower, 5 => PlayerAlertState.CargoFleetShortage,
         6 => PlayerAlertState.CommandCoreUnderAttack, 7 => PlayerAlertState.WorkCompleted,
         8 => PlayerAlertState.SectorEndangered, 9 => PlayerAlertState.AirAttack,
+        10 => PlayerAlertState.DepositRunsOut,
         _ => PlayerAlertState.None
     };
     internal static int Slot(PlayerAlertState kind)
@@ -179,6 +180,7 @@ public sealed class AlertLifecycleTracker
         PlayerAlertState.CargoFleetShortage => "INSUFFICIENT CARGO TRANSPORT CAPACITY",
         PlayerAlertState.SectorEndangered => "SECTOR ENDANGERED",
         PlayerAlertState.AirAttack => "AIR ATTACK",
+        PlayerAlertState.DepositRunsOut => "DEPOSIT RUNS OUT",
         _ => "POWER CONSTRAINED"
     };
     public static OperationsCategory Category(PlayerAlertState kind) => kind switch
@@ -196,6 +198,7 @@ public sealed class AlertLifecycleTracker
         PlayerAlertState.WorkCompleted => RtsUiIcon.BuildingFactory,
         PlayerAlertState.ProductionBlocked => RtsUiIcon.BuildingFactory,
         PlayerAlertState.CargoFleetShortage => RtsUiIcon.UnitLogistics,
+        PlayerAlertState.DepositRunsOut => RtsUiIcon.CommandBuild,
         PlayerAlertState.CommandCoreDamaged => RtsUiIcon.StatusHealth,
         PlayerAlertState.CommandCoreDestroyed => RtsUiIcon.BuildingCommand,
         _ => RtsUiIcon.StatusAlert
@@ -204,7 +207,7 @@ public sealed class AlertLifecycleTracker
     internal ActionableAlertSnapshot Capture(SimulationContext context, PresentationExtractionContext extraction,
         in PlayerExperienceSnapshot experience, IReadOnlyList<CombatEvent> events, SimulationTick first,
         CargoFleetCapacityObservation? fleet = null, NotificationPreferences? preferences = null, SectorAlert? sector = null,
-        AirAttackAlert? air = null)
+        AirAttackAlert? air = null, DepositWarning? deposit = null)
     {
         var session = extraction.Scenario.Simulation.SessionId;
         Prepare(session, experience.Player, context.Tick);
@@ -257,6 +260,12 @@ public sealed class AlertLifecycleTracker
         {
             effective = effective with { Alerts = effective.Alerts | PlayerAlertState.AirAttack };
             observations[5] = new(PlayerAlertState.AirAttack, attack.Cause, attack.Label, attack.Position);
+        }
+        observations[6] = default;
+        if (deposit is { } empty)
+        {
+            effective = effective with { Alerts = effective.Alerts | PlayerAlertState.DepositRunsOut };
+            observations[6] = new(PlayerAlertState.DepositRunsOut, empty.Cause, empty.Label, empty.Position);
         }
         return Capture(session, effective, targets, fleet, observations, rate, preferences);
     }

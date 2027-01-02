@@ -20,14 +20,20 @@ internal sealed partial class OperationsHudSurface
             for (int i = 0; i < data.Factories.Count; i++)
                 if (GlobalProductionSnapshot.Matches(data.Factories[i], view.Filter, selection))
                 { factories++; orders += data.Factories[i].QueueCount; }
+        bool deposits = view.Filter == GlobalProductionFilter.Deposits;
         b.Append(HudText.Get("Prod.Title")); b.Append(": "); b.Append(HudText.Get(FilterLabel(view.Filter))); b.Append(", ");
-        b.Number(factories, "0"); b.Append(" "); b.Word(factories == 1 ? "Prod.Factory" : "Prod.Factories");
-        b.Number(orders, "0"); b.Append(" "); b.Append(HudText.Get(orders == 1 ? "Prod.Job" : "Prod.Jobs"));
-        if (data?.Limited == true) b.Append("+");
+        if (deposits) { b.Number(data?.Deposits.Count ?? 0, "0"); b.Append(" "); b.Append(HudText.Get(data?.Deposits.Count == 1 ? "Prod.Deposit" : "Prod.Deposits")); }
+        else
+        {
+            b.Number(factories, "0"); b.Append(" "); b.Word(factories == 1 ? "Prod.Factory" : "Prod.Factories");
+            b.Number(orders, "0"); b.Append(" "); b.Append(HudText.Get(orders == 1 ? "Prod.Job" : "Prod.Jobs"));
+        }
+        if (!deposits && data?.Limited == true) b.Append("+");
         ProductionLine(panel, 32, b.Written, true);
         if (view.Collapsed) return;
         ProductionControl(layout, view, 1, FilterLabel(view.Filter));
         ProductionControl(layout, view, 2, "PAGE");
+        if (deposits) { RenderDeposits(context, view, data); _bounds = panel; return; }
         ProductionControl(layout, view, 4, "INFO");
         for (int i = 0; i < GlobalProductionLayout.PageSize; i++)
         {
@@ -92,6 +98,25 @@ internal sealed partial class OperationsHudSurface
         _bounds = panel;
     }
 
+    private void RenderDeposits(in GameplayHudRenderContext context, in GlobalProductionView view, GlobalProductionSnapshot? data)
+    {
+        Span<char> text = stackalloc char[192], amount = stackalloc char[96];
+        for (int i = 0; i < GlobalProductionLayout.PageSize; i++)
+        {
+            var b = new OperationsTextBuilder(text);
+            DepositView? row = GlobalProductionLayout.Deposit(data, view, i);
+            if (row is { } deposit)
+            {
+                b.Append(HudText.Get(deposit.Name)); b.Append(": ");
+                b.Append(amount[..deposit.Write(amount, true)]);
+            }
+            else if (i == 0) b.Append(HudText.Get(data is null ? "Prod.Waiting" : "Prod.NoDeposits"));
+            ProductionControl(context.Layout, view, i + 10, b.Written, row is { } item && OperationsWorldOverlay.CanFocus(context.Snapshot, item.Extractor),
+                blocked: row is { } low && (low.Remaining <= 0 || low.Left is { } left && left.TotalSeconds < DepositWatch.WarningSeconds));
+        }
+        if (data?.Deposits.Count > 0) ProductionLine(_bounds, 234, HudText.Get("Prod.DepositHint"));
+    }
+
     private void ProductionControl(in GameplayHudLayout layout, in GlobalProductionView view, int index,
         ReadOnlySpan<char> text, bool enabled = true, bool selected = false, bool blocked = false) =>
         Control(layout, index, text, selected, blocked, enabled,
@@ -99,7 +124,7 @@ internal sealed partial class OperationsHudSurface
     private void ProductionLine(HudRect panel, float y, ReadOnlySpan<char> text, bool primary = false)
     { var previous = _bounds; _bounds = new(panel.X, panel.Y+y*_scale, panel.Width, 22*_scale); _line=0; Line(text,primary); _bounds=previous; }
     private static string FilterLabel(GlobalProductionFilter filter) => filter switch
-    { GlobalProductionFilter.Selected=>"SELECTED", GlobalProductionFilter.Blocked=>"BLOCKED", GlobalProductionFilter.All=>"ALL", _=>UnitMenuText.Group((UnitGroup)(filter - GlobalProductionFilter.Infantry)) };
+    { GlobalProductionFilter.Selected=>"SELECTED", GlobalProductionFilter.Blocked=>"BLOCKED", GlobalProductionFilter.All=>"ALL", GlobalProductionFilter.Deposits=>"DEPOSITS", _=>UnitMenuText.Group((UnitGroup)(filter - GlobalProductionFilter.Infantry)) };
     private static string RoleLabel(UnitProductionCapability capability) => capability switch
     { UnitProductionCapability.Infantry=>"INF", UnitProductionCapability.Vehicle=>"VEH", UnitProductionCapability.Logistics=>"LOG", UnitProductionCapability.Air=>"AIR", UnitProductionCapability.Runway=>"JET", _=>"MIXED" };
     private static string StatusLabel(UnitProductionStatus status) => status switch

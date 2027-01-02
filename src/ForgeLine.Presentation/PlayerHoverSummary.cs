@@ -33,6 +33,7 @@ public readonly record struct PlayerHoverSummary(
     ProductionInputInformation? ProductionInput = null,
     ProductionOutputStock? ProductionOutput = null)
 {
+    public DepositView? Deposit { get; init; }
     /// <summary>The rank of an identified enemy unit. Own units have it in their details.</summary>
     public UnitRank EnemyRank { get; init; }
 }
@@ -40,7 +41,7 @@ public readonly record struct PlayerHoverSummary(
 internal static class PlayerHoverSummaryFactory
 {
     public static PlayerHoverSummary? Capture(
-        SimulationContext context, PresentationExtractionContext extraction, EntityId entity)
+        SimulationContext context, PresentationExtractionContext extraction, EntityId entity, IReadOnlyList<DepositView>? deposits = null)
     {
         var entities = context.Entities;
         if (!entity.IsValid || !entities.IsAlive(entity) ||
@@ -110,12 +111,15 @@ internal static class PlayerHoverSummaryFactory
             scenario.Intelligence.WorldToCell(transform.Position)) == IntelligenceState.Visible;
         if (entities.TryGetComponent(entity, out ResourceDeposit deposit))
         {
-            if (!positionVisible || !entities.TryGetComponent(entity, out WorldPresentationIdentity world) ||
+            DepositView? known = null;
+            foreach (DepositView item in deposits ?? []) if (item.Deposit == entity) known = item;
+            if (!positionVisible && known is null || !entities.TryGetComponent(entity, out WorldPresentationIdentity world) ||
                 !world.Inspectable || !scenario.Services.Resources.TryGet(deposit.ResourceId, out var resource))
                 return null;
 
             // Only a locally owned extractor may publish its operational state.
-            string state = deposit.IsDepleted ? "DEPLETED" : "AVAILABLE";
+            double remaining = known?.Remaining ?? deposit.RemainingQuantity;
+            string state = remaining <= 0 ? "DEPLETED" : "AVAILABLE";
             foreach (EntityId extractorEntity in entities.Query<ResourceExtractor>())
             {
                 var extractor = entities.GetComponent<ResourceExtractor>(extractorEntity);
@@ -127,7 +131,7 @@ internal static class PlayerHoverSummaryFactory
                 ? mine.DisplayName : string.Empty;
             return new(entity, scenario.Simulation.SessionId, context.Tick, PlayerHoverCategory.Deposit,
                 resource.DisplayName, RtsUiIcon.CommandBuild, PlayerSelectionSummary.Empty,
-                deposit.RemainingQuantity, state, requirement);
+                remaining, state, requirement) { Deposit = known };
         }
 
         // Hostile metrics, inventory, work, supply and orders never cross this boundary.

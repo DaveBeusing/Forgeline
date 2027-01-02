@@ -2530,4 +2530,22 @@
   <data name="Ground-Attack Aircraft" xml:space="preserve"><value>Ground-Attack Aircraft</value></data>
   <data name="FIGHTR" xml:space="preserve"><value>Fighters</value></data>
   <data name="ATKJET" xml:space="preserve"><value>Ground-attack aircraft</value></data>
+  <data name="DEPOSIT RUNS OUT" xml:space="preserve"><value>Deposit runs out</value></data>
+  <data name="NEXT FREE ONE" xml:space="preserve"><value>next free one</value></data>
+  <data name="Deposit.Left" xml:space="preserve"><value>Lasts another</value></data>
+  <data name="Deposit.Holder" xml:space="preserve"><value>Extracted by</value></data>
+  <data name="Deposit.Seen" xml:space="preserve"><value>Last seen</value></data>
+  <data name="Deposit.Never" xml:space="preserve"><value>not yet</value></data>
+  <data name="Deposit.Ago" xml:space="preserve"><value># min ago</value></data>
+  <data name="Deposit.Nobody" xml:space="preserve"><value>nobody</value></data>
+  <data name="Deposit.Own" xml:space="preserve"><value>own side</value></data>
+  <data name="Deposit.Enemy" xml:space="preserve"><value>enemy</value></data>
+  <data name="Deposit.Still" xml:space="preserve"><value>stands still</value></data>
+  <data name="Deposit.Empty" xml:space="preserve"><value>empty</value></data>
+  <data name="Deposit.Old" xml:space="preserve"><value>old</value></data>
+  <data name="DEPOSITS" xml:space="preserve"><value>Deposits</value></data>
+  <data name="Prod.Deposit" xml:space="preserve"><value>deposit</value></data>
+  <data name="Prod.Deposits" xml:space="preserve"><value>deposits</value></data>
+  <data name="Prod.NoDeposits" xml:space="preserve"><value>No extractor is working yet.</value></data>
+  <data name="Prod.DepositHint" xml:space="preserve"><value>Choose a deposit to go to its extractor.</value></data>
 </root>

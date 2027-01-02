@@ -124,7 +124,7 @@ Implement those as independently reviewable changes while preserving the game's 
 
 ## Battlefield HUD hierarchy
 
-The status strip keeps all seven authoritative resources visible. Each cell has a quiet
+The status strip keeps all seven authoritative resources visible. An eighth field for Rare Elements appears with the first unit in stock and then stays for the match. Each cell has a quiet
 caption and a bold, right-aligned quantity; power has a separate labelled state and
 generation/demand block. Narrow, tall strips use two resource rows instead of hiding
 currencies behind an overflow count. This is presentation of captured totals, not net flow.

@@ -20,7 +20,8 @@ public enum PlayerAlertState : ushort
     CommandCoreUnderAttack = 1 << 6,
     WorkCompleted = 1 << 7,
     SectorEndangered = 1 << 8,
-    AirAttack = 1 << 9
+    AirAttack = 1 << 9,
+    DepositRunsOut = 1 << 10
 }
 
 public enum PlayerCommandFeedbackKind : byte
@@ -107,7 +108,8 @@ public readonly record struct PlayerResourceSummary(
     double Steel,
     double Fuel,
     double Electronics,
-    double Ammunition);
+    double Ammunition,
+    double RareElements = 0);
 
 public readonly record struct PlayerPowerSummary(
     PowerNetworkId NetworkId,
@@ -545,7 +547,10 @@ public static class PlayerExperienceSnapshotFactory
                 ResourceIds.Electronics),
             inventories.GetQuantity(
                 inventory,
-                ResourceIds.Ammunition));
+                ResourceIds.Ammunition),
+            inventories.GetQuantity(
+                inventory,
+                ResourceIds.RareElements));
     }
 
     private static PlayerPowerSummary CapturePower(

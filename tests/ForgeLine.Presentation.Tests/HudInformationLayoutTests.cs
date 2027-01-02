@@ -11,15 +11,19 @@ public sealed class HudInformationLayoutTests
         foreach (var display in new[] { (1280, 720), (1920, 1080), (2560, 1440), (3440, 1440), (3840, 2160) })
         foreach (uint dpi in new uint[] { 96, 144, 192 })
         foreach (float scale in new[] { .75f, 1f, 2f })
+        foreach (bool rare in new[] { false, true })
         {
             var layout = GameplayHudLayout.Create(display.Item1, display.Item2, dpi, scale);
-            var strip = ResourceStripLayout.Create(layout);
+            var strip = ResourceStripLayout.Create(layout, rare);
+            Assert.Equal(rare ? 8 : 7, strip.Shown);
             Assert.True(strip.Scale > 0);
             Inside(layout.TopStatusBar, strip.Power);
             foreach (string state in new[] { "STABLE", "CONSTRAINED", "UNAVAILABLE" })
                 Assert.True(UiFontMetrics.Default.Measure("POWER / " + state, MathF.Max(11, 12 * strip.Scale)) <=
                     strip.Power.Width - 12 * strip.Scale);
-            for (int i = 0; i < 7; i++)
+            Assert.True(UiFontMetrics.Default.MeasureLineBounds("00:00:00", 20 * strip.Scale, true).Width <= strip.Time.Width - 18 * strip.Scale,
+                $"The clock exceeds its field at {display}, {dpi} dpi, {scale}.");
+            for (int i = 0; i < strip.Shown; i++)
             {
                 var cell = strip.Resource(i);
                 Inside(layout.TopStatusBar, cell);

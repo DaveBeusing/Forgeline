@@ -107,6 +107,7 @@
 <data name="LegendOre" xml:space="preserve"><value>ERZ</value></data>
 <data name="LegendVolatiles" xml:space="preserve"><value>ROHÖL</value></data>
 <data name="LegendSilicates" xml:space="preserve"><value>SILIKATE</value></data>
+<data name="LegendRareElements" xml:space="preserve"><value>SELTENE ERDEN</value></data>
 <data name="ChangeSettlements" xml:space="preserve"><value>KEINE FAIRE KARTE. WENIGER ORTE ODER ANDEREN SEED WÄHLEN.</value></data>
 <data name="ChangeProfile" xml:space="preserve"><value>KEINE FAIRE KARTE. PROFIL ODER SEED ÄNDERN.</value></data>
 <data name="ChangeHills" xml:space="preserve"><value>KEIN PLATZ FÜR EINE BASIS. FLACHERE HÜGEL ODER ANDEREN SEED WÄHLEN.</value></data>
