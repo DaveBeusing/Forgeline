@@ -25,7 +25,7 @@ heat-treated steel remain the only materials. Fine repeated cylinders give way
 to larger planes and silhouette breaks readable from RTS cameras.
 
 LOD0 is 9,248 chassis plus 2,004 turret triangles. LOD1/2 have 948/244 triangles and keep neutral combined weapon silhouettes.
-Damaged/critical/wreck geometry remains 88/180/300 triangles. No new texture,
+Damaged/critical geometry remains 88/180 triangles. The burnt-out shell comes from `build/Author-VehicleWrecks.py`. No new texture,
 material slot is added. The cannon binding retains its name, pivot, rate and recoil
 travel. Each side has five road wheels and a track of six moving parts, and the turret
 has a hatch and two antennas. [Vehicle motion](VehicleMotion.md) describes how they move.

@@ -4,7 +4,8 @@ import math
 from asset_contract import POSITION_EPS, compare_geometry, require
 
 FAMILIES = ('cargo_truck', 'supply_truck')
-SUFFIXES = ('', '.lod1', '.lod2', '.damaged', '.critical', '.wreck', '.collision')
+# The burnt-out shells are not part of the saved masters, build/Author-VehicleWrecks.py makes them.
+SUFFIXES = ('', '.lod1', '.lod2', '.damaged', '.critical', '.collision')
 
 
 def metadata(catalog, ids):

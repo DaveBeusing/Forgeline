@@ -3,7 +3,8 @@ import copy,json,math
 from asset_contract import compare_geometry,require
 
 ROOT='unit.directorate.main_battle_tank'
-LIMITS={'':9248,'.turret':2004,'.lod1':948,'.lod2':244,'.damaged':88,'.critical':180,'.wreck':300}
+# The burnt-out shell is not part of the saved project, build/Author-VehicleWrecks.py makes it.
+LIMITS={'':9248,'.turret':2004,'.lod1':948,'.lod2':244,'.damaged':88,'.critical':180}
 
 def metadata(catalog,ids):
     return {aid:{k:v for k,v in catalog.definitions[aid][1].items() if k!='source'} for aid in ids}

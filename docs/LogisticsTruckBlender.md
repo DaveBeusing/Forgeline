@@ -3,7 +3,7 @@
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
 The existing Cargo and Supply trucks already contain distinct payload geometry,
-three LODs, damage/critical/wreck geometry, shared PBR surfaces and eight articulated
+three LODs, damage/critical geometry, shared PBR surfaces and eight articulated
 wheels. The production gap is a persistent native Blender master for each family.
 Preserve that artwork and expose its existing component hierarchy for editing.
 
@@ -42,9 +42,10 @@ does not change authoritative scale, grounding, collision, turning or bay cleara
 
 The fine authoring component partition is temporary. Export restores the original
 runtime mechanical table: one body plus eight wheels at LOD0. Reduced LODs and
-damage/wreck states retain their original static tables. Socket coordinates,
+damage states retain their original static tables. Socket coordinates,
 wheel rates, material ordering, LOD thresholds and all stable IDs stay authoritative.
 No additional runtime part, draw section, material or texture family is introduced.
+The burnt-out shells are not part of the masters: `build/Author-VehicleWrecks.py` makes them.
 
 Canonical GLBs live under
 `assets/source/units/directorate/sources/combat_support/<family>/blender/`.
