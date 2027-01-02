@@ -69,7 +69,8 @@ internal static class CoastPlanner
             var edge = new float[steps + 1];
             for (int i = 0; i <= steps; i++)
             {
-                float turn = 2f * i / steps, across = 1 - MathF.Abs(turn - 1);
+                // Round at both ends, where the two halves meet.
+                float turn = 2 * MapCoast.Smooth(0, steps, i), across = 1 - (turn - 1) * (turn - 1);
                 // A little longer from west to east.
                 edge[i] = radius * (.86f + .3f * across + .2f * (Wave(4, turn * 2.5f) * .5f));
             }

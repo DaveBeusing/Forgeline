@@ -22,7 +22,7 @@ internal static class CoastGround
         Mix(weights, [0, .55f, 0, .05f, .4f], worn * (1 - sea));
         Mix(weights, [0, .05f, 0, .47f, .48f], stones * (1 - sea));
         Mix(weights, [0, .25f, 0, 0, .75f], MathF.Max(sand, sea));
-        Mix(weights, [0, .25f, .35f, 0, .4f], deep);
+        Mix(weights, [0, .4f, 0, 0, .6f], deep);
     }
 
     /// <summary>Grass, dirt, mud, rock and gravel.</summary>

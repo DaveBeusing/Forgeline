@@ -4,6 +4,8 @@
 
 A generated map can lie at the sea. The sea covers the whole north or south border and reaches into the country as a wide bay. Ships sail on it, and its shore decides where vehicles can land and where a harbour fits.
 
+![A beach with its surf between two steep banks](evidence/coast/beach.jpg)
+
 ## Choose it
 
 - **Menu:** **Coast** in the **Water** row of a generated skirmish map. The bases then always stand on opposite sides, so the **Starts** row is fixed.
@@ -29,6 +31,8 @@ The choice is stored as the geography profile `geography.strategic.two-player.co
 Each side has two places for harbours and one beach. Both sides share another beach in the middle of the bay. All of them are in `MapCoast.Places`.
 
 Maps from 4,096 m have an island in the middle of the bay. Its ground is level enough for a base, and boats can land at its west and its east end. Nothing on land leads there.
+
+![The island of a map in autumn](evidence/coast/island.jpg)
 
 Water deeper than 0.6 m and steep banks are static navigation obstacles. The simulation needs no other rule for them. Ships read the same sea through `WaterMap`.
 
@@ -59,5 +63,6 @@ A layout that misses one of these is tried again with another shore, at most six
 - `CoastGround` lays sand on beaches and shallow ground, rock on banks and worn earth at the places for harbours.
 - The sea goes on for 1,536 m beyond three borders of the map, with its bed, its shore and its haze. No trees and fields stand in it.
 - Trees and grass keep off the beaches.
+- From far away the ground is drawn with large cells and its depth is moved back so that roads stay visible. The shore is left out of that, or the water would look deeper there.
 
 The reference scene `MapCoast` shows a beach and the bank beside it.
