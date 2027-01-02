@@ -100,4 +100,4 @@ A recipe with a desert settlement needs the desert climate, because other matche
 
 ## Pictures
 
-The reference run renders a small set of every climate, see [Pictures of every climate](VisualBudgets.md#pictures-of-every-climate). A reference capture request takes `biomeProfileId` together with the scenes `MapGenerated`, `MapForest` and `MapFields`. In the desert `MapFields` shows the first village. In winter every unit comes along a bend of 80 m first, so that its tracks are in the picture.
+The reference run renders a small set of every climate, see [Pictures of every climate](VisualBudgets.md#pictures-of-every-climate). A reference capture request takes `biomeProfileId` together with the scenes `MapGenerated`, `MapForest` and `MapFields` and the three battles. In the desert `MapFields` shows the first village. In winter every unit comes along a bend of 80 m first, so that its tracks are in the picture.

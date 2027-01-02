@@ -25,6 +25,7 @@ struct ShadowPoint {
     float depth;
     float2 du, dv, slope;      // change of texture position and depth across the pixel, in the first view
     float bias;                // in meters, for texels of 0.4 m
+    float steep;               // change of depth along the surface, in meters per meter across the light
 };
 // Returns the lit share and the share of close blockers. The views lie next to each other in one map.
 float2 SampleShadowView(ShadowPoint p, int view) {
@@ -37,7 +38,9 @@ float2 SampleShadowView(ShadowPoint p, int view) {
     float2 f = frac(texel);
     float2 plane = ShadowReceiverPlane(p.du * placement.z, p.dv * placement.z, p.slope.x, p.slope.y);
     bool wide = ShadowLayout.y > 0;
-    float maxCorrection = (wide ? 4 : 2) * placement.w / range;
+    // The farthest tap is almost three texels away. On a slope that turns away from a low sun its depth differs by many texels,
+    // and a smaller limit draws stripes there.
+    float maxCorrection = (wide ? max(4, 2.9 * p.steep) : max(2, 1.5 * p.steep)) * placement.w / range;
     float bias = p.bias * clamp(placement.w * 2.5, 0.4, 4);
     // Four taps per axis form a soft tent that is still only about two texels wide. The narrow filter uses the middle two.
     float4 weightX = wide ? float4(1 - f.x, 2 - f.x, 1 + f.x, f.x) * 0.25 : float4(0, 1 - f.x, f.x, 0);
@@ -67,7 +70,9 @@ float2 SampleDirectionalShadow(float3 position, float3 normal, float3 lightDirec
     float2 uv = p.position * float2(0.5, -0.5) + 0.5;
     p.du = ddx(uv); p.dv = ddy(uv);
     p.slope = float2(ddx(p.depth), ddy(p.depth));
-    p.bias = 0.03 + 0.1 * (1 - saturate(dot(normal, lightDirection)));
+    float facing = saturate(dot(normal, lightDirection));
+    p.bias = 0.03 + 0.1 * (1 - facing);
+    p.steep = min(sqrt(1 - facing * facing) / max(facing, 0.05), 12);
     if (p.depth <= 0 || p.depth >= 1) return float2(CloudSun(position, lightDirection, CloudFrame), 1);
     // The nearest view that contains the point counts. Close to its border the next one takes over.
     float open = 1;

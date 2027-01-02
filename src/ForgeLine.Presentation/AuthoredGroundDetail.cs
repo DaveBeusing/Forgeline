@@ -56,12 +56,13 @@ public static class AuthoredGroundDetail
     /// yards and road traces. Every other map gets bare earth along its own roads and around its own bases and deposits.
     /// </summary>
     /// <param name="place">The survey of a real place, whose ground also continues beyond the border.</param>
-    public static TerrainPresentationProfile CreateTerrainProfile(BattlefieldDefinition map, TerrainWorld terrain, RuntimeAssetCatalog? assets = null, PlaceTerrainOutput? place = null)
+    /// <param name="biomeProfileId">Another climate than that of the map, for pictures of one place in all of them.</param>
+    public static TerrainPresentationProfile CreateTerrainProfile(BattlefieldDefinition map, TerrainWorld terrain, RuntimeAssetCatalog? assets = null, PlaceTerrainOutput? place = null, string? biomeProfileId = null)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(terrain);
         MapWater? water = MapWater.Create(map, terrain);
-        var profile = TerrainPresentationProfile.CreateCentralDivide(assets).WithBiome(BiomeLook.For(map.TerrainVisual.BiomeProfileId), assets);
+        var profile = TerrainPresentationProfile.CreateCentralDivide(assets).WithBiome(BiomeLook.For(biomeProfileId ?? map.TerrainVisual.BiomeProfileId), assets);
         if (map.TerrainVisual.ProfileId != CentralDivideProfileId)
             return profile.WithOnlyRegions(TerrainInfrastructureMask.ForAuthoredMap(map)).WithPlace(place).WithFields(map.Settlement).WithWater(water);
         return profile.WithRegions(TerrainInfrastructureMask.SettledGround(map.Settlement).Concat(TerrainInfrastructureMask.TrackGround(RoadAxes.Of(map))))

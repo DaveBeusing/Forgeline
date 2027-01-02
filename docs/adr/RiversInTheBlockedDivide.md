@@ -13,7 +13,7 @@ The ground of the strip is a ridge of up to 57 m. Its height is part of the simu
 - The river is part of the picture only. Its points are in `AuthoredWater`, next to the visual profile of the map.
 - Inside the blockers the drawn ground is cut down to a gorge. No unit can stand there, so nothing can float above it.
 - In a crossing the drawn ground stays the ground of the simulation. The water there is a shallow layer on it.
-- Some resource deposits lie inside the strip on Central Divide, and players can build around them. There the ridge stays whole and the river runs underground.
+- Some resource deposits lie inside the strip on Central Divide, and players can build around them. There the ridge stays whole and the river runs underground. The gorge ends in a round bank toward it: an upright wall looked like the side of a box from above.
 - Troops can no longer dig trenches on blocked ground, unless it is a build area. They could never stand there, but a trench needs own troops only within 60 m.
 - The large rocks along the divide of Split Basin are not drawn anymore. They marked the blocked ground, which the gorge now does.
 - Bridges and fords are always drawn. Before, a bridge was missing until a unit saw it, which left a gap over the water. A bridge that nobody sees is drawn as it was seen last, or intact if it was never seen, and it cannot be selected.

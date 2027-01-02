@@ -42,7 +42,7 @@ public sealed class GroundMaterialIntegrationTests
                 var texture = device.CreateTexture(TerrainTexels.Texture(pixels, side, space == GraphicsTextureColorSpace.Srgb));
                 resources.Add(texture); return texture;
             }
-            var surface = Tile(TerrainTiles.Points, static (pixels, at) => TerrainTexels.Surface(pixels.AsSpan(at, 4), 0, Vector3.UnitY));
+            var surface = Tile(TerrainTiles.Points, static (pixels, at) => TerrainTexels.Surface(pixels.AsSpan(at, 4), 0, Vector3.UnitY, 0, 0));
             var distant = Tile(TerrainTiles.Points, static (pixels, at) => TerrainTexels.Color(pixels.AsSpan(at, 4), new(.2f, .4f, .1f, 1)), GraphicsTextureColorSpace.Srgb);
             // Same colors, normals, AO, roughness and metallic; only the two ORM.b heights exchange places.
             var swapped = new IGraphicsMaterial[4];

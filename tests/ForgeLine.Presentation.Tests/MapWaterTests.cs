@@ -346,4 +346,37 @@ public sealed class MapWaterTests
                 GraphicsCaptureStages.FinalColor).FinalRgba : graphics.CaptureFrame(GraphicsColor.ForgeLineClear, Record);
         }
     }
+
+    [Theory]
+    [MemberData(nameof(Maps))]
+    public void AGorgeEndsInABankAndNotInAWall(string key)
+    {
+        Map map = Load(key);
+        // Steps of 4 m along the river. An end was up to 30 m high and upright.
+        float steepest = 0;
+        for (float z = 4; z < map.Terrain.WorldBounds.Maximum.Z - 4; z += 4)
+        {
+            float x = MathF.Round(map.Water.Course.At(z).Position.X / 4) * 4;
+            Assert.True(map.Water.Ground.TrySampleHeight(x, z, out float here));
+            Assert.True(map.Water.Ground.TrySampleHeight(x, z + 4, out float next));
+            steepest = MathF.Max(steepest, MathF.Abs(next - here));
+        }
+        Assert.InRange(steepest, 0, 12);
+    }
+
+    [Theory]
+    [MemberData(nameof(Maps))]
+    public void NoPitLiesAloneBetweenTwoBuildAreas(string key)
+    {
+        Map map = Load(key);
+        float from = float.NaN;
+        for (float z = 2; z < map.Terrain.WorldBounds.Maximum.Z; z += 4)
+        {
+            bool cut = map.Water.IsCut(map.Water.Course.At(z).Position.X, z);
+            if (cut && float.IsNaN(from)) from = z;
+            if (cut || float.IsNaN(from)) continue;
+            Assert.True(z - from >= 40, $"A pit of {z - from} m at {from}.");
+            from = float.NaN;
+        }
+    }
 }

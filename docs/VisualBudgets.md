@@ -14,9 +14,9 @@ The three frozen battles stand on the settled Central Divide map, so houses, str
 | `BattleOpenField` | fields with tree lines | 10 | 22 | 16 | 10 trenches, 6 wrecks, more craters |
 | `BattleStress` | a town | 200 | 80 | 60 | 12 wrecks |
 
-Half of the effects are smoke and fire that keep burning, the other half have just started. The seeds are fixed. The camera looks at the same point from 40, 120, 420 and 1,000 m.
+Half of the effects are smoke and fire that keep burning, the other half have just started. The seeds are fixed. The camera looks at the same point from 40, 120, 420 and 1,000 m. The [land around the map](Graphics.md#landscape-beyond-the-border) is drawn as in a match, because the border is in sight from 1,000 m.
 
-`BattleReferenceSceneTests` checks these numbers and that the same battle is built every time. A change of a battle needs a new `Version` in `BattleReferenceScene`, new pictures and a new baseline below.
+`BattleReferenceSceneTests` checks these numbers and that the same battle is built every time. A change of a battle needs a new `Version` in `BattleReferenceScene`, new pictures and a new baseline below. Version 2 added the land around the map; the numbers below are from version 1.
 
 ## Render all pictures
 

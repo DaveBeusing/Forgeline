@@ -67,13 +67,37 @@ public static class TerrainSplatMapBuilder
 {
     public static TerrainChunkSplatData Build(
         TerrainChunk chunk,
-        TerrainPresentationProfile profile)
+        TerrainPresentationProfile profile) => Build(chunk, profile, null);
+
+    /// <param name="borders">The chunks around this one, or null for a chunk on its own.</param>
+    internal static TerrainChunkSplatData Build(TerrainChunk chunk, TerrainPresentationProfile profile, TerrainSplatBorders? borders)
     {
         ArgumentNullException.ThrowIfNull(chunk);
         ArgumentNullException.ThrowIfNull(profile);
 
         if (profile.BuildBiomeSplat(chunk) is { } biomeSplat) return biomeSplat;
 
+        TerrainMaterialSlot[] palette = borders?.Palette(chunk.Coordinate) ?? ChoosePalette(chunk, profile);
+        byte[] levelZero =
+            CreateLevelZero(
+                chunk,
+                profile,
+                palette,
+                borders);
+        GraphicsTextureMipData[] mips =
+            BuildMipChain(
+                TerrainChunkSplatData.ControlSamplesPerSide,
+                TerrainChunkSplatData.ControlSamplesPerSide,
+                levelZero);
+
+        return new TerrainChunkSplatData(
+            palette,
+            mips);
+    }
+
+    /// <summary>The four materials that cover most of a chunk. Marks and narrow roads come first.</summary>
+    internal static TerrainMaterialSlot[] ChoosePalette(TerrainChunk chunk, TerrainPresentationProfile profile)
+    {
         var totals =
             new double[
                 TerrainPresentationProfile.MaterialSlotCount];
@@ -85,7 +109,7 @@ public static class TerrainSplatMapBuilder
             peaks);
 
         uint surfacePriority = profile.SurfaceMarkPriority(chunk.Bounds);
-        TerrainMaterialSlot[] palette =
+        return
             Enumerable
                 .Range(
                     0,
@@ -104,21 +128,6 @@ public static class TerrainSplatMapBuilder
                     static index =>
                         (TerrainMaterialSlot)index)
                 .ToArray();
-
-        byte[] levelZero =
-            CreateLevelZero(
-                chunk,
-                profile,
-                palette);
-        GraphicsTextureMipData[] mips =
-            BuildMipChain(
-                TerrainChunkSplatData.ControlSamplesPerSide,
-                TerrainChunkSplatData.ControlSamplesPerSide,
-                levelZero);
-
-        return new TerrainChunkSplatData(
-            palette,
-            mips);
     }
 
     public static void NormalizeControlWeights(
@@ -295,7 +304,8 @@ public static class TerrainSplatMapBuilder
     private static byte[] CreateLevelZero(
         TerrainChunk chunk,
         TerrainPresentationProfile profile,
-        TerrainMaterialSlot[] palette)
+        TerrainMaterialSlot[] palette,
+        TerrainSplatBorders? borders)
     {
         int side =
             TerrainChunkSplatData.ControlSamplesPerSide;
@@ -305,66 +315,31 @@ public static class TerrainSplatMapBuilder
                     side *
                     side *
                     TerrainChunkSplatData.LayerCount)];
-        Span<float> allWeights =
-            stackalloc float[
-                TerrainPresentationProfile.MaterialSlotCount];
+        const int slots = TerrainPresentationProfile.MaterialSlotCount;
+        var allWeights = new float[side * side * slots];
+        for (int z = 0; z < side; z++)
+        for (int x = 0; x < side; x++)
+        {
+            float localX = ControlCoordinate(x, chunk.Heightfield.ChunkSizeMeters), localZ = ControlCoordinate(z, chunk.Heightfield.ChunkSizeMeters);
+            profile.CalculateMaterialWeights(
+                WorldPosition(chunk, localX, localZ),
+                borders?.Normal(chunk, x, z) ?? chunk.Heightfield.SampleNormal(localX, localZ),
+                allWeights.AsSpan((z * side + x) * slots, slots));
+        }
+        borders?.Fade(chunk.Coordinate, allWeights);
+
         Span<float> localWeights =
             stackalloc float[
                 TerrainChunkSplatData.LayerCount];
-
-        for (int z = 0;
-             z < side;
-             z++)
+        for (int sample = 0; sample < side * side; sample++)
         {
-            float localZ =
-                ControlCoordinate(
-                    z,
-                    chunk.Heightfield.ChunkSizeMeters);
-
-            for (int x = 0;
-                 x < side;
-                 x++)
-            {
-                float localX =
-                    ControlCoordinate(
-                        x,
-                        chunk.Heightfield.ChunkSizeMeters);
-                Vector3 position =
-                    WorldPosition(
-                        chunk,
-                        localX,
-                        localZ);
-                Vector3 normal =
-                    chunk.Heightfield.SampleNormal(
-                        localX,
-                        localZ);
-
-                profile.CalculateMaterialWeights(
-                    position,
-                    normal,
-                    allWeights);
-
-                for (int layer = 0;
-                     layer < TerrainChunkSplatData.LayerCount;
-                     layer++)
-                {
-                    localWeights[layer] =
-                        allWeights[
-                            (int)palette[layer]];
-                }
-
-                int offset =
-                    checked(
-                        (z *
-                         side +
-                         x) *
-                        TerrainChunkSplatData.LayerCount);
-                NormalizeControlWeights(
-                    localWeights,
-                    pixels.AsSpan(
-                        offset,
-                        TerrainChunkSplatData.LayerCount));
-            }
+            for (int layer = 0; layer < TerrainChunkSplatData.LayerCount; layer++)
+                localWeights[layer] = allWeights[sample * slots + (int)palette[layer]];
+            NormalizeControlWeights(
+                localWeights,
+                pixels.AsSpan(
+                    sample * TerrainChunkSplatData.LayerCount,
+                    TerrainChunkSplatData.LayerCount));
         }
 
         return pixels;

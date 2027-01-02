@@ -68,4 +68,15 @@ public sealed class BattleReferenceSceneTests
             models.Contains(chunk.Species[item.SpeciesIndex].AssetId) &&
             Vector3.Distance(chunk.Transform(item).PositionMeters, scene.Target) < 120));
     }
+
+    [Fact]
+    public void TheCountryGoesOnBehindTheMapInEveryClimate()
+    {
+        VisualReferenceScene summer = VisualReferenceScene.Create(VisualReferenceSceneKind.BattleOpenField, Terrain);
+        VisualReferenceScene winter = VisualReferenceScene.Create(VisualReferenceSceneKind.BattleOpenField, Terrain, biomeProfileId: BiomeProfiles.Winter);
+        Assert.NotNull(summer.Map!.Profile.Surroundings);
+        Assert.NotNull(winter.Map!.Profile.Surroundings);
+        Assert.Equal(summer.Target, winter.Target);
+        Assert.NotEqual(summer.Map.Profile.Biome, winter.Map.Profile.Biome);
+    }
 }

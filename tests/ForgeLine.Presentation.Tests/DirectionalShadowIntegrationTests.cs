@@ -98,6 +98,51 @@ public sealed class DirectionalShadowIntegrationTests
         }
     }
 
+    [Theory]
+    [InlineData(DirectionalShadowQuality.Low)]
+    [InlineData(DirectionalShadowQuality.Medium)]
+    public void AHillsideThatTurnsAwayFromALowSunShowsNoStripes(DirectionalShadowQuality quality)
+    {
+        // Falls by 18 degrees away from a sun that stands 25 degrees high. Nothing on it can cast a shadow.
+        TerrainWorld hillside = TerrainResidency.TerrainTestWorlds.Create(4, 4, static (x, _) => x * .325f, -2, -2);
+        SceneLightingSettings lighting = SceneLightingSettings.Default with { DirectionToLight = Vector3.Normalize(new(.906f, .423f, 0)) };
+        var camera = new RtsCamera(new() { InitialDistance = 300, InitialYawRadians = .5f });
+        byte[] open = Capture(DirectionalShadowQuality.Disabled), shaded = Capture(quality);
+        int striped = 0;
+        for (int i = 0; i < open.Length; i += 4) if (Math.Abs(open[i + 1] - shaded[i + 1]) > 4) striped++;
+        Assert.InRange(striped, 0, open.Length / 4 / 200);
+
+        byte[] Capture(DirectionalShadowQuality shadows)
+        {
+            using var platform = new WindowsPlatform();
+            using IWindow window = platform.CreateWindow(new WindowConfiguration("FORGELINE Hillside Shadow Test", 320, 240));
+            using IGraphicsDevice graphics = GraphicsDeviceFactory.CreateForWindow(window, new GraphicsConfiguration
+            { EnableDebugLayer = false, EnableVSync = false, ForceSoftwareAdapter = true });
+            graphics.ConfigureDirectionalShadows(new(shadows));
+            using var terrain = new TerrainRenderer(graphics, hillside, lighting: lighting) { DebugChunksEnabled = false };
+            GraphicsShadowCascades views = shadows == DirectionalShadowQuality.Disabled ? default :
+                DirectionalShadowProjection.Create(camera, 320, 240, lighting, graphics.DirectionalShadows);
+            terrain.Prepare(camera, 320, 240);
+            byte[] picture = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
+            {
+                if (views.Count > 0)
+                {
+                    context.BeginDirectionalShadowPass(views);
+                    for (int view = 0; view < views.Count; view++)
+                    {
+                        if (view > 0) context.SelectShadowCascade(view);
+                        terrain.RenderShadow(context, views[view], 128);
+                    }
+                    context.EndDirectionalShadowPass();
+                }
+                terrain.Render(context, camera);
+                context.BeginPass(GraphicsFramePass.Overlay);
+            });
+            graphics.WaitForIdle();
+            return picture;
+        }
+    }
+
     [Fact]
     public void FlatGroundDressingCastsNoShadow()
     {

@@ -20,7 +20,7 @@ public sealed class MapWater
 
     internal const float RowMeters = 4;
     private const float BlockerRowMeters = 16, ValleyBankMeters = 20, ValleyDrop = .4f;
-    private const float BankMeters = 3, BankHeight = .7f, MouthMeters = 72, ShoalMeters = 40, DeckHalfWidth = 9, DeckHalfLength = 21, RoadHalfWidth = 7, DampHeight = 1.1f;
+    private const float BankMeters = 3, BankHeight = .7f, MouthMeters = 72, EndMeters = 16, ShortestMeters = 48, RoundMeters = 56, RaggedMeters = 14, ShoalMeters = 40, DeckHalfWidth = 9, DeckHalfLength = 21, RoadHalfWidth = 7, DampHeight = 1.1f;
 
     private readonly TerrainWorld _original;
     private readonly AxisAlignedBounds[] _blockers;
@@ -296,6 +296,8 @@ public sealed class MapWater
 
     private TerrainWorld Cut()
     {
+        var covered = new Dictionary<(int, int), bool>();
+        bool[] filled = FillShortGaps();
         var chunks = new List<TerrainChunk>(_original.Chunks.Count);
         foreach (TerrainChunk chunk in _original.Chunks)
         {
@@ -309,8 +311,11 @@ public sealed class MapWater
                 // A sample shapes the ground up to its neighbors, so all of that has to be blocked.
                 if (Inside(worldX, worldZ, source.SampleSpacing) is not { } blocker) continue;
                 if (IsBuildable(worldX, worldZ, source.SampleSpacing)) continue;
-                float height = source.GetHeight(x, z), cut = GorgeHeight(worldX, worldZ, blocker);
+                if (filled[Math.Clamp((int)MathF.Round((worldZ - _original.WorldBounds.Minimum.Z) / RowMeters), 0, filled.Length - 1)]) continue;
+                float end = EndDistance(worldX, worldZ, source.SampleSpacing, covered);
+                float height = source.GetHeight(x, z), cut = GorgeHeight(worldX, worldZ, blocker, end);
                 if (cut >= height) continue;
+                cut = float.Lerp(height, cut, MathF.Min(end / EndMeters, 1));
                 if (heights is null)
                 {
                     heights = new float[side * side];
@@ -323,10 +328,50 @@ public sealed class MapWater
         return new(_original.Settings, chunks);
     }
 
-    private float GorgeHeight(float x, float z, in AxisAlignedBounds blocker)
+    /// <summary>Rows between two build areas that are too close together for a gorge. A small pit alone in a meadow is not a river.</summary>
+    private bool[] FillShortGaps()
+    {
+        var filled = new bool[_levels.Length];
+        int covered = -1;
+        for (int row = 0; row < filled.Length; row++)
+        {
+            float z = RowPosition(row);
+            if (!IsBlockedRow(z)) { covered = -1; continue; }
+            if (!IsBuildable(Course.At(z).Position.X, z, 0)) continue;
+            if (covered >= 0 && (row - covered) * RowMeters < ShortestMeters) Array.Fill(filled, true, covered, row - covered);
+            covered = row;
+        }
+        return filled;
+    }
+
+    /// <summary>
+    /// Distance to ground that stays whole because something can be built on it. The gorge falls and widens over some distance from there,
+    /// because an upright wall across it looks like the side of a box.
+    /// </summary>
+    private float EndDistance(float x, float z, float spacing, Dictionary<(int, int), bool> covered)
+    {
+        int reach = (int)MathF.Ceiling(RoundMeters / spacing), column = (int)MathF.Round(x / spacing), row = (int)MathF.Round(z / spacing);
+        float nearest = RoundMeters;
+        for (int dz = -reach; dz <= reach; dz++)
+        for (int dx = -reach; dx <= reach; dx++)
+        {
+            float away = MathF.Sqrt(dx * dx + dz * dz) * spacing;
+            if (away >= nearest) continue;
+            (int, int) place = (column + dx, row + dz);
+            if (!covered.TryGetValue(place, out bool whole))
+                covered.Add(place, whole = IsBuildable((column + dx) * spacing, (row + dz) * spacing, spacing));
+            if (whole) nearest = away;
+        }
+        return nearest;
+    }
+
+    private float GorgeHeight(float x, float z, in AxisAlignedBounds blocker, float end)
     {
         WaterPoint middle = Course.At(z);
         float level = Level(z), side = x - middle.Position.X, half = middle.WidthMeters / 2 * Sample(_open, z), across = MathF.Abs(side);
+        // Seen from above the end is round.
+        float toEnd = 1 - MathF.Min(end / RoundMeters, 1);
+        across /= MathF.Max(MathF.Sqrt(1 - toEnd * toEnd), .01f);
         if (across <= half)
         {
             float share = across / half;
@@ -337,6 +382,13 @@ public sealed class MapWater
         // The boxes step from cell to cell, the bank does not.
         if (_valley) edge = side < 0 ? MathF.Max(edge, middle.Position.X - middle.WidthMeters / 2 - ValleyBankMeters) : MathF.Min(edge, middle.Position.X + middle.WidthMeters / 2 + ValleyBankMeters);
         float wall = MathF.Abs(edge - middle.Position.X);
+        // The edge at the top runs in and out as well. A blocker is a box, and its side would be a ruled line in the meadow.
+        if (!_valley)
+        {
+            wall -= MathF.Min(RaggedMeters, MathF.Max(wall - half - BankMeters, 0) / 2) * Noise(new Vector2(z / 19, MathF.Sign(side) * 7 + 3));
+            if (across >= wall) return float.PositiveInfinity;
+            edge = middle.Position.X + side / MathF.Max(across, .01f) * wall;
+        }
         float climb = Math.Clamp((across - half - BankMeters) / MathF.Max(wall - half - BankMeters, 1), 0, 1);
         // Ledges and gullies: the wall leans back in some places and stands steep in others.
         climb = Math.Clamp(climb + (Noise(new Vector2(x, z) / 21 + new Vector2(5)) - .5f) * 1.1f * climb * (1 - climb) * 2, 0, 1);

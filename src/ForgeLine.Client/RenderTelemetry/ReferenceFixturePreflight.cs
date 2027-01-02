@@ -34,7 +34,7 @@ internal static class ReferenceFixturePreflight
             var catalog = ReferenceRuntimeSeal.Load(request.RuntimeRoot, out object seal);
             string runtime = VisualReferenceCapture.RuntimeFingerprint(request.RuntimeRoot);
             var terrain = CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create());
-            var fixture = VisualReferenceScene.Create(request.Scenes[0], terrain, runtimeAssets: catalog, mechanicalSeconds: request.MechanicalSeconds);
+            var fixture = VisualReferenceScene.Create(request.Scenes[0], terrain, runtimeAssets: catalog, mechanicalSeconds: request.MechanicalSeconds, biomeProfileId: request.BiomeProfileId);
             var display = request.Displays[0];
             uint dpi = request.RasterDpi != 0 ? request.RasterDpi : display.Height == 2160 ? 192u : display.Height == 1440 ? 144u : 96u;
             var recipe = new ReferenceFixtureRecipe(fixture, terrain, catalog, request, display, request.Profiles[0], request.Zooms[0], dpi, request.UiScales[0], runtime);

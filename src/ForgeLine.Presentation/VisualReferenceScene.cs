@@ -58,7 +58,10 @@ public sealed record VisualReferenceScene(VisualReferenceSceneKind Kind, Vector3
     public UnitContrast[] MeasureUnitContrast(ReadOnlySpan<byte> rgba, RtsCamera camera, int width, int height) =>
         Kind == VisualReferenceSceneKind.UnitContrast ? UnitContrastReferenceScene.Measure(Snapshot, rgba, camera, width, height) : [];
 
-    public static VisualReferenceScene Create(VisualReferenceSceneKind kind, TerrainWorld terrain, bool includeHiddenEnemy = true, RuntimeAssetCatalog? runtimeAssets = null, double? mechanicalSeconds = null)
+    /// <summary>Whether a scene on an authored map can be shown in every climate.</summary>
+    public static bool TakesClimate(VisualReferenceSceneKind kind) => BattleReferenceScene.Contains(kind);
+
+    public static VisualReferenceScene Create(VisualReferenceSceneKind kind, TerrainWorld terrain, bool includeHiddenEnemy = true, RuntimeAssetCatalog? runtimeAssets = null, double? mechanicalSeconds = null, string? biomeProfileId = null)
     {
         if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
         if (mechanicalSeconds is double seconds && (!double.IsFinite(seconds) || seconds is < 0 or > RuntimeAnimationData.MaximumDuration ||
@@ -82,7 +85,7 @@ public sealed record VisualReferenceScene(VisualReferenceSceneKind Kind, Vector3
         if (GroundAttackReferenceScene.Contains(kind)) return GroundAttackReferenceScene.Create(kind, runtimeAssets);
         if (GunshipReferenceScene.Contains(kind)) return GunshipReferenceScene.Create(kind, runtimeAssets);
         if (Vehicles.HelicopterReferenceScene.Contains(kind)) return Vehicles.HelicopterReferenceScene.Create(kind, terrain);
-        if (BattleReferenceScene.Contains(kind)) return BattleReferenceScene.Create(kind, runtimeAssets);
+        if (BattleReferenceScene.Contains(kind)) return BattleReferenceScene.Create(kind, runtimeAssets, biomeProfileId);
         if (kind >= VisualReferenceSceneKind.MapCentralDivide && kind is not (VisualReferenceSceneKind.HelipadStates or VisualReferenceSceneKind.FieldHelipadStates or VisualReferenceSceneKind.AirfieldStates))
             throw new ArgumentOutOfRangeException(nameof(kind), "The client loads whole-map scenes.");
         if (ConveyorReferenceScene.Contains(kind)) return ConveyorReferenceScene.Create(kind, runtimeAssets);

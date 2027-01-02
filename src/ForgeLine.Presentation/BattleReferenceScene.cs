@@ -18,7 +18,7 @@ namespace ForgeLine.Presentation;
 /// </summary>
 internal static class BattleReferenceScene
 {
-    private const int Version = 1;
+    private const int Version = 2;
     /// <summary>Lets smoke and fire reach their full size before the picture is taken.</summary>
     private const ulong BurnTicks = 140;
     /// <summary>Long enough for both sides to find each other.</summary>
@@ -55,7 +55,7 @@ internal static class BattleReferenceScene
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 
-    internal static VisualReferenceScene Create(VisualReferenceSceneKind kind, RuntimeAssetCatalog? assets)
+    internal static VisualReferenceScene Create(VisualReferenceSceneKind kind, RuntimeAssetCatalog? assets, string? biomeProfileId = null)
     {
         Plan plan = GetPlan(kind);
         MatchComposition composition = Composition.Value;
@@ -64,11 +64,14 @@ internal static class BattleReferenceScene
         {
             Participants = CentralDivideScenario.CreateDefaultParticipants(false, false)
         });
+        // The country around the map belongs to the picture, as in a match. The map is small, so its border is often in sight.
+        TerrainPresentationProfile surface = AuthoredGroundDetail.CreateTerrainProfile(match.Battlefield, match.Terrain, assets, biomeProfileId: biomeProfileId)
+            .WithSurroundings(match.Terrain);
         var snapshots = new PresentationSnapshotBuffer();
         var gateway = new PlayerCommandGateway(match.Simulation, match.Services.BuildingCommands, match.BattlefieldRuntime.MatchStateEntity);
         match.Simulation.RegisterTickObserver(new PresentationExtractor(snapshots,
             new PresentationExtractionContext(match, Player, new PresentationInteractionState(), gateway), assets,
-            new ChunkDecorationProvider(AuthoredGroundDetail.Create(match.Battlefield, match.Terrain))));
+            new ChunkDecorationProvider(AuthoredGroundDetail.Create(match.Battlefield, match.Terrain, surface)), surface));
         match.Simulation.RunTicks(BurnTicks);
 
         var ground = new BattleGround(match, SelectTarget(kind, match.Battlefield), (uint)kind + 1);
@@ -145,7 +148,6 @@ internal static class BattleReferenceScene
             kind, version = Version, composition.Key, composition.Identity, ground.Target, instances,
             marks = groundMarks.Chunks.Select(chunk => chunk.Marks.ToArray())
         }, JsonOptions)));
-        TerrainPresentationProfile surface = AuthoredGroundDetail.CreateTerrainProfile(match.Battlefield, match.Terrain, assets);
         return new(kind, ground.Target, battle, default, fingerprint)
         {
             Map = new(surface.Water?.Ground ?? match.Terrain, surface, match.Battlefield),

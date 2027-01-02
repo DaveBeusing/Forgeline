@@ -53,7 +53,12 @@ public sealed class LandscapeBelt
         }
         Ground = new(new() { ChunkSizeMeters = chunk, HeightSamplesPerSide = SamplesPerSide }, chunks);
         var profile = new TerrainPresentationProfile(materials.Materials) { Landscape = this };
-        Chunks = [.. Ground.Chunks.Select(item => new Chunk(item, CreateVertices(item), TerrainSplatMapBuilder.Build(item, profile)))];
+        var borders = new TerrainSplatBorders(profile, Ground.Chunks, (item, x, z) =>
+        {
+            float step = chunk / (TerrainChunkSplatData.ControlSamplesPerSide - 1);
+            return Normal(item.Bounds.Minimum.X + x * step, item.Bounds.Minimum.Z + z * step);
+        });
+        Chunks = [.. Ground.Chunks.Select(item => new Chunk(item, CreateVertices(item), TerrainSplatMapBuilder.Build(item, profile, borders)))];
         Heights = new(Chunks.Min(static c => c.Vertices.Min(static v => v.Position.Y)), Chunks.Max(static c => c.Vertices.Max(static v => v.Position.Y)));
     }
 
@@ -81,12 +86,14 @@ public sealed class LandscapeBelt
     /// <summary>The vertices as the textures that <see cref="TerrainTexels"/> describes.</summary>
     internal static (byte[] Surface, byte[] Work) CreateTiles(in Chunk chunk, float lowest, float range)
     {
+        const int last = SamplesPerSide - 1;
         var surface = new byte[chunk.Vertices.Length * 4];
         var work = new byte[surface.Length];
         for (int index = 0; index < chunk.Vertices.Length; index++)
         {
             Vertex vertex = chunk.Vertices[index];
-            TerrainTexels.Surface(surface.AsSpan(index * 4, 4), (vertex.Position.Y - lowest) / range, vertex.Normal);
+            TerrainTexels.Surface(surface.AsSpan(index * 4, 4), (vertex.Position.Y - lowest) / range, vertex.Normal,
+                chunk.Terrain.Coordinate.X * last + index % SamplesPerSide, chunk.Terrain.Coordinate.Z * last + index / SamplesPerSide);
             float haze = vertex.Ground.W < -1 ? (-1 - vertex.Ground.W) / 8 : 0;
             TerrainTexels.Work(work.AsSpan(index * 4, 4), new(new(vertex.Ground.Y, vertex.Ground.Z), haze > 0 ? 0 : vertex.Ground.W) { Brightness = vertex.Ground.X, Haze = haze });
         }
