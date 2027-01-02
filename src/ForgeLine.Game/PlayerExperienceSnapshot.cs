@@ -107,7 +107,8 @@ public readonly record struct PlayerResourceSummary(
     double Steel,
     double Fuel,
     double Electronics,
-    double Ammunition);
+    double Ammunition,
+    double RareElements = 0);
 
 public readonly record struct PlayerPowerSummary(
     PowerNetworkId NetworkId,
@@ -545,7 +546,10 @@ public static class PlayerExperienceSnapshotFactory
                 ResourceIds.Electronics),
             inventories.GetQuantity(
                 inventory,
-                ResourceIds.Ammunition));
+                ResourceIds.Ammunition),
+            inventories.GetQuantity(
+                inventory,
+                ResourceIds.RareElements));
     }
 
     private static PlayerPowerSummary CapturePower(

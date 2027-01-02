@@ -425,7 +425,10 @@ public sealed class RtsConveyorConstructionController
         resource == ResourceIds.Silicates ? "SILICATES" :
         resource == ResourceIds.Steel ? "STEEL" :
         resource == ResourceIds.Electronics ? "ELECTRONICS" :
-        resource == ResourceIds.Ammunition ? "AMMO" : "RESOURCE";
+        resource == ResourceIds.Ammunition ? "AMMO" :
+        resource == ResourceIds.Volatiles ? "VOLATILES" :
+        resource == ResourceIds.Fuel ? "FUEL" :
+        resource == ResourceIds.RareElements ? "RARE ELEMENTS" : "RESOURCE";
 
     public static string Explain(ConveyorFailure failure)=>failure switch
     {

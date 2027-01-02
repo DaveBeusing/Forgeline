@@ -61,7 +61,7 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
     public SimulationPhase Phase => SimulationPhase.Economy;
     public static IReadOnlyList<ResourceId> EligibleResources { get; } = Array.AsReadOnly(new[]
     { ResourceIds.FerrousOre, ResourceIds.Silicates, ResourceIds.Steel, ResourceIds.Electronics, ResourceIds.Ammunition,
-      ResourceIds.Volatiles, ResourceIds.Fuel });
+      ResourceIds.Volatiles, ResourceIds.Fuel, ResourceIds.RareElements });
     public static bool Eligible(ResourceId resource) => EligibleResources.Contains(resource);
     public static double Capacity(ConveyorModule module) => module is ConveyorModule.ShortSegment or
         ConveyorModule.InputAdapter or ConveyorModule.OutputAdapter or ConveyorModule.Merger or ConveyorModule.Splitter ? 100 : 200;
@@ -297,7 +297,7 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
                     sender.OutputCursor = (sender.Outputs.IndexOf(link) + 1) % sender.Outputs.Count;
                     if (sender.Routing.HasValue) sender.ServiceCursor = (serviceSlot + 1) % 4;
                     receiver.InputCursor = (receiver.Inputs.IndexOf(link) + 1) % receiver.Inputs.Count;
-                    sender.ResourceCursor = (resource + 1) % EligibleResources.Count;
+                    sender.ResourceCursor = Next(sender, resource);
                     progress = true;
                     break;
                 }
@@ -454,6 +454,12 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
                 if (Room(destination, id) > Epsilon && _stock.GetAddableQuantity(destination.Inventory, id, 1) > Epsilon) return r;
             }
             return -1;
+        }
+        // A port without Rare Elements passes over them, so matches from before they moved on belts go on the same.
+        static int Next(Node sender, int resource)
+        {
+            int next = (resource + 1) % EligibleResources.Count;
+            return EligibleResources[next] == ResourceIds.RareElements && sender.Available[next] <= Epsilon ? 0 : next;
         }
         double Room(Node node, ResourceId resource)
         {

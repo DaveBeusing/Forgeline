@@ -72,6 +72,9 @@ A **field** is a place worth a fight:
 
 - **A contested field** has one deposit of each raw material around a yard of 96 m for a Supply Depot and defences. Each deposit holds twice the amount of one beside a base and gives it 1.3 times as fast.
 - **A rare field** has one deposit of 4,500 Rare Elements with such a yard. It gives 3.5 per second.
+- **Transport.** Trucks, conveyors, storage and stock policies handle Rare Elements like every other raw resource. Nothing needs them yet. The status strip shows them from the first unit in the Command Core. All amounts stay readable from 1280 pixels up, in both languages:
+
+  ![The status strip with Rare Elements in German and English at 1280 and 1920 pixels](evidence/rare-elements/strip.jpg)
 - **Fairness.** The ways of both sides to a yard differ by at most 15 %, or the field has an equal partner on the other side. Where no field can lie in the middle, for example on a river, two fields share the amount of the middle one.
 - **Ground.** Ore prefers the foot of slopes, Volatiles low ground, and Silicates the banks of a river or a rise. This is only a preference: if the ground is missing, the next best spot counts.
 - **Roads.** On generated maps every field has a road.

@@ -3,6 +3,20 @@ using ForgeLine.Simulation;
 
 namespace ForgeLine.Presentation;
 
+/// <summary>Whether the strip has a field for Rare Elements. It appears with the first unit in stock and then stays for the match.</summary>
+internal sealed class RareElementsField
+{
+    private SimulationSessionId _session;
+    private bool _shown;
+
+    internal bool Update(SimulationSessionId session, double amount)
+    {
+        if (session != _session) _shown = false;
+        _session = session;
+        return _shown |= amount > 0;
+    }
+}
+
 internal enum TrendDirection : sbyte { Falling = -1, Steady = 0, Rising = 1 }
 
 /// <summary>
