@@ -190,6 +190,28 @@ public sealed class AutomatedDistributionSystemTests
             fixture.Distribution.Metrics.CompletedRequestCount);
     }
 
+    [Fact]
+    public void AnAutomaticDeliveryDoesNotWaitForeverAtAFullBuilding()
+    {
+        DistributionFixture fixture = CreateFixture(sourceQuantity: 500.0);
+        fixture.Connect(fixture.SourceNode, fixture.DestinationNode);
+        EntityId truck = fixture.CreateTruck(fixture.SourcePosition);
+        InventoryId cargo = fixture.Simulation.Entities.GetComponent<CargoTransport>(truck).CargoInventory;
+        fixture.AddPolicy(fixture.DestinationEntity, 20, 40, 40, LogisticsStockPriority.High);
+        for (int tick = 0; tick < 2_000 && fixture.Inventories.GetTotalQuantity(cargo) == 0; tick++)
+            fixture.Simulation.RunTicks(1, TestContext.Current.CancellationToken);
+        Assert.True(fixture.Inventories.GetTotalQuantity(cargo) > 0);
+
+        // The building fills up by other means while the truck is on its way. The source still has room.
+        double missing = 40.0 - fixture.Inventories.GetQuantity(fixture.DestinationInventory, ResourceIds.FerrousOre);
+        Assert.True(fixture.Inventories.Add(fixture.DestinationInventory, ResourceIds.FerrousOre, missing).Succeeded);
+        fixture.Simulation.RunTicks(3_000, TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, fixture.Inventories.GetTotalQuantity(cargo));
+        Assert.Equal(500.0, fixture.Inventories.GetQuantity(fixture.SourceInventory, ResourceIds.FerrousOre));
+        Assert.False(fixture.Simulation.Entities.HasComponent<CargoTransportOrder>(truck));
+    }
+
     [Theory]
     [InlineData(true, 20.0)]
     [InlineData(false, 0.0)]

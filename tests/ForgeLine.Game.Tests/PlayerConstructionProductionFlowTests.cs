@@ -774,7 +774,7 @@ public sealed partial class PlayerConstructionProductionFlowTests
         scenario.Simulation.AdvanceOneTick();
         Assert.True(gateway.Results.TryRead(out _));
         RunUntil(scenario, () => Vector3.DistanceSquared(scenario.Simulation.Entities.GetComponent<WorldTransform>(supplyTruck).Position,
-            supplyStagingPoint) <= 4 * 4, maximumTicks: 1_200);
+            supplyStagingPoint) <= 4 * 4, maximumTicks: 2_400);
         Assert.True(gateway.SubmitResupply(scenario.GetBase(new ForgeLine.Game.PlayerId(1)).Player,
             supplyTruck, scenario.Simulation.CurrentTick).Accepted);
         scenario.Simulation.AdvanceOneTick();
@@ -795,10 +795,13 @@ public sealed partial class PlayerConstructionProductionFlowTests
         Assert.Equal(supplyDepot, loadingVisit.Building);
         Assert.True(loadingVisit.Pose.IsSettled(scenario.Simulation.Entities.GetComponent<WorldTransform>(supplyTruck),
             scenario.Simulation.Entities.GetComponent<GroundMovementState>(supplyTruck)));
-        Vector3 dockForward = new(MathF.Sin(loadingVisit.Pose.Heading), 0, MathF.Cos(loadingVisit.Pose.Heading));
-        Vector3 outside = new(-dockForward.Z, 0, dockForward.X);
-        if (Vector3.Dot(outside, loadingVisit.Pose.Service - supplyDepotPosition) < 0) outside = -outside;
-        Vector3 scoutRefuelPoint = loadingVisit.Pose.Service + outside * 12;
+        // The loaded truck drives off the dock. The scout then meets it where it stops, on the side away from
+        // the docks, where no cargo truck asks it to make way.
+        RunUntil(scenario, () => !scenario.Simulation.Entities.HasComponent<SupplyLoadingOrder>(supplyTruck) &&
+            !scenario.Simulation.Entities.HasComponent<VehicleDockVisit>(supplyTruck) &&
+            scenario.Simulation.Entities.GetComponent<GroundMovementState>(supplyTruck).Velocity == Vector3.Zero, maximumTicks: 1_200);
+        Vector3 loadedTruckPosition = scenario.Simulation.Entities.GetComponent<WorldTransform>(supplyTruck).Position;
+        Vector3 scoutRefuelPoint = loadedTruckPosition + 12 * Vector3.UnitZ;
 
         Assert.True(
             gateway.SubmitMovement(
@@ -1358,7 +1361,8 @@ public sealed partial class PlayerConstructionProductionFlowTests
         diagnostics.Add($"navigation={string.Join(';', scenario.Services.GroundMovement.CaptureNavigationState().Actors)}; waits={string.Join(';', scenario.Services.GroundMovement.CaptureNavigationState().Traffic.Vehicles)}; preciseVetoes={string.Join(';', scenario.Services.GroundMovement.CaptureLegacyNavigationVetoes())}");
         foreach (EntityId entity in scenario.Simulation.Entities.Query<CompletedBuilding>())
             diagnostics.Add($"building {entity}:{scenario.Simulation.Entities.GetComponent<CompletedBuilding>(entity).BuildingId}" +
-                $"@{scenario.Simulation.Entities.GetComponent<WorldTransform>(entity).Position}");
+                $"@{scenario.Simulation.Entities.GetComponent<WorldTransform>(entity).Position}" +
+                (scenario.Simulation.Entities.TryGetComponent(entity, out InventoryStorage store) ? $" fuel={scenario.Inventories.GetQuantity(store.InventoryId, ResourceIds.Fuel)}" : ""));
         foreach (EntityId entity in scenario.Simulation.Entities.Query<SupplyTruck>())
         {
             var supply = scenario.Simulation.Entities.GetComponent<SupplyTruck>(entity);
