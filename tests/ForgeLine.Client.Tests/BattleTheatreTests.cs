@@ -64,6 +64,32 @@ public sealed class BattleTheatreTests
         Assert.InRange(theatre.CountUnits(), 320, 399);
     }
 
+    /// <summary>
+    /// The full battle on the ground and in the air. <c>FORGELINE_AIR_BATTLE</c> names a file for the times of 2,400 ticks, otherwise the battle is short.
+    /// </summary>
+    [Fact]
+    public void ABattleInTheAirKeepsItsStrengthToo()
+    {
+        string? report = Environment.GetEnvironmentVariable("FORGELINE_AIR_BATTLE");
+        using BattleTheatre theatre = BattleTheatreMap.Create(null, unitsPerSide: 200, airUnitsPerSide: 40, background: report is not null, token: TestContext.Current.CancellationToken);
+        Assert.Equal(480, theatre.CountUnits());
+        var times = new List<double>();
+        int turns = report is null ? 1 : 2, turnTicks = report is null ? 300 : 1_200;
+        for (int turn = 0; turn < turns; turn++)
+        {
+            Assert.Equal(480, theatre.CountUnits() + theatre.FightOnly(turn));
+            for (int i = 0; i < turnTicks; i++) times.Add(theatre.Advance().TotalMilliseconds);
+            Assert.InRange(theatre.CountUnits(), 360, 479);
+        }
+
+        if (report is null) return;
+        double[] sorted = [.. times.Skip(20).Order()];
+        File.WriteAllText(report, string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"ticks {sorted.Length} p50 {At(.5):0.0} p95 {At(.95):0.0} p99 {At(.99):0.0} longest {sorted[^1]:0.0} ms, left {theatre.CountUnits()} of 480, slowest at {string.Join(' ', times.Select((time, tick) => (time, tick)).OrderByDescending(item => item.time).Take(12).Select(item => $"{item.tick}:{item.time:0}"))}"));
+
+        double At(double share) => sorted[(int)(share * (sorted.Length - 1))];
+    }
+
     [Fact]
     public void TheLargestMapHasTwentyFrontsForArmiesOfTheSameSize()
     {

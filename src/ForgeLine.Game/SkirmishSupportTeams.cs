@@ -36,9 +36,12 @@ public sealed partial class SkirmishOpponentSystem
     {
         if (teams.Count == 0) return null;
         bool advancing = TryFindAdvancingSquads(context, controller, owned, out Vector3 line);
-        Vector3 ahead = (advancing ? line : SelectOffensiveWaypoint(controller, configuration.Aggression)) - controller.HomePosition;
+        Vector3? threat = advancing ? null : owned.ThreatenedPlace;
+        Vector3 ahead = (advancing ? line : threat ?? SelectOffensiveWaypoint(controller, configuration.Aggression)) - controller.HomePosition;
         ahead.Y = 0;
         if (ahead.LengthSquared() < 1) return null;
+        // Whoever threatens the base is met where it is, and not in front of the headquarters.
+        if (threat.HasValue) inFrontOfHome = MathF.Max(inFrontOfHome, ahead.Length() - AntiTankBehindThreatMeters);
         ahead = Vector3.Normalize(ahead);
         Vector3 centre = advancing ? line - ahead * behind : controller.HomePosition + ahead * inFrontOfHome;
         bool moved = false;

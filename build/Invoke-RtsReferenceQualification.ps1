@@ -8,6 +8,7 @@ param(
     [switch]$Theatre,
     [ValidateRange(1,600)][double]$LiveSeconds = 60,
     [switch]$LongMatch,
+    [ValidateRange(0,100)][int]$AirUnitsPerSide = 0,
     [switch]$LargestMap,
     [ValidateRange(1,20)][int]$Battles = 1,
     [switch]$DebugLayer,
@@ -76,6 +77,7 @@ function Invoke-ReferenceClient([string]$Command, [string]$RequestPath, [hashtab
 if ($Theatre -and -not $Battle) { throw 'The large battle is part of the battle mode; add -Battle.' }
 if ($PSBoundParameters.ContainsKey('LiveSeconds') -and -not $Theatre) { throw 'Only the large battle has a live run; add -Battle -Theatre.' }
 if ($LongMatch -and -not $Theatre) { throw 'The long match is fought in the large battle; add -Battle -Theatre.' }
+if ($AirUnitsPerSide -and -not $Theatre) { throw 'Units in the air belong to the live run of the large battle; add -Battle -Theatre.' }
 if ($LongMatch -and $PSBoundParameters.ContainsKey('LiveSeconds')) { throw 'The long match always lasts 30 minutes; leave out -LiveSeconds.' }
 if (($LargestMap -or $Battles -gt 1 -or $DebugLayer) -and -not $Theatre) { throw 'The largest map, battles in a row and the debug layer belong to the live run of the large battle; add -Battle -Theatre.' }
 if ($LongMatch -and ($LargestMap -or $Battles -gt 1 -or $DebugLayer)) { throw 'The long match has a fixed map and is fought once without the debug layer.' }
@@ -90,7 +92,7 @@ if ($Battle) {
     }
     if (Test-Path -LiteralPath $referenceRoot) { throw 'Use a new evidence directory; existing references are never overwritten.' }
     $battleRun = @{} + $PSBoundParameters
-    foreach ($name in @('Battle','Theatre','LiveSeconds','LongMatch','LargestMap','Battles','DebugLayer','Daylights','Climates','OutputRoot','BaselineRoot')) { $battleRun.Remove($name) }
+    foreach ($name in @('Battle','Theatre','LiveSeconds','LongMatch','AirUnitsPerSide','LargestMap','Battles','DebugLayer','Daylights','Climates','OutputRoot','BaselineRoot')) { $battleRun.Remove($name) }
     $battleRun.Capture = $true
     if (-not $battleRun.ContainsKey('Scenes')) { $battleRun.Scenes = if ($Theatre) { @('BattleTheatre') } else { @('BattleVillage','BattleOpenField','BattleStress') } }
     if (-not $battleRun.ContainsKey('Profiles')) { $battleRun.Profiles = @('Medium') }
@@ -159,6 +161,7 @@ if ($Battle) {
                 quality = $(if ($liveOnly) { $live.Quality } else { @($battleRun.Profiles)[0] })
                 seconds = $(if ($liveOnly) { $live.Seconds } else { $LiveSeconds })
                 unitsPerSide = $(if ($liveOnly) { $live.Units } else { $null }); frontsInTurns = [bool]$LongMatch
+                airUnitsPerSide = $AirUnitsPerSide
                 mapScale = $(if ($LargestMap) { 2 } else { 1 }); battles = $Battles; debugLayer = [bool]$DebugLayer
                 resolutionScale = $(if ($battleRun.ContainsKey('ResolutionScale')) { $ResolutionScale } else { $null }) }
             if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $livePath)) { throw 'The live battle failed; inspect the client output.' }

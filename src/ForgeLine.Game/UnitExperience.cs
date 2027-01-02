@@ -77,6 +77,7 @@ public static class UnitExperienceRules
     {
         if (damage <= 0 || !entities.TryGetComponent(source, out Combatant attacker) || !entities.TryGetComponent(target, out Combatant victim) ||
             attacker.Faction == victim.Faction || entities.HasComponent<BridgeCombat>(target)) return;
+        BuildingAlarm.Record(entities, source, target, tick);
         if (entities.TryGetComponent(source, out UnitExperience dealt) && entities.TryGetComponent(source, out HealthState own))
         {
             double share = entities.HasComponent<UnitIdentity>(target) ? 1 : StructureShare;

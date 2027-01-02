@@ -28,6 +28,9 @@ internal sealed record BattleTheatreLiveRequest
     /// <summary>Size of each army, or null for the full strength of the large battle. The largest map always has 500 or fewer.</summary>
     public int? UnitsPerSide { get; init; }
 
+    /// <summary>Aircraft, helicopters and drones of each side. Zero leaves the sky empty.</summary>
+    public int AirUnitsPerSide { get; init; }
+
     /// <summary>Share of the picture size in which the world is drawn, or null for that of the quality.</summary>
     public float? ResolutionScale { get; init; }
 
@@ -63,6 +66,7 @@ internal sealed record BattleTheatreLiveRequest
         if (FrameHelpers is < 0 or > 63) throw new ArgumentException("The live battle uses 0 to 63 helpers.");
         if (!double.IsFinite(Seconds) || Seconds is < 1 or > 1800) throw new ArgumentException("The live battle lasts 1 to 1,800 seconds.");
         if (UnitsPerSide is < 50 or > 500) throw new ArgumentException("Each army of the live battle has 50 to 500 units.");
+        if (AirUnitsPerSide is < 0 or > 100) throw new ArgumentException("Each side of the live battle has 0 to 100 units in the air.");
         if (MapScale is not (1 or 2)) throw new ArgumentException("The map of the live battle has a side of 4,096 or 8,192 m.");
         if (ResolutionScale is { } scale && (!float.IsFinite(scale) || scale is < .5f or > 1)) throw new ArgumentException("The live battle draws the world in half to full size.");
         if (Battles is < 1 or > 20) throw new ArgumentException("The live run has 1 to 20 battles in a row.");
@@ -142,7 +146,7 @@ internal static class BattleTheatreLiveRun
         }
         var lighting = composition.Lighting;
 
-        using BattleTheatre theatre = BattleTheatreMap.Create(catalog, request.MapScale, background: true, unitsPerSide: request.UnitsPerSide ?? (request.MapScale == 1 ? null : 500));
+        using BattleTheatre theatre = BattleTheatreMap.Create(catalog, request.MapScale, background: true, unitsPerSide: request.UnitsPerSide ?? (request.MapScale == 1 ? null : 500), airUnitsPerSide: request.AirUnitsPerSide);
         theatre.Advance();
         theatre.Background!.WaitUntilPublished();
         var terrain = theatre.Map.Terrain;

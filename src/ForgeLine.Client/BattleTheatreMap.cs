@@ -17,9 +17,9 @@ internal static class BattleTheatreMap
     }
 
     internal static BattleTheatre Create(RuntimeAssetCatalog? assets, int scale = 1, bool background = false,
-        int? unitsPerSide = null, CancellationToken token = default)
+        int? unitsPerSide = null, int airUnitsPerSide = 0, CancellationToken token = default)
     {
-        var plan = new BattleTheatrePlan(scale, unitsPerSide);
+        var plan = new BattleTheatrePlan(scale, unitsPerSide, airUnitsPerSide);
         var defaults = new GeneratedMapRecipe();
         // The package is only looked at, never stored, so it needs no real asset identity.
         GeneratedMapPackage package = GeneratedMapCompiler.Compile((defaults with

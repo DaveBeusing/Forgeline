@@ -107,6 +107,12 @@ pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -Theatre -LongMatch -P
 
 Two armies of 200 units each fight for 30 minutes of match time, on the same map and with the same industry. The five fronts fight in turns of one minute, and after each turn a new unit replaces each fallen one, so the load stays until the end. Ticks and pictures run side by side as in a match. The report for each quality, such as `match-Medium.json`, also names the ten slowest pictures and ticks with their time.
 
+`-AirUnitsPerSide 40` adds the sky to every live battle: gunships, fighters, ground-attack aircraft, transport helicopters and recon drones. A part of each army on the ground is then flak, air-defence teams and launchers, jammers and drone teams. Pictures of the frozen battle stay the same. This is the run for the whole army:
+
+```powershell
+pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -Theatre -LongMatch -AirUnitsPerSide 40 -Profiles Low,Medium,High -OutputRoot artifacts/long-match-air
+```
+
 Three switches measure the live battle alone, without pictures of it. They can be combined:
 
 ```powershell
@@ -296,6 +302,18 @@ Two armies of 200 units each fight for 30 minutes of match time at 1920 x 1080. 
 - **All targets are met, except for one frame of over two seconds in each first run of Medium and High.** The PC was used during these runs. The repeated runs did not show such a frame, and its cause is unknown.
 - **Starting other programs was slow near the end of the match on High,** 5 to 9 seconds instead of 0.1, while processor and disk had little to do. It went away when the match ended. Nobody has looked into it yet.
 - **What the run leaves out.** A frame is the time that the render thread needs for one picture, including the wait for the graphics card. The run draws three pictures for each tick without waiting for a clock, so the 30 minutes pass in about 10. There is no HUD and no computer opponent. Video memory of the game alone was not recorded.
+
+### The same with 40 units in the air on each side
+
+Not yet measured on the reference machine. The ticks alone were measured on a cloud machine with 4 cores and without pictures, 200 units on the ground and 40 in the air on each side:
+
+| Ticks | Target | One front at a time, as in the long match | All fronts at once |
+| --- | ---: | ---: | ---: |
+| p50 | | 5.3 ms | 3.2 ms |
+| p95 | | 23.6 ms | 24.7 ms |
+| p99 | 50 ms | 40.1 ms | 63.1 ms |
+
+The slow ticks are the first ones after all units got their orders. The test `ABattleInTheAirKeepsItsStrengthToo` writes the first column again when `FORGELINE_AIR_BATTLE` names a file.
 
 ## Budget
 

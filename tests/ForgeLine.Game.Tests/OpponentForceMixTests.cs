@@ -104,7 +104,7 @@ public sealed class OpponentForceMixTests
     }
 
     /// <summary>A main force with its artillery, full stores, a barracks and a vehicle factory. The enemies stand in front of the base or far away.</summary>
-    internal static MatchRuntime Battle(SkirmishOpponentConfiguration configuration, bool knownEnemies, double electronics = 6_000)
+    internal static MatchRuntime Battle(SkirmishOpponentConfiguration configuration, bool knownEnemies, double electronics = 6_000, bool mainForce = true)
     {
         MatchScenarioSettings scenario = CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation);
         scenario = scenario with { OpponentConfigurations = new Dictionary<ulong, SkirmishOpponentConfiguration>(scenario.OpponentConfigurations) { [Computer.Value] = configuration } };
@@ -116,6 +116,7 @@ public sealed class OpponentForceMixTests
         EntityRegistry entities = match.Simulation.Entities;
         Vector3 home = Home(match, Computer);
         (UnitId Kind, int Count)[] force = [(UnitIds.ScoutVehicle, 2), (UnitIds.MainBattleTank, 4), (UnitIds.MobileArtillery, 2), (UnitIds.RifleSquad, 10), (UnitIds.MachineGunTeam, 2), (UnitIds.CombatEngineer, 1), (UnitIds.SupplyTruck, 4), (UnitIds.CargoTruck, 6)];
+        if (!mainForce) force = [(UnitIds.ScoutVehicle, 2), (UnitIds.RifleSquad, 3), (UnitIds.CombatEngineer, 1), (UnitIds.SupplyTruck, 4), (UnitIds.CargoTruck, 6)];
         int index = 0;
         foreach (var (kind, count) in force)
             for (int i = 0; i < count; i++, index++) Create(match, kind, home + new Vector3(200 + index % 6 * 16, 0, 200 + index / 6 * 16));

@@ -197,6 +197,7 @@ Run these on the reference machine from the package. Every item names the guide 
 **Frame rate and memory**
 
 - [ ] A 30-minute match with 200 units per side at Medium and 1080p keeps the frame p95 at or below 16.7 ms and p99 at or below 25 ms. The tick p99 stays at or below 50 ms.
+- [ ] The same match with 40 more units in the air on each side (`-AirUnitsPerSide 40`) keeps the same limits for frame p95 and tick p99 at Medium, and is recorded at Low and High.
 - [ ] The same match at Low and High is recorded with memory, video memory and the longest frame, see [Visual budgets](VisualBudgets.md).
 - [ ] The passes that are still without a measurement on real hardware have one: large smoke, fire and impacts, breakable scenery, craters and wrecks, soldiers, ground cover and water.
 
