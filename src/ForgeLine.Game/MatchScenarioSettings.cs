@@ -36,6 +36,13 @@ public sealed record MatchScenarioSettings
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int PointGoal { get; init; }
 
+    /// <summary>
+    /// In Front Line a sector counts double for Rare Elements, and not for the yard of a contested field. Older saves and
+    /// replays do not have it and keep their points.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RareFieldPoints { get; init; }
+
     /// <summary>Size and timing of the attacks when a town is held. Standard is not written.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public OpponentDifficultyId AttackDifficulty => HoldTheLineDifficulty ?? OpponentDifficultyId.Standard;
@@ -56,6 +63,10 @@ public sealed record MatchScenarioSettings
         if (MatchType == SkirmishMatchType.FrontLine ? PointGoal is < FrontLineRules.MinimumPointGoal or > FrontLineRules.MaximumPointGoal : PointGoal != 0)
         {
             throw new InvalidOperationException("The point goal does not fit the match type.");
+        }
+        if (RareFieldPoints && MatchType != SkirmishMatchType.FrontLine)
+        {
+            throw new InvalidOperationException("Points for Rare Elements do not fit the match type.");
         }
         if (HoldTheLineDifficulty is { } difficulty && (MatchType != SkirmishMatchType.HoldTheLine || !Enum.IsDefined(difficulty)))
         {

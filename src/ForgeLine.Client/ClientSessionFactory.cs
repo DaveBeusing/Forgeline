@@ -153,9 +153,9 @@ internal static class ClientSessionFactory
                 scenario = OpponentCommanders.Apply(scenario, settings.Participants.Where(p => p.IsComputerControlled && scenario.OpponentConfigurations.ContainsKey(p.Player.Value))
                     .ToDictionary(p => p.Player.Value, _ => request.Commander));
             if (request.PointGoal > 0 && !PracticeLessons.TryGet(composition.Key, out _))
-                scenario = scenario with { MatchType = SkirmishMatchType.FrontLine, PointGoal = request.PointGoal };
+                scenario = scenario with { MatchType = SkirmishMatchType.FrontLine, PointGoal = request.PointGoal, RareFieldPoints = true };
             if (request.HoldTheLine is { } attacks && !PracticeLessons.TryGet(composition.Key, out _))
-                scenario = scenario with { MatchType = SkirmishMatchType.HoldTheLine, PointGoal = 0, HoldTheLineDifficulty = attacks };
+                scenario = scenario with { MatchType = SkirmishMatchType.HoldTheLine, PointGoal = 0, RareFieldPoints = false, HoldTheLineDifficulty = attacks };
             settings = settings with { Scenario = scenario };
         }
 #if FORGELINE_DEVELOPER_TOOLS

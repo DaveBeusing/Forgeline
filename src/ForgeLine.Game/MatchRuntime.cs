@@ -728,7 +728,7 @@ public sealed class MatchRuntime : IDisposable
                 battlefieldRuntime.MatchStateEntity);
 
         FrontLineSystem? frontLine = settings.MatchType == SkirmishMatchType.FrontLine
-            ? new FrontLineSystem(battlefieldRuntime.MatchStateEntity, BattlefieldSectors.Create(battlefield, terrain.WorldBounds), battlefield, inventories, settings.PointGoal)
+            ? new FrontLineSystem(battlefieldRuntime.MatchStateEntity, BattlefieldSectors.Create(battlefield, terrain.WorldBounds), battlefield, inventories, settings.PointGoal, settings.RareFieldPoints)
             : null;
         opponents.FrontLine = frontLine;
         HoldTheLineSystem? holdTheLine = null;

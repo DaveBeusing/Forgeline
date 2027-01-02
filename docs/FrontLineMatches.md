@@ -6,7 +6,7 @@
 
 ## Choose it
 
-`New Game` has the row `MATCH TYPE`: Annihilation, or Front Line with 750, 1,500 or 3,000 points. The choice works on every map and for generated maps. It belongs to the match settings (`MatchScenarioSettings.MatchType` and `PointGoal`), so saves, replays and restarts keep it. Practice lessons always end in their own way.
+`New Game` has the row `MATCH TYPE`: Annihilation, or Front Line with 750, 1,500 or 3,000 points. The choice works on every map and for generated maps. It belongs to the match settings (`MatchScenarioSettings.MatchType`, `PointGoal` and `RareFieldPoints`), so saves, replays and restarts keep it. Matches from before the rule for Rare Elements keep their points. Practice lessons always end in their own way.
 
 ## Own a sector
 
@@ -23,9 +23,17 @@ A side supplies a sector when one of its supply providers stands in it or in a n
 
 ## Points
 
-Every ten seconds each sector adds one point for its owner. A sector with an expansion, mine or forward base adds two. If both sides reach the goal with the same points, the match goes on until one is ahead.
+Every ten seconds each sector adds one point for its owner. A sector with an expansion, mine or forward base adds two, and so does one with Rare Elements. Two is the most that a sector gives. A [contested field](ResourceDepositsAndExtraction.md#amounts-and-fields) without Rare Elements does not count double. If both sides reach the goal with the same points, the match goes on until one is ahead.
 
-With the default goal of 1,500 points, two equal opponents take 40 to 50 minutes.
+With the default goal of 1,500 points, two equal opponents take about 40 to 50 minutes. In 20 measured matches with five seeds on each of four maps the median was 43 minutes, and 15 of 20 were within 40 to 50:
+
+| Map | Minutes |
+| --- | --- |
+| Split Basin | 40 to 46 |
+| Generated, 3 km and 4 km | 41 to 49 |
+| Central Divide | 33 to 36 |
+
+On Central Divide matches end earlier than planned.
 
 ## What both sides see
 

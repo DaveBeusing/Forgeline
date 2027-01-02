@@ -102,6 +102,38 @@ public sealed class FrontLineTests
         Assert.Equal(final, match.System.History[^1].Points[0]);
     }
 
+    [Theory]
+    [InlineData("central-divide.settled.v3")] [InlineData("split-basin.settled.v3")] [InlineData("place.rur-reservoir.v2")]
+    public void RareElementsCountDoubleAndOtherFieldsDoNot(string map)
+    {
+        MatchComposition composition = ScenarioRegistry.Default.Resolve(map);
+        BattlefieldDefinition battlefield = composition.Battlefield;
+        var sectors = BattlefieldSectors.Create(battlefield, composition.CreateTerrain(battlefield).WorldBounds);
+        FrontLineSystem now = new(EntityId.Invalid, sectors, battlefield, new(), 1500, rareFields: true), before = new(EntityId.Invalid, sectors, battlefield, new(), 1500);
+        int[] rare = [.. battlefield.Resources.Where(static item => item.ResourceId == ResourceIds.RareElements).Select(item => sectors.Find(item.Center.X, item.Center.Z)).Distinct()];
+        int[] sites = [.. battlefield.Sites.Where(static site => !site.Key.StartsWith("field.", StringComparison.Ordinal)).Select(site => sectors.Find(site.Position.X, site.Position.Z)).Distinct()];
+        Assert.NotEmpty(rare);
+        for (int sector = 0; sector < sectors.Sectors.Length; sector++)
+            Assert.Equal(rare.Contains(sector) || sites.Contains(sector) ? FrontLineRules.SitePoints : FrontLineRules.SectorPoints, now.ValueOf(sector));
+        Assert.All(battlefield.Sites, site => Assert.Equal(FrontLineRules.SitePoints, before.ValueOf(sectors.Find(site.Position.X, site.Position.Z))));
+        TestContext.Current.SendDiagnosticMessage($"{map}: {Enumerable.Range(0, sectors.Sectors.Length).Count(s => now.ValueOf(s) == 2)} double now, {Enumerable.Range(0, sectors.Sectors.Length).Count(s => before.ValueOf(s) == 2)} before, of {sectors.Sectors.Length}");
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void AMatchKeepsTheRuleItStartedWith(bool rareFields)
+    {
+        MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, seed: 831);
+        Assert.Throws<InvalidOperationException>(() => (settings.Scenario with { RareFieldPoints = true }).Validate());
+        settings = settings with { Scenario = settings.Scenario with { MatchType = SkirmishMatchType.FrontLine, PointGoal = 500, RareFieldPoints = rareFields } };
+        Assert.Equal(rareFields, JsonSerializer.Serialize(settings.Scenario).Contains(nameof(MatchScenarioSettings.RareFieldPoints), StringComparison.Ordinal));
+        using var original = MatchRuntime.Create(settings, TestContext.Current.CancellationToken);
+        original.Simulation.RunTicks(20, TestContext.Current.CancellationToken);
+        using var restored = MatchPersistenceService.RestoreCancellable(MatchPersistenceService.CaptureSave(original), TestContext.Current.CancellationToken);
+        Assert.Equal(original.FrontLine!.Capture().SectorPoints, restored.FrontLine!.Capture().SectorPoints);
+        Assert.Equal(rareFields, restored.RuntimeSettings.Scenario.RareFieldPoints);
+    }
+
     [Fact]
     public void ADrawnRaceGoesOnUntilOneSideIsAhead()
     {
