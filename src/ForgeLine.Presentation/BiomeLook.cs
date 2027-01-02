@@ -101,6 +101,8 @@ public sealed record BiomeLook
     public Vector3 Dust { get; init; } = new(.205f, .160f, .108f);
     /// <summary>The color of rivers, or null for the one that the map brings.</summary>
     public Vector3? Water { get; init; }
+    /// <summary>The color of the deep water of a map. The sea keeps most of its blue in every climate.</summary>
+    public Vector3? WaterOf(MapWater? water) => Water is { } color && water?.Coast is not null ? Vector3.Lerp(color, water.Course.Color, .6f) : Water;
     /// <summary>Colors of sunlight, sky light and haze against the same time of day in the temperate climate, up to 1.</summary>
     internal Vector3 SunColor { get; init; } = Vector3.One;
     internal Vector3 SkyColor { get; init; } = Vector3.One;

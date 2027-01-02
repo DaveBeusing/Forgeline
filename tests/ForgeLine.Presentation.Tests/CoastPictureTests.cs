@@ -38,7 +38,7 @@ public sealed class CoastPictureTests
     }
 
     [Fact]
-    public void BeachesAreSandAndBanksAreRock()
+    public void BeachesAreSandAndBanksAreStone()
     {
         var (package, profile, terrain) = Small.Value;
         MapCoast coast = package.Definition.Coast!;
@@ -52,7 +52,7 @@ public sealed class CoastPictureTests
         }
         float bank = Enumerable.Range(1, (int)coast.WidthMeters / 16 - 2).Select(static step => step * 16f).First(x => coast.BankShare(x, coast.ToZ(coast.ReachAt(x))) > .99f);
         Weigh(bank, coast.ToZ(coast.ReachAt(bank)) + landward * 3);
-        Assert.True(weights[(int)TerrainMaterialSlot.Rock] > .5f);
+        Assert.True(weights[(int)TerrainMaterialSlot.Rock] > .4f);
 
         void Weigh(float x, float z)
         {
@@ -77,7 +77,13 @@ public sealed class CoastPictureTests
     [InlineData(8, 3UL)]
     [InlineData(12, 4UL)]
     [InlineData(16, 5UL)]
-    public void TheGroundOfEveryChunkFitsItsMaterials(int side, ulong seed) => Assert.NotNull(Create(side, seed).Profile.Water?.Coast);
+    public void TheGroundOfEveryChunkFitsItsMaterials(int side, ulong seed)
+    {
+        var (package, profile, _) = Create(side, seed);
+        foreach (TerrainChunk chunk in profile.Water!.Ground.Chunks) TerrainSplatMapBuilder.Build(chunk, profile);
+        foreach (CoastPlace beach in package.Definition.Coast!.Places.Where(static place => place.Shore == CoastShore.Beach))
+            Assert.Contains(TerrainMaterialSlot.Gravel, profile.CaptureBiomePalette(new((int)(beach.Position.X / 256), (int)(beach.Position.Z / 256)))!.Palette);
+    }
 
     private static (GeneratedMapPackage Package, TerrainPresentationProfile Profile, TerrainWorld Terrain) Create(int side, ulong seed)
     {

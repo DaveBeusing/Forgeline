@@ -20,9 +20,9 @@ internal static class CoastGround
         // At sea everything turns into sand and then darker where it is deep.
         float sea = Smooth(0, 10, -inland), deep = Smooth(60, 260, -inland);
         Mix(weights, [0, .55f, 0, .05f, .4f], worn * (1 - sea));
-        Mix(weights, [0, .05f, 0, .8f, .15f], stones * (1 - sea));
-        Mix(weights, [0, .6f, 0, 0, .4f], MathF.Max(sand, sea));
-        Mix(weights, [0, .45f, .35f, 0, .2f], deep);
+        Mix(weights, [0, .05f, 0, .47f, .48f], stones * (1 - sea));
+        Mix(weights, [0, .25f, 0, 0, .75f], MathF.Max(sand, sea));
+        Mix(weights, [0, .25f, .35f, 0, .4f], deep);
     }
 
     /// <summary>Grass, dirt, mud, rock and gravel.</summary>
