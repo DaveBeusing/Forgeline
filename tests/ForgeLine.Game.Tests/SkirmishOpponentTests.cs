@@ -1016,18 +1016,10 @@ public sealed class SkirmishOpponentTests
                 entry =>
                     entry.Player ==
                     side.Player);
-        double coreSteel =
-            scenario.Inventories.GetQuantity(
-                side.StartingInventory,
-                ResourceIds.Steel);
-        double coreElectronics =
-            scenario.Inventories.GetQuantity(
-                side.StartingInventory,
-                ResourceIds.Electronics);
-        double coreFuel =
-            scenario.Inventories.GetQuantity(
-                side.StartingInventory,
-                ResourceIds.Fuel);
+        // The stock is gone together with a destroyed Command Core.
+        double coreSteel = CoreStock(ResourceIds.Steel);
+        double coreElectronics = CoreStock(ResourceIds.Electronics);
+        double coreFuel = CoreStock(ResourceIds.Fuel);
         AutomatedDistributionMetrics distribution =
             scenario.AutomatedDistribution.Metrics;
         var extraction = new List<string>();
@@ -1187,6 +1179,11 @@ public sealed class SkirmishOpponentTests
             $"/eligible{debug.OffensiveAdmission.EligibleAttackerCount}" +
             $"/pressure{debug.OffensiveAdmission.ObjectivePressureUnitCount}" +
             $"/supply{debug.OffensiveAdmission.ForwardSupplyReady}";
+
+        double CoreStock(ResourceId resource) =>
+            scenario.Inventories.Contains(side.StartingInventory)
+                ? scenario.Inventories.GetQuantity(side.StartingInventory, resource)
+                : 0;
     }
 
     private static bool HasCombatGroup(
