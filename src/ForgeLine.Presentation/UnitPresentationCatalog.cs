@@ -90,6 +90,8 @@ public sealed record UnitPresentationDefinition(
 
     public string WreckAssetId { get; } = MeshAssetId + ".wreck";
 
+    internal string FarWreckAssetId { get; } = MeshAssetId + ".wreck.lod1";
+
     /// <summary>
     /// The looks of a wreck. The first one is a burnt-out shell. Vehicles with a turret also stand with open hatches or lose the
     /// turret, tracked ones lose a track. build/Author-VehicleWrecks.py builds them from the parts of the intact vehicle.
@@ -224,6 +226,11 @@ public static partial class UnitPresentationCatalog
     public static string ResolveWreckAssetId(in UnitFeaturePresentationMetadata feature) =>
         Get(feature.Unit).WreckAssetIds is { } looks ? looks[feature.WreckShape % looks.Count] : "";
 
+    /// <summary>The same look at a distance. Only the burnt-out shells of vehicles have a smaller form.</summary>
+    public static string ResolveWreckAssetId(in UnitFeaturePresentationMetadata feature, UnitAssetLod lod) =>
+        lod == UnitAssetLod.Lod2 && Get(feature.Unit) is { Vehicle: not null } definition && feature.WreckShape % definition.WreckAssetIds.Count == 0
+            ? definition.FarWreckAssetId : ResolveWreckAssetId(feature);
+
     /// <summary>The look of a wreck belongs to the unit that was lost, so it is the same in every picture and after loading.</summary>
     public static byte ShapeOf(in UnitWreckPresentationIdentity wreck)
     {
@@ -267,7 +274,8 @@ public static partial class UnitPresentationCatalog
             UnitPresentationDamageState.Wreck =>
                 feature.WreckPhase switch
                 {
-                    WreckPhase.Burning => new Vector4(0.12f, 0.115f, 0.11f, 1.0f),
+                    // Nearly black, but light enough to tell turret, hatches and wheels apart. Never lighter than a vehicle that still fights.
+                    WreckPhase.Burning => Vector4.Min(new Vector4(0.32f, 0.31f, 0.295f, 1.0f), baseTint * new Vector4(0.5f, 0.42f, 0.38f, 1.0f)),
                     WreckPhase.Smouldering => new Vector4(0.6f, 0.59f, 0.57f, 1.0f),
                     // Rust and pale ash after the fire.
                     _ => new Vector4(1.0f, 0.58f, 0.36f, 1.0f)

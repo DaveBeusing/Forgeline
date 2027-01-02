@@ -1,8 +1,15 @@
 {
   "id": "unit.directorate.armoured_carrier.wreck",
   "type": "mesh",
-  "source": "../sources/combat_support/armoured_carrier/wreck.gltf",
+  "source": "../sources/wrecks/armoured_carrier_wreck.gltf",
   "materialReferences": [
     "material.directorate.unit.armoured_carrier"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.armoured_carrier.wreck.lod1",
+      "maxDistance": 140
+    }
   ]
 }

@@ -1,8 +1,15 @@
 {
   "id": "unit.directorate.main_battle_tank.wreck",
+  "type": "mesh",
+  "source": "../sources/wrecks/main_battle_tank_wreck.gltf",
   "materialReferences": [
     "material.directorate.unit.main_battle_tank"
   ],
-  "source": "../sources/main_battle_tank/blender/unit.directorate.main_battle_tank.wreck.glb",
-  "type": "mesh"
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.main_battle_tank.wreck.lod1",
+      "maxDistance": 140
+    }
+  ]
 }

@@ -275,7 +275,8 @@ def author(output,update):
             d['source']=f'../sources/main_battle_tank/{name}.gltf'
             if name in bindings: d.update(bindings[name])
             path.write_text(json.dumps(d,indent=2)+'\n', newline='\n')
-        for state in kit['states']:
+        # Author-VehicleWrecks.py builds the shell from the parts of the tank.
+        for state in [name for name in kit['states'] if name!='wreck']:
             d=dict(id='unit.directorate.main_battle_tank.'+state,type='mesh',
                    source=f'../sources/main_battle_tank/{state}.gltf',
                    materialReferences=['material.directorate.unit.main_battle_tank'])

@@ -19,6 +19,9 @@ class TankContractTests(unittest.TestCase):
             aid=row['id'];p,d=self.catalog.definitions[aid];before=row['definition']
             for key in set(before)|set(d):
                 if key in ('source','mechanicalParts'):continue
+                if key=='lods' and aid.endswith('.wreck'):
+                    # The burnt-out shell has a form for the distance.
+                    self.assertEqual([aid+'.lod1'],[x['assetId'] for x in d[key]]);continue
                 if key=='sockets':
                     # Wheels, tracks, antennas and hatches belong to the picture. Everything the game reads stays in place.
                     fixed=lambda x:[s for s in x.get(key,[]) if not s['name'].startswith('motion_') or s['name']=='motion_cannon']

@@ -1,8 +1,15 @@
 {
   "id": "unit.directorate.cargo_truck.wreck",
+  "type": "mesh",
+  "source": "../sources/wrecks/cargo_truck_wreck.gltf",
   "materialReferences": [
     "material.directorate.unit.cargo_truck"
   ],
-  "source": "../sources/combat_support/cargo_truck/blender/wreck.glb",
-  "type": "mesh"
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.cargo_truck.wreck.lod1",
+      "maxDistance": 140
+    }
+  ]
 }

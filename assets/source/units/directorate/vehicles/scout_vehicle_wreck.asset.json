@@ -1,8 +1,15 @@
 {
   "id": "unit.directorate.scout_vehicle.wreck",
   "type": "mesh",
-  "source": "../sources/combat_support/scout_vehicle/wreck.gltf",
+  "source": "../sources/wrecks/scout_vehicle_wreck.gltf",
   "materialReferences": [
     "material.directorate.unit.scout_vehicle"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.scout_vehicle.wreck.lod1",
+      "maxDistance": 140
+    }
   ]
 }

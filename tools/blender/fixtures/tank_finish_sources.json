@@ -90,15 +90,15 @@
       ]
     },
     "unit.directorate.main_battle_tank.wreck": {
-      "definition": "3df670869bb3b1e0b92a534bddfc0e1f700cac0a85f375d4eadf4f06afe41e93",
+      "definition": "20adfee121f898fd0a19ff939518a12fb403089053894ffae19dd03d59ea80cd",
       "primitives": [
         {
+          "identity": "f4180f520ecf3fa4cf5d93cb488274bec7c86828720a85b4e2f11df3e89db2db",
           "channels": {
-            "NORMAL": "fb7f08fac35bc9287d6b402cb30cf3b8fd0bbaf5f6d4fdfada7eb9c058dfa2d7",
-            "POSITION": "a7302ea98ca6467449649295b5716f00bdcb444175e7c626bcb00ca17d47fa4b",
-            "TEXCOORD_0": "b41f1deb114effe922f74177c4a79a3f6b6d08ebc3e41d6b5242ee9eb0a51b61"
-          },
-          "identity": "fe2b84860516aa103faaf1100ac5b8c5d0b7ce59a288527cd2351231a5282848"
+            "POSITION": "a4b3b591f6d355b0c3ee9564378cf0d7264a4b33827aa09101176982ffd2ba9b",
+            "NORMAL": "8647f8103efb0e729c53d0d6450ead59f89051b655751d41236d763fbfe4eb39",
+            "TEXCOORD_0": "729e918a0254bc298765355ef9a2c37d217090bd73704f5ce1649c9fd5fb285f"
+          }
         }
       ]
     }

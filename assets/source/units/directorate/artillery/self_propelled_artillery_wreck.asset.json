@@ -1,8 +1,15 @@
 {
   "id": "unit.directorate.self_propelled_artillery.wreck",
   "type": "mesh",
-  "source": "../sources/combat_support/self_propelled_artillery/wreck.gltf",
+  "source": "../sources/wrecks/self_propelled_artillery_wreck.gltf",
   "materialReferences": [
     "material.directorate.unit.self_propelled_artillery"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "unit.directorate.self_propelled_artillery.wreck.lod1",
+      "maxDistance": 140
+    }
   ]
 }

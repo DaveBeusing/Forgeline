@@ -421,7 +421,7 @@ public sealed partial class SimpleInstanceRenderer
                 material = definition.MaterialAssetId;
                 bool wreck = instance.UnitFeature is { IsWreck: true, IsFalling: false };
                 look.Mesh = FindMesh(wreck && !SkinPresentationBounds.ShowsDeath(instance, diameter, owner._lodDiameterScale)
-                    ? UnitPresentationCatalog.ResolveWreckAssetId(instance.UnitFeature) : definition.GetMeshAssetId(lod));
+                    ? UnitPresentationCatalog.ResolveWreckAssetId(instance.UnitFeature, lod) : definition.GetMeshAssetId(lod));
                 if (look.Mesh < 0 && !_unresolved && owner._runtimeAssets is not null && lod != UnitAssetLod.Lod0 && !wreck)
                 {
                     lod = UnitAssetLod.Lod0;

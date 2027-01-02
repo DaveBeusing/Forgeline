@@ -164,7 +164,9 @@ def author(family, output, update):
             if lod == 0 or metadata[f'lod{lod}']['mechanicalParts']:
                 record.update(metadata[f'lod{lod}'])
             path.write_text(json.dumps(record, indent=2)+'\n', encoding='utf-8', newline='\n')
-        for name in list(kit['states']) + (['turret'] if kit.get('turretModules') else []):
+        # Author-VehicleWrecks.py builds the shells of ground vehicles from their own parts.
+        flies = FOLDERS[family] in ('aircraft', 'helicopters', 'drones')
+        for name in [state for state in kit['states'] if flies or state != 'wreck'] + (['turret'] if kit.get('turretModules') else []):
             record = dict(id=f'unit.directorate.{family}.{name}', type='mesh', source=f'../sources/combat_support/{family}/{name}.gltf', materialReferences=[f'material.directorate.unit.{family}'])
             if name == 'turret':
                 record.update(metadata[name])
