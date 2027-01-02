@@ -16,7 +16,8 @@ namespace ForgeLine.Presentation;
 /// <summary>Size of the large battle. Everything grows with the area of the map, so the density stays the same.</summary>
 /// <param name="Scale">Map side in steps of 4,096 m.</param>
 /// <param name="UnitsPerSide">Size of each army, or null for full strength. The industry stays the same.</param>
-public readonly record struct BattleTheatrePlan(int Scale, int? UnitsPerSide = null)
+/// <param name="AirUnitsPerSide">Aircraft, helicopters and drones of each side. With them, a part of each army on the ground is air defence and drone teams.</param>
+public readonly record struct BattleTheatrePlan(int Scale, int? UnitsPerSide = null, int AirUnitsPerSide = 0)
 {
     internal const int SquadsPerFront = 120, VehiclesPerFront = 80, EffectsPerFront = 60, PartsPerFront = 300;
 
@@ -59,6 +60,12 @@ public sealed class BattleTheatre : IDisposable
         BuildingIds.StorageDepot, BuildingIds.Smelter, BuildingIds.PowerPlant, BuildingIds.Refinery, BuildingIds.SupplyDepot,
         BuildingIds.ElectronicsPlant, BuildingIds.VehicleFactory, BuildingIds.AmmunitionPlant, BuildingIds.LogisticsHub, BuildingIds.Barracks
     ];
+
+    // What flies over one front, in this order, and what fires back from the ground.
+    private static readonly UnitId[] Wing = [UnitIds.Gunship, UnitIds.Fighter, UnitIds.Gunship, UnitIds.GroundAttackAircraft, UnitIds.ReconDrone, UnitIds.TransportHelicopter, UnitIds.Gunship, UnitIds.Fighter];
+    private static readonly UnitId[] AirDefenceVehicles = [UnitIds.FlakTank, UnitIds.AirDefenceLauncher, UnitIds.FlakTank, UnitIds.JammingVehicle];
+    private static readonly UnitId[] AirDefenceSquads = [UnitIds.AirDefenceTeam, UnitIds.DroneTeam, UnitIds.AirDefenceTeam];
+    private const float FlyingStartMeters = 260;
 
     private readonly BattleTheatrePlan _plan;
     private readonly MatchComposition _composition;
@@ -160,10 +167,26 @@ public sealed class BattleTheatre : IDisposable
     {
         foreach (EntityId unit in units) Match.Simulation.Entities.SetComponent(unit, new FirePolicyState(FirePolicy.FireAtWill));
         PlayerId side = own ? Player : Opponent;
+        if (_plan.AirUnitsPerSide > 0)
+        {
+            SendJets(front, side, units);
+            units = [.. units.Where(unit => !IsJet(unit))];
+        }
         Match.Simulation.SubmitCommand(PlayerTacticalActionCommand.AttackMove(side, units,
             front.Ground.Target + BattleGround.Forward(own) * 60, Match.Simulation.CurrentTick, FormationTemplate.Line,
             Match.Intelligence, Match.Services.Weapons, Match.Services.ArtilleryWeapons),
             Match.Simulation.CurrentTick.Next(), new SimulationCommandSource(side.Value));
+    }
+
+    private bool IsJet(EntityId unit) => Match.Simulation.Entities.HasComponent<Aircraft>(unit);
+
+    // Fighters guard the front, and the others attack what stands there. They come from outside, as their airfields would not fit on the map.
+    private void SendJets(Front front, PlayerId side, EntityId[] units)
+    {
+        foreach (IGrouping<FlightOrderKind, EntityId> flight in units.Where(IsJet).GroupBy(unit =>
+            Match.Simulation.Entities.GetComponent<UnitIdentity>(unit).UnitId == UnitIds.Fighter ? FlightOrderKind.Patrol : FlightOrderKind.Strike))
+            Match.Simulation.SubmitCommand(new MoveEntitiesCommand(side, [.. flight], front.Ground.Target, Match.Simulation.CurrentTick, shape: new MoveShape { Flight = flight.Key }),
+                Match.Simulation.CurrentTick.Next(), new SimulationCommandSource(side.Value));
     }
 
     /// <summary>Advances the match by one tick.</summary>
@@ -271,8 +294,10 @@ public sealed class BattleTheatre : IDisposable
             entities.AddComponent(wreck, new VisualIdentity(definition.VisualId));
             entities.AddComponent(wreck, new UnitWreckPresentationIdentity(definition.Id, new(1)));
         }
-        for (int i = 0; i < plan.Vehicles; i++) front.Vehicles.Add(Deploy(front, Family(i / 2), i % 2 == 0, 5));
-        for (int i = 0; i < plan.Squads; i++) Deploy(front, i % 8 < 6 ? UnitIds.RifleSquad : UnitIds.CombatEngineer, i % 2 == 0, 3.2f);
+        bool air = _plan.AirUnitsPerSide > 0;
+        for (int i = 0; i < plan.Vehicles; i++) front.Vehicles.Add(Deploy(front, air && i / 2 < AirDefenceVehicles.Length ? AirDefenceVehicles[i / 2] : Family(i / 2), i % 2 == 0, 5));
+        for (int i = 0; i < plan.Squads; i++) Deploy(front, air && i / 2 < AirDefenceSquads.Length ? AirDefenceSquads[i / 2] : i % 8 < 6 ? UnitIds.RifleSquad : UnitIds.CombatEngineer, i % 2 == 0, 3.2f);
+        for (int i = 0; i < _plan.AirUnitsPerSide / _plan.Fronts * 2; i++) Launch(front, Wing[i / 2 % Wing.Length], i % 2 == 0, i / 2);
 
         static UnitId Family(int index) => BattleReferenceScene.Vehicles[index % BattleReferenceScene.Vehicles.Length];
     }
@@ -284,17 +309,40 @@ public sealed class BattleTheatre : IDisposable
         return position;
     }
 
+    private void Launch(Front front, UnitId id, bool own, int index)
+    {
+        Vector3 forward = BattleGround.Forward(own), side = new(forward.Z, 0, -forward.X);
+        Vector3 place = front.Ground.Target - forward * (FlyingStartMeters + index % 2 * 60) + side * ((index - 3.5f) * 45);
+        place.Y = Match.Terrain.TrySampleHeight(place.X, place.Z, out float height) ? height : front.Ground.Target.Y;
+        Deploy(front, id, own, place + Vector3.UnitY * FlyingHeight(id));
+    }
+
+    private static float FlyingHeight(UnitId id) => id == UnitIds.Fighter || id == UnitIds.GroundAttackAircraft ? 260 : 60;
+
     private EntityId Deploy(Front front, UnitId id, bool own, Vector3 position)
     {
         EntityRegistry entities = Match.Simulation.Entities;
         EntityId entity = Match.UnitFactory.Create(Match.Services.UnitDefinitions[id], position, own ? Player : Opponent);
         entities.SetComponent(entity, entities.GetComponent<WorldTransform>(entity) with { Rotation = front.Ground.Facing(own, .5f) });
+        if (entities.HasComponent<AirMovement>(entity)) TakeOff(entity, position, BattleGround.Forward(own));
         // Nobody fires until the battle starts.
         var hold = new FirePolicyState(FirePolicy.HoldFire);
         if (entities.HasComponent<FirePolicyState>(entity)) entities.SetComponent(entity, hold);
         else entities.AddComponent(entity, hold);
         front.Units.Add(new(entity, own, id, position));
         return entity;
+    }
+
+    // Everything starts in the air with full tanks and full racks.
+    private void TakeOff(EntityId entity, Vector3 position, Vector3 forward)
+    {
+        EntityRegistry entities = Match.Simulation.Entities;
+        bool jet = IsJet(entity);
+        entities.SetComponent(entity, AirMovementState.At(position) with { HeadingRadians = MathF.Atan2(forward.X, forward.Z), Height = jet ? FlightHeight.High : FlightHeight.Low, Velocity = jet ? forward * 100 : default });
+        if (entities.TryGetComponent(entity, out UnitFuelState fuel)) Fill(fuel.InventoryId, ResourceIds.Fuel);
+        if (entities.TryGetComponent(entity, out AmmunitionState ammunition)) Fill(ammunition.InventoryId, ResourceIds.Ammunition);
+
+        void Fill(InventoryId stock, ResourceId resource) => Match.Inventories.Add(stock, resource, Match.Inventories.GetAddableQuantity(stock, resource, 1_000));
     }
 
     /// <summary>Rows of works, each pair joined by a belt of eight parts. Places that are taken stay empty.</summary>

@@ -263,6 +263,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 intelligence);
         owned.KnownEnemies = CountKnownEnemies(intelligence);
         owned.AirThreat = AssessAirThreat(context, intelligence);
+        owned.ThreatenedPlace = ThreatenedPlace(context, controllerEntity, controller, intelligence, configuration);
         CommandAirForce(context, controller, owned, intelligence, configuration);
         if (configuration.Tools.HasFlag(OpponentTools.Care)) SendForReplacements(context, controller, owned);
         SendEngineers(context, controller, owned);
@@ -474,7 +475,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             supplyEstablished = true;
         }
         _research?.Evaluate(context, controllerEntity, controller, owned.Buildings,
-            strategicState is SkirmishStrategicState.Defending or SkirmishStrategicState.Recovering or SkirmishStrategicState.Bootstrap ||
+            strategicState is SkirmishStrategicState.Recovering or SkirmishStrategicState.Bootstrap || strategicState == SkirmishStrategicState.Defending && !NeedsTankDefenceResearch(context, owned, configuration) ||
             GetUnitCount(owned, UnitIds.CargoTruck) < configuration.MinimumCargoTrucks ||
             (supplyEstablished && GetUnitCount(owned, UnitIds.SupplyTruck) < configuration.MinimumSupplyTrucks),
             GetUnitCount(owned, UnitIds.MobileArtillery) + GetPendingUnitCount(owned, UnitIds.MobileArtillery) < 2,
@@ -1266,7 +1267,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 controller.HomePosition,
                 configuration.DefensiveRadiusMeters);
 
-        if (!threat.HasValue)
+        if (!threat.HasValue && owned.ThreatenedPlace is null)
         {
             return false;
         }
@@ -1296,9 +1297,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         }
 
         objective =
-            threat.Value.LastKnownPosition;
+            threat?.LastKnownPosition ?? owned.ThreatenedPlace!.Value;
 
-        if (threat.Value.State ==
+        if (threat?.State ==
                 IntelligenceState.Identified &&
             _intelligence.TryResolveCurrentlyIdentifiedEntity(
                 controller.Faction,
@@ -4301,7 +4302,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 continue;
             }
 
-            if (TryOrderAirDefence(context, owned, facilityEntity, facility, configuration)) continue;
+            if (TryOrderAirDefence(context, owned, facilityEntity, facility, configuration) || TryOrderTankDefence(context, owned, facilityEntity, facility, configuration)) continue;
             if (IsAirBase(facility))
             {
                 OrderAircraft(context, owned, facilityEntity, facility, configuration);
@@ -6840,6 +6841,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
 
         public KnownEnemies KnownEnemies { get; set; }
         public AirThreat AirThreat { get; set; }
+        public Vector3? ThreatenedPlace { get; set; }
 
         public HashSet<InventoryId> InventoryIds { get; } = new();
 
@@ -6892,6 +6894,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             Clear(FieldSites);
             KnownEnemies = default;
             AirThreat = default;
+            ThreatenedPlace = null;
             Clear(InventoryIds);
             Clear(ProductionFacilities);
             Clear(UnitProductionFacilities);

@@ -7,6 +7,7 @@ Every unit fights every other unit in groups that cost the same. The result is a
 - [Run it](#run-it)
 - [How a battle works](#how-a-battle-works)
 - [Read the table](#read-the-table)
+- [The own task of each unit](#the-own-task-of-each-unit)
 - [What it does not show](#what-it-does-not-show)
 - [All units in one picture](#all-units-in-one-picture)
 
@@ -51,6 +52,31 @@ A unit beats another one when it wins at least 55 % of their battles. An empty f
 - **Armed units that beat no other armed unit** are too expensive, too weak, or have another job, such as artillery.
 
 The section "Overall" shows the mean share of wins of each unit and who beats it. Units without a weapon do not count as opponents, and neither does a team that can only shoot at aircraft. No unit should win more than 70 %, and every unit should have at least two others that beat it, one of them perhaps only on some kinds of ground.
+
+## The own task of each unit
+
+Nobody has to win against everything, but every unit has to be worth its price for the job it is made for. This means at least 30 % of its battles at equal cost. The test `UnitTaskTests` reads the latest table and checks it, together with the limit of 70 % against all units and at least one unit that beats each of them.
+
+| Unit | Task | Wins |
+|---|---|---:|
+| Rifle Squad | infantry | 88 % |
+| Machine Gun Team | infantry | 67 % |
+| Assault Squad | infantry, from 80 m | 88 % |
+| Marksman Team | infantry, from 250 m | 80 % |
+| Mortar Team | infantry, from 250 m | 35 % |
+| Mobile Artillery | infantry, from 250 m | 57 % |
+| Infantry Fighting Vehicle | infantry | 89 % |
+| Armoured Carrier | infantry | 95 % |
+| Scout Vehicle | light vehicles | 95 % |
+| Patrol Vehicle | light vehicles | 75 % |
+| Light Tank | light vehicles | 100 % |
+| Anti-Tank Team | armoured vehicles | 72 % |
+| Missile Carrier | armoured vehicles, from 250 m | 49 % |
+| Drone Team | armoured vehicles, from 250 m | 33 % |
+| Main Battle Tank | armoured vehicles | 95 % |
+| Assault Tank | armoured vehicles | 62 % |
+
+Mortars and artillery are weak here because in a wood they never see a target in time. Engineers, medics, recon teams, trucks, jammers, air defence and aircraft have tasks that no duel on the ground shows. Their own tests cover them.
 
 ## What it does not show
 
